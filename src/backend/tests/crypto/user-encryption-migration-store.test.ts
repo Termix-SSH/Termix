@@ -56,21 +56,4 @@ describe("RawSqliteUserEncryptionMigrationStore", () => {
     expect(run).toHaveBeenCalledWith("p", "k", "kp", "ed25519", "sp", 12);
     expect(run).toHaveBeenCalledWith("p", "k", "kp", "priv", "pub", "rsa", 13);
   });
-
-  it("owns password-reset dynamic field updates", () => {
-    const { db, run } = createDb();
-    const store = new RawSqliteUserEncryptionMigrationStore(db);
-
-    store.updatePasswordResetFields(
-      "ssh_credentials",
-      99,
-      ["password", "key"],
-      { password: "p", key: "k" },
-    );
-
-    expect(db.prepare).toHaveBeenCalledWith(
-      "UPDATE ssh_credentials SET password = ?, key = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-    );
-    expect(run).toHaveBeenCalledWith("p", "k", 99);
-  });
 });

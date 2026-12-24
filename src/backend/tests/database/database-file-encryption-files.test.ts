@@ -28,6 +28,8 @@ vi.mock("../../crypto/system-crypto.js", () => ({
 
 const { DatabaseFileEncryption } =
   await import("../../database/database-file-encryption.js");
+const { TOO_OLD_DATABASE_ERROR } =
+  await import("../../database/db/upgrade-guard.js");
 
 let dir: string;
 const file = (name: string) => path.join(dir, name);
@@ -40,6 +42,19 @@ beforeEach(() => {
   keys.current = Buffer.alloc(32, 1);
   keys.previous = [];
 });
+
+/** The current layout: length, metadata, ciphertext. */
+function writeWithMetadata(target: string, plain: Buffer, extra: object) {
+  writeTwoFile(target, plain, keys.current, extra);
+  const meta = fs.readFileSync(`${target}.meta`);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(meta.length, 0);
+  fs.writeFileSync(
+    target,
+    Buffer.concat([length, meta, fs.readFileSync(target)]),
+  );
+  fs.unlinkSync(`${target}.meta`);
+}
 
 /** The old two file layout: raw ciphertext plus a .meta file next to it. */
 function writeTwoFile(target: string, plain: Buffer, key: Buffer, extra = {}) {
@@ -61,42 +76,23 @@ function writeTwoFile(target: string, plain: Buffer, key: Buffer, extra = {}) {
   );
 }
 
-describe("file round trips", () => {
-  it("encrypts a file next to itself and decrypts it back", async () => {
-    const source = file("plain.sqlite");
-    fs.writeFileSync(source, "SQLite format 3 rows");
-    const encrypted = await DatabaseFileEncryption.encryptDatabaseFile(source);
-    expect(encrypted).toBe(`${source}.encrypted`);
-    expect(fs.readFileSync(encrypted).includes("rows")).toBe(false);
-    fs.unlinkSync(source);
-    const restored =
-      await DatabaseFileEncryption.decryptDatabaseFile(encrypted);
-    expect(restored).toBe(source);
-    expect(fs.readFileSync(restored, "utf8")).toBe("SQLite format 3 rows");
+describe("round trips", () => {
+  it("seals a buffer into one file and opens it again", async () => {
+    const target = file("live.encrypted");
+    await DatabaseFileEncryption.encryptDatabaseFromBuffer(
+      Buffer.from("SQLite format 3 rows"),
+      target,
+    );
+    expect(fs.readFileSync(target).includes("rows")).toBe(false);
+    expect(DatabaseFileEncryption.isEncryptedDatabaseFile(target)).toBe(true);
+    const plain = await DatabaseFileEncryption.decryptDatabaseToBuffer(target);
+    expect(plain.toString()).toBe("SQLite format 3 rows");
   });
 
-  it("refuses a missing source or encrypted file", async () => {
-    await expect(
-      DatabaseFileEncryption.encryptDatabaseFile(file("nope")),
-    ).rejects.toThrow("does not exist");
+  it("refuses a missing file", async () => {
     await expect(
       DatabaseFileEncryption.decryptDatabaseToBuffer(file("nope")),
     ).rejects.toThrow("does not exist");
-    await expect(
-      DatabaseFileEncryption.decryptDatabaseFile(file("nope.encrypted")),
-    ).rejects.toThrow("decryption failed");
-  });
-
-  it("still reads the old two file layout", async () => {
-    const target = file("two.encrypted");
-    writeTwoFile(target, Buffer.from("old layout"), keys.current);
-    const plain = await DatabaseFileEncryption.decryptDatabaseToBuffer(target);
-    expect(plain.toString()).toBe("old layout");
-    expect(DatabaseFileEncryption.isEncryptedDatabaseFile(target)).toBe(true);
-    expect(DatabaseFileEncryption.getEncryptedFileInfo(target)).toMatchObject({
-      version: "v2",
-      algorithm: "aes-256-gcm",
-    });
   });
 });
 
@@ -134,28 +130,20 @@ describe("tampering and wrong keys", () => {
 
   it("refuses a file shorter or longer than its metadata says", async () => {
     const target = file("size.encrypted");
-    writeTwoFile(target, Buffer.from("abc"), keys.current, { dataSize: 99 });
+    writeWithMetadata(target, Buffer.from("abc"), { dataSize: 99 });
     await expect(
       DatabaseFileEncryption.decryptDatabaseToBuffer(target),
     ).rejects.toThrow("size mismatch");
-    const info = DatabaseFileEncryption.getDiagnosticInfo(target);
-    expect(info.validation).toMatchObject({
-      filesConsistent: false,
-      sizeMismatch: true,
-      expectedSize: 99,
-    });
   });
 
   it("refuses unknown versions and algorithms", async () => {
     const a = file("ver.encrypted");
-    writeTwoFile(a, Buffer.from("x"), keys.current, { version: "v9" });
+    writeWithMetadata(a, Buffer.from("x"), { version: "v9" });
     await expect(
       DatabaseFileEncryption.decryptDatabaseToBuffer(a),
     ).rejects.toThrow("Unsupported encryption version");
     const b = file("alg.encrypted");
-    writeTwoFile(b, Buffer.from("x"), keys.current, {
-      algorithm: "aes-128-cbc",
-    });
+    writeWithMetadata(b, Buffer.from("x"), { algorithm: "aes-128-cbc" });
     await expect(
       DatabaseFileEncryption.decryptDatabaseToBuffer(b),
     ).rejects.toThrow("Unsupported algorithm");
@@ -166,49 +154,28 @@ describe("tampering and wrong keys", () => {
     fs.writeFileSync(target, Buffer.from([0, 0, 0, 0, 1, 2, 3]));
     await expect(
       DatabaseFileEncryption.decryptDatabaseToBuffer(target),
-    ).rejects.toThrow("metadata file is missing");
-    fs.writeFileSync(`${target}.meta`, "{not json");
-    await expect(
-      DatabaseFileEncryption.decryptDatabaseToBuffer(target),
-    ).rejects.toThrow("both single-file and two-file");
+    ).rejects.toThrow("not a valid encrypted file");
   });
 });
 
-describe("legacy v1 files", () => {
-  it("opens them with the old derived key and needs the salt", async () => {
-    const salt = crypto.randomBytes(16);
-    const key = crypto.pbkdf2Sync(
-      "termix-database-file-encryption-seed-v1",
-      salt,
-      100000,
-      32,
-      "sha256",
-    );
-    const target = file("v1.encrypted");
-    writeTwoFile(target, Buffer.from("v1 data"), key, {
-      version: "v1",
-      salt: salt.toString("hex"),
-    });
-    const before = process.env.DB_FILE_KEY;
-    delete process.env.DB_FILE_KEY;
-    try {
-      expect(
-        (
-          await DatabaseFileEncryption.decryptDatabaseToBuffer(target)
-        ).toString(),
-      ).toBe("v1 data");
-    } finally {
-      if (before !== undefined) process.env.DB_FILE_KEY = before;
-    }
-    const noSalt = file("v1nosalt.encrypted");
-    writeTwoFile(noSalt, Buffer.from("x"), key, { version: "v1" });
+describe("files from before 26.10", () => {
+  it("turns away the two file layout and v1 with the way out", async () => {
+    const two = file("two.encrypted");
+    writeTwoFile(two, Buffer.from("old layout"), keys.current);
     await expect(
-      DatabaseFileEncryption.decryptDatabaseToBuffer(noSalt),
-    ).rejects.toThrow("missing required salt");
+      DatabaseFileEncryption.decryptDatabaseToBuffer(two),
+    ).rejects.toThrow(TOO_OLD_DATABASE_ERROR);
+    expect(DatabaseFileEncryption.isEncryptedDatabaseFile(two)).toBe(true);
+
+    const v1 = file("v1.encrypted");
+    writeWithMetadata(v1, Buffer.from("x"), { version: "v1", salt: "00" });
+    await expect(
+      DatabaseFileEncryption.decryptDatabaseToBuffer(v1),
+    ).rejects.toThrow(TOO_OLD_DATABASE_ERROR);
   });
 });
 
-describe("detection, info and diagnostics", () => {
+describe("detection and saving", () => {
   it("does not call short, empty or missing files encrypted", () => {
     const tiny = file("tiny");
     fs.writeFileSync(tiny, Buffer.from([1, 2]));
@@ -216,27 +183,6 @@ describe("detection, info and diagnostics", () => {
     expect(DatabaseFileEncryption.isEncryptedDatabaseFile(file("gone"))).toBe(
       false,
     );
-    expect(DatabaseFileEncryption.getEncryptedFileInfo(tiny)).toBeNull();
-  });
-
-  it("reports both files and the environment", async () => {
-    const target = file("diag.encrypted");
-    await DatabaseFileEncryption.encryptDatabaseFromBuffer(
-      Buffer.from("d"),
-      target,
-    );
-    const info = DatabaseFileEncryption.getDiagnosticInfo(target);
-    expect(info.dataFile).toMatchObject({ exists: true, readable: true });
-    expect(info.metadataFile.exists).toBe(false);
-    expect(info.validation.filesConsistent).toBe(false);
-    const single = DatabaseFileEncryption.getEncryptedFileInfo(target);
-    expect(single).toMatchObject({
-      version: "v2",
-      fingerprint: expect.any(String),
-    });
-    expect(
-      DatabaseFileEncryption.getDiagnosticInfo(file("absent")).dataFile.exists,
-    ).toBe(false);
   });
 
   it("removes the old .meta file when saving in the single file layout", async () => {
@@ -260,45 +206,5 @@ describe("detection, info and diagnostics", () => {
         target,
       ),
     ).rejects.toThrow("encryption failed");
-  });
-});
-
-describe("backups", () => {
-  it("makes an encrypted backup and restores it", async () => {
-    const source = file("live.sqlite");
-    fs.writeFileSync(source, "live data");
-    const backups = path.join(dir, "backups");
-    const backup = await DatabaseFileEncryption.createEncryptedBackup(
-      source,
-      backups,
-    );
-    expect(path.dirname(backup)).toBe(backups);
-    const restored = await DatabaseFileEncryption.restoreFromEncryptedBackup(
-      backup,
-      file("restored.sqlite"),
-    );
-    expect(fs.readFileSync(restored, "utf8")).toBe("live data");
-  });
-
-  it("refuses a missing database or a backup that is not encrypted", async () => {
-    await expect(
-      DatabaseFileEncryption.createEncryptedBackup(file("none"), dir),
-    ).rejects.toThrow("does not exist");
-    const plain = file("not-a-backup");
-    fs.writeFileSync(plain, "plain");
-    await expect(
-      DatabaseFileEncryption.restoreFromEncryptedBackup(plain),
-    ).rejects.toThrow("Invalid encrypted backup file");
-  });
-
-  it("cleans up leftover files", () => {
-    const base = file("clean");
-    for (const suffix of [".tmp", ".encrypted", ".encrypted.meta"]) {
-      fs.writeFileSync(`${base}${suffix}`, "x");
-    }
-    DatabaseFileEncryption.cleanupTempFiles(base);
-    for (const suffix of [".tmp", ".encrypted", ".encrypted.meta"]) {
-      expect(fs.existsSync(`${base}${suffix}`)).toBe(false);
-    }
   });
 });
