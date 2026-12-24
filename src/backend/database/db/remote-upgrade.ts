@@ -44,7 +44,8 @@ function resultRows<T>(result: unknown): T[] {
   return ((result as { rows?: unknown[] }).rows ?? []) as T[];
 }
 
-async function dropMysqlForeignKeys(
+/** MySQL refuses to drop a column while a foreign key uses it. */
+export async function dropMysqlForeignKeys(
   remote: { execute: (query: SQL) => Promise<unknown> },
   table: string,
   column: string,
