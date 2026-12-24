@@ -534,6 +534,25 @@ describe("MetricsPoller", () => {
       poller.dispose();
     });
 
+    it("does not repeat a poll that is skipped after a failed login", async () => {
+      collectMetrics.mockRejectedValue(new Error("Host key changed"));
+      const { poller } = setup();
+      const real = poller.poll.bind(poller);
+      let calls = 0;
+      vi.spyOn(poller, "poll").mockImplementation((h) => {
+        // Without this a poll that repeats itself would never let go.
+        if (++calls > 20) poller.pause(7);
+        return real(h);
+      });
+      poller.registerViewer(7, "tab", "user-1", new Set(["ports"]));
+      await flush();
+      calls = 0;
+      poller.updateHeartbeat("tab", "user-1", new Set(["ports", "gpu"]));
+      await flush();
+      expect(calls).toBe(1);
+      poller.dispose();
+    });
+
     it("does not repeat a poll that failed", async () => {
       collectMetrics.mockRejectedValue(new Error("Timed out while waiting"));
       const { poller } = setup();
