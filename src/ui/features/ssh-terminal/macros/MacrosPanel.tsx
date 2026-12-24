@@ -146,7 +146,7 @@ export function MacrosPanel({
       if (ok) void confirmDelete();
       else setPendingDelete(null);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asks once for each pending delete
   }, [pendingDelete]);
   useEffect(() => {
     if (!pendingRun) return;
@@ -166,7 +166,7 @@ export function MacrosPanel({
         void execute(macro);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asks once for each pending run
   }, [pendingRun]);
 
   const confirmDelete = async () => {

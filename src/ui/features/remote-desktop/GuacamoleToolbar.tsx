@@ -254,7 +254,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
 
   const items = useMemo(
     () => visibleButtons(catalog, settings.buttons).filter(fitsSession),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fitsSession only reads what is listed
     [
       catalog,
       settings.buttons,

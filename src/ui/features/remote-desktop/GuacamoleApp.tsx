@@ -641,7 +641,7 @@ const GuacamoleAppInner = React.forwardRef<
     clearLogs();
     tokenRetryRef.current.reset();
     tokenRetryRef.current.retryNow();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reconnects only for another host, protocol, login or choice
   }, [hostId, protocol, needsCredentialPrompt, promptedCredentials, choices]);
 
   const handleReconnect = useCallback(

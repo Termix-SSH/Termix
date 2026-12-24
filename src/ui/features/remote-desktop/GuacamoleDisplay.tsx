@@ -176,7 +176,7 @@ export const GuacamoleDisplay = forwardRef<
       clipboard.dispose();
       remoteClipboardRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one clipboard for the life of the view
   }, []);
   const displayElementRef = useRef<HTMLElement | null>(null);
   const clientRef = useRef<Guacamole.Client | null>(null);
@@ -944,6 +944,7 @@ export const GuacamoleDisplay = forwardRef<
       isMountedRef.current = false;
       hasInitiatedRef.current = false;
       isConnectingRef.current = false;
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request counter, not a node
       connectGenerationRef.current++;
       if (resizeTimeoutRef.current) {
         clearTimeout(resizeTimeoutRef.current);
