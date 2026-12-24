@@ -18,6 +18,7 @@ import {
   backupTiming,
   createBackups,
 } from "../../../features/import-export/s3-backup.js";
+import { prepareHostImports } from "../../../hosts/import/host-import-order.js";
 import { nextRun } from "../../../schedule/timing.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
 import { fakeSavedSchedules } from "../../fixtures/saved-schedules.js";
@@ -205,16 +206,15 @@ describe("backup routes", () => {
     const listed = await request("GET", "/backup/files");
     expect(listed.body.files).toHaveLength(1);
 
-    const importMany = vi
-      .spyOn(mock.ctx.hosts, "importMany")
-      .mockResolvedValue({
-        success: 1,
-        updated: 0,
-        skipped: 0,
-        failed: 0,
-        errors: [],
-        createdHostIds: [],
-      });
+    const importBackup = vi.fn(async (_hosts: unknown[]) => ({
+      success: 1,
+      updated: 0,
+      skipped: 0,
+      failed: 0,
+      errors: [],
+      createdHostIds: [],
+    }));
+    Object.assign(mock.ctx.hosts, { importBackup });
     const bad = await request("POST", "/backup/restore", {
       key: run.body.key,
       passphrase: "not the one",
@@ -224,7 +224,7 @@ describe("backup routes", () => {
       key: run.body.key,
     });
     expect(restored.body).toMatchObject({ success: 1 });
-    expect(importMany.mock.calls[0][0][0]).toMatchObject({
+    expect(importBackup.mock.calls[0][0][0]).toMatchObject({
       name: "web",
       password: "hunter2",
     });
@@ -248,6 +248,60 @@ describe("backup routes", () => {
       },
     });
     expect(moved.body.error).toBe("Enter the secret access key");
+  });
+});
+
+describe("restoring many hosts", () => {
+  it("finds a jump host that is more than 100 hosts away", async () => {
+    const s3 = await startFakeS3();
+    state.settings.set(
+      "backup_private_endpoint_allowlist",
+      JSON.stringify(["127.0.0.1"]),
+    );
+    try {
+      const mock = createMockCtx({
+        pluginId: manifest.id,
+        manifest,
+        capabilities: manifest.capabilities,
+      });
+      const backups = createBackups(await featureContextOf(mock));
+      await backups.save("user-1", {
+        s3: { endpoint: s3.endpoint, bucket: s3.bucket, ...FAKE_KEYS },
+        passphrase: "long enough",
+      });
+      const hosts = Array.from({ length: 150 }, (_, i) => ({
+        exportId: i + 1,
+        name: `host-${i + 1}`,
+        ip: `10.0.0.${i + 1}`,
+        port: 22,
+        username: "root",
+        jumpHosts: i === 0 ? [{ hostId: 150 }] : [],
+      }));
+      vi.spyOn(mock.ctx.hosts, "exportMany").mockResolvedValue({ hosts });
+      // The real ordering step, which refuses a jump host it was not given.
+      const importHosts = async (list: unknown[]) => ({
+        success: prepareHostImports(list as Record<string, unknown>[]).length,
+        updated: 0,
+        skipped: 0,
+        failed: 0,
+        errors: [],
+        createdHostIds: [],
+      });
+      Object.assign(mock.ctx.hosts, {
+        importMany: importHosts,
+        importBackup: importHosts,
+      });
+
+      const { key } = await backups.run("user-1");
+      expect(await backups.restore("user-1", key, "", false)).toEqual({
+        success: 150,
+        updated: 0,
+        skipped: 0,
+        failed: 0,
+      });
+    } finally {
+      await s3.close();
+    }
   });
 });
 

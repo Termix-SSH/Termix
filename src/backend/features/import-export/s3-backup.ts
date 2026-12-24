@@ -62,7 +62,6 @@ type BackupConfigView = Omit<BackupConfig, "passphraseSealed" | "s3"> & {
 
 const KEY_PREFIX = "backup:";
 const FILE = /^termix-hosts-\d{8}-\d{6}\.json$/;
-const IMPORT_CHUNK = 100;
 /** The most text one backup is read back with. */
 const MAX_BYTES = 64 * 1024 * 1024;
 const ENTER_AGAIN =
@@ -354,21 +353,12 @@ export function createBackups(ctx: FeatureContext) {
     const credentials = Array.isArray(parsed.credentials)
       ? (parsed.credentials as Record<string, unknown>[])
       : undefined;
-    const total = { success: 0, updated: 0, skipped: 0, failed: 0 };
-    for (let i = 0; i < hosts.length; i += IMPORT_CHUNK) {
-      const result = await ctx.hosts.importMany(
-        hosts.slice(i, i + IMPORT_CHUNK),
-        {
-          overwrite,
-          credentials: i === 0 ? credentials : undefined,
-        },
-      );
-      total.success += result.success;
-      total.updated += result.updated;
-      total.skipped += result.skipped;
-      total.failed += result.failed;
-    }
-    return total;
+    if (!hosts.length) return { success: 0, updated: 0, skipped: 0, failed: 0 };
+    const { success, updated, skipped, failed } = await ctx.hosts.importBackup(
+      hosts,
+      { overwrite, credentials },
+    );
+    return { success, updated, skipped, failed };
   }
 
   const schedule = ctx.schedule.saved("backup", {

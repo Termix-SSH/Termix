@@ -109,6 +109,26 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
         return toResult(await runGraphImport(userId, { hosts, ...options }));
       }),
 
+    /**
+     * Core only: every host of a backup in one import. Split up, a host could
+     * land in another part than its jump host or parent host, and fail.
+     * Not part of the plugin API.
+     */
+    importBackup: (
+      hosts: unknown[],
+      options: { overwrite?: boolean; credentials?: unknown[] },
+    ) =>
+      runImport("hosts_import", async (userId) => {
+        const { runBulkImport } = await import("./host-import.js");
+        return toResult(
+          await runBulkImport(userId, {
+            hosts,
+            ...options,
+            maxHosts: hosts.length,
+          }),
+        );
+      }),
+
     /** Which implied jump hosts the user already has, by index. */
     findImpliedHosts: async (hosts: GraphHost[]) => {
       const { matchImpliedHosts } = await import("./host-import.js");
