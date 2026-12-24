@@ -1,10 +1,8 @@
-import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { DiskPerformance } from "./PerformanceDetails";
 import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
 import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
-import { type LineChartSeries } from "@/components/charts/LineChart";
-import { LoadingState } from "@/components/loading-state";
+import { HistoryChart } from "./HistoryChart";
 import { LiveUsage } from "./LiveUsage";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { useState, useEffect, useMemo } from "react";
@@ -28,7 +26,7 @@ export function DiskCard({
 }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const { range: activeTab, rows, loading } = useHistoryRange();
+  const { range: activeTab } = useHistoryRange();
 
   const filesystems = useMemo(
     () => metrics?.disk?.filesystems ?? [],
@@ -68,16 +66,6 @@ export function DiskCard({
   const inodesPercent = isCustomMount
     ? activeFs.inodesPercent
     : metrics?.disk?.inodesPercent;
-
-  const series: LineChartSeries[] = [
-    {
-      key: "disk",
-      label: t("hostMetrics.diskUsage"),
-      color: "var(--tmx-error)",
-      data: rows?.map((r) => r.disk_percent) ?? [],
-    },
-  ];
-  const timestamps = rows?.map((r) => r.ts) ?? [];
 
   return (
     <Card
@@ -143,23 +131,11 @@ export function DiskCard({
           <DiskPerformance metrics={metrics} hostId={hostId} />
         )}
         {activeTab !== "live" && (
-          <>
-            {loading && <LoadingState compact label={t("common.loading")} />}
-            {!loading && rows !== null && rows.length === 0 && (
-              <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
-                {t("metricsHistory.noData")}
-              </div>
-            )}
-            {!loading && rows !== null && rows.length > 0 && (
-              <LineChart
-                series={series}
-                timestamps={timestamps}
-                domain={[0, 100]}
-                yFormatter={(v) => `${v.toFixed(0)}%`}
-                height={chartHeight(settings, 160)}
-              />
-            )}
-          </>
+          <HistoryChart
+            metric="disk_percent"
+            label={t("hostMetrics.diskUsage")}
+            color="var(--tmx-error)"
+          />
         )}
       </div>
     </Card>

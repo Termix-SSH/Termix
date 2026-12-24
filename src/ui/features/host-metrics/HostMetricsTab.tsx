@@ -41,6 +41,7 @@ import {
   handleLayoutHistoryKeyDown,
   type GridCardCatalogEntry,
 } from "@/components/card-grid";
+import { LayoutEditButtons } from "@/components/card-grid/LayoutEditButtons";
 import {
   CARD_DEFINITIONS,
   IMPLEMENTED_CARD_IDS,
@@ -727,23 +728,12 @@ function HostMetricsInner({
                 >
                   {editMode ? (
                     <>
-                      <Button variant="primary" onClick={finishEditing}>
-                        {t("tileGrid.done")}
-                      </Button>
-                      <Button
-                        aria-keyshortcuts="Control+Z Meta+Z"
-                        disabled={!canUndo}
-                        onClick={undo}
-                      >
-                        {t("hostMetrics.undoLayout")}
-                      </Button>
-                      <Button
-                        aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-                        disabled={!canRedo}
-                        onClick={redo}
-                      >
-                        {t("hostMetrics.redoLayout")}
-                      </Button>
+                      <LayoutEditButtons
+                        onDone={finishEditing}
+                        canUndo={canUndo}
+                        canRedo={canRedo}
+                        onStep={(way) => (way === "undo" ? undo() : redo())}
+                      />
                       <Button
                         variant="ghost"
                         onClick={() => setTemplatesOpen(true)}

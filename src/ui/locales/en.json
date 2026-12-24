@@ -7842,8 +7842,6 @@
           "empty": "No cards yet. Add one from the list.",
           "cards": "Host metrics"
         },
-        "undoLayout": "Undo",
-        "redoLayout": "Redo",
         "transfer": {
           "open": "Export / import",
           "title": "Export and import",

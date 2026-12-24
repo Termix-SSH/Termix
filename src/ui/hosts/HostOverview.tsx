@@ -9,6 +9,7 @@ import {
   type CardPickerEntry,
   type TileSlot,
 } from "@/components/card-grid";
+import { LayoutEditButtons } from "@/components/card-grid/LayoutEditButtons";
 import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
@@ -255,23 +256,12 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
       >
         {editMode ? (
           <>
-            <Button variant="primary" onClick={() => setEditMode(false)}>
-              {t("tileGrid.done")}
-            </Button>
-            <Button
-              disabled={!history.canUndo}
-              aria-keyshortcuts="Control+Z Meta+Z"
-              onClick={() => step("undo")}
-            >
-              {t("dashboard.edit.undo")}
-            </Button>
-            <Button
-              disabled={!history.canRedo}
-              aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-              onClick={() => step("redo")}
-            >
-              {t("dashboard.edit.redo")}
-            </Button>
+            <LayoutEditButtons
+              onDone={() => setEditMode(false)}
+              canUndo={history.canUndo}
+              canRedo={history.canRedo}
+              onStep={step}
+            />
             <Button variant="ghost" onClick={() => void reset()}>
               {t("tileGrid.reset")}
             </Button>
