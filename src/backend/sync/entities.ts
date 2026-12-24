@@ -553,7 +553,7 @@ async function loadAccountProfile(userId: string): Promise<SyncRow[]> {
       roles: roles.map((role) => role.roleName).sort(),
       permissions: (
         await PermissionManager.getInstance().getUserPermissions(userId)
-      ).sort(),
+      ).toSorted(),
     },
   ];
 }

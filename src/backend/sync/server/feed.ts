@@ -11,6 +11,7 @@
 import type { Response } from "express";
 import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { listEntities } from "../../plugins/sync-registry.js";
+import { coreTimers } from "../../schedule/timers.js";
 import { syncLogger } from "../../logging/logger.js";
 import { registerCoreSyncEntities } from "../entities.js";
 import { createResolvers, loadWireRows } from "../store.js";
@@ -60,6 +61,7 @@ function setSnapshot(userId: string, snapshot: Snapshot): void {
     if (oldestKey !== undefined) snapshots.delete(oldestKey);
   }
   snapshots.set(userId, snapshot);
+  ensureTimers();
 }
 
 interface ReconcileResult {
@@ -168,8 +170,7 @@ export async function reconcileUser(
 
 const listeners = new Map<string, Set<Response>>();
 let debounce: NodeJS.Timeout | null = null;
-let heartbeat: NodeJS.Timeout | null = null;
-let sweep: NodeJS.Timeout | null = null;
+let stopTimers: (() => void) | null = null;
 
 function scheduleReconcile(): void {
   if (listeners.size === 0) return;
@@ -244,27 +245,45 @@ export function addListener(userId: string, res: Response): () => void {
   ensureTimers();
   return () => {
     set!.delete(res);
-    if (set!.size === 0) listeners.delete(userId);
+    if (set!.size === 0 && listeners.get(userId) === set) {
+      listeners.delete(userId);
+    }
   };
 }
 
 function ensureTimers(): void {
-  if (!heartbeat) {
-    heartbeat = setInterval(() => {
+  if (stopTimers) return;
+  const heartbeat = coreTimers.every(
+    25_000,
+    () => {
       for (const set of listeners.values()) {
         for (const res of set) res.write(`: ping\n\n`);
       }
-    }, 25_000);
-    heartbeat.unref?.();
-  }
-  if (!sweep) {
-    // Background jobs write without a request; this catches them.
-    sweep = setInterval(() => {
+    },
+    { id: "sync_heartbeat" },
+  );
+  // Background jobs write without a request; this catches them.
+  const sweep = coreTimers.every(
+    60_000,
+    () => {
+      const now = Date.now();
+      for (const [userId, { at }] of snapshots) {
+        if (now - at >= SNAPSHOT_TTL_MS) snapshots.delete(userId);
+      }
       globalGeneration++;
-      void reconcileListeners(true);
-    }, 60_000);
-    sweep.unref?.();
-  }
+      return reconcileListeners(true);
+    },
+    { id: "sync_sweep" },
+  );
+  stopTimers = () => {
+    heartbeat();
+    sweep();
+  };
+}
+
+/** How many users' rows are held in memory. */
+export function heldSnapshots(): number {
+  return snapshots.size;
 }
 
 /** Test seam. */
@@ -276,8 +295,8 @@ export function resetFeed(): void {
   locks.clear();
   globalGeneration = 0;
   globalDirty = false;
-  for (const timer of [debounce, heartbeat, sweep]) {
-    if (timer) clearTimeout(timer);
-  }
-  debounce = heartbeat = sweep = null;
+  if (debounce) clearTimeout(debounce);
+  debounce = null;
+  stopTimers?.();
+  stopTimers = null;
 }

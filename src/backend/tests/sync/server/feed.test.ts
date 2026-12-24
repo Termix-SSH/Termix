@@ -61,6 +61,7 @@ const {
   notifyListeners,
   markChanged,
   markUserChanged,
+  heldSnapshots,
   resetFeed,
   MAX_SNAPSHOT_USERS,
 } = await import("../../../sync/server/feed.js");
@@ -161,6 +162,21 @@ describe("reconcileUser", () => {
     markChanged();
     const third = await reconcileUser("u2");
     expect(third.changed).toBe(true);
+  });
+
+  it("lets go of a user's rows after a minute without a listener", async () => {
+    vi.useFakeTimers();
+    try {
+      state.entities = [{ type: "host" }];
+      state.rows.set("host", loaded([["a", "h1"]]));
+      await reconcileUser("u1");
+      expect(heldSnapshots()).toBe(1);
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(heldSnapshots()).toBe(0);
+    } finally {
+      resetFeed();
+      vi.useRealTimers();
+    }
   });
 
   it("evicts the least recently used snapshot once the cache reaches MAX_SNAPSHOT_USERS", async () => {
