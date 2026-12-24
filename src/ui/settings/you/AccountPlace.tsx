@@ -58,6 +58,9 @@ const ENROLLMENT_SETTING: Record<string, string> = {
   sso: "account.linkedLogins",
 };
 
+/** The badge before the roles says these already. */
+const ACCOUNT_KINDS = ["rbac.roles.admin", "rbac.roles.user"];
+
 function Profile({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
   const editable = !isElectron();
@@ -134,9 +137,11 @@ function Profile({ info }: { info: UserInfo }) {
               ? t("settings.account.roleAdmin")
               : t("settings.account.roleUser")}
           </Badge>
-          {roles.map((role) => (
-            <Badge key={role}>{roleLabel(t, role)}</Badge>
-          ))}
+          {roles
+            .filter((role) => !ACCOUNT_KINDS.includes(role))
+            .map((role) => (
+              <Badge key={role}>{roleLabel(t, role)}</Badge>
+            ))}
           <span className="text-fg-dim">{method}</span>
         </div>
       </SettingRow>

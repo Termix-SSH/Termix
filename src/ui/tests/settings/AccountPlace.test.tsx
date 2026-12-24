@@ -2,11 +2,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import AccountPlace from "@/settings/you/AccountPlace";
 
-const { getUserInfo, getMyApiKeys, getApiKeys } = vi.hoisted(() => ({
-  getUserInfo: vi.fn(),
-  getMyApiKeys: vi.fn(),
-  getApiKeys: vi.fn(),
-}));
+const { getUserInfo, getMyApiKeys, getApiKeys, getUserRoles } = vi.hoisted(
+  () => ({
+    getUserInfo: vi.fn(),
+    getMyApiKeys: vi.fn(),
+    getApiKeys: vi.fn(),
+    getUserRoles: vi.fn(async () => ({ roles: [] as object[] })),
+  }),
+);
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -14,6 +17,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getUserInfo,
+  getUserRoles,
 }));
 vi.mock("@/api/user-management-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -66,3 +70,23 @@ it.each([false, true])(
     ).toBe("account.apiKeys");
   },
 );
+
+it("shows the kind of account once, then the other roles", async () => {
+  getUserInfo.mockResolvedValue({
+    userId: "u1",
+    username: "alice",
+    is_admin: false,
+  });
+  getMyApiKeys.mockResolvedValue({ apiKeys: [] });
+  getUserRoles.mockResolvedValue({
+    roles: [
+      { roleDisplayName: "rbac.roles.user" },
+      { roleDisplayName: "rbac.roles.auditor" },
+    ],
+  });
+  render(<AccountPlace />);
+
+  expect(await screen.findByText("rbac.roles.auditor")).toBeTruthy();
+  expect(screen.getByText("settings.account.roleUser")).toBeTruthy();
+  expect(screen.queryByText("rbac.roles.user")).toBeNull();
+});
