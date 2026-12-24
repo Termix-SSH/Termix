@@ -359,9 +359,9 @@ function SectionNotes() {
   );
 }
 
-// Only on SDK 2.10.0 types; older cores leave it unset, which means all.
+// Unset means everything is shown.
 function isAdvanced(props: HostEditorSectionProps): boolean {
-  return (props as { advanced?: boolean }).advanced !== false;
+  return props.advanced !== false;
 }
 
 // Core's host editor shows the connection and login cards on their own.

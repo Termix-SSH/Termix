@@ -53,7 +53,7 @@ export function TitleBar() {
       setPlatform(/mac/i.test(navigator.userAgent) ? "darwin" : "other");
     }
 
-    // Older builds without the visibility bridge always show the bar.
+    // Without the bridge, always show the bar.
     if (typeof api?.getTitleBarVisible === "function") {
       void api
         .getTitleBarVisible()

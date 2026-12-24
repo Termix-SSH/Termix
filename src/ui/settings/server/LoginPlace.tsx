@@ -23,7 +23,10 @@ import {
   updateSecondFactorAfterExternalLogin,
   updateSessionTimeout,
 } from "@/main-axios";
-import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import {
+  getExternalSignupApproval,
+  updateExternalSignupApproval,
+} from "@/api/user-lifecycle-api";
 import { PlaceFields } from "../PlaceFields";
 import { Advanced, Block, PlaceBody, ServerSwitch, SettingRow } from "../parts";
 
@@ -172,10 +175,6 @@ function MinLength() {
 /** Settings > Login: who can sign in and how. */
 export default function LoginPlace() {
   const { t } = useTranslation();
-  const approval = hasUserAdminApi(
-    "getExternalSignupApproval",
-    "updateExternalSignupApproval",
-  );
   return (
     <PlaceBody>
       <Block title={t("settings.place.login")}>
@@ -197,21 +196,15 @@ export default function LoginPlace() {
           }
           save={(on) => updateExternalAutoProvision(on)}
         />
-        {approval && (
-          <ServerSwitch
-            id="login.approveNew"
-            label={t("admin.signupApproval")}
-            hint={t("admin.signupApprovalDesc")}
-            load={() =>
-              requireUserAdminApi()
-                .getExternalSignupApproval()
-                .then((answer) => answer.enabled)
-            }
-            save={(on) =>
-              requireUserAdminApi().updateExternalSignupApproval(on)
-            }
-          />
-        )}
+        <ServerSwitch
+          id="login.approveNew"
+          label={t("admin.signupApproval")}
+          hint={t("admin.signupApprovalDesc")}
+          load={() =>
+            getExternalSignupApproval().then((answer) => answer.enabled)
+          }
+          save={(on) => updateExternalSignupApproval(on)}
+        />
         <Advanced>
           <MinLength />
           <ServerSwitch

@@ -68,10 +68,7 @@ import {
   loadTerminalClientSettings,
   resetTerminalClientSettings,
 } from "./terminal-settings";
-import {
-  moveClipboardPreferences,
-  moveLocalTerminalPreferences,
-} from "./settings/local-preferences-migration";
+import { moveClipboardPreferences } from "./settings/local-preferences-migration";
 
 import {
   TerminalTabWithRegistry,
@@ -443,7 +440,6 @@ export function activate(app: TermixApp): void {
 
   app.onSettingsChanged(() => invalidateTerminalClientSettings());
   if (!app.guest) {
-    void moveLocalTerminalPreferences(app);
     void moveClipboardPreferences(app);
     // The clipboard settings are read on each click, with no hook to wait in.
     void loadTerminalClientSettings(app.api).catch(() => {});

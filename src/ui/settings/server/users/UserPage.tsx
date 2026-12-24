@@ -24,7 +24,6 @@ import {
   type Role,
 } from "@/main-axios";
 import type { Host } from "@/types/ui-types";
-import { hasUserAdminApi } from "../../user-admin-api";
 import { Block, Muted, PlaceBody } from "../../parts";
 import { LoginHistory } from "../LoginHistory";
 import { AccessReview } from "./AccessReview";
@@ -240,9 +239,7 @@ export function UserPage({
           })),
         ]
       : []),
-    ...(hasUserAdminApi("getAccessReview")
-      ? [{ id: "access", label: t("admin.manageTabAccess") }]
-      : []),
+    { id: "access", label: t("admin.manageTabAccess") },
     ...(canManageSessions
       ? [{ id: "sessions", label: t("admin.manageTabSessions") }]
       : []),

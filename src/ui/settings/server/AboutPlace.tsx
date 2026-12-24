@@ -9,11 +9,7 @@ import { Switch } from "@/components/switch";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportCoreIssueUrl } from "@/lib/issue-url";
 import { getLogLevel, updateLogLevel } from "@/api/settings-api";
-import {
-  canMakeReport,
-  openBugReport,
-  openDiagnosticsPage,
-} from "@/shell/report-bug";
+import { openBugReport } from "@/shell/report-bug";
 import { savePrefs, useSettings } from "../context";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 
@@ -103,7 +99,6 @@ export default function AboutPlace() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(event) => {
-                if (!canMakeReport()) return;
                 event.preventDefault();
                 openBugReport();
               }}
@@ -112,13 +107,13 @@ export default function AboutPlace() {
             </a>
           </Button>
         </SettingRow>
-        {isAdmin && canMakeReport() && (
+        {isAdmin && (
           <SettingRow
             id="about.diagnostics"
             label={t("settings.diagnostics")}
             hint={t("settings.about.diagnosticsHint")}
           >
-            <Button onClick={openDiagnosticsPage}>
+            <Button onClick={openBugReport}>
               {t("settings.about.openDiagnostics")}
             </Button>
           </SettingRow>

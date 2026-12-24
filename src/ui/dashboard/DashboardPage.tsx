@@ -35,7 +35,6 @@ import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { ChevronDownIcon, KebabHorizontalIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
-import { useStatusChecksOff } from "@/hosts/status-checks-off";
 import {
   useHomepageWidgets,
   widgetSize,
@@ -323,9 +322,9 @@ export function DashboardPage({
   }, [shown, prefsLoaded, syncHomepage]);
 
   const data = useDashboardData(isVisible);
-  const { initialLoadComplete } = useServerStatusMeta();
+  const { initialLoadComplete, statusChecksOff: checksOff } =
+    useServerStatusMeta();
   const statusLoading = !initialLoadComplete;
-  const checksOff = useStatusChecksOff();
   function hostSortFor(card: GridCard): SortKey {
     try {
       const sort = card.config?.sort ?? localStorage.getItem(SORT_KEY);

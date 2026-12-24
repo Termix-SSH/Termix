@@ -27,7 +27,6 @@ import { useConfirm } from "@/components/surface/surface-scope";
 import { PanelToolbar as Toolbar } from "@/components/panel-layout";
 import {
   MacroTimeoutError,
-  mergeLocalMacros,
   sanitizeTerminalMacros,
   runTerminalMacro,
   type TerminalMacro,
@@ -69,7 +68,6 @@ export function MacrosPanel({
   const [pendingRun, setPendingRun] = useState<TerminalMacro | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const confirmedRef = useRef<Set<string>>(new Set());
-  const movedLocalRef = useRef(false);
   // The panel runs in its own frame, so it also lists the tabs' sessions.
   const sessions = useSyncExternalStore(
     subscribeInputSessions,
@@ -83,17 +81,6 @@ export function MacrosPanel({
   const { save: saveSettings } = settings;
 
   useEffect(() => () => abortRef.current?.abort(), []);
-
-  // Macros a browser kept before 2.9.0 move into the setting once.
-  useEffect(() => {
-    if (!settings.loaded || movedLocalRef.current) return;
-    movedLocalRef.current = true;
-    const merged = mergeLocalMacros(macros);
-    if (!merged) return;
-    saveSettings({ macros: merged.macros })
-      .then(merged.clear)
-      .catch(() => toast.error(t("macros.saveFailed")));
-  }, [settings.loaded, macros, saveSettings, t]);
 
   const target = useMemo(
     () =>

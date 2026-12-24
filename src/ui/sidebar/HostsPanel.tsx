@@ -67,7 +67,6 @@ import { withLiveStatus } from "./live-host-status";
 import { useHostSidebarPreferences } from "./tree/hooks/useHostSidebarPreferences";
 import { useArrangeLock } from "./use-arrange-lock";
 import { useHostPolicy } from "../hosts/use-host-policy";
-import { stripedRows } from "./striped-rows";
 import { slotMenuItems } from "./slot-menu-items";
 import { pluginIcon } from "../shell/plugin-icon";
 
@@ -972,7 +971,7 @@ export function HostsPanel({
             openOnDoubleClick={sidebarPrefs.display.openOnDoubleClick}
             showFolderPaths={sidebarPrefs.display.showFolderPaths}
             rowFields={sidebarPrefs.display}
-            striped={stripedRows(sidebarPrefs.display)}
+            striped={sidebarPrefs.display.stripedRows}
             hostClickBehavior={sidebarPrefs.display.hostClickBehavior}
           />
         </div>

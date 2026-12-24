@@ -298,9 +298,10 @@ function onDisconnected(s: TerminalSession, msg: Msg): void {
 
 function onPasswordRequired(s: TerminalSession, msg: Msg): void {
   const prompt: string = msg.prompt || "";
-  // The backend says whether this is a confirm only push. Older servers
-  // don't, so fall back to the prompt text. A menu such as
-  // "Choose [1] Push, or [2] TOTP:" needs a text field instead.
+  // The backend says whether this is a confirm only push. A desktop app can be
+  // linked to a server from before 27.1, which may not, so fall back to the
+  // prompt text. A menu such as "Choose [1] Push, or [2] TOTP:" needs a text
+  // field instead.
   const isPush =
     typeof msg.isPush === "boolean" ? msg.isPush : PUSH_PROMPT.test(prompt);
   const mode: MfaMode = isPush

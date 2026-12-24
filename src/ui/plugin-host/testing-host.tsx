@@ -233,7 +233,7 @@ export async function renderPlugin(
     author: { name: "test" },
     license: "MIT",
     category: "Productivity",
-    engine: { termix: ">=2.9.0", api: "1" },
+    engine: { termix: ">=27.1.0", api: "2" },
     capabilities: [],
     ...options.manifest,
   } as PluginManifest;

@@ -21,8 +21,7 @@ interface GuacamoleDisplaySize {
 
 /**
  * RDP renders at native pixels on HiDPI screens unless the host pins the
- * size or DPI. A pinned value is sent as entered, since older servers ignore
- * the DPI and would show a native-pixel desktop at half size.
+ * size or DPI. A pinned value is sent as entered.
  */
 export function getGuacamoleDisplaySize(
   cssWidth: number,

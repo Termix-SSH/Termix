@@ -304,7 +304,7 @@ function manifestFor(summary: PluginSummary): PluginManifest {
     author: { name: "" },
     license: "",
     category: "",
-    engine: { termix: "", api: "1" },
+    engine: { termix: "", api: "2" },
     capabilities: summary.capabilities ?? [],
     dependencies: summary.dependencies,
     optionalDependencies: summary.optionalDependencies,

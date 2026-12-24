@@ -95,8 +95,7 @@ export function maybeOfferPasswordFill(
   const hc = s.props.hostConfig;
   const hasStoredPassword =
     hc.sudoPassword || hc.password || hc.hasSudoPassword || hc.hasPassword;
-  // Cores before 26.11.1 leave the has* flags off plugin hosts, so look
-  // the password up instead of assuming there is none.
+  // Without the flags, look the password up instead of assuming none.
   const flagsMissing =
     hc.hasPassword === undefined && hc.hasSudoPassword === undefined && !!hc.id;
   if ((!hasStoredPassword && !flagsMissing) || s.passwordPromptShown) return;

@@ -35,8 +35,6 @@ export const DASHBOARD_CARDS: DashboardCardConfig[] = [
 
 /** Shows a saved accent color over the theme (Settings, Look). */
 export function applyAccentColor(colorValue: string | null) {
-  // Builds before 27.1 put it on the page as their own variable.
-  document.documentElement.style.removeProperty("--accent-brand");
   setAccent(colorValue);
 }
 

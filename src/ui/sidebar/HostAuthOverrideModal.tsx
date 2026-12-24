@@ -44,7 +44,7 @@ export function HostAuthOverrideModal({
   const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const overrideState = host.authOverrides?.[protocol];
-  // Set when the login comes from the folder (Termix 26.10.6 and later).
+  // Set when the login comes from the folder.
   const inheritedFolder = (overrideState as { folder?: string } | undefined)
     ?.folder;
   const ownerAuthShared =

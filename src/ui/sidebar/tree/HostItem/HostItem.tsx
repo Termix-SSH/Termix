@@ -40,7 +40,7 @@ import {
   useStatusColorScheme,
   getStatusClasses,
 } from "@/hooks/use-status-color-scheme";
-import { useHostStatus } from "@/lib/ServerStatusContext";
+import { useHostStatus, useServerStatusMeta } from "@/lib/ServerStatusContext";
 import {
   Tooltip,
   TooltipContent,
@@ -93,7 +93,6 @@ import {
 } from "@/hosts/editor/host-permissions";
 import { HostAuthOverrideModal } from "@/sidebar/HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
-import { useStatusChecksOff } from "@/hosts/status-checks-off";
 import { pluginIcon } from "@/shell/plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
 import { HostRowMenu, RowEntryItems } from "./HostRowMenu";
@@ -259,7 +258,7 @@ export function HostItem({
   const pluginMenuItems = hostMenuItemsFor(useHostContextMenuItems(), host);
   const splitTargets = useSplitTargets();
   const statusScheme = useStatusColorScheme();
-  const checksOff = useStatusChecksOff();
+  const checksOff = useServerStatusMeta().statusChecksOff;
   const statusCheckOn = statusCheckEnabled(host) && !checksOff;
   // Per-host subscription, so a poll only re-renders rows that flipped.
   const availability =

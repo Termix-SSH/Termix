@@ -29,7 +29,7 @@ import {
 import { isElectron } from "@/lib/electron";
 import { roleLabel } from "@/lib/role-label";
 import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
-import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import { updateMyProfile } from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
 import { CopiedPasswords } from "./CopiedPasswords";
 import { YourData } from "./YourData";
@@ -61,7 +61,7 @@ const ENROLLMENT_SETTING: Record<string, string> = {
 
 function Profile({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
-  const editable = hasUserAdminApi("updateMyProfile") && !isElectron();
+  const editable = !isElectron();
   const [displayName, setDisplayName] = React.useState(info.display_name ?? "");
   const [email, setEmail] = React.useState(info.email ?? "");
   const [savedEmail, setSavedEmail] = React.useState(
@@ -93,7 +93,7 @@ function Profile({ info }: { info: UserInfo }) {
   const save = async () => {
     setSaving(true);
     try {
-      await requireUserAdminApi().updateMyProfile({
+      await updateMyProfile({
         displayName: displayName.trim() || null,
         email: email.trim() || null,
         ...(needsPassword ? { currentPassword: password } : {}),

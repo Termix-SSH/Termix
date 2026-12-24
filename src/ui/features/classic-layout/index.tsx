@@ -13,7 +13,6 @@ import { DashboardComponent, HostTreeComponent } from "./components";
 import { RetiredManageTab } from "@/shell/RetiredManageTab";
 import { DashboardTabType } from "@/dashboard/DashboardView";
 import { lazyPart } from "@/lib/lazy-part";
-import { setReportOpener } from "@/shell/report-bug";
 import { carryOverLayoutStorage } from "@/sidebar/retired-layout-storage";
 
 // Pages other than the dashboard load when first opened, or a few seconds
@@ -53,12 +52,11 @@ const SettingsTabType = lazyPart(() =>
  */
 export function activate(app: TermixApp): void {
   carryOverLayoutStorage();
-  setReportOpener(app);
-  // Plugin buttons fill the tab bar's height ("bar" is new in Termix 26.11.2).
+  // Plugin buttons fill the tab bar's height.
   app.declareActionSlot({
     id: "tabbar.actions",
     accepts: ["component"],
-    fit: "bar" as "inline",
+    fit: "bar",
   });
   // Plain values per host row; components only from plugins not moved yet.
   app.declareActionSlot({

@@ -9,10 +9,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   },
 }));
 
-import {
-  moveClipboardPreferences,
-  moveLocalTerminalPreferences,
-} from "../../../../features/ssh-terminal/settings/local-preferences-migration";
+import { moveClipboardPreferences } from "../../../../features/ssh-terminal/settings/local-preferences-migration";
 import { resetTerminalClientSettings } from "../../../../features/ssh-terminal/terminal-settings";
 
 function api(user: Record<string, unknown>) {
@@ -23,7 +20,6 @@ function api(user: Record<string, unknown>) {
 }
 
 beforeEach(() => {
-  localStorage.clear();
   for (const key of Object.keys(preferences)) delete preferences[key];
   resetTerminalClientSettings();
 });
@@ -75,45 +71,5 @@ describe("moveClipboardPreferences", () => {
     client.put.mockRejectedValueOnce(new Error("offline"));
     await moveClipboardPreferences({ api: client as never });
     expect(preferences.terminalClipboardMoved).toBeUndefined();
-  });
-});
-
-describe("moveLocalTerminalPreferences", () => {
-  it("does nothing when the browser kept nothing", async () => {
-    const client = api({});
-    await moveLocalTerminalPreferences({ api: client as never });
-    expect(client.get).not.toHaveBeenCalled();
-  });
-
-  it("moves the browser's values into settings still at their default, once", async () => {
-    localStorage.setItem("commandAutocomplete", "true");
-    const client = api({ commandAutocomplete: false });
-
-    await moveLocalTerminalPreferences({ api: client as never });
-
-    expect(client.put).toHaveBeenCalledWith("/user-settings", {
-      commandAutocomplete: true,
-    });
-    expect(localStorage.getItem("commandAutocomplete")).toBeNull();
-  });
-
-  it("keeps a value the user already changed on the server", async () => {
-    localStorage.setItem("commandAutocomplete", "false");
-    const client = api({ commandAutocomplete: true });
-    await moveLocalTerminalPreferences({ api: client as never });
-    expect(client.put).not.toHaveBeenCalled();
-    expect(localStorage.getItem("commandAutocomplete")).toBeNull();
-  });
-
-  it("keeps the browser values for next time when the server is unreachable", async () => {
-    localStorage.setItem("commandAutocomplete", "true");
-    const client = {
-      get: vi.fn(async () => {
-        throw new Error("offline");
-      }),
-      put: vi.fn(),
-    };
-    await moveLocalTerminalPreferences({ api: client as never });
-    expect(localStorage.getItem("commandAutocomplete")).toBe("true");
   });
 });

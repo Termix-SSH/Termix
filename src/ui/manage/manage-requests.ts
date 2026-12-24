@@ -33,8 +33,8 @@ export function takePendingManageRequest(): ManageRequest | null {
 }
 
 /**
- * The window events older callers fire (the dashboard, folder menus, the
- * palette), turned into a request. Null for anything else.
+ * The window events the dashboard, folder menus and the palette fire,
+ * turned into a request. Null for anything else.
  */
 export function requestFromLegacyEvent(
   name: string,

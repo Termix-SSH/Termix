@@ -13,7 +13,7 @@ import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { adminCreateUser, deleteUser, getUserList } from "@/main-axios";
-import { hasUserAdminApi, type UserStatusFilter } from "../../user-admin-api";
+import { type UserStatusFilter } from "@/api/user-lifecycle-api";
 import { Muted, SettingRow } from "../../parts";
 import { Pager, toAdminUser, type AdminUser } from "./shared";
 import { apiErrorMessage } from "@/lib/error-message";
@@ -111,8 +111,6 @@ export function UserList({
   const [creating, setCreating] = React.useState(false);
   const [tick, setTick] = React.useState(0);
   const request = React.useRef(0);
-  // Cores before 26.11.2 can't filter users by state.
-  const canFilter = hasUserAdminApi("disableUser");
 
   React.useEffect(() => setPage(0), [search, status]);
 
@@ -177,19 +175,17 @@ export function UserList({
             placeholder={t("admin.searchUsers")}
           />
         </div>
-        {canFilter && (
-          <ToolbarSelect
-            label={t("admin.userStatusFilter")}
-            value={status}
-            onChange={setStatus}
-            options={[
-              { value: ALL, label: t("admin.userStatusAll") },
-              { value: "active", label: t("admin.userStatusActive") },
-              { value: "disabled", label: t("admin.userStatusDisabled") },
-              { value: "pending", label: t("admin.userStatusPending") },
-            ]}
-          />
-        )}
+        <ToolbarSelect
+          label={t("admin.userStatusFilter")}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: ALL, label: t("admin.userStatusAll") },
+            { value: "active", label: t("admin.userStatusActive") },
+            { value: "disabled", label: t("admin.userStatusDisabled") },
+            { value: "pending", label: t("admin.userStatusPending") },
+          ]}
+        />
         <IconButton label={t("common.refresh")} onClick={reload}>
           <SyncIcon />
         </IconButton>
