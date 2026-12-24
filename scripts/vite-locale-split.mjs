@@ -36,6 +36,7 @@ const PARTS = [
   "knownHosts",
   "loginChange",
   "networkScanForm",
+  "offlinePage",
   "plugins.capabilities",
   "plugins.manager",
   "serverBackup",

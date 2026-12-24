@@ -53,6 +53,15 @@ export function useServiceWorker(): ServiceWorkerState {
       window.location.reload();
     };
 
+    let stopWords: (() => void) | null = null;
+    let done = false;
+    // What the worker draws while the app is not running.
+    void import("@/lib/sw-words")
+      .then((words) => {
+        if (!done) stopWords = words.keepWorkerWords();
+      })
+      .catch(() => {});
+
     const registerSW = async () => {
       try {
         const registration = await navigator.serviceWorker.register(
@@ -82,6 +91,8 @@ export function useServiceWorker(): ServiceWorkerState {
     }
 
     return () => {
+      done = true;
+      stopWords?.();
       window.removeEventListener("load", registerSW);
       navigator.serviceWorker.removeEventListener(
         "controllerchange",

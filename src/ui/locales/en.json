@@ -2655,7 +2655,26 @@
       "lockBiometrics": "Unlock with Touch ID or Windows Hello",
       "pickInSystem": "Now pick Termix for these links in your system's default apps",
       "openLinks": "Open links with Termix",
-      "openLinksHint": "Links that start with ssh://, rdp:// or vnc:// in web pages and other apps. Termix always asks before it connects. For .rdp files, use Open with in your file manager."
+      "openLinksHint": "Links that start with ssh://, rdp:// or vnc:// in web pages and other apps. Termix always asks before it connects. For .rdp files, use Open with in your file manager.",
+      "keepScreenOn": "Keep the screen on",
+      "keepScreenOnHint": "While a session is open on this device",
+      "keepScreenOnUnsupported": "This browser can't keep the screen on",
+      "keepScreenOnInsecure": "Needs Termix to be opened over HTTPS",
+      "browserAlerts": "Alerts on this device",
+      "browserAlertsHint": "Push notifications, even with Termix closed. Signing out turns them off",
+      "browserAlertsInsecure": "Needs Termix to be opened over HTTPS",
+      "browserAlertsIos": "On iPhone and iPad, add Termix to the Home Screen first and open it from there",
+      "browserAlertsUnsupported": "This browser has no push notifications",
+      "browserAlertsBlocked": "Notifications are blocked for this site. Allow them in the browser's settings",
+      "browserAlertsUnavailable": "Reload the page, then try again",
+      "browserAlertsFailed": "Could not turn on alerts",
+      "browserAlertsLevel": "Which alerts",
+      "levelInfo": "Everything",
+      "levelWarning": "Warnings and critical",
+      "levelCritical": "Critical only",
+      "browserAlertsHide": "Hide details",
+      "browserAlertsHideHint": "The notification only says there is a new alert",
+      "browserAlertsTest": "Send a test"
     },
     "layout": {
       "confirmTabClose": "Confirm tab close",
@@ -7621,7 +7640,8 @@
             "label": "Always show buttons",
             "description": "Keep the buttons under each alert, channel and rule visible. Turn off to show them only on hover."
           }
-        }
+        },
+        "browserHint": "Turn this on or off on that device, in Settings > This device"
       },
       "sections": {
         "channels": "Channels",
@@ -7688,7 +7708,8 @@
           "gotify": "Gotify",
           "pushover": "Pushover",
           "matrix": "Matrix",
-          "email": "Email"
+          "email": "Email",
+          "webpush": "Browser"
         },
         "emailUnavailable": "Email needs an SMTP server, which an admin sets up in the Alerts settings.",
         "webhookUrl": "URL",
@@ -12758,5 +12779,15 @@
       "InvalidEscapeCharacter": "Invalid escape in a string",
       "InvalidCharacter": "Invalid character in a string"
     }
+  },
+  "offlinePage": {
+    "downTitle": "Can't reach the server",
+    "downText": "This device is online, but the Termix server is not answering.",
+    "offlineTitle": "You're offline",
+    "offlineText": "Check this device's network connection.",
+    "waiting": "Trying again by itself.",
+    "retry": "Retry",
+    "direct": "Open without this page",
+    "newAlert": "You have a new alert"
   }
 }
