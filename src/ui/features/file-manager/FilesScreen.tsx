@@ -391,6 +391,9 @@ function FileManagerContent(props: FileManagerProps) {
             connectRetry.retryNow();
           }}
           onEditHost={props.onEditHost}
+          onOpenTerminal={
+            props.onOpenTerminalTab && (() => props.onOpenTerminalTab?.(""))
+          }
           hostId={hostKeyChanged ? undefined : currentHost.id}
         />
       </div>
@@ -992,6 +995,9 @@ function FileManagerContent(props: FileManagerProps) {
             );
           }}
           onEditHost={props.onEditHost}
+          onOpenTerminal={
+            props.onOpenTerminalTab && (() => props.onOpenTerminalTab?.(""))
+          }
           hostId={currentHost.id}
         />
       )}

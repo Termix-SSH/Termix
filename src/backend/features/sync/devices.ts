@@ -70,7 +70,6 @@ export function createDeviceStore(
           name: device.name,
         });
       }
-      await ctx.db.persist();
     },
   };
 }

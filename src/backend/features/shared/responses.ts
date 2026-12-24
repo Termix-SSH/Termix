@@ -41,9 +41,6 @@ export function logAndFail(
   label: string,
   error: unknown,
 ): void {
-  ctx.log.error(
-    label,
-    error instanceof Error ? error : new Error(String(error)),
-  );
+  ctx.log.error(label, error);
   res.status(500).json({ error: label });
 }

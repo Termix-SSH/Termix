@@ -13,6 +13,7 @@ const LINK_GO_TTL_MS = 2 * 60 * 1000;
 import { samlMetadata } from "./saml.js";
 
 import { logAndFail } from "../shared/responses.js";
+import { createPendingStore } from "./pending-store.js";
 import { registerProviderRoutes } from "./provider-routes.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
@@ -33,6 +34,7 @@ export function registerSsoRoutes(
   login: SsoLogin,
 ): void {
   // Replayed logout tokens are answered but not acted on twice.
+  const linkStarts = createPendingStore(ctx, LINK_GO_PREFIX, LINK_GO_TTL_MS);
   const seenLogoutJti = new ExpiringMap<true>(LOGOUT_JTI_TTL_MS);
 
   /**
@@ -274,12 +276,15 @@ export function registerSsoRoutes(
         return res.status(400).json({ error: "Provider is required" });
       }
       const token = crypto.randomBytes(24).toString("base64url");
-      await ctx.kv.set(`${LINK_GO_PREFIX}${token}`, {
+      await linkStarts.add(token, {
         userId,
         provider,
         createdAt: Date.now(),
       });
-      const base = getRequestBaseUrlWithForceHTTPS(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(
+        /(?<!\/)\/+$/,
+        "",
+      );
       res.json({ redirectUrl: `${base}/plugin-api/sso/links/go/${token}` });
     } catch (error) {
       if (error instanceof LoginMethodError) {
@@ -334,7 +339,10 @@ export function registerSsoRoutes(
       if (!(await selfLinkAllowed())) {
         return res.status(403).json({ error: "Linking is turned off" });
       }
-      const base = getRequestBaseUrlWithForceHTTPS(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(
+        /(?<!\/)\/+$/,
+        "",
+      );
       const { redirectUrl } = await login.start(req as never, entry.provider, {
         linkUserId: userId,
         returnTo: `${base}/`,

@@ -9,6 +9,7 @@ import { activeNotifyHub } from "../plugins/notify-hub.js";
 import { resolveAudience } from "../plugins/ctx-notify.js";
 import { systemLogger } from "../logging/logger.js";
 import { personTime, type PersonTime } from "./person-time.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Shown as the sender of core's alerts. */
 export const CORE_ALERT_SOURCE = "termix";
@@ -47,7 +48,7 @@ export async function sendCoreAlert(alert: CoreAlert): Promise<number> {
     systemLogger.warn("Could not send an alert", {
       operation: "core_alert",
       category: alert.category,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return 0;
   }

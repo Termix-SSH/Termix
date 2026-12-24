@@ -18,7 +18,6 @@ import { SearchBox } from "@/components/search-box";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Table, type TableColumn } from "@/components/table";
 import { Textarea } from "@/components/textarea";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
@@ -31,6 +30,7 @@ import { GitStackFields, type GitForm } from "./GitStackFields";
 import { EMPTY_GIT_FORM } from "@/features/docker/stacks/git-form";
 import { nameFromUrl } from "./git-credentials";
 import { COMPOSE_TEMPLATE, STACK_NAME_RE } from "./stack-utils";
+import { useDockerPolling } from "../use-docker-polling";
 
 type StackFilter = "all" | "running" | "stopped" | "issues" | "idle";
 
@@ -100,7 +100,7 @@ export function StacksView({
     }
   }, [docker, sessionId, t]);
 
-  useAdaptivePolling(
+  useDockerPolling(
     refresh,
     { minIntervalMs: 5000, maxIntervalMs: 30000, stablePollsPerStep: 3 },
     !selected,

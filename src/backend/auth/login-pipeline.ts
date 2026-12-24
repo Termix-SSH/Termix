@@ -67,8 +67,6 @@ const PENDING_TTL_MS = 10 * 60 * 1000;
 const PENDING_LOGIN_COOKIE = "termix_pending_login";
 
 const pendingLogins = new ExpiringMap<PendingLogin>(PENDING_TTL_MS);
-// Tokens that already finished a login, kept until they expire on their own.
-const usedPending = new ExpiringMap<true>(PENDING_TTL_MS);
 
 function pendingKey(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -77,7 +75,6 @@ function pendingKey(token: string): string {
 /** Test helper. */
 export function resetPendingLoginsForTests(): void {
   pendingLogins.clear();
-  usedPending.clear();
 }
 
 interface SecondFactorState {
@@ -241,12 +238,9 @@ async function assertAdminAddress(req: Request, userId: string): Promise<void> {
   );
 }
 
-async function resolveUser(
-  identity: VerifiedIdentity,
-  deviceType: DeviceType,
-): Promise<UserRecord> {
+async function resolveUser(identity: VerifiedIdentity): Promise<UserRecord> {
   if (identity.kind === "external") {
-    return findOrProvisionExternalUser(identity, deviceType);
+    return findOrProvisionExternalUser(identity);
   }
   const user = await createCurrentUserRepository().findById(identity.userId);
   if (!user)
@@ -261,13 +255,12 @@ async function resolveUser(
 async function unlockUser(
   user: UserRecord,
   identity: VerifiedIdentity,
-  deviceType: DeviceType,
 ): Promise<void> {
   const authManager = AuthManager.getInstance();
 
   if (identity.kind === "external" || user.isExternal) {
     try {
-      await authManager.authenticateExternalUser(user.id, deviceType);
+      await authManager.authenticateExternalUser(user.id);
     } catch (error) {
       authLogger.error("Failed to set up external user encryption", error, {
         operation: "external_user_encryption_setup_failed",
@@ -278,8 +271,8 @@ async function unlockUser(
   }
 
   const ok = identity.password
-    ? await authManager.authenticateUser(user.id, identity.password, deviceType)
-    : await authManager.unlockWithSystemKey(user.id, deviceType);
+    ? await authManager.authenticateUser(user.id, identity.password)
+    : await authManager.unlockWithSystemKey(user.id);
   if (!ok) {
     throw new LoginMethodError(
       identity.password
@@ -327,7 +320,7 @@ export async function runLogin(
   context: LoginContext,
 ): Promise<LoginResult> {
   const deviceType = parseUserAgent(req).type;
-  const user = await resolveUser(identity, deviceType);
+  const user = await resolveUser(identity);
   try {
     return await loginUser(req, user, deviceType, identity, context);
   } catch (error) {
@@ -353,7 +346,7 @@ async function loginUser(
   assertMethodAllowedFor(user, identity, context.methodId);
   await assertAdminAddress(req, user.id);
 
-  await unlockUser(user, identity, deviceType);
+  await unlockUser(user, identity);
   if ("password" in identity && identity.password) {
     // A 2.8 key still wrapped by the password only opens here, so this is the
     // first chance to move that user's TOTP secret and channel configs.
@@ -534,18 +527,14 @@ export async function readPendingLogin(
   if (!token) return null;
   const decoded = await AuthManager.getInstance().verifyJWTToken(token);
   if (!decoded || !decoded.pendingTOTP) return null;
-  const key = pendingKey(token);
-  if (usedPending.get(key)) return null;
-  const pending = pendingLogins.get(key);
+  const pending = pendingLogins.get(pendingKey(token));
   if (!pending || pending.userId !== decoded.userId) return null;
   return { userId: decoded.userId, token, pending };
 }
 
+/** False when another request finished this login first. */
 function consumePendingLogin(token: string): boolean {
-  const key = pendingKey(token);
-  const existed = pendingLogins.delete(key);
-  usedPending.set(key, true);
-  return existed;
+  return pendingLogins.delete(pendingKey(token));
 }
 
 /**

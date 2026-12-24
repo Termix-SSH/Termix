@@ -226,11 +226,25 @@ describe("CredentialsPage sub pages", () => {
     ),
   };
 
-  it("opens a page from its button and goes back", async () => {
+  it("opens a page from the More menu and goes back", async () => {
     m.pages = [page];
     render(<CredentialsPage />);
+    fireEvent.pointerDown(
+      await screen.findByRole("button", { name: "credentials.more" }),
+      {
+        button: 0,
+        ctrlKey: false,
+      },
+    );
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual([
+      "credentials.knownHosts",
+      "Certificate profiles",
+      "hostsPage.trash",
+    ]);
     fireEvent.click(
-      await screen.findByRole("button", { name: "Certificate profiles" }),
+      screen.getByRole("menuitem", { name: "Certificate profiles" }),
     );
     fireEvent.click(screen.getByText("profiles page"));
     expect(screen.queryByText("profiles page")).toBeNull();

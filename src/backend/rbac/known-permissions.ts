@@ -3,7 +3,7 @@ import {
   createCurrentRoleRepository,
 } from "../database/repositories/factory.js";
 import {
-  loadKnownPermissions,
+  rememberPermissions,
   rememberPermissionGroup,
   isValidPermission,
 } from "./permission-catalog.js";
@@ -30,7 +30,7 @@ export async function primeKnownPermissions(): Promise<void> {
     const stored = await rbacRepository.listKnown();
     for (const row of stored) {
       if (isConcretePermission(row.permission)) {
-        loadKnownPermissions([row.permission]);
+        rememberPermissions([row.permission]);
       } else {
         // A stored "<group>.*" row records a group nothing concrete named.
         rememberPermissionGroup(row.permission.slice(0, -2));
@@ -64,7 +64,7 @@ export async function primeKnownPermissions(): Promise<void> {
 
     if (fromRoles.size === 0) return;
 
-    loadKnownPermissions(
+    rememberPermissions(
       [...fromRoles].filter((permission) => isConcretePermission(permission)),
     );
     await rbacRepository.recordKnown(

@@ -59,9 +59,6 @@ vi.mock("../../logging/logger.js", () => {
     systemLogger: log,
   };
 });
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
 vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
@@ -160,11 +157,7 @@ describe("password login through the pipeline", () => {
     addUser({ isAdmin: true });
     const res = await passwordLogin({ username: "alice", password: PASSWORD });
 
-    expect(h.manager.authenticateUser).toHaveBeenCalledWith(
-      "u1",
-      PASSWORD,
-      "web",
-    );
+    expect(h.manager.authenticateUser).toHaveBeenCalledWith("u1", PASSWORD);
     expect(h.manager.generateJWTToken).toHaveBeenCalledWith(
       "u1",
       expect.objectContaining({

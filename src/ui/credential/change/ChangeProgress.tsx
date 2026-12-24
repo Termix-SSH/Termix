@@ -20,6 +20,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppJobs } from "@/jobs";
 import { credentialsChanged } from "@/lib/change-events";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { FreshCheckRow } from "./FreshCheckRow";
 import { errorText, reasonText, STATE_TONE } from "./login-change-text";
 import { useFreshCheck } from "./use-fresh-check";
@@ -74,9 +75,9 @@ export function ChangeProgress({
   }, [load, beat]);
   useEffect(() => {
     if (!watched) return;
-    const timer = window.setInterval(() => void load(), LOOK_EVERY_MS);
+    const stop = runVisibleInterval(() => void load(), LOOK_EVERY_MS);
     return () => {
-      window.clearInterval(timer);
+      stop();
       // It settled, so the saved credentials are other ones now.
       credentialsChanged.notify();
     };

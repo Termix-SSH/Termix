@@ -21,19 +21,18 @@ import {
 } from "./transfer-state.js";
 import { initializeTransferProfiles } from "./transfer-tuning.js";
 import {
-  type TransferReconnectMeta,
   detectTransferPlatform,
   ensureDestDirectory,
   checkTarAvailable,
+  closeTransferSides,
+  openTransferSides,
+  type TransferReconnectContext,
 } from "./transfer-sessions.js";
 import {
   transferProfileKey,
   tryAdaptiveDirectTransfer,
 } from "./transfer-direct.js";
-import {
-  DEFAULT_PARALLEL_SEGMENT_COUNT,
-  clampParallelSegmentCount,
-} from "./transfer-segment-copy.js";
+import { clampParallelSegmentCount } from "./transfer-segment-copy.js";
 import { promisifySftpStat } from "./sftp-promisify.js";
 import { elapsedMs } from "./transfer-stats.js";
 import {
@@ -48,13 +47,8 @@ import {
   TransferStalledError,
 } from "./transfer-errors.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-import {
-  tryFinalizeStreamTransferIfDestComplete,
-  checkHungTransfers,
-} from "./transfer-hung.js";
-import { verifyTransferredFile } from "./transfer-verify.js";
 import { deletePathSftp } from "./transfer-sftp-dir.js";
-import { runDetached } from "./detached.js";
+import { runWithoutActor } from "../../plugins/actor.js";
 import { randomUUID } from "crypto";
 import { startTransferJob } from "./transfer-jobs.js";
 import { requestTransferCancel } from "./transfer-cancel.js";
@@ -69,7 +63,6 @@ interface TransferMethodPreview {
   destHasTar: boolean;
   summary: TransferScanSummary;
 }
-const SMALL_FILE_SYNC_THRESHOLD = 10 * 1024 * 1024;
 
 async function runTransfer(
   deps: HostTransferDeps,
@@ -78,58 +71,35 @@ async function runTransfer(
 ): Promise<void> {
   await initializeTransferProfiles();
   const {
-    sourceSessionId: browseSourceSessionId,
+    sourceSessionId,
     sourcePaths,
-    destSessionId: browseDestSessionId,
+    destSessionId,
     destPath,
     move = false,
     userId,
     methodPreference = "auto",
-    parallelSegmentCount: requestParallelSegments,
+    parallelSegmentCount,
   } = request;
 
-  const parallelSegmentCount = requestParallelSegments;
-
-  const dedicatedSourceSessionId = `xfer:${transferId}:src`;
-  const dedicatedDestSessionId = `xfer:${transferId}:dst`;
   const runStart = Date.now();
-  const reconnectMeta: TransferReconnectMeta = {
+  const reconnect: TransferReconnectContext = {
+    deps,
     userId,
-    browseSourceSessionId,
-    browseDestSessionId,
-    dedicatedSourceSessionId,
-    dedicatedDestSessionId,
+    browseSourceSessionId: sourceSessionId,
+    browseDestSessionId: destSessionId,
+    dedicatedSourceSessionId: `xfer:${transferId}:src`,
+    dedicatedDestSessionId: `xfer:${transferId}:dst`,
+    transferId,
   };
 
   try {
-    const sourceSession = await deps.openDedicatedTransferSession(
-      browseSourceSessionId,
-      dedicatedSourceSessionId,
-      userId,
-      transferId,
-    );
-    const destSession = await deps.openDedicatedTransferSession(
-      browseDestSessionId,
-      dedicatedDestSessionId,
-      userId,
-      transferId,
-    );
-
-    reconnectMeta.profileKey = transferProfileKey(
+    const sides = await openTransferSides(reconnect);
+    const { sourceSession, destSession, sourceSftp } = sides;
+    reconnect.profileKey = transferProfileKey(
       sourceSession,
       destSession,
       userId,
     );
-
-    sourceSession.lastActive = Date.now();
-    destSession.lastActive = Date.now();
-
-    updateTransfer(transferId, {
-      parallelSegmentCount:
-        parallelSegmentCount ?? DEFAULT_PARALLEL_SEGMENT_COUNT,
-      dedicatedSourceSessionId,
-      dedicatedDestSessionId,
-    });
 
     const pathHints = [destPath, ...sourcePaths];
     const sourcePlatform = await detectTransferPlatform(
@@ -143,8 +113,6 @@ async function runTransfer(
       pathHints,
     );
 
-    const sourceSftp = await deps.getSessionSftp(sourceSession);
-
     for (const path of sourcePaths) {
       try {
         await promisifySftpStat(sourceSftp, path);
@@ -153,7 +121,7 @@ async function runTransfer(
       }
     }
 
-    if (browseSourceSessionId === browseDestSessionId) {
+    if (sourceSessionId === destSessionId) {
       for (const src of sourcePaths) {
         if (pathsOverlap(src, destPath)) {
           throw new Error("Source and destination paths overlap");
@@ -164,14 +132,11 @@ async function runTransfer(
     const directResult =
       methodPreference === "auto"
         ? await tryAdaptiveDirectTransfer(
-            deps,
-            transferId,
-            sourceSession,
-            destSession,
+            reconnect,
+            sides,
             sourcePaths,
             destPath,
             move,
-            reconnectMeta,
           )
         : null;
     if (directResult) {
@@ -193,14 +158,11 @@ async function runTransfer(
 
     if (!useArchive) {
       await transferSingleFile(
-        deps,
-        transferId,
-        sourceSession,
-        destSession,
+        reconnect,
+        sides,
         sourcePaths[0],
         destPath,
         move,
-        reconnectMeta,
         parallelSegmentCount,
       );
     } else {
@@ -236,27 +198,15 @@ async function runTransfer(
       );
 
       if (archiveMethod === "tar") {
-        await transferViaTar(
-          deps,
-          transferId,
-          sourceSession,
-          destSession,
-          sourcePaths,
-          destPath,
-          move,
-          reconnectMeta,
-        );
+        await transferViaTar(reconnect, sides, sourcePaths, destPath, move);
       } else {
         await transferViaItemSftp(
-          deps,
-          transferId,
-          sourceSession,
-          destSession,
+          reconnect,
+          sides,
           sourcePaths,
           destPath,
           move,
           destPlatform,
-          reconnectMeta,
         );
       }
     }
@@ -265,35 +215,26 @@ async function runTransfer(
       `Host transfer completed: ${transferId} (sourcePaths=${sourcePaths.join(", ")}, destPath=${destPath}, move=${move}, totalMs=${elapsedMs(runStart)})`,
     );
     updateTransfer(transferId, {
-      moveRequested: move,
       timings: {
         ...activeTransfers.get(transferId)?.timings,
         totalMs: elapsedMs(runStart),
       },
     });
   } catch (err) {
+    const current = activeTransfers.get(transferId);
+    // A cancel that took too long is already recorded.
+    if (current?.status !== "running") return;
+    const timings = { ...current.timings, totalMs: elapsedMs(runStart) };
+
     if (err instanceof TransferCancelledError) {
-      const current = activeTransfers.get(transferId);
       finalizeTransfer(
         transferId,
         cancelledProgressPatch(current, {
           status: "cancelled",
-          phase: current?.phase ?? "transferring",
           message: "Transfer cancelled by user",
-          method: current?.method,
-          sourcePaths,
-          destPath,
-          bytesTransferred: current?.bytesTransferred,
-          totalBytes: current?.totalBytes,
-          itemsCompleted: current?.itemsCompleted,
-          totalItems: current?.totalItems,
-          moveRequested: move,
           sourceDeleted: false,
           integrityVerified: false,
-          timings: {
-            ...current?.timings,
-            totalMs: elapsedMs(runStart),
-          },
+          timings,
         }),
       );
       pluginCtx().log.info(
@@ -302,73 +243,13 @@ async function runTransfer(
       return;
     }
 
-    const current = activeTransfers.get(transferId);
-    const message = getErrorMessage(err, "Transfer failed");
-
-    if (
-      sourcePaths.length === 1 &&
-      current?.method === "stream" &&
-      current.destPath &&
-      current.totalBytes
-    ) {
-      try {
-        const destSession = await deps.openDedicatedTransferSession(
-          browseDestSessionId,
-          dedicatedDestSessionId,
-          userId,
-          transferId,
-          { allowBrowseDisconnected: true },
-        );
-        const finalized = await tryFinalizeStreamTransferIfDestComplete(
-          deps,
-          transferId,
-          destSession,
-          current.destPath,
-          current.totalBytes,
-          {
-            sourcePaths,
-            moveRequested: move,
-            sourceDeleted: current.sourceDeleted,
-          },
-          () =>
-            verifyTransferredFile(
-              deps,
-              transferId,
-              reconnectMeta,
-              sourcePaths[0],
-              current.destPath!,
-            ),
-        );
-        if (finalized) {
-          pluginCtx().log.info(
-            `Host transfer succeeded after destination verify: ${transferId} (sourcePaths=${sourcePaths.join(", ")}, destPath=${destPath})`,
-          );
-          return;
-        }
-      } catch {
-        /* fall through to error */
-      }
-    }
-
     finalizeTransfer(
       transferId,
       failedProgressPatch(current, {
         status: "error",
-        phase: current?.phase ?? "transferring",
-        message,
-        method: current?.method,
-        sourcePaths,
-        destPath,
-        bytesTransferred: current?.bytesTransferred,
-        totalBytes: current?.totalBytes,
-        itemsCompleted: current?.itemsCompleted,
-        totalItems: current?.totalItems,
-        moveRequested: move,
+        message: getErrorMessage(err, "Transfer failed"),
         integrityVerified: false,
-        timings: {
-          ...current?.timings,
-          totalMs: elapsedMs(runStart),
-        },
+        timings,
       }),
     );
     pluginCtx().log.error(
@@ -376,8 +257,7 @@ async function runTransfer(
       err as Error,
     );
   } finally {
-    deps.closeDedicatedTransferSession(dedicatedSourceSessionId);
-    deps.closeDedicatedTransferSession(dedicatedDestSessionId);
+    closeTransferSides(reconnect);
   }
 }
 
@@ -385,7 +265,6 @@ export function getTransferStatus(
   transferId: string,
   userId: string,
 ): TransferProgress | null {
-  checkHungTransfers();
   const progress = activeTransfers.get(transferId);
   if (!progress || progress.userId !== userId) return null;
   return progress;
@@ -432,7 +311,6 @@ export async function cleanupCancelledTransfer(
       cleanupSessionId,
       userId,
       transferId,
-      { allowBrowseDisconnected: true },
     );
     const destSftp = await deps.getSessionSftp(destSession);
 
@@ -468,63 +346,15 @@ export function retryHostTransfer(
     return false;
   }
 
-  void runDetached(async () => {
-    if (
-      progress.method === "stream" &&
-      progress.destPath &&
-      progress.totalBytes &&
-      progress.destSessionId
-    ) {
-      const destId =
-        progress.dedicatedDestSessionId ?? `xfer:${transferId}:dst`;
-      try {
-        const destSession = await deps.openDedicatedTransferSession(
-          progress.destSessionId,
-          destId,
-          userId,
-          transferId,
-          { allowBrowseDisconnected: true },
-        );
-        const done = await tryFinalizeStreamTransferIfDestComplete(
-          deps,
-          transferId,
-          destSession,
-          progress.destPath,
-          progress.totalBytes,
-          {
-            sourcePaths: progress.sourcePaths,
-            moveRequested: progress.moveRequested,
-          },
-        );
-        if (done) {
-          return;
-        }
-      } catch {
-        /* destination not ready, restart transfer below */
-      }
-    }
-
-    const latest = activeTransfers.get(transferId);
-    if (!latest || latest.status !== "error" || !latest.requestSnapshot) {
-      return;
-    }
-
-    updateTransfer(transferId, {
-      status: "running",
-      phase: "transferring",
-      message: undefined,
-      retryable: false,
-      parallelSegmentCount:
-        latest.requestSnapshot?.parallelSegmentCount ??
-        latest.parallelSegmentCount,
-    });
-
-    await runTransfer(deps, transferId, {
-      ...latest.requestSnapshot,
-      userId,
-      parallelSegmentCount: latest.requestSnapshot.parallelSegmentCount,
-    });
+  updateTransfer(transferId, {
+    status: "running",
+    phase: "transferring",
+    message: undefined,
+    retryable: false,
   });
+  // What already arrived is known, so this goes on from there.
+  const request = { ...progress.requestSnapshot, userId };
+  void runWithoutActor(() => runTransfer(deps, transferId, request));
 
   return true;
 }
@@ -621,7 +451,7 @@ export async function previewArchiveTransferMethod(
 export function startHostTransfer(
   deps: HostTransferDeps,
   request: TransferRequest,
-): { transferId: string; syncResult?: TransferProgress } {
+): { transferId: string } {
   const transferId = randomUUID();
 
   activeTransfers.set(transferId, {
@@ -674,28 +504,7 @@ export function startHostTransfer(
         .failedPaths.length === 0,
   });
 
-  const isSingleSmallFile = request.sourcePaths.length === 1 && !request.move;
-
-  if (isSingleSmallFile) {
-    const sourceSession = deps.sshSessions[request.sourceSessionId];
-    if (sourceSession?.sftp || sourceSession?.isConnected) {
-      void runDetached(async () => {
-        try {
-          const sftp = await deps.getSessionSftp(sourceSession);
-          const stats = await promisifySftpStat(sftp, request.sourcePaths[0]);
-          if (stats.isFile() && stats.size <= SMALL_FILE_SYNC_THRESHOLD) {
-            await runTransfer(deps, transferId, request);
-            return;
-          }
-        } catch {
-          /* fall through to async */
-        }
-        void runTransfer(deps, transferId, request);
-      });
-      return { transferId };
-    }
-  }
-
-  void runDetached(() => runTransfer(deps, transferId, request));
+  // The copy outlives this request, so it runs without its actor.
+  void runWithoutActor(() => runTransfer(deps, transferId, request));
   return { transferId };
 }

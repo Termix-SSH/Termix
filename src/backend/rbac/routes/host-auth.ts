@@ -51,6 +51,8 @@ export function registerSharedHostAuthRoutes(router: Router): void {
    *     responses:
    *       200:
    *         description: Done.
+   *       400:
+   *         description: Invalid host, protocol or credential id.
    */
   router.put(
     "/host-access/:hostId/auth/:protocol",

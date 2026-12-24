@@ -4,6 +4,7 @@ import { SignOutIcon } from "@/components/icons";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Button } from "@/components/button";
 import { AuthEnrollmentSections } from "@/sidebar/AuthEnrollmentSections";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { needsSecondFactorSetup } from "./second-factor-setup";
 
 import { kit } from "@/components/kit-looks";
@@ -28,14 +29,14 @@ export function SecondFactorSetup({
   useEffect(() => {
     if (ready) return;
     let live = true;
-    const timer = window.setInterval(() => {
+    const stop = runVisibleInterval(() => {
       void needsSecondFactorSetup(true).then((still) => {
         if (live && !still) setReady(true);
       });
     }, POLL_MS);
     return () => {
       live = false;
-      window.clearInterval(timer);
+      stop();
     };
   }, [ready]);
 

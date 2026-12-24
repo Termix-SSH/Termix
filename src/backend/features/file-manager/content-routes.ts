@@ -1,12 +1,8 @@
 import { isUtf8 } from "node:buffer";
 import type { Express } from "express";
-import {
-  execBuffer,
-  execChannel,
-  execWithSudoBuffer,
-  getSessionSftp,
-  type SSHSession,
-} from "./session.js";
+import { execBuffer, execWithSudoBuffer, getSessionSftp } from "./session.js";
+import { runCommand } from "./exec-collected.js";
+import { openSession, type SessionDeps } from "./open-session.js";
 import { promisifySftpStat } from "./sftp-promisify.js";
 import { detectBinary } from "./utils.js";
 
@@ -16,22 +12,24 @@ import {
   pathExpansionWords,
   resolveHomeDirectory,
 } from "./home-directory.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import type { FeatureContext } from "../types.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 import { registerFileWriteRoutes } from "./write-routes.js";
 import { registerFileUploadRoutes } from "./upload-routes.js";
 
-type FileContentRoutesDeps = {
-  ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-};
+const MAX_READ_SIZE = 500 * 1024 * 1024;
+
+const isPermissionDenied = (message: string) =>
+  /permission denied/i.test(message);
+const isFileNotFound = (message: string) =>
+  /no such file or directory|cannot access|not found/i.test(message);
 
 export function registerFileContentRoutes(
   app: Express,
-  { ctx, sshSessions, verifySessionOwnership }: FileContentRoutesDeps,
+  deps: SessionDeps,
 ): void {
+  const { ctx } = deps;
+
   /**
    * @openapi
    * /plugin-api/file-manager/identifySymlink:
@@ -56,81 +54,41 @@ export function registerFileContentRoutes(
    *         description: Symbolic link information.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to identify symbolic link.
    */
-  app.get("/identifySymlink", (req, res) => {
-    const sessionId = req.query.sessionId as string;
-    const sshConn = sshSessions[sessionId];
+  app.get("/identifySymlink", async (req, res) => {
+    const session = openSession(deps, req.query.sessionId, res);
+    if (!session) return;
     const linkPath = req.query.path as string;
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
     if (!linkPath) {
       return res.status(400).json({ error: "Link path is required" });
     }
 
-    sshConn.lastActive = Date.now();
-
-    const escapedPath = escapeSingleQuoted(linkPath);
-    const command = `stat -L -c "%F" '${escapedPath}' && readlink -f '${escapedPath}'`;
-
-    execChannel(sshConn, command, (err, stream) => {
-      if (err) {
-        ctx.log.error("SSH identifySymlink error:", err);
-        return sendRemoteFailure(res, "Failed to read link", err);
+    const link = shellQuote(linkPath);
+    try {
+      const { code, stdout, stderr } = await runCommand(
+        session,
+        `stat -L -c "%F" ${link} && readlink -f ${link}`,
+      );
+      if (code !== 0) {
+        ctx.log.error(`identifySymlink exit ${code}: ${stderr.trim()}`);
+        return res.status(422).json({ error: `Command failed: ${stderr}` });
       }
-
-      let data = "";
-      let errorData = "";
-
-      stream.on("data", (chunk: Buffer) => {
-        data += chunk.toString();
+      const [fileType, target] = stdout.trim().split("\n");
+      res.json({
+        path: linkPath,
+        target,
+        type: fileType.toLowerCase().includes("directory")
+          ? "directory"
+          : "file",
       });
-
-      stream.stderr.on("data", (chunk: Buffer) => {
-        errorData += chunk.toString();
-      });
-
-      stream.on("close", (code) => {
-        if (code !== 0) {
-          ctx.log.error(
-            `SSH identifySymlink command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
-          );
-          return res
-            .status(500)
-            .json({ error: `Command failed: ${errorData}` });
-        }
-
-        const [fileType, target] = data.trim().split("\n");
-
-        res.json({
-          path: linkPath,
-          target: target,
-          type: fileType.toLowerCase().includes("directory")
-            ? "directory"
-            : "file",
-        });
-      });
-
-      stream.on("error", (streamErr) => {
-        ctx.log.error("SSH identifySymlink stream error:", streamErr);
-        if (!res.headersSent) {
-          sendRemoteFailure(res, "Stream error", streamErr);
-        }
-      });
-    });
+    } catch (error) {
+      ctx.log.error("SSH identifySymlink error:", error as Error);
+      sendRemoteFailure(res, "Failed to read link", error);
+    }
   });
 
   /**
@@ -160,65 +118,37 @@ export function registerFileContentRoutes(
    *       500:
    *         description: Failed to resolve path.
    */
-  app.get("/resolvePath", (req, res) => {
-    const sessionId = req.query.sessionId as string;
-    const sshConn = sshSessions[sessionId];
+  app.get("/resolvePath", async (req, res) => {
+    const session = openSession(deps, req.query.sessionId, res);
+    if (!session) return;
     const rawPath = req.query.path as string;
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
     if (!rawPath) {
       return res.status(400).json({ error: "Path is required" });
     }
 
-    sshConn.lastActive = Date.now();
-
-    void (async () => {
+    try {
       // "~" is the SFTP login folder, which also knows chroots; ~user and
       // $VAR need the shell.
       const ownHome = rawPath === "~" || rawPath.startsWith("~/");
       const home = ownHome
-        ? await resolveHomeDirectory(sshConn).catch(() => null)
+        ? await resolveHomeDirectory(session).catch(() => null)
         : null;
       const words = pathExpansionWords(rawPath);
       const values = new Map<string, string>();
       if (words.length) {
-        const output = await new Promise<string>((resolve) => {
-          execChannel(
-            sshConn,
-            `printf '%s\\n' ${words.join(" ")}`,
-            (err, stream) => {
-              if (err) return resolve("");
-              let data = "";
-              stream.on("data", (chunk: Buffer) => (data += chunk.toString()));
-              stream.stderr.on("data", () => {});
-              stream.on("error", () => resolve(""));
-              stream.on("close", (code: number) =>
-                resolve(code === 0 ? data : ""),
-              );
-            },
-          );
-        });
-        const lines = output.split("\n");
+        const answer = await runCommand(
+          session,
+          `printf '%s\\n' ${words.join(" ")}`,
+        ).catch(() => null);
+        const lines = answer?.code === 0 ? answer.stdout.split("\n") : [];
         if (lines.length > words.length)
           words.forEach((word, i) => values.set(word, lines[i]));
       }
       res.json({ resolvedPath: applyPathExpansion(rawPath, home, values) });
-    })().catch((error) => {
-      ctx.log.error("SSH resolvePath error:", error);
+    } catch (error) {
+      ctx.log.error("SSH resolvePath error:", error as Error);
       if (!res.headersSent) res.json({ resolvedPath: rawPath });
-    });
+    }
   });
 
   /**
@@ -247,84 +177,60 @@ export function registerFileContentRoutes(
    *         description: Missing required parameters or file too large.
    *       404:
    *         description: File not found.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to read file.
    */
   app.get("/readFile", async (req, res) => {
-    const sessionId = req.query.sessionId as string;
-    const sshConn = sshSessions[sessionId];
+    const { sessionId } = req.query;
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
     const filePath = req.query.path as string;
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
     if (!filePath) {
       return res.status(400).json({ error: "File path is required" });
     }
-
     ctx.log.info(`Reading file: ${sessionId} (${filePath})`);
-    sshConn.lastActive = Date.now();
 
-    const MAX_READ_SIZE = 500 * 1024 * 1024;
-    const escapedPath = escapeSingleQuoted(filePath);
-
-    const isPermissionDenied = (message: string) =>
-      message.toLowerCase().includes("permission denied");
-    const isFileNotFound = (message: string) => {
-      const lower = message.toLowerCase();
-      return (
-        lower.includes("no such file or directory") ||
-        lower.includes("cannot access") ||
-        lower.includes("not found") ||
-        lower.includes("resource not found")
-      );
+    const tooLarge = (error: string, fileSize?: number) =>
+      res
+        .status(400)
+        .json({ error, fileSize, maxSize: MAX_READ_SIZE, tooLarge: true });
+    const sendContent = (content: Buffer) => {
+      const encoding =
+        detectBinary(content) ||
+        (req.query.preserveBytes === "true" && !isUtf8(content))
+          ? "base64"
+          : "utf8";
+      return res.json({
+        path: filePath,
+        content: content.toString(encoding),
+        encoding,
+      });
     };
 
     try {
       try {
-        const sftp = await getSessionSftp(sshConn);
+        const sftp = await getSessionSftp(session);
         const stats = await promisifySftpStat(sftp, filePath);
         if (!stats.isFile()) {
           return res.status(400).json({ error: "Path is not a regular file" });
         }
-        const tooLarge = () =>
-          res.status(400).json({
-            error: "File exceeds the editor read limit. Use download instead.",
-            fileSize: stats.size,
-            maxSize: MAX_READ_SIZE,
-            tooLarge: true,
-          });
-        if (stats.size > MAX_READ_SIZE) return tooLarge();
+        const overLimit = () =>
+          tooLarge(
+            "File exceeds the editor read limit. Use download instead.",
+            stats.size,
+          );
+        if (stats.size > MAX_READ_SIZE) return overLimit();
 
-        const stream = sftp.createReadStream(filePath);
         const chunks: Buffer[] = [];
         let bytes = 0;
-        for await (const chunk of stream) {
+        for await (const chunk of sftp.createReadStream(filePath)) {
           bytes += chunk.length;
-          if (bytes > MAX_READ_SIZE) return tooLarge();
+          if (bytes > MAX_READ_SIZE) return overLimit();
           chunks.push(chunk);
         }
-        const content = Buffer.concat(chunks, bytes);
-        const encoding =
-          detectBinary(content) ||
-          (req.query.preserveBytes === "true" && !isUtf8(content))
-            ? "base64"
-            : "utf8";
-        return res.json({
-          path: filePath,
-          content: content.toString(encoding),
-          encoding,
-        });
+        return sendContent(Buffer.concat(chunks, bytes));
       } catch (error) {
         if ((error as { code?: number }).code === 2) {
           return res
@@ -334,119 +240,72 @@ export function registerFileContentRoutes(
         // Sudo and shell-only hosts use the guarded shell path below.
       }
 
-      let sizeResult = await execBuffer(
-        sshConn,
-        `stat -c%s '${escapedPath}' 2>/dev/null || wc -c < '${escapedPath}'`,
-      );
-      let sizeError = sizeResult.stderr || sizeResult.stdout.toString("utf8");
-
-      if (
-        sizeResult.code !== 0 &&
-        isPermissionDenied(sizeError) &&
-        sshConn.sudoPassword
-      ) {
-        sizeResult = await execWithSudoBuffer(
-          sshConn,
-          `stat -c%s '${escapedPath}'`,
-          sshConn.sudoPassword,
-        );
-        sizeError = sizeResult.stderr || sizeResult.stdout.toString("utf8");
-      }
-
-      if (sizeResult.code !== 0) {
-        const missing = isFileNotFound(sizeError);
-        const permissionDenied = isPermissionDenied(sizeError);
-        ctx.log.error(`File size check failed: ${sizeError}`);
-        return res.status(missing ? 404 : permissionDenied ? 403 : 500).json({
-          error: `Cannot check file size: ${sizeError}`,
+      /** Runs as the SSH user, then with sudo when that was denied. */
+      const run = async (
+        command: string,
+        sudoCommand: string,
+        max?: number,
+      ) => {
+        const reason = (r: { stderr: string; stdout: Buffer }) =>
+          r.stderr || r.stdout.toString("utf8");
+        let result = await execBuffer(session, command, max);
+        if (
+          result.code !== 0 &&
+          session.sudoPassword &&
+          isPermissionDenied(reason(result))
+        ) {
+          result = await execWithSudoBuffer(
+            session,
+            sudoCommand,
+            session.sudoPassword,
+            max,
+          );
+        }
+        return { ...result, error: result.code === 0 ? "" : reason(result) };
+      };
+      const refuse = (what: string, error: string) => {
+        const missing = isFileNotFound(error);
+        const denied = isPermissionDenied(error);
+        ctx.log.error(`${what}: ${error.trim()}`);
+        return res.status(missing ? 404 : denied ? 403 : 422).json({
+          error: `${what}: ${error}`,
           fileNotFound: missing,
-          needsSudo: permissionDenied,
+          needsSudo: denied,
         });
-      }
+      };
 
-      const fileSize = parseInt(sizeResult.stdout.toString("utf8").trim(), 10);
+      const file = shellQuote(filePath);
+      const size = await run(
+        `stat -c%s ${file} 2>/dev/null || wc -c < ${file}`,
+        `stat -c%s ${file}`,
+      );
+      if (size.code !== 0) return refuse("Cannot check file size", size.error);
+      const fileSize = parseInt(size.stdout.toString("utf8").trim(), 10);
       if (isNaN(fileSize)) {
-        ctx.log.error(
-          `Invalid file size response: ${sizeResult.stdout.toString("utf8")}`,
-        );
+        ctx.log.error(`Invalid file size response: ${size.stdout}`);
         return res.status(500).json({ error: "Cannot determine file size" });
       }
-
       if (fileSize > MAX_READ_SIZE) {
-        ctx.log.warn(
-          `File too large for reading: ${sessionId} (${filePath}, size=${fileSize}, max=${MAX_READ_SIZE})`,
-        );
-        return res.status(400).json({
-          error: `File too large to open in editor. Maximum size is ${MAX_READ_SIZE / 1024 / 1024}MB, file is ${(fileSize / 1024 / 1024).toFixed(2)}MB. Use download instead.`,
+        return tooLarge(
+          `File too large to open in editor. Maximum size is ${MAX_READ_SIZE / 1024 / 1024}MB, file is ${(fileSize / 1024 / 1024).toFixed(2)}MB. Use download instead.`,
           fileSize,
-          maxSize: MAX_READ_SIZE,
-          tooLarge: true,
-        });
-      }
-
-      let contentResult = await execBuffer(
-        sshConn,
-        `cat '${escapedPath}'`,
-        MAX_READ_SIZE,
-      );
-      let contentError =
-        contentResult.stderr || contentResult.stdout.toString("utf8");
-
-      if (
-        contentResult.code !== 0 &&
-        isPermissionDenied(contentError) &&
-        sshConn.sudoPassword
-      ) {
-        contentResult = await execWithSudoBuffer(
-          sshConn,
-          `cat '${escapedPath}'`,
-          sshConn.sudoPassword,
-          MAX_READ_SIZE,
         );
-        contentError =
-          contentResult.stderr || contentResult.stdout.toString("utf8");
       }
 
-      if (contentResult.exceededLimit) {
-        return res.status(400).json({
-          error: `File grew beyond the ${MAX_READ_SIZE / 1024 / 1024}MB read limit`,
-          maxSize: MAX_READ_SIZE,
-          tooLarge: true,
-        });
-      }
-
-      if (contentResult.code !== 0) {
-        const missing = isFileNotFound(contentError);
-        const permissionDenied = isPermissionDenied(contentError);
-        ctx.log.error(
-          `SSH readFile command failed with code ${contentResult.code}: ${contentError.replace(/\n/g, " ").trim()}`,
+      const content = await run(`cat ${file}`, `cat ${file}`, MAX_READ_SIZE);
+      if (content.exceededLimit) {
+        return tooLarge(
+          `File grew beyond the ${MAX_READ_SIZE / 1024 / 1024}MB read limit`,
         );
-        return res.status(missing ? 404 : permissionDenied ? 403 : 500).json({
-          error: `Command failed: ${contentError}`,
-          fileNotFound: missing,
-          needsSudo: permissionDenied,
-        });
       }
-
-      const isBinary =
-        detectBinary(contentResult.stdout) ||
-        (req.query.preserveBytes === "true" && !isUtf8(contentResult.stdout));
-      ctx.log.info(
-        `File read successfully: ${sessionId} (${filePath}, bytes=${contentResult.stdout.length})`,
-      );
-      return res.json({
-        content: contentResult.stdout.toString(isBinary ? "base64" : "utf8"),
-        path: filePath,
-        encoding: isBinary ? "base64" : "utf8",
-      });
+      if (content.code !== 0) return refuse("Command failed", content.error);
+      return sendContent(content.stdout);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
       ctx.log.error("SSH readFile error:", error as Error);
-      return res.status(500).json({ error: message });
+      return sendRemoteFailure(res, "Failed to read file", error);
     }
   });
 
-  const deps = { ctx, sshSessions, verifySessionOwnership };
   registerFileWriteRoutes(app, deps);
   registerFileUploadRoutes(app, deps);
 }

@@ -5,7 +5,10 @@
  */
 
 import { createCurrentTrashRepository } from "../database/repositories/factory.js";
-import type { TrashKind } from "../database/repositories/trash-repository.js";
+import type {
+  TrashKind,
+  TrashSummary,
+} from "../database/repositories/trash-repository.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import {
   entityTypeOf,
@@ -55,17 +58,9 @@ export function parseTrashRefs(body: unknown): TrashRef[] | null {
   return refs;
 }
 
-async function pendingPurges(userId: string): Promise<TrashRef[]> {
-  return (await createCurrentTrashRepository().listPurges(userId)).flatMap(
-    (row) =>
-      row.syncId
-        ? [
-            {
-              entityType: entityTypeOf(row.kind as TrashKind),
-              syncId: row.syncId,
-            },
-          ]
-        : [],
+function refsOf(rows: TrashSummary[]): TrashRef[] {
+  return rows.flatMap(({ kind, syncId }) =>
+    syncId ? [{ entityType: entityTypeOf(kind as TrashKind), syncId }] : [],
   );
 }
 
@@ -75,16 +70,24 @@ export async function answerTrash(
   purge: TrashRef[],
 ): Promise<TrashAnswer> {
   const permissions = PermissionManager.getInstance();
-  const allowed: TrashRef[] = [];
-  for (const ref of purge) {
-    const kind = kindOfEntity(ref.entityType);
-    if (!kind) continue;
-    if (await permissions.hasPermission(userId, DELETE_PERMISSION[kind])) {
-      allowed.push(ref);
+  const mayDelete = new Set<TrashKind>();
+  for (const kind of new Set(
+    purge.map((ref) => kindOfEntity(ref.entityType)),
+  )) {
+    if (
+      kind &&
+      (await permissions.hasPermission(userId, DELETE_PERMISSION[kind]))
+    ) {
+      mayDelete.add(kind);
     }
   }
+  const allowed = purge.filter((ref) => {
+    const kind = kindOfEntity(ref.entityType);
+    return kind !== undefined && mayDelete.has(kind);
+  });
   await purgeBySyncIds(userId, allowed, { note: true });
-  return { days: trashDays(), purged: await pendingPurges(userId) };
+  const purged = await createCurrentTrashRepository().listPurges(userId);
+  return { days: trashDays(), purged: refsOf(purged) };
 }
 
 /**
@@ -103,11 +106,11 @@ export async function prepareTrash(userId: string): Promise<{
   const pending = await repository.listPurges(userId);
   const kept = (await repository.list(userId)).filter((row) => row.syncId);
   if (pending.length === 0 && kept.length === 0) return null;
+  const telling = pending.slice(0, MAX_TRASH_REFS);
   return {
-    purge: (await pendingPurges(userId)).slice(0, MAX_TRASH_REFS),
+    purge: refsOf(telling),
     settle: async (answer, synced) => {
-      const sent = pending.slice(0, MAX_TRASH_REFS).map((row) => row.id);
-      await repository.remove(sent);
+      await repository.remove(telling.map((row) => row.id));
       if (!answer) return;
       const gone = new Set(
         answer.purged.map((ref) => `${ref.entityType}:${ref.syncId}`),

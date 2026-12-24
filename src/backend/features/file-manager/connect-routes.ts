@@ -17,11 +17,7 @@ import {
   hostAddressMismatch,
   resolveServerHostId,
 } from "../shared/host-identity.js";
-import {
-  ChannelOpenSerializer,
-  getSessionSftp,
-  isSessionHeldByOther,
-} from "./session.js";
+import { isSessionHeldByOther } from "./session.js";
 import {
   hostKeyRefusalReason,
   hostKeyRefusalText,
@@ -86,18 +82,28 @@ function assertResolvedHost(
   throw new HostAddressMismatchError();
 }
 
+/** Which step of connecting a failure belongs to, and how to say it. */
+function describeConnectError(message: string): [ConnectionStage, string] {
+  if (/ENOTFOUND|getaddrinfo/.test(message))
+    return ["dns", `DNS resolution failed: ${message}`];
+  if (/ECONNREFUSED|ETIMEDOUT/.test(message))
+    return ["tcp", `TCP connection failed: ${message}`];
+  if (/handshake|key exchange/.test(message))
+    return ["handshake", `SSH handshake failed: ${message}`];
+  if (/[Aa]uthentication/.test(message))
+    return ["auth", `Authentication failed: ${message}`];
+  if (isHostKeyRefusal(message))
+    return ["handshake", hostKeyRefusalText(message)];
+  return ["error", `SSH connection failed: ${message}`];
+}
+
 export function registerConnectRoute(
   app: Express,
   ctx: FeatureContext,
   store: SessionStore,
 ): void {
-  const {
-    sshSessions,
-    pendingTOTPSessions,
-    cleanupSession,
-    scheduleSessionCleanup,
-    logFileManagerActivity,
-  } = store;
+  const { sshSessions, pendingTOTPSessions, cleanupSession, addSession } =
+    store;
   const fileLogger = createLogger(ctx.log);
   /**
    * @openapi
@@ -168,6 +174,8 @@ export function registerConnectRoute(
    *         description: Missing required parameters or invalid SSH key format.
    *       401:
    *         description: Authentication required.
+   *       409:
+   *         description: The host key is not trusted yet or has changed.
    *       500:
    *         description: SSH connection failed.
    */
@@ -195,13 +203,14 @@ export function registerConnectRoute(
 
     const userId = ctx.currentActor();
     const connectionLogs: Array<Omit<LogEntry, "id" | "timestamp">> = [];
+    const log = (...entry: Parameters<typeof createConnectionLog>) => {
+      connectionLogs.push(createConnectionLog(...entry));
+    };
 
-    connectionLogs.push(
-      createConnectionLog(
-        "info",
-        "sftp_connecting",
-        `Initiating SFTP connection to ${username}@${ip}:${port}`,
-      ),
+    log(
+      "info",
+      "sftp_connecting",
+      `Initiating SFTP connection to ${username}@${ip}:${port}`,
     );
 
     if (!userId) {
@@ -209,13 +218,7 @@ export function registerConnectRoute(
         operation: "file_connect_auth",
         sessionId,
       });
-      connectionLogs.push(
-        createConnectionLog(
-          "error",
-          "sftp_auth",
-          "Authentication required - no user session",
-        ),
-      );
+      log("error", "sftp_auth", "Authentication required - no user session");
       return res
         .status(401)
         .json({ error: "Authentication required", connectionLogs });
@@ -229,13 +232,7 @@ export function registerConnectRoute(
         hasUsername: !!username,
         hasPort: !!port,
       });
-      connectionLogs.push(
-        createConnectionLog(
-          "error",
-          "sftp_connecting",
-          "Missing required connection parameters",
-        ),
-      );
+      log("error", "sftp_connecting", "Missing required connection parameters");
       return res
         .status(400)
         .json({ error: "Missing SSH connection parameters", connectionLogs });
@@ -264,13 +261,7 @@ export function registerConnectRoute(
 
     const client = new SSHClient();
 
-    connectionLogs.push(
-      createConnectionLog(
-        "info",
-        "sftp_auth",
-        "Resolving authentication credentials",
-      ),
-    );
+    log("info", "sftp_auth", "Resolving authentication credentials");
 
     let resolvedCredentials = {
       password,
@@ -294,7 +285,10 @@ export function registerConnectRoute(
     let resolvedSocks5ProxyChain = socks5ProxyChain;
     let resolvedPortKnockSequence: unknown;
 
-    const resolveFrom = async () => {
+    // 0 means nothing saved, the same as Quick Connect.
+    let serverHostId = 0;
+
+    const loadSavedHost = async () => {
       const resolvedHost = await ctx.ssh.resolveHost(hostId, {
         syncId: hostSyncId,
         allowMissingLogin: true,
@@ -308,8 +302,33 @@ export function registerConnectRoute(
         fileLogger,
       );
       if (!resolvedHost) return;
+      serverHostId = resolveServerHostId(hostId, resolvedHost) ?? 0;
+
+      // A saved host is always reached the way it is saved.
       resolvedIp = resolvedHost.ip;
       resolvedPort = resolvedHost.port;
+      resolvedSshOptions = resolvedHost.sshOptions;
+      resolvedJumpHosts = resolvedHost.jumpHosts;
+      resolvedUseSocks5 = resolvedHost.useSocks5;
+      resolvedSocks5Host = resolvedHost.socks5Host;
+      resolvedSocks5Port = resolvedHost.socks5Port;
+      resolvedSocks5Username = resolvedHost.socks5Username;
+      resolvedSocks5Password = resolvedHost.socks5Password;
+      resolvedSocks5ProxyChain = resolvedHost.socks5ProxyChain;
+      resolvedPortKnockSequence = resolvedHost.portKnockSequence;
+      resolvedScpLegacy =
+        (await ctx.settings.getHost<boolean>(serverHostId, "scpLegacy")) ===
+        true;
+      if (resolvedHost.jumpHosts && resolvedHost.jumpHosts.length > 0) {
+        log(
+          "info",
+          "jump",
+          `Loaded ${resolvedHost.jumpHosts.length} jump host(s) from server-side host data`,
+        );
+      }
+
+      // A typed login is used as typed.
+      if ((password || sshKey) && !credentialId) return;
       resolvedUsername = resolvedHost.username;
       // A host saved as "$ask" logs in as whoever the person typed.
       if (isAskUsername(resolvedHost.username)) {
@@ -327,47 +346,16 @@ export function registerConnectRoute(
         sudoPassword: resolvedHost.sudoPassword as string | undefined,
         certPublicKey: resolvedHost.certPublicKey,
       };
-      resolvedSshOptions = resolvedHost.sshOptions;
-      resolvedScpLegacy =
-        (await ctx.settings.getHost<boolean>(
-          Number(resolvedHost.id),
-          "scpLegacy",
-        )) === true;
-      if (resolvedHost.useSocks5) {
-        resolvedUseSocks5 = resolvedHost.useSocks5;
-        resolvedSocks5Host = resolvedHost.socks5Host;
-        resolvedSocks5Port = resolvedHost.socks5Port;
-        resolvedSocks5Username = resolvedHost.socks5Username;
-        resolvedSocks5Password = resolvedHost.socks5Password;
-        resolvedSocks5ProxyChain = resolvedHost.socks5ProxyChain;
-      }
-      resolvedPortKnockSequence = resolvedHost.portKnockSequence;
-      if (
-        (!resolvedJumpHosts || resolvedJumpHosts.length === 0) &&
-        resolvedHost.jumpHosts &&
-        resolvedHost.jumpHosts.length > 0
-      ) {
-        resolvedJumpHosts = resolvedHost.jumpHosts;
-        connectionLogs.push(
-          createConnectionLog(
-            "info",
-            "jump",
-            `Loaded ${resolvedHost.jumpHosts.length} jump host(s) from server-side host data`,
-          ),
-        );
-      }
-      connectionLogs.push(
-        createConnectionLog(
-          "info",
-          "sftp_auth",
-          "Credentials resolved from server-side host data",
-        ),
+      log(
+        "info",
+        "sftp_auth",
+        "Credentials resolved from server-side host data",
       );
     };
 
-    if (hostId && userId && !password && !sshKey) {
+    if (hostId || hostSyncId) {
       try {
-        await resolveFrom();
+        await loadSavedHost();
       } catch (error) {
         if (
           error instanceof HostAddressMismatchError ||
@@ -380,39 +368,6 @@ export function registerConnectRoute(
           error: getErrorMessage(error),
         });
       }
-    } else if (credentialId && hostId && userId) {
-      try {
-        await resolveFrom();
-      } catch (error) {
-        if (
-          error instanceof HostAddressMismatchError ||
-          error instanceof HostNotOnThisServerError
-        )
-          throw error;
-        fileLogger.warn(`Failed to resolve credentials for host ${hostId}`, {
-          operation: "ssh_credentials",
-          hostId,
-          credentialId,
-          error: getErrorMessage(error),
-        });
-      }
-    }
-
-    let serverHostId = hostId;
-    if (hostSyncId && userId) {
-      const resolvedHost = await ctx.ssh.resolveHost(hostId, {
-        syncId: hostSyncId,
-        allowMissingLogin: true,
-      });
-      assertResolvedHost(
-        ip,
-        hostSyncId,
-        resolvedHost,
-        hostId,
-        userId,
-        fileLogger,
-      );
-      serverHostId = resolveServerHostId(hostId, resolvedHost) ?? hostId;
     }
 
     const effectiveAuthType =
@@ -427,13 +382,7 @@ export function registerConnectRoute(
         "No valid authentication method provided for file manager",
         { operation: "file_connect", sessionId, hostId },
       );
-      connectionLogs.push(
-        createConnectionLog(
-          "error",
-          "sftp_auth",
-          "No valid authentication method provided",
-        ),
-      );
+      log("error", "sftp_auth", "No valid authentication method provided");
       return res.status(400).json({
         error: "Either password or SSH key must be provided",
         connectionLogs,
@@ -470,8 +419,7 @@ export function registerConnectRoute(
       serverHostId,
       // Someone opened the files themselves, so connect rules may ask.
       interactive: true,
-      log: (level, message) =>
-        connectionLogs.push(createConnectionLog(level, "sftp_auth", message)),
+      log: (level, message) => log(level, "sftp_auth", message),
     });
     const config = prepared.config as Record<string, unknown>;
 
@@ -490,9 +438,7 @@ export function registerConnectRoute(
         authType: effectiveAuthType,
         error: outcome.message,
       });
-      connectionLogs.push(
-        createConnectionLog("error", "sftp_auth", outcome.message),
-      );
+      log("error", "sftp_auth", outcome.message);
       const refusal = accessRefusalBody(outcome);
       if (refusal) {
         return res.status(403).json({ ...refusal, connectionLogs });
@@ -518,22 +464,10 @@ export function registerConnectRoute(
 
     let responseSent = false;
 
-    connectionLogs.push(
-      createConnectionLog("info", "dns", `Resolving DNS for ${ip}`),
-    );
-    connectionLogs.push(
-      createConnectionLog("info", "tcp", `Connecting to ${ip}:${port}`),
-    );
-    connectionLogs.push(
-      createConnectionLog("info", "handshake", "Initiating SSH handshake"),
-    );
-    connectionLogs.push(
-      createConnectionLog(
-        "info",
-        "sftp_connecting",
-        "Establishing SSH connection...",
-      ),
-    );
+    log("info", "dns", `Resolving DNS for ${ip}`);
+    log("info", "tcp", `Connecting to ${ip}:${port}`);
+    log("info", "handshake", "Initiating SSH handshake");
+    log("info", "sftp_connecting", "Establishing SSH connection...");
 
     client.on("ready", () => {
       if (responseSent) return;
@@ -547,26 +481,10 @@ export function registerConnectRoute(
         port,
         username,
       });
-      connectionLogs.push(
-        createConnectionLog(
-          "success",
-          "connected",
-          "SSH connection established successfully",
-        ),
-      );
-      connectionLogs.push(
-        createConnectionLog(
-          "success",
-          "sftp_connected",
-          "SFTP session established successfully",
-        ),
-      );
-      sshSessions[sessionId] = {
+      log("success", "connected", "SSH connection established successfully");
+      log("success", "sftp_connected", "SFTP session established successfully");
+      addSession(req, sessionId, {
         client,
-        isConnected: true,
-        lastActive: Date.now(),
-        activeOperations: 0,
-        channelOpener: new ChannelOpenSerializer(),
         userId,
         ip,
         port,
@@ -574,33 +492,12 @@ export function registerConnectRoute(
         username,
         sudoPassword: resolvedCredentials.sudoPassword,
         scpLegacy: resolvedScpLegacy,
-      };
-      scheduleSessionCleanup(sessionId);
-      // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.
-      void getSessionSftp(sshSessions[sessionId]).catch(() => {});
-
-      if (userId) {
-        void (async () => {
-          await ctx.audit.record({
-            request: req,
-            action: "file_manager_connect",
-            resourceType: "host",
-            resourceId: serverHostId ? String(serverHostId) : undefined,
-            resourceName: `${username}@${ip}:${port}`,
-            success: true,
-          });
-        })();
-      }
-
+      });
       res.json({
         status: "success",
         message: "SSH connection established",
         connectionLogs,
       });
-
-      if (hostId && userId) {
-        void logFileManagerActivity(hostId, userId, username, ip, port);
-      }
     });
 
     client.on("error", (err) => {
@@ -616,73 +513,8 @@ export function registerConnectRoute(
         error: err.message,
       });
 
-      let errorStage: ConnectionStage;
-      if (
-        err.message.includes("ENOTFOUND") ||
-        err.message.includes("getaddrinfo")
-      ) {
-        errorStage = "dns";
-        connectionLogs.push(
-          createConnectionLog(
-            "error",
-            errorStage,
-            `DNS resolution failed: ${err.message}`,
-          ),
-        );
-      } else if (
-        err.message.includes("ECONNREFUSED") ||
-        err.message.includes("ETIMEDOUT")
-      ) {
-        errorStage = "tcp";
-        connectionLogs.push(
-          createConnectionLog(
-            "error",
-            errorStage,
-            `TCP connection failed: ${err.message}`,
-          ),
-        );
-      } else if (
-        err.message.includes("handshake") ||
-        err.message.includes("key exchange")
-      ) {
-        errorStage = "handshake";
-        connectionLogs.push(
-          createConnectionLog(
-            "error",
-            errorStage,
-            `SSH handshake failed: ${err.message}`,
-          ),
-        );
-      } else if (
-        err.message.includes("authentication") ||
-        err.message.includes("Authentication")
-      ) {
-        errorStage = "auth";
-        connectionLogs.push(
-          createConnectionLog(
-            "error",
-            errorStage,
-            `Authentication failed: ${err.message}`,
-          ),
-        );
-      } else if (isHostKeyRefusal(err.message)) {
-        errorStage = "handshake";
-        connectionLogs.push(
-          createConnectionLog(
-            "error",
-            errorStage,
-            hostKeyRefusalText(err.message),
-          ),
-        );
-      } else {
-        connectionLogs.push(
-          createConnectionLog(
-            "error",
-            "error",
-            `SSH connection failed: ${err.message}`,
-          ),
-        );
-      }
+      const [stage, text] = describeConnectError(err.message);
+      log("error", stage, text);
 
       if (
         err.message.includes("Cannot parse privateKey") &&
@@ -752,7 +584,6 @@ export function registerConnectRoute(
         resolvedPassword: resolvedCredentials.password,
         sudoPassword: resolvedCredentials.sudoPassword,
         scpLegacy: resolvedScpLegacy,
-        totpAttempts: 0,
         ...(isBrowserSignIn ? { isBrowserSignIn: true } : {}),
       };
     };
@@ -784,14 +615,9 @@ export function registerConnectRoute(
         if (decision.kind === "browser") {
           if (responseSent) return;
           responseSent = true;
-          connectionLogs.push(
-            createConnectionLog(
-              "info",
-              "sftp_auth",
-              `${decision.label} sign-in required`,
-              { url: decision.url },
-            ),
-          );
+          log("info", "sftp_auth", `${decision.label} sign-in required`, {
+            url: decision.url,
+          });
           parkForAnswer(finish, prompts, -1, true);
           res.json({
             requires_browser_sign_in: true,
@@ -842,16 +668,9 @@ export function registerConnectRoute(
           return;
         }
 
-        connectionLogs.push(
-          createConnectionLog(
-            "info",
-            "sftp_auth",
-            "TOTP verification required",
-            {
-              prompt: promptText,
-            },
-          ),
-        );
+        log("info", "sftp_auth", "TOTP verification required", {
+          prompt: promptText,
+        });
         res.json({
           requires_totp: true,
           sessionId,
@@ -867,28 +686,14 @@ export function registerConnectRoute(
 
     if (jumpHostCount > 0) {
       if (hasSocks5Config(connectTarget)) {
-        connectionLogs.push(
-          createConnectionLog(
-            "info",
-            "proxy",
-            "Connecting via proxy + jump hosts",
-          ),
-        );
+        log("info", "proxy", "Connecting via proxy + jump hosts");
       }
-      connectionLogs.push(
-        createConnectionLog(
-          "info",
-          "jump",
-          `Connecting via ${jumpHostCount} jump host(s)`,
-        ),
-      );
+      log("info", "jump", `Connecting via ${jumpHostCount} jump host(s)`);
     } else if (hasSocks5Config(connectTarget)) {
-      connectionLogs.push(
-        createConnectionLog("info", "proxy", "Connecting via proxy", {
-          proxyHost: resolvedSocks5Host,
-          proxyPort: resolvedSocks5Port || 1080,
-        }),
-      );
+      log("info", "proxy", "Connecting via proxy", {
+        proxyHost: resolvedSocks5Host,
+        proxyPort: resolvedSocks5Port || 1080,
+      });
     }
 
     // A jump host asking for TOTP answers through /connect-totp like the host.
@@ -931,13 +736,7 @@ export function registerConnectRoute(
         prompt: jumpHostPrompt,
       });
       if (transport.via === "proxy") {
-        connectionLogs.push(
-          createConnectionLog(
-            "success",
-            "proxy",
-            "Proxy connected successfully",
-          ),
-        );
+        log("success", "proxy", "Proxy connected successfully");
       }
       if (transport.jumpClient) {
         const jumpClient = transport.jumpClient as SSHClient;
@@ -956,9 +755,7 @@ export function registerConnectRoute(
       }
       const stage =
         isJumpHostChainError(error) || jumpHostCount > 0 ? "jump" : "proxy";
-      connectionLogs.push(
-        createConnectionLog("error", stage, getErrorMessage(error)),
-      );
+      log("error", stage, getErrorMessage(error));
       return res.status(500).json({
         error: isJumpHostChainError(error)
           ? "Failed to connect through jump hosts"

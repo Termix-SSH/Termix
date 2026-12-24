@@ -1,6 +1,5 @@
 import {
   type SSHSessionLike,
-  type HostTransferDeps,
   updateTransfer,
   activeTransfers,
   type TransferProgress,
@@ -22,9 +21,10 @@ import {
 } from "./transfer-tuning.js";
 import {
   execCommand,
-  type TransferReconnectMeta,
   ensureDestDirectory,
   ensureDestParentForFile,
+  type TransferReconnectContext,
+  type TransferSides,
 } from "./transfer-sessions.js";
 import { randomUUID } from "crypto";
 import { shellQuote } from "../../../types/shell-quote.js";
@@ -91,13 +91,11 @@ export function transferProfileKey(
 }
 
 async function benchmarkTransferRoutes(
-  deps: HostTransferDeps,
-  transferId: string,
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  { deps, transferId, profileKey }: TransferReconnectContext,
+  sides: TransferSides,
   endpoint: DirectTransferEndpoint,
-  profileKey?: string,
 ): Promise<{ useDirect: boolean; directMs?: number; relayMs?: number }> {
+  const { sourceSession, destSession } = sides;
   const key = directRouteKey(sourceSession, endpoint);
   const cached = directRouteCache.get(key);
   if (cached) return cached;
@@ -105,11 +103,8 @@ async function benchmarkTransferRoutes(
     ? getRecentDirectRouteDecision(profileKey, DIRECT_ROUTE_CACHE_MS)
     : undefined;
   if (learned) {
-    const result = {
-      ...learned,
-    };
-    directRouteCache.set(key, result);
-    return result;
+    directRouteCache.set(key, learned);
+    return learned;
   }
 
   updateTransfer(transferId, { phase: "benchmarking" });
@@ -120,9 +115,7 @@ async function benchmarkTransferRoutes(
     { timeoutMs: 8000 },
   ).catch(() => ({ code: 1, stderr: "" }));
   if (probe.code !== 0) {
-    const result = {
-      useDirect: false,
-    };
+    const result = { useDirect: false };
     directRouteCache.set(key, result);
     return result;
   }
@@ -161,22 +154,15 @@ async function benchmarkTransferRoutes(
     const directMs = performance.now() - directStart;
     if (direct.code !== 0) throw new Error("Direct route probe failed");
 
-    const [sourceSftp, destSftp] = await Promise.all([
-      deps.getSessionSftp(sourceSession),
-      deps.getSessionSftp(destSession),
-    ]);
     const relayStart = performance.now();
     const relayDeadline = Date.now() + 15000;
-    await transferFileData(
-      sourceSftp,
-      destSftp,
-      destSession,
-      sourceProbe,
-      relayProbe,
-      DIRECT_BENCHMARK_BYTES,
-      undefined,
-      () => Date.now() >= relayDeadline,
-    );
+    await transferFileData({
+      sides,
+      sourcePath: sourceProbe,
+      destPath: relayProbe,
+      fileSize: DIRECT_BENCHMARK_BYTES,
+      shouldAbort: () => Date.now() >= relayDeadline,
+    });
     const relayMs = performance.now() - relayStart;
     const profile = profileKey
       ? recordDirectRouteBenchmark(profileKey, directMs, relayMs)
@@ -199,9 +185,7 @@ async function benchmarkTransferRoutes(
     });
     return result;
   } catch {
-    const result = {
-      useDirect: false,
-    };
+    const result = { useDirect: false };
     directRouteCache.set(key, result);
     return result;
   } finally {
@@ -210,25 +194,23 @@ async function benchmarkTransferRoutes(
 }
 
 export async function tryAdaptiveDirectTransfer(
-  deps: HostTransferDeps,
-  transferId: string,
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  reconnect: TransferReconnectContext,
+  sides: TransferSides,
   sourcePaths: string[],
   destPath: string,
   move: boolean,
-  reconnectMeta: TransferReconnectMeta,
 ): Promise<TransferProgress | null> {
+  const { deps, transferId, profileKey } = reconnect;
+  const { sourceSession, destSession, sourceSftp } = sides;
   const endpoint = getDirectEndpoint(sourceSession, destSession);
   if (!endpoint) return null;
 
   // The hosts talk to each other there, out of reach of the speed limit.
-  const flow = speedLimits.flow(reconnectMeta.userId, transferId);
+  const flow = speedLimits.flow(reconnect.userId, transferId);
   const limited = await flow.limited();
   flow.close();
   if (limited) return null;
 
-  const sourceSftp = await deps.getSessionSftp(sourceSession);
   const firstStats = await promisifySftpStat(sourceSftp, sourcePaths[0]);
   const destIsDirectory = sourcePaths.length > 1 || firstStats.isDirectory();
   const summary = await scanSourcePathsForRouting(
@@ -238,14 +220,7 @@ export async function tryAdaptiveDirectTransfer(
   );
   if (!shouldBenchmarkDirectTransfer(summary.totalBytes)) return null;
 
-  const route = await benchmarkTransferRoutes(
-    deps,
-    transferId,
-    sourceSession,
-    destSession,
-    endpoint,
-    reconnectMeta.profileKey,
-  );
+  const route = await benchmarkTransferRoutes(reconnect, sides, endpoint);
   if (!route.useDirect) return null;
   if (destIsDirectory) {
     await ensureDestDirectory(deps, destSession, destPath);
@@ -303,27 +278,14 @@ export async function tryAdaptiveDirectTransfer(
       });
     }
     for (const item of workItems) {
-      await verifyTransferredFile(
-        deps,
-        transferId,
-        reconnectMeta,
-        item.sourcePath,
-        item.destPath,
-      );
+      await verifyTransferredFile(reconnect, item.sourcePath, item.destPath);
     }
-    if (move) {
-      await deleteSourcePathsAfterSuccess(
-        deps,
-        transferId,
-        sourceSession,
-        sourcePaths,
-      );
-    }
+    if (move) await deleteSourcePathsAfterSuccess(reconnect, sourcePaths);
 
     const transferMs = performance.now() - transferStart;
-    if (reconnectMeta.profileKey) {
+    if (profileKey) {
       recordDirectRouteOutcome(
-        reconnectMeta.profileKey,
+        profileKey,
         false,
         Date.now(),
         DIRECT_ROUTE_CACHE_MS,
@@ -332,13 +294,8 @@ export async function tryAdaptiveDirectTransfer(
     return finalizeTransfer(transferId, {
       status: "success",
       phase: "verifying",
-      method: "direct_rsync",
       bytesTransferred: summary.totalBytes,
-      totalBytes: summary.totalBytes,
-      sourcePaths,
-      destPath,
       sourceDeleted: move,
-      moveRequested: move,
       integrityVerified: true,
       timings: {
         ...activeTransfers.get(transferId)?.timings,
@@ -359,9 +316,9 @@ export async function tryAdaptiveDirectTransfer(
     pluginCtx().log.warn(
       `Direct transfer failed, falling back to relay: ${transferId} (${getErrorMessage(error, "Direct transfer failed")})`,
     );
-    if (reconnectMeta.profileKey) {
+    if (profileKey) {
       recordDirectRouteOutcome(
-        reconnectMeta.profileKey,
+        profileKey,
         true,
         Date.now(),
         DIRECT_ROUTE_CACHE_MS,

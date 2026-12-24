@@ -62,7 +62,6 @@ export function createTokenStore(deps: OpksshDeps, table: Table) {
     const existing = await find(userId, hostId);
     if (!existing) return false;
     await (await client()).delete(table).where(byUserAndHost(userId, hostId));
-    await deps.persist();
     return true;
   }
 
@@ -104,7 +103,6 @@ export function createTokenStore(deps: OpksshDeps, table: Table) {
           .insert(table)
           .values({ userId, hostId, ...values });
       }
-      await deps.persist();
       return expiresAt;
     },
 
@@ -134,7 +132,6 @@ export function createTokenStore(deps: OpksshDeps, table: Table) {
         .update(table)
         .set({ lastUsed: new Date().toISOString() })
         .where(byUserAndHost(userId, hostId));
-      await deps.persist({ lazy: true });
       return { sshCert, privateKey };
     },
 

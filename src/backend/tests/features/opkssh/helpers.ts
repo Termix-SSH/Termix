@@ -168,7 +168,6 @@ export async function startServer(
             binaries.push(spec);
             return `/opt/${spec.name}`;
           },
-          persist: (persistOptions) => ctx.db.persist(persistOptions),
           client: () => ctx.db.client(),
         };
         startOpkssh(ctx, deps);

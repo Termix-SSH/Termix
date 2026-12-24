@@ -22,6 +22,7 @@ import { assertCapability } from "./permissions.js";
 import { getPluginDataDir } from "./paths.js";
 import type { DisposableBag } from "./disposables.js";
 import { trackChildProcess } from "../utils/shutdown.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type AuditFn = (
   action: string,
@@ -107,7 +108,7 @@ async function guardedDownload(
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 export function createPluginProcess(deps: Deps): PluginProcess {

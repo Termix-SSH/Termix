@@ -85,7 +85,6 @@ export function createSavedTunnelStore(
           updatedAt: now,
         });
       }
-      await db.persist();
       await onSaved?.(hostId, connections);
     },
   };

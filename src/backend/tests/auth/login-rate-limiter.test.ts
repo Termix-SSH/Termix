@@ -125,18 +125,17 @@ describe("loginRateLimiter over time", () => {
     expect(loginRateLimiter.getRemainingAttempts(ip, name)).toBe(5);
   });
 
-  it("counts codes for a minute, and a lock outlives that minute", () => {
+  it("keeps a lock going while codes stay wrong", () => {
     const user = "timed-totp";
     const fail = () => loginRateLimiter.recordFailedTOTPAttempt(user);
-    for (let i = 0; i < 4; i++) fail();
-    after(1.1);
-    expect(loginRateLimiter.getRemainingTOTPAttempts(user)).toBe(5);
     for (let i = 0; i < 5; i++) fail();
     after(4);
     // One more wrong code must not start a fresh count.
     fail();
+    after(4);
     expect(loginRateLimiter.isTOTPLocked(user).locked).toBe(true);
-    after(5.1);
+    after(8);
     expect(loginRateLimiter.isTOTPLocked(user).locked).toBe(false);
+    expect(loginRateLimiter.getRemainingTOTPAttempts(user)).toBe(5);
   });
 });

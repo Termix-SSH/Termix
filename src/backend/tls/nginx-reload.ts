@@ -31,7 +31,7 @@ export function renderNginxTemplate(
     .join(values.certPath)
     .split("${SSL_KEY_PATH}")
     .join(values.keyPath);
-  const appDir = values.appDir?.replace(/\/+$/, "");
+  const appDir = values.appDir?.replace(/(?<!\/)\/+$/, "");
   if (appDir && appDir !== "/app") {
     rendered = rendered.replace(/(^|[\s;])\/app\//gm, `$1${appDir}/`);
   }
@@ -73,29 +73,33 @@ const DATA_DIR = process.env.DATA_DIR || "./db/data";
 const SSL_DIR = path.join(DATA_DIR, "ssl");
 const ENV_FILE = path.join(DATA_DIR, ".env");
 
+/** Keeps the HTTPS settings in DATA_DIR/.env, which wins at the next start. */
 export function persistSSLEnv(
   sslPort: string,
   certPath: string,
   keyPath: string,
-) {
+  domain?: string,
+): void {
   const vars: Record<string, string> = {
     ENABLE_SSL: "true",
     SSL_PORT: sslPort,
     SSL_CERT_PATH: certPath,
     SSL_KEY_PATH: keyPath,
+    ...(domain ? { SSL_DOMAIN: domain } : {}),
   };
 
-  let content = "";
+  let saved = "";
   try {
-    content = readFileSync(ENV_FILE, "utf8");
+    saved = readFileSync(ENV_FILE, "utf8");
   } catch {
     // no existing .env file yet
   }
+  let content = saved;
 
   for (const [key, value] of Object.entries(vars)) {
     const regex = new RegExp(`^${key}=.*$`, "m");
     if (regex.test(content)) {
-      content = content.replace(regex, `${key}=${value}`);
+      content = content.replace(regex, () => `${key}=${value}`);
     } else {
       if (!content.includes("# SSL Configuration")) {
         content += `\n# SSL Configuration (Auto-generated)\n`;
@@ -104,7 +108,7 @@ export function persistSSLEnv(
     }
   }
 
-  writeFileSync(ENV_FILE, content.trim() + "\n");
+  if (content !== saved) writeFileSync(ENV_FILE, content.trim() + "\n");
 }
 
 /**

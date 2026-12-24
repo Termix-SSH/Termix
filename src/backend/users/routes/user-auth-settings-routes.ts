@@ -1,4 +1,4 @@
-import type { RequestHandler, Router } from "express";
+import type { RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { authLogger } from "../../logging/logger.js";
 import { auditSettingChange, logAudit } from "../../audit/audit-logger.js";
@@ -41,6 +41,65 @@ registerHoldKind("password_login_off", {
     });
   },
 });
+
+/**
+ * A PATCH handler that turns one server setting on or off, for admins. `field`
+ * is the boolean in the body and the answer. `refuse` answers on its own and
+ * returns true when the change can't happen now.
+ */
+function settingSwitch(
+  key: string,
+  field: string,
+  what: string,
+  refuse?: (
+    req: AuthenticatedRequest,
+    res: Response,
+    on: boolean,
+  ) => Promise<boolean>,
+): RequestHandler {
+  return async (req, res) => {
+    const authReq = req as AuthenticatedRequest;
+    try {
+      if (!(await requireCurrentAdmin(authReq.userId))) {
+        return res.status(403).json({ error: "Not authorized" });
+      }
+      const on: unknown = req.body?.[field];
+      if (typeof on !== "boolean") {
+        return res.status(400).json({ error: `Invalid value for ${field}` });
+      }
+      if (await refuse?.(authReq, res, on)) return;
+      await createCurrentSettingsRepository().set(key, on ? "true" : "false");
+      await auditSettingChange(req, key, on);
+      res.json({ [field]: on });
+    } catch (err) {
+      authLogger.error(`Failed to set ${what}`, err);
+      res.status(500).json({ error: `Failed to set ${what}` });
+    }
+  };
+}
+
+async function refusePasswordLoginOff(
+  req: AuthenticatedRequest,
+  res: Response,
+  on: boolean,
+): Promise<boolean> {
+  if (on) return false;
+  if (
+    (await createCurrentUserAuthRepository().countUsersWithSecondFactors()) > 0
+  ) {
+    res.status(409).json({
+      error:
+        "Cannot disable password login while 2FA is enabled for one or more users. Disable 2FA first.",
+    });
+    return true;
+  }
+  return !!(await holdIfNeeded(req, res, {
+    kind: "password_login_off",
+    payload: {},
+    summary: "turn off password login",
+    requesterId: req.userId,
+  }));
+}
 
 /** Who may sign up and how people may sign in, for the whole server. */
 export function registerUserAuthSettingsRoutes(
@@ -97,28 +156,11 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to set registration allowed status.
    */
-  router.patch("/registration-allowed", authenticateJWT, async (req, res) => {
-    const userId = (req as AuthenticatedRequest).userId;
-    try {
-      const user = await requireCurrentAdmin(userId);
-      if (!user) {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-      const { allowed } = req.body;
-      if (typeof allowed !== "boolean") {
-        return res.status(400).json({ error: "Invalid value for allowed" });
-      }
-      await createCurrentSettingsRepository().set(
-        "allow_registration",
-        allowed ? "true" : "false",
-      );
-      await auditSettingChange(req, "allow_registration", allowed);
-      res.json({ allowed });
-    } catch (err) {
-      authLogger.error("Failed to set registration allowed", err);
-      res.status(500).json({ error: "Failed to set registration allowed" });
-    }
-  });
+  router.patch(
+    "/registration-allowed",
+    authenticateJWT,
+    settingSwitch("allow_registration", "allowed", "registration allowed"),
+  );
 
   /**
    * @openapi
@@ -132,7 +174,7 @@ export function registerUserAuthSettingsRoutes(
    *       200:
    *         description: Auto-create setting.
    */
-  const getExternalAutoProvision: RequestHandler = async (_req, res) => {
+  router.get("/external-auto-provision", async (_req, res) => {
     try {
       res.json({
         enabled: await createCurrentSettingsRepository().getBoolean(
@@ -146,7 +188,7 @@ export function registerUserAuthSettingsRoutes(
         .status(500)
         .json({ error: "Failed to get external auto-provision setting" });
     }
-  };
+  });
 
   /**
    * @openapi
@@ -175,34 +217,14 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to save the setting.
    */
-  const setExternalAutoProvision: RequestHandler = async (req, res) => {
-    const userId = (req as AuthenticatedRequest).userId;
-    try {
-      const user = await requireCurrentAdmin(userId);
-      if (!user) {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-      const { enabled } = req.body;
-      if (typeof enabled !== "boolean") {
-        return res.status(400).json({ error: "Invalid value for enabled" });
-      }
-      await createCurrentSettingsRepository().set(
-        EXTERNAL_AUTO_PROVISION_KEY,
-        enabled ? "true" : "false",
-      );
-      await auditSettingChange(req, EXTERNAL_AUTO_PROVISION_KEY, enabled);
-      res.json({ enabled });
-    } catch (err) {
-      authLogger.error("Failed to set external auto-provision", err);
-      res.status(500).json({ error: "Failed to set external auto-provision" });
-    }
-  };
-
-  router.get("/external-auto-provision", getExternalAutoProvision);
   router.patch(
     "/external-auto-provision",
     authenticateJWT,
-    setExternalAutoProvision,
+    settingSwitch(
+      EXTERNAL_AUTO_PROVISION_KEY,
+      "enabled",
+      "external auto-provision",
+    ),
   );
 
   /**
@@ -266,37 +288,11 @@ export function registerUserAuthSettingsRoutes(
   router.patch(
     "/second-factor-after-external-login",
     authenticateJWT,
-    async (req, res) => {
-      const userId = (req as AuthenticatedRequest).userId;
-      try {
-        const user = await requireCurrentAdmin(userId);
-        if (!user) {
-          return res.status(403).json({ error: "Not authorized" });
-        }
-        const { enabled } = req.body;
-        if (typeof enabled !== "boolean") {
-          return res.status(400).json({ error: "Invalid value for enabled" });
-        }
-        await createCurrentSettingsRepository().set(
-          "second_factor_after_external_login",
-          enabled ? "true" : "false",
-        );
-        await auditSettingChange(
-          req,
-          "second_factor_after_external_login",
-          enabled,
-        );
-        res.json({ enabled });
-      } catch (err) {
-        authLogger.error(
-          "Failed to set second-factor-after-external-login setting",
-          err,
-        );
-        res.status(500).json({
-          error: "Failed to set second-factor-after-external-login setting",
-        });
-      }
-    },
+    settingSwitch(
+      "second_factor_after_external_login",
+      "enabled",
+      "second-factor-after-external-login setting",
+    ),
   );
 
   /**
@@ -344,30 +340,15 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to set the credential storage setting.
    */
-  router.patch("/credential-storage", authenticateJWT, async (req, res) => {
-    const userId = (req as AuthenticatedRequest).userId;
-    try {
-      const user = await requireCurrentAdmin(userId);
-      if (!user) {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-      const { enabled } = req.body;
-      if (typeof enabled !== "boolean") {
-        return res.status(400).json({ error: "Invalid value for enabled" });
-      }
-      await createCurrentSettingsRepository().set(
-        CREDENTIAL_STORAGE_SETTING,
-        enabled ? "true" : "false",
-      );
-      await auditSettingChange(req, CREDENTIAL_STORAGE_SETTING, enabled);
-      res.json({ enabled });
-    } catch (err) {
-      authLogger.error("Failed to set the credential storage setting", err);
-      res
-        .status(500)
-        .json({ error: "Failed to set the credential storage setting" });
-    }
-  });
+  router.patch(
+    "/credential-storage",
+    authenticateJWT,
+    settingSwitch(
+      CREDENTIAL_STORAGE_SETTING,
+      "enabled",
+      "the credential storage setting",
+    ),
+  );
 
   /**
    * @openapi
@@ -414,32 +395,15 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to set the host key trust setting.
    */
-  router.patch("/host-key-policy", authenticateJWT, async (req, res) => {
-    const userId = (req as AuthenticatedRequest).userId;
-    try {
-      const user = await requireCurrentAdmin(userId);
-      if (!user) {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-      const { trustOnFirstUse } = req.body;
-      if (typeof trustOnFirstUse !== "boolean") {
-        return res
-          .status(400)
-          .json({ error: "Invalid value for trustOnFirstUse" });
-      }
-      await createCurrentSettingsRepository().set(
-        HOST_KEY_TOFU_SETTING,
-        trustOnFirstUse ? "true" : "false",
-      );
-      await auditSettingChange(req, HOST_KEY_TOFU_SETTING, trustOnFirstUse);
-      res.json({ trustOnFirstUse });
-    } catch (err) {
-      authLogger.error("Failed to set the host key trust setting", err);
-      res
-        .status(500)
-        .json({ error: "Failed to set the host key trust setting" });
-    }
-  });
+  router.patch(
+    "/host-key-policy",
+    authenticateJWT,
+    settingSwitch(
+      HOST_KEY_TOFU_SETTING,
+      "trustOnFirstUse",
+      "the host key trust setting",
+    ),
+  );
 
   /**
    * @openapi
@@ -492,48 +456,16 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to set password login allowed status.
    */
-  router.patch("/password-login-allowed", authenticateJWT, async (req, res) => {
-    const userId = (req as AuthenticatedRequest).userId;
-    try {
-      const user = await requireCurrentAdmin(userId);
-      if (!user) {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-      const { allowed } = req.body;
-      if (typeof allowed !== "boolean") {
-        return res.status(400).json({ error: "Invalid value for allowed" });
-      }
-      if (!allowed) {
-        const secondFactorUsers =
-          await createCurrentUserAuthRepository().countUsersWithSecondFactors();
-        if (secondFactorUsers > 0) {
-          return res.status(409).json({
-            error:
-              "Cannot disable password login while 2FA is enabled for one or more users. Disable 2FA first.",
-          });
-        }
-        if (
-          await holdIfNeeded(req, res, {
-            kind: "password_login_off",
-            payload: {},
-            summary: "turn off password login",
-            requesterId: userId,
-          })
-        ) {
-          return;
-        }
-      }
-      await createCurrentSettingsRepository().set(
-        "allow_password_login",
-        allowed ? "true" : "false",
-      );
-      await auditSettingChange(req, "allow_password_login", allowed);
-      res.json({ allowed });
-    } catch (err) {
-      authLogger.error("Failed to set password login allowed", err);
-      res.status(500).json({ error: "Failed to set password login allowed" });
-    }
-  });
+  router.patch(
+    "/password-login-allowed",
+    authenticateJWT,
+    settingSwitch(
+      "allow_password_login",
+      "allowed",
+      "password login allowed",
+      refusePasswordLoginOff,
+    ),
+  );
 
   /**
    * @openapi
@@ -585,26 +517,9 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to set password reset allowed status.
    */
-  router.patch("/password-reset-allowed", authenticateJWT, async (req, res) => {
-    const userId = (req as AuthenticatedRequest).userId;
-    try {
-      const user = await requireCurrentAdmin(userId);
-      if (!user) {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-      const { allowed } = req.body;
-      if (typeof allowed !== "boolean") {
-        return res.status(400).json({ error: "Invalid value for allowed" });
-      }
-      await createCurrentSettingsRepository().set(
-        "allow_password_reset",
-        allowed ? "true" : "false",
-      );
-      await auditSettingChange(req, "allow_password_reset", allowed);
-      res.json({ allowed });
-    } catch (err) {
-      authLogger.error("Failed to set password reset allowed", err);
-      res.status(500).json({ error: "Failed to set password reset allowed" });
-    }
-  });
+  router.patch(
+    "/password-reset-allowed",
+    authenticateJWT,
+    settingSwitch("allow_password_reset", "allowed", "password reset allowed"),
+  );
 }

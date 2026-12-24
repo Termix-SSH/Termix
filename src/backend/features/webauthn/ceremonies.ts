@@ -9,6 +9,7 @@ import type { FactorState } from "./factor.js";
 import { normalizeUserVerification, type PasskeyService } from "./passkeys.js";
 import type { CredentialRepository } from "./repository.js";
 import { findUser } from "./users.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
  * The key steps the settings screens run. Termix runs the browser prompt
@@ -58,9 +59,9 @@ export function registerCeremonies(
           : { ok: false, error: "Passkey registration failed" };
       } catch (error) {
         ctx.log.warn(
-          `Passkey registration failed for ${userId}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Passkey registration failed for ${userId}: ${getErrorMessage(
+            error,
+          )}`,
         );
         return { ok: false, error: "Passkey registration failed" };
       }

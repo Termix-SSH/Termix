@@ -42,7 +42,6 @@ export async function closeTransferHandlesSafe(
 }
 
 export interface PipelinedXferOptions {
-  fileSize?: number;
   initialOffset?: number;
   parallelSegmentCount?: number;
   pipelineConcurrency?: number;

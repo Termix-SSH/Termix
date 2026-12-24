@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePluginApi } from "@/app-api";
 import type { AlertItem, Severity } from "../../../types/alerts/types.js";
 import { createAlertsApi } from "./api";
@@ -27,6 +27,7 @@ export function useAlertItems(
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const { unreadOnly, severity, source } = filters;
+  const asked = useRef(0);
 
   const query = useCallback(
     (before?: number) =>
@@ -41,17 +42,19 @@ export function useAlertItems(
   );
 
   const load = useCallback(async () => {
+    const ask = ++asked.current;
     try {
       const result = await query();
+      if (ask !== asked.current) return;
       setItems(result.items);
       setHasMore(result.items.length === pageSize);
       setError(null);
       store.setUnread(result.unread);
     } catch (failure) {
+      if (ask !== asked.current) return;
       setError(failure instanceof Error ? failure.message : String(failure));
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, [pageSize, query, store]);
 
   useEffect(() => {
@@ -61,7 +64,9 @@ export function useAlertItems(
   const loadMore = async () => {
     const last = items[items.length - 1];
     if (!last) return;
+    const ask = asked.current;
     const result = await query(last.id);
+    if (ask !== asked.current) return;
     setItems((current) => [...current, ...result.items]);
     setHasMore(result.items.length === pageSize);
   };

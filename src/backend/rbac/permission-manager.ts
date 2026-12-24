@@ -6,6 +6,7 @@ import {
   createCurrentUserRepository,
   createCurrentHostResolutionRepository,
 } from "../database/repositories/factory.js";
+import { strongerGrant } from "../database/repositories/rbac-access-repository.js";
 import { databaseLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
 import { adminHostBypassEnabled } from "../auth/user-access-settings.js";
@@ -36,7 +37,7 @@ function normalizeSharePermissionLevel(
     : "connect";
 }
 
-interface HostAccessInfo {
+export interface HostAccessInfo {
   hasAccess: boolean;
   isOwner: boolean;
   isShared: boolean;
@@ -45,6 +46,55 @@ interface HostAccessInfo {
   expiresAt?: string | null;
 }
 
+/** What the roles of an account add up to. */
+function rolePermissions(
+  user: Parameters<typeof isActiveAdmin>[0] & { id?: string },
+  records: Array<{ roleName: string; permissions: string | null }>,
+): string[] {
+  // A disabled account holds nothing.
+  if (!user || user.disabledAt) return [];
+  const permissions = new Set<string>();
+  for (const record of records) {
+    // The admin role only counts while the admin flag is set.
+    if (record.roleName === "admin" && !user.isAdmin) continue;
+    // A role can legitimately have no permissions column yet.
+    if (!record.permissions) continue;
+    try {
+      const parsed = JSON.parse(record.permissions) as unknown;
+      if (!Array.isArray(parsed)) throw new Error("Not a list");
+      for (const permission of parsed) {
+        if (typeof permission === "string") permissions.add(permission);
+      }
+    } catch (error) {
+      databaseLogger.warn("Failed to parse role permissions", {
+        operation: "get_user_permissions",
+        userId: user.id,
+        role: record.roleName,
+        error,
+      });
+    }
+  }
+  return [...permissions];
+}
+
+/** Whether the list holds the permission itself or a wildcard above it. */
+function grantsPermission(held: string[], permission: string): boolean {
+  if (held.includes("*") || held.includes(permission)) return true;
+  const parts = permission.split(".");
+  return parts.some((_, i) =>
+    held.includes(`${parts.slice(0, i + 1).join(".")}.*`),
+  );
+}
+
+/** How often the last use of a grant is saved. */
+const GRANT_USE_INTERVAL_MS = 60_000;
+
+const NO_ACCESS: HostAccessInfo = {
+  hasAccess: false,
+  isOwner: false,
+  isShared: false,
+};
+
 class PermissionManager {
   private static instance: PermissionManager;
   private permissionCache: Map<
@@ -52,6 +102,8 @@ class PermissionManager {
     { permissions: string[]; timestamp: number }
   >;
   private readonly CACHE_TTL = 5 * 60 * 1000;
+  /** Changes with every invalidation, so an older read is not kept. */
+  private cacheEpoch = 0;
 
   private constructor() {
     this.permissionCache = new Map();
@@ -89,6 +141,7 @@ class PermissionManager {
   }
 
   invalidateUserPermissionCache(userId: string): void {
+    this.cacheEpoch++;
     this.permissionCache.delete(userId);
   }
 
@@ -97,6 +150,7 @@ class PermissionManager {
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL) {
       return cached.permissions;
     }
+    const epoch = this.cacheEpoch;
 
     try {
       const [user, userRoleRecords] = await Promise.all([
@@ -104,44 +158,14 @@ class PermissionManager {
         createCurrentRoleRepository().listUserRolePermissions(userId),
       ]);
 
-      const allPermissions = new Set<string>();
-      for (const record of userRoleRecords) {
-        // A disabled account holds nothing, and the admin role only counts
-        // while the admin flag is set.
-        if (!user || user.disabledAt) break;
-        if (record.roleName === "admin" && !user.isAdmin) continue;
-        // A role can legitimately have no permissions column yet, and
-        // JSON.parse(null) returns null rather than throwing, which used to
-        // blow up the loop and leave the user with no permissions at all.
-        if (!record.permissions) continue;
+      const permissionsArray = rolePermissions(user, userRoleRecords);
 
-        try {
-          const parsed = JSON.parse(record.permissions) as unknown;
-          if (!Array.isArray(parsed)) {
-            databaseLogger.warn("Role permissions are not a list", {
-              operation: "get_user_permissions",
-              userId,
-            });
-            continue;
-          }
-          for (const perm of parsed) {
-            if (typeof perm === "string") allPermissions.add(perm);
-          }
-        } catch (parseError) {
-          databaseLogger.warn("Failed to parse role permissions", {
-            operation: "get_user_permissions",
-            userId,
-            error: parseError,
-          });
-        }
+      if (epoch === this.cacheEpoch) {
+        this.permissionCache.set(userId, {
+          permissions: permissionsArray,
+          timestamp: Date.now(),
+        });
       }
-
-      const permissionsArray = Array.from(allPermissions);
-
-      this.permissionCache.set(userId, {
-        permissions: permissionsArray,
-        timestamp: Date.now(),
-      });
 
       return permissionsArray;
     } catch (error) {
@@ -156,24 +180,36 @@ class PermissionManager {
   async hasPermission(userId: string, permission: string): Promise<boolean> {
     const userPermissions = await this.getUserPermissions(userId);
 
-    if (userPermissions.includes("*")) {
-      return true;
-    }
+    if (grantsPermission(userPermissions, permission)) return true;
 
-    if (userPermissions.includes(permission)) {
-      return true;
-    }
-
-    const parts = permission.split(".");
-    for (let i = parts.length; i > 0; i--) {
-      const wildcardPermission = parts.slice(0, i).join(".") + ".*";
-      if (userPermissions.includes(wildcardPermission)) {
-        return true;
-      }
-    }
-
-    // Checked last: it costs two queries and only matters on the deny path.
+    // Checked last: it costs a query and only matters on the deny path.
     return this.isAdmin(userId);
+  }
+
+  /** hasPermission for every account, in two queries. */
+  async usersWithPermission(permission: string): Promise<Set<string>> {
+    const [users, records] = await Promise.all([
+      createCurrentUserRepository().listAll(),
+      createCurrentRoleRepository().listAllUserRolePermissions(),
+    ]);
+    const byUser = new Map<string, typeof records>();
+    for (const record of records) {
+      const own = byUser.get(record.userId);
+      if (own) own.push(record);
+      else byUser.set(record.userId, [record]);
+    }
+    return new Set(
+      users
+        .filter(
+          (user) =>
+            isActiveAdmin(user) ||
+            grantsPermission(
+              rolePermissions(user, byUser.get(user.id) ?? []),
+              permission,
+            ),
+        )
+        .map((user) => user.id),
+    );
   }
 
   async canAccessHost(
@@ -233,7 +269,12 @@ class PermissionManager {
           };
         }
 
-        if (action === "connect") {
+        // A page that polls asks about the same host all the time.
+        const lastUsed = Date.parse(access.lastAccessedAt ?? "") || 0;
+        if (
+          action === "connect" &&
+          Date.now() - lastUsed > GRANT_USE_INTERVAL_MS
+        ) {
           try {
             await createCurrentRbacAccessRepository().touchHostAccess(
               access.id,
@@ -259,11 +300,7 @@ class PermissionManager {
         return this.adminBypassAccess();
       }
 
-      return {
-        hasAccess: false,
-        isOwner: false,
-        isShared: false,
-      };
+      return NO_ACCESS;
     } catch (error) {
       databaseLogger.error("Failed to check host access", error, {
         operation: "can_access_host",
@@ -271,61 +308,79 @@ class PermissionManager {
         hostId,
         action,
       });
-      return {
-        hasAccess: false,
-        isOwner: false,
-        isShared: false,
-      };
+      return NO_ACCESS;
     }
   }
 
   /**
-   * The subset of `hostIds` this user may reach, resolved in a fixed number of
-   * queries instead of one call per host.
+   * canAccessHost for many hosts: the lookups happen once, and the answer is a
+   * function that needs no more of them. Every list uses this, since asking
+   * canAccessHost per host costs up to four queries each.
    *
-   * canAccessHost costs between one and four queries, so filtering a list with
-   * it is linear in host count, and the status poll does exactly that every
-   * few seconds for the whole fleet. This answers the same question for many
-   * hosts at once using the same three rules, in the same order: owner, then
-   * an unexpired grant, then admin bypass.
-   *
-   * Deliberately limited to read-style checks. It does not touch grant
-   * timestamps the way `canAccessHost(..., "connect")` does, because this is
-   * used for visibility filtering rather than for opening a connection.
+   * Not for opening a connection: it does not note that a grant was used.
    */
+  async hostAccessChecker(
+    userId: string,
+  ): Promise<(hostId: number, action?: HostAction) => HostAccessInfo> {
+    try {
+      const bypass = (await this.hasAdminBypass(userId))
+        ? this.adminBypassAccess()
+        : null;
+      const owned =
+        await createCurrentHostResolutionRepository().listOwnedHostIds(userId);
+      const roleIds =
+        await createCurrentRoleRepository().listUserRoleIds(userId);
+      const grants = new Map<
+        number,
+        { permissionLevel: string; expiresAt: string | null }
+      >();
+      for (const grant of await createCurrentRbacAccessRepository().listVisibleHostAccessEntries(
+        userId,
+        roleIds,
+      )) {
+        const current = grants.get(grant.hostId);
+        grants.set(
+          grant.hostId,
+          current ? strongerGrant(current, grant) : grant,
+        );
+      }
+
+      return (hostId, action = "connect") => {
+        if (owned.has(hostId)) {
+          return { hasAccess: true, isOwner: true, isShared: false };
+        }
+        const grant = grants.get(hostId);
+        if (!grant) return bypass ?? NO_ACCESS;
+        const level = normalizeSharePermissionLevel(grant.permissionLevel);
+        const enough =
+          action !== "delete" && LEVEL_RANK[level] >= LEVEL_RANK[action];
+        if (!enough && bypass) return bypass;
+        return {
+          hasAccess: enough,
+          isOwner: false,
+          isShared: true,
+          permissionLevel: level,
+          expiresAt: grant.expiresAt,
+        };
+      };
+    } catch (error) {
+      databaseLogger.error("Failed to check access to a list of hosts", error, {
+        operation: "host_access_checker",
+        userId,
+      });
+      // Fail closed: showing nothing is safer than showing someone else's hosts.
+      return () => NO_ACCESS;
+    }
+  }
+
+  /** The subset of `hostIds` this user may connect to. */
   async filterAccessibleHostIds(
     userId: string,
     hostIds: number[],
   ): Promise<Set<number>> {
     if (hostIds.length === 0) return new Set();
-
-    try {
-      if (await this.hasAdminBypass(userId)) {
-        return new Set(hostIds);
-      }
-
-      const owned =
-        await createCurrentHostResolutionRepository().listOwnedHostIds(userId);
-
-      const roleIds =
-        await createCurrentRoleRepository().listUserRoleIds(userId);
-      const grants =
-        await createCurrentRbacAccessRepository().listVisibleHostAccessEntries(
-          userId,
-          roleIds,
-        );
-      const granted = new Set(grants.map((grant) => grant.hostId));
-
-      return new Set(hostIds.filter((id) => owned.has(id) || granted.has(id)));
-    } catch (error) {
-      databaseLogger.error("Failed to filter accessible hosts", error, {
-        operation: "filter_accessible_hosts",
-        userId,
-      });
-      // Fail closed: showing nothing is safer than showing another
-      // tenant's hosts.
-      return new Set();
-    }
+    const access = await this.hostAccessChecker(userId);
+    return new Set(hostIds.filter((id) => access(id).hasAccess));
   }
 
   // Admins get owner-equivalent access to every host; each connect is
@@ -387,54 +442,6 @@ class PermissionManager {
           required: permission,
         });
       }
-
-      next();
-    };
-  }
-
-  requireHostAccess(
-    hostIdParam: string = "id",
-    action: HostAction = "connect",
-  ) {
-    return async (
-      req: AuthenticatedRequest,
-      res: Response,
-      next: NextFunction,
-    ) => {
-      const userId = req.userId;
-
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-
-      const hostIdValue = Array.isArray(req.params[hostIdParam])
-        ? req.params[hostIdParam][0]
-        : req.params[hostIdParam];
-      const hostId = parseInt(hostIdValue, 10);
-
-      if (isNaN(hostId)) {
-        return res.status(400).json({ error: "Invalid host ID" });
-      }
-
-      const accessInfo = await this.canAccessHost(userId, hostId, action);
-
-      if (!accessInfo.hasAccess) {
-        databaseLogger.warn("Host access denied", {
-          operation: "host_access_check",
-          userId,
-          hostId,
-          action,
-        });
-
-        return res.status(403).json({
-          error: "Access denied to host",
-          hostId,
-          action,
-        });
-      }
-
-      (req as unknown as { hostAccessInfo: HostAccessInfo }).hostAccessInfo =
-        accessInfo;
 
       next();
     };

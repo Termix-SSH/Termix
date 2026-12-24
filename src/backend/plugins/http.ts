@@ -28,6 +28,7 @@ import type {
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { pluginLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
+import { clientNetwork } from "../http/address-list.js";
 import { hit } from "../http/rate-limit.js";
 import { PLUGIN_CSP, PLUGIN_FRAME_CSP } from "../http/security-headers.js";
 import { runAsActor } from "./actor.js";
@@ -69,7 +70,7 @@ export function overPublicRateLimit(
     max: publicRateLimit(pluginLimit),
     windowMs: PUBLIC_RATE_WINDOW_MS,
   };
-  return hit(`public:${pluginId}|${ip}`, limit, now) > 0;
+  return hit(`public:${pluginId}|${clientNetwork(ip)}`, limit, now) > 0;
 }
 
 /** Declared public paths by plugin id, for the admin plugin details. */
@@ -221,7 +222,7 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
 }
 
 /**
- * Whether the request is for a declared public path.
+ * The declared public route a request falls under, or null.
  *
  * Full-path match only, and only for the route that will actually answer:
  * the first route in the plugin's router that matches the path and method
@@ -230,7 +231,6 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
  * route registered next to it. A trailing "/*" may also be served by
  * router.use(), which has no route to compare against.
  */
-/** The declared public route a request falls under, or null. */
 function publicRouteOf(
   req: Request,
   publicPaths: PublicPath[],
@@ -463,7 +463,7 @@ export function createPluginRouter({
       }
       pluginLogger.error(
         `Plugin ${pluginId} route ${req.method} ${req.path} failed`,
-        error instanceof Error ? error : new Error(String(error)),
+        error,
         { operation: "plugin_http_error" },
       );
       if (res.headersSent) {

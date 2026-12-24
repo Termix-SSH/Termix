@@ -20,7 +20,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../database/db/index.js", () => ({
   db: {},
   getDb: () => ({}),
-  saveMemoryDatabaseToFile: vi.fn(),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({

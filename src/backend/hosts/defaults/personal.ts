@@ -12,6 +12,7 @@ import {
   hostSettingsPlugins,
   type HostPluginSettings,
 } from "../host-plugin-settings.js";
+import { getAllSettings } from "../../plugins/settings.js";
 import { parseDefaultOverrides } from "../../../types/host-defaults.js";
 import { pluginCatalogEntries, type DefaultKeyInfo } from "./catalog.js";
 import { loadDefaultsIndex } from "./levels.js";
@@ -98,4 +99,30 @@ export async function userHostDefault(
   );
   if (!entry) return undefined;
   return resolveKey(entry, await viewerLevels(userId))?.value;
+}
+
+/**
+ * Every host value of a plugin as this user gets it: the host's own, or their
+ * defaults where the host follows them. Without a host, their defaults.
+ */
+export async function hostValuesFor(
+  manifest: PluginManifest,
+  userId: string,
+  hostId?: number,
+): Promise<Record<string, unknown>> {
+  if (hostId === undefined) {
+    const levels = await viewerLevels(userId);
+    return Object.fromEntries(
+      pluginCatalogEntries(manifest).map((entry) => [
+        entry.key,
+        resolveKey(entry, levels)?.value,
+      ]),
+    );
+  }
+  const values = await getAllSettings(manifest, "host", hostId);
+  await applyPersonalHostValues(
+    new Map([[hostId, { [manifest.id]: values }]]),
+    userId,
+  );
+  return values;
 }

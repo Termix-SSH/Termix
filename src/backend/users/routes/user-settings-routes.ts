@@ -1,3 +1,4 @@
+import { requireCurrentAdmin } from "../current-user.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
 import {
@@ -5,28 +6,15 @@ import {
   getGlobalLogLevel,
   setGlobalLogLevel,
 } from "../../logging/logger.js";
-import { isActiveAdmin } from "../../rbac/permission-manager.js";
 import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import {
   NOTIFICATION_PRIVATE_ALLOWLIST_KEY,
   parseNotificationAllowlist,
 } from "../../network/notification-egress.js";
 import { PRIVATE_HOSTS_KEY } from "../../network/s3/destination.js";
-import {
-  createCurrentSettingsRepository,
-  createCurrentUserRepository,
-} from "../../database/repositories/factory.js";
-import type { UserRecord } from "../../database/repositories/user-repository.js";
+import { createCurrentSettingsRepository } from "../../database/repositories/factory.js";
 import { isForceHttpsEnabled, setForceHttps } from "../../tls/https-policy.js";
 import { getTlsConfig } from "../../tls/tls-service.js";
-
-async function getAdminActor(
-  userId: string | undefined,
-): Promise<UserRecord | null> {
-  if (!userId) return null;
-  const user = await createCurrentUserRepository().findById(userId);
-  return isActiveAdmin(user) ? user : null;
-}
 
 export function registerUserSettingsRoutes(
   router: Router,
@@ -75,7 +63,7 @@ export function registerUserSettingsRoutes(
   router.patch("/log-level", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
     try {
-      const actor = await getAdminActor(userId);
+      const actor = await requireCurrentAdmin(userId);
       if (!actor) {
         return res.status(403).json({ error: "Not authorized" });
       }
@@ -153,7 +141,7 @@ export function registerUserSettingsRoutes(
   router.patch("/session-timeout", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
     try {
-      const actor = await getAdminActor(userId);
+      const actor = await requireCurrentAdmin(userId);
       if (!actor) {
         return res.status(403).json({ error: "Not authorized" });
       }
@@ -207,7 +195,7 @@ export function registerUserSettingsRoutes(
    */
   router.get("/https-settings", authenticateJWT, async (req, res) => {
     try {
-      if (!(await getAdminActor((req as AuthenticatedRequest).userId))) {
+      if (!(await requireCurrentAdmin((req as AuthenticatedRequest).userId))) {
         return res.status(403).json({ error: "Not authorized" });
       }
       res.json({
@@ -248,7 +236,7 @@ export function registerUserSettingsRoutes(
   router.patch("/https-settings", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
     try {
-      const actor = await getAdminActor(userId);
+      const actor = await requireCurrentAdmin(userId);
       if (!actor) {
         return res.status(403).json({ error: "Not authorized" });
       }
@@ -288,7 +276,7 @@ export function registerUserSettingsRoutes(
     router.get(path, authenticateJWT, async (req, res) => {
       const userId = (req as AuthenticatedRequest).userId;
       try {
-        if (!(await getAdminActor(userId))) {
+        if (!(await requireCurrentAdmin(userId))) {
           return res.status(403).json({ error: "Not authorized" });
         }
         const raw = await createCurrentSettingsRepository().get(settingKey);
@@ -302,7 +290,7 @@ export function registerUserSettingsRoutes(
     router.patch(path, authenticateJWT, async (req, res) => {
       const userId = (req as AuthenticatedRequest).userId;
       try {
-        const actor = await getAdminActor(userId);
+        const actor = await requireCurrentAdmin(userId);
         if (!actor) {
           return res.status(403).json({ error: "Not authorized" });
         }

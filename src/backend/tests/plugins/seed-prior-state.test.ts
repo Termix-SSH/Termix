@@ -9,6 +9,7 @@ import type { LoadedPlugin } from "../../plugins/loader.js";
 const db = vi.hoisted(() => ({
   rows: new Map<string, Record<string, unknown>>(),
   settings: new Map<string, string>(),
+  updates: 0,
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -16,6 +17,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listAll: async () => [...db.rows.values()],
     findById: async (id: string) => db.rows.get(id) ?? null,
     update: async (id: string, input: Record<string, unknown>) => {
+      db.updates += 1;
       const row = db.rows.get(id)!;
       Object.assign(row, input);
       return row;
@@ -30,7 +32,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     delete: async (key: string) => void db.settings.delete(key),
   }),
   createCurrentPluginPermissionGrantRepository: () => ({
-    listByPlugin: async () => [],
+    listAll: async () => [],
     revoke: async () => {},
     grant: async () => {},
   }),
@@ -97,6 +99,18 @@ describe("plugin state before a feature was built in", () => {
     await clearPluginWasOff("sso");
     await registerLoadedPlugins([builtin("sso")]);
     expect(await pluginWasOff("sso")).toBe(false);
+  });
+
+  it("writes a row only when what is on disk changed", async () => {
+    await registerLoadedPlugins([builtin("snippets")]);
+    db.updates = 0;
+    await registerLoadedPlugins([builtin("snippets")]);
+    expect(db.updates).toBe(0);
+    const edited = builtin("snippets");
+    edited.manifest.description = "Edited, same version";
+    await registerLoadedPlugins([edited]);
+    expect(db.updates).toBe(1);
+    expect(db.rows.get("snippets")?.manifestJson).toContain("Edited");
   });
 
   it("ignores features that do not ask for it", async () => {

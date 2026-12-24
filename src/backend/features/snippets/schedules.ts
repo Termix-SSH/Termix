@@ -28,6 +28,7 @@ import { getAccessibleSnippet } from "./route-helpers.js";
 import { MAX_RUN_HOSTS, type RunStore } from "./runs.js";
 import { scheduleTiming } from "./schedule-timing.js";
 import { recordSecretUse, type SecretStore } from "./secrets.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface SnippetScheduleRow {
   id: number;
@@ -139,13 +140,11 @@ export function createSnippetSchedules(deps: {
 
   async function update(id: number, values: Partial<SnippetScheduleRow>) {
     await ctx.db.client().update(table).set(values).where(eq(table.id, id));
-    await ctx.db.persist();
   }
 
   async function remove(id: number): Promise<void> {
     await saved.remove(String(id));
     await ctx.db.client().delete(table).where(eq(table.id, id));
-    await ctx.db.persist();
   }
 
   /** Sets or clears the core scheduler's row to match ours. */
@@ -263,13 +262,11 @@ export function createSnippetSchedules(deps: {
       );
     });
     const ssh = new Set(await world.sshHosts(matching.map((host) => host.id)));
-    const usable: { id: number; name: string }[] = [];
-    for (const host of matching) {
-      if (!ssh.has(host.id)) continue;
-      if (!(await ctx.hosts.checkAccess(host.id, "edit")).hasAccess) continue;
-      usable.push({ id: host.id, name: host.name || host.ip });
-    }
-    return usable.slice(0, MAX_RUN_HOSTS);
+    const editable = await ctx.hosts.withAccess(ssh, "edit");
+    return matching
+      .filter((host) => editable.has(host.id))
+      .slice(0, MAX_RUN_HOSTS)
+      .map((host) => ({ id: host.id, name: host.name || host.ip }));
   }
 
   function refused(error: string): ExecOutcome {
@@ -425,7 +422,6 @@ export function createSnippetSchedules(deps: {
           pinnedName: snippet.name,
           createdAt: new Date().toISOString(),
         });
-      await ctx.db.persist();
       // Read back without RETURNING, which MySQL lacks.
       const row = (await rows(userId)).find((r) => !before.has(r.id))!;
       await arm(row);
@@ -460,7 +456,7 @@ export function createSnippetSchedules(deps: {
       for (const row of await rows()) {
         await arm(row).catch((error) =>
           ctx.log.warn(
-            `A snippet schedule could not be set: ${error instanceof Error ? error.message : String(error)}`,
+            `A snippet schedule could not be set: ${getErrorMessage(error)}`,
           ),
         );
       }

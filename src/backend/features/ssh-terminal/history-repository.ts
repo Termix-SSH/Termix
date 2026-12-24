@@ -26,7 +26,7 @@ export interface HistoryEntry {
 const CHUNK = 500;
 const MOST_ROWS_PER_PAGE = 5_000;
 
-/** Command history storage. Writes are followed by persist(), reads are not. */
+/** Command history storage. */
 export function createHistoryRepository(db: FeatureDatabase, table: Table) {
   // Text with a % or _ in it is looked for as typed. "!" escapes the same way
   // on every database, a backslash does not.
@@ -109,7 +109,6 @@ export function createHistoryRepository(db: FeatureDatabase, table: Table) {
 
     async deleteMatching(userId: string, filter: HistoryFilter): Promise<void> {
       await db.client().delete(table).where(matching(userId, filter));
-      await db.persist();
     },
 
     /** The ids of the entries `test` picks, read a bit at a time. */
@@ -141,7 +140,6 @@ export function createHistoryRepository(db: FeatureDatabase, table: Table) {
             ),
           );
       }
-      await db.persist();
     },
 
     async create(
@@ -154,7 +152,6 @@ export function createHistoryRepository(db: FeatureDatabase, table: Table) {
         .client()
         .insert(table)
         .values({ userId, hostId, command, executedAt });
-      await db.persist();
     },
 
     async listUniqueCommandsForHost(
@@ -206,7 +203,6 @@ export function createHistoryRepository(db: FeatureDatabase, table: Table) {
             eq(table.command, command),
           ),
         );
-      await db.persist();
     },
 
     async deleteByUserAndHost(userId: string, hostId: number): Promise<void> {
@@ -214,7 +210,6 @@ export function createHistoryRepository(db: FeatureDatabase, table: Table) {
         .client()
         .delete(table)
         .where(and(eq(table.userId, userId), eq(table.hostId, hostId)));
-      await db.persist();
     },
   };
 }

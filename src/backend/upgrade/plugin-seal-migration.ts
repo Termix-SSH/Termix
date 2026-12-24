@@ -117,10 +117,5 @@ export async function runPluginSealMigration(): Promise<{
       { operation: "plugin_seal_migration", moved, failed },
     );
   }
-  if (moved > 0) {
-    const { DatabaseSaveTrigger } =
-      await import("../database/database-save-trigger.js");
-    await DatabaseSaveTrigger.forceSave("plugin_seal_migration");
-  }
   return { moved, failed };
 }

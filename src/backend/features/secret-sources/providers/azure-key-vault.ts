@@ -75,7 +75,7 @@ function nextPage(list: string, link: string | null | undefined) {
   const here = new URL(list);
   const next = new URL(link);
   return next.origin === here.origin &&
-    next.pathname.replace(/\/+$/, "") === here.pathname
+    next.pathname.replace(/(?<!\/)\/+$/, "") === here.pathname
     ? next.toString()
     : null;
 }

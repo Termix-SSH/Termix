@@ -33,6 +33,7 @@ import {
 } from "./safe-mode.js";
 import { setPluginImpersonationCheck } from "../auth/admin-impersonation.js";
 import { setKeybindingActionSource } from "../preferences/keybinding-validation.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 let loader: PluginLoader | null = null;
 /** Plugins the server starts on boot, known once startup picks them. */
@@ -91,7 +92,8 @@ export function getPluginRuntime(): { loader: PluginLoader } {
     // A plugin process that starts on first use is started by the request.
     setPluginWakeHook(async (pluginId) => {
       const plugin = loader?.get(pluginId);
-      if (plugin?.state !== "active" || !plugin.sandboxed) return false;
+      if (plugin?.state !== "active") return false;
+      if (!plugin.sandboxed) return true;
       const { getPluginRunner } = await import("./sandbox/runner.js");
       return (await getPluginRunner()).wake(pluginId);
     });
@@ -166,7 +168,7 @@ async function handlePluginFailed(plugin: LoadedPlugin): Promise<void> {
   } catch (error) {
     pluginLogger.error(
       `Could not record that plugin ${plugin.id} failed`,
-      error instanceof Error ? error : new Error(String(error)),
+      error,
       { operation: "plugin_runtime" },
     );
   }
@@ -190,11 +192,14 @@ async function seedPlugins(
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginRepository();
-  const fresh = freshInstall && (await repository.listAll()).length === 0;
+  const stored = new Map(
+    (await repository.listAll()).map((record) => [record.id, record]),
+  );
+  const fresh = freshInstall && stored.size === 0;
 
   for (const plugin of loaded) {
     const manifestJson = JSON.stringify(plugin.manifest);
-    const existing = await repository.findById(plugin.id);
+    const existing = stored.get(plugin.id);
 
     if (
       plugin.source === "builtin" &&
@@ -209,20 +214,29 @@ async function seedPlugins(
     }
 
     if (existing) {
-      // Unconditionally, not just on a version change: a manifest edited
-      // without a version bump used to leave the stored copy stale forever,
-      // and the API and the grant check both read the stored copy.
-      await repository.update(plugin.id, {
-        name: plugin.manifest.name,
-        version: plugin.manifest.version,
-        source: plugin.source,
-        manifestJson,
-        // A built-in feature is part of core and always on, whatever its
-        // plugin was before.
-        ...(plugin.source === "builtin" && existing.state !== "enabled"
-          ? { state: "enabled", lastError: null }
-          : {}),
-      });
+      // Compared whole, not by version: a manifest edited without a version
+      // bump used to leave the stored copy stale forever, and the API and the
+      // grant check both read the stored copy.
+      const { name, version } = plugin.manifest;
+      // A built-in feature is part of core and always on, whatever its plugin
+      // was before.
+      const turnOn =
+        plugin.source === "builtin" && existing.state !== "enabled";
+      if (
+        turnOn ||
+        existing.name !== name ||
+        existing.version !== version ||
+        existing.source !== plugin.source ||
+        existing.manifestJson !== manifestJson
+      ) {
+        await repository.update(plugin.id, {
+          name,
+          version,
+          source: plugin.source,
+          manifestJson,
+          ...(turnOn ? { state: "enabled", lastError: null } : {}),
+        });
+      }
       continue;
     }
 
@@ -257,9 +271,11 @@ async function syncCapabilityGrants(loaded: LoadedPlugin[]): Promise<void> {
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginPermissionGrantRepository();
 
+  const grants = await repository.listAll();
+
   for (const plugin of loaded) {
     const declared = new Set(plugin.manifest.capabilities);
-    const existing = await repository.listByPlugin(plugin.id);
+    const existing = grants.filter((grant) => grant.pluginId === plugin.id);
 
     for (const grant of existing) {
       if (declared.has(grant.capability)) continue;
@@ -312,7 +328,7 @@ export async function initializePlugins(
   } catch (error) {
     pluginLogger.warn("Could not sort out the plugins from before the update", {
       operation: "old_plugins_decide",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
   if (loaded.length === 0) {
@@ -517,7 +533,7 @@ async function registerPluginPermissions(plugin: LoadedPlugin): Promise<void> {
   } catch (error) {
     pluginLogger.error(
       `Failed to register permissions for ${plugin.id}`,
-      error instanceof Error ? error : new Error(String(error)),
+      error,
       { operation: "plugin_permissions" },
     );
   }
@@ -605,9 +621,9 @@ async function applyRoleDefaults(
       }
     } catch (error) {
       pluginLogger.warn(
-        `Could not apply ${pluginId} role defaults for ${roleName}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Could not apply ${pluginId} role defaults for ${roleName}: ${getErrorMessage(
+          error,
+        )}`,
         { operation: "plugin_permissions" },
       );
     }

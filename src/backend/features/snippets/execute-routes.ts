@@ -20,6 +20,7 @@ import {
 import { extractSecretNames } from "../../../types/snippets/variables.js";
 import { stringValues, getAccessibleSnippet } from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
+import { promptPassword } from "../shared/sudo.js";
 
 /** The sudo password a host's terminal would fill, or its SSH password. */
 async function hostSudoPassword(
@@ -27,8 +28,7 @@ async function hostSudoPassword(
   hostId: number,
 ): Promise<string | undefined> {
   const host = await ctx.ssh.resolveHost(hostId).catch(() => null);
-  const value = host?.sudoPassword || host?.password;
-  return typeof value === "string" && value ? value : undefined;
+  return promptPassword(host);
 }
 
 export interface ExecOutcome {

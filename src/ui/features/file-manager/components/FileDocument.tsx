@@ -3,10 +3,9 @@ import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fileManagerApi } from "../api/client";
+import { reconnectHost } from "../reconnect-host";
 import {
-  connectSSH,
   downloadSSHFileStream,
-  getSSHStatus,
   readSSHFile,
   setSudoPassword,
   writeSSHFile,
@@ -28,6 +27,7 @@ import {
   decodeEditorText,
   detectEncoding,
   encodeEditorText,
+  keepLineEnds,
   type EditorEncoding,
 } from "../lib/editor-encoding";
 import { FileViewer } from "./FileViewer.tsx";
@@ -96,27 +96,6 @@ export function FileDocument({
     unsubscribe?: () => void;
   } | null>(null);
 
-  const ensureSSHConnection = async () => {
-    const status = await getSSHStatus(sshSessionId);
-
-    if (!status.connected) {
-      await connectSSH(sshSessionId, {
-        hostId: sshHost.id,
-        connectionOrigin: sshHost.connectionOrigin,
-        syncId: sshHost.syncId ?? null,
-        ip: sshHost.ip,
-        port: sshHost.port,
-        username: sshHost.username,
-        password: sshHost.password,
-        sshKey: sshHost.key,
-        keyPassword: sshHost.keyPassword,
-        authType: sshHost.authType,
-        credentialId: sshHost.credentialId,
-        userId: sshHost.userId,
-      });
-    }
-  };
-
   useEffect(() => {
     let active = true;
     const loadFileContent = async () => {
@@ -125,7 +104,7 @@ export function FileDocument({
       try {
         setIsLoading(true);
 
-        await ensureSSHConnection();
+        await reconnectHost(sshSessionId, sshHost, t);
 
         const response = await readSSHFile(sshSessionId, file.path);
         if (!active) return;
@@ -269,7 +248,7 @@ export function FileDocument({
       try {
         setIsLoading(true);
 
-        await ensureSSHConnection();
+        await reconnectHost(sshSessionId, sshHost, t);
 
         const response = await readSSHFile(sshSessionId, file.path, {
           force: true,
@@ -327,7 +306,7 @@ export function FileDocument({
       } else if (!(await saveCheck.ask(file.path, newContent))) return;
       setIsSaving(true);
 
-      await ensureSSHConnection();
+      await reconnectHost(sshSessionId, sshHost, t);
 
       const remote = await readSSHFile(sshSessionId, file.path, {
         force: true,
@@ -344,7 +323,8 @@ export function FileDocument({
         toast.error(t("fileManager.changedOnDisk"));
         return;
       }
-      const encoded = encodeEditorText(newContent, encoding);
+      const text = keepLineEnds(newContent, content);
+      const encoded = encodeEditorText(text, encoding);
       await writeSSHFile(
         sshSessionId,
         file.path,
@@ -354,7 +334,7 @@ export function FileDocument({
         encoded.encoding,
       );
       lastRead.current = encoded;
-      setContent(newContent);
+      setContent(text);
       setPendingContent((current) => (current === newContent ? null : current));
 
       toast.success(
@@ -515,7 +495,7 @@ export function FileDocument({
         name: file.name,
         hostId: sshHost.id,
         run: async (onProgress, signal, transfer) => {
-          await ensureSSHConnection();
+          await reconnectHost(sshSessionId, sshHost, t);
           signal.throwIfAborted();
           await downloadSSHFileStream(
             sshSessionId,

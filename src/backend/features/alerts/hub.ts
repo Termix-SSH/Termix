@@ -9,10 +9,13 @@ import {
   type AlertLink,
 } from "../../../types/alerts/types.js";
 import { hostIdOf, type Delivery } from "./delivery.js";
+import { mapLimit } from "../../utils/limiter.js";
 import type { Maintenance } from "./maintenance.js";
 import type { AlertsRepository } from "./repository.js";
 import type { AlertStream } from "./stream.js";
 
+/** One person's slow channel must not hold back everyone after them. */
+const PEOPLE_AT_ONCE = 8;
 const MAX_TITLE = 200;
 const MAX_BODY = 4000;
 const MAX_CONTEXT = 8000;
@@ -162,9 +165,9 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
         delivered: 0,
         failures: [],
       };
-      for (const userId of new Set(recipients)) {
-        await deliverOne(userId, source, notification, result);
-      }
+      await mapLimit([...new Set(recipients)], PEOPLE_AT_ONCE, (userId) =>
+        deliverOne(userId, source, notification, result),
+      );
       return result;
     },
 

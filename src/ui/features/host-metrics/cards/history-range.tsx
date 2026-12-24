@@ -86,6 +86,7 @@ export function HistoryRangeTabs() {
   return (
     <ButtonGroup
       label={t("hostMetrics.timeRange")}
+      className="max-sm:[&>*]:px-2"
       value={range}
       onChange={setRange}
       items={TABS.map((tab) => ({

@@ -6,6 +6,8 @@ import { RowLabelContext } from "@/components/row-label";
 import { useInCard } from "@/components/card-context";
 import { createPortal } from "react-dom";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
+import { ListRow } from "@/components/list";
+import { Facts } from "@/components/panel-layout";
 import { Skeleton } from "@/components/skeleton";
 import { cn } from "@/lib/utils";
 import { anchorOf } from "./places";
@@ -180,4 +182,26 @@ export function Muted({
   className?: string;
 }) {
   return <p className={cn("text-normal text-fg-dim", className)}>{children}</p>;
+}
+
+/** A boxed row with facts after its title. A phone has no room for them in the row, so they go below. */
+export function FactsRow({
+  facts,
+  ...row
+}: Omit<React.ComponentProps<typeof ListRow>, "detail" | "boxed"> & {
+  facts: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <ListRow
+        boxed
+        detail={<Facts className="max-md:hidden">{facts}</Facts>}
+        {...row}
+      />
+      {/* The margin, not padding, so the edge is where the text starts. */}
+      <Facts wrap className="mx-2 text-small text-fg-dim md:hidden">
+        {facts}
+      </Facts>
+    </div>
+  );
 }

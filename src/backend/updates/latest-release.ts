@@ -1,41 +1,14 @@
 import semver from "semver";
 import { databaseLogger } from "../logging/logger.js";
 import { fetchWithProxy } from "../network/proxy-agent.js";
-import type {
-  CacheEntry,
-  GitHubAPIResponse,
-  GitHubRelease,
-} from "../../types/index.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
+import type { GitHubAPIResponse, GitHubRelease } from "../../types/index.js";
 
-class GitHubCache {
-  private cache: Map<string, CacheEntry> = new Map();
-  private readonly CACHE_DURATION = 30 * 60 * 1000;
-
-  set<T>(key: string, data: T): void {
-    const now = Date.now();
-    this.cache.set(key, {
-      data,
-      timestamp: now,
-      expiresAt: now + this.CACHE_DURATION,
-    });
-  }
-
-  get<T>(key: string): T | null {
-    const entry = this.cache.get(key);
-    if (!entry) {
-      return null;
-    }
-
-    if (Date.now() > entry.expiresAt) {
-      this.cache.delete(key);
-      return null;
-    }
-
-    return entry.data as T;
-  }
-}
-
-const githubCache = new GitHubCache();
+const CACHE_MS = 30 * 60_000;
+const githubCache = new ExpiringMap<{ data: unknown; at: number }>(
+  CACHE_MS,
+  100,
+);
 
 /**
  * A release tag or version as full semver, keeping any prerelease part:
@@ -73,12 +46,12 @@ export async function fetchGitHubAPI<T>(
   endpoint: string,
   cacheKey: string,
 ): Promise<GitHubAPIResponse<T>> {
-  const cachedEntry = githubCache.get<CacheEntry<T>>(cacheKey);
+  const cachedEntry = githubCache.get(cacheKey);
   if (cachedEntry) {
     return {
-      data: cachedEntry.data,
+      data: cachedEntry.data as T,
       cached: true,
-      cache_age: Date.now() - cachedEntry.timestamp,
+      cache_age: Date.now() - cachedEntry.at,
     };
   }
 
@@ -102,12 +75,7 @@ export async function fetchGitHubAPI<T>(
     }
 
     const data = (await response.json()) as T;
-    const cacheData: CacheEntry<T> = {
-      data,
-      timestamp: Date.now(),
-      expiresAt: Date.now() + 30 * 60 * 1000,
-    };
-    githubCache.set(cacheKey, cacheData);
+    githubCache.set(cacheKey, { data, at: Date.now() });
 
     return {
       data: data,

@@ -54,6 +54,39 @@ const copyOf = (accounts: Map<string, Account>) =>
     ]),
   );
 
+type Call = (...args: never[]) => unknown;
+
+/** Calls back after every write that is on disk, not halfway a transaction. */
+function afterEveryCommit(sqlite: World["sqlite"], committed: () => void) {
+  const told = (run: Call): never =>
+    ((...args: never[]) => {
+      const result = run(...args);
+      if (!sqlite.inTransaction) committed();
+      return result;
+    }) as never;
+  const prepare = sqlite.prepare.bind(sqlite);
+  // Not spies: those are taken away after the first test.
+  sqlite.prepare = ((text: string) => {
+    const statement = prepare(text);
+    if (statement.readonly) return statement;
+    statement.run = told(statement.run.bind(statement) as Call);
+    if (statement.reader) {
+      statement.get = told(statement.get.bind(statement) as Call);
+      statement.all = told(statement.all.bind(statement) as Call);
+    }
+    return statement;
+  }) as never;
+  const transaction = sqlite.transaction.bind(sqlite);
+  sqlite.transaction = ((body: Call) => {
+    const run = transaction(body as never);
+    return Object.assign(told(run as Call), {
+      deferred: told(run.deferred as Call),
+      immediate: told(run.immediate as Call),
+      exclusive: told(run.exclusive as Call),
+    });
+  }) as never;
+}
+
 /** A real database and a server that checks logins, with a change on top. */
 export async function openChangeWorld() {
   const world: World = await openWorld();
@@ -65,17 +98,11 @@ export async function openChangeWorld() {
   const { jobs } = await import("../../../jobs/jobs.js");
   const { resolveHostById } = await import("../../../hosts/host-resolver.js");
   const factory = await import("../../../database/repositories/factory.js");
-  const { DatabaseSaveTrigger } =
-    await import("../../../database/database-save-trigger.js");
   const { recompute } = await import("../../../hosts/defaults/recompute.js");
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-change-"));
-  let saved = world.sqlite.serialize();
   let onSave: () => void = () => {};
-  vi.spyOn(DatabaseSaveTrigger, "forceSave").mockImplementation(async () => {
-    saved = world.sqlite.serialize();
-    onSave();
-  });
+  afterEveryCommit(world.sqlite, () => onSave());
 
   /** Puts a whole earlier database in place of this one. */
   const load = (db: Buffer) => {
@@ -98,7 +125,6 @@ export async function openChangeWorld() {
     );
     world.sqlite.exec("DETACH snap");
     world.sqlite.pragma("foreign_keys = ON");
-    saved = world.sqlite.serialize();
     jobs.clear();
   };
   const blank = world.sqlite.serialize();
@@ -231,16 +257,14 @@ export async function openChangeWorld() {
     /** Keeps what is on disk and on the hosts at every step from now on. */
     recordCuts(): Cut[] {
       const cuts: Cut[] = [];
-      const keep = (cut: Cut) => {
-        if (!cuts.slice(-2).some((before) => sameState(before, cut))) {
-          cuts.push(cut);
-        }
-      };
       const cut = (at: string) => {
-        const accounts = copyOf(server.accounts);
-        keep({ at, db: saved, accounts });
-        // Something else may have saved the database just now.
-        keep({ at: `${at}, saved`, db: world.sqlite.serialize(), accounts });
+        const now: Cut = {
+          at,
+          db: world.sqlite.serialize(),
+          accounts: copyOf(server.accounts),
+        };
+        const last = cuts.at(-1);
+        if (!last || !sameState(last, now)) cuts.push(now);
       };
       server.onStep = (user, step) => cut(`${user} ${step}`);
       onSave = () => cut(`save ${cuts.length}`);

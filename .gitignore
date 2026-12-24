@@ -55,3 +55,6 @@ native/remote-desktop-engine/target/
 /sbom.cdx.json
 
 .vitest/
+
+# End to end suite: sessions, traces, the built UI
+e2e/.run

@@ -1,5 +1,5 @@
 /** What of a request and an answer may cross between core and a plugin. */
-import type { Request } from "express";
+import type { Request, Response } from "express";
 
 /** Headers a plugin never sees: they would let it act as the user elsewhere. */
 const STRIPPED_HEADERS = new Set([
@@ -105,12 +105,45 @@ export function validStatus(status: unknown): number {
   return Number.isInteger(n) && n >= 100 && n <= 599 ? n : 500;
 }
 
-/** Set-Cookie and friends stay with core's own routes. */
+/** Headers a browser applies to the whole site, not just to one answer. */
+const SITE_HEADERS = new Set([
+  "set-cookie",
+  "set-cookie2",
+  "clear-site-data",
+  "strict-transport-security",
+  "public-key-pins",
+  "alt-svc",
+  "nel",
+  "report-to",
+  "accept-ch",
+  "critical-ch",
+  "service-worker-allowed",
+]);
+
+/** What acts on the whole site stays with core's own routes. */
 export function isSafeHeaderName(name: string): boolean {
   const lower = name.toLowerCase();
-  return (
-    /^[a-z0-9!#$%&'*+.^_`|~-]+$/.test(lower) &&
-    lower !== "set-cookie" &&
-    lower !== "set-cookie2"
-  );
+  return /^[a-z0-9!#$%&'*+.^_`|~-]+$/.test(lower) && !SITE_HEADERS.has(lower);
+}
+
+/**
+ * No allow-same-origin: a page a plugin serves gets an origin of its own, so
+ * its scripts have no login, cookies or storage of Termix.
+ */
+export const PLUGIN_PAGE_SANDBOX =
+  "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock allow-modals";
+
+/**
+ * Adds the sandbox beside whatever policy the answer has. A browser applies
+ * every policy, so the plugin's own one can't lift it. Browsers don't draw a
+ * PDF in a sandbox, and one can't run scripts on the page's origin.
+ */
+export function boxPluginPage(res: Response): void {
+  const type = String(res.getHeader("Content-Type") ?? "");
+  if (/^application\/pdf$/i.test(type)) return;
+  const own = res.getHeader("Content-Security-Policy");
+  const policies = (Array.isArray(own) ? own : [own])
+    .filter((policy) => policy !== undefined)
+    .map(String);
+  res.setHeader("Content-Security-Policy", [...policies, PLUGIN_PAGE_SANDBOX]);
 }

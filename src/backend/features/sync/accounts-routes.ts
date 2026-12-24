@@ -253,7 +253,6 @@ export function createAccountsRouter(
     await client
       .insert(webTable)
       .values({ ringId, ownerId: userId, username, token: sealed });
-    await ctx.db.persist();
   }
 
   async function usernameOf(userId: string): Promise<string> {
@@ -277,7 +276,6 @@ export function createAccountsRouter(
       }
       live.push({ row, token, sessionId: valid.sessionId });
     }
-    await ctx.db.persist();
     return live;
   }
 
@@ -448,7 +446,6 @@ export function createAccountsRouter(
           .where(
             and(eq(webTable.ringId, ringId), eq(webTable.ownerId, userId)),
           );
-        await ctx.db.persist();
       }
       if (userOf(req) === userId) host.sessions.clearCookie(req, res);
       res.json({ success: true });

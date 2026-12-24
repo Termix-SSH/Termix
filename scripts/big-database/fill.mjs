@@ -237,7 +237,7 @@ export async function fill(dialect, target, now = Date.now()) {
         yield {
           id: firstMetric + i,
           host_id: firstHost + Math.floor(i / perHost),
-          ts: new Date(now - (perHost - nth) * METRIC_STEP).toISOString(),
+          ts: sqlTime(now - (perHost - nth) * METRIC_STEP),
           cpu_percent: Math.round((35 + wave * 20 + random() * 15) * 10) / 10,
           mem_percent: Math.round((60 + wave * 8 + random() * 4) * 10) / 10,
           disk_percent: Math.round((40 + (nth / perHost) * 30) * 10) / 10,

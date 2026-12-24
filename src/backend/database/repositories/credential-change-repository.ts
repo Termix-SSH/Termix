@@ -37,10 +37,7 @@ export const UNSETTLED = ["changing", "removing", "unsure"];
  * returns, because a host is only touched after its state was written.
  */
 export class CredentialChangeRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(
     change: NewChange,
@@ -56,20 +53,29 @@ export class CredentialChangeRepository {
       },
       change.userId,
     );
-    await this.context.drizzle.insert(credentialChanges).values({
+    const head = {
       ...change,
       oldSecret: sealed.oldSecret,
       newSecret: sealed.newSecret,
-    });
-    await this.context.drizzle.insert(credentialChangeHosts).values(
-      rows.map((row, position) => ({
-        ...row,
-        changeId: change.id,
-        position,
-        updatedAt: change.startedAt,
-      })),
-    );
-    await this.onWrite?.();
+    };
+    const hostRows = rows.map((row, position) => ({
+      ...row,
+      changeId: change.id,
+      position,
+      updatedAt: change.startedAt,
+    }));
+    // Together, so a server that dies here never leaves a change with no hosts.
+    if (this.context.dialect === "sqlite") {
+      this.context.drizzle.transaction((tx) => {
+        tx.insert(credentialChanges).values(head).run();
+        tx.insert(credentialChangeHosts).values(hostRows).run();
+      });
+    } else {
+      await this.context.drizzle.transaction(async (tx) => {
+        await tx.insert(credentialChanges).values(head);
+        await tx.insert(credentialChangeHosts).values(hostRows);
+      });
+    }
     return (await this.find(change.id))!;
   }
 
@@ -159,7 +165,6 @@ export class CredentialChangeRepository {
       .update(credentialChanges)
       .set(values)
       .where(eq(credentialChanges.id, id));
-    await this.onWrite?.();
   }
 
   async delete(id: string): Promise<void> {
@@ -169,7 +174,6 @@ export class CredentialChangeRepository {
     await this.context.drizzle
       .delete(credentialChanges)
       .where(eq(credentialChanges.id, id));
-    await this.onWrite?.();
   }
 
   openLogins(change: ChangeRecord): { old: Login; next: Login } {
@@ -207,7 +211,6 @@ export class CredentialChangeRepository {
       .update(credentialChangeHosts)
       .set({ ...values, updatedAt: new Date().toISOString() })
       .where(inArray(credentialChangeHosts.id, ids));
-    await this.onWrite?.();
   }
 
   async findCredentialIdBySyncId(
@@ -285,6 +288,5 @@ export class CredentialChangeRepository {
       .update(hostProtocolAuth)
       .set({ credentialId: to, updatedAt: new Date().toISOString() })
       .where(inArray(hostProtocolAuth.id, ids));
-    await this.onWrite?.();
   }
 }

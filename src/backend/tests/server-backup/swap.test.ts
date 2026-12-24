@@ -100,6 +100,40 @@ describe("putting a restore in place", () => {
     ).toBe("old");
   });
 
+  it("copies what it replaced when the backups folder is its own mount", () => {
+    ready({ keepOld: true });
+    start();
+    const rename = fs.renameSync;
+    vi.spyOn(fs, "renameSync").mockImplementation((a, b) => {
+      if (path.basename(String(a)) === "old") {
+        throw Object.assign(new Error("other disk"), { code: "EXDEV" });
+      }
+      rename(a, b);
+    });
+    expect(finishRestore(dir)).toEqual(note);
+    const [kept] = fs.readdirSync(path.join(dir, "backups"));
+    expect(
+      fs.readFileSync(path.join(dir, "backups", kept, "ssl/key"), "utf8"),
+    ).toBe("old");
+    expect(restoreWaits(dir)).toBe(false);
+  });
+
+  it("never goes back only because the old data could not be put away", () => {
+    ready({ keepOld: true });
+    const rename = fs.renameSync;
+    vi.spyOn(fs, "renameSync").mockImplementation((a, b) => {
+      if (path.basename(String(a)) === "old") {
+        throw Object.assign(new Error("no rights"), { code: "EACCES" });
+      }
+      rename(a, b);
+    });
+    for (let i = 0; i < 5; i++) {
+      expect(start()).toBe(i ? "trying" : "swapped");
+      expect(() => finishRestore(dir)).toThrow("no rights");
+    }
+    expect(live()).toEqual(NEW);
+  });
+
   it("goes back after three starts that failed", () => {
     ready();
     for (const expected of ["swapped", "trying", "trying"]) {

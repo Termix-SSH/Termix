@@ -310,6 +310,8 @@ export function failedRestore(dataDir: string): RestoreNote | null {
 export function finishRestore(dataDir: string): RestoreNote | null {
   const state = readState(dataDir);
   if (state?.step !== "trying") return null;
+  // It started well, so a problem below must never bring the old data back.
+  writeState(dataDir, { ...state, tries: 0 });
   const old = path.join(restoreDir(dataDir), "old");
   if (state.keepOld && exists(old)) {
     const day = new Date()
@@ -318,7 +320,12 @@ export function finishRestore(dataDir: string): RestoreNote | null {
       .replace(/[^0-9]/g, "-");
     const target = path.join(dataDir, "backups", `replaced-${day}`);
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
-    fs.renameSync(old, target);
+    try {
+      move(old, target);
+    } catch (error) {
+      fs.rmSync(`${target}.half`, { recursive: true, force: true });
+      throw error;
+    }
   }
   clear(dataDir);
   try {

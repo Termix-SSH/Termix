@@ -12,10 +12,7 @@ type NewLoginHistoryRecord = typeof loginHistory.$inferInsert;
 export const LOGIN_HISTORY_KEEP = 50;
 
 export class LoginHistoryRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async add(entry: NewLoginHistoryRecord): Promise<void> {
     await this.context.drizzle.insert(loginHistory).values(entry);
@@ -35,7 +32,6 @@ export class LoginHistoryRepository {
         .delete(loginHistory)
         .where(and(sameKind, lte(loginHistory.id, tooOld.id)));
     }
-    await this.onWrite?.();
   }
 
   /** Newest first. */
@@ -51,6 +47,5 @@ export class LoginHistoryRepository {
     await this.context.drizzle
       .delete(loginHistory)
       .where(eq(loginHistory.userId, userId));
-    await this.onWrite?.();
   }
 }

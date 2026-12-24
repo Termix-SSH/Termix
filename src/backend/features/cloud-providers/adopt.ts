@@ -197,7 +197,6 @@ export async function adoptAccounts(
 
     await db.delete(instanceTable).where(eq(instanceTable.accountId, row.id));
     await db.delete(accountTable).where(eq(accountTable.id, row.id));
-    await ctx.db.persist();
   };
 
   let moved = 0;

@@ -36,36 +36,10 @@ export function registerRoleRoutes(router: Router): void {
     async (req: AuthenticatedRequest, res: Response) => {
       try {
         const rolesList = (await createCurrentRoleRepository().listRoles()).map(
-          ({
-            id,
-            name,
-            displayName,
-            description,
-            isSystem,
-            permissions,
-            createdAt,
-            updatedAt,
-          }) => {
-            let parsedPermissions: string[] = [];
-            try {
-              parsedPermissions = permissions
-                ? (JSON.parse(permissions) as string[])
-                : [];
-            } catch {
-              parsedPermissions = [];
-            }
-
-            return {
-              id,
-              name,
-              displayName,
-              description,
-              isSystem,
-              permissions: parsedPermissions,
-              createdAt,
-              updatedAt,
-            };
-          },
+          ({ permissions, ...role }) => ({
+            ...role,
+            permissions: parseRolePermissions(permissions),
+          }),
         );
 
         res.json({ roles: rolesList });
@@ -208,9 +182,7 @@ export function registerRoleRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const roleId = parseInt(id, 10);
       const { displayName, description, permissions } = req.body;
 
@@ -419,9 +391,7 @@ export function registerRoleRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const roleId = parseInt(id, 10);
 
       if (isNaN(roleId)) {

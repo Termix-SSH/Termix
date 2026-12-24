@@ -13,6 +13,7 @@ import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import type { UserRecord } from "../database/repositories/user-repository.js";
 import { assertCapability } from "./permissions.js";
 import { getActor } from "./actor.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const DEFAULT_TOKEN_TTL_SECONDS = 300;
 const MAX_TOKEN_TTL_SECONDS = 900;
@@ -353,7 +354,7 @@ export async function issueUserToken(
     await audit(true);
     return issued;
   } catch (error) {
-    await audit(false, error instanceof Error ? error.message : String(error));
+    await audit(false, getErrorMessage(error));
     throw error;
   }
 }

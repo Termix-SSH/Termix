@@ -50,7 +50,7 @@ class AuthManager extends SessionTokens {
   }
 
   async initialize(): Promise<void> {
-    await this.systemCrypto.initializeJWTSecret();
+    await this.systemCrypto.getJWTSecret();
   }
 
   getSecureCookieOptions(
@@ -130,9 +130,8 @@ class AuthManager extends SessionTokens {
         return handleApiKeyAuth(authReq, res, next, token);
       }
 
-      const payload = await this.verifyJWTToken(token, {
-        framePluginId: options.framePluginId,
-      });
+      const payload = await this.readSession(res, token, options);
+      if (payload === undefined) return;
 
       if (
         !payload ||
@@ -179,80 +178,19 @@ class AuthManager extends SessionTokens {
       if (await refuseAdminAddress(req, res, payload.userId)) return;
 
       if (payload.sessionId) {
-        try {
-          const sessionRepository = createCurrentSessionRepository();
-          const session = await sessionRepository.findById(payload.sessionId);
-
-          if (!session) {
-            databaseLogger.warn("Session not found in middleware", {
-              operation: "middleware_session_not_found",
+        createCurrentSessionRepository()
+          .touch(
+            payload.sessionId,
+            undefined,
+            activityIntervalMs({ idleTimeout: payload.idleTimeout ?? null }),
+          )
+          .catch((error) => {
+            databaseLogger.warn("Failed to update session lastActiveAt", {
+              operation: "session_update_last_active",
               sessionId: payload.sessionId,
-              userId: payload.userId,
+              error: getErrorMessage(error),
             });
-            return clearAuthCookie(
-              req,
-              res,
-              "jwt",
-              this.getClearCookieOptions(req),
-            )
-              .status(401)
-              .json({
-                error: "Session not found",
-                code: "SESSION_NOT_FOUND",
-              });
-          }
-
-          const sessionExpiryTime = new Date(session.expiresAt).getTime();
-          const currentTime = Date.now();
-          const isExpired = sessionExpiryTime < currentTime;
-
-          if (isExpired) {
-            databaseLogger.warn("Session has expired", {
-              operation: "session_expired",
-              sessionId: payload.sessionId,
-              expiresAt: session.expiresAt,
-              expiryTime: sessionExpiryTime,
-              currentTime: currentTime,
-              difference: currentTime - sessionExpiryTime,
-            });
-
-            sessionRepository.revoke(payload.sessionId).catch((error) => {
-              databaseLogger.error("Failed to delete expired session", error, {
-                operation: "expired_session_delete_failed",
-                sessionId: payload.sessionId,
-              });
-            });
-
-            return clearAuthCookie(
-              req,
-              res,
-              "jwt",
-              this.getClearCookieOptions(req),
-            )
-              .status(401)
-              .json({
-                error: "Session has expired",
-                code: "SESSION_EXPIRED",
-              });
-          }
-
-          sessionRepository
-            .touch(payload.sessionId, undefined, activityIntervalMs(session))
-            .then(() => {})
-            .catch((error) => {
-              databaseLogger.warn("Failed to update session lastActiveAt", {
-                operation: "session_update_last_active",
-                sessionId: payload.sessionId,
-                error: getErrorMessage(error),
-              });
-            });
-        } catch (error) {
-          databaseLogger.error("Session check failed in middleware", error, {
-            operation: "middleware_session_check_failed",
-            sessionId: payload.sessionId,
           });
-          return res.status(500).json({ error: "Session check failed" });
-        }
       }
 
       authReq.userId = payload.userId;
@@ -276,6 +214,23 @@ class AuthManager extends SessionTokens {
 
       next();
     };
+  }
+
+  /** Undefined when the session could not be read and the answer was sent. */
+  private async readSession(
+    res: Response,
+    token: string,
+    options: { framePluginId?: string } = {},
+  ): Promise<JWTPayload | null | undefined> {
+    try {
+      return await this.checkToken(token, options);
+    } catch (error) {
+      databaseLogger.error("Session check failed in middleware", error, {
+        operation: "middleware_session_check_failed",
+      });
+      res.status(500).json({ error: "Session check failed" });
+      return undefined;
+    }
   }
 
   /** Sends the refusal and returns true when this session may not use the route. */
@@ -327,7 +282,8 @@ class AuthManager extends SessionTokens {
         );
       }
 
-      const payload = await this.verifyJWTToken(token);
+      const payload = await this.readSession(res, token);
+      if (payload === undefined) return;
 
       if (!payload) {
         return clearAuthCookie(req, res, "jwt", this.getClearCookieOptions(req))

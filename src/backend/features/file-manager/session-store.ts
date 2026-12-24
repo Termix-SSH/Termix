@@ -1,12 +1,30 @@
 import { getErrorMessage } from "../../utils/error-message.js";
 import { createLogger } from "../shared/logger.js";
-import type { PendingTOTPSession, SSHSession } from "./session.js";
-import { runDetached } from "./detached.js";
+import type { Request } from "express";
+import {
+  ChannelOpenSerializer,
+  getSessionSftp,
+  type PendingTOTPSession,
+  type SSHSession,
+} from "./session.js";
+import { runWithoutActor } from "../../plugins/actor.js";
 import type { FeatureContext } from "../types.js";
 import { endQuietly } from "../../utils/end-quietly.js";
 import { countSessions } from "../../metrics/registry.js";
 
 export type SessionStore = ReturnType<typeof createSessionStore>;
+
+type SessionLogin = Pick<
+  SSHSession,
+  | "client"
+  | "userId"
+  | "ip"
+  | "port"
+  | "hostId"
+  | "username"
+  | "sudoPassword"
+  | "scpLegacy"
+>;
 
 /** The open SSH sessions of the file manager and the logins that wait for a code. */
 export function createSessionStore(ctx: FeatureContext) {
@@ -76,20 +94,15 @@ export function createSessionStore(ctx: FeatureContext) {
     session: SSHSession,
     userId: string,
   ): boolean {
-    return !session.userId || session.userId === userId;
+    return !!userId && session.userId === userId;
   }
 
-  async function logFileManagerActivity(
-    hostId: number,
-    userId: string,
-    username: string,
-    ip: string,
-    port: number,
-  ): Promise<void> {
+  async function recordActivity(login: SessionLogin): Promise<void> {
+    const { hostId, userId, username, ip, port } = login;
+    if (!hostId) return;
     try {
-      // Runs after the connection is set up, maybe after the request's token
-      // is gone, so it runs detached and names the user itself.
-      await runDetached(() =>
+      // Not part of the request any more, so it names the user itself.
+      await runWithoutActor(() =>
         ctx.asUser(userId, async () => {
           const host = await ctx.hosts.get(hostId);
           await ctx.hosts.recordActivity(
@@ -109,12 +122,40 @@ export function createSessionStore(ctx: FeatureContext) {
     }
   }
 
+  /** Takes a connection that just logged in as the session with this id. */
+  function addSession(
+    req: Request,
+    sessionId: string,
+    login: SessionLogin,
+  ): void {
+    const session: SSHSession = {
+      ...login,
+      isConnected: true,
+      lastActive: Date.now(),
+      activeOperations: 0,
+      channelOpener: new ChannelOpenSerializer(),
+    };
+    sshSessions[sessionId] = session;
+    scheduleSessionCleanup(sessionId);
+    // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.
+    void getSessionSftp(session).catch(() => {});
+    void ctx.audit.record({
+      request: req,
+      action: "file_manager_connect",
+      resourceType: "host",
+      resourceId: login.hostId ? String(login.hostId) : undefined,
+      resourceName: `${login.username}@${login.ip}:${login.port}`,
+      success: true,
+    });
+    void recordActivity(login);
+  }
+
   return {
     sshSessions,
     pendingTOTPSessions,
     cleanupSession,
     scheduleSessionCleanup,
     verifySessionOwnership,
-    logFileManagerActivity,
+    addSession,
   };
 }

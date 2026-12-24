@@ -148,17 +148,17 @@ export async function resealFields(
   return result;
 }
 
-let running: Promise<FieldResealResult | null> | null = null;
+let last: Promise<unknown> = Promise.resolve();
 
 /**
  * Boot entry. Also called when a user's data key opens for the first time, so
- * their rows move before anything reads them.
+ * their rows move before anything reads them. Each call gets a run of its own:
+ * one that is under way may be past the rows of the user who just signed in.
  */
 export function runFieldResealMigration(): Promise<FieldResealResult | null> {
-  running ??= runOnce().finally(() => {
-    running = null;
-  });
-  return running;
+  const next = last.then(runOnce);
+  last = next.catch(() => {});
+  return next;
 }
 
 async function runOnce(): Promise<FieldResealResult | null> {
@@ -175,12 +175,6 @@ async function runOnce(): Promise<FieldResealResult | null> {
     dataKey: (userId) => DataCrypto.getUserDataKey(userId),
     backupDir: path.join(dataDir, "backups"),
   });
-
-  if (result.resealed > 0) {
-    const { DatabaseSaveTrigger } =
-      await import("../database/database-save-trigger.js");
-    await DatabaseSaveTrigger.forceSave("field_reseal");
-  }
   if (result.pending === 0) {
     await settings.set(FIELD_RESEAL_MARKER, "done");
   }

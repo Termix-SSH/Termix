@@ -9,7 +9,6 @@
  */
 
 import { databaseLogger } from "../logging/logger.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { runAiSettingsMigration } from "./ai-settings-migration.js";
 import { runSecretSourcesTokenMigration } from "./secret-sources-token-migration.js";
@@ -17,6 +16,7 @@ import { runTotpMigration } from "./totp-migration.js";
 import { runNotificationChannelMigration } from "./notification-channel-migration.js";
 import { runTermixIdentityCaMigration } from "./termix-identity-ca-migration.js";
 import { runSshCertMigration } from "./ssh-cert-migration.js";
+import { runClockFormatMigration } from "./clock-format-migration.js";
 import { dropMovedColumns } from "./retired-columns.js";
 
 const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
@@ -26,26 +26,25 @@ const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["runNotificationChannelMigration", runNotificationChannelMigration],
   ["runTermixIdentityCaMigration", runTermixIdentityCaMigration],
   ["runSshCertMigration", runSshCertMigration],
+  ["runClockFormatMigration", runClockFormatMigration],
   // Last: only drops what the ones above have emptied.
   ["dropMovedColumns", dropMovedColumns],
 ];
 
-export const runPluginDataMigrations = DatabaseSaveTrigger.batched(
-  async (): Promise<void> => {
-    for (const [name, run] of MIGRATIONS) {
-      try {
-        await run();
-      } catch (error) {
-        databaseLogger.warn(`Plugin data migration ${name} failed`, {
-          operation: "plugin_data_migration",
-          error: getErrorMessage(error),
-        });
-      }
+export const runPluginDataMigrations = async (): Promise<void> => {
+  for (const [name, run] of MIGRATIONS) {
+    try {
+      await run();
+    } catch (error) {
+      databaseLogger.warn(`Plugin data migration ${name} failed`, {
+        operation: "plugin_data_migration",
+        error: getErrorMessage(error),
+      });
     }
-    await applyPendingHostSettings();
-    await applyHostDefaults();
-  },
-);
+  }
+  await applyPendingHostSettings();
+  await applyHostDefaults();
+};
 
 /**
  * A linked desktop keeps what its server sends for plugins not running here;

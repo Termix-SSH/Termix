@@ -16,10 +16,8 @@ import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import { parseSshConfig } from "../../hosts/import/ssh-config.js";
 import { toOpenSshPrivateKey } from "../../hosts/openssh-key.js";
 import {
-  parsePublicKey,
   parseSSHKey,
   preparePrivateKeyForSSH2,
-  validateKeyPair,
 } from "../../hosts/ssh-key-utils.js";
 import { fuzz, hostile } from "../fuzz/harness.js";
 
@@ -104,8 +102,6 @@ fuzz({
     keyCostError(input);
     parseSSHKey(text);
     parseSSHKey(text, phrase);
-    parsePublicKey(text);
-    validateKeyPair(text, publicLine(ed25519), phrase);
     try {
       const ready = preparePrivateKeyForSSH2(text, phrase);
       assert(Buffer.isBuffer(ready));

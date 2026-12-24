@@ -12,6 +12,7 @@ import {
 import type { FeatureContext } from "../types.js";
 import { hookForProgram, powershellArgs } from "./shell-hooks.js";
 import { ShellSetup } from "./shell-setup.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface Socket {
   readyState: number;
@@ -112,7 +113,7 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
     } catch (error) {
       send({
         type: "error",
-        message: error instanceof Error ? error.message : String(error),
+        message: getErrorMessage(error),
       });
       ws.close(1011, "Could not start");
       return;

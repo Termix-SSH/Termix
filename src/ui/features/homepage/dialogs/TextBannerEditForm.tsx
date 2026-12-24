@@ -1,9 +1,9 @@
 import { ButtonGroup } from "@/components/button";
 import { tokenColor } from "@/theme/token-color";
 import { useTranslation } from "@/app-api";
-import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 
+import { ColorField } from "./ColorField";
 import type {
   TextBannerConfig,
   TextBannerFontSize,
@@ -12,7 +12,6 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 const SIZES: { id: TextBannerFontSize; label: string }[] = [
   { id: "sm", label: "SM" },
   { id: "md", label: "MD" },
@@ -85,45 +84,13 @@ export function TextBannerEditForm({
           items={WEIGHTS.map((o) => ({ value: o.id, label: t(o.label) }))}
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-small font-strong text-fg-dim">
-          {t("homepage.backgroundColor")}
-        </label>
-        <div className="flex items-center gap-2">
-          <input
-            aria-label={t("homepage.backgroundColor")}
-            type="color"
-            value={config.backgroundColor ?? tokenColor("frame")}
-            onChange={(e) =>
-              onChange({ ...config, backgroundColor: e.target.value })
-            }
-            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
-          />
-          <Input
-            aria-label={t("homepage.backgroundColor")}
-            value={config.backgroundColor ?? ""}
-            onChange={(e) =>
-              onChange({
-                ...config,
-                backgroundColor: e.target.value || undefined,
-              })
-            }
-            placeholder={tokenColor("frame")}
-            className="h-control text-normal flex-1"
-          />
-          {config.backgroundColor && (
-            <button
-              type="button"
-              onClick={() =>
-                onChange({ ...config, backgroundColor: undefined })
-              }
-              className="text-small text-fg-dim hover:text-fg shrink-0"
-            >
-              {t("homepage.clearColor")}
-            </button>
-          )}
-        </div>
-      </div>
+      <ColorField
+        label={t("homepage.backgroundColor")}
+        value={config.backgroundColor}
+        fallback={tokenColor("frame")}
+        onChange={(backgroundColor) => onChange({ ...config, backgroundColor })}
+        clearable
+      />
     </div>
   );
 }

@@ -157,6 +157,29 @@ describe("POST /keys/public", () => {
   });
 });
 
+describe("the addresses phone app 1.6 calls", () => {
+  it("makes a key and reads its public half", async () => {
+    const made = await post("/generate-key-pair", {
+      keyType: "ssh-rsa",
+      keySize: 2048,
+      passphrase: "pp",
+    });
+    expect(made.status).toBe(200);
+    expect(made.body.publicKey.startsWith("ssh-rsa ")).toBe(true);
+    const read = await post("/generate-public-key", {
+      privateKey: made.body.privateKey,
+      keyPassword: "pp",
+    });
+    expect(read.body.publicKey.split(" ")[1]).toBe(
+      made.body.publicKey.split(" ")[1],
+    );
+    expect(
+      (await post("/generate-key-pair", { keyType: "ssh-rsa", keySize: 1024 }))
+        .status,
+    ).toBe(400);
+  });
+});
+
 describe("POST /:id/deploy", () => {
   it("adds the key through stdin and hangs up", async () => {
     m.credential = { publicKey: "ssh-ed25519 AAAA me'; rm -rf ~" };

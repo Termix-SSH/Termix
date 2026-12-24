@@ -93,7 +93,7 @@ describe("desktop accounts", () => {
     expect(mocks.assignRole).toHaveBeenCalledWith(
       expect.objectContaining({ userId: id, roleName: "admin" }),
     );
-    expect(mocks.registerUser).toHaveBeenCalledWith(id, expect.any(String));
+    expect(mocks.registerUser).toHaveBeenCalledWith(id);
   });
 
   it("removes an account and its data", async () => {

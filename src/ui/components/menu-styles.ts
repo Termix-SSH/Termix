@@ -7,6 +7,9 @@
 export const menuContentClass =
   "menu-box z-50 min-w-menu overflow-x-hidden overflow-y-auto rounded-card line-box bg-frame p-1 text-normal text-fg shadow-menu outline-none";
 
+/** On a phone a submenu has no room beside its menu, so it opens over it. */
+export const PHONE_SUB_OFFSET = -160;
+
 export const menuItemClass =
   "menu-item relative flex h-row cursor-default select-none items-center gap-2 rounded-control px-2 text-normal text-fg outline-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-fg-dim data-[variant=danger]:text-error data-[variant=danger]:data-highlighted:bg-error data-[variant=danger]:data-highlighted:text-content data-inset:ps-6 pointer-coarse:min-h-touch [&_svg]:size-icon [&_svg]:shrink-0";
 

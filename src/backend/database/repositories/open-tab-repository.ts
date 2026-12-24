@@ -38,10 +38,7 @@ const withPlainId = (row: OpenTabRecord): OpenTabRecord => ({
 });
 
 export class OpenTabRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listRecentForUser(
     userId: string,
@@ -83,7 +80,6 @@ export class OpenTabRepository {
           updatedAt,
         })
         .where(eq(userOpenTabs.id, existing.id));
-      await this.afterWrite();
       return;
     }
 
@@ -98,7 +94,6 @@ export class OpenTabRepository {
       tabGroup: input.tabGroup ?? null,
       updatedAt,
     });
-    await this.afterWrite();
   }
 
   async replaceForUser(
@@ -125,8 +120,6 @@ export class OpenTabRepository {
         })),
       );
     }
-
-    await this.afterWrite();
   }
 
   async updateForUser(
@@ -142,10 +135,6 @@ export class OpenTabRepository {
       .set({ hostId, label, tabOrder, backendSessionId, tabGroup, updatedAt })
       .where(idMatches(userId, id));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result) > 0;
   }
 
@@ -154,10 +143,6 @@ export class OpenTabRepository {
       .delete(userOpenTabs)
       .where(idMatches(userId, id));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -165,10 +150,6 @@ export class OpenTabRepository {
     const result = await this.context.drizzle
       .delete(userOpenTabs)
       .where(eq(userOpenTabs.userId, userId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -184,9 +165,5 @@ export class OpenTabRepository {
       .limit(1);
 
     return rows[0] ?? null;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

@@ -18,6 +18,7 @@ import {
   type OldPluginsRecord,
 } from "./record.js";
 import { dataDir, startOldPluginRestore } from "./restore.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Removes the plugin copies of features built in now. Leaves their data. */
 export function removeBuiltInCopies(ids: string[]): string[] {
@@ -72,7 +73,7 @@ async function sendNotice(entries: OldPluginEntry[]): Promise<void> {
     title: "Plugins after the update",
     body:
       back > 0
-        ? `Termix is bringing back the ${back} plugin(s) you used. The Plugins page shows what came back and what stays off.`
+        ? `Termix is bringing back the ${back === 1 ? "plugin" : `${back} plugins`} you used. The Plugins page shows what came back and what stays off.`
         : "Plugins you did not use stay off. The Plugins page shows what moved into Termix and what you can turn on.",
     severity: "info",
     category: "termix.plugins_after_update",
@@ -125,7 +126,7 @@ export async function afterGoodStart(): Promise<void> {
   } catch (error) {
     systemLogger.warn("Could not finish the work after the update", {
       operation: "old_plugins_after_start",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

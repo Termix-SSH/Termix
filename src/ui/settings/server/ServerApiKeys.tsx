@@ -4,8 +4,6 @@ import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { AddButton } from "@/components/button";
 import { KeyIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list";
-import { Facts } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   apiKeyAddresses,
@@ -15,7 +13,7 @@ import {
   type ApiKey,
 } from "@/api/user-management-api";
 import { NewApiKeyForm } from "../you/NewApiKeyForm";
-import { Muted, SettingRow } from "../parts";
+import { FactsRow, Muted, SettingRow } from "../parts";
 
 function day(value: string | null): string {
   return value ? value.split("T")[0] : "";
@@ -87,13 +85,12 @@ export function ServerApiKeys({ userId }: { userId: string }) {
       {keys?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
       <div className="flex flex-col gap-2">
         {keys?.map((key) => (
-          <ListRow
-            boxed
+          <FactsRow
             key={key.id}
             icon={<KeyIcon />}
             title={key.name}
-            detail={
-              <Facts>
+            facts={
+              <>
                 {key.username ?? key.userId}
                 {`${key.tokenPrefix}...`}
                 {day(key.createdAt)}
@@ -106,7 +103,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
                   : null}
                 {apiKeyAddresses(key).join(", ") || null}
                 {key.expiresAt ? day(key.expiresAt) : t("admin.apiKeyNoExpiry")}
-              </Facts>
+              </>
             }
             end={
               key.isActive ? undefined : (

@@ -1,6 +1,7 @@
 import type { Request, Response, Router } from "express";
 import { containerCommand } from "./container-runtime.js";
 import { CONTAINER_ID_RE } from "./helpers.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 import { sendFailure } from "../shared/responses.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
@@ -36,11 +37,6 @@ interface ImageUpdate {
   status: UpdateStatus;
   /** Why the check could not tell, shown as a hint. */
   reason?: string;
-}
-
-interface CacheEntry {
-  at: number;
-  result: ImageUpdate;
 }
 
 /** The sha256 parts of a `RepoDigests` list like ["nginx@sha256:abc"]. */
@@ -88,7 +84,7 @@ export function registerUpdates(
   router: Router,
   { ctx, rollbacks, sessions, log, sessionOf, canChange }: Deps,
 ) {
-  const cache = new Map<string, CacheEntry>();
+  const cache = new ExpiringMap<ImageUpdate>(CACHE_MS, 5_000);
 
   const checkImage = async (
     session: DockerSession,
@@ -248,14 +244,14 @@ export function registerUpdates(
           for (let image = queue.shift(); image; image = queue.shift()) {
             const key = `${session.hostId}|${image}`;
             const hit = cache.get(key);
-            if (hit && !refresh && Date.now() - hit.at < CACHE_MS) {
-              result[image] = hit.result;
+            if (hit && !refresh) {
+              result[image] = hit;
               continue;
             }
             const checked = await checkImage(session, image).catch(
               (): ImageUpdate => ({ status: "unknown", reason: "registry" }),
             );
-            cache.set(key, { at: Date.now(), result: checked });
+            cache.set(key, checked);
             result[image] = checked;
           }
         };

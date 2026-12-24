@@ -5,7 +5,7 @@
 ### Added
 
 - Arabic and Hebrew read right to left. The layout mirrors, while terminals, code, paths and addresses stay left to right
-- One date and time setting in Look, under Advanced: 12 or 24 hour, date order and time zone. Automatic follows the language picked in Termix, and alerts from the server use each person's time zone
+- One date and time setting in Look, under Advanced: 12 or 24 hour, date order and time zone. Automatic follows the language picked in Termix, and alerts from the server use each person's time zone. A 12 or 24 hour choice made in Host metrics moves here
 - A Skip to content link as the first stop for the keyboard
 - Every screen works with the keyboard alone. Hosts, folders, files, tables, cards, split panes and charts take the arrow keys, and Tab goes on to the next part
 - Ctrl+Shift+F6 leaves a terminal or a remote desktop, which keep every other key. Termix says so when you Tab into one. Ctrl+Shift+F7 goes to the newest message
@@ -41,6 +41,8 @@
 - The second factor check before connecting shows inside the terminal, remote desktop, files or Docker tab, and one answer lets every waiting tab go on
 - Settings under Security can make risky admin changes wait, and lists waiting changes to approve or cancel
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
+- Files, Host metrics and Docker have an Open terminal button when a host's key is new or changed and has to be checked first
+- After the update from 26.12, admins get one alert that names the wake and shutdown schedules, recording rules and plugin alerts that no longer run
 - After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
 - Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page
 - Before an update, SQLite installs keep one copy of the database named after the old version for 30 days. Postgres and MySQL installs log a reminder to take a dump first
@@ -77,11 +79,11 @@
 - Moonlight streaming is back, now built into the app. Stream a Sunshine PC through your own Moonlight Web server, and pair the PC and pick the app right in the host form. Hosts saved in 26.12 work again without any edit
 - Open a web page a host serves, like a router, NAS, iDRAC or Proxmox, in a tab through SSH. Add pages in the host form under Web pages, and open them from the host tools and menu. Pages saved in 26.12 work again without any edit
 - The serial console is back, now built into the app. Pick Serial in Quick Connect to reach a router, switch or board plugged into your computer, in the normal terminal with send break, local echo and a choice of line ending. It works in the desktop app and in Chrome, Edge and Firefox 151 or newer over HTTPS
-- Host sources: import hosts from a place that lists them and keep them in sync, in the Hosts page under Import and export, Sources. A renamed or moved machine updates its host instead of adding a second one, fields you edit stay yours, and a machine that is gone keeps its host unless you choose to tag or delete it. The host Overview shows where a host came from
+- Host sources: import hosts from a place that lists them and keep them in sync, in the Hosts page under More, Sources. A renamed or moved machine updates its host instead of adding a second one, fields you edit stay yours, and a machine that is gone keeps its host unless you choose to tag or delete it. The host Overview shows where a host came from
 - Proxmox VE is built in as the first source, with a Guests tool on the Proxmox host to start, shut down, reboot and stop guests and open their console. Guests imported and synced in 26.12 stay the same hosts
 - Cloud accounts are built in as sources: AWS (EC2 and Lightsail), Azure, Google Cloud, DigitalOcean, Hetzner, Linode, Vultr, Oracle Cloud, Scaleway and UpCloud. Each says which rights its key needs, read only where the cloud allows it. Accounts and imported hosts from 26.12 move over on their own
 - Tailscale and Headscale devices are sources too. A device with Tailscale SSH on gets that login, phones are only added when you pick them, and an offline device keeps its host. An API key saved in 26.12 becomes a source, and the hosts it added stay the same hosts
-- Find on network, in Hosts under Import and export, scans a range for SSH, RDP and VNC, from the server or through a saved SSH host, and adds what you pick. It needs the new network scan permission, which only admins have until a role gets it. Public addresses stay blocked unless allowed under Settings, Security
+- Find on network, in Hosts under More, scans a range for SSH, RDP and VNC, from the server or through a saved SSH host, and adds what you pick. It needs the new network scan permission, which only admins have until a role gets it. Public addresses stay blocked unless allowed under Settings, Security
 - Session recording is built into the app. It records terminals, serial, RDP, VNC and RustDesk sessions, encrypted, with a limit on age and total size, and the person in the session always sees it. Admins can require it, and then a session that can't be recorded doesn't open. Typed keys are only kept when you choose it. Recordings and settings from 26.12 are kept
 - Recordings opens every recording in one player: play, speed, skip idle time, full window and jumping to any moment, also in long ones. Terminal recordings can be searched, and a link can open one at a time. Find it in the page menu, or for one host under More tools
 - Recordings can be exported as text, text with times, asciicast, or a video for remote desktops, several at once
@@ -213,6 +215,17 @@
 
 ### Changed
 
+- Import a Termix file is one entry on the Hosts page, with a switch to replace hosts you already have
+- Import from another app also takes SSH config, and its summary says how many hosts were already here
+- The Credentials table shows the Attention column without scrolling
+- Picking a host again when changing a login on many hosts checks that host again
+- Opening an alert about a host opens the tool on that host, and alerts name their source like the rest of the app
+- Right click a folder in the sidebar for the same actions its buttons have
+- Sessions opened by a script or another app say so instead of naming an unknown browser
+- Settings, Terminal shows the common choices, and the rest sit under Advanced
+- Settings, Security starts with the settings, with sessions and the audit log below them
+- The host form offers password, key and credential first. SSH agent and none are under Other methods
+- On a phone the side list sits under the terminal instead of covering half of it
 - Screen readers name every field and icon button, read out jobs that start or end, tie an error to its field, and hear a new heading and window title when the page changes
 - A question over a page takes the keyboard focus, and it goes back where it was when the question closes
 - Messages stay for 8 seconds, so there is time to read them
@@ -281,7 +294,7 @@
 - The browser tab icon has rounded corners
 - Hosts and Credentials tables have a box on each folder to select all its rows, meters that show in the CPU, memory and disk columns, and taller rows with the address or user on a second line on phones
 - Moving hosts or credentials to a folder, adding a tag and renaming a folder happen in a line above the table that shows the count and suggests folders. Escape cancels
-- The Hosts Import button is now Import and export, with icons, and Export split from the import choices. Delete sits at the end of the Selected menu in red
+- Import and export on the Hosts page is in its More menu, with icons, and Export split from the import choices. Delete sits at the end of the Selected menu in red
 - Import, Import from another app, Export and Back up open as pages inside the Hosts tab with grouped sections. The JSON import page has the file picker and the sample in one section, and Back closes it
 - Empty Hosts and Credentials pages have an Add button, and a Help link sits next to the search box
 - The host tool row shows every tool the host has turned on, including RDP, VNC and Telnet, as round buttons. A second terminal or an opened file shows there too, with a close button, and right click gives the same menu as a tab
@@ -457,15 +470,27 @@
 - Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
 - Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
 - Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
+- A page a plugin answers from its own address opens with an origin of its own, apart from Termix. The plugin guide says how to give it data
 
 ### Fixed
 
-- Changing or removing the S3 hosts backup setup while a backup runs is no longer undone when it finishes
+- Live host metrics no longer keep opening a new session every few seconds on hosts that cannot stream them, like Windows
+- The app page sends Strict-Transport-Security behind an HTTPS proxy, as the rest of the server does
+- Reconnect, its shortcut and the host tools work again in terminals that came back after a page reload
 - The page language is set to the language picked in Termix, so screen readers and browser translation read it right
 - Uploads that take longer than 5 minutes are no longer cut off
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
+- The file list of a remote desktop, the Docker logs and the alert list no longer show an older answer that came in late
+- Session length and password length stay empty when they could not be loaded, instead of showing a default as if it was saved
+- Cancel on the Windows login prompt of a remote desktop ends the session, instead of saying it is connecting forever
+- Host metrics on a page no longer keep reading the host while the browser tab is hidden
+- A Docker tab in the background no longer keeps asking the host for lists and stats, and an open stack whose host went away no longer shows an error every few seconds
+- Host stats go on by themselves after the computer slept with their tab open, instead of showing the last numbers
+- Closing a host stats tab while it still connects no longer leaves it asking the server for numbers
+- Cancel on the code or passphrase question of host stats closes the tab
+- Opening a link in Files works after the connection dropped, instead of saying it could not reconnect
 - Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
@@ -500,6 +525,7 @@
 - Plain HTTP pages no longer log a browser warning about the opener policy
 - Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
+- The server uses far less memory, and no longer keeps climbing while nothing is open. The built-in tools share one process instead of each running its own
 - Plugin frames can send requests to the linked server on desktop
 - Terminals that print many small pieces of output for a long time no longer use more CPU as the scrollback fills
 - A terminal tab reopened after a page reload now shows when the SSH connection drops instead of looking connected
@@ -543,6 +569,7 @@
 - Copying files between hosts signs in with the username you picked when a host asks for one
 - The Homepage activity and feed widgets show times in your language, and new activity no longer reads as just now for hours
 - Audit lines written by built-in tools show the username instead of the user id
+- Changing or removing the S3 hosts backup setup while a backup runs is no longer undone when it finishes
 - Width and height of a VNC host set the screen size on servers that can change it
 - RDP hosts set to 8-bit color connect, in 16-bit
 - RDP servers built on FreeRDP, like freerdp-shadow, no longer show a black screen
@@ -559,6 +586,45 @@
 - Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
 - Numbers on the GPU card no longer overlap when the card is narrow
 - Servers with thousands of session recordings start several times faster. Every start checked each recording once per feature
+- Docker alerts on a host reach the person who turned them on
+- Saving a file with Windows line ends keeps them
+- A database that is away for a moment no longer signs everyone out
+- A download or export that fails half way shows as failed instead of saving a file that is cut short
+- One part of the server that fails to start no longer keeps the features from starting
+- A host shared with someone directly and through a role now gives them the higher of the two levels
+- Sync gives a host shared with you more than once the highest of its levels, like the rest of the app
+- An action no longer waits behind status checks of hosts that don't answer
+- Recent activity is saved on MySQL
+- One alert channel that doesn't answer no longer holds up the others
+- Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
+- A server that can't read its `.env` file now stops with a clear message instead of making new keys
+- Signing in no longer reads every saved host and credential each time
+- A host or credential can no longer be saved without its password or key when the server stops at that moment
+- Host stats history on MySQL opens fast on hosts with weeks of samples
+- The `/health/live` and `/health/ready` checks are no longer redirected when plain HTTP is sent to HTTPS
+- Hosts behind an HTTP or SOCKS proxy no longer time out now and then when the server answers right away
+- A proxy chain with a single SOCKS proxy works
+- Losing a role through single sign-on or a login proxy also takes back what the role shared, the same as when an admin removes it
+- Saving a credential as a new one from a host updates the people the host is shared with, and a folder login no longer replaces it
+- Servers on SQLite and the desktop app never got the ready made Viewer, Operator, Auditor and Helpdesk roles
+- Importing a data export pointed jump hosts at the wrong hosts. They now follow the hosts they came with
+- A data export left out a host's place under another host, its SSH port and whether SSH is on
+- Importing the same data export again made a second copy of saved logins without a username
+- Hosts that were imported, moved in bulk or added by a feature did not get the shares of their folder
+- People a host is shared with kept its old login after an import or a feature changed it
+- File manager: names with several spaces in a row open on servers without SFTP
+- Opening the file manager on a server that asks for a code is now in the audit log
+- Copying files between hosts also copies empty files
+- Copying a folder between hosts goes on when its connection drops part way, instead of failing
+- A copy between hosts that packs or unpacks for more than 90 seconds is no longer marked as failed
+- Saved logins from version 2.8 are all converted when two people sign in at the same moment
+- The desktop app no longer ends another program that got the process number of its old backend after a crash
+- Desktop settings can be saved again after their file got damaged
+- After the password, the login page asks only for the second factors you set up, not every kind the server has
+- Two hosts with the same address and username behind different jump hosts each use their own connection. Stats and tools could reach the wrong one
+- Linking the desktop app to a server by its name no longer shows an empty sign in panel, also behind a proxy that sets its own frame rules
+- Hosts saved with the username $ask log in as the name you type, in terminals and in Files
+- Uploading a file from this computer works in Files when the desktop app is linked to a server
 
 ### Removed
 

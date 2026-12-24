@@ -33,7 +33,6 @@ function setup(result: Record<string, unknown>) {
   render(
     <FileImportView
       api={api as never}
-      overwrite={false}
       onClose={onClose}
       onImported={onImported}
     />,
@@ -62,6 +61,20 @@ afterEach(() => {
 });
 
 describe("FileImportView", () => {
+  it("skips hosts you have unless told to replace them", async () => {
+    const { api, pick } = setup({ success: 1, updated: 0, failed: 0 });
+    pick([host]);
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("switch"));
+    pick([host]);
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(2));
+    expect(
+      api.post.mock.calls.map(
+        (call: unknown[]) => (call[1] as { overwrite: boolean }).overwrite,
+      ),
+    ).toEqual([false, true]);
+  });
+
   it("says why hosts failed when nothing was imported", async () => {
     const errors = [
       "Host 1: Password required for password authentication",
@@ -118,7 +131,7 @@ describe("FileImportView", () => {
   it("puts the file and sample in label column rows", () => {
     setup({});
     const rows = document.querySelectorAll("[data-slot=form-row]");
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(
       screen.getByRole("button", { name: /fileImport.pick/ }),
     ).toBeTruthy();

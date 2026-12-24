@@ -284,14 +284,6 @@ export abstract class TerminalSessionStore {
     session.recorder?.resize(cols, rows);
   }
 
-  flushBuffer(session: TerminalSession): string | null {
-    const data = this.getBuffer(session);
-    session.outputBuffer = [];
-    session.outputBufferStart = 0;
-    session.outputBufferBytes = 0;
-    return data;
-  }
-
   getBuffer(session: TerminalSession): string | null {
     if (session.outputBufferStart >= session.outputBuffer.length) return null;
     return session.outputBufferStart === 0

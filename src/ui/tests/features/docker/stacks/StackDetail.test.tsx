@@ -458,4 +458,17 @@ describe("StackDetail", () => {
     });
     expect(screen.getByText("events:0")).toBeTruthy();
   });
+
+  it("says when its services changed, and fails without a word", async () => {
+    mount();
+    await screen.findByText("services:web,db");
+    expect(await act(() => mocks.poll!())).toBe(false);
+    mocks.docker.getStack.mockResolvedValue(
+      stack({ services: [{ id: "c1", service: "web", state: "exited" }] }),
+    );
+    expect(await act(() => mocks.poll!())).toBe(true);
+    mocks.docker.getStack.mockRejectedValue(new Error("gone"));
+    expect(await act(() => mocks.poll!())).toBe(false);
+    expect(mocks.toast.error).not.toHaveBeenCalled();
+  });
 });

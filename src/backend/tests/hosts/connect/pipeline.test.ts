@@ -76,16 +76,11 @@ vi.mock("../../../hosts/ssh-connection-pool.js", () => ({
   ) => fn(await factory()),
 }));
 
-import {
-  buildConnectConfig,
-  getProfileDefaults,
-} from "../../../hosts/connect/build-connect-config.js";
+import { buildConnectConfig } from "../../../hosts/connect/build-connect-config.js";
 import {
   CHECK_IN_TERMINAL,
   connectHost,
-  getConnectionPoolKey,
   SshConnectError,
-  withHostConnection,
 } from "../../../hosts/connect/connect-host.js";
 import {
   canonicalSshAuthType,
@@ -442,25 +437,6 @@ describe("buildConnectConfig per auth type", () => {
 });
 
 describe("profile defaults", () => {
-  it("keeps each transport's old keepalive numbers", () => {
-    expect(getProfileDefaults("terminal")).toMatchObject({
-      keepaliveIntervalMs: 30000,
-      keepaliveCountMax: 5,
-    });
-    expect(getProfileDefaults("session")).toMatchObject({
-      keepaliveIntervalMs: 60000,
-      keepaliveCountMax: 5,
-    });
-    expect(getProfileDefaults("background")).toMatchObject({
-      keepaliveIntervalMs: 30000,
-      keepaliveCountMax: 3,
-    });
-  });
-
-  it("uses the background profile when none is given", () => {
-    expect(getProfileDefaults()).toEqual(getProfileDefaults("background"));
-  });
-
   it("host keepalive settings apply where the transport honoured them", async () => {
     const withSettings = host({
       sshOptions: { keepaliveInterval: 10, keepaliveCountMax: 2 },
@@ -950,25 +926,5 @@ describe("connectHost", () => {
       expect(mocks.forgetCert).toHaveBeenCalledWith("user-1", 7),
     );
     dispose();
-  });
-
-  it("pools under the old key shape", async () => {
-    expect(getConnectionPoolKey("fleet", host())).toBe(
-      "fleet:owner-1:10.0.0.7:22:root",
-    );
-    expect(
-      getConnectionPoolKey(
-        "stats",
-        host({ useSocks5: true, socks5Host: "p", socks5Port: 1 }),
-      ),
-    ).toBe("stats:owner-1:10.0.0.7:22:root:socks5:p:1");
-
-    const result = await withHostConnection(
-      "fleet:x",
-      host(),
-      { userId: "user-1", purpose: "fleet" },
-      async (client) => (client as unknown as FakeSshClient).connectConfig,
-    );
-    expect(result).toMatchObject({ password: "hunter2" });
   });
 });

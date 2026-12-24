@@ -3,6 +3,7 @@ import type { Duplex } from "stream";
 import { type FeatureLogger } from "../shared/logger.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** The engine dials from this process, so nothing else needs the port. */
 export const LOOPBACK = "127.0.0.1";
@@ -75,7 +76,7 @@ async function forwardThroughTunnels(
     log.warn("Tunnels forward failed, using a jump chain instead", {
       operation: "guac_tunnels_forward",
       hopId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return null;
   }

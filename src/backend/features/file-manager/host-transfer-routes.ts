@@ -10,7 +10,6 @@ import {
   retryHostTransfer,
   previewArchiveTransferMethod,
 } from "./transfer-engine.js";
-import { probeHungStreamTransfers } from "./transfer-hung.js";
 import { requestTransferCancel } from "./transfer-cancel.js";
 import { type HostTransferDeps } from "./transfer-state.js";
 import type { FeatureContext } from "../types.js";
@@ -214,11 +213,10 @@ export function registerHostTransferRoutes(
    *       200: { description: The active transfers. }
    *       401: { description: Not signed in. }
    */
-  app.get("/activeTransfers", async (req, res) => {
+  app.get("/activeTransfers", (req, res) => {
     const userId = ctx.currentActor();
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
-    await probeHungStreamTransfers(hostTransferDeps);
     res.json({ transfers: listActiveTransfers(userId) });
   });
 
@@ -238,12 +236,11 @@ export function registerHostTransferRoutes(
    *       401: { description: Not signed in. }
    *       404: { description: No such transfer for this user. }
    */
-  app.get("/transferStatus/:transferId", async (req, res) => {
+  app.get("/transferStatus/:transferId", (req, res) => {
     const userId = ctx.currentActor();
     const transferId = req.params.transferId;
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
-    await probeHungStreamTransfers(hostTransferDeps);
     const status = getTransferStatus(transferId, userId);
     if (!status) return res.status(404).json({ error: "Transfer not found" });
     res.json(status);

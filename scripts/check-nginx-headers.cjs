@@ -48,7 +48,10 @@ function expectedHeaders(headers, https) {
     ...Object.entries(headers.COMMON_HEADERS),
     ["Cross-Origin-Opener-Policy", https ? headers.COOP_VALUE : "$coop_header"],
   ];
-  if (https) list.push(["Strict-Transport-Security", headers.HSTS_VALUE]);
+  list.push([
+    "Strict-Transport-Security",
+    https ? headers.HSTS_VALUE : "$hsts_header",
+  ]);
   return list;
 }
 

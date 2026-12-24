@@ -1,57 +1,40 @@
 /** Opens a user's data key at sign in and moves older wraps to the current one. */
-import { getErrorMessage } from "../utils/error-message.js";
 import { UserKeyManager } from "../crypto/user-keys.js";
 import { migratePasswordUserAtLogin } from "../crypto/migration/dek-migration.js";
 import { SystemCrypto } from "../crypto/system-crypto.js";
-import { DataCrypto } from "../crypto/data-crypto.js";
+import { sealOldFields } from "../crypto/seal-old-fields.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { databaseLogger } from "../logging/logger.js";
-import type { DeviceType } from "./user-agent-parser.js";
 import { getCurrentSettingValue } from "../database/repositories/factory.js";
 import { SessionRecords } from "./session-records.js";
 
 export class UserUnlock extends SessionRecords {
   protected readonly systemCrypto = SystemCrypto.getInstance();
   protected readonly userKeys = UserKeyManager.getInstance();
+  /** Users whose rows were looked over since the start. */
+  private readonly sealed = new Set<string>();
 
-  async registerUser(userId: string, _password?: string): Promise<void> {
-    if (!this.userKeys.hasUserDEK(userId)) {
-      await this.userKeys.createUserDEK(userId);
-    }
-  }
-
-  async registerExternalUser(
-    userId: string,
-    _sessionDurationMs?: number,
-  ): Promise<void> {
+  /** Makes the data key of a new account. */
+  async registerUser(userId: string): Promise<void> {
     if (!this.userKeys.hasUserDEK(userId)) {
       await this.userKeys.createUserDEK(userId);
     }
   }
 
   protected async ensureUserDEK(userId: string): Promise<boolean> {
-    if (this.userKeys.tryGetUserDEK(userId)) {
-      await this.resealOnUnlock();
-      await this.performLazyEncryptionMigration(userId);
-      return true;
-    }
-    return false;
+    const key = this.userKeys.tryGetUserDEK(userId);
+    if (!key) return false;
+    await this.resealOnUnlock();
+    this.sealOldFieldsOnce(userId, key);
+    return true;
   }
 
-  async authenticateExternalUser(
-    userId: string,
-    _deviceType?: DeviceType,
-  ): Promise<boolean> {
-    if (!this.userKeys.hasUserDEK(userId)) {
-      await this.userKeys.createUserDEK(userId);
-    }
+  async authenticateExternalUser(userId: string): Promise<boolean> {
+    await this.registerUser(userId);
     return this.ensureUserDEK(userId);
   }
 
-  async authenticateUser(
-    userId: string,
-    password: string,
-    _deviceType?: DeviceType,
-  ): Promise<boolean> {
+  async authenticateUser(userId: string, password: string): Promise<boolean> {
     // Password-wrapped legacy DEKs can only be recovered while the password
     // is in hand, so login is where those users migrate to the v3 wrap.
     const migrated = await migratePasswordUserAtLogin(userId, password);
@@ -72,10 +55,7 @@ export class UserUnlock extends SessionRecords {
    * Opens the user's data key with the server-held wrapping, for a sign-in
    * that carries no password (a passkey, trusted proxy login).
    */
-  async unlockWithSystemKey(
-    userId: string,
-    _deviceType?: DeviceType,
-  ): Promise<boolean> {
+  async unlockWithSystemKey(userId: string): Promise<boolean> {
     return this.ensureUserDEK(userId);
   }
 
@@ -92,28 +72,18 @@ export class UserUnlock extends SessionRecords {
     }
   }
 
-  protected async performLazyEncryptionMigration(
-    userId: string,
-  ): Promise<void> {
+  /** Only an old SQLite database can hold plaintext, so one look is enough. */
+  protected sealOldFieldsOnce(userId: string, key: Buffer): void {
+    if (resolveDatabaseDialect() !== "sqlite" || this.sealed.has(userId)) {
+      return;
+    }
     try {
-      const userDataKey = this.getUserDataKey(userId);
-      if (!userDataKey) {
-        databaseLogger.warn(
-          "Cannot perform lazy encryption migration - user data key not available",
-          {
-            operation: "lazy_encryption_migration_no_key",
-            userId,
-          },
-        );
-        return;
-      }
-
-      await DataCrypto.migrateCurrentUserSensitiveFields(userId, userDataKey);
+      sealOldFields(userId, key);
+      this.sealed.add(userId);
     } catch (error) {
-      databaseLogger.error("Lazy encryption migration failed", error, {
-        operation: "lazy_encryption_migration_error",
+      databaseLogger.error("Could not seal old saved secrets", error, {
+        operation: "seal_old_fields_failed",
         userId,
-        error: getErrorMessage(error),
       });
     }
   }
@@ -129,7 +99,6 @@ export class UserUnlock extends SessionRecords {
   async changeUserPassword(
     userId: string,
     oldPassword: string,
-    _newPassword?: string,
   ): Promise<boolean> {
     // The DEK is no longer derived from the password; the old password is
     // only needed when the user still has a legacy password-wrapped key.

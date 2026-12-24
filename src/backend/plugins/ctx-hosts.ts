@@ -29,6 +29,7 @@ import {
 } from "../hosts/visible-hosts.js";
 import { createHostWrites } from "../hosts/host-writes.js";
 import { endHostConnections } from "../hosts/open-connections.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface Deps {
   manifest: PluginManifest;
@@ -104,8 +105,7 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
         if (action) {
           await audit(action, details(args[0]), {
             success: false,
-            errorMessage:
-              error instanceof Error ? error.message : String(error),
+            errorMessage: getErrorMessage(error),
           });
         }
         throw error;

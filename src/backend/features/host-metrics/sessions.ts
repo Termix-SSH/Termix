@@ -39,6 +39,8 @@ export interface MetricsViewer {
 }
 
 const IDLE_MS = 30 * 60 * 1000;
+/** How long a person has to type a sign in code. */
+const PENDING_MS = 180_000;
 
 export function sessionKey(hostId: number, userId: string): string {
   return `${userId}:${hostId}`;
@@ -100,6 +102,11 @@ export class MetricsSessions {
 
   addPending(session: PendingTOTPSession): void {
     this.pending.set(session.sessionId, session);
+    // Nobody may ever type the code, and the connection waits for it.
+    this.schedule.after(PENDING_MS, () => {
+      if (this.pending.get(session.sessionId) === session)
+        this.dropPending(session.sessionId, true);
+    });
   }
 
   getPending(sessionId: string): PendingTOTPSession | undefined {

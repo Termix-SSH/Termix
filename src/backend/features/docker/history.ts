@@ -96,7 +96,6 @@ export function createFileHistory(ctx: FeatureContext) {
         createdAt: new Date().toISOString(),
       });
     await prune(entry.hostId, entry.stack);
-    await ctx.db.persist();
   };
 
   return {
@@ -157,7 +156,6 @@ export function createFileHistory(ctx: FeatureContext) {
 
     async forget(hostId: number, stack: string): Promise<void> {
       await ctx.db.client().delete(table).where(ofStack(hostId, stack));
-      await ctx.db.persist();
     },
   };
 }

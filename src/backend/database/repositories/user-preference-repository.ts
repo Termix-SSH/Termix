@@ -11,10 +11,7 @@ export type UserPreferenceUpdate = Partial<
 >;
 
 export class UserPreferenceRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findByUserId(userId: string): Promise<UserPreferenceRecord | null> {
     const rows = await this.context.drizzle
@@ -55,7 +52,6 @@ export class UserPreferenceRepository {
         { userId, ...update },
         eq(userPreferences.userId, userId),
       );
-      await this.afterWrite();
       return rows[0];
     }
 
@@ -65,7 +61,6 @@ export class UserPreferenceRepository {
       update,
       eq(userPreferences.userId, userId),
     );
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -74,14 +69,6 @@ export class UserPreferenceRepository {
       .delete(userPreferences)
       .where(eq(userPreferences.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

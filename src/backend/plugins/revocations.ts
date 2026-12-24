@@ -29,6 +29,7 @@ import {
 } from "./revocation-state.js";
 import { trustRoots, verifyChainSignature } from "./trust.js";
 import type { LoadedPlugin } from "./loader.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const TIERS: ChainTier[] = ["official", "community"];
 const FIRST_CHECK_MS = 30_000;
@@ -117,16 +118,15 @@ export async function loadStoredRevocations(): Promise<void> {
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") continue;
       pluginLogger.warn(
-        `Stored ${tier} revocation list was not used: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Stored ${tier} revocation list was not used: ${getErrorMessage(
+          error,
+        )}`,
         { operation: "plugin_trust" },
       );
     }
   }
 }
 
-/** Fetches both lists. Returns the tiers whose list changed. */
 const FAILING_KEY = "revocation_check_failing";
 
 /**
@@ -161,6 +161,7 @@ async function noteCheckOutcome(failures: string[]): Promise<void> {
   }
 }
 
+/** Fetches both lists. Returns the tiers whose list changed. */
 export async function fetchRevocations(): Promise<ChainTier[]> {
   const { fetchRegistryJson } = await import("./registry-index.js");
   const changed: ChainTier[] = [];
@@ -173,7 +174,7 @@ export async function fetchRevocations(): Promise<ChainTier[]> {
         changed.push(tier);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       failures.push(`${tier}: ${message}`);
       pluginLogger.warn(
         `Could not update the ${tier} revocation list: ${message}`,
@@ -260,9 +261,9 @@ export async function applyRevocations(): Promise<{
         restored.push(plugin.id);
       } catch (error) {
         pluginLogger.warn(
-          `Could not restart ${plugin.id} after its revocation was lifted: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Could not restart ${plugin.id} after its revocation was lifted: ${getErrorMessage(
+            error,
+          )}`,
           { operation: "plugin_trust" },
         );
       }
@@ -330,9 +331,9 @@ export async function upgradeLegacySignatures(
         }
       } catch (error) {
         pluginLogger.warn(
-          `Could not move ${plugin.id} to a chain signature: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Could not move ${plugin.id} to a chain signature: ${getErrorMessage(
+            error,
+          )}`,
           { operation: "plugin_trust" },
         );
       }

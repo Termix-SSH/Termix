@@ -15,6 +15,7 @@ import type {
 import { pluginLogger } from "../logging/logger.js";
 import { loginRulesRunning } from "../auth/policy.js";
 import { stepUpAt } from "../auth/step-up.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface Entry {
   pluginId: string;
@@ -48,6 +49,17 @@ export class ConnectPolicyError extends Error {
       result.decision === "request" ? "access-required" : "access-denied";
     if (result.requestTab) this.requestTab = result.requestTab;
     if (result.requestKind) this.requestKind = result.requestKind;
+  }
+
+  /** The refusal as a connect outcome. */
+  toOutcome() {
+    return {
+      status: "error" as const,
+      code: this.code,
+      message: this.message,
+      ...(this.requestTab ? { requestTab: this.requestTab } : {}),
+      ...(this.requestKind ? { requestKind: this.requestKind } : {}),
+    };
   }
 
   /** The body routes send back, so a client can offer the request tab. */
@@ -170,7 +182,7 @@ export async function evaluateConnectPolicy(
         operation: "connect_policy",
         pluginId: entry.pluginId,
         hostId: input.hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       decision = {
         decision: "deny",

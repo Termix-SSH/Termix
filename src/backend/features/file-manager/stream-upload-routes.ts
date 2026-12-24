@@ -5,7 +5,6 @@ import {
   execChannel,
   getLiveSessionSftp,
   SessionLostError,
-  type SSHSession,
 } from "./session.js";
 import {
   assertNoLinksBelow,
@@ -22,19 +21,11 @@ import {
   setModified,
 } from "./upload-parts.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import type { FeatureContext } from "../types.js";
+import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 
-type FileContentRoutesDeps = {
-  ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-};
-
-const getRequiredQueryParam = (
-  value: string | string[] | undefined,
-): string | undefined => {
-  if (Array.isArray(value)) return value[0];
-  return value;
+const queryText = (value: unknown): string | undefined => {
+  const first: unknown = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" ? first : undefined;
 };
 
 const parseByteOffset = (value: string | undefined): number | null => {
@@ -47,8 +38,9 @@ const parseByteOffset = (value: string | undefined): number | null => {
 /** Uploads sent as a raw stream, whole or in chunks. */
 export function registerFileStreamUploadRoutes(
   app: Express,
-  { ctx, sshSessions, verifySessionOwnership }: FileContentRoutesDeps,
+  deps: SessionDeps,
 ): void {
+  const { ctx } = deps;
   /**
    * @openapi
    * /plugin-api/file-manager/uploadFileStream:
@@ -90,6 +82,8 @@ export function registerFileStreamUploadRoutes(
    *         description: File uploaded successfully.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to upload file.
    */
@@ -147,26 +141,12 @@ export function registerFileStreamUploadRoutes(
           return;
         }
 
-        const sshConn = sshSessions[sessionId];
-        if (!sshConn?.isConnected) {
+        const sshConn = openSession(deps, sessionId, res);
+        if (!sshConn) {
           fileStream.resume();
-          if (!resolved) {
-            resolved = true;
-            res.status(400).json({ error: "SSH connection not established" });
-          }
+          resolved = true;
           return;
         }
-
-        if (!verifySessionOwnership(sshConn, userId)) {
-          fileStream.resume();
-          if (!resolved) {
-            resolved = true;
-            res.status(403).json({ error: "Session access denied" });
-          }
-          return;
-        }
-
-        sshConn.lastActive = Date.now();
         uploadStartTime = Date.now();
         const flow = speedLimits.flow(userId, transferIdOf(field("transfer")));
         res.once("close", () => flow.close());
@@ -177,9 +157,7 @@ export function registerFileStreamUploadRoutes(
         const wantsPart = field("atomic") === "true";
         const modified = Number(field("modified") || Number.NaN);
 
-        const fullPath = remotePath.endsWith("/")
-          ? remotePath + fileName
-          : remotePath + "/" + fileName;
+        const fullPath = joinPath(remotePath, fileName);
 
         ctx.log.info(
           `Streaming file upload started: ${sessionId} (${fullPath})`,
@@ -246,7 +224,7 @@ export function registerFileStreamUploadRoutes(
                 if (resolved || requestAborted) return;
                 resolved = true;
                 const denied = /permission denied/i.test(stderr);
-                res.status(denied ? 403 : 500).json({
+                res.status(denied ? 403 : 422).json({
                   error: `Upload failed: ${stderr.trim() || code}`,
                   ...(denied ? { needsSudo: true } : {}),
                 });
@@ -398,15 +376,11 @@ export function registerFileStreamUploadRoutes(
    */
   app.post("/uploadFileChunk", (req: Request, res: Response) => {
     const userId = ctx.currentActor()!;
-    const sessionId = getRequiredQueryParam(req.query.sessionId as string);
-    const remotePath = getRequiredQueryParam(req.query.path as string);
-    const fileName = getRequiredQueryParam(req.query.fileName as string);
-    const offset = parseByteOffset(
-      getRequiredQueryParam(req.query.offset as string),
-    );
-    const totalSize = parseByteOffset(
-      getRequiredQueryParam(req.query.totalSize as string),
-    );
+    const sessionId = queryText(req.query.sessionId);
+    const remotePath = queryText(req.query.path);
+    const fileName = queryText(req.query.fileName);
+    const offset = parseByteOffset(queryText(req.query.offset));
+    const totalSize = parseByteOffset(queryText(req.query.totalSize));
 
     if (!sessionId || !remotePath || !fileName) {
       req.resume();
@@ -420,25 +394,13 @@ export function registerFileStreamUploadRoutes(
       return res.status(400).json({ error: "Invalid upload offset" });
     }
 
-    const sshConn = sshSessions[sessionId];
-    if (!sshConn?.isConnected) {
-      req.resume();
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      req.resume();
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
-    sshConn.lastActive = Date.now();
-    const fullPath = remotePath.endsWith("/")
-      ? remotePath + fileName
-      : remotePath + "/" + fileName;
+    const sshConn = openSession(deps, sessionId, res);
+    if (!sshConn) return void req.resume();
+    const fullPath = joinPath(remotePath, fileName);
     let resolved = false;
     let bytesWritten = 0;
     const uploadStartTime = Date.now();
-    const uploadRoot = getRequiredQueryParam(req.query.uploadRoot as string);
+    const uploadRoot = queryText(req.query.uploadRoot);
 
     let destroyUpload: (() => void) | undefined;
     res.once("close", () => {

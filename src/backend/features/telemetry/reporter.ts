@@ -3,6 +3,7 @@ import type { FeatureContext } from "../types.js";
 import { envOverride, posthogConfig } from "./config.js";
 import { buildPayload, isEnabled, readSettings } from "./collect.js";
 import type { UsageStore } from "./usage.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const REPORT_INTERVAL_MS = 24 * 60 * 60 * 1000;
 /** Checked hourly, so a restart never skips or doubles a day. */
@@ -80,7 +81,7 @@ export function createReporter(
       ctx.log.info("Sent daily usage statistics");
       return { sent: true };
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       await saveState({ lastAttemptAt: attemptAt, lastError: message });
       ctx.log.warn(`Could not send usage statistics: ${message}`);
       throw error;

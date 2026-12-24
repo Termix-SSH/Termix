@@ -162,6 +162,37 @@ describe("sockets on SSH hosts", () => {
   });
 });
 
+describe("a remote forward that ends on this server", () => {
+  const arrive = async (bindHost: string, endpointPort: number) => {
+    const { client } = setup();
+    await connect({ mode: "remote", sourcePort: 9000, bindHost, endpointPort });
+    const channel = new PassThrough();
+    client.emit("tcp connection", { destPort: 9000 }, () => channel, vi.fn());
+    return channel;
+  };
+
+  it("reaches a port here", async () => {
+    const net = await import("node:net");
+    const reached = vi.fn((socket: { destroy: () => void }) =>
+      socket.destroy(),
+    );
+    const target = net.createServer(reached);
+    await new Promise<void>((done) => target.listen(0, "127.0.0.1", done));
+    await arrive("localhost", (target.address() as { port: number }).port);
+    await vi.waitFor(() => expect(reached).toHaveBeenCalled());
+    target.close();
+  });
+
+  it("never dials the cloud's metadata service", async () => {
+    const net = await import("node:net");
+    const dial = vi.spyOn(net.Socket.prototype, "connect");
+    const channel = await arrive("169.254.169.254", 80);
+    await vi.waitFor(() => expect(channel.destroyed).toBe(true));
+    expect(dial).not.toHaveBeenCalled();
+    dial.mockRestore();
+  });
+});
+
 describe("where a tunnel listens", () => {
   it("is known only while it is connected", async () => {
     setup();

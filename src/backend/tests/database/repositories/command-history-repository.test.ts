@@ -52,7 +52,6 @@ beforeEach(async () => {
         throw new Error("not used");
       },
       client: () => context.drizzle as never,
-      persist: async () => {},
       dialect,
     },
     buildTable(

@@ -19,13 +19,6 @@ export class TransferStalledError extends Error {
   }
 }
 
-class TransferConnectionLostError extends Error {
-  constructor(message = "Transfer SSH connection lost") {
-    super(message);
-    this.name = "TransferConnectionLostError";
-  }
-}
-
 function isRecoverableTransferConnectionError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   const msg = err.message.toLowerCase();
@@ -46,7 +39,6 @@ function isRecoverableTransferConnectionError(err: unknown): boolean {
 export function isRecoverableTransferError(err: unknown): boolean {
   return (
     err instanceof TransferStalledError ||
-    err instanceof TransferConnectionLostError ||
     isRecoverableTransferConnectionError(err)
   );
 }

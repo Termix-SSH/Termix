@@ -30,7 +30,10 @@ import {
 import { syncLogger } from "../logging/logger.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
-import { singletonSyncId } from "./wire.js";
+import { singletonSyncId, type ResolveSyncId } from "./wire.js";
+import { listProtocolLoginsForHosts } from "../hosts/protocol-auth/protocol-auth.js";
+import type { HostProtocolLogin } from "../database/repositories/host-protocol-auth-repository.js";
+import { strongerGrant } from "../database/repositories/rbac-access-repository.js";
 import { parseDefaultOverrides } from "../../types/host-defaults.js";
 import {
   exportHostPluginSettings,
@@ -41,6 +44,7 @@ import {
 import {
   exportProtocolLogins,
   exportSharedProtocolLogins,
+  listStoredProtocols,
   importProtocolLogins,
 } from "./host-protocol-auth.js";
 import {
@@ -51,6 +55,7 @@ import {
   writeAdminDefaults,
   writeHostDefault,
 } from "./host-defaults.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const CREDENTIAL_REFERENCE = {
   field: "credentialId",
@@ -106,6 +111,31 @@ function syncedSecretAge(current: SyncRow, next: SyncRow): SyncRow {
     delete age.secretChangedAt;
   }
   return age;
+}
+
+/** Adds the plugin settings and protocol logins of a user's hosts. */
+async function hostSerializer(rows: SyncRow[], userId: string) {
+  const ids = rows
+    .map((row) => row.id)
+    .filter((id): id is number => typeof id === "number");
+  const settings = (await ownerIsLinked(userId))
+    ? await exportLinkedHostPluginSettings(ids)
+    : await exportHostPluginSettings(ids);
+  const logins =
+    ids.length > 0
+      ? await listProtocolLoginsForHosts(ids, userId)
+      : new Map<number, HostProtocolLogin[]>();
+  return async (
+    row: SyncRow,
+    resolveSyncId: ResolveSyncId,
+  ): Promise<SyncRow> => ({
+    ...row,
+    pluginSettings: settings.get(Number(row.id)) ?? {},
+    protocolAuth: await exportProtocolLogins(
+      logins.get(Number(row.id)) ?? [],
+      resolveSyncId,
+    ),
+  });
 }
 
 let registered = false;
@@ -227,23 +257,8 @@ export function registerCoreSyncEntities(): void {
         update: "hosts.edit",
         delete: "hosts.delete",
       },
-      serialize: async (row, resolveSyncId) => ({
-        ...row,
-        pluginSettings:
-          typeof row.id !== "number"
-            ? {}
-            : (await ownerIsLinked(row.userId))
-              ? await exportLinkedHostPluginSettings(row.id)
-              : await exportHostPluginSettings(row.id),
-        protocolAuth:
-          typeof row.id === "number"
-            ? await exportProtocolLogins(
-                row.id,
-                String(row.userId),
-                resolveSyncId,
-              )
-            : {},
-      }),
+      serialize: async (row, resolveSyncId) =>
+        (await hostSerializer([row], String(row.userId)))(row, resolveSyncId),
       afterWrite: async ({ id, userId, wire, created, resolveId }) => {
         if (id === null) return;
         // The server owns host defaults: it keeps what the host set itself
@@ -266,9 +281,14 @@ export function registerCoreSyncEntities(): void {
             await import("../hosts/defaults/index.js");
           await applyDefaultsAfterHostWrite(id);
         }
-        const { SharedHostSecretsManager } =
-          await import("../rbac/shared-host-secrets-manager.js");
-        await SharedHostSecretsManager.getInstance().resyncHost(id);
+        const { followHostWrite } =
+          await import("../hosts/follow-host-write.js");
+        await followHostWrite(
+          userId,
+          id,
+          onServer ? (wire.folder as string | null | undefined) : null,
+          { isNew: created },
+        );
         if (created) {
           pluginEvents.emit(TOPICS.hostCreated, { hostId: id, userId });
         }
@@ -279,6 +299,7 @@ export function registerCoreSyncEntities(): void {
       },
     },
     {
+      prepareSerialize: hostSerializer,
       // A server whose plugin rejects a setting (another version, a field the
       // user may not write) skips it without failing the write.
       verifyFields: ["pluginSettings"],
@@ -369,7 +390,7 @@ export function registerCoreSyncEntities(): void {
     { type: "sharedCredentials", table: null, order: 15 },
     {
       readOnly: true,
-      load: loadSharedCredentials,
+      load: loadSharedCredentialRows,
       write: (userId, wire) => writeSharedCopy("sshCredentials", userId, wire),
       erase: (userId, syncId) =>
         eraseSharedCopy("sshCredentials", userId, syncId),
@@ -447,7 +468,7 @@ async function dropInvalidParent(userId: string, hostId: number) {
   if (typeof row?.parentHostId !== "number") return;
   const { validateParentHostId } =
     await import("../hosts/host-parent-validation.js");
-  if (await validateParentHostId(userId, hostId, row.parentHostId)) {
+  if (await validateParentHostId(userId, [hostId], row.parentHostId)) {
     await db
       .update(hosts)
       .set({ parentHostId: null })
@@ -539,7 +560,7 @@ async function loadAccountProfile(userId: string): Promise<SyncRow[]> {
       roles: roles.map((role) => role.roleName).sort(),
       permissions: (
         await PermissionManager.getInstance().getUserPermissions(userId)
-      ).sort(),
+      ).toSorted(),
     },
   ];
 }
@@ -668,27 +689,36 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
     );
   const hostRepository = createCurrentHostResolutionRepository();
   const owned = await hostRepository.listOwnedHostIds(userId);
-  const levels = new Map<number, string>();
+  const grants = new Map<number, (typeof entries)[number]>();
   for (const entry of entries) {
     if (owned.has(entry.hostId)) continue;
-    if (!levels.has(entry.hostId)) {
-      levels.set(entry.hostId, entry.permissionLevel);
-    }
+    const current = grants.get(entry.hostId);
+    grants.set(entry.hostId, current ? strongerGrant(current, entry) : entry);
   }
-  if (levels.size === 0) return [];
+  if (grants.size === 0) return [];
+  const levels = new Map(
+    [...grants].map(([hostId, grant]) => [hostId, grant.permissionLevel]),
+  );
+  const pluginSettings = await exportHostPluginSettings([...levels.keys()], {
+    userId,
+    levels,
+  });
 
-  const { resolveHostById } = await import("../hosts/host-resolver.js");
+  const { hostResolverFor } = await import("../hosts/host-resolver.js");
+  // A host shared without its login still syncs. The copy has no login and
+  // connects through the server, which asks for one.
+  const resolveHost = await hostResolverFor(userId, [...levels.keys()], {
+    allowMissingLogin: true,
+    withoutPluginSettings: true,
+  });
+  const protocols = await listStoredProtocols([...levels.keys()]);
   const users = createCurrentUserRepository();
   const ownerNames = new Map<string, string>();
   const rows: SyncRow[] = [];
 
   for (const [hostId, permissionLevel] of levels) {
     try {
-      // A host shared without its login still syncs. The copy has no login
-      // and connects through the server, which asks for one.
-      const host = (await resolveHostById(hostId, userId, {
-        allowMissingLogin: true,
-      })) as unknown as SyncRow | null;
+      const host = (await resolveHost(hostId)) as unknown as SyncRow | null;
       if (!host || typeof host.syncId !== "string") continue;
       const loginRequired = host.loginRequired === true;
       const ownerId = String(host.userId);
@@ -713,13 +743,15 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
         wire.socks5ProxyChain = withoutPasswords(wire.socks5ProxyChain);
       }
       wire.jumpHosts = await jumpHostsToSyncIds(host.jumpHosts);
-      wire.pluginSettings = await exportHostPluginSettings(hostId, {
+      wire.pluginSettings = pluginSettings.get(hostId) ?? {};
+      const protocolAuth = await exportSharedProtocolLogins(
+        host,
         userId,
-        permissionLevel,
-      });
+        protocols.get(hostId) ?? [],
+      );
       wire.protocolAuth = withheld
-        ? withoutLoginSecrets(await exportSharedProtocolLogins(host, userId))
-        : await exportSharedProtocolLogins(host, userId);
+        ? withoutLoginSecrets(protocolAuth)
+        : protocolAuth;
       wire.syncId = host.syncId;
       wire.shared = {
         hostId,
@@ -733,7 +765,7 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
       syncLogger.warn("Could not include a shared host in sync", {
         operation: "sync_shared_host",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -741,53 +773,31 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
 }
 
 async function jumpHostsToSyncIds(value: unknown): Promise<string | null> {
-  const list = Array.isArray(value) ? value : [];
-  if (list.length === 0) return null;
-  const { createCurrentHostRepository } =
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const jumps = value.filter(
+    (item): item is { hostId: number } => typeof item?.hostId === "number",
+  );
+  const { createCurrentHostResolutionRepository } =
     await import("../database/repositories/factory.js");
-  const repository = createCurrentHostRepository();
-  const mapped = [];
-  for (const item of list) {
-    const hostId = (item as { hostId?: unknown })?.hostId;
-    if (typeof hostId !== "number") continue;
-    const target = await repository.findById(hostId);
-    if (target?.syncId) mapped.push({ ...item, hostId: target.syncId });
-  }
+  const syncIds = await createCurrentHostResolutionRepository().listHostSyncIds(
+    jumps.map((jump) => jump.hostId),
+  );
+  const mapped = jumps.flatMap((jump) => {
+    const syncId = syncIds.get(jump.hostId);
+    return syncId ? { ...jump, hostId: syncId } : [];
+  });
   return JSON.stringify(mapped);
 }
 
-async function loadSharedCredentials(userId: string): Promise<SyncRow[]> {
-  const {
-    createCurrentCredentialAccessRepository,
-    createCurrentCredentialRepository,
-    createCurrentRoleRepository,
-    createCurrentUserRepository,
-  } = await import("../database/repositories/factory.js");
-  const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
-  const grants =
-    await createCurrentCredentialAccessRepository().listSharedWithUser(
-      userId,
-      roleIds,
-    );
-  if (grants.length === 0) return [];
-  const { findUsableCredential } =
-    await import("../hosts/usable-credential.js");
-  const credentials = createCurrentCredentialRepository();
-  const users = createCurrentUserRepository();
-  const rows: SyncRow[] = [];
-  for (const grant of grants) {
-    try {
-      const row = (await credentials.findById(
-        grant.credentialId,
-      )) as SyncRow | null;
-      const usable = (await findUsableCredential(
-        grant.credentialId,
-        userId,
-      )) as unknown as SyncRow | null;
-      if (!row || !usable || typeof row.syncId !== "string") continue;
+async function loadSharedCredentialRows(userId: string): Promise<SyncRow[]> {
+  const { loadSharedCredentials } =
+    await import("../credentials/shared-credentials.js");
+  return (await loadSharedCredentials(userId)).flatMap(
+    ({ grant, row, usable, ownerUsername }) => {
+      if (!usable || typeof row.syncId !== "string") return [];
       // A use grant connects through the server and never ships the secret.
       const withheld = grant.permissionLevel !== "manage";
-      rows.push({
+      return {
         syncId: row.syncId,
         name: row.name,
         description: row.description ?? null,
@@ -802,20 +812,13 @@ async function loadSharedCredentials(userId: string): Promise<SyncRow[]> {
         certPublicKey: usable.certPublicKey ?? null,
         shared: {
           credentialId: grant.credentialId,
-          owner: (await users.findById(grant.ownerId))?.username ?? "",
+          owner: ownerUsername ?? "",
           permissionLevel: grant.permissionLevel,
           ...(withheld ? { secretWithheld: true } : {}),
         },
-      });
-    } catch (error) {
-      syncLogger.warn("Could not include a shared credential in sync", {
-        operation: "sync_shared_credential",
-        credentialId: grant.credentialId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-  return rows;
+      };
+    },
+  );
 }
 
 async function hasChosenOrigin(
