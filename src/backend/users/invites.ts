@@ -16,6 +16,7 @@ import {
 import { hashPassword, PasswordBusyError } from "../auth/passwords.js";
 import { hashToken } from "../crypto/token-hash.js";
 import { checkNewPassword } from "./password-rules.js";
+import { actorHas, USERS_MANAGE } from "../auth/user-admin-access.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
@@ -209,6 +210,21 @@ export async function createInvite(
   };
 }
 
+/** Whether whoever made an invite could still make it now. */
+export async function inviterStillMay(invite: {
+  createdBy: string | null;
+  makeAdmin: boolean;
+}): Promise<boolean> {
+  if (!invite.createdBy) return false;
+  const inviter = await createCurrentUserRepository().findById(
+    invite.createdBy,
+  );
+  if (!inviter || inviter.disabledAt) return false;
+  return invite.makeAdmin
+    ? PermissionManager.getInstance().isAdmin(inviter.id)
+    : actorHas(inviter.id, USERS_MANAGE);
+}
+
 /** Makes the account an invite link is for, or leaves nothing behind. */
 export async function acceptInvite(
   req: Request,
@@ -222,7 +238,11 @@ export async function acceptInvite(
   let createdId: string | null = null;
   try {
     const invite = await invites.findByTokenHash(hashToken(token));
-    if (!invite || inviteState(invite) !== "active") {
+    if (
+      !invite ||
+      inviteState(invite) !== "active" ||
+      !(await inviterStillMay(invite))
+    ) {
       return {
         status: 404,
         body: {
