@@ -25,6 +25,7 @@ import {
   isSecretReference,
   resolveSecretReference,
 } from "../external-secrets.js";
+import { addsSecretReference, OWNER_REFERENCE_ERROR } from "../shared-edit.js";
 import {
   findHostProtocol,
   listHostProtocols,
@@ -311,6 +312,21 @@ export async function planProtocolAuthWrite(
         `Only the host owner can change the ${protocolId} credential`,
         403,
       );
+    }
+    if (
+      !options.isOwner &&
+      next &&
+      (addsSecretReference({ ...next }, { ...current }, [
+        "username",
+        "password",
+      ]) ||
+        addsSecretReference(
+          next.secretFields,
+          current?.secretFields,
+          Object.keys(next.secretFields),
+        ))
+    ) {
+      throw new ProtocolAuthWriteError(OWNER_REFERENCE_ERROR, 403);
     }
     planned.push([protocolId, next && isEmptyLogin(next) ? null : next]);
   }
