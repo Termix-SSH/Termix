@@ -14,9 +14,27 @@ interface CodeDiffProps {
   showLineNumbers: boolean;
 }
 
+const plain = { backgroundColor: "var(--color-content) !important" };
+const marked = { backgroundColor: "var(--color-group) !important" };
+
+// The merge view brings colors of its own; these are the theme's.
 const fill = EditorView.theme({
-  "&": { height: "100%", fontSize: "var(--tmx-font-normal)" },
+  "&": { height: "100%", fontSize: "var(--tmx-font-normal)", ...plain },
   ".cm-scroller": { overflow: "auto" },
+  ".cm-gutters": {
+    ...plain,
+    borderRightColor: "var(--color-line) !important",
+  },
+  ".cm-changedLine, .cm-deletedChunk, .cm-insertedLine": marked,
+  ".cm-deletedText, .cm-deletedChunk .cm-deletedText": {
+    background: "var(--color-selected) !important",
+  },
+  ".cm-changedLineGutter": {
+    background: "var(--color-ok) !important",
+  },
+  ".cm-deletedLineGutter": {
+    background: "var(--color-error) !important",
+  },
 });
 
 /** Read only diff of two texts, in the app theme. */
@@ -37,8 +55,9 @@ export function CodeDiff({
     const extensions: Extension[] = [
       EditorState.readOnly.of(true),
       EditorView.editable.of(false),
-      ...(mode === "dark" ? [oneDark] : []),
+      // Before oneDark, so these win over its backgrounds.
       fill,
+      ...(mode === "dark" ? [oneDark] : []),
     ];
     if (language) extensions.push(language);
     if (showLineNumbers) extensions.push(lineNumbers());
