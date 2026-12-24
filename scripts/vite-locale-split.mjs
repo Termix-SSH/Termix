@@ -40,10 +40,15 @@ const PARTS = [
   "plugins.capabilities",
   "plugins.manager",
   "serverBackup",
+  "settings.about",
   "settings.account",
   "settings.device",
+  "settings.look",
+  "settings.security",
   "settings.shortcuts",
   "settings.sync",
+  "settings.updates",
+  "settings.users",
   "smartFolderForm",
   "themeEditor",
   "trash",
@@ -93,6 +98,16 @@ const KEPT = {
   diagnostics: ["makeReport", "slowBoot"],
   "plugins.manager": ["browsePlugins", "developer"],
   "settings.account": ["exportImport"],
+  "settings.look": ["density", "ownTheme", "ownThemeHint"],
+  "settings.security": ["dashboardAccess"],
+  "settings.updates": [
+    "allPlugins",
+    "askBody",
+    "askTitle",
+    "sendFeedback",
+    "termixBetas",
+    "thisVersion",
+  ],
 };
 
 const find = (tree, keys) => keys.reduce((level, key) => level?.[key], tree);

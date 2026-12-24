@@ -1,3 +1,4 @@
+import "@/i18n/parts/server-place-settings";
 import { formatDateTime } from "@/lib/format";
 import "@/i18n/parts/admin";
 import * as React from "react";

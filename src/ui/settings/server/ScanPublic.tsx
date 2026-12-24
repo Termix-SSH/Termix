@@ -1,3 +1,4 @@
+import "@/i18n/parts/server-place-settings";
 import { useTranslation } from "react-i18next";
 import { getScanSettings, setScanSettings } from "@/api/host-scan-api";
 import { ServerSwitch } from "../parts";

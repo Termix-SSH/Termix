@@ -1,3 +1,4 @@
+import "@/i18n/parts/server-place-settings";
 import { formatDate } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

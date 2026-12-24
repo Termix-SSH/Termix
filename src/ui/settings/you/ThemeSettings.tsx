@@ -1,3 +1,4 @@
+import "@/i18n/parts/look-settings";
 import "@/i18n/parts/theme-editor";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
