@@ -289,13 +289,14 @@ export function SyncPanel() {
       apply(await updateSyncSettings({ disabledTypes: [...disabled] }));
     });
 
-  const handleOriginChange = async (origin: "local" | "remote") => {
-    const next = { ...desktopSettings, defaultConnectionOrigin: origin };
-    setDesktopSettings(next);
-    await desktopBridge()?.invoke?.("save-desktop-settings", next);
-    invalidateServerStatusCache();
-    hostsChanged.notify();
-  };
+  const handleOriginChange = (origin: "local" | "remote") =>
+    run("origin", async () => {
+      const next = { ...desktopSettings, defaultConnectionOrigin: origin };
+      await desktopBridge()?.invoke?.("save-desktop-settings", next);
+      setDesktopSettings(next);
+      invalidateServerStatusCache();
+      hostsChanged.notify();
+    });
 
   const draft = proxyDraft ?? {
     customHeaders: status.customHeaders ?? [],
