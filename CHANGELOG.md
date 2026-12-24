@@ -443,6 +443,7 @@
 
 ### Fixed
 
+- Changing or removing the S3 hosts backup setup while a backup runs is no longer undone when it finishes
 - The page language is set to the language picked in Termix, so screen readers and browser translation read it right
 - Uploads that take longer than 5 minutes are no longer cut off
 - Comparing two files in the file manager follows the light theme
