@@ -23,9 +23,9 @@ import { commandLine, publishedPorts, splitEnv } from "./container-details";
 const when = (value: string | undefined) =>
   value && !value.startsWith("0001-") ? formatDateTime(value) : "";
 
-/** A value that wraps, so a long path or command can be read in full. */
+/** Wraps, so a long path, label or command can be read in full. */
 const long = (value: string) => (
-  <span className="block py-1 whitespace-normal break-all select-text">
+  <span className="block py-1 font-mono whitespace-normal break-all select-text">
     {value}
   </span>
 );
@@ -112,11 +112,7 @@ export function ContainerDetailsView({
   }));
   const mounts = (details.Mounts ?? []).map((mount, index): Fact => ({
     key: `${index}`,
-    label: (
-      <span className="font-mono" title={mount.Destination}>
-        {mount.Destination}
-      </span>
-    ),
+    label: long(mount.Destination),
     value: long(
       `${mount.Type === "volume" ? mount.Name : mount.Source || mount.Type}${
         mount.RW === false ? ` (${t("docker.create.readOnly")})` : ""
@@ -136,21 +132,13 @@ export function ContainerDetailsView({
   );
   const env = splitEnv(config.Env).map((item, index): Fact => ({
     key: `${index}`,
-    label: (
-      <span className="font-mono" title={item.key}>
-        {item.key}
-      </span>
-    ),
+    label: long(item.key),
     value: showEnv ? long(item.value) : "••••••••",
     mono: true,
   }));
   const labels = Object.entries(config.Labels ?? {}).map(([key, value]) => ({
     key,
-    label: (
-      <span className="font-mono" title={key}>
-        {key}
-      </span>
-    ),
+    label: long(key),
     value: long(value),
     mono: true,
   }));
