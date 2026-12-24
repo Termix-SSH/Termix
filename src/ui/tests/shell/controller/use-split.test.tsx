@@ -121,6 +121,19 @@ beforeEach(() => {
     hostless: true,
     multiInstance: true,
   });
+  registerTabType({
+    id: "guest",
+    component: () => null,
+    requiresHost: true,
+    multiInstance: true,
+  });
+  registerTabType({
+    id: "shared",
+    component: () => null,
+    hostless: true,
+    multiInstance: true,
+    persistent: false,
+  });
 });
 
 afterEach(() => {
@@ -375,6 +388,7 @@ describe("useSplit view actions", () => {
     const empty = panes().find((p) => !p.tabId)!;
     const picker = shell!.split.emptyPane;
     expect(picker.freeTabs.map((t) => t.id)).toEqual([first]);
+    // "guest" needs a host and "shared" opens from a link.
     expect(picker.newTabOptions).toEqual([
       expect.objectContaining({ type: "notes", label: expect.any(String) }),
     ]);
