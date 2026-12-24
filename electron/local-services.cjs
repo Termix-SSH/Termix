@@ -8,6 +8,7 @@ const { getUnpackedAppRoot } = require("./backend-paths.cjs");
 const { classifyBackendFailure } = require("./backend-failure.cjs");
 const {
   isAlive,
+  isBackendProcess,
   killProcessTree,
   stopBackendProcess,
   wrapUtilityProcess,
@@ -115,7 +116,7 @@ function createBackendService({
       return;
     }
     if (!Number.isInteger(pid) || pid <= 0) return;
-    if (isAlive(pid)) {
+    if (isAlive(pid) && isBackendProcess(pid)) {
       log(
         `Found orphaned backend process from a previous session (pid ${pid}), terminating it before starting a new one`,
       );
