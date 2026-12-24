@@ -198,7 +198,8 @@ export function FactsRow({
         detail={<Facts className="max-md:hidden">{facts}</Facts>}
         {...row}
       />
-      <Facts className="flex-wrap px-2 text-small text-fg-dim md:hidden">
+      {/* The margin, not padding, so the edge is where the text starts. */}
+      <Facts wrap className="mx-2 text-small text-fg-dim md:hidden">
         {facts}
       </Facts>
     </div>
