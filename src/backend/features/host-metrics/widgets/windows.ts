@@ -374,6 +374,8 @@ function keepFacts(
   now: number,
 ): void {
   for (const fact of read) facts.at[fact] = now;
+  const wmi = parse(text.WMI);
+  if (wmi) facts.values.wmi = wmi.allowed !== false;
   if (read.has("ports") && text.NETSTAT)
     facts.values.ports = readWindowsPorts(text.NETSTAT, text.PIDS);
   if (read.has("firewall"))
@@ -422,6 +424,10 @@ export function readWindowsSample(
   if (facts.values.notes?.login_stats)
     unavailable.login_stats = facts.values.notes.login_stats;
 
+  const swap = readSwap(mem);
+  // The page file is only known through WMI.
+  if (!swap && facts.values.wmi === false) unavailable.swap = "needs_admin";
+
   return {
     ...base,
     uptime: {
@@ -435,7 +441,7 @@ export function readWindowsSample(
       load: null,
     },
     memory: readMemory(mem),
-    swap: readSwap(mem),
+    swap,
     disk: readDisk(parse(text.DISK), target),
     network: readNetwork(parse(text.NET), target, now),
     system: {
@@ -476,6 +482,7 @@ export async function collectWindows(
       facts: due,
       nvidia: NVIDIA_QUERY,
       performance: performance.script,
+      wmi: facts.values.wmi,
     }),
     SCRIPT_TIMEOUT_MS,
     true,

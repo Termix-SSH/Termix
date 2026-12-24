@@ -228,7 +228,10 @@ export type ServerMetrics = {
   /** Only hosts that have one say so. */
   battery?: { percent: number; charging: boolean };
   unavailable?: Partial<
-    Record<"temperature" | "login_stats" | "ports" | "firewall", CardNote>
+    Record<
+      "temperature" | "swap" | "login_stats" | "ports" | "firewall",
+      CardNote
+    >
   >;
   lastChecked: string;
 };

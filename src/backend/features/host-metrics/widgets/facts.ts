@@ -36,6 +36,8 @@ export interface FactValues {
   updates?: UpdateStatus;
   /** Graphics adapters of a Mac or FreeBSD host, from its driver list. */
   adapters?: unknown;
+  /** Whether this Windows login may ask WMI. */
+  wmi?: boolean;
   /** Why a fact could not be read. */
   notes?: { login_stats?: CardNote; firewall?: CardNote };
 }

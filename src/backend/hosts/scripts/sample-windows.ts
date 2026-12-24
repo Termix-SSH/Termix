@@ -13,6 +13,8 @@ export interface WindowsSampleOptions {
   nvidia: { gpus: string; processes: string };
   /** The hardware details script, which belongs to its collector. */
   performance?: string;
+  /** What an earlier sample found. Unknown makes the script find out. */
+  wmi?: boolean;
 }
 
 /** ASCII only, and no backticks, so it travels the same in every codepage. */
@@ -25,6 +27,24 @@ function section($n, $o) { "@@$n"; ConvertTo-Json -InputObject $o -Compress -Dep
 function refused($e) {
  "$($e.Exception.NativeErrorCode)" -eq 'AccessDenied' -or $e.Exception -is [UnauthorizedAccessException] -or "$($e.FullyQualifiedErrorId)" -match 'Unauthorized|AccessDenied|PermissionDenied'
 }
+`;
+
+// WMI refuses a normal user over SSH and takes 5 seconds to say so for every
+// question, so ask once and then answer the rest here.
+const ACCESS = String.raw`
+if ($null -eq $WMI) {
+ $WMI = $true
+ $me = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
+ if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  try { $null = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop } catch { $WMI = -not (refused $_) }
+ }
+}
+if (-not $WMI) {
+ $deny = { [CmdletBinding()] param($ClassName, $Namespace, $Property, $DiskNumber, [Parameter(ValueFromPipeline=$true)]$Item)
+  end { Write-Error -Exception (New-Object UnauthorizedAccessException) -Category PermissionDenied } }
+ foreach ($n in 'Get-CimInstance', 'Get-PhysicalDisk', 'Get-Disk', 'Get-Partition', 'Get-Volume') { Set-Item -Path "function:$n" -Value $deny }
+}
+section 'WMI' @{allowed=$WMI}
 `;
 
 // Two readings half a second apart give CPU use now. The idle process holds
@@ -83,7 +103,11 @@ if (want 'processes') {
 const BASICS = String.raw`
 $os = Get-CimInstance Win32_OperatingSystem
 $name = [string]$os.Caption
-if (-not $name) { $name = [string](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').ProductName }
+if (-not $name) {
+ # The registry still says Windows 10 on Windows 11.
+ $name = [string](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').ProductName
+ if ([Environment]::OSVersion.Version.Build -ge 22000) { $name = $name -replace '^Windows 10', 'Windows 11' }
+}
 $up = [Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency
 if ($os.LastBootUpTime) { $up = ((Get-Date) - $os.LastBootUpTime).TotalSeconds }
 section 'HOST' @{hostname=$env:COMPUTERNAME; os=$name.Trim(); kernel=[Environment]::OSVersion.Version.ToString(); arch=$env:PROCESSOR_ARCHITECTURE; uptime=$up}
@@ -247,6 +271,8 @@ export function buildWindowsScript(options: WindowsSampleOptions): string {
   const lines = [
     `$WANT = @(${want.map((name) => `'${name}'`).join(",")})`,
     PRELUDE,
+    `$WMI = ${options.wmi === undefined ? "$null" : `$${options.wmi}`}`,
+    ACCESS,
     PROCESSES,
     BASICS,
   ];

@@ -36,6 +36,7 @@ function Read-Hardware($name, $properties) {
 $r = @{ hardware=$hardware }
 if ($groups -contains 'cpu') {
  $p = Read-Hardware 'Win32_Processor' @('Name','MaxClockSpeed','NumberOfCores','NumberOfLogicalProcessors','VirtualizationFirmwareEnabled','L2CacheSize','L3CacheSize')
+ if (@($p).Count -eq 0) { $p = @([PSCustomObject]@{ Name=[string](Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0').ProcessorNameString }) }
  $lp = @(Read-Cim 'Win32_PerfFormattedData_Counters_ProcessorInformation' | Where-Object { $_.Name -match '^\d+,\d+$' } | Sort-Object Name)
  $l1 = @(Read-Hardware 'Win32_CacheMemory' @('Level','InstalledSize') | Where-Object { $_.Level -eq 3 })
  $r.cpu = @{ processors=@($p); currentMHz=($lp | Where-Object { $null -ne $_.ProcessorFrequency } | Measure-Object -Property ProcessorFrequency -Average).Average; logical=@($lp | Select-Object Name,PercentProcessorTime,ProcessorFrequency); l1=@($l1 | Select-Object InstalledSize) }

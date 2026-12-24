@@ -241,3 +241,20 @@ describe("a Windows sample", () => {
     });
   });
 });
+
+describe("a Windows login that WMI refuses", () => {
+  it("asks once and says why there is no swap", async () => {
+    const login = target();
+    host.stdout = fixture
+      .replace("@@CPU", '@@WMI\r\n{"allowed":false}\r\n@@CPU')
+      .replace(/"pagefile":(\[[^\]]*\]|\{[^}]*\}),?/, "");
+
+    const sample = await collectWindows(login);
+    expect(sample.swap).toBeNull();
+    expect(sample.unavailable).toMatchObject({ swap: "needs_admin" });
+    expect(host.scripts[0]).toContain("$WMI = $null");
+
+    await collectWindows(login);
+    expect(host.scripts[1]).toContain("$WMI = $false");
+  });
+});
