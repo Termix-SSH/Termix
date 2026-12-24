@@ -111,7 +111,7 @@ export function FleetCard({
     ? 0
     : checked.filter((host) => host.status === "offline").length;
   return (
-    <div className="flex h-full min-h-0 flex-wrap items-stretch gap-2 overflow-y-auto p-2">
+    <div className="flex h-full min-h-0 flex-wrap items-stretch gap-2 overflow-y-auto px-2 py-1">
       <FleetCount
         label={t("dashboard.fleet.online")}
         value={online}
