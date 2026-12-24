@@ -135,6 +135,21 @@ describe("sorting en.json", () => {
       ).toBeTruthy();
   });
 
+  it("sends what the server calls each way to sign in", () => {
+    for (const [id, keys] of Object.entries({
+      totp: ["factor", "challenge.enterCode"],
+      webauthn: ["signIn", "securityKey.title"],
+      ldap: ["loginWithLdap", "username", "password"],
+      sso: ["loginWithSso"],
+    }))
+      for (const key of keys) {
+        expect(at(en.features[id], key), `${id} ${key}`).toBeTruthy();
+        expect(at(sorted.features[id], key), `${id} ${key}`).toBe(
+          at(en.features[id], key),
+        );
+      }
+  });
+
   it("leaves most of the text for later", () => {
     const size = (tree: unknown) => JSON.stringify(tree).length;
     expect(size(sorted.core) + size(sorted.features)).toBeLessThan(
