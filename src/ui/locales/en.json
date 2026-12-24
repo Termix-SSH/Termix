@@ -2895,7 +2895,20 @@
       "allowedLockoutText": "Your address {{address}} is not on the list, so you lose access as soon as you save. Setting ALLOWED_ADDRESSES_OFF=true on the server lets you back in.",
       "allowedLockoutButton": "Save anyway",
       "scanPublic": "Scan public addresses",
-      "scanPublicHint": "Let Find on network reach ranges outside private networks. Loopback and cloud metadata stay blocked."
+      "scanPublicHint": "Let Find on network reach ranges outside private networks. Loopback and cloud metadata stay blocked.",
+      "newSignInKey": "New sign-in key",
+      "newSignInKeyHint": "Signs everyone out, you too. Use it when someone may have copied the server's data.",
+      "newSignInKeyConfirm": "Make a new sign-in key?",
+      "newEncryptionKey": "New encryption key",
+      "newEncryptionKeyHint": "Saved passwords and keys move to it. Nobody is signed out.",
+      "newEncryptionKeyConfirm": "Make a new encryption key?",
+      "newEncryptionKeyText": "Back up the data folder first. The old key stays in its .env file as ENCRYPTION_KEY_PREVIOUS.",
+      "newEncryptionKeyDone": "Everything saved uses the new encryption key",
+      "newEncryptionKeyPartly_one": "{{count}} saved value could not be moved and still uses the old key. See the server log.",
+      "newEncryptionKeyPartly_other": "{{count}} saved values could not be moved and still use the old key. See the server log.",
+      "newKeyButton": "Make a new key",
+      "newKeyExternal": "This key is set on the server with {{name}}. Change it there and restart.",
+      "newKeyFailed": "Could not make a new key."
     },
     "terminal": {
       "remoteDesktop": "Remote desktop",
@@ -10819,7 +10832,10 @@
           "row_missing": "An entry was removed or added at {{id}}",
           "hash_removed": "Entry {{id}} lost its hash",
           "head_mismatch": "The newest entries from {{id}} on were removed"
-        }
+        },
+        "compare": "Compare saved hash",
+        "compareHint": "Pick a hash file you downloaded before, to see that nothing up to it changed.",
+        "notHash": "That file is not a saved audit hash."
       },
       "forwarding": {
         "title": "Audit log forwarding",
