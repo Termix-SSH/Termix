@@ -406,7 +406,7 @@ function FileManagerContent(props: FileManagerProps) {
     <ToolbarSelect
       value={active?.path ?? ""}
       label={t("fileManager.openFiles")}
-      className="min-w-0 shrink"
+      className="min-w-short-field shrink"
       onChange={(path) =>
         void showDocument(documents.find((file) => file.path === path) ?? null)
       }
@@ -427,6 +427,7 @@ function FileManagerContent(props: FileManagerProps) {
     >
       {active && (
         <ActionRow
+          className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1"
           end={
             <>
               {openFiles}

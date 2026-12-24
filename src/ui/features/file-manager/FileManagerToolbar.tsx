@@ -432,7 +432,7 @@ export function FileManagerToolbar({
   );
   return (
     <>
-      <ActionRow>
+      <ActionRow className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1">
         {!compact &&
           nav("fileManager.toggleSidebar", <SidebarCollapseIcon />, () => {
             if (!mobile) onToggleSidebar?.();
@@ -462,7 +462,7 @@ export function FileManagerToolbar({
               : t("fileManager.wideSearch.pressEnter")
           }
           onEnter={searchScope === "folder" ? undefined : onSearch}
-          className="min-w-control flex-1"
+          className="min-w-short-field flex-1"
         />
         {!pathOwnRow && scopeSelect}
         {protocolSwitch}

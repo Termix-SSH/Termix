@@ -27,10 +27,10 @@ export function FormActionRow({
   return (
     <ActionRow
       data-slot="form-action-row"
-      // On a phone the status gets its own line, or the buttons push it out.
+      // On a phone it wraps, so no button is out of sight, and the status gets
+      // its own line.
       className={cn(
-        !!status &&
-          "max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:pt-1",
+        "max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1",
         className,
       )}
       end={end}

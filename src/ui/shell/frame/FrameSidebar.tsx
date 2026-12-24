@@ -344,7 +344,8 @@ export function FrameSidebar({
       </ContextMenu>
       {query && (
         <FindList
-          className="max-h-dialog overflow-y-auto"
+          // Leaves room for the hosts found in the tree, also on a short screen.
+          className="max-h-1/2 shrink-0 overflow-y-auto"
           sections={sections.filter((section) => section.id !== "hosts")}
           activeIndex={
             keys.index -

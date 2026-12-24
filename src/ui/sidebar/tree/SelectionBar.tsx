@@ -59,9 +59,9 @@ export function SelectionBar({
   );
 
   return (
-    <div className="absolute bottom-4 inset-x-3 z-50">
+    <div className="shrink-0 p-2">
       <div
-        className={`px-2 py-2 flex items-center gap-1 flex-wrap ${kit.frame} ${kit.dialogShadow} ${kit.lineBox}`}
+        className={`px-2 py-2 flex items-center gap-1 flex-wrap rounded-card ${kit.frame} ${kit.lineBox}`}
       >
         <span className="text-small font-strong tabular-nums shrink-0">
           {t("hosts.nSelected", { count: selectedHostIds.size })}
