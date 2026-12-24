@@ -818,7 +818,7 @@ Modifiers: `.notNull()`, `.unique()`, `.primaryKey()`, `.default(value)`, `.defa
 
 After any change to `tables.ts`, run `npm run migrations` and read the three new files. Renames and type
 changes are refused rather than guessed: write those by hand, for all three databases. A migration may only
-touch your own tables. `createTestDb` applies them in tests, so a broken one fails `npm test`.
+read and change your own tables, and may not create views. `createTestDb` applies them in tests, so a broken one fails `npm test`.
 
 Query through `const db = await ctx.db.client()`, then `await ctx.db.persist()` after writes
 (`persist({ lazy: true })` for frequent low value writes). `ctx.db.dialect` says which database runs.
