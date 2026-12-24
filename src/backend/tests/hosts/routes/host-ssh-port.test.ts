@@ -16,6 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
 import Database from "better-sqlite3";
+import { openImportFile } from "../../../database/import-file.js";
 import ts from "typescript";
 import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -216,7 +217,7 @@ function databaseImportRoute() {
     {
       fs,
       Buffer,
-      Database,
+      openImportFile,
       parseUserAgent: () => ({ type: "web" }),
       createCurrentUserRepository,
       createCurrentCredentialRepository,

@@ -849,6 +849,18 @@ describe("log and fetch", () => {
     expect(Buffer.from(reply.v.body).toString()).toBe("pong");
   });
 
+  it("refuses an answer that says it is bigger than a plugin can take", async () => {
+    const h = harness();
+    (h.ctx.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+      new Response("pong", {
+        headers: { "content-length": String(65 * 1024 * 1024) },
+      }),
+    );
+    expect(
+      await h.send("ctx.fetch", ["https://example.test", {}]),
+    ).toMatchObject({ t: "err" });
+  });
+
   it("drops a signal that arrives as plain data", async () => {
     const h = harness();
     await h.send("ctx.fetch", [

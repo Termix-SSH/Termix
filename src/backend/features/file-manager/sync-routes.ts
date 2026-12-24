@@ -45,7 +45,7 @@ function typeOf(mode: number): SyncEntryType {
 }
 
 function listOverSftp(sftp: SFTPWrapper, root: string) {
-  const base = root === "/" ? "" : root.replace(/\/+$/, "");
+  const base = root === "/" ? "" : root.replace(/(?<!\/)\/+$/, "");
   return (folder: string) =>
     sftpWithin(
       new Promise<FoundEntry[]>((resolve, reject) => {

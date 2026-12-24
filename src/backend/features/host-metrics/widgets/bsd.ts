@@ -698,9 +698,10 @@ export function readBsdBattery(
   platform: BsdPlatform,
 ): Collected["battery"] {
   if (platform === "darwin") {
-    const match = /InternalBattery[^\n]*?\t(\d+)%;\s*([^;]+);/.exec(
-      text.BATTERY ?? "",
-    );
+    const line = (text.BATTERY ?? "")
+      .split("\n")
+      .find((part) => part.includes("InternalBattery"));
+    const match = /\t(\d+)%;([^;]+);/.exec(line ?? "");
     if (!match) return undefined;
     return {
       percent: Number(match[1]),

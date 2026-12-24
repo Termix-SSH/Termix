@@ -3390,7 +3390,6 @@
         "zoomIn": "Increase font size",
         "zoomOut": "Decrease font size",
         "sendFile": "Send file",
-        "splitPane": "Split pane",
         "find": "Find",
         "alt": "Alt"
       },
@@ -7843,8 +7842,6 @@
           "empty": "No cards yet. Add one from the list.",
           "cards": "Host metrics"
         },
-        "undoLayout": "Undo",
-        "redoLayout": "Redo",
         "transfer": {
           "open": "Export / import",
           "title": "Export and import",
@@ -8955,7 +8952,6 @@
         "failedToCopyPassword": "Failed to copy password",
         "refreshTab": "Refresh connection",
         "renameTab": "Rename tab",
-        "toggleRightDock": "Toggle right dock",
         "enterFullscreen": "Enter fullscreen (Ctrl+Shift+F)",
         "exitFullscreen": "Exit fullscreen (Ctrl+Shift+F)",
         "moveUp": "Move up",
@@ -9552,6 +9548,7 @@
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Enter a valid web address",
         "serviceLinksAddFailed": "Failed to add service link",
+        "serviceLinksDeleteFailed": "Could not delete the link",
         "serviceLinksDeleteConfirm": "Delete the link {{name}}?",
         "serviceLinksAddLink": "Add link",
         "serviceLinksCheck": {

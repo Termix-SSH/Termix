@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createLogger } from "../shared/logger.js";
-import { execChannel } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 import {
   buildExtractCommand,
   friendlyExtractError,
@@ -30,6 +30,8 @@ export function registerArchiveRoutes(
    *         description: Archive extracted successfully.
    *       400:
    *         description: Missing required parameters, SSH connection not established, or unsupported archive format.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to extract archive.
    */
@@ -65,7 +67,7 @@ export function registerArchiveRoutes(
       command: extractCommand,
     });
 
-    execChannel(session, extractCommand, (err, stream) => {
+    execCollected(session, extractCommand, (err, stream) => {
       if (err) {
         fileLogger.error("SSH exec error during extract:", err, {
           operation: "extract_archive",
@@ -93,7 +95,7 @@ export function registerArchiveRoutes(
           });
 
           return res
-            .status(500)
+            .status(422)
             .json({ error: friendlyExtractError(archivePath, errorOutput) });
         }
 
@@ -138,6 +140,8 @@ export function registerArchiveRoutes(
    *         description: Files compressed successfully.
    *       400:
    *         description: Missing required parameters or unsupported compression format.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to compress files.
    */
@@ -218,7 +222,7 @@ export function registerArchiveRoutes(
       command: compressCommand,
     });
 
-    execChannel(session, compressCommand, (err, stream) => {
+    execCollected(session, compressCommand, (err, stream) => {
       if (err) {
         fileLogger.error("SSH exec error during compress:", err, {
           operation: "compress_files",
@@ -296,7 +300,7 @@ export function registerArchiveRoutes(
               friendlyError = `Command '${info.cmd}' not found on remote server. Please install it first: ${info.install}`;
             }
           }
-          return res.status(500).json({ error: friendlyError });
+          return res.status(422).json({ error: friendlyError });
         }
 
         fileLogger.success("Files compressed successfully", {

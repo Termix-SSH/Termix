@@ -61,6 +61,8 @@ for (const [network, prefix] of [
   ["fe80::", 10],
   ["ff00::", 8],
   ["64:ff9b:1::", 48], // local-use NAT64
+  ["2002::", 16], // 6to4, which wraps any IPv4 address
+  ["fec0::", 10], // old site-local
 ] as const) {
   blockedAddresses.addSubnet(network, prefix, "ipv6");
 }

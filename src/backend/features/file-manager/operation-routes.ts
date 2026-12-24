@@ -209,9 +209,9 @@ export function registerFileOperationRoutes(
       });
     } catch (error) {
       const message = (error as Error).message;
-      res
-        .status(message.includes("already exists") ? 409 : 500)
-        .json({ error: message });
+      if (message.includes("already exists"))
+        return res.status(409).json({ error: message });
+      sendRemoteFailure(res, "Failed to restore from trash", error);
     }
   });
 

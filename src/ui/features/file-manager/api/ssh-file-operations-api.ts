@@ -1,7 +1,7 @@
 import { isLoginProtocol } from "../lib/file-protocol";
 import { asksForFactor } from "@/auth/step-up";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { createFrontendLogger } from "@/lib/frontend-logger";
+import { fileLogger } from "@/lib/frontend-logger";
 import axios from "axios";
 import { fileProtocol } from "../host-settings";
 import type { FileItem, SSHHost } from "../host-types";
@@ -29,8 +29,6 @@ import {
   setSessionProtocol,
 } from "./client";
 import { withUploadSlot } from "./resumable-upload";
-
-const fileLogger = createFrontendLogger("FILE");
 
 type ApiConnectionLog = {
   type: "info" | "success" | "warning" | "error";
@@ -698,6 +696,7 @@ export async function downloadSSHFolder(
   return "done";
 }
 
+import { hostLogin } from "../connect-login";
 import { deleteSSHItem } from "./ssh-file-mutations";
 export * from "./ssh-file-mutations";
 
@@ -729,28 +728,7 @@ export async function ensureSSHSessionForHost(
   }
 
   try {
-    const result = await connectSSH(sessionId, {
-      hostId: host.id,
-      syncId: host.syncId ?? null,
-      ip: host.ip,
-      port: host.port,
-      username: host.username,
-      password: host.password,
-      sshKey: host.key,
-      keyPassword: host.keyPassword,
-      authType: host.authType,
-      credentialId: host.credentialId,
-      userId: host.userId,
-      forceKeyboardInteractive: host.forceKeyboardInteractive,
-      jumpHosts: host.jumpHosts,
-      connectionOrigin: host.connectionOrigin,
-      useSocks5: host.useSocks5,
-      socks5Host: host.socks5Host,
-      socks5Port: host.socks5Port,
-      socks5Username: host.socks5Username,
-      socks5Password: host.socks5Password,
-      socks5ProxyChain: host.socks5ProxyChain,
-    });
+    const result = await connectSSH(sessionId, hostLogin(host));
 
     if (
       result?.requires_totp ||

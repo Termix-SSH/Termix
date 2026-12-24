@@ -1,6 +1,5 @@
 import { retryDelay } from "@/lib/wait";
 import React, { useEffect, useState } from "react";
-import { TabProvider } from "@/shell/TabContext.tsx";
 import {
   getSSHHosts,
   getUserInfo,
@@ -31,12 +30,10 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
-  const [, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const handleSessionExpired = () => {
       setIsAuthenticated(false);
-      setIsAdmin(false);
       setHostConfig(null);
     };
 
@@ -167,42 +164,34 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
 
   if (!isAuthenticated) {
     return (
-      <TabProvider>
-        <>
-          <div
-            className="w-full h-screen overflow-hidden flex items-center justify-center"
-            style={{ backgroundColor: "var(--tmx-content)" }}
-          >
-            <LoginPage onLogin={handleAuthSuccess} />
-            <Toaster position="bottom-right" closeButton duration={5000} />
-          </div>
-        </>
-      </TabProvider>
+      <div
+        className="w-full h-screen overflow-hidden flex items-center justify-center"
+        style={{ backgroundColor: "var(--tmx-content)" }}
+      >
+        <LoginPage onLogin={handleAuthSuccess} />
+        <Toaster position="bottom-right" closeButton duration={5000} />
+      </div>
     );
   }
 
   return (
-    <TabProvider>
-      <>
-        <div
-          className="w-full h-screen overflow-hidden"
-          style={{ backgroundColor: "var(--tmx-content)" }}
-        >
-          {hostConfig ? (
-            children(hostConfig)
-          ) : (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status={loading ? "connecting" : "error"}
-                message={t("connection.loadingHost")}
-                unavailable={
-                  loading ? null : { title: t("connection.hostNotFound") }
-                }
-              />
-            </div>
-          )}
+    <div
+      className="w-full h-screen overflow-hidden"
+      style={{ backgroundColor: "var(--tmx-content)" }}
+    >
+      {hostConfig ? (
+        children(hostConfig)
+      ) : (
+        <div className="relative h-full w-full">
+          <ConnectionScreen
+            status={loading ? "connecting" : "error"}
+            message={t("connection.loadingHost")}
+            unavailable={
+              loading ? null : { title: t("connection.hostNotFound") }
+            }
+          />
         </div>
-      </>
-    </TabProvider>
+      )}
+    </div>
   );
 };

@@ -5,22 +5,13 @@ import { kit } from "@/components/kit-looks";
  */
 export function RailBadge({
   useBadge,
-  variant = "count",
   className = "",
 }: {
   useBadge: () => number | null | undefined;
-  variant?: "count" | "dot";
   className?: string;
 }) {
   const count = useBadge();
   if (!count || count <= 0) return null;
-  if (variant === "dot") {
-    return (
-      <span
-        className={`absolute size-2 rounded-pill ${kit.accentFill} ${className}`}
-      />
-    );
-  }
   return (
     <span
       className={`absolute min-w-icon h-4 px-1 rounded-pill text-small font-strong text-center text-selected-fg tabular-nums ${kit.selected} ${className}`}

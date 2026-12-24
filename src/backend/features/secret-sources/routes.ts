@@ -26,7 +26,7 @@ function validBaseUrl(raw: unknown): string | null {
   try {
     const url = new URL(raw.trim());
     if (!["http:", "https:"].includes(url.protocol)) return null;
-    return url.toString().replace(/\/+$/, "");
+    return url.toString().replace(/(?<!\/)\/+$/, "");
   } catch {
     return null;
   }

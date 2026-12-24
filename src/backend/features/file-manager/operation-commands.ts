@@ -2,7 +2,8 @@ import {
   isWindowsSftpPath,
   sftpPathToLocalPath,
 } from "../shared/sftp-paths.js";
-import { shellQuote } from "../../../types/shell-quote.js";
+import { powerShellQuote, shellQuote } from "../../../types/shell-quote.js";
+import { powerShellCommand } from "../../hosts/commands.js";
 
 interface DeleteCommand {
   command: string;
@@ -48,23 +49,22 @@ export function buildTransferCommand(
   return `${prefix}tmp=${tmp}; if [ -e "$tmp" ] || [ -L "$tmp" ]; then echo 'Temporary copy path already exists' >&2; exit 1; fi; if cp -r -T -- ${source} "$tmp" && mv -nT -- "$tmp" ${target} && [ ! -e "$tmp" ] && [ ! -L "$tmp" ]; then echo "COPY_SUCCESS"; else rm -rf -- "$tmp"; echo 'Destination already exists or the copy failed' >&2; exit 1; fi`;
 }
 
-function quotePowerShellLiteral(value: string): string {
-  return `'${value.replace(/'/g, "''")}'`;
-}
-
 export function buildDeleteCommand(
   itemPath: string,
   isDirectory: boolean,
 ): DeleteCommand {
   if (isWindowsSftpPath(itemPath)) {
-    const path = quotePowerShellLiteral(sftpPathToLocalPath(itemPath));
-    const command = isDirectory
-      ? `Remove-Item -LiteralPath ${path} -Recurse -Force -ErrorAction Stop`
-      : `Remove-Item -LiteralPath ${path} -Force -ErrorAction Stop`;
-
+    const path = powerShellQuote(sftpPathToLocalPath(itemPath));
+    const remove = `Remove-Item -LiteralPath ${path}${isDirectory ? " -Recurse" : ""} -Force -ErrorAction Stop`;
+    // Sent encoded, so neither cmd.exe nor PowerShell reads the name as code.
+    const script = (done: string) =>
+      powerShellCommand(
+        `$ProgressPreference = 'SilentlyContinue'
+try { ${remove}${done} } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }`,
+      );
     return {
-      command,
-      commandWithSuccess: `${command}; if ($?) { Write-Output "SUCCESS" }`,
+      command: script(""),
+      commandWithSuccess: script("; Write-Output 'SUCCESS'"),
     };
   }
 

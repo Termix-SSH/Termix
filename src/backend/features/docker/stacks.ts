@@ -749,7 +749,7 @@ export function registerStacks(
    *         description: Failed to check the file.
    */
   router.post("/stacks/:sessionId/validate", async (req, res) => {
-    const found = await stackSession(req, res);
+    const found = await stackSession(req, res, true);
     if (!found) return;
     const { session, root } = found;
     const body = (req.body ?? {}) as Record<string, unknown>;

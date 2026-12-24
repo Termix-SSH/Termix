@@ -5,6 +5,8 @@ import {
   plainObject,
 } from "../bridge-values.js";
 import { BridgeCore } from "../bridge-core.js";
+import { MAX_FRAME } from "../frames.js";
+import { readBodyLimited } from "../../../utils/read-limited.js";
 
 export function installServiceCalls(bridge: BridgeCore): void {
   const endpoint = bridge.endpoint;
@@ -15,7 +17,7 @@ export function installServiceCalls(bridge: BridgeCore): void {
       // A signal from the child arrives as plain data, not an AbortSignal.
       const { signal: _signal, ...rest } = plainObject(init);
       const response = await ctx.fetch!(String(url), rest);
-      const body = new Uint8Array(await response.arrayBuffer());
+      const body = new Uint8Array(await readBodyLimited(response, MAX_FRAME));
       const headers: Record<string, string> = {};
       response.headers.forEach((value: string, key: string) => {
         headers[key] = value;

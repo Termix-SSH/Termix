@@ -1,5 +1,6 @@
 import type { Express } from "express";
-import { execChannel, getSessionSftp, type SSHSession } from "./session.js";
+import { getSessionSftp, type SSHSession } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 
 import { sendRemoteFailure } from "./error-message.js";
 
@@ -47,6 +48,8 @@ export function registerFileUploadRoutes(
    *         description: File uploaded successfully.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to upload file.
    */
@@ -220,7 +223,7 @@ export function registerFileUploadRoutes(
 
           const writeCommand = `echo '${chunks[0]}' | base64 -d > '${escapedPath}' && echo "SUCCESS"`;
 
-          execChannel(sshConn, writeCommand, (err, stream) => {
+          execCollected(sshConn, writeCommand, (err, stream) => {
             if (err) {
               ctx.log.error("Fallback upload command failed:", err);
               if (!res.headersSent) {
@@ -261,7 +264,7 @@ export function registerFileUploadRoutes(
                   `Fallback upload failed with code ${code}: ${errorData}`,
                 );
                 if (!res.headersSent) {
-                  res.status(500).json({
+                  res.status(422).json({
                     error: `Upload failed: ${errorData}`,
                     toast: {
                       type: "error",
@@ -290,7 +293,7 @@ export function registerFileUploadRoutes(
 
           writeCommand += ` && echo "SUCCESS"`;
 
-          execChannel(sshConn, writeCommand, (err, stream) => {
+          execCollected(sshConn, writeCommand, (err, stream) => {
             if (err) {
               ctx.log.error("Chunked fallback upload failed:", err);
               if (!res.headersSent) {
@@ -331,7 +334,7 @@ export function registerFileUploadRoutes(
                   `Chunked fallback upload failed with code ${code}: ${errorData}`,
                 );
                 if (!res.headersSent) {
-                  res.status(500).json({
+                  res.status(422).json({
                     error: `Chunked upload failed: ${errorData}`,
                     toast: {
                       type: "error",

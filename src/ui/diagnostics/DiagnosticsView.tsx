@@ -35,7 +35,7 @@ import {
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
 import { getStoredAuth } from "@/auth/session";
-import { appReadyPromise, getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/main-axios";
 import { getPlugins } from "@/api/plugins-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import {
@@ -66,7 +66,6 @@ const PREVIEW_CHARS = 200_000;
 const ALL_PLUGINS = "__all__";
 
 async function loadContext(): Promise<ReportContext> {
-  await appReadyPromise;
   if (!getStoredAuth()?.loggedIn && !isElectron()) {
     return { signedIn: false, isAdmin: false };
   }

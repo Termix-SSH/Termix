@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ScanInfo, ScanRow } from "@/types/host-scan";
 
@@ -98,5 +104,37 @@ describe("ScanView", () => {
     expect(screen.getByText("SSH 22")).toBeTruthy();
     // Nothing left to add.
     expect(screen.queryByText("networkScanForm.addTitle")).toBeNull();
+  });
+
+  it("keeps following a scan after one look failed", async () => {
+    vi.useFakeTimers();
+    try {
+      const run = {
+        state: "running" as const,
+        error: null,
+        range: "10.0.0.0/24",
+        ports: [22],
+        viaHostId: null,
+        done: 1,
+        total: 9,
+        rows: [],
+      };
+      api.getScanInfo
+        .mockResolvedValueOnce(info({ run }))
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValue(
+          info({ run: { ...run, state: "done", rows: [row()] } }),
+        );
+      render(<ScanView onClose={() => {}} />);
+      for (const ms of [10, 1000, 1000]) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(ms);
+        });
+      }
+      expect(screen.getByText("SSH 22")).toBeTruthy();
+      expect(api.getScanInfo).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

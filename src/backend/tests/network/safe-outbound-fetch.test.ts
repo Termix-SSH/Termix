@@ -19,6 +19,8 @@ describe("isBlockedAddress", () => {
 
   it("blocks private/reserved IPv4 ranges", () => {
     expect(isBlockedAddress("10.0.0.1")).toBe(true);
+    expect(isBlockedAddress("2002:7f00:1::")).toBe(true);
+    expect(isBlockedAddress("fec0::1")).toBe(true);
     expect(isBlockedAddress("172.16.0.1")).toBe(true);
     expect(isBlockedAddress("192.168.1.1")).toBe(true);
     expect(isBlockedAddress("127.0.0.1")).toBe(true);

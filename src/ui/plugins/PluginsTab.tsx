@@ -289,7 +289,6 @@ function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
         onOpenChange={(open) => !open && setDetailId(null)}
         title={detail?.name ?? ""}
         icon={<PlugIcon className="size-4" />}
-        width="wide"
         bare
       >
         {detail && (

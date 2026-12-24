@@ -114,6 +114,14 @@ export function useFilesDirectory(
     directoryPrefetchRef,
     foregroundDirectoryLoadsRef,
   ]);
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
+
   const [dirSizes, setDirSizes] = useState<Record<string, number | null>>({});
 
   // Folder sizes arrive in the background; undefined = pending, null = unavailable.
@@ -268,6 +276,7 @@ export function useFilesDirectory(
               const delays = [1000, 2000, 3000, 5000, 5000];
               for (let attempt = 0; attempt < delays.length; attempt++) {
                 await new Promise((r) => setTimeout(r, delays[attempt]));
+                if (closed.current) return;
                 try {
                   await ensureSSHConnection();
                   setIsReconnecting(false);

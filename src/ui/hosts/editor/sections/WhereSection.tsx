@@ -99,6 +99,8 @@ function PlacementField({
     form.parentHostId ? "parentHost" : "folder",
   );
   const { folderPaths, folderMeta } = useFolderOptions(hosts);
+  // Only the owner places a host in their folders.
+  if (state.isShared) return null;
 
   return (
     <FormRow

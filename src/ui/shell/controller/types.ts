@@ -1,9 +1,6 @@
 import type { MutableRefObject } from "react";
 import type { TabHandle } from "@/app-api";
-import type {
-  ConfirmOptions,
-  EditingWidth,
-} from "@/components/surface/surface-scope";
+import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Host, HostFolder, Tab, TabType } from "@/types/ui-types";
 import type { OpenTabRecord, UserPreferences } from "@/main-axios";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
@@ -25,7 +22,6 @@ interface DockRegion {
   open: boolean;
   width: number;
   dragging: boolean;
-  editing: EditingWidth;
   setView: (view: string | ((prev: string) => string)) => void;
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setWidth: (width: number) => void;
@@ -53,10 +49,6 @@ export interface ShellRegions {
   railClick: (view: string) => void;
   openInRightDock: (view: string) => void;
   toggleRightDock: () => void;
-  previousView: () => string | null;
-  /** Stable setters a panel reports its wanted sidebar width with. */
-  panelEditingSetter: (view: string) => (editing: EditingWidth) => void;
-  scopeEditingSetter: (view: string) => (editing: EditingWidth) => void;
 }
 
 export interface OpenTabOptions {

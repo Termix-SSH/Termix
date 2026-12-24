@@ -616,7 +616,7 @@ describe("SidebarTree folders and parents", () => {
     renderTree();
     const prod = row("folder:Prod").folder;
     await act(async () => row("folder:Prod").onDeleteFolder(prod));
-    await flush();
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(api.deleteAllHostsInFolder).toHaveBeenCalledWith("Prod", {
       forGood: false,
     });
@@ -629,7 +629,7 @@ describe("SidebarTree folders and parents", () => {
     await act(async () =>
       row("folder:Prod").onDeleteFolder({ name: "Odd", children: [] }),
     );
-    await flush();
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(api.deleteAllHostsInFolder).toHaveBeenLastCalledWith("Odd", {
       forGood: false,
     });
@@ -788,7 +788,7 @@ describe("SidebarTree moves", () => {
     expect(row("folder:Lab").draggedHostIds).toBeNull();
     act(() => row("host:3").onDragStart());
     expect(row("folder:Lab").draggedHostIds).toEqual(["3"]);
-    act(() => row("folder:Lab").onDragEnd());
+    act(() => row("host:3").onDragEnd());
     expect(row("folder:Lab").draggedHostIds).toBeNull();
   });
 });
@@ -801,9 +801,9 @@ describe("SidebarTree reorder", () => {
     expect(container.querySelector("[aria-hidden].absolute")).toBeTruthy();
     act(() => row("host:3").onReorderHoverChange("after"));
     act(() => row("folder:Prod").onReorderHoverChange("before"));
-    expect(row("folder:Prod").isReorderHovered).toBe(true);
+    expect(row("folder:Prod").reorderEdge).toBe("before");
     act(() => row("folder:Prod").onReorderHoverChange(null));
-    expect(row("folder:Prod").isReorderHovered).toBe(false);
+    expect(row("folder:Prod").reorderEdge).toBeNull();
   });
 
   it("puts a host dropped on a folder header at the end of it", async () => {

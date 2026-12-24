@@ -13,13 +13,11 @@ export function ComposeEditor({
   onChange,
   onSave,
   placeholder,
-  fileName = "compose.yaml",
 }: {
   value: string;
   onChange: (value: string) => void;
   onSave?: () => void;
   placeholder: string;
-  fileName?: string;
 }): React.ReactElement {
   return (
     <div
@@ -33,7 +31,7 @@ export function ComposeEditor({
     >
       <React.Suspense fallback={<LoadingState />}>
         <CodeEditor
-          fileName={fileName}
+          fileName="compose.yaml"
           value={value}
           placeholder={placeholder}
           onChange={onChange}

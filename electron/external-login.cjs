@@ -135,7 +135,10 @@ function waitForExternalLogin({
     /** @type {import("http").RequestListener} */
     const handle = (req, res) => {
       const url = new URL(req.url || "/", `http://localhost:${port}`);
-      if (url.pathname !== CALLBACK_PATH) {
+      // The browser comes back as a page of its own. A request another page
+      // makes in the background is not the login.
+      const dest = req.headers["sec-fetch-dest"];
+      if (url.pathname !== CALLBACK_PATH || (dest && dest !== "document")) {
         res.writeHead(404, { "Content-Type": "text/plain" });
         res.end("Not found");
         return;

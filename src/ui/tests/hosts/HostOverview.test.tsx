@@ -86,9 +86,7 @@ vi.mock(
 vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostStatus: () => m.status,
-  useServerStatus: () => ({
-    statuses: new Map([[1, { status: "online", reason: m.reason }]]),
-  }),
+  useHostKeyChanged: () => m.reason === "host_key_changed",
 }));
 vi.mock("@/sidebar/host-contributions", () => ({
   useHostActions: () => m.tools,

@@ -65,7 +65,7 @@ export function parseRange(
 function downloadName(row: RecordingRow, extension: string): string {
   const target = (row.target ?? `session-${row.id}`)
     .replace(/[^\p{L}\p{N}._-]+/gu, "-")
-    .replace(/^[-.]+|[-.]+$/g, "")
+    .replace(/^[-.]+|(?<![-.])[-.]+$/g, "")
     .slice(0, 80);
   const time = row.startedAt.slice(0, 19).replace(/[^0-9]+/g, "-");
   return `${target || `session-${row.id}`}-${time}.${extension}`;

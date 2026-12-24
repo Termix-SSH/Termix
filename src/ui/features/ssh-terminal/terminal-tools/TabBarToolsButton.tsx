@@ -1,12 +1,5 @@
-import { useSyncExternalStore, type ComponentType } from "react";
-import {
-  BellIcon,
-  ListUnorderedIcon,
-  SearchIcon,
-  SplitViewIcon,
-  SyncIcon,
-  ToolsIcon,
-} from "@/components/icons";
+import { useSyncExternalStore } from "react";
+import { BellIcon, SearchIcon, SyncIcon, ToolsIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -35,18 +28,9 @@ import { kit } from "@/components/kit-looks";
  * terminal the user worked in last, named at the top of the menu.
  */
 export function TabBarToolsButton({
-  lists = [],
-  onSplit,
   targetTab,
   className,
 }: {
-  lists?: Array<{
-    id: string;
-    label: string;
-    icon?: ComponentType<{ className?: string }>;
-    open: () => void;
-  }>;
-  onSplit?: () => void;
   targetTab?: { id: string };
   className?: string;
 }) {
@@ -95,21 +79,6 @@ export function TabBarToolsButton({
             <SearchIcon className="size-icon" />
             {t("terminal.find")}
           </DropdownMenuItem>
-          {onSplit && (
-            <DropdownMenuItem onSelect={onSplit}>
-              <SplitViewIcon className="size-icon" />
-              {t("terminal.splitPane")}
-            </DropdownMenuItem>
-          )}
-          {lists.map((list) => {
-            const Icon = list.icon ?? ListUnorderedIcon;
-            return (
-              <DropdownMenuItem key={list.id} onSelect={list.open}>
-                <Icon className="size-icon" />
-                {list.label}
-              </DropdownMenuItem>
-            );
-          })}
           <DropdownMenuItem
             onSelect={() => getSessionHandle(session.id)?.reconnect()}
           >

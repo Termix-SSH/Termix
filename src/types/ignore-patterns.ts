@@ -81,7 +81,7 @@ export function badIgnoreLine(lines: string[]): string | null {
 export function ignoreRules(lines: string[]): Ignores {
   const rules = lines.map((line) => {
     const foldersOnly = line.endsWith("/");
-    const body = line.replace(/\/+$/, "");
+    const body = line.replace(/(?<!\/)\/+$/, "");
     const parts = body.split("/").filter(Boolean);
     if (!body.includes("/")) parts.unshift("**");
     // "a/**" is what is in a, not a itself.

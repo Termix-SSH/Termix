@@ -33,6 +33,8 @@ export interface SshConnectHost {
   keyPassword?: string | null;
   keyType?: string | null;
   certPublicKey?: string | null;
+  /** The login is the owner's, lent to connect with. Never type it anywhere. */
+  loginLent?: boolean;
   /**
    * Host-scope plugin settings by plugin id, filled in by the resolver so
    * synchronous hooks (keyboard-interactive handlers) can read them.

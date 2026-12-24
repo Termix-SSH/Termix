@@ -7,7 +7,6 @@ import {
   ArrowLeftIcon,
   ColumnsIcon,
   ListUnorderedIcon,
-  RowsIcon,
 } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -15,12 +14,7 @@ import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
 import { useInCard } from "@/components/card-context";
 import { Select } from "@/components/select";
-import {
-  AddButton,
-  Button,
-  ButtonGroup,
-  IconButton,
-} from "@/components/button";
+import { AddButton, Button, ButtonGroup } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
 import { GRID_SIZES, PANEL } from "@/components/panel-sizes";
 
@@ -85,7 +79,6 @@ export function ToolbarBand({
 }
 
 export type PanelViewMode = "grid" | "list";
-export type PanelDensity = "comfortable" | "compact";
 
 /** Cards per row. "auto" fits as many as the pane has room for. */
 export type GridSize = "auto" | "1" | "2" | "3" | "4" | "5" | "6";
@@ -367,19 +360,15 @@ export function Segmented<T extends string>({
   );
 }
 
-/** Grid or list, plus the compact rows toggle and the cards per row picker. */
+/** Grid or list, plus the cards per row picker. */
 export function ViewToggle({
   view,
   onView,
-  density,
-  onDensity,
   columns,
   onColumns,
 }: {
   view: PanelViewMode;
   onView: (next: PanelViewMode) => void;
-  density?: PanelDensity;
-  onDensity?: (next: PanelDensity) => void;
   /** Cards per row in grid view. Pass with onColumns to show the picker. */
   columns?: GridSize;
   onColumns?: (next: GridSize) => void;
@@ -406,21 +395,6 @@ export function ViewToggle({
           },
         ]}
       />
-      {density && onDensity && (
-        <IconButton
-          label={
-            density === "compact"
-              ? t("panel.comfortableRows")
-              : t("panel.compactRows")
-          }
-          aria-pressed={density === "compact"}
-          onClick={() =>
-            onDensity(density === "compact" ? "comfortable" : "compact")
-          }
-        >
-          <RowsIcon />
-        </IconButton>
-      )}
     </div>
   );
 
@@ -492,13 +466,11 @@ export function Facts({
 export function GroupHeading({
   title,
   count,
-  action,
   plain,
   className,
 }: {
   title: string;
   count?: number;
-  action?: React.ReactNode;
   /** No rule after the title. The default inside a card. */
   plain?: boolean;
   className?: string;
@@ -512,7 +484,6 @@ export function GroupHeading({
         <span className="text-small tabular-nums text-fg-dim">{count}</span>
       )}
       {noRule ? <div className="flex-1" /> : <div className="line-t flex-1" />}
-      {action}
     </div>
   );
 }

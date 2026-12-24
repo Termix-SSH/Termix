@@ -3,6 +3,7 @@
  * these checks at all is http/rate-limit.ts.
  */
 
+import { clientNetwork } from "../http/address-list.js";
 import { coreTimers } from "../schedule/timers.js";
 
 const MINUTE = 60 * 1000;
@@ -79,7 +80,15 @@ class Lockout {
 }
 
 const LOGIN = { tries: 5, windowMs: 10 * MINUTE, lockMs: 10 * MINUTE };
-const CODE = { tries: 5, windowMs: MINUTE, lockMs: 5 * MINUTE };
+const CODE = { tries: 5, windowMs: 15 * MINUTE, lockMs: 5 * MINUTE };
+
+/**
+ * The name tries are counted under. A database may find one account by several
+ * spellings of its name, so an account that exists counts by its own.
+ */
+export function attemptName(typed: string, stored?: string): string {
+  return (stored ?? typed).trim().toLowerCase();
+}
 
 class LoginRateLimiter {
   private readonly ips = new Lockout(LOGIN);
@@ -88,22 +97,22 @@ class LoginRateLimiter {
   private readonly resetCodes = new Lockout(CODE);
 
   recordFailedAttempt(ip: string, username?: string): void {
-    this.ips.record(ip);
+    this.ips.record(clientNetwork(ip));
     if (username) this.usernames.record(username);
   }
 
   resetAttempts(ip: string, username?: string): void {
-    this.ips.reset(ip);
+    this.ips.reset(clientNetwork(ip));
     if (username) this.usernames.reset(username);
   }
 
   isLocked(ip: string, username?: string): LockStatus {
-    const byIp = this.ips.status(ip);
+    const byIp = this.ips.status(clientNetwork(ip));
     return byIp.locked || !username ? byIp : this.usernames.status(username);
   }
 
   getRemainingAttempts(ip: string, username?: string): number {
-    const byIp = this.ips.remaining(ip);
+    const byIp = this.ips.remaining(clientNetwork(ip));
     return username ? Math.min(byIp, this.usernames.remaining(username)) : byIp;
   }
 

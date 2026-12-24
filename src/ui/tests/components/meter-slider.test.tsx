@@ -6,30 +6,30 @@ import { Slider } from "@/components/slider";
 afterEach(cleanup);
 
 describe("Meter", () => {
-  it("is a named meter when it has a name and a value", () => {
-    render(<Meter percent={42.4} name="CPU" />);
+  it("is a named meter when it has a label and a value", () => {
+    render(<Meter percent={42.4} label="CPU" />);
     const meter = screen.getByRole("meter", { name: "CPU" });
     expect(meter.getAttribute("aria-valuenow")).toBe("42");
   });
 
   it("can use the theme accent for usage instead of a status color", () => {
     const { rerender } = render(
-      <Meter percent={95} name="CPU" fill="accent" />,
+      <Meter percent={95} label="CPU" fill="accent" />,
     );
     const fill = screen.getByRole("meter").firstElementChild;
     expect(fill?.classList.contains("bg-accent")).toBe(true);
 
-    rerender(<Meter percent={95} name="CPU" />);
+    rerender(<Meter percent={95} label="CPU" />);
     expect(fill?.classList.contains("bg-error")).toBe(true);
   });
 
-  it("is hidden decoration without a name or a value", () => {
+  it("is hidden decoration without a label or a value", () => {
     const { container, rerender } = render(<Meter percent={10} />);
     const bar = container.querySelector('[data-slot="meter"]')!;
     expect(bar.getAttribute("aria-hidden")).toBe("true");
     expect(bar.getAttribute("role")).toBeNull();
 
-    rerender(<Meter percent={null} name="CPU" />);
+    rerender(<Meter percent={null} label="CPU" />);
     expect(screen.queryByRole("meter")).toBeNull();
   });
 });

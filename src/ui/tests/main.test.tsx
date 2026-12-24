@@ -93,7 +93,10 @@ vi.mock("@/hooks/use-service-worker", () => ({ useServiceWorker: () => {} }));
 vi.mock("@/lib/electron-wheel-zoom", () => ({
   installElectronWheelZoomGuard: () => {},
 }));
-vi.mock("@/lib/electron", () => ({ isElectron: mocks.isElectron }));
+vi.mock("@/lib/electron", () => ({
+  isElectron: mocks.isElectron,
+  localBackendPort: () => 30001,
+}));
 vi.mock("@/lib/embedded-server-status", () => ({
   getEmbeddedServerFailure: mocks.getEmbeddedServerFailure,
   waitForEmbeddedPlugins: mocks.waitForEmbeddedPlugins,
@@ -119,12 +122,8 @@ vi.mock("@/auth/session", () => ({
 }));
 vi.mock("@/api/auth-api", () => ({
   getUserInfo: mocks.getUserInfo,
-  getCurrentToken: vi.fn(async () => null),
+  keepDesktopToken: vi.fn(async () => {}),
   logoutUser: mocks.logoutUser,
-}));
-vi.mock("@/api/client", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/api/client")>()),
-  appReadyPromise: Promise.resolve(),
 }));
 vi.mock("@/plugin-host/loader", () => ({
   fetchGuestViews: mocks.fetchGuestViews,

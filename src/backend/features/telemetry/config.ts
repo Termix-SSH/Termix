@@ -19,7 +19,7 @@ export function posthogConfig(env: Env = process.env): {
   return {
     apiKey: env.POSTHOG_API_KEY?.trim() || DEFAULT_POSTHOG_API_KEY,
     host: (env.POSTHOG_HOST?.trim() || DEFAULT_POSTHOG_HOST).replace(
-      /\/+$/,
+      /(?<!\/)\/+$/,
       "",
     ),
   };

@@ -1,6 +1,7 @@
 // Admin, user and host settings of a plugin.
 
 import type { AuthenticatedRequest } from "../../../types/index.js";
+import { runAsActor } from "../actor.js";
 import { type Request, type Response, type Router } from "express";
 import { databaseLogger } from "../../logging/logger.js";
 import { createCurrentPluginRepository } from "../../database/repositories/factory.js";
@@ -85,11 +86,8 @@ async function applySettings(
   if (Object.keys(errors).length > 0) return errors;
 
   // The plugin's own checks see the whole save before anything is written.
-  const rejected = await validateSettingsSave(
-    manifest.id,
-    scope,
-    scopeId,
-    body,
+  const rejected = await runAsActor(userId, "request", () =>
+    validateSettingsSave(manifest.id, scope, scopeId, body),
   );
   if (Object.keys(rejected).length > 0) return rejected;
 

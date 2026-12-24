@@ -3,6 +3,7 @@ import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { toast } from "sonner";
 import { runDownloadJob } from "../lib/file-jobs";
+import { reconnectHost } from "../reconnect-host";
 import { useTranslation } from "@/app-api";
 import {
   ArrowSwitchIcon,
@@ -15,8 +16,6 @@ import {
 import {
   readSSHFile,
   downloadSSHFileStream,
-  getSSHStatus,
-  connectSSH,
 } from "../api/ssh-file-operations-api";
 import type { FileItem, SSHHost } from "../host-types";
 
@@ -50,43 +49,6 @@ export function DiffViewer({
   );
   const [showLineNumbers, setShowLineNumbers] = useState(true);
 
-  const ensureSSHConnection = async () => {
-    try {
-      const status = await getSSHStatus(sshSessionId);
-      if (!status.connected) {
-        await connectSSH(sshSessionId, {
-          hostId: sshHost.id,
-          connectionOrigin: sshHost.connectionOrigin,
-          syncId: sshHost.syncId ?? null,
-          ip: sshHost.ip,
-          port: sshHost.port,
-          username: sshHost.username,
-          password: sshHost.password,
-          sshKey: sshHost.key,
-          keyPassword: sshHost.keyPassword,
-          authType: sshHost.authType,
-          credentialId: sshHost.credentialId,
-          userId: sshHost.userId,
-        });
-      }
-    } catch {
-      await connectSSH(sshSessionId, {
-        hostId: sshHost.id,
-        connectionOrigin: sshHost.connectionOrigin,
-        syncId: sshHost.syncId ?? null,
-        ip: sshHost.ip,
-        port: sshHost.port,
-        username: sshHost.username,
-        password: sshHost.password,
-        sshKey: sshHost.key,
-        keyPassword: sshHost.keyPassword,
-        authType: sshHost.authType,
-        credentialId: sshHost.credentialId,
-        userId: sshHost.userId,
-      });
-    }
-  };
-
   const loadFileContents = async () => {
     if (file1.type !== "file" || file2.type !== "file") {
       setError(t("fileManager.canOnlyCompareFiles"));
@@ -97,7 +59,7 @@ export function DiffViewer({
       setIsLoading(true);
       setError(null);
 
-      await ensureSSHConnection();
+      await reconnectHost(sshSessionId, sshHost, t);
 
       const [response1, response2] = await Promise.all([
         readSSHFile(sshSessionId, file1.path),
@@ -144,7 +106,7 @@ export function DiffViewer({
         sessionId: sshSessionId,
         name: file.name,
         run: async (onProgress, signal, transfer) => {
-          await ensureSSHConnection();
+          await reconnectHost(sshSessionId, sshHost, t);
           signal.throwIfAborted();
           await downloadSSHFileStream(
             sshSessionId,

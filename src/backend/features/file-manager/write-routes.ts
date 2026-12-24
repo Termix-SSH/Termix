@@ -1,10 +1,6 @@
 import type { Express } from "express";
-import {
-  execChannel,
-  execWithSudo,
-  getSessionSftp,
-  type SSHSession,
-} from "./session.js";
+import { execWithSudo, getSessionSftp, type SSHSession } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 
 import { sendRemoteFailure } from "./error-message.js";
 
@@ -60,6 +56,8 @@ export function registerFileWriteRoutes(
    *         description: Permission denied; needsSudo is set when a sudo password would help.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to write file.
    */
@@ -128,7 +126,7 @@ export function registerFileWriteRoutes(
       const escapedPath = escapeSingleQuoted(filePath);
       const chmodCommand = `chmod -- ${permissions} '${escapedPath}' && echo "SUCCESS"`;
 
-      execChannel(sshConn, chmodCommand, (err, stream) => {
+      execCollected(sshConn, chmodCommand, (err, stream) => {
         if (err) {
           ctx.log.warn(
             `Failed to restore file permissions after save: ${sessionId} (${filePath}, permissions=${permissions}, error=${err.message})`,
@@ -297,7 +295,7 @@ export function registerFileWriteRoutes(
         // Content goes through stdin; a command line argument caps it at 128 KB.
         const writeCommand = `cat > '${escapedPath}' && echo "SUCCESS"`;
 
-        execChannel(sshConn, writeCommand, (err, stream) => {
+        execCollected(sshConn, writeCommand, (err, stream) => {
           if (err) {
             ctx.log.error("Fallback write command failed:", err);
             if (!res.headersSent) {
@@ -393,7 +391,7 @@ export function registerFileWriteRoutes(
                 `Fallback write failed with code ${code}: ${errorData}`,
               );
               if (!res.headersSent) {
-                res.status(isPermDenied ? 403 : 500).json({
+                res.status(isPermDenied ? 403 : 422).json({
                   error: `Write failed: ${errorData}`,
                   needsSudo: isPermDenied,
                   toast: {

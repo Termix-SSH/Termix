@@ -4,9 +4,6 @@ import {
   type HostSidebarPreferences,
 } from "@/types/host-sidebar-preferences";
 
-// HOST SIDEBAR PREFERENCES API
-// ============================================================================
-
 export async function getHostSidebarPreferences(): Promise<HostSidebarPreferences> {
   try {
     const response = await authApi.get("/host-sidebar/preferences");

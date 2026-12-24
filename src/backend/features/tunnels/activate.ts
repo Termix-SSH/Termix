@@ -3,6 +3,8 @@ import { presets, sshTunnels, type SshTunnelsRow } from "./tables.js";
 import { registerGatewayNotice } from "./gateway-notice.js";
 import { createPresetRepository, type PresetRecord } from "./repository.js";
 import { createSavedTunnelStore } from "./saved-store.js";
+import { sharedSaveRefusal } from "./shared-saves.js";
+import { readTunnelConnections } from "./connections.js";
 import { registerSavedTunnelRoutes } from "./saved-routes.js";
 import {
   mirrorAllTunnels,
@@ -57,6 +59,19 @@ export async function activate(ctx: FeatureContext) {
   ctx.ws.route("/c2s/stream", (connection) =>
     relay(connection.socket as WebSocket, connection.userId),
   );
+
+  ctx.settings.onValidate("host", async (values, { hostId }) => {
+    if (!hostId || !("tunnelConnections" in values) || !ctx.currentActor()) {
+      return;
+    }
+    const refusal = await sharedSaveRefusal(
+      ctx,
+      hostId,
+      readTunnelConnections(values.tunnelConnections),
+      (await store.get(hostId))?.connections ?? [],
+    );
+    if (refusal) return { tunnelConnections: refusal };
+  });
 
   // Older clients and linked desktops carry tunnels as a host setting. Take them from there.
   ctx.disposables.add(

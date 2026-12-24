@@ -220,18 +220,25 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
     ) {
       return res.status(400).json({ error: "Files are required" });
     }
-    const { ImportFormatError, isAppFormat, parseAuto, toTermixRow } =
-      await import("./importers/index.js");
+    const [{ ImportFormatError, isAppFormat, toTermixRow }, { openApp }] =
+      await Promise.all([
+        import("./importers/index.js"),
+        import("./importers/open.js"),
+      ]);
     if (format !== undefined && format !== "auto" && !isAppFormat(format)) {
       return res.status(400).json({ error: "Unknown format" });
     }
-    let parsed: ReturnType<typeof parseAuto>;
+    let parsed: Awaited<ReturnType<typeof openApp>>;
     try {
-      parsed = parseAuto(
-        files as ImportFile[],
-        isAppFormat(format) ? format : null,
-        typeof password === "string" && password ? password : undefined,
-      );
+      parsed = await openApp({
+        files: (files as ImportFile[]).map(({ name, content }) => ({
+          name,
+          content,
+        })),
+        format: isAppFormat(format) ? format : null,
+        password:
+          typeof password === "string" && password ? password : undefined,
+      });
     } catch (error) {
       if (error instanceof ImportFormatError) {
         if (error.code === "needsPassword") {

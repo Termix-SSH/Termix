@@ -198,11 +198,20 @@ export function severityRank(severity: Severity): number {
 
 /** Whether a category pattern ("*", "automations.*", "docker.container_problem") covers a category. */
 export function matchesCategory(pattern: string, category: string): boolean {
-  const trimmed = pattern.trim();
+  const trimmed = pattern.trim().toLowerCase();
   if (!trimmed || trimmed === "*") return true;
-  const escaped = trimmed
-    .split("*")
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*");
-  return new RegExp(`^${escaped}$`, "i").test(category);
+  const text = category.toLowerCase();
+  const parts = trimmed.split("*");
+  if (parts.length === 1) return text === trimmed;
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  if (!text.startsWith(first) || !text.endsWith(last)) return false;
+  // Each middle part at its first place. A regex here could take forever.
+  let at = first.length;
+  for (const part of parts.slice(1, -1)) {
+    const found = text.indexOf(part, at);
+    if (found < 0) return false;
+    at = found + part.length;
+  }
+  return at <= text.length - last.length;
 }

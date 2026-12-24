@@ -24,7 +24,7 @@ export async function resolveHomeDirectory(
         });
         stream.on("error", reject);
         stream.on("close", (code: number) => {
-          const path = output.replace(/[\r\n]+$/, "");
+          const path = output.replace(/(?<![\r\n])[\r\n]+$/, "");
           if (code !== 0 || !path.startsWith("/")) {
             reject(new Error("Could not resolve the remote login directory"));
           } else resolve(path);

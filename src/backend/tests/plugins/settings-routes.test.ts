@@ -486,6 +486,24 @@ describe("host scope", () => {
     clearSettingsListeners("sample");
   });
 
+  it("tells the validators who is saving", async () => {
+    const { onSettingsValidate, clearSettingsListeners } =
+      await import("../../plugins/settings.js");
+    const { getActor } = await import("../../plugins/actor.js");
+    const seen: Array<string | undefined> = [];
+    onSettingsValidate("sample", "host", () => {
+      seen.push(getActor());
+      return {};
+    });
+    await call("/plugins/sample/settings/host/7", {
+      method: "PUT",
+      body: JSON.stringify({ port: 50 }),
+    });
+    clearSettingsListeners("sample");
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toBeTruthy();
+  });
+
   it("lets a user with edit access read and write", async () => {
     const write = await call("/plugins/sample/settings/host/7", {
       method: "PUT",

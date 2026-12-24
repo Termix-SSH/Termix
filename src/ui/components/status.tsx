@@ -25,14 +25,12 @@ const BADGE = {
 export function StatusDot({
   tone,
   state,
-  pulse = false,
   className,
   title,
 }: {
   tone?: StatusTone;
   /** A state word, used when no tone is given. */
   state?: string | null;
-  pulse?: boolean;
   className?: string;
   title?: string;
 }) {
@@ -46,7 +44,6 @@ export function StatusDot({
       className={cn(
         "inline-block size-2 shrink-0 rounded-pill",
         DOT[resolved],
-        pulse && "",
         className,
       )}
     />
