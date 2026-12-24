@@ -335,7 +335,7 @@ export function HostRowMenu({
             </DropdownMenuSub>
           )}
         <DropdownMenuSeparator />
-        <HostColorMenu host={host} menu="dropdown" />
+        <HostColorMenu host={host} menu="dropdown" iconClass="size-icon me-2" />
         {onEditHost && (
           <DropdownMenuItem
             onClick={(e) => {
