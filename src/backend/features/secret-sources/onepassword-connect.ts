@@ -50,7 +50,7 @@ async function connectGet<T>(
   source: ConnectSource,
   path: string,
 ): Promise<T> {
-  const base = source.baseUrl.replace(/\/+$/, "");
+  const base = source.baseUrl.replace(/(?<!\/)\/+$/, "");
   const response = await fetch(`${base}${path}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${source.token}` },

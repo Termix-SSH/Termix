@@ -31,7 +31,7 @@ export function renderNginxTemplate(
     .join(values.certPath)
     .split("${SSL_KEY_PATH}")
     .join(values.keyPath);
-  const appDir = values.appDir?.replace(/\/+$/, "");
+  const appDir = values.appDir?.replace(/(?<!\/)\/+$/, "");
   if (appDir && appDir !== "/app") {
     rendered = rendered.replace(/(^|[\s;])\/app\//gm, `$1${appDir}/`);
   }

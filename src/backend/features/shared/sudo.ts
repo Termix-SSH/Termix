@@ -28,8 +28,8 @@ export function sudoStdin(password: string): string {
   return `${password}\n`;
 }
 
-const PROMPT_AT_START = /^\[sudo\] password for .+?:\s*/;
-const PROMPT_ANYWHERE = /\[sudo\] password for .+?:\s*/g;
+const PROMPT_AT_START = /^\[sudo\] password for [^\n:]{1,200}:\s*/;
+const PROMPT_ANYWHERE = /\[sudo\] password for [^\n:]{1,200}:\s*/g;
 
 /**
  * Drops the "[sudo] password for user:" line some sudo builds print even

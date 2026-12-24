@@ -93,7 +93,7 @@ const SECRET_PATTERNS: [RegExp, string][] = [
   ],
   [/\btmx_[A-Za-z0-9]{16,}/g, "tmx_[MASKED]"],
   [/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [MASKED]"],
-  [/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[JWT]"],
+  [/\beyJ[A-Za-z0-9_-]{1,2048}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[JWT]"],
   [/\bsysenc:v\d+:[^\s"',]+/g, "sysenc:[MASKED]"],
   [/(:\/\/[^/\s:@]+:)[^@\s/]+@/g, "$1[MASKED]@"],
   [

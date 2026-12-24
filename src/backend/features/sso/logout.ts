@@ -24,7 +24,7 @@ export function createLogout(ctx: FeatureContext, store: ProviderStore) {
   async function discovered(
     provider: ResolvedProvider,
   ): Promise<string | null> {
-    const issuer = provider.config.issuer_url?.replace(/\/+$/, "");
+    const issuer = provider.config.issuer_url?.replace(/(?<!\/)\/+$/, "");
     if (!issuer) return null;
     const cached = endpoints.get(issuer);
     if (cached !== undefined) return cached;

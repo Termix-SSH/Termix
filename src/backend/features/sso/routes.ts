@@ -281,7 +281,10 @@ export function registerSsoRoutes(
         provider,
         createdAt: Date.now(),
       });
-      const base = getRequestBaseUrlWithForceHTTPS(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(
+        /(?<!\/)\/+$/,
+        "",
+      );
       res.json({ redirectUrl: `${base}/plugin-api/sso/links/go/${token}` });
     } catch (error) {
       if (error instanceof LoginMethodError) {
@@ -336,7 +339,10 @@ export function registerSsoRoutes(
       if (!(await selfLinkAllowed())) {
         return res.status(403).json({ error: "Linking is turned off" });
       }
-      const base = getRequestBaseUrlWithForceHTTPS(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(
+        /(?<!\/)\/+$/,
+        "",
+      );
       const { redirectUrl } = await login.start(req as never, entry.provider, {
         linkUserId: userId,
         returnTo: `${base}/`,

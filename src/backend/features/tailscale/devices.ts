@@ -191,7 +191,7 @@ export function headscaleUrl(value: string): URL {
   ) {
     throw tailnetError("badAddress");
   }
-  url.pathname = url.pathname.replace(/\/+$/, "");
+  url.pathname = url.pathname.replace(/(?<!\/)\/+$/, "");
   return url;
 }
 
@@ -200,7 +200,7 @@ export async function headscaleDevices(
 ): Promise<Device[]> {
   const answer = await request(
     input,
-    `${input.url.href.replace(/\/+$/, "")}/api/v1/node`,
+    `${input.url.href.replace(/(?<!\/)\/+$/, "")}/api/v1/node`,
     { ...bearer(input.key), allowPrivateHosts: input.allowPrivateHosts },
   );
   // Nodes come with key material. Only these fields go any further.

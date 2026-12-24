@@ -51,7 +51,7 @@ export function normalizeCaUrl(raw: string): string {
   if (url.protocol !== "https:") {
     throw new Error("Step CA URL must use https");
   }
-  return url.toString().replace(/\/+$/, "");
+  return url.toString().replace(/(?<!\/)\/+$/, "");
 }
 
 export function normalizeFingerprint(raw: string): string {

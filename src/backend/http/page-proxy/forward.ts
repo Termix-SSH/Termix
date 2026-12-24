@@ -106,7 +106,7 @@ export interface SocketProxyOptions<T> extends PageProxyBase<T> {
 
 export function upstreamUrl(base: string, path: string, search = ""): URL {
   const url = new URL(base);
-  url.pathname = `${url.pathname.replace(/\/+$/, "")}${path}`;
+  url.pathname = `${url.pathname.replace(/(?<!\/)\/+$/, "")}${path}`;
   url.search = search;
   url.hash = "";
   return url;
@@ -118,7 +118,7 @@ export function locationPath(location: string, base: string): string | null {
     const root = new URL(base);
     const url = new URL(location, root);
     if (url.origin !== root.origin) return null;
-    const prefix = root.pathname.replace(/\/+$/, "");
+    const prefix = root.pathname.replace(/(?<!\/)\/+$/, "");
     if (!prefix) return url.pathname + url.search;
     if (!url.pathname.startsWith(`${prefix}/`)) return null;
     return url.pathname.slice(prefix.length) + url.search;

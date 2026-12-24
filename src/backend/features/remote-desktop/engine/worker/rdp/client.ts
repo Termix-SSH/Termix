@@ -259,7 +259,7 @@ export function redirectTarget(
   // The X.224 request carries the token as the server sent it, prefix and
   // all ("Cookie: msts=..." from GNOME and Windows, "tsv://..." from a
   // broker). The engine adds the closing CRLF.
-  const token = event.loadBalanceInfo.replace(/[\r\n]+$/, "");
+  const token = event.loadBalanceInfo.replace(/(?<![\r\n])[\r\n]+$/, "");
   return {
     host: wanted,
     port,

@@ -173,7 +173,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
   }> {
     const link = await requireLink();
     if (!link.token) throw new Error(SESSION_EXPIRED_ERROR);
-    const url = `${link.serverUrl.replace(/\/+$/, "")}${deps.relayPath}`
+    const url = `${link.serverUrl.replace(/(?<!\/)\/+$/, "")}${deps.relayPath}`
       .replace(/^http:/, "ws:")
       .replace(/^https:/, "wss:");
     return {

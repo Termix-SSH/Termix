@@ -1,3 +1,4 @@
+import { capLines } from "../../utils/cap-lines.js";
 import { execCommand } from "../../hosts/commands.js";
 import type { Client } from "ssh2";
 import type { CollectedMetrics } from "./collect.js";
@@ -144,7 +145,7 @@ function parseRouterOsAddresses(output: string): Map<string, string> {
 
 async function run(client: Client, command: string): Promise<string> {
   try {
-    return (await execCommand(client, command, 15000)).stdout;
+    return capLines((await execCommand(client, command, 15000)).stdout);
   } catch {
     return "";
   }

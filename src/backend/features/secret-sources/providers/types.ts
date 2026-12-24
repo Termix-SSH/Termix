@@ -116,7 +116,7 @@ export function credentialFields(credential: string): Record<string, string> {
 }
 
 export function trimBase(baseUrl: string): string {
-  return baseUrl.replace(/\/+$/, "");
+  return baseUrl.replace(/(?<!\/)\/+$/, "");
 }
 
 const MAX_ANSWER_BYTES = 10 * 1024 * 1024;

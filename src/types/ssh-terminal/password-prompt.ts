@@ -62,7 +62,7 @@ const SU_VALUE_OPTIONS = new Set([
  * the line is not su. sudo su asks for the sudo password, so it is not su here.
  */
 export function suTargetUser(line: string): string | null {
-  const trimmed = line.trim();
+  const trimmed = line.trim().slice(0, 1000);
   if (isSudoCommand(trimmed)) return null;
   const match = trimmed.match(/(?:^|[;&|(]\s*)su(?:\s+([^;&|]*))?$/);
   if (!match) return null;

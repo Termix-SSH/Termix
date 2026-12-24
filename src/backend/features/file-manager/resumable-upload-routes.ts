@@ -56,7 +56,7 @@ const goodName = (name: string) =>
   !isPartName(name);
 
 const join = (directory: string, name: string) =>
-  `${directory.replace(/\/+$/, "")}/${name}`;
+  `${directory.replace(/(?<!\/)\/+$/, "")}/${name}`;
 
 /** Browser uploads that go on after a dropped connection or a restart. */
 export function registerResumableUploadRoutes(

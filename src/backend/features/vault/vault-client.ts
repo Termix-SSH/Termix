@@ -64,11 +64,11 @@ interface VaultJson {
 }
 
 export function normalizeAddr(addr: string): string {
-  return addr.trim().replace(/\/+$/, "");
+  return addr.trim().replace(/(?<!\/)\/+$/, "");
 }
 
 function trimMount(mount: string | null | undefined, fallback: string): string {
-  return (mount?.trim() || fallback).replace(/^\/+|\/+$/g, "");
+  return (mount?.trim() || fallback).replace(/^\/+|(?<!\/)\/+$/g, "");
 }
 
 function vaultHeaders(profile: VaultProfileConfig): Record<string, string> {

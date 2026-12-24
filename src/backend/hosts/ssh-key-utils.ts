@@ -252,12 +252,17 @@ const SECURITY_KEY_ERROR =
 
 /** An OpenSSH private key file for a FIDO2 security key (sk-ssh-ed25519, sk-ecdsa). */
 export function isSecurityKeyFile(privateKeyData: string): boolean {
-  const match = privateKeyData.match(
-    /-----BEGIN OPENSSH PRIVATE KEY-----([\s\S]*?)-----END OPENSSH PRIVATE KEY-----/,
+  const [, afterBegin] = privateKeyData.split(
+    "-----BEGIN OPENSSH PRIVATE KEY-----",
+    2,
   );
-  if (!match) return false;
+  const end = afterBegin?.indexOf("-----END OPENSSH PRIVATE KEY-----") ?? -1;
+  if (end < 0) return false;
   try {
-    const body = Buffer.from(match[1].replace(/\s+/g, ""), "base64");
+    const body = Buffer.from(
+      afterBegin.slice(0, end).replace(/\s+/g, ""),
+      "base64",
+    );
     return /sk-(?:ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com/.test(
       body.toString("latin1"),
     );
