@@ -174,6 +174,8 @@ export function registerConnectRoute(
    *         description: Missing required parameters or invalid SSH key format.
    *       401:
    *         description: Authentication required.
+   *       409:
+   *         description: The host key is not trusted yet or has changed.
    *       500:
    *         description: SSH connection failed.
    */

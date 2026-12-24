@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { other, unique, user } from "./helpers/client.ts";
 
-import { sshHost } from "./helpers/hosts.ts";
+import { makeHost, sshHost } from "./helpers/hosts.ts";
 import { leavesNothingOpen } from "./helpers/server.ts";
 import { closeHost, onHost } from "./helpers/ssh.ts";
 
@@ -53,6 +53,23 @@ describe("file sessions", () => {
         query: { sessionId: id, path: "/" },
       });
     });
+  });
+
+  it("does not sign in to a host whose key nobody trusted yet", async () => {
+    const fresh = await makeHost(user(), { name: unique("fresh") });
+    const refused = await user().want(409, "POST", `${FILES}/connect`, {
+      body: { ...connect(unique("fm")), hostId: fresh.id },
+    });
+    expect(refused.json).toMatchObject({
+      status: "host_key_changed",
+      reason: "unverified",
+    });
+    await user().want(
+      422,
+      "GET",
+      `/plugin-api/host-metrics/host-metrics/managers/live/${fresh.id}`,
+    );
+    await user().want(200, "DELETE", `/host/db/host/${fresh.id}`);
   });
 
   it("refuses missing fields and other people's hosts and sessions", async () => {
