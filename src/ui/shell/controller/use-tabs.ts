@@ -396,6 +396,12 @@ export function useTabs({
                 saved.label !== host.name &&
                 !/^.+ \(\d+\)$/.test(saved.label);
 
+              const ref = isSessionTabType(saved.tabType)
+                ? createRef()
+                : undefined;
+              if (ref && !terminalRefs.current.has(tabId))
+                terminalRefs.current.set(tabId, ref);
+
               restoredTabs.push({
                 id: tabId,
                 instanceId: saved.id,
@@ -406,9 +412,7 @@ export function useTabs({
                 openedAt: new Date(saved.createdAt).getTime(),
                 restoredSessionId,
                 group: saved.tabGroup ?? undefined,
-                terminalRef: isSessionTabType(saved.tabType)
-                  ? createRef()
-                  : undefined,
+                terminalRef: ref,
               });
             }
 

@@ -461,6 +461,7 @@
 
 ### Fixed
 
+- Reconnect, its shortcut and the host tools work again in terminals that came back after a page reload
 - The page language is set to the language picked in Termix, so screen readers and browser translation read it right
 - Uploads that take longer than 5 minutes are no longer cut off
 - Comparing two files in the file manager follows the light theme
