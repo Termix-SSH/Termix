@@ -43,6 +43,19 @@ export function EnvEditor({
       return next;
     });
 
+  // Rows below move up one, so what is shown moves with them.
+  const remove = (index: number) => {
+    setRevealed(
+      (current) =>
+        new Set(
+          [...current]
+            .filter((row) => row !== index)
+            .map((row) => (row > index ? row - 1 : row)),
+        ),
+    );
+    update(lines.filter((_, i) => i !== index));
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ActionRow
@@ -131,9 +144,7 @@ export function EnvEditor({
                     </IconButton>
                     <IconButton
                       label={t("common.remove")}
-                      onClick={() =>
-                        update(lines.filter((_, i) => i !== index))
-                      }
+                      onClick={() => remove(index)}
                     >
                       <TrashIcon />
                     </IconButton>
