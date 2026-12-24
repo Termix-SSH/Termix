@@ -81,8 +81,7 @@ export const TerminalSideList = memo(function TerminalSideList({
         defs.filter((def) => companionApplies(def, tab)),
         resolveCompanionLayout(tab.type, tab.host).order,
       ),
-    // tab.host and tab.type decide it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only tab.type and tab.host decide what applies
     [defs, layoutDefs, tab.type, tab.host],
   );
   return (

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { HOST_USED_EVENT } from "@/sidebar/use-smart-folders";
 import {
   createRef,
@@ -313,6 +312,7 @@ export function useTabs({
       cancelAnimationFrame(outerRafId);
       cancelAnimationFrame(innerRafId);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a tab switch refits, not every change to the tab list
   }, [activeTabId]);
 
   // Sync tab host data when hosts update (e.g. after editing terminal theme in host settings)
@@ -445,6 +445,7 @@ export function useTabs({
     }
 
     loadSavedTabs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restores once, when hosts, preferences and plugins are ready
   }, [hostsLoaded, userPrefsLoaded, pluginsSettled]);
 
   // Plugins that act once the session is back (the workspaces plugin applies
@@ -506,6 +507,7 @@ export function useTabs({
   // keep its last-session snapshot current.
   useEffect(() => {
     if (tabsReady) notifyTabsChanged();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's layout values are part of the change being watched
   }, [tabs, tabsReady, ...layoutDeps]);
 
   // ─── Tab management ──────────────────────────────────────────────────────
@@ -792,6 +794,7 @@ export function useTabs({
       }
       return id;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- openMultiInstanceTab reads only t, setters and refs
     [t],
   );
 
@@ -810,6 +813,7 @@ export function useTabs({
     );
     if (page) openSingletonTabRef.current(page as TabType);
     // Runs once, when the tabs are first ready.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the tabs are first ready
   }, [tabsReady]);
 
   useEffect(() => {

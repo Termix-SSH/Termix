@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -210,7 +209,7 @@ export function useShellLifecycle({
     } catch {
       toast.error(t("nav.fullscreenFailed"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -284,6 +283,7 @@ export function useShellLifecycle({
       })
       .catch(() => {})
       .finally(() => setUserPrefsLoaded(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- preferences load once, at sign in
   }, []);
 
   return {

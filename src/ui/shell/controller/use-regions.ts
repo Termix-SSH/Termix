@@ -1,5 +1,4 @@
 import { inlineSign } from "@/i18n/direction";
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditingWidth } from "@/components/surface/surface-scope";
 import { remScale } from "@/lib/rem";
@@ -158,6 +157,7 @@ export function useRegions(isMobile: boolean): ShellRegions {
     } else {
       setSidebarOpen(sidebarOpenBeforeMobile.current);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a switch to or from mobile moves the sidebar
   }, [isMobile]);
 
   // The panel shown before the current one, for Ctrl+Shift+E.

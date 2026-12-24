@@ -155,6 +155,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
     (node: HTMLSpanElement | null) => {
       if (active) setToolStatusOutlet(active.id, node);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new ref only for another tab
     [active?.id],
   );
   const handle = active ? tabs.handleFor(active.id) : undefined;

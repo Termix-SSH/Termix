@@ -499,7 +499,7 @@ export function useFindSections(
     recent,
     needle,
     withHosts,
-    hosts.list,
+    hosts,
     hostActions,
     callbacks,
     tabs,

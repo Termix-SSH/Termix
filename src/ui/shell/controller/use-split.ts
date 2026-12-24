@@ -1,5 +1,4 @@
 import { mirrored } from "@/i18n/direction";
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -461,6 +460,7 @@ export function useSplit({
       disposeDrop();
       for (const dispose of entries) dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registers once, everything it calls reads refs
   }, []);
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
@@ -501,7 +501,7 @@ export function useSplit({
       }),
     );
     setActiveTabId(parent.id);
-  }, [activeTab, tabs, tabsReady]);
+  }, [activeTab, tabs, tabsReady, setActiveTabId, setTabs]);
 
   // Moving focus to a pane moves keyboard focus into its session, unless the
   // user is in a menu or already typing in that pane.
@@ -538,7 +538,7 @@ export function useSplit({
       cancelAnimationFrame(frame);
       if (timer) clearTimeout(timer);
     };
-  }, [focusedPaneId, focusedPaneTabId]);
+  }, [focusedPaneId, focusedPaneTabId, paneEls, tabsRef]);
 
   useEffect(() => {
     publishSplitTargets({
