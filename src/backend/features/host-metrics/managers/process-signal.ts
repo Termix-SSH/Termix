@@ -1,8 +1,8 @@
 import { execCommand } from "../../../hosts/commands.js";
 import {
   errLine,
+  posixScript,
   scriptError,
-  scriptShell,
   shellQuote,
   toBase64,
 } from "../../../hosts/scripts/index.js";
@@ -55,11 +55,20 @@ export function readSignalRequest(body: unknown): SignalRequest {
 export function signalScript({ pid, signal, name }: SignalRequest): string {
   return `pid=${pid}
 want=$(printf '%s' ${shellQuote(toBase64(name))} | base64 -d)
-[ -d /proc/$pid ] || { ${errLine("That process is gone")}; exit 1; }
-args=$(tr '\\0' ' ' < /proc/$pid/cmdline 2>/dev/null)
+gone() { ${errLine("That process is gone")}; exit 1; }
+if [ -r /proc/self/comm ]; then
+ [ -d /proc/$pid ] || gone
+ comm=$(cat /proc/$pid/comm 2>/dev/null)
+ args=$(tr '\\0' ' ' < /proc/$pid/cmdline 2>/dev/null)
+else
+ # macOS and FreeBSD have no /proc.
+ comm=$(ps -p $pid -o comm= 2>/dev/null)
+ [ -n "$comm" ] || gone
+ args=$(ps -ww -p $pid -o command= 2>/dev/null)
+fi
 args=\${args% }
 short=$(printf '%s' "$args" | cut -c1-50)
-[ "$(cat /proc/$pid/comm 2>/dev/null)" = "$want" ] || [ "$args" = "$want" ] || [ "$short" = "$want" ] || { ${errLine("That process id now belongs to another process")}; exit 1; }
+[ "$comm" = "$want" ] || [ "$args" = "$want" ] || [ "$short" = "$want" ] || { ${errLine("That process id now belongs to another process")}; exit 1; }
 out=$(kill -${signal} "$pid" 2>&1) || { ${errLine("The host refused the signal")}; printf '%s\\n' "$out" >&2; exit 1; }
 echo "sent"
 `;
@@ -107,12 +116,9 @@ export function registerProcessSignalRoutes(
       "process_signal",
       async (client, _host, req) => {
         const request = readSignalRequest(req.body);
-        const result = await execCommand(
-          client,
-          scriptShell("plain"),
-          15_000,
-          signalScript(request),
-        );
+        // Plain sh, which FreeBSD has and bash it often does not.
+        const { command, stdin } = posixScript(signalScript(request));
+        const result = await execCommand(client, command, 15_000, stdin);
         if (result.code === 0) return { ok: true };
         return {
           ok: false,
