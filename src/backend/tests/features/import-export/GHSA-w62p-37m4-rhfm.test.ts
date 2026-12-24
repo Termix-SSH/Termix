@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { parseFeed } from "../../../features/homepage/feed-parse.js";
 import { openApp } from "../../../features/import-export/importers/open.js";
 import {
   checkKdf,
@@ -77,6 +78,13 @@ describe("files made to be slow", () => {
       ),
     ).rejects.toMatchObject({ code: "unknownFormat" });
   });
+});
+
+it("reads a feed with a flood of links in one pass", () => {
+  const start = performance.now();
+  const [item] = parseFeed(`<item>${"<link>".repeat(60_000)}</item>`);
+  expect(item.link).toBe("");
+  expect(performance.now() - start).toBeLessThan(500);
 });
 
 describe("vault servers that ask for slow key derivation", () => {
