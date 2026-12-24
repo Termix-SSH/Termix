@@ -163,6 +163,8 @@ export function registerFileDownloadRoutes(
    *         description: The file content.
    *       400:
    *         description: Missing required parameters or file too large.
+   *       404:
+   *         description: The file does not exist.
    *       500:
    *         description: Failed to download file.
    */

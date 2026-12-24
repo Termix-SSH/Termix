@@ -143,6 +143,8 @@ export function registerFileListingRoutes(
    *         description: A list of files and directories.
    *       400:
    *         description: Session ID is required or SSH connection not established.
+   *       404:
+   *         description: The folder does not exist.
    *       500:
    *         description: Failed to list files.
    */

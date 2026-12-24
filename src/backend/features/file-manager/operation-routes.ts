@@ -320,6 +320,8 @@ export function registerFileOperationRoutes(
    *         description: Missing required parameters or SSH connection not established.
    *       403:
    *         description: Permission denied.
+   *       409:
+   *         description: The trash cannot take this item. Send permanent to delete it for good.
    *       500:
    *         description: Failed to delete item.
    */

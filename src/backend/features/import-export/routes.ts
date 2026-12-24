@@ -446,6 +446,28 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    *         description: Not allowed to export hosts.
    *       404:
    *         description: Host not found.
+   * /plugin-api/import-export/db/host/{id}/export:
+   *   get:
+   *     summary: Export one host, the old address
+   *     description: Same as /plugin-api/import-export/export/{id}. Phone apps reach it through /host/db/host/{id}/export.
+   *     deprecated: true
+   *     tags:
+   *       - Import and Export
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     responses:
+   *       200:
+   *         description: The exported host.
+   *       400:
+   *         description: Invalid host id.
+   *       403:
+   *         description: Not allowed to export hosts.
+   *       404:
+   *         description: Host not found.
    */
   router.get(
     ["/export/:id", "/db/host/:id/export"],

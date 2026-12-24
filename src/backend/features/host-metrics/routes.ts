@@ -226,6 +226,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *     responses:
    *       200:
    *         description: Host metrics data, or null before the first sample.
+   *       400:
+   *         description: Invalid host id.
    *       403:
    *         description: No access to this host.
    */
