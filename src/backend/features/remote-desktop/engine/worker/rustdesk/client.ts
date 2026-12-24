@@ -3,6 +3,7 @@ import zlib from "node:zlib";
 import { OpusDecoder } from "opus-decoder";
 import { encode, Status } from "../../protocol.js";
 import type { CursorImage } from "../cursor.js";
+import { screenTooLarge } from "../limits.js";
 import {
   REFRESH_ARGUMENT,
   TYPED_SERVERS_SETTING,
@@ -380,7 +381,9 @@ export class RustDeskClient implements RemoteClient {
       Math.max(0, info.displays.length - 1),
     );
     const display = this.displays[this.current];
-    if (display) this.useDisplay(display.width, display.height, display);
+    if (display && !this.useDisplay(display.width, display.height, display)) {
+      return;
+    }
     if (!this.loggedIn) {
       this.loggedIn = true;
       if (this.loginTimer) clearTimeout(this.loginTimer);
@@ -399,11 +402,16 @@ export class RustDeskClient implements RemoteClient {
     width: number,
     height: number,
     info: { cursorEmbedded: boolean },
-  ): void {
+  ): boolean {
+    if (screenTooLarge(width, height)) {
+      this.abort("The remote screen is too large", Status.UPSTREAM_ERROR);
+      return false;
+    }
     this.cursorEmbedded = info.cursorEmbedded;
     if (width > 0 && height > 0) this.host.display.resize(width, height);
     if (this.cursorEmbedded) this.host.display.cursorDot();
     this.waitingForKey = true;
+    return true;
   }
 
   /** Tells the browser which monitors there are, for the toolbar picker. */
