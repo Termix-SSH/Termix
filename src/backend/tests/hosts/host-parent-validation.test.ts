@@ -17,7 +17,7 @@ describe("validateParentHostId", () => {
     const { validateParentHostId } =
       await import("../../hosts/host-parent-validation.js");
 
-    const error = await validateParentHostId("user-1", 5, 5);
+    const error = await validateParentHostId("user-1", [5], 5);
     expect(error).toMatch(/own parent/);
     expect(listOwnHostParentLinks).not.toHaveBeenCalled();
   });
@@ -30,7 +30,7 @@ describe("validateParentHostId", () => {
     const { validateParentHostId } =
       await import("../../hosts/host-parent-validation.js");
 
-    const error = await validateParentHostId("user-1", 1, 99);
+    const error = await validateParentHostId("user-1", [1], 99);
     expect(error).toMatch(/not found/);
   });
 
@@ -42,7 +42,7 @@ describe("validateParentHostId", () => {
     const { validateParentHostId } =
       await import("../../hosts/host-parent-validation.js");
 
-    const error = await validateParentHostId("user-1", 2, 1);
+    const error = await validateParentHostId("user-1", [2], 1);
     expect(error).toBeNull();
   });
 
@@ -56,7 +56,7 @@ describe("validateParentHostId", () => {
     const { validateParentHostId } =
       await import("../../hosts/host-parent-validation.js");
 
-    const error = await validateParentHostId("user-1", 1, 2);
+    const error = await validateParentHostId("user-1", [1], 2);
     expect(error).toMatch(/descendant/);
   });
 
@@ -71,7 +71,7 @@ describe("validateParentHostId", () => {
     const { validateParentHostId } =
       await import("../../hosts/host-parent-validation.js");
 
-    const error = await validateParentHostId("user-1", 1, 3);
+    const error = await validateParentHostId("user-1", [1], 3);
     expect(error).toMatch(/descendant/);
   });
 
@@ -80,7 +80,7 @@ describe("validateParentHostId", () => {
     const { validateParentHostId } =
       await import("../../hosts/host-parent-validation.js");
 
-    const error = await validateParentHostId("user-1", null, 1);
+    const error = await validateParentHostId("user-1", [], 1);
     expect(error).toBeNull();
   });
 });

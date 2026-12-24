@@ -280,9 +280,14 @@ export function registerCoreSyncEntities(): void {
             await import("../hosts/defaults/index.js");
           await applyDefaultsAfterHostWrite(id);
         }
-        const { SharedHostSecretsManager } =
-          await import("../rbac/shared-host-secrets-manager.js");
-        await SharedHostSecretsManager.getInstance().resyncHost(id);
+        const { followHostWrite } =
+          await import("../hosts/follow-host-write.js");
+        await followHostWrite(
+          userId,
+          id,
+          onServer ? (wire.folder as string | null | undefined) : null,
+          { isNew: created },
+        );
         if (created) {
           pluginEvents.emit(TOPICS.hostCreated, { hostId: id, userId });
         }
@@ -462,7 +467,7 @@ async function dropInvalidParent(userId: string, hostId: number) {
   if (typeof row?.parentHostId !== "number") return;
   const { validateParentHostId } =
     await import("../hosts/host-parent-validation.js");
-  if (await validateParentHostId(userId, hostId, row.parentHostId)) {
+  if (await validateParentHostId(userId, [hostId], row.parentHostId)) {
     await db
       .update(hosts)
       .set({ parentHostId: null })

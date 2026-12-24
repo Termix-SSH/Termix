@@ -152,7 +152,7 @@ export function registerHostUpdateRoutes(
           }
           const parentError = await validateParentHostId(
             userId,
-            Number(hostId),
+            [Number(hostId)],
             numericParentHostId,
           );
           if (parentError) {

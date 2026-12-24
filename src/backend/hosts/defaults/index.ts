@@ -1,7 +1,25 @@
 import { databaseLogger } from "../../logging/logger.js";
 import { recompute } from "./recompute.js";
 
-export { applyHostDefaultsToWrite } from "./write-rules.js";
+export {
+  applyHostDefaultsToWrite,
+  loadDefaultsContext,
+  type DefaultsContext,
+} from "./write-rules.js";
+
+/** Whether a write puts a host in another folder or under another parent. */
+export function hostMoved(
+  columns: Record<string, unknown>,
+  stored:
+    { folder?: string | null; parentHostId?: number | null } | null | undefined,
+): boolean {
+  if (!stored) return false;
+  return (["folder", "parentHostId"] as const).some(
+    (key) =>
+      columns[key] !== undefined &&
+      (columns[key] ?? null) !== (stored[key] ?? null),
+  );
+}
 
 /**
  * Brings one host's plugin settings in line with its defaults after a write,

@@ -178,13 +178,6 @@ function planHost(
   const overrides: DefaultOverrides = { ...(stored ?? {}) };
   let overridesChanged = stored === null;
 
-  const byNamespace = new Map<string, DefaultKeyInfo[]>();
-  for (const info of catalog.values()) {
-    const list = byNamespace.get(info.namespace);
-    if (list) list.push(info);
-    else byNamespace.set(info.namespace, [info]);
-  }
-
   const current = (info: DefaultKeyInfo) =>
     info.namespace === CORE_NAMESPACE
       ? readCoreDefault(info.key, row as unknown as Record<string, unknown>)
@@ -192,7 +185,8 @@ function planHost(
 
   for (const namespace of catalogNamespaces(catalog)) {
     if (overrides[namespace]) continue;
-    overrides[namespace] = (byNamespace.get(namespace) ?? [])
+    overrides[namespace] = [...catalog.values()]
+      .filter((info) => info.namespace === namespace)
       .filter((info) =>
         isOwnValue(info, current(info), resolveForHost(info, levels, row.id)),
       )

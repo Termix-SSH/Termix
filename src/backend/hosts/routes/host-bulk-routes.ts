@@ -16,6 +16,7 @@ import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
 import { sshLogger } from "../../logging/logger.js";
 import { createCurrentHostRepository } from "../../database/repositories/factory.js";
+import { followHostWrite } from "../follow-host-write.js";
 import { validateParentHostId } from "../host-parent-validation.js";
 import { assertHostsUnlocked, sendHostLocked } from "../locks.js";
 
@@ -240,18 +241,13 @@ export function registerHostBulkRoutes(
             if (!Number.isInteger(numericParentHostId)) {
               return res.status(400).json({ error: "Invalid parent host" });
             }
-            // A bulk move can only ever target one parent host at a time
-            // (the caller drags a selection onto one drop target), so every
-            // id in the batch is checked against the same candidate parent.
-            for (const id of ownedIds) {
-              const parentError = await validateParentHostId(
-                userId,
-                id,
-                numericParentHostId,
-              );
-              if (parentError) {
-                return res.status(400).json({ error: parentError });
-              }
+            const parentError = await validateParentHostId(
+              userId,
+              ownedIds,
+              numericParentHostId,
+            );
+            if (parentError) {
+              return res.status(400).json({ error: parentError });
             }
             simpleUpdates.parentHostId = numericParentHostId;
             simpleUpdates.folder = null;
@@ -285,6 +281,11 @@ export function registerHostBulkRoutes(
           await changeHostOverrides(ownedIds, {
             own: [["core", "statusCheckEnabled"]],
           });
+        }
+        if (simpleUpdates.folder) {
+          for (const id of ownedIds) {
+            await followHostWrite(userId, id, simpleUpdates.folder as string);
+          }
         }
         if ("folder" in simpleUpdates || "parentHostId" in simpleUpdates) {
           void recompute({ userIds: [userId] }).catch(() => {});

@@ -12,6 +12,8 @@ import {
 import { sshOptionsForWrite } from "../ssh-options.js";
 import {
   applyDefaultsAfterHostWrites,
+  loadDefaultsContext,
+  type DefaultsContext,
   applyHostDefaultsToWrite,
 } from "../defaults/index.js";
 import {
@@ -32,6 +34,7 @@ import {
   listSshAuthProviders,
   listSshAuthTypeOwners,
 } from "../connect/auth-provider-registry.js";
+import { followHostWrite } from "../follow-host-write.js";
 import { applyPluginHostImportSettings } from "../host-plugin-settings.js";
 import { isValidPort, normalizeHostLookFields } from "../host-normalizers.js";
 import { isNonEmptyString } from "../../utils/values.js";
@@ -191,32 +194,6 @@ function listKnownAuthTypes(): Set<string> {
   ]);
 }
 
-/** Fills an imported host's inherited keys and records what it sets itself. */
-async function withHostDefaults(
-  userId: string,
-  hostId: number | null,
-  columns: Record<string, unknown>,
-  body: Record<string, unknown>,
-): Promise<void> {
-  const stored =
-    hostId === null
-      ? null
-      : ((
-          await createCurrentHostDefaultsRepository().listHosts({
-            hostIds: [hostId],
-          })
-        )[0] ?? null);
-  columns.defaultOverrides = JSON.stringify(
-    await applyHostDefaultsToWrite({
-      ownerId: userId,
-      hostId,
-      columns,
-      body,
-      stored,
-    }),
-  );
-}
-
 function importSummary(results: ImportResults): string {
   return `Import completed: ${results.success} created, ${results.updated} updated, ${results.skipped} skipped, ${results.failed} failed`;
 }
@@ -259,6 +236,335 @@ async function rollBackCreated(
   results.createdHostIds = [];
 }
 
+type ImportEntry = ReturnType<typeof prepareHostImports>[number];
+type ImportedHost = ImportEntry["host"];
+
+/** What the rows of one import share. */
+interface ImportRun {
+  userId: string;
+  input: BulkImportInput;
+  /** Ids the rows use for a host, to the host's id here. */
+  importedIds: Map<unknown, number>;
+  credentials: Map<string, number>;
+  /** The user's hosts by hostKey. */
+  existing: Map<string, number>;
+  knownAuthTypes: Set<string>;
+  defaults: DefaultsContext;
+  results: ImportResults;
+}
+
+/**
+ * The user's credentials by name, with an empty one made for every name in the
+ * file that is not there yet.
+ */
+async function prepareCredentials(
+  userId: string,
+  fromFile: unknown,
+): Promise<{ byAlias: Map<string, number>; error?: string }> {
+  const byAlias = new Map<string, number>();
+  const add = (alias: unknown, id: number) => {
+    const key = textValue(alias);
+    if (key) byAlias.set(key.toLowerCase(), id);
+  };
+  try {
+    const repository = createCurrentCredentialRepository();
+    for (const credential of await repository.listDecryptedByUserId(userId)) {
+      add(credential.name, credential.id as number);
+    }
+    if (!Array.isArray(fromFile)) return { byAlias };
+    for (const raw of fromFile as ShareCredential[]) {
+      const alias = textValue(raw.alias);
+      const name = textValue(raw.name) || alias;
+      if (!alias || !name) continue;
+      const existingId = byAlias.get(name.toLowerCase());
+      if (existingId) {
+        add(alias, existingId);
+        continue;
+      }
+      const now = new Date().toISOString();
+      const created = await repository.createEncryptedForUser(userId, {
+        userId,
+        name,
+        description:
+          textValue(raw.description) ||
+          "Imported placeholder. Add the secret before connecting.",
+        folder: textValue(raw.folder),
+        tags: tagString(raw.tags),
+        authType: normalizeCredentialAuthType(raw.authType),
+        username: textValue(raw.username),
+        password: null,
+        key: null,
+        privateKey: null,
+        publicKey: null,
+        keyPassword: null,
+        keyType: textValue(raw.keyType),
+        detectedKeyType: null,
+        usageCount: 0,
+        lastUsed: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+      add(alias, created.id as number);
+      add(name, created.id as number);
+    }
+    return { byAlias };
+  } catch (error) {
+    return {
+      byAlias,
+      error: `Credential placeholders: ${getErrorMessage(error, "failed to prepare credential aliases")}`,
+    };
+  }
+}
+
+/**
+ * Two hosts can share ip, port and username and still be different hosts when
+ * the jump host in front of them differs, so the chain is part of the match.
+ */
+function hostKey(
+  host: { ip?: string; port?: number; username?: string },
+  jumps: unknown,
+  matchJumps = true,
+): string {
+  let chain = "";
+  if (matchJumps) {
+    try {
+      const list = typeof jumps === "string" ? JSON.parse(jumps) : jumps;
+      if (Array.isArray(list)) {
+        chain = list.map((j: { hostId?: number }) => j?.hostId ?? "").join(">");
+      }
+    } catch {
+      // A chain that can't be read is no chain.
+    }
+  }
+  return `${host.ip}:${host.port}:${host.username || ""}:${chain}`;
+}
+
+/** Points the row at a credential this user has. Throws when there is none. */
+async function swapInOwnCredential(
+  run: ImportRun,
+  host: ImportedHost,
+): Promise<void> {
+  // The host is refused without one, the same as in the host editor.
+  if (!host.credentialId) {
+    throw new Error("credentialId required for credential authentication");
+  }
+  const repository = createCurrentCredentialRepository();
+  if (await repository.findByIdForUser(run.userId, host.credentialId)) return;
+  const [fallback] = await repository.listByUserId(run.userId);
+  if (fallback) {
+    host.credentialId = fallback.id;
+  } else if (isNonEmptyString(host.key)) {
+    host.authType = "key";
+    host.credentialId = undefined;
+  } else if (isNonEmptyString(host.password)) {
+    host.authType = "password";
+    host.credentialId = undefined;
+  } else {
+    throw new Error(
+      `credentialId ${host.credentialId} not found and no fallback credential available`,
+    );
+  }
+}
+
+/** The ssh_data columns of an import row, without its defaults. */
+function importedColumns(
+  userId: string,
+  host: ImportedHost,
+  username: string,
+  jumpHosts: { hostId: number }[] | null,
+  parentHostId: number | null | undefined,
+): Record<string, unknown> {
+  const connectionType = host.connectionType || "ssh";
+  const isSsh = connectionType === "ssh";
+  const json = (value: unknown) => (value ? JSON.stringify(value) : null);
+  const withKey = isSsh && host.authType === "key";
+  const withPassword = !isSsh || host.authType === "password";
+  return {
+    userId,
+    connectionType,
+    name: host.name || `${username}@${host.ip}`,
+    // Nested under a parent or in a folder, never both.
+    folder: parentHostId ? null : host.folder || "Default",
+    ...(parentHostId === undefined ? {} : { parentHostId }),
+    tags: Array.isArray(host.tags) ? host.tags.join(",") : "",
+    ip: host.ip,
+    port: host.port,
+    username,
+    pin: host.pin || false,
+    sudoPassword: host.sudoPassword || null,
+    jumpHosts: json(jumpHosts),
+    ...importedStatusCheck(host as Record<string, unknown>),
+    // A 2.8 export carries these inside terminalConfig.
+    sshOptions:
+      sshOptionsForWrite({
+        sshOptions: host.sshOptions,
+        terminalConfig: host.terminalConfig,
+      }) ?? null,
+    forceKeyboardInteractive: host.forceKeyboardInteractive ? "true" : "false",
+    notes: host.notes || null,
+    // A file without them leaves an overwritten host's fields alone.
+    ...(host.customFields === undefined
+      ? {}
+      : { customFields: storedCustomFields(host.customFields) }),
+    ...normalizeHostLookFields(host as Record<string, unknown>),
+    useSocks5: host.useSocks5 ? 1 : 0,
+    socks5Host: host.socks5Host || null,
+    socks5Port: host.socks5Port || null,
+    socks5Username: host.socks5Username || null,
+    socks5Password: host.socks5Password || null,
+    socks5ProxyChain: json(host.socks5ProxyChain),
+    portKnockSequence: json(host.portKnockSequence),
+    overrideCredentialUsername: host.overrideCredentialUsername ? 1 : 0,
+    enableSsh: host.enableSsh ?? isSsh,
+    ...(!isSsh && isValidPort(host.sshPort) && Number.isInteger(host.sshPort)
+      ? { sshPort: host.sshPort }
+      : {}),
+    authType: isSsh
+      ? canonicalSshAuthType(host.authType || "password")
+      : "password",
+    credentialId:
+      isSsh && host.authType === "credential" ? host.credentialId : null,
+    password: (withPassword && host.password) || null,
+    key: (withKey && host.key) || null,
+    keyPassword: (withKey && host.keyPassword) || null,
+    keyType: withKey ? host.keyType || "auto" : null,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/** Fills a host's inherited keys, and saves it as new or over the one here. */
+async function saveImported(
+  run: ImportRun,
+  existingId: number | undefined,
+  columns: Record<string, unknown>,
+  body: Record<string, unknown>,
+): Promise<number> {
+  const { userId, defaults } = run;
+  const [stored] =
+    existingId === undefined
+      ? []
+      : await createCurrentHostDefaultsRepository().listHosts({
+          hostIds: [existingId],
+        });
+  columns.defaultOverrides = JSON.stringify(
+    await applyHostDefaultsToWrite({
+      ownerId: userId,
+      hostId: existingId ?? null,
+      columns,
+      body,
+      stored,
+      context: defaults,
+    }),
+  );
+  const repository = createCurrentHostRepository();
+  if (existingId === undefined) {
+    columns.createdAt = new Date().toISOString();
+    const { id } = await repository.createEncryptedForUser(userId, columns);
+    defaults.placement.set(id, {
+      folder: (columns.folder as string | null) ?? null,
+      parentHostId: (columns.parentHostId as number | null) ?? null,
+    });
+    return id;
+  }
+  // An empty secret in the file keeps the one already saved.
+  for (const field of keptSecretFields(columns.authType)) {
+    if (!columns[field]) delete columns[field];
+  }
+  if (!(await repository.updateEncryptedForUser(userId, existingId, columns))) {
+    throw new Error("Host no longer exists");
+  }
+  return existingId;
+}
+
+/**
+ * Imports one row and returns the host it wrote, null when it left one alone.
+ * Throws with the reason when the row can't be used.
+ */
+async function importRow(
+  run: ImportRun,
+  { host, exportId }: ImportEntry,
+): Promise<number | null> {
+  const { userId, input, importedIds, results } = run;
+  const connectionType = host.connectionType || "ssh";
+  const isSsh = connectionType === "ssh";
+  // A share export names its credential by alias; the id in it belongs to the
+  // account it came from.
+  if (isSsh && host.authType === "credential" && host.credentialAlias) {
+    const byAlias = run.credentials.get(host.credentialAlias.toLowerCase());
+    if (byAlias || !host.credentialId) host.credentialId = byAlias;
+  }
+
+  if (!isNonEmptyString(host.ip) || !isValidPort(host.port)) {
+    throw new Error("Missing required fields (ip, port)");
+  }
+  const username =
+    importedHostUsername(connectionType, host.authType, host.username) ??
+    (input.usernameOptional?.has(exportId) ? "" : null);
+  if (username === null) {
+    throw new Error("Username required for SSH connections");
+  }
+
+  // Remap first: the key compares database ids.
+  const jumpHosts = remapImportedJumpHosts(host.jumpHosts, importedIds);
+  const existingId = run.existing.get(
+    hostKey(host, jumpHosts, input.matchJumps),
+  );
+  if (existingId !== undefined && !input.overwrite) {
+    // Hosts that jump through this one resolve to the kept host.
+    if (exportId !== undefined) importedIds.set(exportId, existingId);
+    results.skipped++;
+    return null;
+  }
+  const locked = importLockError(existingId);
+  if (locked) throw new Error(locked);
+
+  if (isSsh && host.authType && !run.knownAuthTypes.has(host.authType)) {
+    throw new Error(
+      `Invalid authType. Must be one of ${[...run.knownAuthTypes].join(", ")}`,
+    );
+  }
+  if (isSsh && host.authType === "credential") {
+    await swapInOwnCredential(run, host);
+  }
+
+  const body = host as Record<string, unknown>;
+  const columns = importedColumns(
+    userId,
+    host,
+    username,
+    jumpHosts,
+    remapImportedParentHost(host.parentHostId, importedIds),
+  );
+  const id = await saveImported(run, existingId, columns, body);
+  // Counted right away: a failure below leaves the host there, to jump through
+  // or to roll back.
+  if (exportId !== undefined) importedIds.set(exportId, id);
+  if (existingId === undefined) {
+    results.success++;
+    results.createdHostIds.push(id);
+  } else {
+    results.updated++;
+  }
+
+  const protocolAuth = readProtocolAuthPayload(body);
+  if (protocolAuth) {
+    await writeProtocolAuth(
+      userId,
+      id,
+      await keepUsableProtocolCredentials(protocolAuth, userId),
+      { isOwner: true },
+    );
+  }
+  // Every enabled plugin that declares host-scope settings and registered a
+  // hostImportNormalizer validates and writes its own fields here, so this
+  // does not need to know which plugins exist. See host-plugin-settings.ts.
+  await applyPluginHostImportSettings(id, body, userId);
+  await followHostWrite(userId, id, columns.folder as string | null, {
+    isNew: existingId === undefined,
+  });
+  return id;
+}
+
 /**
  * The Termix JSON import: shared by POST /host/bulk-import and
  * ctx.hosts.importMany.
@@ -267,31 +573,23 @@ export async function runBulkImport(
   userId: string,
   input: BulkImportInput,
 ): Promise<ImportResults> {
-  const {
-    hosts: hostsToImport,
-    overwrite,
-    credentials: credentialsToImport,
-  } = input;
-  if (input.atomic && overwrite) {
+  const { hosts } = input;
+  if (input.atomic && input.overwrite) {
     throw new ImportError("An atomic import cannot overwrite existing hosts");
   }
-
-  if (!Array.isArray(hostsToImport) || hostsToImport.length === 0) {
+  if (!Array.isArray(hosts) || hosts.length === 0) {
     throw new ImportError("Hosts array is required and must not be empty");
   }
-
   const maxHosts = input.maxHosts ?? 100;
-  if (hostsToImport.length > maxHosts) {
+  if (hosts.length > maxHosts) {
     throw new ImportError(`Maximum ${maxHosts} hosts allowed per import`);
   }
-
-  let orderedHosts: ReturnType<typeof prepareHostImports>;
+  let entries: ImportEntry[];
   try {
-    orderedHosts = prepareHostImports(hostsToImport, input.knownIds);
+    entries = prepareHostImports(hosts, input.knownIds);
   } catch (error) {
     throw new ImportError(getErrorMessage(error));
   }
-  const importedIds = new Map<unknown, number>(input.knownIds);
 
   const results: ImportResults = {
     success: 0,
@@ -301,373 +599,43 @@ export async function runBulkImport(
     errors: [],
     createdHostIds: [],
   };
-
-  const credentialAliasMap = new Map<string, number>();
-  const addCredentialAlias = (alias: unknown, id: number) => {
-    const key = textValue(alias);
-    if (key) credentialAliasMap.set(key.toLowerCase(), id);
+  const credentials = await prepareCredentials(userId, input.credentials);
+  if (credentials.error) results.errors.push(credentials.error);
+  const owned =
+    await createCurrentHostResolutionRepository().findHostsByUserId(userId);
+  const run: ImportRun = {
+    userId,
+    input,
+    importedIds: new Map(input.knownIds),
+    credentials: credentials.byAlias,
+    existing: new Map(
+      owned.map((host) => [
+        hostKey(host, host.jumpHosts, input.matchJumps),
+        host.id as number,
+      ]),
+    ),
+    knownAuthTypes: listKnownAuthTypes(),
+    defaults: await loadDefaultsContext(userId),
+    results,
   };
 
-  try {
-    const credentialRepository = createCurrentCredentialRepository();
-    const existingCredentials =
-      await credentialRepository.listDecryptedByUserId(userId);
-
-    for (const credential of existingCredentials) {
-      addCredentialAlias(credential.name, credential.id as number);
-    }
-
-    if (Array.isArray(credentialsToImport)) {
-      for (const rawCredential of credentialsToImport as ShareCredential[]) {
-        const alias = textValue(rawCredential.alias);
-        const name = textValue(rawCredential.name) || alias;
-        if (!alias || !name) continue;
-
-        const existingId = credentialAliasMap.get(name.toLowerCase());
-        if (existingId) {
-          addCredentialAlias(alias, existingId);
-          continue;
-        }
-
-        const now = new Date().toISOString();
-        const created = await credentialRepository.createEncryptedForUser(
-          userId,
-          {
-            userId,
-            name,
-            description:
-              textValue(rawCredential.description) ||
-              "Imported placeholder. Add the secret before connecting.",
-            folder: textValue(rawCredential.folder),
-            tags: tagString(rawCredential.tags),
-            authType: normalizeCredentialAuthType(rawCredential.authType),
-            username: textValue(rawCredential.username),
-            password: null,
-            key: null,
-            privateKey: null,
-            publicKey: null,
-            keyPassword: null,
-            keyType: textValue(rawCredential.keyType),
-            detectedKeyType: null,
-            usageCount: 0,
-            lastUsed: null,
-            createdAt: now,
-            updatedAt: now,
-          },
-        );
-
-        const createdCredential = created as Record<string, unknown>;
-        addCredentialAlias(alias, createdCredential.id as number);
-        addCredentialAlias(name, createdCredential.id as number);
-      }
-    }
-  } catch (error) {
-    results.errors.push(
-      `Credential placeholders: ${getErrorMessage(error, "failed to prepare credential aliases")}`,
-    );
-  }
-
-  // Two hosts can share ip, port and username and still be different hosts when
-  // the jump host in front of them differs, so the chain is part of the match.
-  const jumpChain = (jumps: unknown): string => {
-    try {
-      const list = typeof jumps === "string" ? JSON.parse(jumps) : jumps;
-      if (!Array.isArray(list)) return "";
-      return list.map((j: { hostId?: number }) => j?.hostId ?? "").join(">");
-    } catch {
-      return "";
-    }
-  };
-  const hostKey = (
-    h: { ip?: string; port?: number; username?: string },
-    jumps: unknown,
-  ): string =>
-    `${h.ip}:${h.port}:${h.username || ""}:${input.matchJumps === false ? "" : jumpChain(jumps)}`;
-
-  // Loaded for both modes: overwrite updates a match, skip leaves it alone.
-  let existingHostMap: Map<string, { id: number }> | undefined;
-  const hostRepository = createCurrentHostRepository();
-  try {
-    const allHosts =
-      await createCurrentHostResolutionRepository().findHostsByUserId(userId);
-    existingHostMap = new Map();
-    for (const h of allHosts) {
-      existingHostMap.set(hostKey(h, h.jumpHosts), { id: h.id as number });
-    }
-  } catch {
-    existingHostMap = undefined;
-  }
-
-  const knownAuthTypes = listKnownAuthTypes();
   const writtenHostIds: number[] = [];
-  const createdHostIds: number[] = [];
-  for (const { host: hostData, index: i, exportId } of orderedHosts) {
+  for (const entry of entries) {
     try {
-      const effectiveConnectionType = hostData.connectionType || "ssh";
-
-      // A share export names its credential by alias; the id in it belongs
-      // to the account it came from.
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "credential" &&
-        hostData.credentialAlias
-      ) {
-        const byAlias = credentialAliasMap.get(
-          hostData.credentialAlias.toLowerCase(),
-        );
-        if (byAlias || !hostData.credentialId) {
-          hostData.credentialId = byAlias;
-        }
-      }
-
-      if (!isNonEmptyString(hostData.ip) || !isValidPort(hostData.port)) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Missing required fields (ip, port)`,
-        );
-        continue;
-      }
-
-      const username =
-        importedHostUsername(
-          effectiveConnectionType,
-          hostData.authType,
-          hostData.username,
-        ) ?? (input.usernameOptional?.has(exportId) ? "" : null);
-      if (username === null) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Username required for SSH connections`,
-        );
-        continue;
-      }
-
-      // Remap first: the key compares database ids.
-      const jumpHosts = remapImportedJumpHosts(hostData.jumpHosts, importedIds);
-      const existing = existingHostMap?.get(hostKey(hostData, jumpHosts));
-      if (existing && !overwrite) {
-        // Hosts that jump through this one still resolve to the kept host.
-        if (exportId !== undefined) importedIds.set(exportId, existing.id);
-        results.skipped++;
-        continue;
-      }
-      const locked = importLockError(existing?.id);
-      if (locked) {
-        results.failed++;
-        results.errors.push(`Host ${i + 1}: ${locked}`);
-        continue;
-      }
-
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType &&
-        !knownAuthTypes.has(hostData.authType)
-      ) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: Invalid authType. Must be one of ${[...knownAuthTypes].join(", ")}`,
-        );
-        continue;
-      }
-
-      // A share export carries no password or key. The host is kept without
-      // one, the same as saving it in the host editor.
-
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "credential" &&
-        !hostData.credentialId
-      ) {
-        results.failed++;
-        results.errors.push(
-          `Host ${i + 1}: credentialId required for credential authentication`,
-        );
-        continue;
-      }
-
-      if (
-        effectiveConnectionType === "ssh" &&
-        hostData.authType === "credential" &&
-        hostData.credentialId
-      ) {
-        const credentialRepository = createCurrentCredentialRepository();
-        const cred = await credentialRepository.findByIdForUser(
-          userId,
-          hostData.credentialId,
-        );
-
-        if (!cred) {
-          const fallback = await credentialRepository.listByUserId(userId);
-
-          if (fallback.length > 0) {
-            hostData.credentialId = fallback[0].id;
-          } else if (isNonEmptyString(hostData.key)) {
-            hostData.authType = "key";
-            hostData.credentialId = undefined;
-          } else if (isNonEmptyString(hostData.password)) {
-            hostData.authType = "password";
-            hostData.credentialId = undefined;
-          } else {
-            results.failed++;
-            results.errors.push(
-              `Host ${i + 1}: credentialId ${hostData.credentialId} not found and no fallback credential available`,
-            );
-            continue;
-          }
-        }
-      }
-
-      const sshDataObj: Record<string, unknown> = {
-        userId: userId,
-        connectionType: effectiveConnectionType,
-        name: hostData.name || `${username}@${hostData.ip}`,
-        folder: hostData.folder || "Default",
-        tags: Array.isArray(hostData.tags) ? hostData.tags.join(",") : "",
-        ip: hostData.ip,
-        port: hostData.port,
-        username,
-        pin: hostData.pin || false,
-        sudoPassword: hostData.sudoPassword || null,
-        jumpHosts: jumpHosts ? JSON.stringify(jumpHosts) : null,
-        ...importedStatusCheck(hostData as Record<string, unknown>),
-        // A 2.8 export carries these inside terminalConfig.
-        sshOptions:
-          sshOptionsForWrite({
-            sshOptions: hostData.sshOptions,
-            terminalConfig: hostData.terminalConfig,
-          }) ?? null,
-        forceKeyboardInteractive: hostData.forceKeyboardInteractive
-          ? "true"
-          : "false",
-        notes: hostData.notes || null,
-        // A file without them leaves an overwritten host's fields alone.
-        ...(hostData.customFields === undefined
-          ? {}
-          : { customFields: storedCustomFields(hostData.customFields) }),
-        ...normalizeHostLookFields(hostData as Record<string, unknown>),
-        useSocks5: hostData.useSocks5 ? 1 : 0,
-        socks5Host: hostData.socks5Host || null,
-        socks5Port: hostData.socks5Port || null,
-        socks5Username: hostData.socks5Username || null,
-        socks5Password: hostData.socks5Password || null,
-        socks5ProxyChain: hostData.socks5ProxyChain
-          ? JSON.stringify(hostData.socks5ProxyChain)
-          : null,
-        portKnockSequence: hostData.portKnockSequence
-          ? JSON.stringify(hostData.portKnockSequence)
-          : null,
-        overrideCredentialUsername: hostData.overrideCredentialUsername ? 1 : 0,
-        enableSsh: hostData.enableSsh ?? effectiveConnectionType === "ssh",
-        updatedAt: new Date().toISOString(),
-      };
-      const parentHostId = remapImportedParentHost(
-        hostData.parentHostId,
-        importedIds,
-      );
-      if (parentHostId !== undefined) sshDataObj.parentHostId = parentHostId;
-      // Nested under a parent or in a folder, never both.
-      if (parentHostId) sshDataObj.folder = null;
-
-      if (effectiveConnectionType !== "ssh") {
-        if (
-          isValidPort(hostData.sshPort) &&
-          Number.isInteger(hostData.sshPort)
-        ) {
-          sshDataObj.sshPort = hostData.sshPort;
-        }
-        sshDataObj.password = hostData.password || null;
-        sshDataObj.authType = "password";
-        sshDataObj.credentialId = null;
-        sshDataObj.key = null;
-        sshDataObj.keyPassword = null;
-        sshDataObj.keyType = null;
-      } else {
-        sshDataObj.password =
-          hostData.authType === "password" ? hostData.password || null : null;
-        sshDataObj.authType = canonicalSshAuthType(
-          hostData.authType || "password",
-        );
-        sshDataObj.credentialId =
-          hostData.authType === "credential" ? hostData.credentialId : null;
-        sshDataObj.key =
-          hostData.authType === "key" ? hostData.key || null : null;
-        sshDataObj.keyPassword =
-          hostData.authType === "key" ? hostData.keyPassword || null : null;
-        sshDataObj.keyType =
-          hostData.authType === "key" ? hostData.keyType || "auto" : null;
-      }
-
-      await withHostDefaults(
-        userId,
-        existing?.id ?? null,
-        sshDataObj,
-        hostData as Record<string, unknown>,
-      );
-
-      let savedHostId: number;
-      if (existing) {
-        // An empty secret in the file keeps the one already saved.
-        for (const field of keptSecretFields(sshDataObj.authType)) {
-          if (!sshDataObj[field]) delete sshDataObj[field];
-        }
-        const saved = await hostRepository.updateEncryptedForUser(
-          userId,
-          existing.id,
-          sshDataObj,
-        );
-        if (!saved) throw new Error("Host no longer exists");
-        if (exportId !== undefined) importedIds.set(exportId, existing.id);
-        savedHostId = existing.id;
-        results.updated++;
-      } else {
-        sshDataObj.createdAt = new Date().toISOString();
-        const saved = await hostRepository.createEncryptedForUser(
-          userId,
-          sshDataObj,
-        );
-        if (exportId !== undefined) importedIds.set(exportId, saved.id);
-        savedHostId = saved.id;
-        createdHostIds.push(saved.id);
-        results.success++;
-      }
-
-      const protocolAuth = readProtocolAuthPayload(
-        hostData as Record<string, unknown>,
-      );
-      if (protocolAuth) {
-        await writeProtocolAuth(
-          userId,
-          savedHostId,
-          await keepUsableProtocolCredentials(protocolAuth, userId),
-          { isOwner: true },
-        );
-      }
-
-      // Every enabled plugin that declares host-scope settings and
-      // registered a hostImportNormalizer validates and writes its own
-      // fields here, so this loop does not need to know which plugins
-      // exist. See host-plugin-settings.ts.
-      await applyPluginHostImportSettings(
-        savedHostId,
-        hostData as Record<string, unknown>,
-        userId,
-      );
-      writtenHostIds.push(savedHostId);
+      const written = await importRow(run, entry);
+      if (written !== null) writtenHostIds.push(written);
     } catch (error) {
       results.failed++;
-      results.errors.push(`Host ${i + 1}: ${getErrorMessage(error)}`);
+      results.errors.push(`Host ${entry.index + 1}: ${getErrorMessage(error)}`);
     }
   }
 
-  results.createdHostIds = createdHostIds;
   if (input.atomic && results.failed > 0) {
     await rollBackCreated(userId, results);
     return results;
   }
-
   await applyDefaultsAfterHostWrites(writtenHostIds);
-  notifyImportedHosts(userId, writtenHostIds, createdHostIds);
-  results.createdHostIds = createdHostIds;
+  notifyImportedHosts(userId, writtenHostIds, results.createdHostIds);
   return results;
 }
 

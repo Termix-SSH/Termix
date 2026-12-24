@@ -593,6 +593,8 @@
 - Importing a data export pointed jump hosts at the wrong hosts. They now follow the hosts they came with
 - A data export left out a host's place under another host, its SSH port and whether SSH is on
 - Importing the same data export again made a second copy of saved logins without a username
+- Hosts that were imported, moved in bulk or added by a feature did not get the shares of their folder
+- People a host is shared with kept its old login after an import or a feature changed it
 
 ### Removed
 
