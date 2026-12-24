@@ -113,13 +113,14 @@ it("copies a file to a host and tells the page how far it is", async () => {
   const sessionId = unique("fm");
   const folder = `/tmp/${unique("up")}`;
   await onHost(`mkdir ${folder}`);
-  await me.post(`${FILES}/connect`, {
+  const connected = await me.post(`${FILES}/connect`, {
     sessionId,
     hostId,
     ip: target.host,
     port: target.port,
     username: target.user,
   });
+  expect(connected).toMatchObject({ status: "success" });
   const transferId = unique("transfer");
   expect(
     await me.post(`${FILES}/local/upload`, {
@@ -128,7 +129,7 @@ it("copies a file to a host and tells the page how far it is", async () => {
       origin: "local",
       fields: { sessionId, path: folder, hostId },
     }),
-  ).toMatchObject({ success: true });
+  ).toEqual({ success: true, bytes: 18 });
   await events.until("the end of the copy", () =>
     events.messages.some(
       (m) =>

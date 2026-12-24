@@ -78,7 +78,7 @@ async function request(
   route: string,
   body?: unknown,
   token?: string,
-) {
+): Promise<{ json: any; token: string }> {
   const response = await fetch(base + route, {
     method,
     headers: {
@@ -87,6 +87,14 @@ async function request(
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  // A real server limits logins, and the suite may run twice in a row.
+  if (response.status === 429) {
+    const { retryAfter } = (await response.json()) as { retryAfter?: number };
+    if (!retryAfter || retryAfter > 120)
+      throw new Error(`${route} is rate limited for ${retryAfter}s`);
+    await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
+    return request(base, method, route, body, token);
+  }
   const text = await response.text();
   if (!response.ok)
     throw new Error(`${method} ${route}: ${response.status} ${text}`);

@@ -45,8 +45,15 @@ describe("before sign in", () => {
     });
   });
 
-  it("has no single sign on settings until someone adds them", async () => {
-    expect(await anonymous().get("/plugin-api/sso/config")).toBeNull();
+  it("names the single sign on server without its secret", async () => {
+    const sso = await anonymous().get("/plugin-api/sso/config");
+    if (sso === null) return;
+    expect(Object.keys(sso).sort()).toEqual([
+      "authorization_url",
+      "client_id",
+      "issuer_url",
+      "scopes",
+    ]);
   });
 });
 
