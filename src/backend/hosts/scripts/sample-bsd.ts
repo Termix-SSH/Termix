@@ -47,10 +47,12 @@ else echo "FreeBSD $(freebsd-version -u 2>/dev/null || uname -r)"; fi
 mark SYS; sysctl hw.model hw.pagesize hw.realmem vm.stats.vm.v_page_count vm.stats.vm.v_free_count vm.stats.vm.v_inactive_count vm.stats.vm.v_wire_count kstat.zfs.misc.arcstats.size kstat.zfs.misc.arcstats.c_min dev.cpu.0.freq hw.acpi.acline hw.acpi.battery.life 2>/dev/null
 mark CPTIME; sysctl -n kern.cp_time
 mark CPTIMES; sysctl -n kern.cp_times
-mark SWAP; swapinfo -k 2>/dev/null`;
+mark SWAP; swapinfo -k 2>/dev/null
+mark THREADS; ps -axH -o pid= 2>/dev/null | wc -l`;
 
 // Command lines can hold line breaks, so none of them may look like a section.
-const PROCESSES = `mark PS; ps -axww -o pid=,ppid=,user=,pcpu=,pmem=,state=,command= 2>/dev/null | sed 's/^@@/ @@/'`;
+// FreeBSD reads all of `-o pid=,ppid=` as one header, so one flag per column.
+const PROCESSES = `mark PS; ps -axww -o pid= -o ppid= -o user= -o pcpu= -o pmem= -o state= -o command= 2>/dev/null | sed 's/^@@/ @@/'`;
 const PROCESS_STATES = `mark STATES; ps -ax -o state=,command= 2>/dev/null | sed 's/^@@/ @@/'`;
 
 const TEMPERATURE = `mark THERMAL; sysctl dev.cpu hw.acpi.thermal 2>/dev/null | grep '\\.temperature:'`;

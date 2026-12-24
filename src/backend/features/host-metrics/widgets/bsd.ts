@@ -230,7 +230,7 @@ export function readBsdSwap(
 const SKIP_TYPE =
   /^(devfs|autofs|fdescfs|procfs|linprocfs|linsysfs|nullfs|tmpfs)$/;
 const SKIP_MOUNT =
-  /^\/System\/Volumes\/(VM|Preboot|Update|xarts|iSCPreboot|Hardware)(\/|$)/;
+  /^\/(System\/Volumes\/(VM|Preboot|Update|xarts|iSCPreboot|Hardware)|System\/Library\/AssetsV2|private\/var\/run\/com\.apple\.[^/]+)(\/|$)/;
 
 /** Rows of `df -ik`, which has sizes and inodes on macOS and FreeBSD. */
 export function parseBsdDf(
@@ -779,7 +779,7 @@ function freebsdDetails(
       l2Bytes: null,
       l3Bytes: null,
       processes,
-      threads: null,
+      threads: Number(text.THREADS) || null,
       handles: null,
       uptimeSeconds: uptimeSeconds(text),
       semantics: "freebsd",
@@ -839,7 +839,8 @@ export function parseGeom(output: string): PhysicalDisk[] {
       return found && found !== "(null)" ? found : null;
     };
     const size = Number(/^\d+/.exec(value("Mediasize") ?? "")?.[0]);
-    if (!id || !size) return [];
+    // CD drives are not disks to watch.
+    if (!id || !size || /^cd\d/.test(id)) return [];
     const rotation = value("rotationrate");
     return [
       {

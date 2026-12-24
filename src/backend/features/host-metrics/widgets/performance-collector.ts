@@ -76,7 +76,7 @@ ConvertTo-Json -InputObject $r -Depth 8 -Compress
 
 const DARWIN_PERFORMANCE_SCRIPTS: Record<PerformanceGroup, string> = {
   cpu: `printf '\\n@@SYSCTL\\n'; sysctl machdep.cpu.brand_string hw.cpufrequency hw.cpufrequency_max hw.packages hw.physicalcpu hw.logicalcpu hw.l1icachesize hw.l1dcachesize hw.l2cachesize hw.l3cachesize kern.boottime 2>/dev/null
-printf '\\n@@COUNTS\\n'; ps -A -o thcount= 2>/dev/null | awk '{p++;t+=$1} END {if(p) print p,t}'
+printf '\\n@@COUNTS\\n'; top -l 1 -n 0 2>/dev/null | awk '/^Processes:/ {for (i=3;i<=NF;i++) if ($i ~ /^threads/) print $2, $(i-1)}'
 printf '\\n@@NOW\\n'; date +%s`,
   memory: `printf '\\n@@VM\\n'; vm_stat 2>/dev/null
 printf '\\n@@MEMSIZE\\n'; sysctl -n hw.memsize 2>/dev/null`,
