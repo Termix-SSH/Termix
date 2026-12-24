@@ -247,6 +247,9 @@ describe("parseJumpList", () => {
 });
 
 describe("parseSshConfig on a large or odd file", () => {
+  const byName = (content: string, name: string) =>
+    parseSshConfig(content).hosts.find((host) => host.name === name);
+
   it("answers at once whatever the patterns are", () => {
     const names = Array.from({ length: 20_000 }, (_, i) => `h${i}`);
     const config = lines(
