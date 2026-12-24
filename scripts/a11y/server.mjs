@@ -45,7 +45,7 @@ async function startTarget() {
 }
 
 /** Much faster to load than the dev server, and it takes seconds to make. */
-async function buildUi(outDir) {
+export async function buildUi(outDir) {
   process.env.NODE_ENV = "development";
   const config = {
     root,

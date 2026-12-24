@@ -18,13 +18,15 @@
         "src/**/*.test.{ts,tsx}",
         "electron/lock-page/*.js",
         "src/backend/server-backup/swap-cli.ts",
-        "src/backend/tests/features/serial/real-port-child.ts"
+        "src/backend/tests/features/serial/real-port-child.ts",
+        "e2e/lib/server.mjs",
+        "e2e/specs/*.spec.ts"
       ],
       "project": [
         "src/**/*.{ts,tsx}",
         "electron/**/*.{cjs,js}",
         "scripts/**/*.{cjs,mjs,ts}",
-        "e2e/**/*.ts"
+        "e2e/**/*.{mjs,ts}"
       ],
       "vitest": {
         "config": ["vitest.config.ts", "e2e/api/vitest.config.ts"]

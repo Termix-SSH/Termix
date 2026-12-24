@@ -11,6 +11,9 @@
       "path": "./tsconfig.electron.json"
     },
     {
+      "path": "./e2e/tsconfig.json"
+    },
+    {
       "path": "./packages/plugin-kit/tsconfig.json"
     },
     {
