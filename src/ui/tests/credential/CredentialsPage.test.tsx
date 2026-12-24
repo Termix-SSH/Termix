@@ -45,7 +45,8 @@ vi.mock("@/api/credentials-api", () => ({
   getCredentialHealth: vi.fn(async () => m.health),
   testCredentialOnHost: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
@@ -66,7 +67,8 @@ vi.mock("@/credential/change/LoginChangePage", () => ({
     <div>{`change page ${props.credentialId ?? props.changeId}`}</div>
   ),
 }));
-vi.mock("@/hosts/editor/HostEditPage", () => ({
+vi.mock("@/hosts/editor/use-unsaved-guard", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUnsavedGuard: () => ({ setDirty: vi.fn(), ask: async () => true }),
 }));
 vi.mock("@/credential/CredentialForm", () => ({

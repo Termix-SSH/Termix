@@ -28,14 +28,14 @@ import {
   useLiveBackground,
   useReopenBackground,
 } from "./use-connections";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { copyToClipboard } from "@/lib/clipboard";
 import { ComponentSlot } from "../ActionSlot";
 import { useLayout } from "../layout/use-layout";
 import { useSyncTone } from "@/features/sync/sync/use-sync-status";
 import { JobsButton } from "@/jobs/JobsButton";
 import { frontTab } from "./open-page";
-import { setToolStatusOutlet } from "./ToolStatus";
+import { setToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 import { subscribeTunnelStatuses } from "@/features/tunnels/api";
 import { getVersionInfo, releaseUrlFrom } from "@/api/system-status-api";
 import { withPluginContext } from "@/plugin-host/scope";

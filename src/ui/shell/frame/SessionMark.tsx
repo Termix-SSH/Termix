@@ -3,7 +3,7 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { useToolStatusOutlet } from "@/shell/frame/ToolStatus";
+import { useToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 
 /**
  * A short state of a live session. It sits in the bottom bar, or over the

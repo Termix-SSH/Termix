@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useState, useCallback } from "react";
 import type { LogEntry } from "@/types/connection-log.ts";
 
 interface ConnectionLogContextType {
@@ -12,7 +12,7 @@ interface ConnectionLogContextType {
   setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const ConnectionLogContext = createContext<
+export const ConnectionLogContext = createContext<
   ConnectionLogContextType | undefined
 >(undefined);
 
@@ -77,20 +77,4 @@ export function ConnectionLogProvider({
       {children}
     </ConnectionLogContext.Provider>
   );
-}
-
-export function useConnectionLog() {
-  const context = useContext(ConnectionLogContext);
-  if (!context) {
-    throw new Error(
-      "useConnectionLog must be used within ConnectionLogProvider",
-    );
-  }
-  return context;
-}
-
-// Loading and error screens render outside any provider, so they get undefined
-// instead of a crash.
-export function useOptionalConnectionLog() {
-  return useContext(ConnectionLogContext);
 }

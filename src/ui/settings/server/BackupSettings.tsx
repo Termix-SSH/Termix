@@ -12,7 +12,7 @@ import {
   startServerBackup,
   type ServerBackupState,
 } from "@/api/server-backup-api";
-import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestStepUp } from "@/auth/step-up";
 import { Button } from "@/components/button";
 import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";

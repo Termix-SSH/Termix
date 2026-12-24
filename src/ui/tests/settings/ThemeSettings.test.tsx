@@ -68,11 +68,11 @@ vi.mock("@/look/use-look-theme", () => ({
   chooseAccent: m.chooseAccent,
   chooseUiFont: m.chooseUiFont,
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: m.current, accent: m.accent }),
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
-  useConfirm: () => m.confirm,
   InlineView: (p: {
     open: boolean;
     title: string;
@@ -85,6 +85,10 @@ vi.mock("@/components/surface/surface-scope", () => ({
         {p.footer}
       </section>
     ) : null,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => m.confirm,
 }));
 vi.mock("@/components/select", () => ({
   Select: (p: {
@@ -167,9 +171,9 @@ vi.mock("@/components/list", () => ({
 import {
   ServerThemeSettings,
   ThemeSettings,
-  copyTheme,
-  serverThemeId,
 } from "@/settings/you/ThemeSettings";
+import { copyTheme } from "@/settings/you/theme-copy";
+import { serverThemeId } from "@/settings/you/theme-copy";
 
 const OWN: ThemeFile = {
   format: 1,

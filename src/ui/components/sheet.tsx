@@ -5,7 +5,7 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
-import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;

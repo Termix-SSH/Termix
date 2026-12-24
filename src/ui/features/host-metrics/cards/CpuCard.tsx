@@ -1,6 +1,7 @@
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { CpuPerformance } from "./PerformanceDetails";
-import { useCardSettings, chartHeight } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
@@ -9,7 +10,7 @@ import { CpuIcon } from "@/components/icons";
 import { loadColor } from "../process-view";
 import { LiveUsage } from "./LiveUsage";
 import { useTranslation } from "@/app-api";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 
 import { kit } from "@/components/kit-looks";
 import { ChartMenu } from "../compare/ChartMenu";

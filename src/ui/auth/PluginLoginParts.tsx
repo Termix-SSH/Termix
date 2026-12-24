@@ -305,12 +305,6 @@ export function PluginLoginMethodView({
   );
 }
 
-/** Whether the shell can draw this second factor by itself. */
-export function canDrawSecondFactor(factor: SecondFactorRef): boolean {
-  if (!factor.prompt) return false;
-  return factor.prompt.kind !== "webauthn" || webAuthnSupported();
-}
-
 /** The second factor step, drawn from the factor's prompt. */
 export function PluginSecondFactorView({
   factor,

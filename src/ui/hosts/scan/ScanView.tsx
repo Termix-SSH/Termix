@@ -30,19 +30,10 @@ import { desktopBridge } from "@/lib/desktop-bridge";
 import { getErrorMessage } from "@/lib/error-message";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import type { ScanInfo, ScanRow, ScanRun } from "@/types/host-scan";
+import { canAdd, parsePorts } from "@/hosts/scan/scan-input";
 
 const POLL_MS = 1000;
 const DEFAULT_PORTS = "22, 3389, 5900";
-
-export const parsePorts = (text: string) =>
-  text
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .map(Number);
-
-/** A machine can be added when it speaks something Termix connects with. */
-export const canAdd = (row: ScanRow) =>
-  !row.saved && row.ports.some((port) => port.protocol);
 
 const protocols = (row: ScanRow) =>
   row.ports

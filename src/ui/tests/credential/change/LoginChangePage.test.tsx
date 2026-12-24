@@ -45,8 +45,12 @@ vi.mock("@/api/client", () => ({
     }
   },
 }));
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: m.stepUp }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: m.stepUp,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));

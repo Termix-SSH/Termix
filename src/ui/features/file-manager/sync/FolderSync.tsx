@@ -3,7 +3,8 @@ import { toast } from "sonner";
 import { useSettings, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { ArrowSwitchIcon } from "@/components/icons";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.ts";
 import {
   badIgnoreLine,
   ignoreLines,

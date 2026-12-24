@@ -12,9 +12,9 @@ import {
 import {
   type DragState,
   type FileManagerGridProps,
-  LIST_COLUMNS,
   LIST_COLUMNS_STORAGE_KEY,
 } from "./file-grid-parts";
+import { LIST_COLUMNS } from "@/features/file-manager/file-icons.tsx";
 import { useResizableColumns } from "./hooks/useResizableColumns.ts";
 export function useGridLayout(props: FileManagerGridProps) {
   const {

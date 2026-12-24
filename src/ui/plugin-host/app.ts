@@ -100,7 +100,7 @@ import { pluginKey } from "@/lib/plugin-i18n";
 import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
-import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestStepUp } from "@/auth/step-up";
 import {
   closeSerial,
   parseSerialOptions,

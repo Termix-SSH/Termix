@@ -20,7 +20,7 @@ vi.mock("@/plugin-host/component-registry", () => ({
 
 import { SerialTab } from "@/features/serial/SerialTab";
 import { readRemembered } from "@/features/serial/settings";
-import { setToolStatusOutlet } from "@/shell/frame/ToolStatus";
+import { setToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 
 const port = { write: vi.fn(), sendBreak: vi.fn(), close: vi.fn() };
 let device: SerialDeviceEvents;

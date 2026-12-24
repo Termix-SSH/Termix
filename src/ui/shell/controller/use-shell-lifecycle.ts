@@ -5,7 +5,7 @@ import type { FontSizeId, ThemeId } from "@/types/ui-types";
 import { resetPermissionsCache } from "@/hooks/use-permissions";
 import { applyAccentColor, applyFontSize } from "@/lib/theme";
 import { setUiFont } from "@/theme/ui-font";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import {
   getUserInfo,
   getUserPreferences,

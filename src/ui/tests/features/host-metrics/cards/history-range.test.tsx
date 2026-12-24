@@ -9,8 +9,8 @@ import {
 import {
   HistoryRangeProvider,
   HistoryRangeTabs,
-  useHistoryRange,
 } from "@/features/host-metrics/cards/history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range";
 
 const getMetricsHistory = vi.hoisted(() => vi.fn());
 vi.mock("@/features/host-metrics/host-metrics-api", () => ({

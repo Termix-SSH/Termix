@@ -6,23 +6,9 @@ import { PasswordInput } from "@/components/password-input";
 import { FormRow } from "@/components/form-row";
 import { useTranslation } from "@/app-api";
 
-/** What the engine sends when RustDesk wants a password or a code. */
-const LOGIN_ERRORS: Record<string, RustdeskPrompt> = {
-  "rustdesk-password-required": { kind: "password", wrong: false },
-  "rustdesk-password-wrong": { kind: "password", wrong: true },
-  "rustdesk-2fa-required": { kind: "code", wrong: false },
-  "rustdesk-2fa-wrong": { kind: "code", wrong: true },
-};
-
 export interface RustdeskPrompt {
   kind: "password" | "code";
   wrong: boolean;
-}
-
-/** The prompt a session error asks for, if it asks for one. */
-export function rustdeskPromptFor(error: string): RustdeskPrompt | null {
-  const code = error.trim();
-  return Object.hasOwn(LOGIN_ERRORS, code) ? LOGIN_ERRORS[code] : null;
 }
 
 /** Asks for the RustDesk password or 2FA code, for this session only. */

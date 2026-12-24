@@ -65,6 +65,9 @@ vi.mock("@/components/theme-provider", () => ({
 }));
 vi.mock("@/contexts/BrandingContext", () => ({
   BrandingProvider: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/contexts/branding", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useBranding: () => ({ appName: "Termix" }),
 }));
 vi.mock("@/contexts/UiPreferencesContext", () => ({

@@ -10,7 +10,7 @@ import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import {

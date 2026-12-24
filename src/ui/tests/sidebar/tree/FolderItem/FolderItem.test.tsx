@@ -1,12 +1,10 @@
 import { fireEvent, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { type HostFolder } from "@/types/ui-types";
-import {
-  FolderItem,
-  folderHostCount,
-} from "@/sidebar/tree/FolderItem/FolderItem";
+import { FolderItem } from "@/sidebar/tree/FolderItem/FolderItem";
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useServerStatus: () => ({ getStatus: () => "online" }),
 }));

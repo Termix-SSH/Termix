@@ -23,7 +23,8 @@ vi.mock("@/hosts/editor/use-folder-options", () => ({
   useFolderOptions: () => ({ folderPaths: [], folderMeta: new Map() }),
 }));
 
-const { ScanView, canAdd, parsePorts } = await import("@/hosts/scan/ScanView");
+const { ScanView } = await import("@/hosts/scan/ScanView");
+const { canAdd, parsePorts } = await import("@/hosts/scan/scan-input");
 
 const row = (over: Partial<ScanRow> = {}): ScanRow => ({
   address: "10.0.0.5",

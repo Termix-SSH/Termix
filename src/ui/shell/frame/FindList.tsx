@@ -8,39 +8,8 @@ import {
   DropdownMenuItem,
 } from "@/components/dropdown-menu";
 import { NavRow } from "@/components/frame-kit";
-import { useEffect, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
-import { flattenSections, type FindItem, type FindSection } from "./find";
-
-/** Arrow keys and Enter for a search box over a find list. */
-export function useFindKeys(
-  sections: FindSection[],
-  onDone?: () => void,
-  resetOn?: unknown,
-) {
-  const items = flattenSections(sections);
-  const [index, setIndex] = useState(0);
-  useEffect(() => setIndex(0), [resetOn]);
-  const run = (item: FindItem | undefined) => {
-    if (!item || item.disabled) return;
-    item.run();
-    onDone?.();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (!items.length) return;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setIndex((at) => (at + 1) % items.length);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setIndex((at) => (at - 1 + items.length) % items.length);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      run(items[Math.min(index, items.length - 1)]);
-    }
-  };
-  return { index, setIndex, onKeyDown, run, items };
-}
+import { type FindItem, type FindSection } from "./find";
 
 /** The results of "Find anything", one heading per section. */
 export function FindList({

@@ -25,12 +25,9 @@ import type { RowAction } from "@/components/row-actions";
 import type { SnippetHostContext } from "../../../types/snippets/variables.js";
 import { readSnippetSettings } from "./settings";
 import { SnippetEditor } from "./SnippetEditor";
-import {
-  TargetTerminals,
-  toRunTargets,
-  useOpenTerminals,
-  type OpenTerminal,
-} from "./TargetTerminals";
+import { TargetTerminals, type OpenTerminal } from "./TargetTerminals";
+import { toRunTargets } from "@/features/snippets/open-terminals.js";
+import { useOpenTerminals } from "@/features/snippets/open-terminals.js";
 import type { Snippet } from "./types";
 import { SnippetList } from "./SnippetList";
 import { useSnippetLibrary } from "./use-snippet-library";

@@ -65,7 +65,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => translation,
   useTabs: () => tabsApi,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
@@ -81,11 +81,11 @@ vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
   resolveHostTabType: (host: Host) =>
     host.name === "no-tab" ? null : "terminal",
 }));
-vi.mock("@/settings/HostPluginSections", async (importOriginal) => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginHostSections: () => plugins.list,
 }));
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAreaPreferences: () => prefs,
 }));
@@ -161,8 +161,14 @@ vi.mock("@/sidebar/tree/FolderItem/FolderItem", () => ({
     rows.set(`folder:${props.folder.path ?? props.folder.name}`, props);
     return <div data-row="folder">{props.folder.name}</div>;
   },
-  folderHostCount: () => 2,
 }));
+vi.mock(
+  "@/sidebar/tree/FolderItem/folder-host-count",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    folderHostCount: () => 2,
+  }),
+);
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: (props: Props) => {
     rows.set(`host:${props.host.id}`, props);

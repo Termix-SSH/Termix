@@ -1,5 +1,5 @@
 import { isLoginProtocol } from "../lib/file-protocol";
-import { asksForFactor } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { createFrontendLogger } from "@/lib/frontend-logger";
 import axios from "axios";

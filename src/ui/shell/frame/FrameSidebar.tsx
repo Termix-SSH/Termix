@@ -28,14 +28,17 @@ import type { LayoutSettings } from "../layout/layout-settings";
 import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
 import { PageMenu } from "./PageMenu";
-import { clampPinnedHeight, PinnedPages } from "./PinnedPages";
-import { FindList, useFindKeys } from "./FindList";
+import { PinnedPages } from "./PinnedPages";
+import { clampPinnedHeight } from "@/shell/frame/pinned-pages-math";
+import { FindList } from "./FindList";
+import { useFindKeys } from "@/shell/frame/use-find-keys";
 import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
 import { hasTabCloseGuard } from "../tab-close-guards";
 import { frontTab } from "./open-page";
 import { Footer } from "./SidebarFooter";
-import { OpenSessions, useOpenSessions } from "./OpenSessions";
+import { OpenSessions } from "./OpenSessions";
+import { useOpenSessions } from "@/shell/frame/use-open-sessions";
 import { SIDEBAR_ID } from "./SkipLinks";
 
 export function FrameSidebar({

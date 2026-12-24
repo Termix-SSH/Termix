@@ -12,10 +12,8 @@ import { useHostLinks } from "./use-host-links";
 import { useAppViewLink } from "./use-app-view-link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
-import {
-  useConfirm,
-  type ConfirmOptions,
-} from "@/components/surface/surface-scope";
+import { type ConfirmOptions } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { Host, TabType } from "@/types/ui-types";
 import { openPageWith, closePageWith } from "@/shell/frame/open-page";
 import { MANAGE_REQUEST_EVENT, requestManage } from "@/manage/manage-requests";

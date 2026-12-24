@@ -6,7 +6,7 @@ import { AddButton } from "@/components/button";
 import { KeyIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { Facts } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   apiKeyAddresses,
   deleteApiKey,

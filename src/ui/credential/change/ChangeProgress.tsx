@@ -15,7 +15,7 @@ import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status";
 import { SubPage } from "@/components/sub-page";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppJobs } from "@/jobs";

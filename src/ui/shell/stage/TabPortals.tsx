@@ -1,4 +1,4 @@
-import { StatusTabContext } from "../frame/ToolStatus";
+import { StatusTabContext } from "@/shell/frame/tool-status-outlet";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { SurfaceScope } from "@/components/surface/surface-scope";

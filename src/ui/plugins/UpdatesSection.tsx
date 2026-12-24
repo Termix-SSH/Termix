@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { List, ListRow } from "@/components/list";
 import { EmptyState } from "@/components/empty-state";
 import { FakeSwitch, SectionCard } from "@/components/section-card";
-import { PANEL } from "@/components/panel-layout";
+import { PANEL } from "@/components/panel-sizes";
 import { PluginIconBox } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";
 import { type PluginsManager } from "./use-plugins-manager";

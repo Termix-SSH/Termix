@@ -1,5 +1,5 @@
 import { useEndSide } from "@/i18n/direction";
-/* eslint-disable react-refresh/only-export-components */
+
 import { folderColor } from "@/theme/tag-colors";
 import { rem } from "@/lib/rem";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
@@ -9,7 +9,7 @@ import {
   type HostTrayTrigger,
 } from "@/types/host-sidebar-preferences";
 import { FolderIconEl } from "@/components/folder-style";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import {
   Tooltip,
   TooltipContent,
@@ -35,17 +35,13 @@ import {
 } from "@/hosts/editor/host-permissions";
 import { lazyPart } from "@/lib/lazy-part";
 import { kit } from "@/components/kit-looks";
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
 const FolderAuthOverrideModal = lazyPart(() =>
   import("@/sidebar/FolderAuthOverrideModal").then(
     (m) => m.FolderAuthOverrideModal,
   ),
 );
-
-// Counts sub-hosts too, so it matches the online count.
-export function folderHostCount(folder: HostFolder): number {
-  return collectAllHosts(folder.children).length;
-}
 
 export function FolderItem({
   folder,

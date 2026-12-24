@@ -22,7 +22,8 @@ import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
-import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
+import { DeviceLoginField } from "./DeviceLoginField";
+import { useDeviceLogin } from "@/sidebar/use-device-login";
 
 import { kit } from "@/components/kit-looks";
 export function HostAuthOverrideModal({

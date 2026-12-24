@@ -9,14 +9,9 @@ import { Card } from "@/components/card";
 import type { DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import type React from "react";
+import { CardIconContext } from "@/components/card-icon-context";
 
 const InCardContext = createContext(false);
-
-/**
- * The icon a titled section card shows when it names none, so every card on
- * a page has one. Settings pages and host editor groups set their own.
- */
-export const CardIconContext = createContext<React.ReactNode>(null);
 
 /**
  * The one form section: a rounded box in the frame color with a header

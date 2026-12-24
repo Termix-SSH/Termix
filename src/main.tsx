@@ -1,13 +1,9 @@
-/* eslint-disable react-refresh/only-export-components */
 import "@/diagnostics/install-page";
 import "@/lib/install-strict-csp";
 import { addError } from "@/diagnostics/store";
 import { prepareClientCacheVersion } from "@/lib/client-cache-version";
-import {
-  TitleBar,
-  TITLE_BAR_OFFSET,
-  useTitleBarOverlayColors,
-} from "@/shell/TitleBar";
+import { TitleBar, TITLE_BAR_OFFSET } from "@/shell/TitleBar";
+import { useTitleBarOverlayColors } from "@/shell/title-bar-colors";
 import {
   StrictMode,
   Suspense,

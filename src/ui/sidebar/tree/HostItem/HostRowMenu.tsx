@@ -27,7 +27,7 @@ import {
   type useHostContextMenuItems,
 } from "@/sidebar/host-contributions";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
-import { pluginIcon } from "@/shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 import { HostColorMenu } from "@/shell/frame/HostColorMenu";
 import {
   CopyIcon,

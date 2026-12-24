@@ -29,10 +29,8 @@ import {
   useTabs,
   logActivity,
 } from "@/app-api";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.ts";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import {
@@ -68,13 +66,14 @@ import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { Pane } from "@/components/pane";
 import { Button } from "@/components/button";
 import { ShieldIcon } from "@/components/icons";
-import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up.ts";
 import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
 import {
   RustdeskLoginPrompt,
-  rustdeskPromptFor,
   type RustdeskPrompt,
 } from "./RustdeskLoginPrompt.tsx";
+import { rustdeskPromptFor } from "@/features/remote-desktop/rustdesk-prompt.ts";
 import { GatewayPrompt } from "./GatewayPrompt.tsx";
 import {
   acceptQuestion,

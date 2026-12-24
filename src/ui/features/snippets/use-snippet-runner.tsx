@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import {
   invokeAction,
   usePluginApi,

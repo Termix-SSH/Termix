@@ -46,8 +46,8 @@ const status = vi.hoisted(() => ({
   offline: new Set<number>(),
   read: vi.fn(),
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
-  // Rows read one host each; the page never reads the whole map.
+vi.mock("@/lib/server-status", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useHostStatus: (id: number) => {
     status.read(id);
     return status.offline.has(id) ? "offline" : "online";
@@ -66,7 +66,8 @@ vi.mock("@/trash/delete", () => ({ deleteHosts: m.remove }));
 vi.mock("@/trash/TrashPage", () => ({
   TrashPage: ({ area }: { area: string }) => <div>trash of {area}</div>,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
 vi.mock("@/features/session-sharing/SharedWithYou", () => ({

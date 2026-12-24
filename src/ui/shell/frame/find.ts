@@ -31,7 +31,7 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { lockApp, useAppLock } from "@/lib/app-lock";
-import { pluginIcon } from "@/shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";

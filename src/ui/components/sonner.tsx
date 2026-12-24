@@ -1,4 +1,4 @@
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { Toaster as Sonner } from "sonner";
 import { cn } from "@/lib/utils";
 import { useDirection } from "@/i18n/direction";

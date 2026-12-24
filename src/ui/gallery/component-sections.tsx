@@ -78,7 +78,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { NavRow } from "@/components/frame-kit";
 import { WindowTabsSample } from "./tab-samples";
 import { menuContentClass } from "@/components/menu-styles";

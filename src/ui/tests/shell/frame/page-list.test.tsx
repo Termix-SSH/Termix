@@ -14,7 +14,8 @@ const m = vi.hoisted(() => ({
   prefs: {} as Record<string, unknown>,
 }));
 
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ accent: "#e5484d" }),
 }));
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -83,11 +84,9 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 }));
 
 import { PageMenu } from "@/shell/frame/PageMenu";
-import {
-  clampPinnedHeight,
-  movePin,
-  PinnedPages,
-} from "@/shell/frame/PinnedPages";
+import { PinnedPages } from "@/shell/frame/PinnedPages";
+import { movePin } from "@/shell/frame/pinned-pages-math";
+import { clampPinnedHeight } from "@/shell/frame/pinned-pages-math";
 import { usePagePins, usePages } from "@/shell/frame/pages";
 import { DEFAULT_PAGE_PINS, moveOldPins } from "@/shell/layout/layout-settings";
 import {

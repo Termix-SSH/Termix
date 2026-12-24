@@ -20,14 +20,7 @@ import { parsePastedAddress } from "../parse-address";
 import type { HostFormState } from "../use-host-form";
 import { Field, NumberInput } from "../fields";
 import { useFolderOptions } from "../use-folder-options";
-
-/** The joined buttons; other types sit in a menu. All can use jump hosts. */
-export const MAIN_TYPES = [
-  "enableSsh",
-  "enableRdp",
-  "enableVnc",
-  "enableTelnet",
-];
+import { MAIN_TYPES } from "@/hosts/editor/sections/main-types";
 
 /** The connection types a host has. More than one can be on. */
 export function TypeToggles({ state }: { state: HostFormState }) {

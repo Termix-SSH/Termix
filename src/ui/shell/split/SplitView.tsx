@@ -10,10 +10,10 @@ import { listPanes, moveDivider, shownPanes } from "./split-tree";
 import {
   PaneHeader,
   PaneIndex,
-  tabLabel,
   type PaneContext,
   type SplitViewActions,
 } from "./PaneHeader";
+import { tabLabel } from "@/shell/split/tab-label";
 
 import { kit } from "@/components/kit-looks";
 

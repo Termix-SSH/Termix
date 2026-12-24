@@ -2,7 +2,6 @@
 import { getTabType } from "./tab-registry";
 import React, {
   createContext,
-  useContext,
   useState,
   useEffect,
   useRef,
@@ -16,7 +15,7 @@ import { clearTermixSessionStorage } from "@/lib/session-storage";
 
 type Tab = TabContextTab;
 
-interface TabContextType {
+export interface TabContextType {
   tabs: Tab[];
   currentTab: number | null;
   allSplitScreenTab: number[];
@@ -39,33 +38,7 @@ interface TabContextType {
   updateTab: (tabId: number, updates: Partial<Omit<Tab, "id">>) => void;
 }
 
-const TabContext = createContext<TabContextType | undefined>(undefined);
-
-export function useTabs() {
-  const context = useContext(TabContext);
-  if (context === undefined) {
-    throw new Error("useTabs must be used within a TabProvider");
-  }
-  return context;
-}
-
-const NOOP_TABS: TabContextType = {
-  tabs: [],
-  currentTab: null,
-  allSplitScreenTab: [],
-  addTab: () => -1,
-  removeTab: () => {},
-  setCurrentTab: () => {},
-  setSplitScreenTab: () => {},
-  getTab: () => undefined,
-  reorderTabs: () => {},
-  updateHostConfig: () => {},
-  updateTab: () => {},
-};
-
-export function useTabsSafe(): TabContextType {
-  return useContext(TabContext) ?? NOOP_TABS;
-}
+export const TabContext = createContext<TabContextType | undefined>(undefined);
 
 interface TabProviderProps {
   children: ReactNode;

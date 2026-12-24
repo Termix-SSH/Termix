@@ -9,8 +9,10 @@ import {
 } from "@/api/rbac-api";
 import { SectionCard } from "@/components/section-card";
 import { ListCard } from "@/components/list";
-import { ShareRecipients, toggleTarget } from "./ShareRecipients";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { ShareRecipients } from "./ShareRecipients";
+import { toggleTarget } from "@/hosts/toggle-target";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button, IconButton } from "@/components/button";
 import { Input } from "@/components/input";
 import {

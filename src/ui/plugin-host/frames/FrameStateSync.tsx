@@ -5,11 +5,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import i18n from "@/i18n/i18n";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useTabTypes } from "@/shell/tab-registry";

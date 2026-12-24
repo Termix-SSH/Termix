@@ -19,8 +19,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => api,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
 

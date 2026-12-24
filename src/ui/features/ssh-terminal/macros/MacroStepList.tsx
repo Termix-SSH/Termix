@@ -1,4 +1,3 @@
-import { id } from "./macro-id";
 import { useTranslation } from "@/app-api";
 import {
   ArrowDownRightIcon,
@@ -21,6 +20,7 @@ import {
 import { type MacroStep } from "./terminal-macros";
 
 import { kit } from "@/components/kit-looks";
+import { createStep } from "@/features/ssh-terminal/macros/create-step";
 const STEP_TYPES = ["send", "wait", "delay", "if", "repeat"] as const;
 
 const STEP_ICONS = {
@@ -30,36 +30,6 @@ const STEP_ICONS = {
   if: GitBranchIcon,
   repeat: SyncIcon,
 } as const;
-
-export function createStep(type: MacroStep["type"]): MacroStep {
-  const stepId = id();
-  switch (type) {
-    case "send":
-      return { id: stepId, type, text: "", pressEnter: true };
-    case "delay":
-      return { id: stepId, type, milliseconds: 1000 };
-    case "wait":
-      return {
-        id: stepId,
-        type,
-        pattern: "",
-        isRegex: false,
-        timeoutMs: 10_000,
-        onTimeout: "stop",
-      };
-    case "if":
-      return {
-        id: stepId,
-        type,
-        pattern: "",
-        isRegex: false,
-        then: [],
-        else: [],
-      };
-    case "repeat":
-      return { id: stepId, type, count: 2, steps: [] };
-  }
-}
 
 function isValidRegex(pattern: string): boolean {
   try {

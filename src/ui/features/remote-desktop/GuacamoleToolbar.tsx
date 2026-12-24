@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { ActionRow } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.ts";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   copyImageToClipboard,

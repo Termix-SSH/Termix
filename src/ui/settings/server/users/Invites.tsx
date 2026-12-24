@@ -7,7 +7,7 @@ import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { Switch } from "@/components/switch";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { copyToClipboard } from "@/lib/clipboard";
 import { roleLabel } from "@/lib/role-label";
 import type { Role } from "@/main-axios";

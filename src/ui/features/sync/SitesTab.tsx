@@ -9,7 +9,8 @@ import { AddButton } from "@/components/button";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { SecretField, TextField } from "@/components/form-fields";
 import { anyErrorMessage } from "@/lib/error-message";
 

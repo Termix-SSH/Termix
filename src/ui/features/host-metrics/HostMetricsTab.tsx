@@ -1,15 +1,13 @@
-import { CardSettingsContext } from "./card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import { Button } from "@/components/button";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { ActionRow } from "@/components/pane";
 import { SyncIcon } from "@/components/icons";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
-import { useTabsSafe } from "@/shell/TabContext";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { useTabsSafe } from "@/shell/tabs-context.js";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.js";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { connectionTarget } from "@/components/connection/connection-status";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";

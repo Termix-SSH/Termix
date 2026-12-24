@@ -54,7 +54,8 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark" }),
 }));
 vi.mock("@/shell/ActionSlot", () => ({

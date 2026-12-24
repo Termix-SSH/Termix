@@ -40,8 +40,8 @@ vi.mock("@/app-api", () => ({
     },
   }),
 }));
-vi.mock("@/components/surface/surface-scope", async (original) => ({
-  ...(await original<object>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => mocks.confirm,
 }));
 vi.mock("@/components/select", async (original) => ({

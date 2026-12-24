@@ -1,6 +1,6 @@
 import { readLocal, saveLocal } from "@/lib/local-storage";
 import { useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.ts";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {

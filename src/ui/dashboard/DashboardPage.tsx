@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { ActionRow, Pane } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { type TabType, type Host } from "@/types/ui-types";
 import { resetRecentActivity } from "@/main-axios";
@@ -22,7 +22,7 @@ import {
   getRegisteredDashboardCard,
   useRegisteredDashboardCards,
 } from "@/dashboard/dashboard-cards-registry";
-import { useServerStatusMeta } from "@/lib/ServerStatusContext";
+import { useServerStatusMeta } from "@/lib/server-status";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/card";
 import {
@@ -75,14 +75,7 @@ import {
   useDashboardPrefs,
 } from "./dashboard-data";
 import { useHelpLinks } from "./help-links";
-
-/** Cards core draws itself, in the order the Add card list shows them. */
-export const CORE_CARDS = [
-  "fleet",
-  "hosts",
-  "recent_activity",
-  "quick_actions",
-];
+import { CORE_CARDS } from "@/dashboard/core-card-ids";
 
 const CARD_SIZE: Record<string, { w: number; h: number }> = {
   fleet: { w: 12, h: FLEET_HEIGHT },

@@ -13,7 +13,7 @@ import { SectionHeading } from "@/components/form-row";
 import { DownloadIcon, TrashIcon } from "@/components/icons";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { AdvancedBlock } from "@/components/section-card";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { isJobEnded, useAppJobs } from "@/jobs";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import { MoveDatabase } from "./MoveDatabase";

@@ -12,17 +12,18 @@ import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TabStrip } from "@/components/tab-strip";
 import {
-  PANEL,
   PanelShell,
-  GRID_SIZES,
   type GridSize,
   type PanelViewMode,
 } from "@/components/panel-layout";
+import { GRID_SIZES } from "@/components/panel-sizes";
+import { PANEL } from "@/components/panel-sizes";
 import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
 import { RegistriesSection } from "./RegistriesSection";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useCommunityWelcome } from "./use-community-welcome";
-import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
+import { AfterUpdateSection } from "./AfterUpdate";
+import { useAfterUpdate } from "@/plugins/use-after-update";
 import { usePluginUpdateCheck } from "./plugin-memory";
 import { PluginConsentPrompt } from "./PluginConsentPrompt";
 import { PluginDetail } from "./PluginDetail";

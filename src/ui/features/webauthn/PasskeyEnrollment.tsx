@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePluginApi, useTranslation } from "@/app-api";
 import {
   createWebAuthnApi,

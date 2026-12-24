@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/components/checkbox";
@@ -10,9 +9,6 @@ import type { SourceMachineInfo } from "@/types/host-sources";
 
 /** From here on a search is worth its row. */
 const SEARCH_FROM = 12;
-
-export const newMachines = (machines: SourceMachineInfo[]) =>
-  machines.filter((machine) => machine.status === "new" && !machine.optional);
 
 /** Machines that are not a host yet, or were left out before. */
 const pickable = (machine: SourceMachineInfo) =>

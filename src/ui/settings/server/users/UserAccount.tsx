@@ -12,7 +12,7 @@ import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
 import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   adminExportUserData,
   adminResetUserPassword,
@@ -43,7 +43,8 @@ import {
 import { NewApiKeyForm } from "../../you/NewApiKeyForm";
 import { Block, Muted } from "../../parts";
 import { LinkedLogin } from "./LinkedLogin";
-import { saveBlob, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { saveBlob } from "@/settings/server/users/admin-user";
 import { apiErrorMessage } from "@/lib/error-message";
 
 interface Props {

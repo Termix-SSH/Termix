@@ -6,11 +6,8 @@ import {
   ExtrasSection,
   JumpHostsField,
 } from "@/hosts/editor/sections/ExtrasSection";
-import {
-  toolOn,
-  ToolsSection,
-  type ToolSwitch,
-} from "@/hosts/editor/tool-switches";
+import { ToolsSection, type ToolSwitch } from "@/hosts/editor/tool-switches";
+import { toolOn } from "@/hosts/editor/use-tool-switches";
 import { createHostEditorForm } from "@/hosts/editor/host-form-data";
 import type { HostFormState } from "@/hosts/editor/use-host-form";
 import type { Host } from "@/types/ui-types";
@@ -38,7 +35,8 @@ vi.mock("@/sidebar/host-protocols", () => ({
     { settingKey: "enableVnc", titleKey: "VNC" },
   ],
 }));
-vi.mock("@/settings/HostPluginSections", () => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   usePluginHostSections: () => [],
 }));
 vi.mock("@/hosts/editor/fields", async (importOriginal) => ({

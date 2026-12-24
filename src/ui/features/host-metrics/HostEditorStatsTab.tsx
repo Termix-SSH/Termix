@@ -1,9 +1,7 @@
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { AddButton } from "@/components/button";
-import {
-  HostDefaultBadge,
-  useIsDefaultsEditor,
-} from "@/lib/host-defaults-context";
+import { HostDefaultBadge } from "@/lib/host-defaults-context";
+import { useIsDefaultsEditor } from "@/lib/host-defaults.js";
 import { Input } from "@/components/input";
 import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import { useState } from "react";

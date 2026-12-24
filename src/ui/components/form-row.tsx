@@ -4,6 +4,7 @@ import { AlertIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
+import { FormStackContext } from "@/components/form-stack-context";
 
 /** A short line in the error color, under the thing it is about. */
 export function ErrorLine({
@@ -27,9 +28,6 @@ export function ErrorLine({
     </p>
   );
 }
-
-/** Inside a narrow short form, labels sit above their fields. */
-export const FormStackContext = React.createContext(false);
 
 /**
  * One setting in a form: the label in a left column, the

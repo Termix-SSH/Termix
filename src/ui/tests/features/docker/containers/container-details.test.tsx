@@ -27,7 +27,7 @@ import {
 import { ContainerDetailsView } from "@/features/docker/containers/ContainerDetailsView";
 import { ContainerPage } from "@/features/docker/containers/ContainerPage";
 import { CreateContainerPage } from "@/features/docker/create/CreateContainerPage";
-import type { Rollbacks } from "@/features/docker/rollback";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
 import type {
   ContainerDetails,
   DockerContainer,

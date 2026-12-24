@@ -16,10 +16,8 @@ vi.mock("@/features/wake-on-lan/WakeButton", () => ({
 }));
 
 import { ConnectionScreen } from "../../../components/connection/ConnectionScreen";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "../../../ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "../../../ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { SurfaceScope } from "../../../components/surface/surface-scope";
 import { useEffect } from "react";
 import type { LogEntry } from "@/types/connection-log";

@@ -11,7 +11,8 @@ import {
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/locales/en.json";
-import { AfterUpdateSection, useAfterUpdate } from "@/plugins/AfterUpdate";
+import { AfterUpdateSection } from "@/plugins/AfterUpdate";
+import { useAfterUpdate } from "@/plugins/use-after-update";
 import type {
   AfterUpdateView,
   OldPluginEntry,

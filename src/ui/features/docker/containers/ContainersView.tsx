@@ -31,10 +31,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDockerApi } from "../docker-api";
 import type { DockerContainer, DockerStats } from "../types";
-import { UpdateBadge, useUpdates } from "../updates";
-import type { Rollbacks } from "../rollback";
+import { UpdateBadge } from "../updates";
+import { useUpdates } from "@/features/docker/use-updates";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
+import { portList } from "@/features/docker/containers/port-list";
 
 export type ContainerPageTab =
   "logs" | "stats" | "console" | "files" | "details";
@@ -44,16 +46,6 @@ const STATES = ["running", "paused", "exited", "restarting"] as const;
 function percent(value: string | undefined): number | null {
   const parsed = Number.parseFloat(value ?? "");
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-/** Splits "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp" and drops repeats. */
-export function portList(ports: string): string[] {
-  const seen = new Set<string>();
-  for (const part of ports.split(",")) {
-    const text = part.trim().replace(/^(?:0\.0\.0\.0|\[::\]):/, "");
-    if (text) seen.add(text);
-  }
-  return [...seen];
 }
 
 /**

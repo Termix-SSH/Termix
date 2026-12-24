@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
@@ -16,22 +15,6 @@ import { useShellController } from "../controller/ShellControllerProvider";
 import { groupNames, setGroupFolded, useFoldedGroups } from "../tab-groups";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
-import { sessionTabs } from "./tab-places";
-
-/** Open tabs no other row stands for, and grouped ones, with no tab bar. */
-export function useOpenSessions(show: boolean): Tab[] {
-  const { tabs, hosts } = useShellController();
-  return useMemo(() => {
-    if (!show || hosts.loading) return [];
-    const saved = new Set(hosts.list.map((host) => String(host.id)));
-    const alone = new Set(
-      sessionTabs(tabs.list, (id) => saved.has(id), tabs.activeId),
-    );
-    return tabs.list.filter(
-      (tab) => !tab.parentSplitTabId && (tab.group || alone.has(tab)),
-    );
-  }, [show, hosts.loading, hosts.list, tabs.list, tabs.activeId]);
-}
 
 function SessionIcon({ tab }: { tab: Tab }) {
   const color = useHostColor(tab.host?.id);

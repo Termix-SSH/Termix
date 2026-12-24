@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Switch } from "@/components/switch";
 import { RowLabelContext } from "@/components/row-label";
-import { useInCard } from "@/components/card";
+import { useInCard } from "@/components/card-context";
 import { createPortal } from "react-dom";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { Skeleton } from "@/components/skeleton";
@@ -15,6 +15,7 @@ import { isAdminHoldTicket } from "@/api/user-management-api";
 import { anchorOf } from "./places";
 import { DocsLink } from "@/components/docs-link";
 import type { DocsPage } from "@/lib/docs";
+import { PlaceDocsContext } from "@/settings/parts-context";
 
 /**
  * One setting: label at the left, control at the right. The anchor lets
@@ -101,12 +102,6 @@ export function Block({
     </SectionCard>
   );
 }
-
-/** The docs page of the open place, shown as a help icon in its header. */
-export const PlaceDocsContext = React.createContext<{
-  core?: DocsPage;
-  href?: string | null;
-} | null>(null);
 
 /** Keep the place help button in the first visible card header as sections load. */
 export function PlaceBody({ children }: { children: React.ReactNode }) {

@@ -5,7 +5,7 @@ import { CheckCircleIcon } from "@/components/icons";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
 import { ViewTabs } from "@/components/view-tabs";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";

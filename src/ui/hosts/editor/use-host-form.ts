@@ -25,7 +25,7 @@ import { useConflict } from "@/edit-conflict/use-conflict";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import type { SSHHostWithStatus } from "@/main-axios";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { HostDefaultsContextValue } from "@/lib/host-defaults-context";
 import { useEditorDefaultKeys } from "@/sidebar/host-defaults/catalog";
 import {

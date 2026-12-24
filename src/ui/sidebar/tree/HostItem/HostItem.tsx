@@ -40,7 +40,8 @@ import {
   useStatusColorScheme,
   getStatusClasses,
 } from "@/hooks/use-status-color-scheme";
-import { useHostStatus, useServerStatusMeta } from "@/lib/ServerStatusContext";
+import { useServerStatusMeta } from "@/lib/server-status";
+import { useHostStatus } from "@/lib/server-status";
 import {
   Tooltip,
   TooltipContent,
@@ -92,7 +93,7 @@ import {
   authOverrideProtocols as listAuthOverrideProtocols,
 } from "@/hosts/editor/host-permissions";
 import { hostMatchesQuery } from "../visible-rows";
-import { pluginIcon } from "@/shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
 import { HostRowMenu, RowEntryItems } from "./HostRowMenu";
 import { HostResourceBars } from "./HostResourceBars";

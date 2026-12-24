@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -57,7 +56,8 @@ const initialState: ThemeProviderState = {
   setLookPreview: () => null,
 };
 
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
+export const ThemeProviderContext =
+  createContext<ThemeProviderState>(initialState);
 
 function useSystemMode(): ThemeBase {
   const query = () =>
@@ -150,10 +150,3 @@ export function ThemeProvider({
     </ThemeProviderContext.Provider>
   );
 }
-
-export const useTheme = () => {
-  const context = useContext(ThemeProviderContext);
-  if (context === undefined)
-    throw new Error("useTheme must be used within a ThemeProvider");
-  return context;
-};

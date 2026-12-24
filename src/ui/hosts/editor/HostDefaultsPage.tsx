@@ -16,7 +16,7 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { defaultsRows, type DefaultsRow } from "./defaults-rows";
 import { Choice } from "./fields";
 import { HostEditView } from "./HostEditView";
-import { useUnsavedGuard } from "./HostEditPage";
+import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 
 function takeRowKey(): string | null {
   const request = takeManageRequest<"defaults" | "browse">(

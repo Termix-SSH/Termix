@@ -19,11 +19,8 @@ import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { AppLockBlock } from "./AppLockBlock";
 import { WebDeviceRows } from "./WebDeviceRows";
 import { isElectron } from "@/lib/electron";
-import {
-  DeviceSystemAdvanced,
-  DeviceSystemRows,
-  useSystemSettings,
-} from "./DeviceSystemRows";
+import { DeviceSystemAdvanced, DeviceSystemRows } from "./DeviceSystemRows";
+import { useSystemSettings } from "@/settings/you/use-system-settings";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import type { DesktopPageSettings } from "@/types/desktop-bridge";
 

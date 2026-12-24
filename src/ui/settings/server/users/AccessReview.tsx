@@ -16,7 +16,8 @@ import {
 } from "@/api/user-lifecycle-api";
 import { Muted, PlaceLoading, SettingRow } from "../../parts";
 import { shortDate } from "@/lib/format";
-import { Pager, saveBlob } from "./shared";
+import { Pager } from "./shared";
+import { saveBlob } from "@/settings/server/users/admin-user";
 
 const PAGE_SIZE = 50;
 const ANY = "any";

@@ -23,8 +23,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
 vi.mock("@/features/webauthn/webauthn-api", () => ({
   createWebAuthnApi: () => passkeys,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
 

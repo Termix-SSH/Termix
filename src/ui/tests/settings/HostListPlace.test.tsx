@@ -9,7 +9,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 
 const setOverride = vi.fn();
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useUiPreference: (area: string, key: string) =>
     area === "hostEditor" && key === "mode" ? "simple" : undefined,

@@ -10,11 +10,12 @@ import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { adminCreateUser, deleteUser, getUserList } from "@/main-axios";
 import { type UserStatusFilter } from "@/api/user-lifecycle-api";
 import { Muted, SettingRow } from "../../parts";
-import { Pager, toAdminUser, type AdminUser } from "./shared";
+import { Pager, type AdminUser } from "./shared";
+import { toAdminUser } from "@/settings/server/users/admin-user";
 import { apiErrorMessage } from "@/lib/error-message";
 
 const PAGE_SIZE = 25;

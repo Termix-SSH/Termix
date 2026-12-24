@@ -1,17 +1,13 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
-import { desktopBridge } from "@/lib/desktop-bridge";
-import type {
-  DesktopSystemChanges,
-  DesktopSystemFeatures,
-} from "@/types/desktop-bridge";
+
 import { SettingRow } from "../parts";
 import { acceleratorOf } from "./accelerator";
+import type { SystemSettings } from "@/settings/you/use-system-settings";
 
 function ShortcutField({
   keys,
@@ -48,36 +44,6 @@ function ShortcutField({
       )}
     </div>
   );
-}
-
-export interface SystemSettings {
-  features: DesktopSystemFeatures | null;
-  change: (changes: DesktopSystemChanges) => Promise<void>;
-}
-
-/** What the desktop app's system features do on this computer. */
-export function useSystemSettings(): SystemSettings {
-  const { t } = useTranslation();
-  const [features, setFeatures] = React.useState<DesktopSystemFeatures | null>(
-    null,
-  );
-
-  React.useEffect(() => {
-    desktopBridge()
-      ?.system?.get()
-      .then(setFeatures)
-      .catch(() => setFeatures(null));
-  }, []);
-
-  const change = async (changes: DesktopSystemChanges) => {
-    try {
-      const next = await desktopBridge()?.system?.set(changes);
-      if (next) setFeatures(next);
-    } catch {
-      toast.error(t("settings.saveFailed"));
-    }
-  };
-  return { features, change };
 }
 
 /** Notifications and start at login. */

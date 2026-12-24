@@ -2,7 +2,7 @@ import { runVisibleInterval } from "@/lib/visible-interval";
 import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
 import { appendTile } from "@/components/card-grid/layout";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { getSSHHosts, releaseUrlFrom, getUserInfo } from "@/main-axios";
 import {
   getUptime,
@@ -12,7 +12,7 @@ import {
 import { getVersionInfo, getDatabaseHealth } from "@/api/system-status-api";
 import { getCredentials } from "@/api/credentials-api";
 import { isElectron } from "@/lib/electron";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { withLiveHostStatus } from "@/sidebar/live-host-status";
 import { type Host } from "@/types/ui-types";

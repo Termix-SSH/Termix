@@ -22,11 +22,11 @@ import { TabStrip } from "@/components/tab-strip";
 import { FakeSwitch, SectionCard } from "@/components/section-card";
 import {
   BackButton,
-  PANEL,
   PanelShell,
   RefreshButton,
   ToolbarSelect,
 } from "@/components/panel-layout";
+import { PANEL } from "@/components/panel-sizes";
 import { copyToClipboard } from "@/lib/clipboard";
 import { docsUrl } from "@/lib/docs";
 import {

@@ -24,13 +24,10 @@ import { snippetsWidget } from "./snippets-widget";
 import { SnippetOverlay } from "./SnippetOverlay";
 import { resetPrompts } from "./prompt-store";
 import { fetchSnippet, loadSecrets, runInSession } from "./run-flows";
-import {
-  RUN_SNIPPET_ACTION,
-  RunSnippetEditor,
-  RunSnippetSummary,
-  runSnippetBinding,
-  validateRunSnippet,
-} from "./keybinding";
+import { RunSnippetEditor, RunSnippetSummary } from "./keybinding";
+import { RUN_SNIPPET_ACTION } from "@/features/snippets/run-snippet-binding";
+import { runSnippetBinding } from "@/features/snippets/run-snippet-binding.js";
+import { validateRunSnippet } from "@/features/snippets/run-snippet-binding.js";
 
 // Screens load when first drawn.
 const SelectedHostSnippets = lazyPart(() =>

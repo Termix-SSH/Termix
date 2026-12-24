@@ -52,6 +52,25 @@ export default tseslint.config([
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
+    // Registration files: their components are handed to the plugin host and
+    // never imported, so hot reload has no export boundary to keep anyway.
+    files: [
+      "src/main.tsx",
+      "src/ui/features/*/index.tsx",
+      "src/ui/features/homepage/widgets/*.tsx",
+      "src/ui/features/alerts/AlertFeedWidget.tsx",
+      "src/ui/features/alerts/muted-host.tsx",
+      "src/ui/features/docker/DockerWidget.tsx",
+      "src/ui/features/host-metrics/MetricsChartWidget.tsx",
+      "src/ui/features/host-status/OnlineHistoryCard.tsx",
+      "src/ui/features/ldap/DirectoryForm.tsx",
+      "src/ui/features/snippets/SnippetsWidget.tsx",
+      "src/ui/shell/tabUtils.tsx",
+      "src/ui/plugin-host/testing-host.tsx",
+    ],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
     // Split a file by what it does before it gets this long.
     files: ["src/backend/**/*.ts", "src/ui/**/*.{ts,tsx}"],
     ignores: [

@@ -3,16 +3,16 @@ import { render, screen, cleanup, renderHook } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import featureStringsJson from "@/locales/en.json";
 const en = featureStringsJson.features["host-metrics"];
-import { CardSettingsContext } from "@/features/host-metrics/card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context";
 import {
   CpuPerformance,
   MemoryPerformance,
   DiskPerformance,
   NetworkPerformance,
-  usePerformanceHistory,
-  appendPerformanceHistory,
-  formatPerformanceValue,
 } from "@/features/host-metrics/cards/PerformanceDetails";
+import { formatPerformanceValue } from "@/features/host-metrics/cards/performance-history";
+import { usePerformanceHistory } from "@/features/host-metrics/cards/performance-history";
+import { appendPerformanceHistory } from "@/features/host-metrics/cards/performance-history";
 import {
   sanitizeCardSettings,
   type HostMetricsCardSettings,

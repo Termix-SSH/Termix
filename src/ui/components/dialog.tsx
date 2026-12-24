@@ -5,7 +5,7 @@ import { XIcon } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/button";
-import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 function Dialog({
   ...props

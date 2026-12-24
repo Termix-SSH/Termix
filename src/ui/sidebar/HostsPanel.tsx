@@ -7,7 +7,7 @@ import {
 } from "@/sidebar/host-protocols";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { usePluginHostSections } from "@/settings/HostPluginSections";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import { AddButton, Button } from "@/components/button";
 import { Pane } from "@/components/pane";
 import {
@@ -24,7 +24,7 @@ import {
 } from "@/components/dropdown-menu";
 import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { pluginName } from "@/lib/plugin-i18n";
 import {
   type HostGroupKey,
@@ -68,13 +68,13 @@ import { useHostSidebarPreferences } from "./tree/hooks/useHostSidebarPreference
 import { useArrangeLock } from "./use-arrange-lock";
 import { useHostPolicy } from "../hosts/use-host-policy";
 import { slotMenuItems } from "./slot-menu-items";
-import { pluginIcon } from "../shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 
 import { kit } from "@/components/kit-looks";
 import { requestShare } from "@/hosts/page-requests";
 import { deleteSmartFolder } from "@/api/smart-folders-api";
 import { smartFoldersChanged } from "@/lib/change-events";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { lazyPart } from "@/lib/lazy-part";
 import { hostOs, osLogoId } from "@/hosts/host-os";
 import type { SmartFolder, SmartRule } from "@/types/smart-folders";

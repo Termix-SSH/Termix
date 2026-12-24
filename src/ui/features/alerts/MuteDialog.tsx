@@ -11,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/dialog";
-import { ErrorLine, FormRow, FormStackContext } from "@/components/form-row";
+import { ErrorLine, FormRow } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context.js";
 import { Input } from "@/components/input";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { getErrorMessage } from "@/lib/error-message";

@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
 import { DropdownMenuItem } from "@/components/dropdown-menu";
 import { PointMenu } from "@/components/point-menu";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   HomeIcon,
   FileDirectoryIcon,

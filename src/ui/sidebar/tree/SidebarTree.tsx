@@ -1,10 +1,10 @@
 import { hostsChanged } from "@/lib/change-events";
 import { saveLocalJson } from "@/lib/local-storage";
 import { lazyPart } from "@/lib/lazy-part";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { duplicateHost } from "@/hosts/duplicate-host";
-import { usePluginHostSections } from "@/settings/HostPluginSections";
-import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 
@@ -46,7 +46,8 @@ import { HostItem } from "./HostItem/HostItem";
 import { sameRowProps } from "./same-row-props";
 
 const TreeHostItem = memo(HostItem, sameRowProps);
-import { FolderItem, folderHostCount } from "./FolderItem/FolderItem";
+import { FolderItem } from "./FolderItem/FolderItem";
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 import {
   isFolder,
   isSmartFolder,

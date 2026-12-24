@@ -7,11 +7,11 @@ vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveHostTabType: () => "terminal",
 }));
-vi.mock("@/settings/HostPluginSections", async (importOriginal) => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginHostSections: () => [],
 }));
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAreaPreferences: () => ({
     showResourceBars: false,
@@ -26,8 +26,14 @@ vi.mock("@/hosts/HostShareModal", () => ({
 }));
 vi.mock("@/sidebar/tree/FolderItem/FolderItem", () => ({
   FolderItem: () => <div>Folder</div>,
-  folderHostCount: () => 1,
 }));
+vi.mock(
+  "@/sidebar/tree/FolderItem/folder-host-count",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    folderHostCount: () => 1,
+  }),
+);
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: ({ onOpenTab }: { onOpenTab: (type: string) => void }) => (
     <button onClick={() => onOpenTab("terminal")}>Host</button>

@@ -1,5 +1,5 @@
 import { resolveTermixThemeColors } from "./terminal-theme";
-import { useTheme as useAppTheme } from "@/components/theme-provider";
+import { useTheme as useAppTheme } from "@/components/use-theme";
 import { resolveTerminalFontFamily } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 

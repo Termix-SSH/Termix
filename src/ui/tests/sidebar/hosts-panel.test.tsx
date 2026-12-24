@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import type { Host, HostFolder } from "@/types/ui-types";
 
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostStatus: () => "online",
   useServerStatus: () => ({
@@ -48,7 +48,7 @@ vi.mock("@/api/smart-folders-api", () => ({
   saveSmartFolder: vi.fn(async () => ({})),
   recordHostOsOnServer: vi.fn(async () => {}),
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));

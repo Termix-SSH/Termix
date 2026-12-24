@@ -1,6 +1,7 @@
 import { pluginColorStyle } from "@/theme/plugin-color";
 import type { CSSProperties, ReactNode } from "react";
-import { hasPluginIcon, PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 import { cn } from "@/lib/utils";
 import type { DataBar, DataStat, DataTone, DataValue } from "./data-value";
 

@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
-import { TitleBar, useTitleBarOverlayColors } from "@/shell/TitleBar";
+import { TitleBar } from "@/shell/TitleBar";
+import { useTitleBarOverlayColors } from "@/shell/title-bar-colors";
 
-vi.mock("@/contexts/BrandingContext", () => ({
+vi.mock("@/contexts/branding", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useBranding: () => ({ appName: "Termix" }),
 }));
 

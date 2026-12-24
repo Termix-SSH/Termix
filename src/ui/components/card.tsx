@@ -1,35 +1,14 @@
-/* eslint-disable react-refresh/only-export-components */
 import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 import { LoadingState } from "@/components/loading-state";
 import { useFocusableWhileScrolling } from "@/lib/scroll-focus";
-
-interface CardContextValue {
-  /** The outer card shows a header, so an inner one leaves its own out. */
-  header: boolean;
-  /** Where an inner card puts its header actions. */
-  actions: HTMLElement | null;
-  /** The body has no padding, so a list in it runs to the card's lines. */
-  flush: boolean;
-}
-
-const CardContext = React.createContext<CardContextValue | null>(null);
-
-/** True inside a Card, which already draws the box. */
-export function useInCard(): boolean {
-  return React.useContext(CardContext) !== null;
-}
+import { CardContext, type CardContextValue } from "@/components/card-context";
 
 /** For a page opened from inside a card, whose own cards draw their boxes. */
 export function OutsideCard({ children }: { children: React.ReactNode }) {
   return <CardContext.Provider value={null}>{children}</CardContext.Provider>;
-}
-
-/** True inside a flush Card, so a list there draws no box of its own. */
-export function useFlushCard(): boolean {
-  return React.useContext(CardContext)?.flush ?? false;
 }
 
 export const cardHeadClass =

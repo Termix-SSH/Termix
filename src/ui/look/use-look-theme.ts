@@ -1,6 +1,6 @@
 import { readLocal } from "@/lib/local-storage";
 import { useCallback, useLayoutEffect } from "react";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 import { setAccent } from "@/theme/accent";
 import { setUiFont } from "@/theme/ui-font";

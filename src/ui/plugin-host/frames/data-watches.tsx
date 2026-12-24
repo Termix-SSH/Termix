@@ -8,10 +8,8 @@
 
 import { createListeners } from "@/lib/listeners";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import {
-  runOwnAction,
-  useDataSlotValues,
-} from "@/components/data-view/DataSlot";
+import { useDataSlotValues } from "@/components/data-view/data-slot-values";
+import { runOwnAction } from "@/components/data-view/data-slot-values";
 import type { ShownValue } from "@/components/data-view/data-source";
 import { getActionSlot } from "@/shell/action-registry";
 import { frameRowContext } from "./data-rows";

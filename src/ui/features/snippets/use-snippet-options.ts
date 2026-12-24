@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { usePluginApi } from "@/app-api";
-import { adminOptions } from "./admin-options";
+import { adminOptions } from "@/features/snippets/admin-options";
 
 interface SnippetOption {
   id: number;

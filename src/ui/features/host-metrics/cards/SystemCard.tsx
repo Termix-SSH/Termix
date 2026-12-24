@@ -1,4 +1,4 @@
-import { useCardSettings } from "../card-settings";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { updateText } from "@/hosts/update-text";
 import { StatRow } from "@/components/charts";
 import { Card } from "@/components/card";

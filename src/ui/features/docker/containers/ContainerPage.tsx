@@ -19,7 +19,8 @@ import { getErrorMessage } from "@/lib/error-message";
 import { RESTART_POLICIES, type RestartPolicy } from "@/types/docker-create";
 import type { DockerContainer, DockerHost } from "../types";
 import { useDockerApi } from "../docker-api";
-import { RollbackBand, type Rollbacks } from "../rollback";
+import { RollbackBand } from "../rollback";
+import { type Rollbacks } from "@/features/docker/use-rollbacks";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
 import {
   CONTAINER_FILES,

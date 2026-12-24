@@ -19,6 +19,7 @@ import {
 } from "../../../types/alerts/types.js";
 import type { RuleInput } from "./api";
 import { sourceLabel } from "./format";
+import { matchOptions } from "@/features/alerts/rule-match.js";
 
 const CUSTOM = "__custom";
 const EVERY = [0, 5, 15, 30, 60, 240];
@@ -28,16 +29,6 @@ const NOWHERE = "0";
 /** The list, with a saved value another client set. */
 const including = (list: number[], value: number) =>
   list.includes(value) ? list : [...list, value].sort((a, b) => a - b);
-
-/** The choices for "about": everything, each source, each kind seen. */
-export function matchOptions(categories: string[]): string[] {
-  const sources = new Set<string>();
-  for (const category of categories) {
-    const dot = category.indexOf(".");
-    if (dot > 0) sources.add(`${category.slice(0, dot)}.*`);
-  }
-  return [...new Set(["*", ...[...sources].sort(), ...[...categories].sort()])];
-}
 
 /**
  * A delivery rule as one sentence: send alerts of at least this severity,

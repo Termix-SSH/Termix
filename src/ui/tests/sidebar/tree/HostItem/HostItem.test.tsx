@@ -45,7 +45,7 @@ vi.mock("@/sidebar/host-contributions", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostBadges: hostBadgesMock,
 }));
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostStatus: () => hostStatusMock(),
   useServerStatus: () => ({

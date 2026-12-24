@@ -13,7 +13,7 @@ import { List, ListRow } from "@/components/list";
 import { ActionRow, Pane } from "@/components/pane";
 import { Select, type SelectOption } from "@/components/select";
 import { cn } from "@/lib/utils";
-import { StatusTabContext } from "@/shell/frame/ToolStatus";
+import { StatusTabContext } from "@/shell/frame/tool-status-outlet.ts";
 import type { FilesPaneLink } from "./file-manager-types";
 import type { SSHHost } from "./host-types";
 import {

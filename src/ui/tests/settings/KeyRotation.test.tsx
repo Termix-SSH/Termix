@@ -10,7 +10,7 @@ vi.mock("@/api/client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   authApi: { post: m.post },
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));

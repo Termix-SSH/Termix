@@ -50,7 +50,8 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     },
   }),
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useServerStatus: () => ({
     getStatus: (id: number) => (m.offline.has(id) ? "offline" : "online"),
   }),

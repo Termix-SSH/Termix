@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { ListBadge } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { ldapApi } from "../ldap/ldap-api";
 import { createSsoApi, type SsoLink } from "./sso-api";

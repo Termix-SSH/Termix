@@ -13,9 +13,9 @@ import { ListRow, ListRowAction } from "@/components/list";
 import { FormFooter } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { apiErrorMessage } from "@/lib/error-message";
-import { adminOptions } from "./admin-options";
+import { adminOptions } from "@/features/snippets/admin-options";
 
 interface ManagedSnippet {
   id: number;

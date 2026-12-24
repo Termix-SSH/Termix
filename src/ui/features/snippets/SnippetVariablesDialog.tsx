@@ -1,11 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import {
-  InlineView,
-  PanePrompt,
-  useSurfaceKind,
-} from "@/components/surface/surface-scope";
+import { InlineView, PanePrompt } from "@/components/surface/surface-scope";
+import { useSurfaceKind } from "@/components/surface/surface-hooks.js";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import {

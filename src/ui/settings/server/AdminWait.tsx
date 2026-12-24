@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Block, Muted, SettingRow } from "../parts";
 
 const MAX_MINUTES = 7 * 24 * 60;

@@ -8,9 +8,9 @@ import {
   ConnectionCard,
   RemoteLoginCard,
   RemotePasswordField,
-  useGuacFields,
   type HostEditorTabProps,
 } from "./host-editor-shared";
+import { useGuacFields } from "@/features/remote-desktop/use-guac-fields";
 
 export function HostEditorRdpTab({
   advanced = true,

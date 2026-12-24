@@ -1,12 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import {
-  clearTermixSessionStorage,
-  TabProvider,
-  useTabs,
-  useTabsSafe,
-} from "@/shell/TabContext";
+import { clearTermixSessionStorage, TabProvider } from "@/shell/TabContext";
+import { useTabsSafe } from "@/shell/tabs-context";
+import { useTabs } from "@/shell/tabs-context";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 
 const wrapper = ({ children }: { children: ReactNode }) => (

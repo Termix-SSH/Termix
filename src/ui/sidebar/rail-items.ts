@@ -8,7 +8,7 @@ import {
 } from "@/components/icons";
 import { useMemo, useSyncExternalStore } from "react";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { isElectron } from "@/lib/electron";
 import { createRegistry } from "@/lib/registry";
 import { getPanel } from "@/shell/panel-registry";

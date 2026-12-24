@@ -52,6 +52,9 @@ vi.mock("@/shell/frame/SidebarFooter", () => ({
 vi.mock("@/shell/frame/find", () => ({ useFindSections: () => [] }));
 vi.mock("@/shell/frame/FindList", () => ({
   FindList: () => null,
+}));
+vi.mock("@/shell/frame/use-find-keys", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useFindKeys: () => ({ onKeyDown: vi.fn() }),
 }));
 

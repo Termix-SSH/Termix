@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ActionRow, Pane } from "@/components/pane";
-import { useBrowserBack } from "@/components/sub-page";
+import { useBrowserBack } from "@/components/use-sub-page";
 import { cn } from "@/lib/utils";
 
 /**

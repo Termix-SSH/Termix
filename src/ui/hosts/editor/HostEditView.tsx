@@ -17,15 +17,12 @@ import {
   SlidersIcon,
   TerminalIcon,
 } from "@/components/icons";
-import {
-  CardIconContext,
-  SectionCard,
-  SectionColumns,
-} from "@/components/section-card";
+import { SectionCard, SectionColumns } from "@/components/section-card";
+import { CardIconContext } from "@/components/card-icon-context";
 import { TabStrip } from "@/components/tab-strip";
 import { HostDataItems } from "@/components/data-view/DataSlot";
-import { HostDefaultsContext } from "@/lib/host-defaults-context";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { HostDefaultsContext } from "@/lib/host-defaults";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { HostShareModal } from "@/hosts/HostShareModal";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import {
@@ -43,11 +40,13 @@ import type { SSHHost } from "@/types";
 import type { Host } from "@/types/ui-types";
 import { canShareHost } from "./host-permissions";
 import { editorGroups, type EditorGroup } from "./section-groups";
-import { HostTestLine, useHostTest } from "./host-test";
+import { HostTestLine } from "./host-test";
+import { useHostTest } from "@/hosts/editor/use-host-test";
 import { useHostForm, type HostFormState } from "./use-host-form";
 import { useCredentialOptions } from "./use-credential-options";
 import { ToolSwitchesContext } from "./tool-switch-context";
-import { ToolsSection, useToolSwitches } from "./tool-switches";
+import { ToolsSection } from "./tool-switches";
+import { useToolSwitches } from "@/hosts/editor/use-tool-switches";
 import { WhereSection } from "./sections/WhereSection";
 import { ExtrasSection } from "./sections/ExtrasSection";
 import { LoginSection } from "./sections/LoginSection";

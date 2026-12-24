@@ -4,7 +4,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Spinner } from "@/components/spinner";
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { PlusIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";

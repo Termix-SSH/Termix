@@ -1,10 +1,11 @@
-import { SubPageHeader, useBrowserBack } from "@/components/sub-page";
+import { SubPageHeader } from "@/components/sub-page";
+import { useBrowserBack } from "@/components/use-sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { XIcon } from "@/components/icons";
 import { IconButton } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
-import { FormStackContext } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 

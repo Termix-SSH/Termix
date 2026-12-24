@@ -8,7 +8,7 @@ import { FormRow } from "@/components/form-row";
 import { PencilIcon, TrashIcon } from "@/components/icons";
 import { List, ListCard, ListRow, ListRowAction } from "@/components/list";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Switch } from "@/components/switch";
 import { DirectoryForm } from "../ldap/DirectoryForm";
 import {

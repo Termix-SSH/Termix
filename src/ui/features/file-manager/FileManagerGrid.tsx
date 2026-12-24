@@ -20,8 +20,8 @@ import {
   CreateIntentListItem,
   DirSize,
   type FileManagerGridProps,
-  getFileIcon,
 } from "./file-grid-parts";
+import { getFileIcon } from "@/features/file-manager/file-icons";
 import { formatFileSize } from "./file-manager-utils.ts";
 import type { FileItem } from "./host-types";
 import { useGridDrag } from "./useGridDrag";

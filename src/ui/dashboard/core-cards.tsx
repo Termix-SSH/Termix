@@ -25,6 +25,7 @@ import {
   PlusIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { pinnedAndRecent } from "@/dashboard/pinned-and-recent";
 
 export type VersionStatus =
   "up_to_date" | "requires_update" | "beta" | "unknown";
@@ -242,7 +243,6 @@ function HostLine({
   );
 }
 
-const RECENT_LIMIT = 8;
 /** Rows drawn at a time. More follow when the end scrolls near. */
 const HOST_CHUNK = 60;
 
@@ -263,25 +263,6 @@ function useChunkedRows<T>(rows: T[]) {
     // count: a new observer looks again when the end is still in view.
   }, [more, count]);
   return { shown: more ? rows.slice(0, count) : rows, end, more };
-}
-
-/** Pinned hosts first, then the ones opened last, with no repeats. */
-export function pinnedAndRecent(
-  hosts: Host[],
-  activity: RecentActivityItem[],
-): Host[] {
-  const pinned = hosts.filter((host) => host.pin);
-  const seen = new Set(pinned.map((host) => host.id));
-  const byId = new Map(hosts.map((host) => [host.id, host]));
-  const recent: Host[] = [];
-  for (const item of activity) {
-    const host = byId.get(String(item.hostId));
-    if (!host || seen.has(host.id)) continue;
-    seen.add(host.id);
-    recent.push(host);
-    if (recent.length >= RECENT_LIMIT) break;
-  }
-  return [...pinned, ...recent];
 }
 
 /**

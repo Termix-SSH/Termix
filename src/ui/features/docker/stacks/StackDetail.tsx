@@ -19,7 +19,7 @@ import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { Badge } from "@/components/badge";
 import { ViewTabs } from "@/components/view-tabs";

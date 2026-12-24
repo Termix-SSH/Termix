@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Spinner } from "@/components/spinner";
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import { PencilIcon, SyncIcon } from "@/components/icons";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { ConnectionLog } from "@/components/connection/ConnectionLog";
-import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useOptionalConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
-import { useSurfaceClose } from "@/components/surface/surface-scope";
+import { useSurfaceClose } from "@/components/surface/surface-hooks";
 import {
   connectionReason,
   connectionReasonCode,

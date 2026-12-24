@@ -35,7 +35,8 @@ import {
 } from "./finish-login";
 import { loginErrorText } from "./login-errors";
 import { LoginFrame } from "./LoginFrame";
-import { MethodList, splitMethods, type MethodActions } from "./MethodList";
+import { MethodList, type MethodActions } from "./MethodList";
+import { splitMethods } from "@/auth/split-methods";
 import { PasswordForm } from "./PasswordForm";
 import { RememberRow } from "./login-fields";
 import { RegisterForm } from "./RegisterForm";

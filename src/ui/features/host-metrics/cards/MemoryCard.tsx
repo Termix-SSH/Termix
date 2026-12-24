@@ -1,13 +1,14 @@
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { MemoryPerformance } from "./PerformanceDetails";
-import { useCardSettings, chartHeight } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { MeterIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { memParts } from "../live-metrics";
 import { LiveUsage } from "./LiveUsage";
 

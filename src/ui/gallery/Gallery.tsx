@@ -5,7 +5,7 @@ import { Pane, StatusBar, StatusBarItem } from "@/components/pane";
 import { Select } from "@/components/select";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { ThemeEditor } from "@/components/theme-editor";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { TooltipProvider } from "@/components/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {

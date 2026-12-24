@@ -51,7 +51,8 @@ vi.mock("@/sidebar/rail-items", () => ({
   ],
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "system" }),
 }));
 vi.mock("@/look/use-look-theme", () => ({
@@ -61,7 +62,8 @@ vi.mock("@/settings/appearance/appearance-controls", () => ({
   useThemeOptions: () => m.themes,
 }));
 
-import { Footer, whatsNewUrl } from "@/shell/frame/SidebarFooter";
+import { Footer } from "@/shell/frame/SidebarFooter";
+import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 function openAccount() {
   fireEvent.pointerDown(screen.getByRole("button", { name: "ada" }), {

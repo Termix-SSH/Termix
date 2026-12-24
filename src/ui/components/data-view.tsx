@@ -2,11 +2,11 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import {
-  gridSizeStyle,
   type GridSize,
   type PanelDensity,
   type PanelViewMode,
 } from "@/components/panel-layout";
+import { gridSizeStyle } from "@/components/panel-sizes";
 
 export interface DataColumn<T> {
   key: string;

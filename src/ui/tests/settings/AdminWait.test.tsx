@@ -24,7 +24,7 @@ vi.mock("@/api/user-management-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...api,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));

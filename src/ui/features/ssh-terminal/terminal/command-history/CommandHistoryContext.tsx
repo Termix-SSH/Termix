@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, {
   createContext,
-  useContext,
   useState,
   useCallback,
   type ReactNode,
@@ -20,7 +19,7 @@ interface CommandHistoryContextType {
   setOpenCommandHistory: (callback: () => void) => void;
 }
 
-const CommandHistoryContext = createContext<
+export const CommandHistoryContext = createContext<
   CommandHistoryContextType | undefined
 >(undefined);
 
@@ -73,14 +72,4 @@ export function CommandHistoryProvider({ children }: { children: ReactNode }) {
       {children}
     </CommandHistoryContext.Provider>
   );
-}
-
-export function useCommandHistory() {
-  const context = useContext(CommandHistoryContext);
-  if (context === undefined) {
-    throw new Error(
-      "useCommandHistory must be used within a CommandHistoryProvider",
-    );
-  }
-  return context;
 }

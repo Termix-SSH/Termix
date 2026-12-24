@@ -122,8 +122,8 @@ describe("toHostRecord", () => {
 
 describe("useTheme", () => {
   it("reports the mode of the shown theme", async () => {
-    const { ThemeProvider, useTheme: useAppTheme } =
-      await import("@/components/theme-provider");
+    const { ThemeProvider } = await import("@/components/theme-provider");
+    const { useTheme: useAppTheme } = await import("@/components/use-theme");
     const { createElement } = await import("react");
     let setTheme: ((id: string) => void) | null = null;
     const { result } = renderHook(

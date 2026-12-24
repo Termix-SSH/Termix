@@ -15,7 +15,8 @@ const electron = vi.hoisted(() => ({ isElectron: vi.fn(() => false) }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/contexts/UiPreferencesContext", () => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUiPreferencesContext: () => prefs,
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({

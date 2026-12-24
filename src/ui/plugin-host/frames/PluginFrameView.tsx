@@ -20,13 +20,11 @@ import { usePluginStore } from "../plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
-import { useInCard } from "@/components/card";
-import {
-  useSurfaceClose,
-  useSurfaceCover,
-  useSurfaceKind,
-  type EditingWidth,
-} from "@/components/surface/surface-scope";
+import { useInCard } from "@/components/card-context";
+import { type EditingWidth } from "@/components/surface/surface-scope";
+import { useSurfaceClose } from "@/components/surface/surface-hooks";
+import { useSurfaceCover } from "@/components/surface/surface-hooks";
+import { useSurfaceKind } from "@/components/surface/surface-hooks";
 import {
   connectFrame,
   frameUrl,

@@ -23,7 +23,7 @@ import { AddButton, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/panel-layout";
 import { List, ListBadge, ListRow, ListRowAction } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { PanelToolbar as Toolbar } from "@/components/panel-layout";
 import {
   MacroTimeoutError,

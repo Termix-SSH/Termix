@@ -1,7 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { logActivity, useConnectionRetry, useTranslation } from "@/app-api";
-import { useConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { DockerApiError, useDockerApi, type ConnectResult } from "./docker-api";
 import { hostTitle, type DockerHost, type DockerValidation } from "./types";
 

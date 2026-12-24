@@ -14,7 +14,7 @@ import {
 import { LoadingState } from "@/components/loading-state";
 import { StatusDot, type StatusTone } from "@/components/status";
 import { SubPage } from "@/components/sub-page";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import {
   deleteHostSource,

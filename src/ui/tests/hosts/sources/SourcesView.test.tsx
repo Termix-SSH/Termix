@@ -45,8 +45,8 @@ vi.mock("@/api/host-sources-api", () => ({
     field: error.field ?? null,
   }),
 }));
-vi.mock("@/components/surface/surface-scope", async (original) => ({
-  ...(await original<object>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));

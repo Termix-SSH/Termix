@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { usePermission, usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Separator } from "@/components/separator";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import {
   readQuickActions,
   snippetHostSettings,

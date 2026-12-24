@@ -28,10 +28,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { BrandLogo } from "@/components/brand-logo";
 import { lockApp, useAppLock } from "@/lib/app-lock";
-import { APP_VERSION } from "@/lib/app-version";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
@@ -41,6 +40,7 @@ import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
 import { JobsIndicator } from "@/jobs/JobsButton";
 import { PageMenu } from "./PageMenu";
+import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
 export function ThemeChoice() {
@@ -74,14 +74,6 @@ export function ThemeChoice() {
       </DropdownMenuSub>
     </>
   );
-}
-
-/** Account, alerts, settings and hide sidebar, at the sidebar foot. */
-const RELEASES = "https://github.com/Termix-SSH/Termix/releases";
-
-/** The release notes of this build, or every release in a dev build. */
-export function whatsNewUrl(version = APP_VERSION): string {
-  return version ? `${RELEASES}/tag/v${version}` : RELEASES;
 }
 
 export function Footer({ compact = false }: { compact?: boolean }) {

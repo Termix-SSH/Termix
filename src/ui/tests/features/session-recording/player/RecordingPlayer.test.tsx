@@ -44,8 +44,8 @@ vi.mock(
     exportRecordings,
   }),
 );
-vi.mock("@/components/surface/surface-scope", async (original) => ({
-  ...(await original<object>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
 vi.mock("@/app-api", async (original) => ({
@@ -198,7 +198,10 @@ describe("the player", () => {
     const marks = [
       ...container.querySelectorAll<HTMLElement>("[data-slot=slider-mark]"),
     ];
-    expect(marks.map(({ style }) => style.insetInlineStart)).toEqual(["25%", "75%"]);
+    expect(marks.map(({ style }) => style.insetInlineStart)).toEqual([
+      "25%",
+      "75%",
+    ]);
 
     await press("player.nextMatch");
     expect(position()).toBe(30_000);

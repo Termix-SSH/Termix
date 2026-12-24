@@ -6,7 +6,7 @@ import {
   ThemeSwatch,
 } from "@/components/look-controls";
 import { BUILTIN_THEMES } from "@/look/theme-registry";
-import { brandIconHref } from "@/contexts/BrandingContext";
+import { brandIconHref } from "@/contexts/branding";
 import { ACCENT_SWATCHES } from "@/theme/accent";
 import { THEME_PRESETS } from "@/theme/presets";
 import { TOKENS_BY_NAME } from "@/theme/tokens";

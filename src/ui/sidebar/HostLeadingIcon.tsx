@@ -6,7 +6,8 @@ import {
 } from "@/components/data-view/DataValues";
 import type { DataValue } from "@/components/data-view/data-value";
 import { OsLogo } from "@/components/os-logo";
-import { HostIconEl, isHostIcon } from "@/components/host-icon";
+import { HostIconEl } from "@/components/host-icon";
+import { isHostIcon } from "@/components/host-icon-ids";
 import { osLogoId, useHostOs } from "@/hosts/host-os";
 import { cn } from "@/lib/utils";
 import { hostIconsFor, useHostIcons } from "./host-contributions";

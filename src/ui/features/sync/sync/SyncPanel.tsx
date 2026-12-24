@@ -1,6 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import { hostsChanged } from "@/lib/change-events";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { Pane } from "@/components/pane";

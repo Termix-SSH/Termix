@@ -17,7 +17,7 @@ vi.mock("@/api/settings-api", async (importOriginal) => ({
   getAllowedAddresses: h.get,
   updateAllowedAddresses: h.update,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => h.confirm,
 }));

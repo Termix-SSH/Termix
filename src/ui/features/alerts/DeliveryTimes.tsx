@@ -9,7 +9,8 @@ import type {
   SummarySettings,
   WeeklyWindow,
 } from "../../../types/alerts/types.js";
-import { dayName, WindowFields, ZoneRow } from "./schedule-fields";
+import { WindowFields, ZoneRow } from "./schedule-fields";
+import { dayName } from "@/features/alerts/schedule-text.js";
 
 export function SwitchRow({
   label,

@@ -4,13 +4,13 @@ import { Badge } from "@/components/badge";
 import { IconButton } from "@/components/button";
 import { cn } from "@/lib/utils";
 import {
-  insideRow,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
 } from "@/components/row-actions";
+import { insideRow } from "@/components/inside-row";
 import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
-import { useFlushCard } from "@/components/card";
+import { useFlushCard } from "@/components/card-context";
 
 /**
  * The one list for one-column rows. Every row is one row high; extra facts

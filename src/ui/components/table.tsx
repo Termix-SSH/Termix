@@ -8,13 +8,13 @@ import { IconButton } from "@/components/button";
 import { KebabHorizontalIcon } from "@/components/icons";
 import { Checkbox } from "@/components/checkbox";
 import {
-  insideRow,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
 } from "@/components/row-actions";
+import { insideRow } from "@/components/inside-row";
 import { cn } from "@/lib/utils";
-import { useInCard } from "@/components/card";
+import { useInCard } from "@/components/card-context";
 
 export interface TableColumn<T> {
   id: string;

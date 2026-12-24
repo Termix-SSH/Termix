@@ -3,7 +3,7 @@ import { ActionSlot } from "@/shell/ActionSlot";
 import { resetHostToDefaults } from "@/api/host-defaults-api";
 import { PluginIcon } from "@/lib/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
-import { type usePluginHostSections } from "@/settings/HostPluginSections";
+import { type usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { usePermission, useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { RowAction } from "@/components/row-actions";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { Recording } from "@/types/session-recording/api";

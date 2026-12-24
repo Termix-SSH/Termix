@@ -10,7 +10,7 @@ import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   useSettings,
   useTranslation,
@@ -39,7 +39,7 @@ import {
 } from "../../../../types/ssh-terminal/terminal-settings";
 import { invalidateTerminalClientSettings } from "../terminal-settings";
 import { MAX_TERMINAL_PADDING } from "../terminal/terminal-padding";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
 import { HostHighlightsCard } from "./HostHighlightsCard";
 

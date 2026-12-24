@@ -41,7 +41,8 @@ import {
   withDefaultPluginSettings,
 } from "./host-defaults/quick-connect-defaults";
 import { PluginIcon } from "../shell/plugin-icon";
-import { QuickConnectFields, fieldDefaults } from "./QuickConnectFields";
+import { QuickConnectFields } from "./QuickConnectFields";
+import { fieldDefaults } from "@/sidebar/field-defaults";
 import {
   NOTHING_ALLOWED,
   requestDraft,

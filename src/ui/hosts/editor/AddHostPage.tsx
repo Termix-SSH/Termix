@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { KeyIcon, ServerIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { ShortFormLayout } from "@/components/layouts/layouts";
-import { HostDefaultsContext } from "@/lib/host-defaults-context";
+import { HostDefaultsContext } from "@/lib/host-defaults";
 import {
   MANAGE_REQUEST_EVENT,
   peekManageRequest,
@@ -18,10 +18,11 @@ import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { useHostProtocols } from "@/sidebar/host-protocols";
 import { useHostEditorSections } from "@/sidebar/HostManagerTabs";
 import type { SSHHost } from "@/types";
-import { HostTestLine, useHostTest } from "./host-test";
+import { HostTestLine } from "./host-test";
+import { useHostTest } from "@/hosts/editor/use-host-test";
 import { useHostForm } from "./use-host-form";
 import { useCredentialOptions } from "./use-credential-options";
-import { useUnsavedGuard } from "./HostEditPage";
+import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 import { HostEditView } from "./HostEditView";
 import { LoginSection } from "./sections/LoginSection";
 import { WhereSection } from "./sections/WhereSection";

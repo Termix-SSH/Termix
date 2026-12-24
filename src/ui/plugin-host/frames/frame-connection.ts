@@ -72,7 +72,7 @@ import {
 } from "./data-watches";
 import { readFrameStorage, writeFrameStorage } from "./frame-storage";
 import { setUiPreferenceFromFrame } from "./frame-ui-preferences";
-import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestStepUp } from "@/auth/step-up";
 import {
   mayControlSession,
   reloadShell,

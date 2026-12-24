@@ -16,7 +16,8 @@ vi.mock("@/hooks/useSshAuthProviders", () => ({
     find: () => undefined,
   }),
 }));
-vi.mock("@/settings/HostPluginSections", () => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   usePluginHostSections: () => [],
 }));
 

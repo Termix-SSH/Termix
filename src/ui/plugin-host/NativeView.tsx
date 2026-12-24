@@ -10,34 +10,13 @@ import { createId } from "@/lib/create-id";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { usePluginScope } from "./scope";
 import { embeddedViewCoordinator } from "./embedded-view-coordinator";
-import type { DesktopBridge } from "@/types/desktop-bridge";
-import { desktopBridge } from "@/lib/desktop-bridge";
+import { embeddedViewApi, overlayOpen } from "@/plugin-host/native-view-api";
 
 const GrantedWebView = lazy(() =>
   import("./frames/granted-web-view").then((m) => ({
     default: m.GrantedWebView,
   })),
 );
-
-export function embeddedViewApi(): DesktopBridge["embeddedView"] | null {
-  return desktopBridge()?.embeddedView ?? null;
-}
-
-const OVERLAY = [
-  '[role="dialog"]',
-  '[role="alertdialog"]',
-  '[role="menu"]',
-  '[role="listbox"]',
-  "[data-radix-popper-content-wrapper]",
-].join(",");
-
-// A native view is drawn above the page, so anything the page opens over it
-// has to hide it first.
-export function overlayOpen(host: HTMLElement): boolean {
-  return Array.from(document.querySelectorAll(OVERLAY)).some(
-    (node) => !host.contains(node),
-  );
-}
 
 interface NativeViewProps {
   /** A page for a plugin in the shell page. Framed plugins pass `grant`. */

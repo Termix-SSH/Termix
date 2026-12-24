@@ -4,7 +4,8 @@ import { SearchIcon } from "@/components/icons";
 import { OverlayBox, BareInput, FrameRule } from "@/components/frame-kit";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useFindSections } from "./find";
-import { FindList, useFindKeys } from "./FindList";
+import { FindList } from "./FindList";
+import { useFindKeys } from "@/shell/frame/use-find-keys";
 
 /**
  * "Find anything" as a box over the page, from the shortcut. The same search

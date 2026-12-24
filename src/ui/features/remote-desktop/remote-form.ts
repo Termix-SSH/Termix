@@ -13,8 +13,6 @@ import {
 } from "./toolbar-settings";
 import { type ButtonLayout } from "@/lib/button-layout";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * The host editor fields the protocol tabs edit. The logins are core's, under form.protocolAuth (this plugin declares the protocols in its
  * manifest); the options (ports, security, display settings) are this plugin's

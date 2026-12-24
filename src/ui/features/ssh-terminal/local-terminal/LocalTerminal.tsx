@@ -20,7 +20,7 @@ import {
   createTerminalContextMenuHandler,
   createTerminalSelectionMouseUpHandler,
 } from "../terminal/terminal-clipboard";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import {

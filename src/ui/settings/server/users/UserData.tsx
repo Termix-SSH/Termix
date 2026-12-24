@@ -11,7 +11,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { ListRow } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   adminDeleteUserCredential,
   adminDeleteUserHost,

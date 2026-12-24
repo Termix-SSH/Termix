@@ -39,7 +39,8 @@ import type {
   SourcePlacement,
   SourceTypeInfo,
 } from "@/types/host-sources";
-import { MachineList, newMachines } from "./MachineList";
+import { MachineList } from "./MachineList";
+import { newMachines } from "@/hosts/sources/new-machines";
 
 const INTERVALS = [15, 30, 60, 360, 720, 1440];
 // Whoever wants one of these on every new host saves it as a credential.

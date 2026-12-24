@@ -5,7 +5,7 @@ import type {
   ShellTabState,
 } from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useBranding } from "@/contexts/BrandingContext";
+import { useBranding } from "@/contexts/branding";
 import { useRailItems } from "@/sidebar/rail-items";
 import { usePanels } from "@/shell/panel-registry";
 import { useTabTypes } from "@/shell/tab-registry";

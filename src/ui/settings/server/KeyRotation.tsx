@@ -7,7 +7,7 @@ import {
   rotateSignInKey,
 } from "@/api/key-rotation-api";
 import { Button } from "@/components/button";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { SettingRow } from "../parts";
 
 /** New server keys, for when an old one may have leaked. */

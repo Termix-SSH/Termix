@@ -20,7 +20,7 @@ import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type {
   ShareableRole,
   ShareableUser,

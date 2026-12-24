@@ -12,14 +12,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/dialog";
-import { FormRow, FormStackContext } from "@/components/form-row";
+import { FormRow } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context";
 import { FilterIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { smartFoldersChanged } from "@/lib/change-events";
 import { pluginName } from "@/lib/plugin-i18n";
-import { usePluginHostSections } from "@/settings/HostPluginSections";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import {
   checkSmartRules,
   MAX_SMART_DAYS,

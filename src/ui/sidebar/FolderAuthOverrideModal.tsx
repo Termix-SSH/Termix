@@ -19,7 +19,8 @@ import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
+import { DeviceLoginField } from "./DeviceLoginField";
+import { useDeviceLogin } from "@/sidebar/use-device-login";
 
 import { kit } from "@/components/kit-looks";
 /** The user's own login for every host shared with them in a folder. */

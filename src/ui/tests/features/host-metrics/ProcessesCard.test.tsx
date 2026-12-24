@@ -26,7 +26,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/features/host-metrics/host-metrics-api", () => ({
   useHostMetricsApi: () => ({ managerPost: h.managerPost }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => h.confirm,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));

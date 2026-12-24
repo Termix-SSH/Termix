@@ -21,7 +21,7 @@ import { ResourcesView } from "./resources/ResourcesView";
 import { SubPage } from "@/components/sub-page";
 import { ContainerFilesView } from "./files/ContainerFilesView";
 import { useBrowse } from "./files/use-browse";
-import { useRollbacks } from "./rollback";
+import { useRollbacks } from "@/features/docker/use-rollbacks";
 import { StacksView } from "./stacks/StacksView";
 import {
   dockerEnabled,
@@ -31,7 +31,8 @@ import {
   type DockerHost,
   type DockerValidation,
 } from "./types";
-import { UpdatesProvider, useUpdateChecker } from "./updates";
+import { UpdatesProvider } from "./updates";
+import { useUpdateChecker } from "@/features/docker/use-updates";
 import {
   useDockerConnection,
   type DockerConnection,
