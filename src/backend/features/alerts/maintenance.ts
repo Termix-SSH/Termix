@@ -8,21 +8,19 @@ import type {
   MutedHost,
   WeeklyWindow,
 } from "../../../types/alerts/types.js";
+import type { HostPlacement } from "../../database/repositories/host-resolution-repository.js";
 import type { MaintenanceRow, TimedRepository } from "./timed-repository.js";
 import { windowOccurrences } from "./windows.js";
 
-export interface MaintenanceHost {
-  id: number;
-  ownerId: string;
-  folder: string | null;
-}
+type MaintenanceHost = Pick<HostPlacement, "id" | "folder">;
+type EditCheck = (hostId: number) => boolean;
 
 /** What core is asked about hosts and people. */
 export interface MaintenanceDeps {
   repository: TimedRepository;
-  host: (hostId: number) => Promise<MaintenanceHost | null>;
-  canEdit: (userId: string, hostId: number) => Promise<boolean>;
-  username: (userId: string) => Promise<string>;
+  hosts: (hostIds: number[]) => Promise<MaintenanceHost[]>;
+  editableBy: (userId: string) => Promise<EditCheck>;
+  usernames: (userIds: string[]) => Promise<Map<string, string>>;
 }
 
 function repeatOf(row: MaintenanceRow): WeeklyWindow | null {
@@ -69,28 +67,33 @@ export function folderCovers(folder: string, hostFolder: string | null) {
 export function createMaintenance(deps: MaintenanceDeps) {
   const { repository } = deps;
 
-  async function covers(
-    row: MaintenanceRow,
-    host: MaintenanceHost,
-  ): Promise<boolean> {
-    if (row.hostId != null) {
-      if (Number(row.hostId) !== host.id) return false;
-    } else if (!row.folder || !folderCovers(row.folder, host.folder)) {
-      return false;
-    }
-    return deps.canEdit(row.userId, host.id);
+  /** Which windows cover a host. Asks once for each person who made one. */
+  function coverage(rows: MaintenanceRow[]) {
+    const editors = new Map<string, Promise<EditCheck>>();
+    return async (host: MaintenanceHost): Promise<MaintenanceRow[]> => {
+      const found: MaintenanceRow[] = [];
+      for (const row of rows) {
+        const here =
+          row.hostId != null
+            ? Number(row.hostId) === host.id
+            : !!row.folder && folderCovers(row.folder, host.folder);
+        if (!here) continue;
+        let mayEdit = editors.get(row.userId);
+        if (!mayEdit) {
+          mayEdit = deps.editableBy(row.userId);
+          editors.set(row.userId, mayEdit);
+        }
+        if ((await mayEdit)(host.id)) found.push(row);
+      }
+      return found;
+    };
   }
 
   async function windowsFor(hostId: number): Promise<MaintenanceRow[]> {
     const rows = await repository.listMaintenance();
     if (!rows.length) return [];
-    const host = await deps.host(hostId);
-    if (!host) return [];
-    const found: MaintenanceRow[] = [];
-    for (const row of rows) {
-      if (await covers(row, host)) found.push(row);
-    }
-    return found;
+    const [host] = await deps.hosts([hostId]);
+    return host ? coverage(rows)(host) : [];
   }
 
   return {
@@ -121,23 +124,26 @@ export function createMaintenance(deps: MaintenanceDeps) {
     },
 
     async view(
-      row: MaintenanceRow,
+      rows: MaintenanceRow[],
       now: number,
-    ): Promise<Omit<MaintenanceWindow, "canRemove">> {
-      const until = activeUntil(row, now);
-      return {
-        id: Number(row.id),
-        hostId: row.hostId == null ? null : Number(row.hostId),
-        folder: row.folder,
-        reason: row.reason,
-        startsAt: row.startsAt,
-        endsAt: row.endsAt,
-        repeat: repeatOf(row),
-        createdBy: await deps.username(row.userId),
-        createdAt: row.createdAt,
-        active: until !== null,
-        until: until === null ? null : new Date(until).toISOString(),
-      };
+    ): Promise<Omit<MaintenanceWindow, "canRemove">[]> {
+      const names = await deps.usernames(rows.map((row) => row.userId));
+      return rows.map((row) => {
+        const until = activeUntil(row, now);
+        return {
+          id: Number(row.id),
+          hostId: row.hostId == null ? null : Number(row.hostId),
+          folder: row.folder,
+          reason: row.reason,
+          startsAt: row.startsAt,
+          endsAt: row.endsAt,
+          repeat: repeatOf(row),
+          createdBy: names.get(row.userId) ?? row.userId,
+          createdAt: row.createdAt,
+          active: until !== null,
+          until: until === null ? null : new Date(until).toISOString(),
+        };
+      });
     },
 
     /** Which of these hosts are muted right now, and by whom. */
@@ -146,20 +152,19 @@ export function createMaintenance(deps: MaintenanceDeps) {
         (row) => activeUntil(row, now) !== null,
       );
       if (!rows.length) return [];
+      const covering = coverage(rows);
+      const names = await deps.usernames(rows.map((row) => row.userId));
       const muted: MutedHost[] = [];
-      for (const hostId of hostIds) {
-        const host = await deps.host(hostId);
-        if (!host) continue;
+      for (const host of await deps.hosts(hostIds)) {
         let best: MutedHost | null = null;
-        for (const row of rows) {
-          if (!(await covers(row, host))) continue;
+        for (const row of await covering(host)) {
           const until = new Date(activeUntil(row, now)!).toISOString();
           if (best && best.until >= until) continue;
           best = {
-            hostId,
+            hostId: host.id,
             windowId: Number(row.id),
             until,
-            by: await deps.username(row.userId),
+            by: names.get(row.userId) ?? row.userId,
             reason: row.reason,
           };
         }

@@ -12,31 +12,27 @@ import type { MaintenanceDeps } from "./maintenance.js";
 import type { AlertsRepository } from "./repository.js";
 import type { TimedRepository } from "./timed-repository.js";
 
-const placement = (hostId: number) =>
-  createCurrentHostResolutionRepository().findHostPlacement(hostId);
+const hosts = () => createCurrentHostResolutionRepository();
+
+/** Which hosts someone may edit. */
+export async function editableBy(
+  userId: string,
+): Promise<(hostId: number) => boolean> {
+  const access =
+    await PermissionManager.getInstance().hostAccessChecker(userId);
+  return (hostId) => access(hostId, "edit").hasAccess;
+}
 
 export function createMaintenanceDeps(
   repository: TimedRepository,
 ): MaintenanceDeps {
   return {
     repository,
-    async host(hostId) {
-      const host = await placement(hostId);
-      return host
-        ? { id: hostId, ownerId: host.ownerId, folder: host.folder }
-        : null;
-    },
-    async canEdit(userId, hostId) {
-      const access = await PermissionManager.getInstance().canAccessHost(
-        userId,
-        hostId,
-        "edit",
-      );
-      return access.hasAccess;
-    },
-    async username(userId) {
-      const user = await createCurrentUserRepository().findById(userId);
-      return user?.username ?? userId;
+    editableBy,
+    hosts: (ids) => hosts().listHostPlacements(ids),
+    async usernames(ids) {
+      const users = await createCurrentUserRepository().listByIds(ids);
+      return new Map(users.map((user) => [user.id, user.username]));
     },
   };
 }
@@ -55,7 +51,7 @@ export function createHostKeyAlerts(
         oldFingerprint: string;
         newFingerprint: string;
       };
-      const host = await placement(hostId);
+      const host = await hosts().findHostPlacement(hostId);
       if (!host) return;
       const change = createHash("sha256")
         .update(`${oldFingerprint}:${newFingerprint}`)
