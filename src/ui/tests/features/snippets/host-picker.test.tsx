@@ -136,4 +136,29 @@ describe("HostPickerView", () => {
     fireEvent.click(within(list).getByText("Lab"));
     expect(within(list).queryByText("pi")).toBeNull();
   });
+
+  it("draws only the rows in view of a long list but picks all of it", () => {
+    const onChange = vi.fn();
+    const many = Array.from({ length: 5000 }, (_, i) => ({
+      id: String(i + 1),
+      name: `host-${i}`,
+      ip: `10.0.${i >> 8}.${i & 255}`,
+      folder: i % 2 ? "Lab" : "",
+    }));
+    render(
+      <HostPickerView
+        hosts={many}
+        value={[]}
+        label="Hosts"
+        onChange={onChange}
+      />,
+    );
+    const list = screen.getByRole("group", { name: "Hosts" });
+    expect(list.querySelectorAll("[data-slot=list-row]").length).toBeLessThan(
+      100,
+    );
+    expect(within(list).getByText("Lab")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "picker.selectAll" }));
+    expect(onChange.mock.calls[0][0]).toHaveLength(5000);
+  });
 });

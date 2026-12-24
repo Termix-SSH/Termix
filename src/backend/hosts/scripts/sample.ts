@@ -3,6 +3,7 @@
  * and can be left out, so a poll only reads what something shows. Works in
  * dash and BusyBox, and with any awk.
  */
+import { capLines } from "../../utils/cap-lines.js";
 import { shellQuote } from "./text.js";
 
 /** Read on every poll when wanted. The basics always run. */
@@ -237,7 +238,9 @@ export function buildSampleScript(options: SampleOptions): string {
 /** Splits script output into its `@@NAME` sections. The first of a name wins. */
 export function sampleSections(output: string): Record<string, string> {
   const result: Record<string, string> = {};
-  for (const part of output.split(/(?:^|\n)@@/).slice(1)) {
+  for (const part of capLines(output)
+    .split(/(?:^|\n)@@/)
+    .slice(1)) {
     const end = part.indexOf("\n");
     const name = (end < 0 ? part : part.slice(0, end)).trim();
     if (!name || Object.hasOwn(result, name)) continue;

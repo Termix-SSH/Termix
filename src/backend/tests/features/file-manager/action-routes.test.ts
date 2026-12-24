@@ -124,7 +124,7 @@ describe("copyItem", () => {
       sourcePath: "/missing",
       targetDir: "/home/a",
     });
-    expect(result.status).toBe(500);
+    expect(result.status).toBe(422);
     expect(result.body.error).toContain("cannot stat");
   });
 });

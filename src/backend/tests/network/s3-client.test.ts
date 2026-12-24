@@ -53,6 +53,31 @@ describe("xml", () => {
     );
     expect(childText(root, "B")).toBe("x & <y> A");
   });
+
+  it("reads attributes, empty tags and comments", () => {
+    const root = parseXml(
+      '<!DOCTYPE x><A xmlns="urn:x">\n <B a="1"/><!-- no --><C >1</C ></A>',
+    );
+    expect(root.children.map((c) => [c.name, c.text])).toEqual([
+      ["B", ""],
+      ["C", "1"],
+    ]);
+  });
+
+  it("stays quick on an answer made to be slow", () => {
+    const size = 2 * 1024 * 1024;
+    const started = Date.now();
+    for (const text of [
+      `<${"a".repeat(size)}`,
+      `<a${" ".repeat(size)}`,
+      "<a ".repeat(size / 3),
+      "<?".repeat(size / 2),
+      "<a>".repeat(size / 3),
+    ]) {
+      parseXml(text);
+    }
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
 });
 
 describe("addresses", () => {

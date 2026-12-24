@@ -563,7 +563,6 @@ function FileManagerContent(props: FileManagerProps) {
             showLocalPaneToggle={localPaneAvailable}
             localPaneOpen={localPaneAvailable && localPaneOpen}
             onToggleLocalPane={toggleLocalPane}
-            sidebarOpen={sidebarOpen}
             onToggleSidebar={toggleSidebar}
             compact={compact}
           />

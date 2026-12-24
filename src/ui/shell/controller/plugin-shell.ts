@@ -101,7 +101,6 @@ export function usePluginShell(pluginId: string): PluginShellController | null {
       },
       right: {
         ...regions.right,
-        editing: false,
         setView: (view) => regions.right.setView(view),
         startResize: (event) =>
           regions.right.startResize(event as unknown as React.MouseEvent),

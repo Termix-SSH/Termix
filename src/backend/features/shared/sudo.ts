@@ -1,5 +1,22 @@
+import type { SshConnectHost } from "../../hosts/connect/types.js";
+
 // Running a command with sudo when the password goes in on stdin, so it never
 // shows up in the remote process list.
+
+/**
+ * The password to answer a prompt inside a shell with. A program in the shell
+ * can print any prompt and read the answer, so a login the owner only lent is
+ * never given.
+ */
+export function promptPassword(
+  host: SshConnectHost | null,
+  kind: "sudo" | "login" = "sudo",
+): string | undefined {
+  const login = host?.loginLent ? undefined : host?.password;
+  const sudo = host?.sudoPassword;
+  const value = kind === "sudo" ? sudo || login : login || sudo;
+  return typeof value === "string" && value ? value : undefined;
+}
 
 /** `command` under sudo reading the password from stdin, stderr merged in. */
 export function sudoStdinCommand(command: string): string {
@@ -11,8 +28,8 @@ export function sudoStdin(password: string): string {
   return `${password}\n`;
 }
 
-const PROMPT_AT_START = /^\[sudo\] password for .+?:\s*/;
-const PROMPT_ANYWHERE = /\[sudo\] password for .+?:\s*/g;
+const PROMPT_AT_START = /^\[sudo\] password for [^\n:]{1,200}:\s*/;
+const PROMPT_ANYWHERE = /\[sudo\] password for [^\n:]{1,200}:\s*/g;
 
 /**
  * Drops the "[sudo] password for user:" line some sudo builds print even

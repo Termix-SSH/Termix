@@ -22,6 +22,7 @@ import {
   createCurrentUserRepository,
 } from "./repositories/factory.js";
 import { applyPluginHostImportSettings } from "../hosts/host-plugin-settings.js";
+import { openImportFile } from "./import-file.js";
 import { isImportableSetting, type SettingData } from "./export-settings.js";
 import {
   keepUsableProtocolCredentials,
@@ -32,7 +33,7 @@ import { parseUserAgent } from "../auth/user-agent-parser.js";
 import { storedCustomFields } from "../../types/custom-fields.js";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import { DatabaseSaveTrigger } from "./db/index.js";
-import Database from "better-sqlite3";
+import type Database from "better-sqlite3";
 
 /** Where an import file waits while it is read. */
 export function uploadsDir(): string {
@@ -319,11 +320,7 @@ export function registerImportRoute(
 
         let importDb;
         try {
-          importDb = new Database(req.file.path, { readonly: true });
-
-          importDb
-            .prepare("SELECT name FROM sqlite_master WHERE type='table'")
-            .all();
+          importDb = openImportFile(req.file.path);
         } catch (sqliteError) {
           return res.status(400).json({
             error: "Failed to open SQLite database",

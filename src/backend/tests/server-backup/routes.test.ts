@@ -288,9 +288,11 @@ describe("making a backup", () => {
     state.factors = [{ id: "totp" }];
     const { status, body } = await call("POST", "", good);
     expect([status, body.code]).toEqual([403, "STEP_UP_REQUIRED"]);
-    recordStepUp("admin", Date.now() - 6 * 60_000);
+    recordStepUp("admin", "session", Date.now() - 6 * 60_000);
     expect((await call("POST", "", good)).status).toBe(403);
-    recordStepUp("admin");
+    recordStepUp("admin", "another session");
+    expect((await call("POST", "", good)).status).toBe(403);
+    recordStepUp("admin", "session");
     await makeBackup({ passphrase: PASSPHRASE });
   });
 

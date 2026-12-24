@@ -13,6 +13,19 @@ import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 import { listAllTables } from "./data.js";
 
+/**
+ * Rows that never come in from a file: they give access, sign someone in or
+ * describe something running on the server the file came from.
+ */
+const NOT_IMPORTED = new Set([
+  "p_snippets_snippet_access",
+  "p_session_sharing_shares",
+  "p_file_manager_uploads",
+  "p_totp_enrollments",
+  "p_webauthn_credentials",
+  "p_webauthn_factors",
+]);
+
 interface UserOwnedTable {
   pluginId: string;
   /** The physical table name, p_<id>_<name>. */
@@ -24,6 +37,8 @@ interface UserOwnedTable {
   otherUserColumns: string[];
   /** refHost columns. */
   hostColumns: string[];
+  /** Plain numbers naming a row of another table, such as snippet_id. */
+  looseColumns: string[];
   /** Columns that travel, as SQL names. Auto ids and secrets do not. */
   columns: string[];
   /** The owner column is the primary key: one row per user. */
@@ -49,6 +64,10 @@ export function listUserOwnedTables(): UserOwnedTable[] {
       hostColumns: entries
         .filter(([, column]) => column.type === "refHost")
         .map(([property, column]) => columnName(property, column)),
+      looseColumns: entries
+        .filter(([, column]) => column.type === "integer")
+        .map(([property, column]) => columnName(property, column))
+        .filter((column) => column.endsWith("_id")),
       // The owner column always travels, even as the key; import rewrites it.
       columns: entries
         .filter(
@@ -186,6 +205,10 @@ async function rowReferencesAllowed(
     const value = source[column];
     if (value !== null && value !== undefined && value !== owner) return false;
   }
+  // Ids are given out again on import, so a plain id names someone else's row.
+  if (owned.looseColumns.some((column) => (source[column] ?? null) !== null)) {
+    return false;
+  }
   for (const column of owned.hostColumns) {
     const value = source[column];
     if (value === null || value === undefined) continue;
@@ -202,7 +225,7 @@ async function rowReferencesAllowed(
 /**
  * Copies plugin rows from an import file into this server as `userId`. A row
  * matching one the user already has is skipped, and so is one that points at
- * another user or at a host the importer does not own. Files from before 2.9
+ * another user, at a host the importer does not own or at a row by its id. Files from before 2.9
  * carry the legacy table names, which are read too.
  */
 export async function importUserPluginRows(
@@ -212,6 +235,7 @@ export async function importUserPluginRows(
   const summary: PluginRowsImport = { imported: 0, skipped: 0, errors: [] };
 
   for (const owned of listUserOwnedTables()) {
+    if (NOT_IMPORTED.has(owned.table)) continue;
     let rows: Row[] | null = null;
     for (const name of [owned.table, owned.legacyName].filter(Boolean)) {
       try {
@@ -224,6 +248,8 @@ export async function importUserPluginRows(
     if (!rows) continue;
 
     for (const source of rows) {
+      // Folders got new ids, so the row lands outside of them.
+      if ("folder_id" in source) source.folder_id = null;
       const columns = owned.columns.filter(
         (column) => column === owned.userColumn || source[column] !== undefined,
       );

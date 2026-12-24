@@ -1,5 +1,5 @@
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
-import { resolveServerJumpHosts } from "./helpers.js";
+import { takeSavedRoute } from "./helpers.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import {
   hostAddressMismatch,
@@ -42,6 +42,11 @@ export async function resolveAttemptCredentials(
     a.username = typed;
   }
 
+  if (a.resolvedHostData) {
+    a.ip = a.resolvedHostData.ip || a.ip;
+    a.port = a.resolvedHostData.port || a.port;
+  }
+
   // Resolve credentials server-side when frontend doesn't provide them
   a.resolvedCredentials = {
     username: a.username,
@@ -56,8 +61,6 @@ export async function resolveAttemptCredentials(
   if (a.id && c.userId && !a.password && !a.key) {
     try {
       if (a.resolvedHostData) {
-        a.ip = a.resolvedHostData.ip || a.ip;
-        a.port = a.resolvedHostData.port || a.port;
         a.username = a.resolvedHostData.username || a.username;
         a.resolvedCredentials = {
           username: a.resolvedHostData.username || a.username,
@@ -84,8 +87,6 @@ export async function resolveAttemptCredentials(
   } else if (a.credentialId && a.id && c.userId) {
     try {
       if (a.resolvedHostData) {
-        a.ip = a.resolvedHostData.ip || a.ip;
-        a.port = a.resolvedHostData.port || a.port;
         a.username = a.resolvedHostData.username || a.username;
         a.resolvedCredentials = {
           username: a.resolvedHostData.username || a.username,
@@ -263,45 +264,14 @@ export async function loadServerHost(
       }
 
       if (a.resolvedHostData) {
-        const resolvedJumpHosts = resolveServerJumpHosts(
-          a.hostConfig.jumpHosts,
-          a.resolvedHostData.jumpHosts,
-          a.hostSyncId,
-        );
-        if (resolvedJumpHosts !== a.hostConfig.jumpHosts) {
-          a.hostConfig.jumpHosts = resolvedJumpHosts;
-          a.sendLog(
-            "jump",
-            "info",
-            `Loaded ${resolvedJumpHosts?.length ?? 0} jump host(s) from server-side host data`,
-          );
+        takeSavedRoute(a.hostConfig, a.resolvedHostData);
+        const hops = a.hostConfig.jumpHosts?.length ?? 0;
+        if (hops > 0) {
+          a.sendLog("jump", "info", `Loaded ${hops} jump host(s)`);
         }
-
-        if (a.resolvedHostData.useSocks5) {
-          a.hostConfig.useSocks5 = a.resolvedHostData.useSocks5;
-          a.hostConfig.socks5Host = a.resolvedHostData.socks5Host;
-          a.hostConfig.socks5Port = a.resolvedHostData.socks5Port;
-          a.hostConfig.socks5Username = a.resolvedHostData.socks5Username;
-          a.hostConfig.socks5Password = a.resolvedHostData.socks5Password;
-          a.hostConfig.socks5ProxyChain = a.resolvedHostData.socks5ProxyChain;
-        }
-
-        if (!a.hostConfig.sshOptions && a.resolvedHostData.sshOptions) {
-          a.hostConfig.sshOptions = a.resolvedHostData.sshOptions;
-        }
-
-        if (
-          (!a.hostConfig.portKnockSequence ||
-            a.hostConfig.portKnockSequence.length === 0) &&
-          a.resolvedHostData.portKnockSequence &&
-          a.resolvedHostData.portKnockSequence.length > 0
-        ) {
-          a.hostConfig.portKnockSequence = a.resolvedHostData.portKnockSequence;
-          a.sendLog(
-            "port_knock",
-            "info",
-            `Loaded ${a.resolvedHostData.portKnockSequence.length} port knock(s) from server-side host data`,
-          );
+        const knocks = a.hostConfig.portKnockSequence?.length ?? 0;
+        if (knocks > 0) {
+          a.sendLog("port_knock", "info", `Loaded ${knocks} port knock(s)`);
         }
       }
     } catch (error) {
@@ -342,6 +312,8 @@ export async function loadServerHost(
     }
   }
 
+  // Nothing saved here that this person can use, so it is like Quick Connect.
+  if (!a.resolvedHostData && !(a.id < 0)) a.id = 0;
   a.serverHostId = resolveServerHostId(a.id, a.resolvedHostData);
 
   a.autoTmuxEnabled = false;

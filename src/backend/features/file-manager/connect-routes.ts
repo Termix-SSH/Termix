@@ -294,7 +294,10 @@ export function registerConnectRoute(
     let resolvedSocks5ProxyChain = socks5ProxyChain;
     let resolvedPortKnockSequence: unknown;
 
-    const resolveFrom = async () => {
+    // 0 means nothing saved, the same as Quick Connect.
+    let serverHostId = 0;
+
+    const loadSavedHost = async () => {
       const resolvedHost = await ctx.ssh.resolveHost(hostId, {
         syncId: hostSyncId,
         allowMissingLogin: true,
@@ -308,8 +311,35 @@ export function registerConnectRoute(
         fileLogger,
       );
       if (!resolvedHost) return;
+      serverHostId = resolveServerHostId(hostId, resolvedHost) ?? 0;
+
+      // A saved host is always reached the way it is saved.
       resolvedIp = resolvedHost.ip;
       resolvedPort = resolvedHost.port;
+      resolvedSshOptions = resolvedHost.sshOptions;
+      resolvedJumpHosts = resolvedHost.jumpHosts;
+      resolvedUseSocks5 = resolvedHost.useSocks5;
+      resolvedSocks5Host = resolvedHost.socks5Host;
+      resolvedSocks5Port = resolvedHost.socks5Port;
+      resolvedSocks5Username = resolvedHost.socks5Username;
+      resolvedSocks5Password = resolvedHost.socks5Password;
+      resolvedSocks5ProxyChain = resolvedHost.socks5ProxyChain;
+      resolvedPortKnockSequence = resolvedHost.portKnockSequence;
+      resolvedScpLegacy =
+        (await ctx.settings.getHost<boolean>(serverHostId, "scpLegacy")) ===
+        true;
+      if (resolvedHost.jumpHosts && resolvedHost.jumpHosts.length > 0) {
+        connectionLogs.push(
+          createConnectionLog(
+            "info",
+            "jump",
+            `Loaded ${resolvedHost.jumpHosts.length} jump host(s) from server-side host data`,
+          ),
+        );
+      }
+
+      // A typed login is used as typed.
+      if ((password || sshKey) && !credentialId) return;
       resolvedUsername = resolvedHost.username;
       // A host saved as "$ask" logs in as whoever the person typed.
       if (isAskUsername(resolvedHost.username)) {
@@ -327,35 +357,6 @@ export function registerConnectRoute(
         sudoPassword: resolvedHost.sudoPassword as string | undefined,
         certPublicKey: resolvedHost.certPublicKey,
       };
-      resolvedSshOptions = resolvedHost.sshOptions;
-      resolvedScpLegacy =
-        (await ctx.settings.getHost<boolean>(
-          Number(resolvedHost.id),
-          "scpLegacy",
-        )) === true;
-      if (resolvedHost.useSocks5) {
-        resolvedUseSocks5 = resolvedHost.useSocks5;
-        resolvedSocks5Host = resolvedHost.socks5Host;
-        resolvedSocks5Port = resolvedHost.socks5Port;
-        resolvedSocks5Username = resolvedHost.socks5Username;
-        resolvedSocks5Password = resolvedHost.socks5Password;
-        resolvedSocks5ProxyChain = resolvedHost.socks5ProxyChain;
-      }
-      resolvedPortKnockSequence = resolvedHost.portKnockSequence;
-      if (
-        (!resolvedJumpHosts || resolvedJumpHosts.length === 0) &&
-        resolvedHost.jumpHosts &&
-        resolvedHost.jumpHosts.length > 0
-      ) {
-        resolvedJumpHosts = resolvedHost.jumpHosts;
-        connectionLogs.push(
-          createConnectionLog(
-            "info",
-            "jump",
-            `Loaded ${resolvedHost.jumpHosts.length} jump host(s) from server-side host data`,
-          ),
-        );
-      }
       connectionLogs.push(
         createConnectionLog(
           "info",
@@ -365,9 +366,9 @@ export function registerConnectRoute(
       );
     };
 
-    if (hostId && userId && !password && !sshKey) {
+    if (hostId || hostSyncId) {
       try {
-        await resolveFrom();
+        await loadSavedHost();
       } catch (error) {
         if (
           error instanceof HostAddressMismatchError ||
@@ -380,39 +381,6 @@ export function registerConnectRoute(
           error: getErrorMessage(error),
         });
       }
-    } else if (credentialId && hostId && userId) {
-      try {
-        await resolveFrom();
-      } catch (error) {
-        if (
-          error instanceof HostAddressMismatchError ||
-          error instanceof HostNotOnThisServerError
-        )
-          throw error;
-        fileLogger.warn(`Failed to resolve credentials for host ${hostId}`, {
-          operation: "ssh_credentials",
-          hostId,
-          credentialId,
-          error: getErrorMessage(error),
-        });
-      }
-    }
-
-    let serverHostId = hostId;
-    if (hostSyncId && userId) {
-      const resolvedHost = await ctx.ssh.resolveHost(hostId, {
-        syncId: hostSyncId,
-        allowMissingLogin: true,
-      });
-      assertResolvedHost(
-        ip,
-        hostSyncId,
-        resolvedHost,
-        hostId,
-        userId,
-        fileLogger,
-      );
-      serverHostId = resolveServerHostId(hostId, resolvedHost) ?? hostId;
     }
 
     const effectiveAuthType =
@@ -598,8 +566,8 @@ export function registerConnectRoute(
         connectionLogs,
       });
 
-      if (hostId && userId) {
-        void logFileManagerActivity(hostId, userId, username, ip, port);
+      if (serverHostId && userId) {
+        void logFileManagerActivity(serverHostId, userId, username, ip, port);
       }
     });
 

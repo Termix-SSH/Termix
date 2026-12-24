@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame } from "@/lib/embedded-frame";
 import { rememberViewLink } from "@/lib/view-link-resume";
-import { appReadyPromise } from "@/api/client";
-import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
+import { getUserInfo, keepDesktopToken, logoutUser } from "@/api/auth-api";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
@@ -29,24 +28,16 @@ import { holdAppViewLink } from "@/shell/controller/use-app-view-link";
 function FullscreenApp() {
   const searchParams = new URLSearchParams(window.location.search);
   const view = searchParams.get("view");
-  const hostId = searchParams.get("hostId");
-
-  switch (view) {
-    default: {
-      const def = view ? standaloneViewFor(view) : undefined;
-      if (!def?.standalone) {
-        return view ? <PluginViewPlaceholder kind="tab" viewId={view} /> : null;
-      }
-      const Standalone = def.standalone;
-      return (
-        <Standalone
-          hostId={hostId || undefined}
-          view={view!}
-          params={searchParams}
-        />
-      );
-    }
-  }
+  if (!view) return null;
+  const Standalone = standaloneViewFor(view)?.standalone;
+  if (!Standalone) return <PluginViewPlaceholder kind="tab" viewId={view} />;
+  return (
+    <Standalone
+      hostId={searchParams.get("hostId") || undefined}
+      view={view}
+      params={searchParams}
+    />
+  );
 }
 
 /**
@@ -94,17 +85,9 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    appReadyPromise
-      .then(() => getUserInfo())
+    getUserInfo()
       .then(async () => {
-        if (isElectron()) {
-          try {
-            const token = await getCurrentToken();
-            if (token) localStorage.setItem("jwt", token);
-          } catch {
-            // WebSocket connections can still fall back to cookie auth.
-          }
-        }
+        await keepDesktopToken();
         // Plugin views (metrics, Docker, remote desktop) register their
         // full-screen component when their plugin starts.
         await startPluginRuntime().catch(() => {});

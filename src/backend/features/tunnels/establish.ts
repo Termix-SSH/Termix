@@ -1,9 +1,16 @@
 import type { AsyncResource } from "node:async_hooks";
-import { createServer, Socket, type Server } from "node:net";
+import { lookup } from "node:dns";
+import {
+  createServer,
+  Socket,
+  type LookupFunction,
+  type Server,
+} from "node:net";
 import type { ClientChannel } from "ssh2";
 import type { HostConnection } from "../../hosts/connect/connections.js";
 import type { TunnelRuntime } from "./manager.js";
 import type { TunnelConfig } from "./types.js";
+import { isMetadataAddress } from "../../network/safe-outbound-fetch.js";
 import {
   bindForwardIn,
   bindSocketIn,
@@ -24,6 +31,33 @@ import {
 import type { FeatureContext } from "../types.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
+
+/** A tunnel may end on this server, but not at the cloud's metadata service. */
+function dialHere(
+  socket: Socket,
+  port: number,
+  host: string,
+  done: () => void,
+) {
+  if (isMetadataAddress(host)) {
+    socket.destroy(new Error("A tunnel can't end at that address"));
+    return;
+  }
+  const guarded: LookupFunction = (name, options, callback) =>
+    lookup(name, { ...options, all: true }, (error, answers) => {
+      const allowed = (answers ?? []).filter(
+        ({ address }) => !isMetadataAddress(address),
+      );
+      if (error || allowed.length === 0) {
+        callback(error ?? new Error("Address refused"), "", 0);
+      } else if (options.all) {
+        callback(null, allowed);
+      } else {
+        callback(null, allowed[0].address, allowed[0].family);
+      }
+    });
+  socket.connect({ port, host, lookup: guarded }, done);
+}
 
 /** What opening a tunnel needs from the manager that owns it. */
 export interface EstablishContext {
@@ -101,11 +135,11 @@ export function createEstablisher({
         const inbound = accept();
         const local = new Socket();
         sockets.add(local);
-        local.connect(targetPort, bindHost, () => {
-          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
-        });
         local.on("error", () => inbound.destroy());
         local.on("close", () => sockets.delete(local));
+        dialHere(local, targetPort, bindHost, () => {
+          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
+        });
       });
       return {
         sourceClient,
@@ -140,14 +174,14 @@ export function createEstablisher({
         const inbound = accept();
         const local = new Socket();
         sockets.add(local);
-        local.connect(targetPort, bindHost, () => {
-          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
-        });
         local.on("error", () => {
           inbound.destroy();
           sockets.delete(local);
         });
         local.on("close", () => sockets.delete(local));
+        dialHere(local, targetPort, bindHost, () => {
+          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
+        });
       };
       sourceClient.on("tcp connection", onTcp);
 

@@ -27,6 +27,11 @@ export class ServerStatusStore {
     return this.statuses.get(hostId)?.status ?? "unknown";
   }
 
+  /** Whether the last check met another host key than the saved one. */
+  hasChangedKey(hostId: number): boolean {
+    return this.statuses.get(hostId)?.reason === "host_key_changed";
+  }
+
   getStatuses(): Map<number, ServerStatusEntry> {
     return this.statuses;
   }

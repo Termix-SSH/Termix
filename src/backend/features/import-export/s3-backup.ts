@@ -392,7 +392,7 @@ export function createBackups(ctx: FeatureContext) {
     let s3: SavedBucket | null = null;
     if (login) {
       s3 = {
-        endpoint: login.endpoint.replace(/\/+$/, ""),
+        endpoint: login.endpoint.replace(/(?<!\/)\/+$/, ""),
         region: login.region,
         bucket,
         prefix: cleanPrefix(prefix),

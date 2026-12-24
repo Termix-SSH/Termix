@@ -58,7 +58,7 @@ export function searchProblem(body: {
 }
 
 export function cleanRoot(root: string): string {
-  return root.replace(/(?!^)\/+$/, "");
+  return root.replace(/(?!^)(?<!(?!^)\/)\/+$/, "");
 }
 
 /** Counts results in and says when there is no room for more. */

@@ -2,7 +2,8 @@ import { jobs as coreJobs } from "../../jobs/jobs.js";
 import { basename } from "node:path/posix";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
-import { execChannel, type SSHSession } from "./session.js";
+import { type SSHSession } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 import type { FeatureContext } from "../types.js";
 
@@ -246,7 +247,7 @@ export function registerExtractProgressRoutes(
     };
 
     if (plan.countCommand) {
-      execChannel(session, plan.countCommand, (err, stream) => {
+      execCollected(session, plan.countCommand, (err, stream) => {
         if (err) return;
         let out = "";
         stream.on("data", (data: Buffer) => {
@@ -263,7 +264,7 @@ export function registerExtractProgressRoutes(
     }
 
     const isZip = archivePath.toLowerCase().endsWith(".zip");
-    execChannel(session, plan.command, (err, stream) => {
+    execCollected(session, plan.command, (err, stream) => {
       if (err) {
         finish("Failed to execute extract command");
         return;

@@ -4,7 +4,7 @@
  * understand, and report every record NUL separated because a name can hold
  * spaces and newlines.
  */
-import { shellQuote } from "../../../types/shell-quote.js";
+import { powerShellQuote, shellQuote } from "../../../types/shell-quote.js";
 
 const MAX_MATCHES_PER_FILE = 50;
 const MAX_LINE_BYTES = 500;
@@ -95,8 +95,6 @@ ${files} ${newline} -exec sh -c ${shellQuote(one)} termix {} \\;
 printf '${DONE_RECORD}\\0'`;
 }
 
-const powerShellLiteral = (value: string) => `'${value.replace(/'/g, "''")}'`;
-
 /**
  * The same records from a Windows host. It reads stdin in the background and
  * stops at the next file once that closes.
@@ -118,8 +116,8 @@ $in = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $stop = $in.ReadToEndAsync()
 $out = [Console]::OpenStandardOutput()
 function R { $b = [Text.Encoding]::UTF8.GetBytes(($args -join [char]0) + [char]0); $out.Write($b, 0, $b.Length); $out.Flush() }
-$q = ${powerShellLiteral(query)}
-Get-ChildItem -LiteralPath ${powerShellLiteral(root)} -Recurse -Force | ForEach-Object {
+$q = ${powerShellQuote(query)}
+Get-ChildItem -LiteralPath ${powerShellQuote(root)} -Recurse -Force | ForEach-Object {
 if ($stop.IsCompleted) { exit }
 ${found}
 }

@@ -67,17 +67,11 @@ interface PendingConfirm extends ConfirmOptions {
   resolve: (ok: boolean) => void;
 }
 
-function widest(widths: EditingWidth[]): EditingWidth {
-  if (widths.includes("wide")) return "wide";
-  return widths.some(Boolean);
-}
-
 // Only the most recently opened confirm, anywhere in the app, owns the keyboard.
 const keyOwners: number[] = [];
 
 export function SurfaceScope({
   kind = "panel",
-  onEditingChange,
   onClose,
   className,
   children,
@@ -85,17 +79,13 @@ export function SurfaceScope({
   kind?: SurfaceKind;
   /** Closes whatever this surface is, like the tab it fills. */
   onClose?: () => void;
-  /** Gets the widest open inline view, so a sidebar can widen for it. */
-  onEditingChange?: (editing: EditingWidth) => void;
   className?: string;
   children: React.ReactNode;
 }) {
   const [overlay, setOverlay] = useState<HTMLElement | null>(null);
-  const [views, setViews] = useState<{ id: string; width: EditingWidth }[]>([]);
+  const [views, setViews] = useState<string[]>([]);
   const [confirms, setConfirms] = useState<PendingConfirm[]>([]);
   const nextConfirm = useRef(0);
-  const editingRef = useRef(onEditingChange);
-  editingRef.current = onEditingChange;
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const hasClose = !!onClose;
@@ -104,18 +94,12 @@ export function SurfaceScope({
     [hasClose],
   );
 
-  const openView = useCallback((id: string, width: EditingWidth) => {
-    setViews((prev) => [...prev.filter((v) => v.id !== id), { id, width }]);
+  const openView = useCallback((id: string) => {
+    setViews((prev) => [...prev.filter((view) => view !== id), id]);
   }, []);
   const closeView = useCallback((id: string) => {
-    setViews((prev) => prev.filter((v) => v.id !== id));
+    setViews((prev) => prev.filter((view) => view !== id));
   }, []);
-
-  const editing = widest(views.map((v) => v.width));
-  useEffect(() => {
-    editingRef.current?.(editing);
-  }, [editing]);
-  useEffect(() => () => editingRef.current?.(false), []);
 
   const confirm = useCallback(
     (options: ConfirmOptions) =>
@@ -147,7 +131,7 @@ export function SurfaceScope({
       overlay,
       openView,
       closeView,
-      topView: views.length ? views[views.length - 1].id : null,
+      topView: views.at(-1) ?? null,
       confirm,
       close,
     }),
@@ -406,7 +390,7 @@ export function PanePrompt({
 
 /**
  * What used to be a modal: a view that takes over the surface it was opened
- * from, with a Back button. Opened from a sidebar it widens the sidebar.
+ * from, with a Back button.
  */
 export function InlineView({
   open,
@@ -416,9 +400,7 @@ export function InlineView({
   status,
   actions,
   header,
-  toolbar,
   footer,
-  width = true,
   onBeforeClose,
   scroll = true,
   bare = false,
@@ -433,11 +415,8 @@ export function InlineView({
   actions?: React.ReactNode;
   /** Replaces the Back row, like a form's action row. */
   header?: React.ReactNode;
-  toolbar?: React.ReactNode;
   /** Pinned under the body, usually Cancel and Save. */
   footer?: React.ReactNode;
-  /** How far a sidebar widens while this is open. */
-  width?: EditingWidth;
   /** Return false to stay open, for an unsaved changes guard. */
   onBeforeClose?: () => boolean | Promise<boolean>;
   scroll?: boolean;
@@ -452,9 +431,9 @@ export function InlineView({
 
   useLayoutEffect(() => {
     if (!open || !openView || !closeView) return;
-    openView(id, width);
+    openView(id);
     return () => closeView(id);
-  }, [open, id, width, openView, closeView]);
+  }, [open, id, openView, closeView]);
 
   // The view covers the surface: other plugins' views under it hide.
   const overlay = scope?.overlay;
@@ -539,12 +518,7 @@ export function InlineView({
         />
       )}
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
-        <PanelShell
-          chrome={false}
-          toolbar={toolbar}
-          footer={footer}
-          scroll={scroll}
-        >
+        <PanelShell chrome={false} footer={footer} scroll={scroll}>
           {bare ? (
             children
           ) : (

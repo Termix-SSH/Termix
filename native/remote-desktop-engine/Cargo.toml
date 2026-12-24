@@ -48,7 +48,6 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 getrandom2 = { package = "getrandom", version = "0.2", features = ["js"] }
 getrandom = { version = "0.3", features = ["wasm_js"] }
 getrandom4 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
-chrono = { version = "0.4", features = ["wasmbind"] }
 time = { version = "0.3", features = ["wasm-bindgen"] }
 web-time = "1.1"
 

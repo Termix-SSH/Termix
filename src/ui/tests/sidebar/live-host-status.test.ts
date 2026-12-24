@@ -25,6 +25,19 @@ describe("withLiveStatus", () => {
     expect(third).toMatchObject({ status: "unknown", online: false });
   });
 
+  it("keeps a folder the same object until something under it changes", () => {
+    const quiet: HostFolder = { name: "quiet", children: [host(2)] };
+    const busy: HostFolder = { name: "busy", children: [host(1)] };
+    const tree: HostFolder = { name: "root", children: [quiet, busy] };
+    const before = withLiveStatus(tree, getStatus);
+    expect(withLiveStatus(tree, getStatus)).toBe(before);
+    const after = withLiveStatus(tree, (id) =>
+      id === 1 ? "offline" : getStatus(id),
+    );
+    expect(after.children[0]).toBe(before.children[0]);
+    expect(after.children[1]).not.toBe(before.children[1]);
+  });
+
   it("gives a host with status checks off no status", () => {
     const [live] = withLiveHostStatus(
       [host(1, { statusCheckEnabled: false })],

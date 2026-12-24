@@ -11,9 +11,11 @@ import {
 } from "../../../hosts/typed-address.js";
 import { safeOutboundFetch } from "../../../network/safe-outbound-fetch.js";
 import { GitError, type GitAuth, type GitCommit } from "./host-git.js";
+import { checkPack, TOO_BIG } from "./pack.js";
 import { isSafeName, type RepoUrl } from "./urls.js";
 
 const MAX_FILES = 2000;
+const MAX_ENTRIES = 50_000;
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_RESPONSE = 200 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
@@ -167,10 +169,22 @@ export async function fetchSnapshot(options: FetchOptions): Promise<Snapshot> {
   await mkdir(options.tmpRoot, { recursive: true });
   const dir = await mkdtemp(join(options.tmpRoot, "git-"));
   const dispose = () => rm(dir, { recursive: true, force: true });
+  // Every pack is measured before anything is unpacked in memory.
+  const checked = {
+    promises: {
+      ...fs.promises,
+      writeFile: async (...args: Parameters<typeof fs.promises.writeFile>) => {
+        if (String(args[0]).endsWith(".pack")) {
+          await checkPack(args[1] as Buffer);
+        }
+        return fs.promises.writeFile(...args);
+      },
+    },
+  };
   try {
     try {
       await git.clone({
-        fs,
+        fs: checked,
         http: options.http ?? gitHttp(options.repo),
         dir,
         url: options.repo.url,
@@ -190,9 +204,11 @@ export async function fetchSnapshot(options: FetchOptions): Promise<Snapshot> {
 
     const files = new Map<string, RepoFile>();
     let total = 0;
+    let entries = 0;
     const walk = async (oid: string, prefix: string) => {
       const { tree } = await git.readTree({ fs, dir, oid });
       for (const entry of tree) {
+        if (++entries > MAX_ENTRIES) throw new GitError(TOO_BIG);
         if (!isSafeName(entry.path)) {
           throw new GitError("The repository has a file name Termix refuses");
         }
@@ -205,9 +221,7 @@ export async function fetchSnapshot(options: FetchOptions): Promise<Snapshot> {
         const { blob } = await git.readBlob({ fs, dir, oid: entry.oid });
         total += blob.byteLength;
         if (files.size >= MAX_FILES || total > MAX_BYTES) {
-          throw new GitError(
-            "The repository is too big to copy through Termix, install git on the host",
-          );
+          throw new GitError(TOO_BIG);
         }
         files.set(path, {
           oid: entry.oid,

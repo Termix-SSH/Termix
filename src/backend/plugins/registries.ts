@@ -252,7 +252,7 @@ function baseId(raw: string): string {
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+|(?<!-)-+$/g, "")
     .slice(0, MAX_ID_LENGTH);
   return ID_PATTERN.test(cleaned) ? cleaned : "custom";
 }

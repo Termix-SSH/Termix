@@ -1,7 +1,5 @@
-import { createFrontendLogger } from "@/lib/frontend-logger";
+import { fileLogger } from "@/lib/frontend-logger";
 import { fileManagerApi, handleApiError } from "./client";
-
-const fileLogger = createFrontendLogger("FILE");
 
 // ============================================================================
 // HOST-TO-HOST TRANSFER

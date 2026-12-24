@@ -457,6 +457,7 @@
 - Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
 - Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
 - Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
+- A page a plugin answers from its own address opens with an origin of its own, apart from Termix. The plugin guide says how to give it data
 
 ### Fixed
 
@@ -465,6 +466,15 @@
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
+- The file list of a remote desktop, the Docker logs and the alert list no longer show an older answer that came in late
+- Session length and password length stay empty when they could not be loaded, instead of showing a default as if it was saved
+- Cancel on the Windows login prompt of a remote desktop ends the session, instead of saying it is connecting forever
+- Host metrics on a page no longer keep reading the host while the browser tab is hidden
+- A Docker tab in the background no longer keeps asking the host for lists and stats, and an open stack whose host went away no longer shows an error every few seconds
+- Host stats go on by themselves after the computer slept with their tab open, instead of showing the last numbers
+- Closing a host stats tab while it still connects no longer leaves it asking the server for numbers
+- Cancel on the code or passphrase question of host stats closes the tab
+- Opening a link in Files works after the connection dropped, instead of saying it could not reconnect
 - Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
@@ -558,6 +568,8 @@
 - Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
 - Numbers on the GPU card no longer overlap when the card is narrow
 - Servers with thousands of session recordings start several times faster. Every start checked each recording once per feature
+- Docker alerts on a host reach the person who turned them on
+- Saving a file with Windows line ends keeps them
 - A deleted link that points to a relative path stays in the trash of the file manager and can be restored, and a failed lookup no longer makes the trash forget an item
 
 ### Removed

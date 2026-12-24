@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
@@ -25,6 +33,7 @@ import {
   PlusIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
 import { pinnedAndRecent } from "@/dashboard/pinned-and-recent";
 
 type VersionStatus = "up_to_date" | "requires_update" | "beta" | "unknown";
@@ -169,7 +178,7 @@ function hostAddress(host: Host) {
   return host.username ? `${host.username}@${host.ip}` : host.ip;
 }
 
-function HostLine({
+const HostLine = memo(function HostLine({
   host,
   statusLoading,
   showSlots,
@@ -240,7 +249,7 @@ function HostLine({
       )}
     </RowButton>
   );
-}
+});
 
 /** Rows drawn at a time. More follow when the end scrolls near. */
 const HOST_CHUNK = 60;
@@ -272,6 +281,7 @@ export function HostsCard({
   hosts,
   activity,
   show,
+  sort = "default",
   statusLoading,
   isVisible = true,
   onOpenTab,
@@ -279,13 +289,21 @@ export function HostsCard({
   hosts: Host[];
   activity: RecentActivityItem[];
   show: "pinned" | "all";
+  /** The order of all hosts. Pinned and recent have their own. */
+  sort?: SortKey;
   statusLoading?: boolean;
   /** Row stats from other features only load while the page shows. */
   isVisible?: boolean;
   onOpenTab: (host: Host, type: TabType) => void;
 }) {
   const { t } = useTranslation();
-  const list = show === "all" ? hosts : pinnedAndRecent(hosts, activity);
+  const list = useMemo(
+    () =>
+      show === "all"
+        ? (sortHostTree({ name: "", children: hosts }, sort).children as Host[])
+        : pinnedAndRecent(hosts, activity),
+    [hosts, activity, show, sort],
+  );
   const { shown, end, more } = useChunkedRows(list);
   const connect = (host: Host) => {
     const type = getDefaultConnectionTab(host);
@@ -299,6 +317,13 @@ export function HostsCard({
       defaultConnectAction(actions, host)?.tabType;
     if (target) onOpenTab(host, target);
   };
+  // Rows only redraw when their host changes, so they get one function.
+  const open = show === "all" ? overview : connect;
+  const openRef = useRef(open);
+  useLayoutEffect(() => {
+    openRef.current = open;
+  });
+  const onOpen = useCallback((host: Host) => openRef.current(host), []);
   if (list.length === 0) {
     return (
       <p className="p-3 text-normal text-fg-dim">
@@ -316,7 +341,7 @@ export function HostsCard({
           host={host}
           statusLoading={statusLoading}
           showSlots={show === "all" && isVisible}
-          onOpen={show === "all" ? overview : connect}
+          onOpen={onOpen}
         />
       ))}
       {more && <div ref={end} className="h-row shrink-0" />}

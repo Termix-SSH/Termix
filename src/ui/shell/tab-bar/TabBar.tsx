@@ -22,7 +22,6 @@ import {
   KebabHorizontalIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
-  SidebarCollapseIcon,
   SyncIcon,
   XIcon,
 } from "@/components/icons";
@@ -115,8 +114,6 @@ export function TabBar({
   onRenameTab,
   isAppFullscreen,
   onToggleAppFullscreen,
-  rightDockOpen,
-  onToggleRightDock,
   showTabNumbers,
   targetTab,
   bottom = false,
@@ -135,8 +132,6 @@ export function TabBar({
   onRenameTab?: (tabId: string, newLabel: string) => void;
   isAppFullscreen: boolean;
   onToggleAppFullscreen: () => void;
-  rightDockOpen?: boolean;
-  onToggleRightDock?: () => void;
   showTabNumbers?: boolean;
   /** The terminal the user worked in last, handed to tab bar buttons. */
   targetTab?: Tab;
@@ -655,22 +650,11 @@ export function TabBar({
           />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <IconButton
-                label={t("nav.viewMenu")}
-                className={
-                  rightDockOpen ? "text-link hover:text-link" : undefined
-                }
-              >
+              <IconButton label={t("nav.viewMenu")}>
                 <KebabHorizontalIcon />
               </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-menu">
-              {onToggleRightDock && (
-                <DropdownMenuItem onSelect={onToggleRightDock}>
-                  <SidebarCollapseIcon />
-                  {t("nav.toggleRightDock")}
-                </DropdownMenuItem>
-              )}
               {!isElectron() && (
                 <DropdownMenuItem onSelect={onToggleAppFullscreen}>
                   {isAppFullscreen ? <ScreenNormalIcon /> : <ScreenFullIcon />}

@@ -13,7 +13,6 @@ export type {
 } from "@/api/types";
 export {
   TRUST_TOKEN_KEY,
-  appReadyPromise,
   authApi,
   createRemoteOriginApiInstance,
   getBackendUrl,

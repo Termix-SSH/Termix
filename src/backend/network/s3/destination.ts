@@ -84,7 +84,7 @@ export function parseDestination(input: unknown): S3Destination {
     throw new DestinationProblem("ca", "The CA certificate is not in PEM form");
   }
   return {
-    endpoint: `${url.origin}${url.pathname.replace(/\/+$/, "")}`,
+    endpoint: `${url.origin}${url.pathname.replace(/(?<!\/)\/+$/, "")}`,
     region,
     bucket,
     prefix: cleanPrefix(body.prefix),

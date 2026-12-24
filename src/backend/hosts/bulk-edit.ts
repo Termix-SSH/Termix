@@ -4,6 +4,7 @@
  * behave the same, and one host failing never stops the rest.
  */
 
+import { runAsActor } from "../plugins/actor.js";
 import {
   MAX_BULK_EDIT_HOSTS,
   type BulkEditChanges,
@@ -426,11 +427,13 @@ export async function applyBulkEdit({
       let rejected: string | undefined;
       for (const write of settings) {
         rejected = Object.values(
-          await validateSettingsSave(
-            write.manifest.id,
-            "host",
-            String(hostId),
-            write.values,
+          await runAsActor(userId, "request", () =>
+            validateSettingsSave(
+              write.manifest.id,
+              "host",
+              String(hostId),
+              write.values,
+            ),
           ),
         )[0];
         if (rejected) break;

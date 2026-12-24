@@ -169,6 +169,8 @@ export function subscribeTunnelStatuses(
 
   if (connect) {
     void (async () => {
+      // The stream normally answers well before this.
+      await wait(Math.min(1000, pollIntervalMs), signal);
       while (!signal.aborted) {
         if (!streamLive) {
           try {

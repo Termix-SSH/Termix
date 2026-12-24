@@ -18,25 +18,15 @@ export function TabStrip({
   tabs,
   activeTab,
   onTabChange,
-  isActive,
-  trailing,
   className,
   label,
 }: {
   tabs: TabStripItem[];
   activeTab: string;
   onTabChange: (id: string) => void;
-  isActive?: (id: string) => boolean;
-  /** Kept for old callers; there is one look now. */
-  variant?: "primary" | "secondary";
-  /** Sits after the tabs. */
-  trailing?: ReactNode;
   className?: string;
   label?: string;
 }) {
-  const value = isActive
-    ? (tabs.find((tab) => isActive(tab.id))?.id ?? "")
-    : activeTab;
   return (
     <div
       data-slot="tab-strip"
@@ -44,7 +34,7 @@ export function TabStrip({
     >
       <ButtonGroup
         tabs
-        value={value}
+        value={activeTab}
         onChange={onTabChange}
         label={label}
         className="min-w-0"
@@ -55,11 +45,6 @@ export function TabStrip({
           count: tab.count,
         }))}
       />
-      {trailing && (
-        <div className="ms-auto flex shrink-0 items-center gap-1">
-          {trailing}
-        </div>
-      )}
     </div>
   );
 }

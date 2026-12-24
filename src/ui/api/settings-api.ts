@@ -1,8 +1,5 @@
 import { authApi, handleApiError } from "@/main-axios";
 
-// LOG LEVEL SETTINGS
-// ============================================================================
-
 export async function getLogLevel(): Promise<{ level: string }> {
   try {
     const response = await authApi.get("/users/log-level");
@@ -19,10 +16,6 @@ export async function updateLogLevel(level: string): Promise<void> {
     handleApiError(error, "update log level");
   }
 }
-
-// ============================================================================
-// SESSION TIMEOUT SETTINGS
-// ============================================================================
 
 export async function getSessionTimeout(): Promise<{ timeoutHours: number }> {
   try {
@@ -102,10 +95,6 @@ export async function updateAllowedAddresses(
     handleApiError(error, "save the allowed addresses");
   }
 }
-
-// ============================================================================
-// BRANDING SETTINGS
-// ============================================================================
 
 export interface BrandingSettings {
   appName: string;

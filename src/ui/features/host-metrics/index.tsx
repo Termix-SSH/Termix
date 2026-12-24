@@ -40,7 +40,7 @@ type HostMetricsTabConfig = Parameters<
   typeof HostMetricsTabType
 >[0]["hostConfig"];
 
-function MetricsTab({ sshHost, host, label, isVisible, shell }: TabProps) {
+function MetricsTab({ sshHost, host, label, isVisible, shell, tab }: TabProps) {
   return (
     <Suspense fallback={null}>
       <HostMetricsTab
@@ -48,6 +48,7 @@ function MetricsTab({ sshHost, host, label, isVisible, shell }: TabProps) {
         title={label}
         isVisible={isVisible}
         onEditHost={editHostAction(shell, host?.id)}
+        onClose={() => shell.closeTab(tab.id)}
       />
     </Suspense>
   );

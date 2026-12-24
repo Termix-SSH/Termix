@@ -9,6 +9,7 @@ import {
   scriptError,
   shellQuote,
 } from "../../../hosts/scripts/index.js";
+import { MAX_OUTPUT_BYTES } from "../stack-io.js";
 import { GitInputError, type RepoUrl } from "./urls.js";
 
 export const GIT_DIR = ".git-stacks";
@@ -326,11 +327,18 @@ function exec(client: Client, script: string): Promise<ScriptResult> {
         stderr += "\nGit took too long";
         stream.close();
       }, TIMEOUT_MS);
+      const tooMuch = () => {
+        if (stdout.length + stderr.length <= MAX_OUTPUT_BYTES) return;
+        reject(new GitError("Git printed too much"));
+        stream.close();
+      };
       stream.on("data", (data: Buffer) => {
         stdout += data.toString();
+        tooMuch();
       });
       stream.stderr.on("data", (data: Buffer) => {
         stderr += data.toString();
+        tooMuch();
       });
       stream.on("close", (code: number | null) => {
         clearTimeout(timer);

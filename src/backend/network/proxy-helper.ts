@@ -107,6 +107,8 @@ async function createSingleProxyConnection(
   }
 }
 
+const MAX_PROXY_ANSWER = 64 * 1024;
+
 async function createHttpConnectConnection(
   targetHost: string,
   targetPort: number,
@@ -116,6 +118,10 @@ async function createHttpConnectConnection(
   password?: string,
   existingSocket?: net.Socket,
 ): Promise<net.Socket> {
+  // The address is written into the request line as it is.
+  if (!/^[^\s\u0000-\u001f\u007f/?#@\\]+$/.test(targetHost)) {
+    throw new Error("The host address is not valid");
+  }
   return new Promise<net.Socket>((resolve, reject) => {
     const timeout = setTimeout(() => {
       reject(
@@ -144,7 +150,14 @@ async function createHttpConnectConnection(
       function onData(chunk: Buffer) {
         responseBuffer += chunk.toString("utf8");
         const headerEnd = responseBuffer.indexOf("\r\n\r\n");
-        if (headerEnd === -1) return;
+        if (headerEnd === -1) {
+          if (responseBuffer.length > MAX_PROXY_ANSWER) {
+            clearTimeout(timeout);
+            socket.destroy();
+            reject(new Error("HTTP CONNECT proxy answer is too long"));
+          }
+          return;
+        }
 
         clearTimeout(timeout);
         socket.removeListener("data", onData);

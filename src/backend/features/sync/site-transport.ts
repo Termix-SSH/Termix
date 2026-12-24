@@ -14,7 +14,7 @@ import type { Sites } from "./sites.js";
 const RELAY_PATH = "/plugin-ws/core/ssh-relay";
 
 function relayUrl(baseUrl: string, remoteId: number): string {
-  const url = new URL(baseUrl.replace(/\/+$/, "") + RELAY_PATH);
+  const url = new URL(baseUrl.replace(/(?<!\/)\/+$/, "") + RELAY_PATH);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.searchParams.set("hostId", String(remoteId));
   return url.toString();

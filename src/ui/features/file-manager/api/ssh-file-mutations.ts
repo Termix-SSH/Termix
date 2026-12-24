@@ -1,9 +1,7 @@
-import { createFrontendLogger } from "@/lib/frontend-logger";
+import { fileLogger } from "@/lib/frontend-logger";
 import axios from "axios";
 import { invalidateCachedFileContent } from "../lib/file-content-request-cache";
 import { getFileManagerApiForSession, handleApiError } from "./client";
-
-const fileLogger = createFrontendLogger("FILE");
 
 export async function createSSHFile(
   sessionId: string,

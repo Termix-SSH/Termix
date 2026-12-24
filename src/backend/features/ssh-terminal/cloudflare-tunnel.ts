@@ -63,7 +63,7 @@ export function normalizeCloudflareEndpoint(
     }
   }
 
-  hostname = hostname.replace(/[:/]+$/, "").trim();
+  hostname = hostname.replace(/(?<![:/])[:/]+$/, "").trim();
 
   return { hostname, port };
 }

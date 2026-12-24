@@ -51,7 +51,7 @@ export async function createReadLinks(
         itemId,
         now() + LIFETIME_MS,
       ].join(".");
-      return `${base.replace(/\/+$/, "")}/plugin-api/alerts/read/${payload}.${await sign(payload)}`;
+      return `${base.replace(/(?<!\/)\/+$/, "")}/plugin-api/alerts/read/${payload}.${await sign(payload)}`;
     },
 
     /** The alert a link names, or null when it is forged or too old. */

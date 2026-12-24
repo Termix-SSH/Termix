@@ -31,9 +31,9 @@ export function parseOpenRcList(output: string): UnitSummary[] {
   const [list = "", levels = ""] = output.split("@@TERMIX_RUNLEVELS@@");
   const units = new Map<string, UnitSummary>();
   for (const line of list.split("\n")) {
-    const match = /^\s*(\S+)\s+\[\s*([a-z ]+?)\s*\]/.exec(line);
+    const match = /^\s*(\S+)\s+\[([a-z\s]+)\]/.exec(line);
     if (!match) continue;
-    const { active, sub } = activeOf(match[2]);
+    const { active, sub } = activeOf(match[2].trim());
     units.set(match[1], {
       name: match[1],
       type: "service",

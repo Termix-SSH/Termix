@@ -228,10 +228,7 @@ function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
   dismissMfaPrompt(s);
   clearBrowserCheck(s);
   s.connectedAt = Date.now();
-  if (s.keepScrollback) {
-    s.keepScrollback = false;
-    s.reconnectAttempts = 0;
-  }
+  s.keepScrollback = false;
   s.wasConnected = true;
   s.connecting = false;
   if (shouldRunPostConnect(msg) || s.props.link) s.shell?.restart();

@@ -15,14 +15,8 @@ import { getPanel } from "@/shell/panel-registry";
 import { getTabType } from "@/shell/tab-registry";
 
 /**
- * The one list of navigation destinations.
- *
- * This used to be duplicated in four places -- AppRail's button array, the
- * visibility toggles in UserProfilePanel, AppShell's sidebar title map, and
- * the mobile bar's own primary/more lists -- which drifted: half the sidebar
- * titles were hardcoded English, the alerts entry had no visibility toggle,
- * and the mobile bar ignored hidden tabs entirely. Everything now derives from
- * here, so adding a destination is a single edit.
+ * The one list of navigation destinations. Everything that shows or names a
+ * destination reads it from here.
  */
 export interface RailItemDef {
   /** Matches RailView, or a TabType for entries that open a tab instead. */

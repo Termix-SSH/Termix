@@ -31,10 +31,11 @@ import {
   type CardPickerEntry,
   type TileSlot,
 } from "@/components/card-grid";
+import { LayoutEditButtons } from "@/components/card-grid/LayoutEditButtons";
 import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { ChevronDownIcon, KebabHorizontalIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
+import { type SortKey } from "@/sidebar/host-sort";
 import {
   useHomepageWidgets,
   widgetSize,
@@ -437,16 +438,10 @@ export function DashboardPage({
       case "hosts":
         return (
           <HostsCard
-            hosts={
-              card.config?.show === "pinned"
-                ? data.hosts
-                : (sortHostTree(
-                    { name: "", children: data.hosts },
-                    hostSortFor(card),
-                  ).children as Host[])
-            }
+            hosts={data.hosts}
             activity={data.activity}
             show={card.config?.show === "pinned" ? "pinned" : "all"}
+            sort={hostSortFor(card)}
             statusLoading={statusLoading || checksOff}
             isVisible={isVisible}
             onOpenTab={onOpenTab}
@@ -769,23 +764,12 @@ export function DashboardPage({
       >
         {editMode ? (
           <>
-            <Button variant="primary" onClick={() => setEditMode(false)}>
-              {t("tileGrid.done")}
-            </Button>
-            <Button
-              disabled={!history.canUndo}
-              aria-keyshortcuts="Control+Z Meta+Z"
-              onClick={() => step("undo")}
-            >
-              {t("dashboard.edit.undo")}
-            </Button>
-            <Button
-              disabled={!history.canRedo}
-              aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-              onClick={() => step("redo")}
-            >
-              {t("dashboard.edit.redo")}
-            </Button>
+            <LayoutEditButtons
+              onDone={() => setEditMode(false)}
+              canUndo={history.canUndo}
+              canRedo={history.canRedo}
+              onStep={step}
+            />
             <Button variant="ghost" onClick={() => void handleReset()}>
               {t("tileGrid.reset")}
             </Button>

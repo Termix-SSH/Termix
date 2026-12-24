@@ -1,15 +1,13 @@
-import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { MemoryPerformance } from "./PerformanceDetails";
 import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
 import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
-import { type LineChartSeries } from "@/components/charts/LineChart";
-import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { MeterIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { memParts } from "../live-metrics";
+import { HistoryChart } from "./HistoryChart";
 import { LiveUsage } from "./LiveUsage";
 
 import { kit } from "@/components/kit-looks";
@@ -28,7 +26,7 @@ export function MemoryCard({
 }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const { range: activeTab, rows, loading } = useHistoryRange();
+  const { range: activeTab } = useHistoryRange();
 
   const percent = metrics?.memory?.percent ?? null;
   const usedGiB = metrics?.memory?.usedGiB ?? null;
@@ -43,16 +41,6 @@ export function MemoryCard({
           metrics.memory.cachedGiB ?? 0,
         )
       : null;
-
-  const series: LineChartSeries[] = [
-    {
-      key: "mem",
-      label: t("hostMetrics.memoryUsage"),
-      color: "var(--tmx-warn)",
-      data: rows?.map((r) => r.mem_percent) ?? [],
-    },
-  ];
-  const timestamps = rows?.map((r) => r.ts) ?? [];
 
   return (
     <Card
@@ -118,23 +106,11 @@ export function MemoryCard({
         )}
         {activeTab === "live" && <MemoryPerformance metrics={metrics} />}
         {activeTab !== "live" && (
-          <>
-            {loading && <LoadingState compact label={t("common.loading")} />}
-            {!loading && rows !== null && rows.length === 0 && (
-              <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
-                {t("metricsHistory.noData")}
-              </div>
-            )}
-            {!loading && rows !== null && rows.length > 0 && (
-              <LineChart
-                series={series}
-                timestamps={timestamps}
-                domain={[0, 100]}
-                yFormatter={(v) => `${v.toFixed(0)}%`}
-                height={chartHeight(settings, 160)}
-              />
-            )}
-          </>
+          <HistoryChart
+            metric="mem_percent"
+            label={t("hostMetrics.memoryUsage")}
+            color="var(--tmx-warn)"
+          />
         )}
       </div>
     </Card>

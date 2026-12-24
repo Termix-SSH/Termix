@@ -12,6 +12,7 @@ import {
   getAuditUsername,
   type getRequestMeta,
 } from "../audit/audit-logger.js";
+import { sharedEditRefusal } from "./shared-edit.js";
 import { resolveHostCredentials } from "./resolve-host-credentials.js";
 import {
   containsOwnerPrivateAuthUpdate,
@@ -164,6 +165,16 @@ export async function saveHostEdit({
   if (!accessInfo.isOwner) {
     const refused = keepOwnerAuthPrivate(hostData, sshDataObj);
     if (refused) return { status: 403, error: refused };
+    const notTheirs = await sharedEditRefusal(
+      userId,
+      ownerId,
+      Number(hostId),
+      sshDataObj,
+    );
+    if (notTheirs) return { status: 403, error: notTheirs };
+    // Where a host sits decides its defaults and shares, so it stays put.
+    delete sshDataObj.folder;
+    delete sshDataObj.parentHostId;
   }
 
   let protocolAuthPlan: PlannedProtocolAuth | null = null;

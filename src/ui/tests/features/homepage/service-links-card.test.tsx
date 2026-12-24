@@ -7,11 +7,13 @@ import {
   waitFor,
 } from "@testing-library/react";
 
-const { api, confirm } = vi.hoisted(() => ({
+const { api, confirm, toastError } = vi.hoisted(() => ({
+  toastError: vi.fn(),
   api: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
   confirm: vi.fn(),
 }));
 
+vi.mock("sonner", () => ({ toast: { error: toastError } }));
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
@@ -119,5 +121,19 @@ describe("ServiceLinksCard", () => {
     fireEvent.click(screen.getByLabelText("common.delete"));
     await waitFor(() => expect(screen.queryByText("Wiki")).toBeNull());
     expect(api.delete).toHaveBeenCalledWith("/service-links/1");
+  });
+
+  it("keeps a link that could not be removed, and says so", async () => {
+    api.delete.mockRejectedValue(new Error("no"));
+    confirm.mockResolvedValue(true);
+    render(<Card isVisible />);
+    await screen.findByText("Wiki");
+    fireEvent.click(screen.getByLabelText("common.delete"));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        "dashboardTab.serviceLinksDeleteFailed",
+      ),
+    );
+    expect(screen.getByText("Wiki")).toBeTruthy();
   });
 });

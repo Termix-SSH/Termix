@@ -81,7 +81,7 @@ export class S3Client {
   url(key?: string, query: Record<string, string> = {}): string {
     const base = new URL(this.settings.endpoint);
     let host = base.host;
-    let path = base.pathname.replace(/\/+$/, "");
+    let path = base.pathname.replace(/(?<!\/)\/+$/, "");
     if (this.pathStyle(base)) path += `/${encodePath(this.bucket)}`;
     else host = `${this.bucket}.${base.host}`;
     if (key !== undefined) path += `/${encodePath(key)}`;

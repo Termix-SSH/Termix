@@ -108,7 +108,7 @@ export async function walkTree(
   let ignoreCase = source.windows;
   if (!ignoreCase && sample !== null) {
     const probe = sample
-      ? `${source.root.replace(/\/+$/, "")}/${sample}`
+      ? `${source.root.replace(/(?<!\/)\/+$/, "")}/${sample}`
       : source.root;
     const other = swapCase(probe);
     ignoreCase =

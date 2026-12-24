@@ -22,6 +22,25 @@ export function plainAddress(address: string): string {
   return mappedIpv4(bare) ?? bare;
 }
 
+/**
+ * What a limit counts a client by. One IPv6 client usually has a whole /64 to
+ * pick addresses from, so those count together.
+ */
+export function clientNetwork(address: string): string {
+  const plain = plainAddress(address);
+  if (isIP(plain) !== 6) return plain;
+  const [head, tail] = new URL(`http://[${plain}]`).hostname
+    .slice(1, -1)
+    .split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const after = tail ? tail.split(":") : [];
+    while (groups.length + after.length < 8) groups.push("0");
+    groups.push(...after);
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 /** The entry in its stored form, or null when it is not an address or range. */
 export function cleanAddressEntry(entry: unknown): string | null {
   if (typeof entry !== "string") return null;

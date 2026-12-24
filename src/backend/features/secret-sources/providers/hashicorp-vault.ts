@@ -180,7 +180,7 @@ async function listMounts(
   return Object.entries(mounts.data?.secret ?? {})
     .filter(([, mount]) => mount.type === "kv" || mount.type === "generic")
     .map(([mount]) => {
-      const name = mount.replace(/\/+$/, "");
+      const name = mount.replace(/(?<!\/)\/+$/, "");
       return pickItem({
         id: name,
         name,
@@ -220,7 +220,7 @@ export const vaultProvider: SecretProvider<VaultReference> = {
       .join("/");
     return (Array.isArray(keys) ? keys.map(String) : [])
       .map((key) => {
-        const name = key.replace(/\/+$/, "");
+        const name = key.replace(/(?<!\/)\/+$/, "");
         return pickItem({
           id: key,
           name,

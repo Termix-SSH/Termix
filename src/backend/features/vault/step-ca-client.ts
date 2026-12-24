@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import { generateSshKeyPair as makeSshKeyPair } from "../../plugins/sdk/ssh-keys.js";
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
+import { readTextLimited } from "../../utils/read-limited.js";
+
+const MAX_ANSWER_BYTES = 5 * 1024 * 1024;
 
 /**
  * A minimal client for smallstep's step-ca SSH user-certificate flow, done
@@ -51,7 +54,7 @@ export function normalizeCaUrl(raw: string): string {
   if (url.protocol !== "https:") {
     throw new Error("Step CA URL must use https");
   }
-  return url.toString().replace(/\/+$/, "");
+  return url.toString().replace(/(?<!\/)\/+$/, "");
 }
 
 export function normalizeFingerprint(raw: string): string {
@@ -74,11 +77,15 @@ export function certificateFingerprint(pem: string): string {
   return crypto.createHash("sha256").update(pemToDer(pem)).digest("hex");
 }
 
+async function parseBody<T>(response: Response): Promise<T> {
+  return JSON.parse(await readTextLimited(response, MAX_ANSWER_BYTES)) as T;
+}
+
 async function readJson<T>(response: Response, what: string): Promise<T> {
   if (!response.ok) {
     throw new Error(`${what} failed: HTTP ${response.status}`);
   }
-  return (await response.json()) as T;
+  return parseBody<T>(response);
 }
 
 /**
@@ -291,7 +298,7 @@ export async function signSshCertificate(
   if (!response.ok) {
     let detail = "";
     try {
-      const err = (await response.json()) as { message?: string };
+      const err = await parseBody<{ message?: string }>(response);
       detail = err.message ? `: ${err.message}` : "";
     } catch {
       /* no body */
@@ -300,7 +307,7 @@ export async function signSshCertificate(
       `The CA refused to sign the key (HTTP ${response.status})${detail}`,
     );
   }
-  const body = (await response.json()) as { crt?: string };
+  const body = await parseBody<{ crt?: string }>(response);
   if (!body.crt) throw new Error("The CA returned no certificate");
   return toCertificateLine(body.crt);
 }
