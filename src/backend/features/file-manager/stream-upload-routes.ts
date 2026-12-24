@@ -246,7 +246,7 @@ export function registerFileStreamUploadRoutes(
                 if (resolved || requestAborted) return;
                 resolved = true;
                 const denied = /permission denied/i.test(stderr);
-                res.status(denied ? 403 : 500).json({
+                res.status(denied ? 403 : 422).json({
                   error: `Upload failed: ${stderr.trim() || code}`,
                   ...(denied ? { needsSudo: true } : {}),
                 });

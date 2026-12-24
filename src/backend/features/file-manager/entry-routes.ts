@@ -1,10 +1,10 @@
 import type { Express, Response } from "express";
 import {
-  execChannel,
   getSessionSftp,
   isSftpUnavailable,
   type SSHSession,
 } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 import {
   promisifySftpClose,
   promisifySftpOpen,
@@ -134,7 +134,7 @@ export function registerFileEntryRoutes(
 
     const createCommand = `touch -- '${escapedPath}' && echo "SUCCESS" && exit 0`;
 
-    execChannel(sshConn, createCommand, (err, stream) => {
+    execCollected(sshConn, createCommand, (err, stream) => {
       if (err) {
         ctx.log.error("SSH createFile error:", err);
         if (!res.headersSent) {
@@ -181,7 +181,7 @@ export function registerFileEntryRoutes(
             `SSH createFile command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
           );
           if (!res.headersSent) {
-            return res.status(500).json({
+            return res.status(422).json({
               error: `Command failed: ${errorData}`,
               toast: {
                 type: "error",
@@ -286,10 +286,7 @@ export function registerFileEntryRoutes(
         return res.status(400).json({ error: error.message });
       }
       ctx.log.error("SFTP createFolder failed", error as Error);
-      const code = (error as { code?: string | number }).code;
-      res.status(code === 3 || code === "EACCES" ? 403 : 500).json({
-        error: (error as Error).message,
-      });
+      sendRemoteFailure(res, "Failed to create folder", error);
     }
   });
 
@@ -388,7 +385,7 @@ export function registerFileEntryRoutes(
 
     const renameCommand = `mv '${escapedOldPath}' '${escapedNewPath}' && echo "SUCCESS" && exit 0`;
 
-    execChannel(sshConn, renameCommand, (err, stream) => {
+    execCollected(sshConn, renameCommand, (err, stream) => {
       if (err) {
         ctx.log.error("SSH renameItem error:", err);
         if (!res.headersSent) {
@@ -442,7 +439,7 @@ export function registerFileEntryRoutes(
             `SSH renameItem command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
           );
           if (!res.headersSent) {
-            return res.status(500).json({
+            return res.status(422).json({
               error: `Command failed: ${errorData}`,
               toast: { type: "error", message: `Rename failed: ${errorData}` },
             });
@@ -577,7 +574,7 @@ export function registerFileEntryRoutes(
       }
     }, 60000);
 
-    execChannel(sshConn, moveCommand, (err, stream) => {
+    execCollected(sshConn, moveCommand, (err, stream) => {
       if (err) {
         clearTimeout(commandTimeout);
         ctx.log.error("SSH moveItem error:", err);
@@ -634,7 +631,7 @@ export function registerFileEntryRoutes(
             `SSH moveItem command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
           );
           if (!res.headersSent) {
-            return res.status(500).json({
+            return res.status(422).json({
               error: `Command failed: ${errorData}`,
               toast: { type: "error", message: `Move failed: ${errorData}` },
             });

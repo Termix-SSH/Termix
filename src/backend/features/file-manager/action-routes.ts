@@ -1,11 +1,11 @@
 import type { Express } from "express";
 import { promisifySftpChmod } from "./sftp-promisify.js";
 import {
-  execChannel,
   getSessionSftp,
   isSftpUnavailable,
   type SSHSession,
 } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 import { buildTransferCommand } from "./operation-commands.js";
 import { trimEnd } from "./trim.js";
 import { sendRemoteFailure } from "./error-message.js";
@@ -123,7 +123,7 @@ export function registerFileActionRoutes(
       sshConn.activeOperations--;
     };
 
-    execChannel(sshConn, copyCommand, (err, stream) => {
+    execCollected(sshConn, copyCommand, (err, stream) => {
       if (err) {
         finish();
         ctx.log.error("SSH copyItem error:", err);
@@ -161,7 +161,7 @@ export function registerFileActionRoutes(
             `SSH copyItem command failed with code ${code}: ${sourcePath} -> ${targetPath} ${fullErrorInfo}`,
           );
           if (!res.headersSent) {
-            res.status(500).json({
+            res.status(422).json({
               error: `Copy failed: ${fullErrorInfo}`,
               toast: {
                 type: "error",
@@ -250,7 +250,7 @@ export function registerFileActionRoutes(
 
     const checkCommand = `test -x '${escapedPath}' && echo "EXECUTABLE" || echo "NOT_EXECUTABLE"`;
 
-    execChannel(sshConn, checkCommand, (checkErr, checkStream) => {
+    execCollected(sshConn, checkCommand, (checkErr, checkStream) => {
       if (checkErr) {
         ctx.log.error("SSH executeFile check error:", checkErr);
         return res
@@ -270,7 +270,7 @@ export function registerFileActionRoutes(
 
         const executeCommand = `cd "$(dirname '${escapedPath}')" && '${escapedPath}' 2>&1; echo "EXIT_CODE:$?"`;
 
-        execChannel(sshConn, executeCommand, (err, stream) => {
+        execCollected(sshConn, executeCommand, (err, stream) => {
           if (err) {
             ctx.log.error("SSH executeFile error:", err);
             return res.status(500).json({ error: "Failed to execute file" });
@@ -414,7 +414,7 @@ export function registerFileActionRoutes(
       }
     }, 10000);
 
-    execChannel(sshConn, command, (err, stream) => {
+    execCollected(sshConn, command, (err, stream) => {
       if (err) {
         clearTimeout(commandTimeout);
         ctx.log.error(
@@ -462,7 +462,7 @@ export function registerFileActionRoutes(
             `chmod command failed: ${sessionId} (${path}, permissions=${octalPerms}, exitCode=${code}, error=${errorOutput})`,
           );
           if (!res.headersSent) {
-            return res.status(500).json({
+            return res.status(422).json({
               error: errorOutput || "Failed to change permissions",
             });
           }

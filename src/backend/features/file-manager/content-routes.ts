@@ -2,11 +2,11 @@ import { isUtf8 } from "node:buffer";
 import type { Express } from "express";
 import {
   execBuffer,
-  execChannel,
   execWithSudoBuffer,
   getSessionSftp,
   type SSHSession,
 } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 import { promisifySftpStat } from "./sftp-promisify.js";
 import { detectBinary } from "./utils.js";
 
@@ -86,7 +86,7 @@ export function registerFileContentRoutes(
     const escapedPath = escapeSingleQuoted(linkPath);
     const command = `stat -L -c "%F" '${escapedPath}' && readlink -f '${escapedPath}'`;
 
-    execChannel(sshConn, command, (err, stream) => {
+    execCollected(sshConn, command, (err, stream) => {
       if (err) {
         ctx.log.error("SSH identifySymlink error:", err);
         return sendRemoteFailure(res, "Failed to read link", err);
@@ -109,7 +109,7 @@ export function registerFileContentRoutes(
             `SSH identifySymlink command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
           );
           return res
-            .status(500)
+            .status(422)
             .json({ error: `Command failed: ${errorData}` });
         }
 
@@ -195,7 +195,7 @@ export function registerFileContentRoutes(
       const values = new Map<string, string>();
       if (words.length) {
         const output = await new Promise<string>((resolve) => {
-          execChannel(
+          execCollected(
             sshConn,
             `printf '%s\\n' ${words.join(" ")}`,
             (err, stream) => {
@@ -357,7 +357,7 @@ export function registerFileContentRoutes(
         const missing = isFileNotFound(sizeError);
         const permissionDenied = isPermissionDenied(sizeError);
         ctx.log.error(`File size check failed: ${sizeError}`);
-        return res.status(missing ? 404 : permissionDenied ? 403 : 500).json({
+        return res.status(missing ? 404 : permissionDenied ? 403 : 422).json({
           error: `Cannot check file size: ${sizeError}`,
           fileNotFound: missing,
           needsSudo: permissionDenied,
@@ -421,7 +421,7 @@ export function registerFileContentRoutes(
         ctx.log.error(
           `SSH readFile command failed with code ${contentResult.code}: ${contentError.replace(/\n/g, " ").trim()}`,
         );
-        return res.status(missing ? 404 : permissionDenied ? 403 : 500).json({
+        return res.status(missing ? 404 : permissionDenied ? 403 : 422).json({
           error: `Command failed: ${contentError}`,
           fileNotFound: missing,
           needsSudo: permissionDenied,
@@ -440,9 +440,8 @@ export function registerFileContentRoutes(
         encoding: isBinary ? "base64" : "utf8",
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
       ctx.log.error("SSH readFile error:", error as Error);
-      return res.status(500).json({ error: message });
+      return sendRemoteFailure(res, "Failed to read file", error);
     }
   });
 
