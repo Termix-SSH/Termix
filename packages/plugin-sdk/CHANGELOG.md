@@ -9,7 +9,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - Report progress in the bottom bar with `ctx.jobs`
 - `sshOptions.agentAsk` says whether Termix asks before a server uses the forwarded SSH key
 - Hosts carry `customFields` in the UI and from `ctx.hosts.get`
-
+- `PLUGIN-API.md` lists every `ctx` and `app` call with its type and what it does, next to the guide
 - `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason
 - `bridge-contract.json` pins every message a frame and the shell send each other
 - `routed` on a probe target marks a host behind a proxy or port knock; check it with `ctx.ssh.probe`
@@ -20,6 +20,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - `isApiCompatible` is false for a range that only fits plugin API 1, and `LEGACY_PLUGIN_API_VERSION` is gone. Termix 27.1.0 doesn't run or offer API 1 plugins
 - Works with i18next 27 and react-i18next 18, as well as 26 and 17
 - The test host and frame host come from Termix's frozen plugin kit instead of core's screens
+- `termix-plugin validate` says to build first when `dist` is missing, and warns about a layout or theme, which Termix 27.1.0 never loads
 - Layouts, themes and sync providers from other authors always stay in their frame. Termix 27.1.0 removed the switch that let them run in the page
 - `useDot` on `registerHostBadge` is still accepted but Termix 27.1.0 draws no dot on host rows
 

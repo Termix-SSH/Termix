@@ -35,7 +35,11 @@ export async function validate({ cwd }) {
   ];
   for (const rel of referenced) {
     if (!fs.existsSync(path.join(cwd, rel))) {
-      problems.push(`manifest references ${rel}, which does not exist`);
+      problems.push(
+        rel.startsWith("dist/")
+          ? `${rel} is missing. Run "npm run build" first`
+          : `manifest references ${rel}, which does not exist`,
+      );
     }
   }
 
@@ -48,6 +52,9 @@ export async function validate({ cwd }) {
   problems.push(...validatePackage(cwd, raw));
   problems.push(...(await validateChangelogFile(cwd, raw)));
 
+  for (const warning of retiredLookWarnings(raw)) {
+    console.warn(`  warn  ${warning}`);
+  }
   for (const warning of docsWarnings(cwd, raw)) {
     console.warn(`  warn  ${warning}`);
   }
@@ -129,6 +136,21 @@ export function validateLookCapabilities(cwd, raw) {
     }
   }
   return problems;
+}
+
+/** Termix 27.1.0 has one shell and its own themes, so these never load there. */
+export function retiredLookWarnings(raw) {
+  const capabilities = Array.isArray(raw?.capabilities) ? raw.capabilities : [];
+  return ["layout", "theme"]
+    .filter(
+      (kind) =>
+        capabilities.includes(`ui:${kind}`) ||
+        raw?.contributes?.[`${kind}s`]?.length > 0,
+    )
+    .map(
+      (kind) =>
+        `Termix 27.1.0 and newer never load a plugin that brings a ${kind}`,
+    );
 }
 
 const NODE_IMPORT =
