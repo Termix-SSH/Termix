@@ -100,7 +100,15 @@ function Breadcrumb({
   // Long paths keep the current folder in view.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollLeft = el.scrollWidth;
+    if (!el) return;
+    const toEnd = () => {
+      el.scrollLeft = el.scrollWidth;
+    };
+    toEnd();
+    if (typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(toEnd);
+    sizes.observe(el);
+    return () => sizes.disconnect();
   }, [currentPath]);
   return (
     <>
