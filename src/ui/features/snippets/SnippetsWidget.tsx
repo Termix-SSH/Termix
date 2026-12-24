@@ -61,7 +61,7 @@ function SnippetsWidget({
             <p className="p-3 text-small text-fg-dim">{t("widget.empty")}</p>
           }
         >
-          {snippets.slice(0, max).map((snippet, index) => (
+          {snippets.slice(0, max).map((snippet) => (
             <ListRow
               key={snippet.id}
               title={snippet.name}

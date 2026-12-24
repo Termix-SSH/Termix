@@ -1,5 +1,4 @@
 import { mirroredKey } from "@/i18n/direction";
-("use client");
 import React, {
   useState,
   useCallback,

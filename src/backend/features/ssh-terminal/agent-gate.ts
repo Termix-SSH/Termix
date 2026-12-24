@@ -67,7 +67,6 @@ export function keyFingerprint(key: Buffer): string {
 function shown(value: Buffer): string {
   const text = value
     .toString("utf8")
-    // eslint-disable-next-line no-control-regex
     .replace(
       /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,
       "",

@@ -45,7 +45,7 @@ export function useFilesBookmarks(
       toast.success(
         t("fileManager.filePinnedSuccessfully", { name: file.name }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.pinFileFailed"));
     }
   }
@@ -64,7 +64,7 @@ export function useFilesBookmarks(
       toast.success(
         t("fileManager.fileUnpinnedSuccessfully", { name: file.name }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.unpinFileFailed"));
     }
   }
@@ -79,7 +79,7 @@ export function useFilesBookmarks(
       toast.success(
         t("fileManager.shortcutAddedSuccessfully", { name: folderName }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.addShortcutFailed"));
     }
   }

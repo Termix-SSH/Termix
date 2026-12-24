@@ -186,7 +186,9 @@ export function HostEditorRdpTab({
             <FormRow label={t("hosts.guac.gatewayPassword")}>
               <PasswordInput
                 placeholder="••••••••"
-                value={form.guacamoleConfig["gateway-password"] ?? ""}
+                value={
+                  (form.guacamoleConfig["gateway-password"] as string) ?? ""
+                }
                 onChange={(e) =>
                   setGuacField("gateway-password", e.target.value)
                 }

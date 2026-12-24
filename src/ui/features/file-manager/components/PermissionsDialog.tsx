@@ -229,7 +229,8 @@ export function PermissionsDialog({
       }
       await onSave(file, permissions);
       onOpenChange(false);
-    } catch (error) {
+    } catch {
+      // The save already showed why it failed.
     } finally {
       setLoading(false);
     }

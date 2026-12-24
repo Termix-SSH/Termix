@@ -178,7 +178,7 @@ export function AdminUserSnippets({
       {!loading && snippets.length === 0 && !editing && (
         <span className="text-small text-fg-dim py-3">{t("admin.empty")}</span>
       )}
-      {snippets.map((snippet, index) => (
+      {snippets.map((snippet) => (
         <ListRow
           key={snippet.id}
           icon={<TerminalIcon />}

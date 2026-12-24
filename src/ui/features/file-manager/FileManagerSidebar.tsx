@@ -360,7 +360,7 @@ export function FileManagerSidebar({
       toast.success(
         t("fileManager.removedFromRecentFiles", { name: item.name }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.removeFailed"));
     }
   };
@@ -371,7 +371,7 @@ export function FileManagerSidebar({
       await removePinnedFile(currentHost.id, item.path);
       loadQuickAccessData();
       toast.success(t("fileManager.unpinnedSuccessfully", { name: item.name }));
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.unpinFailed"));
     }
   };
@@ -387,7 +387,7 @@ export function FileManagerSidebar({
       await removeFolderShortcut(currentHost.id, item.path);
       loadQuickAccessData();
       toast.success(t("fileManager.removedShortcut", { name: item.name }));
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.removeShortcutFailed"));
     }
   };
@@ -405,7 +405,7 @@ export function FileManagerSidebar({
       );
       loadQuickAccessData();
       toast.success(t("fileManager.clearedAllRecentFiles"));
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.clearFailed"));
     }
   };

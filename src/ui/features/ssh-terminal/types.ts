@@ -18,7 +18,7 @@ export interface Host {
   sshOptions?: HostSshOptions | null;
   pluginSettings?: Record<string, Record<string, unknown>>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export type TabType = string;

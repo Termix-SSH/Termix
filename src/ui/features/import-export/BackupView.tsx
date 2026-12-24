@@ -91,7 +91,7 @@ export function BackupView({
   onClose: () => void;
   onRestored: () => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const confirm = useConfirm();
   const [config, setConfig] = useState<Config | null>(null);
   const [loaded, setLoaded] = useState(false);

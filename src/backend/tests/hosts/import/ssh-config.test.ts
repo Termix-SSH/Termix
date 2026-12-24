@@ -7,8 +7,6 @@ import {
 } from "../../../hosts/import/ssh-config.js";
 
 const lines = (...all: string[]) => all.join("\n");
-const byName = (content: string, name: string) =>
-  parseSshConfig(content).hosts.find((host) => host.name === name);
 
 describe("parseSshConfig", () => {
   it("reads quoted values, = and trailing comments", () => {

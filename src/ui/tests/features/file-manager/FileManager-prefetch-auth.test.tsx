@@ -951,7 +951,7 @@ describe("FileManager folder upload conflicts", () => {
   it.each(["overwrite", "keep-both", "skip"] as const)(
     "resolves only the top-level folder with %s",
     async (action) => {
-      mocks.get.mockImplementation(async (_url, { params }) => ({
+      mocks.get.mockImplementation(async () => ({
         data: {
           path: "/home/alice",
           files: [

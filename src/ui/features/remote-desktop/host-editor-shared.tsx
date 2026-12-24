@@ -193,7 +193,7 @@ export function useGuacFields(
     const field = (
       <Input
         {...input}
-        value={config[name] ?? ""}
+        value={(config[name] as string | number) ?? ""}
         onChange={(e) => setGuacField(name, e.target.value)}
       />
     );
@@ -232,7 +232,7 @@ export function useGuacFields(
   ) => (
     <FormRow label={t(`hosts.guac.${label}`)}>
       <Select
-        value={config[name] ?? "auto"}
+        value={(config[name] as string | number) ?? "auto"}
         onChange={(e) => setGuacField(name, e.target.value)}
       >
         <option value="auto">{t("hosts.guac.options.auto")}</option>

@@ -48,11 +48,9 @@ function fakeApi(over: Partial<HistoryApi> = {}): HistoryApi {
 
 describe("formatDuration", () => {
   it("uses the two largest units", () => {
-    expect(formatDuration(30_000, "en")).toBe("1 min");
-    expect(formatDuration(2 * 3_600_000 + 5 * 60_000, "en")).toBe("2 hr 5 min");
-    expect(formatDuration(3 * DAY_MS + 4 * 3_600_000, "en")).toBe(
-      "3 days 4 hr",
-    );
+    expect(formatDuration(30_000)).toBe("1 min");
+    expect(formatDuration(2 * 3_600_000 + 5 * 60_000)).toBe("2 hr 5 min");
+    expect(formatDuration(3 * DAY_MS + 4 * 3_600_000)).toBe("3 days 4 hr");
   });
 });
 

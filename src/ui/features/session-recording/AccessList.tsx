@@ -15,7 +15,7 @@ export function AccessList({
   id: number;
   onClose: () => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const [rows, setRows] = useState<RecordingAccess[] | null>(null);
   const [failed, setFailed] = useState(false);
 

@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
+import type { LogEntry } from "@/types/connection-log";
 import type { ConnectionDetails } from "@/types/connection-details";
 import type { TerminalSession } from "./terminal-session";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
@@ -20,9 +21,31 @@ import { reportPasswordPrompt } from "../../terminal-tools/broadcast/broadcast-s
 import { invokeAction, patchOpenTab } from "@/app-api";
 import { safeSignInUrl } from "../terminal-helpers";
 
-// The socket protocol is shared with Mobile; keep every field as it is.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Msg = Record<string, any>;
+/**
+ * One JSON message from the server. The protocol is shared with Mobile, so
+ * keep every field name. A field not listed here needs a type check.
+ */
+type Msg = Record<string, unknown> & {
+  type?: string;
+  message?: string;
+  prompt?: string;
+  url?: string;
+  securityKey?: string;
+  path?: string;
+  sessionId?: string;
+  created?: number;
+  tmuxSession?: { name?: unknown; created?: number } | null;
+  newSession?: unknown;
+  data?: unknown;
+};
+
+/** The body of a connection_log message. */
+interface LogData {
+  level?: LogEntry["type"];
+  stage?: LogEntry["stage"];
+  message: string;
+  details?: Record<string, unknown>;
+}
 
 const PUSH_PROMPT =
   /press enter.*(push|send)|push notification|authentication by phone/i;
@@ -508,7 +531,7 @@ export function handleSocketMessage(
       s.set({
         hostKey: {
           scenario: type === "host_key_changed" ? "changed" : "new",
-          data: msg.data,
+          data: msg.data as Record<string, unknown>,
         },
       });
       s.clearConnectTimer();
@@ -517,7 +540,7 @@ export function handleSocketMessage(
       onAgentQuestion(s, msg.data as AgentSignQuestion);
       return;
     case "agent_sign_done":
-      closeAgentQuestion(s, msg.data?.id);
+      closeAgentQuestion(s, (msg.data as { id?: unknown } | undefined)?.id);
       return;
     case "sessionCreated":
       s.sessionId = msg.sessionId;
@@ -576,21 +599,23 @@ export function handleSocketMessage(
       s.set({ isTmuxAttached: false });
       toast.info(s.t("terminal.tmuxDetached"), { duration: 3000 });
       return;
-    case "connection_log":
-      if (msg.data) {
+    case "connection_log": {
+      const data = msg.data as LogData | undefined;
+      if (data) {
         s.log({
-          type: msg.data.level || "info",
-          stage: msg.data.stage || "auth",
-          message: msg.data.message,
-          details: msg.data.details,
+          type: data.level || "info",
+          stage: data.stage || "auth",
+          message: data.message,
+          details: data.details,
         });
         // Waking the host takes minutes; the server says when it goes on.
-        if (msg.data.stage === "wake" && !s.state.isConnected) {
-          if (msg.data.details?.waiting) s.clearConnectTimer();
+        if (data.stage === "wake" && !s.state.isConnected) {
+          if (data.details?.waiting) s.clearConnectTimer();
           else armConnectTimer(s);
         }
       }
       return;
+    }
   }
   if (typeof type !== "string") return;
   if (msg.kind === "browser" && type.endsWith("_auth_required")) {

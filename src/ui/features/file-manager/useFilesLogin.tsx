@@ -80,7 +80,7 @@ export function useFilesLogin(
           reportConnectedListingError(dirError, currentPath);
         }
       }
-    } catch (error: unknown) {
+    } catch {
       toast.error(t("fileManager.totpVerificationFailed"));
     } finally {
       setIsLoading(false);
@@ -130,7 +130,7 @@ export function useFilesLogin(
           reportConnectedListingError(dirError, currentPath);
         }
       }
-    } catch (error: unknown) {
+    } catch {
       toast.error(t("fileManager.browserSignInFailed"));
     } finally {
       setIsLoading(false);

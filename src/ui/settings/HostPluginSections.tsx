@@ -25,6 +25,7 @@ import { SettingsFieldRow } from "./SettingsFields";
 import { hasVisibleFields, isFieldShown } from "./settings-fields-util";
 
 import { kit } from "@/components/kit-looks";
+import type { HostSectionForm } from "@/app-api/contributions";
 /** Values for every plugin on one host: { [pluginId]: { [key]: value } }. */
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
 
@@ -83,9 +84,7 @@ export function HostPluginSections({
 }
 
 interface HostFeatureFieldsProps {
-  // The host editor form, as handed to a host editor section.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  form: any;
+  form: HostSectionForm;
   updateForm: (
     patch: (form: Record<string, unknown>) => Record<string, unknown>,
   ) => void;

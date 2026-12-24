@@ -135,11 +135,7 @@ export function useFilesDirectory(
   }, [files, sshSessionId, isFtp]);
 
   const loadDirectory = useCallback(
-    async (
-      path: string,
-      conflictAttempt = 0,
-      forceRefresh = false,
-    ): Promise<boolean> => {
+    async (path: string, forceRefresh = false): Promise<boolean> => {
       if (!sshSessionId) {
         return false;
       }
@@ -269,7 +265,7 @@ export function useFilesDirectory(
                 try {
                   await ensureSSHConnection();
                   setIsReconnecting(false);
-                  loadDirectory(resolvedPath, 0, forceRefresh);
+                  loadDirectory(resolvedPath, forceRefresh);
                   return;
                 } catch {
                   // keep retrying
@@ -476,7 +472,7 @@ export function useFilesDirectory(
       // Force reset loading state to ensure refresh is not blocked
       setIsLoading(false);
       currentLoadingPathRef.current = "";
-      loadDirectory(currentPath, 0, true);
+      loadDirectory(currentPath, true);
     };
 
     if (now - lastRefreshTime < DEBOUNCE_MS) {

@@ -166,7 +166,7 @@ export function useFilesTransfers(
       for (const entry of entries) {
         await readEntry(entry, entry.name);
       }
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.failedToUploadFile"));
       return;
     }

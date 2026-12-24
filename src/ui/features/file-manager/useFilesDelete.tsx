@@ -354,7 +354,7 @@ export function useFilesDelete(
         void handleDownloadFile(file);
         return;
       } else if (pendingSudoOperation.type === "navigate") {
-        const success = await loadDirectory(pendingSudoOperation.path, 0, true);
+        const success = await loadDirectory(pendingSudoOperation.path, true);
         if (success) {
           setCurrentPath(pendingSudoOperation.path);
           dismissSudo();

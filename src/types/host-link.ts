@@ -30,7 +30,6 @@ const MAX_TAG = 50;
 const WEB_MARK = "add-host&";
 const APP_PREFIX = "termix://add-host";
 
-// eslint-disable-next-line no-control-regex
 const CONTROL =
   /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
 // Host names and IPv4 or IPv6 addresses, with an optional zone.

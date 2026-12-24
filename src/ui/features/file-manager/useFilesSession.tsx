@@ -195,7 +195,7 @@ export function useFilesSession(
       const hostName =
         currentHost.name || `${currentHost.username}@${currentHost.ip}`;
       await logActivity("file_manager", currentHost.id, hostName);
-    } catch (err) {
+    } catch {
       activityLoggedRef.current = false;
     } finally {
       activityLoggingRef.current = false;

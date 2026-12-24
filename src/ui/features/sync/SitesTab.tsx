@@ -195,7 +195,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
         <EmptyState title={t("sites.emptyTitle")} hint={t("sites.empty")} />
       ) : (
         <div>
-          {sites.map((site, index) => (
+          {sites.map((site) => (
             <ListRow
               key={site.id}
               title={site.name}

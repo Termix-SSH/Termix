@@ -47,7 +47,6 @@ export function LocalFilePane(props: LocalFilePaneProps) {
     homePath,
     currentPath,
     parentPath,
-    entries,
     loading,
     error,
     pathInput,

@@ -25,7 +25,6 @@ export const emptyLog = (): LogBuffer => ({
 
 // Color and cursor codes that terminals read and a browser would show raw.
 const ANSI =
-  // eslint-disable-next-line no-control-regex
   /\u001b(\[[0-?]*[ -/]*[@-~]|\][^\u0007\u001b]*(\u0007|\u001b\\)|[@-_])/g;
 
 const clean = (text: string) =>

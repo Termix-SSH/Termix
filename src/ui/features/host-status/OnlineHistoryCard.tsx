@@ -28,7 +28,7 @@ const MAX_BARS = 90;
 const MIN_DOWN_SHARE = 0.25;
 
 /** "3 d 4 h", "2 h 5 min", "4 min". */
-export function formatDuration(ms: number, locale?: string): string {
+export function formatDuration(ms: number): string {
   const unit = (value: number, name: "day" | "hour" | "minute") =>
     formatNumber(value, {
       style: "unit",
@@ -135,13 +135,13 @@ export function createOnlineHistoryCard(
         day.percent === null
           ? t(day.maintenanceMs ? "history.maintenance" : "history.noData")
           : formatPercent(day.percent),
-        day.downMs ? formatDuration(day.downMs, locale) : "",
+        day.downMs ? formatDuration(day.downMs) : "",
       ]
         .filter(Boolean)
         .join(" | ");
     const length = (outage: Outage) =>
       [
-        formatDuration(outage.ms, locale),
+        formatDuration(outage.ms),
         outage.unstable ? t("history.unstable") : "",
         outage.to === null ? t("history.ongoing") : "",
       ]

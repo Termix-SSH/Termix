@@ -268,7 +268,7 @@ describe("MetricsPoller", () => {
 
   it("waits for a host core sees as offline", async () => {
     collectMetrics.mockResolvedValue(sample);
-    const { fake, poller, timers } = setup();
+    const { fake, poller } = setup();
     fake.hostStatuses.set(7, { status: "offline", lastChecked: "now" });
 
     poller.registerViewer(7, "viewer-a", "user-1");
@@ -286,7 +286,7 @@ describe("MetricsPoller", () => {
     collectMetrics.mockRejectedValue(
       new Error("All configured authentication methods failed"),
     );
-    const { fake, poller, timers } = setup();
+    const { fake, poller } = setup();
 
     poller.registerViewer(7, "viewer-a", "user-1");
     await flush();
@@ -299,7 +299,7 @@ describe("MetricsPoller", () => {
 
   it("does not report a login for a connection that timed out", async () => {
     collectMetrics.mockRejectedValue(new Error("Timed out while waiting"));
-    const { fake, poller, timers } = setup();
+    const { fake, poller } = setup();
 
     poller.registerViewer(7, "viewer-a", "user-1");
     await flush();
@@ -368,7 +368,7 @@ describe("MetricsPoller", () => {
 
   it("stops with the last viewer", async () => {
     collectMetrics.mockResolvedValue(sample);
-    const { fake, poller, timers } = setup();
+    const { poller, timers } = setup();
 
     poller.registerViewer(7, "a", "user-1");
     poller.registerViewer(7, "b", "user-1");
@@ -393,7 +393,7 @@ describe("MetricsPoller", () => {
   });
 
   it("skips a host with metrics turned off", async () => {
-    const { fake, poller, timers } = setup();
+    const { fake, poller } = setup();
     await fake.ctx.settings.setHost(7, "metricsEnabled", false);
 
     poller.registerViewer(7, "a", "user-1");
@@ -441,7 +441,7 @@ describe("MetricsPoller", () => {
 
   it("drops a pooled connection when a host changes", async () => {
     collectMetrics.mockResolvedValue(sample);
-    const { fake, poller, timers } = setup();
+    const { fake, poller } = setup();
     poller.registerViewer(7, "a", "user-1");
     await flush();
 

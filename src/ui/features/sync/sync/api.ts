@@ -1,15 +1,12 @@
 import { getApp } from "../app";
 
-// Replies are read loosely, like the old client did.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const authApi = {
-  get: (url: string, config?: unknown) => getApp().api.get<any>(url, config),
-  post: (url: string, body?: unknown, config?: unknown) =>
-    getApp().api.post<any>(url, body, config),
-  put: (url: string, body?: unknown, config?: unknown) =>
-    getApp().api.put<any>(url, body, config),
+  get: <T>(url: string, config?: unknown) => getApp().api.get<T>(url, config),
+  post: <T>(url: string, body?: unknown, config?: unknown) =>
+    getApp().api.post<T>(url, body, config),
+  put: <T>(url: string, body?: unknown, config?: unknown) =>
+    getApp().api.put<T>(url, body, config),
 };
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export type SyncState = "idle" | "syncing" | "offline" | "error" | "signed_out";
 
@@ -115,15 +112,18 @@ export interface SyncErrorItem {
 }
 
 export async function getSyncStatus(): Promise<SyncStatus> {
-  return (await authApi.get("/link/status")).data;
+  return (await authApi.get<SyncStatus>("/link/status")).data;
 }
 
 export async function probeServer(target: ServerTarget): Promise<ProbeResult> {
-  return (await authApi.post("/link/probe", target)).data;
+  return (await authApi.post<ProbeResult>("/link/probe", target)).data;
 }
 
 export async function getLinkPreview(): Promise<Record<string, number>> {
-  return (await authApi.get("/link/preview")).data?.counts ?? {};
+  return (
+    (await authApi.get<{ counts?: Record<string, number> }>("/link/preview"))
+      .data?.counts ?? {}
+  );
 }
 
 export async function completeLink(
@@ -133,19 +133,21 @@ export async function completeLink(
     serverName?: string;
   },
 ): Promise<SyncStatus> {
-  return (await authApi.post("/link/complete", input)).data;
+  return (await authApi.post<SyncStatus>("/link/complete", input)).data;
 }
 
 export async function reloginLink(token: string): Promise<SyncStatus> {
-  return (await authApi.post("/link/relogin", { token })).data;
+  return (await authApi.post<SyncStatus>("/link/relogin", { token })).data;
 }
 
 export async function unlinkServer(keepData: boolean): Promise<SyncStatus> {
-  return (await authApi.post("/link/unlink", { keepData })).data;
+  return (await authApi.post<SyncStatus>("/link/unlink", { keepData })).data;
 }
 
 export async function syncNow(): Promise<SyncStatus> {
-  return (await authApi.post("/link/sync", {}, { timeout: 300_000 })).data;
+  return (
+    await authApi.post<SyncStatus>("/link/sync", {}, { timeout: 300_000 })
+  ).data;
 }
 
 export async function updateSyncSettings(settings: {
@@ -155,11 +157,14 @@ export async function updateSyncSettings(settings: {
   allowInvalidCertificate?: boolean;
   clientCert?: SyncClientCert | null;
 }): Promise<SyncStatus> {
-  return (await authApi.put("/link/settings", settings)).data;
+  return (await authApi.put<SyncStatus>("/link/settings", settings)).data;
 }
 
 export async function getSyncConflicts(): Promise<SyncConflictItem[]> {
-  return (await authApi.get("/link/conflicts")).data?.conflicts ?? [];
+  return (
+    (await authApi.get<{ conflicts?: SyncConflictItem[] }>("/link/conflicts"))
+      .data?.conflicts ?? []
+  );
 }
 
 export async function settleSyncConflict(
@@ -172,14 +177,26 @@ export async function settleSyncConflict(
 export async function settleAllSyncConflicts(
   keep: "mine" | "server",
 ): Promise<{ settled: number; failed: number }> {
-  return (await authApi.post("/link/conflicts", { keep })).data;
+  return (
+    await authApi.post<{ settled: number; failed: number }>("/link/conflicts", {
+      keep,
+    })
+  ).data;
 }
 
 export async function getSyncErrors(): Promise<SyncErrorItem[]> {
-  return (await authApi.get("/link/errors")).data?.errors ?? [];
+  return (
+    (await authApi.get<{ errors?: SyncErrorItem[] }>("/link/errors")).data
+      ?.errors ?? []
+  );
 }
 
 export async function retrySyncErrors(): Promise<SyncStatus> {
-  return (await authApi.post("/link/errors/retry", {}, { timeout: 300_000 }))
-    .data;
+  return (
+    await authApi.post<SyncStatus>(
+      "/link/errors/retry",
+      {},
+      { timeout: 300_000 },
+    )
+  ).data;
 }

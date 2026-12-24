@@ -66,7 +66,7 @@ describe("remote login directory", () => {
   it.each(["/root", "/srv/users/alice", "/"])(
     "lists the actual SFTP directory %s",
     async (home) => {
-      const { sftp, res, json, list } = setup(home);
+      const { sftp, json, list } = setup(home);
       await list(".");
       await vi.waitFor(() =>
         expect(json).toHaveBeenCalledWith({ files: [], path: home }),
@@ -77,7 +77,7 @@ describe("remote login directory", () => {
     },
   );
   it("preserves an explicit root instead of replacing it with home", async () => {
-    const { sftp, res, json, list } = setup("/home/alice");
+    const { sftp, json, list } = setup("/home/alice");
     await list("/");
     await vi.waitFor(() =>
       expect(json).toHaveBeenCalledWith({ files: [], path: "/" }),

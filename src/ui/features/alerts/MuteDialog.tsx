@@ -37,7 +37,7 @@ export function MuteDialog({
   store: MaintenanceStore;
   target: MuteTarget;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const client = usePluginApi();
   const api = useMemo(() => createAlertsApi(client), [client]);
   const { hosts } = useHosts();

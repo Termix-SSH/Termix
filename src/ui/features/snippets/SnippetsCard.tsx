@@ -78,7 +78,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
             </button>
           }
         >
-          {sorted.map((snippet, index) => {
+          {sorted.map((snippet) => {
             const targets = targetHostsOf(snippet, hosts);
             return (
               <ListRow
