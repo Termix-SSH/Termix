@@ -255,7 +255,10 @@ export class S3Client {
       try {
         const parts: string[] = [];
         for (let position = 0; position < size; position += partSize) {
-          const body = await read(position, Math.min(partSize, size - position));
+          const body = await read(
+            position,
+            Math.min(partSize, size - position),
+          );
           const response = await this.send("PUT", {
             key,
             body,

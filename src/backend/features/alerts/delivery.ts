@@ -140,9 +140,7 @@ export function createDelivery(deps: DeliveryDeps) {
       [targets.filter(app), alert],
       [targets.filter((c) => !app(c)), linked],
     ] as const) {
-      results.push(
-        ...(await deliverToChannels(group, message, senders, gone)),
-      );
+      results.push(...(await deliverToChannels(group, message, senders, gone)));
     }
     return results;
   }

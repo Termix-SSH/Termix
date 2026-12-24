@@ -85,7 +85,8 @@ export async function startServer(
 ): Promise<TestServer> {
   const db = options.db ?? (await createFeatureDb());
   // The SDK's stand-in users table has no registered_at; core's does.
-  if (!options.db) db.sqlite.exec("ALTER TABLE users ADD COLUMN registered_at TEXT");
+  if (!options.db)
+    db.sqlite.exec("ALTER TABLE users ADD COLUMN registered_at TEXT");
   const users = options.users ?? [{ id: "alice" }, { id: "bob" }];
   for (const user of options.db ? [] : users) {
     db.sqlite

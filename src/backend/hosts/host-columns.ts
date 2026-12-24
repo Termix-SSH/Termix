@@ -363,9 +363,10 @@ function normalizeStatusInterval(value: unknown): number | null {
 }
 
 /** The custom_fields value to write, undefined when the request says nothing. */
-function customFieldColumn(
-  input: unknown,
-): { value?: string | null; error?: string } {
+function customFieldColumn(input: unknown): {
+  value?: string | null;
+  error?: string;
+} {
   if (input === undefined) return {};
   const checked = checkCustomFields(input);
   if ("problem" in checked) {

@@ -123,9 +123,7 @@ export function changeTreeWork(change: TreeChange): string {
       apply(`chmod -- ${value}`, match, true);
     // Folders that are closed now are opened first, so find can get in.
     if (recursive && folders && (Number(mode[0]) & 5) === 5) {
-      steps.push(
-        `find "$R" -xdev -type d -exec chmod u+rx {} \\; 2>/dev/null`,
-      );
+      steps.push(`find "$R" -xdev -type d -exec chmod u+rx {} \\; 2>/dev/null`);
     }
     if (!change.smartExecute) {
       const type = !recursive

@@ -48,7 +48,7 @@ describe("names of copied files", () => {
         for (const part of clean.split("/")) {
           expect(part).not.toBe("");
           expect(part).not.toMatch(/^\.\.?$/);
-           
+
           expect(part).not.toMatch(/[\\:\u0000-\u001f]/);
         }
       }),

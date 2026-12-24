@@ -108,7 +108,7 @@ function isValidHealthCheck(c: unknown): c is HealthCheck {
 // no bash, so they use nc. Where date has no milliseconds no time is printed.
 // One line, since the login shell of a BSD firewall is csh.
 const TCP_CHECK = [
-  'a=$(date +%s%3N 2>/dev/null)',
+  "a=$(date +%s%3N 2>/dev/null)",
   'if [ "$(uname -s)" = Darwin ]; then nc -z -G 3 -w 3 "$1" "$2" >/dev/null 2>&1',
   'elif command -v bash >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1; then timeout 3 bash -c "</dev/tcp/\\$0/\\$1" "$1" "$2" 2>/dev/null',
   'else nc -z -w 3 "$1" "$2" >/dev/null 2>&1; fi',

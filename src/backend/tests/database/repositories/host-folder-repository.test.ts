@@ -187,11 +187,11 @@ describe("HostFolderRepository", () => {
     await repository.deleteHostsAndFolderRecords("user-1", "prod");
     expect(
       await adapter!.query(
-        sql`SELECT scope, scope_id FROM plugin_settings ORDER BY scope`,
+        sql`SELECT scope, scope_id FROM plugin_settings ORDER BY scope_id`,
       ),
     ).toEqual([
-      { scope: "host", scope_id: "3" },
       { scope: "user", scope_id: "1" },
+      { scope: "host", scope_id: "3" },
     ]);
   });
 
