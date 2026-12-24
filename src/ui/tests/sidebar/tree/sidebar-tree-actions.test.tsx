@@ -5,7 +5,15 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { Host, HostFolder } from "@/types/ui-types";
 import { SidebarTree } from "@/sidebar/tree/SidebarTree";
 
@@ -270,6 +278,11 @@ function renderTree(props: Partial<Parameters<typeof SidebarTree>[0]> = {}) {
 }
 
 const changed = vi.fn();
+
+// Loads with the first delete, which on a busy machine takes longer than flush().
+beforeAll(async () => {
+  await import("@/trash/delete-flow");
+});
 
 beforeEach(() => {
   rows.clear();
