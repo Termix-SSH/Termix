@@ -3,6 +3,7 @@ import { hostProtocolAuth } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { FieldCrypto } from "../../crypto/field-crypto.js";
 import { databaseLogger } from "../../logging/logger.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export type HostProtocolAuthRecord = typeof hostProtocolAuth.$inferSelect;
 
@@ -57,7 +58,7 @@ function openField(
       operation: "host_protocol_auth_decrypt",
       recordId,
       fieldName,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return null;
   }

@@ -1,5 +1,6 @@
 import { databaseLogger } from "../../logging/logger.js";
 import { recompute } from "./recompute.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export {
   applyHostDefaultsToWrite,
@@ -39,7 +40,7 @@ export async function applyDefaultsAfterHostWrite(
     databaseLogger.warn("Could not apply host defaults after a write", {
       operation: "host_defaults_after_write",
       hostId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -58,7 +59,7 @@ export async function applyDefaultsAfterHostWrites(
     databaseLogger.warn("Could not apply host defaults after a write", {
       operation: "host_defaults_after_write",
       hosts: hostIds.length,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

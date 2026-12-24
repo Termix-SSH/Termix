@@ -26,6 +26,7 @@ import { isEmbeddedBackend } from "../http/embedded-host.js";
 import { isActiveAdmin } from "../rbac/permission-manager.js";
 import { authLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
 export const ADMIN_HOLD_ENV = "TERMIX_ADMIN_HOLD_MINUTES";
@@ -203,7 +204,7 @@ async function alertOtherAdmins(
   } catch (error) {
     authLogger.warn("Could not alert admins about a held change", {
       operation: "admin_hold_alert",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -312,7 +313,7 @@ async function applyHold(hold: AdminHoldRecord): Promise<boolean> {
     await repository.transition(hold.id, "applying", "applied", { decidedAt });
     return true;
   } catch (error) {
-    return fail(error instanceof Error ? error.message : String(error));
+    return fail(getErrorMessage(error));
   }
 }
 

@@ -34,6 +34,7 @@ import type {
   SshConnectProfile,
   SshConnectPurpose,
 } from "./types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** A host and the user the connection runs as. */
 export interface HostTarget {
@@ -98,7 +99,7 @@ function describe(host: number | SshConnectHost): string {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 function savedIdOf(target: HostTarget): number | undefined {

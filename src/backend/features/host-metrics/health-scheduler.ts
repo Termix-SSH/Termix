@@ -16,6 +16,7 @@ import type { HostMetricsRepository } from "./repository.js";
 import { metricsConcurrencyFor } from "./state.js";
 import { ConcurrentLimiter } from "../../utils/limiter.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** How often the scheduler looks for checks that are due. */
 export const HEALTH_TICK_MS = 15_000;
@@ -76,7 +77,7 @@ export class HealthScheduler {
     } catch (error) {
       this.deps.log.warn("Could not load health checks", {
         operation: "health_schedule_load",
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       return;
     }
@@ -155,7 +156,7 @@ export class HealthScheduler {
       log.warn("Scheduled health checks failed", {
         operation: "health_schedule_run",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -213,7 +214,7 @@ export function createHealthAlerts(
       log.warn("Could not send a health check alert", {
         operation: "health_alert",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   };

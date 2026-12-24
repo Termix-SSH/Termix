@@ -50,6 +50,7 @@ import {
   type BundleSignatureCheck,
   type ProvenanceRecord,
 } from "./provenance.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export const OFFICIAL_REGISTRY_ID = "official";
 const OFFICIAL_REGISTRY_URL =
@@ -595,7 +596,7 @@ export async function fetchRegistryIndex(
       lastErrors.delete(key);
       return index;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       lastErrors.set(key, message);
       // A stale index beats none when the registry is briefly unreachable.
       const stale = caches.get(key);
@@ -874,7 +875,7 @@ async function releaseProvenance(
   } catch (error) {
     pluginLogger.warn(`${where}: build provenance not fetched`, {
       operation: "plugin_provenance",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return unchecked(bundleUrl);
   }
@@ -897,9 +898,7 @@ async function releaseProvenance(
       });
       return unchecked(bundleUrl);
     }
-    throw new Error(
-      `${where}: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new Error(`${where}: ${getErrorMessage(error)}`);
   }
 }
 

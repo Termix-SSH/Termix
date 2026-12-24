@@ -17,6 +17,7 @@ import {
 import { findHostProtocol } from "../hosts/protocol-auth/registry.js";
 import { syncLogger } from "../logging/logger.js";
 import { credentialStorageAllowed } from "../hosts/credential-storage.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type ResolveSyncId = (entityType: string, id: number) => Promise<string | null>;
 type ResolveId = (entityType: string, syncId: string) => Promise<number | null>;
@@ -85,7 +86,7 @@ export async function exportSharedProtocolLogins(
         operation: "sync_shared_host_protocol_auth",
         hostId: Number(host.id),
         protocol,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -134,7 +135,7 @@ export async function importProtocolLogins(
     syncLogger.warn("Could not apply a synced host's protocol logins", {
       operation: "sync_host_protocol_auth",
       hostId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

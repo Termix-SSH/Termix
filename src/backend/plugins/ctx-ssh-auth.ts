@@ -63,6 +63,7 @@ import type {
   SshAuthProvider,
   SshConnectHost,
 } from "../hosts/connect/types.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Set by core's plugin process bridge on hooks that answer with Promises. */
 function isRemote(hooks: object): boolean {
@@ -235,7 +236,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
     } catch (error) {
       await audit("ssh_connect", describeHost(host), {
         success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }

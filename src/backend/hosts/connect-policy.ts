@@ -15,6 +15,7 @@ import type {
 import { pluginLogger } from "../logging/logger.js";
 import { loginRulesRunning } from "../auth/policy.js";
 import { stepUpAt } from "../auth/step-up.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface Entry {
   pluginId: string;
@@ -181,7 +182,7 @@ export async function evaluateConnectPolicy(
         operation: "connect_policy",
         pluginId: entry.pluginId,
         hostId: input.hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       decision = {
         decision: "deny",

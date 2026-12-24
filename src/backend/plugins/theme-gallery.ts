@@ -17,6 +17,7 @@ import {
 import { safeOutboundFetch } from "../network/safe-outbound-fetch.js";
 import { pluginLogger } from "../logging/logger.js";
 import { fetchFollowing, readLimited } from "./registry-index.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const THEMES_INDEX_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/themes/index.json";
@@ -111,7 +112,7 @@ export async function listCommunityThemes(): Promise<GalleryTheme[]> {
   } catch (error) {
     pluginLogger.warn("Could not read the community themes", {
       operation: "community_themes",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     if (known) return known.themes;
     throw error;

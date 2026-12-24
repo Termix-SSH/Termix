@@ -21,6 +21,7 @@ import {
   sealBackup,
 } from "./backup-crypto.js";
 import { keepReachable, readOldLogin } from "./from-object-storage.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 type BackupSchedule = "off" | "daily" | "weekly";
 
@@ -79,11 +80,7 @@ class BackupError extends Error {
 
 /** A message for the user, never the provider's own text. */
 const messageOf = (error: unknown) =>
-  error instanceof S3Error
-    ? s3Message(error)
-    : error instanceof Error
-      ? error.message
-      : String(error);
+  error instanceof S3Error ? s3Message(error) : getErrorMessage(error);
 
 /** When a backup runs, or null when it is off. */
 export function backupTiming(
@@ -502,9 +499,7 @@ export function registerBackupRoutes(
           ctx.log.warn(`The backup bucket refused: ${error.code}`);
           return res.status(400).json({ error: s3Message(error) });
         }
-        ctx.log.warn(
-          `Hosts backup failed: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        ctx.log.warn(`Hosts backup failed: ${getErrorMessage(error)}`);
         res
           .status(502)
           .json({ error: "The backup could not reach the bucket" });

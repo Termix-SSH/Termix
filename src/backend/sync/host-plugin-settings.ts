@@ -27,6 +27,7 @@ import {
   listPendingHostSettings,
   setPendingHostSettings,
 } from "./pending-host-settings.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export interface PluginHostSettingsSync {
   exportValue?: (key: string, value: unknown) => unknown | Promise<unknown>;
@@ -168,7 +169,7 @@ export async function importHostPluginSettings(
           pluginId: manifest.id,
           hostId,
           key: field.key,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

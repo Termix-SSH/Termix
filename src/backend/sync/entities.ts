@@ -55,6 +55,7 @@ import {
   writeAdminDefaults,
   writeHostDefault,
 } from "./host-defaults.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const CREDENTIAL_REFERENCE = {
   field: "credentialId",
@@ -764,7 +765,7 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
       syncLogger.warn("Could not include a shared host in sync", {
         operation: "sync_shared_host",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

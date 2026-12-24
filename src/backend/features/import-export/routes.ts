@@ -8,6 +8,7 @@ import { logAndFail } from "../shared/responses.js";
 import { jumpChains } from "../../hosts/import/jump-chains.js";
 import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_IMPORT_HOSTS = 100;
 const MAX_APP_HOSTS = 2000;
@@ -39,7 +40,7 @@ function fail(
   if (error instanceof PluginCapabilityError) {
     return res.status(403).json({ error: error.message });
   }
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   if (/lacks the .* permission/.test(message)) {
     return res.status(403).json({ error: message });
   }

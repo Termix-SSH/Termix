@@ -33,6 +33,7 @@ import {
 } from "./safe-mode.js";
 import { setPluginImpersonationCheck } from "../auth/admin-impersonation.js";
 import { setKeybindingActionSource } from "../preferences/keybinding-validation.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 let loader: PluginLoader | null = null;
 /** Plugins the server starts on boot, known once startup picks them. */
@@ -166,7 +167,7 @@ async function handlePluginFailed(plugin: LoadedPlugin): Promise<void> {
   } catch (error) {
     pluginLogger.error(
       `Could not record that plugin ${plugin.id} failed`,
-      error instanceof Error ? error : new Error(String(error)),
+      error,
       { operation: "plugin_runtime" },
     );
   }
@@ -312,7 +313,7 @@ export async function initializePlugins(
   } catch (error) {
     pluginLogger.warn("Could not sort out the plugins from before the update", {
       operation: "old_plugins_decide",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
   if (loaded.length === 0) {
@@ -517,7 +518,7 @@ async function registerPluginPermissions(plugin: LoadedPlugin): Promise<void> {
   } catch (error) {
     pluginLogger.error(
       `Failed to register permissions for ${plugin.id}`,
-      error instanceof Error ? error : new Error(String(error)),
+      error,
       { operation: "plugin_permissions" },
     );
   }
@@ -605,9 +606,9 @@ async function applyRoleDefaults(
       }
     } catch (error) {
       pluginLogger.warn(
-        `Could not apply ${pluginId} role defaults for ${roleName}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Could not apply ${pluginId} role defaults for ${roleName}: ${getErrorMessage(
+          error,
+        )}`,
         { operation: "plugin_permissions" },
       );
     }

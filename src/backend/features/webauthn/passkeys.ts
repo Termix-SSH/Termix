@@ -12,6 +12,7 @@ import { readCoreSetting } from "../../plugins/settings.js";
 import type { FeatureContext } from "../types.js";
 import type { CredentialRecord, CredentialRepository } from "./repository.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 type UserVerification = "discouraged" | "preferred" | "required";
 
@@ -298,9 +299,7 @@ export function createPasskeyService(
         return true;
       } catch (error) {
         ctx.log.warn(
-          `Security key check failed for ${userId}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Security key check failed for ${userId}: ${getErrorMessage(error)}`,
         );
         return false;
       }
@@ -346,9 +345,9 @@ export function createPasskeyService(
         });
       } catch (error) {
         ctx.log.warn(
-          `Passkey authentication failed for ${credential.userId}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Passkey authentication failed for ${credential.userId}: ${getErrorMessage(
+            error,
+          )}`,
         );
         throw new LoginMethodError("Passkey authentication failed", 401);
       }

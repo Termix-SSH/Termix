@@ -54,6 +54,7 @@ import {
   type HostLevels,
   type HostPlacement,
 } from "./resolve.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface HostDefaultsTarget {
   hostIds?: number[];
@@ -333,7 +334,7 @@ async function afterHostsChanged(
         databaseLogger.warn("Failed to resync shared host after defaults", {
           operation: "host_defaults_resync",
           hostId: row.id,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

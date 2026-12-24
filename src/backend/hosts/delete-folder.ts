@@ -15,6 +15,7 @@ import {
   moveToTrash,
   type DeleteOptions,
 } from "../trash/trash.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /**
  * Deletes a folder, its subfolders and every host in them, as one item in the
@@ -60,7 +61,7 @@ export async function deleteFolderWithHosts(
     sshLogger.warn("Failed to publish host deletion events", {
       operation: "folder_hosts_delete",
       folderName,
-      error: err instanceof Error ? err.message : String(err),
+      error: getErrorMessage(err),
     });
   }
   return { deletedCount: hosts.length, trashId };

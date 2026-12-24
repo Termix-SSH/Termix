@@ -30,6 +30,7 @@ import {
   encryptSystemSecret,
 } from "../crypto/system-secret-crypto.js";
 import { pluginLogger } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export type { PluginSettingsScope };
 
@@ -91,7 +92,7 @@ export function notifySettingChange(
       // A listener throwing must not fail the write that already happened.
       pluginLogger.error(
         `Plugin ${pluginId} settings listener for "${key}" failed`,
-        error instanceof Error ? error : new Error(String(error)),
+        error,
         { operation: "plugin_settings_change" },
       );
     }
@@ -154,7 +155,7 @@ export async function validateSettingsSave(
       });
       Object.assign(errors, result ?? {});
     } catch (error) {
-      errors._ = error instanceof Error ? error.message : String(error);
+      errors._ = getErrorMessage(error);
     }
   }
   return errors;

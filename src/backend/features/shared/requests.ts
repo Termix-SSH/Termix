@@ -30,8 +30,5 @@ export function logError(
   error: unknown,
   operation: string,
 ): void {
-  ctx.log.error(
-    `${message} (${operation})`,
-    error instanceof Error ? error : new Error(String(error)),
-  );
+  ctx.log.error(`${message} (${operation})`, error);
 }

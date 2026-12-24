@@ -15,6 +15,7 @@ import type {
   PluginSyncHost,
 } from "../../plugins/sdk/backend.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface SiteRecord {
   id: number;
@@ -207,7 +208,7 @@ export function createSites(
       if (error.kind === "tls") return "The site's certificate isn't trusted";
       return error.message;
     }
-    return error instanceof Error ? error.message : String(error);
+    return getErrorMessage(error);
   }
 
   async function getRow(id: number) {
@@ -368,7 +369,7 @@ export function createSites(
           log.warn("Could not mirror a host", {
             site: row.name,
             host: remote.name,
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }
@@ -384,7 +385,7 @@ export function createSites(
           failed++;
           log.warn("Could not remove a mirrored host", {
             site: row.name,
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }
@@ -562,7 +563,7 @@ export function createSites(
           .setShares(entry.hostId, grantsFor(roles))
           .catch((error: unknown) =>
             log.warn("Could not share a mirrored host", {
-              error: error instanceof Error ? error.message : String(error),
+              error: getErrorMessage(error),
             }),
           );
       }

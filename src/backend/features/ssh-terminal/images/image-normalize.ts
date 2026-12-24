@@ -5,6 +5,7 @@ import {
   imageExtensionForBytes,
   type ImageExtension,
 } from "./image-utils.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 /**
  * Most bytes of pixels decoded from a PNG; a larger one is stored as it came.
@@ -222,7 +223,7 @@ function decode(
   } catch (error) {
     throw new ImageNormalizeError(
       "IMAGE_DECODE_FAILED",
-      error instanceof Error ? error.message : String(error),
+      getErrorMessage(error),
       error,
     );
   }

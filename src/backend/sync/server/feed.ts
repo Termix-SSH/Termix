@@ -16,6 +16,7 @@ import { syncLogger } from "../../logging/logger.js";
 import { registerCoreSyncEntities } from "../entities.js";
 import { createResolvers, loadWireRows } from "../store.js";
 import { allocateSeq, listRecords, putRecords, recordKey } from "../records.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const locks = new Map<string, Promise<unknown>>();
 
@@ -112,7 +113,7 @@ export async function reconcileUser(
         operation: "sync_reconcile",
         entityType: entity.type,
         userId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       continue;
     }
@@ -221,7 +222,7 @@ async function reconcileListeners(forceAll = false): Promise<void> {
       syncLogger.warn("Background sync reconcile failed", {
         operation: "sync_reconcile_background",
         userId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

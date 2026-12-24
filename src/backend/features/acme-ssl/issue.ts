@@ -20,6 +20,7 @@ import {
   type AcmeProblem,
 } from "./failure.js";
 import { directoryUrlFor, type AcmeSettings } from "./settings.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const FEATURE_ID = "acme-ssl";
 const ACCOUNT_KEY = "account";
@@ -301,7 +302,7 @@ export async function issueCertificate(
           await cleanup?.();
         } catch (error) {
           deps.warn(
-            `Could not remove the DNS record of the certificate check: ${error instanceof Error ? error.message : String(error)}`,
+            `Could not remove the DNS record of the certificate check: ${getErrorMessage(error)}`,
           );
         }
       },

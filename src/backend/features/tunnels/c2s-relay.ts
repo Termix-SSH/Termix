@@ -17,6 +17,7 @@ import { getTunnelMode } from "./utils.js";
 import { eq } from "drizzle-orm";
 import { hosts } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** What the desktop app sends in the first message on the relay socket. */
 interface C2SRelayTunnel {
@@ -68,12 +69,12 @@ export function keepRelayAlive(ws: WebSocket, intervalMs = RELAY_PING_MS) {
  * service running on that host itself.
  */
 function withTarget(error: unknown, host: string, port: number): Error {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   return new Error(`${message} (target ${host}:${port})`);
 }
 
 function withSocket(error: unknown, path: string): Error {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   return new Error(`${message} (socket ${path})`);
 }
 
@@ -84,7 +85,7 @@ function sendC2SError(ws: WebSocket, message: string): void {
 }
 
 function describeC2SRelayError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   const lower = message.toLowerCase();
 
   if (
@@ -384,9 +385,9 @@ export function createC2SRelay(ctx: FeatureContext) {
         }
       } catch (error) {
         ctx.log.warn(
-          `Invalid client tunnel relay message for ${relay.name}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Invalid client tunnel relay message for ${relay.name}: ${getErrorMessage(
+            error,
+          )}`,
         );
       }
     });

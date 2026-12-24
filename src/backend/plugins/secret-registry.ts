@@ -50,6 +50,7 @@
 
 import { pluginLogger } from "../logging/logger.js";
 import type { PluginManifest, PluginSecretRequire } from "./manifest.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export interface SecretRegistration {
   /** The plugin offering the secret. */
@@ -308,7 +309,7 @@ export async function readSharedSecret(
       key,
       success: false,
       resolved: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     // A provider whose own lookup failed is not a permission problem, and the
     // consumer should not read it as "not configured" and fall back.

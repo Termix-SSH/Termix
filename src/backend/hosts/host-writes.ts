@@ -27,6 +27,7 @@ import { hostTerminalExport } from "./host-normalizers.js";
 import { pluginLogger } from "../logging/logger.js";
 import { assertHostsUnlocked, assertManualCreateAllowed } from "./locks.js";
 import { parseSshOptions } from "./ssh-options.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 function asNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
@@ -467,7 +468,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
     } catch (error) {
       await audit(action, details, {
         success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }

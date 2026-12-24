@@ -39,6 +39,7 @@ import {
   type ResolveId,
   type ResolveSyncId,
 } from "./wire.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** A registered table; its columns are only known at run time. */
 type AnyTable = SQLiteTableWithColumns<TableConfig> &
@@ -378,7 +379,7 @@ export async function loadWireRows(
         operation: "sync_serialize",
         entityType: entity.type,
         syncId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       failed.add(syncId);
     }

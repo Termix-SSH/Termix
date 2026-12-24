@@ -222,7 +222,7 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
 }
 
 /**
- * Whether the request is for a declared public path.
+ * The declared public route a request falls under, or null.
  *
  * Full-path match only, and only for the route that will actually answer:
  * the first route in the plugin's router that matches the path and method
@@ -231,7 +231,6 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
  * route registered next to it. A trailing "/*" may also be served by
  * router.use(), which has no route to compare against.
  */
-/** The declared public route a request falls under, or null. */
 function publicRouteOf(
   req: Request,
   publicPaths: PublicPath[],
@@ -464,7 +463,7 @@ export function createPluginRouter({
       }
       pluginLogger.error(
         `Plugin ${pluginId} route ${req.method} ${req.path} failed`,
-        error instanceof Error ? error : new Error(String(error)),
+        error,
         { operation: "plugin_http_error" },
       );
       if (res.headersSent) {

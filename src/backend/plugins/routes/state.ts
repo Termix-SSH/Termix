@@ -24,6 +24,7 @@ import {
   readCapabilities,
   readVersion,
 } from "./shared.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export function registerStateRoutes(router: Router): void {
   /**
@@ -296,7 +297,7 @@ export function registerStateRoutes(router: Router): void {
 
         res.json({ id: pluginId, state: loader.get(pluginId)?.state });
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = getErrorMessage(error);
 
         databaseLogger.error(
           `Failed to retry plugin ${pluginId}`,
@@ -431,7 +432,7 @@ export function registerStateRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to grant ${capability} to plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_grant" },
         );
         res.status(500).json({ error: "Failed to grant the capability" });
@@ -497,7 +498,7 @@ export function registerStateRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to revoke ${capability} from plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_grant_revoke" },
         );
         res.status(500).json({ error: "Failed to revoke the capability" });
@@ -571,7 +572,7 @@ export function registerStateRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to remove data for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_remove_data" },
         );
         res.status(500).json({ error: "Failed to remove the plugin's data" });

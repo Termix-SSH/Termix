@@ -91,7 +91,7 @@ export const migrateSchema = (sqlite: Database.Database) => {
         sqlite.exec(statement);
       }
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
+      const message = getErrorMessage(e);
       databaseLogger.warn(
         `Failed to backfill sync_id for ${table}: ${message}`,
         {
@@ -142,7 +142,7 @@ export function vacuumIfFreelistBloated(sqlite: Database.Database): void {
   } catch (error) {
     databaseLogger.warn("Failed to vacuum database on startup", {
       operation: "db_startup_vacuum_failed",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

@@ -8,6 +8,7 @@ import { execCommand, execElevated } from "../../hosts/commands.js";
 import { isHostKeyRefusal } from "../shared/host-key-refusal.js";
 import { SourceError } from "../../hosts/sources/types.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 type ExecResult = Awaited<ReturnType<typeof execCommand>>;
 
@@ -92,9 +93,7 @@ export function createPveshRunner(
 
 /** Why the SSH connection to the node failed, as far as the user can fix it. */
 export function connectError(error: unknown): SourceError {
-  const refusedKey = isHostKeyRefusal(
-    error instanceof Error ? error.message : String(error),
-  );
+  const refusedKey = isHostKeyRefusal(getErrorMessage(error));
   return new SourceError(
     `features.proxmox.errors.${refusedKey ? "hostKey" : "connect"}`,
   );
@@ -121,7 +120,7 @@ export async function withPvesh<T>(
   } catch (error) {
     if (connected || error instanceof SourceError) throw error;
     ctx.log.warn(
-      `Could not connect to Proxmox host ${hostId}: ${error instanceof Error ? error.message : String(error)}`,
+      `Could not connect to Proxmox host ${hostId}: ${getErrorMessage(error)}`,
     );
     throw connectError(error);
   }

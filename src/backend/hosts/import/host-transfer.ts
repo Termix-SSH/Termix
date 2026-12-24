@@ -13,6 +13,7 @@ import { actingUser } from "../../plugins/actor.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
 import type { GraphHost } from "./host-import.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 async function requirePermissions(userId: string, names: string[]) {
   const permissions = PermissionManager.getInstance();
@@ -56,7 +57,7 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
     } catch (error) {
       await audit(action, "host import", {
         success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }
@@ -132,7 +133,7 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
       } catch (error) {
         await audit("export_hosts", share ? "share export" : "full export", {
           success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }

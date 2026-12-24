@@ -38,6 +38,7 @@ import {
   repos,
 } from "./common.js";
 import { readReleaseNotes } from "./options.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface RegistryListingSource {
   id: string;
@@ -203,10 +204,7 @@ export async function listRegistry(
         }
       }
     } else {
-      error =
-        result.reason instanceof Error
-          ? result.reason.message
-          : String(result.reason);
+      error = getErrorMessage(result.reason);
     }
     registries.push({
       id: source.id,

@@ -18,6 +18,7 @@ import {
   type OldPluginsRecord,
 } from "./record.js";
 import { dataDir, startOldPluginRestore } from "./restore.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Removes the plugin copies of features built in now. Leaves their data. */
 export function removeBuiltInCopies(ids: string[]): string[] {
@@ -125,7 +126,7 @@ export async function afterGoodStart(): Promise<void> {
   } catch (error) {
     systemLogger.warn("Could not finish the work after the update", {
       operation: "old_plugins_after_start",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

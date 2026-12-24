@@ -93,6 +93,7 @@ import { applyElectronProxyConfig } from "./client/electron-proxy.js";
 import { lastRemotePlugins, mirrorPlugins } from "./client/plugins.js";
 import { defaultDeviceName, desktopConnectionOrigin } from "./client/device.js";
 import { setAuthCookie, clearAuthCookie } from "../auth/session-cookie.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 function entityOf(type: string): RegisteredSyncEntity {
   const entity = getEntity(type);
@@ -132,7 +133,7 @@ async function wipeSyncedData(userId: string): Promise<void> {
       syncLogger.warn("Could not clear synced data", {
         operation: "sync_wipe",
         entityType: entity.type,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

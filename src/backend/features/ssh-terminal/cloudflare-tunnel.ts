@@ -2,6 +2,7 @@ import { Duplex } from "node:stream";
 import WebSocket, { createWebSocketStream } from "ws";
 import { isRedactedSecret } from "../../plugins/sdk/settings.js";
 import { HOST_KEYS } from "./settings.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface CloudflareTunnelOptions {
   hostname: string;
@@ -159,7 +160,7 @@ function createWebSocketTunnelStream(options: {
     } catch (err) {
       log?.(
         "error",
-        `Failed to initialize WebSocket client: ${err instanceof Error ? err.message : String(err)}`,
+        `Failed to initialize WebSocket client: ${getErrorMessage(err)}`,
       );
       reject(err);
       return;

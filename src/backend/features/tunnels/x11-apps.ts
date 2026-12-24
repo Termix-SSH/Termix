@@ -4,6 +4,7 @@ import type { ClientChannel } from "ssh2";
 import { bridgeX11 } from "../shared/x11.js";
 import type { FeatureContext } from "../types.js";
 import { readXServer } from "./x-server.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_APPS_PER_USER = 10;
 const MAX_COMMAND = 1000;
@@ -100,7 +101,7 @@ export function createX11Apps(ctx: FeatureContext) {
     const client = connection.client;
     const stopBridge = bridgeX11(client as never, target, (error) =>
       ctx.log.warn(
-        `X11 window could not reach the X server: ${error instanceof Error ? error.message : String(error)}`,
+        `X11 window could not reach the X server: ${getErrorMessage(error)}`,
       ),
     );
 

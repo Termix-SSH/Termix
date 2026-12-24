@@ -12,6 +12,7 @@ import { getActorTrail, runAsActor } from "../plugins/actor.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { pluginLogger } from "../logging/logger.js";
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface OperationEventInput {
   eventId: string;
@@ -137,14 +138,14 @@ export async function emitOperationEvent(
         pluginLogger.warn("Event subscriber failed", {
           operation: "operation_event_delivery",
           pluginId: subscriber.pluginId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       });
     }
   } catch (error) {
     pluginLogger.warn("Could not record an event", {
       operation: "operation_event",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

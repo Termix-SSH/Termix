@@ -52,6 +52,7 @@ import type {
   OperationApprovalRecord,
   OperationRunRecord,
 } from "../database/repositories/operation-repository.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const MAX_OUTPUT = 32_000;
 const DEFAULT_TIMEOUT_MS = 300_000;
@@ -169,7 +170,7 @@ function now(): string {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 async function loadedPlugin(pluginId: string) {

@@ -8,6 +8,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { users } from "../../database/db/schema.js";
 import type { SnippetVersion } from "../../../types/snippets/schedules.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_VERSIONS = 50;
 
@@ -85,7 +86,7 @@ export function createSnippetHistory(
         }
       } catch (error) {
         ctx.log.warn(
-          `Could not keep a snippet version: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not keep a snippet version: ${getErrorMessage(error)}`,
         );
       }
     },

@@ -78,6 +78,7 @@ import { grantPageView } from "../plugins/web-view-grants.js";
 import type { PluginHandle } from "../plugins/ctx.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { FeatureContext, FeatureLog } from "./types.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export function createFeatureContext(
   manifest: PluginManifest,
@@ -254,8 +255,7 @@ export function createFeatureContext(
             } catch (error) {
               await audit("secret_resolve", details, {
                 success: false,
-                errorMessage:
-                  error instanceof Error ? error.message : String(error),
+                errorMessage: getErrorMessage(error),
               });
               throw error;
             }
@@ -367,7 +367,6 @@ export function createFeatureContext(
           pluginName: manifest.name,
           implementation: implementation as Record<string, unknown>,
         });
-        handle.providedServices.push(registration);
         bag.add(
           () => void serviceRegistry.revokeService(service, registration),
           `service "${service}"`,

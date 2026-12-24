@@ -63,12 +63,11 @@ import {
   swapIn,
 } from "./state.js";
 import { checkUploadSignature, validateUpload } from "./upload.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 function unreachable(error: unknown): PluginManageError {
   return new PluginManageError(
-    `Could not reach the plugin registry: ${
-      error instanceof Error ? error.message : String(error)
-    }`,
+    `Could not reach the plugin registry: ${getErrorMessage(error)}`,
     502,
     "REGISTRY_UNREACHABLE",
   );
@@ -240,7 +239,7 @@ export function installPlugin(
     } catch (error) {
       await applyPin(pluginId, null);
       throw new PluginManageError(
-        error instanceof Error ? error.message : String(error),
+        getErrorMessage(error),
         500,
         "INSTALL_FAILED",
       );
@@ -462,11 +461,7 @@ async function updateUnlocked(
     await applyPin(pluginId, record.pinnedVersion ?? null);
     if (wasEnabled && loader.get(pluginId)) await startAndRecord(pluginId);
     if (error instanceof PluginManageError) throw error;
-    throw new PluginManageError(
-      error instanceof Error ? error.message : String(error),
-      500,
-      "UPDATE_FAILED",
-    );
+    throw new PluginManageError(getErrorMessage(error), 500, "UPDATE_FAILED");
   }
 
   await repository.update(pluginId, {
@@ -606,7 +601,7 @@ export function updateAllPlugins(options: {
       } catch (error) {
         result.failed.push({
           id: entry.id,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

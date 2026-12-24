@@ -95,11 +95,9 @@ function listHandler(what: string, operation: string, list: () => unknown) {
     try {
       res.json(await list());
     } catch (error) {
-      databaseLogger.error(
-        `Failed to list ${what} plugins`,
-        error instanceof Error ? error : new Error(String(error)),
-        { operation },
-      );
+      databaseLogger.error(`Failed to list ${what} plugins`, error, {
+        operation,
+      });
       res.status(500).json({ error: "Failed to list plugins" });
     }
   };

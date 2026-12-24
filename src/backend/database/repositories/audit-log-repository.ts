@@ -29,6 +29,7 @@ import {
   parseChainPoint,
   type AuditChainPoint,
 } from "../../audit/audit-chain-hash.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
 type NewAuditLogRecord = typeof auditLogs.$inferInsert;
@@ -365,7 +366,7 @@ export class AuditLogRepository {
       // Pruning is maintenance; never fail the write that triggered it.
       databaseLogger.warn("Audit log prune failed", {
         operation: "audit_prune_failed",
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

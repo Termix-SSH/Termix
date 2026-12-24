@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { databaseLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";
@@ -190,9 +191,9 @@ export async function copyBeforeUpgrade(options: {
     return { status: "copied", oldVersion, file: target };
   } catch (error) {
     databaseLogger.warn(
-      `Could not copy the database before the update from Termix ${oldVersion}: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not copy the database before the update from Termix ${oldVersion}: ${getErrorMessage(
+        error,
+      )}`,
       { operation: "db_upgrade_copy_failed", oldVersion },
     );
     return { status: "failed", oldVersion };

@@ -11,6 +11,7 @@ import {
 } from "./runtime.js";
 import { failure, type C2STunnel } from "./addresses.js";
 import type { FeatureContext } from "../../types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 /** The relay this plugin serves on the linked server. */
 const C2S_RELAY_PATH = "/plugin-ws/tunnels/c2s/stream";
@@ -42,9 +43,7 @@ export async function registerC2SLocal(
   try {
     info = await ctx.desktop.local.info();
   } catch (error) {
-    ctx.log.warn(
-      `Client tunnels are off: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    ctx.log.warn(`Client tunnels are off: ${getErrorMessage(error)}`);
     return null;
   }
   const config = createConfigStore(
@@ -304,7 +303,7 @@ export async function registerC2SLocal(
       res.json({
         success: false,
         started: 0,
-        errors: [error instanceof Error ? error.message : String(error)],
+        errors: [getErrorMessage(error)],
       });
     }
   });

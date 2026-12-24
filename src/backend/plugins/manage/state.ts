@@ -33,6 +33,7 @@ import {
   repos,
   serialized,
 } from "./common.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export async function removeArtifactFiles(
   pluginId: string,
@@ -251,7 +252,7 @@ async function restorePrevious(
   } catch (error) {
     pluginLogger.error(
       `Could not restore the previous copy of ${pluginId}`,
-      error instanceof Error ? error : new Error(String(error)),
+      error,
       { operation: "plugin_install" },
     );
   }
@@ -279,7 +280,7 @@ export async function startAndRecord(pluginId: string): Promise<string> {
     await retryBlockedDependents(pluginId);
     return "active";
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     await recordState(pluginId, "failed", message);
     return "failed";
   }

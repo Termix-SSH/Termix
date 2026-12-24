@@ -14,6 +14,7 @@ import {
   createStatusHistoryRepository,
   type StatusHistoryRepository,
 } from "./repository.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const DEFAULT_KEPT_DAYS = 90;
 const MAX_KEPT_DAYS = 365;
@@ -41,9 +42,7 @@ export class StatusHistory {
   constructor(private readonly ctx: FeatureContext) {
     this.repository = createStatusHistoryRepository(ctx.db);
     this.recorder = new StatusRecorder(this.repository, Date.now, (error) =>
-      ctx.log.warn(
-        `Could not save online history: ${error instanceof Error ? error.message : String(error)}`,
-      ),
+      ctx.log.warn(`Could not save online history: ${getErrorMessage(error)}`),
     );
   }
 

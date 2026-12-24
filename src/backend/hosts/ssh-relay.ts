@@ -20,6 +20,7 @@ import type { MutableConnectConfig, SshConnectHost } from "./connect/types.js";
 import { sshLogger } from "../logging/logger.js";
 import { registerCoreWsRoute } from "../plugins/ws.js";
 import { trackConnection } from "./open-connections.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const MAX_RELAYS_PER_USER = 100;
 const open = new Map<string, number>();
@@ -110,7 +111,7 @@ async function handleRelay(
       operation: "ssh_relay_setup",
       hostId: syncId ? undefined : hostId,
       syncId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     close(ws, 1011, "Could not open the connection");
     return;
@@ -161,7 +162,7 @@ async function handleRelay(
       operation: "ssh_relay_open",
       hostId: syncId ? undefined : hostId,
       syncId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     finish();
   }

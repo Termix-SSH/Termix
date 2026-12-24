@@ -4,6 +4,7 @@ import type { SignInSocket } from "../shared/sign-in-socket.js";
 import type { AuthSessions } from "./auth-session.js";
 import type { OpksshDeps } from "./deps.js";
 import type { TokenStore } from "./token-store.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const AUTH_TYPE = "opkssh";
 
@@ -54,9 +55,7 @@ export function createOpksshProvider(
         return {
           status: "error",
           code: "failed",
-          message:
-            "OPKSSH authentication failed: " +
-            (error instanceof Error ? error.message : String(error)),
+          message: "OPKSSH authentication failed: " + getErrorMessage(error),
         };
       }
       env.log("info", "Using cached SSH certificate");

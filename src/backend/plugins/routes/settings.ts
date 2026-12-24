@@ -145,7 +145,7 @@ export function registerSettingsRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to read admin settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_settings_read" },
         );
         res.status(500).json({ error: "Failed to read the plugin's settings" });
@@ -248,7 +248,7 @@ export function registerSettingsRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to update admin settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_settings_write" },
         );
         res
@@ -298,7 +298,7 @@ export function registerSettingsRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to read user settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_settings_read" },
         );
         res.status(500).json({ error: "Failed to read the plugin's settings" });
@@ -374,7 +374,7 @@ export function registerSettingsRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to update user settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_settings_write" },
         );
         res
@@ -450,7 +450,7 @@ export function registerSettingsRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to read host settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_settings_read" },
         );
         res.status(500).json({ error: "Failed to read the plugin's settings" });
@@ -579,7 +579,7 @@ export function registerSettingsRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to update host settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_settings_write" },
         );
         res

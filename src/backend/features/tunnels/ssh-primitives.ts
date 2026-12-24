@@ -1,6 +1,7 @@
 import type { Client, ClientChannel } from "ssh2";
 import type { Duplex } from "node:stream";
 import type { FeatureLog } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 // Plain ssh2 channel operations on a client that already came from ctx.ssh.
 
@@ -145,9 +146,9 @@ export function pipeTunnelStreams(
     })
     .catch((error: unknown) => {
       log?.warn(
-        `Tunnel ${tunnelName} could not open its outbound stream: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Tunnel ${tunnelName} could not open its outbound stream: ${getErrorMessage(
+          error,
+        )}`,
       );
       inbound.destroy();
     });

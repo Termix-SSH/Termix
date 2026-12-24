@@ -42,6 +42,7 @@ import { registerTransferRoutes } from "./transfer.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
 import type { SavedUpdates } from "./widgets/updates.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface RouteDeps {
   ctx: FeatureContext;
@@ -202,7 +203,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.warn("Could not read the health summary", {
         operation: "health_summary",
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Could not read health checks" });
     }
@@ -520,7 +521,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       log.warn("Failed to register viewer", {
         operation: "register_viewer_error",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       res.json({ success: false, skipped: true, reason: "internal_error" });
     }

@@ -4,6 +4,7 @@ import { authLogger } from "../logging/logger.js";
 import { getRequestBaseUrlWithForceHTTPS } from "../http/request-origin.js";
 import { getLoginMethod } from "./registry.js";
 import { parseExternalSession } from "./session-records.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const LOGOUT_REDIRECT_TIMEOUT_MS = 5000;
 
@@ -53,7 +54,7 @@ export async function logoutRedirectFor(
   } catch (error) {
     authLogger.warn("Logout redirect failed", {
       operation: "user_logout_redirect",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return null;
   }

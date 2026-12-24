@@ -28,6 +28,7 @@ import { getAccessibleSnippet } from "./route-helpers.js";
 import { MAX_RUN_HOSTS, type RunStore } from "./runs.js";
 import { scheduleTiming } from "./schedule-timing.js";
 import { recordSecretUse, type SecretStore } from "./secrets.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface SnippetScheduleRow {
   id: number;
@@ -455,7 +456,7 @@ export function createSnippetSchedules(deps: {
       for (const row of await rows()) {
         await arm(row).catch((error) =>
           ctx.log.warn(
-            `A snippet schedule could not be set: ${error instanceof Error ? error.message : String(error)}`,
+            `A snippet schedule could not be set: ${getErrorMessage(error)}`,
           ),
         );
       }

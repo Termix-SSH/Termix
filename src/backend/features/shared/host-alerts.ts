@@ -1,5 +1,6 @@
 import type { FeatureContext } from "../types.js";
 import { TOPIC_PROBLEM_RESOLVED } from "./problems.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface HostProblem {
   /** Stable per problem, so a repeat is not sent twice. */
@@ -104,9 +105,7 @@ export function startHostAlerts(options: HostAlertsOptions): {
           await ctx.asUser(owner, () => check(hostId, owner));
         } catch (error) {
           ctx.log.debug(
-            `Alert check failed for host ${hostId}: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
+            `Alert check failed for host ${hostId}: ${getErrorMessage(error)}`,
           );
         }
       }

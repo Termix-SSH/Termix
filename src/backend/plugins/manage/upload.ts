@@ -49,6 +49,7 @@ import {
   startAndRecord,
   swapIn,
 } from "./state.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** 50 MB, the most nginx lets through to /plugins. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
@@ -133,7 +134,7 @@ export function validateUpload(buffer: Buffer): PluginManifest {
     raw = readArtifactManifest(buffer);
   } catch (error) {
     throw new PluginManageError(
-      error instanceof Error ? error.message : String(error),
+      getErrorMessage(error),
       400,
       "INVALID_ARTIFACT",
     );
@@ -288,7 +289,7 @@ export function installUpload(
         await startAndRecord(pluginId);
       }
       throw new PluginManageError(
-        error instanceof Error ? error.message : String(error),
+        getErrorMessage(error),
         500,
         "INSTALL_FAILED",
       );
