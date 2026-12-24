@@ -12,6 +12,7 @@
 import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 import { getClientIp } from "./request-origin.js";
+import { clientNetwork } from "./address-list.js";
 import { routingPath } from "./routing-path.js";
 import { coreTimers } from "../schedule/timers.js";
 
@@ -107,7 +108,10 @@ export function rateLimitMiddleware(rules: RateLimitRule[]) {
       if (!rule.methods.includes(req.method)) continue;
       if (!rule.path.test(path)) continue;
       if (rule.perIp) {
-        const wait = hit(`${rule.name}:ip:${getClientIp(req)}`, rule.perIp);
+        const wait = hit(
+          `${rule.name}:ip:${clientNetwork(getClientIp(req))}`,
+          rule.perIp,
+        );
         if (wait) return refuse(res, wait);
       }
       const account = rule.perAccount && rule.account?.(req);
@@ -289,14 +293,14 @@ const API_KEY_FAILURE_LIMIT: RateLimit = { max: 20, windowMs: 10 * MINUTE };
 
 /** Seconds a client must wait after too many bad API keys, else 0. */
 export function apiKeyFailureWait(ip: string): number {
-  const bucket = buckets.get(`api-key-fail:${ip}`);
+  const bucket = buckets.get(`api-key-fail:${clientNetwork(ip)}`);
   if (!bucket || bucket.resetAt <= Date.now()) return 0;
   if (bucket.count < API_KEY_FAILURE_LIMIT.max) return 0;
   return Math.max(1, Math.ceil((bucket.resetAt - Date.now()) / 1000));
 }
 
 export function recordApiKeyFailure(ip: string): void {
-  hit(`api-key-fail:${ip}`, API_KEY_FAILURE_LIMIT);
+  hit(`api-key-fail:${clientNetwork(ip)}`, API_KEY_FAILURE_LIMIT);
 }
 
 export { refuse as sendRateLimited };
