@@ -101,6 +101,7 @@ export function CompareView({
       cancelled = true;
     };
     // key covers the hosts, metric and range.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key covers the hosts, metric and range
   }, [key, api]);
 
   const current = result?.key === key ? result : null;

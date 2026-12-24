@@ -248,7 +248,7 @@ function DockerScreenInner({
     if (!match) return;
     setView("containers");
     setOpen({ id: match.id, name: match.name, tab: "logs" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- opens once per focus, not on each list refresh
   }, [focus, loaded]);
 
   if (!current || !enabled) {

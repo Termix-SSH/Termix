@@ -58,8 +58,8 @@ export function useManagerData<T>(
     } finally {
       if (request === generation.current) setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hostId, resource, paramsKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- paramsKey covers params
+  }, [hostId, resource, paramsKey, managerGet]);
 
   useEffect(() => {
     setData(null);
@@ -67,6 +67,7 @@ export function useManagerData<T>(
     setLoading(false);
     refresh();
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request counter, not a node
       generation.current++;
     };
   }, [refresh]);

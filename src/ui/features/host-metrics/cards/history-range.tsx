@@ -69,7 +69,7 @@ export function HistoryRangeProvider({
       cancelled = true;
     };
     // key covers hostId and range.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key covers hostId and range
   }, [key, getMetricsHistory]);
 
   const current = result?.key === key ? result : null;

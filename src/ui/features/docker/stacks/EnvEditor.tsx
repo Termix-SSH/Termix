@@ -28,6 +28,7 @@ export function EnvEditor({
   // Rows with an empty name live only here until they get one.
   React.useEffect(() => {
     if (value !== serializeEnv(lines)) setLines(parseEnv(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a value from outside replaces the rows
   }, [value]);
 
   const update = (next: typeof lines) => {

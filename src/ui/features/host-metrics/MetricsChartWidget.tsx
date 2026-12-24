@@ -151,22 +151,21 @@ function MetricsChartWidget({
     return () => obs.disconnect();
   }, []);
 
-  const fetchData = () => {
-    if (!hostId) return;
-    getMetricsHistory(hostId, { range })
-      .then((res) => {
-        setValues(metricValues(res.rows, metric));
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  };
-
   useEffect(() => {
+    const fetchData = () => {
+      if (!hostId) return;
+      getMetricsHistory(hostId, { range })
+        .then((res) => {
+          setValues(metricValues(res.rows, metric));
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();
     }, 60_000);
-  }, [hostId, metric, range]);
+  }, [hostId, metric, range, getMetricsHistory]);
 
   const accent = getAccentColor();
   const current = values.length > 0 ? values[values.length - 1] : null;

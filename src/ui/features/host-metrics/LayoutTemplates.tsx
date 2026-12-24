@@ -102,6 +102,7 @@ export function LayoutTemplates({
     return () => {
       alive.current = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once when opened
   }, []);
 
   const run = async (action: () => Promise<void>) => {
