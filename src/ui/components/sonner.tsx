@@ -1,5 +1,6 @@
 import { useTheme } from "@/components/use-theme";
 import { Toaster as Sonner } from "sonner";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useDirection } from "@/i18n/direction";
 
@@ -23,6 +24,7 @@ const TOAST_BOX =
 const Toaster = ({ position, ...props }: ToasterProps) => {
   const { mode } = useTheme();
   const dir = useDirection();
+  const { t } = useTranslation();
   // A corner is picked for left to right.
   const corner =
     dir === "rtl"
@@ -38,6 +40,11 @@ const Toaster = ({ position, ...props }: ToasterProps) => {
       position={corner}
       className="toaster group"
       expand
+      // Long enough to read twice. Hovering or focusing one holds them all.
+      duration={8000}
+      // Not Alt+T, which a shell uses.
+      hotkey={["ctrlKey", "shiftKey", "F7"]}
+      containerAriaLabel={t("common.messages")}
       gap={8}
       offset={OFFSET}
       mobileOffset={OFFSET}

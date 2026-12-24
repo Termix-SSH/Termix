@@ -681,6 +681,10 @@ export const GuacamoleDisplay = forwardRef<
     );
 
     displayElement.setAttribute("tabindex", "0");
+    // Keys go to the remote computer, so a screen reader has to let them by.
+    displayElement.setAttribute("role", "application");
+    displayElement.setAttribute("aria-label", t("remoteDesktop.screen"));
+    displayElement.dataset.takesKeys = "";
     displayElement.style.outline = "none";
 
     display.onresize = () => {

@@ -78,14 +78,14 @@ export function QuickActionButtons(props: Record<string, unknown>) {
         toast.success(t("quickActions.succeeded", { name: action.name }), {
           id: toastId,
           description: result.output?.substring(0, 200),
-          duration: 5000,
+          duration: 8000,
         });
       } else {
         job.fail();
         toast.error(t("quickActions.failed", { name: action.name }), {
           id: toastId,
           description: result.error || result.output,
-          duration: 5000,
+          duration: 8000,
         });
       }
     } catch (error) {
@@ -93,7 +93,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
       toast.error(t("quickActions.error", { name: action.name }), {
         id: toastId,
         description: apiErrorMessage(error, t("executionFailed")),
-        duration: 5000,
+        duration: 8000,
       });
     } finally {
       setBusy(action.snippetId, false);

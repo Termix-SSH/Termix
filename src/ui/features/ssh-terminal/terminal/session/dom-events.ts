@@ -237,7 +237,7 @@ export function installDomEvents(
     dragging = false;
     if (s.tmuxCopyHintShown) return;
     s.tmuxCopyHintShown = true;
-    toast.info(s.t("terminal.tmuxCopyHint"), { duration: 5000 });
+    toast.info(s.t("terminal.tmuxCopyHint"), { duration: 8000 });
   });
   on("mouseup", () => {
     dragging = false;

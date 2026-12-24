@@ -298,6 +298,7 @@
     "selectRow": "Select row",
     "selectGroup": "Select all in {{name}}",
     "resizeColumn": "Resize column",
+    "messages": "Messages",
     "editorOf": "Text of {{name}}",
     "editorLeave": "Press Escape, then Tab, to leave the editor",
     "columnWidthOf": "Width of {{column}}",
@@ -2637,6 +2638,8 @@
         "jumpTab": "Jump to tab",
         "previousView": "Back to the previous sidebar view",
         "fullscreen": "Toggle fullscreen",
+        "messages": "Go to the messages in the corner",
+        "leave": "Leave a terminal or remote screen, or switch between page and sidebar",
         "sideList": "Open or close the terminal side list"
       },
       "intro": "Bind keys to actions in the terminal and the app, or change the built-in shortcuts.",
@@ -5366,6 +5369,7 @@
     },
     "remote-desktop": {
       "remoteDesktop": {
+        "screen": "Remote screen",
         "connecting": "Connecting to {{type}} session...",
         "requestingToken": "Requesting {{type}} connection token...",
         "openingSession": "Opening {{type}} session...",
@@ -11727,6 +11731,7 @@
   "frame": {
     "skipToContent": "Skip to content",
     "skipToSidebar": "Skip to sidebar",
+    "leaveHint": "Keys go to the remote side from here. Press {{keys}} to come back out.",
     "lockApp": "Lock Termix",
     "spaceFree": "{{size}} free",
     "allHosts": "Hosts",

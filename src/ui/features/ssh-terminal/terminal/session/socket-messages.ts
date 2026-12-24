@@ -597,7 +597,7 @@ export function handleSocketMessage(
       s.tmuxSessionName = null;
       s.tmuxReattach = null;
       s.set({ isTmuxAttached: false });
-      toast.info(s.t("terminal.tmuxDetached"), { duration: 3000 });
+      toast.info(s.t("terminal.tmuxDetached"), { duration: 8000 });
       return;
     case "connection_log": {
       const data = msg.data as LogData | undefined;

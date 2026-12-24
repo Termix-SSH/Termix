@@ -255,7 +255,7 @@ export function useShellLifecycle({
 
     const handleRestored = () => {
       toast.dismiss("db-connection-degraded");
-      toast.success(t("common.backendReconnected"), { duration: 3000 });
+      toast.success(t("common.backendReconnected"), { duration: 8000 });
     };
 
     dbHealthMonitor.on("database-connection-degraded", handleDegraded);
