@@ -357,3 +357,19 @@ describe("more menu", () => {
     expect(await screen.findByText(locales.x11.title)).toBeTruthy();
   });
 });
+
+describe("the host filter", () => {
+  it("names the host it opened for, even without tunnels", async () => {
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: stubApi(),
+      hosts: [webHost, appHost, offHost],
+    });
+    rendered.renderTab("tunnel", { host: appHost });
+    const filter = await screen.findByRole("combobox", {
+      name: locales.screen.allHosts,
+    });
+    expect(filter.textContent).toContain("app");
+  });
+});
