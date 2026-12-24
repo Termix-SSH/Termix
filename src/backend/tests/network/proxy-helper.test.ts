@@ -124,6 +124,42 @@ describe("proxy chains from the host editor", () => {
     ).rejects.toThrow("returned 407");
   });
 
+  it("sends no address that would break out of the request line", async () => {
+    for (const host of ["a\r\nX: y", "a b", "a/b", "a@b", ""]) {
+      await expect(
+        createSocks5Connection(host, 22, {
+          useSocks5: true,
+          socks5ProxyChain: [
+            { host: "127.0.0.1", port: connectPort, type: "http" },
+          ],
+        }),
+        JSON.stringify(host),
+      ).rejects.toThrow();
+    }
+    expect(seen).toEqual([]);
+  });
+
+  it("gives up on an answer that never ends", async () => {
+    const server = net.createServer((socket) => {
+      socket.on("error", () => {});
+      socket.write("x".repeat(200_000));
+    });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    await expect(
+      createSocks5Connection("10.0.0.5", 22, {
+        useSocks5: true,
+        socks5ProxyChain: [
+          {
+            host: "127.0.0.1",
+            port: (server.address() as AddressInfo).port,
+            type: "http",
+          },
+        ],
+      }),
+    ).rejects.toThrow("too long");
+    server.close();
+  });
+
   it("brackets IPv6 targets in CONNECT", async () => {
     const socket = await createSocks5Connection("2001:db8::1", 22, {
       useSocks5: true,
