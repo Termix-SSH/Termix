@@ -45,7 +45,6 @@ vi.mock("@/app-api", async (importOriginal) => ({
 
 vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getSSHHosts: async () => [],
   getUserInfo: async () => ({ is_admin: true }),
 }));
 vi.mock("@/api/dashboard-api", async (importOriginal) => ({

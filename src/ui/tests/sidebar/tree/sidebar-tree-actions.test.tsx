@@ -788,7 +788,7 @@ describe("SidebarTree moves", () => {
     expect(row("folder:Lab").draggedHostIds).toBeNull();
     act(() => row("host:3").onDragStart());
     expect(row("folder:Lab").draggedHostIds).toEqual(["3"]);
-    act(() => row("folder:Lab").onDragEnd());
+    act(() => row("host:3").onDragEnd());
     expect(row("folder:Lab").draggedHostIds).toBeNull();
   });
 });
@@ -801,9 +801,9 @@ describe("SidebarTree reorder", () => {
     expect(container.querySelector("[aria-hidden].absolute")).toBeTruthy();
     act(() => row("host:3").onReorderHoverChange("after"));
     act(() => row("folder:Prod").onReorderHoverChange("before"));
-    expect(row("folder:Prod").isReorderHovered).toBe(true);
+    expect(row("folder:Prod").reorderEdge).toBe("before");
     act(() => row("folder:Prod").onReorderHoverChange(null));
-    expect(row("folder:Prod").isReorderHovered).toBe(false);
+    expect(row("folder:Prod").reorderEdge).toBeNull();
   });
 
   it("puts a host dropped on a folder header at the end of it", async () => {

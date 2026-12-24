@@ -45,7 +45,6 @@ import { canArrangeHost, canEditHost } from "@/hosts/editor/host-permissions";
 import { HostItem } from "./HostItem/HostItem";
 import { sameRowProps } from "./same-row-props";
 
-const TreeHostItem = memo(HostItem, sameRowProps);
 import { FolderItem } from "./FolderItem/FolderItem";
 import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 import {
@@ -75,6 +74,9 @@ import { useSidebarDragState } from "./hooks/useSidebarDragState";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 
 import { kit } from "@/components/kit-looks";
+
+const TreeHostItem = memo(HostItem, sameRowProps);
+const TreeFolderItem = memo(FolderItem, sameRowProps);
 
 const SelectionBar = lazyPart(() =>
   import("./SelectionBar").then((m) => m.SelectionBar),
@@ -239,10 +241,6 @@ export function SidebarTree({
     for (const host of collectAllHosts(children)) map.set(host.id, host);
     return map;
   }, [children]);
-
-  function handleSmartFolder(folder: HostFolder, action: "edit" | "delete") {
-    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, action);
-  }
 
   function handleDragHostStart(hostId: string) {
     // When the dragged host is part of an active selection, move the whole set.
@@ -562,7 +560,18 @@ export function SidebarTree({
   }));
 
   function handleManageFolder(folder: HostFolder) {
-    setFolderDialog({ mode: "edit", folder });
+    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, "edit");
+    else setFolderDialog({ mode: "edit", folder });
+  }
+
+  function handleShareFolder(folder: HostFolder) {
+    requestShare({ folder: folder.path ?? folder.name });
+    tabs.openSingletonTab("hosts");
+  }
+
+  function dropFolderInto(target: string) {
+    if (draggedReorderKey)
+      void moveFolderInto(draggedReorderKey.slice("folder:".length), target);
   }
 
   function handleOpenAllSessions(folder: HostFolder) {
@@ -616,12 +625,15 @@ export function SidebarTree({
     }
   }
 
-  const handleDeleteFolder = (folder: HostFolder) =>
-    deleteHostFolder(confirm, {
-      path: folder.path ?? folder.name,
-      name: folder.name,
-      hosts: folderHostCount(folder),
-    });
+  function handleDeleteFolder(folder: HostFolder) {
+    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, "delete");
+    else
+      void deleteHostFolder(confirm, {
+        path: folder.path ?? folder.name,
+        name: folder.name,
+        hosts: folderHostCount(folder),
+      });
+  }
 
   useEffect(() => {
     const open = openFoldersFromOriginal(collectAllFolderPaths(children));
@@ -716,17 +728,24 @@ export function SidebarTree({
   const query = speedSearch.open
     ? speedSearch.text.trim().toLowerCase()
     : externalQuery;
-  const allHosts = collectAllHosts(children);
-  const allFolderPaths = collectAllFolderPaths(children);
+  const allHosts = useMemo(() => collectAllHosts(children), [children]);
+  const allFolderPaths = useMemo(
+    () => collectAllFolderPaths(children),
+    [children],
+  );
 
-  // Search finds each host where it lives, not again in the smart folders.
-  const visibleRows = collectVisibleRows(
-    query ? children.filter((child) => !isSmartFolder(child)) : children,
-    query,
-    openFolders,
-    [],
-    0,
-    closedHostParents,
+  const visibleRows = useMemo(
+    () =>
+      collectVisibleRows(
+        // Search finds each host where it lives, not again in a smart folder.
+        query ? children.filter((child) => !isSmartFolder(child)) : children,
+        query,
+        openFolders,
+        [],
+        0,
+        closedHostParents,
+      ),
+    [children, query, openFolders, closedHostParents],
   );
   const parentRef = useRef<HTMLDivElement>(null);
   const matchingRows = visibleRows
@@ -847,7 +866,8 @@ export function SidebarTree({
     ],
   );
 
-  const rowHandlers = useRef({
+  // Rows call these through a ref, so a new function does not redraw them.
+  const handlers = {
     onOpenTab,
     onEditHost,
     onShareHost,
@@ -858,20 +878,18 @@ export function SidebarTree({
     handleReorderDrop,
     handleMoveHostsToParent,
     toggleHostParent,
-  });
+    toggleFolder,
+    toggleSelectMany,
+    handleManageFolder,
+    handleDeleteFolder,
+    handleOpenAllSessions,
+    handleShareFolder,
+    handleMoveHostsToFolder,
+    dropFolderInto,
+  };
+  const rowHandlers = useRef(handlers);
   useLayoutEffect(() => {
-    rowHandlers.current = {
-      onOpenTab,
-      onEditHost,
-      onShareHost,
-      handleDeleteHost,
-      handleDuplicateHost,
-      toggleSelect,
-      handleDragHostStart,
-      handleReorderDrop,
-      handleMoveHostsToParent,
-      toggleHostParent,
-    };
+    rowHandlers.current = handlers;
   });
 
   // Which place each row has among the rows beside it: only the rows in view
@@ -1214,71 +1232,50 @@ export function SidebarTree({
                     }}
                   >
                     {isFolder(item) ? (
-                      <FolderItem
+                      <TreeFolderItem
                         folder={item}
                         depth={depth}
-                        flat
-                        onOpenTab={onOpenTab}
-                        onEditHost={onEditHost}
-                        onShareHost={onShareHost}
-                        onDeleteHost={handleDeleteHost}
-                        onDuplicateHost={handleDuplicateHost}
-                        query={query}
-                        openFolders={openFolders}
-                        onToggleFolder={toggleFolder}
+                        searching={!!query}
+                        open={
+                          !!query || openFolders.has(item.path ?? item.name)
+                        }
+                        onToggleFolder={(path) =>
+                          rowHandlers.current.toggleFolder(path)
+                        }
                         selectionMode={selectionMode}
                         selectedHostIds={selectedHostIds}
-                        onToggleSelect={toggleSelect}
-                        onToggleSelectFolder={(f) =>
-                          toggleSelectMany(
-                            collectAllHosts(f.children).map((h) => h.id),
+                        onToggleSelectFolder={(folder) =>
+                          rowHandlers.current.toggleSelectMany(
+                            collectAllHosts(folder.children).map((h) => h.id),
                           )
                         }
-                        openMenuHostId={openMenuHostId}
-                        onMenuOpenChange={setOpenMenuHostId}
-                        openTrayHostId={openTrayHostId}
-                        onTrayOpenChange={setOpenTrayHostId}
-                        onManageFolder={(f) =>
-                          isSmartFolder(f)
-                            ? handleSmartFolder(f, "edit")
-                            : handleManageFolder(f)
+                        onManageFolder={(folder) =>
+                          rowHandlers.current.handleManageFolder(folder)
                         }
-                        onDeleteFolder={(f) =>
-                          isSmartFolder(f)
-                            ? handleSmartFolder(f, "delete")
-                            : handleDeleteFolder(f)
+                        onDeleteFolder={(folder) =>
+                          rowHandlers.current.handleDeleteFolder(folder)
                         }
-                        onOpenAllSessions={handleOpenAllSessions}
-                        onShareFolder={(folder) => {
-                          requestShare({ folder: folder.path ?? folder.name });
-                          tabs.openSingletonTab("hosts");
-                        }}
-                        onMoveHostsToFolder={handleMoveHostsToFolder}
+                        onOpenAllSessions={(folder) =>
+                          rowHandlers.current.handleOpenAllSessions(folder)
+                        }
+                        onShareFolder={(folder) =>
+                          rowHandlers.current.handleShareFolder(folder)
+                        }
+                        onMoveHostsToFolder={(ids, path) =>
+                          void rowHandlers.current.handleMoveHostsToFolder(
+                            ids,
+                            path,
+                          )
+                        }
                         onMoveFolderInto={
                           draggedReorderKey?.startsWith("folder:") &&
                           arrangeMode
-                            ? (target) =>
-                                void moveFolderInto(
-                                  draggedReorderKey.slice("folder:".length),
-                                  target,
-                                )
+                            ? (path) => rowHandlers.current.dropFolderInto(path)
                             : undefined
                         }
                         draggedHostIds={draggedHostIds}
-                        onDragHostStart={handleDragHostStart}
-                        onDragEnd={() => {
-                          setDraggedHostIds(null);
-                          setDraggedReorderKey(null);
-                          setReorderHoverKey(null);
-                          setReorderHoverEdge(null);
-                        }}
                         stripeIndex={striped ? vItem.index : 0}
-                        density={density}
-                        trayTrigger={trayTrigger}
-                        showTags={showTags}
-                        openOnDoubleClick={openOnDoubleClick}
                         showFolderPaths={showFolderPaths}
-                        hostClickBehavior={hostClickBehavior}
                         arrangeMode={arrangeMode}
                         isDragging={
                           draggedReorderKey ===
@@ -1288,7 +1285,10 @@ export function SidebarTree({
                         setSize={places.totals.get(row.parentPath)}
                         posInSet={places.at[vItem.index]}
                         onReorderDrop={(key, position) =>
-                          void handleReorderDrop(key, position)
+                          void rowHandlers.current.handleReorderDrop(
+                            key,
+                            position,
+                          )
                         }
                         onFolderDragStart={(path) =>
                           setDraggedReorderKey(`folder:${path}`)
@@ -1298,10 +1298,11 @@ export function SidebarTree({
                           setReorderHoverKey(null);
                           setReorderHoverEdge(null);
                         }}
-                        isReorderHovered={
+                        reorderEdge={
                           reorderHoverKey === `folder:${item.path ?? item.name}`
+                            ? reorderHoverEdge
+                            : null
                         }
-                        reorderHoverEdge={reorderHoverEdge}
                         onReorderHoverChange={(edge) => {
                           const key = `folder:${item.path ?? item.name}`;
                           setReorderHoverKey(edge ? key : null);
