@@ -1,24 +1,100 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createLogger } from "../shared/logger.js";
-import { ChannelOpenSerializer, getSessionSftp } from "./session.js";
 import type { FeatureContext } from "../types.js";
-
+import type { PendingTOTPSession } from "./session.js";
 import type { SessionStore } from "./session-store.js";
 import { endQuietly } from "../../utils/end-quietly.js";
+
+const CODE_TIMEOUT_MS = 3 * 60_000;
+const BROWSER_TIMEOUT_MS = 5 * 60_000;
+const ANSWER_TIMEOUT_MS = 60_000;
 
 /** Finish a login that waits for a code or for a sign-in in the browser. */
 export function registerConnectAnswerRoutes(
   app: Express,
   ctx: FeatureContext,
-  store: SessionStore,
+  { pendingTOTPSessions, addSession }: SessionStore,
 ): void {
-  const {
-    sshSessions,
-    pendingTOTPSessions,
-    scheduleSessionCleanup,
-    logFileManagerActivity,
-  } = store;
   const fileLogger = createLogger(ctx.log);
+
+  /** The caller's own waiting login, or an answer. `what` starts the texts. */
+  function waitingLogin(
+    res: Response,
+    sessionId: string,
+    what: string,
+    maxAgeMs: number,
+  ): PendingTOTPSession | null {
+    const login = pendingTOTPSessions[sessionId];
+    if (!login) {
+      res
+        .status(404)
+        .json({ error: `${what} session expired. Please reconnect.` });
+      return null;
+    }
+    if (login.userId !== ctx.currentActor()) {
+      res.status(403).json({ error: "Session access denied" });
+      return null;
+    }
+    if (Date.now() - login.createdAt > maxAgeMs) {
+      delete pendingTOTPSessions[sessionId];
+      endQuietly(login.client);
+      res
+        .status(408)
+        .json({ error: `${what} session timeout. Please reconnect.` });
+      return null;
+    }
+    return login;
+  }
+
+  /** Sends the answers to the host and waits for its yes or no. */
+  function finishLogin(
+    req: Request,
+    res: Response,
+    login: PendingTOTPSession,
+    responses: string[],
+    texts: { ok: string; refused: string; timeout: string },
+  ): void {
+    const { sessionId, client } = login;
+    const settle = () => {
+      clearTimeout(timer);
+      client.off("ready", onReady);
+      client.off("error", onError);
+      delete pendingTOTPSessions[sessionId];
+    };
+    const onReady = () => {
+      settle();
+      addSession(req, sessionId, {
+        client,
+        userId: login.userId,
+        ip: login.ip,
+        port: login.port,
+        hostId: login.hostId,
+        username: login.username,
+        sudoPassword: login.sudoPassword,
+        scpLegacy: login.scpLegacy,
+      });
+      res.json({ status: "success", message: texts.ok });
+    };
+    const onError = (error: Error) => {
+      settle();
+      fileLogger.error(texts.refused, {
+        operation: "file_connect_answer",
+        sessionId,
+        userId: login.userId,
+        error: error.message,
+      });
+      res.status(401).json({ status: "error", message: texts.refused });
+    };
+    const timer = setTimeout(() => {
+      settle();
+      endQuietly(client);
+      res.status(408).json({ error: texts.timeout });
+    }, ANSWER_TIMEOUT_MS);
+    client.once("ready", onReady);
+    client.once("error", onError);
+    login.finish(responses);
+  }
+
   /**
    * @openapi
    * /plugin-api/file-manager/connect-totp:
@@ -39,15 +115,9 @@ export function registerConnectAnswerRoutes(
    *       408:
    *         description: TOTP session timeout.
    */
-  app.post("/connect-totp", async (req, res) => {
+  app.post("/connect-totp", (req, res) => {
     const { sessionId, totpCode } = req.body;
-    const userId = ctx.currentActor();
-
-    if (!userId) {
-      fileLogger.error("TOTP verification rejected: no authenticated user", {
-        operation: "file_totp_auth",
-        sessionId,
-      });
+    if (!ctx.currentActor()) {
       return res.status(401).json({ error: "Authentication required" });
     }
     if (!sessionId || !totpCode) {
@@ -55,106 +125,21 @@ export function registerConnectAnswerRoutes(
         .status(400)
         .json({ error: "Session ID and TOTP code required" });
     }
+    const login = waitingLogin(res, sessionId, "TOTP", CODE_TIMEOUT_MS);
+    if (!login) return;
 
-    const session = pendingTOTPSessions[sessionId];
-    if (!session) {
-      fileLogger.warn("TOTP session not found or expired", {
-        operation: "file_totp_verify",
-        sessionId,
-        userId,
-      });
-      return res
-        .status(404)
-        .json({ error: "TOTP session expired. Please reconnect." });
-    }
-    if (session.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
-    if (Date.now() - session.createdAt > 180000) {
-      delete pendingTOTPSessions[sessionId];
-      endQuietly(session.client);
-      return res
-        .status(408)
-        .json({ error: "TOTP session timeout. Please reconnect." });
-    }
-
-    const responses = (session.prompts || []).map((p, index) => {
-      if (index === session.totpPromptIndex) return totpCode;
-      if (/password/i.test(p.prompt) && session.resolvedPassword) {
-        return session.resolvedPassword;
+    const responses = (login.prompts || []).map((p, index) => {
+      if (index === login.totpPromptIndex) return totpCode;
+      if (/password/i.test(p.prompt) && login.resolvedPassword) {
+        return login.resolvedPassword;
       }
       return "";
     });
-
-    let responseSent = false;
-
-    session.client.once("ready", () => {
-      if (responseSent) return;
-      responseSent = true;
-      clearTimeout(responseTimeout);
-      delete pendingTOTPSessions[sessionId];
-
-      setTimeout(() => {
-        sshSessions[sessionId] = {
-          client: session.client,
-          isConnected: true,
-          lastActive: Date.now(),
-          activeOperations: 0,
-          channelOpener: new ChannelOpenSerializer(),
-          userId,
-          ip: session.ip,
-          port: session.port,
-          hostId: session.hostId,
-          username: session.username,
-          sudoPassword: session.sudoPassword,
-          scpLegacy: session.scpLegacy,
-        };
-        scheduleSessionCleanup(sessionId);
-        // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.
-        void getSessionSftp(sshSessions[sessionId]).catch(() => {});
-
-        res.json({
-          status: "success",
-          message: "TOTP verified, SSH connection established",
-        });
-
-        if (session.hostId && session.userId) {
-          void logFileManagerActivity(
-            session.hostId,
-            session.userId,
-            session.username ?? "",
-            session.ip ?? "",
-            session.port ?? 22,
-          );
-        }
-      }, 200);
+    finishLogin(req, res, login, responses, {
+      ok: "TOTP verified, SSH connection established",
+      refused: "Invalid TOTP code",
+      timeout: "TOTP verification timeout",
     });
-
-    session.client.once("error", (err) => {
-      if (responseSent) return;
-      responseSent = true;
-      clearTimeout(responseTimeout);
-      delete pendingTOTPSessions[sessionId];
-      fileLogger.error("TOTP verification failed", {
-        operation: "file_totp_verify",
-        sessionId,
-        userId,
-        error: err.message,
-      });
-      res.status(401).json({ status: "error", message: "Invalid TOTP code" });
-    });
-
-    const responseTimeout = setTimeout(() => {
-      if (!responseSent) {
-        responseSent = true;
-        delete pendingTOTPSessions[sessionId];
-        endQuietly(session.client);
-        res.status(408).json({ error: "TOTP verification timeout" });
-      }
-    }, 60000);
-
-    session.finish(responses);
   });
 
   /**
@@ -186,99 +171,25 @@ export function registerConnectAnswerRoutes(
    *       408:
    *         description: Sign-in session timeout.
    */
-  app.post("/connect-browser-sign-in", async (req, res) => {
+  app.post("/connect-browser-sign-in", (req, res) => {
     const { sessionId } = req.body;
-    const userId = ctx.currentActor();
-
-    if (!userId) {
+    if (!ctx.currentActor()) {
       return res.status(401).json({ error: "Authentication required" });
     }
     if (!sessionId) {
       return res.status(400).json({ error: "Session ID required" });
     }
-
-    const session = pendingTOTPSessions[sessionId];
-    if (!session) {
-      return res
-        .status(404)
-        .json({ error: "Sign-in session expired. Please reconnect." });
-    }
-    if (session.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    if (!session.isBrowserSignIn) {
+    const login = waitingLogin(res, sessionId, "Sign-in", BROWSER_TIMEOUT_MS);
+    if (!login) return;
+    if (!login.isBrowserSignIn) {
       return res
         .status(400)
         .json({ error: "Session is not waiting for a browser sign-in" });
     }
-    if (Date.now() - session.createdAt > 300000) {
-      delete pendingTOTPSessions[sessionId];
-      endQuietly(session.client);
-      return res
-        .status(408)
-        .json({ error: "Sign-in session timeout. Please reconnect." });
-    }
-
-    let responseSent = false;
-    const responseTimeout = setTimeout(() => {
-      if (!responseSent) {
-        responseSent = true;
-        delete pendingTOTPSessions[sessionId];
-        endQuietly(session.client);
-        res.status(408).json({ error: "Sign-in verification timeout" });
-      }
-    }, 60000);
-
-    session.client.once("ready", () => {
-      if (responseSent) return;
-      responseSent = true;
-      clearTimeout(responseTimeout);
-      delete pendingTOTPSessions[sessionId];
-
-      setTimeout(() => {
-        sshSessions[sessionId] = {
-          client: session.client,
-          isConnected: true,
-          lastActive: Date.now(),
-          activeOperations: 0,
-          channelOpener: new ChannelOpenSerializer(),
-          userId,
-          ip: session.ip,
-          port: session.port,
-          hostId: session.hostId,
-          username: session.username,
-          sudoPassword: session.sudoPassword,
-          scpLegacy: session.scpLegacy,
-        };
-        scheduleSessionCleanup(sessionId);
-        // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.
-        void getSessionSftp(sshSessions[sessionId]).catch(() => {});
-
-        res.json({
-          status: "success",
-          message: "Signed in, SSH connection established",
-        });
-
-        if (session.hostId && session.userId) {
-          void logFileManagerActivity(
-            session.hostId,
-            session.userId,
-            session.username ?? "",
-            session.ip ?? "",
-            session.port ?? 22,
-          );
-        }
-      }, 200);
+    finishLogin(req, res, login, [""], {
+      ok: "Signed in, SSH connection established",
+      refused: "Sign-in failed",
+      timeout: "Sign-in verification timeout",
     });
-
-    session.client.once("error", () => {
-      if (responseSent) return;
-      responseSent = true;
-      clearTimeout(responseTimeout);
-      delete pendingTOTPSessions[sessionId];
-      res.status(401).json({ status: "error", message: "Sign-in failed" });
-    });
-
-    session.finish([""]);
   });
 }

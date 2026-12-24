@@ -1,32 +1,30 @@
 import { randomUUID } from "node:crypto";
+import type { SFTPWrapper } from "ssh2";
 import { execWithSudo, getSessionSftp, type SSHSession } from "./session.js";
+import { promisifySftpChmod, promisifySftpStat } from "./sftp-promisify.js";
+import { runCommand, type CommandResult } from "./exec-collected.js";
 
 import { shellQuote } from "../../../types/shell-quote.js";
 
-/**
- * The editor sends text. Binary callers say so with encoding "base64";
- * guessing breaks text that happens to be valid base64.
- */
 /**
  * Puts a file's mode back after a save. Writing over a file keeps its mode,
  * so usually there is nothing to do, and a chmod would fail for a file the
  * user may write but does not own.
  */
-export function restoreModeIfChanged(
-  sftp: Pick<import("ssh2").SFTPWrapper, "stat" | "chmod">,
+export async function restoreModeIfChanged(
+  sftp: SFTPWrapper,
   filePath: string,
   mode: number,
-  done: (error?: Error | null) => void,
-): void {
-  sftp.stat(filePath, (statErr, stats) => {
-    if (!statErr && stats && (stats.mode & 0o7777) === mode) {
-      done();
-      return;
-    }
-    sftp.chmod(filePath, mode, (chmodErr) => done(chmodErr));
-  });
+): Promise<void> {
+  const stats = await promisifySftpStat(sftp, filePath).catch(() => null);
+  if (!stats || (stats.mode & 0o7777) !== mode)
+    await promisifySftpChmod(sftp, filePath, mode);
 }
 
+/**
+ * The editor sends text. Binary callers say so with encoding "base64";
+ * guessing breaks text that happens to be valid base64.
+ */
 export function decodeWriteContent(
   content: unknown,
   encoding?: unknown,
@@ -72,4 +70,56 @@ export async function sudoWriteViaTempFile(
       sftp.unlink(tempPath, () => resolve()),
     );
   }
+}
+
+/** Saves a file with sudo. False when sudo refused or could not write it. */
+export async function sudoWrite(
+  session: SSHSession,
+  content: Buffer,
+  filePath: string,
+  sudoPassword: string,
+): Promise<boolean> {
+  if (content.length > SUDO_INLINE_MAX_BYTES)
+    return sudoWriteViaTempFile(session, content, filePath, sudoPassword);
+  // Single quoted as a whole so the outer shell expands nothing in the name.
+  const script = `echo '${content.toString("base64")}' | base64 -d > ${shellQuote(filePath)} && echo SUCCESS`;
+  const { stdout, code } = await execWithSudo(
+    session,
+    `sh -c ${shellQuote(script)}`,
+    sudoPassword,
+  );
+  return code === 0 && stdout.includes("SUCCESS");
+}
+
+/** Writes a whole file over SFTP. */
+export function writeOverSftp(
+  sftp: SFTPWrapper,
+  filePath: string,
+  content: Buffer,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stream = sftp.createWriteStream(filePath);
+    stream.on("error", reject);
+    stream.on("finish", resolve);
+    stream.on("close", resolve);
+    stream.write(content);
+    stream.end();
+  });
+}
+
+/**
+ * Writes a whole file with the shell, for hosts where SFTP can't. The content
+ * goes through stdin; a command line argument caps it at 128 KB.
+ */
+export async function writeOverShell(
+  session: SSHSession,
+  filePath: string,
+  content: Buffer,
+): Promise<CommandResult & { written: boolean }> {
+  const result = await runCommand(
+    session,
+    `cat > ${shellQuote(filePath)} && echo "SUCCESS"`,
+    { stdin: content },
+  );
+  return { ...result, written: result.stdout.includes("SUCCESS") };
 }

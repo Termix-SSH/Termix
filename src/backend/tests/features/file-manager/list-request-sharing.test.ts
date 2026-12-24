@@ -202,13 +202,14 @@ describe("list request sharing", () => {
     const waiter = request("/data", undefined, { prefetch: "true" });
     const stream = Object.assign(new EventEmitter(), {
       stderr: new EventEmitter(),
-      write: vi.fn(),
+      end: vi.fn(),
     });
     vi.mocked(execChannel).mockImplementation((_session, _command, done) => {
       done(null, stream as never);
     });
     await reads(1);
     complete(0, new Error("SFTP unavailable"));
+    await vi.waitFor(() => expect(execChannel).toHaveBeenCalled());
     stream.stderr.emit("data", Buffer.from("Permission denied"));
     stream.emit("close", 1);
     await Promise.all([first.done, waiter.done]);
@@ -217,7 +218,7 @@ describe("list request sharing", () => {
       "ls -la --color=never '/data' 2>/dev/null || ls -la '/data'",
       expect.any(Function),
     );
-    expect(stream.write).not.toHaveBeenCalled();
+    expect(stream.end).not.toHaveBeenCalled();
     for (const { res } of [first, waiter]) {
       expect(res.statusCode).toBe(403);
       expect(res.json).toHaveBeenCalledExactlyOnceWith({
@@ -445,7 +446,7 @@ describe("list request sharing", () => {
     const first = request();
     const closed = request();
     const ended = request();
-    closed.res.emit("close");
+    closed.res.destroyed = true;
     ended.res.writableEnded = true;
     await reads(1);
     complete(0);
@@ -632,21 +633,23 @@ describe("list request sharing", () => {
     await reads(1);
     sshSessions.s.sudoPassword = "replacement-password";
     const streams: Array<
-      EventEmitter & { stderr: EventEmitter; write: ReturnType<typeof vi.fn> }
+      EventEmitter & { stderr: EventEmitter; end: ReturnType<typeof vi.fn> }
     > = [];
     vi.mocked(execChannel).mockImplementation((_session, _command, done) => {
       const stream = Object.assign(new EventEmitter(), {
         stderr: new EventEmitter(),
-        write: vi.fn(),
+        end: vi.fn(),
       });
       streams.push(stream);
       done(null, stream as never);
     });
     complete(0, new Error("Permission denied"));
+    await vi.waitFor(() => expect(streams).toHaveLength(1));
     streams[0].stderr.emit("data", Buffer.from("Permission denied"));
     streams[0].emit("close", 1);
-    expect(streams[1].write).toHaveBeenCalledExactlyOnceWith(
-      "captured-password\n",
+    await vi.waitFor(() => expect(streams).toHaveLength(2));
+    expect(streams[1].end).toHaveBeenCalledExactlyOnceWith(
+      Buffer.from("captured-password\n"),
     );
     streams[1].emit("data", Buffer.from("Sorry, try again"));
     streams[1].emit("close", 1);

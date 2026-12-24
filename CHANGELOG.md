@@ -595,6 +595,8 @@
 - Importing the same data export again made a second copy of saved logins without a username
 - Hosts that were imported, moved in bulk or added by a feature did not get the shares of their folder
 - People a host is shared with kept its old login after an import or a feature changed it
+- File manager: names with several spaces in a row open on servers without SFTP
+- Opening the file manager on a server that asks for a code is now in the audit log
 
 ### Removed
 

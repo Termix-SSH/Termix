@@ -21,16 +21,10 @@ import {
   restoreTrashItem,
 } from "./trash-service.js";
 import { sendRemoteFailure } from "./error-message.js";
-import type { FeatureContext } from "../types.js";
 
 import { registerFileEntryRoutes } from "./entry-routes.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
-
-type FileOperationRoutesDeps = {
-  ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-};
+import { openSession, type SessionDeps } from "./open-session.js";
 
 const TRASH_RETENTION_DAYS_KEY = "trashRetentionDays";
 
@@ -43,8 +37,9 @@ const CANCELLED_OP_TTL_MS = 10 * 60 * 1000;
 
 export function registerFileOperationRoutes(
   app: Express,
-  { ctx, sshSessions, verifySessionOwnership }: FileOperationRoutesDeps,
+  deps: SessionDeps,
 ): void {
+  const { ctx } = deps;
   // Trash retention is an install-wide admin setting, not a per-host check.
   const canManageRetention = () => ctx.rbac.has("admin.settings.manage");
   const getTrashRetentionDays = async (): Promise<number> => {
@@ -95,23 +90,8 @@ export function registerFileOperationRoutes(
       );
   };
 
-  async function ownedSession(
-    req: Request,
-    res: Response,
-  ): Promise<SSHSession | null> {
-    const sessionId = String(req.body?.sessionId ?? req.query?.sessionId ?? "");
-    const session = sshSessions[sessionId];
-    if (!sessionId || !session?.isConnected) {
-      res.status(400).json({ error: "SSH connection not established" });
-      return null;
-    }
-    if (!verifySessionOwnership(session, ctx.currentActor()!)) {
-      res.status(403).json({ error: "Session access denied" });
-      return null;
-    }
-    session.lastActive = Date.now();
-    return session;
-  }
+  const ownedSession = (req: Request, res: Response) =>
+    openSession(deps, req.body?.sessionId ?? req.query?.sessionId, res);
 
   /**
    * @openapi
@@ -310,12 +290,7 @@ export function registerFileOperationRoutes(
     await ctx.settings.set(TRASH_RETENTION_DAYS_KEY, String(retentionDays));
     return res.json({ retentionDays });
   });
-  registerFileEntryRoutes(app, {
-    ctx,
-    sshSessions,
-    verifySessionOwnership,
-    answerIfSessionLost,
-  });
+  registerFileEntryRoutes(app, { ...deps, answerIfSessionLost });
 
   /**
    * @openapi
@@ -350,21 +325,8 @@ export function registerFileOperationRoutes(
    */
   app.delete("/deleteItem", async (req, res) => {
     const { sessionId, path: itemPath, isDirectory, permanent } = req.body;
-    const sshConn = sshSessions[sessionId];
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
+    const sshConn = openSession(deps, sessionId, res);
+    if (!sshConn) return;
     if (typeof itemPath !== "string" || !itemPath) {
       return res.status(400).json({ error: "Item path is required" });
     }
@@ -372,7 +334,6 @@ export function registerFileOperationRoutes(
     ctx.log.info(
       `Deleting item: ${sessionId} (${itemPath}, type=${isDirectory ? "directory" : "file"})`,
     );
-    sshConn.lastActive = Date.now();
 
     try {
       await ensureSessionAlive(sshConn);

@@ -3,13 +3,7 @@ import { execBuffer, getLiveSessionSftp, type SSHSession } from "./session.js";
 import { modeToPermissions } from "./utils.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { shellQuote } from "../../../types/shell-quote.js";
-import type { FeatureContext } from "../types.js";
-
-type PropertiesRoutesDeps = {
-  ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-};
+import { openSession, type SessionDeps } from "./open-session.js";
 
 const MAX_PATHS = 50;
 // shortcut: one wall-clock cap per batch, partial results kept; upgrade to a cancellable job if huge trees matter.
@@ -48,19 +42,9 @@ async function folderSizes(
 
 export function registerPropertiesRoutes(
   app: Express,
-  { ctx, sshSessions, verifySessionOwnership }: PropertiesRoutesDeps,
+  deps: SessionDeps,
 ): void {
-  const sessionFor = (sessionId: unknown) => {
-    const session =
-      typeof sessionId === "string" ? sshSessions[sessionId] : undefined;
-    if (!session?.isConnected)
-      return { error: 400, message: "SSH connection not established" } as const;
-    if (!verifySessionOwnership(session, ctx.currentActor()!)) {
-      return { error: 403, message: "Session access denied" } as const;
-    }
-    session.lastActive = Date.now();
-    return { session } as const;
-  };
+  const { ctx } = deps;
 
   /**
    * @openapi
@@ -91,10 +75,8 @@ export function registerPropertiesRoutes(
    */
   app.post("/dirSizes", async (req, res) => {
     const { sessionId, paths } = req.body ?? {};
-    const found = sessionFor(sessionId);
-    if ("error" in found) {
-      return res.status(found.error).json({ error: found.message });
-    }
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
     if (
       !Array.isArray(paths) ||
       paths.length === 0 ||
@@ -104,7 +86,7 @@ export function registerPropertiesRoutes(
       return res.status(400).json({ error: "paths must be 1-50 strings" });
     }
     try {
-      res.json({ sizes: await folderSizes(found.session, paths) });
+      res.json({ sizes: await folderSizes(session, paths) });
     } catch (error) {
       ctx.log.error("dirSizes failed", error);
       res.status(500).json({ error: "Failed to measure folders" });
@@ -140,15 +122,13 @@ export function registerPropertiesRoutes(
    */
   app.post("/properties", async (req, res) => {
     const { sessionId, path } = req.body ?? {};
-    const found = sessionFor(sessionId);
-    if ("error" in found) {
-      return res.status(found.error).json({ error: found.message });
-    }
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
     if (typeof path !== "string" || !path) {
       return res.status(400).json({ error: "Path is required" });
     }
     try {
-      const sftp = await getLiveSessionSftp(found.session);
+      const sftp = await getLiveSessionSftp(session);
       const lstat = await new Promise<import("ssh2").Stats>((resolve, reject) =>
         sftp.lstat(path, (err, s) => (err ? reject(err) : resolve(s))),
       );
@@ -170,7 +150,7 @@ export function registerPropertiesRoutes(
       let group: string | undefined;
       let created: number | undefined;
       const named = await execBuffer(
-        found.session,
+        session,
         `stat -c '%U\t%G\t%W' -- ${shellQuote(path)} 2>/dev/null`,
         4096,
       );
