@@ -1,3 +1,4 @@
+import { CONTENT_ID } from "../frame/SkipLinks";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SplitView } from "@/shell/split/SplitView";
@@ -27,8 +28,10 @@ export function TabStage({ className }: { className?: string }) {
   return (
     <div
       ref={mainAreaRef}
+      id={CONTENT_ID}
+      tabIndex={-1}
       className={cn(
-        "relative flex flex-col flex-1 min-h-0 overflow-hidden",
+        "relative flex flex-col flex-1 min-h-0 overflow-hidden outline-none",
         className,
       )}
     >

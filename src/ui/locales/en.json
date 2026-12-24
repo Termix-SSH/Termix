@@ -11642,6 +11642,8 @@
     }
   },
   "frame": {
+    "skipToContent": "Skip to content",
+    "skipToSidebar": "Skip to sidebar",
     "lockApp": "Lock Termix",
     "spaceFree": "{{size}} free",
     "allHosts": "Hosts",

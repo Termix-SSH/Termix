@@ -35,6 +35,7 @@ import { hasTabCloseGuard } from "../tab-close-guards";
 import { frontTab } from "./open-page";
 import { Footer } from "./SidebarFooter";
 import { OpenSessions, useOpenSessions } from "./OpenSessions";
+import { SIDEBAR_ID } from "./SkipLinks";
 
 export function FrameSidebar({
   layout,
@@ -171,6 +172,8 @@ export function FrameSidebar({
     return (
       <Pane
         as="aside"
+        id={SIDEBAR_ID}
+        tabIndex={-1}
         area="frame"
         aria-label={t("common.sidebar")}
         edge={right ? "left" : "none"}
@@ -213,6 +216,8 @@ export function FrameSidebar({
     <Pane
       ref={aside}
       as="aside"
+      id={SIDEBAR_ID}
+      tabIndex={-1}
       area="frame"
       aria-label={t("common.sidebar")}
       edge={right ? "left" : isMobile ? "top" : "none"}

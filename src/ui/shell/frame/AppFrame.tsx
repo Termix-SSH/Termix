@@ -15,6 +15,7 @@ import { BottomBar } from "./BottomBar";
 import { FindOverlay } from "./FindOverlay";
 import { FrameSidebar } from "./FrameSidebar";
 import { PhoneHeader } from "./SidebarFooter";
+import { SkipLinks } from "./SkipLinks";
 import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
 import { useClosePagesLeftBehind } from "./tab-places";
@@ -65,6 +66,7 @@ export function AppFrame() {
   );
   return (
     <Pane className="flex h-dvh w-screen flex-col overflow-hidden">
+      {!tree && <SkipLinks sidebar={!isMobile} />}
       <InterfaceDefaultsSync />
       {isMobile && (
         <PhoneHeader
