@@ -19,9 +19,10 @@ const LONGEST_WAIT_MS = 30_000;
 
 /**
  * Upload requests this window has open at once, over all its uploads. The
- * browser allows 6 per server, and lists and saves need some of them.
+ * browser allows 6 per server and two live streams are always open, so this
+ * leaves two for everything else, also on a slow line.
  */
-const MAX_REQUESTS = 4;
+export const MAX_REQUESTS = 2;
 let open = 0;
 const line: (() => void)[] = [];
 

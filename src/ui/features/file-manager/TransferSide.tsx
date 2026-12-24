@@ -6,7 +6,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   DeviceDesktopIcon,
-  SyncIcon,
+  ArrowSwitchIcon,
 } from "@/components/icons";
 import { List, ListRow } from "@/components/list";
 import { ActionRow, Pane } from "@/components/pane";
@@ -141,7 +141,7 @@ export function TransferSide(props: TransferSideProps) {
             label={t("sftpTransfer.sync.open")}
             onClick={props.onSync}
           >
-            <SyncIcon />
+            <ArrowSwitchIcon />
           </IconButton>
         )}
         {side === "left" && send}

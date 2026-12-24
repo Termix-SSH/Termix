@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "@/app-api";
 import { ButtonGroup } from "@/components/button";
 import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
-import { SyncIcon, TrashIcon } from "@/components/icons";
+import { ArrowSwitchIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { List, ListRow } from "@/components/list";
 import { SectionCard } from "@/components/section-card";
@@ -46,12 +46,15 @@ export function SyncForm({
   return (
     <>
       {pairs.length > 0 && (
-        <SectionCard title={t("sftpTransfer.sync.saved")} icon={<SyncIcon />}>
+        <SectionCard
+          title={t("sftpTransfer.sync.saved")}
+          icon={<ArrowSwitchIcon />}
+        >
           <List label={t("sftpTransfer.sync.saved")} className={kit.field}>
             {pairs.map((pair) => (
               <ListRow
                 key={pair.id}
-                icon={<SyncIcon />}
+                icon={<ArrowSwitchIcon />}
                 title={
                   <span
                     className="block truncate font-mono"
@@ -65,7 +68,7 @@ export function SyncForm({
                   {
                     id: "preview",
                     label: t("sftpTransfer.sync.preview"),
-                    icon: <SyncIcon />,
+                    icon: <ArrowSwitchIcon />,
                     disabled,
                     onSelect: () => onPair(pair),
                   },

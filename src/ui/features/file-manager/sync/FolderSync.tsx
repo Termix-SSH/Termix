@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSettings, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import { SyncIcon } from "@/components/icons";
+import { ArrowSwitchIcon } from "@/components/icons";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import {
   badIgnoreLine,
@@ -227,7 +227,7 @@ export default function FolderSync({
         } else onClose();
       }}
       title={t("sftpTransfer.sync.title")}
-      icon={<SyncIcon />}
+      icon={<ArrowSwitchIcon />}
       scroll={!result}
       bare={!!result}
       status={result ? status || undefined : undefined}

@@ -232,7 +232,7 @@ describe("which uploads can go on", () => {
 });
 
 describe("uploadResumable", () => {
-  it("sends all chunks, at most four at once, and reports progress", async () => {
+  it("sends all chunks, two at once so the app keeps free connections, and reports progress", async () => {
     const file = fileOf(50 * MB);
     const host = new Host(file.size);
     const seen: number[] = [];
@@ -244,7 +244,7 @@ describe("uploadResumable", () => {
       ),
     ).toBe(true);
     expect(await same(host, file)).toBe(true);
-    expect(host.most).toBe(4);
+    expect(host.most).toBe(2);
     expect(seen.at(-1)).toBe(file.size);
     expect(m.api.put.mock.calls[0][2].params.transfer).toBe("transfer-1");
   });
