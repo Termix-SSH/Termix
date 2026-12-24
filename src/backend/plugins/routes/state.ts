@@ -239,7 +239,9 @@ export function registerStateRoutes(router: Router): void {
    *       404:
    *         description: No such plugin, or it is not on disk.
    *       409:
-   *         description: Safe mode is on and the plugin is not a layout or theme.
+   *         description: >
+   *           The plugin is off (`PLUGIN_DISABLED`), or safe mode is on and it is
+   *           not a layout or theme.
    *       500:
    *         description: The plugin failed to start again.
    */

@@ -56,6 +56,8 @@ export function registerFileWriteRoutes(
    *         description: Permission denied; needsSudo is set when a sudo password would help.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to write file.
    */

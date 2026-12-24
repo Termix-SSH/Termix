@@ -68,6 +68,8 @@ export function registerFileEntryRoutes(
    *         description: Missing required parameters or SSH connection not established.
    *       403:
    *         description: Permission denied.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to create file.
    */
@@ -318,6 +320,8 @@ export function registerFileEntryRoutes(
    *         description: Missing required parameters or SSH connection not established.
    *       403:
    *         description: Permission denied.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to rename item.
    */
@@ -502,6 +506,8 @@ export function registerFileEntryRoutes(
    *         description: Permission denied.
    *       408:
    *         description: Move operation timed out.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to move item.
    */

@@ -90,6 +90,8 @@ export function registerFileStreamUploadRoutes(
    *         description: File uploaded successfully.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to upload file.
    */

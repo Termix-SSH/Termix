@@ -56,6 +56,8 @@ export function registerFileContentRoutes(
    *         description: Symbolic link information.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to identify symbolic link.
    */
@@ -247,6 +249,8 @@ export function registerFileContentRoutes(
    *         description: Missing required parameters or file too large.
    *       404:
    *         description: File not found.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to read file.
    */

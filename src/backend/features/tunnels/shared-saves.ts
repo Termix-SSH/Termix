@@ -1,7 +1,7 @@
 import type { FeatureContext } from "../types.js";
 import type { TunnelConnection } from "./types.js";
 
-export const OTHER_HOST_ERROR =
+const OTHER_HOST_ERROR =
   "Only the host's owner can start a tunnel to another host by itself";
 
 const HERE = new Set(["", "localhost", "127.0.0.1"]);

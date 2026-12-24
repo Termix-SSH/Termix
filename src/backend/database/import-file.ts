@@ -5,7 +5,7 @@ const MAX_COLUMNS = 200;
 const MAX_ROWS = 1_000_000;
 
 /** The file is a database, but not one Termix writes. */
-export class ImportFileError extends Error {}
+class ImportFileError extends Error {}
 
 const refuse = (reason: string): never => {
   throw new ImportFileError(`This is not a Termix export: ${reason}`);

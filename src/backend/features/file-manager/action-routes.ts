@@ -58,6 +58,8 @@ export function registerFileActionRoutes(
    *         description: Item copied successfully.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to copy item.
    */
@@ -346,6 +348,8 @@ export function registerFileActionRoutes(
    *         description: Missing required parameters or SSH connection not available.
    *       408:
    *         description: Permission change timed out.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to change permissions.
    */

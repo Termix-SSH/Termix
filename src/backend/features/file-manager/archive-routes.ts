@@ -30,6 +30,8 @@ export function registerArchiveRoutes(
    *         description: Archive extracted successfully.
    *       400:
    *         description: Missing required parameters, SSH connection not established, or unsupported archive format.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to extract archive.
    */
@@ -138,6 +140,8 @@ export function registerArchiveRoutes(
    *         description: Files compressed successfully.
    *       400:
    *         description: Missing required parameters or unsupported compression format.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to compress files.
    */

@@ -457,6 +457,7 @@
 - Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
 - Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
 - Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
+- A page a plugin answers from its own address opens with an origin of its own, apart from Termix. The plugin guide says how to give it data
 
 ### Fixed
 
@@ -567,6 +568,7 @@
 - Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
 - Numbers on the GPU card no longer overlap when the card is narrow
 - Servers with thousands of session recordings start several times faster. Every start checked each recording once per feature
+- Docker alerts on a host reach the person who turned them on
 
 ### Removed
 
