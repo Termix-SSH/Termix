@@ -525,6 +525,7 @@
 - Plain HTTP pages no longer log a browser warning about the opener policy
 - Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
+- The server uses far less memory, and no longer keeps climbing while nothing is open. The built-in tools share one process instead of each running its own
 - Plugin frames can send requests to the linked server on desktop
 - Terminals that print many small pieces of output for a long time no longer use more CPU as the scrollback fills
 - A terminal tab reopened after a page reload now shows when the SSH connection drops instead of looking connected
