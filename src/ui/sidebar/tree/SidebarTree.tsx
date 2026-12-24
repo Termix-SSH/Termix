@@ -68,7 +68,7 @@ import { isSmartPath } from "../smart-folders";
 import { openFoldersFromOriginal } from "../retired-layout-storage";
 import { RESOURCE_ROW_EXTRA, rendersResourceRow } from "./row-metrics";
 import { ReorderIndicator } from "../ReorderIndicator";
-import { RowMovesContext, type RowMoves } from "./RowMoveMenu";
+import { RowMovesContext, type RowMoves } from "./row-moves-context";
 import { useTreeFocus, type TreeRow } from "./hooks/useTreeFocus";
 import { useSidebarSelection } from "./hooks/useSidebarSelection";
 import { useSidebarDragState } from "./hooks/useSidebarDragState";

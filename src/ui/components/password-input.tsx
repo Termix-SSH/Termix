@@ -30,13 +30,13 @@ export const PasswordInput = React.forwardRef<
       <Input
         ref={ref}
         type={showPassword ? "text" : "password"}
-        className={cn(
-          "h-control",
-          onGenerate
-            ? "pe-[calc(var(--spacing-6)*2+var(--spacing-2))]"
-            : "pe-action-row",
-          className,
-        )}
+        className={cn("h-control", "pe-action-row", className)}
+        // Room for both buttons.
+        style={
+          onGenerate && {
+            paddingInlineEnd: "calc(var(--spacing-6)*2 + var(--spacing-2))",
+          }
+        }
         // These hold secrets for other systems, so the browser must not fill
         // in the saved Termix login.
         autoComplete="new-password"

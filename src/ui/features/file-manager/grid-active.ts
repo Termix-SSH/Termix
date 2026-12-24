@@ -1,10 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type React from "react";
 
-/** The ring on the current file, only while the keyboard is in use. */
-export const ACTIVE_RING =
-  "[[role=grid]:focus-visible_&]:outline-2 [[role=grid]:focus-visible_&]:-outline-offset-2 [[role=grid]:focus-visible_&]:outline-focus";
-
 /** Ids for the cells of a grid, so the box with the focus can point at one. */
 export function gridRowIds(prefix: string, columns: number) {
   return {

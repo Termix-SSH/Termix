@@ -22,6 +22,7 @@ import {
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { HostsPanel } from "@/sidebar/HostsPanel";
 import { useHostPolicy } from "@/hosts/use-host-policy";
+import { kit } from "@/components/kit-looks";
 import { rem, remScale } from "@/lib/rem";
 import { useShellController } from "@/shell/controller/shell-context";
 import {
@@ -386,7 +387,7 @@ export function FrameSidebar({
             onMouseDown={left.startResize}
             onDoubleClick={left.resetWidth}
             className={
-              "absolute inset-y-0 w-1 cursor-col-resize focus-visible:bg-focus " +
+              `absolute inset-y-0 w-1 cursor-col-resize ${kit.focusFillOn} ` +
               (right ? "inset-s-0" : "inset-e-0")
             }
           />

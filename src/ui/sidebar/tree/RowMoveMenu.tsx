@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { useContext } from "react";
 import { useTranslation } from "@/app-api";
 import { RowEndButton } from "@/components/frame-kit";
 import {
@@ -18,16 +18,7 @@ import {
   FileDirectoryIcon,
 } from "@/components/icons";
 
-/** Moves a row of the host tree. Keys are "host:12" or "folder:Lab / Web". */
-export interface RowMoves {
-  canStep: (key: string, by: 1 | -1) => boolean;
-  step: (key: string, by: 1 | -1) => void;
-  /** Folders the row may go in; "" is outside any folder. */
-  folders: (key: string) => string[];
-  moveTo: (key: string, folder: string) => void;
-}
-
-export const RowMovesContext = createContext<RowMoves | null>(null);
+import { RowMovesContext, type RowMoves } from "./row-moves-context";
 
 /** While rearranging is on: the same as dragging the row, from a menu. */
 export function RowMoveMenu({

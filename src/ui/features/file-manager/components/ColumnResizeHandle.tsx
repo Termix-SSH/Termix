@@ -43,7 +43,7 @@ export function ColumnResizeHandle({
           "absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2",
           resizing
             ? kit.accentFill
-            : `bg-transparent group-focus-visible/handle:bg-accent ${kit.handleHoverAccent}`,
+            : `bg-transparent ${kit.handleFocusAccent} ${kit.handleHoverAccent}`,
         )}
       />
     </div>

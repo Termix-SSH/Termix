@@ -44,6 +44,12 @@ export const kit = {
   dialogShadow: "shadow-dialog",
   focusRing: "outline-none focus-visible:ring-1 focus-visible:ring-focus",
   focusLine: "focus-visible:border-focus",
+  /** A drag handle that has the focus. */
+  focusFillOn: "focus-visible:bg-focus",
+  handleFocusAccent: "group-focus-visible/handle:bg-accent",
+  /** The current cell of a grid, only while the keyboard is in use. */
+  gridActive:
+    "[[role=grid]:focus-visible_&]:outline-2 [[role=grid]:focus-visible_&]:-outline-offset-2 [[role=grid]:focus-visible_&]:outline-focus",
   /** A ring that stays on, for the item keyboard focus sits on. */
   ringFocus: "ring-1 ring-focus",
   ringPicked: "ring-1 ring-accent",

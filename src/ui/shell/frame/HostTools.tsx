@@ -4,7 +4,8 @@ import { useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
-import { moveBetweenTabs, ToolTab } from "@/components/frame-kit";
+import { ToolTab } from "@/components/frame-kit";
+import { moveBetweenTabs } from "@/components/tab-keys";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Pane, ToolRow } from "@/components/pane";
 import {

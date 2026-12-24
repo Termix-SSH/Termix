@@ -3,7 +3,7 @@ import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { ToolbarBand } from "@/components/panel-layout";
 import { cn } from "@/lib/utils";
-import { ACTIVE_RING, keyboardMenuPoint } from "./grid-active";
+import { keyboardMenuPoint } from "./grid-active";
 import {
   ArrowUpIcon,
   ArrowUpLeftIcon,
@@ -482,7 +482,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     className={cn(
                       `grid gap-2 px-3 items-center text-small cursor-default rounded-control select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
                       isSelected && `${kit.selected} ${kit.hoverSelected}`,
-                      vItem.index === activeIndex && ACTIVE_RING,
+                      vItem.index === activeIndex && kit.gridActive,
                       isFolderTarget && `${kit.selected} ${kit.ringFocus}`,
                       entry.hidden && "opacity-60",
                     )}

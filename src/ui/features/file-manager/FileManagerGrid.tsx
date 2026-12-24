@@ -13,12 +13,7 @@ import {
 } from "@/components/icons";
 import React, { useId } from "react";
 import { createPortal } from "react-dom";
-import {
-  ACTIVE_RING,
-  gridRowIds,
-  keyboardMenuPoint,
-  useFocusBack,
-} from "./grid-active";
+import { gridRowIds, keyboardMenuPoint, useFocusBack } from "./grid-active";
 import { FileListHeadRow } from "./file-list-head.tsx";
 import { ColumnVisibilityMenu } from "./components/ColumnVisibilityMenu.tsx";
 import {
@@ -362,7 +357,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                 compact ? "p-1" : "p-2",
                                 isSelected &&
                                   `${kit.selected} ${kit.pickedColor} ${kit.hoverSelected}`,
-                                file.path === activePath && ACTIVE_RING,
+                                file.path === activePath && kit.gridActive,
                                 dragState.target?.path === file.path &&
                                   `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
                                 dragPaths.has(file.path) && "opacity-50",
@@ -547,7 +542,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         className={cn(
                           "grid h-row gap-2 px-3 items-center cursor-pointer select-none text-normal",
                           isSelected ? kit.selected : kit.hover,
-                          file.path === activePath && ACTIVE_RING,
+                          file.path === activePath && kit.gridActive,
                           dragState.target?.path === file.path && kit.selected,
                           (dragPaths.has(file.path) ||
                             deletingPaths?.has(file.path)) &&

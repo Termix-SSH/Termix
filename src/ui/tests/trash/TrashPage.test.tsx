@@ -63,7 +63,7 @@ const open = async (area: "hosts" | "credentials" = "hosts") => {
 };
 const pick = (index: number) =>
   fireEvent.click(
-    screen.getAllByRole("checkbox", { name: "common.selectRow" })[index],
+    screen.getAllByRole("checkbox", { name: "common.selectRowNamed" })[index],
   );
 
 beforeEach(() => {

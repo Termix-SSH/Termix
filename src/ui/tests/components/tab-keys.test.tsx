@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { moveBetweenTabs } from "@/components/frame-kit";
+import { moveBetweenTabs } from "@/components/tab-keys";
 
 it("moves along a row of tabs with the arrow keys", () => {
   render(

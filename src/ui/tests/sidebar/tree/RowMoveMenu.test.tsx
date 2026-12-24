@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { RowMoveMenu } from "@/sidebar/tree/RowMoveMenu";
 import {
-  RowMoveMenu,
   RowMovesContext,
   type RowMoves,
-} from "@/sidebar/tree/RowMoveMenu";
+} from "@/sidebar/tree/row-moves-context";
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),

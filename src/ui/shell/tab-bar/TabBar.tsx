@@ -3,7 +3,8 @@ import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
-import { BarTab, moveBetweenTabs, RowEndButton } from "@/components/frame-kit";
+import { BarTab, RowEndButton } from "@/components/frame-kit";
+import { moveBetweenTabs } from "@/components/tab-keys";
 import {
   ContextMenu,
   ContextMenuContent,
