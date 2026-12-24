@@ -8,6 +8,8 @@ export function useDeviceLogin(
   enabled: boolean,
   load: () => Promise<DeviceLogin>,
   save: (credentialId: number | null) => Promise<unknown>,
+  /** Loads again when this changes, like another protocol. */
+  key?: string,
 ) {
   const [credentials, setCredentials] = useState<DeviceLogin["credentials"]>(
     [],
@@ -32,7 +34,7 @@ export function useDeviceLogin(
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled]);
+  }, [enabled, key]);
 
   return {
     enabled,

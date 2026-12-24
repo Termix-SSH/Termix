@@ -10,11 +10,6 @@ vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useServerStatus: () => ({ getStatus: () => "online" }),
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  getFolderAuthOverride: async () => ({ credentialId: null }),
-  setFolderAuthOverride: async () => ({ success: true }),
-}));
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => null,
   statusCheckEnabled: () => true,
@@ -107,7 +102,7 @@ it("leaves a normal folder editable", () => {
 it("offers a personal login only on folders with shared hosts", () => {
   const shared = {
     ...folder,
-    children: [{ id: "1", name: "a", isShared: true }],
+    children: [{ id: "1", name: "a", isShared: true, enableSsh: true }],
   } as unknown as HostFolder;
   renderFolder(vi.fn(), shared);
   const titles = [...document.querySelectorAll("button")].map((b) => b.title);

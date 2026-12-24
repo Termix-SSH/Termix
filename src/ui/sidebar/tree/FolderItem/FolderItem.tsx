@@ -28,12 +28,20 @@ import {
 import { HostItem, statusCheckEnabled } from "../HostItem/HostItem";
 import { isFolder, folderHasMatch, collectAllHosts } from "../visible-rows";
 import { FolderActions } from "./FolderActions";
-import {
-  FolderAuthOverrideModal,
-  folderAuthApi,
-} from "@/sidebar/FolderAuthOverrideModal";
 
+import {
+  authOverrideProtocols,
+  canOverrideHostAuth,
+} from "@/hosts/editor/host-permissions";
+import { lazyPart } from "@/lib/lazy-part";
 import { kit } from "@/components/kit-looks";
+
+const FolderAuthOverrideModal = lazyPart(() =>
+  import("@/sidebar/FolderAuthOverrideModal").then(
+    (m) => m.FolderAuthOverrideModal,
+  ),
+);
+
 // Counts sub-hosts too, so it matches the online count.
 export function folderHostCount(folder: HostFolder): number {
   return collectAllHosts(folder.children).length;
@@ -177,10 +185,13 @@ export function FolderItem({
   const breadcrumb =
     pathSegments.length > 1 ? pathSegments.slice(0, -1).join(" / ") : null;
   const folderHosts = collectAllHosts(folder.children);
-  const sharedHost =
-    folderAuthApi() && !isSmart
-      ? folderHosts.find((h) => h.isShared)
-      : undefined;
+  const sharedHosts = virtual ? [] : folderHosts.filter((h) => h.isShared);
+  const loginProtocols =
+    sharedHosts.length > 0
+      ? authOverrideProtocols().filter((protocol) =>
+          sharedHosts.some((h) => canOverrideHostAuth(h, protocol)),
+        )
+      : [];
   // A folder whose hosts are all managed by a plugin is managed too.
   const managedBy =
     !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
@@ -376,18 +387,21 @@ export function FolderItem({
                   onOpenAllSessions={onOpenAllSessions}
                   onShareFolder={onShareFolder}
                   onPersonalLogin={
-                    sharedHost ? () => setLoginOpen(true) : undefined
+                    loginProtocols.length > 0
+                      ? () => setLoginOpen(true)
+                      : undefined
                   }
                   onManageFolder={onManageFolder}
                   onDeleteFolder={onDeleteFolder}
                 />
               )}
-              {sharedHost && loginOpen && (
+              {loginProtocols.length > 0 && loginOpen && (
                 <FolderAuthOverrideModal
                   open={loginOpen}
                   onOpenChange={setLoginOpen}
                   folder={folderPath}
-                  sampleHost={sharedHost}
+                  sampleHost={sharedHosts[0]}
+                  protocols={loginProtocols}
                 />
               )}
             </>

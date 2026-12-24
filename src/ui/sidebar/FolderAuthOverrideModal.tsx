@@ -1,10 +1,16 @@
 import { hostsChanged } from "@/lib/change-events";
-import * as sdkUi from "@/main-axios";
 import { Select } from "@/components/select";
 import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { getCredentials } from "@/api/credentials-api";
-import { getFolderDeviceAuth, setFolderDeviceAuth } from "@/main-axios";
+import {
+  getFolderAuthOverride,
+  getFolderDeviceAuth,
+  setFolderAuthOverride,
+  setFolderDeviceAuth,
+} from "@/main-axios";
+import type { AuthOverrideProtocol } from "@/types/auth-protocols";
+import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { isElectron } from "@/lib/electron";
 import { type Credential, type Host } from "@/types/ui-types";
 import { mapCredentials } from "@/sidebar/HostManagerData";
@@ -16,51 +22,24 @@ import { toast } from "sonner";
 import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
 
 import { kit } from "@/components/kit-looks";
-type FolderAuthApi = {
-  getFolderAuthOverride: (
-    folder: string,
-    protocol: "ssh",
-    sharedCopySyncId?: string | null,
-  ) => Promise<{ credentialId: number | null }>;
-  setFolderAuthOverride: (
-    folder: string,
-    protocol: "ssh",
-    credentialId: number | null,
-    sharedCopySyncId?: string | null,
-  ) => Promise<unknown>;
-};
-
-/**
- * Folder logins need Termix 26.10.6. Read through the namespace so an older
- * core, which lacks them, only hides the action.
- */
-export function folderAuthApi(): FolderAuthApi | null {
-  try {
-    const api = sdkUi as unknown as Partial<FolderAuthApi>;
-    return typeof api.getFolderAuthOverride === "function" &&
-      typeof api.setFolderAuthOverride === "function"
-      ? (api as FolderAuthApi)
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-/** The user's own SSH login for every host shared with them in a folder. */
+/** The user's own login for every host shared with them in a folder. */
 export function FolderAuthOverrideModal({
   open,
   onOpenChange,
   folder,
   sampleHost,
+  protocols,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   folder: string;
   /** A shared host in the folder, to reach the right server from a desktop. */
   sampleHost: Host;
+  /** What the shared hosts in the folder can be opened with. */
+  protocols: AuthOverrideProtocol[];
 }) {
   const { t } = useTranslation();
-  const api = folderAuthApi();
+  const [protocol, setProtocol] = useState(protocols[0]);
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [initialId, setInitialId] = useState("");
@@ -72,12 +51,13 @@ export function FolderAuthOverrideModal({
     : null;
   const deviceLogin = useDeviceLogin(
     open && !!sampleHost.sharedCopy && isElectron(),
-    () => getFolderDeviceAuth(folder, "ssh"),
-    (credentialId) => setFolderDeviceAuth(folder, "ssh", credentialId),
+    () => getFolderDeviceAuth(folder, protocol),
+    (credentialId) => setFolderDeviceAuth(folder, protocol, credentialId),
+    protocol,
   );
 
   useEffect(() => {
-    if (!open || !api) return;
+    if (!open) return;
     let cancelled = false;
     setLoading(true);
     setLoadError(false);
@@ -89,7 +69,7 @@ export function FolderAuthOverrideModal({
       : getCredentials();
     Promise.all([
       credentialsRequest,
-      api.getFolderAuthOverride(folder, "ssh", sharedCopySyncId),
+      getFolderAuthOverride(folder, protocol, sharedCopySyncId),
     ])
       .then(([credentialResult, overrideResult]) => {
         if (cancelled) return;
@@ -110,10 +90,9 @@ export function FolderAuthOverrideModal({
     return () => {
       cancelled = true;
     };
-  }, [api, folder, open, sharedCopySyncId]);
+  }, [folder, open, protocol, sharedCopySyncId]);
 
   const handleSave = async () => {
-    if (!api) return;
     setSaving(true);
     try {
       if (deviceLogin.dirty) {
@@ -121,9 +100,9 @@ export function FolderAuthOverrideModal({
       }
       const credentialId = selectedId ? Number(selectedId) : null;
       if (selectedId !== initialId) {
-        await api.setFolderAuthOverride(
+        await setFolderAuthOverride(
           folder,
-          "ssh",
+          protocol,
           credentialId,
           sharedCopySyncId,
         );
@@ -172,6 +151,22 @@ export function FolderAuthOverrideModal({
         <p className="text-small text-fg-dim">
           {t("sharing.folderLogin.description", { folder })}
         </p>
+        {protocols.length > 1 && (
+          <label className="flex flex-col gap-2 text-small font-strong text-fg-dim">
+            {t("hosts.protocol")}
+            <Select
+              value={protocol}
+              onChange={(event) => setProtocol(event.target.value)}
+              className="w-full"
+            >
+              {protocols.map((id) => (
+                <option key={id} value={id}>
+                  {authProtocolLabel(id, t)}
+                </option>
+              ))}
+            </Select>
+          </label>
+        )}
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : loadError ? (

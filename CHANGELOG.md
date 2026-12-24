@@ -119,6 +119,8 @@
 - A watch rule for when a command ends: pick a shortest run time and get told, with the exit code, while the terminal is not in front
 - Programs in a terminal can send you a notification while its tab is not in front. It is plain text under the host's name, and Messages from programs in the host's terminal settings turns it off
 - Smart folders: save a host filter by tag, system, status, protocol, last use, text or a custom field, and it shows in the host list and fills itself. They sync with the desktop app
+- Your own login for a shared folder can be set for RDP, VNC, Telnet, FTP and the other protocols too, not only SSH
+- Jump hosts can be set and changed on hosts that only use RDP, VNC or Telnet
 - Edit many hosts at once: credential, username, port, jump hosts, terminal theme and font size, SSH options and status checks, with a result for each host
 - Custom fields on a host, like rack or owner. Search finds them, links are clickable, they show on the Overview and as columns in Hosts, and snippets use them as {{host.field.rack}}
 - Share a host as a QR code or link without its password. It opens the add host form filled in, in the browser or the desktop app
