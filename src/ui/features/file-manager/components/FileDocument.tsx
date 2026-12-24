@@ -27,6 +27,7 @@ import {
   decodeEditorText,
   detectEncoding,
   encodeEditorText,
+  keepLineEnds,
   type EditorEncoding,
 } from "../lib/editor-encoding";
 import { FileViewer } from "./FileViewer.tsx";
@@ -322,7 +323,8 @@ export function FileDocument({
         toast.error(t("fileManager.changedOnDisk"));
         return;
       }
-      const encoded = encodeEditorText(newContent, encoding);
+      const text = keepLineEnds(newContent, content);
+      const encoded = encodeEditorText(text, encoding);
       await writeSSHFile(
         sshSessionId,
         file.path,
@@ -332,7 +334,7 @@ export function FileDocument({
         encoded.encoding,
       );
       lastRead.current = encoded;
-      setContent(newContent);
+      setContent(text);
       setPendingContent((current) => (current === newContent ? null : current));
 
       toast.success(

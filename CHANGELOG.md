@@ -569,6 +569,7 @@
 - Numbers on the GPU card no longer overlap when the card is narrow
 - Servers with thousands of session recordings start several times faster. Every start checked each recording once per feature
 - Docker alerts on a host reach the person who turned them on
+- Saving a file with Windows line ends keeps them
 
 ### Removed
 
