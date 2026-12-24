@@ -217,7 +217,7 @@ const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
 // A result in the sidebar's Find box.
 async function findResult(text) {
   await page.keyboard.press(findKey);
-  await page.getByRole("textbox", { name: "Find anything" }).fill(text);
+  await page.getByRole("combobox", { name: "Find anything" }).fill(text);
   const option = page.getByRole("option").filter({ hasText: text }).first();
   await option.waitFor();
   return option;
