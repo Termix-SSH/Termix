@@ -9,6 +9,8 @@ interface SystemFacts {
   hostname: string | null;
   kernel: string | null;
   os: string | null;
+  arch?: string | null;
+  platform?: "darwin" | "freebsd" | "windows";
 }
 
 async function collectWindowsSystemMetrics(

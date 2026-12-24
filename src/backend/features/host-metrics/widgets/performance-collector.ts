@@ -1,9 +1,5 @@
 import type { Client } from "ssh2";
-import {
-  execCommand,
-  execPowerShell,
-  type HostPlatform,
-} from "../../../hosts/commands.js";
+import { execCommand, type HostPlatform } from "../../../hosts/commands.js";
 import type {
   CpuDetails,
   MemoryDetails,
@@ -40,11 +36,10 @@ function Read-Hardware($name, $properties) {
 }
 $r = @{ hardware=$hardware }
 if ($groups -contains 'cpu') {
- $p = Read-Hardware 'Win32_Processor' @('Name','MaxClockSpeed','NumberOfCores','NumberOfLogicalProcessors','VirtualizationFirmwareEnabled','L2CacheSize','L3CacheSize'); $s = Read-Cim 'Win32_PerfFormattedData_PerfOS_System' | Select-Object -First 1
+ $p = Read-Hardware 'Win32_Processor' @('Name','MaxClockSpeed','NumberOfCores','NumberOfLogicalProcessors','VirtualizationFirmwareEnabled','L2CacheSize','L3CacheSize')
  $lp = @(Read-Cim 'Win32_PerfFormattedData_Counters_ProcessorInformation' | Where-Object { $_.Name -match '^\d+,\d+$' } | Sort-Object Name)
- $handle = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "Name='_Total'" | Select-Object -First 1
  $l1 = @(Read-Hardware 'Win32_CacheMemory' @('Level','InstalledSize') | Where-Object { $_.Level -eq 3 })
- $r.cpu = @{ processors=@($p); currentMHz=($lp | Where-Object { $null -ne $_.ProcessorFrequency } | Measure-Object -Property ProcessorFrequency -Average).Average; logical=@($lp | Select-Object Name,PercentProcessorTime,ProcessorFrequency); system=$s | Select-Object Processes,Threads,SystemUpTime; handles=$handle.HandleCount; l1=@($l1 | Select-Object InstalledSize) }
+ $r.cpu = @{ processors=@($p); currentMHz=($lp | Where-Object { $null -ne $_.ProcessorFrequency } | Measure-Object -Property ProcessorFrequency -Average).Average; logical=@($lp | Select-Object Name,PercentProcessorTime,ProcessorFrequency); l1=@($l1 | Select-Object InstalledSize) }
 }
 if ($groups -contains 'memory') {
  $m = Read-Cim 'Win32_PerfFormattedData_PerfOS_Memory' | Select-Object -First 1
@@ -70,9 +65,11 @@ if ($groups -contains 'disk') {
  })
 }
 if ($groups -contains 'network') {
- $r.network = @(foreach ($a in (Get-NetAdapter)) {
-  $ip = @(Get-NetIPAddress -InterfaceIndex $a.ifIndex)
-  @{ name=$a.Name; state=[string]$a.Status; model=$a.InterfaceDescription; type=[string]$a.MediaType; ipv4=@($ip | Where-Object AddressFamily -eq IPv4 | ForEach-Object IPAddress); ipv6=@($ip | Where-Object AddressFamily -eq IPv6 | ForEach-Object IPAddress); dns=@(Get-DnsClientServerAddress -InterfaceIndex $a.ifIndex | ForEach-Object ServerAddresses); linkMbps=if($null -ne $a.TransmitLinkSpeed){$a.TransmitLinkSpeed / 1000000}else{$null}; mac=$a.MacAddress; duplex=$null }
+ $r.network = @(foreach ($a in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+  if ($a.NetworkInterfaceType -eq 'Loopback' -or $a.NetworkInterfaceType -eq 'Tunnel') { continue }
+  $p = $a.GetIPProperties()
+  $mac = ($a.GetPhysicalAddress().GetAddressBytes() | ForEach-Object { $_.ToString('X2') }) -join '-'
+  @{ name=$a.Name; state=[string]$a.OperationalStatus; model=$a.Description; type=[string]$a.NetworkInterfaceType; ipv4=@($p.UnicastAddresses | Where-Object { $_.Address.AddressFamily -eq 'InterNetwork' } | ForEach-Object { [string]$_.Address }); ipv6=@($p.UnicastAddresses | Where-Object { $_.Address.AddressFamily -eq 'InterNetworkV6' } | ForEach-Object { [string]$_.Address }); dns=@($p.DnsAddresses | ForEach-Object { [string]$_ }); linkMbps=if($a.Speed -gt 0){$a.Speed / 1000000}else{$null}; mac=$mac; duplex=$null }
  })
 }
 ConvertTo-Json -InputObject $r -Depth 8 -Compress
@@ -667,7 +664,7 @@ export function parsePerformance(
 /** Enrichment never replaces baseline metrics and never escalates privileges. */
 export async function collectPerformance(
   client: Client,
-  platform: HostPlatform,
+  platform: Exclude<HostPlatform, "windows">,
   hostId: number,
   samples: PerformanceSamples,
   groups: PerformanceGroup[],
@@ -675,23 +672,47 @@ export async function collectPerformance(
   if (!groups.length) return {};
   try {
     const previous = samples.get(hostId);
-    const now = Date.now();
-    const hardware = Object.fromEntries(
-      Object.entries(platform === "windows" ? (previous?.hardware ?? {}) : {})
-        .filter(
-          ([, value]) =>
-            now >= value.at && now - value.at < HARDWARE_REFRESH_MS,
-        )
-        .map(([name, value]) => [name, value.rows]),
-    );
-    const script = buildPerformanceScript(platform, groups, hardware);
-    const output =
-      platform === "windows"
-        ? await execPowerShell(client, script, 15000)
-        : await execCommand(client, script, 15000);
+    const script = buildPerformanceScript(platform, groups);
+    const output = await execCommand(client, script, 15000);
     const parsed = parsePerformance(output.stdout, platform, previous);
-    if (platform === "windows") {
-      const rows = json(output.stdout)?.hardware;
+    samples.set(hostId, parsed.sample);
+    return parsed.result;
+  } catch {
+    samples.delete(hostId);
+    return {};
+  }
+}
+
+/**
+ * The hardware details of one Windows sample: the script, with what is already
+ * known about the hardware, and the reader of what it printed.
+ */
+export function windowsPerformance(
+  samples: PerformanceSamples,
+  hostId: number,
+  groups: PerformanceGroup[],
+) {
+  const previous = samples.get(hostId);
+  const now = Date.now();
+  const hardware = Object.fromEntries(
+    Object.entries(previous?.hardware ?? {})
+      .filter(
+        ([, value]) => now >= value.at && now - value.at < HARDWARE_REFRESH_MS,
+      )
+      .map(([name, value]) => [name, value.rows]),
+  );
+  return {
+    script: groups.length
+      ? buildPerformanceScript("windows", groups, hardware)
+      : undefined,
+    read(output: string | undefined): PerformanceResult {
+      if (!groups.length) return {};
+      if (!output) {
+        samples.delete(hostId);
+        return {};
+      }
+      const parsed = parsePerformance(output, "windows", previous);
+      const rows = json(output)?.hardware;
       if (rows && typeof rows === "object" && !Array.isArray(rows))
         parsed.sample.hardware = Object.fromEntries(
           Object.entries(rows)
@@ -706,14 +727,12 @@ export async function collectPerformance(
               },
             ]),
         );
-    }
-    samples.set(hostId, parsed.sample);
-    return parsed.result;
-  } catch {
-    samples.delete(hostId);
-    return {};
-  }
+      samples.set(hostId, parsed.sample);
+      return parsed.result;
+    },
+  };
 }
+
 export function enrichPerformance(
   metrics: Pick<ServerMetrics, "cpu" | "memory" | "disk" | "network">,
   extra: PerformanceResult,

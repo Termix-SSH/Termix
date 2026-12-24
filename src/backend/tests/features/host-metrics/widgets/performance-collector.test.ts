@@ -9,6 +9,8 @@ import {
   HARDWARE_REFRESH_MS,
   numeric,
   parsePerformance,
+  windowsPerformance,
+  type PerformanceGroup,
   type PerformanceSamples,
 } from "../../../../features/host-metrics/widgets/performance-collector.js";
 import { createMetricsState } from "../../../../features/host-metrics/state.js";
@@ -20,6 +22,26 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.resetAllMocks();
 });
+
+/** Runs the Windows details script and reads it, like the Windows sample. */
+async function viaWindows(
+  samples: PerformanceSamples,
+  hostId: number,
+  groups: PerformanceGroup[],
+) {
+  const performance = windowsPerformance(samples, hostId, groups);
+  let stdout: string | undefined;
+  try {
+    ({ stdout } = await execPowerShell(
+      {} as Client,
+      performance.script!,
+      15000,
+    ));
+  } catch {
+    // the sample failed
+  }
+  return performance.read(stdout);
+}
 
 function scriptHardware(script: string) {
   const encoded = script.match(/FromBase64String\('([^']+)'\)/)![1];
@@ -370,9 +392,7 @@ describe("remote performance fixtures", () => {
       (await collectPerformance(client, "linux", 2, samples, ["cpu"])).perCore,
     ).toEqual([null, null]);
     vi.mocked(execPowerShell).mockRejectedValue(new Error("Permission denied"));
-    expect(
-      await collectPerformance(client, "windows", 1, samples, ["disk"]),
-    ).toEqual({});
+    expect(await viaWindows(samples, 1, ["disk"])).toEqual({});
     expect(samples.has(1)).toBe(false);
     vi.mocked(execCommand).mockClear();
     expect(await collectPerformance(client, "linux", 1, samples, [])).toEqual(
@@ -399,7 +419,7 @@ describe("remote performance fixtures", () => {
     vi.mocked(execPowerShell).mockResolvedValue({
       stdout: JSON.stringify(raw),
     } as any);
-    await collectPerformance({} as Client, "windows", 1, samples, ["cpu"]);
+    await viaWindows(samples, 1, ["cpu"]);
     now.mockReturnValue(2000);
     raw.cpu.currentMHz = null;
     raw.cpu.system = null;
@@ -410,13 +430,12 @@ describe("remote performance fixtures", () => {
     vi.mocked(execPowerShell).mockResolvedValue({
       stdout: JSON.stringify(raw),
     } as any);
-    const missing = await collectPerformance(
-      {} as Client,
-      "windows",
-      1,
-      samples,
-      ["cpu", "memory", "disk", "network"],
-    );
+    const missing = await viaWindows(samples, 1, [
+      "cpu",
+      "memory",
+      "disk",
+      "network",
+    ]);
     expect(missing.cpu).toMatchObject({
       currentGHz: null,
       processes: null,
@@ -430,12 +449,12 @@ describe("remote performance fixtures", () => {
       raw.hardware,
     );
     expect(samples.get(1)?.hardware?.Win32_Processor.at).toBe(1000);
-    await collectPerformance({} as Client, "windows", 2, samples, ["cpu"]);
+    await viaWindows(samples, 2, ["cpu"]);
     expect(scriptHardware(vi.mocked(execPowerShell).mock.lastCall![1])).toEqual(
       {},
     );
     now.mockReturnValue(500);
-    await collectPerformance({} as Client, "windows", 1, samples, ["cpu"]);
+    await viaWindows(samples, 1, ["cpu"]);
     expect(scriptHardware(vi.mocked(execPowerShell).mock.lastCall![1])).toEqual(
       {},
     );
@@ -449,7 +468,7 @@ describe("remote performance fixtures", () => {
     vi.mocked(execPowerShell).mockResolvedValue({
       stdout: JSON.stringify(raw),
     } as any);
-    await collectPerformance({} as Client, "windows", 1, samples, ["cpu"]);
+    await viaWindows(samples, 1, ["cpu"]);
     now.mockReturnValue(1000 + HARDWARE_REFRESH_MS);
     raw.hardware = {};
     raw.cpu.processors = [];
@@ -459,13 +478,7 @@ describe("remote performance fixtures", () => {
       stderr: "partial CIM failure",
       code: 1,
     } as any);
-    const partial = await collectPerformance(
-      {} as Client,
-      "windows",
-      1,
-      samples,
-      ["cpu"],
-    );
+    const partial = await viaWindows(samples, 1, ["cpu"]);
     expect(scriptHardware(vi.mocked(execPowerShell).mock.lastCall![1])).toEqual(
       {},
     );
@@ -481,10 +494,9 @@ describe("remote performance fixtures", () => {
     vi.mocked(execPowerShell).mockResolvedValue({
       stdout: JSON.stringify(raw),
     } as any);
-    expect(
-      (await collectPerformance({} as Client, "windows", 1, samples, ["cpu"]))
-        .cpu?.model,
-    ).toBe("Fixture Ryzen");
+    expect((await viaWindows(samples, 1, ["cpu"])).cpu?.model).toBe(
+      "Fixture Ryzen",
+    );
     expect(scriptHardware(vi.mocked(execPowerShell).mock.lastCall![1])).toEqual(
       {},
     );
@@ -501,34 +513,16 @@ describe("remote performance fixtures", () => {
       stdout: JSON.stringify(raw),
     } as any);
     for (const id of [1, 2])
-      await collectPerformance(
-        {} as Client,
-        "windows",
-        id,
-        state.rateSamples.performance,
-        ["cpu"],
-      );
+      await viaWindows(state.rateSamples.performance, id, ["cpu"]);
     state.rateSamples.clear(1);
     expect(state.rateSamples.performance.has(1)).toBe(false);
     expect(state.rateSamples.performance.get(2)?.hardware).toBeDefined();
     vi.mocked(execPowerShell).mockRejectedValueOnce(new Error("SSH timeout"));
-    expect(
-      await collectPerformance(
-        {} as Client,
-        "windows",
-        2,
-        state.rateSamples.performance,
-        ["cpu"],
-      ),
-    ).toEqual({});
-    expect(state.rateSamples.performance.has(2)).toBe(false);
-    await collectPerformance(
-      {} as Client,
-      "windows",
-      2,
-      state.rateSamples.performance,
-      ["cpu"],
+    expect(await viaWindows(state.rateSamples.performance, 2, ["cpu"])).toEqual(
+      {},
     );
+    expect(state.rateSamples.performance.has(2)).toBe(false);
+    await viaWindows(state.rateSamples.performance, 2, ["cpu"]);
     expect(scriptHardware(vi.mocked(execPowerShell).mock.lastCall![1])).toEqual(
       {},
     );
@@ -555,7 +549,6 @@ function Get-CimInstance($ClassName, $Filter) {
   'Win32_PhysicalMemoryArray' { [PSCustomObject]@{MemoryDevices=2} }
   'Win32_OperatingSystem' { [PSCustomObject]@{TotalVisibleMemorySize=7} }
   'Win32_PerfFormattedData_Counters_ProcessorInformation' { [PSCustomObject]@{Name='0,0';PercentProcessorTime=25;ProcessorFrequency=${missingFrequency ? "$null" : "2500"}} }
-  'Win32_PerfFormattedData_PerfOS_System' { [PSCustomObject]@{Processes=42;Threads=100;SystemUpTime=300} }
   'Win32_PerfFormattedData_PerfOS_Memory' { [PSCustomObject]@{AvailableBytes=1024} }
   'Win32_DiskDrive' { [PSCustomObject]@{Index=0;Model='Fixture SSD';Size=100000;SerialNumber='fixture'} }
   'Win32_PerfFormattedData_PerfDisk_PhysicalDisk' { [PSCustomObject]@{Name='0 C:';PercentIdleTime=90;DiskReadBytesPersec=100} }
@@ -599,7 +592,7 @@ ${buildPerformanceScript("windows", ["cpu", "memory", "disk"], hardware).replace
       expect(failed.hardware).not.toHaveProperty("Win32_Processor");
       expect(
         parsePerformance(JSON.stringify(failed), "windows").result.cpu,
-      ).toMatchObject({ model: null, currentGHz: 2.5, processes: 42 });
+      ).toMatchObject({ model: null, currentGHz: 2.5 });
       expect(failed.memory.modules).toHaveLength(1);
       const missing = run(cold.hardware, false, true);
       expect(missing.cpu.currentMHz).toBeNull();

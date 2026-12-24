@@ -30,7 +30,7 @@ type DiskMetrics = {
 };
 
 /** The sample for a list of filesystems, with one of them up front. */
-function headline(
+export function headline(
   filesystems: DiskFilesystem[],
   main: DiskFilesystem | null,
 ): DiskMetrics {

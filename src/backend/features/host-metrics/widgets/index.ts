@@ -14,11 +14,12 @@ import { collectSystemMetrics } from "./system-collector.js";
 import { collectUptimeMetrics } from "./uptime-collector.js";
 
 export { collectUnix, type Collected, type CollectorTarget } from "./linux.js";
+export { collectWindows } from "./windows.js";
 
 /**
- * A sample of a Mac or a Windows host, one command after another so a small
- * host is not hit all at once. Anything else gives an empty sample. Linux
- * goes through `collectUnix()`.
+ * A sample of a Mac, one command after another so a small host is not hit all
+ * at once. Anything else gives an empty sample. Linux goes through
+ * `collectUnix()` and Windows through `collectWindows()`.
  */
 export async function collectByCommands(
   target: CollectorTarget,
@@ -27,7 +28,7 @@ export async function collectByCommands(
   const { client, hostId, needs, groups, state } = target;
   const { rateSamples: samples } = state;
   const sample = readSample(target, {});
-  if (platform !== "darwin" && platform !== "windows") return sample;
+  if (platform !== "darwin") return sample;
 
   // First, so a restart is seen before the rates are worked out.
   sample.uptime = await collectUptimeMetrics(client, platform);
@@ -47,7 +48,7 @@ export async function collectByCommands(
     hostId,
     samples.network,
   );
-  if (platform === "darwin" && wantsCard(needs, "processes"))
+  if (wantsCard(needs, "processes"))
     sample.processes = await collectProcessesMetrics(client);
   sample.system = await collectSystemMetrics(client, platform);
   enrichPerformance(

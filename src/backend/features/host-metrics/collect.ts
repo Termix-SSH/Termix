@@ -4,6 +4,7 @@ import { detectHostPlatform } from "../../hosts/commands.js";
 import {
   collectByCommands,
   collectUnix,
+  collectWindows,
   type Collected,
   type CollectorTarget,
 } from "./widgets/index.js";
@@ -112,8 +113,12 @@ export async function collectMetrics(
           if (platform === "other" && (await isRouterOs(client, host.id))) {
             return collectRouterOsMetrics(client, host.id, state);
           }
-          if (platform === "windows") facts.platform = platform;
-          result = await collectByCommands(target, platform);
+          if (platform === "windows") {
+            facts.platform = platform;
+            result = await collectWindows(target);
+          } else {
+            result = await collectByCommands(target, platform);
+          }
         }
 
         const extra = await collectors.run(host.id, host.userId);

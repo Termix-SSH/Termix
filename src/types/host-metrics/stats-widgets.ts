@@ -44,10 +44,20 @@ export interface FirewallChain {
   name: string;
   policy: string;
   rules: FirewallRule[];
+  /** How many rules there are, on systems where they are only counted. */
+  ruleCount?: number;
 }
 
 export interface FirewallMetrics {
-  type: "iptables" | "nftables" | "ufw" | "none";
+  type:
+    | "iptables"
+    | "nftables"
+    | "ufw"
+    | "pf"
+    | "ipfw"
+    | "alf"
+    | "windows"
+    | "none";
   status: "active" | "inactive" | "unknown";
   chains: FirewallChain[];
 }
@@ -80,7 +90,8 @@ export interface GpuProcess {
 }
 
 export interface GpuMetrics {
-  source: "nvidia-smi" | "amdgpu" | "none";
+  /** "system" is what the system's own counters or driver list say. */
+  source: "nvidia-smi" | "amdgpu" | "system" | "none";
   gpus: GpuDevice[];
   processes: GpuProcess[];
 }

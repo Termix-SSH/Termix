@@ -207,12 +207,32 @@ export function powerShellCommand(script: string): string {
   return `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`;
 }
 
+/** cmd.exe takes a command line of about 8000 characters. */
+const MAX_COMMAND_LINE = 8000;
+const FROM_STDIN =
+  "$s=[Console]::In.ReadToEnd(); & ([ScriptBlock]::Create($s))";
+
+/**
+ * A script too long for the command line is sent on stdin, and should be
+ * ASCII. With `partial`, one that runs out of time gives what it printed.
+ */
 export function execPowerShell(
   client: Client,
   script: string,
   timeoutMs = 30000,
+  partial = false,
 ): Promise<ExecResult> {
-  return execCommand(client, powerShellCommand(script), timeoutMs);
+  const command = powerShellCommand(script);
+  if (command.length <= MAX_COMMAND_LINE) {
+    return execCommand(client, command, timeoutMs, undefined, partial);
+  }
+  return execCommand(
+    client,
+    powerShellCommand(FROM_STDIN),
+    timeoutMs,
+    script,
+    partial,
+  );
 }
 
 export async function detectHostPlatform(

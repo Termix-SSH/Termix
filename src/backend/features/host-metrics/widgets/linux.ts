@@ -7,7 +7,10 @@ import {
   type SampleFact,
   type SamplePart,
 } from "../../../hosts/scripts/index.js";
-import type { UpdateStatus } from "../../../../types/host-metrics/metrics.js";
+import type {
+  ServerMetrics,
+  UpdateStatus,
+} from "../../../../types/host-metrics/metrics.js";
 import type { SwapMetrics } from "../../../../types/host-metrics/swap.js";
 import { parseSwapMeminfo } from "../../../../types/host-metrics/swap.js";
 import type {
@@ -59,7 +62,7 @@ const FACT_SECTIONS: Partial<Record<SampleFact, string[]>> = {
   network_hardware: ["DNS", "ADDR", "LINKS"],
 };
 
-function partsFor({ needs, groups }: CollectorTarget): Set<SamplePart> {
+export function partsFor({ needs, groups }: CollectorTarget): Set<SamplePart> {
   const parts = new Set<SamplePart>();
   for (const id of ["processes", "temperature", "gpu"] as const) {
     if (wantsCard(needs, id)) parts.add(id);
@@ -184,7 +187,8 @@ export function readSample(
   return sample;
 }
 
-export type Collected = ReturnType<typeof readSample>;
+export type Collected = ReturnType<typeof readSample> &
+  Pick<ServerMetrics, "unavailable">;
 
 /**
  * One sample with one command. Null when the host does not run POSIX sh, or
