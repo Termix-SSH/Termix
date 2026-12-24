@@ -67,6 +67,8 @@ interface PendingConfirm extends ConfirmOptions {
   resolve: (ok: boolean) => void;
 }
 
+const INERT_AFTER_MS = 300;
+
 // Only the most recently opened confirm, anywhere in the app, owns the keyboard.
 const keyOwners: number[] = [];
 
@@ -138,6 +140,19 @@ export function SurfaceScope({
     [kind, overlay, openView, closeView, views, confirm, close],
   );
 
+  // The page under a view goes inert, so a screen reader does not read it. Not
+  // at once: a closing menu first hands focus back to it, which the view undoes.
+  const covering = views.length > 0;
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (!covering) return;
+    const timer = setTimeout(() => setCovered(true), INERT_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setCovered(false);
+    };
+  }, [covering]);
+
   const current = confirms[0];
 
   return (
@@ -149,7 +164,9 @@ export function SurfaceScope({
           className,
         )}
       >
-        {children}
+        <div className="contents" inert={covering && covered}>
+          {children}
+        </div>
         <div
           ref={setOverlay}
           className={cn(

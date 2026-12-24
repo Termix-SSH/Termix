@@ -31,7 +31,11 @@ export function extractTextBoxes() {
     const node = walker.currentNode;
     const text = node.textContent.trim();
     const el = node.parentElement;
-    if (!text || !el || el.closest(".xterm, [aria-hidden=true], script, style"))
+    if (
+      !text ||
+      !el ||
+      el.closest(".xterm, [aria-hidden=true], [inert], script, style")
+    )
       continue;
     if (hiddenInDetails(el)) continue;
     const style = getComputedStyle(el);

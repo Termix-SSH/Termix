@@ -276,3 +276,29 @@ describe("PanePrompt", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("the page under a view", () => {
+  it("is out of reach for screen readers until the view closes", () => {
+    vi.useFakeTimers();
+    try {
+      const page = (open: boolean) => (
+        <SurfaceScope>
+          <button>under</button>
+          <InlineView open={open} onOpenChange={() => {}} title="On top">
+            <button>inside</button>
+          </InlineView>
+        </SurfaceScope>
+      );
+      const view = render(page(false));
+      expect(screen.getByText("under").closest("[inert]")).toBeNull();
+      view.rerender(page(true));
+      act(() => void vi.advanceTimersByTime(400));
+      expect(screen.getByText("under").closest("[inert]")).toBeTruthy();
+      expect(screen.getByText("inside").closest("[inert]")).toBeNull();
+      view.rerender(page(false));
+      expect(screen.getByText("under").closest("[inert]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
