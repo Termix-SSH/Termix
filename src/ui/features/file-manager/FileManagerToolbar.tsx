@@ -429,6 +429,93 @@ export function FileManagerToolbar({
       ]}
     />
   );
+  const moreMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("common.moreActions")}
+        >
+          <KebabHorizontalIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {onToggleEditLock && (
+          <DropdownMenuItem onSelect={onToggleEditLock}>
+            {t(
+              editLocked
+                ? "fileManager.unlockChanges"
+                : "fileManager.lockChanges",
+            )}
+          </DropdownMenuItem>
+        )}
+        {onOpenUnfinished && (
+          <DropdownMenuItem onSelect={onOpenUnfinished}>
+            {t("fileManager.uploads.title")}
+          </DropdownMenuItem>
+        )}
+        {showLocalPaneToggle && (
+          <DropdownMenuItem onSelect={onToggleLocalPane}>
+            {t(
+              localPaneOpen
+                ? "fileManager.hideLocalFiles"
+                : "fileManager.showLocalFiles",
+            )}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuRadioGroup
+          value={viewMode}
+          onValueChange={(v) => setViewMode(v as ViewMode)}
+        >
+          <DropdownMenuRadioItem value="list">
+            {t("panel.listView")}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="grid">
+            {t("panel.gridView")}
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuItem
+          onSelect={() =>
+            setDensity(density === "compact" ? "comfortable" : "compact")
+          }
+        >
+          {t(
+            density === "compact"
+              ? "panel.comfortableRows"
+              : "panel.compactRows",
+          )}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup
+          value={sortBy}
+          onValueChange={(v) => setSortBy(v as SortBy)}
+        >
+          <DropdownMenuRadioItem value="name">
+            {t("fileManager.sortByName")}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="modified">
+            {t("fileManager.sortByDate")}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="size">
+            {t("fileManager.sortBySize")}
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup
+          value={sortOrder}
+          onValueChange={(v) => setSortOrder(v as SortOrder)}
+        >
+          <DropdownMenuRadioItem value="asc">
+            {t("fileManager.ascending")}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="desc">
+            {t("fileManager.descending")}
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   const pathBar = (
     <PathBar
       t={t}
@@ -475,94 +562,22 @@ export function FileManagerToolbar({
         {protocolSwitch}
         {openFiles}
         {!mobile && actions}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("common.moreActions")}
-            >
-              <KebabHorizontalIcon />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {onToggleEditLock && (
-              <DropdownMenuItem onSelect={onToggleEditLock}>
-                {t(
-                  editLocked
-                    ? "fileManager.unlockChanges"
-                    : "fileManager.lockChanges",
-                )}
-              </DropdownMenuItem>
-            )}
-            {onOpenUnfinished && (
-              <DropdownMenuItem onSelect={onOpenUnfinished}>
-                {t("fileManager.uploads.title")}
-              </DropdownMenuItem>
-            )}
-            {showLocalPaneToggle && (
-              <DropdownMenuItem onSelect={onToggleLocalPane}>
-                {t(
-                  localPaneOpen
-                    ? "fileManager.hideLocalFiles"
-                    : "fileManager.showLocalFiles",
-                )}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuRadioGroup
-              value={viewMode}
-              onValueChange={(v) => setViewMode(v as ViewMode)}
-            >
-              <DropdownMenuRadioItem value="list">
-                {t("panel.listView")}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="grid">
-                {t("panel.gridView")}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-            <DropdownMenuItem
-              onSelect={() =>
-                setDensity(density === "compact" ? "comfortable" : "compact")
-              }
-            >
-              {t(
-                density === "compact"
-                  ? "panel.comfortableRows"
-                  : "panel.compactRows",
-              )}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={sortBy}
-              onValueChange={(v) => setSortBy(v as SortBy)}
-            >
-              <DropdownMenuRadioItem value="name">
-                {t("fileManager.sortByName")}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="modified">
-                {t("fileManager.sortByDate")}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="size">
-                {t("fileManager.sortBySize")}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={sortOrder}
-              onValueChange={(v) => setSortOrder(v as SortOrder)}
-            >
-              <DropdownMenuRadioItem value="asc">
-                {t("fileManager.ascending")}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="desc">
-                {t("fileManager.descending")}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {!mobile && moreMenu}
       </ActionRow>
       {pathOwnRow && (
-        <ActionRow edge="top" end={scopeSelect}>
+        <ActionRow
+          edge="top"
+          end={
+            mobile ? (
+              <>
+                {scopeSelect}
+                {moreMenu}
+              </>
+            ) : (
+              scopeSelect
+            )
+          }
+        >
           {pathBar}
         </ActionRow>
       )}
