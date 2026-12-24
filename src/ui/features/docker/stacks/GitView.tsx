@@ -197,10 +197,10 @@ export function GitView({
                 )}
                 {hasEdits && (
                   <ListGroup title={t("docker.stacks.git.edits")}>
-                    <p className="px-3 py-2 text-small text-warn line-b">
+                    <p className="px-3 py-2 text-small text-warn">
                       {t("docker.stacks.git.editsHint")}
                     </p>
-                    {changeRows(edits)}
+                    <Pane edge="top">{changeRows(edits)}</Pane>
                   </ListGroup>
                 )}
               </List>
