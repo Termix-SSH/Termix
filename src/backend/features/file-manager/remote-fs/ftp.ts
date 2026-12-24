@@ -64,18 +64,25 @@ export function toItem(info: FileInfo, dir: string): RemoteItem {
 
 /**
  * basic-ftp fails a whole folder over one MLSD date that is not digits. The
- * facts end at the first space, so names are left alone.
+ * facts end at the first space, so names are left alone. Lines are cut at "\n"
+ * only, as basic-ftp does: a lone "\r" does not start one.
  */
 export function withoutBadDates(listing: string): string {
-  return listing.replace(/^[^ \r\n]+/gm, (facts) =>
-    facts
-      .split(";")
-      .filter(
-        (fact) =>
-          !/^modify=/i.test(fact) || /^modify=\d{14}(\.\d+)?$/i.test(fact),
-      )
-      .join(";"),
-  );
+  return listing
+    .split("\n")
+    .map((line) => {
+      const end = line.indexOf(" ");
+      if (end < 0) return line;
+      const facts = line
+        .slice(0, end)
+        .split(";")
+        .filter(
+          (fact) =>
+            !/^modify=/i.test(fact) || /^modify=\d{14}(\.\d+)?$/i.test(fact),
+        );
+      return facts.join(";") + line.slice(end);
+    })
+    .join("\n");
 }
 
 /**

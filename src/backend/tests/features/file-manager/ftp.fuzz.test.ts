@@ -75,4 +75,7 @@ it("leaves out a date it cannot read instead of losing the folder", () => {
   expect(a.modifiedAt).toBeUndefined();
   expect(c.modifiedAt).toBeUndefined();
   expect(b.modifiedAt?.getUTCFullYear()).toBe(2026);
+  // A lone "\r" is part of its line, so the date after it is a fact too.
+  const joined = "type=file;modify=20261224101500\r/a; d";
+  expect(parseList(withoutBadDates(joined))[0].modifiedAt).toBeUndefined();
 });
