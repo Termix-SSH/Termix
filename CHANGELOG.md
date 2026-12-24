@@ -475,6 +475,7 @@
 ### Fixed
 
 - White text, like what you type in PowerShell, is readable in terminals with the light look
+- A terminal that finishes connecting no longer closes a menu or dialog you have open
 - A remote desktop that reconnects on its own no longer keeps a "Could not connect" card over the picture
 - Plugins start on a desktop where a folder above the data folder, like the home folder, has its own node_modules
 - Live host metrics no longer keep opening a new session every few seconds on hosts that cannot stream them, like Windows
