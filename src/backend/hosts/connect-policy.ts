@@ -50,6 +50,17 @@ export class ConnectPolicyError extends Error {
     if (result.requestKind) this.requestKind = result.requestKind;
   }
 
+  /** The refusal as a connect outcome. */
+  toOutcome() {
+    return {
+      status: "error" as const,
+      code: this.code,
+      message: this.message,
+      ...(this.requestTab ? { requestTab: this.requestTab } : {}),
+      ...(this.requestKind ? { requestKind: this.requestKind } : {}),
+    };
+  }
+
   /** The body routes send back, so a client can offer the request tab. */
   toJSON(): {
     error: string;

@@ -250,17 +250,7 @@ export async function buildConnectConfig(
         config,
         provider: null,
         env,
-        outcome: {
-          status: "error",
-          code: error.code,
-          message: error.message,
-          ...(error.result.requestTab
-            ? { requestTab: error.result.requestTab }
-            : {}),
-          ...(error.result.requestKind
-            ? { requestKind: error.result.requestKind }
-            : {}),
-        },
+        outcome: error.toOutcome(),
       };
     }
     throw error;

@@ -159,12 +159,6 @@ describe("SSHConnectionPool", () => {
     const waiter = pool.getConnection("h", waiterFactory);
 
     // Simulate a becoming idle and dead before b is released (socket died without close event).
-    const conns = (
-      pool as unknown as {
-        connections: Map<string, Array<{ client: Client; inUse: boolean }>>;
-      }
-    ).connections.get("h")!;
-    conns[0].inUse = false;
     (
       gotA as unknown as { _sock: { destroyed: boolean; writable: boolean } }
     )._sock.destroyed = true;

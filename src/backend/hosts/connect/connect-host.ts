@@ -104,17 +104,7 @@ export async function resolveConnectHost(
     host = await resolveHostById(target, userId);
   } catch (error) {
     if (error instanceof ConnectPolicyError) {
-      throw new SshConnectError({
-        status: "error",
-        code: error.code,
-        message: error.message,
-        ...(error.result.requestTab
-          ? { requestTab: error.result.requestTab }
-          : {}),
-        ...(error.result.requestKind
-          ? { requestKind: error.result.requestKind }
-          : {}),
-      });
+      throw new SshConnectError(error.toOutcome());
     }
     throw error;
   }

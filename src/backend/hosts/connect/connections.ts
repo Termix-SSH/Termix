@@ -166,14 +166,7 @@ async function assertPooledUseAllowed(
   } catch (error) {
     if (!(error instanceof ConnectPolicyError)) throw error;
     const { SshConnectError } = await import("./connect-host.js");
-    const { requestTab, requestKind } = error.result;
-    throw new SshConnectError({
-      status: "error",
-      code: error.code,
-      message: error.message,
-      ...(requestTab ? { requestTab } : {}),
-      ...(requestKind ? { requestKind } : {}),
-    });
+    throw new SshConnectError(error.toOutcome());
   }
 }
 
