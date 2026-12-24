@@ -191,7 +191,11 @@ element("start-over").addEventListener("click", async () => {
 void bridge.state().then((loaded) => {
   state = loaded;
   const { texts, colors } = state.look;
-  document.documentElement.lang = state.look.lang ?? "en";
+  const lang = state.look.lang ?? "en";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = /^(ar|fa|he|ur)(-|$)/.test(lang)
+    ? "rtl"
+    : "ltr";
   const style = document.documentElement.style;
   for (const [name, color] of Object.entries(colors)) {
     style.setProperty(

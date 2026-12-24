@@ -115,17 +115,22 @@ export function numeric(v: unknown): number | null {
 function str(v: unknown): string | null {
   return typeof v === "string" && v.trim() ? v.trim() : null;
 }
-function json(s: string): any {
+/** One object of what a host's script printed; nothing in it is trusted. */
+type Raw = Record<string, unknown>;
+function json(s: string): Raw | null {
   try {
     return JSON.parse(s);
   } catch {
     return null;
   }
 }
-function arr(v: any): any[] {
-  return Array.isArray(v) ? v : v != null ? [v] : [];
+function obj(v: unknown): Raw {
+  return v && typeof v === "object" ? (v as Raw) : {};
 }
-function sum(rows: any[], key: string): number | null {
+function arr(v: unknown): Raw[] {
+  return (Array.isArray(v) ? v : v != null ? [v] : []).map(obj);
+}
+function sum(rows: Raw[], key: string): number | null {
   const nums = rows.map((r) => numeric(r?.[key]));
   return nums.length && nums.every((n) => n != null)
     ? nums.reduce<number>((s, n) => s + n!, 0)
@@ -257,13 +262,14 @@ export function parsePerformance(
     const raw = json(output);
     if (!raw || typeof raw !== "object") return { result, sample };
     if (raw.cpu) {
-      const c = emptyCpu("windows"),
-        ps = arr(raw.cpu.processors),
+      const cpu = obj(raw.cpu),
+        c = emptyCpu("windows"),
+        ps = arr(cpu.processors),
         p = ps[0],
-        sys = raw.cpu.system;
+        sys = obj(cpu.system);
       c.model = str(p?.Name);
       c.currentGHz = scale(
-        "currentMHz" in raw.cpu ? raw.cpu.currentMHz : p?.CurrentClockSpeed,
+        "currentMHz" in cpu ? cpu.currentMHz : p?.CurrentClockSpeed,
         0.001,
       );
       c.maxGHz = scale(p?.MaxClockSpeed, 0.001);
@@ -277,16 +283,16 @@ export function parsePerformance(
             ? "enabled"
             : "disabled"
           : null;
-      c.l1Bytes = scale(sum(arr(raw.cpu.l1), "InstalledSize"), 1024);
+      c.l1Bytes = scale(sum(arr(cpu.l1), "InstalledSize"), 1024);
       c.l2Bytes = scale(sum(ps, "L2CacheSize"), 1024);
       c.l3Bytes = scale(sum(ps, "L3CacheSize"), 1024);
-      c.processes = numeric(sys?.Processes);
-      c.threads = numeric(sys?.Threads);
-      c.handles = numeric(raw.cpu.handles);
-      c.uptimeSeconds = numeric(sys?.SystemUpTime);
+      c.processes = numeric(sys.Processes);
+      c.threads = numeric(sys.Threads);
+      c.handles = numeric(cpu.handles);
+      c.uptimeSeconds = numeric(sys.SystemUpTime);
       result.cpu = c;
       // Windows names them "group,number", which sorts as text: 0,10 before 0,2.
-      const logical = arr(raw.cpu.logical).sort((a, b) =>
+      const logical = arr(cpu.logical).sort((a, b) =>
         String(a.Name).localeCompare(String(b.Name), "en", { numeric: true }),
       );
       result.coreIds = logical.map((_, i) => String(i));
@@ -297,8 +303,8 @@ export function parsePerformance(
     }
     if (raw.memory) {
       const m = emptyMemory("windows"),
-        r = raw.memory,
-        c = r.counters,
+        r = obj(raw.memory),
+        c = obj(r.counters),
         modules = arr(r.modules);
       for (const [key, source] of Object.entries({
         availableBytes: "AvailableBytes",
@@ -307,14 +313,14 @@ export function parsePerformance(
         pagedPoolBytes: "PoolPagedBytes",
         nonpagedPoolBytes: "PoolNonpagedBytes",
       }))
-        (m as any)[key] = numeric(c?.[source]);
+        Object.assign(m, { [key]: numeric(c[source]) });
       const cacheKeys = [
         "StandbyCacheCoreBytes",
         "StandbyCacheNormalPriorityBytes",
         "StandbyCacheReserveBytes",
         "ModifiedPageListBytes",
       ];
-      const cacheValues = cacheKeys.map((k) => numeric(c?.[k]));
+      const cacheValues = cacheKeys.map((k) => numeric(c[k]));
       m.cachedBytes = cacheValues.every((n) => n != null)
         ? cacheValues.reduce<number>((a, b) => a + b!, 0)
         : null;
@@ -367,9 +373,10 @@ export function parsePerformance(
     }
     if (Array.isArray(raw.disks))
       result.devices = raw.disks
-        .filter((d: any) => str(d.id) != null)
-        .map((d: any) => {
-          const v = emptyDisk(d.id);
+        .map(obj)
+        .filter((d) => str(d.id) != null)
+        .map((d) => {
+          const v = emptyDisk(String(d.id));
           for (const key of ["model", "media", "bus"] as const)
             v[key] = str(d[key]);
           for (const key of [
@@ -387,8 +394,8 @@ export function parsePerformance(
             ops = numeric(d.latencyOperations),
             frequency = numeric(d.frequency);
           if (ticks != null && ops != null) {
-            sample.disks[d.id] = [ticks, ops];
-            const delta = difference([ticks, ops], previous?.disks[d.id]);
+            sample.disks[v.id] = [ticks, ops];
+            const delta = difference([ticks, ops], previous?.disks[v.id]);
             if (delta && delta[1] > 0 && frequency != null && frequency > 0)
               v.latencyMs = (delta[0] / frequency / delta[1]) * 1000;
           }
@@ -397,19 +404,19 @@ export function parsePerformance(
     if (Array.isArray(raw.network)) {
       result.adapters = {};
       result.adapterStates = {};
-      for (const a of raw.network) {
+      for (const a of arr(raw.network)) {
         if (!str(a.name)) continue;
         const d = emptyAdapter();
         for (const k of ["model", "type", "mac", "duplex"] as const)
           d[k] = str(a[k]);
         for (const k of ["ipv4", "ipv6", "dns"] as const)
           d[k] = Array.isArray(a[k])
-            ? a[k].filter((v: unknown) => str(v) != null)
+            ? (a[k] as string[]).filter((v) => str(v) != null)
             : null;
         d.linkMbps = numeric(a.linkMbps);
-        result.adapters[a.name] = d;
-        result.adapterStates![a.name] =
-          str(a.state)?.toUpperCase() ?? "UNKNOWN";
+        const name = String(a.name);
+        result.adapters[name] = d;
+        result.adapterStates![name] = str(a.state)?.toUpperCase() ?? "UNKNOWN";
       }
     }
     return { result, sample };
@@ -523,10 +530,11 @@ export function parsePerformance(
             : b.rota === false || b.rota === 0
               ? "non-rotational"
               : null;
-        const now = counters[b.name];
-        if (now) sample.disks[b.name] = now;
+        const name = String(b.name);
+        const now = counters[name];
+        if (now) sample.disks[name] = now;
         const delta =
-          now && !reboot ? difference(now, previous?.disks[b.name]) : null;
+          now && !reboot ? difference(now, previous?.disks[name]) : null;
         if (delta && elapsed > 0) {
           d.readBps = (delta[1] * 512) / elapsed;
           d.writeBps = (delta[4] * 512) / elapsed;
@@ -544,13 +552,13 @@ export function parsePerformance(
         const d = emptyAdapter();
         d.ipv4 = arr(a.addr_info)
           .filter((v) => v.family === "inet")
-          .map((v) => v.local);
+          .map((v) => v.local as string);
         d.ipv6 = arr(a.addr_info)
           .filter((v) => v.family === "inet6")
-          .map((v) => v.local);
+          .map((v) => v.local as string);
         d.mac = str(a.address);
         d.type = str(a.link_type);
-        result.adapters[a.ifname] = d;
+        result.adapters[String(a.ifname)] = d;
       }
       for (const line of (s.LINKS ?? "").split("\n")) {
         const [name, speed, duplex, type, mac, driver] = line.split("|");

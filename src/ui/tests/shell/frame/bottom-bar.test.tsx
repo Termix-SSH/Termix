@@ -30,7 +30,8 @@ vi.mock("react-i18next", async (importOriginal) => ({
       opts ? `${key} ${JSON.stringify(opts)}` : key,
   }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     isAdmin: m.isAdmin,
     isElectron: m.isElectron,
@@ -50,7 +51,8 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     },
   }),
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useServerStatus: () => ({
     getStatus: (id: number) => (m.offline.has(id) ? "offline" : "online"),
   }),

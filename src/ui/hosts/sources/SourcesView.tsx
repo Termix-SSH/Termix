@@ -1,5 +1,4 @@
 import { formatDateTime } from "@/lib/format";
-import "@/i18n/parts/host-sources";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -15,7 +14,7 @@ import {
 import { LoadingState } from "@/components/loading-state";
 import { StatusDot, type StatusTone } from "@/components/status";
 import { SubPage } from "@/components/sub-page";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import {
   deleteHostSource,

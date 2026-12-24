@@ -3,6 +3,7 @@ import zlib from "node:zlib";
 import { OpusDecoder } from "opus-decoder";
 import { encode, Status } from "../../protocol.js";
 import type { CursorImage } from "../cursor.js";
+import { screenTooLarge } from "../limits.js";
 import {
   REFRESH_ARGUMENT,
   TYPED_SERVERS_SETTING,
@@ -55,7 +56,7 @@ export const LOGIN_ERRORS = {
 const QUALITY: Record<string, number> = { low: 2, high: 4 };
 
 /** The argv name the monitor list and monitor choice travel under. */
-export const DISPLAYS_ARGUMENT = "rustdesk-display";
+const DISPLAYS_ARGUMENT = "rustdesk-display";
 
 export const VIDEO_MIMETYPE = "video/x-termix-rustdesk";
 
@@ -100,6 +101,11 @@ export function frameChunks(data: Uint8Array, key: boolean): Buffer[] {
   return out;
 }
 
+interface AudioOut {
+  decoder: OpusDecoder;
+  ready: boolean;
+}
+
 /** Planar float audio to interleaved 16 bit little endian. */
 export function toPcm16(channels: Float32Array[], samples: number): Buffer {
   const out = Buffer.alloc(samples * channels.length * 2);
@@ -138,11 +144,9 @@ export class RustDeskClient implements RemoteClient {
   private readonly cursors = new Map<bigint, CursorImage>();
   private readonly modifiers = new Modifiers();
   private lastMouse = { x: -1, y: -1, mask: 0 };
-  private audio: {
-    decoder: OpusDecoder;
-    channels: number;
-    ready: boolean;
-  } | null = null;
+  private audio: AudioOut | null = null;
+  /** One each for mono and stereo, kept however often the device switches. */
+  private readonly decoders = new Map<number, AudioOut>();
 
   constructor(
     private readonly host: RemoteHost,
@@ -380,7 +384,9 @@ export class RustDeskClient implements RemoteClient {
       Math.max(0, info.displays.length - 1),
     );
     const display = this.displays[this.current];
-    if (display) this.useDisplay(display.width, display.height, display);
+    if (display && !this.useDisplay(display.width, display.height, display)) {
+      return;
+    }
     if (!this.loggedIn) {
       this.loggedIn = true;
       if (this.loginTimer) clearTimeout(this.loginTimer);
@@ -399,11 +405,16 @@ export class RustDeskClient implements RemoteClient {
     width: number,
     height: number,
     info: { cursorEmbedded: boolean },
-  ): void {
+  ): boolean {
+    if (screenTooLarge(width, height)) {
+      this.abort("The remote screen is too large", Status.UPSTREAM_ERROR);
+      return false;
+    }
     this.cursorEmbedded = info.cursorEmbedded;
     if (width > 0 && height > 0) this.host.display.resize(width, height);
     if (this.cursorEmbedded) this.host.display.cursorDot();
     this.waitingForKey = true;
+    return true;
   }
 
   /** Tells the browser which monitors there are, for the toolbar picker. */
@@ -554,10 +565,15 @@ export class RustDeskClient implements RemoteClient {
 
   private startAudio(channels: number): void {
     if (this.host.settings.bool("disable-audio")) return;
-    if (this.audio?.channels === channels) return;
-    this.audio?.decoder.free();
-    const decoder = new OpusDecoder({ channels: Math.min(2, channels) });
-    const audio = { decoder, channels, ready: false };
+    const count = channels === 1 ? 1 : 2;
+    const known = this.decoders.get(count);
+    if (known) {
+      this.audio = known;
+      return;
+    }
+    const decoder = new OpusDecoder({ channels: count });
+    const audio = { decoder, ready: false };
+    this.decoders.set(count, audio);
     this.audio = audio;
     decoder.ready.then(
       () => {
@@ -565,6 +581,18 @@ export class RustDeskClient implements RemoteClient {
       },
       () => this.host.log("warn", "No sound: the decoder did not start"),
     );
+  }
+
+  /** A decoder can't be freed until it has started. */
+  private freeAudio(): void {
+    for (const { decoder } of this.decoders.values()) {
+      decoder.ready.then(
+        () => decoder.free(),
+        () => {},
+      );
+    }
+    this.decoders.clear();
+    this.audio = null;
   }
 
   private audioFrame(data: Uint8Array): void {
@@ -664,8 +692,7 @@ export class RustDeskClient implements RemoteClient {
         this.send(keyEvent({ controlKey: key }, false, []));
       }
     }
-    this.audio?.decoder.free();
-    this.audio = null;
+    this.freeAudio();
     this.conn?.close();
     this.conn = null;
   }

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Spinner } from "@/components/spinner";
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 
 /**
  * A view waiting on its first load. The label appears immediately, with a

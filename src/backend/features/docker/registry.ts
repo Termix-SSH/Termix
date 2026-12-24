@@ -3,7 +3,7 @@ import { shellQuote } from "../../hosts/scripts/index.js";
 import { containerCommand, type DockerCli } from "./docker-cli.js";
 
 export const DOCKER_HUB = "docker.io";
-export const REGISTRY_RE = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}(:\d{1,5})?$/;
+const REGISTRY_RE = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}(:\d{1,5})?$/;
 
 export interface RegistryLogin {
   registry: string;

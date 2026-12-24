@@ -101,8 +101,7 @@ export async function getVisibleHost(
   if (!host) return null;
   // Custom fields are part of the configuration, which "connect" cannot see.
   const viewable =
-    ownerId === userId ||
-    (await hostAccess(userId, hostId, "view")).hasAccess;
+    ownerId === userId || (await hostAccess(userId, hostId, "view")).hasAccess;
   return {
     ...toSummary(host),
     ...(viewable

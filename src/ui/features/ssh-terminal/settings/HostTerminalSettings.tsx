@@ -1,4 +1,3 @@
-import "@/i18n/parts/terminal-look";
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { lazy, Suspense, useMemo, useState, useEffect } from "react";
@@ -11,7 +10,7 @@ import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   useSettings,
   useTranslation,
@@ -40,7 +39,7 @@ import {
 } from "../../../../types/ssh-terminal/terminal-settings";
 import { invalidateTerminalClientSettings } from "../terminal-settings";
 import { MAX_TERMINAL_PADDING } from "../terminal/terminal-padding";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
 import { HostHighlightsCard } from "./HostHighlightsCard";
 
@@ -244,6 +243,7 @@ export function HostTerminalSettings({
                 </Select>
                 {isCustomFont && (
                   <Input
+                    aria-label={t("hosts.fontFamilyCustomPlaceholder")}
                     value={form.fontFamily}
                     onChange={(e) => setField("fontFamily", e.target.value)}
                     placeholder={t("hosts.fontFamilyCustomPlaceholder")}
@@ -376,6 +376,7 @@ export function HostTerminalSettings({
                     {t("hosts.savedThemesLabel")}
                   </label>
                   <Input
+                    aria-label={t("hosts.savedThemesLabel")}
                     value={themeName}
                     onChange={(e) => setThemeName(e.target.value)}
                     onKeyDown={(e) => {
@@ -418,7 +419,7 @@ export function HostTerminalSettings({
                           type="button"
                           title={t("hosts.applyGlobalThemeTooltip")}
                           onClick={() => handleApplyGlobalTheme(theme.id)}
-                          className="flex items-center gap-2 text-small text-left flex-1 min-w-0 hover:text-fg"
+                          className="flex items-center gap-2 text-small text-start flex-1 min-w-0 hover:text-fg"
                         >
                           <span
                             className={`size-icon shrink-0 ${kit.lineBox}`}
@@ -477,6 +478,7 @@ export function HostTerminalSettings({
                   </label>
                   <div className="flex items-center gap-1">
                     <input
+                      aria-label={t(`hosts.${labelKey}`)}
                       type="color"
                       value={
                         form.customThemeColors?.[key] ??
@@ -501,7 +503,11 @@ export function HostTerminalSettings({
               <label className="text-small font-strong text-fg-dim mt-1">
                 {t("hosts.customThemeAnsiColors")}
               </label>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+              <div
+                role="group"
+                aria-label={t("hosts.customThemeAnsiColors")}
+                className="grid grid-cols-2 gap-x-4 gap-y-2"
+              >
                 {(
                   [
                     ["black", "customThemeBlack"],
@@ -531,6 +537,7 @@ export function HostTerminalSettings({
                     </label>
                     <div className="flex items-center gap-1">
                       <input
+                        aria-label={t(`hosts.${labelKey}`)}
                         type="color"
                         value={
                           form.customThemeColors?.[key] ??

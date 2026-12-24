@@ -4,8 +4,12 @@
 
 ### Added
 
+- Arabic and Hebrew read right to left. The layout mirrors, while terminals, code, paths and addresses stay left to right
 - One date and time setting in Look, under Advanced: 12 or 24 hour, date order and time zone. Automatic follows the language picked in Termix, and alerts from the server use each person's time zone
 - A Skip to content link as the first stop for the keyboard
+- Every screen works with the keyboard alone. Hosts, folders, files, tables, cards, split panes and charts take the arrow keys, and Tab goes on to the next part
+- Ctrl+Shift+F6 leaves a terminal or a remote desktop, which keep every other key. Termix says so when you Tab into one. Ctrl+Shift+F7 goes to the newest message
+- Everything you can drag also has a menu or a key: hosts and folders in the sidebar (Alt+Up and Alt+Down), pinned pages, tabs, dashboard cards, widths and files
 - Windows high contrast mode shows focus, selected rows, switches, checkboxes, meters and status dots
 - Find anything lists matching docs pages. The list ships with Termix, so what you type is not sent anywhere
 - Snippets keep the last 50 versions. History compares an older one with the current text and can restore it
@@ -40,6 +44,9 @@
 - After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
 - Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page
 - Before an update, SQLite installs keep one copy of the database named after the old version for 30 days. Postgres and MySQL installs log a reminder to take a dump first
+- Make a new sign-in key or encryption key for the server from Settings, Security, under Advanced
+- Forget the saved OPKSSH sign-in of a host from its menu, before its 24 hours are over
+- Compare a hash of the audit log you saved before with the log as it is now
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
 - Browse has a Turn on link for community plugins while they are off
@@ -118,6 +125,8 @@
 - A watch rule for when a command ends: pick a shortest run time and get told, with the exit code, while the terminal is not in front
 - Programs in a terminal can send you a notification while its tab is not in front. It is plain text under the host's name, and Messages from programs in the host's terminal settings turns it off
 - Smart folders: save a host filter by tag, system, status, protocol, last use, text or a custom field, and it shows in the host list and fills itself. They sync with the desktop app
+- Your own login for a shared folder can be set for RDP, VNC, Telnet, FTP and the other protocols too, not only SSH
+- Jump hosts can be set and changed on hosts that only use RDP, VNC or Telnet
 - Edit many hosts at once: credential, username, port, jump hosts, terminal theme and font size, SSH options and status checks, with a result for each host
 - Custom fields on a host, like rack or owner. Search finds them, links are clickable, they show on the Overview and as columns in Hosts, and snippets use them as {{host.field.rack}}
 - Share a host as a QR code or link without its password. It opens the add host form filled in, in the browser or the desktop app
@@ -155,6 +164,7 @@
 - An alert for many failed logins on a host, off by default, set in the host's metrics settings
 - Create a Docker or Podman container from an image with a form, with a preview of the run command and Copy as compose
 - Change a container's restart policy from its page
+- Details on a container: its command, ports, volumes, networks, labels and environment, with the values hidden until you ask. Duplicate opens the create form filled from a container
 - Disk use page for Docker and Podman, showing what each prune would free
 - Go back to the previous image after a container or compose service update, kept for 14 days
 - Updating a container that did not come from compose can make it again with the same settings
@@ -203,6 +213,10 @@
 
 ### Changed
 
+- Screen readers name every field and icon button, read out jobs that start or end, tie an error to its field, and hear a new heading and window title when the page changes
+- A question over a page takes the keyboard focus, and it goes back where it was when the question closes
+- Messages stay for 8 seconds, so there is time to read them
+- Termix fits a window 320 px wide and a page zoomed to 200 percent without hiding anything
 - Host metrics charts follow the date and time setting instead of their own clock setting
 - Host backups to S3 connect to the bucket themselves and no longer need the Object Storage plugin. Saved setups move over, and a new one runs at an hour in your time zone
 - Upgrading works from 26.10.0 or newer. With an older version, install 26.12.2 first, let it start once, then update. A database that is too old is left as it is, and Docker logs and the desktop app say what to do
@@ -324,6 +338,8 @@
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
+- The first visit downloads about 40% less code, in 8 files where it was over 200, so signing in on a slow phone connection takes less than half the time
+- The terminal's Nerd Font downloads at less than half the size
 - There is one desktop installer per platform. Full installs update to it by themselves
 - The terminal fills its pane with no toolbar or frame
 - Every row in the terminal Tools menu has an icon, and the Send key rows have none, so the labels line up
@@ -440,6 +456,7 @@
 - The Docker image serves the app with brotli, and with HTTPS on also HTTP/2, so it loads faster on slow links
 - Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
 - Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
+- Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
 
 ### Fixed
 
@@ -449,6 +466,7 @@
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
+- Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
 - Hosts that hang no longer hold up the stats of every other host
@@ -540,6 +558,7 @@
 - The top memory card lists processes on macOS and FreeBSD hosts
 - Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
 - Numbers on the GPU card no longer overlap when the card is narrow
+- Servers with thousands of session recordings start several times faster. Every start checked each recording once per feature
 
 ### Removed
 
@@ -565,6 +584,9 @@
 - From the Proxmox and Cloud Providers plugins: the stats and cloud tabs, dashboard cards, alerts, snapshots and making new guests
 - From the Web Endpoint plugin: the terminal side panel, dashboard card, down alerts and wildcard addresses
 - From the Tailscale plugin: the dashboard card and alerts
+- Some API answers and routes nothing calls anymore: GET /users/sso-providers, /users/:method/login, /database/restore, /database/migration/status and /database/migration/history, the version field of GET /version (use remoteVersion), recordingPath in recording answers, and the updates key of PUT /plugin-api/snippets/reorder (use snippets)
+- Empty 2.8 columns for RDP, VNC, Telnet and authenticator logins. Each is dropped once its last value has moved
+- Opening encrypted database files made before 26.10. Update to 26.12.2 first
 
 ## 26.12.1
 

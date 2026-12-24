@@ -103,7 +103,7 @@ export const FUNCTION_KEYS = Array.from({ length: 12 }, (_, i) => ({
   key: 0xffbe + i,
 }));
 
-export type ToolbarItemSource =
+type ToolbarItemSource =
   { kind: "builtin" } | { kind: "action"; contribution: SlotContribution };
 
 export interface ToolbarItemInfo {

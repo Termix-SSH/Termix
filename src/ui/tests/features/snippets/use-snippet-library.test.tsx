@@ -14,7 +14,8 @@ vi.mock("@/app-api", () => ({
   usePluginApi: () => ({}),
   useTranslation: () => ({ t: h.t }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => h.confirm,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));

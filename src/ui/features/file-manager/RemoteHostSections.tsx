@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { RowLabelContext } from "@/components/row-label";
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { Button, ButtonGroup } from "@/components/button";
 import type { ReactNode } from "react";
@@ -73,7 +75,7 @@ function ProtocolLogin({
       icon={<ShieldIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <ButtonGroup>
+        <ButtonGroup label={t("ftp.login")}>
           {(["direct", "credential", "none"] as const).map((m) => (
             <Button
               key={m}
@@ -86,6 +88,7 @@ function ProtocolLogin({
         </ButtonGroup>
         {login.authType === "credential" ? (
           <Select
+            aria-label={t("ftp.selectCredential")}
             value={login.credentialId}
             onChange={(e) => setLogin({ credentialId: e.target.value })}
           >
@@ -103,6 +106,7 @@ function ProtocolLogin({
             <div className="flex flex-col gap-1">
               <label className={LABEL}>{t("ftp.username")}</label>
               <Input
+                aria-label={t("ftp.username")}
                 placeholder={usernamePlaceholder}
                 value={login.username}
                 onChange={(e) => setLogin({ username: e.target.value })}
@@ -111,7 +115,8 @@ function ProtocolLogin({
             <div className="flex flex-col gap-1">
               <label className={LABEL}>{t("ftp.password")}</label>
               <PasswordInput
-                className="h-control text-small pr-6"
+                aria-label={t("ftp.password")}
+                className="h-control text-small pe-6"
                 placeholder={
                   login.password === HOST_PROTOCOL_SECRET_KEPT
                     ? t("ftp.passwordSaved")
@@ -133,10 +138,13 @@ function ProtocolLogin({
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label className={LABEL}>{label}</label>
-      {children}
+      <label id={id} className={LABEL}>
+        {label}
+      </label>
+      <RowLabelContext.Provider value={id}>{children}</RowLabelContext.Provider>
     </div>
   );
 }
@@ -155,6 +163,7 @@ export function FtpHostSection(props: HostEditorSectionProps) {
           <div className="flex flex-col gap-1">
             <label className={LABEL}>{t("ftp.port")}</label>
             <Input
+              aria-label={t("ftp.port")}
               type="number"
               placeholder="21"
               value={Number(mine.ftpPort ?? 21)}
@@ -164,6 +173,7 @@ export function FtpHostSection(props: HostEditorSectionProps) {
           <div className="flex flex-col gap-1">
             <label className={LABEL}>{t("ftp.security")}</label>
             <Select
+              aria-label={t("ftp.security")}
               value={secure}
               onChange={(e) => setSetting("ftpSecure", e.target.value)}
             >

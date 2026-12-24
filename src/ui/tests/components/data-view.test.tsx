@@ -14,7 +14,6 @@ function renderView(view: "grid" | "list", onRowClick = vi.fn()) {
     <DataView
       items={items}
       view={view}
-      density="compact"
       getKey={(item) => item.id}
       renderCard={(item) => <div>card {item.name}</div>}
       columns={{ base: 1, md: 2 }}
@@ -136,12 +135,11 @@ describe("list grid", () => {
     },
   ];
 
-  function renderList(density?: "compact", columns = listColumns) {
+  function renderList(columns = listColumns) {
     render(
       <DataView
         items={items}
         view="list"
-        density={density}
         getKey={(item) => item.id}
         renderCard={() => null}
         columns={{}}
@@ -207,8 +205,8 @@ describe("list grid", () => {
     }
   });
 
-  it("uses a minimum height for compact rows without a fixed height", () => {
-    const { rows } = renderList("compact");
+  it("uses a minimum height for rows without a fixed height", () => {
+    const { rows } = renderList();
 
     for (const row of rows) {
       expect(row.classList.contains("min-h-control")).toBe(true);
@@ -216,16 +214,8 @@ describe("list grid", () => {
     }
   });
 
-  it("uses the default row minimum height when density is omitted", () => {
-    const { rows } = renderList();
-
-    for (const row of rows) {
-      expect(row.classList.contains("min-h-control")).toBe(true);
-    }
-  });
-
   it("uses no base tracks when every column is hidden at the base width", () => {
-    const { root } = renderList(undefined, [
+    const { root } = renderList([
       listColumns[1],
       listColumns[3],
       listColumns[4],

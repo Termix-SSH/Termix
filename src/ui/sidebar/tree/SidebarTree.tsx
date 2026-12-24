@@ -1,10 +1,10 @@
 import { hostsChanged } from "@/lib/change-events";
 import { saveLocalJson } from "@/lib/local-storage";
 import { lazyPart } from "@/lib/lazy-part";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { duplicateHost } from "@/hosts/duplicate-host";
-import { usePluginHostSections } from "@/settings/HostPluginSections";
-import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 
@@ -41,13 +41,12 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { ServerIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { planReorder, renumberSiblings } from "../reorder-utils";
-import { canEditHost } from "@/hosts/editor/host-permissions";
+import { canArrangeHost, canEditHost } from "@/hosts/editor/host-permissions";
 import { HostItem } from "./HostItem/HostItem";
 import { sameRowProps } from "./same-row-props";
-import { SelectionBar } from "./SelectionBar";
 
-const TreeHostItem = memo(HostItem, sameRowProps);
-import { FolderItem, folderHostCount } from "./FolderItem/FolderItem";
+import { FolderItem } from "./FolderItem/FolderItem";
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 import {
   isFolder,
   isSmartFolder,
@@ -62,16 +61,26 @@ import {
   rowKind,
   ROOT_PARENT,
   pathToHost,
+  slotKey,
 } from "./visible-rows";
 import { isSmartPath } from "../smart-folders";
 import { openFoldersFromOriginal } from "../retired-layout-storage";
 import { RESOURCE_ROW_EXTRA, rendersResourceRow } from "./row-metrics";
 import { ReorderIndicator } from "../ReorderIndicator";
+import { RowMovesContext, type RowMoves } from "./row-moves-context";
+import { useTreeFocus, type TreeRow } from "./hooks/useTreeFocus";
 import { useSidebarSelection } from "./hooks/useSidebarSelection";
 import { useSidebarDragState } from "./hooks/useSidebarDragState";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 
 import { kit } from "@/components/kit-looks";
+
+const TreeHostItem = memo(HostItem, sameRowProps);
+const TreeFolderItem = memo(FolderItem, sameRowProps);
+
+const SelectionBar = lazyPart(() =>
+  import("./SelectionBar").then((m) => m.SelectionBar),
+);
 
 const FolderMetadataDialog = lazyPart(() =>
   import("../FolderMetadataDialog").then((m) => m.FolderMetadataDialog),
@@ -144,6 +153,8 @@ export function SidebarTree({
   // ones above still come from the host sidebar preferences blob.
   const { showResourceBars, showStatusStripes, rowActions } =
     useAreaPreferences("hostList");
+  /** Read out after a row was moved with the keys or its menu. */
+  const [moved, setMoved] = useState("");
   const revealRef = useRef<string | null>(null);
   const [revealTick, setRevealTick] = useState(0);
   const [openFolders, setOpenFolders] = useState<Set<string>>(() => {
@@ -230,10 +241,6 @@ export function SidebarTree({
     for (const host of collectAllHosts(children)) map.set(host.id, host);
     return map;
   }, [children]);
-
-  function handleSmartFolder(folder: HostFolder, action: "edit" | "delete") {
-    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, action);
-  }
 
   function handleDragHostStart(hostId: string) {
     // When the dragged host is part of an active selection, move the whole set.
@@ -353,8 +360,8 @@ export function SidebarTree({
   async function handleReorderDrop(
     targetKey: string,
     position: "before" | "after",
+    draggedKey = draggedReorderKey,
   ) {
-    const draggedKey = draggedReorderKey;
     setDraggedReorderKey(null);
     setReorderHoverKey(null);
     setReorderHoverEdge(null);
@@ -470,9 +477,10 @@ export function SidebarTree({
   async function moveFolderInto(source: string, target: string) {
     setDraggedReorderKey(null);
     const name = source.split(" / ").at(-1);
-    const destination = `${target} / ${name}`;
+    const destination = target ? `${target} / ${name}` : name!;
     if (
       source === target ||
+      source === destination ||
       target.startsWith(`${source} / `) ||
       collectAllFolderPaths(children).includes(destination)
     )
@@ -486,8 +494,84 @@ export function SidebarTree({
     }
   }
 
+  /** The row one place up or down inside the same folder. */
+  function neighbour(key: string, by: 1 | -1) {
+    const rows = buildReorderRows(collectOrderableRows(children)).filter(
+      (row) => rowKind(row.key) === rowKind(key),
+    );
+    const parent = rows.find((row) => row.key === key)?.parentKey;
+    const beside = rows.filter((row) => row.parentKey === parent);
+    const at = beside.findIndex((row) => row.key === key) + by;
+    return at < 0
+      ? undefined
+      : beside[at] && { key: beside[at].key, at, beside };
+  }
+
+  const moves = {
+    canStep: (key: string, by: 1 | -1) => !!neighbour(key, by),
+    step: (key: string, by: 1 | -1) => {
+      const next = neighbour(key, by);
+      if (!next) return;
+      setMoved(
+        t("hosts.movedToPlace", {
+          place: next.at + 1,
+          total: next.beside.length,
+        }),
+      );
+      void handleReorderDrop(next.key, by < 0 ? "before" : "after", key);
+    },
+    folders: (key: string) => {
+      const own = key.slice(key.indexOf(":") + 1);
+      const isRowFolder = rowKind(key) === "folder";
+      const now = isRowFolder
+        ? own.split(" / ").slice(0, -1).join(" / ")
+        : (hostsById.get(own)?.folder ?? "");
+      return ["", ...collectAllFolderPaths(children)].filter(
+        (path) =>
+          path !== now &&
+          !(isRowFolder && (path === own || path.startsWith(`${own} / `))),
+      );
+    },
+    moveTo: (key: string, folder: string) => {
+      const own = key.slice(key.indexOf(":") + 1);
+      if (rowKind(key) === "folder") {
+        const name = own.split(" / ").at(-1)!;
+        treeFocus.keep(
+          `folder:${folder ? `${folder} / ${name}` : name}`,
+          `folder:${folder}`,
+        );
+        void moveFolderInto(own, folder);
+      } else {
+        treeFocus.keep(`${folder}>${key}`, `folder:${folder}`);
+        void handleMoveHostsToFolder([own], folder);
+      }
+    },
+  };
+  // Rows read this through context; a new object would redraw them all.
+  const movesRef = useRef(moves);
+  useLayoutEffect(() => {
+    movesRef.current = moves;
+  });
+  const [rowMoves] = useState<RowMoves>(() => ({
+    canStep: (...args) => movesRef.current.canStep(...args),
+    step: (...args) => movesRef.current.step(...args),
+    folders: (...args) => movesRef.current.folders(...args),
+    moveTo: (...args) => movesRef.current.moveTo(...args),
+  }));
+
   function handleManageFolder(folder: HostFolder) {
-    setFolderDialog({ mode: "edit", folder });
+    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, "edit");
+    else setFolderDialog({ mode: "edit", folder });
+  }
+
+  function handleShareFolder(folder: HostFolder) {
+    requestShare({ folder: folder.path ?? folder.name });
+    tabs.openSingletonTab("hosts");
+  }
+
+  function dropFolderInto(target: string) {
+    if (draggedReorderKey)
+      void moveFolderInto(draggedReorderKey.slice("folder:".length), target);
   }
 
   function handleOpenAllSessions(folder: HostFolder) {
@@ -541,12 +625,15 @@ export function SidebarTree({
     }
   }
 
-  const handleDeleteFolder = (folder: HostFolder) =>
-    deleteHostFolder(confirm, {
-      path: folder.path ?? folder.name,
-      name: folder.name,
-      hosts: folderHostCount(folder),
-    });
+  function handleDeleteFolder(folder: HostFolder) {
+    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, "delete");
+    else
+      void deleteHostFolder(confirm, {
+        path: folder.path ?? folder.name,
+        name: folder.name,
+        hosts: folderHostCount(folder),
+      });
+  }
 
   useEffect(() => {
     const open = openFoldersFromOriginal(collectAllFolderPaths(children));
@@ -641,17 +728,24 @@ export function SidebarTree({
   const query = speedSearch.open
     ? speedSearch.text.trim().toLowerCase()
     : externalQuery;
-  const allHosts = collectAllHosts(children);
-  const allFolderPaths = collectAllFolderPaths(children);
+  const allHosts = useMemo(() => collectAllHosts(children), [children]);
+  const allFolderPaths = useMemo(
+    () => collectAllFolderPaths(children),
+    [children],
+  );
 
-  // Search finds each host where it lives, not again in the smart folders.
-  const visibleRows = collectVisibleRows(
-    query ? children.filter((child) => !isSmartFolder(child)) : children,
-    query,
-    openFolders,
-    [],
-    0,
-    closedHostParents,
+  const visibleRows = useMemo(
+    () =>
+      collectVisibleRows(
+        // Search finds each host where it lives, not again in a smart folder.
+        query ? children.filter((child) => !isSmartFolder(child)) : children,
+        query,
+        openFolders,
+        [],
+        0,
+        closedHostParents,
+      ),
+    [children, query, openFolders, closedHostParents],
   );
   const parentRef = useRef<HTMLDivElement>(null);
   const matchingRows = visibleRows
@@ -761,7 +855,6 @@ export function SidebarTree({
       actionsOnly,
       showTags,
       HOST_ROW_HEIGHT,
-      CLICK_CHEVRON_EXTRA,
       OPEN_TRAY_EXTRA,
       ALWAYS_ROW_HEIGHT,
       ACTIONS_ONLY_ROW_HEIGHT,
@@ -773,7 +866,8 @@ export function SidebarTree({
     ],
   );
 
-  const rowHandlers = useRef({
+  // Rows call these through a ref, so a new function does not redraw them.
+  const handlers = {
     onOpenTab,
     onEditHost,
     onShareHost,
@@ -784,21 +878,31 @@ export function SidebarTree({
     handleReorderDrop,
     handleMoveHostsToParent,
     toggleHostParent,
-  });
+    toggleFolder,
+    toggleSelectMany,
+    handleManageFolder,
+    handleDeleteFolder,
+    handleOpenAllSessions,
+    handleShareFolder,
+    handleMoveHostsToFolder,
+    dropFolderInto,
+  };
+  const rowHandlers = useRef(handlers);
   useLayoutEffect(() => {
-    rowHandlers.current = {
-      onOpenTab,
-      onEditHost,
-      onShareHost,
-      handleDeleteHost,
-      handleDuplicateHost,
-      toggleSelect,
-      handleDragHostStart,
-      handleReorderDrop,
-      handleMoveHostsToParent,
-      toggleHostParent,
-    };
+    rowHandlers.current = handlers;
   });
+
+  // Which place each row has among the rows beside it: only the rows in view
+  // are drawn, so screen readers can't count them.
+  const places = useMemo(() => {
+    const totals = new Map<string, number>();
+    const at = visibleRows.map((row) => {
+      const next = (totals.get(row.parentPath) ?? 0) + 1;
+      totals.set(row.parentPath, next);
+      return next;
+    });
+    return { at, totals };
+  }, [visibleRows]);
 
   const virtualizer = useVirtualizer({
     count: visibleRows.length,
@@ -816,16 +920,69 @@ export function SidebarTree({
     },
     getItemKey: (index) => {
       const row = visibleRows[index];
-      if (!row) return index;
-      // Group-by views (e.g. by tags) can list the same host under several
-      // group folders, so parentPath is folded in to keep each occurrence's
-      // key unique -- a shared key across rows made the virtualizer collide
-      // their measured positions and render them stacked on top of each other.
-      return isFolder(row.item)
-        ? `folder:${row.item.path ?? row.item.name}`
-        : `${row.parentPath}>host:${row.item.id}`;
+      return row ? slotKey(row) : index;
     },
   });
+
+  const treeRows: TreeRow[] = visibleRows.map((row) => ({
+    key: slotKey(row),
+    depth: row.depth,
+    open: isFolder(row.item)
+      ? !!query || openFolders.has(row.item.path ?? row.item.name)
+      : row.item.childHosts?.length
+        ? !closedHostParents.has(hostExpandKey(row.item))
+        : undefined,
+  }));
+  const treeFocus = useTreeFocus({
+    rows: treeRows,
+    list: parentRef,
+    scrollTo: (index) => virtualizer.scrollToIndex(index, { align: "auto" }),
+    toggle: (index) => {
+      const item = visibleRows[index].item;
+      if (query) return;
+      if (isFolder(item)) toggleFolder(item.path ?? item.name);
+      else toggleHostParent(hostExpandKey(item));
+    },
+    onMove: (from, to, shift) => {
+      if (!selectionMode || !shift) return;
+      const ids = [from, to].flatMap((index) => {
+        const item = visibleRows[index].item;
+        return isFolder(item) ? [] : [item.id];
+      });
+      setSelectedHostIds(new Set([...selectedHostIds, ...ids]));
+    },
+  });
+  const onTreeKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const up = event.key === "ArrowUp";
+    if (
+      arrangeMode &&
+      event.altKey &&
+      (up || event.key === "ArrowDown") &&
+      target.getAttribute("role") === "treeitem"
+    ) {
+      const index = Number(
+        target.closest<HTMLElement>("[data-index]")?.dataset.index,
+      );
+      const row = visibleRows[index];
+      event.preventDefault();
+      if (!row || isSmartPath(row.parentPath)) return;
+      if (!isFolder(row.item) && !canArrangeHost(row.item)) return;
+      rowMoves.step(rowKey(row.item), up ? -1 : 1);
+      treeFocus.keep(slotKey(row));
+      return;
+    }
+    if (
+      selectionMode &&
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "a"
+    ) {
+      event.preventDefault();
+      setSelectedHostIds(new Set(allHosts.map((host) => host.id)));
+      return;
+    }
+    treeFocus.onKeyDown(event);
+  };
 
   // One indicator for the whole tree, placed off the virtualizer's slot
   // geometry rather than by the hovered row. Row-drawn bars disagreed about
@@ -904,7 +1061,7 @@ export function SidebarTree({
           {[28, 20, 24, 20, 28, 20].map((w, i) => (
             <div
               key={i}
-              className={`flex items-center gap-2 px-3 py-2 ${i % 2 === 1 ? "ml-4" : ""}`}
+              className={`flex items-center gap-2 px-3 py-2 ${i % 2 === 1 ? "ms-4" : ""}`}
             >
               <div
                 className={`size-3 rounded-control shrink-0 ${kit.hoverFill}`}
@@ -921,366 +1078,391 @@ export function SidebarTree({
     );
   }
 
+  // The row Tab lands on: the last one used, or the first in view.
+  const drawn = virtualizer.getVirtualItems();
+  const top = virtualizer.scrollOffset ?? 0;
+  const tabStop =
+    drawn.find((item) => item.key === treeFocus.activeKey)?.index ??
+    drawn.find((item) => item.start >= top)?.index ??
+    drawn[0]?.index;
+
   return (
-    <div
-      ref={rootRef}
-      className="relative flex flex-col flex-1 min-h-0"
-      onKeyDown={(event) => {
-        if (selectionMode || arrangeMode) return;
-        speedSearch.onKeyDown(
-          event,
-          matchingRows.length,
-          (index) => {
-            const host = matchingRows[index]?.row.item;
-            if (!host || isFolder(host)) return;
-            const type = resolveHostTabType(host);
-            if (type)
-              onOpenTab(host, type, {
-                forceNewTab: hostClickBehavior === "newTab",
-              });
-          },
-          () => parentRef.current?.focus(),
-        );
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          speedSearch.close();
-      }}
-    >
-      {speedSearch.open && (
-        <div
-          className={`flex items-center gap-2 px-3 py-2 ${kit.frame} ${kit.lineBottom}`}
-        >
-          <input
-            ref={speedSearch.inputRef}
-            type="search"
-            aria-label={t("hosts.speedSearch")}
-            placeholder={t("hosts.speedSearch")}
-            value={speedSearch.text}
-            onChange={(event) => speedSearch.change(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-normal outline-none"
-          />
-          <span role="status" className="text-small text-fg-dim">
-            {matchingRows.length
-              ? Math.min(speedSearch.index + 1, matchingRows.length)
-              : 0}{" "}
-            / {matchingRows.length}
-          </span>
-        </div>
-      )}
+    <RowMovesContext.Provider value={rowMoves}>
       <div
-        ref={parentRef}
-        tabIndex={0}
-        aria-label={t("hosts.speedSearchList")}
-        className={`flex-1 min-h-0 overflow-y-auto ${rootDragOver ? kit.ringFocus : ""}`}
-        // Only the container's own empty space is a root drop target. Without
-        // the target check this fired for every child row the pointer crossed
-        // (dragover bubbles), and dragleave never cleared it because leaving a
-        // child never satisfies currentTarget === target -- so the ring stuck
-        // around for the rest of the session.
-        onDragOver={(e) => {
-          if (arrangeMode && draggedHostIds && e.currentTarget === e.target) {
-            e.preventDefault();
-            setRootDragOver(true);
-          }
+        ref={rootRef}
+        className="relative flex flex-col flex-1 min-h-0"
+        onKeyDown={(event) => {
+          if (selectionMode || arrangeMode) return;
+          speedSearch.onKeyDown(
+            event,
+            matchingRows.length,
+            (index) => {
+              const host = matchingRows[index]?.row.item;
+              if (!host || isFolder(host)) return;
+              const type = resolveHostTabType(host);
+              if (type)
+                onOpenTab(host, type, {
+                  forceNewTab: hostClickBehavior === "newTab",
+                });
+            },
+            () => {
+              const row = activeMatch?.row;
+              // A closed folder hides the match again: use the folder then.
+              const hidden =
+                row && row.parentPath && !openFolders.has(row.parentPath);
+              if (row)
+                treeFocus.focusKey(
+                  hidden ? `folder:${row.parentPath}` : slotKey(row),
+                );
+              else parentRef.current?.focus();
+            },
+          );
         }}
-        onDragLeave={(e) => {
-          if (e.currentTarget === e.target) setRootDragOver(false);
-        }}
-        onDragEnd={() => setRootDragOver(false)}
-        onDrop={(e) => {
-          setRootDragOver(false);
-          if (arrangeMode && draggedHostIds && e.currentTarget === e.target) {
-            e.preventDefault();
-            handleMoveHostsToFolder(draggedHostIds, "");
-          }
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+            speedSearch.close();
         }}
       >
-        {visibleRows.length === 0 ? (
-          <EmptyState
-            className="py-6"
-            icon={ServerIcon}
-            title={
-              query ? t("hosts.noHostsMatchSearch") : t("hosts.noHostsYet")
-            }
-            hint={query ? undefined : t("hosts.noHostsYetHint")}
-            action={
-              query || !hostPolicy.manualCreate ? undefined : (
-                <AddButton
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent("host-manager:add-host"),
-                    )
-                  }
-                  label={t("hosts.addHost")}
-                />
-              )
-            }
-          />
-        ) : (
+        {speedSearch.open && (
           <div
-            className="relative w-full"
-            style={{ height: virtualizer.getTotalSize() }}
+            className={`flex items-center gap-2 px-3 py-2 ${kit.frame} ${kit.lineBottom}`}
           >
-            {reorderIndicatorTop !== null && (
-              <ReorderIndicator top={reorderIndicatorTop} />
-            )}
-            {virtualizer.getVirtualItems().map((vItem) => {
-              const row = visibleRows[vItem.index];
-              if (!row) return null;
-              const { item, depth } = row;
-              const slot = `${row.parentPath}>${isFolder(item) ? "" : item.id}`;
-              // Dragging does nothing in a smart folder: it is a filter.
-              const inSmart = isSmartPath(row.parentPath);
-              return (
-                <div
-                  key={vItem.key}
-                  data-index={vItem.index}
-                  ref={virtualizer.measureElement}
-                  data-speed-search-active={
-                    (speedSearch.open && activeMatch?.index === vItem.index) ||
-                    undefined
-                  }
-                  className={`absolute top-0 left-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? `${kit.hoverFill} ${kit.ringFocus}` : ""}`}
-                  style={{
-                    transform: `translateY(${vItem.start}px)`,
-                  }}
-                >
-                  {isFolder(item) ? (
-                    <FolderItem
-                      folder={item}
-                      depth={depth}
-                      flat
-                      onOpenTab={onOpenTab}
-                      onEditHost={onEditHost}
-                      onShareHost={onShareHost}
-                      onDeleteHost={handleDeleteHost}
-                      onDuplicateHost={handleDuplicateHost}
-                      query={query}
-                      openFolders={openFolders}
-                      onToggleFolder={toggleFolder}
-                      selectionMode={selectionMode}
-                      selectedHostIds={selectedHostIds}
-                      onToggleSelect={toggleSelect}
-                      onToggleSelectFolder={(f) =>
-                        toggleSelectMany(
-                          collectAllHosts(f.children).map((h) => h.id),
-                        )
-                      }
-                      openMenuHostId={openMenuHostId}
-                      onMenuOpenChange={setOpenMenuHostId}
-                      openTrayHostId={openTrayHostId}
-                      onTrayOpenChange={setOpenTrayHostId}
-                      onManageFolder={(f) =>
-                        isSmartFolder(f)
-                          ? handleSmartFolder(f, "edit")
-                          : handleManageFolder(f)
-                      }
-                      onDeleteFolder={(f) =>
-                        isSmartFolder(f)
-                          ? handleSmartFolder(f, "delete")
-                          : handleDeleteFolder(f)
-                      }
-                      onOpenAllSessions={handleOpenAllSessions}
-                      onShareFolder={(folder) => {
-                        requestShare({ folder: folder.path ?? folder.name });
-                        tabs.openSingletonTab("hosts");
-                      }}
-                      onMoveHostsToFolder={handleMoveHostsToFolder}
-                      onMoveFolderInto={
-                        draggedReorderKey?.startsWith("folder:") && arrangeMode
-                          ? (target) =>
-                              void moveFolderInto(
-                                draggedReorderKey.slice("folder:".length),
-                                target,
-                              )
-                          : undefined
-                      }
-                      draggedHostIds={draggedHostIds}
-                      onDragHostStart={handleDragHostStart}
-                      onDragEnd={() => {
-                        setDraggedHostIds(null);
-                        setDraggedReorderKey(null);
-                        setReorderHoverKey(null);
-                        setReorderHoverEdge(null);
-                      }}
-                      stripeIndex={striped ? vItem.index : 0}
-                      density={density}
-                      trayTrigger={trayTrigger}
-                      showTags={showTags}
-                      openOnDoubleClick={openOnDoubleClick}
-                      showFolderPaths={showFolderPaths}
-                      hostClickBehavior={hostClickBehavior}
-                      arrangeMode={arrangeMode}
-                      isDragging={
-                        draggedReorderKey === `folder:${item.path ?? item.name}`
-                      }
-                      onReorderDrop={handleReorderDrop}
-                      onFolderDragStart={(path) =>
-                        setDraggedReorderKey(`folder:${path}`)
-                      }
-                      onFolderDragEnd={() => {
-                        setDraggedReorderKey(null);
-                        setReorderHoverKey(null);
-                        setReorderHoverEdge(null);
-                      }}
-                      isReorderHovered={
-                        reorderHoverKey === `folder:${item.path ?? item.name}`
-                      }
-                      reorderHoverEdge={reorderHoverEdge}
-                      onReorderHoverChange={(edge) => {
-                        const key = `folder:${item.path ?? item.name}`;
-                        setReorderHoverKey(edge ? key : null);
-                        setReorderHoverEdge(edge);
-                      }}
-                    />
-                  ) : (
-                    <TreeHostItem
-                      host={item}
-                      depth={depth}
-                      onOpenTab={(type, options) =>
-                        rowHandlers.current.onOpenTab(item, type, options)
-                      }
-                      onEditHost={() => rowHandlers.current.onEditHost(item)}
-                      onShareHost={
-                        onShareHost
-                          ? () => rowHandlers.current.onShareHost?.(item)
-                          : undefined
-                      }
-                      onDelete={() =>
-                        rowHandlers.current.handleDeleteHost(item)
-                      }
-                      onDuplicate={() =>
-                        rowHandlers.current.handleDuplicateHost(item)
-                      }
-                      query={query}
-                      stripeIndex={striped ? vItem.index : 0}
-                      selectionMode={selectionMode}
-                      selected={selectedHostIds.has(item.id)}
-                      onToggleSelect={() =>
-                        rowHandlers.current.toggleSelect(item.id)
-                      }
-                      isMenuOpen={openMenuHostId === slot}
-                      onMenuOpenChange={(open) =>
-                        setOpenMenuHostId(open ? slot : null)
-                      }
-                      isTrayOpen={openTrayHostId === slot}
-                      onTrayOpenChange={(open) =>
-                        setOpenTrayHostId(open ? slot : null)
-                      }
-                      isHovered={hoveredHostId === slot}
-                      onHoverChange={(hovered) =>
-                        setHoveredHostId((prev) =>
-                          hovered ? slot : prev === slot ? null : prev,
-                        )
-                      }
-                      onDragStart={() => {
-                        // Both paths arm at once: the drop target decides
-                        // whether this becomes a reorder or a move/nest.
-                        setDraggedReorderKey(`host:${item.id}`);
-                        rowHandlers.current.handleDragHostStart(item.id);
-                      }}
-                      onDragEnd={() => {
-                        setDraggedHostIds(null);
-                        setDraggedReorderKey(null);
-                        setReorderHoverKey(null);
-                        setReorderHoverEdge(null);
-                      }}
-                      density={density}
-                      trayTrigger={trayTrigger}
-                      showTags={showTags}
-                      openOnDoubleClick={openOnDoubleClick}
-                      hostClickBehavior={hostClickBehavior}
-                      showResourceBars={showResourceBars}
-                      showStatusStripes={showStatusStripes}
-                      rowFields={rowFields}
-                      rowActions={rowActions}
-                      arrangeMode={arrangeMode && !inSmart}
-                      isDragging={
-                        !inSmart && draggedReorderKey === `host:${item.id}`
-                      }
-                      onReorderDrop={(position) =>
-                        rowHandlers.current.handleReorderDrop(
-                          `host:${item.id}`,
-                          position,
-                        )
-                      }
-                      isReorderHovered={
-                        !inSmart && reorderHoverKey === `host:${item.id}`
-                      }
-                      reorderHoverEdge={reorderHoverEdge}
-                      onReorderHoverChange={(edge) => {
-                        setReorderHoverKey(edge ? `host:${item.id}` : null);
-                        setReorderHoverEdge(edge);
-                      }}
-                      isExpanded={!closedHostParents.has(hostExpandKey(item))}
-                      onToggleExpand={
-                        item.childHosts && item.childHosts.length > 0
-                          ? () =>
-                              rowHandlers.current.toggleHostParent(
-                                hostExpandKey(item),
-                              )
-                          : undefined
-                      }
-                      draggedHostIds={inSmart ? null : draggedHostIds}
-                      onDropChildHosts={(ids) =>
-                        rowHandlers.current.handleMoveHostsToParent(
-                          ids,
-                          item.id,
-                        )
-                      }
-                    />
-                  )}
-                </div>
-              );
-            })}
+            <input
+              ref={speedSearch.inputRef}
+              type="search"
+              aria-label={t("hosts.speedSearch")}
+              placeholder={t("hosts.speedSearch")}
+              value={speedSearch.text}
+              onChange={(event) => speedSearch.change(event.target.value)}
+              className="min-w-0 flex-1 bg-transparent text-normal outline-none"
+            />
+            <span role="status" className="text-small text-fg-dim">
+              {matchingRows.length
+                ? Math.min(speedSearch.index + 1, matchingRows.length)
+                : 0}{" "}
+              / {matchingRows.length}
+            </span>
           </div>
         )}
-      </div>
-
-      {selectionMode && (
-        <SelectionBar
-          selectedHostIds={selectedHostIds}
-          setSelectedHostIds={setSelectedHostIds}
-          allHosts={allHosts}
-          allFolderPaths={allFolderPaths}
-          hostSettingPlugins={hostSettingPlugins}
-          onMoveHostsToFolder={handleMoveHostsToFolder}
-          onOpenTab={onOpenTab}
-          onToggleSelectionMode={onToggleSelectionMode}
-          onDelete={(hosts) => deleteHosts(confirm, hosts)}
-          onBulkEdit={(hostIds) => {
-            requestBulkEdit({ hostIds });
-            tabs.openSingletonTab("hosts");
+        <div
+          ref={parentRef}
+          // One row is in the tab order, not the box around them.
+          tabIndex={visibleRows.length > 0 ? -1 : 0}
+          role={visibleRows.length > 0 ? "tree" : "group"}
+          aria-label={t("hosts.speedSearchList")}
+          aria-multiselectable={
+            selectionMode && visibleRows.length > 0 ? true : undefined
+          }
+          onFocus={treeFocus.onFocus}
+          onKeyDown={onTreeKeyDown}
+          className={`flex-1 min-h-0 overflow-y-auto ${rootDragOver ? kit.ringFocus : ""}`}
+          // Only the container's own empty space is a root drop target. Without
+          // the target check this fired for every child row the pointer crossed
+          // (dragover bubbles), and dragleave never cleared it because leaving a
+          // child never satisfies currentTarget === target -- so the ring stuck
+          // around for the rest of the session.
+          onDragOver={(e) => {
+            if (arrangeMode && draggedHostIds && e.currentTarget === e.target) {
+              e.preventDefault();
+              setRootDragOver(true);
+            }
           }}
-        />
-      )}
+          onDragLeave={(e) => {
+            if (e.currentTarget === e.target) setRootDragOver(false);
+          }}
+          onDragEnd={() => setRootDragOver(false)}
+          onDrop={(e) => {
+            setRootDragOver(false);
+            if (arrangeMode && draggedHostIds && e.currentTarget === e.target) {
+              e.preventDefault();
+              handleMoveHostsToFolder(draggedHostIds, "");
+            }
+          }}
+        >
+          {visibleRows.length === 0 ? (
+            <EmptyState
+              className="py-6"
+              icon={ServerIcon}
+              title={
+                query ? t("hosts.noHostsMatchSearch") : t("hosts.noHostsYet")
+              }
+              hint={query ? undefined : t("hosts.noHostsYetHint")}
+              action={
+                query || !hostPolicy.manualCreate ? undefined : (
+                  <AddButton
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("host-manager:add-host"),
+                      )
+                    }
+                    label={t("hosts.addHost")}
+                  />
+                )
+              }
+            />
+          ) : (
+            <div
+              className="relative w-full"
+              style={{ height: virtualizer.getTotalSize() }}
+            >
+              {reorderIndicatorTop !== null && (
+                <ReorderIndicator top={reorderIndicatorTop} />
+              )}
+              {virtualizer.getVirtualItems().map((vItem) => {
+                const row = visibleRows[vItem.index];
+                if (!row) return null;
+                const { item, depth } = row;
+                const slot = `${row.parentPath}>${isFolder(item) ? "" : item.id}`;
+                // Dragging does nothing in a smart folder: it is a filter.
+                const inSmart = isSmartPath(row.parentPath);
+                const rowTab = vItem.index === tabStop ? 0 : -1;
+                return (
+                  <div
+                    key={vItem.key}
+                    data-index={vItem.index}
+                    ref={virtualizer.measureElement}
+                    data-speed-search-active={
+                      (speedSearch.open &&
+                        activeMatch?.index === vItem.index) ||
+                      undefined
+                    }
+                    className={`absolute top-0 inset-s-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? `${kit.hoverFill} ${kit.ringFocus}` : ""}`}
+                    style={{
+                      transform: `translateY(${vItem.start}px)`,
+                    }}
+                  >
+                    {isFolder(item) ? (
+                      <TreeFolderItem
+                        folder={item}
+                        depth={depth}
+                        searching={!!query}
+                        open={
+                          !!query || openFolders.has(item.path ?? item.name)
+                        }
+                        onToggleFolder={(path) =>
+                          rowHandlers.current.toggleFolder(path)
+                        }
+                        selectionMode={selectionMode}
+                        selectedHostIds={selectedHostIds}
+                        onToggleSelectFolder={(folder) =>
+                          rowHandlers.current.toggleSelectMany(
+                            collectAllHosts(folder.children).map((h) => h.id),
+                          )
+                        }
+                        onManageFolder={(folder) =>
+                          rowHandlers.current.handleManageFolder(folder)
+                        }
+                        onDeleteFolder={(folder) =>
+                          rowHandlers.current.handleDeleteFolder(folder)
+                        }
+                        onOpenAllSessions={(folder) =>
+                          rowHandlers.current.handleOpenAllSessions(folder)
+                        }
+                        onShareFolder={(folder) =>
+                          rowHandlers.current.handleShareFolder(folder)
+                        }
+                        onMoveHostsToFolder={(ids, path) =>
+                          void rowHandlers.current.handleMoveHostsToFolder(
+                            ids,
+                            path,
+                          )
+                        }
+                        onMoveFolderInto={
+                          draggedReorderKey?.startsWith("folder:") &&
+                          arrangeMode
+                            ? (path) => rowHandlers.current.dropFolderInto(path)
+                            : undefined
+                        }
+                        draggedHostIds={draggedHostIds}
+                        stripeIndex={striped ? vItem.index : 0}
+                        showFolderPaths={showFolderPaths}
+                        arrangeMode={arrangeMode}
+                        isDragging={
+                          draggedReorderKey ===
+                          `folder:${item.path ?? item.name}`
+                        }
+                        tabIndex={rowTab}
+                        setSize={places.totals.get(row.parentPath)}
+                        posInSet={places.at[vItem.index]}
+                        onReorderDrop={(key, position) =>
+                          void rowHandlers.current.handleReorderDrop(
+                            key,
+                            position,
+                          )
+                        }
+                        onFolderDragStart={(path) =>
+                          setDraggedReorderKey(`folder:${path}`)
+                        }
+                        onFolderDragEnd={() => {
+                          setDraggedReorderKey(null);
+                          setReorderHoverKey(null);
+                          setReorderHoverEdge(null);
+                        }}
+                        reorderEdge={
+                          reorderHoverKey === `folder:${item.path ?? item.name}`
+                            ? reorderHoverEdge
+                            : null
+                        }
+                        onReorderHoverChange={(edge) => {
+                          const key = `folder:${item.path ?? item.name}`;
+                          setReorderHoverKey(edge ? key : null);
+                          setReorderHoverEdge(edge);
+                        }}
+                      />
+                    ) : (
+                      <TreeHostItem
+                        host={item}
+                        depth={depth}
+                        onOpenTab={(type, options) =>
+                          rowHandlers.current.onOpenTab(item, type, options)
+                        }
+                        onEditHost={() => rowHandlers.current.onEditHost(item)}
+                        onShareHost={
+                          onShareHost
+                            ? () => rowHandlers.current.onShareHost?.(item)
+                            : undefined
+                        }
+                        onDelete={() =>
+                          rowHandlers.current.handleDeleteHost(item)
+                        }
+                        onDuplicate={() =>
+                          rowHandlers.current.handleDuplicateHost(item)
+                        }
+                        query={query}
+                        stripeIndex={striped ? vItem.index : 0}
+                        selectionMode={selectionMode}
+                        selected={selectedHostIds.has(item.id)}
+                        onToggleSelect={() =>
+                          rowHandlers.current.toggleSelect(item.id)
+                        }
+                        tabIndex={rowTab}
+                        setSize={places.totals.get(row.parentPath)}
+                        posInSet={places.at[vItem.index]}
+                        isMenuOpen={openMenuHostId === slot}
+                        onMenuOpenChange={(open) =>
+                          setOpenMenuHostId(open ? slot : null)
+                        }
+                        isTrayOpen={openTrayHostId === slot}
+                        onTrayOpenChange={(open) =>
+                          setOpenTrayHostId(open ? slot : null)
+                        }
+                        isHovered={hoveredHostId === slot}
+                        onHoverChange={(hovered) =>
+                          setHoveredHostId((prev) =>
+                            hovered ? slot : prev === slot ? null : prev,
+                          )
+                        }
+                        onDragStart={() => {
+                          // Both paths arm at once: the drop target decides
+                          // whether this becomes a reorder or a move/nest.
+                          setDraggedReorderKey(`host:${item.id}`);
+                          rowHandlers.current.handleDragHostStart(item.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedHostIds(null);
+                          setDraggedReorderKey(null);
+                          setReorderHoverKey(null);
+                          setReorderHoverEdge(null);
+                        }}
+                        density={density}
+                        trayTrigger={trayTrigger}
+                        showTags={showTags}
+                        openOnDoubleClick={openOnDoubleClick}
+                        hostClickBehavior={hostClickBehavior}
+                        showResourceBars={showResourceBars}
+                        showStatusStripes={showStatusStripes}
+                        rowFields={rowFields}
+                        rowActions={rowActions}
+                        arrangeMode={arrangeMode && !inSmart}
+                        isDragging={
+                          !inSmart && draggedReorderKey === `host:${item.id}`
+                        }
+                        onReorderDrop={(position) =>
+                          rowHandlers.current.handleReorderDrop(
+                            `host:${item.id}`,
+                            position,
+                          )
+                        }
+                        isReorderHovered={
+                          !inSmart && reorderHoverKey === `host:${item.id}`
+                        }
+                        reorderHoverEdge={reorderHoverEdge}
+                        onReorderHoverChange={(edge) => {
+                          setReorderHoverKey(edge ? `host:${item.id}` : null);
+                          setReorderHoverEdge(edge);
+                        }}
+                        isExpanded={!closedHostParents.has(hostExpandKey(item))}
+                        onToggleExpand={
+                          item.childHosts && item.childHosts.length > 0
+                            ? () =>
+                                rowHandlers.current.toggleHostParent(
+                                  hostExpandKey(item),
+                                )
+                            : undefined
+                        }
+                        draggedHostIds={inSmart ? null : draggedHostIds}
+                        onDropChildHosts={(ids) =>
+                          rowHandlers.current.handleMoveHostsToParent(
+                            ids,
+                            item.id,
+                          )
+                        }
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-      {folderDialog !== null && (
-        <FolderMetadataDialog
-          open
-          mode={folderDialog?.mode ?? "create"}
-          initial={
-            folderDialog?.folder
-              ? {
-                  name: folderDialog.folder.name,
-                  color: folderDialog.folder.color,
-                  icon: folderDialog.folder.icon,
-                  credentialId: folderDialog.folder.credentialId,
-                  localOnly: folderDialog.folder.localOnly,
-                }
-              : undefined
-          }
-          existingPaths={allFolderPaths}
-          currentPath={
-            folderDialog?.folder
-              ? (folderDialog.folder.path ?? folderDialog.folder.name)
-              : undefined
-          }
-          onOpenChange={(v) => !v && setFolderDialog(null)}
-          onSubmit={handleSaveFolderMetadata}
-        />
-      )}
-    </div>
+        {selectionMode && (
+          <SelectionBar
+            selectedHostIds={selectedHostIds}
+            setSelectedHostIds={setSelectedHostIds}
+            allHosts={allHosts}
+            allFolderPaths={allFolderPaths}
+            hostSettingPlugins={hostSettingPlugins}
+            onMoveHostsToFolder={handleMoveHostsToFolder}
+            onOpenTab={onOpenTab}
+            onToggleSelectionMode={onToggleSelectionMode}
+            onDelete={(hosts) => deleteHosts(confirm, hosts)}
+            onBulkEdit={(hostIds) => {
+              requestBulkEdit({ hostIds });
+              tabs.openSingletonTab("hosts");
+            }}
+          />
+        )}
+
+        {folderDialog !== null && (
+          <FolderMetadataDialog
+            open
+            mode={folderDialog?.mode ?? "create"}
+            initial={
+              folderDialog?.folder
+                ? {
+                    name: folderDialog.folder.name,
+                    color: folderDialog.folder.color,
+                    icon: folderDialog.folder.icon,
+                    credentialId: folderDialog.folder.credentialId,
+                    localOnly: folderDialog.folder.localOnly,
+                  }
+                : undefined
+            }
+            existingPaths={allFolderPaths}
+            currentPath={
+              folderDialog?.folder
+                ? (folderDialog.folder.path ?? folderDialog.folder.name)
+                : undefined
+            }
+            onOpenChange={(v) => !v && setFolderDialog(null)}
+            onSubmit={handleSaveFolderMetadata}
+          />
+        )}
+        <span role="status" className="sr-only">
+          {moved}
+        </span>
+      </div>
+    </RowMovesContext.Provider>
   );
 }

@@ -122,7 +122,7 @@ const MODIFIERS = new Set<number>([
 ]);
 
 /** The character a keysym types, if it is a printable one. */
-export function keysymToChar(keysym: number): number | null {
+function keysymToChar(keysym: number): number | null {
   if (keysym >= 0x21 && keysym <= 0x7e) return keysym;
   if (keysym >= 0xa0 && keysym <= 0xff) return keysym;
   if (keysym >= 0x01000100 && keysym <= 0x0110ffff) return keysym - 0x01000000;
@@ -159,10 +159,10 @@ export class Modifiers {
 }
 
 // RustDesk mouse event types and buttons: mask = button << 3 | type.
-export const MOUSE_MOVE = 0;
-export const MOUSE_DOWN = 1;
-export const MOUSE_UP = 2;
-export const MOUSE_WHEEL = 3;
+const MOUSE_MOVE = 0;
+const MOUSE_DOWN = 1;
+const MOUSE_UP = 2;
+const MOUSE_WHEEL = 3;
 
 const BUTTONS: Array<[number, number]> = [
   [1, 0x01], // left

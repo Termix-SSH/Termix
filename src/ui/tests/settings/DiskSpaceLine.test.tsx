@@ -6,7 +6,6 @@ vi.mock("@/api/disk-space-api", () => ({ getDiskSpace }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/i18n/parts/disk-space", () => ({}));
 
 import { DiskSpaceLine } from "@/settings/server/DiskSpaceLine";
 

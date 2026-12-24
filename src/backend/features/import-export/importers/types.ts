@@ -107,10 +107,7 @@ export function splitUserHost(host: string): { user: string; host: string } {
 }
 
 /** The text of a picked key file that a path in the import points at. */
-export function findKeyFile(
-  files: ImportFile[],
-  path: string,
-): string | undefined {
+function findKeyFile(files: ImportFile[], path: string): string | undefined {
   const parts = (value: string) => value.split(/[\\/]/).filter(Boolean);
   const wanted = parts(path);
   const name = wanted[wanted.length - 1];

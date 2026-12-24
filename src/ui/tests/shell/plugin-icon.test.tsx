@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { Bell } from "lucide-react";
 import { PlugIcon } from "@/components/icons";
-import { PluginIcon, pluginIcon } from "@/shell/plugin-icon";
+import { PluginIcon } from "@/shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 
 describe("pluginIcon", () => {
   it("keeps a real icon component", () => {

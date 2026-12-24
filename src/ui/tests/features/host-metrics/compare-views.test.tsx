@@ -15,17 +15,13 @@ vi.mock("@/app-api", () => ({
 const saveFile = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/save-file", () => ({ saveFile }));
 
-import {
-  assignSlots,
-  CompareView,
-} from "@/features/host-metrics/compare/CompareView";
+import { CompareView } from "@/features/host-metrics/compare/CompareView";
+import { assignSlots } from "@/features/host-metrics/compare/assign-slots";
 import { ExportView } from "@/features/host-metrics/compare/ExportView";
 import type { HostMetricsApi } from "@/features/host-metrics/host-metrics-api";
-import {
-  buildLinePath,
-  placeEndLabels,
-  spreadLabels,
-} from "@/components/charts/LineChart";
+import { buildLinePath } from "@/components/charts/line-geometry";
+import { placeEndLabels } from "@/components/charts/line-geometry";
+import { spreadLabels } from "@/components/charts/line-geometry";
 
 afterEach(cleanup);
 

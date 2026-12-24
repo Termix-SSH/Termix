@@ -1,8 +1,11 @@
 import { tabJumpHotkeyKeys } from "@/lib/tab-jump-hotkey";
+import { LEAVE_KEYS } from "@/shell/leave-key";
 
 /** Shortcuts the shell handles itself; they cannot be changed. */
 export function fixedShortcuts(): Array<{ keys: string[]; labelKey: string }> {
   return [
+    { keys: LEAVE_KEYS, labelKey: "leave" },
+    { keys: ["Ctrl", "Shift", "F7"], labelKey: "messages" },
     { keys: ["Ctrl", "Shift", "\\"], labelKey: "splitRight" },
     { keys: ["Ctrl", "Shift", "-"], labelKey: "splitDown" },
     { keys: ["Ctrl", "Shift", "Enter"], labelKey: "zoomPane" },

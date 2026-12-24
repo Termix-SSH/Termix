@@ -2,15 +2,16 @@ import * as React from "react";
 import { ChevronRightIcon } from "@/components/icons";
 import { Badge } from "@/components/badge";
 import { IconButton } from "@/components/button";
+import { CheckboxMark } from "@/components/checkbox";
 import { cn } from "@/lib/utils";
 import {
-  insideRow,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
 } from "@/components/row-actions";
+import { insideRow } from "@/components/inside-row";
 import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
-import { useFlushCard } from "@/components/card";
+import { useFlushCard } from "@/components/card-context";
 
 /**
  * The one list for one-column rows. Every row is one row high; extra facts
@@ -98,6 +99,7 @@ export function ListRow({
   navigation = false,
   boxed = false,
   selected = false,
+  checked,
   active = false,
   dimmed = false,
   onSelect,
@@ -133,6 +135,8 @@ export function ListRow({
   /** A separate outlined row for lists inside settings. */
   boxed?: boolean;
   selected?: boolean;
+  /** Shows a checkbox first and makes the whole row that checkbox. */
+  checked?: boolean | "indeterminate";
   /** Shows the hover color, like while its menu is open. */
   active?: boolean;
   /** Title in dim text, like a session left running in the background. */
@@ -157,14 +161,35 @@ export function ListRow({
   const right = end ?? trailing;
   const clickable = !!(select || onOpen);
   // A button may not hold other controls; a row with its own is a group.
-  const plain = clickable && !actions && !menu?.length && !right && !children;
+  const checkable = checked !== undefined;
+  const plain =
+    clickable &&
+    !actions &&
+    !menu?.length &&
+    !right &&
+    !children &&
+    !leading &&
+    !badges &&
+    typeof title === "string";
   return (
     <RowContextMenu actions={menu}>
       <div
         {...rest}
-        role={rest.role ?? (plain ? "button" : "group")}
-        aria-labelledby={plain || rest["aria-label"] ? undefined : titleId}
-        aria-current={selected || undefined}
+        role={
+          rest.role ?? (checkable ? "checkbox" : plain ? "button" : "group")
+        }
+        aria-checked={
+          checkable
+            ? checked === "indeterminate"
+              ? "mixed"
+              : checked
+            : undefined
+        }
+        aria-disabled={checkable && !clickable ? true : undefined}
+        aria-labelledby={
+          (plain && !checkable) || rest["aria-label"] ? undefined : titleId
+        }
+        aria-current={(selected && !checkable) || undefined}
         tabIndex={rest.tabIndex ?? (clickable ? 0 : undefined)}
         data-slot="list-row"
         data-selected={selected || undefined}
@@ -201,6 +226,7 @@ export function ListRow({
         )}
       >
         {leading}
+        {checkable && <CheckboxMark checked={checked} />}
         {(dot || color) && (
           <span
             aria-hidden
@@ -293,18 +319,20 @@ export function ListBadge({
 export function ListGroup({
   title,
   icon,
+  leading,
   count,
   open = true,
   onToggle,
   actions,
   dropActive,
   onDropItem,
-  emptyText,
   className,
   children,
 }: {
   title: React.ReactNode;
   icon?: React.ReactNode;
+  /** A control before the name, like a checkbox for the whole group. */
+  leading?: React.ReactNode;
   count?: number;
   open?: boolean;
   /** Without it the group can't be closed. */
@@ -313,7 +341,6 @@ export function ListGroup({
   /** True while something is dragged that could drop in here. */
   dropActive?: boolean;
   onDropItem?: () => void;
-  emptyText?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -328,18 +355,8 @@ export function ListGroup({
       )}
     >
       <div
-        role={onToggle ? "button" : undefined}
-        tabIndex={onToggle ? 0 : undefined}
-        aria-expanded={onToggle ? open : undefined}
         onClick={(event) => {
           if (!fromControl(event)) onToggle?.();
-        }}
-        onKeyDown={(event) => {
-          if (!onToggle || event.target !== event.currentTarget) return;
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onToggle();
-          }
         }}
         onDragOver={(event) => {
           if (!dropActive) return;
@@ -357,44 +374,54 @@ export function ListGroup({
         }}
         className={cn(
           "flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal font-strong text-fg outline-none pointer-coarse:h-touch",
-          open && children && !(empty && !emptyText) && "line-b",
-          onToggle && "cursor-pointer hover:bg-hover focus-visible:bg-hover",
+          open && children && !empty && "line-b",
+          onToggle && "cursor-pointer hover:bg-hover",
           dragOver && dropActive && "bg-selected text-selected-fg",
         )}
       >
-        {onToggle && (
-          <ChevronRightIcon
-            className={cn(
-              "size-icon shrink-0 text-fg-dim",
-              open && "rotate-90",
-            )}
-          />
-        )}
-        {icon && (
-          <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
-            {icon}
-          </span>
-        )}
-        <span className="min-w-0 flex-1 truncate">{title}</span>
-        {count !== undefined && (
-          <span className="shrink-0 font-normal tabular-nums text-fg-dim">
-            {count}
-          </span>
-        )}
+        {leading}
+        {/* The buttons beside it can't sit inside a button, so the name is
+            the button. A click anywhere on the bar still opens it. */}
+        <span
+          role={onToggle ? "button" : undefined}
+          tabIndex={onToggle ? 0 : undefined}
+          aria-expanded={onToggle ? open : undefined}
+          onKeyDown={(event) => {
+            if (!onToggle || event.target !== event.currentTarget) return;
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onToggle();
+            }
+          }}
+          className="flex h-full min-w-0 flex-1 items-center gap-2"
+        >
+          {onToggle && (
+            <ChevronRightIcon
+              className={cn(
+                "size-icon shrink-0 text-fg-dim",
+                open && "rotate-90",
+              )}
+            />
+          )}
+          {icon && (
+            <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
+              {icon}
+            </span>
+          )}
+          <span className="min-w-0 flex-1 truncate">{title}</span>
+          {count !== undefined && (
+            <span className="shrink-0 font-normal tabular-nums text-fg-dim">
+              {count}
+            </span>
+          )}
+        </span>
         {actions && (
           <span className="flex shrink-0 items-center font-normal">
             {actions}
           </span>
         )}
       </div>
-      {open &&
-        (empty && emptyText ? (
-          <div className="flex h-row items-center px-6 text-small text-fg-dim">
-            {emptyText}
-          </div>
-        ) : (
-          children
-        ))}
+      {open && children}
     </div>
   );
 }
@@ -428,7 +455,7 @@ export function RowButton({
         onClick();
       }}
       className={cn(
-        "flex h-row min-w-0 cursor-pointer items-center gap-2 px-3 text-left text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:h-touch",
+        "flex h-row min-w-0 cursor-pointer items-center gap-2 px-3 text-start text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:h-touch",
         className,
       )}
     >

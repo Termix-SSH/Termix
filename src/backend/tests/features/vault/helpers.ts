@@ -96,7 +96,6 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any; text: string }>;
   /** A GET on the step-ca feature's public callback. */
   stepCaCallback: (query: string) => Promise<{ status: number; text: string }>;

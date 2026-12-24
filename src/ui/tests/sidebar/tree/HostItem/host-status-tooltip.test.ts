@@ -4,7 +4,7 @@ import { type Host } from "@/types/ui-types";
 import {
   buildStatusTooltip,
   statusCheckEnabled,
-} from "@/sidebar/tree/HostItem/HostItem";
+} from "@/sidebar/tree/HostItem/host-row-format";
 
 // Minimal host factory, only the fields buildStatusTooltip reads.
 function makeHost(overrides: Partial<Host> = {}): Host {

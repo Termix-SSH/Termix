@@ -1,4 +1,3 @@
-import "@/i18n/parts/credentials";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
@@ -24,15 +23,13 @@ const REASONS: Record<string, string> = {
 export function DeployKeyRow({
   credentialId,
   hosts,
-  initialHostId,
 }: {
   credentialId: string;
   hosts: Host[];
-  initialHostId?: string;
 }) {
   const { t } = useTranslation();
   const sshHosts = hosts.filter((host) => host.enableSsh !== false);
-  const [hostId, setHostId] = useState(initialHostId ?? sshHosts[0]?.id ?? "");
+  const [hostId, setHostId] = useState(sshHosts[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<
     { ok: true; added: boolean } | { ok: false; reason: string } | null

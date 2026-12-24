@@ -5,7 +5,7 @@ import type {
   PruneKind,
 } from "@/types/docker-disk";
 
-export type DiskFamily = "images" | "containers" | "volumes" | "buildCache";
+type DiskFamily = "images" | "containers" | "volumes" | "buildCache";
 
 /** One thing a prune can remove, and what it would free. */
 export interface DiskRow {
@@ -20,7 +20,7 @@ export interface DiskRow {
 const sum = <T>(items: T[], size: (item: T) => number) =>
   items.reduce((total, item) => total + size(item), 0);
 
-export const unusedImages = (usage: DiskUsage): DiskImage[] =>
+const unusedImages = (usage: DiskUsage): DiskImage[] =>
   usage.images.filter((image) => image.containers === 0 && !image.kept);
 
 export const unusedVolumes = (usage: DiskUsage, named: boolean): DiskVolume[] =>

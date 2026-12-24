@@ -16,10 +16,8 @@ vi.mock("@/features/wake-on-lan/WakeButton", () => ({
 }));
 
 import { ConnectionScreen } from "../../../components/connection/ConnectionScreen";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "../../../ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "../../../ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { SurfaceScope } from "../../../components/surface/surface-scope";
 import { useEffect } from "react";
 import type { LogEntry } from "@/types/connection-log";
@@ -45,6 +43,9 @@ function withLog(lines: Line[], node: React.ReactNode) {
   );
 }
 
+const card = () =>
+  document.querySelector<HTMLElement>("[data-slot=connection-screen]");
+
 describe("ConnectionScreen", () => {
   // Loading and host-not-found screens render before the provider is mounted,
   // which used to throw and take down the whole RDP/VNC/Telnet tab.
@@ -52,13 +53,13 @@ describe("ConnectionScreen", () => {
     expect(() =>
       render(<ConnectionScreen status="connecting" message="common.loading" />),
     ).not.toThrow();
-    const status = screen.getByRole("status");
+    const status = card()!;
     expect(status.getAttribute("data-status")).toBe("connecting");
   });
 
   it("waits a moment before showing the card, so quick connects never flash", async () => {
     render(<ConnectionScreen status="connecting" host="web-1" />);
-    const status = screen.getByRole("status");
+    const status = card()!;
     expect(screen.queryByText("web-1")).toBeNull();
     await waitFor(() => expect(screen.getByText("web-1")).toBeTruthy());
     expect(status.querySelector("[data-slot=spinner]")).toBeTruthy();
@@ -143,7 +144,11 @@ describe("ConnectionScreen", () => {
         onManualRetry={retry}
       />,
     );
-    expect(screen.getByText("connection.failedRetrying")).toBeTruthy();
+    expect(
+      screen.getByText("connection.failedRetrying", {
+        ignore: "[role=status]",
+      }),
+    ).toBeTruthy();
     expect(screen.getByText("connection.retryingIn")).toBeTruthy();
     fireEvent.click(screen.getByText("connection.retryNow"));
     expect(retry).toHaveBeenCalled();
@@ -160,9 +165,7 @@ describe("ConnectionScreen", () => {
     );
     expect(screen.getByText("connection.lost")).toBeTruthy();
     expect(screen.getByText("connection.reconnect")).toBeTruthy();
-    expect(screen.getByRole("status").getAttribute("data-status")).toBe(
-      "disconnected",
-    );
+    expect(card()!.getAttribute("data-status")).toBe("disconnected");
   });
 
   it("uses the same headline when retries run out", () => {
@@ -182,10 +185,10 @@ describe("ConnectionScreen", () => {
         onManualRetry={() => {}}
       />,
     );
-    expect(screen.getByRole("status").getAttribute("data-status")).toBe(
-      "unavailable",
-    );
-    expect(screen.getByText("docker.notEnabled")).toBeTruthy();
+    expect(card()!.getAttribute("data-status")).toBe("unavailable");
+    expect(
+      screen.getByText("docker.notEnabled", { ignore: "[role=status]" }),
+    ).toBeTruthy();
     expect(screen.getByText("docker.notEnabledHint")).toBeTruthy();
     expect(screen.getByText("open editor")).toBeTruthy();
     expect(screen.getByText("connection.retry")).toBeTruthy();
@@ -194,7 +197,7 @@ describe("ConnectionScreen", () => {
 
   it("covers only the card over a live view", () => {
     render(<ConnectionScreen overlay status="error" host="web-1" />);
-    const layer = screen.getByRole("status");
+    const layer = card()!;
     expect(layer.className).toContain("pointer-events-none");
     expect(layer.style.backgroundColor).toBe("");
     expect(layer.getAttribute("data-check-bg")).toBe("skip");

@@ -34,7 +34,7 @@ describe("tab bar plugin buttons", () => {
       </TabBarActions>,
     );
     const box = container.querySelector("[data-tabbar-actions]")!;
-    expect(box.className).not.toMatch(/(^| )border-r( |$)/);
+    expect(box.className).not.toMatch(/(^| )border-e( |$)/);
     expect(box.firstElementChild!.hasAttribute("data-bar-shown")).toBe(false);
   });
 });

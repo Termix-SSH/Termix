@@ -7,9 +7,6 @@ import type {
   ScanRun,
 } from "../../types/host-scan";
 
-// FIND ON NETWORK
-// ============================================================================
-
 export async function getScanInfo(): Promise<ScanInfo> {
   return (await sshHostApi.get("/scan")).data;
 }

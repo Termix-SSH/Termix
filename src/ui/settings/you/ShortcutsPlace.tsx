@@ -1,4 +1,3 @@
-import "@/i18n/parts/own-settings";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -9,7 +8,7 @@ import { KeyHint } from "@/components/kbd";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { KeyIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import {
   getUserPreferences,

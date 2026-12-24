@@ -241,7 +241,7 @@ export function onConnectToHost(c: TerminalConnection, data: unknown) {
   });
 }
 
-export async function startAuthInteraction(
+async function startAuthInteraction(
   c: TerminalConnection,
   interaction: string,
   hostId: number,
@@ -363,7 +363,7 @@ export async function handleSignInMessage(
   return true;
 }
 
-export async function fillSavedPassword(
+async function fillSavedPassword(
   c: TerminalConnection,
   kind: "sudo" | "login",
 ): Promise<boolean> {

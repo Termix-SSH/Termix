@@ -90,7 +90,7 @@ function hostTags(host: PluginHostRecord): string[] {
     .filter(Boolean);
 }
 
-export function parseWritten(value: string | null | undefined): Written {
+function parseWritten(value: string | null | undefined): Written {
   try {
     const parsed = JSON.parse(value ?? "") as Written | null;
     if (parsed && Array.isArray(parsed.tags)) return parsed;

@@ -10,7 +10,7 @@ export type DataTone = "default" | "good" | "warn" | "bad" | "muted";
 export type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
 
 /** outline: a border (the default). filled: solid color. icon: the icon alone. */
-export type DataBadgeVariant = "outline" | "filled" | "icon";
+type DataBadgeVariant = "outline" | "filled" | "icon";
 
 const VARIANTS = new Set<DataBadgeVariant>(["outline", "filled", "icon"]);
 
@@ -32,7 +32,7 @@ export interface DataStat {
 }
 
 /** A small mark in a host icon's corner. */
-export interface DataIconCorner {
+interface DataIconCorner {
   icon?: string;
   tone?: DataTone;
   color?: string;

@@ -7,7 +7,7 @@ export interface XmlNode {
 
 const TOKEN = /<(\/?)([A-Za-z0-9_:.-]+)([^<>]*?)(\/?)>|([^<]+)/g;
 
-export function unescapeXml(value: string): string {
+function unescapeXml(value: string): string {
   return value
     .replace(/&#x([0-9a-fA-F]{1,6});/g, (_m, hex) => character(hex, 16))
     .replace(/&#(\d{1,7});/g, (_m, dec) => character(dec, 10))

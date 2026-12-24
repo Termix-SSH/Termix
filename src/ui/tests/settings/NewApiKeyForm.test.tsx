@@ -24,7 +24,7 @@ vi.mock("@/i18n/i18n", async (importOriginal) => ({
   changeAppLanguage: vi.fn(),
   normalizeLanguageCode: (code: string) => code,
 }));
-vi.mock("@/components/theme-provider", async (importOriginal) => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark", setTheme: vi.fn() }),
 }));

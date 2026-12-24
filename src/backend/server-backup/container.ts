@@ -12,8 +12,8 @@ import { damaged } from "./problem.js";
 
 const HEAD_MARK = 0x45;
 const END_MARK = 0x5a;
-export const MAX_HEAD_BYTES = 256 * 1024;
-export const MAX_FRAME_BYTES = 1024 * 1024;
+const MAX_HEAD_BYTES = 256 * 1024;
+const MAX_FRAME_BYTES = 1024 * 1024;
 
 export interface EntryHead {
   type: string;

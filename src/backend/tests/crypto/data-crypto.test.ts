@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import crypto from "crypto";
 
 const keys = vi.hoisted(() => ({ dek: Buffer.alloc(32, 4) }));
 
@@ -149,14 +148,5 @@ describe("migrating old plaintext rows", () => {
       },
     };
     expect((await run("u1", keys.dek, broken)).migrated).toBe(false);
-    expect(
-      (
-        await DataCrypto.migrateUserSensitiveFields(
-          "u1",
-          crypto.randomBytes(32),
-          {} as never,
-        )
-      ).migrated,
-    ).toBe(false);
   });
 });

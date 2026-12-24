@@ -20,8 +20,11 @@ const m = vi.hoisted(() => ({
 vi.mock("sonner", () => ({ toast: m.toast }));
 vi.mock("@/app-api", () => ({ useTranslation: () => ({ t: m.t }) }));
 vi.mock("@/components/surface/surface-scope", () => ({
-  useConfirm: () => m.confirm,
   InlineView: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => m.confirm,
 }));
 vi.mock("@/features/file-manager/api/resumable-upload", () => ({
   listUnfinishedUploads: m.list,

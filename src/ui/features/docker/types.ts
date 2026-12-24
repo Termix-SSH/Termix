@@ -49,7 +49,7 @@ export interface DockerValidation {
 }
 
 /** What this runtime can do, so the views hide the rest. */
-export interface DockerFeatures {
+interface DockerFeatures {
   create: boolean;
   diskUse: boolean;
   buildCache: boolean;
@@ -72,7 +72,51 @@ export interface SavedLogin {
 
 /** What the views read from a container's inspect output. */
 export interface ContainerDetails {
-  HostConfig?: { RestartPolicy?: { Name?: string } };
+  Id?: string;
+  Name?: string;
+  Created?: string;
+  RestartCount?: number;
+  State?: {
+    Running?: boolean;
+    ExitCode?: number;
+    Error?: string;
+    StartedAt?: string;
+    FinishedAt?: string;
+  };
+  Config?: {
+    Image?: string;
+    User?: string;
+    WorkingDir?: string;
+    Env?: string[] | null;
+    Cmd?: string[] | null;
+    Entrypoint?: string[] | null;
+    Healthcheck?: unknown;
+    Labels?: Record<string, string> | null;
+  };
+  HostConfig?: {
+    RestartPolicy?: { Name?: string };
+    NetworkMode?: string;
+    Memory?: number;
+    NanoCpus?: number;
+    Privileged?: boolean;
+    PortBindings?: Record<
+      string,
+      { HostIp?: string; HostPort?: string }[] | null
+    > | null;
+  };
+  Mounts?: {
+    Type?: string;
+    Name?: string;
+    Source?: string;
+    Destination?: string;
+    RW?: boolean;
+  }[];
+  NetworkSettings?: {
+    Networks?: Record<
+      string,
+      { IPAddress?: string; GlobalIPv6Address?: string } | null
+    > | null;
+  };
 }
 
 /** What the Docker views read from a host. */
@@ -230,7 +274,7 @@ export type StackAction =
   | "down"
   | "destroy";
 
-export type UpdateStatus = "update" | "current" | "unknown" | "pinned";
+type UpdateStatus = "update" | "current" | "unknown" | "pinned";
 
 export interface ImageUpdate {
   status: UpdateStatus;

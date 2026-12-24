@@ -55,6 +55,78 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("the grid for keyboards and screen readers", () => {
+  const files = ["a.txt", "b.txt", "c.txt"].map((name) => ({
+    ...file,
+    name,
+    path: `/${name}`,
+  }));
+
+  it.each(["list", "grid"] as const)(
+    "points at the current file and gives it the menu key (%s)",
+    (viewMode) => {
+      const onContextMenu = vi.fn();
+      render(
+        <FileManagerGrid
+          {...props}
+          files={files}
+          viewMode={viewMode}
+          selectedFiles={[files[1]]}
+          onContextMenu={onContextMenu}
+        />,
+      );
+      const grid = screen.getByRole("grid", { name: "nav.files" });
+      const active = document.getElementById(
+        grid.getAttribute("aria-activedescendant")!,
+      )!;
+      expect(active).toHaveAttribute("data-file-path", "/b.txt");
+      expect(active).toHaveAttribute("aria-selected", "true");
+      fireEvent.contextMenu(grid, { button: 0 });
+      expect(onContextMenu).toHaveBeenLastCalledWith(
+        expect.objectContaining({ clientX: expect.any(Number) }),
+        files[1],
+      );
+      fireEvent.contextMenu(grid, { button: 2 });
+      expect(onContextMenu.mock.lastCall).toHaveLength(1);
+    },
+  );
+
+  it("jumps to the ends and goes up without a mouse", () => {
+    const onSelectionChange = vi.fn();
+    const onNavigateUp = vi.fn();
+    render(
+      <FileManagerGrid
+        {...props}
+        files={files}
+        selectedFiles={[files[1]]}
+        parentPath="/up"
+        onNavigateUp={onNavigateUp}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    // jsdom lays nothing out, so say the grid is on screen.
+    screen.getByRole("grid").checkVisibility = () => true;
+    fireEvent.keyDown(document, { key: "End" });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([files[2]]);
+    fireEvent.keyDown(document, { key: "Home" });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([files[0]]);
+    fireEvent.keyDown(document, { key: "Backspace" });
+    fireEvent.keyDown(document, { key: "ArrowUp", altKey: true });
+    fireEvent.click(
+      screen.getByRole("button", { name: "fileManager.goToParentFolder" }),
+    );
+    expect(onNavigateUp).toHaveBeenCalledTimes(3);
+  });
+
+  it("sizes a column with the arrow keys", () => {
+    render(<FileManagerGrid {...props} />);
+    const handle = screen.getAllByRole("separator")[0];
+    const before = Number(handle.getAttribute("aria-valuenow"));
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(Number(handle.getAttribute("aria-valuenow"))).toBe(before + 16);
+  });
+});
+
 describe("remote file rename", () => {
   it("names the search in the empty state only while filtering", () => {
     const { rerender } = render(

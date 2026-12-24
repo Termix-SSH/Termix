@@ -12,19 +12,7 @@ import {
   UnfoldIcon,
   XIcon,
 } from "@/components/icons";
-
-const SEP = " / ";
-
-export function splitPath(path: string): string[] {
-  return path
-    .split(/\s*\/\s*/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-}
-
-export function normalizePath(path: string): string {
-  return splitPath(path).join(SEP);
-}
+import { normalizePath, splitPath } from "@/hosts/folder-path";
 
 export function FolderPathPicker({
   value,
@@ -105,11 +93,11 @@ export function FolderPathPicker({
                 </span>
               </span>
             ) : (
-              <span className="flex-1 text-left text-fg-dim">
+              <span className="flex-1 text-start text-fg-dim">
                 {t("hosts.folderPickerPlaceholder")}
               </span>
             )}
-            {value && <span className="size-3 shrink-0" />}
+            {value && <span className="size-6 shrink-0" />}
             <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
           </button>
         </PopoverTrigger>
@@ -120,7 +108,7 @@ export function FolderPathPicker({
             aria-label={t("common.clear")}
             title={t("common.clear")}
             onClick={() => onChange("")}
-            className="absolute right-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
+            className="absolute inset-e-6 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-control text-fg-dim hover:text-fg"
           >
             <XIcon className="size-3" />
           </button>

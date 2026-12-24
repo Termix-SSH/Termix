@@ -1,6 +1,5 @@
 import { serverMessage } from "@/lib/error-message";
-import { useCardSettings } from "../card-settings";
-import "@/i18n/parts/host-stats-notes";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
@@ -8,7 +7,7 @@ import { SearchBox } from "@/components/search-box";
 import { ButtonGroup } from "@/components/button";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import type { RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { copyToClipboard } from "@/lib/clipboard";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import {

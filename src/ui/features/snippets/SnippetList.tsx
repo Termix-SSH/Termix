@@ -6,15 +6,7 @@ import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { FolderIcon } from "./folder-icons";
 import type { Snippet, SnippetFolder } from "./types";
 import { snippetsIn } from "./use-snippet-library";
-
-export function matchesSnippet(snippet: Snippet, query: string): boolean {
-  return (
-    snippet.name.toLowerCase().includes(query) ||
-    (snippet.description ?? "").toLowerCase().includes(query) ||
-    snippet.content.toLowerCase().includes(query) ||
-    (snippet.folder ?? "").toLowerCase().includes(query)
-  );
-}
+import { matchesSnippet } from "@/features/snippets/matches-snippet";
 
 /**
  * Snippets and their folders on the shared list rows, the same on the
@@ -76,7 +68,7 @@ export function SnippetList({
     return (
       <ListRow
         key={snippet.id}
-        className={nested ? "pl-6" : undefined}
+        className={nested ? "ps-6" : undefined}
         icon={snippet.isNote ? <NoteIcon /> : <CodeSquareIcon />}
         title={snippet.name}
         detail={

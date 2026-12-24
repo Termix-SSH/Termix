@@ -52,8 +52,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTabs: () => ({ openSingletonTab: h.openTab }),
   usePluginId: () => "ssh-terminal",
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));

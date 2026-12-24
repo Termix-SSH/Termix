@@ -17,8 +17,6 @@ import type { FeatureContext } from "../types.js";
 const KEY = "vapidKeys";
 const CURVE = "prime256v1";
 const RECORD_SIZE = 4096;
-/** Push services refuse bodies over 4096 bytes; header and tag take the rest. */
-export const MAX_PAYLOAD = 3000;
 /** A contact address for the push service, which Apple insists on. */
 const SUBJECT = "https://github.com/Termix-SSH/Termix";
 

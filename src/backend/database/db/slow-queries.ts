@@ -9,7 +9,7 @@ import { provideDiagnosticsSection } from "../../diagnostics/sections.js";
 import { metricsOn, observeQuery } from "../../metrics/registry.js";
 import type { DatabaseDialect } from "./dialect.js";
 
-export const SLOW_QUERY_ENV = "DATABASE_SLOW_QUERY_MS";
+const SLOW_QUERY_ENV = "DATABASE_SLOW_QUERY_MS";
 const DEFAULT_MS = 500;
 const KEPT = 20;
 const MAX_SHAPE = 1000;

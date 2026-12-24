@@ -13,7 +13,7 @@
 
 export const CREDENTIAL_SIDEBAR_PREFS_VERSION = 1;
 
-export type CredentialSortKey =
+type CredentialSortKey =
   | "default"
   | "name-asc"
   | "name-desc"
@@ -21,19 +21,18 @@ export type CredentialSortKey =
   | "username-desc"
   | "manual";
 
-export type CredentialDensity = "comfortable" | "compact";
+type CredentialDensity = "comfortable" | "compact";
 
-export type CredentialTrayTrigger =
-  "always" | "hover" | "click" | "actionsOnly";
+type CredentialTrayTrigger = "always" | "hover" | "click" | "actionsOnly";
 
-export interface CredentialSidebarFilterState {
+interface CredentialSidebarFilterState {
   /** Credential type ids; plugins can add their own. */
   type: string[];
   tags: string[];
 }
 
 /** Which parts of a credential row are shown. */
-export interface CredentialRowFields {
+interface CredentialRowFields {
   showUsername: boolean;
   /** The "3h" count of hosts using it. */
   showUsageCount: boolean;
@@ -42,7 +41,7 @@ export interface CredentialRowFields {
   showSharedBadge: boolean;
 }
 
-export const CREDENTIAL_ROW_FIELD_KEYS: (keyof CredentialRowFields)[] = [
+const CREDENTIAL_ROW_FIELD_KEYS: (keyof CredentialRowFields)[] = [
   "showUsername",
   "showUsageCount",
   "showTypeBadge",
@@ -50,7 +49,7 @@ export const CREDENTIAL_ROW_FIELD_KEYS: (keyof CredentialRowFields)[] = [
   "showSharedBadge",
 ];
 
-export function defaultCredentialRowFields(): CredentialRowFields {
+function defaultCredentialRowFields(): CredentialRowFields {
   return {
     showUsername: true,
     showUsageCount: true,
@@ -60,7 +59,7 @@ export function defaultCredentialRowFields(): CredentialRowFields {
   };
 }
 
-export interface CredentialSidebarDisplayPreferences extends CredentialRowFields {
+interface CredentialSidebarDisplayPreferences extends CredentialRowFields {
   density: CredentialDensity;
   showTags: boolean;
   trayTrigger: CredentialTrayTrigger;

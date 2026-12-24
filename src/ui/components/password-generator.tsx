@@ -1,4 +1,3 @@
-import "@/i18n/parts/credential-checks";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -75,7 +74,7 @@ export function PasswordGenerator({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="text-fg-dim hover:text-fg"
+          className="flex size-6 items-center justify-center rounded-control text-fg-dim hover:text-fg"
           aria-label={t("credentialChecks.generate")}
           title={t("credentialChecks.generate")}
         >

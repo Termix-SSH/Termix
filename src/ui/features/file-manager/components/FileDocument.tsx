@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { useEffect, useRef, useState } from "react";
@@ -258,6 +257,7 @@ export function FileDocument({
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reloads only for another file or session, the callbacks change every render
   }, [file, sshSessionId, sshHost]);
 
   const handleRevert = async () => {

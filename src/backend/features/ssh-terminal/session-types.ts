@@ -116,7 +116,7 @@ export interface TerminalSession {
 }
 
 /** Message types a non-owner participant may legally send. */
-export const NON_OWNER_ALLOWED_MESSAGE_TYPES = new Set([
+const NON_OWNER_ALLOWED_MESSAGE_TYPES = new Set([
   "input",
   "ping",
   "disconnect",

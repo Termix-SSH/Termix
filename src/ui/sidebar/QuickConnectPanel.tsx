@@ -41,7 +41,8 @@ import {
   withDefaultPluginSettings,
 } from "./host-defaults/quick-connect-defaults";
 import { PluginIcon } from "../shell/plugin-icon";
-import { QuickConnectFields, fieldDefaults } from "./QuickConnectFields";
+import { QuickConnectFields } from "./QuickConnectFields";
+import { fieldDefaults } from "@/sidebar/field-defaults";
 import {
   NOTHING_ALLOWED,
   requestDraft,
@@ -204,7 +205,7 @@ export function QuickConnectPanel({
   // kept, where a new object every render would be asked again forever.
   const previewHost = useMemo(
     buildHost,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one host object per set of inputs
     [
       host,
       port,

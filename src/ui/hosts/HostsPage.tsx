@@ -1,4 +1,3 @@
-import "@/i18n/parts/host-sources";
 import { lazyPart } from "@/lib/lazy-part";
 import {
   DownloadIcon,
@@ -14,7 +13,7 @@ import {
 } from "@/components/icons";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useHostStatus } from "@/lib/ServerStatusContext";
+import { useHostStatus } from "@/lib/server-status.js";
 import { Meter } from "@/components/meter";
 import { useHostStats } from "./host-stats";
 import { useHasHostUptime, useHostUptime } from "./host-uptime";
@@ -55,10 +54,10 @@ import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
 import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { bulkUpdateSSHHosts } from "@/main-axios";
 import { deleteHosts } from "@/trash/delete";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";

@@ -220,9 +220,10 @@ export function normalizeImportedHost(
 
 /**
  * Registered as "remote-desktop.hostPayloadLegacy": each protocol's login
- * in the flat 2.8 shape (rdpUser, rdpDomain, vncAuthType and so on), for
- * Termix-Mobile until it reads protocolAuth. Built from the payload's own
- * protocolAuth, which core already reduced for a shared recipient.
+ * in the flat 2.8 shape (rdpUser, rdpDomain, vncAuthType and so on), which
+ * every phone app up to 2.2 reads. Goes when they read protocolAuth. Built
+ * from the payload's own protocolAuth, which core already reduced for a
+ * shared recipient.
  */
 export function hostPayloadLegacy(
   _values: Record<string, unknown>,

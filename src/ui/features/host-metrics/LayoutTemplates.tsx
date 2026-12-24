@@ -4,7 +4,8 @@ import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
 import { List, ListRow } from "@/components/list";
 import { FormFooter } from "@/components/form-row";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { Select } from "@/components/select";
 import { SearchBox } from "@/components/search-box";
 import { SectionCard, SettingRow } from "@/components/section-card";
@@ -102,6 +103,7 @@ export function LayoutTemplates({
     return () => {
       alive.current = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once when opened
   }, []);
 
   const run = async (action: () => Promise<void>) => {
@@ -404,7 +406,7 @@ export function LayoutTemplates({
                   }
                   meta={host.folder}
                   leading={
-                    <div className="flex shrink-0 items-center pl-2">
+                    <div className="flex shrink-0 items-center ps-2">
                       <Checkbox
                         id={`${fieldId}-host-${host.id}`}
                         aria-label={text("selectHost", { name: host.name })}

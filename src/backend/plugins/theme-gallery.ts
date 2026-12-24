@@ -41,7 +41,7 @@ export interface GalleryTheme {
   sha256: string;
 }
 
-export type ThemeImportError = ThemeFileError | "bad-url" | "fetch-failed";
+type ThemeImportError = ThemeFileError | "bad-url" | "fetch-failed";
 
 export type ThemeImportResult =
   { ok: true; theme: ThemeFile } | { ok: false; error: ThemeImportError };

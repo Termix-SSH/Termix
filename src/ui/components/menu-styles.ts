@@ -8,25 +8,25 @@ export const menuContentClass =
   "menu-box z-50 min-w-menu overflow-x-hidden overflow-y-auto rounded-card line-box bg-frame p-1 text-normal text-fg shadow-menu outline-none";
 
 export const menuItemClass =
-  "menu-item relative flex h-row cursor-default select-none items-center gap-2 rounded-control px-2 text-normal text-fg outline-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-fg-dim data-[variant=danger]:text-error data-[variant=danger]:data-highlighted:bg-error data-[variant=danger]:data-highlighted:text-content data-inset:pl-6 pointer-coarse:min-h-touch [&_svg]:size-icon [&_svg]:shrink-0";
+  "menu-item relative flex h-row cursor-default select-none items-center gap-2 rounded-control px-2 text-normal text-fg outline-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-fg-dim data-[variant=danger]:text-error data-[variant=danger]:data-highlighted:bg-error data-[variant=danger]:data-highlighted:text-content data-inset:ps-6 pointer-coarse:min-h-touch [&_svg]:size-icon [&_svg]:shrink-0";
 
-export const menuCheckItemClass = `${menuItemClass} pr-6`;
+export const menuCheckItemClass = `${menuItemClass} pe-6`;
 
 export const menuIndicatorClass =
-  "pointer-events-none absolute right-2 flex items-center justify-center";
+  "pointer-events-none absolute inset-e-2 flex items-center justify-center";
 
 export const menuLabelClass =
-  "menu-label flex h-row items-center px-2 text-small text-fg-dim data-inset:pl-6";
+  "menu-label flex h-row items-center px-2 text-small text-fg-dim data-inset:ps-6";
 
 export const menuSeparatorClass = "-mx-1 my-1 line-t first:hidden last:hidden";
 
-export const menuShortcutClass = "ml-auto pl-4 text-small text-fg-dim";
+export const menuShortcutClass = "ms-auto ps-4 text-small text-fg-dim";
 
 /**
  * A plain button drawn as a menu item, for hand made lists that are not
  * Radix menus (pickers, point menus). Set `data-selected` on the picked one.
  */
-export const menuButtonClass = `${menuItemClass} w-full text-left hover:bg-hover focus-visible:bg-hover disabled:pointer-events-none disabled:text-fg-dim data-selected:bg-selected data-selected:text-selected-fg`;
+export const menuButtonClass = `${menuItemClass} w-full text-start hover:bg-hover focus-visible:bg-hover disabled:pointer-events-none disabled:text-fg-dim data-selected:bg-selected data-selected:text-selected-fg`;
 
 /** The danger item, like Close or Delete, as a plain button. */
 export const menuDangerButtonClass = `${menuButtonClass} text-error hover:bg-error hover:text-content`;

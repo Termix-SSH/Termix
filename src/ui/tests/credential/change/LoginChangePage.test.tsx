@@ -33,8 +33,6 @@ vi.mock("react-i18next", () => {
   };
   return { useTranslation: () => ({ t }) };
 });
-vi.mock("@/i18n/parts/login-change", () => ({}));
-vi.mock("@/i18n/parts/credential-checks", () => ({}));
 vi.mock("@/api/login-change-api", () => m.api);
 vi.mock("@/api/client", () => ({
   ApiError: class ApiError extends Error {
@@ -47,8 +45,12 @@ vi.mock("@/api/client", () => ({
     }
   },
 }));
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: m.stepUp }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: m.stepUp,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));

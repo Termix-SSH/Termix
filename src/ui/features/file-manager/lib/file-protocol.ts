@@ -9,7 +9,7 @@ export const REMOTE_PROTOCOLS = {
   smb: "enableSmb",
 } as const;
 export type RemoteProtocolId = keyof typeof REMOTE_PROTOCOLS;
-export const isRemoteProtocol = (value: unknown): value is RemoteProtocolId =>
+const isRemoteProtocol = (value: unknown): value is RemoteProtocolId =>
   typeof value === "string" && Object.hasOwn(REMOTE_PROTOCOLS, value);
 /**
  * Ways in that only a Quick Connect style login asks for, with no host

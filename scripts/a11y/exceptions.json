@@ -1,0 +1,8 @@
+[
+  {
+    "rule": "label-content-name-mismatch",
+    "screen": "*",
+    "match": "role=\"treeitem\"",
+    "reason": "axe counts the names of the buttons inside the row as text of the row. The row name starts with the text you see."
+  }
+]

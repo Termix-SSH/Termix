@@ -3,7 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const theme = vi.hoisted(() => ({ setLookPreview: vi.fn() }));
 
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => theme,
 }));
 vi.mock("@/components/select", () => ({
@@ -30,7 +31,8 @@ vi.mock("@/components/select", () => ({
   ),
 }));
 
-import { EMPTY_THEME, ThemeEditor } from "@/components/theme-editor";
+import { ThemeEditor } from "@/components/theme-editor";
+import { EMPTY_THEME } from "@/components/empty-theme";
 import { serializeThemeFile, type ThemeFile } from "@/theme/theme-file";
 
 const onChange = vi.fn();

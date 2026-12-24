@@ -1,5 +1,28 @@
-import { describe, expect, it } from "vitest";
-import { releaseUrlFrom } from "../../api/system-status-api";
+import { describe, expect, it, vi } from "vitest";
+
+const get = vi.fn();
+const put = vi.fn();
+vi.mock("@/main-axios", () => ({
+  authApi: { get, put },
+  handleApiError: (error: unknown) => {
+    throw error;
+  },
+}));
+const { getVersionInfo, releaseUrlFrom, setUpdateChannel } =
+  await import("@/api/system-status-api");
+
+describe("getVersionInfo", () => {
+  it("asks once a minute, and again after the channel changed", async () => {
+    get.mockResolvedValue({ data: { localVersion: "27.1.0" } });
+    put.mockResolvedValue({ data: {} });
+    await Promise.all([getVersionInfo(), getVersionInfo()]);
+    expect(await getVersionInfo()).toEqual({ localVersion: "27.1.0" });
+    expect(get).toHaveBeenCalledTimes(1);
+    await setUpdateChannel("beta");
+    await getVersionInfo();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("releaseUrlFrom", () => {
   it("hands back the release page so the version badge can link to it", () => {

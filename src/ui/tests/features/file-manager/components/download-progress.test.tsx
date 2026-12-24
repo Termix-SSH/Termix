@@ -48,14 +48,18 @@ vi.mock("@/app-api", async (importOriginal) => ({
       params?.name ? `${key}: ${params.name}` : key,
   }),
 }));
-vi.mock("@/features/file-manager/components/WindowManager", () => ({
-  useWindowManager: () => ({
-    windows: [{ id: "preview" }],
-    closeWindow: vi.fn(),
-    maximizeWindow: vi.fn(),
-    focusWindow: vi.fn(),
+vi.mock(
+  "@/features/file-manager/components/window-context",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useWindowManager: () => ({
+      windows: [{ id: "preview" }],
+      closeWindow: vi.fn(),
+      maximizeWindow: vi.fn(),
+      focusWindow: vi.fn(),
+    }),
   }),
-}));
+);
 vi.mock("@/features/file-manager/components/DraggableWindow", () => ({
   DraggableWindow: ({ children }: { children: React.ReactNode }) => (
     <>{children}</>

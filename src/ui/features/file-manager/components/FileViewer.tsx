@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
@@ -18,7 +17,14 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from "@/components/icons";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { formatPreviewSize } from "../file-manager-utils";
 import {
   loadAudioPreview,
@@ -148,6 +154,7 @@ export function FileViewer({
     if (savedContent) {
       setOriginalContent(savedContent);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another file or a reset may replace what is being edited
   }, [file.name, file.path, resetKey]);
 
   useEffect(() => {
@@ -166,10 +173,10 @@ export function FileViewer({
     onContentChange?.(newContent);
   };
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     if (isSaving) return;
     onSave?.(editedContent);
-  };
+  }, [isSaving, onSave, editedContent]);
 
   const handleRevert = () => {
     if (onRevert) {
@@ -463,6 +470,7 @@ export function FileViewer({
               </Suspense>
             ) : (
               <div
+                dir="ltr"
                 className={`h-full p-4 font-mono text-normal whitespace-pre-wrap overflow-auto thin-scrollbar text-fg ${kit.content}`}
               >
                 <TextAtLine
@@ -564,7 +572,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(true)}
                   >
-                    <PencilIcon className="w-4 h-4 mr-1" />
+                    <PencilIcon className="w-4 h-4 me-1" />
                     {t("fileManager.edit")}
                   </Button>
                   <Button
@@ -572,7 +580,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(false)}
                   >
-                    <EyeIcon className="w-4 h-4 mr-1" />
+                    <EyeIcon className="w-4 h-4 me-1" />
                     {t("fileManager.preview")}
                   </Button>
                 </div>
@@ -583,9 +591,10 @@ export function FileViewer({
             <div className="flex-1 flex overflow-hidden">
               {markdownEditMode ? (
                 <>
-                  <div className={`flex-1 ${kit.lineRight}`}>
+                  <div className={`flex-1 ${kit.lineEnd}`}>
                     <div className={`h-full p-4 ${kit.content}`}>
                       <textarea
+                        aria-label={t("fileManager.startWritingMarkdown")}
                         value={editedContent}
                         onChange={(e) => handleContentChange(e.target.value)}
                         onFocus={() => setEditorFocused(true)}

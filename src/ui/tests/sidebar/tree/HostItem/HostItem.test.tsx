@@ -45,7 +45,7 @@ vi.mock("@/sidebar/host-contributions", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostBadges: hostBadgesMock,
 }));
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostStatus: () => hostStatusMock(),
   useServerStatus: () => ({
@@ -103,7 +103,8 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
-import { HostItem, formatHostAddress } from "@/sidebar/tree/HostItem/HostItem";
+import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
+import { formatHostAddress } from "@/sidebar/tree/HostItem/host-row-format";
 import { setHostRows } from "@/sidebar/tree/host-bar-actions";
 import { defaultHostRowFields } from "@/types/host-sidebar-preferences";
 import {
@@ -988,7 +989,7 @@ describe("HostItem open mark", () => {
     expect(screen.queryByTitle("hosts.expandActions")).toBeNull();
     const close = screen.getByTestId("host-close");
     const end = close.parentElement!;
-    expect(end.className).toContain("ml-auto");
+    expect(end.className).toContain("ms-auto");
     expect(end.parentElement?.lastElementChild).toBe(end);
     expect(screen.queryByTestId("host-menu-button")).toBeNull();
   });

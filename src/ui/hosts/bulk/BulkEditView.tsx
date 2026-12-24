@@ -1,4 +1,3 @@
-import "@/i18n/parts/bulk-edit-form";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -20,7 +19,7 @@ import { TERMINAL_THEMES } from "@/features/ssh-terminal/look/terminal-themes";
 import { useCredentialOptions } from "@/hosts/editor/use-credential-options";
 import { asLocalJob } from "@/jobs";
 import { hostsChanged } from "@/lib/change-events";
-import { usePluginHostSections } from "@/settings/HostPluginSections";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import type { BulkEditFailure, BulkEditResponse } from "@/types/bulk-edit";
 import type { Host } from "@/types/ui-types";
 import {

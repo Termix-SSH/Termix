@@ -12,7 +12,6 @@ vi.mock("@/hooks/use-permissions", () => ({
 }));
 
 import {
-  ForeignViewHost,
   addForeignList,
   disposeForeignView,
   foreignAllowsAction,
@@ -23,6 +22,7 @@ import {
   setForeignProps,
   type ForeignConsumerRef,
 } from "@/plugin-host/frames/foreign-views";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 import {
   resetPluginStore,
   setPluginSummaries,

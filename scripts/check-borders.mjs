@@ -230,6 +230,20 @@ function galleryRuns(base) {
       scroll: true,
     });
   }
+  // Right to left mirrors every line.
+  for (const look of ["dark", "light"]) {
+    for (const size of GALLERY_SIZES) {
+      for (const open of size === "1440x900" ? GALLERY_OPENS : [""]) {
+        runs.push({
+          label: `rtl ${look} ${size}${open ? ` open=${open}` : ""}`,
+          url: url(`look=${look}&dir=rtl${open ? `&open=${open}` : ""}`),
+          size: parseSize(size),
+          scroll: !open,
+          extraWait: open === "tooltip" ? 700 : open ? 200 : 0,
+        });
+      }
+    }
+  }
   // Windows high contrast, dark and light.
   for (const look of ["dark", "light"]) {
     for (const size of ["1440x900", "390x844"]) {

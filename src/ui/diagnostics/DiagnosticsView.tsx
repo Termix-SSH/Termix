@@ -1,4 +1,3 @@
-import "@/i18n/parts/diagnostics";
 import { formatBytes } from "@/lib/format";
 import {
   useCallback,
@@ -23,11 +22,11 @@ import { TabStrip } from "@/components/tab-strip";
 import { FakeSwitch, SectionCard } from "@/components/section-card";
 import {
   BackButton,
-  PANEL,
   PanelShell,
   RefreshButton,
   ToolbarSelect,
 } from "@/components/panel-layout";
+import { PANEL } from "@/components/panel-sizes";
 import { copyToClipboard } from "@/lib/clipboard";
 import { docsUrl } from "@/lib/docs";
 import {
@@ -36,7 +35,7 @@ import {
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
 import { getStoredAuth } from "@/auth/session";
-import { appReadyPromise, getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/main-axios";
 import { getPlugins } from "@/api/plugins-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import {
@@ -67,7 +66,6 @@ const PREVIEW_CHARS = 200_000;
 const ALL_PLUGINS = "__all__";
 
 async function loadContext(): Promise<ReportContext> {
-  await appReadyPromise;
   if (!getStoredAuth()?.loggedIn && !isElectron()) {
     return { signedIn: false, isAdmin: false };
   }
@@ -125,8 +123,7 @@ export function DiagnosticsView({
 
   useEffect(() => {
     void collect();
-    // Collects once on open; Refresh collects again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- collects once on open, Refresh collects again
   }, []);
 
   // Typing in the description should not rebuild a big report each key.
@@ -227,7 +224,7 @@ export function DiagnosticsView({
       footer={
         tab === "report" ? (
           <div className="flex w-full flex-wrap items-center gap-2">
-            <span className="mr-auto truncate text-small text-fg-dim">
+            <span className="me-auto truncate text-small text-fg-dim">
               {t("diagnostics.footerHint")}
             </span>
             <Button
@@ -271,6 +268,7 @@ export function DiagnosticsView({
 
           <SectionCard title={t("diagnostics.whatHappened")}>
             <Textarea
+              aria-label={t("diagnostics.whatHappenedHint")}
               value={options.description}
               onChange={(event) => set({ description: event.target.value })}
               placeholder={t("diagnostics.whatHappenedHint")}
@@ -409,6 +407,7 @@ export function DiagnosticsView({
                   </p>
                 )}
                 <pre
+                  tabIndex={0}
                   translate="no"
                   className={`max-h-[50vh] overflow-auto p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar ${kit.hoverFill} ${kit.lineBox}`}
                 >

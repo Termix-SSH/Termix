@@ -1,28 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  type ReactNode,
-} from "react";
-
-interface CommandHistoryContextType {
-  commandHistory: string[];
-  isLoading: boolean;
-  setCommandHistory: (history: string[]) => void;
-  setIsLoading: (loading: boolean) => void;
-  onSelectCommand?: (command: string) => void;
-  setOnSelectCommand: (callback: (command: string) => void) => void;
-  onDeleteCommand?: (command: string) => void;
-  setOnDeleteCommand: (callback: (command: string) => void) => void;
-  openCommandHistory: () => void;
-  setOpenCommandHistory: (callback: () => void) => void;
-}
-
-const CommandHistoryContext = createContext<
-  CommandHistoryContextType | undefined
->(undefined);
+import React, { useState, useCallback, type ReactNode } from "react";
+import { CommandHistoryContext } from "@/features/ssh-terminal/terminal/command-history/use-command-history";
 
 export function CommandHistoryProvider({ children }: { children: ReactNode }) {
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
@@ -73,14 +50,4 @@ export function CommandHistoryProvider({ children }: { children: ReactNode }) {
       {children}
     </CommandHistoryContext.Provider>
   );
-}
-
-export function useCommandHistory() {
-  const context = useContext(CommandHistoryContext);
-  if (context === undefined) {
-    throw new Error(
-      "useCommandHistory must be used within a CommandHistoryProvider",
-    );
-  }
-  return context;
 }

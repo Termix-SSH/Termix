@@ -1,4 +1,3 @@
-import "@/i18n/parts/job-speed";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import {

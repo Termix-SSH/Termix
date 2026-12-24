@@ -32,7 +32,7 @@ export interface OldDevice {
 }
 
 /** The wake values of a saved remote desktop config, however it is stored. */
-export function desktopConfig(value: unknown): Record<string, unknown> {
+function desktopConfig(value: unknown): Record<string, unknown> {
   let parsed = value;
   for (let i = 0; i < 2 && typeof parsed === "string"; i++) {
     try {

@@ -20,33 +20,10 @@ import {
 import { metricsEnabledFor } from "../host-filter";
 import type { HostMetricsApi } from "../host-metrics-api";
 import { METRIC_LABELS } from "./metric-label";
+import { assignSlots } from "@/features/host-metrics/compare/assign-slots.js";
 
 /** Lines past the fourth are dashed too, so color is never the only sign. */
 const DASHED_FROM = 4;
-
-/**
- * Gives each picked host a color it keeps while others come and go: the
- * lowest one not in use.
- */
-export function assignSlots(
-  picked: number[],
-  previous: ReadonlyMap<number, number>,
-): Map<number, number> {
-  const next = new Map<number, number>();
-  for (const id of picked) {
-    const slot = previous.get(id);
-    if (slot !== undefined) next.set(id, slot);
-  }
-  const used = new Set(next.values());
-  for (const id of picked) {
-    if (next.has(id)) continue;
-    let slot = 0;
-    while (used.has(slot)) slot++;
-    used.add(slot);
-    next.set(id, slot);
-  }
-  return next;
-}
 
 export function CompareView({
   api,
@@ -101,6 +78,7 @@ export function CompareView({
       cancelled = true;
     };
     // key covers the hosts, metric and range.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key covers the hosts, metric and range
   }, [key, api]);
 
   const current = result?.key === key ? result : null;

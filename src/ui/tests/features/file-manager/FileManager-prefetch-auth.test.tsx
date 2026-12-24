@@ -120,14 +120,17 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     ConnectionLogProvider: ({ children }: React.PropsWithChildren) => children,
-    useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
   }),
 );
+vi.mock("@/ssh/connection-log/use-connection-log", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
+}));
 vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ConnectionScreen: () => null,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => mocks.confirm,
 }));
@@ -150,8 +153,14 @@ vi.mock("@/lib/adaptive-resource-budget", async (importOriginal) => ({
 }));
 vi.mock("@/features/file-manager/components/WindowManager", () => ({
   WindowManager: ({ children }: React.PropsWithChildren) => children,
-  useWindowManager: () => ({ openWindow: mocks.openWindow }),
 }));
+vi.mock(
+  "@/features/file-manager/components/window-context",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useWindowManager: () => ({ openWindow: mocks.openWindow }),
+  }),
+);
 vi.mock("@/features/file-manager/FileManagerGrid", () => ({
   FileManagerGrid: mocks.grid,
 }));
@@ -951,7 +960,7 @@ describe("FileManager folder upload conflicts", () => {
   it.each(["overwrite", "keep-both", "skip"] as const)(
     "resolves only the top-level folder with %s",
     async (action) => {
-      mocks.get.mockImplementation(async (_url, { params }) => ({
+      mocks.get.mockImplementation(async () => ({
         data: {
           path: "/home/alice",
           files: [

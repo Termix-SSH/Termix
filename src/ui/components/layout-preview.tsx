@@ -53,7 +53,7 @@ function ToolRow({ side }: { side: boolean }) {
       data-part="tool-row"
       className={cn(
         "flex shrink-0 gap-2 p-1",
-        side ? "w-1/6 flex-col line-r" : "items-center line-b",
+        side ? "w-1/6 flex-col line-e" : "items-center line-b",
       )}
     >
       {pills}
@@ -92,7 +92,7 @@ export function LayoutPreview({
           data-part="sidebar"
           className={cn(
             "flex w-1/4 shrink-0 flex-col gap-2 bg-frame p-2",
-            right ? "line-l" : "line-r",
+            right ? "line-s" : "line-e",
           )}
         >
           <Text className="w-3/4" />
@@ -129,7 +129,7 @@ export function LayoutPreview({
         >
           <Text className="w-1/6" />
           {layout.bottomBar === "busy" && (
-            <span className="ml-auto block h-1 w-1/6 rounded-pill bg-accent" />
+            <span className="ms-auto block h-1 w-1/6 rounded-pill bg-accent" />
           )}
         </div>
       )}

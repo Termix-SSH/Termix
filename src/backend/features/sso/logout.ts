@@ -4,7 +4,7 @@ import type { ProviderStore } from "./providers.js";
 import type { ResolvedProvider } from "./types.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
-/** What core gives a login method's logoutRedirect (Termix 26.11.3). */
+/** What core gives a login method's logoutRedirect. */
 interface LogoutSession {
   providerId: number | null;
   sub: string | null;

@@ -71,7 +71,7 @@ function ServiceLinkWidget({
       {!isReadOnly && url && (
         <LinkExternalIcon
           size={12}
-          className="absolute top-1 right-1 text-fg-dim group-hover:text-fg"
+          className="absolute top-1 inset-e-1 text-fg-dim group-hover:text-fg"
         />
       )}
     </div>

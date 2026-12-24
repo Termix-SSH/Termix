@@ -141,6 +141,20 @@ describe("DraggableWindow", () => {
     expect(win(container).style.left).toBe("0px");
   });
 
+  it("moves and sizes with the arrow keys", () => {
+    const { container } = render(
+      <DraggableWindow title="t" onClose={() => {}}>
+        x
+      </DraggableWindow>,
+    );
+    const { titleBar } = handles(container);
+    const { left, width } = win(container).style;
+    fireEvent.keyDown(titleBar, { key: "ArrowRight" });
+    expect(parseInt(win(container).style.left)).toBe(parseInt(left) + 20);
+    fireEvent.keyDown(titleBar, { key: "ArrowLeft", shiftKey: true });
+    expect(parseInt(win(container).style.width)).toBe(parseInt(width) - 20);
+  });
+
   it("resizes from every edge and corner", () => {
     const onResize = vi.fn();
     const { container } = render(

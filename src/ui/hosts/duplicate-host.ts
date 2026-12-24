@@ -10,7 +10,11 @@ export async function duplicateHost(
 ) {
   try {
     const duplicateHost: SSHHostData = {
-      name: t("manage.hostCopyName", { name: host.name }),
+      name: t("manage.hostCopyName", {
+        name: host.name,
+        // Saved, so no direction marks.
+        interpolation: { escapeValue: false },
+      }),
       ip: host.ip,
       port: host.port,
       username: host.username,

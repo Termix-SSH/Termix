@@ -1,4 +1,4 @@
-import { useCardSettings } from "../card-settings";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { CardNoteLine } from "./CardNoteLine";
 import { StatRow } from "@/components/charts";
 import { kit } from "@/components/kit-looks";

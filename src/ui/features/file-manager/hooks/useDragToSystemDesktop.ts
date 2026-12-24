@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { base64ToBytes } from "@/lib/base64";
 import { useState, useCallback, useRef } from "react";
 import { toast } from "sonner";
@@ -234,7 +233,8 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
         return false;
       }
     },
-    [sshSessionId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the blob helpers only read sshSessionId
+    [sshSessionId, t],
   );
 
   const startDragToSystem = useCallback(

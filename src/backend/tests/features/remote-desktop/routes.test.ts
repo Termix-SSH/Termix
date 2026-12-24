@@ -84,7 +84,6 @@ interface Server {
     method: string,
     path: string,
     body?: unknown,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   close: () => Promise<void>;
 }

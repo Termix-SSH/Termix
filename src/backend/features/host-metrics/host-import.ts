@@ -33,8 +33,7 @@ export function hostImportNormalizer(
 
 /**
  * Registered as "host-metrics.hostPayloadLegacy": the 2.8 statsConfig shape
- * Termix-Mobile still reads. Remove once the mobile app reads
- * pluginSettings["host-metrics"] and GET /host/status.
+ * phone apps 1.6.0 to 2.2 read. Goes when no served phone app does.
  */
 export function hostPayloadLegacy(
   values: Record<string, unknown>,

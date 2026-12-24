@@ -4,6 +4,9 @@ import { CheckIcon, DashIcon } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 
+const boxClass =
+  "peer inline-flex size-icon shrink-0 items-center align-middle justify-center rounded-control line-box bg-field text-accent-fg outline-none focus-visible:border-focus aria-invalid:border-error disabled:cursor-not-allowed data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent";
+
 /** Checked boxes take the accent with its own mark color. */
 function Checkbox({
   className,
@@ -12,10 +15,7 @@ function Checkbox({
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
-      className={cn(
-        "peer inline-flex size-icon shrink-0 items-center align-middle justify-center rounded-control line-box bg-field text-accent-fg outline-none focus-visible:border-focus aria-invalid:border-error disabled:cursor-not-allowed data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent",
-        className,
-      )}
+      className={cn(boxClass, className)}
       {...props}
     >
       <CheckboxPrimitive.Indicator
@@ -28,4 +28,24 @@ function Checkbox({
   );
 }
 
-export { Checkbox };
+/** Only the look, for a row that is the checkbox itself. */
+function CheckboxMark({ checked }: { checked: boolean | "indeterminate" }) {
+  return (
+    <span
+      aria-hidden
+      data-slot="checkbox"
+      data-state={
+        checked === "indeterminate"
+          ? "indeterminate"
+          : checked
+            ? "checked"
+            : "unchecked"
+      }
+      className={cn(boxClass, "[&_svg]:size-full")}
+    >
+      {checked === "indeterminate" ? <DashIcon /> : checked && <CheckIcon />}
+    </span>
+  );
+}
+
+export { Checkbox, CheckboxMark };

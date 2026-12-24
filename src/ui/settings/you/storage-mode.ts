@@ -12,7 +12,7 @@ export type StorageMode = "local" | "cloud";
 const SNAPSHOT = "termix-local-snapshot";
 
 /** Browser values kept aside while the account copy is in use. */
-export const SNAPSHOT_KEYS = [
+const SNAPSHOT_KEYS = [
   "termix-font-size",
   "i18nextLng",
   "termix-date-format",

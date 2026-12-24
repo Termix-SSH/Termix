@@ -16,7 +16,7 @@ function buildTunnelName(
 }
 
 /** The label a server tunnel name carries for its source host. */
-export function tunnelHostLabel(host: {
+function tunnelHostLabel(host: {
   name?: string | null;
   username?: string | null;
   ip: string;

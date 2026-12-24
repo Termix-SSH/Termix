@@ -4,7 +4,7 @@
  * describe their layout with these primitives.
  */
 
-export type GridColSpan = 1 | 2 | 3;
+type GridColSpan = 1 | 2 | 3;
 
 /** Catalog entry describing an addable card, used by the edit-mode Add tray. */
 export interface GridCardCatalogEntry {

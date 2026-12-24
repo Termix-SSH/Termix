@@ -1,5 +1,5 @@
 import { SmoothSparkline as Sparkline } from "../SmoothCharts";
-import { Button, AddButton } from "@/components/button";
+import { IconButton, Button, AddButton } from "@/components/button";
 import { Select } from "@/components/select";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -19,7 +19,6 @@ import { ManagerCardShell } from "./ManagerShell";
 
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { cn } from "@/lib/utils";
-import "@/i18n/parts/host-stats-notes";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
 type DiskKind = "space" | "inodes";
@@ -306,6 +305,7 @@ export function HealthCheckCard({
             >
               <div className="flex items-center gap-1">
                 <input
+                  aria-label={t("hostMetrics.managers.healthName")}
                   value={c.name}
                   onChange={(e) => updateDraft(c.id, { name: e.target.value })}
                   placeholder={t("hostMetrics.managers.healthName")}
@@ -313,6 +313,7 @@ export function HealthCheckCard({
                 />
                 <Select
                   className="w-auto"
+                  aria-label={t("hostMetrics.managers.healthType")}
                   value={c.type}
                   onChange={(e) => {
                     const type = e.target.value as HealthCheck["type"];
@@ -328,18 +329,19 @@ export function HealthCheckCard({
                     {t("hostMetrics.managers.healthDisk")}
                   </option>
                 </Select>
-                <button
+                <IconButton
+                  label={t("common.remove")}
                   onClick={() =>
                     setDraft((d) => d.filter((x) => x.id !== c.id))
                   }
-                  className="flex size-control items-center justify-center text-fg-dim hover:text-error"
                 >
-                  <TrashIcon className="size-icon" />
-                </button>
+                  <TrashIcon />
+                </IconButton>
               </div>
               {c.type === "script" ? (
                 <div className="flex flex-col gap-1">
                   <textarea
+                    aria-label={t("hostMetrics.managers.healthCommand")}
                     value={c.command ?? ""}
                     onChange={(e) =>
                       updateDraft(c.id, { command: e.target.value })
@@ -354,6 +356,7 @@ export function HealthCheckCard({
                   <div className="flex flex-wrap items-center gap-1">
                     <Select
                       className="w-auto"
+                      aria-label={t("hostMetrics.managers.healthType")}
                       value={c.kind ?? "status"}
                       onChange={(e) =>
                         updateDraft(c.id, {
@@ -374,6 +377,7 @@ export function HealthCheckCard({
                     {c.kind === "number" && (
                       <>
                         <input
+                          aria-label={t("hostMetrics.managers.healthUnit")}
                           value={c.unit ?? ""}
                           onChange={(e) =>
                             updateDraft(c.id, { unit: e.target.value })
@@ -405,6 +409,7 @@ export function HealthCheckCard({
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-1">
                     <input
+                      aria-label={t("hostMetrics.managers.healthPath")}
                       value={c.target}
                       onChange={(e) =>
                         updateDraft(c.id, { target: e.target.value })
@@ -414,6 +419,7 @@ export function HealthCheckCard({
                     />
                     <Select
                       className="w-auto"
+                      aria-label={t("hostMetrics.managers.healthType")}
                       value={c.kind}
                       onChange={(e) =>
                         updateDraft(c.id, { kind: e.target.value as DiskKind })
@@ -433,6 +439,7 @@ export function HealthCheckCard({
               ) : (
                 <div className="flex items-center gap-1">
                   <input
+                    aria-label={t("hostMetrics.managers.healthTarget")}
                     value={c.target}
                     onChange={(e) =>
                       updateDraft(c.id, { target: e.target.value })
@@ -442,6 +449,7 @@ export function HealthCheckCard({
                   />
                   {c.type === "tcp" ? (
                     <input
+                      aria-label={t("hostMetrics.ports.port")}
                       type="number"
                       value={c.port ?? ""}
                       onChange={(e) =>
@@ -452,6 +460,7 @@ export function HealthCheckCard({
                     />
                   ) : (
                     <input
+                      aria-label={t("hostMetrics.managers.healthPath")}
                       value={c.path ?? ""}
                       onChange={(e) =>
                         updateDraft(c.id, { path: e.target.value })
@@ -546,7 +555,12 @@ export function HealthCheckCard({
                   </span>
                 </div>
                 {chart.length > 1 && (
-                  <Sparkline data={chart} height={28} showLastDot={false} />
+                  <Sparkline
+                    data={chart}
+                    height={28}
+                    showLastDot={false}
+                    format={(ms) => `${Math.round(ms)}ms`}
+                  />
                 )}
               </div>
             );

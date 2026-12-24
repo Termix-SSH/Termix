@@ -101,29 +101,21 @@ describe("ListRow", () => {
 });
 
 describe("ListGroup", () => {
-  it("toggles and shows the empty text when open with no items", () => {
+  it("toggles and shows its rows only when open", () => {
     const onToggle = vi.fn();
     const { rerender } = render(
-      <ListGroup
-        title="Prod"
-        count={0}
-        open={false}
-        onToggle={onToggle}
-        emptyText="Nothing here"
-      />,
+      <ListGroup title="Prod" count={0} open={false} onToggle={onToggle}>
+        <span>Nothing here</span>
+      </ListGroup>,
     );
     fireEvent.click(screen.getByRole("button", { name: /Prod/ }));
     expect(onToggle).toHaveBeenCalled();
     expect(screen.queryByText("Nothing here")).toBeNull();
 
     rerender(
-      <ListGroup
-        title="Prod"
-        count={0}
-        open
-        onToggle={onToggle}
-        emptyText="Nothing here"
-      />,
+      <ListGroup title="Prod" count={0} open onToggle={onToggle}>
+        <span>Nothing here</span>
+      </ListGroup>,
     );
     expect(screen.getByText("Nothing here")).toBeTruthy();
   });

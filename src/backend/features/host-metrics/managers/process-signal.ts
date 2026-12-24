@@ -11,14 +11,7 @@ import { ManagerInputError, managerHandler } from "./route-helpers.js";
 import type { ManagerRoutesDeps } from "./types.js";
 
 /** Signals the Processes card can send, as `kill -<name>` takes them. */
-export const PROCESS_SIGNALS = [
-  "TERM",
-  "KILL",
-  "HUP",
-  "INT",
-  "STOP",
-  "CONT",
-] as const;
+const PROCESS_SIGNALS = ["TERM", "KILL", "HUP", "INT", "STOP", "CONT"] as const;
 type ProcessSignal = (typeof PROCESS_SIGNALS)[number];
 
 const MAX_PID = 4_194_304;

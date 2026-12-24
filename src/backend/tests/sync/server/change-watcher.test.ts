@@ -126,7 +126,6 @@ describe("syncChangeWatcher", () => {
     "/host/share/12",
     "/host/12/share",
     "/credentials/5/share",
-    "/database/restore",
     "/encryption/initialize",
     "/plugins/install",
     "/plugin-api/demo/action",

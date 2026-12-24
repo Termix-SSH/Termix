@@ -290,10 +290,6 @@ export function setRunningRecorder(recorder: Recorder | null): void {
   running = recorder;
 }
 
-export function runningRecorder(): Recorder | null {
-  return running;
-}
-
 /** Starts a recording, or throws a RecordingError. */
 export function startRecording(
   ...args: Parameters<Recorder["open"]>

@@ -42,13 +42,7 @@ function rows(menu: HTMLElement) {
 
 describe("terminal Tools menu", () => {
   it("puts an icon on every row, and none in Send key", async () => {
-    render(
-      <TabBarToolsButton
-        targetTab={{ id: "tab-1" }}
-        onSplit={() => {}}
-        lists={[{ id: "history", label: "History", open: () => {} }]}
-      />,
-    );
+    render(<TabBarToolsButton targetTab={{ id: "tab-1" }} />);
     const button = screen.getByRole("button", {
       name: "terminalToolbar.tools",
     });
@@ -69,9 +63,7 @@ describe("terminal Tools menu", () => {
   });
 
   it("shows what the session can do when it opens, not before", async () => {
-    render(
-      <TabBarToolsButton targetTab={{ id: "tab-1" }} onSplit={() => {}} />,
-    );
+    render(<TabBarToolsButton targetTab={{ id: "tab-1" }} />);
     zoom.label = "added later";
     fireEvent.pointerDown(
       screen.getByRole("button", { name: "terminalToolbar.tools" }),

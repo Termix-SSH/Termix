@@ -4,40 +4,7 @@ import { shell } from "@/plugin-host/shell-bridge";
 import { DashboardView } from "@/dashboard/DashboardView";
 import { ServiceLinksCard } from "./ServiceLinksCard";
 import { setHomepageApi } from "./api";
-import {
-  WIDGET_POINT,
-  drainQueuedWidgets,
-  toExtension,
-} from "./widgets/WidgetRegistry";
-
-// Side-effect imports so widgets register themselves.
-import "./widgets/ServiceLinkWidget";
-import "./widgets/ClockWidget";
-import "./widgets/NotesWidget";
-import "./widgets/BookmarkListWidget";
-import "./widgets/HostStatusWidget";
-import "./widgets/FolderWidget";
-import "./widgets/WeatherWidget";
-import "./widgets/IframeWidget";
-import "./widgets/RssFeedWidget";
-import "./widgets/HostGridWidget";
-import "./widgets/PingStatusWidget";
-import "./widgets/RecentActivityWidget";
-import "./widgets/TermixUptimeWidget";
-import "./widgets/SystemOverviewWidget";
-import "./widgets/SshTerminalWidget";
-import "./widgets/QuickConnectWidget";
-import "./widgets/CalendarWidget";
-import "./widgets/CountdownWidget";
-import "./widgets/SearchBarWidget";
-import "./widgets/TextBannerWidget";
-import "./widgets/ImageWidget";
-import "./widgets/MarkdownNotesWidget";
-import "./widgets/CustomApiWidget";
-import "./widgets/ServiceGridWidget";
-import "./widgets/DashboardLinksWidget";
-import "./widgets/SearchLinksWidget";
-import "./widgets/LinkTreeWidget";
+import { startWidgets } from "./widgets/load-widgets";
 
 /** Saved Homepage tabs and links show the one dashboard. */
 function HomepageTab({ isVisible, shell: tabShell }: TabProps) {
@@ -63,9 +30,7 @@ export function activate(app: TermixApp): void {
     rows: "host",
   });
 
-  for (const widget of drainQueuedWidgets()) {
-    app.registerExtension(WIDGET_POINT, toExtension(widget));
-  }
+  app.onDispose(startWidgets(app));
 
   // The phone app still lists this view from the manifest.
   app.registerTab("homepage", HomepageTab, {

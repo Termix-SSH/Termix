@@ -406,7 +406,7 @@ function FileManagerContent(props: FileManagerProps) {
     <ToolbarSelect
       value={active?.path ?? ""}
       label={t("fileManager.openFiles")}
-      className="min-w-0 shrink"
+      className="min-w-short-field shrink"
       onChange={(path) =>
         void showDocument(documents.find((file) => file.path === path) ?? null)
       }
@@ -427,6 +427,7 @@ function FileManagerContent(props: FileManagerProps) {
     >
       {active && (
         <ActionRow
+          className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1"
           end={
             <>
               {openFiles}
@@ -562,7 +563,6 @@ function FileManagerContent(props: FileManagerProps) {
             showLocalPaneToggle={localPaneAvailable}
             localPaneOpen={localPaneAvailable && localPaneOpen}
             onToggleLocalPane={toggleLocalPane}
-            sidebarOpen={sidebarOpen}
             onToggleSidebar={toggleSidebar}
             compact={compact}
           />
@@ -586,7 +586,7 @@ function FileManagerContent(props: FileManagerProps) {
               className={cn(
                 "flex-shrink-0 h-full flex flex-col",
                 mobileSidebarOpen
-                  ? "fixed left-0 top-0 bottom-0 w-sidebar z-30 flex"
+                  ? "fixed inset-s-0 top-0 bottom-0 w-sidebar z-30 flex"
                   : sidebarOpen
                     ? "hidden md:flex"
                     : "hidden",
@@ -647,7 +647,7 @@ function FileManagerContent(props: FileManagerProps) {
             {localPaneAvailable && localPaneOpen && (
               <>
                 <Pane
-                  edge={sidebarOpen ? "left" : "none"}
+                  edge={sidebarOpen ? "start" : "none"}
                   className="hidden md:flex flex-shrink-0 relative overflow-hidden min-h-0 flex-col"
                   style={{
                     width: localPaneSize.width,
@@ -677,7 +677,7 @@ function FileManagerContent(props: FileManagerProps) {
             )}
 
             <Pane
-              edge={sidebarOpen || localPaneOpen ? "left" : "none"}
+              edge={sidebarOpen || localPaneOpen ? "start" : "none"}
               className="flex-1 basis-0 relative overflow-hidden min-h-0 flex flex-col"
             >
               <div className="flex-1 relative min-h-0 h-full">

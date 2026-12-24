@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { createSSHFolder, uploadSSHFile } from "./api/ssh-file-operations-api";
@@ -96,7 +95,7 @@ export function useFilesTransfers(
         ),
       );
     },
-    [localTransfers],
+    [localTransfers, blockedByLock, currentPathRef, pendingDeleteRef],
   );
 
   // Remote rows dragged onto the local pane download into the folder shown
@@ -166,7 +165,7 @@ export function useFilesTransfers(
       for (const entry of entries) {
         await readEntry(entry, entry.name);
       }
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.failedToUploadFile"));
       return;
     }

@@ -1,22 +1,22 @@
 /**
  * Mirrors the shell's state into frame-state, from which every plugin frame
- * gets its copy. Renders nothing. Mounted once inside the shell.
+ * gets its copy. Renders nothing. FrameState mounts it.
  */
 
 import { useEffect, useMemo, useState } from "react";
 import i18n from "@/i18n/i18n";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useTabTypes } from "@/shell/tab-registry";
 import { useCompanionDefs } from "@/shell/terminal-side-list";
 import { useHostActions } from "@/sidebar/host-contributions";
 import { enabledHostProtocols } from "@/sidebar/host-protocols";
-import { useOptionalShellController } from "@/shell/controller/ShellControllerProvider";
+import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo } from "@/main-axios";
@@ -25,8 +25,7 @@ import { iconToWire } from "@/plugin-frame/wire";
 import { usePluginStore } from "../plugin-store";
 import { useShellHosts, tabsApi } from "../shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
-import { activateTab, setSharedState, setTabActivator } from "./frame-state";
-import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
+import { setSharedState, setTabActivator } from "./frame-state";
 import { watchFrameFocus } from "./frame-focus";
 import { broadcastToFrames } from "./frame-connection";
 
@@ -38,8 +37,8 @@ function titleText(key: string): string | undefined {
     : undefined;
 }
 import { setUiPreferenceSetter } from "./frame-ui-preferences";
-import { DataWatchHost } from "./data-watches";
-import { ForeignViewHost } from "./foreign-views";
+import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 import { webSerialAvailable } from "./serial-bridge";
 import { frameThemeStyle } from "./frame-theme-tokens";
 
@@ -238,11 +237,7 @@ export function FrameStateSync() {
   const setActive = controller?.tabs.setActive;
   useEffect(() => {
     setTabActivator(setActive ?? null);
-    setTerminalReveal(setActive ? (id) => void activateTab(id) : null);
-    return () => {
-      setTabActivator(null);
-      setTerminalReveal(null);
-    };
+    return () => setTabActivator(null);
   }, [setActive]);
   const splits = controller?.split.summaries;
   useEffect(() => {

@@ -32,9 +32,8 @@ describe("host tree children", () => {
     ]);
   });
 
-  it("registers only on a Termix that has host trees", () => {
+  it("registers the containers of a host", () => {
     const when = () => true;
-    expect(() => registerTreeChildren({} as TermixApp, when)).not.toThrow();
     const registerHostTreeChildren = vi.fn();
     registerTreeChildren(
       { registerHostTreeChildren } as unknown as TermixApp,

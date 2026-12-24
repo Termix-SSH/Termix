@@ -34,7 +34,7 @@ export interface OldManifest {
   };
 }
 
-export type UsageKind =
+type UsageKind =
   | "table"
   | "setting"
   | "secret"

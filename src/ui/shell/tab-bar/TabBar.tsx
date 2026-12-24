@@ -1,8 +1,10 @@
+import { inlineSign } from "@/i18n/direction";
 import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
 import { BarTab, RowEndButton } from "@/components/frame-kit";
+import { moveBetweenTabs } from "@/components/tab-keys";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -20,7 +22,6 @@ import {
   KebabHorizontalIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
-  SidebarCollapseIcon,
   SyncIcon,
   XIcon,
 } from "@/components/icons";
@@ -113,8 +114,6 @@ export function TabBar({
   onRenameTab,
   isAppFullscreen,
   onToggleAppFullscreen,
-  rightDockOpen,
-  onToggleRightDock,
   showTabNumbers,
   targetTab,
   bottom = false,
@@ -133,8 +132,6 @@ export function TabBar({
   onRenameTab?: (tabId: string, newLabel: string) => void;
   isAppFullscreen: boolean;
   onToggleAppFullscreen: () => void;
-  rightDockOpen?: boolean;
-  onToggleRightDock?: () => void;
   showTabNumbers?: boolean;
   /** The terminal the user worked in last, handed to tab bar buttons. */
   targetTab?: Tab;
@@ -178,7 +175,8 @@ export function TabBar({
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY !== 0) {
         e.preventDefault();
-        el.scrollLeft += e.deltaY;
+        // In right to left the far end is at a negative scroll.
+        el.scrollLeft += e.deltaY * inlineSign();
       }
     };
     el.addEventListener("wheel", handleWheel, { passive: false });
@@ -234,10 +232,10 @@ export function TabBar({
         const rect = el.getBoundingClientRect();
         const mid = rect.left + rect.width / 2;
         const idx = tabs.findIndex((t) => t.id === id);
-        if (idx < d.index && centerX < mid)
-          newTarget = Math.min(newTarget, idx);
-        if (idx > d.index && centerX > mid)
-          newTarget = Math.max(newTarget, idx);
+        // Past the middle, in the direction the tabs run.
+        const past = (centerX - mid) * inlineSign();
+        if (idx < d.index && past < 0) newTarget = Math.min(newTarget, idx);
+        if (idx > d.index && past > 0) newTarget = Math.max(newTarget, idx);
       });
 
       if (tabs[0].type === "dashboard") newTarget = Math.max(1, newTarget);
@@ -329,7 +327,7 @@ export function TabBar({
     // Every tab keeps the room, so tabs never change width on hover.
     <span
       className={cn(
-        "flex items-center gap-1",
+        "flex items-center",
         tab.id !== activeTabId &&
           "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
       )}
@@ -337,6 +335,7 @@ export function TabBar({
       {isSessionTabType(tab.type) && (
         <RowEndButton
           always
+          tabIndex={-1}
           label={t("nav.refreshTab")}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onRefreshTab(tab.id)}
@@ -352,6 +351,7 @@ export function TabBar({
         renderItem={(contribution, invoke) => (
           <RowEndButton
             always
+            tabIndex={-1}
             label={t(contribution.titleKey)}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={invoke}
@@ -377,6 +377,7 @@ export function TabBar({
         <div
           ref={tabBarRef}
           role="tablist"
+          onKeyDown={moveBetweenTabs}
           aria-label={t("nav.allTabs")}
           className={cn(
             "@container relative flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto px-1 scrollbar-none",
@@ -399,7 +400,7 @@ export function TabBar({
             const groupEnd = members.at(-1) === tab && (
               <span
                 aria-hidden
-                className={cn("my-2 shrink-0 self-stretch", kit.lineRight)}
+                className={cn("my-2 shrink-0 self-stretch", kit.lineEnd)}
               />
             );
             // A folded group still shows the tab in front.
@@ -424,9 +425,9 @@ export function TabBar({
               const draggedWidth =
                 tabEls.current.get(dragTabId)?.offsetWidth ?? 0;
               if (dragIdx < target && index > dragIdx && index <= target)
-                translateX = -draggedWidth;
+                translateX = -draggedWidth * inlineSign();
               else if (dragIdx > target && index < dragIdx && index >= target)
-                translateX = draggedWidth;
+                translateX = draggedWidth * inlineSign();
             }
 
             const item = (
@@ -440,7 +441,18 @@ export function TabBar({
                     else tabEls.current.delete(tab.id);
                   }}
                   icon={iconOf(tab, index)}
-                  label={dashboard || renaming ? undefined : tab.label}
+                  label={
+                    dashboard || renaming ? undefined : (
+                      <>
+                        {tab.label}
+                        {group && (
+                          <span className="sr-only">
+                            {t("nav.inGroup", { name: group })}
+                          </span>
+                        )}
+                      </>
+                    )
+                  }
                   labelStyle={titleStyle}
                   title={dashboard ? t("nav.dashboard") : tab.label}
                   aria-label={dashboard ? t("nav.dashboard") : undefined}
@@ -502,11 +514,6 @@ export function TabBar({
                   }}
                   className={dashboard ? "px-3" : "max-w-tab md:max-w-none"}
                 >
-                  {group && (
-                    <span className="sr-only">
-                      {t("nav.inGroup", { name: group })}
-                    </span>
-                  )}
                   {renaming && (
                     <input
                       ref={renameInputRef}
@@ -643,22 +650,11 @@ export function TabBar({
           />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <IconButton
-                label={t("nav.viewMenu")}
-                className={
-                  rightDockOpen ? "text-link hover:text-link" : undefined
-                }
-              >
+              <IconButton label={t("nav.viewMenu")}>
                 <KebabHorizontalIcon />
               </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-menu">
-              {onToggleRightDock && (
-                <DropdownMenuItem onSelect={onToggleRightDock}>
-                  <SidebarCollapseIcon />
-                  {t("nav.toggleRightDock")}
-                </DropdownMenuItem>
-              )}
               {!isElectron() && (
                 <DropdownMenuItem onSelect={onToggleAppFullscreen}>
                   {isAppFullscreen ? <ScreenNormalIcon /> : <ScreenFullIcon />}

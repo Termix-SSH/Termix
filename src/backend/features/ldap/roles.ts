@@ -12,7 +12,7 @@ export interface LdapGroup {
  * A DN for comparing: LDAP matches DNs without case, and directories differ
  * on spaces around the commas and equals signs.
  */
-export function normalizeDn(dn: string): string {
+function normalizeDn(dn: string): string {
   return dn
     .split(/(?<!\\),/)
     .map((rdn) =>

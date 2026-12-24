@@ -29,11 +29,7 @@ import {
   type VersionOrigin,
 } from "./history.js";
 import { registerHistoryRoutes } from "./history-routes.js";
-import {
-  findStackCompose,
-  stackLayout,
-  type StackLayout,
-} from "./layout.js";
+import { findStackCompose, stackLayout, type StackLayout } from "./layout.js";
 import { createGitService } from "./git/service.js";
 import {
   checkDue,
@@ -171,8 +167,7 @@ export function registerStacks(
     args: string,
     env = "",
   ) => {
-    const file =
-      managed && layout.file ? `-f ${shellQuote(layout.file)} ` : "";
+    const file = managed && layout.file ? `-f ${shellQuote(layout.file)} ` : "";
     const run = `${compose(session, `-p ${name} ${file}${args}`, env)} 2>&1`;
     return managed ? `cd ${shellQuote(layout.dir)} && ${run}` : run;
   };

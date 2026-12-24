@@ -46,18 +46,34 @@ const columnNames = (sqlite: Database.Database, table: string): string[] =>
   ).map((col) => col.name);
 
 /**
- * Columns 26.10.0 still had. ssh_data.vault_profile_id goes because its
- * foreign key follows the Vault plugin's rename of vault_profiles, and once
- * that table is gone SQLite refuses every write to ssh_data.
+ * Columns older versions had, empty since 26.10.0. ssh_data.vault_profile_id
+ * has a foreign key that follows the Vault plugin's rename of vault_profiles,
+ * and once that table is gone SQLite refuses every write to ssh_data.
+ * Columns that can still hold something are in upgrade/retired-columns.ts.
  */
 const RETIRED_COLUMNS: Array<[table: string, column: string]> = [
   ["ssh_data", "vault_profile_id"],
   ["plugin_install_counts", "source"],
+  ["host_access", "override_credential_id"],
 ];
+
+/** Databases made by 27.1.0-beta.1 name the column in a table wide foreign key, which SQLite can't drop. */
+const heldByForeignKey = (
+  sqlite: Database.Database,
+  table: string,
+  column: string,
+): boolean =>
+  (
+    sqlite
+      .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .pluck()
+      .get(table) as string
+  ).includes(`FOREIGN KEY (${column})`);
 
 export const dropRetiredColumns = (sqlite: Database.Database) => {
   for (const [table, column] of RETIRED_COLUMNS) {
     if (!columnNames(sqlite, table).includes(column)) continue;
+    if (heldByForeignKey(sqlite, table, column)) continue;
     try {
       sqlite.exec(`ALTER TABLE ${table} DROP COLUMN "${column}"`);
     } catch (error) {

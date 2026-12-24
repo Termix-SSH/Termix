@@ -19,14 +19,15 @@ vi.mock("@/jobs/index", () => ({
   useAppJobs: () => m.jobs,
   jobsStore: () => ({ act: m.act, setSpeed: m.setSpeed }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     callbacks: { openTab: vi.fn(), openSingletonTab: m.openSingletonTab },
     hosts: { list: [] },
   }),
 }));
 
-import { JobsButton, JobsIndicator } from "@/jobs/JobsButton";
+import { JobsButton, JobsIndicator, JobsStatus } from "@/jobs/JobsButton";
 
 function job(id: string, patch: Partial<ClientJob> = {}): ClientJob {
   const long = Date.now() - 10_000;
@@ -59,6 +60,24 @@ afterEach(() => {
 });
 
 describe("jobs in the bottom bar", () => {
+  it("tells a screen reader about the state of a job, not its percent", () => {
+    const { rerender } = render(<JobsStatus />);
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("");
+    m.jobs = [job("a")];
+    rerender(<JobsStatus />);
+    const said = screen.getByRole("status").textContent;
+    expect(said).toContain("jobs.state.running");
+    m.jobs = [job("a", { percent: 80 })];
+    rerender(<JobsStatus />);
+    expect(screen.getByRole("status").textContent).toBe(said);
+    m.jobs = [job("a", { state: "failed" })];
+    rerender(<JobsStatus />);
+    expect(screen.getByRole("status").textContent).toContain(
+      "jobs.state.failed",
+    );
+  });
+
   it("opens the shared bar menu with one entry per job", () => {
     m.jobs = [
       job("a"),

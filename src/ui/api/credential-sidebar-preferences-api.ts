@@ -4,9 +4,6 @@ import {
   type CredentialSidebarPreferences,
 } from "@/types/credential-sidebar-preferences";
 
-// CREDENTIAL SIDEBAR PREFERENCES API
-// ============================================================================
-
 export async function getCredentialSidebarPreferences(): Promise<CredentialSidebarPreferences> {
   try {
     const response = await authApi.get("/credential-sidebar/preferences");

@@ -28,7 +28,7 @@ export interface Account {
   lockout?: boolean;
 }
 
-export type LoginStep =
+type LoginStep =
   | "refused"
   | "in"
   | "inspect"

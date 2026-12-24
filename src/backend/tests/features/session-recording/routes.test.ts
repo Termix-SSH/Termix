@@ -108,8 +108,8 @@ describe("who sees a recording", () => {
       cutShort: null,
       hold: false,
       flags: [],
-      recordingPath: "stored",
     });
+    expect(body.logs[0]).not.toHaveProperty("recordingPath");
     expect(JSON.stringify(body)).not.toMatch(/psenc|plugin-data|wrappedKey/);
   });
 

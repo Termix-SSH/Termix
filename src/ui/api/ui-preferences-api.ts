@@ -5,9 +5,6 @@ import {
 } from "@/types/ui-preferences";
 import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 
-// UI PREFERENCES API
-// ============================================================================
-
 // Boot and the layout both read this within a moment of each other.
 const recent = createTtlRequestCache<UiPreferences>(3000);
 

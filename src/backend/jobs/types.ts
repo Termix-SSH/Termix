@@ -2,7 +2,6 @@ import type { JobLink, JobProgress, JobText } from "../../types/jobs/types.js";
 
 export type {
   JobLink,
-  JobProgress,
   JobState,
   JobText,
   PublicJob,

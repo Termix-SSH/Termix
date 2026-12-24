@@ -1,6 +1,5 @@
 import { useTranslation } from "@/app-api";
 import type { CardNote } from "../../../../types/host-metrics/metrics.js";
-import "@/i18n/parts/host-stats-notes";
 
 const KEYS: Record<CardNote, string> = {
   no_sensor: "hostStatsNotes.noTemperature",

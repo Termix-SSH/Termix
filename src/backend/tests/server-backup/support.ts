@@ -190,7 +190,7 @@ export async function fillRemote(): Promise<void> {
 export type Content = Record<string, Array<Record<string, unknown>>>;
 
 /** Every table with its rows, in a shape that is the same on all databases. */
-export async function contentOf(reader: DatabaseReader): Promise<Content> {
+async function contentOf(reader: DatabaseReader): Promise<Content> {
   const content: Content = {};
   try {
     for (const table of reader.tables) {

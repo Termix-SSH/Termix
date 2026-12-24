@@ -43,6 +43,7 @@ export function MetricsChartEditForm({
           {t("homeWidgets.host")}
         </label>
         <Select
+          aria-label={t("homeWidgets.host")}
           value={config.hostId}
           onChange={(e) =>
             onChange({ ...config, hostId: Number(e.target.value) })
@@ -61,7 +62,11 @@ export function MetricsChartEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homeWidgets.chartMetric")}
         </label>
-        <div className="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label={t("homeWidgets.chartMetric")}
+          className="flex flex-wrap gap-1"
+        >
           {METRICS.map((m) => (
             <button
               key={m.id}
@@ -79,7 +84,11 @@ export function MetricsChartEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homeWidgets.metricRange")}
         </label>
-        <div className="flex gap-1">
+        <div
+          role="group"
+          aria-label={t("homeWidgets.metricRange")}
+          className="flex gap-1"
+        >
           {RANGES.map((r) => (
             <button
               key={r.id}

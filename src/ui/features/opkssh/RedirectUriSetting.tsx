@@ -3,13 +3,7 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { CopyIcon } from "@/components/icons";
 import { copyToClipboard } from "@/lib/clipboard";
-import { serverCallbackUrl } from "@/lib/server-callback-url";
-
-const CALLBACK_PATH = "/plugin-api/opkssh/callback";
-
-export function redirectUri(): string {
-  return serverCallbackUrl(CALLBACK_PATH);
-}
+import { redirectUri } from "@/features/opkssh/redirect-uri";
 
 export function RedirectUriSetting() {
   const { t } = useTranslation();

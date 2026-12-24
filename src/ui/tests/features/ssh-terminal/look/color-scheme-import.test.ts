@@ -226,3 +226,25 @@ describe("cleanSchemeName", () => {
     expect(cleanSchemeName(7)).toBe("");
   });
 });
+
+it("refuses a broken file at once instead of hanging", async () => {
+  const started = performance.now();
+
+  await expect(
+    parseColorSchemes("a.yaml", `colors: ${"{".repeat(3000)}`),
+  ).rejects.toThrow();
+  await expect(
+    parseColorSchemes("a.json", `"${'\\"'.repeat(100_000)}`),
+  ).rejects.toThrow();
+
+  expect(performance.now() - started).toBeLessThan(3000);
+});
+
+it("does not spend seconds on a long line full of YAML errors", async () => {
+  const text = `colors:\n  primary: {b${"<!DOCTYPE a [<!ENTITY b 'cc'>]>".repeat(8000)}`;
+  const started = performance.now();
+
+  await expect(parseColorSchemes("a.yaml", text)).rejects.toThrow();
+
+  expect(performance.now() - started).toBeLessThan(1000);
+});

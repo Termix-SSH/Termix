@@ -14,7 +14,7 @@ const usable = (ip: unknown): ip is string =>
   typeof ip === "string" && IPV4.test(ip) && !ip.startsWith("127.");
 
 /** The addresses with a preferred start first, in the order given. */
-export function bestFirst(ips: string[], prefixes: string[]): string[] {
+function bestFirst(ips: string[], prefixes: string[]): string[] {
   const rank = (ip: string) => {
     const at = prefixes.findIndex((prefix) => ip.startsWith(prefix));
     return at === -1 ? prefixes.length : at;

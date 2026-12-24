@@ -72,7 +72,7 @@ export function registerVersionRoutes(
    * /version:
    *   get:
    *     summary: Get version information
-   *     description: Returns the running instance's version in localVersion. When the update check succeeds, remoteVersion is the newest GitHub release on the instance's update channel and version is its legacy alias, not the instance's version. Remote fields are omitted when the check is disabled, fails, or returns an unparseable release tag.
+   *     description: Returns the running instance's version in localVersion. When the update check succeeds, remoteVersion is the newest GitHub release on the instance's update channel. Remote fields are omitted when the check is disabled, fails, or returns an unparseable release tag.
    *     tags:
    *       - General
    *     parameters:
@@ -108,11 +108,6 @@ export function registerVersionRoutes(
    *                 remoteVersion:
    *                   type: string
    *                   description: Newest release version on the channel. Present only when the update check succeeds.
-   *                   example: 26.10.0
-   *                 version:
-   *                   type: string
-   *                   deprecated: true
-   *                   description: Legacy alias of remoteVersion, not the running instance's version. Present only when the update check succeeds. Use localVersion for the instance or remoteVersion for the latest release.
    *                   example: 26.10.0
    *                 latest_release:
    *                   type: object
@@ -165,7 +160,6 @@ export function registerVersionRoutes(
         status: updateStatus(localVersion, latest.version),
         channel,
         localVersion,
-        version: latest.version,
         remoteVersion: latest.version,
         latest_release: {
           tag_name: latest.tagName,

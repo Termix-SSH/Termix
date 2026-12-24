@@ -4,7 +4,7 @@ import {
   rustdeskVideoPlayer,
   supportedRustdeskCodecs,
 } from "@/features/remote-desktop/rustdesk-video";
-import { rustdeskPromptFor } from "@/features/remote-desktop/RustdeskLoginPrompt";
+import { rustdeskPromptFor } from "@/features/remote-desktop/rustdesk-prompt";
 
 type Chunk = { type: string; data: Uint8Array };
 

@@ -24,7 +24,6 @@ const DEVICE_NAME =
   /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i;
 // Characters Windows refuses, control codes and marks that flip text around.
 const BAD_CHARACTERS =
-   
   /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069<>:"|?*]/g;
 
 function cleanName(name: string): string {

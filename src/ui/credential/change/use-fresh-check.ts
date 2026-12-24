@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ApiError } from "@/api/client";
 import type { Proof } from "@/api/login-change-api";
-import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestStepUp } from "@/auth/step-up";
 
 const codeOf = (error: unknown) =>
   error instanceof ApiError ? error.code : undefined;

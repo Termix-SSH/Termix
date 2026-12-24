@@ -60,7 +60,7 @@ export interface ExtensionContribution {
   id: string;
   /** Set by core to the registering plugin's id; a plugin never sets this itself. */
   pluginId?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each point has its own props
   components?: Record<string, ComponentType<any>>;
   [key: string]: unknown;
 }

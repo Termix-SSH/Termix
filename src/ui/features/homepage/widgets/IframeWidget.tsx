@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { GlobeIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
@@ -7,13 +7,6 @@ import { GRID_SIZE } from "../types.js";
 import { NativeView } from "@/plugin-host/NativeView";
 import { WidgetTitle } from "@/lib/widget-title";
 import { openEmbeddedPage } from "../api.js";
-
-// Termix 26.11.2 draws a granted page itself; a plugin view can't frame
-// another site.
-const GrantedView = NativeView as unknown as ComponentType<{
-  grant: string;
-  className?: string;
-}>;
 
 function IframeWidget({
   widget,
@@ -58,7 +51,7 @@ function IframeWidget({
       <WidgetTitle title={widget.title} icon={<GlobeIcon size={12} />} />
       <div className="relative flex-1">
         {grant && (
-          <GrantedView key={grant} grant={grant} className="w-full h-full" />
+          <NativeView key={grant} grant={grant} className="w-full h-full" />
         )}
         {/* Block interaction in read-only mode so the canvas can still pan */}
         {isReadOnly && <div className="absolute inset-0 pointer-events-none" />}

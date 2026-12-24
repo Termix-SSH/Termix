@@ -328,6 +328,7 @@ export function WidgetEditDialog({
             {t("homepage.title_label")}
           </label>
           <Input
+            aria-label={t("homepage.title_label")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("homepage.widgetTitlePlaceholder")}

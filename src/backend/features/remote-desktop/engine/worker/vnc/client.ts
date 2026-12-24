@@ -64,11 +64,13 @@ class VncError extends Error {
 }
 
 /** What a VNC server may ask this client to hold. */
-export const VNC_LIMITS = {
+const VNC_LIMITS = {
   name: 1024 * 1024,
   cursor: 1024,
   clipboard: 16 * 1024 * 1024,
   tightCodes: 256,
+  /** Bytes of an Apple login's prime: 8192 bit. Macs send 128. */
+  dhKey: 1024,
 } as const;
 
 /** Encodings that draw pixels, so their rect must sit inside the screen. */
@@ -90,6 +92,18 @@ function tooLarge(what: string): VncError {
 
 function checkScreen(width: number, height: number): void {
   if (screenTooLarge(width, height)) throw tooLarge("screen size");
+}
+
+/** The server picks the Diffie-Hellman numbers, and they may be nonsense. */
+function withServerNumbers(answer: () => Buffer): Buffer {
+  try {
+    return answer();
+  } catch {
+    throw new VncError(
+      "The VNC server sent unusable login numbers",
+      Status.UPSTREAM_ERROR,
+    );
+  }
 }
 
 /** The text with trailing NULs dropped, in one pass. */
@@ -276,6 +290,7 @@ export class VncClient implements RemoteClient, Framebuffer {
   private surface: Surface | null = null;
   private tight: TightState | null = null;
   private zrle: InflateStream | null = null;
+  private freeInflaters: (() => void)[] = [];
   private connected = false;
   private stopped = false;
   private readOnly = false;
@@ -472,15 +487,18 @@ export class VncClient implements RemoteClient, Framebuffer {
       case SEC_ARD: {
         const generator = await this.reader.bytes(2);
         const keyLength = await this.reader.u16();
+        if (keyLength > VNC_LIMITS.dhKey) throw tooLarge("login key");
         const prime = Buffer.from(await this.reader.bytes(keyLength));
         const serverKey = Buffer.from(await this.reader.bytes(keyLength));
         this.write(
-          ardResponse(
-            Buffer.from(generator),
-            prime,
-            serverKey,
-            username,
-            password,
+          withServerNumbers(() =>
+            ardResponse(
+              Buffer.from(generator),
+              prime,
+              serverKey,
+              username,
+              password,
+            ),
           ),
         );
         await this.result(minor);
@@ -494,7 +512,9 @@ export class VncClient implements RemoteClient, Framebuffer {
         const modulus = Buffer.from(await this.reader.bytes(8));
         const serverKey = Buffer.from(await this.reader.bytes(8));
         this.write(
-          msLogonResponse(generator, modulus, serverKey, username, password),
+          withServerNumbers(() =>
+            msLogonResponse(generator, modulus, serverKey, username, password),
+          ),
         );
         await this.result(minor);
         return;
@@ -676,8 +696,19 @@ export class VncClient implements RemoteClient, Framebuffer {
   private inflater(): InflateStream {
     const wasm = this.host.wasm;
     let inner = new wasm.Inflater();
+    this.freeInflaters.push(() => inner.free());
     return {
-      inflate: (input, expected) => inner.inflate(input, expected),
+      inflate: (input, expected) => {
+        try {
+          return inner.inflate(input, expected);
+        } catch {
+          // The engine throws a bare string.
+          throw new VncError(
+            "The VNC server sent damaged picture data",
+            Status.UPSTREAM_ERROR,
+          );
+        }
+      },
       reset: () => {
         inner.free();
         inner = new wasm.Inflater();
@@ -1036,5 +1067,9 @@ export class VncClient implements RemoteClient, Framebuffer {
     this.reader.close(new Error("closed"));
     this.surface?.free();
     this.surface = null;
+    for (const free of this.freeInflaters) free();
+    this.freeInflaters = [];
+    this.tight = null;
+    this.zrle = null;
   }
 }

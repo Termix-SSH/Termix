@@ -1,5 +1,5 @@
 import { resolveTermixThemeColors } from "./terminal-theme";
-import { useTheme as useAppTheme } from "@/components/theme-provider";
+import { useTheme as useAppTheme } from "@/components/use-theme";
 import { resolveTerminalFontFamily } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 
@@ -35,7 +35,7 @@ export function TerminalPreview({
   const fontFallback = resolveTerminalFontFamily(fontFamily);
 
   return (
-    <div className={`overflow-hidden rounded-card ${kit.lineBox}`}>
+    <div dir="ltr" className={`overflow-hidden rounded-card ${kit.lineBox}`}>
       <div
         data-check-bg="skip"
         className="p-3"

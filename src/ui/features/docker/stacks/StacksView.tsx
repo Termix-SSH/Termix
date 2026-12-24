@@ -27,7 +27,8 @@ import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { ComposeEditor } from "./ComposeEditor";
 import { StackDetail } from "./StackDetail";
 import { StackStateBadge } from "./StackStateBadge";
-import { EMPTY_GIT_FORM, GitStackFields, type GitForm } from "./GitStackFields";
+import { GitStackFields, type GitForm } from "./GitStackFields";
+import { EMPTY_GIT_FORM } from "@/features/docker/stacks/git-form";
 import { nameFromUrl } from "./git-credentials";
 import { COMPOSE_TEMPLATE, STACK_NAME_RE } from "./stack-utils";
 

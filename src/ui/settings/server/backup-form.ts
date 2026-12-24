@@ -59,7 +59,7 @@ export const pathStyleOf = (form: BackupForm) =>
   pathStyleFor(form.endpoint, form.pathStyle);
 
 /** The saved secret key is only good for the place it was saved for. */
-export const keepsSecret = (form: BackupForm, saved: BackupSchedule) =>
+const keepsSecret = (form: BackupForm, saved: BackupSchedule) =>
   !!saved.s3 &&
   saved.s3.endpoint === form.endpoint.trim() &&
   saved.s3.accessKeyId === form.accessKeyId.trim();

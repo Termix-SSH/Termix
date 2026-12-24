@@ -1,5 +1,5 @@
 import { formatNumber } from "@/lib/format";
-import { useCardSettings } from "../card-settings";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ClockIcon } from "@/components/icons";

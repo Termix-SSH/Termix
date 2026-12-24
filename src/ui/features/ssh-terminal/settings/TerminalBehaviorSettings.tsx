@@ -1,5 +1,4 @@
 import { formatNumber } from "@/lib/format";
-import "@/i18n/parts/terminal-look";
 import { DocsLink } from "@/components/docs-link";
 import { ZapIcon } from "@/components/icons";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";

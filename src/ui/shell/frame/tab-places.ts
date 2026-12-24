@@ -79,7 +79,6 @@ export function useClosePagesLeftBehind(
   useEffect(() => {
     if (!enabled || !ready) return;
     for (const tab of pagesLeftBehind(list, activeId)) void close(tab.id);
-    // Runs when the front tab changes, not on every list change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the front tab changes, not on every list change
   }, [enabled, ready, activeId]);
 }

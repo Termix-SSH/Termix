@@ -10,7 +10,7 @@ import { LoadingState } from "@/components/loading-state";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Pane } from "@/components/pane";
@@ -93,8 +93,7 @@ export function HistoryView({
     if (!item) return;
     setWanted(null);
     open(item);
-    // open only reads the item and sets state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open only reads the item and sets state
   }, [wanted, items]);
 
   const remove = async (item: AlertItem) => {

@@ -21,7 +21,7 @@ export interface SearchItem {
 type Translate = (key: string) => string;
 
 /** A manifest field as a searchable entry, anchored by feature and key. */
-export function fieldEntry(
+function fieldEntry(
   feature: string,
   field: PluginSettingsField,
   advanced = false,

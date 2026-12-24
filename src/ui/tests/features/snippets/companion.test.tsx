@@ -96,27 +96,6 @@ describe("snippets panel beside a terminal", () => {
     expect(rendered.registered.dashboardCards()).toEqual(["snippets"]);
   });
 
-  it("skips the panel on cores without companions", () => {
-    const calls: string[] = [];
-    const app = new Proxy(
-      {},
-      {
-        get: (_target, key: string) => {
-          if (key === "registerCompanion") return undefined;
-          if (key === "hasPermission") return async () => true;
-          if (key === "t") return (text: string) => text;
-          return (id?: unknown) => {
-            calls.push(`${key}:${typeof id === "string" ? id : ""}`);
-            return () => {};
-          };
-        },
-      },
-    );
-    plugin.activate(app as unknown as TermixApp);
-    expect(calls).not.toContain("registerAction:snippets.togglePanel");
-    expect(calls).toContain("registerDashboardCard:");
-  });
-
   it("only offers the panel when the host did not turn it off", () => {
     expect(plugin.snippetsPanelEnabled(host)).toBe(true);
     expect(

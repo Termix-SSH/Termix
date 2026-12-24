@@ -16,12 +16,6 @@ export interface UserEncryptionMigrationStore {
     recordId: number | string,
     record: Record<string, unknown>,
   ): void;
-  updatePasswordResetFields(
-    table: "ssh_data" | "ssh_credentials" | "users",
-    recordId: number | string,
-    fields: string[],
-    record: Record<string, unknown>,
-  ): void;
 }
 
 export interface LegacyDatabaseInstance {
@@ -90,23 +84,6 @@ export class RawSqliteUserEncryptionMigrationStore implements UserEncryptionMigr
         record.key_type || null,
         recordId,
       );
-  }
-
-  updatePasswordResetFields(
-    table: "ssh_data" | "ssh_credentials" | "users",
-    recordId: number | string,
-    fields: string[],
-    record: Record<string, unknown>,
-  ): void {
-    const setClause = fields.map((field) => `${field} = ?`).join(", ");
-    const updateQuery =
-      table === "users"
-        ? `UPDATE ${table} SET ${setClause} WHERE id = ?`
-        : `UPDATE ${table} SET ${setClause}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`;
-    const updateValues = fields.map((field) => record[field]);
-    updateValues.push(recordId);
-
-    this.db.prepare(updateQuery).run(...updateValues);
   }
 }
 

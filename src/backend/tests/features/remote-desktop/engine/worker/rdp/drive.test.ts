@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DriveCallbacks,
   NT,
-  globToRegex,
+  matchesMask,
 } from "../../../../../../features/remote-desktop/engine/worker/rdp/drive.js";
 import { DriveFolder } from "../../../../../../features/remote-desktop/engine/worker/filesystem.js";
 
@@ -172,11 +172,14 @@ describe("DriveCallbacks", () => {
   });
 });
 
-describe("globToRegex", () => {
+describe("matchesMask", () => {
   it("matches Windows masks", () => {
-    expect(globToRegex("*").test("x")).toBe(true);
-    expect(globToRegex("*.txt").test("A.TXT")).toBe(true);
-    expect(globToRegex("a?c").test("abc")).toBe(true);
-    expect(globToRegex("a.c").test("abc")).toBe(false);
+    expect(matchesMask("*", "x")).toBe(true);
+    expect(matchesMask("*.txt", "A.TXT")).toBe(true);
+    expect(matchesMask("a?c", "abc")).toBe(true);
+    expect(matchesMask("a.c", "abc")).toBe(false);
+    expect(matchesMask("a*b*c", "aXbYc")).toBe(true);
+    expect(matchesMask("a*b*c", "aXbY")).toBe(false);
+    expect(matchesMask("*a*a*a*a*a*a*a*a*b", "a".repeat(255))).toBe(false);
   });
 });

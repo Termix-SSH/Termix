@@ -148,16 +148,6 @@ export interface RssFeedConfig {
 
 // ---- New widget configs ----
 
-type MetricsChartMetric = "cpu" | "memory" | "disk" | "net_rx" | "net_tx";
-type MetricsChartRange = "15m" | "1h" | "6h" | "24h";
-
-interface MetricsChartConfig {
-  hostId: number;
-  metric: MetricsChartMetric;
-  range: MetricsChartRange;
-  showCurrentValue: boolean;
-}
-
 export interface HostGridConfig {
   hostIds: number[];
   showIp: boolean;
@@ -184,18 +174,6 @@ export interface RecentActivityConfig {
   showTimestamp: boolean;
 }
 
-interface DockerActivityConfig {
-  maxItems: number;
-  showHostName: boolean;
-}
-
-interface SshQuickConnectConfig {
-  hostIds: number[];
-  connectionType: QuickConnectType;
-  showStatus: boolean;
-  layout: "grid" | "list";
-}
-
 export interface TermixUptimeConfig {
   showDetailed: boolean;
 }
@@ -204,10 +182,6 @@ export interface SystemOverviewConfig {
   showVersion: boolean;
   showDbHealth: boolean;
   showUptime: boolean;
-}
-
-interface FileManagerWidgetConfig {
-  hostId: number;
 }
 
 export interface SshTerminalConfig {

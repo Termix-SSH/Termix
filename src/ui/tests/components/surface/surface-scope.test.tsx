@@ -16,9 +16,9 @@ import {
   InlineView,
   PanePrompt,
   SurfaceScope,
-  useConfirm,
   type ConfirmOptions,
 } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 
 afterEach(cleanup);
 
@@ -153,12 +153,7 @@ function Editor({ onBeforeClose }: { onBeforeClose?: () => boolean }) {
       >
         <span>folder form</span>
         <button onClick={() => setNested(true)}>nested</button>
-        <InlineView
-          open={nested}
-          onOpenChange={setNested}
-          title="Pick icon"
-          width="wide"
-        >
+        <InlineView open={nested} onOpenChange={setNested} title="Pick icon">
           <span>icon grid</span>
         </InlineView>
       </InlineView>
@@ -167,21 +162,17 @@ function Editor({ onBeforeClose }: { onBeforeClose?: () => boolean }) {
 }
 
 describe("InlineView", () => {
-  it("takes over the surface and reports the widening", () => {
-    const onEditingChange = vi.fn();
+  it("takes over the surface, one view over the other", () => {
     render(
-      <SurfaceScope onEditingChange={onEditingChange}>
+      <SurfaceScope>
         <Editor />
       </SurfaceScope>,
     );
-    expect(onEditingChange).toHaveBeenLastCalledWith(false);
     fireEvent.click(screen.getByText("open"));
     expect(screen.getByText("folder form")).toBeTruthy();
-    expect(onEditingChange).toHaveBeenLastCalledWith(true);
 
     fireEvent.click(screen.getByText("nested"));
     expect(screen.getByText("icon grid")).toBeTruthy();
-    expect(onEditingChange).toHaveBeenLastCalledWith("wide");
   });
 
   it("goes back one view at a time", async () => {

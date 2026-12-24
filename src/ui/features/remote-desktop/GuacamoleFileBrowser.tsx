@@ -129,7 +129,7 @@ export function GuacamoleFileBrowser({
   return (
     <Pane
       as="aside"
-      edge="left"
+      edge="start"
       aria-label={t("remoteDesktop.files.title")}
       className="flex h-full w-side-list max-w-full shrink-0 flex-col"
     >

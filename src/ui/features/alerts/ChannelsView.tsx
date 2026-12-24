@@ -9,7 +9,7 @@ import { FormFooter } from "@/components/form-row";
 import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";

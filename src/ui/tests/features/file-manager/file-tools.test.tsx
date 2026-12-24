@@ -12,16 +12,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TermixApp } from "@/app-api";
 import { setFileManagerApp } from "@/features/file-manager/api/client";
 import { runTask, type TaskPage } from "@/features/file-manager/api/tasks-api";
-import {
-  ChecksumSection,
-  digestIn,
-} from "@/features/file-manager/components/ChecksumSection";
+import { ChecksumSection } from "@/features/file-manager/components/ChecksumSection";
+import { digestIn } from "@/features/file-manager/lib/digest-in";
 import FollowView from "@/features/file-manager/components/FollowView";
 import LinkDialog from "@/features/file-manager/components/LinkDialog";
 import { PermissionsDialog } from "@/features/file-manager/components/PermissionsDialog";
-import SearchResults, {
-  relativeTo,
-} from "@/features/file-manager/components/SearchResults";
+import SearchResults from "@/features/file-manager/components/SearchResults";
+import { relativeTo } from "@/features/file-manager/lib/relative-to";
 import { useFileSearch } from "@/features/file-manager/hooks/useFileSearch";
 import {
   appendMarker,

@@ -1,5 +1,6 @@
 import { SmoothSparkline as Sparkline } from "./SmoothCharts";
-import { useCardSettings, chartHeight } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { MiniStat, RadialGauge, StatRow } from "@/components/charts";
 import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";

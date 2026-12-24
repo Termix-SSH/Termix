@@ -22,7 +22,6 @@ import {
 import { extractSnippetInputs } from "../../../types/snippets/variables.js";
 import type { SnippetsApi } from "./snippets-api";
 import type { Snippet } from "./types";
-import "@/i18n/parts/snippet-schedule";
 
 type Kind = ScheduleRepeat["kind"];
 const KINDS: Kind[] = ["every", "hourly", "daily", "weekly"];

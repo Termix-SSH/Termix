@@ -14,7 +14,6 @@ import { apiErrorMessage } from "@/lib/error-message";
 import type { SnippetVersion } from "../../../types/snippets/schedules.js";
 import type { SnippetsApi } from "./snippets-api";
 import type { Snippet } from "./types";
-import "@/i18n/parts/snippet-history";
 
 const CodeDiff = lazy(() =>
   import("@/features/file-manager/components/CodeDiff").then((module) => ({

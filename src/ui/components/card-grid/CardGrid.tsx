@@ -3,8 +3,13 @@ import { useTranslation } from "react-i18next";
 import { AddButton } from "@/components/button";
 import { cn } from "@/lib/utils";
 import { GridCanvas } from "./grid";
-import { CardPicker, type CardPickerEntry } from "./CardPicker";
+import { lazyPart } from "@/lib/lazy-part";
+import type { CardPickerEntry } from "./CardPicker";
 import type { TileSlot } from "./layout";
+
+const CardPicker = lazyPart(() =>
+  import("./CardPicker").then((m) => m.CardPicker),
+);
 
 interface CardGridProps {
   slots: TileSlot[];

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/button";
 import { SectionCard, SettingRow } from "@/components/section-card";
 import { Switch } from "@/components/switch";
@@ -17,22 +17,6 @@ import {
   type HostMetricsCardSettings,
   type HostMetricsLayout,
 } from "../../../types/host-metrics/host-metrics.js";
-
-export const CardSettingsContext = createContext<HostMetricsCardSettings>({});
-export const useCardSettings = () => useContext(CardSettingsContext);
-export function chartHeight(
-  settings: HostMetricsCardSettings,
-  regular: number,
-) {
-  return Math.round(
-    regular *
-      (settings.chartSize === "compact"
-        ? 0.65
-        : settings.chartSize === "large"
-          ? 1.5
-          : 1),
-  );
-}
 
 export function CardSettingsView({
   id,

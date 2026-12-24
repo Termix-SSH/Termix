@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PluginsTab } from "@/plugins/PluginsTab";
 import { Switch } from "@/components/switch";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { getDeveloperMode, setDeveloperMode } from "@/api/plugins-api";
 import { Muted, SettingRow } from "../parts";
 

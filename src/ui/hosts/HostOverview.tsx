@@ -15,12 +15,12 @@ import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { PeopleIcon } from "@/components/icons";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { PhoneCardList } from "@/dashboard/PhoneCardList";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { useHostStatus, useServerStatus } from "@/lib/ServerStatusContext";
+import { useShellController } from "@/shell/controller/shell-context";
+import { useHostKeyChanged, useHostStatus } from "@/lib/server-status";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { HostShareModal } from "@/hosts/HostShareModal";
@@ -57,8 +57,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   const { hosts, tabs, callbacks } = useShellController();
   const id = Number(host.id);
   const sample = useOverviewSample(id, isVisible);
-  const keyChanged =
-    useServerStatus().statuses.get(id)?.reason === "host_key_changed";
+  const keyChanged = useHostKeyChanged(id);
   const status = useHostStatus(id, host.statusCheckEnabled);
   const actions = hostActionsFor(useHostActions(), host);
   const [share, setShare] = useState(false);
@@ -276,7 +275,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
             <Button variant="ghost" onClick={() => void reset()}>
               {t("tileGrid.reset")}
             </Button>
-            <label className="flex items-center gap-2 pl-2">
+            <label className="flex items-center gap-2 ps-2">
               <Switch
                 checked={layout.own}
                 onCheckedChange={(on) => void setOwn(on)}

@@ -4,10 +4,11 @@ import { Card } from "@/components/card";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { chartHeight, useCardSettings } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { CardNoteLine } from "./CardNoteLine";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { LiveUsage } from "./LiveUsage";
 import { ChartMenu } from "../compare/ChartMenu";
 

@@ -90,7 +90,7 @@ export function TmuxSessionPicker({
           <button
             key={session.name}
             onClick={() => onSelect(session.name)}
-            className={`w-full text-left px-3 py-2 ${kit.hover}`}
+            className={`w-full text-start px-3 py-2 ${kit.hover}`}
           >
             <div className="font-mono text-small font-strong">
               {session.name}

@@ -63,26 +63,41 @@ function remember(
   return data;
 }
 
+/** What /users/auth/methods says to a signed out browser. */
+interface PublicMethods {
+  methods?: PublicLoginMethod[];
+  secondFactors?: SecondFactorRef[];
+  restoring?: RestoringLogin[];
+  rememberDevice?: boolean;
+}
+
+let methodsRequest: Promise<PublicMethods> | null = null;
+
+/** The login page asks for its parts at the same time, in one request. */
+function publicMethods(): Promise<PublicMethods> {
+  methodsRequest ??= authApi
+    .get("/users/auth/methods")
+    .then(
+      (response) => (response.data ?? {}) as PublicMethods,
+      () => ({}),
+    )
+    .finally(() => {
+      methodsRequest = null;
+    });
+  return methodsRequest;
+}
+
+const listOf = <T>(value: T[] | undefined): T[] =>
+  Array.isArray(value) ? value : [];
+
 /** Enabled login methods for the login screen. Public. */
 export async function getLoginMethods(): Promise<PublicLoginMethod[]> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return Array.isArray(response.data?.methods) ? response.data.methods : [];
-  } catch {
-    return [];
-  }
+  return listOf((await publicMethods()).methods);
 }
 
 /** Every second factor with how to ask for it. Public. */
 export async function getPublicSecondFactors(): Promise<SecondFactorRef[]> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return Array.isArray(response.data?.secondFactors)
-      ? response.data.secondFactors
-      : [];
-  } catch {
-    return [];
-  }
+  return listOf((await publicMethods()).secondFactors);
 }
 
 /** A passkey method's options for the browser prompt. Public. */
@@ -141,24 +156,12 @@ export interface RestoringLogin {
 
 /** Login plugins still coming back after an update. Public. */
 export async function getRestoringLogins(): Promise<RestoringLogin[]> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return Array.isArray(response.data?.restoring)
-      ? response.data.restoring
-      : [];
-  } catch {
-    return [];
-  }
+  return listOf((await publicMethods()).restoring);
 }
 
 /** False when the login policy turned remember me off. Public. */
 export async function getRememberDeviceAllowed(): Promise<boolean> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return response.data?.rememberDevice !== false;
-  } catch {
-    return true;
-  }
+  return (await publicMethods()).rememberDevice !== false;
 }
 
 export async function submitLoginMethod(

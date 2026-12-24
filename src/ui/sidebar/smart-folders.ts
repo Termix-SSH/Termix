@@ -4,7 +4,7 @@ import type { HostSidebarFilterState } from "@/types/host-sidebar-preferences";
 import { hostMatchesQuery } from "./tree/visible-rows";
 
 /** Tree paths of smart folders, so no real folder path can collide. */
-export const SMART_PATH = "__smart__:";
+const SMART_PATH = "__smart__:";
 
 export function isSmartPath(path: string | undefined): boolean {
   return !!path && path.startsWith(SMART_PATH);

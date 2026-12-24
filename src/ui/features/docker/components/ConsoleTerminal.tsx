@@ -1,10 +1,8 @@
 import "@xterm/xterm/css/xterm.css";
 import { getErrorMessage } from "@/lib/error-message";
 import { Button, IconButton } from "@/components/button";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
@@ -18,7 +16,7 @@ import { RecordingMark } from "@/features/session-recording/RecordingMark";
 import type { SessionRecording } from "@/types/session-recording/live";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { ToolbarSelect } from "@/components/panel-layout";
 import type { DockerHost } from "../types";
 import { useConsoleLook, type ConsoleLook } from "./console-look";
@@ -606,6 +604,7 @@ function ConsoleTerminalInner({
       >
         <div
           ref={xtermRef}
+          dir="ltr"
           translate="no"
           className="h-full w-full"
           style={{

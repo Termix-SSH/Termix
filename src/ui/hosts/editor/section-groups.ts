@@ -1,7 +1,7 @@
 import type { HostEditorSectionDef } from "@/sidebar/HostManagerTabs";
 
 /** The core items in the Edit host list, in the order they show. */
-export const CORE_GROUPS = [
+const CORE_GROUPS = [
   "general",
   "login",
   "terminal",

@@ -318,7 +318,7 @@ export default function HexView({
         style={{ height: ROW_HEIGHT }}
       >
         <span className="text-fg-dim">{offsetText(start, size)}</span>
-        <span className="ml-3">
+        <span className="ms-3">
           {Array.from({ length: perRow }, (_, i) => {
             const offset = offsets[i];
             const byte = offset === undefined ? undefined : byteAt(offset);
@@ -338,7 +338,7 @@ export default function HexView({
             );
           })}
         </span>
-        <span className="ml-2">
+        <span className="ms-2">
           {offsets.map((offset) => {
             const byte = byteAt(offset);
             return (
@@ -399,6 +399,7 @@ export default function HexView({
       <Pane edge="top" className="min-h-0 flex-1">
         <div
           ref={box}
+          dir="ltr"
           tabIndex={0}
           role="region"
           aria-label={t("fileManager.hex.bytes")}

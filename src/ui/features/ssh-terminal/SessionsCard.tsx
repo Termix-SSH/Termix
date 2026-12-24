@@ -59,7 +59,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
       fill
       empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
-      {rows.map((row, index) => {
+      {rows.map((row) => {
         const host = hosts.find((h) => Number(h.id) === row.hostId);
         return (
           <ListRow

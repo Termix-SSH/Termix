@@ -43,7 +43,7 @@ export function renderNginxTemplate(
  * config made while running needs too: the trusted proxies, the web files
  * folder of a read-only image, and no redirect when both ports are the same.
  */
-export function applyEntrypointChanges(
+function applyEntrypointChanges(
   config: string,
   options: { trustedProxies?: string; current: string; onePort: boolean },
 ): string {

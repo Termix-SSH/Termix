@@ -4,7 +4,7 @@ import { Status } from "../../../protocol.js";
 import { GatewayError } from "./packets.js";
 
 /** What the person is shown before they trust a gateway's certificate. */
-export interface CertificateQuestion {
+interface CertificateQuestion {
   kind: "certificate";
   gateway: string;
   fingerprint: string;
@@ -16,7 +16,7 @@ export interface CertificateQuestion {
   changed: boolean;
 }
 
-export interface ConsentQuestion {
+interface ConsentQuestion {
   kind: "consent";
   gateway: string;
   text: string;

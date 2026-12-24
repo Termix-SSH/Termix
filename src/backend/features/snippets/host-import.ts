@@ -46,9 +46,9 @@ export function hostImportNormalizer(
 
 /**
  * Registered as "snippets.hostPayloadLegacy": quickActions and
- * terminalConfig.startupSnippetId in their 2.8 shape, for clients that
- * still read them (Termix-Mobile). Remove once the mobile app reads
- * pluginSettings.snippets.
+ * terminalConfig.startupSnippetId in their 2.8 shape. Phone app 1.6.0 shows
+ * them, and the 2.x apps send quickActions back when they save a host. Goes
+ * when no served phone app does either.
  */
 export function hostPayloadLegacy(
   values: Record<string, unknown>,

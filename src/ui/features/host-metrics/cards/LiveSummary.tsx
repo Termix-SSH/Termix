@@ -1,12 +1,11 @@
-/* eslint-disable react-refresh/only-export-components */
 import { formatBytes, formatRate } from "@/lib/format";
 import { useRef, type ReactNode } from "react";
 import { Sparkline } from "@/components/charts";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import type { MetricCardHistories } from "./index";
 import { loadTextColor } from "../process-view";
-import { liveDomain } from "./LiveUsage";
+import { liveDomain } from "@/features/host-metrics/cards/live-domain.js";
+import { networkRates } from "@/features/host-metrics/cards/summary-render.js";
 
 /**
  * A live card on a host's Overview: the number big, one line under it and a
@@ -47,27 +46,9 @@ export function LiveSummary({
 const percentText = (value: number | null | undefined) =>
   value == null ? "-" : `${Math.round(value)}%`;
 
-const isLoopback = (name: string, type?: string | null) =>
-  type === "loopback" || /^lo\d*$|^Loopback/i.test(name);
-
-/** Total receive and send rate over the host's interfaces, loopback left out. */
-export function networkRates(metrics: ServerMetrics | null) {
-  const list = (metrics?.network?.interfaces ?? []).filter(
-    (item) => !isLoopback(item.name, item.details?.type),
-  );
-  let rx: number | null = null;
-  let tx: number | null = null;
-  for (const item of list) {
-    if (item.rxRateBps != null) rx = (rx ?? 0) + item.rxRateBps;
-    if (item.txRateBps != null) tx = (tx ?? 0) + item.txRateBps;
-  }
-  const up = list.filter((item) => item.state.toUpperCase() === "UP").length;
-  return { rx, tx, up };
-}
-
 const NETWORK_POINTS = 60;
 
-function NetworkSummary({ metrics }: { metrics: ServerMetrics | null }) {
+export function NetworkSummary({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
   const { rx, tx, up } = networkRates(metrics);
   // Network rates have no shared history, so keep the last few here.
@@ -98,34 +79,12 @@ function NetworkSummary({ metrics }: { metrics: ServerMetrics | null }) {
   );
 }
 
-/** The Overview form of a Host Metrics card, or null for cards with none. */
-export function renderLiveSummary(
-  cardId: string,
-  metrics: ServerMetrics | null,
-  histories: MetricCardHistories,
-): ReactNode {
-  switch (cardId) {
-    case "cpu":
-      return <CpuSummary metrics={metrics} points={histories.cpu} />;
-    case "memory":
-      return <MemorySummary metrics={metrics} points={histories.memory} />;
-    case "swap":
-      return <SwapSummary metrics={metrics} points={histories.swap ?? []} />;
-    case "disk":
-      return <DiskSummary metrics={metrics} points={histories.disk} />;
-    case "network":
-      return <NetworkSummary metrics={metrics} />;
-    default:
-      return null;
-  }
-}
-
 interface SummaryProps {
   metrics: ServerMetrics | null;
   points: Array<number | null>;
 }
 
-function CpuSummary({ metrics, points }: SummaryProps) {
+export function CpuSummary({ metrics, points }: SummaryProps) {
   const { t } = useTranslation();
   const percent = metrics?.cpu?.percent ?? null;
   const cores = metrics?.cpu?.cores;
@@ -146,7 +105,7 @@ function CpuSummary({ metrics, points }: SummaryProps) {
   );
 }
 
-function MemorySummary({ metrics, points }: SummaryProps) {
+export function MemorySummary({ metrics, points }: SummaryProps) {
   const { t } = useTranslation();
   const memory = metrics?.memory;
   const percent = memory?.percent ?? null;
@@ -168,7 +127,7 @@ function MemorySummary({ metrics, points }: SummaryProps) {
   );
 }
 
-function SwapSummary({ metrics, points }: SummaryProps) {
+export function SwapSummary({ metrics, points }: SummaryProps) {
   const { t } = useTranslation();
   const swap = metrics?.swap;
   if (swap && swap.totalBytes === 0) {
@@ -194,7 +153,7 @@ function SwapSummary({ metrics, points }: SummaryProps) {
   );
 }
 
-function DiskSummary({ metrics, points }: SummaryProps) {
+export function DiskSummary({ metrics, points }: SummaryProps) {
   const { t } = useTranslation();
   const disk = metrics?.disk;
   const percent = disk?.percent ?? null;

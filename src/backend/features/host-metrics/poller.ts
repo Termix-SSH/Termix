@@ -471,15 +471,15 @@ export class MetricsPoller {
   async poll(host: MetricsHost): Promise<void> {
     const { state, log } = this.deps;
     if (!this.polled.has(host.id)) return;
+    const needs = this.needsFor(host.id);
+    // Set first, so a poll that is skipped or fails is not repeated right away.
+    this.sampledFor.set(host.id, needs);
     if (state.authFailures.shouldSkip(host.id)) return;
     if (state.backoff.shouldSkip(host.id)) return;
 
     const settings = await this.settingsFor(host.id);
     if (!settings.metricsEnabled) return;
 
-    const needs = this.needsFor(host.id);
-    // Set before the poll, so one that fails is not repeated right away.
-    this.sampledFor.set(host.id, needs);
     await this.loadUpdates(host.id);
 
     try {

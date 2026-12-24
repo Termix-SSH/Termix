@@ -22,7 +22,7 @@ const KEYFRAME_MS = 10_000;
 const KEYFRAME_SHARE = 8;
 
 /** Tells a browser whether the session is recorded. */
-export const RECORDING_OPCODE = "termix-recording";
+const RECORDING_OPCODE = "termix-recording";
 
 export function recordingInstruction(state: RecordingState): string {
   return encode(

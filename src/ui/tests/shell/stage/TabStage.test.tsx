@@ -18,10 +18,8 @@ vi.mock("@/main-axios", () => ({
 
 import type { TabRenderProps } from "@/shell/tab-registry";
 import { registerTabType } from "@/shell/tab-registry";
-import {
-  ShellControllerProvider,
-  useShellController,
-} from "@/shell/controller/ShellControllerProvider";
+import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { TabStage } from "@/shell/stage/TabStage";

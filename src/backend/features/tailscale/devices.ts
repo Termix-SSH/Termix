@@ -39,7 +39,7 @@ export interface DeviceRequest {
   signal?: AbortSignal;
 }
 
-export function tailnetError(name: string, params?: { status: number }) {
+function tailnetError(name: string, params?: { status: number }) {
   return new SourceError(`features.tailscale.errors.${name}`, params);
 }
 

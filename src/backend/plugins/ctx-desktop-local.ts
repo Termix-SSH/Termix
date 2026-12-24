@@ -25,7 +25,7 @@ interface OwnDeps {
   check?: (action: string) => Promise<void>;
 }
 
-export function isEmbedded(): boolean {
+function isEmbedded(): boolean {
   return process.env.ELECTRON_EMBEDDED === "true";
 }
 

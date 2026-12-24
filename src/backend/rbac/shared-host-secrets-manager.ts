@@ -50,9 +50,6 @@ function sshEnabled(host: HostResolutionHostRecord): boolean {
   return host.enableSsh !== false && (!ct || ct === "ssh");
 }
 
-// Per-recipient copies of connection secrets, re-encrypted under the
-// recipient's DEK. SSH authentication is copied only when the host owner
-// explicitly opts in; recipient-owned credential overrides remain separate.
 /**
  * A snapshot's protocol fields. Snapshots taken before 2.9.0 kept a domain
  * in its own column and nothing else.
@@ -74,6 +71,9 @@ function parseFields(
   return legacyDomain ? { domain: legacyDomain } : undefined;
 }
 
+// Per-recipient copies of connection secrets, re-encrypted under the
+// recipient's DEK. SSH authentication is copied only when the host owner
+// explicitly opts in; recipient-owned credential overrides remain separate.
 class SharedHostSecretsManager {
   private static instance: SharedHostSecretsManager;
 

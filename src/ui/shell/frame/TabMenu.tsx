@@ -21,6 +21,8 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/dropdown-menu";
 import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
   ColumnsIcon,
   HistoryIcon,
   LinkExternalIcon,
@@ -39,7 +41,7 @@ import { ActionSlot } from "../ActionSlot";
 import { useClosedTabs } from "../closed-tabs";
 import { popoutTarget } from "../popout";
 import { useShortcutKeys } from "../shortcut-keys";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { HostColorMenu } from "./HostColorMenu";
 import { canJoinSplit, isSplitTab } from "../split/split-tabs";
 import { askGroupName, groupNames } from "../tab-groups";
@@ -234,6 +236,25 @@ export function TabMenuItems({
           {t("nav.moveToWindow")}
         </Item>
       )}
+      {onRename &&
+        ([-1, 1] as const).map((by) => {
+          const at = tabs.topLevel.findIndex((other) => other.id === tab.id);
+          const other = tabs.topLevel[at + by];
+          return (
+            <Item
+              key={by}
+              disabled={!other || other.type === "dashboard"}
+              onSelect={() => {
+                const next = [...tabs.topLevel];
+                [next[at], next[at + by]] = [next[at + by], next[at]];
+                tabs.reorder(next);
+              }}
+            >
+              {by < 0 ? <ArrowLeftIcon /> : <ArrowRightIcon />}
+              {t(by < 0 ? "nav.moveTabBack" : "nav.moveTabOn")}
+            </Item>
+          );
+        })}
       {onRename && (
         <Item onSelect={onRename}>
           <PencilIcon />

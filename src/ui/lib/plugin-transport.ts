@@ -181,8 +181,8 @@ export function pluginApiFor(
 
 /**
  * A one minute socket token for the web app. The HttpOnly cookie alone fails
- * behind a proxy that rewrites Host. Null for a guest or an older server, and
- * the socket then falls back to the cookie.
+ * behind a proxy that rewrites Host. Null for a guest, and the socket
+ * then falls back to the cookie.
  */
 async function fetchSocketTicket(): Promise<string | null> {
   const base = (authApi.defaults.baseURL ?? "").replace(/\/+$/, "");

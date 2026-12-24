@@ -2,7 +2,8 @@ import { render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { TerminalPreview } from "@/features/ssh-terminal/look/TerminalPreview";
 
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark" }),
 }));
 

@@ -24,7 +24,7 @@ import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { Pane } from "@/components/pane";
 import { SearchBox } from "@/components/search-box";
 import { SubPage } from "@/components/sub-page";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { useConsoleLook } from "@/features/docker/components/console-look";
 import { useSessionFullscreen } from "@/features/remote-desktop/use-session-fullscreen";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -346,7 +346,11 @@ export function RecordingPlayer({
           data-check-bg="skip"
           data-seeking={state.seeking || undefined}
         >
-          <div ref={setRoom} className={problem ? "hidden" : undefined} />
+          <div
+            ref={setRoom}
+            dir="ltr"
+            className={problem ? "hidden" : undefined}
+          />
           {!player && !problem && (
             <div className="absolute inset-0 flex">
               <LoadingState />

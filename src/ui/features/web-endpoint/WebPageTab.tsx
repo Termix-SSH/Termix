@@ -1,7 +1,8 @@
 import { formatDate } from "@/lib/format";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTabs, useTranslation, type PluginHostRecord } from "@/app-api";
-import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up";
 import { Button, IconButton } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import {

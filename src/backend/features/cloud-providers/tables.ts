@@ -73,6 +73,3 @@ export const instances = defineTable(
     ],
   },
 );
-
-// termix-plugin migrations reads this list.
-export const tables = [accounts, instances];

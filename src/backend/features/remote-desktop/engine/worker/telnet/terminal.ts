@@ -12,6 +12,49 @@ import { surfaceView } from "../wasm.js";
 import { GlyphCache } from "./glyphs.js";
 import { parseColorScheme, type ColorScheme, type Rgb } from "./palette.js";
 
+// Sequences whose count the server picks and the emulator loops or allocates by.
+const COUNTED = [
+  ..."@LMPSTXIZ".split("").map((final) => ({ final })),
+  { intermediates: " ", final: "@" },
+  { intermediates: " ", final: "A" },
+  { intermediates: "'", final: "}" },
+  { intermediates: "'", final: "~" },
+];
+
+/** More marks than any real character has; repeating more would multiply them. */
+const MAX_REPEATED = 32;
+
+interface Params {
+  params: Int32Array;
+}
+
+/** Caps those counts to a screenful, which is all a sequence can change. */
+function capCounts(term: XTerminal): void {
+  // The public handlers only get a copy of the parameters.
+  const { _core: core } = term as unknown as {
+    _core: {
+      registerCsiHandler(
+        id: { intermediates?: string; final: string },
+        handler: (p: Params) => boolean,
+      ): void;
+    };
+  };
+  const cap = (p: Params) => {
+    p.params[0] = Math.min(p.params[0], term.cols * term.rows);
+    return false;
+  };
+  for (const id of COUNTED) core.registerCsiHandler(id, cap);
+  core.registerCsiHandler({ final: "b" }, (p) => {
+    const buffer = term.buffer.active;
+    const line = buffer.getLine(buffer.baseY + buffer.cursorY);
+    let cell = line?.getCell(buffer.cursorX - 1);
+    // The right half of a wide character is an empty cell.
+    if (cell?.getWidth() === 0) cell = line?.getCell(buffer.cursorX - 2);
+    if ((cell?.getChars().length ?? 0) > MAX_REPEATED) return true;
+    return cap(p);
+  });
+}
+
 interface Point {
   col: number;
   row: number;
@@ -49,6 +92,7 @@ export class TerminalView implements PixelSource {
       scrollback: Math.max(0, s.int("scrollback", 1000)),
       allowProposedApi: true,
     });
+    capCounts(this.term);
     this.surface = new host.wasm.Surface(width, height);
     this.resizePixels(width, height);
   }

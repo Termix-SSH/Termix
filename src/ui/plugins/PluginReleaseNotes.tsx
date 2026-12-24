@@ -83,7 +83,7 @@ function Release({
             {t("plugins.manager.incompatible")}
           </span>
         )}
-        <span className="ml-auto text-small text-fg-dim">
+        <span className="ms-auto text-small text-fg-dim">
           {releaseDate(row.date)}
         </span>
       </div>
@@ -99,7 +99,7 @@ function Release({
           <span className="text-small font-strong text-fg-dim">
             {t(`plugins.manager.changeTypes.${group.type}`)}
           </span>
-          <ul className="flex list-disc flex-col gap-1 pl-4 text-small">
+          <ul className="flex list-disc flex-col gap-1 ps-4 text-small">
             {group.items.map((item, i) => (
               <li key={i} className="whitespace-pre-line">
                 <InlineText text={item} />

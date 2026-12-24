@@ -51,25 +51,24 @@ function CustomApiWidget({
 
   const interval = Math.max(10, refreshInterval || 60);
 
-  const fetchData = async () => {
-    if (!url) return;
-    try {
-      const res = await api.get("/proxy", { params: { url, ttl: interval } });
-      setData(res.data);
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchData = async () => {
+      if (!url) return;
+      try {
+        const res = await api.get("/proxy", { params: { url, ttl: interval } });
+        setData(res.data);
+        setError(false);
+      } catch {
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();
     }, interval * 1000);
-  }, [url, interval]);
+  }, [api, url, interval]);
 
   const accent = tokenColor("accent");
 
@@ -135,7 +134,7 @@ function CustomApiWidget({
                 if (typeof row !== "object" || row === null) {
                   return (
                     <tr key={i}>
-                      <td className="py-0 pr-2 text-fg">{String(row)}</td>
+                      <td className="py-0 pe-2 text-fg">{String(row)}</td>
                     </tr>
                   );
                 }
@@ -144,7 +143,7 @@ function CustomApiWidget({
                     {Object.entries(row as Record<string, unknown>)
                       .slice(0, 4)
                       .map(([k, v]) => (
-                        <td key={k} className="py-0 pr-2">
+                        <td key={k} className="py-0 pe-2">
                           <span className="text-fg-dim">{k}: </span>
                           <span className="text-fg">{String(v ?? "")}</span>
                         </td>

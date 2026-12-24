@@ -216,7 +216,10 @@ export function registerBrowserRoutes(
         });
       } else {
         // Old ones nobody came back to make room.
-        for (const old of mine.slice(0, Math.max(0, mine.length - MAX_BROWSERS + 1))) {
+        for (const old of mine.slice(
+          0,
+          Math.max(0, mine.length - MAX_BROWSERS + 1),
+        )) {
           await removeBrowser(repository, userId, old);
         }
         channelId = await repository.createChannel(userId, {

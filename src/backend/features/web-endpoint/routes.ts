@@ -41,7 +41,7 @@ const GRANT_MS = 10 * 60_000;
 type Way = "ssh" | "server" | "client";
 
 /** The desktop app's own shell, when this server runs inside it. */
-export interface DesktopShell {
+interface DesktopShell {
   available: () => boolean;
   request: (channel: string, payload: unknown) => Promise<unknown>;
 }
@@ -74,7 +74,7 @@ class Refusal extends Error {
 }
 
 /** Who connects: over SSH, this server, or the browser itself. */
-export function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
+function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
   if (endpoint.access === "direct") return "client";
   if (endpoint.access === "tunnel") return "ssh";
   if (endpoint.termixRoute === "direct") return "server";

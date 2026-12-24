@@ -40,7 +40,8 @@ vi.mock("react-i18next", async (original) => ({
   useTranslation: () => ({ t }),
 }));
 
-import { certState, Tls } from "@/settings/server/Tls";
+import { Tls } from "@/settings/server/Tls";
+import { certState } from "@/settings/server/cert-state";
 import { PluginSettingsValidationError } from "@/api/plugins-api";
 import type { CertificateStatus } from "@/api/acme-ssl-api";
 

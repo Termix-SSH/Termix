@@ -1,32 +1,8 @@
 import { cn } from "@/lib/utils";
-import { BeakerIcon, ServerIcon, type Icon } from "@/components/icons";
-import { FOLDER_ICON_MAP, IconGridPicker } from "@/components/folder-style";
+import { IconGridPicker } from "@/components/folder-style";
 import { OsLogo } from "@/components/os-logo";
 import { OS_LOGO_IDS } from "@/components/os-logo-ids";
-
-const FOLDER_ONLY = new Set(["folder", "folder-open", "folder-git"]);
-
-// Hosts saved by older versions keep Lucide names, so a few extra names map
-// onto the same glyphs.
-const GLYPHS: Record<string, Icon> = {
-  ...Object.fromEntries(
-    Object.entries(FOLDER_ICON_MAP).filter(([id]) => !FOLDER_ONLY.has(id)),
-  ),
-  "flask-conical": BeakerIcon,
-  "server-crash": ServerIcon,
-};
-
-const GLYPH_IDS = Object.keys(GLYPHS).filter(
-  (id, i, ids) => ids.findIndex((other) => GLYPHS[other] === GLYPHS[id]) === i,
-);
-
-/** Every icon a user can pick for a host: OS logos first, then glyphs. */
-export const HOST_ICON_IDS: readonly string[] = [...OS_LOGO_IDS, ...GLYPH_IDS];
-
-/** Whether a saved host icon name is one we can draw. */
-export function isHostIcon(id: string | null | undefined): id is string {
-  return !!id && (OS_LOGO_IDS.includes(id) || Object.hasOwn(GLYPHS, id));
-}
+import { GLYPHS, HOST_ICON_IDS, isHostIcon } from "@/components/host-icon-ids";
 
 /** A host icon picked by the user: an OS logo or a glyph, in the text color. */
 export function HostIconEl({

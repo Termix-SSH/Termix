@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { usePluginUiPreferences } from "@/app-api";
 import { useInterfaceDefaults } from "./interface-defaults";
 
@@ -29,10 +29,4 @@ export function InterfaceDefaultsSync() {
   }, [ctx, loaded, template, values.railPinsSet]);
 
   return null;
-}
-
-/** Whether the admin locked this user's look, for pickers to disable themselves. */
-export function useInterfaceLocked() {
-  const { template } = useInterfaceDefaults();
-  return !!template?.locked;
 }

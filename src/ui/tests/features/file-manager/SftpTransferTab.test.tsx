@@ -96,8 +96,7 @@ vi.mock("@/features/file-manager/FilesScreen.tsx", () => ({
         downloadToLocal: vi.fn(),
         ...state.panes[id],
       });
-      // Like the real view, report again only when the link's target changes.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- reports again only for a new link target, like the real view
     }, [id, props.link?.onState]);
     return <div data-testid={`files-${id}`} />;
   },
@@ -111,8 +110,7 @@ vi.mock("@/features/file-manager/LocalFilePane.tsx", () => ({
     useEffect(() => {
       props.onPathChange?.("/local/dir");
       props.onSelectionChange?.(["/local/dir/up.txt"]);
-      // Once on mount, like the real pane's first listing.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount, like the real pane
     }, []);
     return <div data-testid="local-pane" />;
   },

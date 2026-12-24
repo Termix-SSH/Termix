@@ -1,14 +1,9 @@
-/* eslint-disable react-refresh/only-export-components */
+import { useEndSide } from "@/i18n/direction";
+
 import { folderColor } from "@/theme/tag-colors";
 import { rem } from "@/lib/rem";
-import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
-import {
-  type HostDensity,
-  type HostClickBehavior,
-  type HostTrayTrigger,
-} from "@/types/host-sidebar-preferences";
+import type { HostFolder } from "@/types/ui-types";
 import { FolderIconEl } from "@/components/folder-style";
-import { useServerStatus } from "@/lib/ServerStatusContext";
 import {
   Tooltip,
   TooltipContent,
@@ -16,7 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/tooltip";
 import { useTranslation } from "@/app-api";
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -24,40 +19,35 @@ import {
   GrabberIcon,
   LockIcon,
 } from "@/components/icons";
-import { HostItem, statusCheckEnabled } from "../HostItem/HostItem";
-import { isFolder, folderHasMatch, collectAllHosts } from "../visible-rows";
+import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
+import { collectAllHosts } from "../visible-rows";
+import { RowMoveMenu } from "../RowMoveMenu";
 import { FolderActions } from "./FolderActions";
+
 import {
-  FolderAuthOverrideModal,
-  folderAuthApi,
-} from "@/sidebar/FolderAuthOverrideModal";
-
+  authOverrideProtocols,
+  canOverrideHostAuth,
+} from "@/hosts/editor/host-permissions";
+import { lazyPart } from "@/lib/lazy-part";
 import { kit } from "@/components/kit-looks";
-// Counts sub-hosts too, so it matches the online count.
-export function folderHostCount(folder: HostFolder): number {
-  return collectAllHosts(folder.children).length;
-}
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
+const FolderAuthOverrideModal = lazyPart(() =>
+  import("@/sidebar/FolderAuthOverrideModal").then(
+    (m) => m.FolderAuthOverrideModal,
+  ),
+);
+
+/** A folder's row in the tree. The rows under it are drawn by the tree. */
 export function FolderItem({
   folder,
-  depth = 0,
-  onOpenTab,
-  onEditHost,
-  onShareHost,
-  onDeleteHost,
-  onDuplicateHost,
-  query = "",
-  stripeMap,
-  openFolders,
+  depth,
+  searching,
+  open: isOpen,
   onToggleFolder,
   selectionMode,
   selectedHostIds,
-  onToggleSelect,
   onToggleSelectFolder,
-  openMenuHostId,
-  onMenuOpenChange,
-  openTrayHostId,
-  onTrayOpenChange,
   onManageFolder,
   onDeleteFolder,
   onOpenAllSessions,
@@ -65,53 +55,28 @@ export function FolderItem({
   onMoveHostsToFolder,
   onMoveFolderInto,
   draggedHostIds,
-  onDragHostStart,
-  onDragEnd,
-  /** When true, only render the folder header (children come from the virtual list). */
-  flat = false,
-  stripeIndex: stripeIndexProp,
-  density = "comfortable",
-  trayTrigger = "hover",
-  showTags = true,
-  openOnDoubleClick = false,
+  stripeIndex,
   showFolderPaths = true,
-  hostClickBehavior = "newTab",
   arrangeMode = false,
   isDragging = false,
   onReorderDrop,
   onFolderDragStart,
   onFolderDragEnd,
-  isReorderHovered = false,
-  reorderHoverEdge = null,
+  reorderEdge,
   onReorderHoverChange,
+  tabIndex = 0,
+  setSize,
+  posInSet,
 }: {
   folder: HostFolder;
-  depth?: number;
-  onOpenTab: (
-    host: Host,
-    type: TabType,
-    options?: {
-      data?: Record<string, unknown>;
-      label?: string;
-      forceNewTab?: boolean;
-    },
-  ) => void;
-  onEditHost?: (host: Host) => void;
-  onShareHost?: (host: Host) => void;
-  onDeleteHost: (host: Host) => void;
-  onDuplicateHost: (host: Host) => void;
-  query?: string;
-  stripeMap?: Map<Host | HostFolder, number>;
-  openFolders: Set<string>;
+  depth: number;
+  /** While searching every folder is open and a click does not close it. */
+  searching: boolean;
+  open: boolean;
   onToggleFolder: (name: string) => void;
   selectionMode: boolean;
   selectedHostIds: Set<string>;
-  onToggleSelect: (id: string) => void;
   onToggleSelectFolder: (folder: HostFolder) => void;
-  openMenuHostId: string | null;
-  onMenuOpenChange: (hostId: string | null) => void;
-  openTrayHostId: string | null;
-  onTrayOpenChange: (hostId: string | null) => void;
   onManageFolder: (folder: HostFolder) => void;
   onDeleteFolder: (folder: HostFolder) => void;
   onOpenAllSessions: (folder: HostFolder) => void;
@@ -119,17 +84,9 @@ export function FolderItem({
   onMoveHostsToFolder: (hostIds: string[], targetPath: string) => void;
   onMoveFolderInto?: (targetPath: string) => void;
   draggedHostIds: string[] | null;
-  onDragHostStart: (hostId: string) => void;
-  onDragEnd: () => void;
-  flat?: boolean;
-  stripeIndex?: number;
-  density?: HostDensity;
-  trayTrigger?: HostTrayTrigger;
-  showTags?: boolean;
-  openOnDoubleClick?: boolean;
+  stripeIndex: number;
   /** When false, nested folders hide the parent-path breadcrumb before their name. */
   showFolderPaths?: boolean;
-  hostClickBehavior?: HostClickBehavior;
   /** When true (rearranging unlocked), the header can be dragged and its
    * top/bottom edges become reorder drop zones. The middle still accepts
    * hosts dropped into the folder. */
@@ -139,28 +96,27 @@ export function FolderItem({
   onReorderDrop?: (targetKey: string, position: "before" | "after") => void;
   onFolderDragStart?: (folderPath: string) => void;
   onFolderDragEnd?: () => void;
-  /** Whether THIS folder header is the current reorder drop target -- see
-   * HostItem's identical prop for why this is lifted rather than local. */
-  isReorderHovered?: boolean;
-  reorderHoverEdge?: "before" | "after" | null;
+  /** The edge a dragged row would land on, while this folder is the target.
+   * The tree keeps it, so only one row can show it. */
+  reorderEdge: "before" | "after" | null;
   onReorderHoverChange?: (edge: "before" | "after" | null) => void;
+  tabIndex?: number;
+  /** Where the row is among the rows beside it, for screen readers. */
+  setSize?: number;
+  posInSet?: number;
 }) {
   const { t } = useTranslation();
-  const { getStatus } = useServerStatus();
+  const endSide = useEndSide();
   const total = folderHostCount(folder);
-  const online = collectAllHosts(folder.children).filter(
-    (h) => statusCheckEnabled(h) && getStatus(Number(h.id)) === "online",
+  const folderHosts = collectAllHosts(folder.children);
+  // The tree puts each host's live status on it.
+  const online = folderHosts.filter(
+    (h) => statusCheckEnabled(h) && h.status === "online",
   ).length;
-  const nameId = useId();
   const [dragOver, setDragOver] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
-
-  if (query && !folderHasMatch(folder, query)) return null;
 
   const folderPath = folder.path ?? folder.name;
-  const isOpen = query ? true : openFolders.has(folderPath);
-  const stripeIndex = stripeIndexProp ?? stripeMap?.get(folder) ?? 0;
   const isSmart = folder.smartId !== undefined;
   // Synthetic group headers (group-by tag/status/etc.) are not real folders, so
   // they can't be edited, deleted, or used as drop targets.
@@ -174,11 +130,13 @@ export function FolderItem({
     virtual || !showFolderPaths ? [] : folderPath.split(" / ");
   const breadcrumb =
     pathSegments.length > 1 ? pathSegments.slice(0, -1).join(" / ") : null;
-  const folderHosts = collectAllHosts(folder.children);
-  const sharedHost =
-    folderAuthApi() && !isSmart
-      ? folderHosts.find((h) => h.isShared)
-      : undefined;
+  const sharedHosts = virtual ? [] : folderHosts.filter((h) => h.isShared);
+  const loginProtocols =
+    sharedHosts.length > 0
+      ? authOverrideProtocols().filter((protocol) =>
+          sharedHosts.some((h) => canOverrideHostAuth(h, protocol)),
+        )
+      : [];
   // A folder whose hosts are all managed by a plugin is managed too.
   const managedBy =
     !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
@@ -200,19 +158,29 @@ export function FolderItem({
       style={depth > 0 ? { paddingLeft: rem(depth * 12) } : undefined}
     >
       <div className="relative">
-        {/* A group named by the folder, not a button: the folder actions
-            inside are buttons. Enter and Space still open it. */}
         <div
-          role="group"
-          aria-labelledby={nameId}
-          tabIndex={0}
+          role="treeitem"
+          aria-label={[
+            breadcrumb && `${breadcrumb} /`,
+            folder.name,
+            t("hosts.folderCount", { online, total }),
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-level={depth + 1}
+          aria-setsize={setSize}
+          aria-posinset={posInSet}
+          aria-selected={selectionMode && !isGroup ? folderSelected : undefined}
+          tabIndex={tabIndex}
           data-folder-path={virtual ? undefined : folderPath}
           aria-expanded={isOpen}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!query) onToggleFolder(folderPath);
+              if (e.key === " " && selectionMode && !isGroup)
+                onToggleSelectFolder(folder);
+              else if (!searching) onToggleFolder(folderPath);
             }
           }}
           draggable={canDragFolder}
@@ -280,8 +248,8 @@ export function FolderItem({
               onReorderHoverChange?.(null);
             }
           }}
-          onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder @container/frow flex h-row items-center gap-2 w-full pl-2 pr-2 text-left pointer-coarse:h-auto pointer-coarse:min-h-touch ${
+          onClick={() => !searching && onToggleFolder(folderPath)}
+          className={`group/folder @container/frow flex h-row items-center gap-2 w-full ps-2 pe-2 text-start pointer-coarse:h-auto pointer-coarse:min-h-touch ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
@@ -297,8 +265,8 @@ export function FolderItem({
           />
           {selectionMode && !isGroup && folderHosts.length > 0 && (
             <div
-              role="checkbox"
-              aria-checked={folderSelected}
+              // The row says whether it is selected, and Space picks it.
+              aria-hidden
               title={
                 folderSelected
                   ? t("hosts.deselectFolder")
@@ -326,154 +294,77 @@ export function FolderItem({
               }
             />
           )}
-          {
-            <>
-              <span id={nameId} className="min-w-0 flex-1 truncate">
-                {breadcrumb && (
-                  <span className="text-small text-fg-dim truncate mr-1">
-                    {breadcrumb} /
+          <span className="min-w-0 flex-1 truncate">
+            {breadcrumb && (
+              <span className="text-small text-fg-dim truncate me-1">
+                {breadcrumb} /
+              </span>
+            )}
+            <span className="text-normal font-strong text-fg">
+              {folder.name}
+            </span>
+          </span>
+          {managedBy && (
+            <TooltipProvider delayDuration={300}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    data-testid="folder-managed-marker"
+                    className="shrink-0"
+                  >
+                    <LockIcon className="size-3 text-fg-dim" />
                   </span>
-                )}
-                <span className="text-normal font-strong text-fg">
-                  {folder.name}
-                </span>
-              </span>
-              {managedBy && (
-                <TooltipProvider delayDuration={300}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span
-                        data-testid="folder-managed-marker"
-                        className="shrink-0"
-                      >
-                        <LockIcon className="size-3 text-fg-dim" />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">
-                      {t("hosts.managedTooltip", { plugin: managedBy })}
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                </TooltipTrigger>
+                <TooltipContent side={endSide}>
+                  {t("hosts.managedTooltip", { plugin: managedBy })}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+          <span
+            aria-hidden
+            className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
+          >
+            <span dir="ltr" className="flex items-center gap-1">
+              {online > 0 && (
+                <span className="text-fg font-strong">{online}</span>
               )}
-              <span
-                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
-              >
-                {online > 0 && (
-                  <span className="text-fg font-strong">{online}</span>
-                )}
-                <span className="text-fg-dim">/{total}</span>
-              </span>
-              {!isGroup && (
-                <FolderActions
-                  folder={folder}
-                  hosts={folderHosts}
-                  smart={isSmart}
-                  managed={!!managedBy}
-                  onOpenAllSessions={onOpenAllSessions}
-                  onShareFolder={onShareFolder}
-                  onPersonalLogin={
-                    sharedHost ? () => setLoginOpen(true) : undefined
-                  }
-                  onManageFolder={onManageFolder}
-                  onDeleteFolder={onDeleteFolder}
-                />
-              )}
-              {sharedHost && loginOpen && (
-                <FolderAuthOverrideModal
-                  open={loginOpen}
-                  onOpenChange={setLoginOpen}
-                  folder={folderPath}
-                  sampleHost={sharedHost}
-                />
-              )}
-            </>
-          }
-        </div>
-      </div>
-      {!flat && isOpen && (
-        <div className={`ml-6 ${kit.lineLeft}`}>
-          {folder.children.map((child, i) =>
-            isFolder(child) ? (
-              <FolderItem
-                key={i}
-                folder={child}
-                depth={depth + 1}
-                onOpenTab={onOpenTab}
-                onEditHost={onEditHost}
-                onShareHost={onShareHost}
-                onDeleteHost={onDeleteHost}
-                onDuplicateHost={onDuplicateHost}
-                query={query}
-                stripeMap={stripeMap}
-                openFolders={openFolders}
-                onToggleFolder={onToggleFolder}
-                selectionMode={selectionMode}
-                selectedHostIds={selectedHostIds}
-                onToggleSelect={onToggleSelect}
-                onToggleSelectFolder={onToggleSelectFolder}
-                openMenuHostId={openMenuHostId}
-                onMenuOpenChange={onMenuOpenChange}
-                openTrayHostId={openTrayHostId}
-                onTrayOpenChange={onTrayOpenChange}
-                onManageFolder={onManageFolder}
-                onDeleteFolder={onDeleteFolder}
-                onOpenAllSessions={onOpenAllSessions}
-                onShareFolder={onShareFolder}
-                onMoveHostsToFolder={onMoveHostsToFolder}
-                draggedHostIds={draggedHostIds}
-                onDragHostStart={onDragHostStart}
-                onDragEnd={onDragEnd}
-                density={density}
-                trayTrigger={trayTrigger}
-                showTags={showTags}
-                openOnDoubleClick={openOnDoubleClick}
-                showFolderPaths={showFolderPaths}
-                hostClickBehavior={hostClickBehavior}
-                arrangeMode={arrangeMode}
-                onReorderDrop={onReorderDrop}
-                onFolderDragStart={onFolderDragStart}
-                onFolderDragEnd={onFolderDragEnd}
-              />
-            ) : (
-              <HostItem
-                key={i}
-                host={child}
-                onOpenTab={(t, options) => onOpenTab(child, t, options)}
-                onEditHost={onEditHost ? () => onEditHost(child) : undefined}
-                onShareHost={onShareHost ? () => onShareHost(child) : undefined}
-                onDelete={() => onDeleteHost(child)}
-                onDuplicate={() => onDuplicateHost(child)}
-                query={query}
-                stripeIndex={stripeMap?.get(child) ?? 0}
-                selectionMode={selectionMode}
-                selected={selectedHostIds.has(child.id)}
-                onToggleSelect={() => onToggleSelect(child.id)}
-                isMenuOpen={openMenuHostId === child.id}
-                onMenuOpenChange={(open) =>
-                  onMenuOpenChange(open ? child.id : null)
-                }
-                isTrayOpen={openTrayHostId === child.id}
-                onTrayOpenChange={(open) =>
-                  onTrayOpenChange(open ? child.id : null)
-                }
-                onDragStart={() => onDragHostStart(child.id)}
-                onDragEnd={onDragEnd}
-                density={density}
-                trayTrigger={trayTrigger}
-                showTags={showTags}
-                openOnDoubleClick={openOnDoubleClick}
-                hostClickBehavior={hostClickBehavior}
-                arrangeMode={arrangeMode}
-                onReorderDrop={
-                  onReorderDrop
-                    ? (position) => onReorderDrop(`host:${child.id}`, position)
-                    : undefined
-                }
-              />
-            ),
+              <span className="text-fg-dim">/{total}</span>
+            </span>
+          </span>
+          {!isGroup && (
+            <FolderActions
+              folder={folder}
+              hosts={folderHosts}
+              smart={isSmart}
+              managed={!!managedBy}
+              onOpenAllSessions={onOpenAllSessions}
+              onShareFolder={onShareFolder}
+              onPersonalLogin={
+                loginProtocols.length > 0 ? () => setLoginOpen(true) : undefined
+              }
+              onManageFolder={onManageFolder}
+              onDeleteFolder={onDeleteFolder}
+            />
+          )}
+          {canDragFolder && !selectionMode && (
+            <RowMoveMenu
+              rowKey={`folder:${folderPath}`}
+              name={folder.name}
+              tabIndex={tabIndex}
+            />
+          )}
+          {loginProtocols.length > 0 && loginOpen && (
+            <FolderAuthOverrideModal
+              open={loginOpen}
+              onOpenChange={setLoginOpen}
+              folder={folderPath}
+              sampleHost={sharedHosts[0]}
+              protocols={loginProtocols}
+            />
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

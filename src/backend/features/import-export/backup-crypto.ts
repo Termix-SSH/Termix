@@ -59,21 +59,37 @@ export function openBackup(text: string, passphrase: string): string {
   if (envelope?.termix !== "hosts-backup" || envelope.v !== 1) {
     throw new Error("This is not a Termix hosts backup");
   }
+  // The file says how hard its key is to make, up to 4 times what we write.
   const n = Number(envelope.n);
-  if (!Number.isInteger(n) || n < 1 << 14 || n > 1 << 20) {
+  const [salt, iv, tag, data] = [
+    envelope.salt,
+    envelope.iv,
+    envelope.tag,
+    envelope.data,
+  ].map((value) =>
+    typeof value === "string" ? Buffer.from(value, "base64") : null,
+  );
+  if (
+    !Number.isInteger(Math.log2(n)) ||
+    n < 1 << 14 ||
+    n > 1 << 17 ||
+    !salt ||
+    iv?.length !== 12 ||
+    tag?.length !== 16 ||
+    !data
+  ) {
     throw new Error("This backup is damaged");
   }
   const decipher = createDecipheriv(
     "aes-256-gcm",
-    keyFor(passphrase, Buffer.from(envelope.salt, "base64"), n),
-    Buffer.from(envelope.iv, "base64"),
+    keyFor(passphrase, salt, n),
+    iv,
   );
-  decipher.setAuthTag(Buffer.from(envelope.tag, "base64"));
+  decipher.setAuthTag(tag);
   try {
-    return Buffer.concat([
-      decipher.update(Buffer.from(envelope.data, "base64")),
-      decipher.final(),
-    ]).toString("utf8");
+    return Buffer.concat([decipher.update(data), decipher.final()]).toString(
+      "utf8",
+    );
   } catch {
     throw new BackupPassphraseError("The passphrase is wrong");
   }

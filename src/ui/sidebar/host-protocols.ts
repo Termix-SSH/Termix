@@ -26,7 +26,7 @@ export interface HostProtocolDef {
   quickConnect?: QuickConnectOptions;
 }
 
-export type { QuickConnectField, QuickConnectOptions };
+export type { QuickConnectField };
 
 const protocols = createRegistry<HostProtocolDef>(byOrderThenId);
 

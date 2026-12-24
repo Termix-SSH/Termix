@@ -17,17 +17,10 @@ import type { DeviceStore } from "./devices.js";
 
 const SESSION_DAYS = 365;
 const REFRESH_WITHIN_MS = 60 * 24 * 60 * 60 * 1000;
-// The old session keeps working this long after a refresh, so a client that
-// never got the answer (killed, offline) can ask again and get the same token.
 const MAX_ID_LOOKUPS = 1000;
 
-type EntitiesWithIds = {
-  idsOf?: (
-    type: string,
-    userId: string,
-    syncIds: string[],
-  ) => Promise<Record<string, number>>;
-};
+// The old session keeps working this long after a refresh, so a client that
+// never got the answer (killed, offline) can ask again and get the same token.
 const REFRESH_GRACE_MS = 5 * 60 * 1000;
 const refreshed = new Map<string, { token: string; until: number }>();
 const MAX_PAGE = 1000;
@@ -500,8 +493,6 @@ export function createServerRouter(
       return res.status(400).json({ error: "Too many sync ids" });
     try {
       const userId = userOf(req);
-      // Termix 26.10.6 and later; older cores answer hosts only.
-      const idsOf = (host.entities as EntitiesWithIds).idsOf;
       const result: Record<string, Record<string, number>> = {};
       for (const [type, syncIds] of wanted) {
         const ids: Record<string, number> = {};
@@ -510,8 +501,11 @@ export function createServerRouter(
             const found = await host.hosts.findForSync(userId, syncId);
             if (found) ids[syncId] = found.id;
           }
-        } else if (idsOf && host.entities.get(type)) {
-          Object.assign(ids, await idsOf(type, userId, syncIds));
+        } else if (host.entities.get(type)) {
+          Object.assign(
+            ids,
+            await host.entities.idsOf?.(type, userId, syncIds),
+          );
         }
         result[type] = ids;
       }
