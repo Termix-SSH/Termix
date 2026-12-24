@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { resolveAttemptCredentials } from "../../../features/ssh-terminal/connect-host.js";
 import {
   isAskUsername,
   isValidLoginName,
@@ -18,5 +19,46 @@ describe("ask for username", () => {
     expect(isValidLoginName("a b")).toBe(false);
     expect(isValidLoginName("$ask")).toBe(false);
     expect(isValidLoginName("")).toBe(false);
+  });
+});
+
+describe("connecting to a host that asks", () => {
+  const attempt = (typed: string) => {
+    const c = { userId: "u1", ws: { send: vi.fn() }, authState: {} };
+    const a = {
+      id: 5,
+      hostConfig: {},
+      clientUsername: typed,
+      username: typed,
+      ip: "10.0.0.5",
+      port: 22,
+      sendLog: vi.fn(),
+      connectionTimeout: setTimeout(() => {}, 0),
+      resolvedHostData: {
+        id: 5,
+        username: "$ask",
+        password: "stored",
+        authType: "password",
+      },
+    };
+    return { c, a };
+  };
+
+  it("logs in as the typed name with the stored password", async () => {
+    const { c, a } = attempt("site1");
+    await resolveAttemptCredentials(c as never, a as never);
+    expect(a.username).toBe("site1");
+    expect(a.resolvedHostData.username).toBe("site1");
+    expect(a).toMatchObject({
+      resolvedCredentials: { username: "site1", password: "stored" },
+    });
+  });
+
+  it("never sends $ask as the name", async () => {
+    const { c, a } = attempt("$ask");
+    expect(await resolveAttemptCredentials(c as never, a as never)).toBe(false);
+    expect(c.ws.send).toHaveBeenCalledWith(
+      expect.stringContaining("Type the username"),
+    );
   });
 });
