@@ -81,7 +81,10 @@ export function registerScheduleRoutes(
   ): void {
     const missing = missingInputs(content, values);
     if (missing.length > 0) {
-      throw new Refused(400, `Every input needs a value: ${missing.join(", ")}`);
+      throw new Refused(
+        400,
+        `Every input needs a value: ${missing.join(", ")}`,
+      );
     }
   }
 

@@ -131,9 +131,7 @@ export function createSnippetSchedules(deps: {
       .where(
         and(
           userId === undefined ? undefined : eq(table.userId, userId),
-          snippetId === undefined
-            ? undefined
-            : eq(table.snippetId, snippetId),
+          snippetId === undefined ? undefined : eq(table.snippetId, snippetId),
         ),
       )
       .orderBy(asc(table.id));
@@ -396,8 +394,7 @@ export function createSnippetSchedules(deps: {
       outcome = { error: "The run could not start. See the server log" };
     }
     if (outcome.reported) return;
-    const name =
-      snippet.userId === row.userId ? snippet.name : row.pinnedName;
+    const name = snippet.userId === row.userId ? snippet.name : row.pinnedName;
     if (outcome.error) {
       runs.fail(row.userId, { id: snippet.id, name }, row.id, outcome.error);
     }

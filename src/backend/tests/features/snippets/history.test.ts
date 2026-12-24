@@ -83,8 +83,10 @@ describe("snippet version history", () => {
   it("shows a shared snippet's history but only lets its owner restore", async () => {
     const id = await create();
     await put(id, { content: "echo two" });
-    expect((await server.request("GET", `/${id}/versions`, { user: "user-2" }))
-      .status).toBe(404);
+    expect(
+      (await server.request("GET", `/${id}/versions`, { user: "user-2" }))
+        .status,
+    ).toBe(404);
 
     server.db.sqlite
       .prepare(

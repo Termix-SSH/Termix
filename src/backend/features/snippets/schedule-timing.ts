@@ -68,7 +68,9 @@ export function checkRepeat(
 }
 
 function whole(value: unknown, min: number, max: number): value is number {
-  return Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
+  return (
+    Number.isInteger(value) && Number(value) >= min && Number(value) <= max
+  );
 }
 
 function parseRepeat(raw: unknown): ScheduleRepeat | null {
@@ -106,7 +108,8 @@ function parseTarget(raw: unknown): ScheduleTarget | null {
       : null;
   }
   const name = type === "folder" ? folder : type === "tag" ? tag : null;
-  if (typeof name !== "string" || !name.trim() || name.length > 255) return null;
+  if (typeof name !== "string" || !name.trim() || name.length > 255)
+    return null;
   return type === "folder"
     ? { type, folder: name.trim() }
     : { type: "tag", tag: name.trim() };

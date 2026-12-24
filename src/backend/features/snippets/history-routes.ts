@@ -115,8 +115,7 @@ export function registerHistoryRoutes(
           if (!stored || !version) return null;
           const editVersion = await snippetEditVersion(stored);
           const changed = changedFields(req.body?.editVersion, editVersion);
-          if (changed)
-            return { changed, current: { ...stored, editVersion } };
+          if (changed) return { changed, current: { ...stored, editVersion } };
           return repo.updateSnippet(userId, snippetId, {
             content: version.content,
             description: version.description,
