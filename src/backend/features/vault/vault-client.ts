@@ -4,6 +4,9 @@ import {
   type SshKeyKind,
 } from "../../plugins/sdk/ssh-keys.js";
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
+import { readTextLimited } from "../../utils/read-limited.js";
+
+const MAX_ANSWER_BYTES = 5 * 1024 * 1024;
 
 /**
  * The Vault HTTP API for SSH signing, which OpenBao speaks too: an OIDC login
@@ -122,7 +125,7 @@ async function vaultRequest(
     );
   }
 
-  const text = await response.text();
+  const text = await readTextLimited(response, MAX_ANSWER_BYTES);
   let json: VaultJson | undefined;
   if (text) {
     try {
