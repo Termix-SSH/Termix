@@ -53,7 +53,7 @@
     "moveCount_other": "Move {{count}} hosts to folder",
     "addTagCount_one": "Add a tag to {{count}} host",
     "addTagCount_other": "Add a tag to {{count}} hosts",
-    "importExport": "Import and export",
+    "more": "More",
     "saveFailed": "Could not save host changes",
     "name": "Name",
     "address": "Address",
@@ -89,6 +89,7 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "editHost": "Edit host",
+    "openTerminal": "Open terminal",
     "lost": "Connection lost",
     "logTitle": "Connection log",
     "logWaiting": "Waiting for the first log line",
@@ -230,6 +231,7 @@
     "typedHere": "Typed here",
     "referenceRequired": "Pick or paste a secret reference",
     "knownHosts": "Known hosts",
+    "more": "More",
     "changeOnHosts": "Change on hosts"
   },
   "versionCheck": {
@@ -476,6 +478,7 @@
     "groupTabs_one": "Group {{name}}, {{count}} tab",
     "groupTabs_other": "Group {{name}}, {{count}} tabs",
     "inGroup": "In group {{name}}",
+    "moveTab": "Move",
     "moveToWindow": "Move to new window",
     "moveBack": "Move back to main window",
     "popupBlocked": "Your browser blocked the new window. Allow pop-ups for this site and try again.",

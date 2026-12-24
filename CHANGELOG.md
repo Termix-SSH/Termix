@@ -41,6 +41,7 @@
 - The second factor check before connecting shows inside the terminal, remote desktop, files or Docker tab, and one answer lets every waiting tab go on
 - Settings under Security can make risky admin changes wait, and lists waiting changes to approve or cancel
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
+- Files, Host metrics and Docker have an Open terminal button when a host's key is new or changed and has to be checked first
 - After the update from 26.12, admins get one alert that names the wake and shutdown schedules, recording rules and plugin alerts that no longer run
 - After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
 - Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page

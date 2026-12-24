@@ -210,6 +210,7 @@ describe("tab menu", () => {
     const other = { ...terminal, id: "other" };
     m.list = [terminal, other];
     menu(terminal, vi.fn());
+    fireEvent.keyDown(screen.getByText("nav.moveTab"), { key: "ArrowRight" });
     const back = screen.getByText("nav.moveTabBack").closest("[role=menuitem]");
     expect(back?.getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByText("nav.moveTabOn"));

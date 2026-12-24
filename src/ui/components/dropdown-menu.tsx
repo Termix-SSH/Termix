@@ -3,7 +3,9 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
 import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
+  PHONE_SUB_OFFSET,
   menuCheckItemClass,
   menuContentClass,
   menuIndicatorClass,
@@ -221,11 +223,12 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
-  sideOffset = 4,
+  sideOffset,
   alignOffset = -4,
   ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const mobile = useIsMobile();
   // Portaled, or the parent menu's scroll area clips the submenu away.
   return (
     <DropdownMenuPrimitive.Portal
@@ -235,7 +238,7 @@ function DropdownMenuSubContent({
         ref={useForeignOccluder(ref)}
         data-slot="dropdown-menu-sub-content"
         data-area="float"
-        sideOffset={sideOffset}
+        sideOffset={sideOffset ?? (mobile ? PHONE_SUB_OFFSET : 4)}
         alignOffset={alignOffset}
         className={cn(menuContentClass, className)}
         {...props}

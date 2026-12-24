@@ -70,6 +70,7 @@ export function BellMenu({
             key={item.id}
             data-menu-close=""
             tabIndex={-1}
+            className="h-auto min-h-row py-1 pointer-coarse:h-auto pointer-coarse:min-h-touch"
             onSelect={() => open(item)}
             title={
               <button
@@ -82,16 +83,18 @@ export function BellMenu({
                 )}
               >
                 <SeverityIcon severity={item.severity} />
-                <span className="min-w-0 truncate">{item.title}</span>
+                <span className="min-w-0">
+                  <span className="line-clamp-2 whitespace-normal">
+                    {item.title}
+                  </span>
+                  <time
+                    dateTime={item.createdAt}
+                    className="block font-normal text-small text-fg-dim"
+                  >
+                    {timeAgo(item.createdAt, language)}
+                  </time>
+                </span>
               </button>
-            }
-            end={
-              <time
-                dateTime={item.createdAt}
-                className="text-small text-fg-dim"
-              >
-                {timeAgo(item.createdAt, language)}
-              </time>
             }
             menu={[
               {

@@ -324,4 +324,26 @@ describe("ConnectionScreen", () => {
     expect(show({ status: "connecting" })).toBe(false);
     expect(show({ hostId: undefined })).toBe(false);
   });
+
+  it("offers a terminal first when the host key has to be checked", () => {
+    const open = vi.fn();
+    const props = {
+      status: "error" as const,
+      host: "web-01",
+      onOpenTerminal: open,
+      onManualRetry: vi.fn(),
+    };
+    const { rerender } = render(
+      <ConnectionScreen {...props} errorDetail="Connection refused" />,
+    );
+    expect(screen.queryByText("connection.openTerminal")).toBeNull();
+    rerender(
+      <ConnectionScreen
+        {...props}
+        errorDetail="This host's SSH key is not trusted yet. Open a terminal."
+      />,
+    );
+    fireEvent.click(screen.getByText("connection.openTerminal"));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
 });

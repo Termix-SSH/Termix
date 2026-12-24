@@ -337,7 +337,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     ...(["cpu", "memory", "disk", "uptime"] as const).map((field) => ({
       id: field,
       header: t("hostsPage." + field),
-      width: 90,
+      width: { cpu: 80, memory: 104, disk: 80, uptime: 124 }[field],
       sortValue: (host: Host) => statSort(host, field),
       cell: (host: Host) => (
         <StatusStatCell
@@ -413,7 +413,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button>{t("hostsPage.importExport")}</Button>
+              <Button>{t("hostsPage.more")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <ActionSlot
@@ -455,9 +455,13 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                   </DropdownMenuItem>
                 </>
               )}
+              <DropdownMenuSeparator className="first:hidden" />
+              <DropdownMenuItem onSelect={() => setTrash(true)}>
+                <TrashIcon />
+                {t("hostsPage.trash")}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button onClick={() => setTrash(true)}>{t("hostsPage.trash")}</Button>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -162,8 +162,30 @@ describe("companions", () => {
     box.mockRestore();
   });
 
+  it("offers many lists in one select, so the open one always shows", () => {
+    for (let i = 0; i < 4; i++) {
+      registerCompanionDef({
+        id: `c${i}`,
+        titleKey: `c${i}.title`,
+        component: () => <div>{`panel ${i}`}</div>,
+      });
+    }
+    render(
+      <TerminalSideList tab={tab()} isVisible>
+        <div>content</div>
+      </TerminalSideList>,
+    );
+    act(() => toggleCompanion(tab(), "c0"));
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    const pick = screen.getByRole("combobox", { name: "companion.switch" });
+    expect(pick.textContent).toContain("c0.title");
+    fireEvent.click(pick);
+    fireEvent.click(screen.getByRole("option", { name: "c2.title" }));
+    expect(getCompanionState("t1").openId).toBe("c2");
+  });
+
   it("scrolls the tab strip instead of growing past the list", () => {
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 3; i++) {
       registerCompanionDef({
         id: `c${i}`,
         titleKey: `c${i}.title`,

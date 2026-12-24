@@ -16,6 +16,7 @@ import {
 } from "@/components/icons";
 import { ButtonGroup, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
+import { Select } from "@/components/select";
 import { SplitHandle } from "@/components/split-handle";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,8 @@ import {
 
 const DEFAULT_BOTTOM_SIZE = 280;
 const MIN_SIZE = 200;
+/** With more lists than this their buttons no longer fit side by side. */
+const MAX_LIST_BUTTONS = 3;
 
 function DefaultsReader({
   def,
@@ -168,6 +171,12 @@ function CompanionLayout({
     sharedSize ??
     (side === "bottom" ? DEFAULT_BOTTOM_SIZE : undefined);
 
+  const show = (id: string) =>
+    patchCompanionState(key, { openId: id, seen: true });
+  const lists = defs.map((item) => ({
+    value: item.id,
+    label: item.titleKey ? t(item.titleKey) : item.id,
+  }));
   const setSide = useCallback(
     (next: CompanionSide) => patchCompanionState(key, { side: next }),
     [key],
@@ -284,20 +293,24 @@ function CompanionLayout({
                   }
                 />
               )}
-              <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0">
+              <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0 pointer-coarse:h-auto pointer-coarse:py-1">
                 <div className="min-w-0 flex-1 overflow-x-auto">
-                  <ButtonGroup
-                    label={t("companion.switch")}
-                    className="min-w-full [&>*]:grow"
-                    value={def.id}
-                    onChange={(id) =>
-                      patchCompanionState(key, { openId: id, seen: true })
-                    }
-                    items={defs.map((item) => ({
-                      value: item.id,
-                      label: item.titleKey ? t(item.titleKey) : item.id,
-                    }))}
-                  />
+                  {defs.length > MAX_LIST_BUTTONS ? (
+                    <Select
+                      aria-label={t("companion.switch")}
+                      value={def.id}
+                      onValueChange={show}
+                      options={lists}
+                    />
+                  ) : (
+                    <ButtonGroup
+                      label={t("companion.switch")}
+                      className="min-w-full [&>*]:grow"
+                      value={def.id}
+                      onChange={show}
+                      items={lists}
+                    />
+                  )}
                 </div>
                 {!isMobile && (
                   <IconButton

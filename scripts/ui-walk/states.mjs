@@ -89,14 +89,14 @@ export const STATES = [
     id: "hosts-import-menu",
     run: async (h) => {
       await h.morePage("Hosts");
-      await button(h, "Import and export").click();
+      await button(h, /^More$/).click();
     },
   },
   {
     id: "hosts-export",
     run: async (h) => {
       await h.morePage("Hosts");
-      await button(h, "Import and export").click();
+      await button(h, /^More$/).click();
       await item(h, /^Export/).click();
     },
   },
@@ -104,7 +104,8 @@ export const STATES = [
     id: "hosts-trash",
     run: async (h) => {
       await h.morePage("Hosts");
-      await button(h, "Trash").click();
+      await button(h, /^More$/).click();
+      await item(h, "Trash").click();
     },
   },
   {
