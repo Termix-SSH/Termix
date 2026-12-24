@@ -156,26 +156,11 @@ export class SessionRecords {
   }
 
   async getAllSessions(): Promise<Record<string, unknown>[]> {
-    try {
-      return createCurrentSessionRepository().listAll();
-    } catch (error) {
-      databaseLogger.error("Failed to get all sessions", error, {
-        operation: "sessions_get_all_failed",
-      });
-      return [];
-    }
+    return createCurrentSessionRepository().listAll();
   }
 
   async getUserSessions(userId: string): Promise<Record<string, unknown>[]> {
-    try {
-      return createCurrentSessionRepository().listByUserId(userId);
-    } catch (error) {
-      databaseLogger.error("Failed to get user sessions", error, {
-        operation: "sessions_get_user_failed",
-        userId,
-      });
-      return [];
-    }
+    return createCurrentSessionRepository().listByUserId(userId);
   }
 
   async logoutUser(userId: string, sessionId?: string): Promise<void> {

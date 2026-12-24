@@ -1,4 +1,3 @@
-import { getErrorMessage } from "./utils/error-message.js";
 import dotenv from "dotenv";
 import { promises as fs, readFileSync } from "fs";
 import path from "path";
@@ -34,6 +33,8 @@ const SHUTDOWN_DATABASE_RESERVE_MS = 1500;
 
 let databaseOpen = false;
 let httpServerLoaded = false;
+/** From here on one broken request must not take the server down. */
+let serving = false;
 let persistOnShutdown = false;
 
 const gracefulShutdown = createShutdown(
@@ -182,6 +183,46 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
   systemLogger.success("Auto-provisioned local desktop user", {
     operation: "desktop_auto_provision",
     userId: id,
+  });
+}
+
+/** Starts one part of the server. A part that fails never stops the others. */
+async function startPart(
+  name: string,
+  start: () => Promise<void>,
+): Promise<void> {
+  try {
+    await start();
+  } catch (error) {
+    systemLogger.error(`${name} failed to start`, error, {
+      operation: "start_part",
+    });
+  }
+}
+
+// Exit only on errors that leave the process unusable. The rest is almost
+// always scoped to one connection, so it is logged and the server goes on.
+function isFatalError(error: unknown): boolean {
+  if (!serving) return true;
+  const code = (error as NodeJS.ErrnoException)?.code;
+  if (code === "ERR_WORKER_OUT_OF_MEMORY") return true;
+  if (error instanceof RangeError) {
+    return /call stack|heap out of memory/i.test(error.message);
+  }
+  return false;
+}
+
+for (const event of ["uncaughtException", "unhandledRejection"] as const) {
+  process.on(event, (error: unknown) => {
+    const fatal = isFatalError(error);
+    systemLogger.error(
+      event === "uncaughtException"
+        ? "Uncaught exception occurred"
+        : "Unhandled promise rejection",
+      error,
+      { operation: "error_handling", fatal },
+    );
+    if (fatal) process.exit(1);
   });
 }
 
@@ -334,12 +375,12 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     const freshInstall = (await createCurrentUserRepository().countAll()) === 0;
     assertRestored(dataDir, freshInstall);
 
-    if (process.env.ELECTRON_EMBEDDED === "true") {
+    if (embedded) {
       await provisionLocalDesktopUserIfNeeded();
     }
 
     // The local desktop app has no login to guard.
-    if (process.env.ELECTRON_EMBEDDED !== "true") {
+    if (!embedded) {
       const { setLoginRulesCheck } = await import("./auth/policy.js");
       const { loginRulesStarted } = await import("./plugins/index.js");
       setLoginRulesCheck(loginRulesStarted);
@@ -352,6 +393,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     const { serverReady } = await import("./database/database.js");
     httpServerLoaded = true;
     await serverReady;
+    serving = true;
 
     // Before any role is edited: a role may hold a plugin permission whose
     // plugin is disabled or gone, and PUT /rbac/roles/:id has to keep
@@ -380,51 +422,50 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     // up until plugins-listed below. Plugins start in the background, and the
     // shell shows a plugin that is still starting as loading.
     // Log output can be filtered by the configured level or split across chunks.
-    if (
-      process.env.ELECTRON_EMBEDDED === "true" &&
-      process.env.TERMIX_DEV_RELOAD !== "true"
-    ) {
+    if (embedded && process.env.TERMIX_DEV_RELOAD !== "true") {
       sendToParent({ type: "backend-ready" });
     }
     // Before this the plugin list has none of the plugins on disk, and the
     // shell would draw its layout as missing.
     let pluginsListed = false;
     const announcePluginsListed = () => {
-      if (pluginsListed || process.env.ELECTRON_EMBEDDED !== "true") return;
+      if (pluginsListed || !embedded) return;
       pluginsListed = true;
       sendToParent({ type: "plugins-listed" });
     };
 
-    // Last, so a plugin's activate() sees a fully wired server. A plugin that
-    // fails to load must not stop the backend, so this never rejects.
-    try {
-      const { startAdminAlerts } = await import("./notify/admin-alerts.js");
-      startAdminAlerts();
-      const { startMemoryWatch } = await import("./plugins/sandbox/memory.js");
-      startMemoryWatch();
-      const { startAuditChainChecks } = await import("./audit/audit-chain.js");
-      startAuditChainChecks();
-      const { startAdminHolds } = await import("./auth/admin-holds.js");
-      startAdminHolds();
-      const { startRecoveryWatch } = await import("./recovery/requests.js");
-      startRecoveryWatch();
-    } catch (error) {
-      systemLogger.warn("Security checks failed to start", {
-        operation: "security_checks_start",
-        error: getErrorMessage(error),
-      });
-    }
-
-    try {
+    await startPart("Admin alerts", async () => {
+      (await import("./notify/admin-alerts.js")).startAdminAlerts();
+    });
+    await startPart("Memory watch", async () => {
+      (await import("./plugins/sandbox/memory.js")).startMemoryWatch();
+    });
+    await startPart("Audit chain checks", async () => {
+      (await import("./audit/audit-chain.js")).startAuditChainChecks();
+    });
+    await startPart("Admin holds", async () => {
+      (await import("./auth/admin-holds.js")).startAdminHolds();
+    });
+    await startPart("Recovery requests", async () => {
+      (await import("./recovery/requests.js")).startRecoveryWatch();
+    });
+    await startPart("Operations maintenance", async () => {
       const { startOperationsMaintenance } =
         await import("./operations/maintenance.js");
       await startOperationsMaintenance();
-      const { startSecretReminders } =
-        await import("./credentials/secret-reminders.js");
-      startSecretReminders();
-      const { startCredentialChanges } =
-        await import("./credentials/change/runs.js");
-      startCredentialChanges();
+    });
+    await startPart("Secret reminders", async () => {
+      (
+        await import("./credentials/secret-reminders.js")
+      ).startSecretReminders();
+    });
+    await startPart("Credential changes", async () => {
+      (await import("./credentials/change/runs.js")).startCredentialChanges();
+    });
+
+    // After the parts above, so a feature's activate() sees a fully wired
+    // server.
+    await startPart("Plugin runtime", async () => {
       const { initializePlugins } = await import("./plugins/index.js");
       const loaded = await initializePlugins({
         freshInstall,
@@ -435,54 +476,44 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
           operation: "plugin_init",
         });
       }
-
+    });
+    // No plugins, or the runtime failed before it listed them.
+    announcePluginsListed();
+    await startPart("Plugin data migrations", async () => {
       const { runPluginDataMigrations } =
         await import("./upgrade/boot-migrations.js");
       await runPluginDataMigrations();
-
-      // After the plugins, so the alerts feature is there to tell admins.
-      const { startDiskWatch } = await import("./notify/disk-watch.js");
-      startDiskWatch();
-
-      const { startHostSourceSchedule } =
-        await import("./hosts/sources/schedule.js");
-      startHostSourceSchedule();
-      const { startTrashExpiry } = await import("./trash/schedule.js");
-      startTrashExpiry();
-
-      const { startPluginAutoUpdate } =
-        await import("./plugins/auto-update.js");
-      startPluginAutoUpdate();
-      const { startTrustChecks } = await import("./plugins/revocations.js");
-      startTrustChecks();
-
-      const inventoryFile = process.env.TERMIX_ROUTE_INVENTORY_FILE;
-      if (inventoryFile) {
+    });
+    // After the plugins, so the alerts feature is there to tell admins.
+    await startPart("Disk watch", async () => {
+      (await import("./notify/disk-watch.js")).startDiskWatch();
+    });
+    await startPart("Host source schedule", async () => {
+      (await import("./hosts/sources/schedule.js")).startHostSourceSchedule();
+    });
+    await startPart("Trash expiry", async () => {
+      (await import("./trash/schedule.js")).startTrashExpiry();
+    });
+    await startPart("Plugin auto update", async () => {
+      (await import("./plugins/auto-update.js")).startPluginAutoUpdate();
+    });
+    await startPart("Plugin trust checks", async () => {
+      (await import("./plugins/revocations.js")).startTrustChecks();
+    });
+    const inventoryFile = process.env.TERMIX_ROUTE_INVENTORY_FILE;
+    if (inventoryFile) {
+      await startPart("Route inventory", async () => {
         const { writeRouteInventory } =
           await import("./plugins/route-inventory.js");
         writeRouteInventory(inventoryFile);
-      }
-    } catch (error) {
-      systemLogger.warn("Plugin runtime failed to initialize", {
-        operation: "plugin_init",
-        error: getErrorMessage(error),
       });
     }
-    // No plugins, or the runtime failed before it listed them.
-    announcePluginsListed();
-
-    // Sync itself starts with the plugin that provides it.
-    if (process.env.ELECTRON_EMBEDDED === "true") {
-      try {
+    if (embedded) {
+      await startPart("Desktop update check", async () => {
         const { startDesktopUpdateCheck } =
           await import("./updates/desktop-update-check.js");
         startDesktopUpdateCheck();
-      } catch (error) {
-        systemLogger.warn("Desktop update check failed to start", {
-          operation: "update_check_start",
-          error: getErrorMessage(error),
-        });
-      }
+      });
     }
 
     systemLogger.success("Termix backend started successfully", {
@@ -506,44 +537,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     // for them.
     if (process.env.TERMIX_DEV_RELOAD === "true") {
       sendToParent({ type: "backend-ready" });
-    }
-
-    if (process.env.TERMIX_DEV_RELOAD === "true") {
       const { listenForDevReloads } = await import("./plugins/dev-reload.js");
       listenForDevReloads();
     }
-
-    // A single bad request must not take the server down. Exit only on errors
-    // that leave the process genuinely unusable; log and keep serving
-    // otherwise, since these are almost always scoped to one connection.
-    const isFatalError = (error: unknown): boolean => {
-      const code = (error as NodeJS.ErrnoException)?.code;
-      if (code === "ERR_WORKER_OUT_OF_MEMORY") return true;
-      if (error instanceof RangeError) {
-        return /call stack|heap out of memory/i.test(error.message);
-      }
-      return false;
-    };
-
-    process.on("uncaughtException", (error) => {
-      systemLogger.error("Uncaught exception occurred", error, {
-        operation: "error_handling",
-        fatal: isFatalError(error),
-      });
-      if (isFatalError(error)) {
-        process.exit(1);
-      }
-    });
-
-    process.on("unhandledRejection", (reason) => {
-      systemLogger.error("Unhandled promise rejection", reason, {
-        operation: "error_handling",
-        fatal: isFatalError(reason),
-      });
-      if (isFatalError(reason)) {
-        process.exit(1);
-      }
-    });
   } catch (error) {
     systemLogger.error("Failed to initialize backend services", error, {
       operation: "startup_failed",

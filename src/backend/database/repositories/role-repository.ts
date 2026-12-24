@@ -225,6 +225,22 @@ export class RoleRepository {
     return rows.map((row) => row.roleId);
   }
 
+  /** Every user that holds a role, with the names of their roles. */
+  async listRoleNamesByUser(): Promise<Map<string, Set<string>>> {
+    const rows = await this.context.drizzle
+      .select({ userId: userRoles.userId, name: roles.name })
+      .from(userRoles)
+      .innerJoin(roles, eq(userRoles.roleId, roles.id));
+
+    const byUser = new Map<string, Set<string>>();
+    for (const { userId, name } of rows) {
+      const names = byUser.get(userId);
+      if (names) names.add(name);
+      else byUser.set(userId, new Set([name]));
+    }
+    return byUser;
+  }
+
   async listRoleUserIds(roleId: number): Promise<string[]> {
     const rows = await this.context.drizzle
       .select({ userId: userRoles.userId })

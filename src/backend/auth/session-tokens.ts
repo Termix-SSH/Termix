@@ -32,6 +32,12 @@ function serializeExternalSession(
   });
 }
 
+interface VerifyOptions {
+  allowSocketTicket?: boolean;
+  /** Takes frame tokens of this plugin. */
+  framePluginId?: string;
+}
+
 /** Thrown when something tries to sign in an account that is turned off. */
 class AccountDisabledError extends Error {
   readonly code = "ACCOUNT_DISABLED";
@@ -249,79 +255,33 @@ export class SessionTokens extends UserUnlock {
     return { token, expiresAt };
   }
 
+  /** The token's payload, or null when it does not sign anyone in. */
   async verifyJWTToken(
     token: string,
-    options: { allowSocketTicket?: boolean; framePluginId?: string } = {},
+    options: VerifyOptions = {},
   ): Promise<JWTPayload | null> {
     try {
-      const jwtSecret = await this.systemCrypto.getJWTSecret();
+      return await this.checkToken(token, options);
+    } catch (error) {
+      databaseLogger.error("Failed to check a session", error, {
+        operation: "jwt_verify_session_check_failed",
+      });
+      return null;
+    }
+  }
 
-      const payload = await verifyToken<JWTPayload>(token, jwtSecret);
-      if (
-        payload.purpose !== undefined &&
-        !(payload.purpose === "ws" && options.allowSocketTicket) &&
-        !(
-          payload.purpose === "plugin-frame" &&
-          !!options.framePluginId &&
-          payload.pluginId === options.framePluginId
-        )
-      ) {
-        return null;
-      }
-      if (payload.purpose === "plugin-frame" && !payload.sessionId) {
-        return null;
-      }
-
-      if (payload.sessionId) {
-        try {
-          const sessionRecord = await createCurrentSessionRepository().findById(
-            payload.sessionId,
-          );
-
-          if (!sessionRecord) {
-            databaseLogger.warn("Session not found during JWT verification", {
-              operation: "jwt_verify_session_not_found",
-              sessionId: payload.sessionId,
-              userId: payload.userId,
-            });
-            return null;
-          }
-
-          if (new Date(sessionRecord.expiresAt).getTime() < Date.now()) {
-            return null;
-          }
-          payload.pluginSession =
-            sessionRecord.deviceType === PLUGIN_SESSION_DEVICE_TYPE;
-          payload.restriction = sessionRecord.restriction ?? null;
-
-          if (this.idleExpired(sessionRecord)) {
-            databaseLogger.info("Session ended after idle timeout", {
-              operation: "session_idle_timeout",
-              sessionId: payload.sessionId,
-              userId: payload.userId,
-            });
-            await createCurrentSessionRepository()
-              .revoke(payload.sessionId)
-              .catch(() => {});
-            return null;
-          }
-        } catch (dbError) {
-          databaseLogger.error(
-            "Failed to check session in database during JWT verification",
-            dbError,
-            {
-              operation: "jwt_verify_session_check_failed",
-              sessionId: payload.sessionId,
-            },
-          );
-          return null;
-        }
-      } else if (!payload.pendingTOTP) {
-        // Every real login has a session row to revoke; a signed token
-        // without one did not come from this server's login.
-        return null;
-      }
-      return payload;
+  /**
+   * Like verifyJWTToken, but throws when the session could not be read, so a
+   * database that is away for a moment does not look like a signed out user.
+   */
+  protected async checkToken(
+    token: string,
+    options: VerifyOptions = {},
+  ): Promise<JWTPayload | null> {
+    const jwtSecret = await this.systemCrypto.getJWTSecret();
+    let payload: JWTPayload;
+    try {
+      payload = await verifyToken<JWTPayload>(token, jwtSecret);
     } catch (error) {
       databaseLogger.warn("JWT verification failed", {
         operation: "jwt_verify_failed",
@@ -330,13 +290,49 @@ export class SessionTokens extends UserUnlock {
       });
       return null;
     }
-  }
 
-  protected idleExpired(session: {
-    idleTimeout: number | null;
-    lastActiveAt: string;
-  }): boolean {
-    return idleExpired(session);
+    if (
+      payload.purpose !== undefined &&
+      !(payload.purpose === "ws" && options.allowSocketTicket) &&
+      !(
+        payload.purpose === "plugin-frame" &&
+        !!options.framePluginId &&
+        payload.pluginId === options.framePluginId
+      )
+    ) {
+      return null;
+    }
+    if (!payload.sessionId) {
+      // Every real login has a session row to revoke; a signed token without
+      // one did not come from this server's login.
+      return payload.pendingTOTP && !payload.purpose ? payload : null;
+    }
+
+    const sessions = createCurrentSessionRepository();
+    const session = await sessions.findById(payload.sessionId);
+    if (!session) {
+      databaseLogger.warn("Session not found during JWT verification", {
+        operation: "jwt_verify_session_not_found",
+        sessionId: payload.sessionId,
+        userId: payload.userId,
+      });
+      return null;
+    }
+    if (new Date(session.expiresAt).getTime() < Date.now()) return null;
+    if (idleExpired(session)) {
+      databaseLogger.info("Session ended after idle timeout", {
+        operation: "session_idle_timeout",
+        sessionId: payload.sessionId,
+        userId: payload.userId,
+      });
+      await sessions.revoke(payload.sessionId).catch(() => {});
+      return null;
+    }
+
+    payload.pluginSession = session.deviceType === PLUGIN_SESSION_DEVICE_TYPE;
+    payload.restriction = session.restriction ?? null;
+    payload.idleTimeout = session.idleTimeout ?? null;
+    return payload;
   }
 
   async refreshSessionToken(
@@ -367,13 +363,5 @@ export class SessionTokens extends UserUnlock {
     await createCurrentSessionRepository().updateToken(sessionId, token);
 
     return { token, maxAge };
-  }
-
-  invalidateJWTToken(_token: string): void {
-    // expected - no-op, JWT tokens are stateless
-  }
-
-  invalidateUserTokens(_userId: string): void {
-    // expected - no-op, handled by session management
   }
 }

@@ -571,6 +571,9 @@
 - Servers with thousands of session recordings start several times faster. Every start checked each recording once per feature
 - Docker alerts on a host reach the person who turned them on
 - Saving a file with Windows line ends keeps them
+- A database that is away for a moment no longer signs everyone out
+- A download or export that fails half way shows as failed instead of saving a file that is cut short
+- One part of the server that fails to start no longer keeps the features from starting
 
 ### Removed
 

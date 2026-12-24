@@ -23,10 +23,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
       return id;
     },
     updateRole: async () => true,
-    listUserRoleIds: async (userId: string) =>
-      [...(h.userRoles.get(userId) ?? [])].map((name) => h.roles.get(name)!.id),
-    userHasAnyRoleName: async (userId: string, names: string[]) =>
-      names.some((name) => h.userRoles.get(userId)?.has(name)),
+    listRoleNamesByUser: async () => new Map(h.userRoles),
     assignRoleNameToUser: async (input: {
       userId: string;
       roleName: string;
@@ -103,5 +100,21 @@ describe("ensureSystemRoles", () => {
 
     expect([...h.userRoles.get("flagged")!]).toEqual(["admin"]);
     expect([...h.userRoles.get("stale")!]).toEqual(["user"]);
+  });
+
+  it("gives an account without a role the one that fits it", async () => {
+    await ensureSystemRoles();
+    h.users = [
+      { id: "admin", isAdmin: true },
+      { id: "plain", isAdmin: false },
+      { id: "custom", isAdmin: false },
+    ];
+    h.userRoles.set("custom", new Set(["viewer"]));
+
+    await ensureSystemRoles();
+
+    expect([...h.userRoles.get("admin")!]).toEqual(["admin"]);
+    expect([...h.userRoles.get("plain")!]).toEqual(["user"]);
+    expect([...h.userRoles.get("custom")!]).toEqual(["viewer"]);
   });
 });
