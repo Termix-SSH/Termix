@@ -74,7 +74,6 @@ vi.mock("../../database/repositories/factory.js", () => ({
       return accessState.rolePermissions;
     },
     listAllUserRolePermissions: async () => accessState.allRoles,
-    userHasAnyRoleName: async () => false,
   }),
   createCurrentUserRepository: () => ({
     listAll: async () => accessState.allUsers,

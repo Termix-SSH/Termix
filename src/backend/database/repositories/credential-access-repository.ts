@@ -274,14 +274,6 @@ export class CredentialAccessRepository {
     await this.afterWrite();
   }
 
-  async reassignGrantedBy(fromUserId: string, toUserId: string): Promise<void> {
-    await this.context.drizzle
-      .update(credentialAccess)
-      .set({ grantedBy: toUserId })
-      .where(eq(credentialAccess.grantedBy, fromUserId));
-    await this.afterWrite();
-  }
-
   private async afterWrite(): Promise<void> {
     await this.onWrite?.();
   }

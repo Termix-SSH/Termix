@@ -196,51 +196,6 @@ export function clearSecretRegistry(): void {
   secrets.clear();
 }
 
-interface SecretRequirementResolution {
-  /** Declared requirements whose provider is present and has a value offered. */
-  available: string[];
-  /** Declared requirements with no matching offer right now. */
-  unavailable: string[];
-  /** Human-readable reasons for each unsatisfied non-optional requirement. */
-  errors: string[];
-}
-
-/**
- * Structural resolution of a manifest's `requiresSecret`.
- *
- * Like resolveRequirements in service-registry.ts, this deliberately does NOT
- * consult any user's permissions: activation is per-instance, permissions are
- * per-user. It only asks whether the named plugin currently offers the key.
- *
- * Availability here is a snapshot for logging and install-time feedback. It is
- * never cached into the call path -- getShared re-resolves every time, so a
- * provider that appears after activation starts working with no restart.
- */
-export function resolveSecretRequirements(
-  manifest: PluginManifest,
-): SecretRequirementResolution {
-  const available: string[] = [];
-  const unavailable: string[] = [];
-  const errors: string[] = [];
-
-  for (const requirement of manifest.requiresSecret ?? []) {
-    const id = mapKey(requirement.plugin, requirement.key);
-    if (secrets.has(id)) {
-      available.push(id);
-      continue;
-    }
-
-    unavailable.push(id);
-    if (!requirement.optional) {
-      errors.push(
-        `requires secret "${requirement.key}" from plugin "${requirement.plugin}", which is not currently offered`,
-      );
-    }
-  }
-
-  return { available, unavailable, errors };
-}
-
 interface SecretReadContext {
   /** Resolves the user this read acts as. */
   resolveUserId: () => string | undefined;

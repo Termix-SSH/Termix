@@ -472,14 +472,11 @@ async function hostReads(): Promise<Record<string, () => Promise<unknown>>> {
           (row) => row.id === WEB_01,
         ),
       ),
-    listAllHosts: () => resolution.listAllHosts(),
     findHostKeyVerificationData: async () =>
       mark(await resolution.findHostKeyVerificationData(WEB_01)),
     "HostRepository.findById": () => repository.findById(WEB_01),
     "HostRepository.findByIdForUser": () =>
       repository.findByIdForUser(TEST_USER, WEB_01),
-    "HostRepository.findDecryptedByIdAs": () =>
-      repository.findDecryptedByIdAs(TEST_USER, WEB_01),
     "HostRepository.listByUserId": () => repository.listByUserId(TEST_USER),
     "HostRepository.listDecryptedByUserId": () =>
       repository.listDecryptedByUserId(TEST_USER),

@@ -11,7 +11,6 @@ import {
   localTree,
   TooManyFilesError,
 } from "./sync-tree.js";
-import { trimEnd } from "./trim.js";
 import type {
   PluginLocalResponse,
   PluginWebSocketConnection,
@@ -26,66 +25,6 @@ import type { FeatureContext } from "../types.js";
 
 const PROGRESS_INTERVAL_MS = 150;
 const OPEN = 1;
-
-// Extensions the OS would run rather than open in an editor. With no editor
-// configured the temp copy is opened by the OS, and its name comes from the
-// remote server.
-const LAUNCHABLE_EXTENSIONS = new Set([
-  "application",
-  "appref-ms",
-  "bat",
-  "chm",
-  "cmd",
-  "com",
-  "cpl",
-  "exe",
-  "gadget",
-  "hta",
-  "inf",
-  "jar",
-  "js",
-  "jse",
-  "library-ms",
-  "lnk",
-  "msc",
-  "msi",
-  "msp",
-  "mst",
-  "pif",
-  "ps1",
-  "psd1",
-  "psm1",
-  "py",
-  "pyw",
-  "reg",
-  "scf",
-  "scr",
-  "search-ms",
-  "settingcontent-ms",
-  "url",
-  "vbe",
-  "vbs",
-  "ws",
-  "wsf",
-  "wsh",
-  "xll",
-  "app",
-  "command",
-  "pkg",
-  "terminal",
-  "tool",
-  "workflow",
-  "appimage",
-  "desktop",
-  "run",
-  "sh",
-]);
-
-export function isLaunchableFileName(fileName: unknown): boolean {
-  // Windows drops trailing dots and spaces, so "a.exe. " is saved as a.exe.
-  const name = trimEnd(path.basename(String(fileName || "")), ". ");
-  return LAUNCHABLE_EXTENSIONS.has(path.extname(name).slice(1).toLowerCase());
-}
 
 export function sanitizeFileName(fileName: unknown): string {
   const baseName = path.basename(String(fileName || "file"));

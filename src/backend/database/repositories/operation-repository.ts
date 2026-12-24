@@ -5,7 +5,7 @@ import {
   operationRuns,
 } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { countValue, rowsAffected } from "./mutation-result.js";
+import { rowsAffected } from "./mutation-result.js";
 
 export type OperationRunRecord = typeof operationRuns.$inferSelect;
 type NewOperationRunRecord = typeof operationRuns.$inferInsert;
@@ -269,13 +269,6 @@ export class OperationRepository {
       .where(lt(operationEvents.createdAt, before));
     await this.onWrite?.();
     return rowsAffected(runs) + rowsAffected(events);
-  }
-
-  async countRuns(): Promise<number> {
-    const rows = await this.context.drizzle
-      .select({ value: sql<number>`count(*)` })
-      .from(operationRuns);
-    return countValue(rows[0]?.value);
   }
 
   /** History outlives the account, but the name goes with it. */

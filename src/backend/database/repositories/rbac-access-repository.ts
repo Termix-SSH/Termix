@@ -1,11 +1,5 @@
 import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
-import {
-  hostAccess,
-  hosts,
-  roles,
-  sharedHostSecrets,
-  users,
-} from "../db/schema.js";
+import { hostAccess, hosts, roles, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
@@ -206,18 +200,6 @@ export class RbacAccessRepository {
     return rows.map((row) => row.hostId);
   }
 
-  /** Grants the departing user handed out now count as the successor's. */
-  async reassignHostAccessGrantedBy(
-    fromUserId: string,
-    toUserId: string,
-  ): Promise<void> {
-    await this.context.drizzle
-      .update(hostAccess)
-      .set({ grantedBy: toUserId })
-      .where(eq(hostAccess.grantedBy, fromUserId));
-    await this.afterWrite();
-  }
-
   async deleteHostAccessForUserReferences(userId: string): Promise<number> {
     const directResult = await this.context.drizzle
       .delete(hostAccess)
@@ -233,19 +215,6 @@ export class RbacAccessRepository {
     }
 
     return deletedCount;
-  }
-
-  async findDirectHostAccess(
-    hostId: number,
-    userId: string,
-  ): Promise<typeof hostAccess.$inferSelect | null> {
-    const rows = await this.context.drizzle
-      .select()
-      .from(hostAccess)
-      .where(and(eq(hostAccess.hostId, hostId), eq(hostAccess.userId, userId)))
-      .limit(1);
-
-    return rows[0] ?? null;
   }
 
   async listSharedHosts(
@@ -365,29 +334,6 @@ export class RbacAccessRepository {
       .where(eq(hostAccess.roleId, roleId));
   }
 
-  async findSharedSecretForHostUserProtocol(
-    hostId: number,
-    userId: string,
-    protocol: string,
-  ): Promise<typeof sharedHostSecrets.$inferSelect | null> {
-    const rows = await this.context.drizzle
-      .select({
-        secret: sharedHostSecrets,
-      })
-      .from(sharedHostSecrets)
-      .innerJoin(hostAccess, eq(sharedHostSecrets.hostAccessId, hostAccess.id))
-      .where(
-        and(
-          eq(hostAccess.hostId, hostId),
-          eq(sharedHostSecrets.targetUserId, userId),
-          eq(sharedHostSecrets.protocol, protocol),
-        ),
-      )
-      .limit(1);
-
-    return rows[0]?.secret ?? null;
-  }
-
   async listActiveHostAccessGrants(
     hostId: number,
     now = new Date().toISOString(),
@@ -431,17 +377,6 @@ export class RbacAccessRepository {
     }
 
     return rowsAffected(result) > 0;
-  }
-
-  async findHostAccessOwnerId(hostAccessId: number): Promise<string | null> {
-    const rows = await this.context.drizzle
-      .select({ ownerId: hosts.userId })
-      .from(hostAccess)
-      .innerJoin(hosts, eq(hostAccess.hostId, hosts.id))
-      .where(eq(hostAccess.id, hostAccessId))
-      .limit(1);
-
-    return rows[0]?.ownerId ?? null;
   }
 
   private userOrRoleHostAccessFilter(userId: string, roleIds: number[]) {

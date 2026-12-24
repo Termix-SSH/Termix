@@ -218,17 +218,6 @@ export function listEntityTypes(): string[] {
   return listEntities().map((entity) => entity.type);
 }
 
-export function unregisterByOwner(owner: string): void {
-  let changed = false;
-  for (const [type, entity] of [...entities]) {
-    if (entity.owner === owner) {
-      entities.delete(type);
-      changed = true;
-    }
-  }
-  if (changed) notify();
-}
-
 /** Called whenever the set of entities changes (a plugin came or went). */
 export function onEntitiesChanged(listener: () => void): () => void {
   listeners.add(listener);

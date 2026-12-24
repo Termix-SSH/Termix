@@ -61,10 +61,6 @@ export class UserAuthRepository {
     return new Set(rows.map((row) => row.userId)).size;
   }
 
-  async listAllIdentities(): Promise<UserExternalIdentityRecord[]> {
-    return this.context.drizzle.select().from(userExternalIdentities);
-  }
-
   /** Links or moves an identity to a user. Idempotent. */
   async linkIdentity(input: {
     userId: string;
@@ -131,10 +127,6 @@ export class UserAuthRepository {
       .select()
       .from(userSecondFactors)
       .where(eq(userSecondFactors.userId, userId));
-  }
-
-  async listAllSecondFactors(): Promise<UserSecondFactorRecord[]> {
-    return this.context.drizzle.select().from(userSecondFactors);
   }
 
   /** Users enrolled in at least one second factor, whichever plugin owns it. */

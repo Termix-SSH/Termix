@@ -144,41 +144,6 @@ describe("RbacAccessRepository", () => {
     ]);
   });
 
-  it("finds shared secrets per protocol and host access owner", async () => {
-    const repo = await createRepository();
-
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(42, "user-1", "ssh"),
-    ).resolves.toMatchObject({
-      id: 8,
-      hostAccessId: 2,
-      protocol: "ssh",
-      sourceType: "credential",
-      originalCredentialId: 123,
-      targetUserId: "user-1",
-      encryptedUsername: "enc-user",
-      encryptedAuthType: "enc-auth",
-    });
-
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(42, "user-1", "rdp"),
-    ).resolves.toMatchObject({
-      id: 9,
-      protocol: "rdp",
-      sourceType: "inline",
-      originalCredentialId: null,
-    });
-
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(42, "user-1", "vnc"),
-    ).resolves.toBeNull();
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(99, "user-1", "ssh"),
-    ).resolves.toBeNull();
-    await expect(repo.findHostAccessOwnerId(2)).resolves.toBe("owner-1");
-    await expect(repo.findHostAccessOwnerId(999)).resolves.toBeNull();
-  });
-
   it("lists active grants, finds grants by id and updates grant level/expiry", async () => {
     let writeCount = 0;
     const repo = await createRepository(() => {
@@ -249,16 +214,18 @@ describe("RbacAccessRepository", () => {
     });
     expect(created.created).toBe(true);
 
-    const directAccess = await repo.findDirectHostAccess(42, "user-1");
-    expect(directAccess?.id).toBe(1);
-
     await repo.touchHostAccess(1, "2026-06-26T03:00:00.000Z");
     expect(
-      (await repo.findDirectHostAccess(42, "user-1"))?.lastAccessedAt,
-    ).toBe("2026-06-26T03:00:00.000Z");
+      await repo.findActiveHostAccess(
+        42,
+        "user-1",
+        [],
+        "2026-06-26T12:00:00.000Z",
+      ),
+    ).toMatchObject({ id: 1, lastAccessedAt: "2026-06-26T03:00:00.000Z" });
 
     await repo.revokeHostAccess(1, 42);
-    expect(await repo.findDirectHostAccess(42, "user-1")).toBeNull();
+    expect((await repo.listHostAccess(42)).map((row) => row.id)).toEqual([2]);
     expect(writeCount).toBe(4);
   });
 
@@ -288,7 +255,7 @@ describe("RbacAccessRepository", () => {
     expect(await repo.deleteExpiredHostAccess("2026-06-26T12:00:00.000Z")).toBe(
       1,
     );
-    expect(await repo.findDirectHostAccess(44, "user-1")).toBeNull();
+    expect(await repo.listHostAccess(44)).toEqual([]);
     expect(writeCount).toBe(1);
   });
 
@@ -337,7 +304,7 @@ describe("RbacAccessRepository", () => {
 
     expect(await repo.deleteHostAccessForHosts([42, 44])).toBe(3);
     expect(await repo.listHostAccess(42)).toEqual([]);
-    expect(await repo.findDirectHostAccess(44, "user-1")).toBeNull();
+    expect(await repo.listHostAccess(44)).toEqual([]);
     expect(writeCount).toBe(1);
   });
 
@@ -349,7 +316,7 @@ describe("RbacAccessRepository", () => {
 
     expect(await repo.deleteHostAccessForUserReferences("admin")).toBe(3);
     expect(await repo.listHostAccess(42)).toEqual([]);
-    expect(await repo.findDirectHostAccess(44, "user-1")).toBeNull();
+    expect(await repo.listHostAccess(44)).toEqual([]);
     expect(writeCount).toBe(1);
 
     expect(await repo.deleteHostAccessForUserReferences("admin")).toBe(0);

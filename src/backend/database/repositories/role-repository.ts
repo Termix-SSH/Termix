@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { hostAccess, roles, userRoles, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -285,24 +285,6 @@ export class RoleRepository {
       })
       .from(userRoles)
       .innerJoin(roles, eq(userRoles.roleId, roles.id));
-  }
-
-  async userHasAnyRoleName(
-    userId: string,
-    roleNames: string[],
-  ): Promise<boolean> {
-    if (roleNames.length === 0) {
-      return false;
-    }
-
-    const rows = await this.context.drizzle
-      .select({ roleName: roles.name })
-      .from(userRoles)
-      .innerJoin(roles, eq(userRoles.roleId, roles.id))
-      .where(and(eq(userRoles.userId, userId), inArray(roles.name, roleNames)))
-      .limit(1);
-
-    return rows.length > 0;
   }
 
   async listUserRoles(userId: string): Promise<UserRoleWithRole[]> {

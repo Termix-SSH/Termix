@@ -20,11 +20,9 @@ import {
 } from "../../plugins/sdk/db.js";
 import { createTableSql, dropTableSql } from "../../plugins/table-builder.js";
 import {
-  adoptLegacyTableSql,
   applyPluginMigrations,
   checksum,
   PluginMigrationChecksumError,
-  tableExistsSql,
   type MigrationRunner,
 } from "../../plugins/migrations.js";
 import fs from "node:fs";
@@ -180,18 +178,6 @@ describe("emitted DDL against a real engine", () => {
     }[];
     expect(row.created_at).toBeTruthy();
   });
-
-  it("answers the table-exists probe for the active dialect", async () => {
-    for (const statement of createTableSql("sqlite", "demo", notes)) {
-      sqlite.exec(statement);
-    }
-
-    const found = await db.all(tableExistsSql("sqlite", "p_demo_note"));
-    const missing = await db.all(tableExistsSql("sqlite", "p_demo_nothing"));
-
-    expect(found).toHaveLength(1);
-    expect(missing).toHaveLength(0);
-  });
 });
 
 describe("applying migrations for real", () => {
@@ -273,29 +259,6 @@ describe("applying migrations for real", () => {
 });
 
 describe("adopting a legacy core table", () => {
-  it("renames the table and keeps every row", async () => {
-    sqlite.exec(
-      "CREATE TABLE fleets (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)",
-    );
-    sqlite.prepare("INSERT INTO fleets (name) VALUES (?)").run("production");
-    sqlite.prepare("INSERT INTO fleets (name) VALUES (?)").run("staging");
-
-    writeMigration(
-      "sqlite",
-      "0001_adopt.sql",
-      adoptLegacyTableSql("sqlite", "fleets", "p_fleets_fleets"),
-    );
-    await applyPluginMigrations("fleets", root, createRunner(), {
-      bundled: true,
-    });
-
-    expect(tableExists("fleets")).toBe(false);
-    const rows = sqlite
-      .prepare("SELECT name FROM p_fleets_fleets ORDER BY id")
-      .all() as { name: string }[];
-    expect(rows.map((row) => row.name)).toEqual(["production", "staging"]);
-  });
-
   it("creates the table fresh when there is no legacy one", async () => {
     const fresh = defineTable("fleets", { id: id(), name: varchar(100) });
     writeMigration(
@@ -310,24 +273,6 @@ describe("adopting a legacy core table", () => {
     expect(sqlite.prepare("SELECT * FROM p_fleets_fleets").all()).toHaveLength(
       0,
     );
-  });
-
-  it("refuses a plugin adopting a table that belongs to another", async () => {
-    sqlite.exec("CREATE TABLE fleets (id INTEGER PRIMARY KEY)");
-    writeMigration(
-      "sqlite",
-      "0001_steal.sql",
-      adoptLegacyTableSql("sqlite", "fleets", "p_workspaces_fleets"),
-    );
-
-    await expect(
-      applyPluginMigrations("workspaces", root, createRunner(), {
-        bundled: true,
-      }),
-    ).rejects.toThrow(/belongs to the "fleets" plugin/);
-
-    // Refused before execution, so the legacy table is still there.
-    expect(tableExists("fleets")).toBe(true);
   });
 });
 

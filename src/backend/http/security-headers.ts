@@ -22,9 +22,6 @@ export const COMMON_HEADERS: Readonly<Record<string, string>> = {
 /** Hash token for a frame page's inline import map, like 'sha256-...'. */
 export type ScriptHash = string;
 
-/** The desktop app's local backend, which the shell also loads from. */
-const DESKTOP_LOCAL = ["http://localhost:*", "http://127.0.0.1:*"];
-
 function joinPolicy(directives: [string, string[]][]): string {
   return directives
     .map(([name, sources]) => [name, ...sources].join(" "))
@@ -60,15 +57,6 @@ export const APP_REPORT_ONLY_CSP =
 /** CSP for the app shell (index.html). */
 export function appCsp(): string {
   return joinPolicy([...appDirectives(), ["frame-ancestors", ["'none'"]]]);
-}
-
-/**
- * The desktop loads index.html from file://, where only a meta tag works, and
- * pulls plugin bundles from its local backend. frame-ancestors is ignored in
- * a meta tag, so it is left out. On the web the stricter header also applies.
- */
-export function desktopMetaCsp(): string {
-  return joinPolicy(appDirectives(DESKTOP_LOCAL));
 }
 
 /**

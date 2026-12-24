@@ -356,23 +356,6 @@ class SharedHostSecretsManager {
     return result;
   }
 
-  async deleteForHostAccess(hostAccessId: number): Promise<void> {
-    try {
-      await createCurrentSharedHostSecretsRepository().deleteByHostAccessId(
-        hostAccessId,
-      );
-    } catch (error) {
-      databaseLogger.error(
-        "Failed to delete shared host secrets for access grant",
-        error,
-        {
-          operation: "shared_host_secrets_delete_access",
-          hostAccessId,
-        },
-      );
-    }
-  }
-
   async deleteForUser(userId: string): Promise<void> {
     try {
       await createCurrentSharedHostSecretsRepository().deleteByTargetUserId(

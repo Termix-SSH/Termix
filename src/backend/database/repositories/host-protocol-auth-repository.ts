@@ -212,23 +212,6 @@ export class HostProtocolAuthRepository {
     return true;
   }
 
-  /** The owner's hosts whose login for some protocol uses the credential. */
-  async listHostIdsForCredential(
-    ownerId: string,
-    credentialId: number,
-  ): Promise<number[]> {
-    const rows = await this.context.drizzle
-      .select({ hostId: hostProtocolAuth.hostId })
-      .from(hostProtocolAuth)
-      .where(
-        and(
-          eq(hostProtocolAuth.userId, ownerId),
-          eq(hostProtocolAuth.credentialId, credentialId),
-        ),
-      );
-    return Array.from(new Set(rows.map((row) => row.hostId)));
-  }
-
   /** Every login a user owns, for an export. */
   async listRowsForUser(userId: string): Promise<HostProtocolAuthRecord[]> {
     return this.context.drizzle

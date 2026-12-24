@@ -102,12 +102,6 @@ const PROFILE_DEFAULTS: Record<SshConnectProfile, PurposeDefaults> = {
   },
 };
 
-export function getProfileDefaults(
-  profile: SshConnectProfile = "background",
-): PurposeDefaults {
-  return PROFILE_DEFAULTS[profile];
-}
-
 interface BuildConnectConfigOptions {
   /** Acting user: host key trust, certificates and tokens are per user. */
   userId: string;

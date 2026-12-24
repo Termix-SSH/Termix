@@ -379,12 +379,6 @@ export class HostResolutionRepository {
       .where(conditions.length > 0 ? and(...conditions) : undefined);
   }
 
-  async listAllHosts(): Promise<HostResolutionHostRecord[]> {
-    const rows = await this.context.drizzle.select().from(hosts);
-
-    return this.decryptManyByOwner("ssh_data", rows);
-  }
-
   async listHostsUsingCredentialForUser(
     userId: string,
     credentialId: number,
@@ -549,25 +543,6 @@ export class HostResolutionRepository {
       );
     }
     return byId;
-  }
-
-  async findCredentialByIdForOwnerDecryptedAs(
-    credentialId: number,
-    ownerUserId: string,
-    decryptUserId: string,
-  ): Promise<HostResolutionCredentialRecord | null> {
-    const rows = await this.context.drizzle
-      .select()
-      .from(sshCredentials)
-      .where(
-        and(
-          eq(sshCredentials.id, credentialId),
-          eq(sshCredentials.userId, ownerUserId),
-        ),
-      )
-      .limit(1);
-
-    return this.decryptOne("ssh_credentials", rows[0], decryptUserId);
   }
 
   private decryptOne<T extends Record<string, unknown>>(

@@ -441,54 +441,6 @@ class PermissionManager {
     };
   }
 
-  requireHostAccess(
-    hostIdParam: string = "id",
-    action: HostAction = "connect",
-  ) {
-    return async (
-      req: AuthenticatedRequest,
-      res: Response,
-      next: NextFunction,
-    ) => {
-      const userId = req.userId;
-
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-
-      const hostIdValue = Array.isArray(req.params[hostIdParam])
-        ? req.params[hostIdParam][0]
-        : req.params[hostIdParam];
-      const hostId = parseInt(hostIdValue, 10);
-
-      if (isNaN(hostId)) {
-        return res.status(400).json({ error: "Invalid host ID" });
-      }
-
-      const accessInfo = await this.canAccessHost(userId, hostId, action);
-
-      if (!accessInfo.hasAccess) {
-        databaseLogger.warn("Host access denied", {
-          operation: "host_access_check",
-          userId,
-          hostId,
-          action,
-        });
-
-        return res.status(403).json({
-          error: "Access denied to host",
-          hostId,
-          action,
-        });
-      }
-
-      (req as unknown as { hostAccessInfo: HostAccessInfo }).hostAccessInfo =
-        accessInfo;
-
-      next();
-    };
-  }
-
   requireAdmin() {
     return async (
       req: AuthenticatedRequest,

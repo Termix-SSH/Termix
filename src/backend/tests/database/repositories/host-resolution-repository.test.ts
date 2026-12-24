@@ -83,14 +83,6 @@ describe("HostResolutionRepository", () => {
       username: "root",
       password: "secret",
     });
-    await expect(
-      repository.findCredentialByIdForOwnerDecryptedAs(7, "user-1", "user-2"),
-    ).resolves.toMatchObject({
-      id: 7,
-      userId: "user-1",
-      username: "root",
-      password: "secret",
-    });
     expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
       "ssh_data",
       expect.objectContaining({ id: 1 }),
@@ -101,12 +93,6 @@ describe("HostResolutionRepository", () => {
       "ssh_credentials",
       expect.objectContaining({ id: 7 }),
       "user-1",
-      Buffer.from("user-key"),
-    );
-    expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
-      "ssh_credentials",
-      expect.objectContaining({ id: 7 }),
-      "user-2",
       Buffer.from("user-key"),
     );
   });
@@ -209,46 +195,6 @@ describe("HostResolutionRepository", () => {
       expect.objectContaining({ id: 1 }),
       "user-1",
       Buffer.from("user-key"),
-    );
-  });
-
-  it("lists all hosts through each owner decryption boundary", async () => {
-    vi.mocked(DataCrypto.getUserDataKey).mockImplementation((userId) =>
-      Buffer.from(`${userId}-key`),
-    );
-    const repository = await createRepository();
-
-    const rows = await repository.listAllHosts();
-
-    expect(rows.map((row) => row.id)).toEqual([1, 2, 3]);
-    expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
-      "ssh_data",
-      expect.objectContaining({ id: 1 }),
-      "user-1",
-      Buffer.from("user-1-key"),
-    );
-    expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
-      "ssh_data",
-      expect.objectContaining({ id: 3 }),
-      "user-2",
-      Buffer.from("user-2-key"),
-    );
-  });
-
-  it("skips owner-scoped host list rows when that user's data is locked", async () => {
-    vi.mocked(DataCrypto.getUserDataKey).mockImplementation((userId) =>
-      userId === "user-1" ? Buffer.from("user-1-key") : null,
-    );
-    const repository = await createRepository();
-
-    const rows = await repository.listAllHosts();
-
-    expect(rows.map((row) => row.id)).toEqual([1, 2]);
-    expect(DataCrypto.decryptRecord).not.toHaveBeenCalledWith(
-      "ssh_data",
-      expect.objectContaining({ id: 3 }),
-      expect.any(String),
-      expect.any(Buffer),
     );
   });
 

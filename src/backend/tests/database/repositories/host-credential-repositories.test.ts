@@ -689,11 +689,9 @@ describe("HostRepository and CredentialRepository", () => {
     await adapter!.run(
       sql`UPDATE ssh_data SET password = ${await stored("ssh_data", a.id)} WHERE id = ${b.id}`,
     );
-    const copied = await repo.hosts.findDecryptedByIdAs("user-1", b.id);
-    expect(copied?.password).toBe("");
-    expect(
-      (await repo.hosts.findDecryptedByIdAs("user-1", a.id))?.password,
-    ).toBe("secret-a");
+    const opened = await repo.hosts.listDecryptedByUserId("user-1");
+    expect(opened.find((row) => row.id === b.id)?.password).toBe("");
+    expect(opened.find((row) => row.id === a.id)?.password).toBe("secret-a");
 
     const cred = await repo.credentials.createEncryptedForUser("user-1", {
       userId: "user-1",

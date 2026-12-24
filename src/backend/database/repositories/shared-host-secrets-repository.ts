@@ -89,24 +89,6 @@ export class SharedHostSecretsRepository {
     return byHost;
   }
 
-  async existsForHostAccessAndTargetUser(
-    hostAccessId: number,
-    targetUserId: string,
-  ): Promise<boolean> {
-    const rows = await this.context.drizzle
-      .select({ id: sharedHostSecrets.id })
-      .from(sharedHostSecrets)
-      .where(
-        and(
-          eq(sharedHostSecrets.hostAccessId, hostAccessId),
-          eq(sharedHostSecrets.targetUserId, targetUserId),
-        ),
-      )
-      .limit(1);
-
-    return rows.length > 0;
-  }
-
   async deleteForHostAccessAndTarget(
     hostAccessId: number,
     targetUserId: string,
@@ -135,18 +117,6 @@ export class SharedHostSecretsRepository {
         .where(inArray(sharedHostSecrets.id, staleIds));
       await this.afterWrite();
     }
-  }
-
-  async deleteByHostAccessId(hostAccessId: number): Promise<number> {
-    const result = await this.context.drizzle
-      .delete(sharedHostSecrets)
-      .where(eq(sharedHostSecrets.hostAccessId, hostAccessId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
-    return rowsAffected(result);
   }
 
   async deleteForRoleMember(

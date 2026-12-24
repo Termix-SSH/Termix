@@ -14,7 +14,6 @@ import {
   cutSince,
   trackConnection,
 } from "../open-connections.js";
-import { withConnection } from "../ssh-connection-pool.js";
 import { resolveHostById } from "../host-resolver.js";
 import { ConnectPolicyError } from "../connect-policy.js";
 import { buildConnectConfig } from "./build-connect-config.js";
@@ -295,33 +294,4 @@ export async function connectHost(
   });
 
   return { client, jumpClient, host, config, dispose };
-}
-
-/** Pool key for a host and purpose, matching the keys the transports used. */
-export function getConnectionPoolKey(
-  prefix: string,
-  host: SshConnectHost,
-): string {
-  const socks5Key = host.useSocks5
-    ? `:socks5:${host.socks5Host}:${host.socks5Port}`
-    : "";
-  return `${prefix}:${host.userId}:${host.ip}:${host.port}:${host.username}${socks5Key}`;
-}
-
-/**
- * Runs fn on a pooled connection. The pool calls the factory only when it
- * has no idle connection for the key.
- */
-export async function withHostConnection<T>(
-  poolKey: string,
-  target: number | SshConnectHost,
-  options: ConnectHostOptions,
-  fn: (client: Client) => Promise<T>,
-): Promise<T> {
-  const host = await resolveConnectHost(target, options.userId);
-  return withConnection(
-    poolKey,
-    async () => (await connectHost(host, options)).client,
-    fn,
-  );
 }

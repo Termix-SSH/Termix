@@ -147,11 +147,6 @@ export class UserKeyManager {
     return dek;
   }
 
-  async deleteUserDEK(userId: string): Promise<void> {
-    await createCurrentSettingsRepository().delete(userDekSettingsKey(userId));
-    this.invalidate(userId);
-  }
-
   invalidate(userId: string): void {
     this.cache.delete(userId);
   }

@@ -76,7 +76,6 @@ vi.mock("../../database/repositories/factory.js", () => ({
           r.targetUserId === targetUserId &&
           r.protocol === protocol,
       ) ?? null,
-    deleteByHostAccessId: async () => 0,
     deleteByTargetUserId: async () => 0,
     deleteByOriginalCredentialId: async () => 0,
     findHostIdsReferencingCredential: async (

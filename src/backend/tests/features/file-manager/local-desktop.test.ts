@@ -8,7 +8,6 @@ import { finished } from "node:stream/promises";
 import express from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  isLaunchableFileName,
   registerLocalDesktop,
   sanitizeFileName,
 } from "../../../features/file-manager/local-desktop";
@@ -112,43 +111,6 @@ afterEach(async () => {
 });
 
 describe("helpers", () => {
-  it("flags names the OS would run", () => {
-    expect(isLaunchableFileName("setup.exe")).toBe(true);
-    expect(isLaunchableFileName("a.EXE. ")).toBe(true);
-    expect(isLaunchableFileName("notes.txt")).toBe(false);
-  });
-
-  it("refuses remote file names the OS would run instead of open", () => {
-    for (const name of [
-      "payload.exe",
-      "run.BAT",
-      "script.ps1",
-      "a.exe. ",
-      "a.cmd...",
-      "../../evil.vbs",
-      "start.command",
-      "launch.desktop",
-      "install.sh",
-    ]) {
-      expect(isLaunchableFileName(name)).toBe(true);
-    }
-  });
-
-  it("opens ordinary text files", () => {
-    for (const name of [
-      "nginx.conf",
-      "README.md",
-      "Dockerfile",
-      ".bashrc",
-      "config.json",
-      "index.ts",
-      "",
-      undefined,
-    ]) {
-      expect(isLaunchableFileName(name)).toBe(false);
-    }
-  });
-
   it("keeps temp file names inside one folder", () => {
     expect(sanitizeFileName("../../etc/pa:ss")).toBe("pa_ss");
     expect(sanitizeFileName("")).toBe("file");

@@ -133,7 +133,7 @@ describe("SharedHostSecretsRepository", () => {
     ).resolves.toBeNull();
   });
 
-  it("deletes by host access, target user, credential and role membership", async () => {
+  it("deletes by target user, credential and role membership", async () => {
     const { repository } = await createRepository();
 
     await repository.upsert({
@@ -162,16 +162,9 @@ describe("SharedHostSecretsRepository", () => {
 
     // Role-membership cleanup: only grant 2 targets role 7.
     expect(await repository.deleteForRoleMember(7, "user-1")).toBe(1);
-    await expect(
-      repository.existsForHostAccessAndTargetUser(2, "user-1"),
-    ).resolves.toBe(false);
-    await expect(
-      repository.existsForHostAccessAndTargetUser(1, "user-1"),
-    ).resolves.toBe(true);
 
-    expect(await repository.deleteByHostAccessId(1)).toBe(1);
     expect(await repository.deleteByTargetUserId("user-2")).toBe(1);
-    expect(await repository.deleteByOriginalCredentialId(123)).toBe(0);
+    expect(await repository.deleteByOriginalCredentialId(123)).toBe(1);
   });
 
   it("finds host ids referencing a credential for the owner", async () => {

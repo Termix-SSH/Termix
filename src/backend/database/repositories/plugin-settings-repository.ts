@@ -220,30 +220,6 @@ export class PluginSettingsRepository {
     return affected;
   }
 
-  /**
-   * Removes every plugin's rows for one user or host.
-   *
-   * scope_id carries no foreign key, so the user and host delete paths call
-   * this instead of relying on the engine to cascade.
-   */
-  async deleteByScope(
-    scope: PluginSettingsScope,
-    scopeId: string,
-  ): Promise<number> {
-    const result = await this.context.drizzle
-      .delete(pluginSettings)
-      .where(
-        and(
-          eq(pluginSettings.scope, scope),
-          eq(pluginSettings.scopeId, scopeId),
-        ),
-      );
-
-    const affected = rowsAffected(result);
-    if (affected > 0) await this.afterWrite();
-    return affected;
-  }
-
   private async afterWrite(): Promise<void> {
     await this.onWrite?.();
   }

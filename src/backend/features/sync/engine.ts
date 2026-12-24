@@ -825,9 +825,4 @@ export class SyncEngine {
       }
     }
   }
-
-  /** Where the link's proxy settings have to reach outside the backend. */
-  async applyProxyConfig(): Promise<void> {
-    await this.applyProxy(await this.getLink());
-  }
 }
