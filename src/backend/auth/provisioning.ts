@@ -18,8 +18,8 @@ import { nanoid } from "nanoid";
 import { authLogger } from "../logging/logger.js";
 import { logAudit } from "../audit/audit-logger.js";
 import { AuthManager } from "./auth-manager.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
+import { takeRoleFromUser } from "../rbac/role-grants.js";
 import { afterAdminStatusChange } from "./admin-status.js";
 import {
   createCurrentRoleRepository,
@@ -32,9 +32,6 @@ import { isExternalUserAllowed } from "./allowed-users.js";
 import { LoginMethodError, type VerifiedIdentity } from "./types.js";
 
 type ExternalIdentity = Extract<VerifiedIdentity, { kind: "external" }>;
-
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The admin setting that turns external auto-provisioning on. */
 export const EXTERNAL_AUTO_PROVISION_KEY = "external_auto_provision";
@@ -160,7 +157,7 @@ export async function applyRoleSync(
     }
   }
   for (const role of toRemove) {
-    await roleRepository.removeRoleFromUser(userId, role.roleId);
+    await takeRoleFromUser(role.roleId, userId);
   }
 
   if (toAdd.length > 0 || toRemove.length > 0) {
@@ -280,12 +277,11 @@ export async function provisionManagedAccount(input: {
       roleName: "user",
       grantedBy: id,
     });
-    await AuthManager.getInstance().registerExternalUser(id);
+    await AuthManager.getInstance().registerUser(id);
   } catch (error) {
     await users.delete(id);
     throw error;
   }
-  await DatabaseSaveTrigger.forceSave("managed_user_create").catch(() => {});
   return user;
 }
 
@@ -307,10 +303,7 @@ async function freeUsername(
   return `${wanted}-${nanoid(10)}`;
 }
 
-async function createUser(
-  identity: ExternalIdentity,
-  deviceType: string,
-): Promise<UserRecord> {
+async function createUser(identity: ExternalIdentity): Promise<UserRecord> {
   const users = createCurrentUserRepository();
   const id = nanoid();
   const created = await users.createFirstSsoUser({
@@ -340,11 +333,7 @@ async function createUser(
   }
 
   try {
-    const sessionDurationMs =
-      deviceType === "desktop" || deviceType === "mobile"
-        ? THIRTY_DAYS_MS
-        : ONE_DAY_MS;
-    await AuthManager.getInstance().registerExternalUser(id, sessionDurationMs);
+    await AuthManager.getInstance().registerUser(id);
   } catch (encryptionError) {
     await users.delete(id);
     authLogger.error(
@@ -366,21 +355,11 @@ async function createUser(
     email: identity.email,
   });
 
-  try {
-    await DatabaseSaveTrigger.forceSave("external_user_create");
-  } catch (saveError) {
-    authLogger.error("Failed to persist a provisioned user", saveError, {
-      operation: "external_user_create_save_failed",
-      userId: id,
-    });
-  }
-
   return created.user;
 }
 
 export async function findOrProvisionExternalUser(
   identity: ExternalIdentity,
-  deviceType: string,
 ): Promise<UserRecord> {
   let user =
     (await findLinkedUser(identity)) ?? (await claimManagedAccount(identity));
@@ -407,7 +386,7 @@ export async function findOrProvisionExternalUser(
         );
       }
     }
-    user = await createUser(identity, deviceType);
+    user = await createUser(identity);
     if (!isFirstUser && isApprovalRequired()) {
       user = await markPendingApproval(user, identity.provider);
     }

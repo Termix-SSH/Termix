@@ -19,6 +19,7 @@ import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { isSystemEncrypted } from "../crypto/system-secret-crypto.js";
 import { PLUGIN_SEAL_PREFIX, sealForPlugin } from "../plugins/plugin-seal.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const CA_TABLE = "p_termix_identity_ca";
 const IDENTITY_ID = "termix-identity";
@@ -68,7 +69,7 @@ export async function runTermixIdentityCaMigration(): Promise<number> {
       databaseLogger.warn("Termix ID CA reseal failed for a row", {
         operation: "termix_identity_ca_migration",
         caId: row.id,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

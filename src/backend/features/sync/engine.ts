@@ -32,6 +32,7 @@ import {
   syncable,
   batches,
 } from "./engine-parts.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export class SyncEngine {
   private running = false;
@@ -246,7 +247,7 @@ export class SyncEngine {
 
   private async fail(error: unknown): Promise<void> {
     const remote = this.host.http.isRemoteError(error) ? error : null;
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     this.log.warn("Sync pass failed", {
       kind: remote?.kind ?? "internal",
       error: message,
@@ -708,7 +709,7 @@ export class SyncEngine {
         this.log.warn("Could not apply a synced change", {
           entityType: change.entityType,
           syncId: change.syncId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }
@@ -824,10 +825,5 @@ export class SyncEngine {
         setTimeout(() => this.request(0), 30_000).unref?.();
       }
     }
-  }
-
-  /** Where the link's proxy settings have to reach outside the backend. */
-  async applyProxyConfig(): Promise<void> {
-    await this.applyProxy(await this.getLink());
   }
 }

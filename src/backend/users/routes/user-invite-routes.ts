@@ -21,7 +21,6 @@ import {
   inviteState,
   parseRoleIds,
 } from "../invites.js";
-import { param } from "./route-param.js";
 
 export function registerUserInviteRoutes(
   router: Router,
@@ -157,7 +156,7 @@ export function registerUserInviteRoutes(
         return res.status(403).json({ error: "Not authorized" });
       }
       const invites = createCurrentUserInviteRepository();
-      const invite = await invites.findById(param(req, "id"));
+      const invite = await invites.findById(String(req.params.id));
       if (!invite) return res.status(404).json({ error: "Invite not found" });
       await invites.revoke(invite.id);
       const { ipAddress, userAgent } = getRequestMeta(req);
@@ -200,7 +199,7 @@ export function registerUserInviteRoutes(
   router.get("/invites/redeem/:token", async (req, res) => {
     try {
       const invite = await createCurrentUserInviteRepository().findByTokenHash(
-        hashToken(param(req, "token")),
+        hashToken(String(req.params.token)),
       );
       let state = invite ? inviteState(invite) : "invalid";
       if (invite && state === "active" && !(await inviterStillMay(invite))) {
@@ -268,7 +267,7 @@ export function registerUserInviteRoutes(
 
     const result = await acceptInvite(
       req,
-      param(req, "token"),
+      String(req.params.token),
       username,
       password,
     );

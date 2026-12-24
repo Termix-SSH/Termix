@@ -131,7 +131,7 @@ afterEach(async () => {
 });
 
 const keyIds = async () =>
-  (await new ApiKeyRepository(h.context!).listAllWithUsers()).map((k) => k.id);
+  (await new ApiKeyRepository(h.context!).list()).map((k) => k.id);
 
 describe("own API keys", () => {
   it("lists only the caller's keys, without hashes", async () => {

@@ -8,6 +8,7 @@ import { logAndFail } from "../shared/responses.js";
 import { jumpChains } from "../../hosts/import/jump-chains.js";
 import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_IMPORT_HOSTS = 100;
 const MAX_APP_HOSTS = 2000;
@@ -39,7 +40,7 @@ function fail(
   if (error instanceof PluginCapabilityError) {
     return res.status(403).json({ error: error.message });
   }
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   if (/lacks the .* permission/.test(message)) {
     return res.status(403).json({ error: message });
   }
@@ -428,6 +429,28 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    * /plugin-api/import-export/export/{id}:
    *   get:
    *     summary: Export one host with its passwords and keys
+   *     tags:
+   *       - Import and Export
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     responses:
+   *       200:
+   *         description: The exported host.
+   *       400:
+   *         description: Invalid host id.
+   *       403:
+   *         description: Not allowed to export hosts.
+   *       404:
+   *         description: Host not found.
+   * /plugin-api/import-export/db/host/{id}/export:
+   *   get:
+   *     summary: Export one host, the old address
+   *     description: Same as /plugin-api/import-export/export/{id}. Phone apps reach it through /host/db/host/{id}/export.
+   *     deprecated: true
    *     tags:
    *       - Import and Export
    *     parameters:

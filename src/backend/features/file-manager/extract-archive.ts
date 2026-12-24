@@ -2,10 +2,9 @@ import { jobs as coreJobs } from "../../jobs/jobs.js";
 import { basename } from "node:path/posix";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
-import { type SSHSession } from "./session.js";
 import { execCollected } from "./exec-collected.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import type { FeatureContext } from "../types.js";
+import { openSession, type SessionDeps } from "./open-session.js";
 
 const isTar = (name: string) =>
   /\.(tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/.test(name);
@@ -126,25 +125,22 @@ type ExtractJob = {
   error?: string;
 };
 
-type ExtractRoutesDeps = {
-  ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
+type ExtractRoutesDeps = SessionDeps & {
   scheduleSessionCleanup: (sessionId: string) => void;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
   /** How long a finished job stays readable. */
   keepFinishedMs?: number;
 };
 
 export function registerExtractProgressRoutes(
   app: Express,
-  {
+  deps: ExtractRoutesDeps,
+): void {
+  const {
     ctx,
     sshSessions,
     scheduleSessionCleanup,
-    verifySessionOwnership,
     keepFinishedMs = 10 * 60 * 1000,
-  }: ExtractRoutesDeps,
-): void {
+  } = deps;
   const jobs = new Map<string, ExtractJob>();
 
   /**
@@ -178,7 +174,7 @@ export function registerExtractProgressRoutes(
    */
   app.post("/extractArchive/start", (req, res) => {
     const { sessionId, archivePath, extractPath } = req.body ?? {};
-    const userId = ctx.currentActor();
+    const userId = ctx.currentActor()!;
 
     if (
       typeof sessionId !== "string" ||
@@ -189,13 +185,13 @@ export function registerExtractProgressRoutes(
     ) {
       return res.status(400).json({ error: "Missing required parameters" });
     }
-    const session = sshSessions[sessionId];
-    if (!session || !session.isConnected) {
-      return res.status(400).json({ error: "SSH session not connected" });
-    }
-    if (!userId || !verifySessionOwnership(session, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
+    const session = openSession(
+      deps,
+      sessionId,
+      res,
+      "SSH session not connected",
+    );
+    if (!session) return;
     const plan = buildExtractCommand(archivePath, extractPath, {
       verbose: true,
     });
@@ -203,7 +199,6 @@ export function registerExtractProgressRoutes(
       return res.status(400).json({ error: "Unsupported archive format" });
     }
 
-    session.lastActive = Date.now();
     scheduleSessionCleanup(sessionId);
 
     const job: ExtractJob = {

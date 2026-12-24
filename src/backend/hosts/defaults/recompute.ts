@@ -12,6 +12,7 @@ import {
   type HostDefaultsTarget,
   type MaterializeResult,
 } from "./materialize.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -75,7 +76,7 @@ export function startRecomputeJob(
     })
     .catch((error) => {
       job.status = "failed";
-      job.error = error instanceof Error ? error.message : String(error);
+      job.error = getErrorMessage(error);
       databaseLogger.error("Host defaults recompute failed", error, {
         operation: "host_defaults_recompute",
       });
@@ -109,7 +110,7 @@ export function recomputeEverything(reason: string): void {
       databaseLogger.warn("Could not apply host defaults", {
         operation: "host_defaults_recompute",
         reason,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     });
 }

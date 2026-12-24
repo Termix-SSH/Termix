@@ -20,8 +20,8 @@ const FileImportView = lazyPart(() =>
 );
 
 type View =
-  | { type: "json"; overwrite: boolean }
-  | { type: "app"; format?: "sshconfig" }
+  | { type: "json" }
+  | { type: "app" }
   | { type: "export"; hostIds: string[] }
   | { type: "backup" };
 
@@ -71,22 +71,11 @@ export function activate(app: TermixApp): void {
     switch (view.type) {
       case "json":
         return (
-          <FileImportView
-            api={app.api}
-            overwrite={view.overwrite}
-            onClose={close}
-            onImported={changed}
-          />
+          <FileImportView api={app.api} onClose={close} onImported={changed} />
         );
       case "app":
         return (
-          <AppImportView
-            key={view.format ?? "app"}
-            api={app.api}
-            initialFormat={view.format}
-            onClose={close}
-            onImported={changed}
-          />
+          <AppImportView api={app.api} onClose={close} onImported={changed} />
         );
       case "backup":
         return (
@@ -123,21 +112,9 @@ export function activate(app: TermixApp): void {
   }> = [
     {
       id: "import-export.importJson",
-      titleKey: "hosts.importSkipExisting",
+      titleKey: "hosts.importTermix",
       icon: UploadIcon,
-      view: () => ({ type: "json", overwrite: false }),
-    },
-    {
-      id: "import-export.importJsonOverwrite",
-      titleKey: "hosts.importOverwrite",
-      icon: UploadIcon,
-      view: () => ({ type: "json", overwrite: true }),
-    },
-    {
-      id: "import-export.importSshConfig",
-      titleKey: "hosts.importSSHConfig",
-      icon: UploadIcon,
-      view: () => ({ type: "app", format: "sshconfig" }),
+      view: () => ({ type: "json" }),
     },
     {
       id: "import-export.importApp",

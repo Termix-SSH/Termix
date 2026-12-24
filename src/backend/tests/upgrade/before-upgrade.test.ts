@@ -247,6 +247,24 @@ describe("copyBeforeUpgrade", () => {
     expect(result.status).toBe("failed");
     expect(String(log.warn.mock.calls[0][0])).toContain("EIO");
   });
+
+  it("leaves no half copy behind", async () => {
+    const file = dbFiles();
+    const copy = fs.copyFileSync;
+    vi.spyOn(fs, "copyFileSync").mockImplementation((src, dst) => {
+      copy(src, dst);
+      throw new Error("ENOSPC");
+    });
+    const before = fs.readdirSync(dir).sort();
+    const result = await upgrade.copyBeforeUpgrade({
+      dataDir: dir,
+      file,
+      probe: v2612(),
+      version: "27.1.0",
+    });
+    expect(result.status).toBe("failed");
+    expect(fs.readdirSync(dir).sort()).toEqual(before);
+  });
 });
 
 describe("removeOldCopies", () => {

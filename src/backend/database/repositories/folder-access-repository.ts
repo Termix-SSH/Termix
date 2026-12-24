@@ -24,10 +24,7 @@ export function folderAncestors(folder: string): string[] {
 }
 
 export class FolderAccessRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async upsert(input: {
     ownerUserId: string;
@@ -61,7 +58,6 @@ export class FolderAccessRepository {
           grantedBy: input.grantedBy,
         })
         .where(eq(folderAccess.id, existing[0].id));
-      await this.afterWrite();
       return {
         ...existing[0],
         permissionLevel: input.permissionLevel,
@@ -79,7 +75,6 @@ export class FolderAccessRepository {
       permissionLevel: input.permissionLevel,
       expiresAt: input.expiresAt,
     });
-    await this.afterWrite();
     return created;
   }
 
@@ -150,7 +145,6 @@ export class FolderAccessRepository {
       .where(
         and(eq(folderAccess.id, id), eq(folderAccess.ownerUserId, ownerUserId)),
       );
-    await this.afterWrite();
   }
 
   /** Follows a folder rename, including subfolders. */
@@ -182,10 +176,5 @@ export class FolderAccessRepository {
         .set({ folder: renamed })
         .where(eq(folderAccess.id, row.id));
     }
-    if (rows.length) await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

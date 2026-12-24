@@ -1,8 +1,8 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   type HostTransferDeps,
   type SSHSessionLike,
   type SFTPWrapper,
-  updateTransfer,
 } from "./transfer-state.js";
 import { pluginCtx } from "./plugin-ctx.js";
 import {
@@ -15,7 +15,7 @@ import { ensureDirectoryTreeSftp } from "./transfer-sftp-dir.js";
 import { isRootOnlyPath } from "./transfer-host-utils.js";
 
 /** Short backoff before opening fresh dedicated SSH sessions. */
-export const TRANSFER_SESSION_RESET_DELAYS_MS = [1000, 2000, 3000];
+const RESET_DELAYS_MS = [1000, 2000, 3000];
 
 export interface TransferReconnectContext {
   deps: HostTransferDeps;
@@ -28,81 +28,67 @@ export interface TransferReconnectContext {
   profileKey?: string;
 }
 
-export type TransferReconnectMeta = Omit<
-  TransferReconnectContext,
-  "deps" | "transferId"
->;
-
-export function buildTransferReconnectContext(
-  deps: HostTransferDeps,
-  transferId: string,
-  meta: TransferReconnectMeta,
-): TransferReconnectContext {
-  return { deps, transferId, ...meta };
-}
-
-async function reconnectDedicatedTransferSessions(
-  ctx: TransferReconnectContext,
-  parallelWorkers = 0,
-): Promise<{ sourceSession: SSHSessionLike; destSession: SSHSessionLike }> {
-  pluginCtx().log.warn(
-    `Reconnecting dedicated transfer SSH sessions: ${ctx.transferId} (parallelWorkers=${parallelWorkers})`,
-  );
-
-  closeAllTransferSessions(ctx.deps, ctx, parallelWorkers);
-
-  const [sourceSession, destSession] = await Promise.all([
-    ctx.deps.openDedicatedTransferSession(
-      ctx.browseSourceSessionId,
-      ctx.dedicatedSourceSessionId,
-      ctx.userId,
-      ctx.transferId,
-      { allowBrowseDisconnected: true },
-    ),
-    ctx.deps.openDedicatedTransferSession(
-      ctx.browseDestSessionId,
-      ctx.dedicatedDestSessionId,
-      ctx.userId,
-      ctx.transferId,
-      { allowBrowseDisconnected: true },
-    ),
-  ]);
-
-  return { sourceSession, destSession };
-}
-
-export async function resetDedicatedTransferSessions(
-  ctx: TransferReconnectContext,
-  attempt: number,
-  reason: string,
-): Promise<{
+/** Both ends of a transfer, as they are connected right now. */
+export interface TransferSides {
   sourceSession: SSHSessionLike;
   destSession: SSHSessionLike;
   sourceSftp: SFTPWrapper;
   destSftp: SFTPWrapper;
-}> {
-  pluginCtx().log.warn(
-    `Resetting transfer SSH sessions (fresh connection): ${ctx.transferId} (attempt=${attempt}, reason=${reason})`,
-  );
+}
 
-  closeAllTransferSessions(ctx.deps, ctx, 0);
-
-  const delayMs =
-    TRANSFER_SESSION_RESET_DELAYS_MS[
-      Math.min(attempt - 1, TRANSFER_SESSION_RESET_DELAYS_MS.length - 1)
-    ] ?? 3000;
-  await new Promise((resolve) => setTimeout(resolve, delayMs));
-
-  const { sourceSession, destSession } =
-    await reconnectDedicatedTransferSessions(ctx, 0);
-  const sourceSftp = await ctx.deps.getSessionSftp(sourceSession);
-  const destSftp = await ctx.deps.getSessionSftp(destSession);
-
-  if (ctx.transferId) {
-    updateTransfer(ctx.transferId, { lastActivityAt: Date.now() });
-  }
-
+/** Opens both ends, or hands out the open ones. A lane has its own pair. */
+export async function openTransferSides(
+  { deps, ...ctx }: TransferReconnectContext,
+  lane = "",
+): Promise<TransferSides> {
+  const open = (browseId: string, id: string) =>
+    deps.openDedicatedTransferSession(
+      browseId,
+      id + lane,
+      ctx.userId,
+      ctx.transferId,
+    );
+  const [sourceSession, destSession] = await Promise.all([
+    open(ctx.browseSourceSessionId, ctx.dedicatedSourceSessionId),
+    open(ctx.browseDestSessionId, ctx.dedicatedDestSessionId),
+  ]);
+  const [sourceSftp, destSftp] = await Promise.all([
+    deps.getSessionSftp(sourceSession),
+    deps.getSessionSftp(destSession),
+  ]);
   return { sourceSession, destSession, sourceSftp, destSftp };
+}
+
+/** The same ends while they are connected, else new ones. */
+export async function liveSides(
+  ctx: TransferReconnectContext,
+  sides: TransferSides,
+): Promise<TransferSides> {
+  return sides.sourceSession.isConnected && sides.destSession.isConnected
+    ? sides
+    : openTransferSides(ctx);
+}
+
+export function closeTransferSides(
+  { deps, ...ctx }: TransferReconnectContext,
+  lane = "",
+): void {
+  deps.closeDedicatedTransferSession(ctx.dedicatedSourceSessionId + lane);
+  deps.closeDedicatedTransferSession(ctx.dedicatedDestSessionId + lane);
+}
+
+/** Closes both ends after a failure and waits a little before the next try. */
+export async function dropTransferSides(
+  ctx: TransferReconnectContext,
+  attempt: number,
+  reason: string,
+  lane = "",
+): Promise<void> {
+  pluginCtx().log.warn(
+    `Resetting transfer SSH sessions: ${ctx.transferId}${lane} (attempt=${attempt}, reason=${reason})`,
+  );
+  closeTransferSides(ctx, lane);
+  await sleep(RESET_DELAYS_MS[attempt - 1] ?? 3000);
 }
 
 export async function detectTransferPlatform(
@@ -255,17 +241,4 @@ export async function ensureDestParentForFile(
   const parent = dirname(filePath);
   if (!parent || isRootOnlyPath(parent)) return;
   await ensureDestDirectory(deps, destSession, parent);
-}
-
-export function closeAllTransferSessions(
-  deps: HostTransferDeps,
-  ctx: TransferReconnectContext,
-  parallelWorkers: number,
-): void {
-  deps.closeDedicatedTransferSession(ctx.dedicatedSourceSessionId);
-  deps.closeDedicatedTransferSession(ctx.dedicatedDestSessionId);
-  for (let i = 0; i < parallelWorkers; i++) {
-    deps.closeDedicatedTransferSession(`${ctx.dedicatedSourceSessionId}:p${i}`);
-    deps.closeDedicatedTransferSession(`${ctx.dedicatedDestSessionId}:p${i}`);
-  }
 }

@@ -386,7 +386,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "name",
       header: t("credentials.columnName"),
-      width: 260,
+      width: 220,
       sortValue: (item) => item.name.toLocaleLowerCase(),
       cell: (item) => (
         <div className="flex min-w-0 items-center gap-2">
@@ -444,14 +444,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "kind",
       header: t("credentials.columnKind"),
-      width: 140,
+      width: 116,
       sortValue: (item) => kindOf(item),
       cell: (item) => t(`credentials.kind.${kindOf(item)}`),
     },
     {
       id: "user",
       header: t("credentials.columnUser"),
-      width: 180,
+      width: 130,
       sortValue: (item) => item.username,
       cell: (item) => item.username || "-",
       mono: true,
@@ -459,25 +459,25 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "used",
       header: t("credentials.columnUsedBy"),
-      width: 120,
+      width: 96,
       align: "end",
       sortValue: (item) => usedBy.get(item.id) ?? 0,
       cell: (item) =>
         t("credentials.hostCount", { count: usedBy.get(item.id) ?? 0 }),
     },
     {
-      id: "changed",
-      header: t("credentialChecks.secretChanged"),
-      width: 160,
-      sortValue: (item) => parseStamp(item.secretChangedAt)?.getTime() ?? 0,
-      cell: (item) => secretAge(item),
-    },
-    {
       id: "attention",
       header: t("credentialChecks.attention"),
-      width: 180,
+      width: 160,
       sortValue: (item) => attention.get(item.id)?.length ?? 0,
       cell: (item) => <AttentionBadges items={attention.get(item.id) ?? []} />,
+    },
+    {
+      id: "changed",
+      header: t("credentialChecks.secretChanged"),
+      width: 140,
+      sortValue: (item) => parseStamp(item.secretChangedAt)?.getTime() ?? 0,
+      cell: (item) => secretAge(item),
     },
     {
       id: "folder",
@@ -582,20 +582,34 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             label={t("credentials.addCredential")}
             onClick={() => edit(null)}
           />
-          <Button onClick={() => setPageId(KNOWN_HOSTS_PAGE)}>
-            {t("credentials.knownHosts")}
-          </Button>
-          {pages.map((page) => (
-            <Button
-              key={page.actionId}
-              onClick={() => setPageId(page.actionId)}
-            >
-              {t(page.titleKey)}
-            </Button>
-          ))}
-          <Button onClick={() => setPageId(TRASH_PAGE)}>
-            {t("hostsPage.trash")}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>{t("credentials.more")}</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => setPageId(KNOWN_HOSTS_PAGE)}>
+                <ServerIcon />
+                {t("credentials.knownHosts")}
+              </DropdownMenuItem>
+              {pages.map((page) => {
+                const Icon = page.icon ?? KeyIcon;
+                return (
+                  <DropdownMenuItem
+                    key={page.actionId}
+                    onSelect={() => setPageId(page.actionId)}
+                  >
+                    <Icon />
+                    {t(page.titleKey)}
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setPageId(TRASH_PAGE)}>
+                <TrashIcon />
+                {t("hostsPage.trash")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -639,6 +653,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               })}
             </Button>
           )}
+          <DocsLink core="credentials" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>{t("hostsPage.view")}</Button>
@@ -658,7 +673,6 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               </DropdownMenuCheckboxItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <DocsLink core="credentials" />
         </>
       }
       band={

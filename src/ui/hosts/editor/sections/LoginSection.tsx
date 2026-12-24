@@ -44,7 +44,8 @@ import {
   type CredentialOption,
 } from "../quick-created-credential";
 
-const CORE_METHODS = ["password", "key", "credential", "agent", "none"];
+// The ones most people pick. The rest are one click away in Other methods.
+const CORE_METHODS = ["password", "key", "credential"];
 
 /** The built-in feature that keeps the Warpgate switch in its host settings. */
 const WARPGATE = "warpgate";

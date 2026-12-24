@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
 import {
   LOGIN_HISTORY_KEEP,
@@ -8,7 +8,6 @@ import {
 describe("LoginHistoryRepository", () => {
   let adapter: TestSqliteDatabase;
   let history: LoginHistoryRepository;
-  const onWrite = vi.fn();
 
   beforeEach(async () => {
     adapter = new TestSqliteDatabase();
@@ -18,7 +17,7 @@ describe("LoginHistoryRepository", () => {
         ('user-1', 'admin', 'hash'),
         ('user-2', 'user', 'hash');
     `);
-    history = new LoginHistoryRepository(context, onWrite);
+    history = new LoginHistoryRepository(context);
   });
   afterEach(() => adapter.close());
 
@@ -50,7 +49,6 @@ describe("LoginHistoryRepository", () => {
       ["192.0.2.2", false, "wrong_password"],
       ["192.0.2.1", true, null],
     ]);
-    expect(onWrite).toHaveBeenCalled();
   });
 
   it("keeps the good sign ins when somebody floods it with wrong tries", async () => {

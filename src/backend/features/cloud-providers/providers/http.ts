@@ -4,7 +4,7 @@
  */
 
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../../network/safe-outbound-fetch.js";
+import { readTextLimited } from "../../../utils/read-limited.js";
 import { SourceError } from "../../../hosts/sources/types.js";
 import type { SourceMessage } from "../../../../types/host-sources.js";
 
@@ -52,7 +52,7 @@ function parse<T>(text: string): T {
 
 async function readText(response: Response, stop?: AbortSignal) {
   try {
-    return await readResponseTextLimited(response, MAX_ANSWER_BYTES);
+    return await readTextLimited(response, MAX_ANSWER_BYTES);
   } catch {
     stop?.throwIfAborted();
     throw cloudError("unreachable");

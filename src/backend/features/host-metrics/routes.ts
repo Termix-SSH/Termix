@@ -12,7 +12,6 @@ import {
   deriveEnabledWidgets,
   sanitizeLayout,
 } from "../../../types/host-metrics/host-metrics.js";
-import type { UpdateStatus } from "../../../types/host-metrics/metrics.js";
 import { newSessionId, supportsMetrics } from "./helpers.js";
 import {
   startInteractive,
@@ -43,6 +42,7 @@ import { registerTransferRoutes } from "./transfer.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
 import type { SavedUpdates } from "./widgets/updates.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface RouteDeps {
   ctx: FeatureContext;
@@ -123,8 +123,10 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       disk: number | null;
       lastChecked: string;
     }> = [];
-    for (const sample of poller.latestSamples()) {
-      if (!(await canConnect(sample.hostId))) continue;
+    const samples = poller.latestSamples();
+    const visible = await ctx.hosts.withAccess(samples.map((s) => s.hostId));
+    for (const sample of samples) {
+      if (!visible.has(sample.hostId)) continue;
       out.push({
         hostId: sample.hostId,
         cpu: sample.data.cpu?.percent ?? null,
@@ -153,11 +155,13 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.get("/updates/summary", async (_req, res) => {
     if (!actorOr401(ctx, res)) return;
-    const out: Array<UpdateStatus & { hostId: number }> = [];
-    for (const [hostId, status] of await updates.all()) {
-      if (await canConnect(hostId)) out.push({ hostId, ...status });
-    }
-    res.json(out);
+    const saved = await updates.all();
+    const visible = await ctx.hosts.withAccess(saved.keys());
+    res.json(
+      [...saved]
+        .filter(([hostId]) => visible.has(hostId))
+        .map(([hostId, status]) => ({ hostId, ...status })),
+    );
   });
 
   /**
@@ -179,13 +183,19 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     if (!userId) return;
     try {
       const out: DashboardHealth[] = [];
-      for (const row of await repository.listUserChecks(userId)) {
-        const checks = parseChecks(row.checks).filter((c) => c.dashboard);
-        if (!checks.length || !(await canConnect(row.hostId))) continue;
+      const rows = (await repository.listUserChecks(userId))
+        .map(({ hostId, checks }) => ({
+          hostId,
+          checks: parseChecks(checks).filter((c) => c.dashboard),
+        }))
+        .filter((row) => row.checks.length > 0);
+      const visible = await ctx.hosts.withAccess(rows.map((r) => r.hostId));
+      for (const { hostId, checks } of rows) {
+        if (!visible.has(hostId)) continue;
         const summary = dashboardHealth(
-          row.hostId,
+          hostId,
           checks,
-          await repository.listHealth(userId, row.hostId, 200),
+          await repository.listHealth(userId, hostId, 200),
         );
         if (summary) out.push(summary);
       }
@@ -193,7 +203,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.warn("Could not read the health summary", {
         operation: "health_summary",
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Could not read health checks" });
     }
@@ -216,6 +226,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *     responses:
    *       200:
    *         description: Host metrics data, or null before the first sample.
+   *       400:
+   *         description: Invalid host id.
    *       403:
    *         description: No access to this host.
    */
@@ -511,7 +523,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       log.warn("Failed to register viewer", {
         operation: "register_viewer_error",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       res.json({ success: false, skipped: true, reason: "internal_error" });
     }

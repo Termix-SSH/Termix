@@ -54,7 +54,7 @@ import { invokeAction } from "../action-registry";
 import { getTabType } from "../tab-registry";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
-import { TabMenuItems } from "./TabMenu";
+import { TabMenuItems, TabSlotItems } from "./TabMenu";
 import {
   hiddenMoreItem,
   hostToolLayout,
@@ -235,23 +235,11 @@ export function HostTools({ side }: { side: boolean }) {
           <SyncIcon />
           {t("frame.reconnect")}
         </DropdownMenuItem>
-        <ActionSlot
-          slotId="tab.menu"
-          when={{ tab: active, handle: tabs.handleFor(active.id) }}
-          context={() => [tabs.handleFor(active.id), active]}
-          renderItem={(item, invoke) =>
-            hiddenMoreItem(item.actionId, layout) ? null : (
-              <DropdownMenuItem
-                onSelect={() => {
-                  aim();
-                  invoke();
-                }}
-              >
-                {item.icon && <item.icon />}
-                {t(item.titleKey)}
-              </DropdownMenuItem>
-            )
-          }
+        <TabSlotItems
+          tab={active}
+          menu="dropdown"
+          hide={(id) => hiddenMoreItem(id, layout)}
+          before={aim}
         />
         <DropdownMenuSeparator />
         <DropdownMenuItem

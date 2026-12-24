@@ -6,12 +6,13 @@ import {
 } from "react";
 import { PulseIcon, ServerIcon } from "@/components/icons";
 import { editHostAction } from "@/components/connection/connection-status";
-import type {
-  HostEditorSectionProps,
-  PluginHostRecord,
-  StandaloneViewProps,
-  TabProps,
-  TermixApp,
+import {
+  invokeAction,
+  type HostEditorSectionProps,
+  type PluginHostRecord,
+  type StandaloneViewProps,
+  type TabProps,
+  type TermixApp,
 } from "@/app-api";
 import type { HostMetricsTab as HostMetricsTabType } from "./HostMetricsTab";
 import { metricsChartWidget } from "./metrics-chart-widget";
@@ -48,6 +49,9 @@ function MetricsTab({ sshHost, host, label, isVisible, shell, tab }: TabProps) {
         title={label}
         isVisible={isVisible}
         onEditHost={editHostAction(shell, host?.id)}
+        onOpenTerminal={
+          host ? () => void invokeAction("terminal.open", host) : undefined
+        }
         onClose={() => shell.closeTab(tab.id)}
       />
     </Suspense>

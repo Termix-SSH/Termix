@@ -306,13 +306,3 @@ export interface GitHubAPIResponse<T> {
   cache_age?: number;
   timestamp?: number;
 }
-
-// ============================================================================
-// CACHE TYPES
-// ============================================================================
-
-export interface CacheEntry<T = unknown> {
-  data: T;
-  timestamp: number;
-  expiresAt: number;
-}

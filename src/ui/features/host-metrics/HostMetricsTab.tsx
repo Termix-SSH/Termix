@@ -92,6 +92,7 @@ interface HostMetricsProps {
   isVisible?: boolean;
   /** Opens the host editor from the connection screen. */
   onEditHost?: () => void;
+  onOpenTerminal?: () => void;
   /** Closes the tab, when the person will not answer the sign in question. */
   onClose?: () => void;
 }
@@ -100,6 +101,7 @@ function HostMetricsInner({
   hostConfig,
   isVisible = true,
   onEditHost,
+  onOpenTerminal,
   onClose,
 }: HostMetricsProps): React.ReactElement {
   const { t } = useTranslation();
@@ -823,6 +825,7 @@ function HostMetricsInner({
               nextRetryInMs={metricsRetry.nextRetryInMs}
               onManualRetry={metricsRetry.retryNow}
               onEditHost={onEditHost}
+              onOpenTerminal={onOpenTerminal}
               hostId={currentHostConfig?.id}
             />
           )}

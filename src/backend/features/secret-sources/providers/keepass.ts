@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { readResponseLimited } from "../../../network/safe-outbound-fetch.js";
+import { readBodyLimited } from "../../../utils/read-limited.js";
 import type { KeepassEntry } from "../keepass/read-file.js";
 import {
   ANSWER_TIMEOUT_MS,
@@ -103,7 +103,7 @@ async function download(
       `Downloading the KeePass file failed: HTTP ${response.status}`,
     );
   }
-  const file = await readResponseLimited(response, MAX_FILE_BYTES).catch(
+  const file = await readBodyLimited(response, MAX_FILE_BYTES).catch(
     (error: Error) => {
       throw /exceeds/.test(error.message)
         ? new Error("The KeePass file is larger than 10 MB")

@@ -27,6 +27,7 @@ import {
 } from "../../../types/app-import.js";
 import {
   ImportTooLargeError,
+  importSummary,
   readImportFiles,
   type AppImportResult,
   type Preview,
@@ -38,22 +39,17 @@ type Files = Array<{ name: string; content: string }>;
 /** Imports hosts from another app's files or an SSH config. */
 export function AppImportView({
   api,
-  initialFormat,
   onClose,
   onImported,
 }: {
   api: PluginApiClient;
-  /** Set when the menu item is for one app. */
-  initialFormat?: AppFormat;
   onClose: () => void;
   onImported: () => void;
 }) {
   const { t } = useTranslation();
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
-  const [format, setFormat] = useState<AppFormat | "auto">(
-    initialFormat ?? "auto",
-  );
+  const [format, setFormat] = useState<AppFormat | "auto">("auto");
   const [files, setFiles] = useState<Files>([]);
   const [password, setPassword] = useState("");
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -141,13 +137,8 @@ export function AppImportView({
       );
       setErrors(data.errors ?? []);
       setResult(data);
-      toast.success(
-        t("hosts.importSummary", {
-          imported: data.success ?? 0,
-          updated: data.updated ?? 0,
-          failed: data.failed ?? 0,
-        }),
-      );
+      const nothingSaved = data.failed && !data.success && !data.updated;
+      (nothingSaved ? toast.error : toast.success)(importSummary(t, data));
       onImported();
       // Stays open while there is something left to read.
       const left = [data.errors, data.warnings, data.notImported];
@@ -213,11 +204,7 @@ export function AppImportView({
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}
-      title={t(
-        initialFormat === "sshconfig"
-          ? "hosts.importSSHConfig"
-          : "appImport.title",
-      )}
+      title={t("appImport.title")}
       footer={
         result ? (
           <FormFooter onSave={onClose} saveLabel={t("common.close")} />

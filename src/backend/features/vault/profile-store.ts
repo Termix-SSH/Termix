@@ -116,7 +116,6 @@ export function createProfileStore(
           createdAt: now,
           updatedAt: now,
         });
-      await ctx.db.persist();
       return await findBySyncId(syncId);
     },
 
@@ -126,7 +125,6 @@ export function createProfileStore(
         .update(table)
         .set({ ...input, updatedAt: new Date().toISOString() })
         .where(eq(table.id, id));
-      await ctx.db.persist();
       return findById(id);
     },
 
@@ -135,7 +133,6 @@ export function createProfileStore(
       const db = ctx.db.client();
       await db.delete(tokensTable).where(eq(tokensTable.profileId, row.id));
       await db.delete(table).where(eq(table.id, row.id));
-      await ctx.db.persist();
     },
   };
 }

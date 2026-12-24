@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { authLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const RECOVERY_ACTOR = "server console";
 const POLL_MS = 5000;
@@ -196,7 +197,7 @@ export async function processRecoveryRequests(): Promise<number> {
       } catch (error) {
         result = {
           ok: false,
-          message: error instanceof Error ? error.message : String(error),
+          message: getErrorMessage(error),
         };
       }
       fs.rmSync(file, { force: true });
@@ -212,7 +213,7 @@ export async function processRecoveryRequests(): Promise<number> {
   } catch (error) {
     authLogger.warn("Recovery requests could not be read", {
       operation: "recovery_request",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   } finally {
     running = false;

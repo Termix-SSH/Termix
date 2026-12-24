@@ -12,9 +12,7 @@ describe("OpenTabRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<OpenTabRepository> {
+  async function createRepository(): Promise<OpenTabRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -25,7 +23,7 @@ describe("OpenTabRepository", () => {
         (2, 'user-1', 'host-2', '10.0.0.2', 22, 'root', 'password');
     `);
 
-    return new OpenTabRepository(context, onWrite);
+    return new OpenTabRepository(context);
   }
 
   it("lists recent tabs ordered by tab order", async () => {
@@ -155,10 +153,7 @@ describe("OpenTabRepository", () => {
   });
 
   it("replaces, updates, and deletes tabs for a user", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.replaceForUser("user-1", [
       { id: "tab-1", tabType: "terminal", label: "One", tabOrder: 1 },
@@ -179,6 +174,5 @@ describe("OpenTabRepository", () => {
     expect(await repo.deleteForUser("user-1", "tab-2")).toBe(1);
     expect(await repo.deleteByUserId("user-1")).toBe(1);
     expect(await repo.deleteByUserId("user-1")).toBe(0);
-    expect(writeCount).toBe(4);
   });
 });

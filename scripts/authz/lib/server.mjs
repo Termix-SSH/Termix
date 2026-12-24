@@ -146,6 +146,7 @@ export async function startServer({
     base,
     port,
     logFile,
+    child,
     inventory: () => JSON.parse(fs.readFileSync(inventoryFile, "utf8")),
     stop,
   };

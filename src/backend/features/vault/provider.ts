@@ -16,6 +16,7 @@ import {
 import { parseHostList, type StepCaSessions } from "./step-ca-session.js";
 import type { TokenStore } from "./token-store.js";
 import { isStepCa, normalizeAddr, providerLabel } from "./vault-client.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const AUTH_TYPE = "ssh-cert";
 /** The Vault plugin's type, now an alias. Its sign-in messages keep the name. */
@@ -186,9 +187,9 @@ export function createProviders(deps: ProviderDeps): ProviderShape[] {
       return {
         status: "error",
         code: "failed",
-        message: `${label} certificate authentication failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        message: `${label} certificate authentication failed: ${getErrorMessage(
+          error,
+        )}`,
       };
     }
     applied.set(key(env.userId, env.hostId), {

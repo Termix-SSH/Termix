@@ -74,14 +74,6 @@ async function proxyAgentFor(proxyUrl: string): Promise<Dispatcher> {
   return agent;
 }
 
-async function getProxyAgent(
-  targetUrl?: string,
-): Promise<Dispatcher | undefined> {
-  const proxyUrl = getEnvProxyUrl(targetUrl);
-  if (!proxyUrl) return undefined;
-  return proxyAgentFor(proxyUrl);
-}
-
 export async function resolveProxyUrl(
   targetUrl: string,
 ): Promise<string | null> {
@@ -116,12 +108,8 @@ export async function resolveProxyUrl(
 export async function resolveProxyAgent(
   targetUrl: string,
 ): Promise<Dispatcher | undefined> {
-  const envAgent = await getProxyAgent(targetUrl);
-  if (envAgent) return envAgent;
-
   const proxyUrl = await resolveProxyUrl(targetUrl);
-  if (!proxyUrl) return undefined;
-  return proxyAgentFor(proxyUrl);
+  return proxyUrl ? proxyAgentFor(proxyUrl) : undefined;
 }
 
 async function getFetchDispatcher(targetUrl: string): Promise<Dispatcher> {

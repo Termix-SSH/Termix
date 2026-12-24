@@ -19,6 +19,7 @@ import {
 import { readRoleMap } from "../../../types/role-map.js";
 import { isHttpUrl } from "../../utils/values.js";
 import { logAndFail } from "../shared/responses.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const REQUIRED_OIDC_FIELDS = [
   "client_id",
@@ -277,7 +278,7 @@ export function registerProviderRoutes(
         res.json(parseIdpMetadata(text));
       } catch (error) {
         res.status(400).json({
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     },

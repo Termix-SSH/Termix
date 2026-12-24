@@ -424,6 +424,23 @@ export async function listProtocolLogins(
   return createCurrentHostProtocolAuthRepository().listForHost(hostId, dek);
 }
 
+/** listProtocolLogins for many hosts of one owner, in one query. */
+export async function listProtocolLoginsForHosts(
+  hostIds: number[],
+  ownerId: string,
+): Promise<Map<number, HostProtocolLogin[]>> {
+  const dek = ownerKey(ownerId);
+  const result = new Map<number, HostProtocolLogin[]>();
+  for (const row of await createCurrentHostProtocolAuthRepository().listRowsForHosts(
+    hostIds,
+  )) {
+    const logins = result.get(row.hostId) ?? [];
+    logins.push(decryptProtocolLogin(row, dek));
+    result.set(row.hostId, logins);
+  }
+  return result;
+}
+
 function summarize(
   row: HostProtocolAuthRecord,
   dek: Buffer | null,

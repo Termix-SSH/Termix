@@ -16,6 +16,7 @@ import { assertCapability, capabilityRefused } from "./permissions.js";
 import { actingUser } from "./actor.js";
 import { outboundRequest } from "../network/outbound-request.js";
 import { activeNotifyHub, registerNotifyHub } from "./notify-hub.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type AuditFn = (
   action: string,
@@ -56,7 +57,7 @@ async function audited<T>(
   } catch (error) {
     await deps.audit(action, details, {
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     throw error;
   }

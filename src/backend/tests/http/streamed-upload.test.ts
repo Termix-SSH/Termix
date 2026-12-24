@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { Writable } from "node:stream";
@@ -75,6 +76,42 @@ describe("receiveUpload", () => {
     expect(ended).toBe(1);
     // A slow reader holds the sender back; the file is never kept whole.
     expect(largest).toBeLessThan(1024 * 1024);
+  });
+
+  it("keeps the caller when the body comes after the headers", async () => {
+    const caller = new AsyncLocalStorage<string>();
+    const seen: (string | undefined)[] = [];
+    const app = express();
+    app.post("/", (req, res) =>
+      caller.run("me", () =>
+        receiveUpload(
+          req,
+          res,
+          ({ stream }) => {
+            seen.push(caller.getStore());
+            stream.resume();
+          },
+          () => {
+            seen.push(caller.getStore());
+            res.end();
+          },
+        ),
+      ),
+    );
+    server = app.listen(0, "127.0.0.1");
+    await new Promise((ready) => server!.once("listening", ready));
+    const request = http.request({
+      port: (server.address() as AddressInfo).port,
+      method: "POST",
+      headers: { "content-type": "multipart/form-data; boundary=x" },
+    });
+    request.flushHeaders();
+    await new Promise((later) => setTimeout(later, 50));
+    request.end(
+      '--x\r\nContent-Disposition: form-data; name="file"; filename="a"\r\n\r\nhi\r\n--x--\r\n',
+    );
+    await new Promise((done) => request.once("response", done));
+    expect(seen).toEqual(["me", "me"]);
   });
 
   it("ends without a file when none was sent", async () => {

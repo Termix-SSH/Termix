@@ -153,6 +153,19 @@ describe("Facts", () => {
     );
     expect(container.querySelectorAll("[aria-hidden]")).toHaveLength(2);
   });
+
+  it("cuts off the rule that starts a line when it wraps", () => {
+    const { container } = render(
+      <Facts wrap className="edge">
+        <span>one</span>
+        <span>two</span>
+      </Facts>,
+    );
+    const edge = container.querySelector(".edge");
+    expect(edge?.className).toContain("overflow-hidden");
+    for (const fact of edge?.firstElementChild?.children ?? [])
+      expect(fact.firstElementChild?.textContent).toBe("|");
+  });
 });
 
 describe("PanelShell", () => {

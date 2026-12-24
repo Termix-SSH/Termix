@@ -10,6 +10,7 @@ import { sendResultPage } from "../opkssh/result-page.js";
 import { normalizeCaUrl, normalizeFingerprint } from "./step-ca-client.js";
 import { isProvider, isStepCa, PROVIDERS } from "./vault-client.js";
 import { isHttpUrl, isNonEmptyString } from "../../utils/values.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
  * The signer sends the browser back here without a Termix session: the
@@ -53,7 +54,7 @@ function checkProfile(
       },
     };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) };
+    return { error: getErrorMessage(error) };
   }
 }
 

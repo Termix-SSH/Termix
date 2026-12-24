@@ -6,7 +6,7 @@ type Saved = {
   hostId: string;
   hostData: Record<string, unknown>;
   columns: Record<string, unknown>;
-  deferDefaults?: boolean;
+  batch?: unknown;
 };
 
 const state = vi.hoisted(() => ({
@@ -26,9 +26,6 @@ vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
   sshLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
   pluginLogger: { warn: vi.fn() },
-}));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { batched: (fn: RequestHandler) => fn },
 }));
 vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async () => {},
@@ -77,6 +74,7 @@ vi.mock("../../hosts/defaults/overrides.js", () => ({
   },
 }));
 vi.mock("../../hosts/defaults/index.js", () => ({
+  loadDefaultsContext: async () => ({ placement: new Map() }),
   applyDefaultsAfterHostWrites: async (ids: number[]) => {
     state.recomputed.push(ids);
   },
@@ -197,7 +195,7 @@ describe("bulk edit", () => {
       sshPort: 2222,
       jumpHosts: JSON.stringify([{ hostId: 2 }]),
     });
-    expect(state.saves[0].deferDefaults).toBe(true);
+    expect(state.saves[0].batch).toBeDefined();
     expect(state.recomputed).toEqual([[1]]);
     expect(state.own).toEqual([
       {

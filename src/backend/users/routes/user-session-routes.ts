@@ -115,24 +115,26 @@ export function registerUserSessionRoutes(
         return res.status(404).json({ error: "User not found" });
       }
 
-      let sessionList;
-
-      if (await actorHas(userId, SESSIONS_MANAGE)) {
-        sessionList = await authManager.getAllSessions();
-        const sessionUsers = await userRepository.listByIds(
-          sessionList.map((session) => session.userId),
-        );
-        const usernamesById = new Map(
-          sessionUsers.map((sessionUser) => [
-            sessionUser.id,
-            sessionUser.username,
-          ]),
-        );
-
-        const enrichedSessions = sessionList.map((session) => ({
+      const all = await actorHas(userId, SESSIONS_MANAGE);
+      const sessions = all
+        ? await authManager.getAllSessions()
+        : await authManager.getUserSessions(userId);
+      const usernames = new Map(
+        all
+          ? (
+              await userRepository.listByIds(
+                sessions.map((session) => session.userId as string),
+              )
+            ).map((user) => [user.id, user.username])
+          : [],
+      );
+      res.json({
+        sessions: sessions.map((session) => ({
           id: session.id,
           userId: session.userId,
-          username: usernamesById.get(session.userId) || "Unknown",
+          ...(all && {
+            username: usernames.get(session.userId as string) || "Unknown",
+          }),
           deviceType: session.deviceType,
           deviceInfo: session.deviceInfo,
           createdAt: session.createdAt,
@@ -140,25 +142,8 @@ export function registerUserSessionRoutes(
           lastActiveAt: session.lastActiveAt,
           isRevoked: session.isRevoked,
           isCurrentSession: session.id === currentSessionId,
-        }));
-
-        return res.json({ sessions: enrichedSessions });
-      } else {
-        sessionList = await authManager.getUserSessions(userId);
-        return res.json({
-          sessions: sessionList.map((session) => ({
-            id: session.id,
-            userId: session.userId,
-            deviceType: session.deviceType,
-            deviceInfo: session.deviceInfo,
-            createdAt: session.createdAt,
-            expiresAt: session.expiresAt,
-            lastActiveAt: session.lastActiveAt,
-            isRevoked: session.isRevoked,
-            isCurrentSession: session.id === currentSessionId,
-          })),
-        });
-      }
+        })),
+      });
     } catch (err) {
       authLogger.error("Failed to get sessions", err);
       res.status(500).json({ error: "Failed to get sessions" });
@@ -263,9 +248,7 @@ export function registerUserSessionRoutes(
    */
   router.delete("/sessions/:sessionId", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const sessionId = Array.isArray(req.params.sessionId)
-      ? req.params.sessionId[0]
-      : req.params.sessionId;
+    const sessionId = String(req.params.sessionId);
 
     if (!sessionId) {
       return res.status(400).json({ error: "Session ID is required" });

@@ -11,20 +11,26 @@
         "src/backend/features/remote-desktop/engine/worker/rdp/kdc-worker.mjs",
         "electron/*.{cjs,js}",
         "scripts/**/*.{cjs,mjs,ts}",
+        "e2e/api/tests/*.api.ts",
         "docker/*.js",
         "src/backend/plugins/sandbox/child/runtime.ts",
         "src/backend/plugins/sandbox/child/harden.ts",
-        "src/backend/database/db/snapshot-worker.ts",
         "src/**/*.test.{ts,tsx}",
         "electron/lock-page/*.js",
         "src/backend/server-backup/swap-cli.ts",
-        "src/backend/tests/features/serial/real-port-child.ts"
+        "src/backend/tests/features/serial/real-port-child.ts",
+        "e2e/lib/server.mjs",
+        "e2e/specs/*.spec.ts"
       ],
       "project": [
         "src/**/*.{ts,tsx}",
         "electron/**/*.{cjs,js}",
-        "scripts/**/*.{cjs,mjs,ts}"
+        "scripts/**/*.{cjs,mjs,ts}",
+        "e2e/**/*.{mjs,ts}"
       ],
+      "vitest": {
+        "config": ["vitest.config.ts", "e2e/api/vitest.config.ts"]
+      },
       "ignore": ["**/*.d.ts"],
       "ignoreDependencies": [
         "@deadendjs/swagger-jsdoc",
@@ -52,7 +58,7 @@
       "ignore": ["**"]
     }
   },
-  "ignoreBinaries": ["file", "nft", "nginx", "openssl", "reg"],
+  "ignoreBinaries": ["file", "nft", "nginx", "openssl", "reg", "ss"],
   "rules": {
     "optionalPeerDependencies": "off"
   }

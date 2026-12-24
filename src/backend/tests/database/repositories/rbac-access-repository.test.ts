@@ -13,9 +13,7 @@ describe("RbacAccessRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<RbacAccessRepository> {
+  async function createRepository(): Promise<RbacAccessRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -53,7 +51,7 @@ describe("RbacAccessRepository", () => {
         (9, 2, 'user-1', 'rdp', 'inline', NULL, 'enc-rdp-user', 'direct');
     `);
 
-    return new RbacAccessRepository(context, onWrite);
+    return new RbacAccessRepository(context);
   }
 
   it("lists host access with user and role target metadata", async () => {
@@ -144,46 +142,8 @@ describe("RbacAccessRepository", () => {
     ]);
   });
 
-  it("finds shared secrets per protocol and host access owner", async () => {
-    const repo = await createRepository();
-
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(42, "user-1", "ssh"),
-    ).resolves.toMatchObject({
-      id: 8,
-      hostAccessId: 2,
-      protocol: "ssh",
-      sourceType: "credential",
-      originalCredentialId: 123,
-      targetUserId: "user-1",
-      encryptedUsername: "enc-user",
-      encryptedAuthType: "enc-auth",
-    });
-
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(42, "user-1", "rdp"),
-    ).resolves.toMatchObject({
-      id: 9,
-      protocol: "rdp",
-      sourceType: "inline",
-      originalCredentialId: null,
-    });
-
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(42, "user-1", "vnc"),
-    ).resolves.toBeNull();
-    await expect(
-      repo.findSharedSecretForHostUserProtocol(99, "user-1", "ssh"),
-    ).resolves.toBeNull();
-    await expect(repo.findHostAccessOwnerId(2)).resolves.toBe("owner-1");
-    await expect(repo.findHostAccessOwnerId(999)).resolves.toBeNull();
-  });
-
   it("lists active grants, finds grants by id and updates grant level/expiry", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const grants = await repo.listActiveHostAccessGrants(42, activeAccessTime);
     expect(grants.map((grant) => grant.id).sort()).toEqual([1, 2]);
@@ -214,14 +174,10 @@ describe("RbacAccessRepository", () => {
     await expect(
       repo.updateHostAccessGrant(999, 42, { permissionLevel: "view" }),
     ).resolves.toBe(false);
-    expect(writeCount).toBe(1);
   });
 
   it("upserts host access and updates overrides", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const updated = await repo.upsertHostAccess({
       hostId: 42,
@@ -249,24 +205,22 @@ describe("RbacAccessRepository", () => {
     });
     expect(created.created).toBe(true);
 
-    const directAccess = await repo.findDirectHostAccess(42, "user-1");
-    expect(directAccess?.id).toBe(1);
-
     await repo.touchHostAccess(1, "2026-06-26T03:00:00.000Z");
     expect(
-      (await repo.findDirectHostAccess(42, "user-1"))?.lastAccessedAt,
-    ).toBe("2026-06-26T03:00:00.000Z");
+      await repo.findActiveHostAccess(
+        42,
+        "user-1",
+        [],
+        "2026-06-26T12:00:00.000Z",
+      ),
+    ).toMatchObject({ id: 1, lastAccessedAt: "2026-06-26T03:00:00.000Z" });
 
     await repo.revokeHostAccess(1, 42);
-    expect(await repo.findDirectHostAccess(42, "user-1")).toBeNull();
-    expect(writeCount).toBe(4);
+    expect((await repo.listHostAccess(42)).map((row) => row.id)).toEqual([2]);
   });
 
   it("finds active host access and deletes expired host access", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(
       await repo.findActiveHostAccess(
@@ -288,51 +242,55 @@ describe("RbacAccessRepository", () => {
     expect(await repo.deleteExpiredHostAccess("2026-06-26T12:00:00.000Z")).toBe(
       1,
     );
-    expect(await repo.findDirectHostAccess(44, "user-1")).toBeNull();
-    expect(writeCount).toBe(1);
+    expect(await repo.listHostAccess(44)).toEqual([]);
+  });
+
+  it("uses the highest level when a user has their own grant and a role grant", async () => {
+    const repo = await createRepository();
+    await adapter!.exec(
+      "UPDATE host_access SET permission_level = 'connect' WHERE id = 1; UPDATE host_access SET permission_level = 'manage' WHERE id = 2;",
+    );
+    const at = "2026-06-26T12:00:00.000Z";
+    expect(
+      await repo.findActiveHostAccess(42, "user-1", [7], at),
+    ).toMatchObject({ id: 2, permissionLevel: "manage" });
+    // The role grant is over, so the user's own one counts again.
+    expect(
+      await repo.findActiveHostAccess(
+        42,
+        "user-1",
+        [7],
+        "2026-06-28T00:00:00.000Z",
+      ),
+    ).toMatchObject({ id: 1, permissionLevel: "connect" });
   });
 
   it("deletes host access for a host and only saves when rows changed", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(await repo.deleteHostAccessForHost(42)).toBe(2);
     expect(await repo.listHostAccess(42)).toEqual([]);
-    expect(writeCount).toBe(1);
 
     expect(await repo.deleteHostAccessForHost(42)).toBe(0);
-    expect(writeCount).toBe(1);
   });
 
   it("deletes host access for multiple hosts", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(await repo.deleteHostAccessForHosts([])).toBe(0);
-    expect(writeCount).toBe(0);
 
     expect(await repo.deleteHostAccessForHosts([42, 44])).toBe(3);
     expect(await repo.listHostAccess(42)).toEqual([]);
-    expect(await repo.findDirectHostAccess(44, "user-1")).toBeNull();
-    expect(writeCount).toBe(1);
+    expect(await repo.listHostAccess(44)).toEqual([]);
   });
 
   it("deletes host access that references a user directly or as grantor", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(await repo.deleteHostAccessForUserReferences("admin")).toBe(3);
     expect(await repo.listHostAccess(42)).toEqual([]);
-    expect(await repo.findDirectHostAccess(44, "user-1")).toBeNull();
-    expect(writeCount).toBe(1);
+    expect(await repo.listHostAccess(44)).toEqual([]);
 
     expect(await repo.deleteHostAccessForUserReferences("admin")).toBe(0);
-    expect(writeCount).toBe(1);
   });
 });

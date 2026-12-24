@@ -2,7 +2,12 @@ import { lazyPart } from "@/lib/lazy-part";
 import { editHostAction } from "@/components/connection/connection-status";
 import { lazy, Suspense, type ComponentType } from "react";
 import { ContainerIcon } from "@/components/icons";
-import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
+import {
+  invokeAction,
+  type StandaloneViewProps,
+  type TabProps,
+  type TermixApp,
+} from "@/app-api";
 import { dockerWidget } from "./DockerWidget";
 import { dockerEnabled, toDockerHost, type DockerHostSource } from "./types";
 import { registerTreeChildren } from "./tree-children";
@@ -32,6 +37,9 @@ function DockerTab({ host, sshHost, isVisible, tab, shell }: TabProps) {
         host={record ? toDockerHost(record) : undefined}
         isVisible={isVisible}
         onEditHost={editHostAction(shell, record?.id)}
+        onOpenTerminal={
+          host && (() => void invokeAction("terminal.open", host))
+        }
       />
     </Suspense>
   );

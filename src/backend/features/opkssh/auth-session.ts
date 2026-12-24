@@ -11,6 +11,7 @@ import {
 } from "./config.js";
 import type { OpksshDeps } from "./deps.js";
 import type { CertificateIdentity, TokenStore } from "./token-store.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
  * How long OPKSSH may wait for the browser sign-in. `opkssh login` has no
@@ -146,7 +147,7 @@ export function createAuthSessions(
       });
     } catch (error) {
       core.log.error(
-        `Failed to store OPKSSH certificate: ${error instanceof Error ? error.message : String(error)}`,
+        `Failed to store OPKSSH certificate: ${getErrorMessage(error)}`,
       );
       send(session.socket, {
         type: "opkssh_error",
@@ -335,7 +336,7 @@ export function createAuthSessions(
       } catch (error) {
         send(socket, {
           type: "opkssh_error",
-          error: `OPKSSH directory initialization failed: ${error instanceof Error ? error.message : String(error)}`,
+          error: `OPKSSH directory initialization failed: ${getErrorMessage(error)}`,
         });
         return "";
       }
@@ -428,7 +429,7 @@ export function createAuthSessions(
             send(socket, {
               type: "opkssh_error",
               requestId,
-              error: `OPKSSH process error: ${error instanceof Error ? error.message : String(error)}`,
+              error: `OPKSSH process error: ${getErrorMessage(error)}`,
             });
             void end(requestId);
           },
@@ -437,12 +438,12 @@ export function createAuthSessions(
       } catch (error) {
         sessions.delete(requestId);
         core.log.error(
-          `Failed to start OPKSSH sign-in: ${error instanceof Error ? error.message : String(error)}`,
+          `Failed to start OPKSSH sign-in: ${getErrorMessage(error)}`,
         );
         send(socket, {
           type: "opkssh_error",
           requestId,
-          error: `Failed to start OPKSSH authentication: ${error instanceof Error ? error.message : String(error)}`,
+          error: `Failed to start OPKSSH authentication: ${getErrorMessage(error)}`,
         });
         return "";
       }

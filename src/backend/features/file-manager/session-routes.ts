@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { FeatureContext } from "../types.js";
 
+import { openSession } from "./open-session.js";
 import type { SessionStore } from "./session-store.js";
 
 export function registerSessionRoutes(
@@ -50,17 +51,14 @@ export function registerSessionRoutes(
    *         description: Invalid session.
    */
   app.post("/sudo-password", (req, res) => {
-    const { sessionId, password } = req.body;
-    const userId = ctx.currentActor();
-    const session = sshSessions[sessionId];
-    if (!session || !session.isConnected) {
-      return res.status(400).json({ error: "Invalid or disconnected session" });
-    }
-    if (!userId || !verifySessionOwnership(session, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    session.sudoPassword = password;
-    session.lastActive = Date.now();
+    const session = openSession(
+      { ctx, ...store },
+      req.body.sessionId,
+      res,
+      "Invalid or disconnected session",
+    );
+    if (!session) return;
+    session.sudoPassword = req.body.password;
     res.json({ status: "success", message: "Sudo password set" });
   });
 

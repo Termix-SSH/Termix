@@ -63,7 +63,6 @@ export function coreDeps(ctx: FeatureContext): OpksshDeps {
     baseUrl: (req) => getRequestBaseUrlWithForceHTTPS(req),
     run: (file, args) => processes.run(file, args),
     ensureBinary: (spec) => processes.ensureBinary(spec),
-    persist: (options) => ctx.db.persist(options),
     client: () => ctx.db.client(),
   };
 }

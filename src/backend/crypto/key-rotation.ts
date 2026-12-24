@@ -163,10 +163,6 @@ export async function runKeyRotation(): Promise<RotationResult | null> {
     result.failedValues = secrets.failed;
   }
 
-  const { DatabaseSaveTrigger } =
-    await import("../database/database-save-trigger.js");
-  await DatabaseSaveTrigger.forceSave("key_rotation");
-
   if (previousEncryption.length > 0) {
     if (result.failedValues === 0) {
       databaseLogger.success(

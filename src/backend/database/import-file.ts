@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import Database from "better-sqlite3";
 
 const MAX_TABLES = 2000;
@@ -17,6 +18,17 @@ const refuse = (reason: string): never => {
  * a view or a computed column is code that runs when it is read.
  */
 export function openImportFile(file: string): Database.Database {
+  // An empty file is a valid empty database to SQLite, so look at the start.
+  const header = Buffer.alloc(15);
+  const fd = fs.openSync(file, "r");
+  try {
+    fs.readSync(fd, header, 0, header.length, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  if (header.toString("latin1") !== "SQLite format 3") {
+    refuse("it is not a SQLite database");
+  }
   const db = new Database(file, { readonly: true });
   try {
     db.pragma("trusted_schema = OFF");

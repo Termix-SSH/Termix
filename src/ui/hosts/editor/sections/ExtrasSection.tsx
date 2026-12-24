@@ -191,6 +191,10 @@ export function ExtrasSection({
   const ids = useId();
   const linked = useDesktopLinked();
   const connects = MAIN_TYPES.some((type) => protocols[type]);
+  // Jump hosts are all a default can hold here, and not every level takes them.
+  if (state.defaultsMode && !state.defaults.isAvailable("core.jumpHosts")) {
+    return null;
+  }
   return (
     <SectionCard title={t("hostEditor.extras")} icon={<SlidersIcon />}>
       {(connects || state.defaultsMode) && (

@@ -357,6 +357,15 @@ export class Endpoint {
     args: unknown[],
     token: string | undefined,
   ): Promise<T> {
+    return this.request<T>({ t: "call", m: method }, args, token);
+  }
+
+  /** Sends a call or a function call and waits for its answer. */
+  private request<T>(
+    target: { t: "call"; m: string } | { t: "fn"; f: string },
+    args: unknown[],
+    token: string | undefined,
+  ): Promise<T> {
     const id = this.nextId++;
     let marshalled: unknown[];
     try {
@@ -374,9 +383,8 @@ export class Endpoint {
         reject,
       });
       this.post({
-        t: "call",
+        ...target,
         id,
-        m: method,
         a: marshalled,
         k: token,
         u: this.options.outboundActor?.(),
@@ -634,32 +642,8 @@ export class Endpoint {
     const cached = this.remoteFns.get(f)?.deref();
     if (cached) return cached;
     const fn = (...args: unknown[]) => {
-      const id = this.nextId++;
       const token = this.options.outboundToken();
-      let marshalled: unknown[];
-      try {
-        marshalled = this.marshal(args) as unknown[];
-      } catch (error) {
-        return Promise.reject(error);
-      }
-      return this.track(
-        new Promise((resolve, reject) => {
-          if (this.closed) {
-            reject(new Error("The plugin process is not running"));
-            return;
-          }
-          this.pending.set(id, { resolve, reject });
-          this.post({
-            t: "fn",
-            id,
-            f,
-            a: marshalled,
-            k: token,
-            u: this.options.outboundActor?.(),
-          });
-        }),
-        token,
-      );
+      return this.track(this.request({ t: "fn", f }, args, token), token);
     };
     this.released?.register(fn, f);
     this.remoteFns.set(f, new WeakRef(fn));

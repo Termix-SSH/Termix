@@ -58,6 +58,9 @@ async function matchesApiKey(
   return true;
 }
 
+/** How often the last use of a key is saved, so a busy script is no write storm. */
+const LAST_USED_INTERVAL_MS = 60_000;
+
 const REFUSAL_AUDIT = { max: 1, windowMs: 10 * 60 * 1000 };
 
 /**
@@ -174,16 +177,19 @@ export async function handleApiKeyAuth(
 
     if (await refuseAdminAddress(req, res, matchedKey.userId)) return;
 
-    apiKeyRepository
-      .updateLastUsedAt(matchedKey.id, new Date().toISOString())
-      .then(() => {})
-      .catch((err) => {
-        databaseLogger.warn("Failed to update API key lastUsedAt", {
-          operation: "api_key_update_last_used",
-          keyId: matchedKey!.id,
-          error: getErrorMessage(err, "Unknown"),
+    const now = Date.now();
+    const lastUsed = Date.parse(matchedKey.lastUsedAt ?? "") || 0;
+    if (now - lastUsed > LAST_USED_INTERVAL_MS) {
+      apiKeyRepository
+        .updateLastUsedAt(matchedKey.id, new Date(now).toISOString())
+        .catch((err) => {
+          databaseLogger.warn("Failed to update API key lastUsedAt", {
+            operation: "api_key_update_last_used",
+            keyId: matchedKey!.id,
+            error: getErrorMessage(err, "Unknown"),
+          });
         });
-      });
+    }
 
     const scopes = parseKeyScopes(matchedKey.scopes);
     if (!keyScopeAllows(scopes, req.method, req.originalUrl ?? "")) {

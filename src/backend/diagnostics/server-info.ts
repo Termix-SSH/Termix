@@ -8,6 +8,7 @@ import os from "os";
 import { getLocalVersion } from "../utils/app-version.js";
 import { retiredEnvSet } from "../server/retired-env.js";
 import { getGlobalLogLevel, redactText } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Config whose value says how the server runs and never holds a secret. */
 const ENV_VALUES = new Set([
@@ -101,9 +102,7 @@ async function databaseInfo(): Promise<Record<string, unknown>> {
     out.health = "ok";
   } catch (error) {
     out.health = "failed";
-    out.error = redactText(
-      error instanceof Error ? error.message : String(error),
-    ).slice(0, 300);
+    out.error = redactText(getErrorMessage(error)).slice(0, 300);
   }
   out.checkMs = Date.now() - started;
   return out;

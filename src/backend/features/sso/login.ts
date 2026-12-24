@@ -39,6 +39,7 @@ import {
 } from "./saml.js";
 import type { OidcConfig, ResolvedProvider } from "./types.js";
 import { createPendingStore } from "./pending-store.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export const METHOD_ID = "oidc";
 /** Query parameter the app reads after a link finishes. */
@@ -613,9 +614,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
         SAMLResponse: samlResponse,
       }));
     } catch (error) {
-      ctx.log.warn(
-        `SAML answer refused: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      ctx.log.warn(`SAML answer refused: ${getErrorMessage(error)}`);
       throw new LoginMethodError("SAML authentication failed", 401);
     }
     if (!profile) throw new LoginMethodError("SAML authentication failed", 401);
@@ -623,10 +622,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
     try {
       user = samlUser(profile, config);
     } catch (error) {
-      throw new LoginMethodError(
-        error instanceof Error ? error.message : String(error),
-        400,
-      );
+      throw new LoginMethodError(getErrorMessage(error), 400);
     }
     const isAdmin = config.admin_group
       ? user.groups.includes(config.admin_group)
@@ -760,9 +756,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
     } catch (error) {
       const refused = (error as { code?: unknown }).code;
       if (typeof refused === "string" && refused) return await back(refused);
-      ctx.log.warn(
-        `Could not link an SSO identity: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      ctx.log.warn(`Could not link an SSO identity: ${getErrorMessage(error)}`);
       return await back("failed");
     }
   }
@@ -793,10 +787,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
           error.code,
         );
       }
-      ctx.log.error(
-        "OIDC callback failed",
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      ctx.log.error("OIDC callback failed", error);
       throw new RedirectLoginError(
         "OIDC authentication failed",
         pending.frontendOrigin,

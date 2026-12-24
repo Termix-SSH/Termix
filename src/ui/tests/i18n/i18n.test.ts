@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 
 import {
   changeAppLanguage,
@@ -80,5 +80,21 @@ describe("English feature strings", () => {
     const { featureStrings } = await import("../../i18n/i18n");
     expect(await featureStrings("no-such-feature", "en")).toBeNull();
     expect(await featureStrings("constructor", "en")).toBeNull();
+  });
+
+  it("draw again once the late ones load in a development build", async () => {
+    const { default: i18n } = await import("../../i18n/i18n");
+    const loaded = vi.fn();
+    i18n.on("loaded", loaded);
+    vi.stubEnv("MODE", "development");
+    try {
+      expect(i18n.t("name.only.known.while.running")).toBe(
+        "name.only.known.while.running",
+      );
+      await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+    } finally {
+      vi.unstubAllEnvs();
+      i18n.off("loaded", loaded);
+    }
   });
 });

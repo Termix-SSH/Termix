@@ -27,6 +27,7 @@ import { hostTerminalExport } from "./host-normalizers.js";
 import { pluginLogger } from "../logging/logger.js";
 import { assertHostsUnlocked, assertManualCreateAllowed } from "./locks.js";
 import { parseSshOptions } from "./ssh-options.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 function asNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
@@ -381,13 +382,13 @@ function hoursFromNow(durationHours: number | undefined): string | null {
  */
 async function placeUnderParent(
   userId: string,
-  hostId: number | null,
+  hostIds: number[],
   row: Record<string, unknown>,
 ): Promise<void> {
   const parent = row.parentHostId;
   if (typeof parent !== "number") return;
   const { validateParentHostId } = await import("./host-parent-validation.js");
-  const error = await validateParentHostId(userId, hostId, parent);
+  const error = await validateParentHostId(userId, hostIds, parent);
   if (error) throw new PluginHostInputError(error);
   row.folder = null;
 }
@@ -456,141 +457,134 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
     });
   };
 
-  return {
-    create: async (host: PluginHostCreateInput): Promise<PluginHostRecord> => {
-      try {
-        assertManualCreateAllowed(pluginId);
-      } catch (error) {
-        await audit("hosts_create", host?.name ?? host?.ip ?? "host", {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-      const userId = actingUser("ctx.hosts");
-      const { row, settings, protocolAuth, pluginEnable } = toHostWrite(host);
-      try {
-        await placeUnderParent(userId, null, row);
-      } catch (error) {
-        await audit("hosts_create", host?.name ?? host?.ip ?? "host", {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-      const writes = await checkSettings(
-        await foldPluginEnable(settings, pluginEnable),
-      );
-      const { createCurrentHostRepository } =
-        await import("../database/repositories/factory.js");
-      const { applyHostDefaultsToWrite, applyDefaultsAfterHostWrite } =
-        await import("./defaults/index.js");
-      const columns: Record<string, unknown> = { ...row, userId };
-      columns.defaultOverrides = JSON.stringify(
-        await applyHostDefaultsToWrite({
-          ownerId: userId,
-          hostId: null,
-          columns,
-          body: host as unknown as Record<string, unknown>,
-        }),
-      );
-      const created =
-        await createCurrentHostRepository().createEncryptedForUser(
-          userId,
-          columns,
-        );
-      await writeHostProtocolAuth(userId, created.id, protocolAuth);
-      await applyDefaultsAfterHostWrite(created.id);
-      await writeSettings(created.id, writes);
-      await markSettingsOwn(created.id, writes);
-      await audit("hosts_create", `host ${created.id}`, { success: true });
-      pluginEvents.emit(TOPICS.hostCreated, { hostId: created.id, userId });
-      return (
-        await toRecords([created as unknown as Record<string, unknown>])
-      )[0];
-    },
+  /** Runs a write, and leaves an audit row when it is refused or fails. */
+  const audited = async <T>(
+    action: string,
+    details: string,
+    write: () => Promise<T>,
+  ): Promise<T> => {
+    try {
+      return await write();
+    } catch (error) {
+      await audit(action, details, {
+        success: false,
+        errorMessage: getErrorMessage(error),
+      });
+      throw error;
+    }
+  };
 
-    update: async (
-      hostId: number,
-      patch: PluginHostUpdateInput,
-    ): Promise<PluginHostRecord | null> => {
-      try {
-        assertHostsUnlocked([hostId], pluginId);
-      } catch (error) {
-        await audit("hosts_update", `host ${hostId}`, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-      const userId = actingUser("ctx.hosts");
-      const { row, settings, protocolAuth, pluginEnable } = toHostWrite(patch);
-      try {
-        await placeUnderParent(userId, hostId, row);
-      } catch (error) {
-        await audit("hosts_update", `host ${hostId}`, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-      const writes = await checkSettings(
-        await foldPluginEnable(settings, pluginEnable),
-      );
-      const { createCurrentHostRepository } =
-        await import("../database/repositories/factory.js");
-      const { applyHostDefaultsToWrite, applyDefaultsAfterHostWrite } =
-        await import("./defaults/index.js");
-      const { createCurrentHostDefaultsRepository } =
-        await import("../database/repositories/factory.js");
-      const stored = (
-        await createCurrentHostDefaultsRepository().listHosts({
-          hostIds: [hostId],
-        })
-      )[0];
-      const columns: Record<string, unknown> = { ...row };
-      if (stored && stored.userId === userId) {
+  return {
+    create: (host: PluginHostCreateInput): Promise<PluginHostRecord> =>
+      audited("hosts_create", host?.name ?? host?.ip ?? "host", async () => {
+        assertManualCreateAllowed(pluginId);
+        const userId = actingUser("ctx.hosts");
+        const { row, settings, protocolAuth, pluginEnable } = toHostWrite(host);
+        await placeUnderParent(userId, [], row);
+        const writes = await checkSettings(
+          await foldPluginEnable(settings, pluginEnable),
+        );
+        const { createCurrentHostRepository } =
+          await import("../database/repositories/factory.js");
+        const { applyHostDefaultsToWrite, applyDefaultsAfterHostWrite } =
+          await import("./defaults/index.js");
+        const { followHostWrite } = await import("./follow-host-write.js");
+        const columns: Record<string, unknown> = { ...row, userId };
         columns.defaultOverrides = JSON.stringify(
           await applyHostDefaultsToWrite({
             ownerId: userId,
-            hostId,
+            hostId: null,
             columns,
-            body: patch as unknown as Record<string, unknown>,
-            stored,
+            body: host as unknown as Record<string, unknown>,
           }),
         );
-      }
-      const updated =
-        await createCurrentHostRepository().updateEncryptedForUser(
-          userId,
-          hostId,
-          columns,
-        );
-      if (updated) {
-        await writeHostProtocolAuth(userId, hostId, protocolAuth);
-        await writeSettings(hostId, writes);
-        await markSettingsOwn(hostId, writes);
-        await applyDefaultsAfterHostWrite(hostId, {
-          moved:
-            !!stored &&
-            ((columns.folder !== undefined &&
-              (columns.folder ?? null) !== (stored.folder ?? null)) ||
-              (columns.parentHostId !== undefined &&
-                (columns.parentHostId ?? null) !==
-                  (stored.parentHostId ?? null))),
-          ownerId: userId,
+        const created =
+          await createCurrentHostRepository().createEncryptedForUser(
+            userId,
+            columns,
+          );
+        await writeHostProtocolAuth(userId, created.id, protocolAuth);
+        await applyDefaultsAfterHostWrite(created.id);
+        await writeSettings(created.id, writes);
+        await markSettingsOwn(created.id, writes);
+        await followHostWrite(userId, created.id, created.folder, {
+          isNew: true,
         });
-      }
-      await audit("hosts_update", `host ${hostId}`, {
-        success: updated !== null,
-      });
-      return updated
-        ? (await toRecords([updated as unknown as Record<string, unknown>]))[0]
-        : null;
-    },
+        await audit("hosts_create", `host ${created.id}`, { success: true });
+        pluginEvents.emit(TOPICS.hostCreated, { hostId: created.id, userId });
+        return (
+          await toRecords([created as unknown as Record<string, unknown>])
+        )[0];
+      }),
 
-    delete: async (hostId: number): Promise<boolean> => {
-      try {
+    update: (
+      hostId: number,
+      patch: PluginHostUpdateInput,
+    ): Promise<PluginHostRecord | null> =>
+      audited("hosts_update", `host ${hostId}`, async () => {
+        assertHostsUnlocked([hostId], pluginId);
+        const userId = actingUser("ctx.hosts");
+        const { row, settings, protocolAuth, pluginEnable } =
+          toHostWrite(patch);
+        await placeUnderParent(userId, [hostId], row);
+        const writes = await checkSettings(
+          await foldPluginEnable(settings, pluginEnable),
+        );
+        const {
+          createCurrentHostRepository,
+          createCurrentHostDefaultsRepository,
+        } = await import("../database/repositories/factory.js");
+        const {
+          applyHostDefaultsToWrite,
+          applyDefaultsAfterHostWrite,
+          hostMoved,
+        } = await import("./defaults/index.js");
+        const { followHostWrite } = await import("./follow-host-write.js");
+        const stored = (
+          await createCurrentHostDefaultsRepository().listHosts({
+            hostIds: [hostId],
+          })
+        )[0];
+        const columns: Record<string, unknown> = { ...row };
+        if (stored && stored.userId === userId) {
+          columns.defaultOverrides = JSON.stringify(
+            await applyHostDefaultsToWrite({
+              ownerId: userId,
+              hostId,
+              columns,
+              body: patch as unknown as Record<string, unknown>,
+              stored,
+            }),
+          );
+        }
+        const updated =
+          await createCurrentHostRepository().updateEncryptedForUser(
+            userId,
+            hostId,
+            columns,
+          );
+        if (updated) {
+          const moved = hostMoved(columns, stored);
+          await writeHostProtocolAuth(userId, hostId, protocolAuth);
+          await writeSettings(hostId, writes);
+          await markSettingsOwn(hostId, writes);
+          await applyDefaultsAfterHostWrite(hostId, { moved, ownerId: userId });
+          // Only a move brings the folder's shares, so a plugin that writes a
+          // host again and again keeps the shares it set itself.
+          await followHostWrite(userId, hostId, moved ? updated.folder : null);
+        }
+        await audit("hosts_update", `host ${hostId}`, {
+          success: updated !== null,
+        });
+        return updated
+          ? (
+              await toRecords([updated as unknown as Record<string, unknown>])
+            )[0]
+          : null;
+      }),
+
+    delete: (hostId: number): Promise<boolean> =>
+      audited("hosts_delete", `host ${hostId}`, async () => {
         assertHostsUnlocked([hostId], pluginId);
         const userId = actingUser("ctx.hosts");
         const { PermissionManager } =
@@ -609,14 +603,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
           success: deleted !== null,
         });
         return deleted !== null;
-      } catch (error) {
-        await audit("hosts_delete", `host ${hostId}`, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-    },
+      }),
 
     listOwned: async (): Promise<PluginHostRecord[]> => {
       const userId = actingUser("ctx.hosts");
@@ -636,15 +623,9 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
       permissionLevel: PluginHostShareLevel,
       durationHours?: number,
     ): Promise<PluginHostShareResult> => {
-      try {
-        assertHostsUnlocked([hostId], pluginId);
-      } catch (error) {
-        await audit("hosts_share", `host ${hostId}`, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
+      await audited("hosts_share", `host ${hostId}`, async () =>
+        assertHostsUnlocked([hostId], pluginId),
+      );
 
       const userId = actingUser("ctx.hosts");
       const { PermissionManager } =
@@ -709,12 +690,9 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         });
         return { hostId, shared: false, reason };
       };
-      try {
-        assertHostsUnlocked([hostId], pluginId);
-      } catch (error) {
-        await fail(error instanceof Error ? error.message : String(error));
-        throw error;
-      }
+      await audited("hosts_set_shares", `host ${hostId}`, async () =>
+        assertHostsUnlocked([hostId], pluginId),
+      );
       if (!Array.isArray(grants)) {
         throw new PluginHostInputError("grants must be a list");
       }

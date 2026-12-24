@@ -1,17 +1,6 @@
-import { getErrorMessage } from "../utils/error-message.js";
 import { FieldCrypto } from "./field-crypto.js";
 import { LazyFieldEncryption } from "./lazy-field-encryption.js";
-import {
-  needsExplicitPersist,
-  resolveDatabaseDialect,
-} from "../database/db/dialect.js";
 import { UserKeyManager } from "./user-keys.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
-import { databaseLogger } from "../logging/logger.js";
-import {
-  createCurrentUserEncryptionMigrationStore,
-  type UserEncryptionMigrationStore,
-} from "./user-encryption-migration-store.js";
 
 /**
  * Splits a record into the fields that are sealed and the rest, so a new row
@@ -109,120 +98,6 @@ class DataCrypto {
     );
   }
 
-  private static async migrateUserSensitiveFieldsInStore(
-    userId: string,
-    userDataKey: Buffer,
-    store: UserEncryptionMigrationStore,
-  ): Promise<{
-    migrated: boolean;
-    migratedTables: string[];
-    migratedFieldsCount: number;
-  }> {
-    let migrated = false;
-    const migratedTables: string[] = [];
-    let migratedFieldsCount = 0;
-
-    try {
-      const { needsMigration } =
-        await LazyFieldEncryption.checkUserNeedsMigration(
-          userId,
-          userDataKey,
-          store,
-        );
-
-      if (!needsMigration) {
-        return { migrated: false, migratedTables: [], migratedFieldsCount: 0 };
-      }
-
-      const sshDataRecords = store.listHostRecords(userId);
-      for (const record of sshDataRecords) {
-        const sensitiveFields =
-          LazyFieldEncryption.getSensitiveFieldsForTable("ssh_data");
-        const { updatedRecord, migratedFields, needsUpdate } =
-          LazyFieldEncryption.migrateRecordSensitiveFields(
-            record,
-            sensitiveFields,
-            userDataKey,
-            record.id.toString(),
-          );
-
-        if (needsUpdate) {
-          store.updateHostSensitiveFields(record.id, updatedRecord);
-
-          migratedFieldsCount += migratedFields.length;
-          if (!migratedTables.includes("ssh_data")) {
-            migratedTables.push("ssh_data");
-          }
-          migrated = true;
-        }
-      }
-
-      const sshCredentialsRecords = store.listCredentialRecords(userId);
-      for (const record of sshCredentialsRecords) {
-        const sensitiveFields =
-          LazyFieldEncryption.getSensitiveFieldsForTable("ssh_credentials");
-        const { updatedRecord, migratedFields, needsUpdate } =
-          LazyFieldEncryption.migrateRecordSensitiveFields(
-            record,
-            sensitiveFields,
-            userDataKey,
-            record.id.toString(),
-          );
-
-        if (needsUpdate) {
-          store.updateCredentialSensitiveFields(record.id, updatedRecord);
-
-          migratedFieldsCount += migratedFields.length;
-          if (!migratedTables.includes("ssh_credentials")) {
-            migratedTables.push("ssh_credentials");
-          }
-          migrated = true;
-        }
-      }
-
-      return { migrated, migratedTables, migratedFieldsCount };
-    } catch (error) {
-      databaseLogger.error("User sensitive fields migration failed", error, {
-        operation: "user_sensitive_migration_failed",
-        userId,
-        error: getErrorMessage(error),
-      });
-
-      return { migrated: false, migratedTables: [], migratedFieldsCount: 0 };
-    }
-  }
-
-  static async migrateCurrentUserSensitiveFields(
-    userId: string,
-    userDataKey: Buffer,
-  ): Promise<{
-    migrated: boolean;
-    migratedTables: string[];
-    migratedFieldsCount: number;
-  }> {
-    // Only a database that predates field encryption has plaintext to migrate,
-    // and only SQLite deployments can predate it, Postgres and MySQL support
-    // arrived after. The store also needs synchronous queries no other driver
-    // has, so this would throw rather than find nothing to do.
-    if (!needsExplicitPersist(resolveDatabaseDialect())) {
-      return { migrated: false, migratedTables: [], migratedFieldsCount: 0 };
-    }
-
-    const result = await this.migrateUserSensitiveFieldsInStore(
-      userId,
-      userDataKey,
-      await createCurrentUserEncryptionMigrationStore(),
-    );
-
-    if (result.migrated) {
-      await DatabaseSaveTrigger.forceSave(
-        "user_sensitive_migration_explicit_save",
-      );
-    }
-
-    return result;
-  }
-
   static getUserDataKey(userId: string): Buffer | null {
     return this.userKeys.tryGetUserDEK(userId);
   }
@@ -249,42 +124,8 @@ class DataCrypto {
     return this.decryptRecord(tableName, record, userId, userDataKey);
   }
 
-  static decryptRecordsForUser<T extends Record<string, unknown>>(
-    tableName: string,
-    records: T[],
-    userId: string,
-  ): T[] {
-    const userDataKey = this.validateUserAccess(userId);
-    return this.decryptRecords(tableName, records, userId, userDataKey);
-  }
-
   static canUserAccessData(userId: string): boolean {
     return this.userKeys.tryGetUserDEK(userId) !== null;
-  }
-
-  static testUserEncryption(userId: string): boolean {
-    try {
-      const userDataKey = this.getUserDataKey(userId);
-      if (!userDataKey) return false;
-
-      const testData = "test-" + Date.now();
-      const encrypted = FieldCrypto.encryptField(
-        testData,
-        userDataKey,
-        "test-record",
-        "test-field",
-      );
-      const decrypted = FieldCrypto.decryptField(
-        encrypted,
-        userDataKey,
-        "test-record",
-        "test-field",
-      );
-
-      return decrypted === testData;
-    } catch {
-      return false;
-    }
   }
 }
 

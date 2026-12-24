@@ -1,3 +1,4 @@
+import { AsyncResource } from "node:async_hooks";
 import type { Readable } from "node:stream";
 import type { Request, Response } from "express";
 import multer from "multer";
@@ -25,13 +26,15 @@ export function receiveUpload(
     const value = (req.body as Record<string, unknown>)[name];
     return typeof value === "string" ? value : "";
   };
+  // The body comes in outside the request's context, where nobody is acting.
+  const receive = AsyncResource.bind(onFile);
   const parse = multer({
     // Browsers send the file name as raw UTF-8; the default is latin1.
     defParamCharset: "utf8",
     storage: {
       _handleFile(_req, file, done) {
         file.stream.once("close", () => done(null));
-        onFile({ name: file.originalname, stream: file.stream }, field);
+        receive({ name: file.originalname, stream: file.stream }, field);
       },
       _removeFile: (_req, _file, done) => done(null),
     },

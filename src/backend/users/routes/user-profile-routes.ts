@@ -108,12 +108,7 @@ export function registerUserProfileRoutes(
         .json({ error: "Token export is limited to native clients" });
     }
 
-    // authenticateJWT accepts either the jwt cookie or an Authorization:
-    // Bearer header (see auth-manager.ts's createAuthMiddleware) -- this must
-    // check both too, or a request that only carried the header (e.g. the
-    // Electron renderer's own axios interceptor, which always attaches a
-    // stored localStorage JWT as a Bearer header) would pass authentication
-    // here but still get back a null token.
+    // The desktop page signs in with a Bearer header, others with the cookie.
     res.json({ token: extractBearerOrCookieToken(req) ?? null });
   });
 

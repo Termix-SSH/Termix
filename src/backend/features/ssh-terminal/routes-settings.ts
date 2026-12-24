@@ -91,15 +91,13 @@ export function registerSettingsRoutes(
     const userId = ctx.currentActor();
     if (!userId) return res.status(401).json({ error: "Sign in first" });
     try {
-      const values: Record<string, unknown> = {};
-      for (const key of [
+      const defaults = await ctx.settings.hostValuesFor(userId);
+      const keys = [
         ...TERMINAL_APPEARANCE_KEYS,
         HOST_KEYS.shellIntegration,
         HOST_KEYS.programNotifications,
-      ]) {
-        values[key] = await ctx.settings.getHostDefault(userId, key);
-      }
-      res.json(values);
+      ];
+      res.json(Object.fromEntries(keys.map((key) => [key, defaults[key]])));
     } catch (err) {
       log.error("Failed to load the default terminal appearance", err);
       res.status(500).json({ error: "Failed to load settings" });

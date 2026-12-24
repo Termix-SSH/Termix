@@ -8,6 +8,7 @@ import { hostImportNormalizer, mergeOldSettings } from "./adopt.js";
 import { createMacLearner, type LearnMac } from "./learn-mac.js";
 import { createWakeJobs, registerRoutes } from "./routes.js";
 import { createWaker, setWakeOnLan } from "./waker.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 let learn: LearnMac | null = null;
 
@@ -44,7 +45,7 @@ export async function start(ctx: FeatureContext): Promise<void> {
   );
   await mergeOldSettings(ctx).catch((error: unknown) =>
     ctx.log.warn(
-      `Could not merge the old wake settings: ${error instanceof Error ? error.message : String(error)}`,
+      `Could not merge the old wake settings: ${getErrorMessage(error)}`,
     ),
   );
 

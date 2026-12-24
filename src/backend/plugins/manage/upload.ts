@@ -43,12 +43,12 @@ import {
   dependentChain,
   enabledIds,
   grantDeclared,
-  planStateChange,
-  recordState,
   removeArtifactFiles,
   startAndRecord,
+  startWithDependencies,
   swapIn,
 } from "./state.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** 50 MB, the most nginx lets through to /plugins. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
@@ -133,7 +133,7 @@ export function validateUpload(buffer: Buffer): PluginManifest {
     raw = readArtifactManifest(buffer);
   } catch (error) {
     throw new PluginManageError(
-      error instanceof Error ? error.message : String(error),
+      getErrorMessage(error),
       400,
       "INVALID_ARTIFACT",
     );
@@ -288,7 +288,7 @@ export function installUpload(
         await startAndRecord(pluginId);
       }
       throw new PluginManageError(
-        error instanceof Error ? error.message : String(error),
+        getErrorMessage(error),
         500,
         "INSTALL_FAILED",
       );
@@ -305,19 +305,7 @@ export function installUpload(
     if (!wasEnabled) {
       return { id: pluginId, version: manifest.version, state: "stopped" };
     }
-    const { missing } = dependencyChain(pluginId);
-    if (missing.length > 0) {
-      await recordState(
-        pluginId,
-        "blocked",
-        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
-      );
-      return { id: pluginId, version: manifest.version, state: "blocked" };
-    }
-    for (const id of (await planStateChange(pluginId, true)).enable) {
-      await startAndRecord(id);
-    }
-    const state = await startAndRecord(pluginId);
+    const state = await startWithDependencies(pluginId);
     pluginLogger.warn(
       `Installed ${upload.official ? "officially signed" : "unverified"} plugin ${pluginId}@${manifest.version} from a file`,
       { operation: "plugin_install" },

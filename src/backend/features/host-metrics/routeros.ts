@@ -22,33 +22,18 @@ const ROUTEROS_INTERFACES =
 const ROUTEROS_ADDRESSES =
   ':foreach i in=[/ip address find] do={:put ([/ip address get $i interface].";".[/ip address get $i address])}';
 
-/** Hosts found to run RouterOS, so later samples skip the detection. */
-const knownRouterOs = new Set<number>();
-
 /** Whether the host answers like RouterOS. Only asked when uname failed. */
-export async function isRouterOs(
-  client: Client,
-  hostId: number,
-): Promise<boolean> {
-  if (knownRouterOs.has(hostId)) return true;
+export async function isRouterOs(client: Client): Promise<boolean> {
   try {
     const { stdout } = await execCommand(
       client,
       ":put [/system resource get version]",
       10000,
     );
-    if (/^\d+\.\d+/.test(stdout.trim())) {
-      knownRouterOs.add(hostId);
-      return true;
-    }
+    return /^\d+\.\d+/.test(stdout.trim());
   } catch {
-    // not RouterOS
+    return false;
   }
-  return false;
-}
-
-export function isKnownRouterOs(hostId: number): boolean {
-  return knownRouterOs.has(hostId);
 }
 
 /** `:put` of an array: key=value pairs split by ";". */

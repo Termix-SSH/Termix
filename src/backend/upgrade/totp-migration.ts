@@ -22,6 +22,7 @@ import { DataCrypto } from "../crypto/data-crypto.js";
 import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { sealForPlugin } from "../plugins/plugin-seal.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const PLUGIN_ID = "totp";
 const FACTOR_ID = "totp";
@@ -182,7 +183,7 @@ export async function runTotpMigration(
           databaseLogger.warn("TOTP migration failed for a user", {
             operation: "totp_migration",
             userId: user.id,
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }

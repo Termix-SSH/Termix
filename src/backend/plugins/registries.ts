@@ -27,6 +27,7 @@ import {
   type TrustedPluginKey,
 } from "./trust.js";
 import { pluginKeyId } from "./trust-chain.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const CONFIG_KEY = "plugin_registries";
 /** Keys a linked desktop copied from its server, so mirrored plugins load. */
@@ -172,9 +173,7 @@ export async function loadCustomRegistryKeys(): Promise<void> {
     await applyCustomKeys(await readRegistriesConfig());
   } catch (error) {
     pluginLogger.warn(
-      `Could not read plugin registries: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read plugin registries: ${getErrorMessage(error)}`,
       { operation: "plugin_init" },
     );
   }
@@ -292,9 +291,7 @@ async function inspect(
     index = await fetchIndexAt(url);
   } catch (error) {
     throw new RegistryError(
-      `Could not read the registry: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read the registry: ${getErrorMessage(error)}`,
       502,
       "REGISTRY_UNREACHABLE",
     );

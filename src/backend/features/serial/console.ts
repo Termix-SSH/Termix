@@ -17,6 +17,7 @@ import {
   type SerialLineSettings,
   type SerialPortEntry,
 } from "../../../types/serial/settings.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_MESSAGE_BYTES = 1024 * 1024;
 const BREAK_MS = 250;
@@ -25,7 +26,7 @@ const TICK_MS = 15;
 
 /** What the system says when a port does not open. */
 export function openErrorCode(error: unknown): SerialErrorCode {
-  const text = error instanceof Error ? error.message : String(error);
+  const text = getErrorMessage(error);
   // Windows answers "Access denied" for a port another program holds.
   if (/busy|cannot lock|access denied/i.test(text)) return "inUse";
   if (/permission denied/i.test(text)) return "noAccess";

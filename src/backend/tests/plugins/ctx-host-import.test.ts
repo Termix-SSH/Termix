@@ -45,9 +45,6 @@ vi.mock("../../hosts/import/host-import.js", () => ({
 vi.mock("../../hosts/import/host-export.js", () => ({
   exportAllHosts: importer.exportAllHosts,
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { batched: (fn: () => unknown) => fn },
-}));
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";

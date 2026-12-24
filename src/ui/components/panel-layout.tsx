@@ -424,7 +424,8 @@ export function ViewToggle({
 
 /**
  * A run of peer facts with a rule between each pair, like "12 online | 40
- * hosts". Never wraps; a fact that does not fit is truncated.
+ * hosts". A fact that does not fit is truncated, or goes to the next line
+ * with wrap.
  */
 /** Children with fragments opened up, so each fact gets its own divider. */
 function flattenFacts(children: React.ReactNode): React.ReactNode[] {
@@ -438,13 +439,33 @@ function flattenFacts(children: React.ReactNode): React.ReactNode[] {
 
 export function Facts({
   className,
+  wrap,
   children,
 }: {
   className?: string;
+  wrap?: boolean;
   children: React.ReactNode;
 }) {
   const items = flattenFacts(children);
   if (items.length === 0) return null;
+
+  // Every fact starts with its divider, and the edge cuts off the one that
+  // starts a line.
+  if (wrap)
+    return (
+      <span className={cn("block min-w-0 overflow-hidden", className)}>
+        <span className="-ms-4 flex flex-wrap">
+          {items.map((child, i) => (
+            <span key={i} className="flex min-w-0 max-w-full">
+              <span aria-hidden className="w-4 shrink-0 text-center">
+                |
+              </span>
+              <span className="min-w-0 truncate">{child}</span>
+            </span>
+          ))}
+        </span>
+      </span>
+    );
 
   return (
     <span className={cn("flex min-w-0 items-center gap-2", className)}>

@@ -4,6 +4,7 @@ import type {
   PluginActivityProvider,
   PluginRecordActivityResult,
 } from "../../plugins/sdk/backend.js";
+import { insertId } from "../shared/insert-id.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
 
 export interface ActivityRow {
@@ -54,11 +55,7 @@ export function createActivityProvider(
       }
 
       const drizzle = db.client();
-      const rows = await drizzle
-        .insert(table)
-        .values({ userId, type, hostId, hostName })
-        .returning({ id: table.id });
-      const id = rows[0]?.id;
+      const id = await insertId(db, table, { userId, type, hostId, hostName });
 
       // Best effort: a failed trim must not fail the log itself.
       try {

@@ -5,6 +5,7 @@ import {
   markUserAuthenticated,
 } from "./client";
 import { isElectron } from "@/lib/electron";
+import type { LoginResponse } from "./auth-methods-api";
 import type { AuthResponse, UserInfo } from "./types";
 
 export async function registerUser(
@@ -41,7 +42,7 @@ export async function loginUser(
   username: string,
   password: string,
   rememberMe: boolean = false,
-): Promise<AuthResponse> {
+): Promise<LoginResponse> {
   try {
     const response = await authApi.post("/users/login", {
       username,
@@ -57,17 +58,7 @@ export async function loginUser(
       markUserAuthenticated();
     }
 
-    return {
-      success: response.data.success,
-      is_admin: response.data.is_admin,
-      username: response.data.username,
-      requires_totp: response.data.requires_totp,
-      temp_token: response.data.temp_token,
-      rememberMe: response.data.rememberMe,
-      is_external: response.data.is_external,
-      totp_enabled: response.data.totp_enabled,
-      token: response.data.token,
-    };
+    return response.data;
   } catch (error) {
     throw handleApiError(error, "login user");
   }

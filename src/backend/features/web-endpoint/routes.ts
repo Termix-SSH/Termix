@@ -30,6 +30,7 @@ import {
   SOCKET_PATH,
   urlHost,
 } from "./pages.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Marks a page made from a running tunnel rather than saved on a host. */
 const TUNNEL_PAGE_PREFIX = "tunnel:";
@@ -83,7 +84,7 @@ function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
 
 /** The plain words for a failed connect. The rest goes to the log. */
 function connectFailure(error: unknown): { error: string; code: string } {
-  const text = error instanceof Error ? error.message : String(error);
+  const text = getErrorMessage(error);
   if (isHostKeyRefusal(text)) {
     return hostKeyRefusalReason(text) === "unverified"
       ? { error: HOST_KEY_MESSAGES.HOST_KEY_UNVERIFIED, code: "host-key-new" }

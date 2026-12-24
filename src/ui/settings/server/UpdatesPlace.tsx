@@ -235,50 +235,50 @@ export default function UpdatesPlace() {
           release={releases?.beta ?? null}
         />
       </Block>
-      <Block
-        title={t("settings.updates.pluginBetas")}
-        description={
-          <>
-            {t("settings.updates.pluginBetasIntro")}{" "}
-            <Button
-              variant="link"
-              onClick={() =>
-                window.dispatchEvent(new CustomEvent(OPEN_PLUGINS_EVENT))
-              }
-            >
-              {t("settings.updates.openPlugins")}
-            </Button>
-          </>
-        }
-      >
-        {betaPlugins.map((plugin) => (
-          <SettingRow
-            key={plugin.id}
-            id="updates.pluginBetas"
-            label={pluginName(t, plugin)}
-            hint={
-              plugin.channel === "beta"
-                ? `v${plugin.version}`
-                : t("settings.updates.waitingForStable", {
-                    version: plugin.version,
-                  })
-            }
-          >
-            {plugin.channel === "beta" && (
+      {plugins.length > 0 && (
+        <Block
+          title={t("settings.updates.pluginBetas")}
+          description={
+            <>
+              {t("settings.updates.pluginBetasIntro")}{" "}
               <Button
-                disabled={busy}
+                variant="link"
                 onClick={() =>
-                  void changePlugins(() =>
-                    setPluginOptions(plugin.id, { channel: "stable" }),
-                  )
+                  window.dispatchEvent(new CustomEvent(OPEN_PLUGINS_EVENT))
                 }
               >
-                {t("settings.updates.backToStable")}
+                {t("settings.updates.openPlugins")}
               </Button>
-            )}
-          </SettingRow>
-        ))}
-        {plugins.length > 0 && (
+            </>
+          }
+        >
+          {betaPlugins.map((plugin) => (
+            <SettingRow
+              key={plugin.id}
+              id="updates.pluginBetas"
+              label={pluginName(t, plugin)}
+              hint={
+                plugin.channel === "beta"
+                  ? `v${plugin.version}`
+                  : t("settings.updates.waitingForStable", {
+                      version: plugin.version,
+                    })
+              }
+            >
+              {plugin.channel === "beta" && (
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    void changePlugins(() =>
+                      setPluginOptions(plugin.id, { channel: "stable" }),
+                    )
+                  }
+                >
+                  {t("settings.updates.backToStable")}
+                </Button>
+              )}
+            </SettingRow>
+          ))}
           <SettingRow
             id="updates.pluginBetas"
             label={t("settings.updates.allPlugins")}
@@ -302,8 +302,8 @@ export default function UpdatesPlace() {
               </Button>
             </div>
           </SettingRow>
-        )}
-      </Block>
+        </Block>
+      )}
     </PlaceBody>
   );
 }

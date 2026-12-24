@@ -71,10 +71,7 @@ registerUserSessionRoutes(router, {
   authManager,
 });
 
-registerUserExternalAccountRoutes(router, {
-  authenticateJWT,
-  authManager,
-});
+registerUserExternalAccountRoutes(router, authenticateJWT);
 
 registerUserSettingsRoutes(router, authenticateJWT);
 registerUserSocketTicketRoutes(router, { authenticateJWT, authManager });

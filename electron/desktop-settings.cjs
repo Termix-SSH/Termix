@@ -134,6 +134,7 @@ function removeOldSyncFiles() {
 }
 
 module.exports = {
+  writeJson,
   rendererSettings,
   getDesktopSettings,
   saveDesktopSettings,

@@ -77,9 +77,7 @@ export function registerHostShareRoutes(router: Router): void {
     permissionManager.requirePermission("hosts.share"),
     requireUnlockedHost,
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const hostId = parseInt(id, 10);
       const userId = req.userId!;
 
@@ -275,12 +273,8 @@ export function registerHostShareRoutes(router: Router): void {
     authenticateJWT,
     requireUnlockedHost,
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
-      const accessIdParam = Array.isArray(req.params.accessId)
-        ? req.params.accessId[0]
-        : req.params.accessId;
+      const id = String(req.params.id);
+      const accessIdParam = String(req.params.accessId);
       const hostId = parseInt(id, 10);
       const accessId = parseInt(accessIdParam, 10);
       const userId = req.userId!;
@@ -403,12 +397,8 @@ export function registerHostShareRoutes(router: Router): void {
     authenticateJWT,
     requireUnlockedHost,
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
-      const accessIdParam = Array.isArray(req.params.accessId)
-        ? req.params.accessId[0]
-        : req.params.accessId;
+      const id = String(req.params.id);
+      const accessIdParam = String(req.params.accessId);
       const hostId = parseInt(id, 10);
       const accessId = parseInt(accessIdParam, 10);
       const userId = req.userId!;
@@ -478,9 +468,7 @@ export function registerHostShareRoutes(router: Router): void {
     "/host/:id/access",
     authenticateJWT,
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const hostId = parseInt(id, 10);
       const userId = req.userId!;
 

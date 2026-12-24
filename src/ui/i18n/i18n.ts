@@ -239,7 +239,7 @@ i18n
 
     parseMissingKeyHandler: (key: string, defaultValue?: string) => {
       if (defaultValue !== undefined) return defaultValue;
-      if (import.meta.env.PROD) void loadLaterEnglish();
+      if (import.meta.env.MODE !== "test") void loadLaterEnglish();
       return key;
     },
 

@@ -5,6 +5,7 @@ import {
   type StoredState,
 } from "../../../types/host-status/history.js";
 import { formatSqlTimestamp as sqlTimestamp } from "../../database/repositories/sql-timestamp.js";
+import { insertId } from "../shared/insert-id.js";
 import type { FeatureDatabase } from "../types.js";
 import type { RecorderStore } from "./recorder.js";
 import { statusChanges } from "./tables.js";
@@ -15,10 +16,6 @@ interface ChangeRow {
   ts: string;
   state: string;
   downShare: number | null;
-}
-
-interface MySqlInsertedId {
-  $returningId(): Promise<Array<{ id: number }>>;
 }
 
 const parse = (ts: string) => Date.parse(`${ts.replace(" ", "T")}Z`);
@@ -39,28 +36,20 @@ export type StatusHistoryRepository = ReturnType<
 
 export function createStatusHistoryRepository(db: FeatureDatabase) {
   const table = db.define<ChangeRow>(statusChanges);
-  const persist = () => db.persist({ lazy: true });
 
-  async function latest(hostId: number, before?: number) {
+  async function latest(hostId: number) {
     const rows = await db
       .client()
       .select()
       .from(table)
-      .where(
-        before === undefined
-          ? eq(table.hostId, hostId)
-          : and(
-              eq(table.hostId, hostId),
-              lt(table.ts, sqlTimestamp(new Date(before))),
-            ),
-      )
+      .where(eq(table.hostId, hostId))
       .orderBy(desc(table.ts), desc(table.id))
       .limit(1);
     return rows[0] ? toChange(rows[0] as ChangeRow) : null;
   }
 
   const store: RecorderStore = {
-    latest: (hostId) => latest(hostId),
+    latest,
 
     async latestAll() {
       const newest = db
@@ -89,36 +78,12 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
     },
 
     async add(hostId, at, state, down) {
-      const insert = db
-        .client()
-        .insert(table)
-        .values({
-          hostId,
-          ts: sqlTimestamp(new Date(at)),
-          state,
-          ...(down === undefined ? {} : { downShare: down }),
-        });
-      let id: number;
-      if (db.dialect === "mysql") {
-        // define() builds a sqlite table, so the id is read back instead.
-        await insert;
-        const rows = await db
-          .client()
-          .select({ id: max(table.id) })
-          .from(table)
-          .where(eq(table.hostId, hostId));
-        id = Number(rows[0]?.id);
-      } else {
-        const rows = await (
-          insert as unknown as {
-            returning: (
-              fields: unknown,
-            ) => Promise<Array<MySqlInsertedId | { id: number }>>;
-          }
-        ).returning({ id: table.id });
-        id = Number((rows[0] as { id: number }).id);
-      }
-      await persist();
+      const id = await insertId(db, table, {
+        hostId,
+        ts: sqlTimestamp(new Date(at)),
+        state,
+        ...(down === undefined ? {} : { downShare: down }),
+      });
       return id;
     },
 
@@ -128,37 +93,60 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
         .update(table)
         .set({ downShare: down })
         .where(eq(table.id, id));
-      await persist();
     },
   };
 
-  /** The changes that decide `from` to now, oldest first. */
+  /** The changes that decide `from` to now for each host, oldest first. */
   async function changesSince(
-    hostId: number,
+    hostIds: number[],
     from: number,
-  ): Promise<HistoryChange[]> {
-    const rows = await db
-      .client()
-      .select()
-      .from(table)
-      .where(
-        and(
-          eq(table.hostId, hostId),
-          gte(table.ts, sqlTimestamp(new Date(from))),
-        ),
-      )
-      .orderBy(asc(table.ts), asc(table.id));
-    const before = await latest(hostId, from);
-    const changes = (rows as ChangeRow[]).map(toChange);
-    return before ? [before, ...changes] : changes;
+  ): Promise<Map<number, HistoryChange[]>> {
+    const start = sqlTimestamp(new Date(from));
+    const out = new Map<number, HistoryChange[]>();
+    const add = (rows: ChangeRow[]) => {
+      for (const row of rows) {
+        const hostId = Number(row.hostId);
+        const list = out.get(hostId);
+        if (list) list.push(toChange(row));
+        else out.set(hostId, [toChange(row)]);
+      }
+    };
+    for (let i = 0; i < hostIds.length; i += 500) {
+      const mine = inArray(table.hostId, hostIds.slice(i, i + 500));
+      // Rows are only added, one at a time, so the highest id is the newest.
+      const last = db
+        .client()
+        .select({ id: max(table.id) })
+        .from(table)
+        .where(and(mine, lt(table.ts, start)))
+        .groupBy(table.hostId);
+      add(
+        await db.client().select().from(table).where(inArray(table.id, last)),
+      );
+      add(
+        await db
+          .client()
+          .select()
+          .from(table)
+          .where(and(mine, gte(table.ts, start)))
+          .orderBy(asc(table.ts), asc(table.id)),
+      );
+    }
+    return out;
   }
 
   return {
     ...store,
     changesSince,
 
-    async segments(hostId: number, from: number, to: number) {
-      return buildSegments(await changesSince(hostId, from), from, to);
+    async segments(hostIds: number[], from: number, to: number) {
+      const changes = await changesSince(hostIds, from);
+      return new Map(
+        hostIds.map((id) => [
+          id,
+          buildSegments(changes.get(id) ?? [], from, to),
+        ]),
+      );
     },
 
     /**
@@ -185,7 +173,6 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
           .delete(table)
           .where(inArray(table.id, old.slice(i, i + 500)));
       }
-      if (old.length) await persist();
     },
   };
 }

@@ -371,7 +371,6 @@ export function createSnippetRepository(
           .set(updateFields)
           .where(and(eq(snippets.id, id), eq(snippets.userId, userId)));
       }
-      await db.persist();
     },
 
     async createSnippet(
@@ -397,7 +396,6 @@ export function createSnippetRepository(
         hostFilter: input.hostFilter ? JSON.stringify(input.hostFilter) : null,
         isNote: input.isNote ?? false,
       });
-      await db.persist();
 
       const rows = await drizzle
         .select()
@@ -437,7 +435,6 @@ export function createSnippetRepository(
         .update(snippets)
         .set(updateFields)
         .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
-      await db.persist();
       await onChange?.(existing, updateFields, userId);
 
       const updated = await findOwnedById(userId, snippetId);
@@ -455,7 +452,6 @@ export function createSnippetRepository(
       await drizzle
         .delete(snippets)
         .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
-      await db.persist();
       await onDelete?.(existing);
       return existing;
     },
@@ -477,7 +473,6 @@ export function createSnippetRepository(
       };
 
       const drizzle = db.client();
-      let changed = false;
 
       if (Array.isArray(foldersToImport)) {
         for (const rawFolder of foldersToImport) {
@@ -501,7 +496,6 @@ export function createSnippetRepository(
             color: folder.color?.trim() || null,
             icon: folder.icon?.trim() || null,
           });
-          changed = true;
           results.foldersImported++;
         }
       }
@@ -558,7 +552,6 @@ export function createSnippetRepository(
               },
               userId,
             );
-            changed = true;
             results.snippetsUpdated++;
             continue;
           }
@@ -575,12 +568,9 @@ export function createSnippetRepository(
               typeof snippet.order === "number" ? snippet.order : maxOrder + 1,
             hostFilter: snippet.hostFilter || null,
           });
-          changed = true;
           results.snippetsImported++;
         }
       }
-
-      if (changed) await db.persist();
       return results;
     },
 
@@ -602,7 +592,6 @@ export function createSnippetRepository(
         color: color?.trim() || null,
         icon: icon?.trim() || null,
       });
-      await db.persist();
 
       const rows = await drizzle
         .select()
@@ -632,7 +621,6 @@ export function createSnippetRepository(
         .update(folders)
         .set(updateFields)
         .where(and(eq(folders.userId, userId), eq(folders.name, name)));
-      await db.persist();
 
       return findFolderByName(userId, name);
     },
@@ -658,8 +646,6 @@ export function createSnippetRepository(
         .update(snippets)
         .set({ folder: newName })
         .where(and(eq(snippets.userId, userId), eq(snippets.folder, oldName)));
-
-      await db.persist();
       return { status: "renamed" };
     },
 
@@ -675,14 +661,12 @@ export function createSnippetRepository(
 
       const existing = await findFolderByName(userId, name);
       if (!existing) {
-        await db.persist();
         return null;
       }
 
       await drizzle
         .delete(folders)
         .where(and(eq(folders.userId, userId), eq(folders.name, name)));
-      await db.persist();
       return { syncId: existing.syncId };
     },
 
@@ -691,7 +675,6 @@ export function createSnippetRepository(
       const drizzle = db.client();
       await drizzle.delete(snippets).where(eq(snippets.userId, userId));
       await drizzle.delete(folders).where(eq(folders.userId, userId));
-      await db.persist();
     },
 
     // Sharing (moved from core's RbacAccessRepository)
@@ -734,7 +717,6 @@ export function createSnippetRepository(
           .update(access)
           .set({ expiresAt: input.expiresAt })
           .where(eq(access.id, existing.id));
-        await db.persist();
         return { id: existing.id, created: false };
       }
 
@@ -748,7 +730,6 @@ export function createSnippetRepository(
         expiresAt: input.expiresAt,
         createdAt: now,
       });
-      await db.persist();
 
       const created = await findSnippetAccess(input.snippetId, input);
       return { id: created!.id, created: true };
@@ -762,7 +743,6 @@ export function createSnippetRepository(
       await drizzle
         .delete(access)
         .where(and(eq(access.id, accessId), eq(access.snippetId, snippetId)));
-      await db.persist();
     },
 
     async listSharedSnippets(

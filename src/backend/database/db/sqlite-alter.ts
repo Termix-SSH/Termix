@@ -24,7 +24,7 @@ export const addColumnIfNotExists = (
       return true;
     } catch (alterError) {
       const message =
-        alterError instanceof Error ? alterError.message : String(alterError);
+        getErrorMessage(alterError);
       databaseLogger.warn(
         `Failed to add column ${column} to ${table}: ${message}`,
         {

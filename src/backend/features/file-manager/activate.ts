@@ -12,7 +12,6 @@ import { registerFileContentRoutes } from "./content-routes.js";
 import { registerFileOperationRoutes } from "./operation-routes.js";
 import { registerFileDownloadRoutes } from "./download-routes.js";
 import { registerFolderDownloadRoutes } from "./folder-download.js";
-import { bindDetached } from "./detached.js";
 import { registerFileActionRoutes } from "./action-routes.js";
 import { registerPropertiesRoutes } from "./properties-routes.js";
 import { registerExtractProgressRoutes } from "./extract-archive.js";
@@ -48,7 +47,6 @@ import { limitFromSetting, speedLimits } from "./speed-limit.js";
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
 export async function activate(ctx: FeatureContext) {
-  bindDetached();
   setPluginSsh(ctx.ssh);
   setPluginCtx(ctx);
   ctx.disposables.add(() => setPluginSsh(null));
@@ -88,7 +86,6 @@ export async function activate(ctx: FeatureContext) {
         for (const table of [...Object.values(bookmarks), uploads]) {
           await ctx.db.client().delete(table).where(eq(table.userId, userId));
         }
-        await ctx.db.persist();
       } catch (error) {
         ctx.log.error(
           "Failed to wipe file manager data for user",

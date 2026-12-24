@@ -115,7 +115,7 @@ async function signIn() {
     } as never,
     "4",
   );
-  return findOrProvisionExternalUser(identity as never, "desktop");
+  return findOrProvisionExternalUser(identity as never);
 }
 
 describe("a 26.12 server with the LDAP plugin", () => {

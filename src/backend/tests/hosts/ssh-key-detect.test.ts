@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePublicKey, parseSSHKey } from "../../hosts/ssh-key-utils.js";
+import { parseSSHKey } from "../../hosts/ssh-key-utils.js";
 
 const b64 = (text: string) => Buffer.from(text, "binary").toString("base64");
 const pem = (label: string, body: string) =>
@@ -104,63 +104,5 @@ describe("private key type guess when the parser can't read the key", () => {
     );
     expect(info.success).toBe(false);
     expect(info.error).toMatch(/putty/i);
-  });
-});
-
-describe("public key types", () => {
-  it.each([
-    [
-      "ssh-ed25519-cert-v01@openssh.com AAAA",
-      "ssh-ed25519-cert-v01@openssh.com",
-    ],
-    ["ssh-rsa-cert-v01@openssh.com AAAA", "ssh-rsa-cert-v01@openssh.com"],
-    [
-      "ecdsa-sha2-nistp256-cert-v01@openssh.com AAAA",
-      "ecdsa-sha2-nistp256-cert-v01@openssh.com",
-    ],
-    [
-      "ecdsa-sha2-nistp384-cert-v01@openssh.com AAAA",
-      "ecdsa-sha2-nistp384-cert-v01@openssh.com",
-    ],
-    [
-      "ecdsa-sha2-nistp521-cert-v01@openssh.com AAAA",
-      "ecdsa-sha2-nistp521-cert-v01@openssh.com",
-    ],
-    [
-      "sk-ssh-ed25519-cert-v01@openssh.com AAAA",
-      "sk-ssh-ed25519-cert-v01@openssh.com",
-    ],
-    ["ssh-rsa AAAA", "ssh-rsa"],
-    ["ssh-ed25519 AAAA", "ssh-ed25519"],
-    ["ecdsa-sha2-nistp256 AAAA", "ecdsa-sha2-nistp256"],
-    ["ecdsa-sha2-nistp384 AAAA", "ecdsa-sha2-nistp384"],
-    ["ecdsa-sha2-nistp521 AAAA", "ecdsa-sha2-nistp521"],
-    ["ssh-dss AAAA", "ssh-dss"],
-    [pem("PUBLIC KEY", b64("1.2.840.113549.1.1.1")), "ssh-rsa"],
-    [
-      pem("PUBLIC KEY", b64("1.2.840.10045.2.1 1.2.840.10045.3.1.7")),
-      "ecdsa-sha2-nistp256",
-    ],
-    [pem("PUBLIC KEY", b64("1.2.840.10045.2.1")), "ecdsa-sha2-nistp256"],
-    [pem("PUBLIC KEY", b64("1.3.101.112")), "ssh-ed25519"],
-    [pem("PUBLIC KEY", "QUJD"), "ssh-ed25519"],
-    [pem("PUBLIC KEY", "QUJD".repeat(200)), "ssh-rsa"],
-    [pem("PUBLIC KEY", "QUJD".repeat(110)), "ecdsa-sha2-nistp256"],
-    [pem("RSA PUBLIC KEY", "AAAA"), "ssh-rsa"],
-    ["comment AAAAB3NzaC1yc2E", "ssh-rsa"],
-    ["comment AAAAC3NzaC1lZDI1NTE5", "ssh-ed25519"],
-    ["x AAAAE2VjZHNhLXNoYTItbmlzdHAyNTY", "ecdsa-sha2-nistp256"],
-    ["x AAAAE2VjZHNhLXNoYTItbmlzdHAzODQ", "ecdsa-sha2-nistp384"],
-    ["x AAAAE2VjZHNhLXNoYTItbmlzdHA1MjE", "ecdsa-sha2-nistp521"],
-    ["x AAAAB3NzaC1kc3M", "ssh-dss"],
-  ])("%s", (key, type) => {
-    expect(parsePublicKey(key)).toMatchObject({ keyType: type, success: true });
-  });
-
-  it("does not guess a type for random text", () => {
-    expect(parsePublicKey("hello world")).toMatchObject({
-      keyType: "unknown",
-      success: false,
-    });
   });
 });

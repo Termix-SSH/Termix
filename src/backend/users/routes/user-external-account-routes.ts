@@ -1,8 +1,6 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
-import { AuthManager } from "../../auth/auth-manager.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
-import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { authLogger } from "../../logging/logger.js";
 import {
   createCurrentUserRepository,
@@ -11,11 +9,6 @@ import {
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
 import { isExternalAccount } from "../../auth/external-account.js";
 import { isNonEmptyString } from "../../utils/values.js";
-
-type UserExternalAccountRoutesDeps = {
-  authenticateJWT: RequestHandler;
-  authManager: AuthManager;
-};
 
 /**
  * 2.9.0 could not match a 2.8 OIDC account to its provider and made a second
@@ -48,7 +41,7 @@ async function isLegacyDuplicate(
  */
 export function registerUserExternalAccountRoutes(
   router: Router,
-  { authenticateJWT, authManager }: UserExternalAccountRoutesDeps,
+  authenticateJWT: RequestHandler,
 ): void {
   /**
    * @openapi
@@ -142,23 +135,7 @@ export function registerUserExternalAccountRoutes(
 
       await identities.moveIdentities(externalUserId, targetUser.id);
 
-      await authManager.revokeAllUserSessions(externalUserId);
-      await authManager.logoutUser(externalUserId);
       await deleteUserAndRelatedData(externalUserId);
-
-      try {
-        await DatabaseSaveTrigger.forceSave("link_external_explicit_save");
-      } catch (saveError) {
-        authLogger.error(
-          "Failed to persist account linking to disk",
-          saveError,
-          {
-            operation: "link_external_save_failed",
-            externalUserId,
-            targetUserId: targetUser.id,
-          },
-        );
-      }
 
       authLogger.success(
         `External account ${externalUser.username} linked to password account ${targetUser.username}`,
@@ -255,19 +232,6 @@ export function registerUserExternalAccountRoutes(
       await createCurrentUserAuthRepository().unlinkIdentitiesForUser(
         targetUser.id,
       );
-
-      try {
-        await DatabaseSaveTrigger.forceSave("unlink_external_explicit_save");
-      } catch (saveError) {
-        authLogger.error(
-          "Failed to save database after removing an external sign-in",
-          saveError,
-          {
-            operation: "unlink_external_save_failed",
-            targetUserId: targetUser.id,
-          },
-        );
-      }
 
       authLogger.success("External sign-in removed from password account", {
         operation: "unlink_external_from_password_success",

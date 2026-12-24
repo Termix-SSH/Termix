@@ -19,6 +19,7 @@ import {
   onParentMessage,
   sendToParent,
 } from "./parent-channel.js";
+import { getErrorMessage } from "./error-message.js";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -117,7 +118,7 @@ export async function requestFromElectronMain<T = unknown>(
       systemLogger.warn("Failed to send Electron IPC request", {
         operation: "electron_ipc_send_failed",
         channel,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       reject(error instanceof Error ? error : new Error(String(error)));
     }

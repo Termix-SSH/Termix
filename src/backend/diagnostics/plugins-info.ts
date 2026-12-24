@@ -63,8 +63,7 @@ export async function describePlugins(): Promise<{
     }
   };
   const ids = new Set([
-    ...records.filter((r) => !live.has(r.id) && !retired(r)).map((r) => r.id),
-    ...records.filter((r) => live.has(r.id)).map((r) => r.id),
+    ...records.filter((r) => live.has(r.id) || !retired(r)).map((r) => r.id),
     ...live.keys(),
   ]);
 

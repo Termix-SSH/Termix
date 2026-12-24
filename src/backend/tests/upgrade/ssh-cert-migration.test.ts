@@ -20,13 +20,6 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-    batched: (fn: unknown) => fn,
-  },
-}));
 
 import { migrations } from "../../features/vault/migrations.js";
 import { runSshCertMigration } from "../../upgrade/ssh-cert-migration.js";

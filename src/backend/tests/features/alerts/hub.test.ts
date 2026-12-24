@@ -252,9 +252,47 @@ describe("the alert hub", () => {
       notification: { title: "Ping", channelIds: [open, closed] },
     });
 
-    expect(server.fetches.map((call) => call.init?.allowPrivateHosts)).toEqual([
-      ["ntfy.lan"],
-      [],
+    const sent = server.fetches.map((call) => [
+      call.url.split("/").pop(),
+      call.init?.allowPrivateHosts,
+    ]);
+    expect(Object.fromEntries(sent)).toEqual({
+      alerts: ["ntfy.lan"],
+      other: [],
+    });
+  });
+
+  it("does not let one dead channel hold up the others or other people", async () => {
+    let answer = () => {};
+    const dead = new Promise<Response>((resolve) => {
+      answer = () => resolve(new Response("ok"));
+    });
+    server = await startServer({
+      respond: (url) =>
+        url.startsWith("https://dead.example")
+          ? (dead as unknown as Response)
+          : undefined,
+    });
+    const slow = {
+      ...WEBHOOK,
+      name: "slow",
+      config: { url: "https://dead.example/hook" },
+    };
+    const first = await addChannel(server, slow);
+    const second = await addChannel(server, WEBHOOK);
+    const bobs = await addChannel(server, WEBHOOK, "bob");
+    const done = server.hub.deliver({
+      source: "automations",
+      recipients: ["alice", "bob"],
+      notification: { title: "Ping", channelIds: [first, second, bobs] },
+    });
+    await vi.waitFor(() => expect(server!.fetches).toHaveLength(3));
+    answer();
+    expect((await done).delivered).toBe(3);
+    const [item] = (await inbox(server)).items;
+    expect(item.deliveries.map((d: { name: string }) => d.name)).toEqual([
+      "slow",
+      "ops",
     ]);
   });
 

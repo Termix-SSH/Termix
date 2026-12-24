@@ -40,6 +40,7 @@ import { pluginLogger } from "../logging/logger.js";
 import { recordConflict } from "./conflicts.js";
 import { runAsActor } from "./actor.js";
 import type { PluginManifest, PluginServiceRequire } from "./manifest.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export interface ServiceRegistration {
   service: string;
@@ -549,7 +550,7 @@ async function invokeGuarded(
       method,
       args,
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     throw error;
   }

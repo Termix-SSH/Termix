@@ -12,6 +12,7 @@ import {
   createInterfaceDefaultsStore,
   parseDefaults,
 } from "./interface-defaults.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const PATCHABLE_FIELDS = ["appName", "tagline", "logo"] as const;
 
@@ -45,10 +46,7 @@ export async function activate(ctx: FeatureContext): Promise<void> {
     try {
       res.json(await store.get());
     } catch (error) {
-      ctx.log.error(
-        "Failed to load branding",
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      ctx.log.error("Failed to load branding", error);
       res.status(500).json({ error: "Failed to load branding" });
     }
   });
@@ -127,7 +125,7 @@ export async function activate(ctx: FeatureContext): Promise<void> {
       } else {
         const logo = await parseBrandingLogoDataUrl(input.logo, (error) =>
           ctx.log.warn(
-            `Rejected invalid branding logo upload: ${error instanceof Error ? error.message : String(error)}`,
+            `Rejected invalid branding logo upload: ${getErrorMessage(error)}`,
           ),
         );
         if (logo === null) return invalid("logo");
@@ -138,10 +136,7 @@ export async function activate(ctx: FeatureContext): Promise<void> {
     try {
       res.json(await store.save(patch));
     } catch (error) {
-      ctx.log.error(
-        "Failed to save branding",
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      ctx.log.error("Failed to save branding", error);
       res.status(500).json({ error: "Failed to save branding" });
     }
   });
@@ -164,10 +159,7 @@ export async function activate(ctx: FeatureContext): Promise<void> {
     try {
       res.json(await defaults.get());
     } catch (error) {
-      ctx.log.error(
-        "Failed to load interface defaults",
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      ctx.log.error("Failed to load interface defaults", error);
       res.status(500).json({ error: "Failed to load interface defaults" });
     }
   });
@@ -216,10 +208,7 @@ export async function activate(ctx: FeatureContext): Promise<void> {
       try {
         res.json(await defaults.save(parsed));
       } catch (error) {
-        ctx.log.error(
-          "Failed to save interface defaults",
-          error instanceof Error ? error : new Error(String(error)),
-        );
+        ctx.log.error("Failed to save interface defaults", error);
         res.status(500).json({ error: "Failed to save interface defaults" });
       }
     },

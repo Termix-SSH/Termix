@@ -6,7 +6,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { syncPendingHostSettings } from "../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 
 /** One host's values, by plugin id. */
 type PendingHostSettings = Record<string, Record<string, unknown>>;
@@ -32,17 +31,23 @@ function parse(value: string): Record<string, unknown> | null {
   }
 }
 
+/** What each of these hosts keeps. A host with nothing kept has no entry. */
 export async function getPendingHostSettings(
-  hostId: number,
-): Promise<PendingHostSettings> {
+  hostIds: number[],
+): Promise<Map<number, PendingHostSettings>> {
+  const result = new Map<number, PendingHostSettings>();
+  if (hostIds.length === 0) return result;
   const rows = await db()
     .select()
     .from(syncPendingHostSettings)
-    .where(eq(syncPendingHostSettings.hostId, hostId));
-  const result: PendingHostSettings = {};
+    .where(inArray(syncPendingHostSettings.hostId, hostIds));
   for (const row of rows) {
     const settings = parse(row.settings);
-    if (settings) result[row.pluginId] = settings;
+    if (!settings) continue;
+    result.set(row.hostId, {
+      ...result.get(row.hostId),
+      [row.pluginId]: settings,
+    });
   }
   return result;
 }
@@ -74,7 +79,6 @@ export async function setPendingHostSettings(
         })),
       );
   }
-  DatabaseSaveTrigger.triggerSave("sync_pending_host_settings");
 }
 
 /** Everything kept for any of these plugins, on every host. */
@@ -108,5 +112,4 @@ export async function deletePendingHostSettings(
         eq(syncPendingHostSettings.pluginId, pluginId),
       ),
     );
-  DatabaseSaveTrigger.triggerSave("sync_pending_host_settings");
 }

@@ -21,12 +21,6 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-  },
-}));
 vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: (userId: string) => state.keys.get(userId) ?? null,

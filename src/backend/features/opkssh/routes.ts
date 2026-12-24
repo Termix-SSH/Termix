@@ -14,6 +14,7 @@ import {
 import type { OpksshDeps } from "./deps.js";
 import { fetchLocal } from "./local-listener.js";
 import type { TokenStore } from "./token-store.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
  * The browser reaches these without a Termix session: the sign-in may finish
@@ -345,7 +346,7 @@ export function registerRoutes(
         }),
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       deps.log.error(`Error proxying OPKSSH /select: ${message}`);
       res.status(502).send(
         renderErrorPage({
@@ -524,7 +525,7 @@ export function registerRoutes(
       }
     } catch (error) {
       deps.log.error(
-        `Error proxying OPKSSH chooser: ${error instanceof Error ? error.message : String(error)}`,
+        `Error proxying OPKSSH chooser: ${getErrorMessage(error)}`,
       );
       res.status(500).send(
         renderErrorPage({
@@ -658,7 +659,7 @@ export function registerRoutes(
       }
     } catch (error) {
       deps.log.error(
-        `Error handling OPKSSH callback: ${error instanceof Error ? error.message : String(error)}`,
+        `Error handling OPKSSH callback: ${getErrorMessage(error)}`,
       );
       res.status(500).send(
         renderErrorPage({

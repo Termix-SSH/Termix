@@ -170,8 +170,7 @@ export interface TransferProgressResponse {
     | "transferring"
     | "benchmarking"
     | "verifying"
-    | "extracting"
-    | "reconnecting";
+    | "extracting";
   bytesTransferred?: number;
   totalBytes?: number;
   itemsCompleted?: number;

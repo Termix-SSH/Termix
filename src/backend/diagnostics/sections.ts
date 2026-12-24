@@ -4,6 +4,7 @@
  */
 import { redactData } from "../logging/logger.js";
 import { withTimeout } from "../utils/with-timeout.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface DiagnosticsSectionProvider {
   title?: string;
@@ -81,7 +82,7 @@ export async function collectDiagnosticsSections(
         );
         return { pluginId, title, data: cleanSectionData(data) };
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = getErrorMessage(error);
         return {
           pluginId,
           title,

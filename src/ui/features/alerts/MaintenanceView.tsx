@@ -94,7 +94,7 @@ export function MaintenanceView({
     {
       id: "when",
       header: t("maintenance.when"),
-      width: isMobile ? 200 : 280,
+      width: isMobile ? 200 : 320,
       sortValue: whenOf,
       cell: (row) => (
         <span className="truncate">

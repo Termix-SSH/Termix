@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   hosts: new Map<number, Record<string, unknown>>(),
   credentials: new Map<number, Record<string, unknown>>(),
   secretRows: [] as Array<Record<string, unknown>>,
+  hostReads: 0,
   // hostAccessId -> hostId, used by findForHostUserProtocol
   accessToHost: new Map<number, number>(),
   grants: [] as Array<Record<string, unknown>>,
@@ -32,7 +33,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listForHost: async (hostId: number) => state.logins.get(hostId) ?? [],
   }),
   createCurrentHostResolutionRepository: () => ({
-    findHostById: async (hostId: number) => state.hosts.get(hostId) ?? null,
+    findHostById: async (hostId: number) => {
+      state.hostReads++;
+      return state.hosts.get(hostId) ?? null;
+    },
     findHostOwnerId: async (hostId: number) =>
       (state.hosts.get(hostId)?.userId as string) ?? null,
     findCredentialByIdForUser: async (credentialId: number, userId: string) =>
@@ -76,7 +80,6 @@ vi.mock("../../database/repositories/factory.js", () => ({
           r.targetUserId === targetUserId &&
           r.protocol === protocol,
       ) ?? null,
-    deleteByHostAccessId: async () => 0,
     deleteByTargetUserId: async () => 0,
     deleteByOriginalCredentialId: async () => 0,
     findHostIdsReferencingCredential: async (
@@ -509,5 +512,32 @@ describe("SharedHostSecretsManager", () => {
       targetUserId: "member-1",
       protocol: "spice",
     });
+  });
+
+  it("reads the host once, however many people it is shared with", async () => {
+    state.hosts.set(42, baseHost());
+    state.logins.set(42, [login("spice", { password: "spice-pass" })]);
+    state.grants = [
+      { id: 1, hostId: 42, userId: "target", roleId: null },
+      { id: 2, hostId: 42, userId: null, roleId: 9 },
+    ];
+    state.roleMembers.set(9, ["no-key", "member-1", "owner"]);
+    state.hostReads = 0;
+
+    await manager.resyncHost(42);
+    await manager.snapshotForRole(2, 42, 9, "owner");
+
+    expect(state.hostReads).toBe(2);
+    expect(state.secretRows.map((row) => row.targetUserId)).toEqual([
+      "target",
+      "member-1",
+    ]);
+  });
+
+  it("says when a copy for a new role member could not be made", async () => {
+    state.hosts.set(42, baseHost());
+    state.grants = [{ id: 2, hostId: 42, userId: null, roleId: 9 }];
+    expect(await manager.snapshotForRoleMember(9, "member-1")).toBe(true);
+    expect(await manager.snapshotForRoleMember(9, "no-key")).toBe(false);
   });
 });

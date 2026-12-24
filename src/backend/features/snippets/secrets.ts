@@ -71,7 +71,6 @@ export function createSecretStore(
         value: await ctx.secrets.seal(input.value),
         description: input.description?.trim() || null,
       });
-      await ctx.db.persist();
       const row = await findByName(userId, input.name);
       return row ? summary(row) : null;
     },
@@ -100,7 +99,6 @@ export function createSecretStore(
         patch.value = await ctx.secrets.seal(changes.value);
       }
       await drizzle.update(table).set(patch).where(where);
-      await ctx.db.persist();
       const [row] = await drizzle.select().from(table).where(where);
       return row ? summary(row) : null;
     },
@@ -111,14 +109,12 @@ export function createSecretStore(
       const [existing] = await drizzle.select().from(table).where(where);
       if (!existing) return false;
       await drizzle.delete(table).where(where);
-      await ctx.db.persist();
       return true;
     },
 
     async removeAll(userId: string): Promise<void> {
       const drizzle = ctx.db.client();
       await drizzle.delete(table).where(eq(table.userId, userId));
-      await ctx.db.persist();
     },
 
     /**
