@@ -183,6 +183,8 @@ export async function resolveHostById(
       host.loginRequired = true;
       sharedAuthResolution = "secretless";
     }
+    // The owner lent the login: it connects, but nothing may show it.
+    host.loginLent = sharedAuthResolution === "shared-snapshot";
   } else {
     const effectiveCredentialId = host.credentialId as
       number | null | undefined;
@@ -237,6 +239,7 @@ export async function resolveHostById(
     host.username = deviceLogin.username || host.username;
     host.authType = host.key ? "key" : host.password ? "password" : "none";
     host.credentialId = null;
+    host.loginLent = false;
   }
 
   host.username = await expandExternalUsername(
