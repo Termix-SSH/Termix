@@ -2,9 +2,14 @@
 // never shipped.
 import type * as Electron from "electron";
 import type {
+  DesktopAction,
   DesktopConnectItem,
   DesktopConnectRequest,
+  DesktopHostShortcut,
   DesktopLockLook,
+  DesktopSystemChanges,
+  DesktopSystemFeatures,
+  DesktopSystemTexts,
 } from "../src/types/desktop-bridge.js";
 
 /** The parts of Electron a module gets handed, so a test can stand in. */
@@ -58,6 +63,14 @@ export interface DesktopSettings {
   openSshLinks: boolean;
   openRdpLinks: boolean;
   openVncLinks: boolean;
+  /** Alerts show as system notifications while the app is in the back. */
+  systemNotifications: boolean;
+  /** Recent and pinned hosts in the jump list or Dock menu. */
+  hostShortcuts: boolean;
+  /** The global shortcut for a terminal, "" for off. */
+  quickTerminalKeys: string;
+  /** A start at login goes to the tray. */
+  startInTray: boolean;
   windowPlace?: WindowPlace;
 }
 
@@ -78,13 +91,32 @@ export interface DeepLink {
 export type ConnectRequest = DesktopConnectRequest;
 export type LinkScheme = DesktopConnectRequest["protocol"];
 
-/** What waits for the page: a termix:// link, or something about to ask. */
-export type LinkItem = DeepLink | DesktopConnectItem;
+/** What waits for the page: a link, something about to ask, or an action. */
+export type LinkItem = DeepLink | DesktopConnectItem | DesktopAction;
 
 export interface LinkOptions {
   /** Whether links of this kind are turned on. */
   opens?: (scheme: LinkScheme) => boolean;
 }
+
+export type HostShortcut = DesktopHostShortcut;
+export type SystemTexts = DesktopSystemTexts;
+export type SystemChanges = DesktopSystemChanges;
+export type SystemFeatureState = DesktopSystemFeatures;
+
+/** An alert the backend wants shown by the system. */
+export interface AlertNotice {
+  origin: "local" | "linked";
+  title: string;
+  body: string;
+  severity: string;
+  /** A host on this computer. */
+  hostId: number | null;
+}
+
+export type SystemFeatures = ReturnType<
+  typeof import("./system-features.cjs").createSystemFeatures
+>;
 
 export interface PinHash {
   salt: string;

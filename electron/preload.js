@@ -62,6 +62,15 @@ const electronAPI = {
     return ipcRenderer.invoke("deep-link:take");
   },
 
+  // Notifications, start at login, the jump list or Dock menu and the global
+  // shortcut.
+  system: {
+    get: () => ipcRenderer.invoke("system-features:get"),
+    set: (changes) => ipcRenderer.invoke("system-features:set", changes),
+    setHosts: (hosts) => ipcRenderer.send("system-features:hosts", hosts),
+    setTexts: (texts) => ipcRenderer.send("system-features:texts", texts),
+  },
+
   // Whether the app-drawn title bar shows in this window, and when it changes
   // (full screen hides it).
   getTitleBarVisible: () => ipcRenderer.invoke("get-title-bar-visible"),

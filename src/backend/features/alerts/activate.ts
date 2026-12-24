@@ -2,10 +2,7 @@ import { readCoreSetting } from "../../plugins/settings.js";
 import type { FeatureContext } from "../types.js";
 import { createAnnouncements, REFRESH_MS } from "./announcements.js";
 import { createDelivery } from "./delivery.js";
-import {
-  createHostKeyAlerts,
-  createMaintenanceDeps,
-} from "./hosts.js";
+import { createHostKeyAlerts, createMaintenanceDeps } from "./hosts.js";
 import { TOPIC_ALERT_FIRED, createHub, firedEvent } from "./hub.js";
 import { createMaintenance } from "./maintenance.js";
 import { createReadLinks } from "./read-link.js";
@@ -23,12 +20,22 @@ import { serveMail } from "../../notify/mail.js";
 import { userEvents } from "../../http/user-events.js";
 import { provideMaintenanceWindows } from "../../hosts/maintenance.js";
 import { TOPICS } from "../../plugins/events.js";
+import {
+  isElectronIpcAvailable,
+  requestFromElectronMain,
+} from "../../utils/electron-ipc-bridge.js";
+import { getActiveUserId } from "../../sync/accounts.js";
+import { getLink } from "../../sync/client/link-store.js";
+import { remoteFetch } from "../../sync/client/http.js";
+import { createCurrentHostResolutionRepository } from "../../database/repositories/factory.js";
+import { createDesktopAlerts, type DesktopAlertsDeps } from "./desktop.js";
 
 /** The admin allowlist of private hosts a channel may reach. */
 const PRIVATE_ALLOWLIST_KEY = "notification_private_endpoint_allowlist";
 const PRUNE_MS = 6 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TICK_MS = 60_000;
+const LINK_CHECK_MS = 30_000;
 
 export function parseAllowlist(raw: unknown): string[] {
   if (typeof raw !== "string" || !raw) return [];
@@ -45,10 +52,53 @@ export function parseAllowlist(raw: unknown): string[] {
   }
 }
 
+/** What the desktop app's notifications read, all from this computer. */
+function desktopDeps(
+  ctx: FeatureContext,
+  repository: Awaited<ReturnType<typeof createAlertsRepository>>,
+): DesktopAlertsDeps {
+  return {
+    send: requestFromElectronMain,
+    activeUserId: getActiveUserId,
+    level: (userId) => ctx.settings.getUser(userId, "popups"),
+    channels: async (userId) =>
+      (await repository.deliverableChannels(userId)).filter(
+        (channel) => channel.enabled,
+      ),
+    link: () => getLink(),
+    fetchLinked: async (link, path, signal) => {
+      const response = await remoteFetch(link, path, { signal });
+      return {
+        ok: response.ok,
+        body: response.body,
+        json: () => response.json(),
+      };
+    },
+    localHostId: (syncId, userId) =>
+      createCurrentHostResolutionRepository().findHostIdBySyncIdForUser(
+        syncId,
+        userId,
+      ),
+  };
+}
+
 export async function activate(ctx: FeatureContext) {
   const repository = await createAlertsRepository(ctx.db, ctx.secrets);
   const stream = createAlertStream();
   ctx.disposables.add(() => stream.closeAll());
+  if (isElectronIpcAvailable()) {
+    const desktop = createDesktopAlerts(desktopDeps(ctx, repository));
+    // Every new alert and unread count goes through this one call.
+    const { publish } = stream;
+    stream.publish = (userId, event, data) => {
+      publish(userId, event, data);
+      void desktop.published(userId, event, data).catch(() => {});
+    };
+    ctx.schedule.every(LINK_CHECK_MS, () => desktop.follow(), {
+      id: "desktop-link",
+    });
+    ctx.disposables.add(() => desktop.close());
+  }
 
   const senders: SenderDeps = {
     fetch: ctx.fetch,

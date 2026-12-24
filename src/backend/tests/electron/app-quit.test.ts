@@ -259,3 +259,39 @@ describe("showTrayNotice", () => {
     expect(tray.displayBalloon).not.toHaveBeenCalled();
   });
 });
+
+describe("a start in the tray", () => {
+  function start(tray: boolean, platform = "win32", desktop = "") {
+    const electron = fakeElectron();
+    createMainWindow({
+      electron,
+      state: fakeState({ tray: tray ? new FakeTray(null) : null }),
+      appRoot: "/app",
+      isDev: false,
+      desktopSettings: fakeSettings({}),
+      requestHeaders: { attach: vi.fn() },
+      embeddedViews: { destroyAll: vi.fn() },
+      links: { detach: vi.fn() },
+      onHidden: vi.fn(),
+      log: vi.fn(),
+      platform,
+      env: { XDG_CURRENT_DESKTOP: desktop },
+    })({ hidden: true });
+    return FakeWindow.made.at(-1)!;
+  }
+
+  it("shows nothing when the tray can bring it back", () => {
+    const window = start(true);
+    expect(window.options.show).toBe(false);
+    window.emit("ready-to-show");
+    expect(window.show).not.toHaveBeenCalled();
+  });
+
+  it("minimizes on GNOME, which shows no tray", () => {
+    const minimize = vi.fn();
+    Object.assign(FakeWindow.prototype, { minimize });
+    start(true, "linux", "GNOME");
+    expect(minimize).toHaveBeenCalled();
+    delete (FakeWindow.prototype as { minimize?: unknown }).minimize;
+  });
+});

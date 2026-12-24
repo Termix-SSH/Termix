@@ -45,6 +45,7 @@ function stopwatch() {
  *   desktopSettings: Pick<import("./types").DesktopSettingsStore, "getDesktopSettings">,
  *   links: Pick<import("./types").LinkQueue, "hold" | "release">,
  *   onTurned: () => void,
+ *   onLocked?: (locked: boolean) => void,
  *   log: import("./types").Log,
  *   platform?: NodeJS.Platform,
  * }} deps
@@ -58,6 +59,7 @@ function createAppLock({
   desktopSettings,
   links,
   onTurned,
+  onLocked,
   log,
   platform = process.platform,
 }) {
@@ -140,12 +142,14 @@ function createAppLock({
 
   // Locking and opening.
 
-  function lock() {
+  /** @param {boolean} [quiet] no lock window yet, for a start in the tray */
+  function lock(quiet = false) {
     if (locked || (!record && !broken)) return false;
     locked = true;
     links.hold();
     for (const window of BrowserWindow.getAllWindows()) hideWindow(window);
-    lockWindow.show();
+    if (!quiet) lockWindow.show();
+    onLocked?.(true);
     log("[lock] locked");
     return true;
   }
@@ -165,6 +169,7 @@ function createAppLock({
     for (const action of actions) action();
     lockWindow.destroy();
     links.release();
+    onLocked?.(false);
     log("[lock] unlocked");
   }
 
@@ -338,7 +343,7 @@ function createAppLock({
     settings,
 
     /** Reads the file, and locks when the lock is on. Call it once ready. */
-    start() {
+    start({ quiet = false } = {}) {
       try {
         record = store.load();
         look = record?.look ?? DEFAULT_LOOK;
@@ -350,7 +355,7 @@ function createAppLock({
       powerMonitor.on("resume", onSystemEvent);
       powerMonitor.on("lock-screen", onSystemEvent);
       setInterval(checkIdle, CHECK_EVERY_MS).unref();
-      lock();
+      lock(quiet);
     },
 
     /** Watches every window and page made from now on. */
@@ -366,14 +371,15 @@ function createAppLock({
     /**
      * Runs it now, or once the app is open again.
      * @param {() => void} action
+     * @param {{ quiet?: boolean }} [options] quiet waits without asking
      */
-    whenOpen(action) {
+    whenOpen(action, { quiet = false } = {}) {
       if (!locked) {
         action();
         return;
       }
       afterUnlock.add(action);
-      lockWindow.show();
+      if (!quiet) lockWindow.show();
     },
 
     /**

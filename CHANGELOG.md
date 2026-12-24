@@ -187,6 +187,11 @@
 - Windows hosts show processes, listening ports, firewall profiles, logins, the page file, graphics cards and waiting updates
 - macOS hosts show processes, listening ports, firewall, logins, swap, waiting updates and battery
 - A card a host cannot fill says why, and Windows hosts leave out the cards that need Unix commands
+- The desktop app shows alerts as system notifications while it is in the background, from this computer and from the linked server. A click opens them, quiet hours and the popup level apply, and a locked app says only that there is a new alert
+- The desktop app can start at login, in the tray if you like
+- Pinned and recent hosts show in the Windows jump list and the macOS Dock menu
+- A global shortcut can bring up a terminal from any app and put it away again
+- An rpm package for Fedora and RHEL, on x64 and arm64, which updates itself like the deb
 
 ### Changed
 

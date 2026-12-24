@@ -37,6 +37,7 @@ const {
  * @property {import("./types").AppTray} appTray
  * @property {import("./types").LocalShells} localShells
  * @property {import("./types").AppLock} appLock
+ * @property {import("./types").SystemFeatures} system
  * @property {() => import("./types").AppUpdater | null} getUpdater
  * @property {string} logFile
  * @property {import("./types").Log} log
@@ -140,6 +141,7 @@ function registerLogins({
   keptWebLogins,
   loginCookies,
   linkSchemes,
+  system,
   log,
 }) {
   /**
@@ -199,6 +201,7 @@ function registerLogins({
   });
 
   ipc.handle("clear-session-cookies", async () => {
+    system.onSignOut();
     // First, so a failure in the cookie work below cannot skip it: logins
     // kept in embedded views end with the Termix login.
     try {
@@ -413,6 +416,16 @@ function registerAppLock({ ipc, appLock }) {
 }
 
 /** @param {IpcDeps} deps */
+function registerSystemFeatures({ ipc, system }) {
+  ipc.handle("system-features:get", () => system.get());
+  ipc.handle("system-features:set", (_event, changes) => system.set(changes));
+  ipc.on("system-features:hosts", (_event, hosts) =>
+    system.hostShortcuts.setHosts(hosts),
+  );
+  ipc.on("system-features:texts", (_event, texts) => system.setTexts(texts));
+}
+
+/** @param {IpcDeps} deps */
 function registerIpcHandlers(deps) {
   registerEmbeddedViews(deps);
   registerWindow(deps);
@@ -422,6 +435,7 @@ function registerIpcHandlers(deps) {
   registerFiles(deps);
   registerLocalShells(deps);
   registerAppLock(deps);
+  registerSystemFeatures(deps);
 }
 
 module.exports = { registerIpcHandlers };

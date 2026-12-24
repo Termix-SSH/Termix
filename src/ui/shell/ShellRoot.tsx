@@ -17,6 +17,7 @@ import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
+const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -48,6 +49,7 @@ export function ShellRoot({
         {isElectron() && (
           <Suspense fallback={null}>
             <AppLockLook />
+            <DesktopSystem />
           </Suspense>
         )}
       </ShellControllerProvider>

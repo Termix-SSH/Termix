@@ -15,6 +15,7 @@ const {
 const { createAppLock } = require("./app-lock.cjs");
 const { createAppMenu } = require("./app-menu.cjs");
 const appProtocol = require("./app-protocol.cjs");
+const { getUnpackedAppRoot } = require("./backend-paths.cjs");
 const { createAppTray } = require("./app-tray.cjs");
 const { createBackendRequests } = require("./backend-requests.cjs");
 const {
@@ -56,6 +57,7 @@ const { LOCK_FILE, startOverIfAsked } = require("./start-over.cjs");
 const { applyStartupSwitches } = require("./startup-switches.cjs");
 const { migrateFileStorage } = require("./storage-migrate.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
+const { createSystemFeatures } = require("./system-features.cjs");
 const { startAppUpdater } = require("./update-service.cjs");
 
 const { app, BrowserWindow, protocol, safeStorage, session } = electron;
@@ -88,6 +90,8 @@ const state = {
 const isLocked = () => state.appLock?.isLocked() === true;
 /** @type {import("./types").AppUpdater | null} */
 let updater = null;
+/** @type {import("./types").SystemFeatures | null} */
+let system = null;
 
 applyStartupSwitches({ app, desktopSettings, log });
 // The UI is served from app://termix, not file://.
@@ -148,6 +152,10 @@ const handleBackendRequest = createBackendRequests({
   embeddedViews,
   settingsFile,
   isLocked,
+  notify: {
+    show: (payload) => system?.notifications.show(payload) === true,
+    clear: (origin) => system?.notifications.clear(origin),
+  },
   log,
 });
 const backend = createBackendService({
@@ -202,6 +210,7 @@ const appLock = createAppLock({
   desktopSettings,
   links,
   onTurned: appTray.updateMenu,
+  onLocked: (locked) => system?.onLock(locked),
   log,
 });
 state.appLock = appLock;
@@ -226,6 +235,15 @@ const openMainWindow = createMainWindow({
 });
 // While locked it opens after the PIN, so no page loads behind the lock.
 const createWindow = () => appLock.whenOpen(openMainWindow);
+system = createSystemFeatures({
+  electron,
+  state,
+  desktopSettings,
+  links,
+  createWindow,
+  icon: path.join(getUnpackedAppRoot(appRoot), "public", "icon.png"),
+  log,
+});
 const createMenu = createAppMenu({
   electron,
   state,
@@ -260,6 +278,7 @@ registerIpcHandlers({
   appTray,
   localShells,
   appLock,
+  system,
   getUpdater: () => updater,
   logFile,
   log,
@@ -338,9 +357,22 @@ void app.whenReady().then(async () => {
 
   state.canOpenWindow = true;
   appLock.holdRequests(pageSession);
-  appLock.start();
-  createWindow();
-  appTray.create();
+  // A start at login that goes to the tray asks for nothing yet.
+  const hidden = system.loginStart.startsHidden(
+    desktopSettings.getDesktopSettings().startInTray,
+    process.argv,
+  );
+  appLock.start({ quiet: hidden });
+  if (hidden) {
+    appTray.create();
+    appLock.whenOpen(() => openMainWindow({ hidden: !appLock.settings().on }), {
+      quiet: true,
+    });
+  } else {
+    createWindow();
+    appTray.create();
+  }
+  system.start();
   updater = startAppUpdater({
     electron,
     state,
@@ -372,6 +404,7 @@ app.on("before-quit", () => {
 });
 
 app.on("will-quit", (event) => {
+  system.quit();
   tempFiles.cleanupAll();
   void secretClipboard.clear();
   backend.holdQuit(event);

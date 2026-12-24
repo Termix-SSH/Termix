@@ -1,5 +1,6 @@
 import { takeConnectItem } from "@/lib/connect-requests";
 import { desktopBridge } from "@/lib/desktop-bridge";
+import type { DesktopAction } from "@/types/desktop-bridge";
 
 /**
  * termix:// links the desktop app was opened with. Core reads
@@ -20,9 +21,34 @@ const listeners = new Set<Listener>();
 const recent: DeepLink[] = [];
 const MAX_RECENT = 20;
 let started = false;
+/** Clicks and shortcuts nothing has taken yet. Each happens once. */
+const actions: DesktopAction[] = [];
+let actionListener: ((action: DesktopAction) => void) | null = null;
+
+function takeAction(raw: unknown): boolean {
+  const action = (raw as { action?: unknown } | null)?.action;
+  if (typeof action !== "string") return false;
+  if (actionListener) actionListener(raw as DesktopAction);
+  else if (actions.length < MAX_RECENT) actions.push(raw as DesktopAction);
+  return true;
+}
+
+/**
+ * The one listener for what the system asked: a clicked notification or the
+ * global shortcut. Returns a function that stops it.
+ */
+export function onDesktopAction(
+  listener: (action: DesktopAction) => void,
+): () => void {
+  actionListener = listener;
+  for (const action of actions.splice(0)) listener(action);
+  return () => {
+    if (actionListener === listener) actionListener = null;
+  };
+}
 
 function deliver(raw: unknown): void {
-  if (takeConnectItem(raw)) return;
+  if (takeConnectItem(raw) || takeAction(raw)) return;
   const value = raw as { url?: unknown; source?: unknown } | null;
   const url = value?.url;
   if (typeof url !== "string" || !url.startsWith("termix:")) return;
@@ -84,5 +110,7 @@ export function hostIdOf(url: string): number | null {
 export function resetDeepLinks(): void {
   listeners.clear();
   recent.length = 0;
+  actions.length = 0;
+  actionListener = null;
   started = false;
 }

@@ -21,6 +21,42 @@ function lockChoices(choices) {
   return picked;
 }
 
+const MAX_HOST_SHORTCUTS = 64;
+const SYSTEM_TEXTS = [
+  "lockedAlertTitle",
+  "lockedAlertBody",
+  "pinnedHosts",
+  "recentHosts",
+];
+
+/** @param {any} changes only the known switches of the right type */
+function systemChanges(changes) {
+  /** @type {Record<string, unknown>} */
+  const picked = {};
+  for (const key of [
+    "notifications",
+    "startAtLogin",
+    "startInTray",
+    "hostShortcuts",
+  ]) {
+    if (typeof changes?.[key] === "boolean") picked[key] = changes[key];
+  }
+  if (typeof changes?.quickTerminalKeys === "string") {
+    picked.quickTerminalKeys = changes.quickTerminalKeys.slice(0, 64);
+  }
+  return picked;
+}
+
+/** @param {any} texts */
+function systemTexts(texts) {
+  return Object.fromEntries(
+    SYSTEM_TEXTS.map((key) => [
+      key,
+      typeof texts?.[key] === "string" ? texts[key].slice(0, 200) : "",
+    ]),
+  );
+}
+
 /** @type {Record<string, (...args: any[]) => unknown[]>} */
 const IPC_ARGS = {
   "app-lock:set-pin": (next, current) => [
@@ -55,6 +91,11 @@ const IPC_ARGS = {
   ],
   "save-desktop-settings": (settings) => [v.plainObject(settings, "settings")],
   "set-tray-notice-text": (text) => [v.trayNotice(text)],
+  "system-features:set": (changes) => [systemChanges(changes)],
+  "system-features:hosts": (hosts) => [
+    Array.isArray(hosts) ? hosts.slice(0, MAX_HOST_SHORTCUTS) : [],
+  ],
+  "system-features:texts": (texts) => [systemTexts(texts)],
   "desktop-update-set-mode": (mode) => {
     if (!UPDATE_MODES.has(mode)) throw new Error("Unknown update mode");
     return [mode];

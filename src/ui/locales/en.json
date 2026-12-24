@@ -364,6 +364,31 @@
       "broken": "Termix can't read its lock on this computer. Unlock your system's keyring and start Termix again, or start over."
     }
   },
+  "deviceSystem": {
+    "notifications": "Alert notifications",
+    "notificationsHint": "Show new alerts as system notifications while Termix is in the background. The alerts you see follow your popup and quiet hour settings.",
+    "startAtLogin": "Start at login",
+    "startAtLoginHint": "Open Termix when you sign in to this computer.",
+    "turnedOffBySystem": "Turned off in your system settings. Turn it on here to start Termix at login again.",
+    "needsApproval": "Waiting for your approval. Allow Termix under Login Items in System Settings.",
+    "startInTray": "Start in the tray",
+    "hostShortcuts": "Hosts in the jump list or Dock menu",
+    "startInTrayHint": "A start at login stays out of the way until you open Termix.",
+    "jumpList": "Hosts in the jump list",
+    "jumpListHint": "Show pinned and recent hosts when you right click Termix in the taskbar.",
+    "dockMenu": "Hosts in the Dock menu",
+    "dockMenuHint": "Show pinned and recent hosts when you right click Termix in the Dock.",
+    "shortcut": "Terminal shortcut",
+    "shortcutHint": "Brings up a terminal from any app. Press it again to put Termix away.",
+    "shortcutPlaceholder": "Press the keys",
+    "shortcutClear": "Remove shortcut",
+    "shortcutTaken": "These keys could not be set. Another app may hold them, or your desktop does not allow global shortcuts.",
+    "lockedAlertTitle": "Termix has a new alert",
+    "lockedAlertBody": "Unlock Termix to read it.",
+    "pinnedHosts": "Pinned",
+    "recentHosts": "Recent",
+    "openHost": "Open host"
+  },
   "desktopTray": {
     "noticeTitle": "Termix is still running",
     "noticeBody": "Closing the window keeps Termix running in the tray. To quit, open the tray icon menu and pick Quit. You can turn this off in Settings."

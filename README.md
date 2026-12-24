@@ -93,6 +93,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Tabs you can reopen, group, color by host and move into their own window
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own
 - A desktop app lock with a PIN, Touch ID or Windows Hello, and ssh, rdp and vnc links and .rdp files that open in it
+- Desktop notifications for alerts, start at login, pinned and recent hosts in the jump list or Dock menu, and a global terminal shortcut
 - File manager over SFTP, FTP, WebDAV and SMB, with an editor, a hex view, search by name or inside files, log following, links, checksums, folder permissions, resumable uploads, and folder sync in the desktop app
 - Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway, with several monitors and copied pictures and files for RDP
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH

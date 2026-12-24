@@ -581,3 +581,33 @@ describe("the lock window", () => {
     );
   });
 });
+
+describe("what the lock tells the rest of the app", () => {
+  it("says when it locks, and can start without asking", async () => {
+    const made = harness();
+    await made.lock.setPin(PIN);
+    const electron = made.electron;
+    const onLocked = vi.fn();
+    const again = createAppLock({
+      electron,
+      state: fakeState({ mainWindow: new FakeWindow() }),
+      file: made.file,
+      dataDir: electron.userData,
+      appRoot: "/app",
+      desktopSettings: fakeSettings({ closeToTray: true }),
+      links: createLinkQueue(),
+      onTurned: vi.fn(),
+      onLocked,
+      log: vi.fn(),
+      platform: "linux",
+    });
+    const windows = FakeWindow.made.length;
+    again.start({ quiet: true });
+    const action = vi.fn();
+    again.whenOpen(action, { quiet: true });
+    expect(again.isLocked()).toBe(true);
+    expect(onLocked).toHaveBeenCalledWith(true);
+    expect(FakeWindow.made).toHaveLength(windows);
+    expect(action).not.toHaveBeenCalled();
+  });
+});

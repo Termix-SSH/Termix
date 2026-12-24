@@ -211,6 +211,10 @@ export function fakeElectron(options: { userData?: string } = {}) {
         [...sealed.toString()].reverse().join(""),
       ),
     },
+    globalShortcut: {
+      register: vi.fn((_keys: string, _press: () => void) => true),
+      unregister: vi.fn(),
+    },
     powerMonitor: new EventEmitter(),
     systemPreferences: {
       canPromptTouchID: vi.fn(() => false),
