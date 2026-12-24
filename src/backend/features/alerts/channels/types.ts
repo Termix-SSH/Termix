@@ -4,6 +4,7 @@ import type {
   ChannelType,
   Severity,
 } from "../../../../types/alerts/types.js";
+import type { VapidKeys } from "../web-push.js";
 
 export interface OutgoingAlert {
   /** The inbox item, so a tap on a phone can open it. */
@@ -37,8 +38,18 @@ export interface SendMail {
   ): Promise<void>;
 }
 
+export interface WebPushSender {
+  keys: () => Promise<VapidKeys>;
+  /** Posts bytes to a push service, behind the outbound guard. */
+  post: (
+    url: string,
+    init: { headers: Record<string, string>; body: Buffer },
+  ) => Promise<Response>;
+}
+
 export interface SenderDeps {
   fetch: PluginFetch;
+  webPush?: WebPushSender;
   /** Hosts the admin lets channels reach on a private network. */
   privateAllowlist: () => Promise<string[]>;
   smtp: () => Promise<SmtpSettings | null>;

@@ -6,6 +6,9 @@ import { createHostKeyAlerts, createMaintenanceDeps } from "./hosts.js";
 import { TOPIC_ALERT_FIRED, createHub, firedEvent } from "./hub.js";
 import { createMaintenance } from "./maintenance.js";
 import { createReadLinks } from "./read-link.js";
+import { createVapidStore } from "./web-push.js";
+import { forgetBrowsers } from "./browsers.js";
+import { onSessionsEnded } from "../../auth/session-ended.js";
 import { createTimedRepository } from "./timed-repository.js";
 import { TOPIC_PROBLEM_RESOLVED } from "../shared/problems.js";
 import { readSmtp, sendMail } from "./mail.js";
@@ -100,8 +103,20 @@ export async function activate(ctx: FeatureContext) {
     ctx.disposables.add(() => desktop.close());
   }
 
+  const vapidKeys = createVapidStore(ctx);
   const senders: SenderDeps = {
     fetch: ctx.fetch,
+    webPush: {
+      keys: vapidKeys,
+      // Core's fetch takes bytes; the plugin type only says strings.
+      post: (url, { headers, body }) =>
+        ctx.fetch(url, {
+          method: "POST",
+          headers,
+          body: body as unknown as string,
+          timeoutMs: 30_000,
+        }),
+    },
     privateAllowlist: async () =>
       parseAllowlist(await readCoreSetting(PRIVATE_ALLOWLIST_KEY)),
     smtp: () => readSmtp(ctx),
@@ -154,6 +169,7 @@ export async function activate(ctx: FeatureContext) {
     senders,
     maintenance,
     readLink: readLinks.url,
+    mayPush: (userId) => ctx.rbac.hasFor(userId, "use"),
     onReleased: fired,
     onError: (message, error) =>
       ctx.log.warn(
@@ -190,10 +206,22 @@ export async function activate(ctx: FeatureContext) {
     stream,
     senders,
     announcements,
+    vapidKeys,
     timed,
     maintenance,
     readLinks,
   });
+
+  // Signing out, or being signed out, stops the browser it came from.
+  ctx.disposables.add(
+    onSessionsEnded((ended) => {
+      void forgetBrowsers(repository, ended).catch((error) =>
+        ctx.log.warn(
+          `A signed out browser was not removed: ${error instanceof Error ? error.message : String(error)}`,
+        ),
+      );
+    }),
+  );
 
   ctx.events.on("user.data_wiped", async (payload) => {
     const userId = (payload as { userId?: string } | undefined)?.userId;

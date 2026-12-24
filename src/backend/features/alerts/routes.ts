@@ -21,12 +21,15 @@ import { idList, positiveInt } from "./route-values.js";
 import { actor } from "../shared/requests.js";
 import { registerChannelRoutes } from "./channel-routes.js";
 import { registerDeviceRoutes } from "./device-routes.js";
+import { registerBrowserRoutes } from "./browser-routes.js";
+import type { VapidKeys } from "./web-push.js";
 
 interface RouteDeps {
   ctx: FeatureContext;
   repository: AlertsRepository;
   stream: AlertStream;
   senders: SenderDeps;
+  vapidKeys: () => Promise<VapidKeys>;
   announcements: Announcements;
   timed: TimedRepository;
   maintenance: Maintenance;
@@ -452,4 +455,9 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   });
 
   registerDeviceRoutes(router, { ctx, repository });
+  registerBrowserRoutes(router, {
+    ctx,
+    repository,
+    vapidKeys: deps.vapidKeys,
+  });
 }

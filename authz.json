@@ -4370,6 +4370,39 @@
       "permission": "alerts.use",
       "destructive": true
     },
+    "GET /plugin-api/alerts/browsers": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/browsers/key": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "PUT /plugin-api/alerts/browsers/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-browser-1"
+      },
+      "body": {
+        "endpoint": "https://push.example.com/send/authz",
+        "keys": {
+          "p256dh": "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+          "auth": "BTBZMqHH6r4Tts7J_aSIgg"
+        }
+      },
+      "note": "Browsers are kept under the caller's account. A push address someone else holds with other keys is refused"
+    },
+    "DELETE /plugin-api/alerts/browsers/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-none-1"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Turning off a browser that is not on answers 200, so only session and permission refusals are checked"
+    },
     "GET /plugin-api/alerts/devices": {
       "access": "user",
       "permission": "alerts.use"

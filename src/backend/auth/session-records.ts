@@ -4,6 +4,7 @@ import { nanoid } from "nanoid";
 import { inArray, isNotNull } from "drizzle-orm";
 import type { ExternalSessionRef } from "./types.js";
 import { endSocketSession } from "./socket-sessions.js";
+import { sessionsEnded } from "./session-ended.js";
 import { getDb } from "../database/db/index.js";
 import { sessions } from "../database/db/schema.js";
 import {
@@ -84,23 +85,29 @@ export class SessionRecords {
     try {
       const db = getDb();
       const candidates = await db
-        .select({ id: sessions.id, ref: sessions.externalSessionRef })
+        .select({
+          id: sessions.id,
+          userId: sessions.userId,
+          ref: sessions.externalSessionRef,
+        })
         .from(sessions)
         .where(isNotNull(sessions.externalSessionRef));
 
-      const matchedIds = candidates
-        .filter((row) => {
-          const ref = parseExternalSession(row.ref);
-          if (!ref) return false;
-          if (sid ? ref.sid !== sid : ref.sub !== sub) return false;
-          return providerId == null || ref.providerId === providerId;
-        })
-        .map((row) => row.id);
+      const matched = candidates.filter((row) => {
+        const ref = parseExternalSession(row.ref);
+        if (!ref) return false;
+        if (sid ? ref.sid !== sid : ref.sub !== sub) return false;
+        return providerId == null || ref.providerId === providerId;
+      });
+      const matchedIds = matched.map((row) => row.id);
 
       if (matchedIds.length === 0) return 0;
 
       await db.delete(sessions).where(inArray(sessions.id, matchedIds));
-      for (const id of matchedIds) endSocketSession(id);
+      for (const { id, userId } of matched) {
+        endSocketSession(id);
+        sessionsEnded({ userId, sessionId: id });
+      }
 
       authLogger.info("Sessions revoked via back-channel logout", {
         operation: "external_backchannel_logout",

@@ -8,6 +8,7 @@ import {
   endSocketSession,
   endUserSocketSessions,
 } from "../../auth/socket-sessions.js";
+import { sessionsEnded } from "../../auth/session-ended.js";
 
 type SessionRecord = typeof sessions.$inferSelect;
 type NewSessionRecord = typeof sessions.$inferInsert;
@@ -143,11 +144,16 @@ export class SessionRepository {
   }
 
   async revoke(id: string): Promise<boolean> {
+    const session = await this.findById(id);
     const result = await this.context.drizzle
       .delete(sessions)
       .where(eq(sessions.id, id));
 
     endSocketSession(id);
+    // One already past its time only ran out.
+    if (session && new Date(session.expiresAt).getTime() > Date.now()) {
+      sessionsEnded({ userId: session.userId, sessionId: id });
+    }
     await this.afterWrite();
     return rowsAffected(result) > 0;
   }
@@ -163,6 +169,7 @@ export class SessionRepository {
     const result = await this.context.drizzle.delete(sessions).where(where);
 
     endUserSocketSessions(userId, exceptSessionId);
+    sessionsEnded({ userId, except: exceptSessionId });
     await this.afterWrite();
     return rowsAffected(result);
   }
@@ -180,6 +187,7 @@ export class SessionRepository {
         .where(inArray(sessions.id, ids.slice(at, at + 500)));
     }
     for (const id of ids) endSocketSession(id);
+    sessionsEnded({ except: exceptSessionId });
     if (ids.length > 0) await this.afterWrite();
     return ids.length;
   }

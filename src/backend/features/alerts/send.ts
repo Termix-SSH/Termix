@@ -7,13 +7,13 @@ import { countAlert } from "../../metrics/registry.js";
 
 /**
  * Sends to each channel and reports how each one went. onGone hears about
- * phones that no longer take pushes, so their channel can be turned off.
+ * phones and browsers that no longer take pushes.
  */
 export async function deliverToChannels(
   targets: DeliverableChannel[],
   alert: OutgoingAlert,
   senders: SenderDeps,
-  onGone?: (channelId: number) => Promise<void>,
+  onGone?: (channel: DeliverableChannel) => Promise<void>,
 ): Promise<DeliveryResult[]> {
   const results: DeliveryResult[] = [];
   for (const channel of targets) {
@@ -37,7 +37,7 @@ export async function deliverToChannels(
     } catch (error) {
       countAlert(channel.type, false);
       if (error instanceof DeviceGoneError && onGone) {
-        await onGone(channel.id).catch(() => undefined);
+        await onGone(channel).catch(() => undefined);
       }
       results.push({
         channelId: channel.id,

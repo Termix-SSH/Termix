@@ -2,10 +2,12 @@ import type { Request, Response, Router } from "express";
 import {
   CHANNEL_TYPES,
   CREATABLE_CHANNEL_TYPES,
+  LINKED_CHANNEL_TYPES,
   type ChannelType,
 } from "../../../types/alerts/types.js";
 import type { FeatureContext } from "../types.js";
 import { deliverToChannels } from "./send.js";
+import { dropGone } from "./browsers.js";
 import type { AlertsRepository } from "./repository.js";
 import type { SenderDeps } from "./channels/types.js";
 import { validateChannelConfig } from "./senders.js";
@@ -106,8 +108,11 @@ export function registerChannelRoutes(
       out.name = name.slice(0, 100);
     }
     if (body.type !== undefined || !partial) {
-      // Mobile channels come only from the device routes.
-      if (!isChannelType(body.type) || (!partial && body.type === "mobile")) {
+      // Phones and browsers come only from their own routes.
+      if (
+        !isChannelType(body.type) ||
+        (!partial && LINKED_CHANNEL_TYPES.includes(body.type))
+      ) {
         return {
           error: `type must be one of ${CREATABLE_CHANNEL_TYPES.join(", ")}`,
         };
@@ -256,11 +261,20 @@ export function registerChannelRoutes(
     );
     if ("error" in input) return res.status(400).json(input);
     const type = input.type ?? existing.type;
-    if ((type === "mobile") !== (existing.type === "mobile")) {
-      return res
-        .status(400)
-        .json({ error: "A mobile channel can not change type" });
+    if (
+      type !== existing.type &&
+      (LINKED_CHANNEL_TYPES.includes(type) ||
+        LINKED_CHANNEL_TYPES.includes(existing.type))
+    ) {
+      return res.status(400).json({
+        error:
+          existing.type === "webpush"
+            ? "A browser channel can not change type"
+            : "A mobile channel can not change type",
+      });
     }
+    // A browser channel is only filled in by the browser itself.
+    if (type === "webpush") input.config = undefined;
     if (input.config !== undefined) {
       input.config = mergeConfig(
         type,
@@ -307,7 +321,7 @@ export function registerChannelRoutes(
       return res.status(404).json({ error: "Channel not found" });
     }
     const ruleId = positiveInt(existing.config.ruleId);
-    if (existing.type === "mobile" && ruleId) {
+    if (LINKED_CHANNEL_TYPES.includes(existing.type) && ruleId) {
       await repository.deleteRule(userId, ruleId);
     }
     await repository.deleteChannel(userId, id);
@@ -354,9 +368,7 @@ export function registerChannelRoutes(
         context: { sourceName: "Test", triggerType: "test" },
       },
       senders,
-      async (channelId) => {
-        await repository.updateChannel(userId, channelId, { enabled: false });
-      },
+      (gone) => dropGone(repository, userId, gone),
     );
     res.json(
       result.ok ? { success: true } : { success: false, error: result.error },

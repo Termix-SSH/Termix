@@ -8,6 +8,10 @@ import {
   hashSessionToken,
 } from "../../../database/repositories/session-repository.js";
 import { UserRepository } from "../../../database/repositories/user-repository.js";
+import {
+  onSessionsEnded,
+  type EndedSessions,
+} from "../../../auth/session-ended.js";
 
 describe("UserRepository and SessionRepository", () => {
   let adapter: TestSqliteDatabase | null = null;
@@ -264,6 +268,45 @@ describe("UserRepository and SessionRepository", () => {
     expect(writes).toBe(2);
     await repo.sessions.revoke("session-1");
     expect(writes).toBe(3);
+  });
+
+  it("says which sessions were signed out, but not ones that ran out", async () => {
+    const repo = await createRepositories();
+    await repo.users.create({
+      id: "user-1",
+      username: "admin",
+      passwordHash: "hash",
+    });
+    const make = (id: string, expiresAt: string) =>
+      repo.sessions.create({
+        id,
+        userId: "user-1",
+        jwtToken: id,
+        deviceType: "web",
+        deviceInfo: "test",
+        createdAt: new Date().toISOString(),
+        expiresAt,
+        lastActiveAt: new Date().toISOString(),
+      });
+    await make("live", "2999-01-01T00:00:00.000Z");
+    await make("old", "2000-01-01T00:00:00.000Z");
+    const ended: EndedSessions[] = [];
+    const stop = onSessionsEnded((event) => ended.push(event));
+
+    await repo.sessions.revoke("old");
+    await repo.sessions.revoke("missing");
+    expect(ended).toEqual([]);
+    await repo.sessions.revoke("live");
+    await repo.sessions.revokeAllForUser("user-1", "keep");
+    await repo.sessions.revokeAll("keep");
+    expect(ended).toEqual([
+      { userId: "user-1", sessionId: "live" },
+      { userId: "user-1", except: "keep" },
+      { except: "keep" },
+    ]);
+    stop();
+    await repo.sessions.revokeAll();
+    expect(ended).toHaveLength(3);
   });
 
   it("revokes all user sessions except an optional current session", async () => {

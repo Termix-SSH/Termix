@@ -234,6 +234,20 @@ export async function createAlertsRepository(
     };
   }
 
+  async function deliverable(row: ChannelRow): Promise<DeliverableChannel> {
+    return {
+      id: Number(row.id),
+      name: row.name,
+      type: asChannelType(row.type),
+      enabled: !!row.enabled,
+      config: await openConfig(row.config),
+      quiet: parseJson<WeeklyWindow>(row.quiet),
+      summary: parseJson<SummarySettings>(row.summary),
+      lastSummaryAt: row.lastSummaryAt ?? null,
+      createdAt: String(row.createdAt),
+    };
+  }
+
   async function channelRows(userId: string): Promise<ChannelRow[]> {
     const drizzle = db.client();
     return drizzle
@@ -274,18 +288,22 @@ export async function createAlertsRepository(
     },
 
     async deliverableChannels(userId: string): Promise<DeliverableChannel[]> {
-      const rows = await channelRows(userId);
+      return Promise.all((await channelRows(userId)).map(deliverable));
+    },
+
+    /** Every user's channels of one type. */
+    async channelsOfType(
+      type: ChannelType,
+    ): Promise<Array<DeliverableChannel & { userId: string }>> {
+      const drizzle = db.client();
+      const rows: ChannelRow[] = await drizzle
+        .select()
+        .from(channels)
+        .where(eq(channels.type, type));
       return Promise.all(
         rows.map(async (row) => ({
-          id: Number(row.id),
-          name: row.name,
-          type: asChannelType(row.type),
-          enabled: !!row.enabled,
-          config: await openConfig(row.config),
-          quiet: parseJson<WeeklyWindow>(row.quiet),
-          summary: parseJson<SummarySettings>(row.summary),
-          lastSummaryAt: row.lastSummaryAt ?? null,
-          createdAt: String(row.createdAt),
+          ...(await deliverable(row)),
+          userId: row.userId,
         })),
       );
     },

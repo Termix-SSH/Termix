@@ -10,12 +10,20 @@ export const CHANNEL_TYPES = [
   "matrix",
   "email",
   "mobile",
+  "webpush",
 ] as const;
 export type ChannelType = (typeof CHANNEL_TYPES)[number];
 
-/** Mobile channels are only made by the Termix app when it links a phone. */
+/**
+ * Made by linking a phone or turning on alerts in a browser, never typed in.
+ */
+export const LINKED_CHANNEL_TYPES: readonly ChannelType[] = [
+  "mobile",
+  "webpush",
+];
+
 export const CREATABLE_CHANNEL_TYPES = CHANNEL_TYPES.filter(
-  (type) => type !== "mobile",
+  (type) => !LINKED_CHANNEL_TYPES.includes(type),
 );
 
 export const PUSH_PLATFORMS = ["ios", "android"] as const;
@@ -29,6 +37,17 @@ export interface MobileDevice {
   platform: PushPlatform;
   enabled: boolean;
   minSeverity: Severity;
+}
+
+/** A browser that gets alerts. Its push address never leaves the server. */
+export interface BrowserPush {
+  installId: string;
+  channelId: number;
+  name: string;
+  enabled: boolean;
+  minSeverity: Severity;
+  /** The push says only that there is a new alert. */
+  hideContent: boolean;
 }
 
 export const SEVERITIES = ["info", "success", "warning", "critical"] as const;

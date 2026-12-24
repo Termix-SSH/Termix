@@ -4,12 +4,14 @@
  */
 
 import {
+  LINKED_CHANNEL_TYPES,
   matchesCategory,
   severityRank,
   type AlertItem,
   type DeliveryResult,
 } from "../../../types/alerts/types.js";
 import { deliverToChannels } from "./send.js";
+import { dropGone, removeBrowser } from "./browsers.js";
 import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
 import type { Maintenance } from "./maintenance.js";
 import type { AlertsRepository, DeliverableChannel } from "./repository.js";
@@ -41,6 +43,8 @@ export interface DeliveryDeps {
   /** A link that marks the alert read, or null when no address is known. */
   readLink: (userId: string, itemId: number) => Promise<string | null>;
   now?: () => number;
+  /** Whether they may still have alerts pushed to their browsers. */
+  mayPush?: (userId: string) => Promise<boolean>;
   /** An alert a window held is now counted. */
   onReleased?: (userId: string, item: AlertItem) => void;
   onError?: (message: string, error: unknown) => void;
@@ -96,26 +100,48 @@ export function createDelivery(deps: DeliveryDeps) {
     );
   }
 
-  /** Sends, leaving the read link off the phone, which has its own way. */
+  /** Browsers of someone who lost access are forgotten, not pushed to. */
+  async function allowed(
+    userId: string,
+    channels: DeliverableChannel[],
+  ): Promise<DeliverableChannel[]> {
+    if (
+      !channels.some((c) => c.type === "webpush") ||
+      !deps.mayPush ||
+      (await deps.mayPush(userId))
+    ) {
+      return channels;
+    }
+    for (const channel of channels) {
+      if (channel.type === "webpush") {
+        await removeBrowser(repository, userId, channel);
+      }
+    }
+    return channels.filter((c) => c.type !== "webpush");
+  }
+
+  /** Sends, leaving the read link off the apps, which have their own way. */
   async function push(
     userId: string,
     channels: DeliverableChannel[],
     alert: OutgoingAlert,
     link: string | null,
   ): Promise<DeliveryResult[]> {
-    const gone = async (channelId: number) => {
-      await repository.updateChannel(userId, channelId, { enabled: false });
-    };
+    const gone = (channel: DeliverableChannel) =>
+      dropGone(repository, userId, channel);
+    const targets = await allowed(userId, channels);
+    const app = (c: DeliverableChannel) =>
+      LINKED_CHANNEL_TYPES.includes(c.type);
     const results: DeliveryResult[] = [];
     const linked = link
       ? { ...alert, body: `${alert.body}\n\nMark as read: ${link}`.trim() }
       : alert;
-    for (const [targets, message] of [
-      [channels.filter((c) => c.type === "mobile"), alert],
-      [channels.filter((c) => c.type !== "mobile"), linked],
+    for (const [group, message] of [
+      [targets.filter(app), alert],
+      [targets.filter((c) => !app(c)), linked],
     ] as const) {
       results.push(
-        ...(await deliverToChannels(targets, message, senders, gone)),
+        ...(await deliverToChannels(group, message, senders, gone)),
       );
     }
     return results;
