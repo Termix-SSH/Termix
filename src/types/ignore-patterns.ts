@@ -8,8 +8,8 @@
 /** Termix's own part files, and its trash in a home folder. */
 const OWN_FILES = /(\.termix-(part|replaced)|(^|\/)\.termix-trash)$/;
 
-export const MAX_IGNORE_PATTERNS = 200;
-export const MAX_IGNORE_LENGTH = 300;
+const MAX_IGNORE_PATTERNS = 200;
+const MAX_IGNORE_LENGTH = 300;
 
 export type Ignores = (path: string, folder: boolean) => boolean;
 

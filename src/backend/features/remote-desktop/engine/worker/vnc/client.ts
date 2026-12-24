@@ -64,7 +64,7 @@ class VncError extends Error {
 }
 
 /** What a VNC server may ask this client to hold. */
-export const VNC_LIMITS = {
+const VNC_LIMITS = {
   name: 1024 * 1024,
   cursor: 1024,
   clipboard: 16 * 1024 * 1024,

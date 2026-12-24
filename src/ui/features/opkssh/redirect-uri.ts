@@ -4,4 +4,4 @@ export function redirectUri(): string {
   return serverCallbackUrl(CALLBACK_PATH);
 }
 
-export const CALLBACK_PATH = "/plugin-api/opkssh/callback";
+const CALLBACK_PATH = "/plugin-api/opkssh/callback";

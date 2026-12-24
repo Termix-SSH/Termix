@@ -74,4 +74,4 @@ function KeyHint({
   );
 }
 
-export { Kbd, KbdKey, KbdSeparator, KeyHint };
+export { Kbd, KbdKey, KeyHint };

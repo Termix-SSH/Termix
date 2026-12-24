@@ -29,7 +29,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { useTheme } from "@/components/use-theme";
-import { BrandLogo } from "@/components/brand-logo";
 import { lockApp, useAppLock } from "@/lib/app-lock";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
@@ -43,7 +42,7 @@ import { PageMenu } from "./PageMenu";
 import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
-export function ThemeChoice() {
+function ThemeChoice() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const chooseTheme = useChooseTheme();
@@ -197,11 +196,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       )}
     </div>
   );
-}
-
-/** The custom logo, else the Termix mark in the picked accent. */
-export function Logo() {
-  return <BrandLogo />;
 }
 
 export function PhoneHeader({

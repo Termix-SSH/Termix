@@ -22,7 +22,7 @@ const LONGEST_WAIT_MS = 30_000;
  * browser allows 6 per server and two live streams are always open, so this
  * leaves two for everything else, also on a slow line.
  */
-export const MAX_REQUESTS = 2;
+const MAX_REQUESTS = 2;
 let open = 0;
 const line: (() => void)[] = [];
 

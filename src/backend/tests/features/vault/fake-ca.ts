@@ -75,15 +75,14 @@ export function fakeRoot() {
   };
 }
 
-export function jwt(claims: Record<string, unknown>): string {
+function jwt(claims: Record<string, unknown>): string {
   const part = (value: object) =>
     Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${part({ alg: "none" })}.${part(claims)}.sig`;
 }
 
 export const CA_URL = "https://ca.test";
-export const DISCOVERY_URL =
-  "https://idp.test/.well-known/openid-configuration";
+const DISCOVERY_URL = "https://idp.test/.well-known/openid-configuration";
 
 export interface FakeCaOptions {
   /** Principals the CA puts on the certificate; defaults to what was asked. */

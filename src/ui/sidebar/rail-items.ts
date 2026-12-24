@@ -73,8 +73,7 @@ export interface RailItemDef {
 }
 
 /** Things you keep, things you do, and the instance itself. */
-export type RailGroup = "objects" | "tools" | "system";
-const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
+type RailGroup = "objects" | "tools" | "system";
 
 export const RAIL_ITEMS: RailItemDef[] = [
   {
@@ -117,16 +116,6 @@ export const RAIL_ITEMS: RailItemDef[] = [
     permission: "admin.plugins.manage",
   },
 ];
-
-/** Main rail items split into their bands, in band order, empty bands left out. */
-export function groupRailItems(
-  items: RailItemDef[],
-): { group: RailGroup; items: RailItemDef[] }[] {
-  return RAIL_GROUP_ORDER.map((group) => ({
-    group,
-    items: items.filter((item) => (item.group ?? "tools") === group),
-  })).filter((band) => band.items.length > 0);
-}
 
 /**
  * Rail items registered by plugins at runtime. Reactive, because a plugin can
@@ -289,11 +278,6 @@ export function promotableIds(): string[] {
       (item) => item.promotable && (getTabType(item.id) || getPanel(item.id)),
     )
     .map((item) => item.id);
-}
-
-/** Whether a rail view is one of core's own, rather than a plugin's. */
-export function isCoreRailView(id: string): boolean {
-  return [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS].some((item) => item.id === id);
 }
 
 /** Translated label for any rail destination, including registered ones. */

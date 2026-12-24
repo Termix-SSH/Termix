@@ -86,7 +86,7 @@ export function UpdatesSection({
   );
 }
 
-export function UpdateRow({
+function UpdateRow({
   plugin,
   manager,
   onOpen,

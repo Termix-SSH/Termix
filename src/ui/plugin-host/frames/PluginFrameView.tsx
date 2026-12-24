@@ -39,7 +39,7 @@ const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
 /** A full size view that has not started by now is called stuck. */
-export const STUCK_MS = 20_000;
+const STUCK_MS = 20_000;
 
 type Size = { width: number; height: number };
 

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionScript,
+  isActiveScript,
+  listUnitsScript,
+  openRcActionScript,
   isUnit,
   journalArgs,
   parseBoots,
@@ -15,7 +19,7 @@ import {
   parseUsage,
   shellQuote as q,
   vacuumScript,
-} from "../../../hosts/scripts/index.js";
+} from "../src/host-scripts/index.js";
 
 describe("names", () => {
   it("quotes for bash", () => {
@@ -246,5 +250,22 @@ describe("openrc", () => {
       fileState: "disabled",
     });
     expect(units.find((u) => u.name === "crond")!.active).toBe("inactive");
+  });
+});
+
+describe("unit scripts", () => {
+  it("quotes units and refuses bad names", () => {
+    expect(actionScript("a.service", "enable-now")).toContain(
+      "systemctl enable --now -- 'a.service'",
+    );
+    expect(() => actionScript("a;b.service", "start")).toThrow();
+    expect(isActiveScript(["a.service", "b.timer"])).toContain(
+      "-- 'a.service' 'b.timer'",
+    );
+    expect(() => listUnitsScript("bogus" as never)).toThrow();
+    expect(openRcActionScript("sshd", "enable")).toContain(
+      "rc-update add 'sshd' default",
+    );
+    expect(() => openRcActionScript("sshd", "mask")).toThrow();
   });
 });

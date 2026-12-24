@@ -83,7 +83,7 @@ vi.mock("../../logging/logger.js", () => {
     databaseLogger: log,
     sshLogger: log,
     pluginLogger: log,
-    logger: log,
+    systemLogger: log,
   };
 });
 vi.mock("../../database/database-save-trigger.js", () => ({

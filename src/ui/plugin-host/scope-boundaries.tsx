@@ -38,10 +38,7 @@ interface BoundaryProps {
 }
 
 /** A plugin component that throws takes down itself, never the shell. */
-export class PluginErrorBoundary extends Component<
-  BoundaryProps,
-  { error: boolean }
-> {
+class PluginErrorBoundary extends Component<BoundaryProps, { error: boolean }> {
   state = { error: false };
 
   static getDerivedStateFromError() {

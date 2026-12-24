@@ -18,7 +18,7 @@ vi.mock("../../../http/request-origin.js", async (actual) => ({
   getRequestBaseUrlWithForceHTTPS: () => "https://termix.test",
 }));
 
-export const manifest = manifestJson as unknown as PluginManifest;
+const manifest = manifestJson as unknown as PluginManifest;
 
 /** Core's 2.8 sso_providers, as db/index.ts created it. */
 export const LEGACY_DDL = `

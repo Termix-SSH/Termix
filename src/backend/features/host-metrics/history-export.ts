@@ -45,7 +45,7 @@ const COLUMN = {
   net_tx: "netTxBytes",
 } as const;
 
-export const parseTime = (ts: string) => Date.parse(`${ts.replace(" ", "T")}Z`);
+const parseTime = (ts: string) => Date.parse(`${ts.replace(" ", "T")}Z`);
 
 /** One metric of a row. Network needs the row before it to be a rate. */
 function valueOf(

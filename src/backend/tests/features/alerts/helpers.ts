@@ -43,7 +43,7 @@ export async function createFeatureDb(
 }
 const manifest = manifestJson as unknown as PluginManifest;
 
-export interface FetchCall {
+interface FetchCall {
   url: string;
   init?: PluginFetchInit;
 }

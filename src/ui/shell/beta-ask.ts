@@ -22,4 +22,4 @@ export function betaAsk(
   return { state: { ...saved, asked: true }, ask: true };
 }
 
-export const WAIT = 2 * 24 * 60 * 60 * 1000;
+const WAIT = 2 * 24 * 60 * 60 * 1000;

@@ -269,7 +269,7 @@ export function remoteHeadScript(
 }
 
 /** The values and base64 blocks a script printed under `@@name` lines. */
-export function parseSections(stdout: string): Map<string, string> {
+function parseSections(stdout: string): Map<string, string> {
   const sections = new Map<string, string>();
   const lines = stdout.split("\n");
   for (let i = 0; i < lines.length; i++) {
@@ -299,7 +299,7 @@ export function parseChanges(text: string): GitChange[] {
     });
 }
 
-export function parseLog(text: string): GitCommit[] {
+function parseLog(text: string): GitCommit[] {
   return text
     .split("\n")
     .filter(Boolean)

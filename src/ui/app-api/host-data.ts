@@ -18,7 +18,7 @@ export type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
  * How a badge is drawn: "outline" (the default), "filled" in its color, or
  * "icon" with only the icon and the label as its tooltip. Termix 26.11.3.
  */
-export type DataBadgeVariant = "outline" | "filled" | "icon";
+type DataBadgeVariant = "outline" | "filled" | "icon";
 
 export interface DataBar {
   label: string;

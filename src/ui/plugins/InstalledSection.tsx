@@ -260,7 +260,7 @@ export function InstalledSection({
   );
 }
 
-export function UploadButton({ manager }: { manager: PluginsManager }) {
+function UploadButton({ manager }: { manager: PluginsManager }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -293,7 +293,7 @@ export function UploadButton({ manager }: { manager: PluginsManager }) {
   );
 }
 
-export function InstalledCard({
+function InstalledCard({
   recovery,
   plugin,
   manager,
@@ -397,7 +397,7 @@ export function InstalledCard({
   );
 }
 
-export function InstalledRowActions({
+function InstalledRowActions({
   plugin,
   manager,
 }: {

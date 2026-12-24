@@ -24,12 +24,12 @@ const LIST_LAG_MS = 20_000;
 const LIST_CHECK_MS = 2_000;
 
 /** A guest in the Guests table, with the host it is in Termix. */
-export interface GuestRow extends Guest {
+interface GuestRow extends Guest {
   hostId: number | null;
   hostName: string | null;
 }
 
-export async function readGuests(
+async function readGuests(
   ctx: FeatureContext,
   hostId: number,
 ): Promise<GuestRow[]> {

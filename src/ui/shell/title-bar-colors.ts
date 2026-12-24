@@ -51,14 +51,14 @@ export function toHexColor(color: string): string {
 }
 
 /** The sidebar color of the active theme, which the bar is drawn with. */
-export function sidebarColor(): string {
+function sidebarColor(): string {
   return getComputedStyle(document.documentElement)
     .getPropertyValue("--tmx-frame")
     .trim();
 }
 
 /** Browsers keep oklch() and similar as written, so let a canvas convert. */
-export function canvasHex(color: string): string {
+function canvasHex(color: string): string {
   const context = document.createElement("canvas").getContext?.("2d");
   if (!context) return "";
   context.clearRect(0, 0, 1, 1);

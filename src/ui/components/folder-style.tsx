@@ -51,8 +51,6 @@ import {
   SUGGESTED_FOLDER_COLORS,
 } from "@/theme/picker-colors";
 
-export { DEFAULT_FOLDER_COLOR };
-
 // Saved folders keep their icon names from older versions, so every old name
 // still has an icon even where two names now share one.
 export const FOLDER_ICON_MAP: Record<string, Icon> = {

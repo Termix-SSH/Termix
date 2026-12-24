@@ -27,8 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { pinnedAndRecent } from "@/dashboard/pinned-and-recent";
 
-export type VersionStatus =
-  "up_to_date" | "requires_update" | "beta" | "unknown";
+type VersionStatus = "up_to_date" | "requires_update" | "beta" | "unknown";
 
 export interface ServerFacts {
   version: string;

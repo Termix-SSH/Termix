@@ -208,8 +208,3 @@ export async function activate(ctx: FeatureContext) {
 
   ctx.log.info("File manager mounted at /plugin-api/file-manager");
 }
-
-export async function deactivate() {
-  // Sessions are closed by the disposable registered in activate; the http
-  // router, db tables and service are all disposed by core.
-}

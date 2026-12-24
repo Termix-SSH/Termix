@@ -15,7 +15,7 @@ export function hostTunnelsEnabled(
   return settings?.enableTunnel === true;
 }
 
-export function tunnelMode(
+function tunnelMode(
   tunnel: Pick<TunnelConnection, "mode" | "tunnelType">,
 ): "local" | "remote" | "dynamic" {
   return tunnel.mode ?? tunnel.tunnelType ?? "local";

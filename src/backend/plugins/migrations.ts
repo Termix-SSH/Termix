@@ -148,7 +148,7 @@ export function assertOwnedTables(
   }
 }
 
-export interface AppliedMigration {
+interface AppliedMigration {
   migrationId: string;
   checksum: string;
 }

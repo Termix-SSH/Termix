@@ -34,7 +34,7 @@ import {
 } from "./monitors.js";
 
 /** Graphics commands for the browser, see rdp-graphics.ts there. */
-export const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
+const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
 /** How long the server may take to start its graphics over. */
 const SWITCH_MS = 4000;
 /** How long the server may take to show the monitors. xrdp can need six. */

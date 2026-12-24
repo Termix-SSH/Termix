@@ -52,7 +52,7 @@ export interface ConfirmOptions {
   checkbox?: ConfirmCheckbox;
 }
 
-export interface ConfirmCheckbox {
+interface ConfirmCheckbox {
   label: string;
   checked?: boolean;
   onChange?: (checked: boolean) => void;

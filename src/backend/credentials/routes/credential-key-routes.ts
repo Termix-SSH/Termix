@@ -19,7 +19,7 @@ const PUBLIC_KEY_LINE =
   /^(?:ssh-[a-z0-9-]+|ecdsa-sha2-[a-z0-9]+|sk-[a-z0-9@.-]+) [A-Za-z0-9+/]+={0,3}(?: [^\r\n]*)?$/;
 
 /** Reads the key from stdin and adds it once. Prints added or present. */
-export const DEPLOY_KEY_SCRIPT =
+const DEPLOY_KEY_SCRIPT =
   'umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && IFS= read -r key && if grep -qxF -- "$key" ~/.ssh/authorized_keys; then echo present; else printf "%s\\n" "$key" >> ~/.ssh/authorized_keys && echo added; fi';
 
 export function isPublicKeyLine(value: unknown): value is string {

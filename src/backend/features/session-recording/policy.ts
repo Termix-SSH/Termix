@@ -3,7 +3,7 @@ import { getSetting } from "../../plugins/settings.js";
 import { manifest } from "./manifest.js";
 
 export const AUDIT_PERMISSION = "session-recording.audit";
-export const HOST_SWITCH = "enableSessionRecording";
+const HOST_SWITCH = "enableSessionRecording";
 
 // The Privileged Access plugin's own switch on a host. It is still a plugin.
 const PRIVILEGED = { plugin: "privileged-access", key: "privileged" }; // plugin-id-ok: reads the mark a saved "privileged hosts" choice needs

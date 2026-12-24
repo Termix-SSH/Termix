@@ -55,7 +55,7 @@ export const PROVIDERS_CONFIG = `providers:
     scopes: openid email
 `;
 
-export interface FakeProcess extends PluginProcessHandle {
+interface FakeProcess extends PluginProcessHandle {
   file: string;
   args: string[];
   killed: string[];
@@ -64,7 +64,7 @@ export interface FakeProcess extends PluginProcessHandle {
   exit(code: number | null, signal?: string | null): void;
 }
 
-export function createFakeProcess(file: string, args: string[]): FakeProcess {
+function createFakeProcess(file: string, args: string[]): FakeProcess {
   const stdout: Array<(chunk: string) => void> = [];
   const stderr: Array<(chunk: string) => void> = [];
   let resolve: (value: {
@@ -107,7 +107,7 @@ export function fakeSocket() {
   };
 }
 
-export interface RawResponse {
+interface RawResponse {
   status: number;
   // Route bodies vary per test; asserting on them is the point.
 

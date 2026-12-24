@@ -20,4 +20,4 @@ export function pinnedAndRecent(
   return [...pinned, ...recent];
 }
 
-export const RECENT_LIMIT = 8;
+const RECENT_LIMIT = 8;

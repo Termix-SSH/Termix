@@ -9,7 +9,7 @@ export function containerStateLabel(
   return state ? state[0].toUpperCase() + state.slice(1) : "";
 }
 
-export const LABELS: Record<string, string> = {
+const LABELS: Record<string, string> = {
   running: "docker.stateRunning",
   paused: "docker.statePaused",
   exited: "docker.stateExited",

@@ -23,7 +23,7 @@ import { useFolderOptions } from "../use-folder-options";
 import { MAIN_TYPES } from "@/hosts/editor/sections/main-types";
 
 /** The connection types a host has. More than one can be on. */
-export function TypeToggles({ state }: { state: HostFormState }) {
+function TypeToggles({ state }: { state: HostFormState }) {
   const { t } = useTranslation();
   const pluginProtocols = useHostProtocols();
   const types = [

@@ -78,7 +78,7 @@ export function defaultHostRowFields(): HostRowFields {
   };
 }
 
-export interface HostSidebarDisplayPreferences extends HostRowFields {
+interface HostSidebarDisplayPreferences extends HostRowFields {
   density: HostDensity;
   showTags: boolean;
   trayTrigger: HostTrayTrigger;

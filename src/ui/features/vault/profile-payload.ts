@@ -22,4 +22,4 @@ export function profilePayload(form: Form, canShare: boolean) {
   };
 }
 
-export const blank = (value: string) => value.trim() || null;
+const blank = (value: string) => value.trim() || null;

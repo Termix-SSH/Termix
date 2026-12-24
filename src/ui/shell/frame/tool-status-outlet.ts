@@ -16,12 +16,12 @@ export function useToolStatusOutlet(tabId?: string): HTMLElement | undefined {
   );
 }
 
-export const outlets = new Map<string, HTMLElement>();
-export function subscribe(update: () => void) {
+const outlets = new Map<string, HTMLElement>();
+function subscribe(update: () => void) {
   subscribers.add(update);
   return () => {
     subscribers.delete(update);
   };
 }
 
-export const subscribers = new Set<() => void>();
+const subscribers = new Set<() => void>();

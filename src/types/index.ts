@@ -16,7 +16,7 @@ import type { CustomField } from "./custom-fields.js";
 export type SSHAuthType =
   "password" | "key" | "credential" | "none" | "agent" | (string & {});
 
-export type { HostProtocolAuthSummary, HostProtocolAuthType };
+export type { HostProtocolAuthSummary };
 
 /** One plugin protocol's login in a host write. */
 export interface HostProtocolAuthInput {
@@ -40,6 +40,7 @@ export interface HostLock {
   note: string | null;
 }
 
+/** @public imported by the demo repo, which knip does not see */
 export type Host = {
   id: number;
   name: string;
@@ -159,7 +160,7 @@ export interface ProxyNode {
   password?: string;
 }
 
-export interface HostData {
+interface HostData {
   /** The version the edit started from. A stale one gets a 409. */
   editVersion?: unknown;
   /** Host default keys the host sets itself, per namespace. Every other key follows its defaults. */
@@ -308,7 +309,7 @@ export interface AuthenticatedRequest extends Request {
 // GITHUB API TYPES
 // ============================================================================
 
-export interface GitHubAsset {
+interface GitHubAsset {
   id: number;
   name: string;
   size: number;

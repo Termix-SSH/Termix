@@ -2,7 +2,7 @@ import type { Request } from "express";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import { getAuditUsername, getRequestMeta, logAudit } from "./audit-logger.js";
 
-export const REVEAL_SECRET = "reveal_secret";
+const REVEAL_SECRET = "reveal_secret";
 
 export interface RevealedSecret {
   resourceType: "host" | "credential" | "user";

@@ -25,7 +25,7 @@ const last = (elements: Iterable<HTMLElement>, before: Element) =>
     .at(-1);
 
 /** Moves the focus on from where it is. */
-export function moveOn() {
+function moveOn() {
   const main = document.getElementById(CONTENT_ID);
   const side = document.getElementById(SIDEBAR_ID);
   const active = document.activeElement;

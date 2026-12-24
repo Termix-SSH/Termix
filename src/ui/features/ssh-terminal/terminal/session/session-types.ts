@@ -58,7 +58,7 @@ export interface SessionEnv {
   dockIds: string[];
 }
 
-export interface HostKeyPrompt {
+interface HostKeyPrompt {
   scenario: "new" | "changed";
   data: Record<string, unknown>;
 }

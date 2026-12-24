@@ -11,7 +11,7 @@ const TIME_STEP_MS = 2000;
 const QUARTER_MS = 15 * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 
-export type SkipReason =
+type SkipReason =
   | "ignored"
   | "link"
   | "special"
@@ -23,7 +23,7 @@ export type SkipReason =
   /** A file on one side and a folder on the other. */
   | "typeClash";
 
-export interface SyncCopy {
+interface SyncCopy {
   /** Below the source folder. */
   from: string;
   /** Below the target folder. Differs only when the target spells it differently. */
@@ -35,14 +35,14 @@ export interface SyncCopy {
   targetNewer?: boolean;
 }
 
-export interface SyncRemove {
+interface SyncRemove {
   path: string;
   folder: boolean;
   files: number;
   size: number;
 }
 
-export interface SyncSkip {
+interface SyncSkip {
   path: string;
   reason: SkipReason;
 }

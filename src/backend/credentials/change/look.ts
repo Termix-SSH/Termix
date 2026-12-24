@@ -14,7 +14,7 @@ import { RemoteError, type ChangeKind, type Login } from "./types.js";
  * - no-root: the account has to change its password by itself.
  * - old-key-elsewhere: the old key is not in a file Termix can clean up.
  */
-export type HostWarning =
+type HostWarning =
   "lockout" | "second-step" | "open-home" | "no-root" | "old-key-elsewhere";
 
 export interface HostLook {

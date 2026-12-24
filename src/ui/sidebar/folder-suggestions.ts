@@ -21,4 +21,4 @@ export function folderSuggestions(
   return [...starts.sort(), ...contains.sort()].slice(0, MAX_SUGGESTIONS);
 }
 
-export const MAX_SUGGESTIONS = 6;
+const MAX_SUGGESTIONS = 6;

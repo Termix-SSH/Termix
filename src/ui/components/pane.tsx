@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * everything inside the frame. Float: menus, dialogs, small panels.
  * check-borders.mjs reads this to check each area's background and lines.
  */
-export type PaneArea = "frame" | "content" | "float";
+type PaneArea = "frame" | "content" | "float";
 
 /**
  * The one line a pane draws, on its own top or start side (left, or right in

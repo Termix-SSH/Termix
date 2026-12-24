@@ -19,7 +19,7 @@ export interface ConsentRequest {
   switchTo?: SwitchTarget;
 }
 
-export interface SwitchTarget {
+interface SwitchTarget {
   registryId: string;
   developer: string;
   repository: string;

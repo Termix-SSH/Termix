@@ -11,7 +11,7 @@ export interface DiskImage {
   kept: boolean;
 }
 
-export interface DiskContainer {
+interface DiskContainer {
   id: string;
   name: string;
   image: string;

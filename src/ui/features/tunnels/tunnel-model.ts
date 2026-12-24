@@ -145,8 +145,8 @@ export interface TunnelEnds {
   through?: string;
 }
 
-export const SERVER_PLACE = "@server";
-export const CLIENT_PLACE = "@client";
+const SERVER_PLACE = "@server";
+const CLIENT_PLACE = "@client";
 
 /**
  * Where a tunnel listens and where it sends to, worked out the same way the

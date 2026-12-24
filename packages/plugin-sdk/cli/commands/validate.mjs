@@ -82,7 +82,7 @@ export async function validate({ cwd }) {
 }
 
 /** Every declared theme file exists and holds only CSS a theme may hold. */
-export function validateThemeFiles(cwd, raw, validateThemeCss) {
+function validateThemeFiles(cwd, raw, validateThemeCss) {
   const problems = [];
   const themes = raw?.contributes?.themes;
   if (!Array.isArray(themes)) return problems;
@@ -111,7 +111,7 @@ export function validateThemeFiles(cwd, raw, validateThemeCss) {
  * capability; this flags a capability with nothing behind it, and a layout
  * with no frontend to register it.
  */
-export function validateLookCapabilities(cwd, raw) {
+function validateLookCapabilities(cwd, raw) {
   const problems = [];
   const capabilities = Array.isArray(raw?.capabilities) ? raw.capabilities : [];
   const layouts = raw?.contributes?.layouts;
@@ -384,7 +384,7 @@ const UI_RULES = [
  * An icon only add button, a search that does not fill or one inside a
  * ToolbarBand is a toolbar row already and is left alone.
  */
-export function stackedToolbarAt(text) {
+function stackedToolbarAt(text) {
   if (/<PanelToolbar\b/.test(text)) return -1;
   for (const match of text.matchAll(/<PanelSearch\b/g)) {
     const end = text.indexOf("/>", match.index);
@@ -440,7 +440,7 @@ export function uiWarnings(cwd) {
  * Docs gaps that do not block a release: no docs/index.md, or a process.env
  * read the manifest does not list in env.
  */
-export function docsWarnings(cwd, raw) {
+function docsWarnings(cwd, raw) {
   const warnings = [];
   if (!fs.existsSync(path.join(cwd, "docs", "index.md"))) {
     warnings.push("docs/index.md is missing, so the plugin has no docs page");

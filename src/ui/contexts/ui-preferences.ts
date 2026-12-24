@@ -66,10 +66,3 @@ export function useAreaPreferences<A extends UiAreaKey>(
   if (!ctx) return PRESETS.balanced[area];
   return ctx.resolve(area);
 }
-
-export function useUiPreference<
-  A extends UiAreaKey,
-  K extends keyof UiAreaPreferences[A],
->(area: A, key: K): UiAreaPreferences[A][K] {
-  return useAreaPreferences(area)[key];
-}

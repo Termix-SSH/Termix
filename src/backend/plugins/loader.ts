@@ -70,7 +70,7 @@ import { getPluginRunner } from "./sandbox/runner.js";
 import { waitForRequirements } from "./service-registry.js";
 import { withTimeout } from "../utils/with-timeout.js";
 
-export type PluginState =
+type PluginState =
   | "loaded"
   | "activating"
   | "active"

@@ -38,7 +38,7 @@ const CATEGORY_LABEL = {
  * Widget types a dashboard card now covers. Placed ones keep working; they
  * are only left out of the Add card list.
  */
-export const MERGED_TYPES = new Map([
+const MERGED_TYPES = new Map([
   ["host_status", "hosts"],
   ["recent_activity", "recent_activity"],
   ["termix_uptime", "fleet"],

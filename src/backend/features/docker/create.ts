@@ -92,7 +92,7 @@ export function parseImageDefaults(output: string): ImageDefaults {
  * The script that makes the container. Env values come on stdin into a file
  * only this user can read, which is deleted when the script ends.
  */
-export function createScript(
+function createScript(
   cli: DockerCli,
   spec: ContainerSpec,
 ): { script: string; stdin: string } {

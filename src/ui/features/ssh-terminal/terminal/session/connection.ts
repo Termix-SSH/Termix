@@ -177,7 +177,7 @@ export async function connectToHost(
   listen(s, ws, cols, rows, outbound);
 }
 
-export function listen(
+function listen(
   s: TerminalSession,
   ws: WebSocket,
   cols: number,

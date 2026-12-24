@@ -44,7 +44,7 @@ export interface HomepageItemRow {
   updatedAt: string;
 }
 
-export interface HomepageLayoutEntry {
+interface HomepageLayoutEntry {
   itemId: number;
   x: number;
   y: number;

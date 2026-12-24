@@ -67,7 +67,7 @@ export function formatPerformanceValue(
   return String(value);
 }
 
-export const byteKeys = new Set([
+const byteKeys = new Set([
   "l1Bytes",
   "l2Bytes",
   "l3Bytes",

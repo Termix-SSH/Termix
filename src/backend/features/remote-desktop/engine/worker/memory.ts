@@ -15,7 +15,7 @@ export const MEMORY_MESSAGE =
 const CHECK_MS = 1000;
 
 /** What this thread holds: its heap, its buffers and the module's memory. */
-export function sessionMemory(wasm: Pick<Wasm, "memory">): number {
+function sessionMemory(wasm: Pick<Wasm, "memory">): number {
   const { heapUsed, arrayBuffers } = process.memoryUsage();
   return heapUsed + arrayBuffers + wasm.memory.buffer.byteLength;
 }

@@ -49,7 +49,7 @@ export interface DockerValidation {
 }
 
 /** What this runtime can do, so the views hide the rest. */
-export interface DockerFeatures {
+interface DockerFeatures {
   create: boolean;
   diskUse: boolean;
   buildCache: boolean;
@@ -274,7 +274,7 @@ export type StackAction =
   | "down"
   | "destroy";
 
-export type UpdateStatus = "update" | "current" | "unknown" | "pinned";
+type UpdateStatus = "update" | "current" | "unknown" | "pinned";
 
 export interface ImageUpdate {
   status: UpdateStatus;

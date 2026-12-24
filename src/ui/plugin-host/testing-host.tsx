@@ -661,11 +661,6 @@ export {
 } from "@/sidebar/host-contributions";
 export { registerHostProtocol } from "@/sidebar/host-protocols";
 export {
-  RAIL_ITEMS,
-  registerRailItem,
-  resetRegisteredRailItems,
-} from "@/sidebar/rail-items";
-export {
   declareActionSlot,
   registerAction,
   registerSlotContribution,
@@ -688,6 +683,3 @@ export {
   setPluginSummaries,
 } from "@/plugin-host/plugin-store";
 export { setPermissionsForTesting } from "@/hooks/use-permissions";
-export { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
-export { ServerStatusProvider } from "@/lib/ServerStatusContext";
-export { TabPortals } from "@/shell/stage/TabPortals";

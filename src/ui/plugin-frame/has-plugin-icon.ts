@@ -7,4 +7,4 @@ export function hasPluginIcon(name: string): boolean {
   return NAME.test(name);
 }
 
-export const NAME = /^[A-Za-z][A-Za-z0-9]*$/;
+const NAME = /^[A-Za-z][A-Za-z0-9]*$/;

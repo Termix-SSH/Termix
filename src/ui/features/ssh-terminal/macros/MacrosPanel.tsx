@@ -34,7 +34,7 @@ import {
 import {
   getInputHandle,
   inputSessionsSnapshot,
-  subscribeInputSessions,
+  subscribeSessions,
 } from "../session-registry";
 import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 
@@ -70,7 +70,7 @@ export function MacrosPanel({
   const confirmedRef = useRef<Set<string>>(new Set());
   // The panel runs in its own frame, so it also lists the tabs' sessions.
   const sessions = useSyncExternalStore(
-    subscribeInputSessions,
+    subscribeSessions,
     inputSessionsSnapshot,
   );
 

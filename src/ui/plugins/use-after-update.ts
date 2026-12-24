@@ -33,4 +33,4 @@ export function useAfterUpdate(enabled: boolean) {
   return { view, loaded, reload };
 }
 
-export const POLL_MS = 15000;
+const POLL_MS = 15000;

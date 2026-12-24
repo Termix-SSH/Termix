@@ -6,9 +6,9 @@
  */
 import { shellQuote } from "../../../types/shell-quote.js";
 
-export const MAX_MATCHES_PER_FILE = 50;
-export const MAX_LINE_BYTES = 500;
-export const DONE_RECORD = "END";
+const MAX_MATCHES_PER_FILE = 50;
+const MAX_LINE_BYTES = 500;
+const DONE_RECORD = "END";
 
 export type SearchMode = "names" | "contents";
 

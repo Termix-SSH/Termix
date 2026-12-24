@@ -4,8 +4,8 @@ import type { PluginAuditEntry } from "../../plugins/sdk/backend.js";
 import { isRedactedSecret } from "../../plugins/sdk/settings.js";
 import { safeOutboundFetch } from "../../network/safe-outbound-fetch.js";
 
-export const FORWARD_URL_ENV = "AUDIT_LOG_FORWARD_URL";
-export const FORWARD_TOKEN_ENV = "AUDIT_LOG_FORWARD_TOKEN";
+const FORWARD_URL_ENV = "AUDIT_LOG_FORWARD_URL";
+const FORWARD_TOKEN_ENV = "AUDIT_LOG_FORWARD_TOKEN";
 const TIMEOUT_MS = 5000;
 
 export interface Collector {
@@ -15,7 +15,7 @@ export interface Collector {
   source: "settings" | "env";
 }
 
-export type DeliveryError =
+type DeliveryError =
   | "denied"
   | "status"
   | "timeout"
@@ -53,7 +53,7 @@ export function describeFailure({ code, status }: DeliveryFailure): string {
   }
 }
 
-export function parseCollectorUrl(value: unknown): URL | null {
+function parseCollectorUrl(value: unknown): URL | null {
   if (typeof value !== "string") return null;
   try {
     const url = new URL(value.trim());
@@ -66,7 +66,7 @@ export function parseCollectorUrl(value: unknown): URL | null {
 }
 
 /** One JSON object per entry, the same shape as the NDJSON export. */
-export function forwardPayload(
+function forwardPayload(
   entry: Partial<PluginAuditEntry>,
 ): Record<string, unknown> {
   return {

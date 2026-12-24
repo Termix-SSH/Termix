@@ -46,5 +46,5 @@ export function renderLiveSummary(
   }
 }
 
-export const isLoopback = (name: string, type?: string | null) =>
+const isLoopback = (name: string, type?: string | null) =>
   type === "loopback" || /^lo\d*$|^Loopback/i.test(name);

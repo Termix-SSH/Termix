@@ -138,4 +138,4 @@ export function buildLinePath(
   return parts.join(" ");
 }
 
-export const END_LABEL_H = 14;
+const END_LABEL_H = 14;

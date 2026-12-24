@@ -9,4 +9,4 @@ export function normalizePath(path: string): string {
   return splitPath(path).join(SEP);
 }
 
-export const SEP = " / ";
+const SEP = " / ";

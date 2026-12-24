@@ -1,37 +1,6 @@
 import { setAccent } from "@/theme/accent";
-import type {
-  DashboardCardConfig,
-  FontSizeId,
-  UiFontId,
-} from "@/types/ui-types";
+import type { FontSizeId, UiFontId } from "@/types/ui-types";
 import { desktopBridge } from "@/lib/desktop-bridge";
-
-export const DASHBOARD_CARDS: DashboardCardConfig[] = [
-  {
-    id: "fleet",
-    label: "Fleet",
-    description: "Hosts on and off, CPU and memory hot spots, server facts",
-    defaultEnabled: true,
-  },
-  {
-    id: "hosts",
-    label: "Pinned and recent hosts",
-    description: "Pinned hosts and the ones used last, or every host",
-    defaultEnabled: true,
-  },
-  {
-    id: "recent_activity",
-    label: "Recent activity",
-    description: "Feed of recent connection events",
-    defaultEnabled: true,
-  },
-  {
-    id: "quick_actions",
-    label: "Quick actions",
-    description: "Shortcuts to add hosts, credentials, settings",
-    defaultEnabled: false,
-  },
-];
 
 /** Shows a saved accent color over the theme (Settings, Look). */
 export function applyAccentColor(colorValue: string | null) {
@@ -64,7 +33,7 @@ export function applyFontSize(id: string) {
   desktopBridge()?.setZoomFactor?.(1);
 }
 
-export const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
+const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
   {
     id: "jetbrains-mono",
     label: "JetBrains Mono",

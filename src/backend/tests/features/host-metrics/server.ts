@@ -15,7 +15,7 @@ import { featureDir } from "../shared/feature-dir.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
 
 export const pluginDir = featureDir("host-metrics", migrations);
-export const manifest = manifestJson as unknown as PluginManifest;
+const manifest = manifestJson as unknown as PluginManifest;
 
 export interface TestServer {
   db: TestDb;

@@ -11,9 +11,7 @@ interface PanelSettings {
 }
 
 /** Same as readPanelSettings, from this plugin's own host values. */
-export function readPanelValues(
-  values: Record<string, unknown>,
-): PanelSettings {
+function readPanelValues(values: Record<string, unknown>): PanelSettings {
   const side = values.terminalPanelSide;
   return {
     enabled: values.enableTerminalPanels !== false,

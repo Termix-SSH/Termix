@@ -25,7 +25,7 @@ import { SearchBox } from "@/components/search-box";
 import { GRID_SIZES, PANEL } from "@/components/panel-sizes";
 
 /** Makes every control in a toolbar row the same 32px height. */
-export const TOOLBAR_FIT =
+const TOOLBAR_FIT =
   "[&_[data-slot=button][data-size=sm]]:h-control [&_[data-slot=button][data-size=xs]]:h-control [&_[data-slot=button][data-size=icon-sm]]:size-control [&_[data-slot=button][data-size=icon-xs]]:size-control [&_[data-slot=input]]:h-control [&_[data-slot=select-trigger]]:h-control";
 
 /** A small unlabelled select for toolbar rows, as tall as the other controls. */

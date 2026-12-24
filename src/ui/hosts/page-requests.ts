@@ -3,7 +3,7 @@ import { createListeners } from "@/lib/listeners";
 import type { Host } from "@/types/ui-types";
 
 /** What to share: one host, or a folder by its path. */
-export type ShareRequest = { host: Host } | { folder: string };
+type ShareRequest = { host: Host } | { folder: string };
 
 /** The list, a new source of a type, or one saved source. */
 export type SourcesRequest =

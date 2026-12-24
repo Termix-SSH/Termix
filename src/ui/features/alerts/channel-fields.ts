@@ -1,12 +1,12 @@
 import type { ChannelType } from "../../../types/alerts/types.js";
 import type { Draft } from "./channel-config";
 
-export type TextKey = Exclude<
+type TextKey = Exclude<
   keyof Draft,
   "type" | "method" | "allowPrivateNetwork" | "mobile" | "name"
 >;
 
-export interface FieldSpec {
+interface FieldSpec {
   key: TextKey;
   label: string;
   hint?: string;

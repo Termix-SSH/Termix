@@ -9,4 +9,4 @@ export function liveDomain(values: Array<number | null>): [number, number] {
 }
 
 /** Chart tops that split into round ticks (the chart draws five). */
-export const TOPS = [4, 8, 12, 20, 40, 60, 80, 100];
+const TOPS = [4, 8, 12, 20, 40, 60, 80, 100];

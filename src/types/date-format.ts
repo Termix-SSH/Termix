@@ -17,7 +17,7 @@ export const AUTO_DATE_FORMAT: DateFormatPrefs = {
   zone: "",
 };
 
-export function isTimeZone(value: unknown): value is string {
+function isTimeZone(value: unknown): value is string {
   if (typeof value !== "string" || !value || value.length > 64) return false;
   try {
     new Intl.DateTimeFormat("en", { timeZone: value });

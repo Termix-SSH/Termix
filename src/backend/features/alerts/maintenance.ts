@@ -25,7 +25,7 @@ export interface MaintenanceDeps {
   username: (userId: string) => Promise<string>;
 }
 
-export function repeatOf(row: MaintenanceRow): WeeklyWindow | null {
+function repeatOf(row: MaintenanceRow): WeeklyWindow | null {
   if (!row.days || !row.fromTime || !row.toTime || !row.zone) return null;
   let days: number[] = [];
   try {
@@ -37,7 +37,7 @@ export function repeatOf(row: MaintenanceRow): WeeklyWindow | null {
 }
 
 /** Each stretch the window is on that overlaps [from, to), in epoch ms. */
-export function windowIntervals(
+function windowIntervals(
   row: MaintenanceRow,
   from: number,
   to: number,
@@ -54,7 +54,7 @@ export function windowIntervals(
 }
 
 /** When the current mute ends, or null when the window is off right now. */
-export function activeUntil(row: MaintenanceRow, now: number): number | null {
+function activeUntil(row: MaintenanceRow, now: number): number | null {
   const ends = windowIntervals(row, now, now + 1).map((entry) => entry.to);
   return ends.length ? Math.max(...ends) : null;
 }

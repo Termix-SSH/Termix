@@ -37,7 +37,7 @@ export class UnlockRequiredError extends Error {
   }
 }
 
-export type UnlockMethod = "sso" | "password" | "apikey";
+type UnlockMethod = "sso" | "password" | "apikey";
 
 export interface StoredSession {
   v: 1;
@@ -90,7 +90,7 @@ export function sessionHours(credential: string): number {
   return Math.min(Math.max(hours, 0.25), MAX_HOURS);
 }
 
-export function ssoIdentifier(credential: string): string {
+function ssoIdentifier(credential: string): string {
   return credentialFields(credential).ssoIdentifier?.trim() ?? "";
 }
 

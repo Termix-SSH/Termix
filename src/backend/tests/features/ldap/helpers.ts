@@ -18,7 +18,7 @@ import { featureContextOf } from "../../fixtures/feature-context.js";
 // Tests of the wait itself set it back.
 refusal.minMs = 0;
 
-export const manifest = manifestJson as unknown as PluginManifest;
+const manifest = manifestJson as unknown as PluginManifest;
 
 export const SERVICE: FakeEntry = {
   dn: "cn=service,dc=example,dc=com",

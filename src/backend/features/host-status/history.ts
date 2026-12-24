@@ -15,7 +15,7 @@ import {
   type StatusHistoryRepository,
 } from "./repository.js";
 
-export const DEFAULT_KEPT_DAYS = 90;
+const DEFAULT_KEPT_DAYS = 90;
 const MAX_KEPT_DAYS = 365;
 const TICK_MS = 60_000;
 const PRUNE_MS = 6 * 60 * 60_000;

@@ -8,7 +8,7 @@ const authApi = {
     getApp().api.put<T>(url, body, config),
 };
 
-export type SyncState = "idle" | "syncing" | "offline" | "error" | "signed_out";
+type SyncState = "idle" | "syncing" | "offline" | "error" | "signed_out";
 
 export interface SyncProxyHeader {
   name: string;

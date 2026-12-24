@@ -32,9 +32,8 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => null,
 }));
 vi.mock("../../database/repositories/factory.js", async () => {
-  const { fakeScheduleRepository } = await vi.importActual<
-    typeof import("../fixtures/saved-schedules.js")
-  >("../fixtures/saved-schedules.js");
+  const { fakeScheduleRepository } =
+    await import("../fixtures/saved-schedules.js");
   const repository = () => fakeScheduleRepository(state.rows as never[]);
   return {
     createCurrentSettingsRepository: () => ({

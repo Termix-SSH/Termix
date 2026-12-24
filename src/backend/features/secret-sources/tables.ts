@@ -38,5 +38,3 @@ export const sources = adoptLegacyTable(
     },
   ),
 );
-
-export const tables = [sources];

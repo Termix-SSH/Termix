@@ -5,7 +5,7 @@
 
 export type StoredState = "online" | "offline" | "paused" | "off" | "flapping";
 
-export type SegmentState = StoredState | "maintenance";
+type SegmentState = StoredState | "maintenance";
 
 export interface HistoryChange {
   /** Epoch milliseconds. */

@@ -1,5 +1,5 @@
 /** Shortest and tallest the pinned area may be dragged, in px. */
-export const PINNED_MIN = 30;
+const PINNED_MIN = 30;
 
 /**
  * The tallest the pinned area may get before it scrolls: what the user

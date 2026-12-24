@@ -145,7 +145,7 @@ export function trustRoots(): Readonly<Record<ChainTier, readonly RootKey[]>> {
  * disk: it passed the date check when it came in, and pre-chain keys still
  * count until LEGACY_TRUST_UNTIL.
  */
-export type TrustMode = "download" | "installed";
+type TrustMode = "download" | "installed";
 
 export interface TrustOptions {
   mode?: TrustMode;

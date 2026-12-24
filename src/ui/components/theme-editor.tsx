@@ -176,7 +176,7 @@ function TokenRow({
 }
 
 /** A few parts drawn in the theme being edited. */
-export function ThemePreview() {
+function ThemePreview() {
   const { t } = useTranslation();
   return (
     <SectionCard title={t("themeEditor.preview")}>

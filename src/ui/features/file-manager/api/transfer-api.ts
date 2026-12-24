@@ -56,7 +56,7 @@ interface TransferHopMetrics {
   mbPerSec?: number;
 }
 
-export interface TransferTimings {
+interface TransferTimings {
   prepareDestMs?: number;
   compressMs?: number;
   transferMs?: number;

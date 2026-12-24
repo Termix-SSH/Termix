@@ -74,7 +74,7 @@ export function setDateFormatPrefs(prefs: DateFormatPrefs | null): void {
 }
 
 /** The Intl locale of the language picked in Termix. */
-export function currentLocale(): string {
+function currentLocale(): string {
   return intlLocale(i18n.language);
 }
 

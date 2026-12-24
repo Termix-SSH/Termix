@@ -12,9 +12,9 @@ import { MANAGER_CONNECTION, sudoPasswordOf } from "./helpers.js";
 import type { MetricsPoller } from "./poller.js";
 import { logTime } from "./widgets/login-stats-collector.js";
 
-export const FAILED_LOGIN_SETTING = "failedLoginAlert";
-export const DEFAULT_FAILED_COUNT = 10;
-export const DEFAULT_FAILED_MINUTES = 10;
+const FAILED_LOGIN_SETTING = "failedLoginAlert";
+const DEFAULT_FAILED_COUNT = 10;
+const DEFAULT_FAILED_MINUTES = 10;
 
 const LINES = 2000;
 

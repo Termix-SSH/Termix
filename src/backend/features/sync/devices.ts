@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { FeatureContext, FeatureTable } from "../types.js";
 import type { ClientType } from "./protocol.js";
 
-export interface DeviceInfo {
+interface DeviceInfo {
   deviceId: string;
   clientType: string;
   name: string;

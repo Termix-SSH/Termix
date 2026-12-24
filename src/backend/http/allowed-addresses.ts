@@ -17,9 +17,9 @@ import { isEmbeddedBackend } from "./embedded-host.js";
 import { hit } from "./rate-limit.js";
 import { getClientIp } from "./request-origin.js";
 
-export const ALLOWED_ADDRESSES_KEY = "allowed_addresses";
+const ALLOWED_ADDRESSES_KEY = "allowed_addresses";
 
-export type AddressScope = "all" | "admins";
+type AddressScope = "all" | "admins";
 
 export interface AllowedAddresses {
   scope: AddressScope;
@@ -138,7 +138,7 @@ export async function refuseAdminAddress(
   return true;
 }
 
-export const ADDRESS_REFUSAL = {
+const ADDRESS_REFUSAL = {
   error: "Your address is not allowed to use this server",
   code: "ADDRESS_NOT_ALLOWED",
 };

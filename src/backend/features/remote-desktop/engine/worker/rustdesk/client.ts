@@ -56,7 +56,7 @@ export const LOGIN_ERRORS = {
 const QUALITY: Record<string, number> = { low: 2, high: 4 };
 
 /** The argv name the monitor list and monitor choice travel under. */
-export const DISPLAYS_ARGUMENT = "rustdesk-display";
+const DISPLAYS_ARGUMENT = "rustdesk-display";
 
 export const VIDEO_MIMETYPE = "video/x-termix-rustdesk";
 

@@ -35,7 +35,7 @@ export interface Rect {
   bottom: number;
 }
 
-export interface Point {
+interface Point {
   x: number;
   y: number;
 }

@@ -9,8 +9,6 @@ import {
   type MonitoredMount,
 } from "../../../hosts/scripts/index.js";
 
-export { selectPrimaryFilesystem } from "../../../hosts/scripts/index.js";
-
 type DiskMetrics = {
   percent: number | null;
   usedHuman: string | null;

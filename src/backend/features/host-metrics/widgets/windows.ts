@@ -294,7 +294,7 @@ function sshRow(row: Row): LoginRecord | null {
 }
 
 /** SSH logins from the OpenSSH log, console and remote desktop from Security. */
-export function readWindowsLogins(logins: Row): Collected["login_stats"] {
+function readWindowsLogins(logins: Row): Collected["login_stats"] {
   const ssh = rows(logins.ssh).flatMap((row) => sshRow(row) ?? []);
   const all = [
     ...ssh,
@@ -331,7 +331,7 @@ export function readWindowsLogins(logins: Row): Collected["login_stats"] {
 }
 
 /** NVIDIA cards from nvidia-smi, then the rest from the system's counters. */
-export function readWindowsGpu(
+function readWindowsGpu(
   nvidiaText = "",
   adapters: Row | null = null,
 ): GpuMetrics {
@@ -399,7 +399,7 @@ function keepFacts(
 }
 
 /** Turns the sections of a Windows sample into the numbers the cards show. */
-export function readWindowsSample(
+function readWindowsSample(
   target: Omit<CollectorTarget, "client">,
   text: Record<string, string>,
   now = Date.now(),

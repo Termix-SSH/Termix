@@ -297,7 +297,7 @@ export function BrowseSection({
   );
 }
 
-export function BrowseCard({
+function BrowseCard({
   plugin,
   manager,
   onOpen,
@@ -348,7 +348,7 @@ export function BrowseCard({
   );
 }
 
-export function BrowseAction({
+function BrowseAction({
   plugin,
   manager,
 }: {

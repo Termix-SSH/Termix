@@ -1,6 +1,6 @@
 /** What a followed file keeps in the browser. */
 export const MAX_LINES = 5000;
-export const MAX_LINE_LENGTH = 4000;
+const MAX_LINE_LENGTH = 4000;
 
 export interface LogLine {
   /** Grows forever, so rows keep their identity when old ones go. */

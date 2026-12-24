@@ -102,7 +102,7 @@ export function useOptionalHostStatusEntry(
   return status === "unknown" ? null : { status };
 }
 
-export function useStatusStore(): ServerStatusStore {
+function useStatusStore(): ServerStatusStore {
   const store = useContext(StatusStoreContext);
   if (!store) {
     throw new Error("Server status store hooks require ServerStatusProvider");
@@ -110,4 +110,4 @@ export function useStatusStore(): ServerStatusStore {
   return store;
 }
 
-export const noStatus = (): StatusValue => "unknown";
+const noStatus = (): StatusValue => "unknown";

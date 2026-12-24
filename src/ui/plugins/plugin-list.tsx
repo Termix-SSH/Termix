@@ -234,7 +234,7 @@ export function NameCell({
   );
 }
 
-export function FacetGroup<T extends string>({
+function FacetGroup<T extends string>({
   title,
   allLabel,
   options,
@@ -582,7 +582,7 @@ export function CardHead({
   );
 }
 
-export function PluginStatusLabel({ plugin }: { plugin: PluginEntry }) {
+function PluginStatusLabel({ plugin }: { plugin: PluginEntry }) {
   const { t } = useTranslation();
   if (plugin.status === "notRunning")
     return t("plugins.manager.groups.notRunning");

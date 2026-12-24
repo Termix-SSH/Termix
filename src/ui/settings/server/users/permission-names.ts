@@ -5,7 +5,7 @@ import type { PermissionCatalogEntry } from "@/main-axios";
 import type { PermissionSection } from "@/settings/server/users/PermissionEditor";
 import { pluginKey } from "@/lib/plugin-i18n";
 
-export const CORE_PERMISSION_NAMES: Record<string, string> = {
+const CORE_PERMISSION_NAMES: Record<string, string> = {
   "hosts.view": "settings.users.perm.hostsView",
   "hosts.create": "settings.users.perm.hostsCreate",
   "hosts.edit": "settings.users.perm.hostsEdit",

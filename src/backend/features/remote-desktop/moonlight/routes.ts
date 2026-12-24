@@ -58,7 +58,7 @@ function httpUrl(value: unknown): string {
   }
 }
 
-export async function readMoonlightConfig(
+async function readMoonlightConfig(
   ctx: FeatureContext,
 ): Promise<MoonlightConfig | null> {
   const all = await ctx.settings.getAll("admin");

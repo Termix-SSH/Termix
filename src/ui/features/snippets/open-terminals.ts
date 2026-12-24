@@ -66,4 +66,4 @@ export function toRunTargets(
     }));
 }
 
-export const POLL_MS = 1500;
+const POLL_MS = 1500;

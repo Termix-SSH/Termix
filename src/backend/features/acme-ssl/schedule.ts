@@ -45,7 +45,7 @@ export function failedTooLong(
   return now.getTime() >= since.getTime() + left / 3;
 }
 
-export function covers(cert: TlsCertificateInfo, domain: string): boolean {
+function covers(cert: TlsCertificateInfo, domain: string): boolean {
   const wildcard = `*.${domain.split(".").slice(1).join(".")}`;
   return cert.names.some((name) =>
     [domain, wildcard].includes(name.toLowerCase()),

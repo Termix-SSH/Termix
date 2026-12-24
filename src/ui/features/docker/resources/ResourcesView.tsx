@@ -36,7 +36,7 @@ import type {
   ResourceKind,
 } from "../types";
 
-export type ResourceSection = "images" | "volumes" | "networks";
+type ResourceSection = "images" | "volumes" | "networks";
 
 const KIND: Record<ResourceSection, ResourceKind> = {
   images: "image",

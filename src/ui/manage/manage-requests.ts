@@ -1,7 +1,7 @@
 import type { HostDraft } from "@/app-api";
 import type { HostDefaultsLevel } from "@/types/host-defaults";
 
-export type ManageMode = "hosts" | "credentials" | "defaults";
+type ManageMode = "hosts" | "credentials" | "defaults";
 
 /** What to open in the Manage tab. */
 export type ManageRequest =

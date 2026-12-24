@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { entries, Header, Pax, type ReadEntry } from "tar";
 
-export const MAX_TREE_ENTRIES = 300_000;
+const MAX_TREE_ENTRIES = 300_000;
 
 export class UnsafeArchiveError extends Error {}
 export class ArchiveLimitError extends Error {}

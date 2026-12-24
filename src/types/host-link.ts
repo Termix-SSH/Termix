@@ -20,7 +20,7 @@ export interface HostLink {
   tags: string[];
 }
 
-export const MAX_HOST_LINK = 2000;
+const MAX_HOST_LINK = 2000;
 const MAX_NAME = 100;
 const MAX_ADDRESS = 255;
 const MAX_USER = 255;

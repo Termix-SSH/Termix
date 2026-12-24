@@ -6,4 +6,4 @@ export function whatsNewUrl(version = APP_VERSION): string {
 }
 
 /** Account, alerts, settings and hide sidebar, at the sidebar foot. */
-export const RELEASES = "https://github.com/Termix-SSH/Termix/releases";
+const RELEASES = "https://github.com/Termix-SSH/Termix/releases";

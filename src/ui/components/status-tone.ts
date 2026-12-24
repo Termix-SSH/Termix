@@ -9,7 +9,7 @@ export function statusTone(state: string | null | undefined): StatusTone {
 
 // Common state words, so most callers only pass the state.
 
-export const WORDS: Record<string, StatusTone> = {
+const WORDS: Record<string, StatusTone> = {
   running: "ok",
   up: "ok",
   online: "ok",

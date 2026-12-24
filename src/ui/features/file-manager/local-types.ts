@@ -33,7 +33,7 @@ export interface LocalTrashResult {
   failed: Array<{ path: string; error: string }>;
 }
 
-export interface LocalWalkFile {
+interface LocalWalkFile {
   localPath: string;
   /** Path relative to the drop root; "/"-separated and includes the root's own name. */
   relativePath: string;

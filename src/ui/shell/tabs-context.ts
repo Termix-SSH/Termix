@@ -40,7 +40,7 @@ export function useTabsSafe(): TabContextType {
   return useContext(TabContext) ?? NOOP_TABS;
 }
 
-export const NOOP_TABS: TabContextType = {
+const NOOP_TABS: TabContextType = {
   tabs: [],
   currentTab: null,
   allSplitScreenTab: [],

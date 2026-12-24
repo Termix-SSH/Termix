@@ -13,12 +13,12 @@ import { safeOutboundFetch } from "../../../network/safe-outbound-fetch.js";
 import { GitError, type GitAuth, type GitCommit } from "./host-git.js";
 import { isSafeName, type RepoUrl } from "./urls.js";
 
-export const MAX_FILES = 2000;
-export const MAX_BYTES = 50 * 1024 * 1024;
+const MAX_FILES = 2000;
+const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_RESPONSE = 200 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 
-export interface RepoFile {
+interface RepoFile {
   oid: string;
   executable: boolean;
   size: number;

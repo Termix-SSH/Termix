@@ -288,10 +288,7 @@ export function logShellSetup(
   });
 }
 
-export async function runShellStartup(
-  c: TerminalConnection,
-  a: ConnectAttempt,
-) {
+async function runShellStartup(c: TerminalConnection, a: ConnectAttempt) {
   const tmux =
     (a.tmuxAttachSession || a.autoTmux) && a.conn
       ? await c.deps.getTmux().catch(() => null)
