@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { Api } from "./api.ts";
 import {
   admin,
@@ -11,6 +10,7 @@ import {
   target,
   viewer,
 } from "./env.ts";
+import { onHost } from "./target.ts";
 
 interface Row {
   id: number;
@@ -48,14 +48,14 @@ export async function seed() {
 }
 
 /** The test host's keys, so only the hosts test meets the trust question. */
-function hostKeys(): string {
-  const found = spawnSync(
-    "ssh-keyscan",
-    ["-T", "10", "-p", String(target.port), target.host],
-    { encoding: "utf8" },
-  ).stdout;
-  if (!found?.includes("ssh-")) throw new Error("The test host is not up");
-  return found;
+async function hostKeys(): Promise<string> {
+  const keys = await onHost("cat /etc/ssh/ssh_host_*_key.pub");
+  const name =
+    target.port === 22 ? target.host : `[${target.host}]:${target.port}`;
+  return keys
+    .split("\n")
+    .map((key) => `${name} ${key}`)
+    .join("\n");
 }
 
 /** Starts one account over, so a second try of a test begins clean. */
@@ -93,7 +93,7 @@ async function makeHosts(api: Api) {
       [key]: true,
     });
   await api.call("POST", "/host/known-hosts/import/apply", {
-    content: hostKeys(),
+    content: await hostKeys(),
   });
   const desktop = async (
     name: string,
