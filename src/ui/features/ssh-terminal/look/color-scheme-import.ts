@@ -247,7 +247,11 @@ async function parseAlacritty(
     data =
       format === "toml"
         ? (await import("smol-toml")).parse(text)
-        : (await import("yaml")).parse(text, { logLevel: "silent" });
+        : (await import("yaml")).parse(text, {
+            logLevel: "silent",
+            // A long excerpt per error, seconds of them on one long line.
+            prettyErrors: false,
+          });
   } catch {
     throw new SchemeImportError("unreadable");
   }

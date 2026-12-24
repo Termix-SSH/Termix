@@ -239,3 +239,12 @@ it("refuses a broken file at once instead of hanging", async () => {
 
   expect(performance.now() - started).toBeLessThan(3000);
 });
+
+it("does not spend seconds on a long line full of YAML errors", async () => {
+  const text = `colors:\n  primary: {b${"<!DOCTYPE a [<!ENTITY b 'cc'>]>".repeat(8000)}`;
+  const started = performance.now();
+
+  await expect(parseColorSchemes("a.yaml", text)).rejects.toThrow();
+
+  expect(performance.now() - started).toBeLessThan(1000);
+});
