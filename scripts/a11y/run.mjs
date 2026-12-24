@@ -181,7 +181,7 @@ async function startPart(browser) {
     await again.locator("input:not([type=password])").first().fill(USER);
     await again.locator("input[type=password]").fill("wrong");
     await again.keyboard.press("Enter");
-    await again.getByRole("alert").first().waitFor();
+    await again.locator("[data-sonner-toast]").first().waitFor();
     await check(again, "sign-in-error");
   } catch (error) {
     results.push({

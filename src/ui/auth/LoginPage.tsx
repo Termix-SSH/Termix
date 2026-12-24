@@ -33,6 +33,7 @@ import {
   type FinishHandlers,
   type SignedIn,
 } from "./finish-login";
+import { KeepFocus } from "./KeepFocus";
 import { loginErrorText } from "./login-errors";
 import { LoginFrame } from "./LoginFrame";
 import { MethodList, type MethodActions } from "./MethodList";
@@ -562,7 +563,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   return (
     <LoginFrame title={title} description={description}>
       <LoginToasts sessionEnded={sessionEnded} notice={notice} error={error} />
-      {body}
+      <KeepFocus busy={busy}>{body}</KeepFocus>
       {switchLine}
     </LoginFrame>
   );
