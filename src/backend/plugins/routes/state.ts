@@ -92,6 +92,8 @@ export function registerStateRoutes(router: Router): void {
           return;
         }
 
+        const isDryRun =
+          req.query.dryRun === "1" || req.query.dryRun === "true";
         const { planStateChange, setPluginState } =
           await import("../manage.js");
 
@@ -111,7 +113,7 @@ export function registerStateRoutes(router: Router): void {
             });
             return;
           }
-          if (req.query.dryRun === "1" || req.query.dryRun === "true") {
+          if (isDryRun) {
             res.json({
               id: pluginId,
               enabled,
@@ -134,8 +136,6 @@ export function registerStateRoutes(router: Router): void {
           return;
         }
 
-        const isDryRun =
-          req.query.dryRun === "1" || req.query.dryRun === "true";
         // What it brings along counts too: dependencies start with it, and
         // the plugins that need it stop with it.
         const change = await planStateChange(pluginId, enabled);
@@ -378,19 +378,7 @@ export function registerStateRoutes(router: Router): void {
           return;
         }
 
-        let declared: string[] = [];
-        try {
-          const manifest = JSON.parse(record.manifestJson) as {
-            capabilities?: unknown;
-          };
-          declared = Array.isArray(manifest?.capabilities)
-            ? (manifest.capabilities as string[])
-            : [];
-        } catch {
-          declared = [];
-        }
-
-        if (!declared.includes(capability)) {
+        if (!declaredCapabilities(record.manifestJson).includes(capability)) {
           res.status(400).json({
             error: "This capability is not declared in the plugin's manifest",
           });

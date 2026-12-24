@@ -596,67 +596,63 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
           `Plugin ${pluginId} login method "${method.id}" needs options and verify`,
         );
       }
-      {
-        const dispose = registerLoginMethod({
-          ...method,
-          pluginId,
-          fields: checkLoginFields(method.fields),
-          options: method.options
-            ? async (...args) => {
-                await granted();
-                return method.options!(...args);
-              }
-            : undefined,
-          start: method.start
-            ? async (...args) => {
-                await granted();
-                return method.start!(...args);
-              }
-            : undefined,
-          callback: method.callback
-            ? async (...args) => {
-                await granted();
-                return withMethod(
-                  toCoreIdentity(pluginId, await method.callback!(...args)),
-                  method.id,
-                );
-              }
-            : undefined,
-          verify: method.verify
-            ? async (...args) => {
-                await granted();
-                return withMethod(
-                  toCoreIdentity(pluginId, await method.verify!(...args)),
-                  method.id,
-                );
-              }
-            : undefined,
-          logoutRedirect: method.logoutRedirect
-            ? async (session) => {
-                await granted();
-                return safeRedirect(await method.logoutRedirect!(session));
-              }
-            : undefined,
-        });
-        bag.add(dispose, `login method "${method.id}"`);
-      }
+      const dispose = registerLoginMethod({
+        ...method,
+        pluginId,
+        fields: checkLoginFields(method.fields),
+        options: method.options
+          ? async (...args) => {
+              await granted();
+              return method.options!(...args);
+            }
+          : undefined,
+        start: method.start
+          ? async (...args) => {
+              await granted();
+              return method.start!(...args);
+            }
+          : undefined,
+        callback: method.callback
+          ? async (...args) => {
+              await granted();
+              return withMethod(
+                toCoreIdentity(pluginId, await method.callback!(...args)),
+                method.id,
+              );
+            }
+          : undefined,
+        verify: method.verify
+          ? async (...args) => {
+              await granted();
+              return withMethod(
+                toCoreIdentity(pluginId, await method.verify!(...args)),
+                method.id,
+              );
+            }
+          : undefined,
+        logoutRedirect: method.logoutRedirect
+          ? async (session) => {
+              await granted();
+              return safeRedirect(await method.logoutRedirect!(session));
+            }
+          : undefined,
+      });
+      bag.add(dispose, `login method "${method.id}"`);
       record("auth_register_login", method.id);
     },
 
     registerSecondFactor: (factor) => {
       requireDeclared(contributes.secondFactors, factor.id, "secondFactors");
-      {
-        const dispose = registerSecondFactor({
-          ...factor,
-          pluginId,
-          prompt: checkSecondFactorPrompt(factor.prompt),
-          verify: async (userId, body) => {
-            await granted();
-            return factor.verify(userId, body);
-          },
-        });
-        bag.add(dispose, `second factor "${factor.id}"`);
-      }
+      const dispose = registerSecondFactor({
+        ...factor,
+        pluginId,
+        prompt: checkSecondFactorPrompt(factor.prompt),
+        verify: async (userId, body) => {
+          await granted();
+          return factor.verify(userId, body);
+        },
+      });
+      bag.add(dispose, `second factor "${factor.id}"`);
       record("auth_register_factor", factor.id);
     },
 
