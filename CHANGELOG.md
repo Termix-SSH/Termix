@@ -465,6 +465,7 @@
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
+- Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
 - Hosts that hang no longer hold up the stats of every other host

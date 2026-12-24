@@ -4,9 +4,10 @@ import {
   connectSSH,
   getSSHStatus,
   keepSSHAlive,
-  listSSHFiles,
+  type listSSHFiles,
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
+import { listAfterConnect } from "./first-listing";
 import { canOpenFiles, filesSessionId } from "./host-settings";
 import { needsUsername } from "./lib/ask-username";
 import { getErrorMessage } from "@/lib/error-message";
@@ -293,7 +294,7 @@ export function useFilesSession(
 
       try {
         const authRequestId = ++directoryRequestRef.current;
-        const response = await listSSHFiles(sessionId, currentPath);
+        const response = await listAfterConnect(sessionId, currentPath);
         publishConnectedListing(
           sessionId,
           currentPath,
