@@ -46,9 +46,6 @@ async function englishFeatureStrings(id: string): Promise<ResourceKey | null> {
       true,
       false,
     );
-    // i18next merges these, so strings a screen already added stay.
-    for (const later of laterStringsOf(id))
-      i18n.addResourceBundle("en", id, later, true, false);
     return strings;
   } catch {
     return null;
@@ -163,7 +160,14 @@ const localeBackend: BackendModule = {
         return;
       }
       pluginLocaleResolver(namespace, normalizedLanguage, file)
-        .then((resources) => callback(null, resources ?? {}))
+        .then((resources) => {
+          callback(null, resources ?? {});
+          // i18next lays these over the namespace a whole group at a time,
+          // so what came with a later screen goes back in.
+          if (normalizedLanguage === "en")
+            for (const later of laterStringsOf(namespace))
+              i18n.addResourceBundle("en", namespace, later, true, false);
+        })
         .catch(() => callback(null, {}));
       return;
     }

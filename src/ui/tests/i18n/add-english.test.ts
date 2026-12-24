@@ -15,22 +15,32 @@ describe("addEnglish", () => {
     expect(i18n.exists("common.save")).toBe(true);
   });
 
-  it.each(["before", "after"])(
-    "a feature's later strings reach its own namespace %s its first ones",
-    async (when) => {
-      const { default: i18n, featureStrings } = await import("@/i18n/i18n");
-      const { addEnglish } = await import("@/i18n/add-english");
-      const id = "ssh-terminal";
-      const late = () => addEnglish(id, { s58: { late: "Late" } });
-      if (when === "before") late();
-      i18n.addResourceBundle("en", id, await featureStrings(id, "en"));
-      if (when === "after") late();
-      const t = i18n.getFixedT("en", id);
-      expect(t("s58.late")).toBe("Late");
-      expect(i18n.exists(`features.${id}.s58.late`)).toBe(true);
-      expect(
-        Object.keys(i18n.getResourceBundle("en", id)).length,
-      ).toBeGreaterThan(5);
-    },
-  );
+  it("keeps a feature's later strings however they race its first ones", async () => {
+    const {
+      default: i18n,
+      featureStrings,
+      setPluginLocaleResolver,
+    } = await import("@/i18n/i18n");
+    const { addEnglish } = await import("@/i18n/add-english");
+    const id = "ssh-terminal";
+    setPluginLocaleResolver((namespace, _language, file) =>
+      featureStrings(namespace, file),
+    );
+    // Both in a group the first strings have too.
+    addEnglish(id, { terminal: { s58Before: "Before" } });
+    await i18n.loadNamespaces([id]);
+    const t = i18n.getFixedT("en", id);
+    const check = () => {
+      expect(t("terminal.localShell")).toBe("Local terminal shell");
+      expect(t("terminal.s58Before")).toBe("Before");
+    };
+    check();
+    addEnglish(id, { s58: { after: "After" } });
+    check();
+    expect(t("s58.after")).toBe("After");
+    expect(i18n.exists(`features.${id}.terminal.s58Before`)).toBe(true);
+    // Loaded again, as when the list of plugins changes.
+    await i18n.reloadResources(["en"], [id]);
+    check();
+  });
 });
