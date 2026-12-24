@@ -624,6 +624,7 @@
 - Linking the desktop app to a server by its name no longer shows an empty sign in panel, also behind a proxy that sets its own frame rules
 - Hosts saved with the username $ask log in as the name you type, in terminals and in Files
 - Uploading a file from this computer works in Files when the desktop app is linked to a server
+- Plugin migrations and queries are checked more closely against the plugin's own tables
 
 ### Removed
 
