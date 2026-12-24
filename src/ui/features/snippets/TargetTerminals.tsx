@@ -1,6 +1,5 @@
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import { Checkbox } from "@/components/checkbox";
 import { ListRow } from "@/components/list";
 
 export interface OpenTerminal {
@@ -63,7 +62,7 @@ export function TargetTerminals({
               key={terminal.id}
               selected={checked}
               onSelect={() => toggle(terminal.id)}
-              icon={<Checkbox checked={checked} tabIndex={-1} aria-hidden />}
+              checked={checked}
               title={terminal.label || terminal.hostName || terminal.id}
               detail={terminal.kind === "local" ? undefined : terminal.ip}
             />

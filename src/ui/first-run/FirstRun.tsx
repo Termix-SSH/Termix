@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { CheckCircleIcon } from "@/components/icons";
@@ -14,6 +14,7 @@ import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/auth/session";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";
+import { useInertOutside } from "@/lib/use-inert-outside";
 import { lazyPart } from "@/lib/lazy-part";
 
 const LinkServer = lazy(() => import("./LinkServer"));
@@ -64,7 +65,10 @@ export function FirstRun() {
         isEmbeddedAuthFrame() ||
         new URLSearchParams(window.location.search).has("view"),
     });
-  if (closed || (screen === "host" && !show)) return null;
+  const hidden = closed || (screen === "host" && !show);
+  const box = useRef<HTMLDivElement>(null);
+  useInertOutside(box, !hidden);
+  if (hidden) return null;
 
   const finish = (skipped: boolean) => {
     prefs?.markOnboardingSeen(
@@ -101,6 +105,7 @@ export function FirstRun() {
 
   return (
     <Pane
+      ref={box}
       role="dialog"
       aria-modal="true"
       aria-label={t("firstRun.label")}

@@ -211,6 +211,7 @@ export function ColorField({
       <Input
         id={id}
         value={draft}
+        aria-label={id ? undefined : label}
         aria-invalid={invalid || undefined}
         className="font-mono"
         spellCheck={false}

@@ -238,6 +238,7 @@ export function FrameSidebar({
           placeholder={t("frame.findAnything")}
           label={t("frame.findAnything")}
           onKeyDown={keys.onKeyDown}
+          inputProps={query ? keys.inputProps : undefined}
         />
         {policy.manualCreate && (
           <AddButton

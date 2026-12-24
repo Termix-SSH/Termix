@@ -136,7 +136,7 @@ describe("Find anything", () => {
   it("finds hosts, pages and settings, and Enter runs the first", async () => {
     m.hosts = [host("1", "nas"), host("2", "web")];
     render(<FindOverlay />);
-    const input = screen.getByRole("textbox");
+    const input = screen.getByRole("combobox");
     fireEvent.change(input, { target: { value: "nas" } });
     expect(screen.queryByText("web")).toBeNull();
     fireEvent.keyDown(input, { key: "Enter" });
@@ -148,7 +148,7 @@ describe("Find anything", () => {
 
   it("lists the Hosts page once", () => {
     render(<FindOverlay />);
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByRole("combobox"), {
       target: { value: "frame.allHosts" },
     });
     expect(screen.getAllByText("frame.allHosts")).toHaveLength(1);
@@ -156,7 +156,7 @@ describe("Find anything", () => {
 
   it("greys out a snippet until a terminal is in front", async () => {
     render(<FindOverlay />);
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByRole("combobox"), {
       target: { value: "deploy" },
     });
     expect(await screen.findByText("frame.find.needsTerminal")).toBeTruthy();
@@ -165,7 +165,7 @@ describe("Find anything", () => {
   it("names the terminal a snippet goes into", async () => {
     m.target = { id: "t1", label: "web" };
     render(<FindOverlay />);
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByRole("combobox"), {
       target: { value: "deploy" },
     });
     expect(await screen.findByText("frame.find.into web")).toBeTruthy();
@@ -176,8 +176,8 @@ describe("Find anything", () => {
     document.body.appendChild(outside);
     outside.focus();
     const { unmount } = render(<FindOverlay />);
-    expect(document.activeElement).toBe(screen.getByRole("textbox"));
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+    expect(document.activeElement).toBe(screen.getByRole("combobox"));
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
     expect(m.closePalette).toHaveBeenCalled();
     unmount();
     expect(document.activeElement).toBe(outside);

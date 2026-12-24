@@ -81,13 +81,8 @@ export function HostPickerView({
         selected={checked}
         onSelect={() => toggle(host.id)}
         className={nested ? "ps-6" : undefined}
-        icon={
-          single ? (
-            <ServerIcon />
-          ) : (
-            <Checkbox checked={checked} tabIndex={-1} aria-hidden />
-          )
-        }
+        checked={single ? undefined : checked}
+        icon={single ? <ServerIcon /> : undefined}
         title={host.name || host.ip}
         detail={host.name ? <span className="font-mono">{host.ip}</span> : null}
       />
@@ -154,20 +149,18 @@ export function HostPickerView({
             <ListGroup
               key={`f:${group.folder}`}
               title={group.folder}
-              icon={
-                <span className="flex items-center gap-2">
-                  {!single && (
-                    <Checkbox
-                      checked={state}
-                      aria-label={t("features.snippets.picker.folder", {
-                        name: group.folder,
-                      })}
-                      onCheckedChange={() => setMany(ids, state !== true)}
-                    />
-                  )}
-                  <FileDirectoryIcon />
-                </span>
+              leading={
+                !single && (
+                  <Checkbox
+                    checked={state}
+                    aria-label={t("features.snippets.picker.folder", {
+                      name: group.folder,
+                    })}
+                    onCheckedChange={() => setMany(ids, state !== true)}
+                  />
+                )
               }
+              icon={<FileDirectoryIcon />}
               count={ids.length}
               open={open}
               onToggle={() =>

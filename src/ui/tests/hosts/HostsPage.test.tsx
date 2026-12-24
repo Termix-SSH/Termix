@@ -397,7 +397,8 @@ describe("HostsPage", () => {
     m.mobile = true;
     m.list = [host(4)];
     render(<HostsPage />);
-    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+    // The checkbox, the name and the row menu.
+    expect(screen.getAllByRole("columnheader")).toHaveLength(3);
     fireEvent.click(screen.getByRole("row", { name: /host004/ }));
     expect(m.open).toHaveBeenCalledWith(m.list[0], "host-overview");
     expect(screen.getByText("root@10.0.0.4")).toBeTruthy();

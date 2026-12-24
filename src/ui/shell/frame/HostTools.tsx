@@ -4,7 +4,7 @@ import { useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
-import { ToolTab } from "@/components/frame-kit";
+import { moveBetweenTabs, ToolTab } from "@/components/frame-kit";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Pane, ToolRow } from "@/components/pane";
 import {
@@ -343,6 +343,7 @@ export function HostTools({ side }: { side: boolean }) {
         {marked}
         <div
           role="tablist"
+          onKeyDown={moveBetweenTabs}
           aria-label={t("frame.tools")}
           aria-orientation="vertical"
           className="flex flex-col gap-1"
@@ -359,6 +360,7 @@ export function HostTools({ side }: { side: boolean }) {
       {marked}
       <div
         role="tablist"
+        onKeyDown={moveBetweenTabs}
         aria-label={t("frame.tools")}
         className="flex shrink-0 items-center gap-1"
       >

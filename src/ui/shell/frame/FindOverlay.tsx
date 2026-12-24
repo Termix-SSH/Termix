@@ -63,6 +63,7 @@ function FindOverlayBox({ onClose }: { onClose: () => void }) {
             }
             keys.onKeyDown(event);
           }}
+          {...keys.inputProps}
           placeholder={t("frame.findAnything")}
           aria-label={t("frame.findAnything")}
           className="min-w-0 flex-1 bg-transparent text-medium outline-none placeholder:text-fg-dim"

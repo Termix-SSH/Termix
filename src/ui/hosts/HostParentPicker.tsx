@@ -82,7 +82,7 @@ export function HostParentPicker({
                 {emptyLabel ?? t("hosts.parentHostPickerPlaceholder")}
               </span>
             )}
-            {value && <span className="size-3 shrink-0" />}
+            {value && <span className="size-6 shrink-0" />}
             <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
           </button>
         </PopoverTrigger>
@@ -93,7 +93,7 @@ export function HostParentPicker({
             aria-label={t("common.clear")}
             title={t("common.clear")}
             onClick={() => onChange("")}
-            className="absolute inset-e-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
+            className="absolute inset-e-6 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-control text-fg-dim hover:text-fg"
           >
             <XIcon className="size-3" />
           </button>

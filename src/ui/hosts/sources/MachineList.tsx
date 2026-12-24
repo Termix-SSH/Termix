@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@/components/checkbox";
 import { DeviceDesktopIcon, ServerIcon } from "@/components/icons";
 import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
@@ -77,18 +76,12 @@ export function MachineList({
         >
           {open.length > 1 && (
             <ListRow
-              icon={
-                <Checkbox
-                  checked={
-                    count === 0
-                      ? false
-                      : count === open.length
-                        ? true
-                        : "indeterminate"
-                  }
-                  tabIndex={-1}
-                  aria-hidden
-                />
+              checked={
+                count === 0
+                  ? false
+                  : count === open.length
+                    ? true
+                    : "indeterminate"
               }
               title={t("hostSources.pickAll")}
               detail={t("hostSources.pickedCount", {
@@ -112,14 +105,7 @@ export function MachineList({
               <ListRow
                 key={machine.id}
                 dimmed={!can}
-                leading={
-                  <Checkbox
-                    checked={can ? checked : machine.status === "linked"}
-                    disabled={!can}
-                    tabIndex={-1}
-                    aria-hidden
-                  />
-                }
+                checked={can ? checked : machine.status === "linked"}
                 icon={<Icon className="size-icon" />}
                 title={machine.name}
                 detail={[machine.address, machine.parent, machine.state]
@@ -130,8 +116,6 @@ export function MachineList({
                     {note(machine)}
                   </span>
                 }
-                role={can ? "button" : undefined}
-                aria-pressed={can ? checked : undefined}
                 onSelect={can ? () => set([machine.id], !checked) : undefined}
               />
             );

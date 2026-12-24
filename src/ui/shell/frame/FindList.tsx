@@ -10,6 +10,7 @@ import {
 import { NavRow } from "@/components/frame-kit";
 import { cn } from "@/lib/utils";
 import { type FindItem, type FindSection } from "./find";
+import { LIST_ID, optionId } from "./use-find-keys";
 
 /** The results of "Find anything", one heading per section. */
 export function FindList({
@@ -29,6 +30,7 @@ export function FindList({
   let at = -1;
   return (
     <div
+      id={LIST_ID}
       role="listbox"
       aria-label={t("frame.find.title")}
       className={cn("flex flex-col", className)}
@@ -43,51 +45,59 @@ export function FindList({
             const index = at;
             const Icon = item.icon;
             return (
-              <NavRow
-                key={item.id}
-                role="option"
-                aria-selected={index === activeIndex}
-                aria-disabled={item.disabled || undefined}
-                selected={index === activeIndex}
-                data-find-item={item.id}
-                onMouseEnter={() => onHover?.(index)}
-                onClick={() => onRun(item)}
-                icon={Icon && <Icon />}
-                label={item.label}
-                end={
-                  <>
-                    {item.detail && (
+              <div key={item.id} className="relative flex items-center">
+                <NavRow
+                  id={optionId(item)}
+                  role="option"
+                  aria-labelledby={undefined}
+                  tabIndex={-1}
+                  aria-selected={index === activeIndex}
+                  aria-disabled={item.disabled || undefined}
+                  selected={index === activeIndex}
+                  data-find-item={item.id}
+                  onMouseEnter={() => onHover?.(index)}
+                  onClick={() => onRun(item)}
+                  icon={Icon && <Icon />}
+                  label={item.label}
+                  className={item.actions?.length ? "pe-action-row" : undefined}
+                  end={
+                    item.detail && (
                       <span className="truncate text-small text-fg-dim">
                         {item.detail}
                       </span>
-                    )}
-                    {!!item.actions?.length && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <IconButton
-                            label={t("frame.moreTools")}
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <KebabHorizontalIcon />
-                          </IconButton>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
+                    )
+                  }
+                />
+                {/* An option may not hold a button. The host's own menu has
+                  these for the keyboard. */}
+                {!!item.actions?.length && (
+                  <span aria-hidden className="absolute inset-e-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <IconButton
+                          label={t("frame.moreTools")}
+                          tabIndex={-1}
                           onClick={(event) => event.stopPropagation()}
                         >
-                          {item.actions.map((action) => (
-                            <DropdownMenuItem
-                              key={action.id}
-                              onSelect={() => onRun(action)}
-                            >
-                              {action.label}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                  </>
-                }
-              />
+                          <KebabHorizontalIcon />
+                        </IconButton>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        {item.actions.map((action) => (
+                          <DropdownMenuItem
+                            key={action.id}
+                            onSelect={() => onRun(action)}
+                          >
+                            {action.label}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </span>
+                )}
+              </div>
             );
           })}
         </div>

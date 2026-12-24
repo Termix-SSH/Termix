@@ -22,3 +22,13 @@ export function movePin(pinned: string[], id: string, target: string) {
   next.splice(next.indexOf(target), 0, id);
   return next;
 }
+
+/** One place up or down, for the menu. */
+export function stepPin(pinned: string[], id: string, by: 1 | -1) {
+  const at = pinned.indexOf(id);
+  const to = at + by;
+  if (at < 0 || to < 0 || to >= pinned.length) return pinned;
+  const next = [...pinned];
+  [next[at], next[to]] = [next[to], next[at]];
+  return next;
+}

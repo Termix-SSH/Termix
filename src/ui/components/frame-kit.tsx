@@ -1,4 +1,6 @@
 import * as React from "react";
+import { inlineSign } from "@/i18n/direction";
+import { useInertOutside } from "@/lib/use-inert-outside";
 import { cn } from "@/lib/utils";
 import { XIcon } from "@/components/icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
@@ -107,7 +109,7 @@ export function RowEndButton({
       aria-label={label}
       data-slot="row-end-button"
       className={cn(
-        "size-icon shrink-0 items-center justify-center rounded-control text-fg-dim hover:bg-hover hover:text-fg [&_svg]:size-full",
+        "-my-1 size-6 shrink-0 items-center justify-center rounded-control text-fg-dim hover:bg-hover hover:text-fg [&_svg]:size-icon",
         always
           ? "inline-flex"
           : "hidden group-hover:inline-flex group-focus-within:inline-flex pointer-coarse:inline-flex",
@@ -141,6 +143,31 @@ function SteadyLabel({ children }: { children: React.ReactNode }) {
       </span>
     </span>
   );
+}
+
+/** Arrow keys, Home and End move between the tabs of a tab list. */
+export function moveBetweenTabs(event: React.KeyboardEvent<HTMLElement>) {
+  const list = event.currentTarget;
+  const from = (event.target as HTMLElement).closest<HTMLElement>("[role=tab]");
+  if (!from || from !== event.target || event.defaultPrevented) return;
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  const tabs = [...list.querySelectorAll<HTMLElement>("[role=tab]")];
+  const at = tabs.indexOf(from);
+  const ahead = list.getAttribute("aria-orientation") === "vertical";
+  const step = inlineSign();
+  const to =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? tabs.length - 1
+        : event.key === (ahead ? "ArrowDown" : "ArrowRight")
+          ? at + (ahead ? 1 : step)
+          : event.key === (ahead ? "ArrowUp" : "ArrowLeft")
+            ? at - (ahead ? 1 : step)
+            : null;
+  if (to === null) return;
+  event.preventDefault();
+  tabs[(to + tabs.length) % tabs.length].focus();
 }
 
 type ToolTabProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -299,6 +326,8 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
       bottom = false,
       className,
       children,
+      onKeyDown,
+      "aria-label": ariaLabel,
       ...props
     },
     ref,
@@ -306,11 +335,8 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
     return (
       <div
         ref={ref}
-        role="tab"
-        tabIndex={active ? 0 : -1}
-        aria-selected={active}
         className={cn(
-          "group/tab relative flex min-w-0 max-w-tab shrink-0 cursor-default select-none items-center gap-2 self-stretch px-3 text-normal outline-none focus-visible:bg-hover md:max-w-none [&>svg]:size-icon [&>svg]:shrink-0",
+          "group/tab relative flex min-w-0 max-w-tab shrink-0 cursor-default select-none items-center gap-2 self-stretch px-3 text-normal outline-none has-focus-visible:bg-hover md:max-w-none",
           bottom ? "mb-1 rounded-b-control" : "mt-1 rounded-t-control",
           active
             ? cn(
@@ -325,20 +351,45 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
         data-slot="bar-tab"
         data-active={active || undefined}
       >
-        {icon}
-        {label !== undefined && (
-          <span className="min-w-0 truncate" style={labelStyle} title={title}>
-            {label}
-          </span>
-        )}
+        {/* A tab may not hold buttons or fields, so they sit beside it. A
+            click bubbles to the box around both. */}
+        <div
+          role="tab"
+          tabIndex={active ? 0 : -1}
+          aria-selected={active}
+          aria-label={ariaLabel}
+          aria-keyshortcuts={onClose ? "Delete" : undefined}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented) return;
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              event.currentTarget.click();
+            } else if (event.key === "Delete" && onClose) {
+              event.preventDefault();
+              onClose();
+            }
+          }}
+          className="flex min-w-0 items-center gap-2 self-stretch outline-none [&>svg]:size-icon [&>svg]:shrink-0"
+        >
+          {icon}
+          {label !== undefined && (
+            <span className="min-w-0 truncate" style={labelStyle} title={title}>
+              {label}
+            </span>
+          )}
+        </div>
         {children}
         {(tools || onClose) && (
-          <span className="flex shrink-0 items-center gap-1">
+          // For the mouse: the tab's menu has the same things, and Delete
+          // closes it.
+          <span aria-hidden className="flex shrink-0 items-center">
             {tools}
             {onClose && (
               <RowEndButton
                 always
                 label={closeLabel ?? ""}
+                tabIndex={-1}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={onClose}
               >
@@ -386,8 +437,11 @@ export function OverlayBox({
   label: string;
   onClose: () => void;
 }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  useInertOutside(box);
   return (
     <div
+      ref={box}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -395,6 +449,7 @@ export function OverlayBox({
     >
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={label}
         data-area="float"
         className={cn(

@@ -209,6 +209,25 @@ html.fs-xl {
   }
 }
 
+/*
+ * Keyboard focus always shows as a line in the focus color, inside the box so
+ * nothing cuts it off. Outside the layers, so an outline-none can't hide it.
+ * Text fields color their own line, and menu items use the menu mark below.
+ */
+:focus-visible:not(
+  [tabindex="-1"],
+  textarea,
+  [contenteditable="true"],
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])
+) {
+  outline: calc(var(--tmx-line-width) * 2) solid var(--tmx-focus);
+  outline-offset: calc(var(--tmx-line-width) * -2);
+}
+.menu-item[data-highlighted]:focus-visible {
+  outline: var(--tmx-line-width) solid var(--tmx-focus);
+  outline-offset: calc(var(--tmx-line-width) * -1);
+}
+
 /* A settings search result, marked briefly after the page opens. */
 .settings-search-hit {
   outline: var(--tmx-line-width) solid var(--tmx-accent);

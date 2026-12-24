@@ -10,7 +10,7 @@ import { useTranslation } from "@/app-api";
 import { useShellController } from "@/shell/controller/shell-context";
 import { setPinnedPages, togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
-import { movePin } from "@/shell/frame/pinned-pages-math";
+import { movePin, stepPin } from "@/shell/frame/pinned-pages-math";
 
 const DRAG_TYPE = "application/x-termix-page";
 
@@ -22,7 +22,7 @@ export function PinnedPages({ onNavigate }: { onNavigate?: () => void }) {
   const { pinned, locked } = usePagePins();
   return (
     <>
-      {pinned.map((id) => {
+      {pinned.map((id, index) => {
         const page = pages.find((p) => p.id === id);
         if (!page) return null;
         const Icon = page.icon ?? page.pluginIcon ?? AppsIcon;
@@ -52,6 +52,18 @@ export function PinnedPages({ onNavigate }: { onNavigate?: () => void }) {
             </ContextMenuTrigger>
             {!locked && (
               <ContextMenuContent>
+                <ContextMenuItem
+                  disabled={index === 0}
+                  onSelect={() => setPinnedPages(stepPin(pinned, id, -1))}
+                >
+                  {t("common.moveUp")}
+                </ContextMenuItem>
+                <ContextMenuItem
+                  disabled={index === pinned.length - 1}
+                  onSelect={() => setPinnedPages(stepPin(pinned, id, 1))}
+                >
+                  {t("common.moveDown")}
+                </ContextMenuItem>
                 <ContextMenuItem onSelect={() => togglePinnedPage(id, pinned)}>
                   {t("frame.unpin")}
                 </ContextMenuItem>

@@ -335,6 +335,53 @@ export function Table<T>({
     target.addEventListener("pointercancel", up);
   };
 
+  // The same without dragging: the column head's right click menu.
+  const widthActions = (column: TableColumn<T>): RowAction[] => {
+    const change = (by: number) => {
+      const head = [...(scrollRef.current?.querySelectorAll("th") ?? [])].at(
+        columns.indexOf(column) + (selectable ? 1 : 0),
+      );
+      const now =
+        widths[column.id] ??
+        (head?.getBoundingClientRect().width || column.width || DEFAULT_WIDTH);
+      setWidths((current) => ({
+        ...current,
+        [column.id]: Math.max(
+          column.minWidth ?? MIN_WIDTH,
+          Math.round(now * by),
+        ),
+      }));
+    };
+    return [
+      {
+        id: "wider",
+        label: t("common.columnWider"),
+        onSelect: () => change(1.25),
+      },
+      {
+        id: "narrower",
+        label: t("common.columnNarrower"),
+        onSelect: () => change(0.8),
+      },
+      {
+        id: "reset",
+        label: t("common.columnReset"),
+        disabled: widths[column.id] === undefined,
+        onSelect: () =>
+          setWidths(({ [column.id]: _gone, ...others }) => others),
+      },
+    ];
+  };
+
+  /** What a row is called: the text of its first column. */
+  const nameOf = (row: T) => {
+    const column = columns[0];
+    const content = column?.cell(row);
+    return typeof content === "string" || typeof content === "number"
+      ? String(content)
+      : column?.title?.(row);
+  };
+
   const widthOf = (column: TableColumn<T>, index: number) =>
     index === columns.length - 1 && widths[column.id] === undefined
       ? undefined
@@ -409,58 +456,76 @@ export function Table<T>({
             {columns.map((column, index) => {
               const active = sort?.column === column.id ? sort.direction : null;
               return (
-                <th
+                <RowContextMenu
                   key={column.id}
-                  scope="col"
-                  aria-sort={
-                    active === "asc"
-                      ? "ascending"
-                      : active === "desc"
-                        ? "descending"
-                        : undefined
+                  actions={
+                    index < columns.length - 1
+                      ? widthActions(column)
+                      : undefined
                   }
-                  className={cn(
-                    "relative line-b px-3 font-normal text-fg-dim",
-                    column.align === "end" ? "text-end" : "text-start",
-                  )}
                 >
-                  {column.sortValue ? (
-                    <button
-                      type="button"
-                      onClick={() => setSort(column)}
-                      className={cn(
-                        "inline-flex max-w-full items-center gap-1 rounded-control outline-none hover:text-fg focus-visible:text-fg [&_svg]:size-icon",
-                        active && "text-fg",
-                        column.align === "end" && "flex-row-reverse",
-                      )}
-                    >
-                      <span className="truncate">{column.header}</span>
-                      {active === "asc" && <TriangleUpIcon />}
-                      {active === "desc" && <TriangleDownIcon />}
-                    </button>
-                  ) : column.header === "" ? (
-                    <span className="sr-only">{t("common.actions")}</span>
-                  ) : (
-                    <span className="block truncate">{column.header}</span>
-                  )}
-                  {index < columns.length - 1 && (
-                    <span
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label={t("common.resizeColumn", {
-                        defaultValue: "Resize column",
-                      })}
-                      data-motion=""
-                      onPointerDown={(event) => startResize(event, column)}
-                      className="absolute inset-y-0 -inset-e-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
-                    >
-                      <span aria-hidden className="h-full line-s" />
-                    </span>
-                  )}
-                </th>
+                  <th
+                    scope="col"
+                    // The width menu needs the focus; a sort button has it.
+                    tabIndex={
+                      !column.sortValue && index < columns.length - 1
+                        ? 0
+                        : undefined
+                    }
+                    aria-sort={
+                      active === "asc"
+                        ? "ascending"
+                        : active === "desc"
+                          ? "descending"
+                          : undefined
+                    }
+                    className={cn(
+                      "relative line-b px-3 font-normal text-fg-dim",
+                      column.align === "end" ? "text-end" : "text-start",
+                    )}
+                  >
+                    {column.sortValue ? (
+                      <button
+                        type="button"
+                        onClick={() => setSort(column)}
+                        className={cn(
+                          "inline-flex max-w-full items-center gap-1 rounded-control outline-none hover:text-fg focus-visible:text-fg [&_svg]:size-icon",
+                          active && "text-fg",
+                          column.align === "end" && "flex-row-reverse",
+                        )}
+                      >
+                        <span className="truncate">{column.header}</span>
+                        {active === "asc" && <TriangleUpIcon />}
+                        {active === "desc" && <TriangleDownIcon />}
+                      </button>
+                    ) : column.header === "" ? (
+                      <span className="sr-only">{t("common.actions")}</span>
+                    ) : (
+                      <span className="block truncate">{column.header}</span>
+                    )}
+                    {index < columns.length - 1 && (
+                      <span
+                        aria-hidden
+                        data-slot="column-resize"
+                        title={t("common.resizeColumn", {
+                          defaultValue: "Resize column",
+                        })}
+                        data-motion=""
+                        onPointerDown={(event) => startResize(event, column)}
+                        className="absolute inset-y-0 -inset-e-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
+                      >
+                        <span aria-hidden className="h-full line-s" />
+                      </span>
+                    )}
+                  </th>
+                </RowContextMenu>
               );
             })}
-            {(rowActions || onRowMenu) && <th className="line-b" aria-hidden />}
+            {(rowActions || onRowMenu) && (
+              <th scope="col" className="line-b">
+                <span className="sr-only">{t("common.actions")}</span>
+              </th>
+            )}
           </tr>
         </thead>
         {padTop > 0 && (
@@ -475,6 +540,7 @@ export function Table<T>({
           const key = keys[index];
           const isSelected = selectable && selected!.has(key);
           const actions = rowActions?.(row);
+          const name = selectable ? nameOf(row) : undefined;
           const beginsGroup =
             groupBy &&
             (index === 0 || groupBy(row) !== groupBy(sorted[index - 1]));
@@ -571,9 +637,13 @@ export function Table<T>({
                     <td className={cn(line, "px-3 align-middle")}>
                       <div className={cn("flex items-center", rowHeight)}>
                         <Checkbox
-                          aria-label={t("common.selectRow", {
-                            defaultValue: "Select row",
-                          })}
+                          aria-label={
+                            name
+                              ? t("common.selectRowNamed", { name })
+                              : t("common.selectRow", {
+                                  defaultValue: "Select row",
+                                })
+                          }
                           checked={isSelected}
                           onClick={(event) => event.stopPropagation()}
                           onCheckedChange={() => toggleOne(index)}

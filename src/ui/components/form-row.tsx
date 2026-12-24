@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AlertIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Pane } from "@/components/pane";
+import { RowLabelContext } from "@/components/row-label";
 import { cn } from "@/lib/utils";
 import { FormStackContext } from "@/components/form-stack-context";
 
@@ -29,6 +30,12 @@ export function ErrorLine({
   );
 }
 
+type FieldProps = {
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+};
+
 /**
  * One setting in a form: the label in a left column, the
  * control at the right. On a phone the label sits above the control.
@@ -51,17 +58,29 @@ export function FormRow({
 }) {
   const autoId = React.useId();
   const stacked = React.useContext(FormStackContext);
+  const labelId = `${autoId}-label`;
+  const noteId = `${autoId}-note`;
+  const noted = !!(error || hint);
   // With one control and no htmlFor, the label names that control.
   const single =
     !htmlFor &&
     React.isValidElement<{ id?: string }>(children) &&
     children.type !== React.Fragment &&
     !children.props.id;
-  const control = single
-    ? React.cloneElement(children as React.ReactElement<{ id?: string }>, {
-        id: autoId,
-      })
-    : children;
+  // The hint or the error is read out with the control it is about.
+  const control =
+    React.isValidElement<FieldProps>(children) &&
+    children.type !== React.Fragment
+      ? React.cloneElement(children, {
+          ...(single && { id: autoId }),
+          ...(noted &&
+            !children.props["aria-describedby"] && {
+              "aria-describedby": noteId,
+            }),
+          ...(error &&
+            typeof children.type !== "string" && { "aria-invalid": true }),
+        })
+      : children;
   // Rows stack when the form is narrow, like in a side list, not only on
   // small screens.
   return (
@@ -73,6 +92,7 @@ export function FormRow({
         )}
       >
         <label
+          id={labelId}
           htmlFor={single ? autoId : htmlFor}
           className={cn(
             "text-normal text-fg",
@@ -88,11 +108,19 @@ export function FormRow({
             !stacked && "@md:max-w-form-width",
           )}
         >
-          {control}
-          {hint && !error && (
-            <span className="text-small text-fg-dim">{hint}</span>
+          {single ? (
+            <RowLabelContext.Provider value={labelId}>
+              {control}
+            </RowLabelContext.Provider>
+          ) : (
+            control
           )}
-          {error && <ErrorLine>{error}</ErrorLine>}
+          {hint && !error && (
+            <span id={noteId} className="text-small text-fg-dim">
+              {hint}
+            </span>
+          )}
+          {error && <ErrorLine id={noteId}>{error}</ErrorLine>}
         </div>
       </div>
     </div>

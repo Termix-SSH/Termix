@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   refresh: vi.fn(),
   close: vi.fn(),
   setGroup: vi.fn(),
+  reorder: vi.fn(),
   moveToWindow: vi.fn(),
   isMobile: false,
   list: [] as unknown[],
@@ -48,6 +49,8 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       handleFor: () => undefined,
       setGroup: m.setGroup,
       list: m.list,
+      topLevel: m.list,
+      reorder: m.reorder,
     },
     hosts: { list: m.hosts, edit: m.edit },
     split: { handleAction: m.handleAction, summaries: m.summaries },
@@ -201,6 +204,17 @@ describe("tab menu", () => {
     expect(screen.queryByText("nav.renameTab")).toBeNull();
     fireEvent.click(screen.getByText("nav.close"));
     expect(m.close).toHaveBeenCalledWith("terminal-1");
+  });
+
+  it("moves a tab along the bar without dragging", () => {
+    const other = { ...terminal, id: "other" };
+    m.list = [terminal, other];
+    menu(terminal, vi.fn());
+    const back = screen.getByText("nav.moveTabBack").closest("[role=menuitem]");
+    expect(back?.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(screen.getByText("nav.moveTabOn"));
+    expect(m.reorder).toHaveBeenCalledWith([other, terminal]);
+    m.list = [];
   });
 });
 

@@ -40,6 +40,8 @@ export function StatusDot({
   return (
     <span
       title={title}
+      role={title ? "img" : undefined}
+      aria-label={title}
       aria-hidden={title ? undefined : true}
       className={cn(
         "inline-block size-2 shrink-0 rounded-pill",

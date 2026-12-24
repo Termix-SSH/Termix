@@ -151,7 +151,8 @@ function IconField({ state }: { state: HostFormState }) {
       <div>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button aria-label={t("hostEditor.chooseIcon")}>
+            <Button>
+              <span className="sr-only">{t("hostEditor.chooseIcon")}</span>
               {picked && <HostIconEl icon={picked} />}
               {picked || t("hostEditor.iconAutomatic")}
             </Button>

@@ -137,11 +137,11 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
   if (!ready) {
     return (
       <Pane className="fixed inset-0 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
+        <main className="flex flex-col items-center gap-3">
           <Spinner decorative />
           <p className="text-normal text-fg-dim">{t("common.loading")}</p>
           <ReportLink label={t("diagnostics.slowBoot")} afterMs={20_000} />
-        </div>
+        </main>
       </Pane>
     );
   }

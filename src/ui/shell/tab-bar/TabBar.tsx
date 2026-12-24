@@ -3,7 +3,7 @@ import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
-import { BarTab, RowEndButton } from "@/components/frame-kit";
+import { BarTab, moveBetweenTabs, RowEndButton } from "@/components/frame-kit";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -331,7 +331,7 @@ export function TabBar({
     // Every tab keeps the room, so tabs never change width on hover.
     <span
       className={cn(
-        "flex items-center gap-1",
+        "flex items-center",
         tab.id !== activeTabId &&
           "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
       )}
@@ -339,6 +339,7 @@ export function TabBar({
       {isSessionTabType(tab.type) && (
         <RowEndButton
           always
+          tabIndex={-1}
           label={t("nav.refreshTab")}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onRefreshTab(tab.id)}
@@ -354,6 +355,7 @@ export function TabBar({
         renderItem={(contribution, invoke) => (
           <RowEndButton
             always
+            tabIndex={-1}
             label={t(contribution.titleKey)}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={invoke}
@@ -379,6 +381,7 @@ export function TabBar({
         <div
           ref={tabBarRef}
           role="tablist"
+          onKeyDown={moveBetweenTabs}
           aria-label={t("nav.allTabs")}
           className={cn(
             "@container relative flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto px-1 scrollbar-none",
@@ -442,7 +445,18 @@ export function TabBar({
                     else tabEls.current.delete(tab.id);
                   }}
                   icon={iconOf(tab, index)}
-                  label={dashboard || renaming ? undefined : tab.label}
+                  label={
+                    dashboard || renaming ? undefined : (
+                      <>
+                        {tab.label}
+                        {group && (
+                          <span className="sr-only">
+                            {t("nav.inGroup", { name: group })}
+                          </span>
+                        )}
+                      </>
+                    )
+                  }
                   labelStyle={titleStyle}
                   title={dashboard ? t("nav.dashboard") : tab.label}
                   aria-label={dashboard ? t("nav.dashboard") : undefined}
@@ -504,11 +518,6 @@ export function TabBar({
                   }}
                   className={dashboard ? "px-3" : "max-w-tab md:max-w-none"}
                 >
-                  {group && (
-                    <span className="sr-only">
-                      {t("nav.inGroup", { name: group })}
-                    </span>
-                  )}
                   {renaming && (
                     <input
                       ref={renameInputRef}

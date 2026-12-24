@@ -176,6 +176,7 @@ export function HexColorPicker({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t("hosts.folderAccentColor")}
+          aria-label={t("hosts.folderColor")}
           className="font-mono"
           maxLength={7}
         />
@@ -184,6 +185,7 @@ export function HexColorPicker({
         <button
           type="button"
           onClick={() => onChange("")}
+          aria-pressed={!value}
           aria-label={t("hosts.folderAccentColor")}
           title={t("hosts.folderAccentColor")}
           className={`${swatch(!value)} bg-accent`}
@@ -194,6 +196,7 @@ export function HexColorPicker({
             type="button"
             onClick={() => onChange(c)}
             aria-label={c}
+            aria-pressed={value.toLowerCase() === c.toLowerCase()}
             className={swatch(value.toLowerCase() === c.toLowerCase())}
             style={{ backgroundColor: c }}
           />

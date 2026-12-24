@@ -5,6 +5,9 @@ import {
   type FindItem,
 } from "@/shell/frame/find";
 
+export const LIST_ID = "find-results";
+export const optionId = (item: FindItem) => `find-${item.id}`;
+
 /** Arrow keys and Enter for a search box over a find list. */
 export function useFindKeys(
   sections: FindSection[],
@@ -32,5 +35,27 @@ export function useFindKeys(
       run(items[Math.min(index, items.length - 1)]);
     }
   };
-  return { index, setIndex, onKeyDown, run, items };
+  const current = items[Math.min(index, items.length - 1)];
+  const [shown, setShown] = useState<string>();
+  useEffect(() => {
+    if (current)
+      document.getElementById(optionId(current))?.scrollIntoView?.({
+        block: "nearest",
+      });
+    // The sidebar shows found hosts in its tree instead of the list.
+    setShown(
+      current && document.getElementById(optionId(current))
+        ? optionId(current)
+        : undefined,
+    );
+  }, [current]);
+  /** Ties the search box to the list, so the picked result is read out. */
+  const inputProps = {
+    role: "combobox",
+    "aria-autocomplete": "list",
+    "aria-expanded": items.length > 0,
+    "aria-controls": items.length > 0 ? LIST_ID : undefined,
+    "aria-activedescendant": shown,
+  } as const;
+  return { index, setIndex, onKeyDown, run, items, inputProps };
 }

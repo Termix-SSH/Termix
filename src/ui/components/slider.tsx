@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 
+import { RowLabelContext } from "@/components/row-label";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,6 +16,8 @@ function Slider({
   min = 0,
   max = 100,
   "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   valueText,
   marks = [],
   ...props
@@ -32,6 +35,7 @@ function Slider({
     [value, defaultValue, min, max],
   );
 
+  const rowLabel = React.useContext(RowLabelContext);
   const withValue = valueText !== undefined;
   const slider = (
     <SliderPrimitive.Root
@@ -74,6 +78,9 @@ function Slider({
           data-slot="slider-thumb"
           key={index}
           aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : rowLabel)}
+          aria-describedby={ariaDescribedBy}
+          aria-valuetext={typeof valueText === "string" ? valueText : undefined}
           className="block size-icon shrink-0 rounded-control line-box bg-accent hover:border-focus focus-visible:border-focus focus-visible:outline-hidden disabled:pointer-events-none"
         />
       ))}
