@@ -459,7 +459,7 @@ describe("HostRepository and CredentialRepository", () => {
   });
 
   it("deletes user hosts through the cleanup boundary", async () => {
-    const repo = await createRepositories(undefined);
+    const repo = await createRepositories();
 
     await repo.hosts.create({
       userId: "user-1",
@@ -493,7 +493,7 @@ describe("HostRepository and CredentialRepository", () => {
   });
 
   it("lists bulk update state and updates multiple owned hosts", async () => {
-    const repo = await createRepositories(undefined);
+    const repo = await createRepositories();
 
     const first = await repo.hosts.create({
       userId: "user-1",

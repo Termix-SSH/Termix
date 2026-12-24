@@ -645,7 +645,7 @@ export async function runOperation(
     );
   }
 
-  // Internal reads poll constantly and would flood history and the save loop.
+  // Internal reads poll constantly and would flood history.
   if (request.internal && isRead) {
     return execute(prepared, request, null, username);
   }

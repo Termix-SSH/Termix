@@ -117,7 +117,7 @@ interface AuditOptions {
   details?: () => string;
   /**
    * Audit only the first success. For handles plugins fetch before every
-   * query: an audit row per call rewrote the whole database each time.
+   * query, which would fill the audit log with one row per call.
    */
   once?: boolean;
 }

@@ -3,8 +3,7 @@
  *
  * Asking every host over SSH on each page load cannot hold up, so a request
  * answers right away from memory and refreshes stale hosts behind it. The page
- * polls and the table fills in as hosts answer. Results stay in memory, never
- * SQLite, since a save rewrites the whole database.
+ * polls and the table fills in as hosts answer. Results stay in memory only.
  *
  * Keys include the user: someone a host is shared with can have their own
  * login there and see different rows.
