@@ -182,7 +182,7 @@ export class AuditLogRepository {
       let id: number | null;
       if (this.context.dialect === "postgres") {
         // Postgres only branch: RETURNING is fine here, MySQL takes the else.
-        // eslint-disable-next-line no-restricted-syntax
+        // eslint-disable-next-line no-restricted-syntax -- Postgres only branch
         const inserted = await tx
           .insert(auditLogs)
           .values(values)

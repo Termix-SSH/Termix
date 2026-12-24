@@ -81,8 +81,7 @@ export function createOnlineHistoryCard(
   api: HistoryApi,
 ): ComponentType<CardProps> {
   return function OnlineHistoryCard({ hostId, isVisible = true }: CardProps) {
-    const { t, language } = useTranslation();
-    const locale = language?.replaceAll("_", "-");
+    const { t } = useTranslation();
     const [result, setResult] = useState<{
       hostId: number;
       history: HostHistory | null;

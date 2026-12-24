@@ -110,7 +110,7 @@ export function fakeSocket() {
 export interface RawResponse {
   status: number;
   // Route bodies vary per test; asserting on them is the point.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   body: any;
   location: string | null;
 }

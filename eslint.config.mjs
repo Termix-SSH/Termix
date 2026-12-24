@@ -8,6 +8,7 @@ import { globalIgnores } from "eslint/config";
 
 export default tseslint.config([
   globalIgnores(["**/dist", "release", "Mobile"]),
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -26,7 +27,7 @@ export default tseslint.config([
     rules: {
       "unused-imports/no-unused-imports": "error",
       "unused-imports/no-unused-vars": [
-        "warn",
+        "error",
         {
           vars: "all",
           varsIgnorePattern: "^_",
@@ -35,15 +36,15 @@ export default tseslint.config([
         },
       ],
       "@typescript-eslint/no-unused-vars": "off",
-      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-expressions": "warn",
       "no-empty": "warn",
       "no-control-regex": "off",
       "no-useless-assignment": "off",
       "preserve-caught-error": "off",
-      "react-hooks/exhaustive-deps": "warn",
+      "react-hooks/exhaustive-deps": "error",
       "react-hooks/rules-of-hooks": "error",
-      "react-refresh/only-export-components": "warn",
+      "react-refresh/only-export-components": "error",
     },
   },
   {
@@ -69,6 +70,27 @@ export default tseslint.config([
       "src/ui/plugin-host/testing-host.tsx",
     ],
     rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
+    // Fakes and partial stubs stand in for types far too big to build here.
+    files: ["**/tests/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
+  {
+    // A plugin fixture, built once and never hot reloaded.
+    files: ["packages/plugin-sdk/tests/fixtures/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
+    // Frozen at 26.12.1 for old plugins, so it is not rewritten for lint.
+    files: ["packages/plugin-kit/**/*.{ts,tsx}"],
+    linterOptions: { reportUnusedDisableDirectives: "off" },
+    rules: {
+      "react-refresh/only-export-components": "off",
+      "react-hooks/exhaustive-deps": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "unused-imports/no-unused-vars": "off",
+    },
   },
   {
     // Split a file by what it does before it gets this long.

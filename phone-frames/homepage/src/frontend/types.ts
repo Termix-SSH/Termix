@@ -148,9 +148,6 @@ export interface RssFeedConfig {
 
 // ---- New widget configs ----
 
-type MetricsChartMetric = "cpu" | "memory" | "disk" | "net_rx" | "net_tx";
-type MetricsChartRange = "15m" | "1h" | "6h" | "24h";
-
 export interface HostGridConfig {
   hostIds: number[];
   showIp: boolean;

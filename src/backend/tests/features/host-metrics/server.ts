@@ -25,7 +25,6 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   /** A route that answers with a file rather than JSON. */
   text: (path: string) => Promise<{ status: number; text: string }>;

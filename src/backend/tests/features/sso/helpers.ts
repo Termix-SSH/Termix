@@ -49,7 +49,7 @@ export interface TestServer {
     // Route bodies vary per test; asserting on them is the point.
   ) => Promise<{
     status: number;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     body: any;
     location: string | null;
     setCookie: string[];
