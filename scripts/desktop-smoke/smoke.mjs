@@ -31,7 +31,8 @@ async function check(name, action) {
     report.checks.push({ name, ok: true });
     return true;
   } catch (e) {
-    const detail = e.message.split("Call log:")[0].slice(0, 1500);
+    // The call log says which element a Playwright step was waiting on.
+    const detail = e.message.slice(0, 1500);
     report.checks.push({ name, ok: false, detail });
     if (
       page &&
