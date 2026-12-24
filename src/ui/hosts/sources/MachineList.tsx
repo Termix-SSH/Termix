@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import "@/i18n/parts/host-sources";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/components/checkbox";

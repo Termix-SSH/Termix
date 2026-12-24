@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import "@/i18n/parts/admin";
 import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";

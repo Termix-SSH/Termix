@@ -1,3 +1,4 @@
+import "@/i18n/parts/admin";
 import { useCallback, useEffect, useState } from "react";
 import {
   PencilIcon,

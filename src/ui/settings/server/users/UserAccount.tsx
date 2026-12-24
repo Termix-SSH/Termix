@@ -1,3 +1,4 @@
+import "@/i18n/parts/admin";
 import { usePermissions } from "@/hooks/use-permissions";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

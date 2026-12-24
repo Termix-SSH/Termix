@@ -3,6 +3,8 @@ import i18n from "@/i18n/i18n";
 
 describe("English strings that load with their screen", () => {
   it.each([
+    ["admin", "admin.usersCount_one"],
+    ["host-sources", "hostSources.title"],
     ["known-hosts", "knownHosts.none"],
     ["connection-details", "connectionDetails.title"],
     ["theme-editor", "themeEditor.import"],
@@ -49,6 +51,7 @@ describe("English strings that load with their screen", () => {
   );
 
   it("keeps the strings core shows before a screen loads", () => {
+    expect(i18n.exists("admin.sectionUsers")).toBe(true);
     expect(i18n.exists("diagnostics.slowBoot")).toBe(true);
     expect(i18n.exists("plugins.manager.browsePlugins")).toBe(true);
     expect(i18n.exists("plugins.manager.developer.title")).toBe(true);

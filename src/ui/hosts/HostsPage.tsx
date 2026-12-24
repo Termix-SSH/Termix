@@ -1,3 +1,4 @@
+import "@/i18n/parts/host-sources";
 import { lazyPart } from "@/lib/lazy-part";
 import {
   DownloadIcon,

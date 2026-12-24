@@ -14,6 +14,7 @@ const FEATURES = "virtual:termix-en-features";
 const ONE = "virtual:termix-en-feature/";
 const PART = "virtual:termix-en-part/";
 const PARTS = [
+  "admin",
   "appLock",
   "bulkEditForm",
   "connectRequest",
@@ -27,6 +28,7 @@ const PARTS = [
   "features.snippets.schedule",
   "features.ssh-terminal.terminalLook",
   "hostLinkDialog",
+  "hostSources",
   "jobSpeed",
   "knownHosts",
   "loginChange",
@@ -40,6 +42,32 @@ const PARTS = [
 ];
 /** Strings of a part that core shows before that screen loads. */
 const KEPT = {
+  admin: [
+    "adminHostBypass",
+    "allowPasswordLogin",
+    "allowPasswordReset",
+    "allowRegistration",
+    "changeHeld",
+    "credentialStorage",
+    "credentialStorageOff",
+    "externalAutoProvision",
+    "forceHttps",
+    "hostKeyTrust",
+    "hostTags",
+    "logLevel",
+    "notificationPrivateEndpoints",
+    "secondFactorAfterExternalLogin",
+    "sectionAccess",
+    "sectionApiKeys",
+    "sectionAuditLog",
+    "sectionInvites",
+    "sectionRoles",
+    "sectionSessions",
+    "sectionSsl",
+    "sectionUsers",
+    "sessionTimeout",
+    "signupApproval",
+  ],
   diagnostics: ["makeReport", "slowBoot"],
   "plugins.manager": ["browsePlugins", "developer"],
 };
