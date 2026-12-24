@@ -3,18 +3,21 @@ import fs from "node:fs";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
+import {
+  FakeTray,
+  FakeWindow,
+  fakeElectron,
+  fakeSettings,
+  fakeState,
+} from "./fake-electron";
 
 const { closeAction, showTrayNotice } = createRequire(import.meta.url)(
   "../../../../electron/app-quit.cjs",
 );
-const { placeOf } = createRequire(import.meta.url)(
-  "../../../../electron/window-place.cjs",
+const { createMainWindow } = createRequire(import.meta.url)(
+  "../../../../electron/main-window.cjs",
 );
 
-const main = fs.readFileSync(
-  new URL("../../../../electron/main.cjs", import.meta.url),
-  "utf8",
-);
 const shell = fs.readFileSync(
   new URL("../../../ui/shell/controller/use-tabs.ts", import.meta.url),
   "utf8",
@@ -29,47 +32,30 @@ function harness(
   },
   settings: { closeToTray?: boolean } = {},
 ) {
-  const app = Object.assign(new EventEmitter(), { quit: vi.fn() });
-  const window = Object.assign(new EventEmitter(), {
-    webContents: new EventEmitter(),
-    hide: vi.fn(),
-    minimize: vi.fn(),
-    getNormalBounds: () => ({ x: 1, y: 2, width: 900, height: 700 }),
-    isMaximized: () => false,
+  const electron = fakeElectron();
+  const { app } = electron;
+  const state = fakeState({ tray: hasTray ? new FakeTray(null) : null });
+  const desktopSettings = fakeSettings(settings);
+  const onHidden = vi.fn();
+  createMainWindow({
+    electron,
+    state,
+    appRoot: "/app",
+    isDev: false,
+    desktopSettings,
+    requestHeaders: { attach: vi.fn() },
+    embeddedViews: { destroyAll: vi.fn() },
+    links: { detach: vi.fn() },
+    onHidden,
+    log: vi.fn(),
+    ...platform,
+  })();
+  const [window] = FakeWindow.made;
+  // As main.cjs does.
+  app.on("before-quit", () => {
+    state.isQuitting = true;
   });
-  const saveDesktopSettings = vi.fn();
-  const context = vm.createContext({
-    isQuitting: false,
-    app,
-    mainWindow: window,
-    console,
-    process: platform,
-    tray: hasTray ? { isDestroyed: () => false } : null,
-    hasActiveConnection: () => active,
-    closeAction,
-    desktopSettings: {
-      getDesktopSettings: () => settings,
-      saveDesktopSettings,
-    },
-    placeOf,
-    logToFile: vi.fn(),
-    showTrayNoticeOnce: vi.fn(),
-  });
-  // Run the production registrations together, sharing the actual quit flag.
-  vm.runInContext(
-    main.slice(
-      main.indexOf('  mainWindow.webContents.on("did-finish-load"'),
-      main.indexOf("  mainWindow.webContents.setWindowOpenHandler"),
-    ),
-    context,
-  );
-  vm.runInContext(
-    main.slice(
-      main.indexOf('app.on("before-quit"'),
-      main.indexOf('app.on("will-quit"'),
-    ),
-    context,
-  );
+  const context = vm.createContext({ hasActiveConnection: () => active });
   const unload = shell.slice(
     shell.indexOf("    const handleBeforeUnload ="),
     shell.indexOf('    window.addEventListener("beforeunload"'),
@@ -99,8 +85,8 @@ function harness(
     window,
     rendererUnload,
     attemptQuit,
-    context,
-    saveDesktopSettings,
+    onHidden,
+    saveDesktopSettings: desktopSettings.saveDesktopSettings,
   };
 }
 
@@ -155,7 +141,7 @@ describe("desktop quit with active connections", () => {
   it("shows the tray notice when closing hides the window", () => {
     const app = harness();
     app.window.emit("close", { preventDefault: vi.fn() });
-    expect(app.context.showTrayNoticeOnce).toHaveBeenCalledOnce();
+    expect(app.onHidden).toHaveBeenCalledOnce();
   });
   it("quits on close when Close to tray is off", () => {
     const app = harness(true, true, undefined, { closeToTray: false });
@@ -164,7 +150,7 @@ describe("desktop quit with active connections", () => {
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(app.window.hide).not.toHaveBeenCalled();
     expect(app.app.quit).toHaveBeenCalledOnce();
-    expect(app.context.showTrayNoticeOnce).not.toHaveBeenCalled();
+    expect(app.onHidden).not.toHaveBeenCalled();
   });
 });
 
@@ -274,51 +260,38 @@ describe("showTrayNotice", () => {
   });
 });
 
-describe("will-quit waits for the backend", () => {
-  function quitHarness(stop: () => Promise<void>) {
-    const app = Object.assign(new EventEmitter(), { quit: vi.fn() });
-    const context = vm.createContext({
-      app,
-      tempFileManager: { cleanupAll: vi.fn() },
-      backendProcess: { pid: 1 },
-      backendStopping: null,
-      stopBackendServer: vi.fn(stop),
-    });
-    vm.runInContext(
-      main.slice(
-        main.indexOf("let backendStoppedForQuit"),
-        main.indexOf('process.on("uncaughtException"'),
-      ),
-      context,
-    );
-    return { app, context };
+describe("a start in the tray", () => {
+  function start(tray: boolean, platform = "win32", desktop = "") {
+    const electron = fakeElectron();
+    createMainWindow({
+      electron,
+      state: fakeState({ tray: tray ? new FakeTray(null) : null }),
+      appRoot: "/app",
+      isDev: false,
+      desktopSettings: fakeSettings({}),
+      requestHeaders: { attach: vi.fn() },
+      embeddedViews: { destroyAll: vi.fn() },
+      links: { detach: vi.fn() },
+      onHidden: vi.fn(),
+      log: vi.fn(),
+      platform,
+      env: { XDG_CURRENT_DESKTOP: desktop },
+    })({ hidden: true });
+    return FakeWindow.made.at(-1)!;
   }
 
-  it("holds the quit until the backend is gone, then quits", async () => {
-    let finish = () => {};
-    const { app, context } = quitHarness(
-      () => new Promise<void>((resolve) => (finish = resolve)),
-    );
-    const first = { preventDefault: vi.fn() };
-    app.emit("will-quit", first);
-    expect(first.preventDefault).toHaveBeenCalledOnce();
-    expect(context.stopBackendServer).toHaveBeenCalledOnce();
-    expect(app.quit).not.toHaveBeenCalled();
-
-    finish();
-    await new Promise((resolve) => setImmediate(resolve));
-    expect(app.quit).toHaveBeenCalledOnce();
-
-    const second = { preventDefault: vi.fn() };
-    app.emit("will-quit", second);
-    expect(second.preventDefault).not.toHaveBeenCalled();
+  it("shows nothing when the tray can bring it back", () => {
+    const window = start(true);
+    expect(window.options.show).toBe(false);
+    window.emit("ready-to-show");
+    expect(window.show).not.toHaveBeenCalled();
   });
 
-  it("lets the app go when there is no backend", () => {
-    const { app, context } = quitHarness(() => Promise.resolve());
-    context.backendProcess = null;
-    const event = { preventDefault: vi.fn() };
-    app.emit("will-quit", event);
-    expect(event.preventDefault).not.toHaveBeenCalled();
+  it("minimizes on GNOME, which shows no tray", () => {
+    const minimize = vi.fn();
+    Object.assign(FakeWindow.prototype, { minimize });
+    start(true, "linux", "GNOME");
+    expect(minimize).toHaveBeenCalled();
+    delete (FakeWindow.prototype as { minimize?: unknown }).minimize;
   });
 });

@@ -50,10 +50,10 @@ export function pickSshAddress(
 
 export async function resolveHostForSshConnect(
   host: string,
+  family?: HostIpFamily,
   lookup: Lookup = dns.lookup,
   retryDelaysMs = SSH_DNS_RETRY_DELAYS_MS,
   wait: Sleep = sleep,
-  family?: HostIpFamily,
 ): Promise<{ host: string; resolvedAddress?: string; attempts: number }> {
   const normalized = host.replace(/^\[|\]$/g, "").trim();
   if (!shouldResolveBeforeSshConnect(normalized)) {
@@ -84,10 +84,10 @@ export async function resolveSshConnectConfigHost<
   T extends SshConnectConfigHost,
 >(
   config: T,
+  family?: HostIpFamily,
   lookup: Lookup = dns.lookup,
   retryDelaysMs = SSH_DNS_RETRY_DELAYS_MS,
   wait: Sleep = sleep,
-  family?: HostIpFamily,
 ): Promise<
   T & { host?: unknown; resolvedHost?: string; originalHost?: string }
 > {
@@ -96,10 +96,10 @@ export async function resolveSshConnectConfigHost<
   const originalHost = config.host;
   const resolution = await resolveHostForSshConnect(
     originalHost,
+    family,
     lookup,
     retryDelaysMs,
     wait,
-    family,
   );
   if (!resolution.resolvedAddress) return config;
 

@@ -17,6 +17,9 @@ export interface FileViewerProps {
   isSaving?: boolean;
   isEditable?: boolean;
   resetKey?: number;
+  /** Shows the file as text, at this line. lineNonce asks for it again. */
+  line?: number;
+  lineNonce?: number;
   encodingControl?: React.ReactNode;
   onContentChange?: (content: string) => void;
   onSave?: (content: string) => void;

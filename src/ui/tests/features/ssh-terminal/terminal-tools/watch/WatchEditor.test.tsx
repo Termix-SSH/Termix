@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 const { save, toastError } = vi.hoisted(() => ({
@@ -55,4 +61,33 @@ it("turns a saved rule on for this terminal", async () => {
   await vi.waitFor(() => expect(isWatchRuleOn("tab-1", rule.id)).toBe(true));
   expect(toastError).not.toHaveBeenCalled();
   stopSession();
+});
+
+it("saves a rule for the end of a command with its shortest run time", async () => {
+  save.mockResolvedValue(undefined);
+  const stop = registerSession({ id: "tab-2", hostId: 1 }, {
+    subscribeOutput: () => () => {},
+    hasCommands: () => false,
+  } as unknown as TerminalHandle);
+  render(<WatchEditor tabId="tab-2" onClose={() => {}} />);
+  fireEvent.click(screen.getByLabelText("terminalTools.watch.when"));
+  fireEvent.click(
+    within(await screen.findByRole("listbox")).getByText(
+      "terminalTools.watch.kindCommand",
+    ),
+  );
+  expect(screen.getByText("terminalTools.watch.commandUnmarked")).toBeTruthy();
+  const seconds = screen.getByLabelText("terminalTools.watch.commandSeconds");
+  expect((seconds as HTMLInputElement).value).toBe("30");
+  fireEvent.change(screen.getByLabelText("terminalTools.watch.name"), {
+    target: { value: "Build" },
+  });
+  fireEvent.click(screen.getByText("terminalTools.watch.add"));
+  await vi.waitFor(() => expect(save).toHaveBeenCalled());
+  expect(save.mock.calls[0][0].watchRules[0]).toMatchObject({
+    name: "Build",
+    kind: "command",
+    seconds: 30,
+  });
+  stop();
 });

@@ -1,3 +1,4 @@
+import { formatBytes } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -38,7 +39,6 @@ import {
   betaFeedbackUrl,
   betaToTry,
   describeContributions,
-  formatBytes,
   hasSourceBadge,
   orderByRisk,
   reportIssueUrl,
@@ -54,7 +54,7 @@ import { PluginReleaseNotes, PluginVideo } from "./PluginReleaseNotes";
 import type { PluginsManager } from "./use-plugins-manager";
 
 import { kit } from "@/components/kit-looks";
-const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-left text-small text-fg-dim hover:text-fg ${kit.hover}`;
+const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-start text-small text-fg-dim hover:text-fg ${kit.hover}`;
 
 export function PluginDetail({
   plugin,
@@ -115,7 +115,7 @@ export function PluginDetail({
           muted={plugin.installed && !running}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="text-large font-strong">{plugin.name}</h1>
+          <h2 className="text-large font-strong">{plugin.name}</h2>
           <span className="text-small text-fg-dim">{plugin.description}</span>
           <Facts className="text-small text-fg-dim">
             {plugin.unverified && <UnverifiedBadge />}
@@ -323,7 +323,10 @@ export function PluginDetail({
                 {plugin.env.map((v) => (
                   <div key={v.name} className="flex flex-col gap-1 py-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <code className="font-mono text-small font-strong">
+                      <code
+                        translate="no"
+                        className="font-mono text-small font-strong"
+                      >
                         {v.name}
                       </code>
                       {v.required && (
@@ -392,6 +395,7 @@ export function PluginDetail({
                 </span>
                 <div className="flex items-center gap-2">
                   <Select
+                    aria-label={t("plugins.manager.version")}
                     value={picked}
                     onValueChange={setPicked}
                     className="flex-1"
@@ -444,6 +448,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.autoUpdate")}
                     checked={plugin.autoUpdate}
                     disabled={busy || locked || !!plugin.pinnedVersion}
                     onChange={(v) =>
@@ -466,6 +471,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.beta.channel")}
                     checked={plugin.channel === "beta"}
                     disabled={busy || locked}
                     onChange={(v) =>
@@ -488,6 +494,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.pin")}
                     checked={!!plugin.pinnedVersion}
                     disabled={busy || locked}
                     onChange={(v) =>
@@ -500,17 +507,9 @@ export function PluginDetail({
           )}
 
           {docsUrl && (
-            <a
-              href={docsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={LINK_ROW}
-            >
-              <BookIcon className="size-icon shrink-0" />
-              <span className="truncate">
-                {t("plugins.manager.documentation")}
-              </span>
-            </a>
+            <LinkRow href={docsUrl} icon={BookIcon}>
+              {t("plugins.manager.documentation")}
+            </LinkRow>
           )}
 
           {hasSettings && (
@@ -538,67 +537,53 @@ export function PluginDetail({
           )}
 
           {issueUrl && (
-            <a
-              href={issueUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={LINK_ROW}
-            >
-              <BugIcon className="size-icon shrink-0" />
-              <span className="truncate">
-                {plugin.source === "official" ||
-                plugin.source === "bundled" ||
-                !plugin.author
-                  ? t("plugins.manager.reportIssue")
-                  : t("plugins.manager.reportTo", { author: plugin.author })}
-              </span>
-            </a>
+            <LinkRow href={issueUrl} icon={BugIcon}>
+              {plugin.source === "official" ||
+              plugin.source === "bundled" ||
+              !plugin.author
+                ? t("plugins.manager.reportIssue")
+                : t("plugins.manager.reportTo", { author: plugin.author })}
+            </LinkRow>
           )}
 
           {feedbackUrl && (
-            <a
-              href={feedbackUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={LINK_ROW}
-            >
-              <BeakerIcon className="size-icon shrink-0" />
-              <span className="truncate">
-                {t("plugins.manager.beta.sendFeedback")}
-              </span>
-            </a>
+            <LinkRow href={feedbackUrl} icon={BeakerIcon}>
+              {t("plugins.manager.beta.sendFeedback")}
+            </LinkRow>
           )}
 
           {featureUrl && (
-            <a
-              href={featureUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={LINK_ROW}
-            >
-              <LightBulbIcon className="size-icon shrink-0" />
-              <span className="truncate">
-                {t("plugins.manager.requestFeature")}
-              </span>
-            </a>
+            <LinkRow href={featureUrl} icon={LightBulbIcon}>
+              {t("plugins.manager.requestFeature")}
+            </LinkRow>
           )}
 
           {repositoryUrl && (
-            <a
-              href={repositoryUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={LINK_ROW}
-            >
-              <LinkExternalIcon className="size-icon shrink-0" />
-              <span className="truncate">
-                {repositoryUrl.replace(/^https?:\/\//, "")}
-              </span>
-            </a>
+            <LinkRow href={repositoryUrl} icon={LinkExternalIcon}>
+              {repositoryUrl.replace(/^https?:\/\//, "")}
+            </LinkRow>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** One link under the plugin's cards. */
+function LinkRow({
+  href,
+  icon: Icon,
+  children,
+}: {
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  children: React.ReactNode;
+}) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={LINK_ROW}>
+      <Icon className="size-icon shrink-0" />
+      <span className="truncate">{children}</span>
+    </a>
   );
 }
 

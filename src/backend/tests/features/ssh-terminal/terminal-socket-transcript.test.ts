@@ -12,6 +12,16 @@ import { TerminalSessionManager } from "../../../features/ssh-terminal/session-m
 import type { TmuxSessionsV1 } from "../../../features/ssh-terminal/services.js";
 import { manifest } from "./helpers.js";
 import { FakeSocket, FakeSshClient } from "./socket-fakes.js";
+import { recordTerminal } from "../../../features/session-recording/terminal.js";
+
+import { recording } from "../../fixtures/recording.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 vi.mock("ssh2", async (importOriginal) => {
   const actual = await importOriginal<typeof import("ssh2")>();
@@ -108,7 +118,7 @@ async function setup(options: { tmux?: TmuxSessionsV1 } = {}) {
   const sessionManager = new TerminalSessionManager({
     log: quietLog as never,
     getTimeoutMinutes: () => 30,
-    getRecordings: async () => null,
+    record: recordTerminal,
   });
   const { ctx } = createMockCtx({
     pluginId: manifest.id,
@@ -121,8 +131,7 @@ async function setup(options: { tmux?: TmuxSessionsV1 } = {}) {
     log: quietLog as never,
     sessionManager,
     getTmux: async () => options.tmux ?? null,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
   return { terminal, sessionManager, ctx };
 }
@@ -157,6 +166,7 @@ function lines(ws: FakeSocket): string[] {
 const tick = () => new Promise((r) => setImmediate(r));
 
 afterEach(() => {
+  recording.reset();
   FakeSshClient.instances = [];
 });
 
@@ -573,5 +583,53 @@ describe("terminal socket transcript", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("opens no shell when a required recording can't start", async () => {
+    recording.require();
+    recording.startFails = "diskFull";
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", { hostConfig: HOST, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    const client = equip(FakeSshClient.instances.at(-1)!, [], {});
+    client.emit("ready");
+    await vi.waitFor(() =>
+      expect(ws.messages()).toContainEqual(
+        expect.objectContaining({ type: "error", code: "RECORDING_REQUIRED" }),
+      ),
+    );
+    expect(client.shellStream).toBeFalsy();
+    terminal.closeAll();
+  });
+
+  it("records the session and stops when asked", async () => {
+    recording.policy.on = true;
+    const { terminal } = await setup();
+    const ws = await open(terminal);
+    ws.message("connectToHost", { hostConfig: HOST, cols: 80, rows: 24 });
+    await vi.waitFor(() =>
+      expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
+    );
+    const client = equip(FakeSshClient.instances.at(-1)!, [], {});
+    client.emit("ready");
+    await vi.waitFor(() => expect(client.shellStream).toBeTruthy());
+    client.shellStream!.emit("data", Buffer.from("hello"));
+    const [made] = recording.made;
+    expect(made.subject).toMatchObject({ userId: "user-1", protocol: "ssh" });
+    expect(made.data).toContain("hello");
+    ws.message("set_recording", { on: false });
+    await vi.waitFor(() =>
+      expect(
+        ws
+          .messages()
+          .filter((m) => m.type === "recording")
+          .at(-1),
+      ).toEqual({ type: "recording", active: false, required: false }),
+    );
+    expect(made.end).not.toBeNull();
+    terminal.closeAll();
   });
 });

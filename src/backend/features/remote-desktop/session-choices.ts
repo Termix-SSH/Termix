@@ -25,7 +25,8 @@ export function withSessionChoices(
   protocol: RemoteProtocol,
   body: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (protocol === "telnet") return config;
+  // RustDesk reads them in rustdeskSettings.
+  if (protocol === "telnet" || protocol === "rustdesk") return config;
   const quality = readSessionQuality(body.quality);
   let next = config;
   if (quality === "high") {

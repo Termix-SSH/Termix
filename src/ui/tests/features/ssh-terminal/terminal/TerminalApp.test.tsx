@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { useCommandHistory } from "../../../../features/ssh-terminal/terminal/command-history/CommandHistoryContext";
+import { useCommandHistory } from "@/features/ssh-terminal/terminal/command-history/use-command-history";
 
 const captured = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 
@@ -17,8 +17,8 @@ vi.mock("@/components/standalone-window", () => ({
   StandaloneWindow: ({
     children,
   }: {
-    children: (host: unknown, phase: string) => ReactNode;
-  }) => <>{children({ id: 15, name: "web", ip: "10.0.0.1" }, "ready")}</>,
+    children: (host: unknown) => ReactNode;
+  }) => <>{children({ id: 15, name: "web", ip: "10.0.0.1" })}</>,
 }));
 vi.mock("@/components/connection/ConnectionScreen", () => ({
   ConnectionScreen: () => null,

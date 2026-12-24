@@ -1,8 +1,6 @@
-/* eslint-disable react-refresh/only-export-components */
 import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import type { UserInfo } from "@/api/types";
 
 export interface AdminUser {
   id: string;
@@ -18,58 +16,6 @@ export interface AdminUser {
   /** "admin" or "pending_approval". */
   disabledReason?: string | null;
   lastLoginAt?: string | null;
-}
-
-/** A user list row as the admin screens use it. */
-export function toAdminUser(user: UserInfo): AdminUser {
-  const extra = user as UserInfo & {
-    password_hash?: string;
-    data_unlocked?: boolean;
-    display_name?: string | null;
-    email?: string | null;
-    disabled?: boolean;
-    disabled_reason?: string | null;
-    last_login_at?: string | null;
-  };
-  return {
-    id: user.userId,
-    username: user.username,
-    isAdmin: user.is_admin,
-    isExternal: user.is_external ?? false,
-    passwordHash: extra.password_hash,
-    dataUnlocked: extra.data_unlocked,
-    secondFactorEnabled: user.second_factor_enabled,
-    displayName: extra.display_name ?? null,
-    email: extra.email ?? null,
-    disabled: !!extra.disabled,
-    disabledReason: extra.disabled_reason ?? null,
-    lastLoginAt: extra.last_login_at ?? null,
-  };
-}
-
-export function apiErrorMessage(error: unknown, fallback: string): string {
-  return (
-    (error as { response?: { data?: { error?: string } } }).response?.data
-      ?.error || fallback
-  );
-}
-
-export function shortDate(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
-}
-
-/** Saves a file the server sent. */
-export function saveBlob(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }
 
 /** Previous and next under a paged list. Zero based pages. */

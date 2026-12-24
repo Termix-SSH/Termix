@@ -1,19 +1,17 @@
-import { execCommand } from "../../../hosts/commands.js";
 import { toFixedNum } from "../util.js";
-import type { Client } from "ssh2";
 
 interface TemperatureSensor {
   label: string;
   celsius: number;
 }
 
-interface TemperatureMetrics {
-  source: "sysfs" | "sensors" | "none";
+export interface TemperatureMetrics {
+  source: "sysfs" | "sensors" | "sysctl" | "wmi" | "none";
   highestCelsius: number | null;
   sensors: TemperatureSensor[];
 }
 
-function normalizeSensor(
+export function normalizeSensor(
   label: string,
   celsius: number,
 ): TemperatureSensor | null {
@@ -25,7 +23,7 @@ function normalizeSensor(
   };
 }
 
-function summarizeSensors(
+export function summarizeSensors(
   source: TemperatureMetrics["source"],
   sensors: TemperatureSensor[],
 ): TemperatureMetrics {
@@ -83,43 +81,12 @@ export function parseSensorsOutput(output: string): TemperatureSensor[] {
   return sensors;
 }
 
-export async function collectTemperatureMetrics(
-  client: Client,
-): Promise<TemperatureMetrics> {
-  try {
-    const sysfs = await execCommand(
-      client,
-      [
-        "for zone in /sys/class/thermal/thermal_zone*; do",
-        '[ -r "$zone/temp" ] || continue;',
-        'label="$(cat "$zone/type" 2>/dev/null || basename "$zone")";',
-        'value="$(cat "$zone/temp" 2>/dev/null || true)";',
-        '[ -n "$value" ] && printf "%s\\t%s\\n" "$label" "$value";',
-        "done",
-      ].join(" "),
-      10000,
-    );
-    const sensors = parseSysfsThermalOutput(sysfs.stdout);
-    if (sensors.length > 0) {
-      return summarizeSensors("sysfs", sensors);
-    }
-  } catch {
-    // expected on systems without readable thermal zones
-  }
-
-  try {
-    const lmSensors = await execCommand(client, "sensors 2>/dev/null", 10000);
-    const sensors = parseSensorsOutput(lmSensors.stdout);
-    if (sensors.length > 0) {
-      return summarizeSensors("sensors", sensors);
-    }
-  } catch {
-    // expected when lm-sensors is not installed
-  }
-
-  return {
-    source: "none",
-    highestCelsius: null,
-    sensors: [],
-  };
+/** The THERMAL section of a sample, or SENSORS where that is empty. */
+export function readTemperature(
+  text: Record<string, string>,
+): TemperatureMetrics {
+  const zones = parseSysfsThermalOutput(text.THERMAL ?? "");
+  return zones.length > 0
+    ? summarizeSensors("sysfs", zones)
+    : summarizeSensors("sensors", parseSensorsOutput(text.SENSORS ?? ""));
 }

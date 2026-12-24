@@ -17,14 +17,14 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listDecryptedByUserId: async () => state.credentials,
   }),
 }));
-vi.mock("../../../database/routes/host-normalizers.js", () => ({
+vi.mock("../../../hosts/host-normalizers.js", () => ({
   hostTerminalExport: () => ({ terminalConfig: null, sshOptions: null }),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
-  listProtocolLogins: async () => [],
+  listProtocolLoginsForHosts: async () => new Map(),
   toPortableLogins: () => ({
     rdp: {
       authType: "credential",
@@ -42,6 +42,8 @@ vi.mock("../../../hosts/protocol-auth/registry.js", () => ({
 }));
 vi.mock("../../../hosts/usable-credential.js", () => ({
   canRevealCredential: async () => state.reveal,
+  findUsableCredentials: async (ids: number[]) =>
+    new Map(ids.map((id) => [id, { id, userId: "someone-else" }])),
 }));
 vi.mock("../../../hosts/resolve-host-credentials.js", () => ({
   resolveHostCredentials: state.resolve,

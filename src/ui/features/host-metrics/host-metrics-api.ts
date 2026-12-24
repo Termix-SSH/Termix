@@ -1,3 +1,8 @@
+import type {
+  CompareRange,
+  CompareResult,
+  HistoryMetric,
+} from "../../../types/host-metrics/series.js";
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
 import { rememberHostOs } from "@/hosts/host-os";
@@ -77,7 +82,10 @@ export interface DashboardHealth {
   }>;
 }
 
-/** The plugin's routes, relative to /plugin-api/host-metrics/. */
+/**
+ * The plugin's routes, relative to /plugin-api/host-metrics/. `needs` are the
+ * ids of the cards a viewer shows: the host is only asked for those.
+ */
 export function createHostMetricsApi(api: PluginApiClient) {
   return {
     /** The newest sample already collected for every reachable host. */
@@ -105,14 +113,17 @@ export function createHostMetricsApi(api: PluginApiClient) {
     /** Throws an Error carrying the server's connectionLogs on failure. */
     async startMetrics(
       hostId: number,
-      keyPassword?: string,
+      {
+        keyPassword,
+        needs,
+      }: { keyPassword?: string; needs?: readonly string[] } = {},
     ): Promise<StartMetricsResult> {
       try {
         return (
-          await api.post<StartMetricsResult>(
-            `/metrics/start/${hostId}`,
-            keyPassword ? { keyPassword } : undefined,
-          )
+          await api.post<StartMetricsResult>(`/metrics/start/${hostId}`, {
+            keyPassword,
+            needs,
+          })
         ).data;
       } catch (error) {
         const body = bodyOf(error);
@@ -134,19 +145,23 @@ export function createHostMetricsApi(api: PluginApiClient) {
     async submitTotp(
       sessionId: string,
       totpCode: string,
+      needs?: readonly string[],
     ): Promise<{ success: boolean; viewerSessionId?: string }> {
       return (
         await api.post<{ success: boolean; viewerSessionId?: string }>(
           "/metrics/connect-totp",
-          { sessionId, totpCode },
+          { sessionId, totpCode, needs },
         )
       ).data;
     },
 
     /** False when the server no longer knows the viewer. */
-    async heartbeat(viewerSessionId: string): Promise<boolean> {
+    async heartbeat(
+      viewerSessionId: string,
+      needs?: readonly string[],
+    ): Promise<boolean> {
       try {
-        await api.post("/metrics/heartbeat", { viewerSessionId });
+        await api.post("/metrics/heartbeat", { viewerSessionId, needs });
         return true;
       } catch (error) {
         if (statusOf(error) === 404) return false;
@@ -154,13 +169,17 @@ export function createHostMetricsApi(api: PluginApiClient) {
       }
     },
 
-    async registerViewer(hostId: number): Promise<{
+    async registerViewer(
+      hostId: number,
+      needs?: readonly string[],
+    ): Promise<{
       success: boolean;
       viewerSessionId?: string;
       skipped?: boolean;
       reason?: string;
     }> {
-      return (await api.post("/metrics/register-viewer", { hostId })).data as {
+      return (await api.post("/metrics/register-viewer", { hostId, needs }))
+        .data as {
         success: boolean;
         viewerSessionId?: string;
         skipped?: boolean;
@@ -202,6 +221,34 @@ export function createHostMetricsApi(api: PluginApiClient) {
 
     async saveHostMetricsLayout(hostId: number, layout: HostMetricsLayout) {
       await api.post(`/host-metrics/preferences/${hostId}`, layout);
+    },
+
+    async compareHosts(
+      hostIds: number[],
+      metric: HistoryMetric,
+      range: CompareRange,
+    ): Promise<CompareResult> {
+      return (
+        await api.get<CompareResult>(
+          `/metrics/compare?hostIds=${hostIds.join(",")}&metric=${metric}&range=${range}`,
+        )
+      ).data;
+    },
+
+    async exportHistoryCsv(
+      hostId: number,
+      {
+        days,
+        metrics,
+        zone,
+      }: { days: number; metrics: HistoryMetric[]; zone: string },
+    ): Promise<Blob> {
+      return (
+        await api.get<Blob>(
+          `/metrics/export/${hostId}?days=${days}&metrics=${metrics.join(",")}&zone=${encodeURIComponent(zone)}`,
+          { responseType: "blob" },
+        )
+      ).data;
     },
 
     async exportData(history: boolean) {

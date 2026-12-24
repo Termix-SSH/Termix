@@ -114,11 +114,16 @@ describe(`${manifest.id} activate`, () => {
     expect(rendered.registered.panels()).toEqual(["alerts"]);
     expect(rendered.registered.tabs()).toEqual(["alerts"]);
     expect(rendered.registered.slot("shell.overlay")).toEqual([
+      "alerts.mute",
       "alerts.toaster",
+    ]);
+    expect(rendered.registered.slot("host-page.notice")).toEqual([
+      "alerts.muted",
     ]);
     expect(rendered.registered.actions().sort()).toEqual([
       "alerts.open",
       "alerts.openChannels",
+      "alerts.show",
     ]);
   });
 

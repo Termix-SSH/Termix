@@ -39,8 +39,9 @@ export function normalizeClientTunnel(
     remoteAddress,
     bindHost: localAddress,
     targetHost: remoteAddress,
-    sourcePort: Number(tunnel.sourcePort) || 8080,
-    endpointPort: Number(tunnel.endpointPort) || 22,
+    // A socket takes the place of its end's port.
+    sourcePort: tunnel.listenSocket ? 0 : Number(tunnel.sourcePort) || 8080,
+    endpointPort: tunnel.targetSocket ? 0 : Number(tunnel.endpointPort) || 22,
     sourceHostSyncId: metadata.sourceHostSyncId,
     endpointHost: tunnel.endpointHost || tunnel.sourceHostName || "",
     maxRetries: Number(tunnel.maxRetries) || 3,

@@ -1,3 +1,6 @@
+import { useId } from "react";
+import { RowLabelContext } from "@/components/row-label";
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { Button, ButtonGroup } from "@/components/button";
 import type { ReactNode } from "react";
 import {
@@ -14,7 +17,6 @@ import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
 const PLUGIN_ID = "file-manager";
 
-type Bag = Record<string, Record<string, unknown>>;
 type Logins = Record<string, HostProtocolAuthForm>;
 
 const EMPTY: HostProtocolAuthForm = {
@@ -28,18 +30,9 @@ const EMPTY: HostProtocolAuthForm = {
 const LABEL = "text-small font-strong text-fg-dim";
 /** This plugin's settings on the host form, and a setter for one key. */
 function useHostSettings(props: HostEditorSectionProps) {
-  const mine =
-    (props.form?.pluginSettings as Bag | undefined)?.[PLUGIN_ID] ?? {};
+  const mine = featureSettings(props.form, PLUGIN_ID);
   const setSetting = (key: string, value: unknown) =>
-    props.updateForm((current) => {
-      const bag = (current.pluginSettings as Bag | undefined) ?? {};
-      return {
-        pluginSettings: {
-          ...bag,
-          [PLUGIN_ID]: { ...(bag[PLUGIN_ID] ?? {}), [key]: value },
-        },
-      };
-    });
+    props.updateForm(patchFeatureSettings(PLUGIN_ID, { [key]: value }));
   return { mine, setSetting };
 }
 
@@ -82,7 +75,7 @@ function ProtocolLogin({
       icon={<ShieldIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <ButtonGroup>
+        <ButtonGroup label={t("ftp.login")}>
           {(["direct", "credential", "none"] as const).map((m) => (
             <Button
               key={m}
@@ -95,6 +88,7 @@ function ProtocolLogin({
         </ButtonGroup>
         {login.authType === "credential" ? (
           <Select
+            aria-label={t("ftp.selectCredential")}
             value={login.credentialId}
             onChange={(e) => setLogin({ credentialId: e.target.value })}
           >
@@ -112,6 +106,7 @@ function ProtocolLogin({
             <div className="flex flex-col gap-1">
               <label className={LABEL}>{t("ftp.username")}</label>
               <Input
+                aria-label={t("ftp.username")}
                 placeholder={usernamePlaceholder}
                 value={login.username}
                 onChange={(e) => setLogin({ username: e.target.value })}
@@ -120,7 +115,8 @@ function ProtocolLogin({
             <div className="flex flex-col gap-1">
               <label className={LABEL}>{t("ftp.password")}</label>
               <PasswordInput
-                className="h-control text-small pr-6"
+                aria-label={t("ftp.password")}
+                className="h-control text-small pe-6"
                 placeholder={
                   login.password === HOST_PROTOCOL_SECRET_KEPT
                     ? t("ftp.passwordSaved")
@@ -142,11 +138,70 @@ function ProtocolLogin({
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label className={LABEL}>{label}</label>
-      {children}
+      <label id={id} className={LABEL}>
+        {label}
+      </label>
+      <RowLabelContext.Provider value={id}>{children}</RowLabelContext.Provider>
     </div>
+  );
+}
+
+export function FtpHostSection(props: HostEditorSectionProps) {
+  const { t } = useTranslation();
+  const { mine, setSetting } = useHostSettings(props);
+  const secure = String(mine.ftpSecure ?? "none");
+  return (
+    <>
+      <SectionCard
+        title={t("ftp.connection")}
+        icon={<GlobeIcon className="size-icon" />}
+      >
+        <div className="flex flex-col gap-4 py-3">
+          <div className="flex flex-col gap-1">
+            <label className={LABEL}>{t("ftp.port")}</label>
+            <Input
+              aria-label={t("ftp.port")}
+              type="number"
+              placeholder="21"
+              value={Number(mine.ftpPort ?? 21)}
+              onChange={(e) => setSetting("ftpPort", Number(e.target.value))}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className={LABEL}>{t("ftp.security")}</label>
+            <Select
+              aria-label={t("ftp.security")}
+              value={secure}
+              onChange={(e) => setSetting("ftpSecure", e.target.value)}
+            >
+              <option value="none">{t("ftp.securityNone")}</option>
+              <option value="explicit">{t("ftp.securityExplicit")}</option>
+              <option value="implicit">{t("ftp.securityImplicit")}</option>
+            </Select>
+          </div>
+          {secure !== "none" && (
+            <SettingRow
+              label={t("ftp.allowSelfSigned")}
+              description={t("ftp.allowSelfSignedDesc")}
+            >
+              <FakeSwitch
+                checked={mine.ftpAllowSelfSigned === true}
+                onChange={(v) => setSetting("ftpAllowSelfSigned", v)}
+              />
+            </SettingRow>
+          )}
+        </div>
+      </SectionCard>
+      <ProtocolLogin
+        protocol="ftp"
+        props={props}
+        anonymousNoteKey="ftp.anonymousNote"
+        usernamePlaceholder="anonymous"
+      />
+    </>
   );
 }
 
@@ -226,6 +281,7 @@ export function SmbHostSection(props: HostEditorSectionProps) {
               value={String(mine.smbShare ?? "")}
               onChange={(e) => setSetting("smbShare", e.target.value)}
             />
+            <p className="text-small text-fg-dim">{t("smb.shareHint")}</p>
           </Field>
           <Field label={t("smb.domain")}>
             <Input

@@ -10,13 +10,13 @@ import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../database/repositories/factory.js", () => ({}));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { authLogger: log, databaseLogger: log, logger: log };
 });
 
-const { requestToken } = await import("../../utils/auth-manager.js");
-const { createCorsMiddleware } = await import("../../utils/cors-config.js");
+const { requestToken } = await import("../../auth/auth-request.js");
+const { createCorsMiddleware } = await import("../../http/cors-config.js");
 
 const HOST = "termix.example.com";
 const SIBLING = "https://blog.example.com";

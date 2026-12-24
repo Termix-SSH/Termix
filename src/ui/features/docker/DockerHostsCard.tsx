@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { RefreshIcon } from "@/components/spinner";
 import { useCallback, useEffect, useState } from "react";
 import { ContainerIcon } from "@/components/icons";
@@ -55,8 +56,7 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
   useEffect(() => {
     if (!isVisible || !allowed) return;
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [isVisible, allowed, load]);
 
   if (!allowed) return null;
@@ -93,7 +93,7 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
         fill
         empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
       >
-        {rows.map((row, index) => {
+        {rows.map((row) => {
           const host = hosts.find((h) => Number(h.id) === row.hostId);
           return (
             <ListRow

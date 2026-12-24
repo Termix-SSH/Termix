@@ -64,15 +64,16 @@ describe("bootstrap creates the tables the removed probes covered", () => {
     // A database with users and hosts but none of the tables above, the
     // upgrade path the deleted probes appeared to be protecting.
     const seed = new Database(":memory:");
-    seed.exec(`
-      CREATE TABLE users (
-        id TEXT PRIMARY KEY,
-        username TEXT NOT NULL,
-        password_hash TEXT NOT NULL
-      );
-      INSERT INTO users (id, username, password_hash)
-        VALUES ('user-1', 'alice', 'hash');
-    `);
+    const { CREATE_TABLES } =
+      await import("../../../database/db/sqlite-tables.js");
+    seed.exec(CREATE_TABLES);
+    // Without its sessions table a file counts as from before 26.10.
+    for (const table of TABLES) {
+      if (table !== "sessions") seed.exec(`DROP TABLE IF EXISTS ${table}`);
+    }
+    seed.exec(
+      "INSERT INTO users (id, username, password_hash) VALUES ('user-1', 'alice', 'hash')",
+    );
     fs.writeFileSync(path.join(dataDir, "db.sqlite"), seed.serialize());
     seed.close();
 

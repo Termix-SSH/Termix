@@ -2,11 +2,11 @@ import { DocsLink } from "@/components/docs-link";
 import { useEffect, useState } from "react";
 import { CheckCircleIcon, CopyIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { IconButton, Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
 import { usePluginApi, useTranslation } from "@/app-api";
-import { apiErrorMessage } from "./totp-input";
+import { apiErrorMessage } from "@/lib/error-message";
 
 import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";
@@ -144,7 +144,7 @@ export function TotpEnrollment() {
           <DocsLink core="totpGuide" label={t("enrollment.docs")} />
         </div>
         {enabled ? (
-          <div className="ml-3 flex shrink-0 gap-2">
+          <div className="ms-3 flex shrink-0 gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -167,7 +167,7 @@ export function TotpEnrollment() {
           <Button
             variant="outline"
             size="sm"
-            className={`shrink-0 ml-3 h-control ${accentButton}`}
+            className={`shrink-0 ms-3 h-control ${accentButton}`}
             onClick={startSetup}
             disabled={loading || step !== "idle"}
           >
@@ -183,6 +183,7 @@ export function TotpEnrollment() {
             {t("enrollment.addDescription")}
           </span>
           <Input
+            aria-label={t("enrollment.codePlaceholder")}
             placeholder={t("enrollment.codePlaceholder")}
             value={addInput}
             onChange={(e) => setAddInput(e.target.value)}
@@ -218,6 +219,7 @@ export function TotpEnrollment() {
         <div className={box}>
           <span className={boxTitle}>{t("enrollment.disableTitle")}</span>
           <Input
+            aria-label={t("enrollment.codePlaceholder")}
             placeholder={t("enrollment.codePlaceholder")}
             value={disableInput}
             onChange={(e) => setDisableInput(e.target.value)}
@@ -252,15 +254,15 @@ export function TotpEnrollment() {
         <div className={box}>
           <div className="flex items-center justify-between">
             <span className={boxTitle}>{t("enrollment.setupTitle")}</span>
-            <button
+            <IconButton
+              label={t("common.close")}
               onClick={() => {
                 setStep("idle");
                 setAdding(false);
               }}
-              className="text-fg-dim hover:text-fg"
             >
-              <XIcon className="size-icon" />
-            </button>
+              <XIcon />
+            </IconButton>
           </div>
           <div
             className={`flex items-center justify-center p-3 ${kit.content} ${kit.lineBox}`}
@@ -285,15 +287,15 @@ export function TotpEnrollment() {
             <span className="text-small font-mono flex-1 select-all truncate">
               {secret}
             </span>
-            <button
+            <IconButton
+              label={t("common.copy")}
               onClick={() => {
-                copyToClipboard(secret);
+                copyToClipboard(secret, { secret: true });
                 toast.info(t("enrollment.secretCopied"));
               }}
-              className="text-fg-dim hover:text-link shrink-0"
             >
-              <CopyIcon className="size-icon" />
-            </button>
+              <CopyIcon />
+            </IconButton>
           </div>
           <span className="text-small text-fg-dim text-center">
             {t(
@@ -325,14 +327,17 @@ export function TotpEnrollment() {
         <div className={box}>
           <div className="flex items-center justify-between">
             <span className={boxTitle}>{t("enrollment.verifyTitle")}</span>
-            <button
+            <IconButton
+              label={t("common.close")}
               onClick={() => setStep("setup")}
-              className="text-fg-dim hover:text-fg"
             >
-              <XIcon className="size-icon" />
-            </button>
+              <XIcon />
+            </IconButton>
           </div>
           <Input
+            aria-label={t("enrollment.codePlaceholder")}
+            autoComplete="one-time-code"
+            inputMode="numeric"
             placeholder="000000"
             value={code}
             onChange={(e) =>

@@ -1,3 +1,4 @@
+import { timeAgo } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { BellIcon, CheckCircleIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -10,7 +11,6 @@ import { Pane } from "@/components/pane";
 import { SeverityIcon } from "./severity";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
-import { timeAgo } from "./format";
 import { useAlertsVersion, type AlertsStore } from "./store";
 
 interface AlertFeedConfig {

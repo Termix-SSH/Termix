@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { PRE_29_DATABASE_ERROR } from "../src/backend/database/db/upgrade-guard.js";
+import { TOO_OLD_DATABASE_ERROR } from "../src/backend/database/db/upgrade-guard.js";
 
 const require = createRequire(import.meta.url);
 const { classifyBackendFailure } =
@@ -47,10 +47,10 @@ describe("classifyBackendFailure", () => {
     });
   });
 
-  it("identifies a 2.8 database the backend refused to open", () => {
+  it("identifies an old database the backend refused to open", () => {
     const stderr = `[ERROR] [SYSTEM] Failed to initialize backend services [op:startup_failed]
-Error: ${PRE_29_DATABASE_ERROR}
-    at assertNotPre29Database (upgrade-guard.js:14:11)`;
+Error: ${TOO_OLD_DATABASE_ERROR}
+    at assertDatabaseNotTooOld (upgrade-guard.js:14:11)`;
     expect(classifyBackendFailure(stderr)).toMatchObject({
       reason: "old-database",
       port: null,

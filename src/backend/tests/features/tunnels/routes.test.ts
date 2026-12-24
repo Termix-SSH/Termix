@@ -66,7 +66,23 @@ describe("client tunnel presets", () => {
         (p: { name: string }) => p.name,
       ),
     ).toEqual(["Alpha"]);
-    expect(server.db.persisted).toBeGreaterThan(0);
+  });
+
+  it("takes a client tunnel with a socket end", async () => {
+    server = await startServer();
+    const saved = await server.request("POST", "/presets", {
+      body: {
+        name: "Sockets",
+        config: [
+          clientTunnel({
+            endpointPort: 0,
+            targetSocket: "/var/run/docker.sock",
+          }),
+          clientTunnel({ sourcePort: 0, listenSocket: "pg.sock" }),
+        ],
+      },
+    });
+    expect(saved.status).toBe(201);
   });
 
   it("rejects a duplicate name and a config that is not a client tunnel", async () => {

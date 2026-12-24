@@ -50,7 +50,7 @@ export const TEXT_PAIRS: readonly (readonly [string, string])[] = [
   ["content", "error"],
 ];
 
-export const MIN_TEXT_CONTRAST = 4.5;
+const MIN_TEXT_CONTRAST = 4.5;
 
 /** Pairs under 4.5 to 1, for the editor's warning. */
 export function lowContrastPairs(

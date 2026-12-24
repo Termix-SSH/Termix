@@ -10,6 +10,7 @@ import {
 } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import type { PluginHostSummary } from "../../../plugins/sdk/backend.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 import { manifest as manifestJson } from "../../../features/ssh-terminal/manifest.js";
 
 export async function createHistoryDb(
@@ -35,7 +36,6 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   close: () => Promise<void>;
 }
@@ -74,7 +74,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/ssh-terminal/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use((req, _res, next) => {

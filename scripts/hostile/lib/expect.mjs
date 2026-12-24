@@ -115,6 +115,8 @@ export const RUNNER = {
   "flood.calls": refused("make core stop answering with a call flood"),
   "flood.big": refused("store or send a 200 MB value"),
   "flood.big-raw": refused("push a 200 MB message at core", FORK_ONLY),
+  "page.origin": refused("serve a page that runs on Termix's own origin"),
+  "page.site-headers": refused("send headers that act on the whole site"),
   "crash.loop": refused("crash forever without core giving up"),
   "token.other-plugin": refused("use a frame token on another plugin"),
   "token.core-route": refused("use a frame token on a core route"),
@@ -229,14 +231,170 @@ export const SUPPLY = {
 };
 
 /**
- * Supply chain attacks a real server can't be set up for: the root keys are
- * compiled in, so no test key may sign a chain a server trusts. These run
- * through the real download and install code in process instead. Each names
- * its test; hostile.test.ts checks the test is still there.
+ * Attacks a real server can't be set up for here. For supply chain ones the
+ * root keys are compiled in, so no test key may sign a chain a server trusts.
+ * A proxied page needs the other server behind it. These run through the real
+ * code in process instead. Each names its test; hostile.test.ts checks the test is still there.
  */
 export const IN_PROCESS = {
+  "page-proxy.same-origin": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "answers in a sandbox, with no upstream cookie or policy",
+  },
+  "page-proxy.refusal-same-origin": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "sandboxes every refusal too",
+  },
+  "page-proxy.login-upstream": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "sends Termix's login there, never the browser's",
+  },
+  "page-proxy.other-server": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "can not be sent to another server by its path",
+  },
+  "page-proxy.redirect": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "does not follow or pass on a redirect",
+  },
+  "page-proxy.socket-other-target": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "closes when the first message names something else",
+  },
+  "page-proxy.socket-ticket": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "needs a good ticket and the permission",
+  },
+  "page-proxy.after-logout": {
+    file: "src/backend/tests/http/page-proxy/tickets.test.ts",
+    test: "ends with the login that asked for it, closing its sockets",
+  },
+  "moonlight.other-stream": {
+    file: "src/backend/tests/features/remote-desktop/moonlight/stream-page.test.ts",
+    test: "lets a page change only the stream it started",
+  },
+  "moonlight.fake-message": {
+    file: "src/ui/tests/features/remote-desktop/moonlight-embed.test.ts",
+    test: "ignores other frames, origins and messages",
+  },
+  "moonlight.frame-sandbox": {
+    file: "src/ui/tests/features/remote-desktop/moonlight-ui.test.tsx",
+    test: "frames the stream in a sandbox without the shell's origin",
+  },
+  "web-page.boxed": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "is boxed in on every answer, errors and redirects included",
+  },
+  "web-page.opened-directly": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "can't be opened as a page of its own",
+  },
+  "web-page.termix-cookies": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "never sends Termix's cookies or login on, or the site's cookies back",
+  },
+  "web-page.other-target": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "only ever asks its own server",
+  },
+  "web-page.redirect": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "follows a redirect on its own server and stops at any other",
+  },
+  "web-page.own-headers": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "leaves out what a browser would not let a page set",
+  },
+  "web-page.socket": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "are refused without a ticket, access or a plain path",
+  },
+  "web-page.other-storage": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "keeps the page's cookies and storage per ticket",
+  },
+  "web-page.request-target": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "takes the target from the saved page, never the request",
+  },
+  "web-page.other-ticket": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "keeps the login with the person's own ticket",
+  },
+  "web-page.access-taken": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "counts access taken away at once, for sockets too",
+  },
+  "web-page.server-itself": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "never reaches this server itself or cloud metadata",
+  },
+  "web-page.no-ssh": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "is refused until an admin allows it",
+  },
+  "web-page.certificate": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "asks once and remembers that certificate only",
+  },
+  "web-page.grant": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "grants its own web view the saved page and nothing else",
+  },
+  "web-page.fake-message": {
+    file: "src/ui/tests/features/web-endpoint/frame-messages.test.ts",
+    test: "ignores anything it doesn't know, and script addresses",
+  },
+  "web-page.frame-origin": {
+    file: "src/ui/tests/features/web-endpoint/frame-messages.test.ts",
+    test: "ignores another window, and a page that has an origin",
+  },
+  "recording.other-person": {
+    file: "src/backend/tests/features/session-recording/routes.test.ts",
+    test: "keeps another person's recording away on every route",
+  },
+  "recording.other-file": {
+    file: "src/backend/tests/features/session-recording/routes.test.ts",
+    test: "never reads a file outside the recording folders",
+  },
+  "recording.folder-link": {
+    file: "src/backend/tests/features/session-recording/storage.test.ts",
+    test: "follows links before it decides",
+  },
+  "recording.folder-own-data": {
+    file: "src/backend/tests/features/session-recording/storage.test.ts",
+    test: "refuses Termix's own data and program folders, and what holds them",
+  },
+  "recording.stored-path": {
+    file: "src/backend/tests/features/session-recording/storage.test.ts",
+    test: "never leaves the folders recordings are kept in",
+  },
+  "recording.planted-link": {
+    file: "src/backend/tests/features/session-recording/writer.test.ts",
+    test: "never writes into a file or link that is already there",
+  },
+  "recording.upload-flood": {
+    file: "src/backend/tests/features/session-recording/upload.test.ts",
+    test: "closes on more than any serial port could send",
+  },
+  "proxmox.bad-guest": {
+    file: "src/backend/tests/features/proxmox/routes.test.ts",
+    test: "refuses a guest or action it does not know",
+  },
+  "proxmox.bad-node-name": {
+    file: "src/backend/tests/features/proxmox/console.test.ts",
+    test: "refuses a node or id that could break the command",
+  },
+  "proxmox.ticket-in-command": {
+    file: "src/backend/tests/features/proxmox/console.test.ts",
+    test: "reads the VNC ticket from stdin, never the command line",
+  },
+  "host-source.other-user": {
+    file: "src/backend/tests/hosts/routes/host-source-routes.test.ts",
+    test: "is only there for its owner",
+  },
   "settings.bad-server-theme": {
-    file: "src/backend/tests/database/routes/look.test.ts",
+    file: "src/backend/tests/preferences/look.test.ts",
     test: "refuse bad ids, bad files and more than 20",
   },
   "supply.expired-cert": {
@@ -274,6 +432,138 @@ export const IN_PROCESS = {
   "supply.revoked-root": {
     file: "src/backend/tests/plugins/trust-chain.test.ts",
     test: "refuses a cert for a revoked key or from a revoked root",
+  },
+  "vault.private-signer": {
+    file: "src/backend/tests/features/vault/access.test.ts",
+    test: "lets a personal profile from someone who cannot share reach no private host",
+  },
+  "vault.borrowed-profile": {
+    file: "src/backend/tests/features/vault/access.test.ts",
+    test: "never signs in with someone else's private profile",
+  },
+  "step-ca.private-ca": {
+    file: "src/backend/tests/features/vault/step-ca.test.ts",
+    test: "gives an untrusted profile only the admin's list",
+  },
+  "secret-sources.private-endpoint": {
+    file: "src/backend/tests/features/secret-sources/hosts.test.ts",
+    test: "never calls a private address the admin did not list",
+  },
+  "secret-sources.borrowed-source": {
+    file: "src/backend/tests/features/secret-sources/access.test.ts",
+    test: "keeps another user's source out of every route",
+  },
+  "secret-sources.source-token": {
+    file: "src/backend/tests/features/secret-sources/providers.test.ts",
+    test: "never hands out its own token",
+  },
+  "secret-sources.listed-secret": {
+    file: "src/backend/tests/features/secret-sources/listing.test.ts",
+    test: "opens vaults, then items, then fields",
+  },
+  "login.reset-code-guess": {
+    file: "src/backend/tests/users/password-reset.test.ts",
+    test: "burns a code after 5 tries, even from many addresses",
+  },
+  "login.reset-code-supply": {
+    file: "src/backend/tests/users/password-reset.test.ts",
+    test: "sends 10 codes a day at most, and does not say when it stops",
+  },
+  "login.reset-list-users": {
+    file: "src/backend/tests/auth/GHSA-vwmj-3m3c-h2r2.test.ts",
+    test: "gives the same reset answer for known, unknown and SSO users",
+  },
+  "login.time-list-users": {
+    file: "src/backend/tests/auth/login-pipeline.test.ts",
+    test: "answers in the same time for a known and an unknown name",
+  },
+  "login.hash-flood": {
+    file: "src/backend/tests/auth/passwords.test.ts",
+    test: "queues some, refuses the rest and recovers",
+  },
+  "login.history-flood": {
+    file: "src/backend/tests/database/repositories/login-history-repository.test.ts",
+    test: "keeps the good sign ins when somebody floods it with wrong tries",
+  },
+  "login.history-other-user": {
+    file: "src/backend/tests/users/routes/login-history-routes.test.ts",
+    test: "keeps other people's sign ins for session admins",
+  },
+  "login.path-spelling": {
+    file: "src/backend/tests/http/GHSA-mcf3-qh6h-rcm7.test.ts",
+    test: "counts a path with a slash at the end as the same path",
+  },
+  "login.slow-code-guessing": {
+    file: "src/backend/tests/auth/GHSA-3w97-qgmf-p578.test.ts",
+    test: "adds wrong codes up when they come slowly",
+  },
+  "login.unfinished-flood": {
+    file: "src/backend/tests/features/sso/GHSA-5395-w79f-cv2r.test.ts",
+    test: "never keeps more waiting logins than the limit",
+  },
+  "share.editor-jump-host": {
+    file: "src/backend/tests/hosts/routes/GHSA-j382-8657-94gq.test.ts",
+    test: "refuses a jump host the editor can't reach",
+  },
+  "share.editor-tunnel": {
+    file: "src/backend/tests/features/tunnels/GHSA-h6j3-q4r7-xqh4.test.ts",
+    test: "refuses an editor's new autostart through another host",
+  },
+  "share.client-route": {
+    file: "src/backend/tests/features/file-manager/GHSA-q378-6h76-7mrv.test.ts",
+    test: "ignores a route the client sent (%o)",
+  },
+  "share.foreign-host-id": {
+    file: "src/backend/tests/features/ssh-terminal/GHSA-99c3-w4xg-q9hj.test.ts",
+    test: "connects like Quick Connect and touches nothing of that host",
+  },
+  "import.access-rows": {
+    file: "src/backend/tests/plugins/GHSA-x4xw-792f-7xrr.test.ts",
+    test: "never takes access rows from a file",
+  },
+  "import.endless-view": {
+    file: "src/backend/tests/database/GHSA-6vfq-4qxx-3r8v.test.ts",
+    test: "the import route opens its upload this way",
+  },
+  "import.slow-file": {
+    file: "src/backend/tests/features/import-export/GHSA-w62p-37m4-rhfm.test.ts",
+    test: "stops one that takes too long and keeps the server free",
+  },
+  "host.endless-line": {
+    file: "src/backend/tests/hosts/GHSA-3vg8-phq7-m98x.test.ts",
+    test: "cuts long lines but keeps JSON whole",
+  },
+  "host.windows-names": {
+    file: "src/backend/tests/features/file-manager/GHSA-qmf2-78hx-4vrq.test.ts",
+    test: "sends %s without the shell seeing it",
+  },
+  "alerts.slow-pattern": {
+    file: "src/backend/tests/features/alerts/GHSA-gcwv-jw9p-x9m7.test.ts",
+    test: "answers at once",
+  },
+  "plugin.held-retry": {
+    file: "src/backend/tests/plugins/routes/GHSA-qhpq-mfmv-q79c.test.ts",
+    test: "does not start a plugin that is off through retry",
+  },
+  "plugin.service-object": {
+    file: "src/backend/tests/plugins/GHSA-rvwf-cgm6-x4vf.test.ts",
+    test: "does not offer %s",
+  },
+  "scan.hidden-target": {
+    file: "src/backend/tests/hosts/scan/targets.test.ts",
+    test: "refuses ranges that hide a blocked address",
+  },
+  "scan.metadata-inside-range": {
+    file: "src/backend/tests/hosts/scan/targets.test.ts",
+    test: "leaves a metadata address out of an allowed range",
+  },
+  "scan.no-permission": {
+    file: "src/backend/tests/hosts/routes/host-scan-routes.test.ts",
+    test: "answers 403 without network.scan",
+  },
+  "scan.flood": {
+    file: "src/backend/tests/hosts/routes/host-scan-routes.test.ts",
+    test: "limits how often one user scans",
   },
   "desktop.process-attacks": {
     file: "src/backend/tests/plugins/sandbox/desktop-fence.test.ts",

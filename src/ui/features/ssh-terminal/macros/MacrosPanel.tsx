@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/error-message";
 import { DocsLink } from "@/components/docs-link";
 import { MacroEditor } from "./MacroEditor";
 import { id } from "./macro-id";
@@ -22,11 +23,10 @@ import { AddButton, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/panel-layout";
 import { List, ListBadge, ListRow, ListRowAction } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { PanelToolbar as Toolbar } from "@/components/panel-layout";
 import {
   MacroTimeoutError,
-  mergeLocalMacros,
   sanitizeTerminalMacros,
   runTerminalMacro,
   type TerminalMacro,
@@ -34,13 +34,9 @@ import {
 import {
   getInputHandle,
   inputSessionsSnapshot,
-  subscribeInputSessions,
+  subscribeSessions,
 } from "../session-registry";
-import { useOpenSettingsPage } from "../panel-settings";
-
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "";
-}
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 
 /**
  * Macros: a saved series of steps typed into the terminal the user is
@@ -72,10 +68,9 @@ export function MacrosPanel({
   const [pendingRun, setPendingRun] = useState<TerminalMacro | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const confirmedRef = useRef<Set<string>>(new Set());
-  const movedLocalRef = useRef(false);
   // The panel runs in its own frame, so it also lists the tabs' sessions.
   const sessions = useSyncExternalStore(
-    subscribeInputSessions,
+    subscribeSessions,
     inputSessionsSnapshot,
   );
 
@@ -86,17 +81,6 @@ export function MacrosPanel({
   const { save: saveSettings } = settings;
 
   useEffect(() => () => abortRef.current?.abort(), []);
-
-  // Macros a browser kept before 2.9.0 move into the setting once.
-  useEffect(() => {
-    if (!settings.loaded || movedLocalRef.current) return;
-    movedLocalRef.current = true;
-    const merged = mergeLocalMacros(macros);
-    if (!merged) return;
-    saveSettings({ macros: merged.macros })
-      .then(merged.clear)
-      .catch(() => toast.error(t("macros.saveFailed")));
-  }, [settings.loaded, macros, saveSettings, t]);
 
   const target = useMemo(
     () =>
@@ -147,7 +131,7 @@ export function MacrosPanel({
       setDirty(false);
       toast.success(t("macros.saved"));
     } catch (error) {
-      toast.error(getErrorMessage(error) || t("macros.saveFailed"));
+      toast.error(getErrorMessage(error, "") || t("macros.saveFailed"));
     }
   };
 
@@ -162,7 +146,7 @@ export function MacrosPanel({
       if (ok) void confirmDelete();
       else setPendingDelete(null);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asks once for each pending delete
   }, [pendingDelete]);
   useEffect(() => {
     if (!pendingRun) return;
@@ -182,7 +166,7 @@ export function MacrosPanel({
         void execute(macro);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asks once for each pending run
   }, [pendingRun]);
 
   const confirmDelete = async () => {
@@ -196,7 +180,7 @@ export function MacrosPanel({
       }
       toast.success(t("macros.deleted"));
     } catch (error) {
-      toast.error(getErrorMessage(error) || t("macros.saveFailed"));
+      toast.error(getErrorMessage(error, "") || t("macros.saveFailed"));
     } finally {
       setPendingDelete(null);
     }
@@ -227,7 +211,7 @@ export function MacrosPanel({
         } else if (!(
           error instanceof DOMException && error.name === "AbortError"
         )) {
-          toast.error(getErrorMessage(error) || t("macros.failed"));
+          toast.error(getErrorMessage(error, "") || t("macros.failed"));
         }
       } finally {
         if (abortRef.current === controller) {
@@ -300,7 +284,7 @@ export function MacrosPanel({
       >
         <IconButton
           label={t("macros.settingsTitle")}
-          onClick={() => openSettingsPage()}
+          onClick={() => openSettingsPage("plugin:ssh-terminal")}
         >
           <GearIcon />
         </IconButton>

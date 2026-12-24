@@ -1,8 +1,10 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useState } from "react";
 import {
   logActivity,
   useExtensions,
   useHosts,
+  useTabs,
   useToast,
   useTranslation,
   type PluginHostRecord,
@@ -11,6 +13,8 @@ import { IconButton, AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   ArrowSwitchIcon,
+  GlobeIcon,
+  LinkExternalIcon,
   PencilIcon,
   PlayIcon,
   SquareIcon,
@@ -23,7 +27,7 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -32,6 +36,9 @@ import type { TunnelConnection } from "../../../types/tunnels/types";
 import { useTunnelActions } from "./use-tunnel-actions";
 import { getTunnelMode } from "./c2s-tunnel-config-utils";
 import { docsUrl } from "@/lib/docs";
+import { isElectron } from "@/lib/electron";
+import { directWebUrl, webListener, type WebScheme } from "./web-open";
+import { useWebSchemes } from "./use-web-schemes";
 import { GatewayNotice } from "./GatewayNotice";
 import { useGatewayNotice } from "./use-gateway-notice";
 import { hostTunnelsEnabled } from "./host-tunnels";
@@ -62,6 +69,13 @@ const MAIN_VIEW = "tunnels";
 const ALL = "all";
 
 type StateFilter = "all" | "running" | "stopped";
+
+/** What the Web pages feature offers for a port that can't be reached. */
+type OpenWeb = (
+  host: PluginHostRecord,
+  page: { name: string; label: string; scheme: WebScheme; port: number },
+  shell: ReturnType<typeof useTabs>,
+) => void;
 
 type Overlay =
   { kind: "edit"; row: TunnelRow | null } | { kind: "x11" } | { kind: "sets" };
@@ -109,13 +123,17 @@ export function TunnelsScreen({
   const [hostFilter, setHostFilter] = useState(given ? String(given.id) : ALL);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const notice = useGatewayNotice();
+  const shellTabs = useTabs();
+  const openWeb = useExtensions("tunnels.openWeb")[0] as unknown as
+    { open: OpenWeb } | undefined;
 
   const hostId = given?.id;
   const hostName = given ? given.name || given.ip : "";
   useEffect(() => {
     if (typeof hostId !== "number") return;
     logActivity("tunnel", hostId, hostName).catch(() => {});
-  }, [hostId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- logs once per host
+  }, [hostId]);
 
   useEffect(() => {
     if (given) setHostFilter(String(given.id));
@@ -123,11 +141,7 @@ export function TunnelsScreen({
 
   const changeView = useCallback((next: string) => {
     setView(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* Remembering the view is optional. */
-    }
+    saveLocal(STORAGE_KEY, next);
   }, []);
   useEffect(() => {
     if (requestedView) setView(requestedView);
@@ -163,6 +177,46 @@ export function TunnelsScreen({
       ? !!client.busy[row.key] || !!clientActions[row.key]
       : !!pending[row.key];
   const endsOf = (row: TunnelRow) => tunnelEnds(row, hosts);
+
+  const listeners = new Map(
+    rows
+      .filter((row) => statusOf(row) === "CONNECTED")
+      .flatMap((row) => {
+        const listener = webListener(row, hosts);
+        return listener ? [[row.key, listener] as const] : [];
+      }),
+  );
+  const schemes = useWebSchemes(rows.filter((row) => listeners.has(row.key)));
+  // A desktop app is the server its server tunnels run on.
+  const serverName = isElectron() ? "localhost" : window.location.hostname;
+
+  /** How to open a tunnel's web page: straight, and through Termix. */
+  const webWays = (row: TunnelRow) => {
+    const listener = listeners.get(row.key);
+    const scheme = schemes[row.key];
+    if (!listener || !scheme) return { direct: null, through: null };
+    const url = directWebUrl(listener, scheme, serverName);
+    const { host } = listener;
+    return {
+      direct: url
+        ? () => window.open(url, "_blank", "noopener,noreferrer")
+        : null,
+      through:
+        openWeb && host && row.place === "server"
+          ? () =>
+              openWeb.open(
+                host,
+                {
+                  name: row.key,
+                  label: tunnelTitle(row.tunnel, endsOf(row)),
+                  scheme,
+                  port: listener.port,
+                },
+                shellTabs,
+              )
+          : null,
+    };
+  };
 
   const needle = search.trim().toLowerCase();
   const shown = rows.filter((row) => {
@@ -268,7 +322,28 @@ export function TunnelsScreen({
   const actionsFor = (row: TunnelRow): RowAction[] => {
     const state = statusOf(row);
     const active = isActive(state);
+    const web = webWays(row);
     return [
+      ...(web.direct
+        ? [
+            {
+              id: "open",
+              label: t("screen.openBrowser"),
+              icon: <LinkExternalIcon />,
+              onSelect: web.direct,
+            },
+          ]
+        : []),
+      ...(web.through
+        ? [
+            {
+              id: "openThrough",
+              label: t("screen.openThrough"),
+              icon: <GlobeIcon />,
+              onSelect: web.through,
+            },
+          ]
+        : []),
       {
         id: active ? "stop" : "start",
         label: active ? t("tunnels.stop") : t("tunnels.start"),
@@ -418,13 +493,28 @@ export function TunnelsScreen({
     {
       id: "actions",
       header: "",
-      // Room for a touch sized button and the cell padding.
-      width: 72,
-      minWidth: 72,
+      // Room for two touch sized buttons and the cell padding.
+      width: 112,
+      minWidth: 112,
       cell: (row) => {
         const active = isActive(statusOf(row));
+        const web = webWays(row);
+        const open = web.direct ?? web.through;
         return (
           <span className="flex items-center justify-end">
+            {open && (
+              <IconButton
+                label={t(
+                  web.direct ? "screen.openBrowser" : "screen.openThrough",
+                )}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  open();
+                }}
+              >
+                {web.direct ? <LinkExternalIcon /> : <GlobeIcon />}
+              </IconButton>
+            )}
             <IconButton
               label={active ? t("tunnels.stop") : t("tunnels.start")}
               disabled={busyOf(row)}

@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  defaultConnectAction,
   hostEditorToolbarItemsFor,
   hostStatusIndicatorsFor,
   registerHostBadge,
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
   resetHostContributions,
+  type HostActionDef,
   type HostBadgeDef,
 } from "@/sidebar/host-contributions";
 import type { Host } from "@/types/ui-types";
@@ -55,5 +57,40 @@ describe("host status indicators and editor toolbar items", () => {
     stopBadge();
     stopItem();
     expect(stopBadge).toBeTypeOf("function");
+  });
+});
+
+describe("defaultConnectAction", () => {
+  const action = (
+    id: string,
+    kind: HostActionDef["kind"],
+    extra: Partial<HostActionDef> = {},
+  ) =>
+    ({
+      id,
+      kind,
+      tabType: id,
+      titleKey: id,
+      when: () => true,
+      ...extra,
+    }) as HostActionDef;
+
+  it("prefers the highest priority connect action", () => {
+    const all = [
+      action("files", "open", { order: 20 }),
+      action("vnc", "connect", { priority: 10 }),
+      action("terminal", "connect", { priority: 100 }),
+    ];
+    expect(defaultConnectAction(all, host)?.id).toBe("terminal");
+  });
+
+  it("falls back to the first open tool when nothing can connect", () => {
+    const all = [
+      action("terminal", "connect", { when: () => false }),
+      action("docker", "open", { order: 40 }),
+      action("files", "open", { order: 20 }),
+      action("menu", "open", { order: 1, tabType: undefined }),
+    ];
+    expect(defaultConnectAction(all, host)?.id).toBe("files");
   });
 });

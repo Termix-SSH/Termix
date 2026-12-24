@@ -38,7 +38,10 @@ function start(body: string) {
   });
   const req = Object.assign(new PassThrough(), {
     query: {},
-    headers: { "content-type": "multipart/form-data; boundary=b" },
+    headers: {
+      "content-type": "multipart/form-data; boundary=b",
+      "transfer-encoding": "chunked",
+    },
     complete: true,
   });
   const res = Object.assign(new EventEmitter(), {

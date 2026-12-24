@@ -18,6 +18,8 @@ import {
   sites as sitesTable,
 } from "../../../features/sync/tables.js";
 import { Side, createHost } from "./fake-host.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
+import type { FeatureContext } from "../../../features/types.js";
 
 const log = { error: vi.fn(), warn: vi.fn() };
 const KEY = "tmx_remote_key_123456";
@@ -115,6 +117,7 @@ let remote: Remote;
 let app: Server;
 let appUrl: string;
 let side: Side;
+let ctx: FeatureContext;
 
 beforeEach(async () => {
   remote = await startRemote();
@@ -151,12 +154,13 @@ beforeEach(async () => {
   });
   side = new Side({ embedded: false });
   const host = createHost(side);
+  ctx = await featureContextOf(mock);
   store = createSites(
-    mock.ctx,
+    ctx,
     host,
     {
-      sites: await mock.ctx.db.define(sitesTable),
-      hosts: await mock.ctx.db.define(siteHosts),
+      sites: ctx.db.define(sitesTable),
+      hosts: ctx.db.define(siteHosts),
     },
     log,
   );
@@ -166,7 +170,7 @@ beforeEach(async () => {
     (req as unknown as { userId: string }).userId = "admin";
     next();
   });
-  express_.use(createSitesRouter(mock.ctx, host, store, log));
+  express_.use(createSitesRouter(ctx, host, store, log));
   app = await new Promise<Server>((resolve) => {
     const server = express_.listen(0, "127.0.0.1", () => resolve(server));
   });
@@ -468,7 +472,7 @@ describe("logins and sessions on a remote host", () => {
       provider = p;
       return () => {};
     });
-    registerSiteTransport(mock.ctx, store);
+    registerSiteTransport(ctx, store);
     await add();
     await store.loadMirrored();
     const db1 = (await mirrored()).find((h) => h.name === "db1")!;
@@ -496,7 +500,7 @@ describe("logins and sessions on a remote host", () => {
       provider = p;
       return () => {};
     });
-    registerSiteTransport(mock.ctx, store);
+    registerSiteTransport(ctx, store);
     await expect(
       provider.open({ id: 4242, ip: "1.1.1.1", port: 22 }),
     ).rejects.toThrow("not synced");

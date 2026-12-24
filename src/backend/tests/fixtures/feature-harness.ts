@@ -80,6 +80,10 @@ export const mockRepositoryFactory = {
     revokeAllForUser: async () => undefined,
     clearRestrictionForUser: async () => undefined,
   }),
+  createCurrentLoginHistoryRepository: () => ({
+    add: async () => undefined,
+    deleteByUserId: async () => undefined,
+  }),
   createCurrentTrustedDeviceRepository: () => ({
     deleteByUserId: async () => undefined,
   }),
@@ -144,12 +148,12 @@ export interface FeatureServer {
   /** Migration ids this start applied. */
   applied: string[];
   ctx: FeatureContext;
-  /** How many times ctx.db.persist() was called. */
-  readonly persisted: number;
   notifications: PluginNotification[];
   services: Array<{ service: string; implementation: object }>;
   logs: Array<{ level: string; message: string }>;
   permissions: Set<string>;
+  /** Where the router listens, for raw requests (pages, redirects). */
+  url: string;
   request: (
     method: string,
     path: string,
@@ -159,7 +163,6 @@ export interface FeatureServer {
       headers?: Record<string, string>;
     },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   close: () => Promise<void>;
 }
@@ -176,6 +179,11 @@ interface StartFeatureOptions {
   headers?: Record<string, string>;
   /** The plugin was off or missing before it became built in. */
   pluginWasOff?: boolean;
+  /**
+   * Core's own services on the test's database, for a feature that needs more
+   * than the fake context has. Logs, routes, services and alerts stay fake.
+   */
+  coreServices?: boolean;
 }
 
 function stubCoreTables(sqlite: Sqlite): void {
@@ -231,6 +239,18 @@ function applyFeatureMigrations(
   );
 }
 
+/** The context core gives the feature, disposed with the rest at close. */
+async function realContext(
+  manifest: PluginManifest,
+  disposers: Array<() => void | Promise<void>>,
+): Promise<FeatureContext> {
+  const { createPluginHandle } = await import("../../plugins/ctx.js");
+  const { createFeatureContext } = await import("../../features/context.js");
+  const handle = createPluginHandle(manifest.id, { activate: () => undefined });
+  disposers.push(() => handle.bag.disposeAll());
+  return createFeatureContext(manifest, handle);
+}
+
 export async function startFeature(
   options: StartFeatureOptions,
 ): Promise<FeatureServer> {
@@ -268,29 +288,27 @@ export async function startFeature(
   const logs: FeatureServer["logs"] = [];
   const permissions = new Set(options.permissions ?? []);
   let router: Router | null = null;
-  let persisted = 0;
   let wasOff = options.pluginWasOff === true;
 
   const log = (level: string) => (message: string) => {
     logs.push({ level, message });
   };
 
-  const ctx: FeatureContext = {
-    id,
-    manifest: options.manifest,
+  const kv = new Map<string, unknown>();
+  const events = new Map<string, Set<(payload: unknown) => void>>();
+  const later = (timer: ReturnType<typeof setTimeout>) => {
+    timer.unref?.();
+    const stop = () => clearTimeout(timer);
+    disposers.push(stop);
+    return stop;
+  };
+
+  const fakes: Partial<FeatureContext> = {
     log: {
       debug: log("debug"),
       info: log("info"),
       warn: log("warn"),
       error: log("error"),
-    },
-    db: {
-      define: (definition) => buildTable(id, definition) as never,
-      client: () => client as never,
-      persist: async () => {
-        persisted += 1;
-      },
-      dialect: "sqlite",
     },
     http: {
       router: () => (router = express.Router()),
@@ -299,34 +317,18 @@ export async function startFeature(
       route: () => undefined,
       upgrade: () => undefined,
     },
-    settings: {
-      get: async (key) => settings.get(key) as never,
-      set: async (key, value) => {
-        settings.set(key, value);
-        for (const listener of listeners.get(key) ?? []) listener(value);
-      },
-      onChange: (key, listener) => {
-        const set = listeners.get(key) ?? new Set();
-        set.add(listener);
-        listeners.set(key, set);
-        return () => set.delete(listener);
-      },
-    },
-    permissions: {
-      has: async (userId, permission) =>
-        !!userId && permissions.has(permission),
-    },
     notify: {
       send: async (notification) => {
         notifications.push(notification);
         return { recipients: 1, delivered: 1, failures: [] };
       },
+      serve: () => undefined,
     },
     services: {
       provide: (service, implementation) => {
         services.push({ service, implementation });
       },
-    },
+    } as Partial<FeatureContext["services"]> as FeatureContext["services"],
     disposables: {
       add: (dispose) => {
         disposers.push(dispose);
@@ -340,6 +342,67 @@ export async function startFeature(
     },
   };
 
+  // Only what the features tested here use.
+  const partial: Partial<FeatureContext> = {
+    ...fakes,
+    id,
+    manifest: options.manifest,
+    db: {
+      define: (definition) => buildTable(id, definition) as never,
+      client: () => client as never,
+      dialect: "sqlite",
+    },
+    settings: {
+      get: async (key) => settings.get(key) as never,
+      set: async (key, value) => {
+        settings.set(key, value);
+        for (const listener of listeners.get(key) ?? []) listener(value);
+      },
+      onChange: (key, listener) => {
+        const set = listeners.get(key) ?? new Set();
+        set.add(listener);
+        listeners.set(key, set);
+        return () => set.delete(listener);
+      },
+    } as Partial<FeatureContext["settings"]> as FeatureContext["settings"],
+    permissions: {
+      has: async (userId, permission) =>
+        !!userId && permissions.has(permission),
+      usersWith: async (permission) =>
+        new Set(permissions.has(permission) ? (options.users ?? []) : []),
+    },
+    kv: {
+      get: async (key) => kv.get(key) ?? null,
+      set: async (key, value) => {
+        kv.set(key, value);
+      },
+    } as Partial<FeatureContext["kv"]> as FeatureContext["kv"],
+    events: {
+      emit: (topic, payload) => {
+        for (const listener of events.get(topic) ?? []) listener(payload);
+      },
+      on: (topic, listener) => {
+        const set = events.get(topic) ?? new Set();
+        set.add(listener);
+        events.set(topic, set);
+        return () => set.delete(listener);
+      },
+    },
+    schedule: {
+      every: (ms, run) => later(setInterval(() => void run(), ms)),
+      after: (ms, run) => later(setTimeout(() => void run(), ms)),
+    } as Partial<FeatureContext["schedule"]> as FeatureContext["schedule"],
+  };
+
+  // Core modules are loaded here: test files swap parts of them with the mocks
+  // above, so this file cannot import them itself.
+  const ctx = (
+    options.coreServices
+      ? { ...(await realContext(options.manifest, disposers)), ...fakes }
+      : partial
+  ) as FeatureContext;
+  const { createFeatureAuth } = await import("../../features/auth.js");
+  Object.assign(ctx, { auth: createFeatureAuth(ctx) });
   const module = await options.load();
   try {
     await module.start(ctx);
@@ -355,6 +418,7 @@ export async function startFeature(
   app.use((req, res, next) => {
     const user = req.header("x-test-user");
     if (!user) return next();
+    (req as typeof req & { userId?: string }).userId = user;
     runAsActor(user, "request", () => next());
   });
   app.use((req, res, next) =>
@@ -369,13 +433,11 @@ export async function startFeature(
     sqlite,
     applied,
     ctx,
-    get persisted() {
-      return persisted;
-    },
     notifications,
     services,
     logs,
     permissions,
+    url: `http://127.0.0.1:${port}`,
     async request(
       method,
       path,

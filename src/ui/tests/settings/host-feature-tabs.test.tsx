@@ -30,7 +30,6 @@ import { withPluginScope } from "@/plugin-host/scope";
 
 const getPlugins = vi.fn();
 vi.mock("@/api/plugins-api", () => ({
-  PLUGINS_CHANGED_EVENT: "termix:plugins-changed",
   getPlugins: () => getPlugins(),
 }));
 
@@ -194,6 +193,34 @@ describe("syncHostFeatureTabs", () => {
     expect(getHostEditorSection(hostFeatureTabId("docker"))?.defaults).toBe(
       true,
     );
+  });
+
+  it("marks a tab whose only setting is its switch", () => {
+    const proxmox = plugin({
+      id: "proxmox",
+      contributes: {
+        settings: {
+          host: {
+            enableKey: "enableProxmox",
+            fields: [
+              {
+                key: "proxmoxConfig",
+                type: "json",
+                labelKey: "g",
+                hidden: true,
+              },
+            ],
+          },
+        },
+      },
+    } as Partial<PluginSummary>);
+    syncHostFeatureTabs([proxmox, plugin()]);
+    expect(getHostEditorSection(hostFeatureTabId("proxmox"))?.switchOnly).toBe(
+      "proxmox.enableProxmox",
+    );
+    expect(
+      getHostEditorSection(hostFeatureTabId("docker"))?.switchOnly,
+    ).toBeUndefined();
   });
 
   it("registers nothing for a plugin whose host fields are all hidden", () => {

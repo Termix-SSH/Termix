@@ -234,7 +234,7 @@ export function NameCell({
   );
 }
 
-export function FacetGroup<T extends string>({
+function FacetGroup<T extends string>({
   title,
   allLabel,
   options,
@@ -455,7 +455,7 @@ export function Pager({
           total,
         })}
       </span>
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ms-auto flex items-center gap-1">
         <Select
           value={size}
           onValueChange={(v) => onSize(v as PageSize)}
@@ -531,7 +531,7 @@ export function FilteredLayout({
     <div className="@container flex min-h-0 flex-1">
       <aside
         aria-label={t("plugins.manager.filters.button")}
-        className={`hidden w-menu shrink-0 overflow-y-auto thin-scrollbar @3xl:block ${kit.lineRight}`}
+        className={`hidden w-menu shrink-0 overflow-y-auto thin-scrollbar @3xl:block ${kit.lineEnd}`}
       >
         {rail}
       </aside>
@@ -561,7 +561,7 @@ export function CardHead({
     <button
       type="button"
       onClick={onOpen}
-      className="group/open flex min-w-0 flex-1 items-start gap-3 p-3 text-left"
+      className="group/open flex min-w-0 flex-1 items-start gap-3 p-3 text-start"
     >
       <PluginIconBox name={plugin.icon} muted={muted} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -582,7 +582,7 @@ export function CardHead({
   );
 }
 
-export function PluginStatusLabel({ plugin }: { plugin: PluginEntry }) {
+function PluginStatusLabel({ plugin }: { plugin: PluginEntry }) {
   const { t } = useTranslation();
   if (plugin.status === "notRunning")
     return t("plugins.manager.groups.notRunning");

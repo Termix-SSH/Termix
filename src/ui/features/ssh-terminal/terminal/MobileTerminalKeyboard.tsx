@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDownIcon,
@@ -13,8 +14,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import type { TerminalHandle } from "./terminal-types";
-import { ToolsMenuItems } from "../terminal-tools/ToolsMenu";
-import { buildToolEntries } from "../terminal-tools/tool-entries";
+import { SessionTools } from "../terminal-tools/ToolsMenu";
 import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
@@ -73,25 +73,14 @@ const DEFAULT_QUICK_KEYS = [
 const LS_KEY = "termix:mobileQuickKeys";
 
 function loadQuickKeys(): string[] {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.every((v) => typeof v === "string"))
-        return parsed;
-    }
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_QUICK_KEYS;
+  const saved = readLocalJson(LS_KEY);
+  return Array.isArray(saved) && saved.every((v) => typeof v === "string")
+    ? saved
+    : DEFAULT_QUICK_KEYS;
 }
 
 function saveQuickKeys(keys: string[]) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(keys));
-  } catch {
-    /* ignore */
-  }
+  saveLocalJson(LS_KEY, keys);
 }
 
 // Shared button styles
@@ -150,7 +139,7 @@ function QuickKeysSheet({
         side="bottom"
         className={`max-h-[70vh] flex flex-col ${kit.lineColor}`}
       >
-        <SheetHeader className="flex-row items-start justify-between pr-6">
+        <SheetHeader className="flex-row items-start justify-between pe-6">
           <div>
             <SheetTitle>{t("mobileKeyboard.quickKeysTitle")}</SheetTitle>
             <SheetDescription>
@@ -163,7 +152,7 @@ function QuickKeysSheet({
             className="text-small"
             onClick={resetDefaults}
           >
-            <UndoIcon className="size-3 mr-1" />
+            <UndoIcon className="size-3 me-1" />
             {t("mobileKeyboard.resetDefaults")}
           </Button>
         </SheetHeader>
@@ -173,7 +162,7 @@ function QuickKeysSheet({
             {quickKeys.map((sym, i) => (
               <div
                 key={i}
-                className={`flex items-center gap-1 h-control pl-3 pr-1 rounded-control text-small font-strong text-fg ${kit.hoverFill} ${kit.lineBox}`}
+                className={`flex items-center gap-1 h-control ps-3 pe-1 rounded-control text-small font-strong text-fg ${kit.hoverFill} ${kit.lineBox}`}
               >
                 <span className="font-mono">{sym}</span>
                 <button
@@ -190,6 +179,7 @@ function QuickKeysSheet({
 
         <div className={`flex gap-2 px-4 py-2 ${kit.lineTop}`}>
           <Input
+            aria-label={t("mobileKeyboard.quickKeyPlaceholder")}
             ref={inputRef}
             value={newSymbol}
             onChange={(e) => setNewSymbol(e.target.value)}
@@ -207,7 +197,7 @@ function QuickKeysSheet({
             onClick={addKey}
             disabled={!newSymbol.trim() || quickKeys.includes(newSymbol.trim())}
           >
-            <PlusIcon className="size-icon mr-1" />
+            <PlusIcon className="size-icon me-1" />
             {t("mobileKeyboard.addQuickKey")}
           </Button>
         </div>
@@ -276,7 +266,8 @@ export function MobileTerminalKeyboard({
       setAltActive(false);
     }
     const terminal = terminalRef.current;
-    if (terminal?.typeInput) terminal.typeInput(seq);
+    if (terminal?.typeKey) terminal.typeKey(seq);
+    else if (terminal?.typeInput) terminal.typeInput(seq);
     else terminal?.sendInput?.(seq);
   }
 
@@ -347,13 +338,10 @@ export function MobileTerminalKeyboard({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
-            <ToolsMenuItems
-              entries={buildToolEntries(t, {
-                sessionId,
-                hostName,
-                handle: () => terminalRef.current,
-              })}
-              sendKeyLabel={t("terminalTools.keys.title")}
+            <SessionTools
+              sessionId={sessionId}
+              hostName={hostName}
+              handle={() => terminalRef.current}
             />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -573,7 +561,7 @@ export function MobileTerminalKeyboard({
           </button>
         ))}
 
-        <div className="ml-auto shrink-0">
+        <div className="ms-auto shrink-0">
           <button
             className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
             onPointerDown={(e) => {

@@ -27,12 +27,50 @@ import {
   removeFactorEnrollment,
 } from "../auth/factor-enrollment.js";
 import { toCoreIdentity, withMethod } from "../plugins/ctx-ssh-auth.js";
-import { getActor } from "../plugins/actor.js";
+import { createAuditCall } from "../plugins/audit-calls.js";
+import { createExternalAccounts } from "../auth/external-accounts.js";
+import {
+  registerKeyboardInteractiveInterceptor,
+  registerSshAuthProvider,
+} from "../hosts/connect/auth-provider-registry.js";
+import { ensureCoreSshAuthProviders } from "../hosts/connect/core-providers.js";
+import type {
+  BrowserSignInRound,
+  KeyboardInteractiveDecision,
+  KeyboardInteractiveInterceptor,
+  SshAuthProvider,
+  SshConnectHost,
+} from "../hosts/connect/types.js";
 import type { FeatureContext } from "./types.js";
+
+/** A decision whose browser round is named after the handler by core. */
+export type FeatureKeyboardInteractiveDecision =
+  | Exclude<KeyboardInteractiveDecision, BrowserSignInRound>
+  | Omit<BrowserSignInRound, "id" | "label">;
+
+/** A keyboard-interactive handler, given its own host settings. */
+export interface FeatureKeyboardInteractiveHandler {
+  id: string;
+  label: string;
+  detect: (
+    round: Parameters<KeyboardInteractiveInterceptor["detect"]>[0],
+    host: SshConnectHost,
+    settings: Record<string, unknown>,
+  ) =>
+    | FeatureKeyboardInteractiveDecision
+    | null
+    | Promise<FeatureKeyboardInteractiveDecision | null>;
+  autoAnswerPasswords?: (
+    host: SshConnectHost,
+    settings: Record<string, unknown>,
+  ) => boolean;
+}
 
 export type FeatureAuth = ReturnType<typeof createFeatureAuth>;
 
-export function createFeatureAuth(ctx: FeatureContext) {
+export function createFeatureAuth(
+  ctx: Pick<FeatureContext, "id" | "manifest" | "disposables">,
+) {
   const id = ctx.id;
   const contributes = ctx.manifest.contributes?.auth ?? {};
   const listed = (list: string[] | undefined, entry: string, field: string) => {
@@ -42,25 +80,13 @@ export function createFeatureAuth(ctx: FeatureContext) {
       );
     }
   };
-  const audit = async (action: string, details: string) => {
-    try {
-      const { logAudit } = await import("../utils/audit-logger.js");
-      await logAudit({
-        userId: getActor() ?? null,
-        username: `plugin:${id}`,
-        action: `plugin_${action}`,
-        resourceType: "plugin",
-        resourceId: id,
-        resourceName: ctx.manifest.name,
-        details,
-        success: true,
-      });
-    } catch {
-      // Auditing must never break the caller.
-    }
-  };
+  const auditCall = createAuditCall(ctx.manifest);
+  const audit = (action: string, details: string) =>
+    auditCall(action, details, { success: true });
 
   return {
+    ...createExternalAccounts({ id, audit: auditCall }),
+
     registerLoginMethod(method: PluginLoginMethod): void {
       listed(contributes.loginMethods, method.id, "loginMethods");
       const named = async (identity: Parameters<typeof toCoreIdentity>[1]) =>
@@ -99,6 +125,53 @@ export function createFeatureAuth(ctx: FeatureContext) {
       ctx.disposables.add(dispose, "login policy");
     },
 
+    /** An SSH auth type, listed in contributes.auth.sshAuthTypes. */
+    registerSshAuthProvider(provider: Omit<SshAuthProvider, "pluginId">): void {
+      listed(contributes.sshAuthTypes, provider.type, "sshAuthTypes");
+      ensureCoreSshAuthProviders();
+      const dispose = registerSshAuthProvider({ ...provider, pluginId: id });
+      ctx.disposables.add(dispose, `SSH auth type "${provider.type}"`);
+    },
+
+    /**
+     * Runs on every keyboard-interactive round of every SSH host, listed in
+     * contributes.auth.keyboardInteractive. Settings are this feature's host
+     * settings for the host being connected.
+     */
+    registerKeyboardInteractive(
+      handler: FeatureKeyboardInteractiveHandler,
+    ): void {
+      listed(
+        contributes.keyboardInteractive,
+        handler.id,
+        "keyboardInteractive",
+      );
+      ensureCoreSshAuthProviders();
+      const settingsFor = (host: SshConnectHost) =>
+        host.pluginSettings?.[id] ?? {};
+      const dispose = registerKeyboardInteractiveInterceptor({
+        id: handler.id,
+        pluginId: id,
+        detect: (round, host) => {
+          const found = handler.detect(round, host, settingsFor(host));
+          const named = (
+            decision: FeatureKeyboardInteractiveDecision | null,
+          ): KeyboardInteractiveDecision | null =>
+            decision?.kind === "browser"
+              ? { ...decision, id: handler.id, label: handler.label }
+              : decision;
+          return found instanceof Promise ? found.then(named) : named(found);
+        },
+        autoAnswerPasswords: handler.autoAnswerPasswords
+          ? (host) => handler.autoAnswerPasswords!(host, settingsFor(host))
+          : undefined,
+      });
+      ctx.disposables.add(
+        dispose,
+        `keyboard-interactive handler "${handler.id}"`,
+      );
+    },
+
     registerWebAuthnCeremony(ceremony: PluginWebAuthnCeremony): void {
       const dispose = registerWebAuthnCeremony({ ...ceremony, pluginId: id });
       ctx.disposables.add(dispose, `WebAuthn ceremony "${ceremony.id}"`);
@@ -119,12 +192,12 @@ export function createFeatureAuth(ctx: FeatureContext) {
     loginRateLimit: {
       async isLocked(ip: string, key: string) {
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         return loginRateLimiter.isLocked(ip, ownedRateLimitKey(id, key));
       },
       async recordFailure(ip: string, key: string) {
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         loginRateLimiter.recordFailedAttempt(ip, ownedRateLimitKey(id, key));
       },
     },

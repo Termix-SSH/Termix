@@ -11,7 +11,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -27,7 +27,6 @@ const {
   listSecrets,
   offerSecret,
   readSharedSecret,
-  resolveSecretRequirements,
   withdrawAllForPlugin,
   withdrawSecret,
   PluginSecretActorError,
@@ -330,51 +329,6 @@ describe("shared secret registry", () => {
       offer({ resolve: () => "sk-live-reinstalled" });
 
       await expect(read()).resolves.toBe("sk-live-reinstalled");
-    });
-  });
-
-  describe("requirement resolution", () => {
-    it("reports an offered reference as available", () => {
-      offer();
-
-      const resolution = resolveSecretRequirements(consumer());
-
-      expect(resolution.available).toEqual([`${PROVIDER}:${KEY}`]);
-      expect(resolution.unavailable).toEqual([]);
-      expect(resolution.errors).toEqual([]);
-    });
-
-    it("reports an absent optional reference without an error", () => {
-      const resolution = resolveSecretRequirements(consumer());
-
-      expect(resolution.unavailable).toEqual([`${PROVIDER}:${KEY}`]);
-      expect(resolution.errors).toEqual([]);
-    });
-
-    it("reports an absent required reference as an error", () => {
-      const resolution = resolveSecretRequirements(
-        consumer([{ plugin: PROVIDER, key: KEY }]),
-      );
-
-      expect(resolution.errors).toHaveLength(1);
-      expect(resolution.errors[0]).toContain(PROVIDER);
-    });
-
-    it("ignores any user's permissions, because activation is per-instance", () => {
-      offer();
-      granted = new Set();
-
-      // A user without the grant must get a clear denial from the call, not a
-      // plugin that mysteriously refuses to start.
-      expect(resolveSecretRequirements(consumer()).available).toHaveLength(1);
-    });
-
-    it("is empty for a manifest that borrows nothing", () => {
-      const resolution = resolveSecretRequirements({ id: "plain" } as never);
-
-      expect(resolution.available).toEqual([]);
-      expect(resolution.unavailable).toEqual([]);
-      expect(resolution.errors).toEqual([]);
     });
   });
 

@@ -1,6 +1,8 @@
+import { formatDate } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
 import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
@@ -8,7 +10,7 @@ import { Badge } from "@/components/badge";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   changePassword,
   deleteAccount,
@@ -18,6 +20,7 @@ import {
   type UserInfo,
 } from "@/main-axios";
 import {
+  apiKeyAddresses,
   deleteMyApiKey,
   getMyApiKeys,
   type ApiKey,
@@ -25,19 +28,28 @@ import {
 import { isElectron } from "@/lib/electron";
 import { roleLabel } from "@/lib/role-label";
 import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
-import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import { updateMyProfile } from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
+import { CopiedPasswords } from "./CopiedPasswords";
 import { YourData } from "./YourData";
+import { LoginHistory } from "../server/LoginHistory";
 import { Sessions } from "../server/Sessions";
-import { Advanced, Block, Muted, PlaceBody, SettingRow } from "../parts";
+import {
+  Advanced,
+  Block,
+  Muted,
+  PlaceBody,
+  ServerSwitch,
+  SettingRow,
+} from "../parts";
+import {
+  getPluginUserSettings,
+  updatePluginUserSettings,
+} from "@/api/plugins-api";
+import { getLoginRules } from "@/api/login-security-api";
 import { PlaceFields } from "../PlaceFields";
 import { useSettings } from "../context";
-
-type ApiErrorLike = { response?: { data?: { error?: string } } };
-
-function serverError(error: unknown, fallback: string): string {
-  return (error as ApiErrorLike).response?.data?.error || fallback;
-}
+import { apiErrorMessage } from "@/lib/error-message";
 
 /** Which setting a sign in method's own screen is, by the feature that adds it. */
 const ENROLLMENT_SETTING: Record<string, string> = {
@@ -46,11 +58,18 @@ const ENROLLMENT_SETTING: Record<string, string> = {
   sso: "account.linkedLogins",
 };
 
+/** The badge before the roles says these already. */
+const ACCOUNT_KINDS = ["rbac.roles.admin", "rbac.roles.user"];
+
 function Profile({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
-  const editable = hasUserAdminApi("updateMyProfile") && !isElectron();
+  const editable = !isElectron();
   const [displayName, setDisplayName] = React.useState(info.display_name ?? "");
   const [email, setEmail] = React.useState(info.email ?? "");
+  const [savedEmail, setSavedEmail] = React.useState(
+    (info.email ?? "").toLowerCase(),
+  );
+  const [password, setPassword] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [roles, setRoles] = React.useState<string[]>([]);
   const linked = info.linked ?? null;
@@ -68,16 +87,26 @@ function Profile({ info }: { info: UserInfo }) {
       .catch(() => {});
   }, [info.userId, linked]);
 
+  // Reset codes go to the email, so moving it takes the password.
+  const needsPassword =
+    (!info.is_external || !!info.is_dual_auth) &&
+    email.trim().toLowerCase() !== savedEmail;
+
   const save = async () => {
     setSaving(true);
     try {
-      await requireUserAdminApi().updateMyProfile({
+      await updateMyProfile({
         displayName: displayName.trim() || null,
         email: email.trim() || null,
+        ...(needsPassword ? { currentPassword: password } : {}),
       });
+      setSavedEmail(email.trim().toLowerCase());
+      setPassword("");
       toast.success(t("settings.account.profileSaved"));
     } catch (error) {
-      toast.error(serverError(error, t("settings.account.profileSaveFailed")));
+      toast.error(
+        apiErrorMessage(error, t("settings.account.profileSaveFailed")),
+      );
     } finally {
       setSaving(false);
     }
@@ -108,9 +137,11 @@ function Profile({ info }: { info: UserInfo }) {
               ? t("settings.account.roleAdmin")
               : t("settings.account.roleUser")}
           </Badge>
-          {roles.map((role) => (
-            <Badge key={role}>{roleLabel(t, role)}</Badge>
-          ))}
+          {roles
+            .filter((role) => !ACCOUNT_KINDS.includes(role))
+            .map((role) => (
+              <Badge key={role}>{roleLabel(t, role)}</Badge>
+            ))}
           <span className="text-fg-dim">{method}</span>
         </div>
       </SettingRow>
@@ -123,15 +154,30 @@ function Profile({ info }: { info: UserInfo }) {
               onChange={(event) => setDisplayName(event.target.value)}
             />
           </FormRow>
-          <FormRow label={t("settings.account.email")}>
+          <FormRow
+            label={t("settings.account.email")}
+            hint={t("settings.account.emailHint")}
+          >
             <Input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
           </FormRow>
+          {needsPassword && (
+            <FormRow label={t("settings.account.emailPassword")}>
+              <PasswordInput
+                value={password}
+                autoComplete="current-password"
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </FormRow>
+          )}
           <FormActions>
-            <Button disabled={saving} onClick={() => void save()}>
+            <Button
+              disabled={saving || (needsPassword && !password)}
+              onClick={() => void save()}
+            >
               {t("common.save")}
             </Button>
           </FormActions>
@@ -144,6 +190,7 @@ function Profile({ info }: { info: UserInfo }) {
 function Password() {
   const { t } = useTranslation();
   const { onLogout } = useSettings();
+  const { minLength } = usePasswordRules();
   const [current, setCurrent] = React.useState("");
   const [next, setNext] = React.useState("");
   const [again, setAgain] = React.useState("");
@@ -154,7 +201,8 @@ function Password() {
     if (!current || !next)
       return setError(t("settings.account.passwordFields"));
     if (next !== again) return setError(t("settings.account.passwordMismatch"));
-    if (next.length < 6) return setError(t("settings.account.passwordShort"));
+    if (next.length < minLength)
+      return setError(t("settings.account.passwordShort", { min: minLength }));
     setError(null);
     setSaving(true);
     try {
@@ -165,7 +213,10 @@ function Password() {
       setAgain("");
       onLogout?.();
     } catch (failure) {
-      setError(serverError(failure, t("settings.account.passwordFailed")));
+      setError(
+        refusedPasswordText(failure, t) ??
+          apiErrorMessage(failure, t("settings.account.passwordFailed")),
+      );
     } finally {
       setSaving(false);
     }
@@ -183,7 +234,10 @@ function Password() {
           onChange={(event) => setCurrent(event.target.value)}
         />
       </SettingRow>
-      <FormRow label={t("settings.account.newPassword")}>
+      <FormRow
+        label={t("settings.account.newPassword")}
+        hint={t("auth.minChars", { min: minLength })}
+      >
         <PasswordInput
           value={next}
           autoComplete="new-password"
@@ -235,9 +289,15 @@ function SignInMethods() {
             ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
             `account:${entry.pluginId ?? entry.id}`;
           return (
-            <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
-              <Enrollment />
-            </SettingRow>
+            // A method with nothing to set up draws nothing, so no title either.
+            <div
+              key={id}
+              className="has-[[data-setting]>div>:only-child]:hidden"
+            >
+              <SettingRow id={id} label={t(entry.titleKey)} wide>
+                <Enrollment />
+              </SettingRow>
+            </div>
           );
         })}
     </>
@@ -298,9 +358,10 @@ function ApiKeys({ info }: { info: UserInfo }) {
                 `${key.tokenPrefix}...`,
                 key.expiresAt
                   ? t("settings.account.keyExpires", {
-                      date: new Date(key.expiresAt).toLocaleDateString(),
+                      date: formatDate(key.expiresAt),
                     })
                   : t("settings.account.keyNoExpiry"),
+                ...apiKeyAddresses(key),
               ].join(" | ")}
               menu={[
                 {
@@ -363,7 +424,7 @@ function DeleteAccount() {
       await logoutUser().catch(() => {});
       window.location.reload();
     } catch (failure) {
-      setError(serverError(failure, t("settings.account.deleteFailed")));
+      setError(apiErrorMessage(failure, t("settings.account.deleteFailed")));
       setBusy(false);
     }
   };
@@ -394,6 +455,35 @@ function DeleteAccount() {
   );
 }
 
+/** Turns off the alert for yourself. Only there while the server sends it. */
+function NewDeviceAlert() {
+  const { t } = useTranslation();
+  const [sent, setSent] = React.useState(false);
+  React.useEffect(() => {
+    getLoginRules()
+      .then((rules) => setSent(rules?.newDeviceNotice === true))
+      .catch(() => {});
+  }, []);
+  if (!sent) return null;
+  const label = "features.login-security.settings.user.newDeviceNotice";
+  return (
+    <ServerSwitch
+      id="account.newDevice"
+      label={t(`${label}.label`)}
+      hint={t(`${label}.description`)}
+      fallback
+      load={() =>
+        getPluginUserSettings("login-security").then(
+          (values) => values.newDeviceNotice !== false,
+        )
+      }
+      save={(on) =>
+        updatePluginUserSettings("login-security", { newDeviceNotice: on })
+      }
+    />
+  );
+}
+
 /** Settings > Account. */
 export default function AccountPlace() {
   const { t } = useTranslation();
@@ -421,14 +511,26 @@ export default function AccountPlace() {
           <SignInMethods />
         </Block>
       )}
-      {info && !local && (
-        <Block title={t("settings.account.access")}>
-          <ApiKeys info={info} />
-          <Advanced>
-            <Sessions userId={info.userId} />
-          </Advanced>
-        </Block>
-      )}
+      <Block title={t("settings.account.access")}>
+        {info && !local && <ApiKeys info={info} />}
+        <Advanced>
+          {info && !local && (
+            <>
+              <NewDeviceAlert />
+              <Sessions userId={info.userId} />
+              <SettingRow
+                id="account.loginHistory"
+                label={t("settings.account.loginHistory")}
+                hint={t("settings.account.loginHistoryHint")}
+                wide
+              >
+                <LoginHistory />
+              </SettingRow>
+            </>
+          )}
+          <CopiedPasswords />
+        </Advanced>
+      </Block>
       <YourData />
       <PlaceFields place="account" />
       {info && !local && !info.linked && <DeleteAccount />}

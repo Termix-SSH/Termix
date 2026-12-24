@@ -135,6 +135,18 @@ describe("quickConnectTargets", () => {
     authType: "password",
   });
 
+  it("names a host without a user by its address", () => {
+    expect(host.name).toBe("root@10.0.0.3");
+    expect(
+      createQuickConnectHost({
+        ip: "422251264",
+        port: 21118,
+        username: "",
+        authType: "password",
+      }).name,
+    ).toBe("422251264");
+  });
+
   it("puts connect actions first by priority, then opted-in tools", () => {
     const targets = quickConnectTargets(
       [

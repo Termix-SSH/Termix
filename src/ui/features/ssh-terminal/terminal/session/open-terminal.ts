@@ -6,9 +6,14 @@ import { WebLinksAddon } from "@xterm/addon-web-links";
 import type { TerminalSession } from "./terminal-session";
 import { initialOptions, loadFonts } from "./terminal-options";
 import { createKeyHandler } from "./key-handler";
+import { createSessionKeyboard } from "./session-keyboard";
+import { HighlightLayer } from "../../look/highlight-layer";
+import { subscribeWatch } from "../../terminal-tools/watch/watch-store";
 import { installDomEvents, installWheel } from "./dom-events";
 import { applyTerminalPadding } from "../terminal-padding";
+import { createSessionShell, markGutter } from "../shell/session-shell";
 import { repaintTerminal } from "../../look/terminal-global-styles";
+import { setLigatures } from "../../look/ligatures";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { getCustomKeybindings } from "@/app-api";
 
@@ -74,8 +79,15 @@ export function openTerminal(
   term.loadAddon(new WebLinksAddon((event, uri) => onLinkClick(s, event, uri)));
   term.unicode.activeVersion = "11";
 
+  element.setAttribute("translate", "no");
   term.open(element);
-  applyTerminalPadding(term, s.env.config.padding);
+  setLigatures(term, !!s.env.config.fontLigatures);
+  s.shell = createSessionShell(s, term);
+  s.kitty = createSessionKeyboard(s, term);
+  s.highlights = new HighlightLayer(term);
+  s.updateHighlights();
+  const unwatch = subscribeWatch(() => s.updateHighlights());
+  applyTerminalPadding(term, s.env.config.padding, markGutter(s));
   const textarea = element.querySelector("textarea");
   for (const [name, value] of Object.entries(TEXTAREA_ATTRIBUTES)) {
     textarea?.setAttribute(name, value);
@@ -106,6 +118,13 @@ export function openTerminal(
   s.loadRenderers();
 
   return () => {
+    s.shell?.dispose();
+    s.shell = null;
+    s.kitty?.dispose();
+    s.kitty = null;
+    unwatch();
+    s.highlights?.dispose();
+    s.highlights = null;
     title.dispose();
     undoWheel();
     undoDom();

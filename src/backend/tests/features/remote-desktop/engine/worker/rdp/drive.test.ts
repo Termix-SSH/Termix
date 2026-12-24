@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DriveCallbacks,
   NT,
-  globToRegex,
+  matchesMask,
 } from "../../../../../../features/remote-desktop/engine/worker/rdp/drive.js";
 import { DriveFolder } from "../../../../../../features/remote-desktop/engine/worker/filesystem.js";
 
@@ -154,6 +154,15 @@ describe("DriveCallbacks", () => {
     expect(onDownload).toHaveBeenCalledOnce();
   });
 
+  it("keeps them on the drive when downloads are off", () => {
+    const { dir } = setup();
+    const drive = new DriveCallbacks(new DriveFolder(dir), null);
+    const handle = drive.create("\\Download\\r.pdf", CREATE, 0, WRITE).handle!;
+    drive.write(handle, 0, Buffer.from("%PDF"));
+    drive.close(handle);
+    expect(fs.existsSync(path.join(dir, "Download", "r.pdf"))).toBe(true);
+  });
+
   it("reports bad handles", () => {
     const { drive } = setup();
     expect(drive.read(99, 0, 1)).toBe(NT.INVALID_HANDLE);
@@ -163,11 +172,14 @@ describe("DriveCallbacks", () => {
   });
 });
 
-describe("globToRegex", () => {
+describe("matchesMask", () => {
   it("matches Windows masks", () => {
-    expect(globToRegex("*").test("x")).toBe(true);
-    expect(globToRegex("*.txt").test("A.TXT")).toBe(true);
-    expect(globToRegex("a?c").test("abc")).toBe(true);
-    expect(globToRegex("a.c").test("abc")).toBe(false);
+    expect(matchesMask("*", "x")).toBe(true);
+    expect(matchesMask("*.txt", "A.TXT")).toBe(true);
+    expect(matchesMask("a?c", "abc")).toBe(true);
+    expect(matchesMask("a.c", "abc")).toBe(false);
+    expect(matchesMask("a*b*c", "aXbYc")).toBe(true);
+    expect(matchesMask("a*b*c", "aXbY")).toBe(false);
+    expect(matchesMask("*a*a*a*a*a*a*a*a*b", "a".repeat(255))).toBe(false);
   });
 });

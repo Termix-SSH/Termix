@@ -83,4 +83,15 @@ describe("SubPage", () => {
     expect(back).toHaveBeenCalledTimes(1);
     back.mockRestore();
   });
+
+  it("leaves the entry of a tab switched to on top of it", async () => {
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const { unmount } = render(<Harness />);
+    // What the tab history does: a new entry that copies the state.
+    window.history.pushState({ ...window.history.state, termixTab: 7 }, "");
+    unmount();
+    await flush();
+    expect(back).not.toHaveBeenCalled();
+    back.mockRestore();
+  });
 });

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 
@@ -33,17 +32,18 @@ vi.mock("@/lib/embedded-server-status.ts", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/TabContext.tsx", () => ({
-  TabProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-}));
 vi.mock("@/auth/LoginPage.tsx", () => ({
   LoginPage: () => <div>login form</div>,
 }));
 vi.mock("@/components/sonner.tsx", () => ({ Toaster: () => null }));
 vi.mock("@/components/connection/ConnectionScreen.tsx", () => ({
-  ConnectionScreen: ({ message }: { message: string }) => (
-    <div>connecting {message}</div>
-  ),
+  ConnectionScreen: ({
+    message,
+    unavailable,
+  }: {
+    message: string;
+    unavailable?: { title: string } | null;
+  }) => <div>{unavailable?.title ?? `connecting ${message}`}</div>,
 }));
 
 import { StandaloneWindow } from "@/components/standalone-window";
@@ -51,11 +51,7 @@ import { StandaloneWindow } from "@/components/standalone-window";
 function show(hostId?: string) {
   return render(
     <StandaloneWindow hostId={hostId}>
-      {(host, phase) => (
-        <div>
-          phase:{phase} host:{host?.name ?? "none"}
-        </div>
-      )}
+      {(host) => <div>host:{host.name}</div>}
     </StandaloneWindow>,
   );
 }
@@ -75,30 +71,28 @@ describe("full screen app wrapper", () => {
     mocks.getUserInfo.mockResolvedValue({ id: "u" });
     show("7");
     expect(screen.getByText("connecting common.loading")).toBeTruthy();
-    await waitFor(() =>
-      expect(screen.getByText("phase:ready host:box")).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByText("host:box")).toBeTruthy());
     act(() => mocks.listeners.get("session-expired")?.());
     expect(screen.getByText("login form")).toBeTruthy();
   });
 
-  it("says when the host is gone and still renders without a host id", async () => {
+  it("says when the host is gone or none was asked for", async () => {
     mocks.getUserInfo.mockResolvedValue({ id: "u" });
     show("99");
     await waitFor(() =>
-      expect(screen.getByText("phase:not-found host:none")).toBeTruthy(),
+      expect(screen.getByText("connection.hostNotFound")).toBeTruthy(),
     );
     cleanup();
     mocks.getSSHHosts.mockRejectedValueOnce(new Error("down"));
     vi.spyOn(console, "error").mockImplementation(() => {});
     show("7");
     await waitFor(() =>
-      expect(screen.getByText("phase:not-found host:none")).toBeTruthy(),
+      expect(screen.getByText("connection.hostNotFound")).toBeTruthy(),
     );
     cleanup();
     show();
     await waitFor(() =>
-      expect(screen.getByText("phase:ready host:none")).toBeTruthy(),
+      expect(screen.getByText("connection.hostNotFound")).toBeTruthy(),
     );
   });
 
@@ -120,9 +114,7 @@ describe("full screen app wrapper", () => {
     mocks.getUserInfo.mockResolvedValue(null);
     mocks.autoSession.mockResolvedValueOnce({ kind: "success" });
     show("7");
-    await waitFor(() =>
-      expect(screen.getByText("phase:ready host:box")).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByText("host:box")).toBeTruthy());
     cleanup();
 
     mocks.autoSession.mockResolvedValueOnce({ kind: "declined" });
@@ -148,8 +140,6 @@ describe("full screen app wrapper", () => {
     }
     expect(mocks.autoSession).toHaveBeenCalledTimes(5);
     vi.useRealTimers();
-    await waitFor(() =>
-      expect(screen.getByText("phase:ready host:box")).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByText("host:box")).toBeTruthy());
   });
 });

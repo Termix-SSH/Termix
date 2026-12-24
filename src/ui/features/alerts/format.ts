@@ -1,30 +1,21 @@
+import * as React from "react";
+import { useTranslation } from "@/app-api";
+import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
+import { pluginName } from "@/lib/plugin-i18n";
 import { ANNOUNCEMENT_SOURCE } from "../../../types/alerts/types.js";
 
-export function timeAgo(iso: string, language: string): string {
-  // SQLite's CURRENT_TIMESTAMP has no zone; it is UTC.
-  const normalized = /[zZ]|[+-]\d\d:?\d\d$/.test(iso)
-    ? iso
-    : `${iso.replace(" ", "T")}Z`;
-  const ms = Date.parse(normalized);
-  if (!Number.isFinite(ms)) return "";
-  const seconds = Math.round((ms - Date.now()) / 1000);
-  const format = new Intl.RelativeTimeFormat(language || "en", {
-    numeric: "auto",
-  });
-  const abs = Math.abs(seconds);
-  if (abs < 60) return format.format(seconds, "second");
-  if (abs < 3600) return format.format(Math.round(seconds / 60), "minute");
-  if (abs < 86400) return format.format(Math.round(seconds / 3600), "hour");
-  return format.format(Math.round(seconds / 86400), "day");
-}
-
-export function sourceLabel(
-  source: string,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string {
-  if (source === ANNOUNCEMENT_SOURCE) return t("inbox.sourceTermix");
-  return source
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+/** Names where an alert came from the way the rest of the app does. */
+export function useSourceLabel(): (source: string) => string {
+  const { t } = useTranslation();
+  const plugins = useInstalledPlugins();
+  return React.useCallback(
+    (source) => {
+      if (source === ANNOUNCEMENT_SOURCE) return t("inbox.sourceTermix");
+      const plugin = plugins.find((entry) => entry.id === source);
+      if (plugin) return pluginName(t, plugin);
+      const words = source.replaceAll("-", " ");
+      return words.charAt(0).toUpperCase() + words.slice(1);
+    },
+    [t, plugins],
+  );
 }

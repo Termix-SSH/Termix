@@ -11,7 +11,7 @@ describe("SharedHostAuthOverrideRepository", () => {
     adapter = null;
   });
 
-  async function createRepository(onWrite?: () => void) {
+  async function createRepository() {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -25,15 +25,12 @@ describe("SharedHostAuthOverrideRepository", () => {
     `);
 
     return {
-      repository: new SharedHostAuthOverrideRepository(context, onWrite),
+      repository: new SharedHostAuthOverrideRepository(context),
     };
   }
 
   it("creates, reads, updates and clears overrides by host, user, and protocol", async () => {
-    let writeCount = 0;
-    const { repository } = await createRepository(() => {
-      writeCount += 1;
-    });
+    const { repository } = await createRepository();
 
     await expect(
       repository.findCredentialId(42, "recipient", "ssh"),
@@ -62,7 +59,6 @@ describe("SharedHostAuthOverrideRepository", () => {
     await expect(
       repository.findCredentialId(42, "recipient", "rdp"),
     ).resolves.toBe(7);
-    expect(writeCount).toBe(4);
   });
 
   it("removes overrides when the host, user, or credential is deleted", async () => {

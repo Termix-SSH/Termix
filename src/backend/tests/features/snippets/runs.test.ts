@@ -10,6 +10,7 @@ import {
   KEEP_RUNS,
 } from "../../../features/snippets/runs.js";
 import type { ExecOutcome } from "../../../features/snippets/execute-routes.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 function fakeJobs() {
   const started: Record<string, unknown>[] = [];
@@ -228,7 +229,7 @@ async function startServer() {
     permissions: ["snippets.view", "snippets.create"],
   });
   const { activate } = await import("../../../features/snippets/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {

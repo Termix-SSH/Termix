@@ -3,12 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { createWebAuthnApi } from "./webauthn-api";
-
-function apiErrorMessage(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  return typeof data?.error === "string" && data.error ? data.error : fallback;
-}
+import { apiErrorMessage } from "@/lib/error-message";
 
 /** Settings > Security: ask for a key after the password, or stop asking. */
 export function SecurityKeyEnrollment() {

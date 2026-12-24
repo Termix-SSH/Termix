@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePluginApi } from "@/app-api";
+import type { SessionRecording } from "@/types/session-recording/live";
 
 /** Keysyms for printable ASCII are the character codes. */
 export const ENTER_KEYSYM = 0xff0d;
@@ -38,10 +39,23 @@ export function signOutOfWindows(
 }
 
 /**
- * Whether the session can be recorded from the toolbar, and a toggle. Only
- * the built-in engine can start a recording partway through.
+ * A linked server from before 27.1 may say it records only in the answer that
+ * opened the session.
  */
-export function useSessionRecording(sessionId: string | null | undefined) {
+export function recordingFromToken(answer: {
+  recorded?: boolean;
+}): SessionRecording | null {
+  return answer.recorded ? { active: true, required: false } : null;
+}
+
+/**
+ * Whether the session can be recorded from the toolbar, and a toggle. What the
+ * session itself says wins over what the server answered when it opened.
+ */
+export function useSessionRecording(
+  sessionId: string | null | undefined,
+  live?: SessionRecording | null,
+) {
   // The client can be a new object each render; only the session id matters.
   const apiRef = useRef(usePluginApi());
   const [state, setState] = useState({
@@ -74,13 +88,14 @@ export function useSessionRecording(sessionId: string | null | undefined) {
     };
   }, [sessionId]);
 
+  const active = live ? live.active : state.recording;
   const toggle = useCallback(async (): Promise<boolean> => {
     if (!sessionId || busy) return false;
     setBusy(true);
     try {
       const { data } = await apiRef.current.post<{ recording: boolean }>(
         `sessions/${encodeURIComponent(sessionId)}/recording`,
-        { on: !state.recording },
+        { on: !active },
       );
       setState((current) => ({ ...current, recording: data.recording }));
       return true;
@@ -89,7 +104,13 @@ export function useSessionRecording(sessionId: string | null | undefined) {
     } finally {
       setBusy(false);
     }
-  }, [busy, sessionId, state.recording]);
+  }, [active, busy, sessionId]);
 
-  return { ...state, busy, toggle };
+  return {
+    ...state,
+    recording: active,
+    forced: live ? live.required : state.forced,
+    busy,
+    toggle,
+  };
 }

@@ -53,7 +53,11 @@ function job(id: string, patch: Partial<PublicJob> = {}): PublicJob {
 
 function setup() {
   const events = fakeEvents();
-  const api = { list: vi.fn(async () => []), act: vi.fn(async () => {}) };
+  const api = {
+    list: vi.fn(async () => []),
+    act: vi.fn(async () => {}),
+    setSpeed: vi.fn(async () => {}),
+  };
   const store = createJobsStore({ events: events.client, api });
   store.start();
   return { events, api, store };
@@ -148,6 +152,34 @@ describe("createJobsStore", () => {
 
     handle.done();
     expect(store.list()[0].state).toBe("stopped");
+  });
+
+  it("changes the speed of local and server jobs", async () => {
+    const { store, events, api } = setup();
+    const setSpeed = vi.fn(async () => {});
+    const local = store.startLocal({
+      kind: "file-upload",
+      title: { key: "x" },
+      setSpeed,
+    });
+    const plain = store.startLocal({ kind: "x", title: { key: "x" } });
+    const limitOf = (id: string) =>
+      store.list().find((item) => item.id === id)?.speedLimit;
+    expect(limitOf(local.id)).toBeNull();
+    expect(limitOf(plain.id)).toBeUndefined();
+    await store.setSpeed(local.id, 1024);
+    expect(setSpeed).toHaveBeenCalledWith(1024);
+    expect(limitOf(local.id)).toBe(1024);
+
+    setSpeed.mockRejectedValueOnce(new Error("offline"));
+    await expect(store.setSpeed(local.id, 0)).rejects.toThrow("offline");
+    expect(limitOf(local.id)).toBe(1024);
+    local.done();
+    expect(limitOf(local.id)).toBeUndefined();
+
+    events.send("jobs", [job("a")]);
+    await store.setSpeed("a", null);
+    expect(api.setSpeed).toHaveBeenCalledWith("a", null);
   });
 
   it("marks a server job seen right away and tells the server", async () => {

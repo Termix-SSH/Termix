@@ -83,14 +83,18 @@ export async function medianMemory(container, samples = 12) {
   return { workingSet: median(workingSet), rss: median(rss) };
 }
 
-export async function openTerminals(page) {
-  return page.evaluateHandle(async () => {
+/** Opens SSH over the terminal socket: the given hosts, or 3 of the 100. */
+export async function openTerminals(page, picked = null) {
+  return page.evaluateHandle(async (picked) => {
     const sessions = [];
-    const response = await fetch("/host/db/host");
-    const hosts = await response.json();
-    if (!Array.isArray(hosts) || hosts.length !== 100)
-      throw new Error("Expected 100 hosts");
-    for (const { id, ip, port, username } of hosts.slice(0, 3)) {
+    let hosts = picked;
+    if (!hosts) {
+      hosts = await (await fetch("/host/db/host")).json();
+      if (!Array.isArray(hosts) || hosts.length !== 100)
+        throw new Error("Expected 100 hosts");
+      hosts = hosts.slice(0, 3);
+    }
+    for (const { id, ip, port, username } of hosts) {
       await new Promise((resolve, reject) => {
         const socket = new WebSocket(
           new URL(
@@ -145,7 +149,7 @@ export async function openTerminals(page) {
       });
     }
     return sessions;
-  });
+  }, picked);
 }
 
 export async function checkTerminals(sessions) {

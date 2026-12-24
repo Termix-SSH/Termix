@@ -188,12 +188,28 @@ async function main() {
   });
   const context = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
+    // Chromium asks localhost for brotli, but a plain HTTP install gets gzip,
+    // the larger of the two, so that is what the first load budget counts.
+    extraHTTPHeaders: { "Accept-Encoding": "gzip" },
   });
   const page = await context.newPage();
   openPage = page;
   const requests = [];
   page.on("request", (request) => {
     requests.push({ method: request.method(), url: request.url() });
+  });
+
+  // Styles and scripts the page's own policy refused, like a package that adds
+  // a style tag before install-strict-csp.ts ran.
+  const refused = [];
+  page.on("console", (message) => {
+    const text = message.text();
+    if (
+      message.type() === "error" &&
+      text.includes("violates the following Content Security Policy") &&
+      !text.includes("Report Only")
+    )
+      refused.push(text);
   });
 
   // The server at rest, before a browser wakes any plugin.
@@ -205,15 +221,19 @@ async function main() {
       })
     : null;
 
-  // Compressed JS fetched from the first visit until the app shows.
+  // Compressed JS the first visit asks for until the app shows. Three seconds
+  // later Termix starts fetching parts for later clicks, which don't count.
   const scriptSizes = [];
   const countScript = (request) => {
     if (request.resourceType() === "script")
       scriptSizes.push(
         request
           .sizes()
-          .then((sizes) => sizes.responseBodySize)
-          .catch(() => 0),
+          .then((sizes) => ({
+            at: request.timing().startTime,
+            size: sizes.responseBodySize,
+          }))
+          .catch(() => ({ at: 0, size: 0 })),
       );
   };
   page.on("requestfinished", countScript);
@@ -228,8 +248,9 @@ async function main() {
   let setup = await finishSetup(page);
   page.off("requestfinished", countScript);
   const firstLoadJsKb = Math.round(
-    (await Promise.all(scriptSizes)).reduce((sum, size) => sum + size, 0) /
-      1024,
+    (await Promise.all(scriptSizes))
+      .filter(({ at }) => at < setup.stageAt + 2500)
+      .reduce((sum, { size }) => sum + size, 0) / 1024,
   );
   const onboarding = setup.pressed;
   if (onboarding) {
@@ -318,6 +339,8 @@ async function main() {
     },
     topRequests: countRequests(requests).slice(0, 25),
   };
+  if (refused.length)
+    throw new Error(`Refused by the page policy:\n${refused.join("\n")}`);
   await browser.close();
   const text = JSON.stringify(result, null, 2);
   if (args.out) writeFileSync(String(args.out), `${text}\n`);

@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { transform, collectKeyColumns } =
+const { transform, collectKeyColumns, joinSources } =
   require("./generate-dialect-schema.cjs") as {
     transform: (source: string, dialect: "postgres" | "mysql") => string;
+    joinSources: (sources: string[]) => string;
     collectKeyColumns: (source: string) => {
       keyed: Map<string, Set<string>>;
     };
@@ -174,5 +175,48 @@ describe("determinism", () => {
     for (const dialect of ["postgres", "mysql"] as const) {
       expect(transform(SOURCE, dialect)).toContain('onDelete: "cascade"');
     }
+  });
+});
+
+describe("joinSources", () => {
+  it("joins split schema files and keeps keys across them", () => {
+    const joined = joinSources([
+      SOURCE,
+      `import { sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { users } from "./schema-users.js";
+
+export * from "./schema-users.js";
+
+export const notes = sqliteTable("notes", {
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+});
+`,
+    ]);
+
+    expect(joined.match(/^import /gm)).toHaveLength(2);
+    expect(joined).not.toContain("schema-users.js");
+    expect(joined).toContain("uniqueIndex");
+    expect([...(collectKeyColumns(joined).keyed.get("notes") ?? [])]).toEqual([
+      "user_id",
+    ]);
+  });
+});
+
+describe("a long text column", () => {
+  const long = SOURCE.replace("length: 8192", "length: 4294967295");
+
+  it("is longtext on MySQL, whose text ends at 64 KB", () => {
+    const out = transform(long, "mysql");
+    expect(out).toContain('longtext("cert")');
+    expect(out).toMatch(/import \{[^}]*\blongtext\b/);
+    expect(transform(SOURCE, "mysql")).toContain('text("cert")');
+    expect(transform(SOURCE, "mysql")).not.toContain("longtext");
+  });
+
+  it("stays text on Postgres", () => {
+    expect(transform(long, "postgres")).toContain('text("cert")');
+    expect(transform(long, "postgres")).not.toContain("longtext");
   });
 });

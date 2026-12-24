@@ -3,6 +3,7 @@ import { Button, IconButton } from "@/components/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   CopyIcon,
+  HistoryIcon,
   NoteIcon,
   PencilIcon,
   PlayIcon,
@@ -31,6 +32,8 @@ export function SnippetDetail({
   onCopy,
   onEdit,
   onShare,
+  onHistory,
+  schedules,
   onMove,
   onShift,
   onDelete,
@@ -47,6 +50,9 @@ export function SnippetDetail({
   onCopy: () => void;
   onEdit: () => void;
   onShare: () => void;
+  onHistory: () => void;
+  /** The schedule section, for snippets that run. */
+  schedules?: React.ReactNode;
   onMove: (folder: string | null) => void;
   onShift: (step: -1 | 1) => void;
   onDelete: () => void;
@@ -129,6 +135,16 @@ export function SnippetDetail({
                   {t("shareSnippet")}
                 </Button>
               ))}
+            {narrow ? (
+              <IconButton label={t("historyTitle")} onClick={onHistory}>
+                <HistoryIcon />
+              </IconButton>
+            ) : (
+              <Button variant="ghost" onClick={onHistory}>
+                <HistoryIcon />
+                {t("historyTitle")}
+              </Button>
+            )}
             <RowMenuButton actions={menu} />
           </>
         }
@@ -158,7 +174,11 @@ export function SnippetDetail({
         {snippet.description && (
           <p className="text-normal text-fg-dim">{snippet.description}</p>
         )}
-        <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all font-mono text-normal text-fg">
+        <pre
+          tabIndex={0}
+          translate="no"
+          className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all font-mono text-normal text-fg"
+        >
           {snippet.content}
         </pre>
         {terminals.length > 0 && (
@@ -179,6 +199,7 @@ export function SnippetDetail({
             </p>
           </>
         )}
+        {schedules}
       </Pane>
     </div>
   );

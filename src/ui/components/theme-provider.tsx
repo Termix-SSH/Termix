@@ -1,12 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import type { ThemeId } from "@/types/ui-types";
 import { useLookState } from "@/look/theme-choice";
 import { effectiveThemeId, resolveTheme } from "@/look/theme-registry";
@@ -17,46 +9,19 @@ import {
   type AppliedLook,
 } from "@/theme/apply";
 import { accentTokens, useAccent } from "@/theme/accent";
-import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
-import type { Density } from "@/theme/tokens";
+import { uiFontTokens, useUiFont } from "@/theme/ui-font";
+import type { ThemeBase } from "@/theme/theme-file";
+import {
+  ThemeProviderContext,
+  type ThemeProviderState,
+  type LookPreview,
+} from "@/components/use-theme";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: ThemeId;
   storageKey?: string;
 };
-
-/** An unsaved look shown on the whole app, from the theme editor or gallery. */
-export interface LookPreview {
-  theme?: Pick<ThemeFile, "base" | "tokens">;
-  density?: Density;
-}
-
-type ThemeProviderState = {
-  /** The theme id as chosen, System included. */
-  theme: ThemeId;
-  /** Dark or light, as drawn right now. */
-  mode: ThemeBase;
-  density: Density;
-  /** The accent picked over the theme, or null for the theme's own. */
-  accent: string | null;
-  /** Pass persist false to show a theme without keeping it in this browser. */
-  setTheme: (theme: ThemeId, persist?: boolean) => void;
-  setThemePreview: (theme: ThemeId | null) => void;
-  setLookPreview: (preview: LookPreview | null) => void;
-};
-
-const initialState: ThemeProviderState = {
-  theme: "system",
-  mode: "dark",
-  density: "normal",
-  accent: null,
-  setTheme: () => null,
-  setThemePreview: () => null,
-  setLookPreview: () => null,
-};
-
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 function useSystemMode(): ThemeBase {
   const query = () =>
@@ -91,6 +56,7 @@ export function ThemeProvider({
   const look = useLookState();
   const systemMode = useSystemMode();
   const accent = useAccent();
+  const uiFont = useUiFont();
 
   const shownTheme = effectiveThemeId(theme, look.response);
   const applied = useMemo<AppliedLook>(() => {
@@ -103,14 +69,17 @@ export function ThemeProvider({
         tokens: lookPreview.theme.tokens,
       };
     }
-    // A theme being edited shows its own accent; otherwise a picked one wins.
+    // A theme being edited shows its own accent and font; otherwise a picked one wins.
     return {
       base: def.mode,
       density,
-      tokens: { ...def.tokens, ...accentTokens(accent) },
+      tokens: {
+        ...def.tokens,
+        ...accentTokens(accent),
+        ...uiFontTokens(uiFont),
+      },
     };
-    // systemMode: System follows the OS when it switches.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the System theme follows the OS when it switches
   }, [
     themePreview,
     shownTheme,
@@ -118,6 +87,7 @@ export function ThemeProvider({
     lookPreview,
     systemMode,
     accent,
+    uiFont,
   ]);
 
   useLayoutEffect(() => {
@@ -144,10 +114,3 @@ export function ThemeProvider({
     </ThemeProviderContext.Provider>
   );
 }
-
-export const useTheme = () => {
-  const context = useContext(ThemeProviderContext);
-  if (context === undefined)
-    throw new Error("useTheme must be used within a ThemeProvider");
-  return context;
-};

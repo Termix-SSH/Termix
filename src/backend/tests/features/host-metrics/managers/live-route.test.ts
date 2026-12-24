@@ -142,6 +142,6 @@ describe("live route", () => {
     exec.mockResolvedValue({ stdout: "\n@@\n".repeat(5) + "4096\n", code: 0 });
     const { call } = setup();
     const res = await call();
-    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.status).toHaveBeenCalledWith(422);
   });
 });

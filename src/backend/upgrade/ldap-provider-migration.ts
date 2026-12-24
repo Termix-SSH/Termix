@@ -16,12 +16,9 @@
  */
 
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
-import {
-  runStatement,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 
 const TARGET = "p_ldap_providers";
 const SOURCES = ["p_sso_providers", "sso_providers"];

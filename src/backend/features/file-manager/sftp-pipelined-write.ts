@@ -22,10 +22,28 @@ export function pipelineWriteToSftp(
     stallMs = STALL_MS,
     closeAckMs = CLOSE_ACK_MS,
     flags = "w" as OpenMode,
+    start = 0,
   } = {},
-): { done: Promise<number>; abort: () => void; hasOpened: () => boolean } {
+): {
+  done: Promise<number>;
+  abort: () => void;
+  hasOpened: () => boolean;
+  /** Bytes from start the host has confirmed without a gap. */
+  confirmed: () => number;
+} {
   let abortHook: () => void = () => {};
   let openedSuccessfully = false;
+  let confirmedTo = start;
+  // Pieces the host confirmed before an earlier one, by where they begin.
+  const early = new Map<number, number>();
+  const confirm = (from: number, to: number) => {
+    early.set(from, to);
+    for (let next = early.get(confirmedTo); next !== undefined;) {
+      early.delete(confirmedTo);
+      confirmedTo = next;
+      next = early.get(confirmedTo);
+    }
+  };
 
   const done = new Promise<number>((resolve, reject) => {
     let handle: Buffer | undefined;
@@ -33,7 +51,7 @@ export function pipelineWriteToSftp(
     let ended = false;
     let settled = false;
     let written = 0;
-    let position = 0;
+    let position = start;
     let opened = false;
     let lastAnswer = Date.now();
     const queue: Buffer[] = [];
@@ -95,11 +113,13 @@ export function pipelineWriteToSftp(
         else queue[0] = buf.subarray(len);
         if (inFlight === 0) lastAnswer = Date.now();
         inFlight++;
+        const from = position;
         sftp.write(handle, piece, 0, len, position, (err) => {
           inFlight--;
           lastAnswer = Date.now();
           if (err) return fail(err);
           written += len;
+          confirm(from, from + len);
           pump();
           maybeFinish();
         });
@@ -139,5 +159,6 @@ export function pipelineWriteToSftp(
     done,
     abort: () => abortHook(),
     hasOpened: () => openedSuccessfully,
+    confirmed: () => confirmedTo - start,
   };
 }

@@ -14,7 +14,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { StackAction, StackService } from "../types";
 import { stackTone } from "./stack-utils";
-import { containerStateLabel } from "../containers/ContainerStateBadge";
+import { containerStateLabel } from "@/features/docker/containers/state-label";
 
 interface Row {
   service: string;

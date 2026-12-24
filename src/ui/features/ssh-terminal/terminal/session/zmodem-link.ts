@@ -3,10 +3,11 @@ import type { ZmodemController, ZmodemState } from "../zmodem-transfer";
 interface Io {
   send: (message: { type: string; data?: string }) => void;
   write: (bytes: Uint8Array) => void;
+  waiting: () => number;
 }
 
 /**
- * rz and sz for one terminal. zmodem.js loads on the first "zdata" frame;
+ * rz and sz for one terminal. The code loads on the first "zdata" frame;
  * frames that arrive while it loads wait in order.
  */
 export class ZmodemLink {
@@ -26,6 +27,7 @@ export class ZmodemLink {
         if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
       },
       write,
+      waiting: () => ws.bufferedAmount,
     };
     this.controller?.attach(this.io);
   }

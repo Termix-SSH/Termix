@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { usePermission, usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Separator } from "@/components/separator";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import {
   readQuickActions,
   snippetHostSettings,
@@ -13,7 +13,7 @@ import {
 import { hasSnippetInputs } from "../../../types/snippets/variables.js";
 import { askForInputs, shouldConfirmExecution } from "./prompt-store";
 import { createSnippetsApi } from "./snippets-api";
-import { errorMessage } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 interface ToolbarHost {
   id?: number | string;
@@ -21,6 +21,7 @@ interface ToolbarHost {
   ip?: string;
   username?: string;
   port?: number;
+  customFields?: { name: string; value: string }[];
   pluginSettings?: Record<string, Record<string, unknown>>;
 }
 
@@ -77,22 +78,22 @@ export function QuickActionButtons(props: Record<string, unknown>) {
         toast.success(t("quickActions.succeeded", { name: action.name }), {
           id: toastId,
           description: result.output?.substring(0, 200),
-          duration: 5000,
+          duration: 8000,
         });
       } else {
         job.fail();
         toast.error(t("quickActions.failed", { name: action.name }), {
           id: toastId,
           description: result.error || result.output,
-          duration: 5000,
+          duration: 8000,
         });
       }
     } catch (error) {
       job.fail();
       toast.error(t("quickActions.error", { name: action.name }), {
         id: toastId,
-        description: errorMessage(error, t("executionFailed")),
-        duration: 5000,
+        description: apiErrorMessage(error, t("executionFailed")),
+        duration: 8000,
       });
     } finally {
       setBusy(action.snippetId, false);
@@ -111,6 +112,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
               username: host.username,
               port: host.port,
               name: host.name,
+              customFields: host.customFields,
             }
           : null,
       );
@@ -133,7 +135,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
 
   return (
     <>
-      <div className="mr-3 flex flex-wrap gap-2">
+      <div className="me-3 flex flex-wrap gap-2">
         {actions.map((action, index) => {
           const busy = running.has(action.snippetId);
           return (

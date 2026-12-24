@@ -150,6 +150,8 @@ export const manifest: PluginManifest = {
           key: "providers",
           type: "custom",
           component: "providers",
+          labelKey: "settings.providers.label",
+          descriptionKey: "settings.providers.description",
           permission: "manage",
         },
         {

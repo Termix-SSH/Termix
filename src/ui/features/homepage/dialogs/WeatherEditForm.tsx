@@ -17,6 +17,7 @@ export function WeatherEditForm({
           {t("homepage.location")}
         </label>
         <Input
+          aria-label={t("homepage.location")}
           value={config.location}
           onChange={(e) => onChange({ ...config, location: e.target.value })}
           placeholder={t("homepage.locationPlaceholder")}
@@ -42,6 +43,7 @@ export function WeatherEditForm({
           {t("homepage.showForecast")}
         </label>
         <Switch
+          aria-label={t("homepage.showForecast")}
           checked={config.showForecast}
           onCheckedChange={(v) => onChange({ ...config, showForecast: v })}
         />

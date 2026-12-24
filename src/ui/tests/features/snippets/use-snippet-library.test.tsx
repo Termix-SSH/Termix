@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   t: (key: string) => key,
   confirm: vi.fn(async () => true),
   copy: vi.fn(async () => true),
+  ask: vi.fn(async (): Promise<string[] | null> => []),
   toast: { success: vi.fn(), error: vi.fn() },
   client: {} as Record<string, ReturnType<typeof vi.fn>>,
 }));
@@ -13,7 +14,8 @@ vi.mock("@/app-api", () => ({
   usePluginApi: () => ({}),
   useTranslation: () => ({ t: h.t }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => h.confirm,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));
@@ -137,7 +139,7 @@ describe("useSnippetLibrary", () => {
     const { result } = await loaded();
     let id: number | null = null;
     await act(async () => {
-      id = await result.current.saveSnippet(null, form);
+      id = await result.current.saveSnippet(null, form, h.ask);
     });
     expect(id).toBe(9);
     expect(h.client.create).toHaveBeenCalledWith({
@@ -155,11 +157,11 @@ describe("useSnippetLibrary", () => {
     const { result } = await loaded();
     let id: number | null = null;
     await act(async () => {
-      id = await result.current.saveSnippet(snip(2), {
-        ...form,
-        isNote: true,
-        folder: "ops",
-      });
+      id = await result.current.saveSnippet(
+        snip(2),
+        { ...form, isNote: true, folder: "ops" },
+        h.ask,
+      );
     });
     expect(id).toBe(2);
     expect(h.client.update).toHaveBeenCalledWith(
@@ -173,10 +175,53 @@ describe("useSnippetLibrary", () => {
     const { result } = await loaded();
     let id: number | null = 1;
     await act(async () => {
-      id = await result.current.saveSnippet(snip(2), form);
+      id = await result.current.saveSnippet(snip(2), form, h.ask);
     });
     expect(id).toBeNull();
     expect(h.toast.error).toHaveBeenCalledWith("updateFailed");
+  });
+
+  it("merges a save with someone else's, and asks about the same field", async () => {
+    const conflict = (extra: Partial<Snippet>) => ({
+      response: {
+        data: {
+          code: "EDIT_CONFLICT",
+          changed: Object.keys(extra),
+          current: { ...snip(2, extra), editVersion: "now" },
+        },
+      },
+    });
+    const { result } = await loaded();
+    const save = async (mine: object) => {
+      let id: number | null = null;
+      const values = { ...form, name: "s2", content: "echo 2", hostIds: [] };
+      await act(async () => {
+        id = await result.current.saveSnippet(
+          snip(2, { editVersion: "old" }),
+          { ...values, description: "", ...mine },
+          h.ask,
+        );
+      });
+      return id;
+    };
+
+    h.client.update.mockRejectedValueOnce(conflict({ content: "theirs" }));
+    expect(await save({ name: "mine" })).toBe(2);
+    expect(h.ask).not.toHaveBeenCalled();
+    expect(h.client.update.mock.calls.map((call) => call[1])).toMatchObject([
+      { name: "mine", content: "echo 2", editVersion: "old" },
+      { name: "mine", content: "theirs", editVersion: "now" },
+    ]);
+    expect(h.toast.success).toHaveBeenCalledWith("updateSuccess", {
+      description: "mergedWithOthers",
+    });
+
+    h.client.update.mockClear();
+    h.client.update.mockRejectedValueOnce(conflict({ name: "theirs" }));
+    h.ask.mockResolvedValueOnce(null);
+    expect(await save({ name: "mine" })).toBeNull();
+    expect(h.client.update).toHaveBeenCalledTimes(1);
+    expect(h.ask.mock.calls[0]).toMatchObject([{ parts: ["name"] }]);
   });
 
   it("deletes only after the user agrees", async () => {
@@ -251,7 +296,7 @@ describe("useSnippetLibrary", () => {
     await act(async () => {
       await result.current.copySnippet(snip(1));
     });
-    expect(h.copy).toHaveBeenCalledWith("echo 1");
+    expect(h.copy).toHaveBeenCalledWith("echo 1", { secret: "check" });
     expect(h.toast.success).toHaveBeenCalledWith("copySuccess");
     h.copy.mockResolvedValueOnce(false);
     await act(async () => {

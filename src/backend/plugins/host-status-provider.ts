@@ -1,11 +1,10 @@
 /**
  * Host status is a provider: core owns the interface and the callers (the
- * status routes, the sync feed, ctx.hosts.status), and one provider fills it.
- * A plugin registers with ctx.hosts.status.provide. With none, every status
- * is unknown.
+ * status routes, the sync feed, ctx.hosts.status), and one provider fills it:
+ * the host-status feature. With none, every status is unknown.
  */
 
-export type ProviderHostStatus = "online" | "reachable" | "offline";
+type ProviderHostStatus = "online" | "reachable" | "offline";
 
 export interface HostStatusEntry {
   status: ProviderHostStatus;
@@ -33,14 +32,13 @@ export interface HostStatusProvider {
   setIntervalSeconds(seconds: number): Promise<void>;
 }
 
-let builtin: HostStatusProvider | null = null;
 let plugged: { pluginId: string; provider: HostStatusProvider } | null = null;
 let running = false;
 const ports = new Map<symbol, { type: string; resolve: HostPortResolver }>();
 const portDrops = new Map<symbol, () => void>();
 
 function active(): HostStatusProvider | null {
-  return plugged?.provider ?? builtin;
+  return plugged?.provider ?? null;
 }
 
 function attachPorts(provider: HostStatusProvider): void {
@@ -62,15 +60,6 @@ function swap(next: () => void): void {
   const after = active();
   if (after) attachPorts(after);
   if (running) after?.start();
-}
-
-/** A fallback provider. Core registers none; tests use it. */
-export function registerBuiltinHostStatusProvider(
-  provider: HostStatusProvider | null,
-): void {
-  swap(() => {
-    builtin = provider;
-  });
 }
 
 /** Returns the remover. A second provider is refused. */
@@ -151,3 +140,25 @@ export const hostStatus = {
     await active()?.setIntervalSeconds(seconds);
   },
 };
+
+/** The port that tells whether a host is up: its protocol's, else its own. */
+export async function hostStatusPort(
+  hostId: number,
+): Promise<number | undefined> {
+  const { createCurrentHostResolutionRepository } =
+    await import("../database/repositories/factory.js");
+  const [row] = await createCurrentHostResolutionRepository().listStatusTargets(
+    { hostIds: [hostId] },
+  );
+  if (!row) return undefined;
+  for (const { type, resolve } of ports.values()) {
+    if (type !== (row.connectionType || "ssh")) continue;
+    try {
+      const port = await resolve(hostId);
+      if (port && port > 0) return port;
+    } catch {
+      // The next one may know.
+    }
+  }
+  return row.port;
+}

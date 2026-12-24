@@ -100,7 +100,10 @@ describe("adopting the four file-manager tables", () => {
       },
     });
 
-    expect(db.applied).toEqual(["0001_adopt_file_manager_tables"]);
+    expect(db.applied).toEqual([
+      "0001_adopt_file_manager_tables",
+      "0002_uploads",
+    ]);
 
     for (const legacy of [
       "file_manager_recent",

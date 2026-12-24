@@ -1,8 +1,10 @@
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { DraggableWindow } from "./DraggableWindow.tsx";
-import { useWindowManager } from "./WindowManager.tsx";
+import { ChecksumSection } from "./ChecksumSection.tsx";
+import { useWindowManager } from "@/features/file-manager/components/window-context.ts";
 import {
   getDirectorySizes,
   getFileProperties,
@@ -22,7 +24,7 @@ interface PropertiesWindowProps {
 }
 
 const when = (seconds?: number) =>
-  seconds ? new Date(seconds * 1000).toLocaleString() : "-";
+  seconds ? formatDateTime(seconds * 1000, { zone: true }) : "-";
 
 export function PropertiesWindow({
   windowId,
@@ -72,8 +74,8 @@ export function PropertiesWindow({
         ? t("fileManager.calculating")
         : folderSize === null
           ? t("fileManager.sizeUnavailable")
-          : `${formatFileSize(folderSize)} (${folderSize.toLocaleString()} B)`
-      : `${formatFileSize(props.size)} (${props.size.toLocaleString()} B)`;
+          : `${formatFileSize(folderSize)} (${formatNumber(folderSize)} B)`
+      : `${formatFileSize(props.size)} (${formatNumber(props.size)} B)`;
 
   const rows: [string, string][] = props
     ? [
@@ -105,7 +107,7 @@ export function PropertiesWindow({
       initialX={initialX}
       initialY={initialY}
       initialWidth={460}
-      initialHeight={420}
+      initialHeight={file.type === "directory" ? 420 : 560}
       minWidth={340}
       minHeight={300}
       onClose={() => closeWindow(windowId)}
@@ -130,6 +132,9 @@ export function PropertiesWindow({
               </div>
             ))}
           </dl>
+        )}
+        {props && !isDir && (
+          <ChecksumSection sessionId={sshSessionId} path={file.path} />
         )}
         {props && onChangePermissions && (
           <div className="mt-auto">

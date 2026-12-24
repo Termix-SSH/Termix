@@ -66,12 +66,12 @@ vi.mock("../../../plugins/permissions.js", async () => {
       new PluginCapabilityError(pluginId, capability),
   };
 });
-vi.mock("../../../plugins/actor.js", () => ({
-  getActor: () => h.actor,
+vi.mock("../../../plugins/actor.js", async () => ({
+  ...(await import("../../fixtures/actor.js")).fakeActor(() => h.actor),
   getActorSessionId: () => undefined,
   getActorTrail: () => ({}),
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => ({ hasAccess: true, isOwner: true }),
@@ -79,7 +79,11 @@ vi.mock("../../../utils/permission-manager.js", () => ({
     }),
   },
 }));
+vi.mock("../../../hosts/follow-host-write.js", () => ({
+  followHostWrite: async () => {},
+}));
 vi.mock("../../../hosts/defaults/index.js", () => ({
+  hostMoved: () => false,
   applyHostDefaultsToWrite: async () => ({ core: [] }),
   applyDefaultsAfterHostWrite: async () => {},
 }));
@@ -103,7 +107,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listVisibleHostAccessEntries: async () => [],
   }),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/host-resolver.js", () => ({

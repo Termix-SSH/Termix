@@ -23,6 +23,8 @@ vi.mock(
 
 import { fixture } from "./session-fixture";
 import {
+  BROWSER_CHECK_TIMEOUT_MS,
+  clearBrowserCheck,
   clearBrowserSignIn,
   dismissMfaPrompt,
   handleSocketMessage,
@@ -311,6 +313,75 @@ describe("sign in prompts", () => {
     expect(s.state.browserSignIn).toBeNull();
   });
 
+  it("shows a check mode banner with the login link until it completes", () => {
+    const f = setup();
+    const s = f.session;
+    const clear = vi.spyOn(s, "clearConnectTimer");
+    const url = "https://login.tailscale.com/a/abc123";
+    f.message("tailscale_check_required", {
+      hostId: 9,
+      url,
+      message: `To authenticate, visit:\n${url}`,
+    });
+    expect(s.state.browserCheck).toEqual({
+      type: "tailscale",
+      url,
+      message: `To authenticate, visit:\n${url}`,
+      waiting: false,
+    });
+    // The connect timeout is held while the banner is up.
+    expect(clear).toHaveBeenCalled();
+    f.message("other_check_completed", {});
+    expect(s.state.browserCheck).not.toBeNull();
+    f.message("tailscale_check_completed", { hostId: 9 });
+    expect(s.state.browserCheck).toBeNull();
+    expect(s.browserCheckTimer).toBeNull();
+  });
+
+  it("keeps the waiting state on a repeat and drops unsafe links", () => {
+    const f = setup();
+    const s = f.session;
+    f.message("tailscale_check_required", { url: "https://x.example/a" });
+    s.set({ browserCheck: { ...s.state.browserCheck!, waiting: true } });
+    f.message("tailscale_check_required", { url: "javascript:alert(1)" });
+    expect(s.state.browserCheck).toEqual({
+      type: "tailscale",
+      url: "",
+      message: "",
+      waiting: true,
+    });
+    f.message("_check_required", {});
+    expect(s.state.browserCheck?.type).toBe("tailscale");
+  });
+
+  it("clears the banner when the connection ends or fails", () => {
+    const f = setup();
+    const s = f.session;
+    for (const [type, extra] of [
+      ["connected", {}],
+      ["error", { message: "boom" }],
+      ["disconnected", {}],
+    ] as const) {
+      f.message("tailscale_check_required", { url: "https://x.example/a" });
+      f.message(type, extra);
+      expect(s.state.browserCheck).toBeNull();
+    }
+    clearBrowserCheck(s);
+    expect(s.state.browserCheck).toBeNull();
+  });
+
+  it("gives up after the check timeout", () => {
+    vi.useFakeTimers();
+    const f = setup();
+    const s = f.session;
+    f.message("tailscale_check_required", { url: "https://x.example/a" });
+    vi.advanceTimersByTime(BROWSER_CHECK_TIMEOUT_MS + 1);
+    expect(s.state.browserCheck).toBeNull();
+    expect(s.state.connectionError).toBe("sshAuth.browserCheckTimeout");
+    expect(s.shouldNotReconnect).toBe(true);
+    expect(f.socket.close).toHaveBeenCalled();
+  });
+
   it("asks for keys, passphrases and host keys", () => {
     const f = setup();
     const s = f.session;
@@ -350,15 +421,28 @@ describe("session messages", () => {
     f.message("fill_password_result", { ok: true });
   });
 
-  it("applies shared sizes and recording state", () => {
+  it("applies the recording state", () => {
     const f = setup();
-    const apply = vi.spyOn(f.session, "applySharedSize");
-    f.message("resized", { cols: 90, rows: 20 });
-    expect(apply).toHaveBeenCalled();
     f.message("recording", {});
-    expect(f.session.state.isRecording).toBe(true);
+    expect(f.session.state.recording?.active).toBe(true);
     f.message("recording", { active: false });
-    expect(f.session.state.isRecording).toBe(false);
+    expect(f.session.state.recording?.active).toBe(false);
+    f.message("recording", { active: false, required: true, cutShort: "lost" });
+    expect(f.session.state.recording).toEqual({
+      active: false,
+      required: true,
+      cutShort: "lost",
+    });
+  });
+
+  it("ends a session that has to be recorded and can't be, for good", () => {
+    const f = setup();
+    f.message("error", { code: "RECORDING_REQUIRED", message: "no" });
+    expect(f.session.state.connectionError).toBe(
+      "features.session-recording.live.refused",
+    );
+    expect(f.session.state.isConnecting).toBe(false);
+    expect(f.session.shouldNotReconnect).toBe(true);
   });
 
   it("answers the working directory and opens files", () => {
@@ -487,5 +571,36 @@ describe("tmux", () => {
         dispose: vi.fn(),
       } as never),
     ).not.toThrow();
+  });
+});
+
+it("stops its own timer while the server wakes the host", () => {
+  const { session, message } = setup();
+  const clear = vi.spyOn(session, "clearConnectTimer");
+  const wake = (waiting: boolean) =>
+    message("connection_log", {
+      data: { stage: "wake", message: "x", details: { waiting } },
+    });
+  session.set({ isConnected: false });
+  wake(true);
+  expect(clear).toHaveBeenCalled();
+  expect(session.connectTimer).toBeNull();
+  wake(false);
+  expect(session.connectTimer).not.toBeNull();
+  session.clearConnectTimer();
+});
+
+describe("connection_details", () => {
+  it("hands the answer to whoever asked", () => {
+    const f = setup();
+    const waiter = vi.fn();
+    f.session.detailsWaiters.set(1, waiter);
+    f.message("connection_details", { id: 1, details: { id: "abc" } });
+    f.session.detailsWaiters.set(2, waiter);
+    f.message("connection_details", { id: 2 });
+    f.message("connection_details", {});
+    f.message("connection_details", { id: 3 });
+    expect(waiter.mock.calls).toEqual([[{ id: "abc" }], [null]]);
+    expect(f.session.detailsWaiters.size).toBe(0);
   });
 });

@@ -56,8 +56,7 @@ async function attach(outputTail: string, owner = "user-1") {
       removeParticipant: vi.fn(),
     } as never,
     getTmux: async () => null,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
 
   const ws = new FakeSocket();

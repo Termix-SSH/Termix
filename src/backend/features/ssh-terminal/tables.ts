@@ -8,6 +8,15 @@ import {
   timestamp,
 } from "../../plugins/sdk/db.js";
 
+/** One row of the table below. */
+export interface CommandHistoryRow {
+  id: number;
+  userId: string;
+  hostId: number;
+  command: string;
+  executedAt: string;
+}
+
 /**
  * Commands typed into terminal sessions, per user and host.
  *
@@ -30,6 +39,10 @@ export const commandHistory = adoptLegacyTable(
         {
           name: "idx_command_history_user_host",
           columns: ["userId", "hostId"],
+        },
+        {
+          name: "idx_command_history_user_newest",
+          columns: ["userId", "id"],
         },
       ],
     },

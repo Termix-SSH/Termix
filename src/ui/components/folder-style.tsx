@@ -51,8 +51,6 @@ import {
   SUGGESTED_FOLDER_COLORS,
 } from "@/theme/picker-colors";
 
-export { DEFAULT_FOLDER_COLOR };
-
 // Saved folders keep their icon names from older versions, so every old name
 // still has an icon even where two names now share one.
 export const FOLDER_ICON_MAP: Record<string, Icon> = {
@@ -176,6 +174,7 @@ export function HexColorPicker({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t("hosts.folderAccentColor")}
+          aria-label={t("hosts.folderColor")}
           className="font-mono"
           maxLength={7}
         />
@@ -184,6 +183,7 @@ export function HexColorPicker({
         <button
           type="button"
           onClick={() => onChange("")}
+          aria-pressed={!value}
           aria-label={t("hosts.folderAccentColor")}
           title={t("hosts.folderAccentColor")}
           className={`${swatch(!value)} bg-accent`}
@@ -194,6 +194,7 @@ export function HexColorPicker({
             type="button"
             onClick={() => onChange(c)}
             aria-label={c}
+            aria-pressed={value.toLowerCase() === c.toLowerCase()}
             className={swatch(value.toLowerCase() === c.toLowerCase())}
             style={{ backgroundColor: c }}
           />
@@ -237,7 +238,7 @@ export function IconGridPicker({
         onChange={setQuery}
         placeholder={t("hosts.iconSearchPlaceholder")}
       />
-      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
+      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pe-1">
         {none && !needle && (
           <button
             type="button"

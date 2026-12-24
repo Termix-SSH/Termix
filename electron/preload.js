@@ -6,6 +6,10 @@ const ALLOWED_INVOKE_CHANNELS = new Set([
   "save-desktop-settings",
 ]);
 
+/**
+ * @param {string} channel
+ * @param {unknown[]} args
+ */
 function invokeAllowed(channel, ...args) {
   if (!ALLOWED_INVOKE_CHANNELS.has(channel)) {
     return Promise.reject(new Error(`IPC channel is not allowed: ${channel}`));
@@ -21,7 +25,25 @@ const backendPort = backendPortArg
   ? Number(backendPortArg.split("=")[1])
   : undefined;
 
-contextBridge.exposeInMainWorld("electronAPI", {
+/**
+ * Calls back for every message on a channel. Returns a function that stops it.
+ * @param {string} channel
+ * @param {(value: any) => void} callback
+ */
+function listen(channel, callback) {
+  /**
+   * @param {unknown} _event
+   * @param {unknown} value
+   */
+  const listener = (_event, value) => callback(value);
+  ipcRenderer.on(channel, listener);
+  return () => {
+    ipcRenderer.removeListener(channel, listener);
+  };
+}
+
+/** @type {import("../src/types/desktop-bridge.js").DesktopBridge} */
+const electronAPI = {
   backendPort,
   getAppVersion: () => ipcRenderer.invoke("get-app-version"),
   // Kept so the interface size can reset a zoom an earlier build applied.
@@ -31,24 +53,29 @@ contextBridge.exposeInMainWorld("electronAPI", {
     webFrame.setZoomFactor(Math.min(2, Math.max(0.5, value)));
   },
   getPlatform: () => ipcRenderer.invoke("get-platform"),
+  isScreenReaderActive: () => ipcRenderer.invoke("screen-reader-active"),
 
   // termix:// links and --host shortcuts. The callback gets every new one,
   // and the returned promise the ones that came before it listened.
   onDeepLink: (callback) => {
-    const listener = (_event, link) => callback(link);
-    ipcRenderer.on("deep-link", listener);
+    listen("deep-link", callback);
     return ipcRenderer.invoke("deep-link:take");
+  },
+
+  // Notifications, start at login, the jump list or Dock menu and the global
+  // shortcut.
+  system: {
+    get: () => ipcRenderer.invoke("system-features:get"),
+    set: (changes) => ipcRenderer.invoke("system-features:set", changes),
+    setHosts: (hosts) => ipcRenderer.send("system-features:hosts", hosts),
+    setTexts: (texts) => ipcRenderer.send("system-features:texts", texts),
   },
 
   // Whether the app-drawn title bar shows in this window, and when it changes
   // (full screen hides it).
   getTitleBarVisible: () => ipcRenderer.invoke("get-title-bar-visible"),
-  onTitleBarVisibleChange: (callback) => {
-    const listener = (_event, visible) => callback(visible);
-    ipcRenderer.on("title-bar-visible-changed", listener);
-    return () =>
-      ipcRenderer.removeListener("title-bar-visible-changed", listener);
-  },
+  onTitleBarVisibleChange: (callback) =>
+    listen("title-bar-visible-changed", callback),
   // Keeps the window controls the system draws in the colors of the theme.
   setTitleBarOverlay: (colors) =>
     ipcRenderer.invoke("set-title-bar-overlay", colors),
@@ -67,15 +94,23 @@ contextBridge.exposeInMainWorld("electronAPI", {
         download: () => ipcRenderer.invoke("desktop-update-download"),
         install: () => ipcRenderer.invoke("desktop-update-install"),
         setMode: (mode) => ipcRenderer.invoke("desktop-update-set-mode", mode),
-        onState: (callback) => {
-          const listener = (_event, state) => callback(state);
-          ipcRenderer.on("desktop-update-state", listener);
-          return () =>
-            ipcRenderer.removeListener("desktop-update-state", listener);
-        },
+        onState: (callback) => listen("desktop-update-state", callback),
       },
 
-  removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel),
+  // The app lock: its settings, and locking by hand. Nothing here opens it.
+  appLock: {
+    get: () => ipcRenderer.invoke("app-lock:get"),
+    lock: () => ipcRenderer.invoke("app-lock:lock"),
+    setPin: (next, current) =>
+      ipcRenderer.invoke("app-lock:set-pin", next, current),
+    turnOff: (pin) => ipcRenderer.invoke("app-lock:turn-off", pin),
+    choose: (choices) => ipcRenderer.invoke("app-lock:choose", choices),
+    setLook: (look) => ipcRenderer.send("app-lock:look", look),
+  },
+
+  removeAllListeners: (channel) => {
+    ipcRenderer.removeAllListeners(channel);
+  },
   isElectron: true,
   isDev: process.env.NODE_ENV === "development",
 
@@ -106,6 +141,13 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke("start-drag-to-desktop", dragData),
   startDragFiles: (tempIds) => ipcRenderer.send("start-drag-files", tempIds),
   cleanupTempFile: (tempId) => ipcRenderer.invoke("cleanup-temp-file", tempId),
+  copyTempFiles: (tempId) => ipcRenderer.invoke("copy-temp-files", tempId),
+
+  // Shells the user added. Main asks for the program in its own dialog.
+  localShells: {
+    add: (shell) => ipcRenderer.invoke("local-shells-add", shell),
+    remove: (id) => ipcRenderer.invoke("local-shells-remove", id),
+  },
 
   // Native web views placed over an element of the page (WebContentsView).
   embeddedView: {
@@ -115,14 +157,22 @@ contextBridge.exposeInMainWorld("electronAPI", {
     setVisible: (id, visible) =>
       ipcRenderer.invoke("embedded-view-visible", id, visible),
     close: (id) => ipcRenderer.invoke("embedded-view-close", id),
+    navigate: (id, action) =>
+      ipcRenderer.invoke("embedded-view-navigate", id, action),
+    signIn: (id, username, password) =>
+      ipcRenderer.invoke("embedded-view-sign-in", id, username, password),
+    onLogin: (callback) => listen("embedded-view-login", callback),
   },
 
   invoke: invokeAllowed,
-});
+};
+contextBridge.exposeInMainWorld("electronAPI", electronAPI);
 
-contextBridge.exposeInMainWorld("electronClipboard", {
+/** @type {import("../src/types/desktop-bridge.js").DesktopClipboard} */
+const electronClipboard = {
   writeText: (text) => ipcRenderer.invoke("clipboard-write-text", text),
+  writeSecret: (text, seconds) =>
+    ipcRenderer.invoke("clipboard-write-secret", text, seconds),
   readText: () => ipcRenderer.invoke("clipboard-read-text"),
-});
-
-window.IS_ELECTRON = true;
+};
+contextBridge.exposeInMainWorld("electronClipboard", electronClipboard);

@@ -11,8 +11,14 @@ import {
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/sso/manifest.js";
 import { migrations } from "../../../features/sso/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
-export const manifest = manifestJson as unknown as PluginManifest;
+vi.mock("../../../http/request-origin.js", async (actual) => ({
+  ...(await actual<typeof import("../../../http/request-origin.js")>()),
+  getRequestBaseUrlWithForceHTTPS: () => "https://termix.test",
+}));
+
+const manifest = manifestJson as unknown as PluginManifest;
 
 /** Core's 2.8 sso_providers, as db/index.ts created it. */
 export const LEGACY_DDL = `
@@ -43,7 +49,7 @@ export interface TestServer {
     // Route bodies vary per test; asserting on them is the point.
   ) => Promise<{
     status: number;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     body: any;
     location: string | null;
     setCookie: string[];
@@ -90,12 +96,13 @@ export async function startServer(
     router: () => (router = express.Router()),
     permissions: options.permissions,
     linkedUsers: options.linkedUsers,
-    baseUrl: "https://termix.test",
     settings: options.settings,
   });
 
   const { activate } = await import("../../../features/sso/activate.js");
-  await activate(mock.ctx, { pluginWasOff: options.pluginWasOff });
+  await activate(await featureContextOf(mock), {
+    pluginWasOff: options.pluginWasOff,
+  });
 
   const app = express();
   app.use(express.json());

@@ -1,3 +1,4 @@
+/* eslint-disable a11y/control-name -- the SettingRow around FieldControl names the control */
 /**
  * One control per declared settings field type.
  *

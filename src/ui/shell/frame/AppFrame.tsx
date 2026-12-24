@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { Pane } from "@/components/pane";
 import { SurfaceScope } from "@/components/surface/surface-scope";
-import { InterfaceDefaultsSync } from "@/features/classic-layout/InterfaceDefaultsSync";
-import { TabBar } from "@/features/classic-layout/shell/TabBar";
+import { InterfaceDefaultsSync } from "@/shell/InterfaceDefaultsSync";
+import { TabBar } from "@/shell/tab-bar/TabBar";
 import { ComponentSlot } from "../ActionSlot";
-import {
-  ShellConfirmCapture,
-  useShellController,
-} from "../controller/ShellControllerProvider";
+import { ShellConfirmCapture } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { TabStage } from "../stage/TabStage";
 import { useLayout } from "../layout/use-layout";
 import { defaultLayout } from "../layout/layout-settings";
+import { JobsStatus } from "@/jobs/JobsButton";
 import { BottomBar } from "./BottomBar";
 import { FindOverlay } from "./FindOverlay";
 import { FrameSidebar } from "./FrameSidebar";
 import { PhoneHeader } from "./SidebarFooter";
+import { SkipLinks } from "./SkipLinks";
 import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
 import { useClosePagesLeftBehind } from "./tab-places";
+import { loadLaterEnglish } from "@/i18n/i18n";
 import { warmLazyParts } from "@/lib/lazy-part";
 import { useBarJobs } from "@/jobs/use-bar-jobs";
 
@@ -30,7 +31,7 @@ export function AppFrame() {
   const previous = useRef(tabs.activeId);
   // Once the frame shows, screens not open yet load in idle time.
   useEffect(() => {
-    warmLazyParts();
+    warmLazyParts([loadLaterEnglish]);
   }, []);
   useEffect(() => {
     if (previous.current !== tabs.activeId) setPhoneTree(false);
@@ -65,6 +66,7 @@ export function AppFrame() {
   );
   return (
     <Pane className="flex h-dvh w-screen flex-col overflow-hidden">
+      {!tree && <SkipLinks sidebar={!isMobile} />}
       <InterfaceDefaultsSync />
       {isMobile && (
         <PhoneHeader
@@ -86,7 +88,7 @@ export function AppFrame() {
         )}
         <Pane
           as="main"
-          edge={isMobile ? "top" : right ? "none" : "left"}
+          edge={isMobile ? "top" : right ? "none" : "start"}
           className={
             tree
               ? "hidden"
@@ -103,7 +105,7 @@ export function AppFrame() {
             >
               {!inSplit && <HostTools side={side} />}
               <Pane
-                edge={hasTool ? (side ? "left" : "top") : "none"}
+                edge={hasTool ? (side ? "start" : "top") : "none"}
                 className="flex min-w-0 flex-1 flex-col"
               >
                 <TabStage />
@@ -114,6 +116,7 @@ export function AppFrame() {
         </Pane>
         <ComponentSlot slotId="shell.rightEdge" />
       </div>
+      <JobsStatus />
       {bottomBar && <BottomBar phone={isMobile} />}
       <FindOverlay />
     </Pane>

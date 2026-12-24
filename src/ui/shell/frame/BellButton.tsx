@@ -3,10 +3,10 @@ import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { BellIcon } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
-import { RailBadge } from "@/features/classic-layout/sidebar/RailBadge";
+import { RailBadge } from "@/shell/frame/RailBadge";
 import type { RailItemDef } from "@/sidebar/rail-items";
 import { usePanels } from "../panel-registry";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 
 /**
  * The bell at the sidebar foot. It opens the alerts panel as a small menu;
@@ -31,7 +31,7 @@ export function BellButton({ item }: { item: RailItemDef }) {
       <span id={nameId} className="pointer-events-none absolute inset-0">
         <span className="sr-only">{label}</span>{" "}
         {item.useBadge && (
-          <RailBadge useBadge={item.useBadge} className="top-0 right-0" />
+          <RailBadge useBadge={item.useBadge} className="top-0 inset-e-0" />
         )}
       </span>
     </IconButton>

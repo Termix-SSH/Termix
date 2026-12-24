@@ -5,27 +5,22 @@
  */
 
 import express, { type Request, type Response } from "express";
+import { userOf } from "./client-helpers.js";
 import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
 import {
   SYNC_PROTOCOL_VERSION,
   readClientType,
   readDeviceId,
 } from "./protocol.js";
+import type { SyncTrash } from "../../trash/sync.js";
 import type { DeviceStore } from "./devices.js";
 
 const SESSION_DAYS = 365;
 const REFRESH_WITHIN_MS = 60 * 24 * 60 * 60 * 1000;
-// The old session keeps working this long after a refresh, so a client that
-// never got the answer (killed, offline) can ask again and get the same token.
 const MAX_ID_LOOKUPS = 1000;
 
-type EntitiesWithIds = {
-  idsOf?: (
-    type: string,
-    userId: string,
-    syncIds: string[],
-  ) => Promise<Record<string, number>>;
-};
+// The old session keeps working this long after a refresh, so a client that
+// never got the answer (killed, offline) can ask again and get the same token.
 const REFRESH_GRACE_MS = 5 * 60 * 1000;
 const refreshed = new Map<string, { token: string; until: number }>();
 const MAX_PAGE = 1000;
@@ -34,10 +29,6 @@ interface AuthedRequest extends Request {
   userId: string;
   sessionId?: string;
   apiKeyId?: string;
-}
-
-function userOf(req: Request): string {
-  return (req as AuthedRequest).userId;
 }
 
 /** A non-negative integer query value, the fallback when absent, null when malformed. */
@@ -57,6 +48,7 @@ export function createServerRouter(
   log: { error: (message: string, meta?: unknown) => void },
 ): express.Router {
   const router = express.Router();
+  const { trash } = host as PluginSyncHost & { trash: SyncTrash };
   const authenticate = host.sessions.middleware() as express.RequestHandler;
 
   /**
@@ -345,6 +337,51 @@ export function createServerRouter(
 
   /**
    * @openapi
+   * /sync/v2/trash:
+   *   post:
+   *     summary: Keep a client's trash in step
+   *     description: Deletes and restores sync as normal deletes and creates. This names records the client deleted for good, so the server drops them from its trash too, and answers which records are gone for good here and for how many days this server keeps deleted things.
+   *     tags:
+   *       - Sync
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               purge:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *                   properties:
+   *                     entityType:
+   *                       type: string
+   *                     syncId:
+   *                       type: string
+   *     responses:
+   *       200:
+   *         description: "{ days, purged: [{ entityType, syncId }] }"
+   *       400:
+   *         description: Malformed list, or more than 1000 records.
+   */
+  router.post(
+    "/v2/trash",
+    authenticate,
+    async (req: Request, res: Response) => {
+      try {
+        const purge = trash.parse(req.body);
+        if (!purge)
+          return res.status(400).json({ error: "Invalid purge list" });
+        res.json(await trash.answer(userOf(req), purge));
+      } catch (error) {
+        log.error("Failed to update the trash", error);
+        res.status(500).json({ error: "Failed to update the trash" });
+      }
+    },
+  );
+
+  /**
+   * @openapi
    * /sync/v2/events:
    *   get:
    *     summary: Stream a notice whenever this account's data changes
@@ -456,20 +493,10 @@ export function createServerRouter(
       return res.status(400).json({ error: "Too many sync ids" });
     try {
       const userId = userOf(req);
-      // Termix 26.10.6 and later; older cores answer hosts only.
-      const idsOf = (host.entities as EntitiesWithIds).idsOf;
       const result: Record<string, Record<string, number>> = {};
       for (const [type, syncIds] of wanted) {
-        const ids: Record<string, number> = {};
-        if (type === "hosts") {
-          for (const syncId of syncIds) {
-            const found = await host.hosts.findForSync(userId, syncId);
-            if (found) ids[syncId] = found.id;
-          }
-        } else if (idsOf && host.entities.get(type)) {
-          Object.assign(ids, await idsOf(type, userId, syncIds));
-        }
-        result[type] = ids;
+        result[type] =
+          (await host.entities.idsOf?.(type, userId, syncIds)) ?? {};
       }
       res.json(result);
     } catch (error) {

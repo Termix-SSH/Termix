@@ -69,6 +69,16 @@ interface HostContextMenuItemDef {
   order?: number;
 }
 
+/** An entry in a folder's row menu. The title key is a full one. */
+interface FolderMenuItemDef {
+  id: string;
+  titleKey: string;
+  icon: Icon;
+  when: (folder: { path: string; hosts: Host[] }) => boolean;
+  run: (folder: { path: string }) => void;
+  order?: number;
+}
+
 const actions = createRegistry<HostActionDef>(byOrderThenId);
 const badges = createRegistry<HostBadgeDef>(byOrderThenId);
 const statusIndicators = createRegistry<HostStatusIndicatorDef>(byOrderThenId);
@@ -76,6 +86,7 @@ const editorToolbarItems =
   createRegistry<HostEditorToolbarItemDef>(byOrderThenId);
 const menuItems = createRegistry<HostContextMenuItemDef>(byOrderThenId);
 const hostIcons = createRegistry<HostIconDef>(byOrderThenId);
+const folderMenuItems = createRegistry<FolderMenuItemDef>(byOrderThenId);
 
 export const registerHostAction = actions.register;
 /**
@@ -106,6 +117,8 @@ export const registerHostIcon = hostIcons.register;
 export const useHostIcons = hostIcons.useList;
 export const registerHostContextMenuItem = menuItems.register;
 export const useHostContextMenuItems = menuItems.useList;
+export const registerFolderMenuItem = folderMenuItems.register;
+export const useFolderMenuItems = folderMenuItems.useList;
 
 /** A predicate from a plugin must never take the host list down with it. */
 function safeWhen(predicate: (host: Host) => boolean, host: Host): boolean {
@@ -146,9 +159,14 @@ export function defaultConnectAction(
     );
     if (picked) return picked;
   }
-  return hostActionsFor(all, host, "connect").sort(
+  const connect = hostActionsFor(all, host, "connect").sort(
     (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
   )[0];
+  if (connect) return connect;
+  // A host with no terminal or desktop, like WebDAV or SMB, opens its first tool.
+  return hostActionsFor(all, host, "open")
+    .filter((action) => action.tabType)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
 }
 
 export function hostBadgesFor(all: HostBadgeDef[], host: Host): HostBadgeDef[] {
@@ -196,4 +214,5 @@ export function resetHostContributions(): void {
   statusIndicators.reset();
   editorToolbarItems.reset();
   menuItems.reset();
+  folderMenuItems.reset();
 }

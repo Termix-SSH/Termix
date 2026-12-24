@@ -1,23 +1,21 @@
 import { Client, type ConnectConfig } from "ssh2";
-import type {
-  PluginSsh,
-  PluginSshPromptChannel,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSshPromptChannel } from "../../plugins/sdk/backend.js";
 import {
   connectionLog,
   newSessionId,
   type ConnectionLog,
   type MetricsHost,
 } from "./helpers.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { sessionKey, type MetricsSessions } from "./sessions.js";
 import {
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
+import type { FeatureSsh } from "../ssh.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
-const TOTP_TTL_MS = 180_000;
 const MAX_TOTP_ATTEMPTS = 3;
 
 type StartResult =
@@ -25,9 +23,9 @@ type StartResult =
   | { status: 400 | 401 | 409 | 500; body: Record<string, unknown> };
 
 export interface InteractiveDeps {
-  ssh: PluginSsh;
+  ssh: FeatureSsh;
   sessions: MetricsSessions;
-  log: MetricsLogger;
+  log: FeatureLogger;
   registerViewer: (hostId: number, sessionId: string, userId: string) => void;
   /** Refreshes the poller when a new interactive connection is ready. */
   sessionConnected?: (hostId: number) => void;
@@ -228,8 +226,7 @@ export async function startInteractive(
 
         client.on("error", (error) =>
           settle(() => {
-            const message =
-              error instanceof Error ? error.message : String(error);
+            const message = getErrorMessage(error);
             const [stage, text] = stageForError(message);
             logs.push(connectionLog("error", stage, text));
             log.error("SSH connection error in metrics/start", {
@@ -303,7 +300,7 @@ export async function startInteractive(
                 connectionLog(
                   "error",
                   "proxy",
-                  `Connection setup failed: ${error instanceof Error ? error.message : String(error)}`,
+                  `Connection setup failed: ${getErrorMessage(error)}`,
                 ),
               );
               reject(error);
@@ -313,7 +310,7 @@ export async function startInteractive(
     );
     return { status: 200, body: { ...result, connectionLogs: logs } };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     logs.push(
       connectionLog(
         "error",
@@ -348,10 +345,6 @@ export async function submitTotp(
       status: 404,
       body: { error: "TOTP session not found or expired" },
     };
-  }
-  if (Date.now() - session.createdAt > TOTP_TTL_MS) {
-    sessions.dropPending(sessionId, true);
-    return { status: 408, body: { error: "TOTP session timeout" } };
   }
   if (session.userId !== userId) {
     return { status: 403, body: { error: "Unauthorized" } };
@@ -421,7 +414,7 @@ export async function submitTotp(
     log.error("TOTP verification failed", {
       operation: "totp_verification_failed",
       hostId: session.hostId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     if (session.totpAttempts >= MAX_TOTP_ATTEMPTS) {
       sessions.dropPending(sessionId, true);

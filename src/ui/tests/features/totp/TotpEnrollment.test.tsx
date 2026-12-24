@@ -68,7 +68,7 @@ describe("TotpEnrollment", () => {
     expect(screen.getByText("enrollment.instructions")).toBeTruthy();
 
     fireEvent.click(screen.getByText("S3CR3T").nextElementSibling!);
-    expect(h.copy).toHaveBeenCalledWith("S3CR3T");
+    expect(h.copy).toHaveBeenCalledWith("S3CR3T", { secret: true });
     expect(h.toast.info).toHaveBeenCalledWith("enrollment.secretCopied");
 
     await click("enrollment.continueVerify");

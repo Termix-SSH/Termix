@@ -145,14 +145,25 @@ export interface TunnelEnds {
   through?: string;
 }
 
-export const SERVER_PLACE = "@server";
-export const CLIENT_PLACE = "@client";
+const SERVER_PLACE = "@server";
+const CLIENT_PLACE = "@client";
 
 /**
  * Where a tunnel listens and where it sends to, worked out the same way the
  * server and desktop runtimes do it.
  */
 export function tunnelEnds(
+  row: Pick<TunnelRow, "place" | "tunnel" | "host" | "hostId">,
+  hosts: PluginHostRecord[],
+): TunnelEnds {
+  const ends = portEnds(row, hosts);
+  const { listenSocket, targetSocket } = row.tunnel;
+  if (listenSocket) ends.from = listenSocket;
+  if (targetSocket && ends.kind === "forward") ends.to = targetSocket;
+  return ends;
+}
+
+function portEnds(
   row: Pick<TunnelRow, "place" | "tunnel" | "host" | "hostId">,
   hosts: PluginHostRecord[],
 ): TunnelEnds {
@@ -321,14 +332,18 @@ export function clientTunnelProblem(
             ? "tunnels.invalidLocalTargetIp"
             : "tunnels.invalidBindIp",
       };
-    if (!isValidPort(tunnel.sourcePort))
+    if (!tunnel.listenSocket && !isValidPort(tunnel.sourcePort))
       return {
         key:
           mode === "remote"
             ? "tunnels.invalidRemotePort"
             : "tunnels.invalidLocalPort",
       };
-    if (mode !== "dynamic" && !isValidPort(tunnel.endpointPort))
+    if (
+      mode !== "dynamic" &&
+      !tunnel.targetSocket &&
+      !isValidPort(tunnel.endpointPort)
+    )
       return {
         key:
           mode === "remote"
@@ -337,10 +352,13 @@ export function clientTunnelProblem(
       };
     if (!tunnel.sourceHostId) return { key: "tunnels.endpointSshHostRequired" };
     if (tunnel.autoStart) {
+      const here =
+        tunnel.listenSocket ??
+        `${mode === "remote" ? remote : local}:${tunnel.sourcePort}`;
       const bind =
         mode === "remote"
-          ? `${tunnel.sourceHostName || tunnel.sourceHostId}:${remote}:${tunnel.sourcePort}`
-          : `${local}:${tunnel.sourcePort}`;
+          ? `${tunnel.sourceHostName || tunnel.sourceHostId}:${here}`
+          : here;
       if (listeners.has(bind))
         return { key: "tunnels.duplicateAutoStartBind", values: { bind } };
       listeners.add(bind);

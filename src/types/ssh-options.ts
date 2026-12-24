@@ -15,6 +15,11 @@ export interface HostSshOptions {
   agentIdentity?: string | null;
   /** Forward the agent (or the host's key) into the session. */
   agentForwarding?: boolean;
+  /**
+   * Ask the person before a server uses the forwarded agent. Unset on hosts
+   * from before there was a choice, which don't ask.
+   */
+  agentAsk?: boolean;
   /** Variables exported into an interactive session. */
   environmentVariables?: Array<{ key: string; value: string }>;
   /**
@@ -24,4 +29,4 @@ export interface HostSshOptions {
   ipFamily?: HostIpFamily;
 }
 
-export type HostIpFamily = "ipv4" | "ipv6" | "prefer-ipv6" | "prefer-ipv4";
+type HostIpFamily = "ipv4" | "ipv6" | "prefer-ipv6" | "prefer-ipv4";

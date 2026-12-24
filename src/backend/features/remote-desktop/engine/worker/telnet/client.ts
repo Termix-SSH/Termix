@@ -6,7 +6,7 @@ import { TerminalView } from "./terminal.js";
 import { TelnetCodec } from "./protocol.js";
 import { isModifier, keyBytes } from "./keys.js";
 
-// guacd's defaults.
+// Guacamole's defaults.
 const USERNAME_REGEX = "[Ll]ogin:";
 const PASSWORD_REGEX = "[Pp]assword:";
 
@@ -20,7 +20,7 @@ function regex(value: string, fallback: string | null): RegExp | null {
   }
 }
 
-/** Telnet with guacd's terminal: auto login, selection, scrollback, paste. */
+/** Telnet with Guacamole's terminal: auto login, selection, scrollback, paste. */
 export class TelnetClient implements RemoteClient {
   private socket: net.Socket | null = null;
   private view: TerminalView | null = null;
@@ -183,7 +183,7 @@ export class TelnetClient implements RemoteClient {
       this.pressed.has(0xffe9) ||
       this.pressed.has(0xffea) ||
       this.pressed.has(0xffe7);
-    // Shift+Insert and Ctrl+Shift+V paste, like guacd.
+    // Shift+Insert and Ctrl+Shift+V paste, like Guacamole.
     if (
       (shift && keysym === 0xff63) ||
       (ctrl && shift && (keysym === 0x56 || keysym === 0x76))

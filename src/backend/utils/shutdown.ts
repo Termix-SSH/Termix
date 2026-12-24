@@ -99,16 +99,17 @@ export function withDeadline(
 
 /**
  * Runs the steps in order within totalMs, ends every tracked child and exits.
- * Calling it again while it runs returns the same promise.
+ * Calling it again while it runs returns the same promise. The code is what
+ * the process leaves with.
  */
 export function createShutdown(
   steps: () => ShutdownStep[],
   deps: ShutdownDeps,
-): (reason: string) => Promise<void> {
+): (reason: string, code?: number) => Promise<void> {
   let running: Promise<void> | null = null;
   const log = deps.log ?? (() => {});
 
-  return (reason: string) => {
+  return (reason: string, code = 0) => {
     if (running) return running;
     log(`Shutting down (${reason})`);
 
@@ -145,7 +146,7 @@ export function createShutdown(
       const killed = killTrackedChildren();
       if (killed > 0) log(`Ended ${killed} child process(es)`);
       clearTimeout(hardExit);
-      deps.exit(0);
+      deps.exit(code);
     })();
     return running;
   };

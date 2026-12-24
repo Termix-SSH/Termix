@@ -50,9 +50,9 @@ type Form = ReturnType<typeof createHostEditorForm>;
 let latest: Form;
 
 const hosts = [
-  { id: 1, name: "self", ip: "10.0.0.1" },
+  { id: 1, name: "self", ip: "10.0.0.1", enableSsh: true, syncId: "s1" },
   { id: 2, name: "", ip: "10.0.0.2" },
-  { id: 3, name: "bastion", ip: "10.0.0.3" },
+  { id: 3, name: "bastion", ip: "10.0.0.3", enableSsh: true, syncId: "s3" },
 ] as unknown as Host[];
 
 function Harness({
@@ -74,12 +74,14 @@ function Harness({
     setForm,
     setField: (key: string, value: unknown) =>
       setForm((before) => ({ ...before, [key]: value })),
+    updateForm: (make: (form: Form) => Partial<Form>) =>
+      setForm((before) => ({ ...before, ...make(before) })),
     protocols,
     defaultsMode: false,
   } as unknown as HostFormState;
   if (part === "session") return <SshSessionFields state={state} />;
   if (part === "status") return <StatusCheckFields state={state} />;
-  return <NetworkSection state={state} hosts={hosts} />;
+  return <NetworkSection state={state} host={hosts[0]} hosts={hosts} />;
 }
 
 beforeEach(() => {
@@ -177,10 +179,25 @@ describe("NetworkSection", () => {
     expect(latest.allowLegacyAlgorithms).toBe(!legacy);
   });
 
+  it("notes that an older host's key is used without asking", () => {
+    render(
+      <Harness
+        part="session"
+        initial={{ agentForwarding: true, agentAsk: null }}
+      />,
+    );
+    expect(screen.getByText("hosts.agentAskOffNote")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("hosts.agentAskLabel"));
+    expect(latest.agentAsk).toBe(true);
+    expect(screen.queryByText("hosts.agentAskOffNote")).toBeNull();
+  });
+
   it("edits agent forwarding and env vars", () => {
     render(<Harness part="session" />);
     fireEvent.click(screen.getByLabelText("hosts.sshAgentForwardingLabel"));
     expect(latest.agentForwarding).toBe(true);
+    expect(latest.agentAsk).toBe(true);
+    expect(screen.getByLabelText("hosts.agentAskLabel")).toBeTruthy();
 
     fireEvent.click(screen.getByText("hosts.addVariableBtn"));
     fireEvent.change(input("hostEditor.variableName"), {
@@ -226,5 +243,53 @@ describe("NetworkSection", () => {
   it("hides ssh only rows for other protocols", () => {
     render(<Harness protocols={{ enableSsh: false, enableRdp: true }} />);
     expect(screen.queryByLabelText("hosts.keepaliveIntervalLabel")).toBeNull();
+  });
+});
+
+describe("waking the host", () => {
+  const KEY = "features.wake-on-lan.settings.host";
+  const saved = () => latest.pluginSettings?.["wake-on-lan"];
+
+  it("asks for the MAC address first, then the rest", () => {
+    render(<Harness />);
+    expect(screen.queryByLabelText(`${KEY}.wakeThrough.label`)).toBeNull();
+    fireEvent.change(input(`${KEY}.macAddress.label`), {
+      target: { value: "01:23" },
+    });
+    expect(screen.getByText("features.wake-on-lan.form.badMac")).toBeTruthy();
+    fireEvent.change(input(`${KEY}.macAddress.label`), {
+      target: { value: "01:23:45:67:89:ab" },
+    });
+    expect(screen.queryByText("features.wake-on-lan.form.badMac")).toBeNull();
+    fireEvent.change(input(`${KEY}.broadcastAddress.label`), {
+      target: { value: "10.0.0.255" },
+    });
+    // Only other hosts with SSH can send it.
+    const through = input(`${KEY}.wakeThrough.label`);
+    expect(
+      [...through.querySelectorAll("option")].map((o) => o.textContent),
+    ).toEqual(["features.wake-on-lan.form.server", "bastion"]);
+    fireEvent.change(through, { target: { value: "s3" } });
+    fireEvent.click(input(`${KEY}.wakeOnConnect.label`));
+    expect(saved()).toEqual({
+      macAddress: "01:23:45:67:89:ab",
+      broadcastAddress: "10.0.0.255",
+      wakeThrough: "s3",
+      wakeOnConnect: true,
+    });
+  });
+
+  it("keeps a saved host the user can't see", () => {
+    render(
+      <Harness
+        initial={{
+          pluginSettings: {
+            "wake-on-lan": { macAddress: "0123456789ab", wakeThrough: "gone" },
+          },
+        }}
+      />,
+    );
+    expect(input(`${KEY}.wakeThrough.label`).value).toBe("gone");
+    expect(screen.getByText("features.wake-on-lan.form.goneHost")).toBeTruthy();
   });
 });

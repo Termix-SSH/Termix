@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 type Api = Record<string, unknown> & {
@@ -13,7 +14,12 @@ type Deprecation = {
 };
 type Item = { id: string; kind: string; before?: string; after?: string };
 
+type Comments = { ctx: Record<string, string>; app: Record<string, string> };
+
 const require = createRequire(import.meta.url);
+const { renderApiDoc } = require("./lib/plugin-api-doc.cjs") as {
+  renderApiDoc: (api: Api, comments: Comments) => string;
+};
 const stable = require("./stable-api.cjs") as {
   PROMISED: Record<string, string[]>;
   SECTIONS: string[];
@@ -30,7 +36,8 @@ const stable = require("./stable-api.cjs") as {
   ) => { breaking: Item[]; stale: Item[] };
   deprecationAllows: (entry: Deprecation | undefined, today?: Date) => boolean;
   deprecationProblems: (deprecations: unknown) => string[];
-  generate: () => Api;
+  DOC: string;
+  generate: (comments?: Comments) => Api;
   load: () => Api;
 };
 
@@ -44,12 +51,18 @@ describe("stable-api.json", () => {
   it("matches what the SDK, kit and bridge offer now", () => {
     const saved = stable.load();
     expect(stable.deprecationProblems(saved.deprecations)).toEqual([]);
-    const { breaking, stale } = stable.compare(saved, stable.generate());
+    const comments: Comments = { ctx: {}, app: {} };
+    const current = stable.generate(comments);
+    const { breaking, stale } = stable.compare(saved, current);
     // Removed or changed without a deprecation: put the entry back, or add a
     // deprecations entry (6 months out, or a security reason).
     expect(breaking.map((item) => `${item.kind} ${item.id}`)).toEqual([]);
     // Anything else just needs: node scripts/stable-api.cjs --write
     expect(stale.map((item) => `${item.kind} ${item.id}`)).toEqual([]);
+    // PLUGIN-API.md is the same list for people: --write makes it too.
+    expect(readFileSync(stable.DOC, "utf8")).toBe(
+      renderApiDoc(current, comments),
+    );
   }, 60_000);
 
   it("covers the calls plugins use most", () => {

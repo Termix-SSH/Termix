@@ -1,9 +1,17 @@
 import { toast } from "sonner";
+import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
+import type { LogEntry } from "@/types/connection-log";
+import type { ConnectionDetails } from "@/types/connection-details";
 import type { TerminalSession } from "./terminal-session";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
 import type { FlowAcker } from "../flow-ack";
 import { maybeOfferPasswordFill } from "./password-fill";
+import {
+  readRecording,
+  recordingRefusal,
+} from "@/features/session-recording/live";
 import { shouldRunPostConnect } from "../post-connect";
+import { armConnectTimer } from "./connection";
 import { rememberTmuxSession } from "../tmux-reattach";
 import {
   isAtPasswordPrompt as isWaitingAtPasswordPrompt,
@@ -11,16 +19,62 @@ import {
 } from "../../../../../types/ssh-terminal/password-prompt";
 import { reportPasswordPrompt } from "../../terminal-tools/broadcast/broadcast-store";
 import { invokeAction, patchOpenTab } from "@/app-api";
+import { safeSignInUrl } from "../terminal-helpers";
 
-// The socket protocol is shared with Mobile; keep every field as it is.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Msg = Record<string, any>;
+/**
+ * One JSON message from the server. The protocol is shared with Mobile, so
+ * keep every field name. A field not listed here needs a type check.
+ */
+type Msg = Record<string, unknown> & {
+  type?: string;
+  message?: string;
+  prompt?: string;
+  url?: string;
+  securityKey?: string;
+  path?: string;
+  sessionId?: string;
+  created?: number;
+  tmuxSession?: { name?: unknown; created?: number } | null;
+  newSession?: unknown;
+  data?: unknown;
+};
+
+/** The body of a connection_log message. */
+interface LogData {
+  level?: LogEntry["type"];
+  stage?: LogEntry["stage"];
+  message: string;
+  details?: Record<string, unknown>;
+}
 
 const PUSH_PROMPT =
   /press enter.*(push|send)|push notification|authentication by phone/i;
 const MFA_TIMEOUT_MS = 180000;
 const PUSH_TIMEOUT_MS = 300000;
 const BROWSER_SIGN_IN_TIMEOUT_MS = 300000;
+/** As long as the server holds a connection for a browser check. */
+export const BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
+const CHECK_REQUIRED = "_check_required";
+const CHECK_COMPLETED = "_check_completed";
+
+function onAgentQuestion(s: TerminalSession, question: AgentSignQuestion) {
+  s.set({ agentQuestions: [...s.state.agentQuestions, question] });
+  if (s.props.isVisible && !document.hidden) return;
+  const { name, ip } = s.props.hostConfig;
+  toast.info(s.t("terminal.agentPrompt.waiting", { host: name || ip }), {
+    duration: question.seconds * 1000,
+    id: question.id,
+  });
+}
+
+export function closeAgentQuestion(s: TerminalSession, id: unknown): void {
+  const { agentQuestions } = s.state;
+  if (!agentQuestions.some((question) => question.id === id)) return;
+  toast.dismiss(id as string);
+  s.set({
+    agentQuestions: agentQuestions.filter((question) => question.id !== id),
+  });
+}
 
 /** Closes the MFA prompt and stops its timer. */
 export function dismissMfaPrompt(s: TerminalSession): void {
@@ -33,6 +87,38 @@ export function clearBrowserSignIn(s: TerminalSession): void {
   if (s.browserSignInTimer) clearTimeout(s.browserSignInTimer);
   s.browserSignInTimer = null;
   s.set({ browserSignIn: null });
+}
+
+export function clearBrowserCheck(s: TerminalSession): void {
+  if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
+  s.browserCheckTimer = null;
+  if (s.state.browserCheck) s.set({ browserCheck: null });
+}
+
+/**
+ * `<type>_check_required`: the server holds the handshake until the user
+ * passes a check in a browser, then sends `<type>_check_completed`.
+ */
+function onBrowserCheck(s: TerminalSession, msg: Msg, type: string): void {
+  const current = s.state.browserCheck;
+  s.set({
+    browserCheck: {
+      type,
+      url: safeSignInUrl(msg.url) ?? "",
+      message: typeof msg.message === "string" ? msg.message : "",
+      waiting: current?.type === type ? current.waiting : false,
+    },
+  });
+  // The connect timeout waits while the check is up.
+  s.clearConnectTimer();
+  if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
+  s.browserCheckTimer = setTimeout(() => {
+    s.browserCheckTimer = null;
+    s.set({ browserCheck: null, isConnecting: false });
+    s.setError(s.t("sshAuth.browserCheckTimeout"));
+    s.shouldNotReconnect = true;
+    s.ws?.close();
+  }, BROWSER_CHECK_TIMEOUT_MS);
 }
 
 function showMfa(
@@ -62,8 +148,19 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   const data: string = msg.data;
   for (const listener of s.outputListeners) listener(data);
   s.autocomplete.dismissList();
+  if (msg.replay !== true) s.tracker.output(data);
   const drawn = data.length;
-  term.write(s.output.process(data), () => acker.drawn(drawn));
+  const write = () =>
+    term.write(s.output.process(data), () => acker.drawn(drawn));
+  if (msg.replay !== true) write();
+  else {
+    const redraw = () => {
+      if (s.shell) s.shell.writeReplay(write);
+      else write();
+    };
+    if (s.kitty) s.kitty.writeReplay(redraw);
+    else redraw();
+  }
   s.autocomplete.scheduleSuggestion();
   // Newer sudo colors its prompt; strip escapes before matching.
   const stripped = stripAnsi(data);
@@ -74,11 +171,27 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   maybeOfferPasswordFill(s, stripped);
 }
 
+/** Ends the session with a reason that trying again does not change. */
+function stopFor(s: TerminalSession, message: string): void {
+  s.keepScrollback = false;
+  s.setError(message);
+  s.set({ isConnecting: false });
+  s.shouldNotReconnect = true;
+  s.ws?.close();
+}
+
 function onError(s: TerminalSession, msg: Msg): void {
-  const message: string = msg.message || s.t("terminal.unknownError");
+  const refused = recordingRefusal(msg);
+  const message: string =
+    refused || msg.message || s.t("terminal.unknownError");
   const lower = message.toLowerCase();
   dismissMfaPrompt(s);
+  clearBrowserCheck(s);
   s.log({ type: "error", stage: "connection", message });
+  if (refused) {
+    stopFor(s, message);
+    return;
+  }
   if (
     lower.includes("connection") ||
     lower.includes("timeout") ||
@@ -104,11 +217,7 @@ function onError(s: TerminalSession, msg: Msg): void {
       (lower.includes("password") || lower.includes("key"))) ||
     lower.includes("incorrect password")
   ) {
-    s.keepScrollback = false;
-    s.setError(message);
-    s.set({ isConnecting: false });
-    s.shouldNotReconnect = true;
-    s.ws?.close();
+    stopFor(s, message);
     return;
   }
   s.setError(message);
@@ -117,13 +226,12 @@ function onError(s: TerminalSession, msg: Msg): void {
 
 function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
   dismissMfaPrompt(s);
+  clearBrowserCheck(s);
   s.connectedAt = Date.now();
-  if (s.keepScrollback) {
-    s.keepScrollback = false;
-    s.reconnectAttempts = 0;
-  }
+  s.keepScrollback = false;
   s.wasConnected = true;
   s.connecting = false;
+  if (shouldRunPostConnect(msg) || s.props.link) s.shell?.restart();
   s.setError(null);
   s.set({ isConnected: true, isConnecting: false, reconnectAttempt: 0 });
   s.clearConnectTimer();
@@ -178,6 +286,7 @@ async function runPostConnect(
 }
 
 function onDisconnected(s: TerminalSession, msg: Msg): void {
+  clearBrowserCheck(s);
   s.wasDisconnectedBySSH = true;
   s.shouldNotReconnect = true;
   s.set({ isConnected: false, isConnecting: false });
@@ -209,9 +318,10 @@ function onDisconnected(s: TerminalSession, msg: Msg): void {
 
 function onPasswordRequired(s: TerminalSession, msg: Msg): void {
   const prompt: string = msg.prompt || "";
-  // The backend says whether this is a confirm only push. Older servers
-  // don't, so fall back to the prompt text. A menu such as
-  // "Choose [1] Push, or [2] TOTP:" needs a text field instead.
+  // The backend says whether this is a confirm only push. A desktop app can be
+  // linked to a server from before 27.1, which may not, so fall back to the
+  // prompt text. A menu such as "Choose [1] Push, or [2] TOTP:" needs a text
+  // field instead.
   const isPush =
     typeof msg.isPush === "boolean" ? msg.isPush : PUSH_PROMPT.test(prompt);
   const mode: MfaMode = isPush
@@ -322,17 +432,21 @@ export function handleSocketMessage(
       }
       return;
     }
+    case "connection_details": {
+      if (typeof msg.id !== "number") return;
+      const waiter = s.detailsWaiters.get(msg.id);
+      s.detailsWaiters.delete(msg.id);
+      waiter?.((msg.details as ConnectionDetails | null) ?? null);
+      return;
+    }
     case "fill_password_result":
       s.fillWaiters.shift()?.(msg.ok === true);
-      return;
-    case "resized":
-      s.applySharedSize(msg);
       return;
     case "data":
       onData(s, msg, acker);
       return;
     case "recording":
-      s.set({ isRecording: msg.active !== false });
+      s.set({ recording: readRecording(msg) });
       return;
     case "access_required": {
       const message: string = msg.message || s.t("terminal.unknownError");
@@ -414,10 +528,16 @@ export function handleSocketMessage(
       s.set({
         hostKey: {
           scenario: type === "host_key_changed" ? "changed" : "new",
-          data: msg.data,
+          data: msg.data as Record<string, unknown>,
         },
       });
       s.clearConnectTimer();
+      return;
+    case "agent_sign_request":
+      onAgentQuestion(s, msg.data as AgentSignQuestion);
+      return;
+    case "agent_sign_done":
+      closeAgentQuestion(s, (msg.data as { id?: unknown } | undefined)?.id);
       return;
     case "sessionCreated":
       s.sessionId = msg.sessionId;
@@ -474,24 +594,37 @@ export function handleSocketMessage(
       s.tmuxSessionName = null;
       s.tmuxReattach = null;
       s.set({ isTmuxAttached: false });
-      toast.info(s.t("terminal.tmuxDetached"), { duration: 3000 });
+      toast.info(s.t("terminal.tmuxDetached"), { duration: 8000 });
       return;
-    case "connection_log":
-      if (msg.data) {
+    case "connection_log": {
+      const data = msg.data as LogData | undefined;
+      if (data) {
         s.log({
-          type: msg.data.level || "info",
-          stage: msg.data.stage || "auth",
-          message: msg.data.message,
-          details: msg.data.details,
+          type: data.level || "info",
+          stage: data.stage || "auth",
+          message: data.message,
+          details: data.details,
         });
+        // Waking the host takes minutes; the server says when it goes on.
+        if (data.stage === "wake" && !s.state.isConnected) {
+          if (data.details?.waiting) s.clearConnectTimer();
+          else armConnectTimer(s);
+        }
       }
       return;
+    }
   }
-  if (
-    msg.kind === "browser" &&
-    typeof type === "string" &&
-    type.endsWith("_auth_required")
-  ) {
+  if (typeof type !== "string") return;
+  if (msg.kind === "browser" && type.endsWith("_auth_required")) {
     onBrowserSignIn(s, msg);
+    return;
+  }
+  if (type.endsWith(CHECK_REQUIRED) && type.length > CHECK_REQUIRED.length) {
+    onBrowserCheck(s, msg, type.slice(0, -CHECK_REQUIRED.length));
+    return;
+  }
+  if (type.endsWith(CHECK_COMPLETED)) {
+    const checked = type.slice(0, -CHECK_COMPLETED.length);
+    if (s.state.browserCheck?.type === checked) clearBrowserCheck(s);
   }
 }

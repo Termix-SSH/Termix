@@ -1,10 +1,12 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { parseFeed, type FeedItem } from "./feed-parse.js";
 import {
   readBodyLimited as readBufferLimited,
   readTextLimited,
 } from "../../utils/read-limited.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_FAVICON_BYTES = 512 * 1024;
@@ -19,26 +21,20 @@ const MAX_CACHE_TTL_SECONDS = 24 * 60 * 60;
  */
 export function registerOutboundRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
-  const faviconCache = new Map<
-    string,
-    { data: Buffer; contentType: string; expires: number }
-  >();
-  const FAVICON_CACHE_SIZE = 100;
-  const FAVICON_CACHE_TTL_MS = 1000 * 60 * 60 * 24;
-
-  const rssCache = new Map<string, { data: FeedItem[]; expires: number }>();
-  const RSS_CACHE_SIZE = 50;
-  const RSS_CACHE_TTL_MS = 1000 * 60 * 15;
-
-  interface PingCacheEntry {
+  const faviconCache = new ExpiringMap<{ data: Buffer; contentType: string }>(
+    24 * 60 * 60 * 1000,
+    100,
+  );
+  const rssCache = new ExpiringMap<FeedItem[]>(15 * 60 * 1000, 50);
+  // These two are kept for as long as each request asks.
+  const pingCache = new ExpiringMap<{
     ok: boolean;
     statusCode: number | null;
     latencyMs: number;
-    expires: number;
-  }
-  const pingCache = new Map<string, PingCacheEntry>();
+  }>(30_000, 200);
+  const proxyCache = new ExpiringMap<{ data: unknown }>(60_000, 50);
 
   const privateRequestOptions = async (url: string) => {
     const settings = await ctx.settings.getAll("admin");
@@ -67,11 +63,6 @@ export function registerOutboundRoutes(
         : {}),
     };
   };
-
-  const PING_CACHE_SIZE = 200;
-
-  const proxyCache = new Map<string, { data: unknown; expires: number }>();
-  const PROXY_CACHE_SIZE = 50;
 
   /**
    * @openapi
@@ -107,7 +98,7 @@ export function registerOutboundRoutes(
     }
 
     const cached = faviconCache.get(domain);
-    if (cached && cached.expires > Date.now()) {
+    if (cached) {
       res.setHeader("Content-Type", cached.contentType);
       res.setHeader("Cache-Control", "public, max-age=86400");
       return res.send(cached.data);
@@ -125,15 +116,7 @@ export function registerOutboundRoutes(
       const contentType =
         response.headers.get("content-type") || "image/x-icon";
 
-      if (faviconCache.size >= FAVICON_CACHE_SIZE) {
-        const oldest = faviconCache.keys().next().value;
-        if (oldest) faviconCache.delete(oldest);
-      }
-      faviconCache.set(domain, {
-        data,
-        contentType,
-        expires: Date.now() + FAVICON_CACHE_TTL_MS,
-      });
+      faviconCache.set(domain, { data, contentType });
       res.setHeader("Content-Type", contentType);
       res.setHeader("Cache-Control", "public, max-age=86400");
       res.send(data);
@@ -181,8 +164,8 @@ export function registerOutboundRoutes(
     }
 
     const cached = rssCache.get(feedUrl);
-    if (cached && cached.expires > Date.now()) {
-      return res.json(cached.data.slice(0, max));
+    if (cached) {
+      return res.json(cached.slice(0, max));
     }
 
     try {
@@ -195,14 +178,7 @@ export function registerOutboundRoutes(
       const xml = await readTextLimited(response, MAX_RESPONSE_BYTES);
       const items = parseFeed(xml);
 
-      if (rssCache.size >= RSS_CACHE_SIZE) {
-        const oldest = rssCache.keys().next().value;
-        if (oldest) rssCache.delete(oldest);
-      }
-      rssCache.set(feedUrl, {
-        data: items,
-        expires: Date.now() + RSS_CACHE_TTL_MS,
-      });
+      rssCache.set(feedUrl, items);
 
       res.json(items.slice(0, max));
     } catch {
@@ -254,13 +230,7 @@ export function registerOutboundRoutes(
     const requestOptions = await privateRequestOptions(targetUrl);
     const cacheKey = JSON.stringify([targetUrl, requestOptions]);
     const cached = pingCache.get(cacheKey);
-    if (cached && cached.expires > Date.now()) {
-      return res.json({
-        ok: cached.ok,
-        statusCode: cached.statusCode,
-        latencyMs: cached.latencyMs,
-      });
-    }
+    if (cached) return res.json(cached);
 
     const requestStatus = async (
       url: string,
@@ -287,11 +257,7 @@ export function registerOutboundRoutes(
         statusCode: code,
         latencyMs: Math.round(performance.now() - start),
       };
-      if (pingCache.size >= PING_CACHE_SIZE) {
-        const oldest = pingCache.keys().next().value;
-        if (oldest) pingCache.delete(oldest);
-      }
-      pingCache.set(cacheKey, { ...result, expires: Date.now() + ttl });
+      pingCache.set(cacheKey, result, { ttlMs: ttl });
       res.json(result);
     } catch (err) {
       // An unreachable site is a down result, not a server error.
@@ -301,7 +267,7 @@ export function registerOutboundRoutes(
         statusCode: null,
         latencyMs: Math.round(performance.now() - start),
       };
-      pingCache.set(cacheKey, { ...result, expires: Date.now() + ttl });
+      pingCache.set(cacheKey, result, { ttlMs: ttl });
       res.json(result);
     }
   });
@@ -350,7 +316,7 @@ export function registerOutboundRoutes(
     const requestOptions = await privateRequestOptions(targetUrl);
     const cacheKey = JSON.stringify([targetUrl, requestOptions]);
     const cached = proxyCache.get(cacheKey);
-    if (cached && cached.expires > Date.now()) {
+    if (cached) {
       return res.json(cached.data);
     }
 
@@ -369,14 +335,10 @@ export function registerOutboundRoutes(
         throw new Error("Response is not valid JSON");
       }
 
-      if (proxyCache.size >= PROXY_CACHE_SIZE) {
-        const oldest = proxyCache.keys().next().value;
-        if (oldest) proxyCache.delete(oldest);
-      }
-      proxyCache.set(cacheKey, { data, expires: Date.now() + ttl });
+      proxyCache.set(cacheKey, { data }, { ttlMs: ttl });
       res.json(data);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = getErrorMessage(err);
       ctx.log.warn(`Proxy fetch failed for ${targetUrl}: ${msg}`);
       if (msg.includes("not valid JSON")) {
         return res.status(400).json({ error: "Response is not valid JSON" });

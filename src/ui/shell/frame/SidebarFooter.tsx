@@ -7,6 +7,7 @@ import {
   ChevronUpIcon,
   CloudIcon,
   GearIcon,
+  LockIcon,
   MegaphoneIcon,
   PaintbrushIcon,
   PersonIcon,
@@ -27,21 +28,21 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { useTheme } from "@/components/theme-provider";
-import { BrandLogo } from "@/components/brand-logo";
-import { APP_VERSION } from "@/lib/app-version";
+import { useTheme } from "@/components/use-theme";
+import { lockApp, useAppLock } from "@/lib/app-lock";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
 import { JobsIndicator } from "@/jobs/JobsButton";
 import { PageMenu } from "./PageMenu";
+import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
-export function ThemeChoice() {
+function ThemeChoice() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const chooseTheme = useChooseTheme();
@@ -74,14 +75,6 @@ export function ThemeChoice() {
   );
 }
 
-/** Account, alerts, settings and hide sidebar, at the sidebar foot. */
-const RELEASES = "https://github.com/Termix-SSH/Termix/releases";
-
-/** The release notes of this build, or every release in a dev build. */
-export function whatsNewUrl(version = APP_VERSION): string {
-  return version ? `${RELEASES}/tag/v${version}` : RELEASES;
-}
-
 export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const {
@@ -97,6 +90,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
   // Desktop only, and gone when the Sync feature is off.
   const sync = railItems.find((item) => item.id === "sync" && !item.hidden);
+  const lock = useAppLock();
   const layout = useLayout();
   const right = layout.sidebarSide === "right";
   // The arrow points the way the sidebar moves.
@@ -115,10 +109,11 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           {named ? (
             <Button
               variant="ghost"
+              aria-label={t("frame.accountMenu", { name: username })}
               className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
             >
               <PersonIcon />
-              <span className="min-w-0 flex-1 truncate text-left">
+              <span className="min-w-0 flex-1 truncate text-start">
                 {username}
               </span>
               <ChevronUpIcon className="text-fg-dim" />
@@ -166,6 +161,12 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             </DropdownMenuItem>
           )}
           <ComponentSlot slotId="shell.accountSwitcher" />
+          {lock?.on && (
+            <DropdownMenuItem onSelect={lockApp}>
+              <LockIcon />
+              {t("frame.lockApp")}
+            </DropdownMenuItem>
+          )}
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>
               <SignOutIcon />
@@ -195,11 +196,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       )}
     </div>
   );
-}
-
-/** The custom logo, else the Termix mark in the picked accent. */
-export function Logo() {
-  return <BrandLogo />;
 }
 
 export function PhoneHeader({

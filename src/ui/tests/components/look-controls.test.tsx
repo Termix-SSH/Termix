@@ -4,6 +4,7 @@ import {
   AccentPicker,
   ColorField,
   ThemeSwatch,
+  UiFontPicker,
 } from "@/components/look-controls";
 
 function radios() {
@@ -99,5 +100,41 @@ describe("ThemeSwatch", () => {
     ]) {
       expect(html).toContain(color);
     }
+  });
+});
+
+describe("UiFontPicker", () => {
+  it("shows the theme default and sends null for it", () => {
+    const onChange = vi.fn();
+    render(<UiFontPicker value={null} onChange={onChange} />);
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.textContent).toContain("uiFont.themeDefault");
+    expect(screen.queryByLabelText("uiFont.customName")).toBeNull();
+  });
+
+  it("picks a preset from the list", () => {
+    const onChange = vi.fn();
+    render(<UiFontPicker value={null} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", { name: "Roboto" }));
+    expect(onChange).toHaveBeenCalledWith("roboto");
+  });
+
+  it("shows a text box for Custom and sends a clean value", () => {
+    const onChange = vi.fn();
+    render(<UiFontPicker value="custom:Fira Sans" onChange={onChange} />);
+    const input = screen.getByLabelText("uiFont.customName");
+    expect((input as HTMLInputElement).value).toBe("Fira Sans");
+    fireEvent.change(input, { target: { value: 'Evil";}' } });
+    expect(onChange).toHaveBeenLastCalledWith("custom:Evil");
+    fireEvent.change(input, { target: { value: "" } });
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("opens the text box when Custom is chosen", () => {
+    render(<UiFontPicker value="inter" onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", { name: "uiFont.custom" }));
+    expect(screen.getByLabelText("uiFont.customName")).toBeTruthy();
   });
 });

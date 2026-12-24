@@ -3,6 +3,15 @@ import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { TerminalSessionManager } from "../../../features/ssh-terminal/session-manager.js";
 import { createLiveSessions } from "../../../features/ssh-terminal/live-sessions.js";
 import { manifest } from "./helpers";
+import { recording } from "../../fixtures/recording.js";
+import { recordTerminal } from "../../../features/session-recording/terminal.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const log = { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
@@ -15,20 +24,11 @@ function makeFakeWs() {
   } as unknown as import("ws").WebSocket;
 }
 
-function setup(permissions: string[], recording = false) {
+function setup(permissions: string[]) {
   const manager = new TerminalSessionManager({
     log,
     getTimeoutMinutes: () => 30,
-    getRecordings: async () =>
-      recording
-        ? {
-            open: async () => ({
-              append: async () => {},
-              persist: async () => {},
-              discard: () => {},
-            }),
-          }
-        : null,
+    record: recordTerminal,
   });
   const mock = createMockCtx({
     pluginId: manifest.id,
@@ -114,12 +114,13 @@ describe("sessions.live for monitors", () => {
   });
 
   it("flags and announces a recorded session", async () => {
-    const { manager, live, id } = setup(["sessions"], true);
+    recording.policy.on = true;
+    const { manager, live, id } = setup(["sessions"]);
     const ws = makeFakeWs();
     manager.attachWs(id, "owner", ws);
     await vi.waitFor(() => expect(live.getSession(id)?.recording).toBe(true));
     expect(ws.send).toHaveBeenCalledWith(
-      JSON.stringify({ type: "recording", active: true }),
+      JSON.stringify({ type: "recording", active: true, required: false }),
     );
   });
 });

@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import {
   MissingSecretsError,
@@ -7,15 +7,9 @@ import {
   type SecretStore,
 } from "./secrets.js";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
-import {
-  actor,
-  getAccessibleSnippet,
-  logError,
-  stringValues,
-} from "./route-helpers.js";
-import { createRunStore, type RunStore } from "./runs.js";
-
-export const MAX_RUN_HOSTS = 200;
+import { getAccessibleSnippet, stringValues } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
+import { createRunStore, MAX_RUN_HOSTS, type RunStore } from "./runs.js";
 
 function hostIdList(raw: unknown): number[] | null {
   if (!Array.isArray(raw) || raw.length === 0) return null;
@@ -27,7 +21,7 @@ function hostIdList(raw: unknown): number[] | null {
 export function registerRunsRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   secrets?: SecretStore,
   store: RunStore = createRunStore(),
 ): void {
@@ -144,7 +138,7 @@ export function registerRunsRoutes(
    * /plugin-api/snippets/runs:
    *   get:
    *     summary: List the caller's recent many-host runs
-   *     description: The last 20 runs, newest first, with each host's result. Kept in memory only.
+   *     description: The last 20 runs started by hand and the last 20 scheduled ones (those have scheduleId), newest first, with each host's result. Kept in memory only.
    *     tags:
    *       - Snippets
    *     responses:

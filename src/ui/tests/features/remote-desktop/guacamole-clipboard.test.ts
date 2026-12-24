@@ -8,6 +8,7 @@ import {
   sendPasteKeys,
   type GuacamoleClipboardClient,
 } from "@/features/remote-desktop/guacamole-clipboard.js";
+import { NOTHING } from "@/features/remote-desktop/local-paste";
 
 describe("Guacamole clipboard paste", () => {
   it("recognizes Ctrl+V and Command+V without intercepting Alt+V", () => {
@@ -192,12 +193,12 @@ describe("paste catcher", () => {
     const event = pasteEvent("hello world");
     catcher.element.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
-    expect(onText).toHaveBeenCalledWith("hello world");
+    expect(onText).toHaveBeenCalledWith({ ...NOTHING, text: "hello world" });
     expect(document.activeElement).toBe(display);
     document.body.innerHTML = "";
   });
 
-  it("hands over empty text when no paste event arrives", () => {
+  it("hands over nothing when no paste event arrives", () => {
     vi.useFakeTimers();
     const display = document.createElement("div");
     display.tabIndex = 0;
@@ -209,7 +210,7 @@ describe("paste catcher", () => {
     catcher.capture();
     vi.advanceTimersByTime(200);
     expect(document.activeElement).toBe(display);
-    expect(onText).toHaveBeenCalledExactlyOnceWith("");
+    expect(onText).toHaveBeenCalledExactlyOnceWith(NOTHING);
     vi.useRealTimers();
     document.body.innerHTML = "";
   });
@@ -226,7 +227,10 @@ describe("paste catcher", () => {
     catcher.element.dispatchEvent(pasteEvent("hi"));
     vi.advanceTimersByTime(200);
     catcher.element.dispatchEvent(pasteEvent("again"));
-    expect(onText).toHaveBeenCalledExactlyOnceWith("hi");
+    expect(onText).toHaveBeenCalledExactlyOnceWith({
+      ...NOTHING,
+      text: "hi",
+    });
     vi.useRealTimers();
     document.body.innerHTML = "";
   });

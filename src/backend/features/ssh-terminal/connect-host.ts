@@ -1,14 +1,14 @@
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
+import { takeSavedRoute } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import {
-  getErrorMessage,
   hostAddressMismatch,
   HOST_ADDRESS_MISMATCH_MESSAGE,
   HOST_NOT_ON_THIS_SERVER_MESSAGE,
   HOST_LOGIN_REQUIRED_MESSAGE,
-  resolveHostForSshConnect,
   resolveServerHostId,
-  resolveServerJumpHosts,
-} from "./helpers.js";
+} from "../shared/host-identity.js";
+import { resolveHostForSshConnect } from "../../hosts/ssh-dns.js";
 import { ADMIN_KEYS, HOST_KEYS } from "./settings.js";
 import { parseDisplay } from "../shared/x11.js";
 import {
@@ -42,6 +42,11 @@ export async function resolveAttemptCredentials(
     a.username = typed;
   }
 
+  if (a.resolvedHostData) {
+    a.ip = a.resolvedHostData.ip || a.ip;
+    a.port = a.resolvedHostData.port || a.port;
+  }
+
   // Resolve credentials server-side when frontend doesn't provide them
   a.resolvedCredentials = {
     username: a.username,
@@ -56,8 +61,6 @@ export async function resolveAttemptCredentials(
   if (a.id && c.userId && !a.password && !a.key) {
     try {
       if (a.resolvedHostData) {
-        a.ip = a.resolvedHostData.ip || a.ip;
-        a.port = a.resolvedHostData.port || a.port;
         a.username = a.resolvedHostData.username || a.username;
         a.resolvedCredentials = {
           username: a.resolvedHostData.username || a.username,
@@ -84,8 +87,6 @@ export async function resolveAttemptCredentials(
   } else if (a.credentialId && a.id && c.userId) {
     try {
       if (a.resolvedHostData) {
-        a.ip = a.resolvedHostData.ip || a.ip;
-        a.port = a.resolvedHostData.port || a.port;
         a.username = a.resolvedHostData.username || a.username;
         a.resolvedCredentials = {
           username: a.resolvedHostData.username || a.username,
@@ -197,17 +198,12 @@ export async function loadServerHost(
       // Prefer the sync identity. A numeric id belongs to whichever database
       // produced it, so on a sync server it names a different host than the
       // desktop app meant; syncId is the same string on both sides.
-      // allowMissingLogin is newer than the SDK types; older cores ignore it.
       a.resolvedHostData = (await c.ctx.ssh.resolveHost(a.id, {
         syncId: a.hostSyncId,
         allowMissingLogin: true,
-      } as { syncId?: string | null })) as unknown as
-        typeof a.resolvedHostData | null;
+      })) as typeof a.resolvedHostData | null;
 
-      if (
-        (a.resolvedHostData as { loginRequired?: boolean } | null)
-          ?.loginRequired === true
-      ) {
+      if (a.resolvedHostData?.loginRequired === true) {
         c.ws.send(
           JSON.stringify({
             type: "error",
@@ -238,7 +234,7 @@ export async function loadServerHost(
         return false;
       }
 
-      // Older clients send only the numeric id, which cannot be trusted to
+      // Phone apps before 2.0 send only the numeric id, which cannot be trusted to
       // mean the same host here. Everything below is taken from the row it
       // lands on -- the address, the credentials, the jump hosts, the stored
       // host key -- so compare the address before using any of it.
@@ -268,50 +264,19 @@ export async function loadServerHost(
       }
 
       if (a.resolvedHostData) {
-        const resolvedJumpHosts = resolveServerJumpHosts(
-          a.hostConfig.jumpHosts,
-          a.resolvedHostData.jumpHosts,
-          a.hostSyncId,
-        );
-        if (resolvedJumpHosts !== a.hostConfig.jumpHosts) {
-          a.hostConfig.jumpHosts = resolvedJumpHosts;
-          a.sendLog(
-            "jump",
-            "info",
-            `Loaded ${resolvedJumpHosts?.length ?? 0} jump host(s) from server-side host data`,
-          );
+        takeSavedRoute(a.hostConfig, a.resolvedHostData);
+        const hops = a.hostConfig.jumpHosts?.length ?? 0;
+        if (hops > 0) {
+          a.sendLog("jump", "info", `Loaded ${hops} jump host(s)`);
         }
-
-        if (a.resolvedHostData.useSocks5) {
-          a.hostConfig.useSocks5 = a.resolvedHostData.useSocks5;
-          a.hostConfig.socks5Host = a.resolvedHostData.socks5Host;
-          a.hostConfig.socks5Port = a.resolvedHostData.socks5Port;
-          a.hostConfig.socks5Username = a.resolvedHostData.socks5Username;
-          a.hostConfig.socks5Password = a.resolvedHostData.socks5Password;
-          a.hostConfig.socks5ProxyChain = a.resolvedHostData.socks5ProxyChain;
-        }
-
-        if (!a.hostConfig.sshOptions && a.resolvedHostData.sshOptions) {
-          a.hostConfig.sshOptions = a.resolvedHostData.sshOptions;
-        }
-
-        if (
-          (!a.hostConfig.portKnockSequence ||
-            a.hostConfig.portKnockSequence.length === 0) &&
-          a.resolvedHostData.portKnockSequence &&
-          a.resolvedHostData.portKnockSequence.length > 0
-        ) {
-          a.hostConfig.portKnockSequence = a.resolvedHostData.portKnockSequence;
-          a.sendLog(
-            "port_knock",
-            "info",
-            `Loaded ${a.resolvedHostData.portKnockSequence.length} port knock(s) from server-side host data`,
-          );
+        const knocks = a.hostConfig.portKnockSequence?.length ?? 0;
+        if (knocks > 0) {
+          a.sendLog("port_knock", "info", `Loaded ${knocks} port knock(s)`);
         }
       }
     } catch (error) {
-      // A secret reference that needs the user to unlock a vault first
-      // (Termix 26.11.3) comes back like a connect policy answer.
+      // A secret reference that needs the user to unlock a vault first comes
+      // back like a connect policy answer.
       const access = error as {
         code?: unknown;
         requestTab?: unknown;
@@ -347,6 +312,8 @@ export async function loadServerHost(
     }
   }
 
+  // Nothing saved here that this person can use, so it is like Quick Connect.
+  if (!a.resolvedHostData && !(a.id < 0)) a.id = 0;
   a.serverHostId = resolveServerHostId(a.id, a.resolvedHostData);
 
   a.autoTmuxEnabled = false;
@@ -367,6 +334,20 @@ export async function loadServerHost(
     }
   }
 
+  a.shellIntegration = false;
+  a.probedShell = null;
+  if (a.serverHostId != null) {
+    try {
+      a.shellIntegration =
+        (await c.ctx.settings.getHost(
+          a.serverHostId,
+          HOST_KEYS.shellIntegration,
+        )) === "auto";
+    } catch {
+      a.shellIntegration = false;
+    }
+  }
+
   // X11 needs the host's switch and an X server the admin named.
   a.x11Display = null;
   if (a.serverHostId != null) {
@@ -382,7 +363,7 @@ export async function loadServerHost(
           a.sendLog(
             "shell",
             "warning",
-            "X11 forwarding is on for this host, but no X server is set in Settings, SSH Terminal",
+            "X11 forwarding is on for this host, but no X server is set in Settings, Connections",
           );
         }
       }

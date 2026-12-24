@@ -7,12 +7,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../../plugins/index.js";
 import { getDownloadsDir } from "../../plugins/registry-index.js";
 import { loadOfflinePackages, type OfflinePackage } from "./offline.js";
 import { readRecord, updateRecord, type OldPluginEntry } from "./record.js";
 import { restoreOrder, type OldManifest } from "./usage.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const BACKOFF_MINUTES = [1, 2, 4, 8, 16, 30];
 const NETWORK_ERROR =
@@ -27,7 +28,7 @@ const DISK_FULL = /ENOSPC|EDQUOT|no space left/i;
 /** Whether trying again later may work: no internet, a registry hiccup or a full disk. */
 export function isPassing(error: unknown): boolean {
   const code = (error as { code?: unknown })?.code;
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   if (code === "REGISTRY_UNREACHABLE" || DISK_FULL.test(message)) return true;
   if (typeof code === "string" && code !== "")
     return code === "ENOSPC" || code === "EDQUOT";
@@ -145,7 +146,7 @@ export async function restoreOne(
         : await notStarted(pluginId, result.version, entry, now);
   } catch (error) {
     const attempts = (entry.attempts ?? 0) + 1;
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     change = isPassing(error)
       ? {
           status: "waiting",
@@ -236,9 +237,9 @@ export function runOldPluginRestore(): Promise<void> {
       await restorePass();
     } catch (error) {
       pluginLogger.warn(
-        `Bringing back plugins after the update stopped: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Bringing back plugins after the update stopped: ${getErrorMessage(
+          error,
+        )}`,
         { operation: "old_plugins_restore" },
       );
     }

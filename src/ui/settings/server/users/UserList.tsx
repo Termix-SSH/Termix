@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
 import { Badge } from "@/components/badge";
 import { Button, IconButton, AddButton } from "@/components/button";
 import { GearIcon, PersonIcon, SyncIcon, TrashIcon } from "@/components/icons";
@@ -9,17 +10,20 @@ import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { adminCreateUser, deleteUser, getUserList } from "@/main-axios";
-import { hasUserAdminApi, type UserStatusFilter } from "../../user-admin-api";
+import { type UserStatusFilter } from "@/api/user-lifecycle-api";
 import { Muted, SettingRow } from "../../parts";
-import { Pager, apiErrorMessage, toAdminUser, type AdminUser } from "./shared";
+import { Pager, type AdminUser } from "./shared";
+import { toAdminUser } from "@/settings/server/users/admin-user";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const PAGE_SIZE = 25;
 const ALL = "all";
 
 function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
   const { t } = useTranslation();
+  const { minLength } = usePasswordRules();
   const [name, setName] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -28,8 +32,8 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
       toast.error(t("admin.createUserRequired"));
       return;
     }
-    if (password.length < 6) {
-      toast.error(t("admin.createUserPasswordTooShort"));
+    if (password.length < minLength) {
+      toast.error(t("admin.createUserPasswordTooShort", { min: minLength }));
       return;
     }
     setBusy(true);
@@ -38,7 +42,10 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
       toast.success(t("admin.createUserSuccess", { username: name.trim() }));
       onDone(true);
     } catch (error) {
-      toast.error(apiErrorMessage(error, t("admin.createUserFailed")));
+      toast.error(
+        refusedPasswordText(error, t) ??
+          apiErrorMessage(error, t("admin.createUserFailed")),
+      );
     } finally {
       setBusy(false);
     }
@@ -63,7 +70,7 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
         onChange={(event) => setPassword(event.target.value)}
         onKeyDown={enter}
       />
-      <Muted>{t("admin.createUserPasswordHint")}</Muted>
+      <Muted>{t("admin.createUserPasswordHint", { min: minLength })}</Muted>
       <div className="flex items-center gap-2">
         <Button variant="primary" busy={busy} onClick={() => void create()}>
           {t("admin.createUserSubmit")}
@@ -104,8 +111,6 @@ export function UserList({
   const [creating, setCreating] = React.useState(false);
   const [tick, setTick] = React.useState(0);
   const request = React.useRef(0);
-  // Cores before 26.11.2 can't filter users by state.
-  const canFilter = hasUserAdminApi("disableUser");
 
   React.useEffect(() => setPage(0), [search, status]);
 
@@ -163,26 +168,24 @@ export function UserList({
             label={t("admin.createUser")}
           />
         )}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-form-label flex-1">
           <SearchBox
             value={search}
             onChange={setSearch}
             placeholder={t("admin.searchUsers")}
           />
         </div>
-        {canFilter && (
-          <ToolbarSelect
-            label={t("admin.userStatusFilter")}
-            value={status}
-            onChange={setStatus}
-            options={[
-              { value: ALL, label: t("admin.userStatusAll") },
-              { value: "active", label: t("admin.userStatusActive") },
-              { value: "disabled", label: t("admin.userStatusDisabled") },
-              { value: "pending", label: t("admin.userStatusPending") },
-            ]}
-          />
-        )}
+        <ToolbarSelect
+          label={t("admin.userStatusFilter")}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: ALL, label: t("admin.userStatusAll") },
+            { value: "active", label: t("admin.userStatusActive") },
+            { value: "disabled", label: t("admin.userStatusDisabled") },
+            { value: "pending", label: t("admin.userStatusPending") },
+          ]}
+        />
         <IconButton label={t("common.refresh")} onClick={reload}>
           <SyncIcon />
         </IconButton>

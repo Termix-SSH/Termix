@@ -1,6 +1,6 @@
 import type { EngineProtocol } from "./messages.js";
 
-/** Per protocol defaults, the same ones guacd gets through guacamole-lite. */
+/** Per protocol defaults. */
 const CONNECTION_DEFAULTS: Record<EngineProtocol, Record<string, unknown>> = {
   rdp: {
     security: "any",
@@ -28,19 +28,26 @@ const CONNECTION_DEFAULTS: Record<EngineProtocol, Record<string, unknown>> = {
     width: 1024,
     height: 768,
   },
+  rustdesk: {},
 };
 
 const DEFAULT_PORTS: Record<EngineProtocol, number> = {
   rdp: 3389,
   vnc: 5900,
   telnet: 23,
+  rustdesk: 21118,
 };
+
+export function isEngineProtocol(value: unknown): value is EngineProtocol {
+  return typeof value === "string" && Object.hasOwn(DEFAULT_PORTS, value);
+}
 
 /** Settings a client may set in the display URL. Everything else comes from the token. */
 const QUERY_KEYS: Record<EngineProtocol, string[]> = {
   rdp: ["width", "height", "dpi"],
   vnc: ["width", "height"],
   telnet: ["width", "height"],
+  rustdesk: [],
 };
 
 /**

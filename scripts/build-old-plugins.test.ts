@@ -10,7 +10,7 @@ import {
   fetchPackage,
   parseReleaseUrl,
   pickReleases,
-  pluginApiVersions,
+  pluginApiVersion,
   writeTar,
 } from "./build-old-plugins.mjs";
 import { readOfflineFile } from "../src/backend/upgrade/old-plugins/offline";
@@ -25,7 +25,7 @@ afterEach(() => {
   while (cleanups.length) cleanups.pop()?.();
 });
 
-const OPTIONS = { coreVersion: "27.1.0", apiVersions: ["2.0.0", "1.0.0"] };
+const OPTIONS = { coreVersion: "27.1.0", apiVersion: "2.0.0" };
 const CERT = { signed: { keyId: "online-1" }, sig: "root-sig" };
 const sha = (text: string) =>
   crypto.createHash("sha256").update(text).digest("hex");
@@ -33,7 +33,7 @@ const sha = (text: string) =>
 function release(version: string, extra: Record<string, unknown> = {}) {
   return {
     version,
-    api: "1",
+    api: "2",
     url: `https://github.com/Termix-SSH/Plugin-Notes/releases/download/v${version}/notes.tmxplug`,
     sha256: sha(version),
     signatures: [{ keyId: "online-1", sig: `sig-${version}` }],
@@ -43,19 +43,20 @@ function release(version: string, extra: Record<string, unknown> = {}) {
 
 describe("canRun", () => {
   it("needs a known API major", () => {
-    expect(canRun({ api: "1" }, OPTIONS)).toBe(true);
+    expect(canRun({ api: "2" }, OPTIONS)).toBe(true);
+    expect(canRun({ api: "1" }, OPTIONS)).toBe(false);
     expect(canRun({ api: "3" }, OPTIONS)).toBe(false);
     expect(canRun({}, OPTIONS)).toBe(false);
   });
 
   it("checks the engine ranges", () => {
-    expect(canRun({ api: "1", engine: { termix: ">=27.1.0" } }, OPTIONS)).toBe(
+    expect(canRun({ api: "2", engine: { termix: ">=27.1.0" } }, OPTIONS)).toBe(
       true,
     );
-    expect(canRun({ api: "1", engine: { termix: ">=28.0.0" } }, OPTIONS)).toBe(
+    expect(canRun({ api: "2", engine: { termix: ">=28.0.0" } }, OPTIONS)).toBe(
       false,
     );
-    expect(canRun({ api: "1", engine: { api: "^3.0.0" } }, OPTIONS)).toBe(
+    expect(canRun({ api: "2", engine: { api: "^3.0.0" } }, OPTIONS)).toBe(
       false,
     );
   });
@@ -214,9 +215,13 @@ describe("writeTar", () => {
 
 describe("build", () => {
   it("reads built-ins and API versions from this checkout", () => {
-    expect(builtInIds()).toContain("ssh-terminal");
-    expect(builtInIds()).toHaveLength(18);
-    expect(pluginApiVersions().length).toBeGreaterThan(0);
+    const list = fs.readFileSync(
+      new URL("../src/backend/features/list.ts", import.meta.url),
+      "utf8",
+    );
+    const listed = [...list.matchAll(/from "\.\/([^/"]+)\/manifest\.js"/g)];
+    expect(builtInIds()).toEqual(listed.map((match) => match[1]).sort());
+    expect(pluginApiVersion()).toMatch(/^2\./);
   });
 
   it("needs a token", async () => {

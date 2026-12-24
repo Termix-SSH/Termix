@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   pickSshAddress,
   resolveHostForSshConnect,
-} from "../../../features/ssh-terminal/helpers.js";
+} from "../../../hosts/ssh-dns.js";
 
 describe("resolveHostForSshConnect", () => {
   it("prefers IPv4 over IPv6", async () => {

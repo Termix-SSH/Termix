@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
 import tls from "node:tls";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLIPBOARD_KEY_HOLD_MS,
   LEGACY_TLS,
@@ -11,7 +11,6 @@ import {
   retryWithLegacyTls,
   retryWithRsaKeyExchange,
   nextSize,
-  normalizeKdcUrl,
   printFile,
   rdpConfig,
   redirectTarget,
@@ -19,7 +18,11 @@ import {
   subjectPublicKey,
   timezoneBias,
 } from "../../../../../../features/remote-desktop/engine/worker/rdp/client.js";
-import { Settings } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { normalizeKdcUrl } from "../../../../../../features/remote-desktop/engine/worker/rdp/kdc-url.js";
+import {
+  H264_SETTING,
+  Settings,
+} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
 
 describe("subjectPublicKey", () => {
   it("is the BIT STRING inside the SPKI, as CredSSP wants", () => {
@@ -37,7 +40,7 @@ describe("subjectPublicKey", () => {
 });
 
 describe("rdpConfig", () => {
-  it("maps guacd's settings", () => {
+  it("maps Guacamole's settings", () => {
     const config = rdpConfig(
       new Settings({
         hostname: "h",
@@ -112,6 +115,20 @@ describe("rdpConfig", () => {
       remoteAppDir: "C:\\",
       remoteAppArgs: "a.txt",
     });
+  });
+
+  it("has no printer without downloads, and no 8 bit color", () => {
+    const config = rdpConfig(
+      new Settings({
+        "enable-printing": "true",
+        "disable-download": "true",
+        "color-depth": "8",
+      }),
+      0x409,
+      false,
+    );
+    expect(config.printerName).toBeNull();
+    expect(config.colorDepth).toBe(16);
   });
 
   it("leaves the drive and printer out unless asked", () => {
@@ -298,6 +315,125 @@ describe("paste after a clipboard update", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("H.264 graphics", () => {
+  const FAILED = 0x0200;
+
+  function client() {
+    vi.useFakeTimers();
+    const host = {
+      settings: new Settings({ [H264_SETTING]: "auto" }),
+      log: vi.fn(),
+      fail: vi.fn(),
+      drawn: vi.fn(),
+      toOwner: vi.fn(),
+      out: { openStream: vi.fn(() => 7), closeStream: vi.fn() },
+      display: { damage: vi.fn() },
+    };
+    const rdp = {
+      set_h264: vi.fn(),
+      frame_done: vi.fn(),
+      take_events: () => [],
+    };
+    const c = new RdpClient(host as never);
+    const inner = c as unknown as {
+      handle(e: unknown): void;
+      connect(): void;
+      reconnect(): void;
+      wantsH264: boolean;
+    };
+    const connect = vi.spyOn(inner, "connect").mockImplementation(() => {});
+    const reconnect = vi.spyOn(inner, "reconnect").mockImplementation(() => {});
+    c.start();
+    Object.assign(c as unknown as object, { rdp, h264Asked: true });
+    const mode = (h264: boolean) =>
+      inner.handle({ k: "graphics", h264, version: 0xa0600 });
+    const sent = () => host.toOwner.mock.calls.map(([data]) => data).join("");
+    return { c, host, rdp, connect, reconnect, inner, mode, sent };
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it("is only offered when the browser can and nothing has to be lossless", () => {
+    const offer = (extra: Record<string, string>) =>
+      rdpConfig(new Settings(extra), 0x409, false).h264;
+    expect(offer({ [H264_SETTING]: "auto" })).toBe(true);
+    expect(offer({ [H264_SETTING]: "auto", "force-lossless": "true" })).toBe(
+      false,
+    );
+    expect(offer({})).toBe(false);
+  });
+
+  it("opens a stream for the owner and passes acks on", () => {
+    const { c, rdp, inner, mode, sent } = client();
+    mode(true);
+    expect(sent()).toContain("video/x-termix-rdp-graphics;mode=auto");
+    inner.handle({ k: "video", data: new Uint8Array([1, 2]) });
+    expect(sent()).toContain(
+      Buffer.from([2, 0, 0, 0, 1, 2]).toString("base64"),
+    );
+    c.acked(7, "OK", 0);
+    c.acked(8, "4", 0);
+    expect(rdp.frame_done).not.toHaveBeenCalled();
+    c.acked(7, "4", 0);
+    expect(rdp.frame_done).toHaveBeenCalledWith(4);
+  });
+
+  it("draws here while someone needs the picture, and hands it back", () => {
+    const { c, host, rdp, inner, mode } = client();
+    mode(true);
+    expect(c.drawsHere()).toBe(false);
+    c.drawHere(true);
+    c.drawHere(true);
+    expect(rdp.set_h264.mock.calls).toEqual([[false]]);
+    mode(false);
+    expect(host.out.closeStream).toHaveBeenCalledWith(7);
+    expect(c.drawsHere()).toBe(false);
+    inner.handle({ k: "dirty", x: 0, y: 0, w: 1, h: 1 });
+    inner.handle({ k: "dirty", x: 0, y: 0, w: 1, h: 1 });
+    expect(c.drawsHere()).toBe(true);
+    expect(host.drawn).toHaveBeenCalledOnce();
+    c.drawHere(false);
+    expect(rdp.set_h264).toHaveBeenLastCalledWith(true);
+  });
+
+  it("asks again when the wish changed before the server answered", () => {
+    const { c, rdp, mode } = client();
+    c.drawHere(true);
+    expect(rdp.set_h264).not.toHaveBeenCalled();
+    mode(true);
+    expect(rdp.set_h264).toHaveBeenCalledWith(false);
+  });
+
+  it("starts over when the browser lost its picture", () => {
+    const { c, rdp, inner, mode } = client();
+    mode(true);
+    c.acked(7, "restart", FAILED);
+    expect(rdp.set_h264).toHaveBeenLastCalledWith(true);
+    expect(inner.wantsH264).toBe(true);
+  });
+
+  it("stays plain for the whole session when the browser can't play it", () => {
+    const { c, rdp, inner, reconnect, mode } = client();
+    mode(true);
+    c.acked(7, "plain", FAILED);
+    expect(rdp.set_h264).toHaveBeenLastCalledWith(false);
+    inner.handle({ k: "graphicsStuck" });
+    expect(reconnect).toHaveBeenCalledOnce();
+    c.drawHere(true);
+    c.drawHere(false);
+    expect(inner.wantsH264).toBe(false);
+  });
+
+  it("reconnects when the server never starts over", () => {
+    const { c, host, reconnect, mode } = client();
+    mode(true);
+    c.drawHere(true);
+    vi.advanceTimersByTime(10_000);
+    expect(reconnect).toHaveBeenCalledOnce();
+    expect(host.fail).not.toHaveBeenCalled();
   });
 });
 

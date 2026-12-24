@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { kit } from "@/components/kit-looks";
 import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -11,7 +12,6 @@ import {
 } from "@/components/icons";
 import { Button, ButtonGroup } from "@/components/button";
 import { Card } from "@/components/card";
-import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
 import { FormPage } from "@/components/form-page";
 import { ErrorLine, FormRow } from "@/components/form-row";
@@ -19,14 +19,15 @@ import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type {
   ShareableRole,
   ShareableUser,
   SnippetShareInput,
   SnippetsApi,
 } from "./snippets-api";
-import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
+import { type Snippet, type SnippetAccessEntry } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
@@ -153,7 +154,7 @@ export function SnippetShareView({
       setSelectedUsers(new Set());
       setSelectedRoles(new Set());
     } catch (err) {
-      toast.error(errorMessage(err, t("shareFailed")));
+      toast.error(apiErrorMessage(err, t("shareFailed")));
     } finally {
       setSubmitting(false);
     }
@@ -173,7 +174,7 @@ export function SnippetShareView({
       setAccess((prev) => prev.filter((a) => a.id !== entry.id));
       toast.success(t("revokeSuccess"));
     } catch (err) {
-      toast.error(errorMessage(err, t("revokeFailed")));
+      toast.error(apiErrorMessage(err, t("revokeFailed")));
     }
   }
 
@@ -200,7 +201,7 @@ export function SnippetShareView({
       return <span className="text-error">{t("expired")}</span>;
     }
     return entry.expiresAt
-      ? new Date(entry.expiresAt).toLocaleString()
+      ? formatDateTime(entry.expiresAt)
       : t("shareExpiryOptions.h0");
   };
 
@@ -331,13 +332,7 @@ export function SnippetShareView({
                     key={entry.key}
                     selected={entry.checked}
                     onSelect={entry.toggle}
-                    icon={
-                      <Checkbox
-                        checked={entry.checked}
-                        tabIndex={-1}
-                        aria-hidden
-                      />
-                    }
+                    checked={entry.checked}
                     title={entry.name}
                   />
                 ))}

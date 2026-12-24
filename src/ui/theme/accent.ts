@@ -3,6 +3,7 @@
  * "termix-accent" in this browser, and the profile's accentColor when the
  * profile is synced, so a color picked before 27.1 comes back.
  */
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import { contrastRatio } from "./contrast";
 import { cleanColor } from "./theme-file";
@@ -57,7 +58,7 @@ function readStored(): string | null {
 }
 
 let current: string | null | undefined;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function getAccent(): string | null {
   if (current === undefined) current = readStored();
@@ -77,17 +78,10 @@ export function setAccent(value: string | null, store = false): void {
   }
   if (next === getAccent()) return;
   current = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  listeners.emit();
 }
 
 /** The picked accent, or null for the theme's own. */
 export function useAccent(): string | null {
-  return useSyncExternalStore(subscribe, getAccent, getAccent);
+  return useSyncExternalStore(listeners.subscribe, getAccent, getAccent);
 }

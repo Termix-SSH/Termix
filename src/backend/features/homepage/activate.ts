@@ -1,29 +1,33 @@
+import type { FeatureContext } from "../types.js";
 import { mapLayoutItemIds } from "./layout-item-ids.js";
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   homepageItems,
   homepageLayouts,
   dashboardServiceLinks,
   recentActivity,
 } from "./tables.js";
-import { createActivityProvider } from "./activity.js";
-import { createHomepageRepository } from "./repository.js";
+import { createActivityProvider, type ActivityRow } from "./activity.js";
+import {
+  createHomepageRepository,
+  type HomepageItemRecord,
+  type HomepageLayoutRecord,
+  type ServiceLinkRecord,
+} from "./repository.js";
 import { registerHomepageRoutes } from "./routes.js";
 import { registerOutboundRoutes } from "./outbound-routes.js";
 import { createHomepageItemsService } from "./services.js";
 
-export async function activate(ctx: PluginContext) {
-  const items = await ctx.db.define(homepageItems);
-  const layouts = await ctx.db.define(homepageLayouts);
-  const serviceLinks = await ctx.db.define(dashboardServiceLinks);
+export async function activate(ctx: FeatureContext) {
+  const items = ctx.db.define<HomepageItemRecord>(homepageItems);
+  const layouts = ctx.db.define<HomepageLayoutRecord>(homepageLayouts);
+  const serviceLinks = ctx.db.define<ServiceLinkRecord>(dashboardServiceLinks);
   const repo = createHomepageRepository(ctx.db, {
     items,
     layouts,
     serviceLinks,
   });
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router();
   registerHomepageRoutes(router, repo, ctx);
   registerOutboundRoutes(router, ctx);
 
@@ -68,13 +72,10 @@ export async function activate(ctx: PluginContext) {
   });
 
   // Core checks host access, then stores through this.
-  const activity = await ctx.db.define(recentActivity);
+  const activity = ctx.db.define<ActivityRow>(recentActivity);
   ctx.hosts.activity.provide(
     createActivityProvider(ctx.db, activity, (message, error) =>
-      ctx.log.error(
-        message,
-        error instanceof Error ? error : new Error(String(error)),
-      ),
+      ctx.log.error(message, error),
     ),
   );
 

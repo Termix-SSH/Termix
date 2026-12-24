@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { useHosts, useToast, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -12,13 +13,8 @@ import { SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { StatusBadge } from "@/components/status";
 import { InlineView } from "@/components/surface/surface-scope";
-import {
-  apiErrorMessage,
-  listX11Apps,
-  startX11App,
-  stopX11App,
-  type X11App,
-} from "./api";
+import { listX11Apps, startX11App, stopX11App, type X11App } from "./api";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const POLL_MS = 5000;
 const NO_HOST = "none";
@@ -56,8 +52,7 @@ export function X11AppsView({
 
   useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [load]);
 
   const start = async () => {

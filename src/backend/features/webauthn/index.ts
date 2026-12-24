@@ -1,5 +1,4 @@
 import { LoginMethodError } from "../../auth/types.js";
-import { createFeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import { credentials, factors } from "./tables.js";
 import { createCredentialRepository } from "./repository.js";
@@ -15,7 +14,7 @@ import { registerCeremonies } from "./ceremonies.js";
 import { findUser } from "./users.js";
 
 export function start(ctx: FeatureContext): void {
-  const auth = createFeatureAuth(ctx);
+  const { auth } = ctx;
   const repository = createCredentialRepository(
     ctx.db,
     ctx.db.define(credentials),

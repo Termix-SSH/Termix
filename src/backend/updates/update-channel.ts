@@ -6,10 +6,7 @@
 
 import { createCurrentSettingsRepository } from "../database/repositories/factory.js";
 import { getLocalVersion } from "../utils/app-version.js";
-import {
-  isPrereleaseVersion,
-  type UpdateChannel,
-} from "../utils/latest-release.js";
+import { isPrereleaseVersion, type UpdateChannel } from "./latest-release.js";
 
 const CORE_CHANNEL_KEY = "core_update_channel";
 

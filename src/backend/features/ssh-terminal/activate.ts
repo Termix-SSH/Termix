@@ -1,7 +1,6 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { bindDetached } from "./detached.js";
-import { createTerminalLogger } from "./helpers.js";
+import { admitViewer } from "../session-sharing/visits.js";
+import { recordTerminal } from "../session-recording/terminal.js";
+import { createLogger } from "../shared/logger.js";
 import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { createHistoryRepository } from "./history-repository.js";
 import { registerOperations } from "./operations.js";
@@ -14,43 +13,35 @@ import {
   DEFAULT_TIMEOUT_MINUTES,
   TerminalSessionManager,
 } from "./session-manager.js";
-import {
-  SESSION_GUESTS_KEY,
-  type RecordingsWriterV1,
-  type SessionGuestsV1,
-  type SessionSharingV1,
-  type TerminalHistoryV1,
-  type TmuxSessionsV1,
-} from "./services.js";
+import { type TerminalHistoryV1, type TmuxSessionsV1 } from "./services.js";
 import { ADMIN_KEYS } from "./settings.js";
-import { commandHistory } from "./tables.js";
+import { commandHistory, type CommandHistoryRow } from "./tables.js";
 import { createTerminalSocket } from "./terminal-socket.js";
 import { createLocalTerminalSocket } from "./local-terminal.js";
 import {
   validateAdminSettings,
   validateUserSettings,
 } from "./settings-validation.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * A service another plugin may or may not provide, or null when nobody
  * provides it right now. Asked each time, since providers come and go.
  */
 async function optionalService<T extends object>(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   service: string,
 ): Promise<T | null> {
   const providers = await ctx.services.providers(service);
-  if (!providers || providers.length === 0) return null;
-  return (await ctx.services.get<T>(service)) as T;
+  return providers?.length ? ctx.services.get<T>(service) : null;
 }
 
-export async function activate(ctx: PluginContext) {
-  bindDetached();
-  const log = createTerminalLogger(ctx.log);
+export async function activate(ctx: FeatureContext) {
+  const log = createLogger(ctx.log);
   ctx.settings.onValidate("admin", validateAdminSettings);
   ctx.settings.onValidate("user", validateUserSettings);
 
-  const table = await ctx.db.define(commandHistory);
+  const table = ctx.db.define<CommandHistoryRow>(commandHistory);
   const history = createHistoryRepository(ctx.db, table);
   registerOperations(
     ctx,
@@ -76,8 +67,7 @@ export async function activate(ctx: PluginContext) {
   const sessionManager = new TerminalSessionManager({
     log,
     getTimeoutMinutes: () => timeoutMinutes,
-    getRecordings: () =>
-      optionalService<RecordingsWriterV1>(ctx, "recordings.writer"),
+    record: recordTerminal,
   });
   ctx.disposables.add(() => sessionManager.destroyAll());
 
@@ -88,13 +78,10 @@ export async function activate(ctx: PluginContext) {
     log,
     sessionManager,
     getTmux: () => optionalService<TmuxSessionsV1>(ctx, "tmux.sessions"),
-    getSharing: () =>
-      optionalService<SessionSharingV1>(ctx, "sessions.sharing"),
-    getGuests: async () =>
-      (await ctx.registry.consume<SessionGuestsV1>(SESSION_GUESTS_KEY)) ?? null,
+    admitViewer,
   });
 
-  // Public with optional auth: a share-link guest arrives with a share token
+  // Public with optional auth: a share-link guest arrives with a ticket
   // instead of a session, so that check happens where the token is understood.
   ctx.ws.route(
     "/terminal",
@@ -117,7 +104,7 @@ export async function activate(ctx: PluginContext) {
   );
   ctx.disposables.add(() => localTerminal.closeAll());
 
-  registerTerminalRoutes(ctx.http.router<Router>({ rawBody: true }), {
+  registerTerminalRoutes(ctx.http.router({ rawBody: true }), {
     ctx,
     log,
     sessionManager,

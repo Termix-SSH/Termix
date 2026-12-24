@@ -1,3 +1,4 @@
+import { splitDuration } from "@/lib/format";
 import { useEffect, useState, useRef } from "react";
 import { ClockIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -9,19 +10,6 @@ import { getUptime } from "@/api/dashboard-api";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { tokenColor } from "@/theme/token-color";
-
-function formatUptime(seconds: number): {
-  days: number;
-  hours: number;
-  minutes: number;
-  secs: number;
-} {
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor((seconds % 86400) / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-  return { days, hours, minutes, secs };
-}
 
 function TermixUptimeWidget({
   widget,
@@ -63,7 +51,7 @@ function TermixUptimeWidget({
     return <LoadingState compact label={t("common.loading")} />;
   }
 
-  const { days, hours, minutes, secs } = formatUptime(seconds);
+  const { days, hours, minutes, seconds: secs } = splitDuration(seconds);
   const accent = tokenColor("accent");
 
   return (
@@ -78,7 +66,7 @@ function TermixUptimeWidget({
               style={{ color: accent }}
             >
               {days}
-              <span className="text-small font-normal text-fg-dim ml-0">d</span>
+              <span className="text-small font-normal text-fg-dim ms-0">d</span>
             </span>
           )}
           <span
@@ -86,14 +74,14 @@ function TermixUptimeWidget({
             style={{ color: accent }}
           >
             {String(hours).padStart(2, "0")}
-            <span className="text-small font-normal text-fg-dim ml-0">h</span>
+            <span className="text-small font-normal text-fg-dim ms-0">h</span>
           </span>
           <span
             className="text-title font-strong tabular-nums"
             style={{ color: accent }}
           >
             {String(minutes).padStart(2, "0")}
-            <span className="text-small font-normal text-fg-dim ml-0">m</span>
+            <span className="text-small font-normal text-fg-dim ms-0">m</span>
           </span>
           {showDetailed && (
             <span
@@ -101,7 +89,7 @@ function TermixUptimeWidget({
               style={{ color: accent }}
             >
               {String(secs).padStart(2, "0")}
-              <span className="text-small font-normal text-fg-dim ml-0">s</span>
+              <span className="text-small font-normal text-fg-dim ms-0">s</span>
             </span>
           )}
         </div>

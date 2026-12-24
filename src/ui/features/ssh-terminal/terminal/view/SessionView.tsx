@@ -5,6 +5,9 @@ import { Button } from "@/components/button";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { useRemoteImage } from "@/lib/remote-image";
+import { RecordingMark } from "@/features/session-recording/RecordingMark";
+import { SessionSharing } from "@/features/session-sharing/SessionSharing";
+import { TabBarToolsButton } from "../../terminal-tools/TabBarToolsButton";
 import { useBroadcast } from "../../terminal-tools/broadcast/broadcast-store";
 import { dropHandlers } from "../session/uploads";
 import { themeColorsFor } from "../session/terminal-options";
@@ -14,6 +17,7 @@ import { useSessionState } from "./use-session-state";
 import { TerminalConnection } from "./TerminalConnection";
 import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
+import { ScreenReaderOffer } from "./ScreenReaderOffer";
 
 export function SessionView({
   session,
@@ -24,6 +28,7 @@ export function SessionView({
   props: Pick<
     SessionProps,
     | "hostConfig"
+    | "link"
     | "host"
     | "sessionTabId"
     | "isVisible"
@@ -46,7 +51,7 @@ export function SessionView({
     fitted: s.isFitted,
     repainting: s.isRepainting,
     connected: s.isConnected,
-    recording: s.isRecording,
+    recording: s.recording,
   }));
   useEffect(() => {
     if (tabId) updateSession(tabId, { connected: st.connected });
@@ -70,7 +75,7 @@ export function SessionView({
           backgroundColor,
           backgroundImage: src ? `url("${src}")` : undefined,
         }}
-        {...dropHandlers(session)}
+        {...(props.link ? {} : dropHandlers(session))}
       >
         {image && (
           <div
@@ -81,8 +86,10 @@ export function SessionView({
             }}
           />
         )}
+        <ScreenReaderOffer />
         <div
           ref={ref}
+          dir="ltr"
           className="relative h-full w-full"
           style={{
             pointerEvents: isVisible ? "auto" : "none",
@@ -104,9 +111,17 @@ export function SessionView({
           inBroadcast={inBroadcast}
         />
         <BroadcastMark session={session} inBroadcast={inBroadcast} />
+        {st.connected && (
+          <RecordingMark recording={st.recording} tabId={tabId} />
+        )}
+        <SessionSharing
+          target={st.connected ? session.slotApi.getShareTarget() : null}
+          host={host}
+          tabId={tabId}
+        />
       </div>
       {Panel && st.dock && (
-        <Pane edge="left" className="flex w-side-list max-w-full flex-col">
+        <Pane edge="start" className="flex w-side-list max-w-full flex-col">
           <Panel
             host={host}
             hostId={hc.id}
@@ -139,8 +154,8 @@ export function SessionView({
               {env.t("hosts.addHost")}
             </Button>
           )}
-          {st.recording && (
-            <span role="status">{env.t("terminal.recording")}</span>
+          {props.link && tabId && (
+            <TabBarToolsButton targetTab={{ id: tabId }} />
           )}
           {host && (
             <DataSlot

@@ -1,15 +1,23 @@
 import type { Duplex } from "node:stream";
 import type { ClientChannel } from "ssh2";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createC2SConnections } from "./c2s-connections.js";
 import type { TunnelMode } from "./types.js";
 import {
   bindForwardIn,
+  bindSocketIn,
   forwardOut,
+  forwardOutSocket,
+  onSocketConnection,
   unbindForwardIn,
+  unbindSocketIn,
 } from "./ssh-primitives.js";
+import { isSocketPath, socketOf } from "../../../types/tunnels/sockets.js";
 import { getTunnelMode } from "./utils.js";
+import { eq } from "drizzle-orm";
+import { hosts } from "../../database/db/schema.js";
+import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** What the desktop app sends in the first message on the relay socket. */
 interface C2SRelayTunnel {
@@ -25,6 +33,8 @@ interface C2SRelayTunnel {
   sourceHostSyncId?: string;
   sourcePort?: number;
   endpointPort?: number;
+  listenSocket?: string;
+  targetSocket?: string;
 }
 
 interface C2SOpenMessage {
@@ -59,8 +69,13 @@ export function keepRelayAlive(ws: WebSocket, intervalMs = RELAY_PING_MS) {
  * service running on that host itself.
  */
 function withTarget(error: unknown, host: string, port: number): Error {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   return new Error(`${message} (target ${host}:${port})`);
+}
+
+function withSocket(error: unknown, path: string): Error {
+  const message = getErrorMessage(error);
+  return new Error(`${message} (socket ${path})`);
 }
 
 function sendC2SError(ws: WebSocket, message: string): void {
@@ -70,7 +85,7 @@ function sendC2SError(ws: WebSocket, message: string): void {
 }
 
 function describeC2SRelayError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   const lower = message.toLowerCase();
 
   if (
@@ -184,6 +199,26 @@ interface ResolvedRelay {
   remoteAddress: string;
   sourcePort: number;
   endpointPort: number;
+  /** The socket on the SSH host, when that end is one. */
+  hostSocket?: string;
+}
+
+/** The end of the tunnel that is on the SSH host. The other is the desktop's. */
+function hostSocketOf(
+  tunnel: C2SRelayTunnel,
+  mode: TunnelMode,
+): string | undefined {
+  const path = socketOf(
+    mode === "remote"
+      ? tunnel.listenSocket
+      : mode === "local"
+        ? tunnel.targetSocket
+        : undefined,
+  );
+  if (path && !isSocketPath(path)) {
+    throw new Error("The socket path must be absolute");
+  }
+  return path;
 }
 
 /**
@@ -191,17 +226,13 @@ interface ResolvedRelay {
  * connection over this socket, and the server forwards it through one of the
  * user's hosts. Runs as the socket's user for every host lookup and connect.
  */
-export function createC2SRelay(ctx: PluginContext) {
+export function createC2SRelay(ctx: FeatureContext) {
   let streamCounter = 0;
   const connectSource = createC2SConnections(ctx);
 
   async function findHostIdBySyncId(syncId: string): Promise<number | null> {
-    /* eslint-disable @typescript-eslint/no-explicit-any */
-    const { hosts } = await ctx.db.refs<{ hosts: any }>();
-    const drizzle = await ctx.db.client<any>();
-    /* eslint-enable @typescript-eslint/no-explicit-any */
-    const { eq } = await import("drizzle-orm");
-    const rows = await drizzle
+    const rows = await ctx.db
+      .client()
       .select({ id: hosts.id })
       .from(hosts)
       .where(eq(hosts.syncId, syncId))
@@ -214,14 +245,16 @@ export function createC2SRelay(ctx: PluginContext) {
     const access = await ctx.hosts.checkAccess(hostId, "connect");
     if (!access.hasAccess) throw new Error("Access denied to this host");
 
+    const mode = getTunnelMode({
+      mode: tunnel.mode,
+      tunnelType: tunnel.tunnelType,
+    });
     return {
+      hostSocket: hostSocketOf(tunnel, mode),
       name: tunnel.name || `c2s:${hostId}`,
       hostId,
       sessionId: tunnel.sessionId,
-      mode: getTunnelMode({
-        mode: tunnel.mode,
-        tunnelType: tunnel.tunnelType,
-      }),
+      mode,
       remoteAddress: address(
         tunnel.remoteAddress,
         address(tunnel.targetHost, "127.0.0.1"),
@@ -234,22 +267,31 @@ export function createC2SRelay(ctx: PluginContext) {
   async function openRemote(ws: WebSocket, relay: ResolvedRelay) {
     const bindHost = relay.remoteAddress;
     const bindPort = relay.sourcePort;
-    if (!Number.isInteger(bindPort) || bindPort < 1 || bindPort > 65535) {
+    const socketPath = relay.hostSocket;
+    if (
+      !socketPath &&
+      (!Number.isInteger(bindPort) || bindPort < 1 || bindPort > 65535)
+    ) {
       throw new Error("Invalid remote port");
     }
 
     const source = await connectSource(ws, relay.hostId, relay.sessionId);
     const sourceClient = source.client;
-    let actualPort: number;
+    let actualPort = 0;
     try {
-      actualPort = await bindForwardIn(sourceClient, bindHost, bindPort);
+      if (socketPath) await bindSocketIn(sourceClient, socketPath);
+      else actualPort = await bindForwardIn(sourceClient, bindHost, bindPort);
     } catch (error) {
       source.dispose();
       throw error;
     }
 
+    const unbind = () => {
+      if (socketPath) unbindSocketIn(sourceClient, socketPath, ctx.log);
+      else unbindForwardIn(sourceClient, bindHost, actualPort, ctx.log);
+    };
     if (ws.readyState !== 1) {
-      unbindForwardIn(sourceClient, bindHost, actualPort, ctx.log);
+      unbind();
       source.dispose();
       return;
     }
@@ -270,18 +312,17 @@ export function createC2SRelay(ctx: PluginContext) {
     const close = () => {
       if (closed) return;
       closed = true;
-      sourceClient.off("tcp connection", onTcp);
+      stopListening();
       sourceClient.off("close", onSourceClose);
       sourceClient.off("error", onSourceError);
       for (const streamId of [...streams.keys()]) closeStream(streamId);
-      unbindForwardIn(sourceClient, bindHost, actualPort, ctx.log);
+      unbind();
       source.dispose();
     };
 
     // The SSH connection is shared by every tunnel in the desktop session,
     // so a forward for another tunnel's port is left to that tunnel.
-    const onTcp = (info: { destPort: number }, accept: () => ClientChannel) => {
-      if (info.destPort !== actualPort) return;
+    const take = (accept: () => ClientChannel) => {
       const inbound = accept();
       const streamId = `${Date.now()}-${++streamCounter}`;
       streams.set(streamId, inbound);
@@ -303,7 +344,21 @@ export function createC2SRelay(ctx: PluginContext) {
         sendMessage(ws, { type: "close", streamId, error: error.message });
       });
     };
-    sourceClient.on("tcp connection", onTcp);
+    let stopListening: () => void;
+    if (socketPath) {
+      stopListening = onSocketConnection(sourceClient, socketPath, take);
+    } else {
+      const onTcp = (
+        info: { destPort: number },
+        accept: () => ClientChannel,
+      ) => {
+        if (info.destPort === actualPort) take(accept);
+      };
+      sourceClient.on("tcp connection", onTcp);
+      stopListening = () => {
+        sourceClient.off("tcp connection", onTcp);
+      };
+    }
 
     ws.on("message", (data, isBinary) => {
       if (isBinary) return;
@@ -330,9 +385,9 @@ export function createC2SRelay(ctx: PluginContext) {
         }
       } catch (error) {
         ctx.log.warn(
-          `Invalid client tunnel relay message for ${relay.name}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Invalid client tunnel relay message for ${relay.name}: ${getErrorMessage(
+            error,
+          )}`,
         );
       }
     });
@@ -350,7 +405,7 @@ export function createC2SRelay(ctx: PluginContext) {
     sourceClient.on("error", onSourceError);
 
     ctx.log.info(
-      `Client tunnel ${relay.name} bound ${bindHost}:${actualPort} on host ${relay.hostId}`,
+      `Client tunnel ${relay.name} bound ${socketPath ?? `${bindHost}:${actualPort}`} on host ${relay.hostId}`,
     );
     sendMessage(ws, { type: "ready", bindHost, bindPort: actualPort });
   }
@@ -368,17 +423,25 @@ export function createC2SRelay(ctx: PluginContext) {
       relay.mode === "dynamic"
         ? Number(message.targetPort)
         : relay.endpointPort;
-    if (!targetHost || !Number.isInteger(targetPort) || targetPort < 1) {
+    const socketPath = relay.hostSocket;
+    if (
+      !socketPath &&
+      (!targetHost || !Number.isInteger(targetPort) || targetPort < 1)
+    ) {
       throw new Error("Invalid client tunnel target");
     }
 
     const source = await connectSource(ws, relay.hostId, relay.sessionId);
     let outbound: ClientChannel;
     try {
-      outbound = await forwardOut(source.client, targetHost, targetPort);
+      outbound = socketPath
+        ? await forwardOutSocket(source.client, socketPath)
+        : await forwardOut(source.client, targetHost!, targetPort);
     } catch (error) {
       source.dispose();
-      throw withTarget(error, targetHost, targetPort);
+      throw socketPath
+        ? withSocket(error, socketPath)
+        : withTarget(error, targetHost!, targetPort);
     }
 
     if (ws.readyState !== 1) {
@@ -430,7 +493,18 @@ export function createC2SRelay(ctx: PluginContext) {
     const relay = await resolve(message.tunnelConfig ?? {});
     const source = await connectSource(ws, relay.hostId, relay.sessionId);
     try {
-      if (relay.mode === "remote") {
+      if (relay.mode === "remote" && relay.hostSocket) {
+        await bindSocketIn(source.client, relay.hostSocket);
+        unbindSocketIn(source.client, relay.hostSocket);
+      } else if (relay.mode === "local" && relay.hostSocket) {
+        const path = relay.hostSocket;
+        const outbound = await forwardOutSocket(source.client, path).catch(
+          (error: unknown) => {
+            throw withSocket(error, path);
+          },
+        );
+        outbound.destroy();
+      } else if (relay.mode === "remote") {
         const bindPort = relay.sourcePort;
         if (!Number.isInteger(bindPort) || bindPort < 1 || bindPort > 65535) {
           throw new Error("Invalid remote port");

@@ -15,8 +15,9 @@ import {
   toPortableLogins,
 } from "../hosts/protocol-auth/protocol-auth.js";
 import { findHostProtocol } from "../hosts/protocol-auth/registry.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 import { credentialStorageAllowed } from "../hosts/credential-storage.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type ResolveSyncId = (entityType: string, id: number) => Promise<string | null>;
 type ResolveId = (entityType: string, syncId: string) => Promise<number | null>;
@@ -24,13 +25,11 @@ type ResolveId = (entityType: string, syncId: string) => Promise<number | null>;
 const CREDENTIALS = "sshCredentials";
 
 export async function exportProtocolLogins(
-  hostId: number,
-  ownerId: string,
+  logins: HostProtocolLogin[],
   resolveSyncId: ResolveSyncId,
 ): Promise<SyncRow> {
   const out: SyncRow = {};
-  const portable = toPortableLogins(await listProtocolLogins(hostId, ownerId));
-  for (const [protocol, login] of Object.entries(portable)) {
+  for (const [protocol, login] of Object.entries(toPortableLogins(logins))) {
     const { credentialId, ...rest } = login;
     out[protocol] = {
       ...rest,
@@ -38,6 +37,21 @@ export async function exportProtocolLogins(
         ? await resolveSyncId(CREDENTIALS, credentialId)
         : null,
     };
+  }
+  return out;
+}
+
+/** Which plugin protocols each of these hosts has a login for. */
+export async function listStoredProtocols(
+  hostIds: number[],
+): Promise<Map<number, string[]>> {
+  const rows =
+    await createCurrentHostProtocolAuthRepository().listRowsForHosts(hostIds);
+  const out = new Map<number, string[]>();
+  for (const { hostId, protocol } of rows) {
+    const known = out.get(hostId);
+    if (known) known.push(protocol);
+    else out.set(hostId, [protocol]);
   }
   return out;
 }
@@ -50,17 +64,15 @@ export async function exportProtocolLogins(
 export async function exportSharedProtocolLogins(
   host: Record<string, unknown>,
   userId: string,
+  protocols: string[],
 ): Promise<SyncRow> {
   const out: SyncRow = {};
-  const hostId = Number(host.id);
-  const rows =
-    await createCurrentHostProtocolAuthRepository().listRowsForHost(hostId);
-  for (const row of rows) {
-    const declared = findHostProtocol(row.protocol);
+  for (const protocol of protocols) {
+    const declared = findHostProtocol(protocol);
     if (!declared) continue;
     try {
       const login = await resolveRecipientProtocolLogin(host, userId, declared);
-      out[row.protocol] = {
+      out[protocol] = {
         authType: login.authType === "none" ? "none" : "direct",
         username: login.username || null,
         password: login.password || null,
@@ -72,9 +84,9 @@ export async function exportSharedProtocolLogins(
     } catch (error) {
       syncLogger.warn("Could not include a shared host's protocol login", {
         operation: "sync_shared_host_protocol_auth",
-        hostId,
-        protocol: row.protocol,
-        error: error instanceof Error ? error.message : String(error),
+        hostId: Number(host.id),
+        protocol,
+        error: getErrorMessage(error),
       });
     }
   }
@@ -123,7 +135,7 @@ export async function importProtocolLogins(
     syncLogger.warn("Could not apply a synced host's protocol logins", {
       operation: "sync_host_protocol_auth",
       hostId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

@@ -48,13 +48,13 @@ type UiRowActions = "essential" | "full";
 type UiEmptyStateVerbosity = "minimal" | "guided";
 type UiHostEditorMode = "simple" | "full";
 
-export interface UiChromePreferences {
+interface UiChromePreferences {
   showBreadcrumbs: boolean;
   showStatusBar: boolean;
   emptyStateVerbosity: UiEmptyStateVerbosity;
 }
 
-export interface UiHostListPreferences {
+interface UiHostListPreferences {
   density: UiDensity;
   showTags: boolean;
   showResourceBars: boolean;
@@ -63,7 +63,7 @@ export interface UiHostListPreferences {
   rowActions: UiRowActions;
 }
 
-export interface UiCredentialListPreferences {
+interface UiCredentialListPreferences {
   density: UiDensity;
   showTags: boolean;
 }
@@ -79,11 +79,11 @@ export interface UiRailPreferences {
   order?: string[];
 }
 
-export interface UiDashboardPreferences {
+interface UiDashboardPreferences {
   enabledCards: string[];
 }
 
-export interface UiHostEditorPreferences {
+interface UiHostEditorPreferences {
   mode: UiHostEditorMode;
 }
 
@@ -97,7 +97,7 @@ export interface UiAreaPreferences {
 }
 
 /** A plugin's own area, keyed "plugin:<id>", holding what it declared in contributes.uiPresets. */
-export type UiPluginAreaKey = `plugin:${string}`;
+type UiPluginAreaKey = `plugin:${string}`;
 
 export type UiOverrides = {
   [A in UiAreaKey]?: Partial<UiAreaPreferences[A]>;
@@ -373,7 +373,7 @@ export function sanitizeUiOverrides(input: unknown): UiOverrides {
   return out as UiOverrides;
 }
 
-export function defaultOnboardingState(): UiOnboardingState {
+function defaultOnboardingState(): UiOnboardingState {
   return {
     seen: {},
     completedAt: null,

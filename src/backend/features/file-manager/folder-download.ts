@@ -1,18 +1,14 @@
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { pipeCommandDownload } from "./command-download.js";
+import { trackDownload } from "./download-job.js";
+import { speedLimits } from "./speed-limit.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { trimEnd } from "./trim.js";
+import { openSession, type SessionDeps } from "./open-session.js";
 
 type FolderArchiveFormat = "zip" | "tar.gz";
-
-interface FolderDownloadDeps {
-  ctx: PluginContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-}
 
 function splitPath(folderPath: string): { parent: string; name: string } {
   const trimmed = trimEnd(folderPath) || "/";
@@ -77,25 +73,11 @@ const isFormat = (value: unknown): value is FolderArchiveFormat =>
 
 export function registerFolderDownloadRoutes(
   app: Express,
-  { ctx, sshSessions, verifySessionOwnership }: FolderDownloadDeps,
+  deps: SessionDeps,
 ): void {
-  const sessionFor = (
-    sessionId: unknown,
-    res: Response,
-  ): SSHSession | undefined => {
-    const session =
-      typeof sessionId === "string" ? sshSessions[sessionId] : undefined;
-    if (!session?.isConnected) {
-      res.status(400).json({ error: "SSH session not found or not connected" });
-      return undefined;
-    }
-    if (!verifySessionOwnership(session, ctx.currentActor()!)) {
-      res.status(403).json({ error: "Session access denied" });
-      return undefined;
-    }
-    session.lastActive = Date.now();
-    return session;
-  };
+  const { ctx } = deps;
+  const sessionFor = (sessionId: unknown, res: Response) =>
+    openSession(deps, sessionId, res, "SSH session not found or not connected");
 
   /**
    * @openapi
@@ -244,6 +226,12 @@ export function registerFolderDownloadRoutes(
       "Content-Disposition",
       contentDisposition(folderArchiveName(folderPath, format)),
     );
+    const userId = ctx.currentActor()!;
+    const transfer = trackDownload(req, res, {
+      userId,
+      name: folderArchiveName(folderPath, format),
+      hostId: session.hostId,
+    });
     execChannel(
       session,
       folderArchiveCommand(folderPath, format),
@@ -254,7 +242,9 @@ export function registerFolderDownloadRoutes(
             res.status(500).json({ error: "Download failed" });
           return;
         }
-        pipeCommandDownload(stream, res);
+        pipeCommandDownload(stream, res, {
+          flow: speedLimits.flow(userId, transfer),
+        });
       },
     );
   };

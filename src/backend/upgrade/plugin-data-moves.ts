@@ -13,12 +13,15 @@ import { runNotificationChannelMigration } from "./notification-channel-migratio
 import { runHostStatusSettingsMigration } from "./host-status-settings-migration.js";
 import { runAuditForwardingMigration } from "./audit-forwarding-migration.js";
 
-export async function runPluginDataMoves(): Promise<void> {
+export async function runPluginDataMoves(pluginId: string): Promise<void> {
   await runLdapProviderMigration();
   await runOpksshConfigMigration();
   await runTermixIdentityCaMigration();
   // Sets how long history is kept, which the plugin prunes by on activate.
-  await runSessionRecordingDataMigration();
+  // It looks for every recording's file, so only that feature's start runs it.
+  if (pluginId === "session-recording") {
+    await runSessionRecordingDataMigration();
+  }
   // Automations name channels by id, so they are in place before it starts.
   await runNotificationChannelMigration();
   // The plugin forwards from its own settings, so they are in place first.

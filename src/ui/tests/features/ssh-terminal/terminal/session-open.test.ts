@@ -252,29 +252,6 @@ describe("sizes and fonts", () => {
     expect(sent).toHaveLength(1);
   });
 
-  it("follows the shared size when joining a share", () => {
-    const { s } = openSession(
-      makeProps({
-        hostConfig: {
-          id: 4,
-          ip: "x",
-          username: "u",
-          port: 22,
-          joinShareId: "sh",
-        },
-      } as never),
-    );
-    s.applySharedSize({ cols: 90, rows: 20 });
-    expect(s.term!.cols).toBe(90);
-    s.applySharedSize({ cols: 0, rows: 20 });
-    s.applySharedSize({ cols: 1.5, rows: 20 });
-    expect(s.term!.cols).toBe(90);
-    s.fitTerminal();
-    expect(s.term!.rows).toBe(20);
-    s.scheduleNotify(10, 10);
-    expect(s.pendingSize).toBeNull();
-  });
-
   it("fits only when visible unless asked", () => {
     const { s } = openSession();
     s.lastFittedSize = null;

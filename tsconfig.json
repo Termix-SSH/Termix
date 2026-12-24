@@ -8,7 +8,19 @@
       "path": "./tsconfig.node.json"
     },
     {
+      "path": "./tsconfig.electron.json"
+    },
+    {
+      "path": "./e2e/tsconfig.json"
+    },
+    {
       "path": "./packages/plugin-kit/tsconfig.json"
+    },
+    {
+      "path": "./phone-frames/tsconfig.json"
+    },
+    {
+      "path": "./e2e/api/tsconfig.json"
     }
   ],
   "compilerOptions": {

@@ -77,17 +77,20 @@ vi.mock("../../plugins/ctx-probe.js", () => ({
 }));
 
 vi.mock("../../plugins/settings.js", () => ({
-  getSetting: vi.fn(
-    async (_manifest: unknown, _scope: string, hostId: number, key: string) =>
-      settings.get(`${hostId}:${key}`),
-  ),
+  getAllHostSettings: async (_manifest: unknown, hostIds: number[]) =>
+    new Map(
+      hostIds.map((id) => [
+        id,
+        { enableDocker: settings.get(`${id}:enableDocker`) },
+      ]),
+    ),
 }));
 
 vi.mock("../../operations/registry.js", () => ({
   getAction: () => ({}),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ hasPermission: async () => true }),
   },

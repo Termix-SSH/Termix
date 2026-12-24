@@ -8,142 +8,10 @@ import {
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import { users } from "./schema-users.js";
 
-export const users = sqliteTable(
-  "users",
-  {
-    id: text("id").primaryKey(),
-    username: text("username").notNull(),
-    passwordHash: text("password_hash").notNull(),
-    isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
-    registeredAt: text("registered_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    displayName: text("display_name"),
-    email: text("email"),
-    // Set while the account is turned off or waiting for approval.
-    disabledAt: text("disabled_at"),
-    disabledReason: text("disabled_reason"),
-    lastLoginAt: text("last_login_at"),
-    // Plugin that created the account, like a SCIM provisioner.
-    managedBy: text("managed_by"),
-  },
-  (table) => [
-    uniqueIndex("idx_users_username").on(table.username),
-    uniqueIndex("idx_users_email").on(table.email),
-  ],
-);
-
-export const settings = sqliteTable("settings", {
-  key: text("key").primaryKey(),
-  value: text("value").notNull(),
-});
-
-export const sessions = sqliteTable(
-  "sessions",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    jwtToken: text("jwt_token").notNull(),
-    deviceType: text("device_type").notNull(),
-    deviceInfo: text("device_info").notNull(),
-    // JSON of the identity provider's logout claims, for back-channel logout.
-    externalSessionRef: text("external_session_ref"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    expiresAt: text("expires_at").notNull(),
-    lastActiveAt: text("last_active_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    // Set while the session may only set up a second factor.
-    restriction: text("restriction", { length: 32 }),
-    // Seconds without a request before the session ends, from the login policy.
-    idleTimeout: integer("idle_timeout"),
-  },
-  // Listing a user's devices, and the startup sweep of expired rows.
-  (table) => [
-    index("idx_sessions_user_id").on(table.userId),
-    index("idx_sessions_expires_at").on(table.expiresAt),
-  ],
-);
-
-export const trustedDevices = sqliteTable(
-  "trusted_devices",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    deviceFingerprint: text("device_fingerprint").notNull(),
-    deviceType: text("device_type").notNull(),
-    deviceInfo: text("device_info").notNull(),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    expiresAt: text("expires_at").notNull(),
-    lastUsedAt: text("last_used_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [index("idx_trusted_devices_user_id").on(table.userId)],
-);
-
-/**
- * A sign-in identity from an external provider (OIDC, LDAP, GitHub, ...).
- * Replaces identifier strings like "ldap:<provider>:<id>" on users.
- */
-export const userExternalIdentities = sqliteTable(
-  "user_external_identities",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    providerId: text("provider_id").notNull(),
-    /** The provider's id for the user, at most 255 characters. */
-    subject: text("subject").notNull(),
-    email: text("email"),
-    createdAt: text("created_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [
-    uniqueIndex("idx_user_external_identities_provider_subject").on(
-      table.providerId,
-      table.subject,
-    ),
-    index("idx_user_external_identities_user").on(table.userId),
-  ],
-);
-
-/**
- * Which second factors a user enrolled in, by plugin. Kept when the plugin is
- * disabled or removed, so login fails closed instead of skipping the factor.
- */
-export const userSecondFactors = sqliteTable(
-  "user_second_factors",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    pluginId: text("plugin_id").notNull(),
-    factorId: text("factor_id").notNull(),
-    enrolledAt: text("enrolled_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [
-    uniqueIndex("idx_user_second_factors_user_factor").on(
-      table.userId,
-      table.pluginId,
-      table.factorId,
-    ),
-  ],
-);
+export * from "./schema-users.js";
+export * from "./schema-plugins.js";
 
 export const hosts = sqliteTable(
   "ssh_data",
@@ -194,6 +62,8 @@ export const hosts = sqliteTable(
     // legacy algorithms, agent, environment). JSON.
     sshOptions: text("ssh_options"),
     notes: text("notes"),
+    // Name and value pairs the user adds, as JSON. Not secret.
+    customFields: text("custom_fields"),
     // Hex color and Lucide icon name a layout may show next to the host.
     color: text("color"),
     icon: text("icon"),
@@ -222,6 +92,9 @@ export const hosts = sqliteTable(
     hostKeyFirstSeen: text("host_key_first_seen"),
     hostKeyLastVerified: text("host_key_last_verified"),
     hostKeyChangedCount: integer("host_key_changed_count").default(0),
+    hostKeyChangedAt: text("host_key_changed_at"),
+    // User who accepted the stored key, on this server only.
+    hostKeyTrustedBy: text("host_key_trusted_by"),
 
     // Stable identity used to match this row across two independently-seeded
     // databases (the embedded backend and a connected remote server) during
@@ -285,6 +158,13 @@ export const sshCredentials = sqliteTable(
   detectedKeyType: text("detected_key_type"),
 
   certPublicKey: text("cert_public_key", { length: 8192 }),
+
+  // When the password or key last changed, not the row. Null is unknown.
+  secretChangedAt: text("secret_changed_at"),
+  // "90", "180", "365" (days) or a date. Null is no reminder.
+  secretReminder: text("secret_reminder"),
+  // Kept on this server only, so a reminder repeats monthly and not more.
+  secretReminderSentAt: text("secret_reminder_sent_at"),
 
   usageCount: integer("usage_count").notNull().default(0),
   lastUsed: text("last_used"),
@@ -388,6 +268,48 @@ export const sshFolders = sqliteTable(
   (table) => [index("idx_ssh_folders_user_id").on(table.userId)],
 );
 
+// A saved host filter the sidebar shows like a folder.
+export const smartFolders = sqliteTable(
+  "smart_folders",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // Match mode and rules as JSON, read by types/smart-folders.ts.
+    rules: text("rules").notNull(),
+    syncId: text("sync_id").unique(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_smart_folders_user_id").on(table.userId)],
+);
+
+// When a user last opened a host and the OS its stats reported to them.
+export const hostUsage = sqliteTable(
+  "host_usage",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    hostId: integer("host_id")
+      .notNull()
+      .references(() => hosts.id, { onDelete: "cascade" }),
+    lastUsedAt: text("last_used_at"),
+    os: text("os"),
+  },
+  (table) => [
+    uniqueIndex("idx_host_usage_user_host").on(table.userId, table.hostId),
+    index("idx_host_usage_host").on(table.hostId),
+  ],
+);
+
 /**
  * Host defaults at one level. A host follows the deepest level that sets a
  * key: its folders (deepest first), then its owner, then the server, then the
@@ -420,6 +342,89 @@ export const hostDefaults = sqliteTable(
     ),
     index("idx_host_defaults_user").on(table.userId),
     index("idx_host_defaults_folder").on(table.folderId),
+  ],
+);
+
+/**
+ * A place hosts are imported from and kept in step with, like a Proxmox node.
+ * `type` names the source type a feature registers; `config` holds that
+ * type's own form fields and `secrets` its sealed ones, both as JSON.
+ */
+export const hostSources = sqliteTable(
+  "host_sources",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    name: text("name").notNull(),
+    config: text("config").notNull(),
+    secrets: text("secrets"),
+    // The login new hosts get. No username means the credential's own.
+    authType: text("auth_type").notNull(),
+    credentialId: integer("credential_id").references(() => sshCredentials.id, {
+      onDelete: "set null",
+    }),
+    username: text("username"),
+    folder: text("folder"),
+    placement: text("placement", {
+      enum: ["folder", "group", "parent"],
+    }).notNull(),
+    keepInSync: integer("keep_in_sync", { mode: "boolean" }).notNull(),
+    intervalMinutes: integer("interval_minutes").notNull(),
+    onGone: text("on_gone", { enum: ["keep", "tag", "delete"] }).notNull(),
+    // Sources with the same scope list the same machines, like two nodes of
+    // one cluster.
+    scope: text("scope"),
+    lastSyncAt: text("last_sync_at"),
+    lastStatus: text("last_status", { enum: ["ok", "error"] }),
+    // An i18n key with its values, as JSON.
+    lastError: text("last_error"),
+    failCount: integer("fail_count").notNull().default(0),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("idx_host_sources_user").on(table.userId),
+    index("idx_host_sources_credential").on(table.credentialId),
+  ],
+);
+
+/**
+ * One machine a source has seen. A row without a host is a machine that was
+ * not picked, or whose host was deleted, so a sync does not add it again;
+ * `waiting` means it was picked but has no address yet. `written` is what the
+ * last sync wrote, which is how a field edited by hand is told apart.
+ */
+export const hostSourceLinks = sqliteTable(
+  "host_source_links",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => hostSources.id, { onDelete: "cascade" }),
+    machineId: text("machine_id").notNull(),
+    hostId: integer("host_id").references(() => hosts.id, {
+      onDelete: "set null",
+    }),
+    waiting: integer("waiting", { mode: "boolean" }).notNull().default(false),
+    written: text("written"),
+    goneAt: text("gone_at"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("idx_host_source_links_machine").on(
+      table.sourceId,
+      table.machineId,
+    ),
+    index("idx_host_source_links_host").on(table.hostId),
   ],
 );
 
@@ -709,6 +714,8 @@ export const apiKeys = sqliteTable(
     hostIds: text("host_ids"),
     // Runs what rules would send for approval. Never what they refuse.
     autoApprove: integer("auto_approve", { mode: "boolean" }).notNull().default(false),
+    // JSON list of addresses and CIDR ranges. Null means from anywhere.
+    allowedAddresses: text("allowed_addresses"),
   },
   (table) => [index("idx_api_keys_user_id").on(table.userId)],
 );
@@ -841,6 +848,8 @@ export const userOpenTabs = sqliteTable(
     label: text("label").notNull(),
     tabOrder: integer("tab_order").notNull().default(0),
     backendSessionId: text("backend_session_id"),
+    // The named group the tab was put in.
+    tabGroup: text("tab_group"),
     createdAt: text("created_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
@@ -861,6 +870,8 @@ export const userPreferences = sqliteTable("user_preferences", {
   theme: text("theme"),
   fontSize: text("font_size"),
   accentColor: text("accent_color"),
+  uiFont: text("ui_font"),
+  dateFormat: text("date_format"),
   language: text("language"),
   storageMode: text("storage_mode"),
   commandPaletteEnabled: integer("command_palette_enabled", { mode: "boolean" }),
@@ -951,6 +962,25 @@ export const frameRegistrations = sqliteTable(
       table.client,
       table.pluginId,
     ),
+  ],
+);
+
+/**
+ * What runs at a set time, one row per thing (`item`) of a feature (`kind`).
+ * Only src/backend/schedule/saved-schedules.ts reads and writes it.
+ */
+export const savedSchedules = sqliteTable(
+  "saved_schedules",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    kind: text("kind").notNull(),
+    item: text("item").notNull(),
+    timing: text("timing").notNull(),
+    nextRunAt: text("next_run_at").notNull(),
+    lastRunAt: text("last_run_at"),
+  },
+  (table) => [
+    uniqueIndex("idx_saved_schedules_kind_item").on(table.kind, table.item),
   ],
 );
 
@@ -1207,265 +1237,97 @@ export const folderAccess = sqliteTable(
   ],
 );
 
-// --- plugins begin ---
+// --- trash ---
 
 /**
- * An installed plugin. id matches the manifest's own id (not autoincrement),
- * so a plugin can be looked up the same way the manifest and registry refer
- * to it. manifest_json is the full manifest as it was at install time, kept
- * for audit/rollback even after a registry updates or removes the entry.
+ * A password or key being changed on many hosts. Both logins stay sealed here
+ * until the owner is done with it, so a restart can tell which one a host has.
  */
-export const plugins = sqliteTable(
-  "plugins",
+export const credentialChanges = sqliteTable(
+  "credential_changes",
   {
     id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // No foreign key: a host or login that is gone must not take the record.
+    credentialId: integer("credential_id").notNull(),
+    credentialName: text("credential_name").notNull(),
+    // password or key.
+    kind: text("kind").notNull(),
+    // running, interrupted or ended.
+    status: text("status").notNull(),
+    // moving, swapped or apart, explained where the logins are moved.
+    phase: text("phase").notNull().default("moving"),
+    newCredentialId: integer("new_credential_id"),
+    oldCredentialId: integer("old_credential_id"),
+    // Given to the two saved logins, so a second try finds the first one.
+    newSyncId: text("new_sync_id").notNull(),
+    oldSyncId: text("old_sync_id").notNull(),
+    oldSecret: text("old_secret", { length: 65535 }),
+    newSecret: text("new_secret", { length: 65535 }),
+    startedAt: text("started_at").notNull(),
+    endedAt: text("ended_at"),
+  },
+  (table) => [index("idx_credential_changes_user").on(table.userId)],
+);
+
+export const credentialChangeHosts = sqliteTable(
+  "credential_change_hosts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    changeId: text("change_id")
+      .notNull()
+      .references(() => credentialChanges.id, { onDelete: "cascade" }),
+    hostId: integer("host_id").notNull(),
     name: text("name").notNull(),
-    version: text("version").notNull(),
-    tier: text("tier").notNull().default("available"),
-    source: text("source").notNull().default("community"),
-    registryId: text("registry_id"),
-    /** enabled | disabled | blocked | failed */
-    state: text("state").notNull().default("disabled"),
-    /** Why the plugin is blocked or failed, for the admin UI. */
-    lastError: text("last_error"),
-    installedAt: text("installed_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    updatedAt: text("updated_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    autoUpdate: integer("auto_update", { mode: "boolean" })
-      .notNull()
-      .default(false),
-    /** Version an admin pinned. Never auto-updated while set. */
-    pinnedVersion: text("pinned_version"),
-    /** stable | beta: which registry releases updates offer. */
-    channel: text("channel").notNull().default("stable"),
-    /**
-     * An admin let this API 1 plugin run inside the server process. Only
-     * official plugins can have it; API 2 plugins ignore it.
-     */
-    runUnisolated: integer("run_unisolated", { mode: "boolean" })
-      .notNull()
-      .default(false),
-    manifestJson: text("manifest_json").notNull(),
-  },
-  (table) => [index("idx_plugins_registry_id").on(table.registryId)],
-);
-
-export const pluginPermissionGrants = sqliteTable(
-  "plugin_permission_grants",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    pluginId: text("plugin_id")
-      .notNull()
-      .references(() => plugins.id, { onDelete: "cascade" }),
-    capability: text("capability").notNull(),
-    grantedAt: text("granted_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    /**
-     * Who granted it. Null for a bundled grant, which no user made: shipping
-     * in the install is the consent. Nullable also stops a user deletion from
-     * cascading a bundled plugin's capabilities away.
-     */
-    grantedBy: text("granted_by").references(() => users.id, {
-      onDelete: "cascade",
-    }),
-    /** admin | bundled */
-    source: text("source").notNull().default("admin"),
-  },
-  // A plugin's grants are always read together, and re-granting the same
-  // capability should update the existing row rather than duplicate it.
-  (table) => [
-    uniqueIndex("idx_plugin_permission_grants_plugin_capability").on(
-      table.pluginId,
-      table.capability,
-    ),
-  ],
-);
-
-export const pluginRegistries = sqliteTable("plugin_registries", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  url: text("url").notNull(),
-  kind: text("kind").notNull().default("community"),
-  enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
-  signingKey: text("signing_key"),
-  lastCheckedAt: text("last_checked_at"),
-  lastIndexHash: text("last_index_hash"),
-});
-
-/**
- * Download counts from each registry's stats.json, written by a background
- * job rather than by installs, kept separate from `plugins` so that job can
- * overwrite counts without touching install state.
- */
-export const pluginInstallCounts = sqliteTable(
-  "plugin_install_counts",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    pluginId: text("plugin_id").notNull(),
-    registryId: text("registry_id").notNull(),
-    count: integer("count").notNull().default(0),
-    updatedAt: text("updated_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+    position: integer("position").notNull(),
+    // waiting, changing, removing, done, kept or unsure.
+    state: text("state").notNull().default("waiting"),
+    reason: text("reason"),
+    // The new key was on the host before, so it is not ours to take back.
+    hadNewKey: integer("had_new_key", { mode: "boolean" }),
+    // The host took its login from its folder or the user's defaults.
+    followed: integer("followed", { mode: "boolean" }),
+    updatedAt: text("updated_at").notNull(),
   },
   (table) => [
-    uniqueIndex("idx_plugin_install_counts_plugin_registry").on(
-      table.pluginId,
-      table.registryId,
+    uniqueIndex("idx_credential_change_hosts_host").on(
+      table.changeId,
+      table.hostId,
     ),
   ],
 );
 
 /**
- * Per-plugin key/value state, written through ctx.storage. Rows are always
- * scoped to the calling plugin by the broker, so a plugin cannot name another
- * plugin's scope. Cascades with the plugin so uninstalling leaves nothing.
+ * Deleted hosts, credentials and folders, kept until they expire. The rows
+ * leave their own tables, so nothing that reads those can see them. `payload`
+ * is every row as it was stored, secrets still sealed for the same ids.
  */
-export const pluginStorage = sqliteTable(
-  "plugin_storage",
+export const trashItems = sqliteTable(
+  "trash_items",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    pluginId: text("plugin_id")
+    userId: text("user_id")
       .notNull()
-      .references(() => plugins.id, { onDelete: "cascade" }),
-    key: text("key").notNull(),
-    value: text("value").notNull(),
-    updatedAt: text("updated_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
+      .references(() => users.id, { onDelete: "cascade" }),
+    // host, credential or folder.
+    kind: text("kind").notNull(),
+    // "purge" is a desktop's note to have the server drop its copy too.
+    state: text("state").notNull().default("kept"),
+    // The folder this was deleted with.
+    parentId: integer("parent_id"),
+    recordId: integer("record_id"),
+    syncId: text("sync_id"),
+    name: text("name").notNull(),
+    detail: text("detail"),
+    folder: text("folder"),
+    deletedBy: text("deleted_by"),
+    deletedAt: text("deleted_at").notNull(),
+    payload: text("payload", { length: 4294967295 }),
   },
   (table) => [
-    uniqueIndex("idx_plugin_storage_plugin_key").on(table.pluginId, table.key),
+    index("idx_trash_items_user").on(table.userId),
+    index("idx_trash_items_parent").on(table.parentId),
   ],
 );
-
-/**
- * Values for the settings fields a plugin declares in contributes.settings.
- *
- * scope_id is polymorphic: null for admin scope, a user id for user scope, a
- * host id rendered as text for host scope. That is why it carries no foreign
- * key - one column cannot point at two tables - so the user and host delete
- * paths remove these rows explicitly. Cascading with the plugin is a real FK,
- * because uninstalling should leave nothing behind.
- *
- * Secret fields are encrypted with the system key before they land here, and
- * `encrypted` records which rows that applies to so a read knows to decrypt.
- */
-export const pluginSettings = sqliteTable(
-  "plugin_settings",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    pluginId: text("plugin_id")
-      .notNull()
-      .references(() => plugins.id, { onDelete: "cascade" }),
-    scope: text("scope", { enum: ["admin", "user", "host", "secret"] }).notNull(),
-    scopeId: text("scope_id"),
-    key: text("key").notNull(),
-    /** JSON-encoded, so a field keeps its declared type across a round trip. */
-    value: text("value"),
-    encrypted: integer("encrypted", { mode: "boolean" })
-      .notNull()
-      .default(false),
-    updatedAt: text("updated_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [
-    uniqueIndex("idx_plugin_settings_scope_key").on(
-      table.pluginId,
-      table.scope,
-      table.scopeId,
-      table.key,
-    ),
-    index("idx_plugin_settings_plugin_scope").on(table.pluginId, table.scope),
-  ],
-);
-
-/**
- * Which of a plugin's migrations have been applied.
- *
- * The checksum is what makes an already-applied migration immutable: editing
- * one that has run blocks that plugin rather than silently leaving two
- * databases with different shapes. Cascades with the plugin so removing its
- * data leaves no ledger behind.
- */
-export const pluginMigrations = sqliteTable(
-  "plugin_migrations",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    pluginId: text("plugin_id")
-      .notNull()
-      .references(() => plugins.id, { onDelete: "cascade" }),
-    migrationId: text("migration_id").notNull(),
-    checksum: text("checksum").notNull(),
-    appliedAt: text("applied_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [
-    uniqueIndex("idx_plugin_migrations_plugin_migration").on(
-      table.pluginId,
-      table.migrationId,
-    ),
-  ],
-);
-
-// --- plugins end ---
-
-// --- rbac plugin permissions begin ---
-
-/**
- * Every role permission core has ever registered.
- *
- * Deliberately has no foreign key to `plugins`: the whole point is that a role
- * keeps working when the plugin that contributed a permission is disabled or
- * uninstalled. Without this, unregistering a group made PUT /rbac/roles/:id
- * reject the entire role.
- */
-export const rbacKnownPermissions = sqliteTable(
-  "rbac_known_permissions",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    permission: text("permission").notNull(),
-    /** Which plugin contributed it, or null for a core permission. */
-    pluginId: text("plugin_id"),
-    firstSeenAt: text("first_seen_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [
-    uniqueIndex("idx_rbac_known_permissions_permission").on(table.permission),
-  ],
-);
-
-/**
- * Which plugin role defaults have already been applied.
- *
- * Applying a default is a one-time suggestion, so an admin who revokes it does
- * not get it handed back on the next restart. This lived in `plugin_storage`,
- * which cascades with the plugin, so uninstall-then-reinstall silently re-added
- * a permission that had been deliberately removed.
- */
-export const rbacAppliedDefaults = sqliteTable(
-  "rbac_applied_defaults",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    roleName: text("role_name").notNull(),
-    permission: text("permission").notNull(),
-    appliedAt: text("applied_at")
-      .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-  },
-  (table) => [
-    uniqueIndex("idx_rbac_applied_defaults_role_permission").on(
-      table.roleName,
-      table.permission,
-    ),
-  ],
-);
-
-// --- rbac plugin permissions end ---

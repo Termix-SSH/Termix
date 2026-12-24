@@ -6,7 +6,7 @@
  */
 
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
+import { jwt } from "../fixtures/legacy-jwt.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
@@ -20,7 +20,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../database/db/index.js", () => ({
   db: {},
   getDb: () => ({}),
-  saveMemoryDatabaseToFile: vi.fn(),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -52,14 +51,14 @@ vi.mock("../../database/repositories/factory.js", () => ({
   getCurrentSettingValue: () => null,
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     state.audits.push(entry);
   },
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
 }));
 
-vi.mock("../../utils/system-crypto.js", () => ({
+vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
       getJWTSecret: async () => "a".repeat(64),
@@ -68,7 +67,7 @@ vi.mock("../../utils/system-crypto.js", () => ({
   },
 }));
 
-vi.mock("../../utils/user-keys.js", () => ({
+vi.mock("../../crypto/user-keys.js", () => ({
   UserKeyManager: {
     getInstance: () => ({
       hasUserDEK: () => true,
@@ -78,8 +77,7 @@ vi.mock("../../utils/user-keys.js", () => ({
   },
 }));
 
-vi.mock("../../utils/crypto-migration/dek-migration.js", () => ({
-  adoptRecoveredDEK: vi.fn(async () => {}),
+vi.mock("../../crypto/migration/dek-migration.js", () => ({
   migratePasswordUserAtLogin: vi.fn(async () => true),
 }));
 
@@ -87,7 +85,7 @@ const { createPluginContext, createPluginHandle } =
   await import("../../plugins/ctx.js");
 const { invalidatePluginPermissionCache } =
   await import("../../plugins/permissions.js");
-const { AuthManager } = await import("../../utils/auth-manager.js");
+const { AuthManager } = await import("../../auth/auth-manager.js");
 const { registerSecondFactor, resetAuthRegistryForTests } =
   await import("../../auth/registry.js");
 const { PluginCapabilityError } = await import("../../plugins/sdk/backend.js");

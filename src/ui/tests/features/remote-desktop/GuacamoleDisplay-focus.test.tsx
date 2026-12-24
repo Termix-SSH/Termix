@@ -13,8 +13,13 @@ const mocks = vi.hoisted(() => {
       connect: ReturnType<typeof vi.fn>;
       element: HTMLDivElement;
       onstatechange: ((state: number) => void) | null;
+      createArgumentValueStream: ReturnType<typeof vi.fn>;
+      onclipboard?: unknown;
     },
     resizeCallback: null as null | (() => void),
+    tunnel: null as null | {
+      oninstruction: null | ((opcode: string, args: string[]) => void);
+    },
   };
   return state;
 });
@@ -27,6 +32,10 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
     sendMouseState = vi.fn();
     sendKeyEvent = vi.fn();
     createClipboardStream = vi.fn(() => ({
+      sendBlob: vi.fn(),
+      sendEnd: vi.fn(),
+    }));
+    createArgumentValueStream = vi.fn(() => ({
       sendBlob: vi.fn(),
       sendEnd: vi.fn(),
     }));
@@ -61,7 +70,12 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
       StringWriter: original.StringWriter,
       Mouse: original.Mouse,
       Status,
-      WebSocketTunnel: class {},
+      WebSocketTunnel: class {
+        oninstruction: null | ((opcode: string, args: string[]) => void) = null;
+        constructor() {
+          mocks.tunnel = this;
+        }
+      },
     },
   };
 });
@@ -88,6 +102,8 @@ import {
   GuacamoleDisplay,
   type GuacamoleDisplayHandle,
 } from "@/features/remote-desktop/GuacamoleDisplay";
+import type { MonitorWindows } from "@/features/remote-desktop/monitor-windows";
+import { SharedScreen } from "@/features/remote-desktop/SharedScreen";
 
 class FakeResizeObserver {
   constructor(callback: () => void) {
@@ -99,6 +115,7 @@ class FakeResizeObserver {
 
 beforeEach(() => {
   mocks.client = null;
+  mocks.tunnel = null;
   mocks.resizeCallback = null;
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
@@ -312,5 +329,153 @@ describe("GuacamoleDisplay focus", () => {
 
     expect(client.sendMouseState).toHaveBeenCalled();
     expect(document.activeElement).toBe(display);
+  });
+});
+
+describe("the recording instruction", () => {
+  it("is read by the page and never reaches the client", async () => {
+    const onRecording = vi.fn();
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "vnc", token: "test-token" }}
+        isVisible
+        onRecording={onRecording}
+      />,
+    );
+    await act(async () => {
+      await vi.waitFor(() => expect(mocks.tunnel?.oninstruction).toBeTruthy());
+    });
+    const say = (...args: string[]) =>
+      act(() => mocks.tunnel!.oninstruction!("termix-recording", args));
+    say("1", "1", "");
+    say("0", "0", "diskFull");
+    expect(onRecording.mock.calls).toEqual([
+      [{ active: true, required: true }],
+      [{ active: false, required: false, cutShort: "diskFull" }],
+    ]);
+  });
+});
+
+describe("what the session can do", () => {
+  const clipboard = {
+    pictureOut: true,
+    filesOut: true,
+    pictureIn: true,
+    filesIn: true,
+  };
+  async function join(viewer: boolean) {
+    const calls = { onCopiedFiles: vi.fn() };
+    const attach = vi.fn();
+    const monitors = {
+      attach,
+      detach: vi.fn(),
+      region: () => null,
+    } as unknown as MonitorWindows;
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "rdp", token: "test-token" }}
+        isVisible
+        viewer={viewer ? "watch" : undefined}
+        monitors={monitors}
+        {...calls}
+      />,
+    );
+    await vi.waitFor(() => expect(mocks.client?.connect).toHaveBeenCalled());
+    act(() =>
+      mocks.tunnel!.oninstruction!("termix-session", [
+        JSON.stringify({ monitors: 4, clipboard }),
+      ]),
+    );
+    const files = [{ path: "a", size: 1, modified: 0, directory: false }];
+    act(() =>
+      mocks.tunnel!.oninstruction!("termix-clipboard-files", [
+        "1",
+        JSON.stringify(files),
+        "",
+      ]),
+    );
+    const names = mocks.client!.createArgumentValueStream.mock.calls.map(
+      ([, name]) => name,
+    );
+    return { ...calls, attach, files, names };
+  }
+
+  it("reaches the owner, whose page says it knows it", async () => {
+    const { attach, files, names, onCopiedFiles } = await join(false);
+    expect(names).toEqual(["termix-page"]);
+    expect(attach).toHaveBeenCalledWith(expect.objectContaining({ max: 4 }));
+    expect(onCopiedFiles).toHaveBeenLastCalledWith({ id: "1", files });
+  });
+
+  it("is nothing for a guest", async () => {
+    const { attach, names, onCopiedFiles } = await join(true);
+    expect(names).toEqual([]);
+    expect(attach).not.toHaveBeenCalled();
+    expect(onCopiedFiles).not.toHaveBeenCalled();
+  });
+});
+
+describe("the RD Gateway instruction", () => {
+  it("hands the question to the page and drops one it can not read", async () => {
+    const onGatewayQuestion = vi.fn();
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "rdp", token: "test-token" }}
+        isVisible
+        onGatewayQuestion={onGatewayQuestion}
+      />,
+    );
+    await act(async () => {
+      await vi.waitFor(() => expect(mocks.tunnel?.oninstruction).toBeTruthy());
+    });
+    const question = { kind: "consent", gateway: "g", text: "t", digest: "d" };
+    act(() => {
+      for (const arg of ["{", JSON.stringify(question)])
+        mocks.tunnel!.oninstruction!("termix-gateway-question", [arg]);
+    });
+    expect(onGatewayQuestion.mock.calls).toEqual([[question]]);
+  });
+});
+
+describe("someone else's session", () => {
+  const press = (element: HTMLElement) =>
+    act(() => {
+      for (const type of ["mousemove", "mousedown", "mouseup"])
+        element.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, clientX: 200, clientY: 150 }),
+        );
+    });
+  async function join(control: boolean) {
+    const calls = { onReady: vi.fn(), onClosed: vi.fn(), onRecording: vi.fn() };
+    render(
+      <SharedScreen
+        token="one-time"
+        protocol="rdp"
+        control={control}
+        origin="local"
+        isVisible
+        {...calls}
+      />,
+    );
+    await vi.waitFor(() => expect(mocks.client?.connect).toHaveBeenCalled());
+    const client = mocks.client!;
+    act(() => client.onstatechange?.(3));
+    act(() => mocks.resizeCallback?.());
+    return { client, ...calls };
+  }
+
+  it("sends nothing at all when it may only watch", async () => {
+    const { client } = await join(false);
+    press(client.element);
+    expect(client.sendMouseState).not.toHaveBeenCalled();
+    expect(client.sendSize).not.toHaveBeenCalled();
+  });
+
+  it("clicks with control, and never touches the size or clipboard", async () => {
+    const { client } = await join(true);
+    press(client.element);
+    expect(client.sendMouseState).toHaveBeenCalled();
+    expect(client.sendSize).not.toHaveBeenCalled();
+    expect(client.onclipboard).toBeFalsy();
   });
 });

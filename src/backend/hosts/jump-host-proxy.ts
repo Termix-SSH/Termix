@@ -1,5 +1,5 @@
 import type { ProxyNode } from "../../types/index.js";
-import type { SOCKS5Config } from "../utils/socks5-helper.js";
+import type { SOCKS5Config } from "../network/socks5-helper.js";
 
 type JumpHostProxyConfig = {
   useSocks5?: boolean | null;

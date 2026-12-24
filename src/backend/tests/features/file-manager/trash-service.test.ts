@@ -119,6 +119,20 @@ describe("trash", () => {
     expect(files.has("/home/me/a.txt")).toBe(false);
   });
 
+  it("leaves an item on another filesystem where it is", async () => {
+    const { sftp, files, calls } = fakeSftp();
+    // SFTP rename cannot cross filesystems; servers answer with a bare failure.
+    (sftp as unknown as { rename: unknown }).rename = vi.fn(
+      (_from: string, _to: string, done: (e?: Error) => void) =>
+        done(new Error("Failure")),
+    );
+    const results = await moveManyToTrash(sftp, ["/home/me/a.txt"], 1);
+    expect(results).toEqual([{ path: "/home/me/a.txt", error: "Failure" }]);
+    expect(files.has("/home/me/a.txt")).toBe(true);
+    expect(calls).not.toContain("writeFile");
+    expect(calls).not.toContain("unlink");
+  });
+
   it("finds the trash folders once per channel", async () => {
     const { sftp, calls, files } = fakeSftp();
     files.set("/home/me/b.txt", Buffer.from("b"));

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { docsUrl } from "@/lib/docs";
-import { openBugReport } from "@/features/classic-layout/report-bug";
+import { openBugReport } from "@/shell/report-bug";
 
 const openUrl = (href: string) => () =>
   window.open(href, "_blank", "noreferrer");

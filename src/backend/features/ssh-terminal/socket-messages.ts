@@ -1,7 +1,9 @@
 import { WebSocket, type RawData } from "ws";
-import { getErrorMessage, parseWsMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { parseWsMessage } from "../shared/socket-messages.js";
+import { noteAgentPrompts } from "./agent-prompts.js";
 import { measureSshDelay } from "./ssh-delay.js";
-import { isMessageAllowedForParticipant } from "./session-manager.js";
+import { connectionDetailsFor } from "../../hosts/connect/connection-details.js";
 import {
   onTmuxAttach,
   onTmuxDetach,
@@ -19,9 +21,6 @@ import {
   onAttachSession,
   onListSessions,
   onDisconnect,
-  onJoinSharedSession,
-  onCollabSubscribe,
-  onCollabUnsubscribe,
 } from "./socket-session.js";
 import {
   onTotpResponse,
@@ -64,29 +63,15 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
   // Flow control only touches this socket's own counters.
   if (c.handleFlowMessage(c.ws, type, data)) return;
 
-  // Server-side gate: non-owner participants (read-only or read-write
-  // guests/joiners) may only send input/ping/disconnect - everything else
-  // (auth flows, tmux, resize, etc.) is owner-only and silently ignored.
-  if (type !== "joinSharedSession") {
-    const gateSession = c.currentSessionId
-      ? c.sessionManager.getSession(c.currentSessionId)
-      : null;
-    const gateParticipant = gateSession
-      ? c.sessionManager.getParticipantForWs(gateSession, c.ws)
-      : null;
-    if (c.isJoiner && !gateParticipant) return;
-    if (!isMessageAllowedForParticipant(gateParticipant, type)) {
-      return;
-    }
-  }
-
   try {
     switch (type) {
       case "connectToHost":
+        noteAgentPrompts(c.ws, data);
         onConnectToHost(c, data);
         break;
 
       case "attachSession":
+        noteAgentPrompts(c.ws, data);
         onAttachSession(c, data);
         break;
 
@@ -116,8 +101,27 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
         onInput(c, data);
         break;
 
+      case "set_recording":
+        if (c.currentSessionId) {
+          await c.sessionManager.setRecording(
+            c.currentSessionId,
+            (data as { on?: unknown } | null)?.on === true,
+          );
+        }
+        break;
+
+      case "agent_sign_answer":
+        c.sessionManager
+          .getSession(c.currentSessionId)
+          ?.agentPrompts?.answer(c.ws, data);
+        break;
+
       case "ping":
         onPing(c, data);
+        break;
+
+      case "connection_details":
+        onConnectionDetails(c, data);
         break;
 
       case "fill_password":
@@ -160,18 +164,6 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
         onReconnectWithCredentials(c, data);
         break;
 
-      case "collab_subscribe":
-        await onCollabSubscribe(c, data);
-        break;
-
-      case "collab_unsubscribe":
-        onCollabUnsubscribe(c, data);
-        break;
-
-      case "joinSharedSession":
-        await onJoinSharedSession(c, data);
-        break;
-
       // Answered by core's host key check, which listens on this socket.
       case "host_key_verification_response":
         onHostKeyResponse(c);
@@ -202,6 +194,24 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
       );
     }
   }
+}
+
+/** Answers only the user whose connection it is, so a guest gets nothing. */
+export function onConnectionDetails(
+  c: TerminalConnection,
+  data: unknown,
+): void {
+  const id = (data as { id?: unknown } | null)?.id;
+  if (typeof id !== "number") return;
+  const client =
+    c.sessionManager.getSession(c.currentSessionId)?.sshConn ?? c.sshConn;
+  c.ws.send(
+    JSON.stringify({
+      type: "connection_details",
+      id,
+      details: connectionDetailsFor(client, c.userId),
+    }),
+  );
 }
 
 /** A plain ping keeps the socket alive. One with an id also times the host. */

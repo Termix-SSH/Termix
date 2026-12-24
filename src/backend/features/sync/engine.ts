@@ -17,6 +17,7 @@ import type {
   SyncPushResult,
   SyncRecordInfo,
 } from "../../plugins/sdk/backend.js";
+import type { SyncTrash, TrashAnswer } from "../../trash/sync.js";
 import {
   type RemoteChange,
   type ChangesPage,
@@ -31,6 +32,7 @@ import {
   syncable,
   batches,
 } from "./engine-parts.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export class SyncEngine {
   private running = false;
@@ -224,6 +226,8 @@ export class SyncEngine {
         this.lastFullCheck = Date.now();
       }
 
+      await this.trash((await this.getLink())!);
+
       this.backoffMs = 0;
       this.alerted = false;
       await this.updateLink({
@@ -243,7 +247,7 @@ export class SyncEngine {
 
   private async fail(error: unknown): Promise<void> {
     const remote = this.host.http.isRemoteError(error) ? error : null;
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     this.log.warn("Sync pass failed", {
       kind: remote?.kind ?? "internal",
       error: message,
@@ -384,6 +388,32 @@ export class SyncEngine {
       }
       this.state.pending = Math.max(0, this.state.pending - batch.length);
     }
+  }
+
+  /** Things deleted for good here or there. Servers before 27.1 have no trash. */
+  private async trash(link: SyncLinkInfo): Promise<void> {
+    const trash = await (
+      this.host as PluginSyncHost & { trash?: SyncTrash }
+    ).trash?.prepare(link.userId);
+    if (!trash) return;
+    let answer: TrashAnswer | null = null;
+    try {
+      answer = await this.host.http.json<TrashAnswer>(link, "/sync/v2/trash", {
+        method: "POST",
+        body: { purge: trash.purge },
+      });
+    } catch (error) {
+      // Asked again on the next pass.
+      if ((error as { status?: number }).status !== 404) return;
+    }
+    if (answer && !Array.isArray(answer.purged)) return;
+    const { records } = this.host.replica;
+    const known = await records.list(link.userId);
+    await trash.settle(
+      answer,
+      ({ entityType, syncId }) =>
+        (known.get(records.key(entityType, syncId))?.revision ?? 0) > 0,
+    );
   }
 
   private async settle(
@@ -679,7 +709,7 @@ export class SyncEngine {
         this.log.warn("Could not apply a synced change", {
           entityType: change.entityType,
           syncId: change.syncId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }
@@ -795,10 +825,5 @@ export class SyncEngine {
         setTimeout(() => this.request(0), 30_000).unref?.();
       }
     }
-  }
-
-  /** Where the link's proxy settings have to reach outside the backend. */
-  async applyProxyConfig(): Promise<void> {
-    await this.applyProxy(await this.getLink());
   }
 }

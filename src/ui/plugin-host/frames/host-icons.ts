@@ -1,7 +1,8 @@
 import { createElement, forwardRef, type ReactElement } from "react";
 import type { LucideIcon, LucideProps } from "lucide-react";
 import { decodeIconValue } from "@/plugin-frame/frame-icons";
-import { hasPluginIcon, PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 
 const named = new Map<string, LucideIcon>();
 

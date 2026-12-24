@@ -23,7 +23,7 @@ vi.mock("../../../plugins/permissions.js", () => ({
 }));
 
 const logged = vi.hoisted(() => [] as { text: string; meta: unknown }[]);
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const record = (text: string, a?: unknown, b?: unknown) =>
     logged.push({ text, meta: b ?? a });
   return {
@@ -49,6 +49,7 @@ import { createPluginSchedule } from "../../../plugins/schedule.js";
 import { createPluginRouter, getPluginRouter } from "../../../plugins/http.js";
 import { DisposableBag } from "../../../plugins/disposables.js";
 import { getSpawner, setSpawner } from "../../../plugins/sandbox/spawn.js";
+import { getActor, runAsActor } from "../../../plugins/actor.js";
 
 /** Core's own timers, as a plugin ctx has them. */
 function realSchedule(onError: (error: unknown) => void = () => {}) {
@@ -280,6 +281,38 @@ describe("plugin process fence", () => {
     expect(fs.existsSync(path.join(work, "escape.txt"))).toBe(false);
   }, 30_000);
 
+  it("starts a plugin when a folder above it is a link", async () => {
+    const real = plugin(
+      "linked",
+      `export async function activate(ctx) { await ctx.report("up"); }`,
+    );
+    const link = path.join(work, "plugins-link");
+    fs.symlinkSync(path.dirname(real.dir), link, "junction");
+    let result: unknown;
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await supervisor.register(
+        spec(
+          "linked",
+          {
+            dir: path.join(link, "linked"),
+            entry: path.join(link, "linked", "backend.js"),
+          },
+          {
+            sandbox: { alwaysOn: true },
+            report: (value) => {
+              result = value;
+            },
+          },
+        ),
+      );
+    } finally {
+      await supervisor.shutdown();
+      fs.unlinkSync(link);
+    }
+    expect(result).toBe("up");
+  }, 30_000);
+
   it("may still signal a process it started itself", async () => {
     let probes: Record<string, unknown> | null = null;
     const body = `
@@ -418,6 +451,40 @@ describe("supervisor", () => {
       ["room-net", "ready"],
       ["room-next", "ready"],
     ]);
+    await supervisor.shutdown();
+  }, 30_000);
+
+  it("starts activation without the waking caller's actor", async () => {
+    const actors: Array<string | null> = [];
+    const supervisor = new SandboxSupervisor(config());
+    await supervisor.register(
+      spec(
+        "actorwake",
+        plugin(
+          "actorwake",
+          `import { AsyncResource } from "node:async_hooks";
+          export async function activate(ctx) {
+            await ctx.report(null);
+            const resource = new AsyncResource("actorwake-capture");
+            setTimeout(() => resource.runInAsyncScope(() => {
+              void ctx.report(null);
+            }), 20);
+          }`,
+        ),
+        {
+          report: () => {
+            actors.push(getActor() ?? null);
+          },
+        },
+      ),
+    );
+
+    const woke = await runAsActor("user-1", "request", () =>
+      supervisor.wake("actorwake"),
+    );
+    expect(woke).toBe(true);
+    await until(() => actors.length === 2);
+    expect(actors).toEqual([null, null]);
     await supervisor.shutdown();
   }, 30_000);
 
@@ -836,7 +903,8 @@ export async function deactivate() {
       spawn: async (request) => {
         const child = await real.spawn(request);
         const entry = { exited: false };
-        children.push(entry);
+        // The spawner is shared, so a late restart of another plugin lands here.
+        if (request.pluginId === "broken") children.push(entry);
         child.onExit(() => {
           entry.exited = true;
         });

@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
     isOwner: true,
     isShared: false,
   } as Record<string, unknown>,
+  used: [] as Array<{ userId: string; hostId: number }>,
   ownedHosts: [] as Array<Record<string, unknown>>,
   sharedRows: [] as Array<Record<string, unknown>>,
   visibleGrants: [] as Array<{ hostId: number }>,
@@ -67,11 +68,11 @@ vi.mock("../../plugins/permissions.js", async () => {
 
 /** The access check behind trackSession and reportLogin is async. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-vi.mock("../../plugins/actor.js", () => ({
-  getActor: () => h.actor,
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => h.actor),
   getActorTrail: () => ({ apiKeyGrant: h.grant }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => h.access,
@@ -81,6 +82,11 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentHostUsageRepository: () => ({
+    record: async (userId: string, hostId: number) => {
+      h.used.push({ userId, hostId });
+    },
+  }),
   createCurrentHostDefaultsRepository: () => ({
     listHosts: async () => [],
   }),
@@ -176,7 +182,7 @@ vi.mock("../../plugins/host-status-provider.js", () => ({
     },
   },
 }));
-vi.mock("../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => [
     {
       id: "metrics",
@@ -220,7 +226,7 @@ vi.mock("../../database/routes/host-plugin-settings.js", () => ({
     h.importRows.push({ hostId, row: { [manifest.id]: values } });
   },
 }));
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({
       snapshotForUser: async () => {},
@@ -229,7 +235,11 @@ vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
   },
 }));
 
+vi.mock("../../hosts/follow-host-write.js", () => ({
+  followHostWrite: async () => {},
+}));
 vi.mock("../../hosts/defaults/index.js", () => ({
+  hostMoved: () => false,
   applyHostDefaultsToWrite: async () => ({ core: [] }),
   applyDefaultsAfterHostWrite: async () => {},
 }));
@@ -237,7 +247,7 @@ vi.mock("../../hosts/defaults/overrides.js", () => ({
   changeHostOverrides: async () => {},
 }));
 
-vi.mock("../../database/routes/rbac.js", () => ({
+vi.mock("../../rbac/share-access.js", () => ({
   pruneHostGrants: async () => 0,
 }));
 vi.mock("../../hosts/usable-credential.js", () => ({
@@ -824,6 +834,7 @@ describe("ctx.hosts session tracking and activity", () => {
 
   it("records activity for the acting user only", async () => {
     h.activities = [];
+    h.used = [];
     h.granted = new Set(["hosts:read"]);
     h.actor = "user-7";
     const hosts = createPluginHosts({
@@ -834,6 +845,7 @@ describe("ctx.hosts session tracking and activity", () => {
     expect(h.activities).toEqual([
       { userId: "user-7", type: "terminal", hostId: 4, hostName: "web-01" },
     ]);
+    expect(h.used).toEqual([{ userId: "user-7", hostId: 4 }]);
   });
 });
 

@@ -5,7 +5,7 @@ import {
   sharedLoginWithheld,
 } from "../../sync/withheld-login.js";
 import type { WebSocket } from "ws";
-import { buildSSHAlgorithms } from "../../utils/ssh-algorithms.js";
+import { buildSSHAlgorithms } from "../ssh-algorithms.js";
 import { SSHHostKeyVerifier } from "../host-key-verifier.js";
 import { resolveSshKeepalive } from "../ssh-keepalive.js";
 import {
@@ -13,6 +13,7 @@ import {
   awaitSshAuthProvider,
 } from "./auth-provider-registry.js";
 import { ensureCoreSshAuthProviders } from "./core-providers.js";
+import { observeConnection, recordHostKey } from "./connection-details.js";
 import { ConnectPolicyError, assertConnectAllowed } from "../connect-policy.js";
 import type {
   MutableConnectConfig,
@@ -101,12 +102,6 @@ const PROFILE_DEFAULTS: Record<SshConnectProfile, PurposeDefaults> = {
   },
 };
 
-export function getProfileDefaults(
-  profile: SshConnectProfile = "background",
-): PurposeDefaults {
-  return PROFILE_DEFAULTS[profile];
-}
-
 interface BuildConnectConfigOptions {
   /** Acting user: host key trust, certificates and tokens are per user. */
   userId: string;
@@ -172,6 +167,16 @@ export async function buildConnectConfig(
     ? await SSHHostKeyVerifier.preloadHostData(serverHostId)
     : null;
 
+  observeConnection(options.client, {
+    userId: options.userId,
+    hostId: serverHostId || null,
+    name: String(host.name || host.ip),
+    address: host.ip,
+    port: host.port || 22,
+    username: host.username,
+    purpose: String(options.purpose),
+  });
+
   const config: MutableConnectConfig = {
     host: stripIpv6Brackets(host.ip),
     port: host.port || 22,
@@ -182,19 +187,22 @@ export async function buildConnectConfig(
     readyTimeout: defaults.readyTimeout,
     tcpKeepAlive: true,
     tcpKeepAliveInitialDelay: 30000,
-    hostVerifier: await SSHHostKeyVerifier.createHostVerifier(
-      serverHostId,
-      host.ip,
-      host.port || 22,
-      options.hostKeySocket ?? null,
-      options.userId,
-      isJumpHost,
-      preloaded,
-      {
-        onRefused: (code) => {
-          if (options.client) explainHostKeyRefusal(options.client, code);
+    hostVerifier: recordHostKey(
+      options.client,
+      await SSHHostKeyVerifier.createHostVerifier(
+        serverHostId,
+        host.ip,
+        host.port || 22,
+        options.hostKeySocket ?? null,
+        options.userId,
+        isJumpHost,
+        preloaded,
+        {
+          onRefused: (code) => {
+            if (options.client) explainHostKeyRefusal(options.client, code);
+          },
         },
-      },
+      ),
     ),
     algorithms: buildSSHAlgorithms(sshOptions?.allowLegacyAlgorithms !== false),
   };
@@ -242,17 +250,7 @@ export async function buildConnectConfig(
         config,
         provider: null,
         env,
-        outcome: {
-          status: "error",
-          code: error.code,
-          message: error.message,
-          ...(error.result.requestTab
-            ? { requestTab: error.result.requestTab }
-            : {}),
-          ...(error.result.requestKind
-            ? { requestKind: error.result.requestKind }
-            : {}),
-        },
+        outcome: error.toOutcome(),
       };
     }
     throw error;

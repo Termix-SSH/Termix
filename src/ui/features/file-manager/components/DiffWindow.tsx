@@ -1,7 +1,7 @@
 import React from "react";
 import { DraggableWindow } from "./DraggableWindow.tsx";
 import { DiffViewer } from "./DiffViewer.tsx";
-import { useWindowManager } from "./WindowManager.tsx";
+import { useWindowManager } from "@/features/file-manager/components/window-context.ts";
 import { useTranslation } from "@/app-api";
 import type { FileItem, SSHHost } from "../host-types";
 

@@ -9,8 +9,8 @@ let terminal: Terminal;
 
 afterEach(() => terminal?.dispose());
 
-function open(restoredSessionId: string | null = null, shareId?: string) {
-  const { session, ws, socket } = fixture({ joinShareId: shareId });
+function open(restoredSessionId: string | null = null) {
+  const { session, ws, socket } = fixture();
   session.term = terminal;
   session.sessionId = restoredSessionId;
   onOpen(session, ws, 80, 24, session.props.hostConfig);
@@ -40,16 +40,11 @@ describe("mouse reporting across SSH reconnects", () => {
     },
   );
 
-  it.each(["attachSession", "joinSharedSession"])(
-    "preserves a live session's modes during %s",
-    async (type) => {
-      terminal = new Terminal({ cols: 80, rows: 24 });
-      await write(terminal, "\x1b[?1003h\x1b[?1006h");
-      const request =
-        type === "attachSession" ? open("live-session") : open(null, "share-1");
-      expect(request.type).toBe(type);
-      await write(terminal, "\0");
-      expect(terminal.modes.mouseTrackingMode).toBe("any");
-    },
-  );
+  it("preserves a live session's modes when attaching to it", async () => {
+    terminal = new Terminal({ cols: 80, rows: 24 });
+    await write(terminal, "\x1b[?1003h\x1b[?1006h");
+    expect(open("live-session").type).toBe("attachSession");
+    await write(terminal, "\0");
+    expect(terminal.modes.mouseTrackingMode).toBe("any");
+  });
 });

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -17,6 +17,7 @@ export function PointMenu({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const before = useRef(document.activeElement as HTMLElement | null);
   return (
     <DropdownMenu
       open
@@ -36,7 +37,12 @@ export function PointMenu({
       <DropdownMenuContent
         align="start"
         sideOffset={0}
-        onCloseAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          // Unless the picked item already moved the focus, it goes back.
+          if (document.activeElement === document.body)
+            before.current?.focus({ preventScroll: true });
+        }}
       >
         {children}
       </DropdownMenuContent>

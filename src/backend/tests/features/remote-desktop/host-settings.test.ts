@@ -45,6 +45,24 @@ describe("normalizeImportedHost", () => {
     });
   });
 
+  it("drops options that are gone and maps old security", () => {
+    expect(
+      normalizeImportedHost({
+        pluginSettings: {
+          "remote-desktop": {
+            enableRdp: true,
+            rdpSecurity: "nla-ext",
+            guacamoleConfig: { dpi: 120, "enable-gfx": true },
+          },
+        },
+      }),
+    ).toEqual({
+      enableRdp: true,
+      rdpSecurity: "nla",
+      guacamoleConfig: { dpi: 120 },
+    });
+  });
+
   it("reads the flat fields hosts had before 2.9.0", () => {
     expect(
       normalizeImportedHost({
@@ -85,7 +103,7 @@ describe("normalizeImportedHost", () => {
 });
 
 describe("userDefaultParams", () => {
-  it("maps the user settings onto guacd parameters, skipping inherit", () => {
+  it("maps the user settings onto connection parameters, skipping inherit", () => {
     expect(
       userDefaultParams({
         colorDepth: "24",

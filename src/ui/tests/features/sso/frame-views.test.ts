@@ -8,6 +8,7 @@ describe("sandboxed frame views", () => {
     const { refused } = await checkFrameViews(plugin, {
       manifest: manifest as unknown as Record<string, unknown>,
     });
-    expect(refused).toEqual([]);
+    // The list shows LDAP directories too. Both are built in, never framed.
+    expect(refused).toEqual(["GET /plugin-api/ldap/providers"]);
   });
 });

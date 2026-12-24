@@ -2,6 +2,7 @@ import type {
   IClipboardProvider,
   ClipboardSelectionType,
 } from "@xterm/addon-clipboard";
+import { noteCopy } from "./clipboard";
 
 export class RobustClipboardProvider implements IClipboardProvider {
   private pendingWrite: string | null = null;
@@ -46,6 +47,7 @@ export class RobustClipboardProvider implements IClipboardProvider {
     _selection: ClipboardSelectionType,
     text: string,
   ): Promise<void> {
+    noteCopy();
     try {
       if (window.electronClipboard) {
         await window.electronClipboard.writeText(text);

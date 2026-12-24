@@ -65,10 +65,10 @@ export function BarMenuFacts({
       {facts.map((fact) => (
         <div
           key={fact.label}
-          className="flex h-row items-center justify-between gap-6 px-2"
+          className="flex min-h-row items-center justify-between gap-6 px-2"
         >
-          <dt className="text-fg-dim">{fact.label}</dt>
-          <dd className="min-w-0 truncate text-right tabular-nums">
+          <dt className="shrink-0 text-fg-dim">{fact.label}</dt>
+          <dd className="min-w-0 truncate text-end tabular-nums">
             {fact.value}
           </dd>
         </div>
@@ -124,12 +124,15 @@ export function BarMenuEntry({
   icon,
   title,
   detail,
+  wrapDetail = false,
   progress,
   actions,
 }: {
   icon?: React.ReactNode;
   title: React.ReactNode;
   detail?: React.ReactNode;
+  /** Shows all of the detail, like why a job failed. */
+  wrapDetail?: boolean;
   progress?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
@@ -142,7 +145,11 @@ export function BarMenuEntry({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate">{title}</span>
         {detail && (
-          <span className="truncate text-small text-fg-dim">{detail}</span>
+          <span
+            className={cn("text-small text-fg-dim", !wrapDetail && "truncate")}
+          >
+            {detail}
+          </span>
         )}
         {progress}
       </div>

@@ -1,12 +1,16 @@
 import net from "node:net";
 import tls from "node:tls";
 import crypto from "node:crypto";
+import type { Duplex } from "node:stream";
 import { Status } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
+import { blobInstructions } from "../output.js";
+import { encode } from "../../protocol.js";
 import { screenTooLarge } from "../limits.js";
 import {
   dialHost,
+  H264_SETTING,
   type RemoteClient,
   type RemoteHost,
   type Settings,
@@ -15,6 +19,26 @@ import { Keyboard, type Locks } from "./keyboard.js";
 import { DEFAULT_LAYOUT } from "./layouts.js";
 import { DriveCallbacks } from "./drive.js";
 import { kerberosRequest } from "./kdc.js";
+import { normalizeKdcUrl } from "./kdc-url.js";
+import { gatewayOptions } from "./gateway/options.js";
+import { connectGateway } from "./gateway/tunnel.js";
+import { GatewayQuestionError } from "./gateway/certificate.js";
+import { GatewayError } from "./gateway/packets.js";
+import { RdpClipboard, type ClipboardRequest } from "./clipboard.js";
+import {
+  MAX_MONITORS,
+  monitorBounds,
+  MONITORS_ARGUMENT,
+  parseMonitors,
+  type RdpMonitor,
+} from "./monitors.js";
+
+/** Graphics commands for the browser, see rdp-graphics.ts there. */
+const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
+/** How long the server may take to start its graphics over. */
+const SWITCH_MS = 4000;
+/** How long the server may take to show the monitors. xrdp can need six. */
+const LAYOUT_MS = 8000;
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }
@@ -32,6 +56,9 @@ type RdpEvent =
     }
   | { k: "connected"; w: number; h: number }
   | { k: "resize"; w: number; h: number }
+  | { k: "graphics"; h264: boolean; version: number }
+  | { k: "graphicsStuck" }
+  | { k: "video"; data: Uint8Array; frame?: number }
   | { k: "dirty"; x: number; y: number; w: number; h: number }
   | {
       k: "pointer";
@@ -45,6 +72,13 @@ type RdpEvent =
   | { k: "pointerHidden" }
   | { k: "pointerPosition"; x: number; y: number }
   | { k: "clipboard"; text: string }
+  | { k: "clipGone" }
+  | { k: "clipPicture"; png: Uint8Array }
+  | { k: "clipFiles"; files: unknown[]; lock?: number }
+  | { k: "clipData"; id: number; data?: Uint8Array }
+  | ClipboardRequest
+  | { k: "clipLock"; id: number }
+  | { k: "clipUnlock"; id: number }
   | { k: "audio"; rate: number; channels: number; data: Uint8Array }
   | { k: "logon" }
   | { k: "log"; message: string }
@@ -123,21 +157,6 @@ export function nextSize(
 export function scaleFromDpi(dpi: number): number {
   if (!dpi || dpi <= 96) return 100;
   return Math.min(500, Math.round((dpi * 100) / 96));
-}
-
-/** A KDC as host, host:port or a full URL, to a URL with a scheme and port. */
-export function normalizeKdcUrl(raw: string): string {
-  const value = raw.trim();
-  if (!value) return "";
-  const withScheme = /^[a-z]+:\/\//i.test(value) ? value : `tcp://${value}`;
-  try {
-    const url = new URL(withScheme);
-    if (!url.hostname) return "";
-    const port = url.port || (url.protocol === "https:" ? "" : "88");
-    return `${url.protocol}//${url.hostname.includes(":") ? `[${url.hostname}]` : url.hostname}${port ? `:${port}` : ""}${url.pathname === "/" ? "" : url.pathname}`;
-  } catch {
-    return "";
-  }
 }
 
 function on(s: Settings, name: string, fallback: boolean): boolean {
@@ -240,7 +259,7 @@ export function redirectTarget(
   // The X.224 request carries the token as the server sent it, prefix and
   // all ("Cookie: msts=..." from GNOME and Windows, "tsv://..." from a
   // broker). The engine adds the closing CRLF.
-  const token = event.loadBalanceInfo.replace(/[\r\n]+$/, "");
+  const token = event.loadBalanceInfo.replace(/(?<![\r\n])[\r\n]+$/, "");
   return {
     host: wanted,
     port,
@@ -253,9 +272,13 @@ export function redirectTarget(
   };
 }
 
-/** guacd's RDP parameters to the engine's config. */
+/** 8 bit color is not in IronRDP, and old hosts still have it. */
+const MIN_COLOR_DEPTH = 15;
+
+/** Guacamole's RDP parameters to the engine's config. */
 export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
   const timezone = s.get("timezone");
+  const depth = s.int("color-depth", 32);
   const { width, height } = clampRdpSize(
     s.int("width", 1280),
     s.int("height", 720),
@@ -269,7 +292,7 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     height,
     scale: scaleFromDpi(s.int("dpi", 96)),
     security: s.get("security", "any"),
-    colorDepth: s.int("color-depth", 32),
+    colorDepth: depth < MIN_COLOR_DEPTH ? 16 : depth,
     clientName: s.get("client-name", "Termix"),
     keyboardLayout: layoutId,
     wallpaper: on(s, "enable-wallpaper", false),
@@ -281,9 +304,11 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     audio: !on(s, "disable-audio", false),
     clipboard: !(on(s, "disable-copy", false) && on(s, "disable-paste", false)),
     driveName: drive ? s.get("drive-name", "Shared Drive") : null,
-    printerName: on(s, "enable-printing", false)
-      ? s.get("printer-name", "Termix Printer")
-      : null,
+    // Prints arrive as downloads.
+    printerName:
+      on(s, "enable-printing", false) && !on(s, "disable-download", false)
+        ? s.get("printer-name", "Termix Printer")
+        : null,
     printerDriver: s.get("printer-driver") || null,
     displayControl:
       s.get("resize-method", "display-update") === "display-update",
@@ -303,6 +328,9 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     remoteAppDir: s.get("remote-app-dir"),
     remoteAppArgs: s.get("remote-app-args"),
     lossy: !on(s, "force-lossless", false),
+    monitors: [] as RdpMonitor[],
+    h264: s.has(H264_SETTING) && !on(s, "force-lossless", false),
+    plain: false,
   };
 }
 
@@ -368,8 +396,10 @@ const KIND_STATUS: Record<string, [string, number]> = {
  */
 export class RdpClient implements RemoteClient, PixelSource {
   private rdp: WasmRdpClient | null = null;
-  private raw: net.Socket | null = null;
-  private socket: net.Socket | tls.TLSSocket | null = null;
+  /** The TCP socket, or the tunnel through an RD Gateway. */
+  private raw: Duplex | null = null;
+  private socket: Duplex | null = null;
+  private gateway: AbortController | null = null;
   private keyboard: Keyboard;
   private drive: DriveCallbacks | null = null;
   private timer: NodeJS.Timeout | null = null;
@@ -387,10 +417,35 @@ export class RdpClient implements RemoteClient, PixelSource {
   /** Set after an old server broke off the handshake. */
   private legacyTls = false;
   private size = { width: 0, height: 0, dpi: 96 };
+  /** The owner's browser can draw the picture itself. */
+  private h264Allowed = false;
+  /** Someone else needs the picture too, so it is drawn here. */
+  private needed = false;
+  /** What the server was last asked for, and what it does. */
+  private h264Asked = false;
+  private h264 = false;
+  private graphicsUp = false;
+  /** False from a switch to the first pixels drawn here. */
+  private painted = true;
+  private videoStream: number | null = null;
+  private switchTimer: NodeJS.Timeout | null = null;
+  /** More than one when the owner's page opened windows for them. */
+  private monitors: RdpMonitor[] = [];
+  private layoutTimer: NodeJS.Timeout | null = null;
+  readonly clipboardPeer: RdpClipboard;
+  readonly maxMonitors: number;
   width = 0;
   height = 0;
 
   constructor(private readonly host: RemoteHost) {
+    // A RemoteApp has windows of its own instead of a desktop.
+    this.maxMonitors = host.settings.has("remote-app") ? 1 : MAX_MONITORS;
+    this.clipboardPeer = new RdpClipboard(
+      () => (this.connected ? this.rdp : null),
+      () => this.pump(),
+      () => this.holdKeys(),
+      host,
+    );
     this.keyboard = new Keyboard(
       host.settings.get("server-layout", DEFAULT_LAYOUT),
     );
@@ -398,23 +453,21 @@ export class RdpClient implements RemoteClient, PixelSource {
 
   start(): void {
     const s = this.host.settings;
-    if (s.has("gateway-hostname")) {
-      this.host.fail(
-        "RD Gateway needs an external guacd. Set its address in Remote Desktop settings.",
-        Status.UNSUPPORTED,
-      );
-      return;
-    }
     const initial = clampRdpSize(s.int("width", 1280), s.int("height", 720));
     this.size = {
       ...initial,
       dpi: s.int("dpi", 96),
     };
     if (this.host.drive && s.bool("enable-drive")) {
-      this.drive = new DriveCallbacks(this.host.drive, (name, bytes) =>
-        this.host.sendFile(name, "application/octet-stream", bytes),
+      this.drive = new DriveCallbacks(
+        this.host.drive,
+        s.bool("disable-download")
+          ? null
+          : (name, bytes) =>
+              this.host.sendFile(name, "application/octet-stream", bytes),
       );
     }
+    this.h264Allowed = rdpConfig(s, 0, false).h264;
     this.connect();
     this.timer = setInterval(() => {
       if (!this.rdp || !this.connected) return;
@@ -426,15 +479,6 @@ export class RdpClient implements RemoteClient, PixelSource {
   private connect(): void {
     const s = this.host.settings;
     const config = rdpConfig(s, this.keyboard.layoutId, !!this.drive);
-    if (config.security === "rdp") {
-      // Legacy RC4 "RDP" security isn't in IronRDP; every server since
-      // Windows Server 2003 SP1 also takes TLS.
-      this.host.log(
-        "warn",
-        "RDP security is not supported by the built-in engine, using TLS",
-      );
-      config.security = "tls";
-    }
     const target = this.redirect;
     if (target) {
       config.host = target.host;
@@ -450,6 +494,10 @@ export class RdpClient implements RemoteClient, PixelSource {
     config.width = this.size.width;
     config.height = this.size.height;
     config.scale = scaleFromDpi(this.size.dpi);
+    config.monitors = this.monitors;
+    config.plain = !this.wantsH264;
+    this.h264Asked = this.wantsH264;
+    this.graphicsUp = false;
     const callbacks = {
       network: kerberosRequest,
       print: (bytes: Uint8Array) => {
@@ -460,10 +508,19 @@ export class RdpClient implements RemoteClient, PixelSource {
     };
     this.rdp = new this.host.wasm.RdpClient(JSON.stringify(config), callbacks);
 
-    const raw = net.connect({
+    const to = {
       host: target?.host ?? dialHost(s),
       port: target?.port ?? s.int("port", 3389),
-    });
+    };
+    if (s.has("gateway-hostname")) {
+      void this.connectThroughGateway({
+        ...to,
+        // The gateway looks the name up, not Termix.
+        host: target?.host ?? s.get("hostname"),
+      });
+      return;
+    }
+    const raw = net.connect(to);
     raw.setNoDelay(true);
     this.raw = raw;
     this.socket = raw;
@@ -483,6 +540,47 @@ export class RdpClient implements RemoteClient, PixelSource {
       this.socketError(error, reached),
     );
     raw.on("close", () => this.socketClosed(raw));
+  }
+
+  private async connectThroughGateway(target: {
+    host: string;
+    port: number;
+  }): Promise<void> {
+    const attempt = new AbortController();
+    this.gateway = attempt;
+    try {
+      const raw = await connectGateway(
+        gatewayOptions(this.host, target),
+        attempt.signal,
+      );
+      if (attempt.signal.aborted) {
+        raw.destroy();
+        return;
+      }
+      this.raw = raw;
+      this.socket = raw;
+      raw.on("data", this.onPlainData);
+      raw.on("error", (error: Error) => {
+        if (this.stopped || attempt.signal.aborted) return;
+        if (error instanceof GatewayError)
+          this.host.fail(error.message, error.status);
+        else this.socketError(error, true);
+      });
+      raw.on("close", () => this.socketClosed(raw));
+      this.rdp?.start();
+      this.pump();
+    } catch (error) {
+      if (this.stopped || attempt.signal.aborted) return;
+      if (error instanceof GatewayQuestionError) this.host.ask(error.question);
+      if (error instanceof GatewayError) {
+        this.host.fail(error.message, error.status);
+        return;
+      }
+      this.host.log("warn", "RD Gateway error", {
+        error: (error as Error).message,
+      });
+      this.host.fail("The RD Gateway connection failed", Status.UPSTREAM_ERROR);
+    }
   }
 
   private readonly onPlainData = (chunk: Buffer) => {
@@ -511,7 +609,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.host.log("warn", "RDP socket error", { error: error.message });
   }
 
-  private socketClosed(raw: net.Socket): void {
+  private socketClosed(raw: Duplex): void {
     if (this.stopped || this.reconnecting || raw !== this.raw) return;
     if (this.connected) this.host.closed();
     else
@@ -637,6 +735,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         display.setSource(this);
         display.resize(event.w, event.h);
         this.syncLocks(this.keyboard.locks);
+        this.clipboardPeer.connected();
         this.host.ready();
         break;
       case "resize":
@@ -647,6 +746,28 @@ export class RdpClient implements RemoteClient, PixelSource {
         break;
       case "dirty":
         display.damage({ x: event.x, y: event.y, w: event.w, h: event.h });
+        if (!this.painted) {
+          this.painted = true;
+          this.host.drawn();
+        }
+        break;
+      case "graphics":
+        this.graphicsMode(event.h264, event.version);
+        break;
+      case "graphicsStuck":
+        this.reconnect();
+        break;
+      case "video":
+        if (this.videoStream !== null) {
+          const length = Buffer.alloc(4);
+          length.writeUInt32LE(event.data.length);
+          this.host.toOwner(
+            blobInstructions(
+              this.videoStream,
+              Buffer.concat([length, event.data]),
+            ),
+          );
+        }
         break;
       case "pointer":
         display.setCursor({
@@ -665,6 +786,15 @@ export class RdpClient implements RemoteClient, PixelSource {
         break;
       case "clipboard":
         this.host.clipboard(event.text);
+        break;
+      case "clipGone":
+      case "clipPicture":
+      case "clipFiles":
+      case "clipData":
+      case "clipRequest":
+      case "clipLock":
+      case "clipUnlock":
+        this.clipboardPeer.handle(event);
         break;
       case "audio":
         this.host.audio(event.rate, event.channels, event.data);
@@ -695,6 +825,88 @@ export class RdpClient implements RemoteClient, PixelSource {
       default:
         break;
     }
+  }
+
+  private get wantsH264(): boolean {
+    return this.h264Allowed && !this.needed;
+  }
+
+  private graphicsMode(h264: boolean, version: number): void {
+    this.clearSwitch();
+    this.graphicsUp = true;
+    this.h264 = h264;
+    this.painted = false;
+    this.host.log("info", "RDP graphics", {
+      h264,
+      version: version.toString(16),
+    });
+    // The server forgot its surfaces, so the browser's player starts new too.
+    this.closeVideo();
+    if (h264) {
+      this.videoStream = this.host.out.openStream();
+      this.host.toOwner(
+        encode(
+          "video",
+          this.videoStream,
+          0,
+          `${GRAPHICS_MIMETYPE};mode=${this.host.settings.get(H264_SETTING)}`,
+        ),
+      );
+    }
+    if (this.h264Asked !== this.wantsH264) this.switchGraphics();
+  }
+
+  /** Asks the server to start its graphics over, in the mode wanted now. */
+  private switchGraphics(): void {
+    // Before the first answer there is nothing to switch, it follows then.
+    if (!this.rdp || !this.graphicsUp || this.stopped) return;
+    this.h264Asked = this.wantsH264;
+    this.clearSwitch();
+    this.switchTimer = setTimeout(() => {
+      this.host.log("warn", "The RDP server did not restart its graphics");
+      this.reconnect();
+    }, SWITCH_MS);
+    this.rdp.set_h264(this.h264Asked);
+    this.pump();
+  }
+
+  private clearSwitch(): void {
+    if (this.switchTimer) clearTimeout(this.switchTimer);
+    this.switchTimer = null;
+  }
+
+  private closeVideo(): void {
+    if (this.videoStream === null) return;
+    this.host.toOwner(encode("end", this.videoStream));
+    this.host.out.closeStream(this.videoStream);
+    this.videoStream = null;
+  }
+
+  drawHere(on: boolean): void {
+    if (this.needed === on) return;
+    this.needed = on;
+    if (this.h264Asked !== this.wantsH264) this.switchGraphics();
+  }
+
+  drawsHere(): boolean {
+    return !this.h264 && this.painted;
+  }
+
+  /** The browser drew a frame, lost its picture or can't play it at all. */
+  acked(index: number, message: string, status: number): void {
+    if (index !== this.videoStream) return;
+    if (status === Status.SUCCESS) {
+      // The player also says OK once, when it opens.
+      if (!/^\d+$/.test(message)) return;
+      this.rdp?.frame_done(Number(message));
+      this.pump();
+      return;
+    }
+    this.host.log("warn", "The browser could not play the RDP video", {
+      asked: message,
+    });
+    if (message !== "restart") this.h264Allowed = false;
+    this.switchGraphics();
   }
 
   png(x: number, y: number, w: number, h: number): Uint8Array {
@@ -743,6 +955,8 @@ export class RdpClient implements RemoteClient, PixelSource {
     const next = nextSize(this.size, width, height, askedDpi);
     if (!next) return;
     this.size = next;
+    // The monitors say how large the desktop is.
+    if (this.monitors.length > 0) return;
     const { dpi } = next;
     const method = this.host.settings.get("resize-method", "display-update");
     if (method !== "display-update" && method !== "reconnect") return;
@@ -759,6 +973,55 @@ export class RdpClient implements RemoteClient, PixelSource {
       }
       this.reconnect();
     }, 400);
+  }
+
+  argument(name: string, value: string): void {
+    if (name !== MONITORS_ARGUMENT || this.maxMonitors < 2) return;
+    if (this.host.settings.bool("read-only")) return;
+    const monitors = parseMonitors(value);
+    if (!monitors) {
+      this.host.log("warn", "Refused a monitor layout");
+      return;
+    }
+    if (JSON.stringify(monitors) === JSON.stringify(this.monitors)) return;
+    this.monitors = monitors;
+    if (this.resizeTimer) clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => {
+      this.resizeTimer = null;
+      this.applyMonitors();
+    }, 400);
+  }
+
+  /** Asks the server for the monitors, or for one again when there are none. */
+  private applyMonitors(): void {
+    if (!this.connected || this.stopped) return;
+    const { width, height, dpi } = this.size;
+    const wanted =
+      this.monitors.length > 0
+        ? monitorBounds(this.monitors)
+        : { width, height };
+    const asked =
+      this.monitors.length > 0
+        ? this.rdp?.set_monitors(JSON.stringify(this.monitors))
+        : this.rdp?.resize(width, height, scaleFromDpi(dpi));
+    this.host.log("info", "RDP monitors changed", {
+      monitors: this.monitors.length || 1,
+      ...wanted,
+      live: !!asked,
+    });
+    if (!asked) {
+      this.reconnect();
+      return;
+    }
+    this.pump();
+    if (this.layoutTimer) clearTimeout(this.layoutTimer);
+    this.layoutTimer = setTimeout(() => {
+      this.layoutTimer = null;
+      if (!this.connected || this.stopped) return;
+      if (this.width === wanted.width && this.height === wanted.height) return;
+      this.host.log("info", "The RDP server kept its size, reconnecting");
+      this.reconnect();
+    }, LAYOUT_MS);
   }
 
   /** Server redirection (GNOME Remote Login): reconnect to the new target. */
@@ -785,12 +1048,21 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.reconnect();
   }
 
-  /** guacd's "reconnect" resize: a fresh connection at the new size. */
+  /** Guacamole's "reconnect" resize: a fresh connection at the new size. */
   private reconnect(): void {
     this.reconnecting = true;
     this.connected = false;
+    this.clearSwitch();
+    this.closeVideo();
+    if (this.layoutTimer) clearTimeout(this.layoutTimer);
+    this.layoutTimer = null;
+    this.clipboardPeer.reset();
+    this.h264 = false;
+    this.painted = false;
     this.rdp?.shutdown();
     this.pump();
+    this.gateway?.abort();
+    this.gateway = null;
     this.socket?.destroy();
     this.rdp?.free();
     this.rdp = null;
@@ -801,8 +1073,10 @@ export class RdpClient implements RemoteClient, PixelSource {
   }
 
   clipboard(text: string): void {
-    this.rdp?.clipboard_set(text);
-    this.pump();
+    this.clipboardPeer.setText(text);
+  }
+
+  private holdKeys(): void {
     // Windows has to take the new format list before a Ctrl+V reaches it,
     // or it pastes the old clipboard (#29). Keys wait a moment, in order.
     this.heldKeys ??= [];
@@ -825,9 +1099,13 @@ export class RdpClient implements RemoteClient, PixelSource {
   stop(): void {
     if (this.stopped) return;
     this.stopped = true;
+    this.gateway?.abort();
     if (this.timer) clearInterval(this.timer);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     if (this.holdTimer) clearTimeout(this.holdTimer);
+    if (this.layoutTimer) clearTimeout(this.layoutTimer);
+    this.clipboardPeer.reset();
+    this.clearSwitch();
     try {
       this.rdp?.shutdown();
       this.pump();

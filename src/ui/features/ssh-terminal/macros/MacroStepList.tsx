@@ -1,4 +1,3 @@
-import { id } from "./macro-id";
 import { useTranslation } from "@/app-api";
 import {
   ArrowDownRightIcon,
@@ -21,6 +20,7 @@ import {
 import { type MacroStep } from "./terminal-macros";
 
 import { kit } from "@/components/kit-looks";
+import { createStep } from "@/features/ssh-terminal/macros/create-step";
 const STEP_TYPES = ["send", "wait", "delay", "if", "repeat"] as const;
 
 const STEP_ICONS = {
@@ -30,36 +30,6 @@ const STEP_ICONS = {
   if: GitBranchIcon,
   repeat: SyncIcon,
 } as const;
-
-export function createStep(type: MacroStep["type"]): MacroStep {
-  const stepId = id();
-  switch (type) {
-    case "send":
-      return { id: stepId, type, text: "", pressEnter: true };
-    case "delay":
-      return { id: stepId, type, milliseconds: 1000 };
-    case "wait":
-      return {
-        id: stepId,
-        type,
-        pattern: "",
-        isRegex: false,
-        timeoutMs: 10_000,
-        onTimeout: "stop",
-      };
-    case "if":
-      return {
-        id: stepId,
-        type,
-        pattern: "",
-        isRegex: false,
-        then: [],
-        else: [],
-      };
-    case "repeat":
-      return { id: stepId, type, count: 2, steps: [] };
-  }
-}
 
 function isValidRegex(pattern: string): boolean {
   try {
@@ -128,6 +98,8 @@ function MatchField({
     <div className="space-y-1">
       <div className="text-small text-fg-dim">{label}</div>
       <Input
+        aria-label={label}
+        aria-invalid={badRegex}
         className={`font-mono ${badRegex ? kit.errorColor : ""}`}
         placeholder={placeholder}
         value={pattern}
@@ -217,7 +189,7 @@ export function StepList({
             className={`overflow-hidden rounded-card ${kit.content} ${kit.lineBox}`}
           >
             <div
-              className={`flex h-row items-center gap-2 pl-2 ${kit.lineBottom}`}
+              className={`flex h-row items-center gap-2 ps-2 ${kit.lineBottom}`}
             >
               <span className="w-icon shrink-0 text-center text-small tabular-nums text-fg-dim">
                 {index + 1}
@@ -238,6 +210,7 @@ export function StepList({
               {step.type === "send" && (
                 <div className="space-y-2">
                   <Textarea
+                    aria-label={t("macros.send.textPlaceholder")}
                     className="min-h-compact-list font-mono"
                     placeholder={t("macros.send.textPlaceholder")}
                     value={step.text}
@@ -313,7 +286,7 @@ export function StepList({
                     placeholder={t("macros.ifStep.patternPlaceholder")}
                     onChange={(next) => update(index, { ...step, ...next })}
                   />
-                  <div className={`pl-2 ${kit.lineLeft}`}>
+                  <div className={`ps-2 ${kit.lineStart}`}>
                     <div className="mb-1 text-small font-strong text-ok">
                       {t("macros.ifStep.then")}
                     </div>
@@ -323,7 +296,7 @@ export function StepList({
                       onChange={(then) => update(index, { ...step, then })}
                     />
                   </div>
-                  <div className={`pl-2 ${kit.lineLeft}`}>
+                  <div className={`ps-2 ${kit.lineStart}`}>
                     <div className="mb-1 text-small font-strong text-warn">
                       {t("macros.ifStep.else")}
                     </div>
@@ -364,7 +337,7 @@ export function StepList({
                       {t("macros.repeat.times")}
                     </span>
                   </label>
-                  <div className={`pl-2 ${kit.lineLeft}`}>
+                  <div className={`ps-2 ${kit.lineStart}`}>
                     <StepList
                       steps={step.steps}
                       depth={depth + 1}

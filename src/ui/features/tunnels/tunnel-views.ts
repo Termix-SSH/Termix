@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import type { ComponentType } from "react";
 import type { ExtensionContribution, PluginHostRecord } from "@/app-api";
 
@@ -37,17 +38,10 @@ export interface TunnelViewRequest {
   viewId: string;
   hostId?: string | number;
 }
-const listeners = new Set<(request: TunnelViewRequest) => void>();
+const listeners = createListeners<[request: TunnelViewRequest]>();
 
 /** Refocusing an existing tab must reveal the requested section again. */
 export function revealTunnelView(request: TunnelViewRequest): void {
-  for (const listener of listeners) listener(request);
+  listeners.emit(request);
 }
-export function onTunnelViewRequest(
-  listener: (request: TunnelViewRequest) => void,
-): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const onTunnelViewRequest = listeners.subscribe;

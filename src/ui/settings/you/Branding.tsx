@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { FormActions } from "@/components/form-row";
 import { UploadIcon } from "@/components/icons";
-import { useBranding } from "@/contexts/BrandingContext";
+import { useBranding } from "@/contexts/branding";
 import { createPluginApi } from "@/lib/plugin-transport";
 import { getBranding, type BrandingSettings } from "@/api/settings-api";
 import {

@@ -226,17 +226,12 @@ describe("JumpChainPool", () => {
     pool.destroy();
   });
 
-  it("releases automatically in withJumpChain and rejects after destroy()", async () => {
+  it("rejects after destroy()", async () => {
     const client = createFakeClient();
     const pool = new JumpChainPool(async () => client);
     const hops = [{ hostId: 3 }];
 
-    const result = await pool.withJumpChain(hops, "u1", async (lease) => {
-      expect(lease.client).toBe(client);
-      expect(pool.getStats().totalRefs).toBe(1);
-      return "ok";
-    });
-    expect(result).toBe("ok");
+    (await pool.acquire(hops, "u1")).release();
     expect(pool.getStats().totalRefs).toBe(0);
 
     pool.destroy();

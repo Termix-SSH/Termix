@@ -69,6 +69,16 @@ export function listSecondFactors(): SecondFactor[] {
   return [...secondFactors.values()];
 }
 
+/** What a browser may know about a factor, to draw its step. */
+export function publicSecondFactor(factor: SecondFactor) {
+  return {
+    id: factor.id,
+    pluginId: factor.pluginId,
+    labelKey: factor.labelKey,
+    ...(factor.prompt ? { prompt: factor.prompt } : {}),
+  };
+}
+
 export function registerWebAuthnCeremony(
   ceremony: WebAuthnCeremony,
 ): () => void {

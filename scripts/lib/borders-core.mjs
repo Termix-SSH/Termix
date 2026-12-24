@@ -127,14 +127,18 @@ export function extractBoxes() {
       can(style.overflowX) && parent.scrollWidth > parent.clientWidth + 1;
     if (x || y) {
       const r = parent.getBoundingClientRect();
+      // Right to left counts scrollLeft down from 0 at the right edge.
+      const fromLeft =
+        style.direction === "rtl"
+          ? parent.scrollWidth - parent.clientWidth + parent.scrollLeft
+          : parent.scrollLeft;
       found = {
         id: scrolls.size,
         x,
         y,
         rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
-        atStartX: parent.scrollLeft <= 0,
-        atEndX:
-          parent.scrollLeft + parent.clientWidth >= parent.scrollWidth - 1,
+        atStartX: fromLeft <= 0,
+        atEndX: fromLeft + parent.clientWidth >= parent.scrollWidth - 1,
         atStartY: parent.scrollTop <= 0,
         atEndY:
           parent.scrollTop + parent.clientHeight >= parent.scrollHeight - 1,
@@ -323,6 +327,7 @@ export function extractBoxes() {
   for (const menu of document.querySelectorAll("[role=menu]")) {
     if (!shown(menu)) continue;
     const starts = [];
+    const rtl = getComputedStyle(menu).direction === "rtl";
     for (const item of menu.querySelectorAll(
       "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]",
     )) {
@@ -334,7 +339,7 @@ export function extractBoxes() {
       const range = document.createRange();
       range.selectNodeContents(node);
       const r = range.getBoundingClientRect();
-      if (r.width > 0) starts.push(Math.round(r.left));
+      if (r.width > 0) starts.push(Math.round(rtl ? r.right : r.left));
     }
     menus.push({ desc: describe(menu), starts });
   }

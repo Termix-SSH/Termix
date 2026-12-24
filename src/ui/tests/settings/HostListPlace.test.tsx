@@ -9,7 +9,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 
 const setOverride = vi.fn();
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useUiPreference: (area: string, key: string) =>
     area === "hostEditor" && key === "mode" ? "simple" : undefined,
@@ -17,15 +17,12 @@ vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
 }));
 
 const hostUpdate = vi.fn();
-vi.mock(
-  "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences",
-  () => ({
-    useHostSidebarPreferences: () => ({
-      preferences: defaultHostSidebarPreferences(),
-      update: hostUpdate,
-    }),
+vi.mock("@/sidebar/tree/hooks/useHostSidebarPreferences", () => ({
+  useHostSidebarPreferences: () => ({
+    preferences: defaultHostSidebarPreferences(),
+    update: hostUpdate,
   }),
-);
+}));
 
 import HostListPlace from "@/settings/you/HostListPlace";
 

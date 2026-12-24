@@ -21,15 +21,16 @@ import {
   validateSettingValue,
 } from "@termix-ssh/plugin-sdk/settings";
 import {
-  createCurrentHostRepository,
+  createCurrentHostResolutionRepository,
   createCurrentPluginSettingsRepository,
 } from "../database/repositories/factory.js";
 import type { PluginSettingsScope } from "../database/repositories/plugin-settings-repository.js";
 import {
   decryptSystemSecret,
   encryptSystemSecret,
-} from "../utils/system-secret-crypto.js";
-import { pluginLogger } from "../utils/logger.js";
+} from "../crypto/system-secret-crypto.js";
+import { pluginLogger } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export type { PluginSettingsScope };
 
@@ -91,7 +92,7 @@ export function notifySettingChange(
       // A listener throwing must not fail the write that already happened.
       pluginLogger.error(
         `Plugin ${pluginId} settings listener for "${key}" failed`,
-        error instanceof Error ? error : new Error(String(error)),
+        error,
         { operation: "plugin_settings_change" },
       );
     }
@@ -154,7 +155,7 @@ export async function validateSettingsSave(
       });
       Object.assign(errors, result ?? {});
     } catch (error) {
-      errors._ = error instanceof Error ? error.message : String(error);
+      errors._ = getErrorMessage(error);
     }
   }
   return errors;
@@ -339,16 +340,18 @@ export async function listHostValues(
     "host",
     key,
   );
-  const hosts = createCurrentHostRepository();
+  const owners = await createCurrentHostResolutionRepository().listHostOwners(
+    rows.map((row) => Number(row.scopeId)).filter(Number.isInteger),
+  );
   const result: Array<{ hostId: number; userId: string; value: unknown }> = [];
   for (const row of rows) {
     const hostId = Number(row.scopeId);
     if (!Number.isInteger(hostId) || row.value === null) continue;
-    const host = await hosts.findById(hostId);
-    if (!host?.userId) continue;
+    const userId = owners.get(hostId);
+    if (!userId) continue;
     const value = decode(row.value);
     if (value === undefined) continue;
-    result.push({ hostId, userId: host.userId as string, value });
+    result.push({ hostId, userId, value });
   }
   return result;
 }
@@ -381,16 +384,54 @@ export async function getAllSettings(
     scope,
     normalizeScopeId(scope, scopeId),
   );
-  const byKey = new Map(rows.map((row) => [row.key, row]));
+  return declaredValues(
+    fields,
+    new Map(rows.map((row) => [row.key, row])),
+    options,
+  );
+}
 
+/** getAllSettings for many hosts in one query. Every host has an entry. */
+export async function getAllHostSettings(
+  manifest: PluginManifest,
+  hostIds: number[],
+  options: GetAllOptions = {},
+): Promise<Map<number, Record<string, unknown>>> {
+  const fields = declaredFields(manifest, "host");
+  const rows =
+    fields.length > 0
+      ? await createCurrentPluginSettingsRepository().getAllForScopeIds(
+          "host",
+          hostIds.map(String),
+          manifest.id,
+        )
+      : [];
+  const byHost = new Map<string, Map<string, (typeof rows)[number]>>();
+  for (const row of rows) {
+    const stored = byHost.get(row.scopeId ?? "") ?? new Map();
+    byHost.set(row.scopeId ?? "", stored.set(row.key, row));
+  }
+
+  const result = new Map<number, Record<string, unknown>>();
+  for (const hostId of hostIds) {
+    result.set(
+      hostId,
+      await declaredValues(fields, byHost.get(String(hostId)), options),
+    );
+  }
+  return result;
+}
+
+async function declaredValues(
+  fields: PluginSettingsField[],
+  stored: Map<string, { value: string | null; encrypted: boolean }> | undefined,
+  options: GetAllOptions,
+): Promise<Record<string, unknown>> {
   const values: Record<string, unknown> = {};
   for (const field of fields) {
-    if (options.storedOnly && !byKey.has(field.key)) continue;
-    values[field.key] = await resolveFieldValue(
-      field,
-      byKey.get(field.key),
-      options,
-    );
+    const row = stored?.get(field.key);
+    if (options.storedOnly && !row) continue;
+    values[field.key] = await resolveFieldValue(field, row, options);
   }
   return values;
 }

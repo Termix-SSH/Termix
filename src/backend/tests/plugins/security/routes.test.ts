@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
   audits: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = {
     debug: vi.fn(),
     info: vi.fn(),
@@ -30,7 +30,7 @@ vi.mock("../../../utils/logger.js", () => {
   return { pluginLogger: log, databaseLogger: log };
 });
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -53,13 +53,13 @@ vi.mock("../../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => Buffer.from("key") },
 }));
 vi.mock("../../../plugins/permissions.js", () => ({
   hasCapability: async () => true,
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     state.audits.push(entry);
   },
@@ -69,7 +69,7 @@ const http = await import("../../../plugins/http.js");
 const ws = await import("../../../plugins/ws.js");
 const { getActor } = await import("../../../plugins/actor.js");
 const { mountPluginApi } =
-  await import("../../../database/routes/plugin-api-routes.js");
+  await import("../../../plugins/routes/plugin-api-routes.js");
 
 const manifest = {
   id: "sample",

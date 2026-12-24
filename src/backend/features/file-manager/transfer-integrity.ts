@@ -1,6 +1,12 @@
 import { createHash } from "node:crypto";
+import { TransferStalledError } from "./transfer-errors.js";
 
 type SFTPWrapper = import("ssh2").SFTPWrapper;
+
+const STALL_MS = 45_000;
+
+/** The copy is not the same as the source. */
+export class IntegrityError extends Error {}
 
 interface TransferIntegrityResult {
   algorithm: "sha256";
@@ -15,6 +21,10 @@ async function hashSftpFile(
 ): Promise<string> {
   const stream = sftp.createReadStream(path);
   const hash = createHash("sha256");
+  const stalled = setTimeout(
+    () => stream.destroy(new TransferStalledError()),
+    STALL_MS,
+  );
 
   try {
     for await (const chunk of stream) {
@@ -24,8 +34,10 @@ async function hashSftpFile(
         throw error;
       }
       hash.update(chunk);
+      stalled.refresh();
     }
   } finally {
+    clearTimeout(stalled);
     // Closing the handle can fail once the session ends; the hash is done by then.
     stream.on("error", () => {});
     stream.destroy();
@@ -49,7 +61,7 @@ export async function verifySftpFileIntegrity(
   ]);
 
   if (sourceDigest !== destDigest) {
-    throw new Error(`SHA-256 verification failed for ${sourcePath}`);
+    throw new IntegrityError(`SHA-256 verification failed for ${sourcePath}`);
   }
 
   return { algorithm: "sha256", digest: sourceDigest };

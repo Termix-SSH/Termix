@@ -8,7 +8,7 @@ import { KeyHint } from "@/components/kbd";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { KeyIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import {
   getUserPreferences,
@@ -24,24 +24,9 @@ import type {
   KeybindingAction,
   KeyCombo,
 } from "@/types/keybindings";
+import { comboKeys, formatCombo } from "@/lib/keybinding-match";
 import { fixedShortcuts } from "./fixed-shortcuts";
 import { Block, Muted, PlaceBody, PlaceLoading, SettingRow } from "../parts";
-
-/** The keys of a combo in order, with key codes like KeyB shown as B. */
-export function comboKeys(combo: KeyCombo): string[] {
-  const parts: string[] = [];
-  if (combo.ctrl) parts.push("Ctrl");
-  if (combo.alt) parts.push("Alt");
-  if (combo.shift) parts.push("Shift");
-  if (combo.meta) parts.push("Cmd");
-  const key = combo.key.replace(/^(Key|Digit)(.)$/, "$2");
-  parts.push(key.length === 1 ? key.toUpperCase() : key);
-  return parts;
-}
-
-export function formatCombo(combo: KeyCombo): string {
-  return comboKeys(combo).join(" + ");
-}
 
 function newId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto

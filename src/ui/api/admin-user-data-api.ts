@@ -1,8 +1,6 @@
 import { authApi, handleApiError, sshHostApi } from "@/main-axios";
 import type { SSHHost, SSHHostData } from "@/types/index";
 
-// ADMIN USER DATA MANAGEMENT
-// ============================================================================
 // Wrappers over the regular data-plane endpoints that act on another user's
 // data via the X-Admin-Target-User header (admin only, audited server-side).
 // They intentionally bypass the host request caches: the data belongs to the
@@ -25,6 +23,17 @@ export async function adminGetUserHosts(
   } catch (error) {
     throw handleApiError(error, "fetch user's hosts");
   }
+}
+
+/** One host as it is now, with the version an edit of it sends back. */
+export async function getHostForEdit(
+  hostId: number,
+  targetUserId?: string,
+): Promise<SSHHost> {
+  const response = await sshHostApi.get(`/db/host/${hostId}`, {
+    headers: targetUserId ? adminHeaders(targetUserId) : undefined,
+  });
+  return response.data;
 }
 
 export async function adminCreateUserHost(
@@ -85,9 +94,11 @@ export async function adminUpdateUserHost(
 export async function adminDeleteUserHost(
   targetUserId: string,
   hostId: number,
+  options: { forGood?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   try {
     const response = await sshHostApi.delete(`/db/host/${hostId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
       headers: adminHeaders(targetUserId),
     });
     return response.data;
@@ -159,9 +170,11 @@ export async function adminUpdateUserCredential(
 export async function adminDeleteUserCredential(
   targetUserId: string,
   credentialId: number,
+  options: { forGood?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   try {
     const response = await authApi.delete(`/credentials/${credentialId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
       headers: adminHeaders(targetUserId),
     });
     return response.data;

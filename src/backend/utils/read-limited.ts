@@ -3,8 +3,10 @@
  * it sends, so a body read whole could fill the server's memory.
  */
 
-function tooLarge(maxBytes: number): Error {
-  return new Error(`Response exceeds ${maxBytes} bytes`);
+export class ResponseTooLargeError extends Error {
+  constructor(maxBytes: number) {
+    super(`Response exceeds ${maxBytes} bytes`);
+  }
 }
 
 export async function readBodyLimited(
@@ -14,7 +16,7 @@ export async function readBodyLimited(
   const declaredLength = Number(response.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
     await response.body?.cancel().catch(() => {});
-    throw tooLarge(maxBytes);
+    throw new ResponseTooLargeError(maxBytes);
   }
   if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
@@ -26,7 +28,7 @@ export async function readBodyLimited(
     total += value.byteLength;
     if (total > maxBytes) {
       await reader.cancel().catch(() => {});
-      throw tooLarge(maxBytes);
+      throw new ResponseTooLargeError(maxBytes);
     }
     chunks.push(value);
   }
@@ -59,7 +61,8 @@ export function limitResponse(response: Response, maxBytes: number): Response {
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         total += chunk.byteLength;
-        if (total > maxBytes) controller.error(tooLarge(maxBytes));
+        if (total > maxBytes)
+          controller.error(new ResponseTooLargeError(maxBytes));
         else controller.enqueue(chunk);
       },
     }),

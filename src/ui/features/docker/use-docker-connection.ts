@@ -1,8 +1,7 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import React from "react";
 import { toast } from "sonner";
 import { logActivity, useConnectionRetry, useTranslation } from "@/app-api";
-import { useConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { DockerApiError, useDockerApi, type ConnectResult } from "./docker-api";
 import { hostTitle, type DockerHost, type DockerValidation } from "./types";
 
@@ -60,6 +59,7 @@ export function useDockerConnection({
     "no_keyboard" | "auth_failed" | "timeout" | null
   >(null);
   const [askPassphrase, setAskPassphrase] = React.useState(false);
+  const [askFactor, setAskFactor] = React.useState(false);
   const triedPassphrase = React.useRef(false);
   const [retryCount, setRetryCount] = React.useState(0);
   const loggedActivity = React.useRef(false);
@@ -141,6 +141,10 @@ export function useDockerConnection({
       setAskPassphrase(true);
       return;
     }
+    if (result.status === "verify_required") {
+      setAskFactor(true);
+      return;
+    }
     if (result.status === "auth_required") {
       setAuth(result.reason === "no_keyboard" ? "no_keyboard" : "auth_failed");
       return;
@@ -187,6 +191,7 @@ export function useDockerConnection({
     void connect().finally(() => {
       starting.current = false;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- connects again only for another host, enable or retry
   }, [host?.id, enabled, retryCount]);
 
   React.useEffect(() => {
@@ -194,7 +199,7 @@ export function useDockerConnection({
     return () => {
       docker.disconnect(sessionId).catch(() => {});
     };
-  }, [sessionId]);
+  }, [sessionId, docker]);
 
   React.useEffect(() => {
     if (!sessionId || !isVisible) return;
@@ -203,7 +208,7 @@ export function useDockerConnection({
       10 * 60 * 1000,
     );
     return () => clearInterval(timer);
-  }, [sessionId, isVisible]);
+  }, [sessionId, isVisible, docker]);
 
   const reconnect = () => {
     starting.current = false;
@@ -215,7 +220,7 @@ export function useDockerConnection({
 
   const retry = useConnectionRetry({
     connect: reconnect,
-    enabled: enabled && !prompt && !auth && !askPassphrase,
+    enabled: enabled && !prompt && !auth && !askPassphrase && !askFactor,
     autoStart: false,
   });
   retryRef.current = retry;
@@ -242,6 +247,7 @@ export function useDockerConnection({
     setPrompt(null);
     setAuth(null);
     setAskPassphrase(false);
+    setAskFactor(false);
     setConnecting(false);
     if (sid) docker.disconnect(sid).catch(() => {});
     onGiveUp();
@@ -257,6 +263,11 @@ export function useDockerConnection({
     prompt,
     auth,
     askPassphrase,
+    askFactor,
+    factorVerified: () => {
+      setAskFactor(false);
+      reconnect();
+    },
     cancel,
     submitTotp: (code: string) =>
       code

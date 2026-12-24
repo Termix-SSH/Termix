@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   uploadFile: vi.fn<
     typeof import("@/features/file-manager/api/ssh-file-operations-api").uploadSSHFile
   >(async () => ({})),
+  resumable: vi.fn(async (_options: object) => true),
   renameItem: vi.fn(async () => ({})),
   createFolder: vi.fn<
     typeof import("@/features/file-manager/api/ssh-file-operations-api").createSSHFolder
@@ -89,6 +90,11 @@ vi.mock(
     renameSSHItem: mocks.renameItem,
   }),
 );
+vi.mock("@/features/file-manager/api/resumable-upload", () => ({
+  RESUMABLE_MIN_BYTES: 100,
+  wantsResume: (_session: string, size: number) => size >= 100,
+  uploadResumable: mocks.resumable,
+}));
 vi.mock("@/features/file-manager/api/file-manager-data-api", () => ({
   getPinnedFiles: async () => [],
 }));
@@ -114,14 +120,17 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     ConnectionLogProvider: ({ children }: React.PropsWithChildren) => children,
-    useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
   }),
 );
+vi.mock("@/ssh/connection-log/use-connection-log", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
+}));
 vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ConnectionScreen: () => null,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => mocks.confirm,
 }));
@@ -144,8 +153,14 @@ vi.mock("@/lib/adaptive-resource-budget", async (importOriginal) => ({
 }));
 vi.mock("@/features/file-manager/components/WindowManager", () => ({
   WindowManager: ({ children }: React.PropsWithChildren) => children,
-  useWindowManager: () => ({ openWindow: mocks.openWindow }),
 }));
+vi.mock(
+  "@/features/file-manager/components/window-context",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useWindowManager: () => ({ openWindow: mocks.openWindow }),
+  }),
+);
 vi.mock("@/features/file-manager/FileManagerGrid", () => ({
   FileManagerGrid: mocks.grid,
 }));
@@ -854,6 +869,41 @@ describe("FileManager conflict integration", () => {
     ]);
   });
 
+  it("sends big files so they can go on, and says when a host can't", async () => {
+    const info = vi.spyOn(toast, "info").mockReturnValue(1);
+    const error = vi.spyOn(toast, "error").mockReturnValue(1);
+    await start();
+    const drop = async (...names: string[]) => {
+      const batch = await begin(() =>
+        toolbar().handleFilesDropped(
+          names.map(
+            (name) => new File(["x".repeat(100)], name),
+          ) as unknown as FileList,
+        ),
+      );
+      await batch.finish();
+    };
+    await drop("big");
+    expect(mocks.resumable.mock.calls[0][0]).toMatchObject({
+      name: "big",
+      overwrite: false,
+    });
+    expect(mocks.uploadFile).not.toHaveBeenCalled();
+
+    mocks.resumable.mockResolvedValue(false);
+    await drop("one", "two");
+    expect(mocks.uploadFile).toHaveBeenCalledTimes(2);
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith("fileManager.uploads.whole");
+
+    for (const code of ["taken", "exists"]) {
+      mocks.resumable.mockRejectedValueOnce({ response: { data: { code } } });
+      await drop("other");
+      expect(error).toHaveBeenLastCalledWith(`fileManager.uploads.${code}`);
+    }
+    mocks.resumable.mockResolvedValue(true);
+  });
+
   it("tells the user when another operation arrives during a prompt", async () => {
     const info = vi.spyOn(toast, "info").mockReturnValue(1);
     await start([current("a")]);
@@ -910,7 +960,7 @@ describe("FileManager folder upload conflicts", () => {
   it.each(["overwrite", "keep-both", "skip"] as const)(
     "resolves only the top-level folder with %s",
     async (action) => {
-      mocks.get.mockImplementation(async (_url, { params }) => ({
+      mocks.get.mockImplementation(async () => ({
         data: {
           path: "/home/alice",
           files: [

@@ -1,3 +1,4 @@
+import { retryDelay } from "@/lib/wait";
 import { useEffect, useRef, useState } from "react";
 import { requestDesktopAutoSession } from "@/api/auth-api";
 import {
@@ -50,7 +51,7 @@ export function useDesktopSession(
       }
       timer = setTimeout(
         () => setTries((count) => count + 1),
-        Math.min(1000 * 2 ** tries, 10000),
+        retryDelay(tries, 1000, 10000),
       );
     };
     requestDesktopAutoSession()

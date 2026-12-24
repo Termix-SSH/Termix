@@ -8,7 +8,7 @@
  */
 
 import { sql } from "drizzle-orm";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
@@ -22,6 +22,7 @@ import {
   type MigrationRunner,
   type AtomicMigrationRunner,
 } from "./migrations.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Definitions registered by a plugin, in the order it declared them. */
 const registered = new Map<string, PluginTableDefinition[]>();
@@ -85,14 +86,6 @@ export function resetPluginData(): void {
   built.clear();
 }
 
-async function execute(statements: string[]): Promise<void> {
-  const { runStatement } =
-    await import("../utils/crypto-migration/raw-rows.js");
-  for (const statement of statements) {
-    await runStatement(sql.raw(statement));
-  }
-}
-
 /**
  * Postgres runs DDL inside a transaction, so one migration file applies
  * whole or not at all. Through drizzle's transaction because a pool would
@@ -134,8 +127,7 @@ export function mysqlErrno(error: unknown): number | undefined {
 export async function executeNamingFailure(
   statements: string[],
 ): Promise<void> {
-  const { runStatement } =
-    await import("../utils/crypto-migration/raw-rows.js");
+  const { runStatement } = await import("../crypto/migration/raw-rows.js");
   for (const [index, statement] of statements.entries()) {
     try {
       await runStatement(sql.raw(statement));
@@ -148,7 +140,7 @@ export async function executeNamingFailure(
         );
         continue;
       }
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       throw new Error(
         `statement ${index + 1} of ${statements.length} failed (earlier ones are already applied on MySQL): ${message}`,
       );
@@ -259,10 +251,11 @@ export async function removePluginData(
     ...tables.filter((table) => !registeredOrder.includes(table)),
   ];
 
-  const dropped: string[] = [];
+  const { runStatement } = await import("../crypto/migration/raw-rows.js");
   for (const table of ordered) {
-    await execute([dropTableByName(dialect, table)]);
-    dropped.push(table);
+    await runStatement(
+      sql.raw(`DROP TABLE IF EXISTS ${quoteName(dialect, table)};`),
+    );
   }
 
   const {
@@ -283,11 +276,11 @@ export async function removePluginData(
   forgetTables(pluginId);
 
   pluginLogger.info(
-    `Removed data for plugin ${pluginId}: ${dropped.length} table(s), ${kvKeys} kv key(s)`,
+    `Removed data for plugin ${pluginId}: ${ordered.length} table(s), ${kvKeys} kv key(s)`,
     { operation: "plugin_remove_data" },
   );
 
-  return { tables: dropped, kvKeys, migrations };
+  return { tables: ordered, kvKeys, migrations };
 }
 
 /** The plugin's tables in the live database, with how many rows each holds. */
@@ -302,13 +295,12 @@ export async function describePluginTables(
     options.knownPluginIds ?? [],
   ).sort();
 
-  const { selectRows } = await import("../utils/crypto-migration/raw-rows.js");
+  const { selectRows } = await import("../crypto/migration/raw-rows.js");
   const result: Array<{ name: string; rows: number | null }> = [];
   for (const table of tables) {
-    const quoted = dialect === "mysql" ? "`" + table + "`" : `"${table}"`;
     try {
       const [row] = await selectRows<Record<string, unknown>>(
-        sql.raw(`SELECT COUNT(*) AS count FROM ${quoted}`),
+        sql.raw(`SELECT COUNT(*) AS count FROM ${quoteName(dialect, table)}`),
       );
       result.push({ name: table, rows: Number(row?.count ?? row?.COUNT ?? 0) });
     } catch {
@@ -339,9 +331,8 @@ export function ownedTableNames(
   );
 }
 
-function dropTableByName(dialect: DatabaseDialect, table: string): string {
-  const quoted = dialect === "mysql" ? "`" + table + "`" : `"${table}"`;
-  return `DROP TABLE IF EXISTS ${quoted};`;
+function quoteName(dialect: DatabaseDialect, table: string): string {
+  return dialect === "mysql" ? `\`${table}\`` : `"${table}"`;
 }
 
 async function listDatabaseTables(dialect: DatabaseDialect): Promise<string[]> {

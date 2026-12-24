@@ -10,6 +10,14 @@ import { createTerminalSocket } from "../../../features/ssh-terminal/terminal-so
 import { TerminalSessionManager } from "../../../features/ssh-terminal/session-manager.js";
 import { manifest } from "./helpers.js";
 import { FakeSocket } from "./socket-fakes.js";
+import { recordTerminal } from "../../../features/session-recording/terminal.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const log = {
   info: vi.fn(),
@@ -23,7 +31,7 @@ function setup() {
   const sessionManager = new TerminalSessionManager({
     log: log as never,
     getTimeoutMinutes: () => 30,
-    getRecordings: async () => null,
+    record: recordTerminal,
   });
   const { ctx } = createMockCtx({
     pluginId: manifest.id,
@@ -35,8 +43,7 @@ function setup() {
     log: log as never,
     sessionManager,
     getTmux: async () => null,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
   return { terminal, sessionManager };
 }

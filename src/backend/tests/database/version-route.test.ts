@@ -1,25 +1,10 @@
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
+import { routeCall } from "../fixtures/route-source.js";
 
-const source = readFileSync(
-  new URL("../../database/database.ts", import.meta.url),
-  "utf8",
-);
-const ast = ts.createSourceFile(
-  "database.ts",
-  source,
-  ts.ScriptTarget.Latest,
-  true,
-);
-const route = ast.statements.find(
-  (s) =>
-    ts.isExpressionStatement(s) &&
-    ts.isCallExpression(s.expression) &&
-    s.expression.arguments[0]?.getText(ast) === '"/version"',
-) as ts.ExpressionStatement;
-const callback = (route.expression as ts.CallExpression).arguments[2];
+const { ast, call: route } = routeCall("updates/version-routes.ts", "/version");
+const callback = route.arguments[2];
 
 async function invoke(
   fetchLatestRelease: ReturnType<typeof vi.fn>,
@@ -81,4 +66,33 @@ it("checks the channel the instance is on", async () => {
   expect(res.json).toHaveBeenCalledWith(
     expect.objectContaining({ channel: "beta", remoteVersion: "2.8.0-beta.1" }),
   );
+});
+
+it("keeps the page of the release feed within bounds", async () => {
+  const { ast: file, call } = routeCall(
+    "updates/version-routes.ts",
+    "/releases/rss",
+  );
+  const asked: string[] = [];
+  const handler = runInNewContext(
+    ts.transpileModule(`(${call.arguments[2].getText(file)})`, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    }).outputText,
+    {
+      clamp: (value: number, low: number, high: number) =>
+        Math.min(high, Math.max(low, value)),
+      databaseLogger: { warn: vi.fn(), error: vi.fn() },
+      REPO_OWNER: "o",
+      REPO_NAME: "r",
+      publishedReleases: () => [],
+      fetchGitHubAPI: async (path: string) => {
+        asked.push(path);
+        return { data: [], cached: false };
+      },
+    },
+  );
+  const res = { json: vi.fn(), status: vi.fn() };
+  res.status.mockReturnValue(res);
+  await handler({ query: { page: "99999", per_page: "-5" } }, res);
+  expect(asked).toEqual(["/repos/o/r/releases?page=50&per_page=1"]);
 });

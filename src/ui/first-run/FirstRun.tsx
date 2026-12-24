@@ -1,19 +1,20 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { CheckCircleIcon } from "@/components/icons";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
 import { ViewTabs } from "@/components/view-tabs";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/auth/session";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";
+import { useInertOutside } from "@/lib/use-inert-outside";
 import { lazyPart } from "@/lib/lazy-part";
 
 const LinkServer = lazy(() => import("./LinkServer"));
@@ -21,9 +22,12 @@ const LinkServer = lazy(() => import("./LinkServer"));
 const FirstHostForm = lazyPart(() =>
   import("@/hosts/editor/AddHostPage").then((m) => m.FirstHostForm),
 );
+const RestoreBackup = lazyPart(() =>
+  import("./RestoreBackup").then((m) => m.RestoreBackup),
+);
 
 type Screen = "host" | "done";
-type Start = "host" | "link";
+type Start = "host" | "link" | "restore";
 
 function Heading({ title, text }: { title: string; text: string }) {
   return (
@@ -36,7 +40,7 @@ function Heading({ title, text }: { title: string; text: string }) {
 
 /**
  * The first run, over the shell: add a first host (or import), or on the
- * desktop link a remote server instead, then done. Two short screens after
+ * desktop link a remote server or restore a backup instead, then done. Two short screens after
  * making the account, every one skippable. Shown once, never to updated installs.
  */
 export function FirstRun() {
@@ -61,7 +65,10 @@ export function FirstRun() {
         isEmbeddedAuthFrame() ||
         new URLSearchParams(window.location.search).has("view"),
     });
-  if (closed || (screen === "host" && !show)) return null;
+  const hidden = closed || (screen === "host" && !show);
+  const box = useRef<HTMLDivElement>(null);
+  useInertOutside(box, !hidden);
+  if (hidden) return null;
 
   const finish = (skipped: boolean) => {
     prefs?.markOnboardingSeen(
@@ -78,13 +85,27 @@ export function FirstRun() {
   };
 
   const skip = (
-    <Button variant="ghost" className="mr-auto" onClick={() => finish(true)}>
+    <Button variant="ghost" className="me-auto" onClick={() => finish(true)}>
       {t("firstRun.skip")}
     </Button>
   );
 
+  const starts = localDesktop && (
+    <ViewTabs<Start>
+      label={t("firstRun.startLabel")}
+      value={start}
+      onChange={setStart}
+      tabs={[
+        { id: "host", label: t("firstRun.addHost") },
+        { id: "link", label: t("firstRun.linkServer") },
+        { id: "restore", label: t("firstRun.restore") },
+      ]}
+    />
+  );
+
   return (
     <Pane
+      ref={box}
       role="dialog"
       aria-modal="true"
       aria-label={t("firstRun.label")}
@@ -110,22 +131,16 @@ export function FirstRun() {
             {t("firstRun.doneHint")}
           </p>
         </ShortFormLayout>
+      ) : start === "restore" ? (
+        <ShortFormLayout header={starts} footer={skip}>
+          <RestoreBackup />
+        </ShortFormLayout>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
           <FirstHostForm
             header={
               <div className="flex flex-col gap-3">
-                {localDesktop && (
-                  <ViewTabs<Start>
-                    label={t("firstRun.startLabel")}
-                    value={start}
-                    onChange={setStart}
-                    tabs={[
-                      { id: "host", label: t("firstRun.addHost") },
-                      { id: "link", label: t("firstRun.linkServer") },
-                    ]}
-                  />
-                )}
+                {starts}
                 <Heading
                   title={t("firstRun.hostTitle")}
                   text={t("firstRun.hostText")}

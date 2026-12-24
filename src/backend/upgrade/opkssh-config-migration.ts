@@ -10,8 +10,9 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { createCurrentPluginRepository } from "../database/repositories/factory.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const PLUGIN_ID = "opkssh";
 
@@ -54,7 +55,7 @@ export async function runOpksshConfigMigration(
   } catch (error) {
     databaseLogger.warn("OPKSSH config migration failed", {
       operation: "opkssh_config_migration",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 

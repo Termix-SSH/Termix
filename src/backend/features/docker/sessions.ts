@@ -1,9 +1,12 @@
 import type { Client } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
+import { MAX_OUTPUT_BYTES } from "./stack-io.js";
 import { prepareExec, type DockerCli } from "./docker-cli.js";
-import type { DockerLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
+import { countSessions } from "../../metrics/registry.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const SESSION_IDLE_MS = 60 * 60 * 1000;
 const PENDING_SWEEP_MS = 60 * 1000;
@@ -66,7 +69,10 @@ export async function execOnClient(
     (cmd, callback) =>
       client.exec(cmd, (err, stream) => callback(err ?? undefined, stream)),
     run.command,
-    run.stdin ? { stdin: run.stdin } : {},
+    {
+      maxStdoutBytes: MAX_OUTPUT_BYTES,
+      ...(run.stdin ? { stdin: run.stdin } : {}),
+    },
   );
   if (result.code !== 0) {
     throw new Error(result.stderr || `Command exited with code ${result.code}`);
@@ -76,10 +82,11 @@ export async function execOnClient(
 
 export function createDockerSessions(
   schedule: PluginSchedule,
-  log: DockerLogger,
+  log: FeatureLogger,
 ): DockerSessions {
   const sessions = new Map<string, DockerSession>();
   const pending = new Map<string, PendingEntry>();
+  countSessions("docker", () => sessions.size);
 
   const end = (session: DockerSession) => {
     session.cancelIdle?.();
@@ -176,7 +183,7 @@ export function createDockerSessions(
           hostId: session.hostId,
           command: command.match(/(?:\bdocker|\bpodman|') (\S+)/)?.[1],
           durationMs: Date.now() - started,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
         throw error;
       }

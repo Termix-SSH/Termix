@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { parseManifest } from "../../../plugins/sdk/manifest.js";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 import { manifest } from "../../../features/import-export/manifest.js";
 import { registerOperations } from "../../../features/import-export/operations.js";
 
@@ -27,7 +27,7 @@ function setup() {
       register: (id: string, handler: Handler) => handlers.set(id, handler),
     },
     hosts: { exportMany, importSshConfig },
-  } as unknown as PluginContext;
+  } as unknown as FeatureContext;
   registerOperations(ctx);
   return { handlers, exportMany, importSshConfig };
 }

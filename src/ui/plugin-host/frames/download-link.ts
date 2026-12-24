@@ -7,10 +7,7 @@
 
 import { authApi } from "@/main-axios";
 import { frameBaseUrl } from "./frame-connection";
-
-type DownloadWindow = Window & {
-  electronAPI?: { downloadUrl?: (url: string) => Promise<boolean> };
-};
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 const MAX_NAME_LENGTH = 200;
 
@@ -48,7 +45,7 @@ export async function startPluginDownload(
     throw new Error("Download not available");
   }
   const url = pluginDownloadUrl(pluginId, target, ticket);
-  const desktop = (window as DownloadWindow).electronAPI?.downloadUrl;
+  const desktop = desktopBridge()?.downloadUrl;
   if (typeof desktop === "function") {
     if (!(await desktop(url))) throw new Error("Download not available");
     return;

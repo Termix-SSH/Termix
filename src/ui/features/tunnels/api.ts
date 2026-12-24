@@ -1,3 +1,4 @@
+import { wait } from "@/lib/wait";
 import type { PluginApiClient } from "@/app-api";
 import type {
   C2STunnelPreset,
@@ -6,6 +7,7 @@ import type {
   TunnelConnection,
   TunnelStatus,
 } from "../../../types/tunnels/types";
+import { readServerEvents } from "@/lib/server-events";
 
 export type TunnelStatusMap = Record<string, TunnelStatus>;
 
@@ -35,23 +37,23 @@ function api(): PluginApiClient {
   return client;
 }
 
-/**
- * The server's own reason for a failed call, or the fallback. The routes
- * always answer { error: string }.
- */
-export function apiErrorMessage(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  if (typeof data?.error === "string" && data.error) return data.error;
-  return fallback;
-}
-
 // Tunnel status is a process-local, in-memory view, so reading it is always
 // safe. connectTunnel/disconnectTunnel/cancelTunnel always target the local
 // embedded backend: they address a host by numeric id, and a synced host has
 // a different numeric id in each database (only its syncId matches), so
 // routing them to a remote backend would need a local-to-remote id lookup
 // that does not exist yet.
+
+/** Whether a connected tunnel serves web pages, and over which scheme. */
+export async function getWebTarget(
+  tunnelName: string,
+): Promise<"http" | "https" | null> {
+  const response = await api().post<{ scheme: "http" | "https" | null }>(
+    "/web-target",
+    { tunnelName },
+  );
+  return response.data?.scheme ?? null;
+}
 
 export async function getTunnelStatuses(): Promise<TunnelStatusMap> {
   const response = await api().get<TunnelStatusMap>("/status");
@@ -67,31 +69,6 @@ export function mergeTunnelStatuses(
   remote: TunnelStatusMap,
 ): TunnelStatusMap {
   return { ...remote, ...local };
-}
-
-interface ServerSentEvent {
-  event: string;
-  data: string;
-}
-
-/** Splits a text/event-stream body into events. Returns what is left over. */
-export function parseServerSentEvents(
-  buffer: string,
-  onEvent: (event: ServerSentEvent) => void,
-): string {
-  const blocks = buffer.split(/\r?\n\r?\n/);
-  const rest = blocks.pop() ?? "";
-  for (const block of blocks) {
-    let event = "message";
-    const data: string[] = [];
-    for (const line of block.split(/\r?\n/)) {
-      if (line.startsWith(":")) continue;
-      if (line.startsWith("event:")) event = line.slice(6).trim();
-      else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
-    }
-    if (data.length > 0) onEvent({ event, data: data.join("\n") });
-  }
-  return rest;
 }
 
 function streamUrl(): string | null {
@@ -129,18 +106,9 @@ export function subscribeTunnelStatuses(
   // arrives the stream may be held back by a buffering proxy.
   let streamLive = false;
   const fetchLocal = options.fetchLocal ?? getTunnelStatuses;
-  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const { signal } = controller;
 
   const emit = () => onStatuses(mergeTunnelStatuses(latestLocal, latestRemote));
-
-  const wait = (ms: number) =>
-    new Promise<void>((resolve) => {
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-        resolve();
-      }, ms);
-      timers.add(timer);
-    });
 
   // A test hands in fetchImpl and a base URL; the app hands in app.fetch.
   const url = options.fetchImpl ? streamUrl() : null;
@@ -157,7 +125,7 @@ export function subscribeTunnelStatuses(
       : undefined);
 
   void (async () => {
-    while (!controller.signal.aborted) {
+    while (!signal.aborted) {
       if (!connect) {
         try {
           latestLocal = await fetchLocal();
@@ -165,52 +133,49 @@ export function subscribeTunnelStatuses(
         } catch {
           onError?.();
         }
-        await wait(pollIntervalMs);
+        await wait(pollIntervalMs, signal);
         continue;
       }
 
       try {
         const response = await connect({
           headers: { Accept: "text/event-stream" },
-          signal: controller.signal,
+          signal,
         });
-        if (!response.ok || !response.body) throw new Error("stream failed");
-        streamLive = false;
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        while (!controller.signal.aborted) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer = parseServerSentEvents(
-            buffer + decoder.decode(value, { stream: true }),
-            (event) => {
-              if (event.event !== "statuses") return;
-              try {
-                latestLocal = JSON.parse(event.data) as TunnelStatusMap;
-                streamLive = true;
-                emit();
-              } catch {
-                onError?.();
-              }
-            },
-          );
-        }
-        if (!controller.signal.aborted) onError?.();
+        await readServerEvents(
+          response,
+          signal,
+          (event) => {
+            if (event.event !== "statuses") return;
+            try {
+              latestLocal = JSON.parse(event.data) as TunnelStatusMap;
+              streamLive = true;
+              emit();
+            } catch {
+              onError?.();
+            }
+          },
+          () => {
+            streamLive = false;
+          },
+        );
+        if (!signal.aborted) onError?.();
       } catch {
-        if (!controller.signal.aborted) onError?.();
+        if (!signal.aborted) onError?.();
       }
-      if (!controller.signal.aborted) await wait(1000);
+      if (!signal.aborted) await wait(1000, signal);
     }
   })();
 
   if (connect) {
     void (async () => {
-      while (!controller.signal.aborted) {
+      // The stream normally answers well before this.
+      await wait(Math.min(1000, pollIntervalMs), signal);
+      while (!signal.aborted) {
         if (!streamLive) {
           try {
             const statuses = await fetchLocal();
-            if (!streamLive && !controller.signal.aborted) {
+            if (!streamLive && !signal.aborted) {
               latestLocal = statuses;
               emit();
             }
@@ -218,30 +183,26 @@ export function subscribeTunnelStatuses(
             // The stream reports its own failures.
           }
         }
-        await wait(pollIntervalMs);
+        await wait(pollIntervalMs, signal);
       }
     })();
   }
 
   if (fetchRemote) {
     void (async () => {
-      while (!controller.signal.aborted) {
+      while (!signal.aborted) {
         try {
           latestRemote = await fetchRemote();
           emit();
         } catch {
           // A remote that is down just contributes nothing.
         }
-        await wait(pollIntervalMs);
+        await wait(pollIntervalMs, signal);
       }
     })();
   }
 
-  return () => {
-    controller.abort();
-    for (const timer of timers) clearTimeout(timer);
-    timers.clear();
-  };
+  return () => controller.abort();
 }
 
 export async function connectTunnel(

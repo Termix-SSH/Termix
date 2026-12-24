@@ -10,6 +10,7 @@ import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/docker/manifest.js";
 import { activate } from "../../../features/docker/activate.js";
 import { FakeClient } from "./fake-ssh.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 export const manifest = manifestJson as unknown as PluginManifest;
 
@@ -49,7 +50,6 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   close: () => Promise<void>;
 }
@@ -104,7 +104,7 @@ export async function startServer(
     await mock.ctx.settings.setHost(7, "enableDocker", true);
   }
 
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

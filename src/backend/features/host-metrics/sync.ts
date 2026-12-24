@@ -1,11 +1,12 @@
-import type { PluginContext, SyncRow } from "../../plugins/sdk/backend.js";
+import type { SyncRow } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * Layouts and templates follow the user to linked desktops. A layout is one
  * row per host, so a row made on both sides is merged on its host.
  */
 export function registerLayoutSync(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   tables: { preferences: unknown; templates: unknown },
 ) {
   ctx.sync.registerEntity({

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { deactivatePlugin, getPluginRuntime } from "../index.js";
 import type { LoadedPlugin } from "../loader.js";
 import { getPluginDataDir, getUnpackedPluginsDir } from "../paths.js";
@@ -52,23 +52,20 @@ import {
 import {
   type InstallOptions,
   assertConsent,
-  dependencyChain,
   dependentChain,
   enabledIds,
   grantDeclared,
-  planStateChange,
-  recordState,
   removeArtifactFiles,
   startAndRecord,
+  startWithDependencies,
   swapIn,
 } from "./state.js";
 import { checkUploadSignature, validateUpload } from "./upload.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 function unreachable(error: unknown): PluginManageError {
   return new PluginManageError(
-    `Could not reach the plugin registry: ${
-      error instanceof Error ? error.message : String(error)
-    }`,
+    `Could not reach the plugin registry: ${getErrorMessage(error)}`,
     502,
     "REGISTRY_UNREACHABLE",
   );
@@ -240,7 +237,7 @@ export function installPlugin(
     } catch (error) {
       await applyPin(pluginId, null);
       throw new PluginManageError(
-        error instanceof Error ? error.message : String(error),
+        getErrorMessage(error),
         500,
         "INSTALL_FAILED",
       );
@@ -254,19 +251,7 @@ export function installPlugin(
     });
     await grantDeclared(plugin, options.userId);
 
-    const { missing } = dependencyChain(pluginId);
-    if (missing.length > 0) {
-      await recordState(
-        pluginId,
-        "blocked",
-        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
-      );
-      return { id: pluginId, version: release.version, state: "blocked" };
-    }
-    for (const id of (await planStateChange(pluginId, true)).enable) {
-      await startAndRecord(id);
-    }
-    const state = await startAndRecord(pluginId);
+    const state = await startWithDependencies(pluginId);
     pluginLogger.info(`Installed plugin ${pluginId}@${release.version}`, {
       operation: "plugin_install",
     });
@@ -342,19 +327,7 @@ export function bringBackPlugin(
       });
     }
     const version = plugin.manifest.version;
-    const { missing } = dependencyChain(pluginId);
-    if (missing.length > 0) {
-      await recordState(
-        pluginId,
-        "blocked",
-        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
-      );
-      return { version, state: "blocked" };
-    }
-    for (const id of (await planStateChange(pluginId, true)).enable) {
-      await startAndRecord(id);
-    }
-    const state = await startAndRecord(pluginId);
+    const state = await startWithDependencies(pluginId);
     pluginLogger.info(`Brought back plugin ${pluginId}@${version}`, {
       operation: "plugin_install",
     });
@@ -462,11 +435,7 @@ async function updateUnlocked(
     await applyPin(pluginId, record.pinnedVersion ?? null);
     if (wasEnabled && loader.get(pluginId)) await startAndRecord(pluginId);
     if (error instanceof PluginManageError) throw error;
-    throw new PluginManageError(
-      error instanceof Error ? error.message : String(error),
-      500,
-      "UPDATE_FAILED",
-    );
+    throw new PluginManageError(getErrorMessage(error), 500, "UPDATE_FAILED");
   }
 
   await repository.update(pluginId, {
@@ -606,7 +575,7 @@ export function updateAllPlugins(options: {
       } catch (error) {
         result.failed.push({
           id: entry.id,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

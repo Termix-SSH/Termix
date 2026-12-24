@@ -42,8 +42,11 @@ vi.mock("@/components/section-card", async (importOriginal) => ({
 vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("sonner", () => ({
+  toast: Object.assign(vi.fn(), { error: vi.fn() }),
+}));
 
+import { toast } from "sonner";
 import DevicePlace from "@/settings/you/DevicePlace";
 
 afterEach(() => {
@@ -71,15 +74,25 @@ describe("DesktopAppSettings", () => {
     );
   });
 
-  it("hides the web login switch on an older desktop app (#1972)", async () => {
-    const invoke = vi.fn(async () => ({
-      closeToTray: true,
-      hardwareAcceleration: true,
-    }));
+  it("turns ssh links on and says when the system has to be told", async () => {
+    const invoke = vi.fn(async (channel: string) =>
+      channel === "get-desktop-settings"
+        ? { closeToTray: true, openSshLinks: false }
+        : { success: true, pickInSystem: true },
+    );
     (window as { electronAPI?: unknown }).electronAPI = { invoke };
     render(<DevicePlace />);
-    await screen.findByLabelText("settings.device.closeToTray");
-    expect(screen.queryByLabelText("settings.device.keepWebLogins")).toBeNull();
+    const ssh = await screen.findByLabelText("SSH");
+    expect(ssh.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(ssh);
+    await waitFor(() =>
+      expect(invoke).toHaveBeenCalledWith("save-desktop-settings", {
+        openSshLinks: true,
+      }),
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("settings.device.pickInSystem"),
+    );
   });
 
   it("saves the web login switch and undoes a refused save (#1972)", async () => {

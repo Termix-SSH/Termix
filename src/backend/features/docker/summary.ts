@@ -1,16 +1,21 @@
-import type { Client } from "ssh2";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { countContainers } from "../../hosts/scripts/index.js";
 import { PS_STATE_FORMAT } from "./container-state.js";
-import { getErrorMessage, sendFailure } from "./helpers.js";
+import { sendFailure } from "../shared/responses.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { containerCommand } from "./docker-cli.js";
 import { readDockerCli, readDockerHostSettings } from "./host-settings.js";
 import { execOnClient } from "./sessions.js";
+import type { FeatureContext } from "../types.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
+import { mapLimit } from "../../utils/limiter.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
 const POOL = "docker";
 const CACHE_MS = 60_000;
 const TREE_CACHE_MS = 15_000;
+const TREE_KEEP_MS = 60 * 60_000;
+const TREE_KEEP_MAX = 2_000;
 const TIMEOUT_MS = 20_000;
 /** Hosts checked at once, so a big fleet does not open every connection together. */
 const SUMMARY_CONCURRENCY = 4;
@@ -25,55 +30,16 @@ interface HostContainerSummary {
   checkedAt: string;
 }
 
-/** Runs `fn` over `items`, at most `limit` at a time, keeping their order. */
-export async function mapLimit<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await fn(items[index]);
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, worker),
-  );
-  return results;
-}
-
 export { countContainers };
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error("The host did not answer in time")),
-      ms,
-    );
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
 
 /** `ps -a` on one host, as the acting user over the pooled connection. */
 export async function readContainerOutput(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<string> {
   const cli = await readDockerCli(ctx, hostId);
   return withTimeout(
-    ctx.ssh.withConnection<string, Client>(
+    ctx.ssh.withConnection(
       hostId,
       { pool: POOL, purpose: "docker", profile: "session" },
       (client) =>
@@ -84,6 +50,7 @@ export async function readContainerOutput(
         ),
     ),
     TIMEOUT_MS,
+    "The host did not answer in time",
   );
 }
 
@@ -118,8 +85,8 @@ export function containerProblems(output: string) {
  * a few at a time, and kept for a minute so a dashboard full of viewers does
  * not run docker ps on every refresh.
  */
-export function registerSummary(router: Router, ctx: PluginContext): void {
-  const cache = new Map<string, HostContainerSummary>();
+export function registerSummary(router: Router, ctx: FeatureContext): void {
+  const cache = new ExpiringMap<HostContainerSummary>(CACHE_MS);
 
   const check = async (hostId: number): Promise<HostContainerSummary> => {
     const checkedAt = new Date().toISOString();
@@ -168,26 +135,19 @@ export function registerSummary(router: Router, ctx: PluginContext): void {
       const hosts = (await ctx.hosts.list()).filter(
         (host) => !Number.isInteger(only) || only <= 0 || host.id === only,
       );
-      const enabled: number[] = [];
-      for (const host of hosts) {
-        if ((await readDockerHostSettings(ctx, host.id)).enabled) {
-          enabled.push(host.id);
-        }
-      }
-      const now = Date.now();
+      const settings = await ctx.settings.getAllForHosts(
+        hosts.map((host) => host.id),
+      );
+      const enabled = [...settings]
+        .filter(([, values]) => values.enableDocker === true)
+        .map(([id]) => id);
       const results = await mapLimit(
         enabled,
         SUMMARY_CONCURRENCY,
         async (hostId) => {
           const key = `${user}:${hostId}`;
-          const cached = cache.get(key);
-          if (
-            !refresh &&
-            cached &&
-            now - Date.parse(cached.checkedAt) < CACHE_MS
-          ) {
-            return cached;
-          }
+          const cached = refresh ? undefined : cache.get(key);
+          if (cached) return cached;
           const fresh = await check(hostId);
           cache.set(key, fresh);
           return fresh;
@@ -235,8 +195,12 @@ export function parseTreeContainers(output: string): TreeContainer[] {
  * host in a tree. Kept for a few seconds per user, so opening and closing the
  * host does not run docker ps each time.
  */
-export function registerTree(router: Router, ctx: PluginContext): void {
-  const cache = new Map<string, { at: number; items: TreeContainer[] }>();
+export function registerTree(router: Router, ctx: FeatureContext): void {
+  // cached=1 answers from here for as long as it is kept.
+  const cache = new ExpiringMap<{ at: number; items: TreeContainer[] }>(
+    TREE_KEEP_MS,
+    TREE_KEEP_MAX,
+  );
 
   /**
    * @openapi
@@ -275,9 +239,8 @@ export function registerTree(router: Router, ctx: PluginContext): void {
       return;
     }
     try {
-      const hosts = await ctx.hosts.list();
       if (
-        !hosts.some((host) => host.id === hostId) ||
+        !(await ctx.hosts.checkAccess(hostId, "connect")).hasAccess ||
         !(await readDockerHostSettings(ctx, hostId)).enabled
       ) {
         res.status(404).json({ error: "Host not found" });

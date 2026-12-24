@@ -2,9 +2,6 @@ import { authApi } from "@/main-axios";
 import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 import type { CustomKeybinding } from "@/types/keybindings";
 
-// OPEN TABS API
-// ============================================================================
-
 export interface OpenTabRecord {
   id: string;
   userId: string;
@@ -13,6 +10,7 @@ export interface OpenTabRecord {
   label: string;
   tabOrder: number;
   backendSessionId: string | null;
+  tabGroup?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,7 +61,10 @@ export async function deleteOpenTab(instanceId: string): Promise<void> {
 export async function patchOpenTab(
   instanceId: string,
   updates: Partial<
-    Pick<OpenTabRecord, "hostId" | "label" | "tabOrder" | "backendSessionId">
+    Pick<
+      OpenTabRecord,
+      "hostId" | "label" | "tabOrder" | "backendSessionId" | "tabGroup"
+    >
   >,
 ): Promise<void> {
   if (!hasPersistableHostId(updates)) return;
@@ -99,15 +100,12 @@ export async function getSessionTimeoutMinutes(): Promise<number> {
   return Number(response.data?.minutes) || 30;
 }
 
-// ============================================================================
-// USER PREFERENCES API
-// ============================================================================
-
 export interface UserPreferences {
   reopenTabsOnLogin: boolean;
   theme?: string | null;
   fontSize?: string | null;
   accentColor?: string | null;
+  uiFont?: string | null;
   language?: string | null;
   storageMode?: string | null;
   commandPaletteEnabled?: boolean | null;
@@ -122,6 +120,8 @@ export interface UserPreferences {
   compactHostView?: boolean | null;
   statusColorScheme?: string | null;
   customKeybindings?: string | null;
+  /** JSON, see types/date-format.ts. */
+  dateFormat?: string | null;
   /** Layout this user chose; null follows the admin default. */
   layoutId?: string | null;
   /** Theme this user chose; null follows the admin default. */

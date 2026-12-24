@@ -2114,6 +2114,8 @@ export interface MockContextOptions {
   services?: Record<string, object>;
   /** Hosts ctx.ssh.resolveHost serves. See FakeContextOptions. */
   sshHosts?: PluginSshHost[];
+  /** What ctx.credentials.resolveLogin answers, by credential id. */
+  credentialLogins?: Record<number, { username: string; password: string }>;
   /** What ctx.credentials serves. See FakeContextOptions. */
   protocolTargets?: Record<string, PluginProtocolTarget>;
   /** What ctx.credentials.listSshKeys serves. */
@@ -2277,6 +2279,7 @@ export function createMockCtx(
     sshHosts: options.sshHosts,
     services: options.services,
     protocolTargets: options.protocolTargets,
+    credentialLogins: options.credentialLogins,
     sshKeyCredentials: options.sshKeyCredentials,
     credentialSummaries: options.credentialSummaries,
     desktopAvailable: options.desktopAvailable,
@@ -2315,7 +2318,7 @@ export function createMockCtx(
     kv.set(key, value);
   }
 
-  const require = (capability: string) => {
+  const need = (capability: string) => {
     checked.push(capability);
     if (!granted.has(capability)) {
       throw new PluginCapabilityError(pluginId, capability);
@@ -2328,29 +2331,29 @@ export function createMockCtx(
     ...ctx,
 
     asUser: async (userId, fn) => {
-      require("users:impersonate");
+      need("users:impersonate");
       return ctx.asUser(userId, fn);
     },
 
     db: {
       define: async (definition) => {
-        require("db:own");
+        need("db:own");
         return guardedDb.define(definition);
       },
       client: async () => {
-        require("db:own");
+        need("db:own");
         return guardedDb.client();
       },
       refs: async () => {
-        require("db:core-refs");
+        need("db:core-refs");
         return guardedDb.refs();
       },
       batch: async (queries) => {
-        require("db:own");
+        need("db:own");
         return guardedDb.batch(queries);
       },
       persist: async (persistOptions) => {
-        require("db:own");
+        need("db:own");
         return guardedDb.persist(persistOptions);
       },
       dialect: guardedDb.dialect,
@@ -2358,31 +2361,31 @@ export function createMockCtx(
 
     kv: {
       get: async (key) => {
-        require("kv:own");
+        need("kv:own");
         return guardedKv.get(key);
       },
       set: async (key, value) => {
-        require("kv:own");
+        need("kv:own");
         return guardedKv.set(key, value);
       },
       delete: async (key) => {
-        require("kv:own");
+        need("kv:own");
         return guardedKv.delete(key);
       },
       list: async () => {
-        require("kv:own");
+        need("kv:own");
         return guardedKv.list();
       },
     },
 
     files: {
       dataDir: async () => {
-        require("files:own");
+        need("files:own");
         return ctx.files.dataDir();
       },
       readEnvFile: (name) => ctx.files.readEnvFile(name),
       readSecret: async (ref) => {
-        require("config:secrets");
+        need("config:secrets");
         return ctx.files.readSecret(ref);
       },
     },
@@ -2413,7 +2416,7 @@ export function createMockCtx(
 
     http: {
       router: (routerOptions) => {
-        require("network:serve");
+        need("network:serve");
         return ctx.http.router(routerOptions);
       },
       baseUrl: (req) => ctx.http.baseUrl(req),
@@ -2421,11 +2424,11 @@ export function createMockCtx(
 
     ws: {
       route: (path, handler, wsOptions) => {
-        require("network:serve");
+        need("network:serve");
         ctx.ws.route(path, handler, wsOptions);
       },
       upgrade: (path, handler, wsOptions) => {
-        require("network:serve");
+        need("network:serve");
         ctx.ws.upgrade(path, handler, wsOptions);
       },
     },
@@ -2435,145 +2438,145 @@ export function createMockCtx(
       // the real runtime. Only readCore reaches outside the plugin.
       ...ctx.settings,
       listHostValues: async (key) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.settings.listHostValues(key);
       },
       readCore: async (key) => {
-        require("settings:read-core");
+        need("settings:read-core");
         return ctx.settings.readCore(key);
       },
     },
 
     hosts: {
       importMany: async (rows, importOptions) => {
-        require("hosts:write");
-        if (importOptions?.credentials?.length) require("credentials:write");
+        need("hosts:write");
+        if (importOptions?.credentials?.length) need("credentials:write");
         return ctx.hosts.importMany(rows, importOptions);
       },
       importSshConfig: async (content, importOptions) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.importSshConfig(content, importOptions);
       },
       exportMany: async (exportOptions) => {
-        require("hosts:export");
+        need("hosts:export");
         return ctx.hosts.exportMany(exportOptions);
       },
       registerImportNormalizer: (normalizer) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.registerImportNormalizer(normalizer);
       },
       list: async () => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.list();
       },
       get: async (hostId) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.get(hostId);
       },
       checkAccess: async (hostId, level) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.checkAccess(hostId, level);
       },
       create: async (host) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.create(host);
       },
       update: async (hostId, patch) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.update(hostId, patch);
       },
       delete: async (hostId) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.delete(hostId);
       },
       listOwned: async () => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.listOwned();
       },
       share: async (hostId, targets, permissionLevel, durationHours) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.share(hostId, targets, permissionLevel, durationHours);
       },
       setShares: async (hostId, grants) => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.setShares(hostId, grants);
       },
       listUsers: async () => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.listUsers();
       },
       listRoles: async () => {
-        require("hosts:write");
+        need("hosts:write");
         return ctx.hosts.listRoles();
       },
       trackSession: (hostId) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.trackSession(hostId);
       },
       recordActivity: async (hostId, type, hostName) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.recordActivity(hostId, type, hostName);
       },
       probeTargets: async (filter) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.probeTargets(filter);
       },
       sessionActive: (hostId) => {
-        require("hosts:read");
+        need("hosts:read");
         return ctx.hosts.sessionActive(hostId);
       },
       activity: {
         provide: (provider) => {
-          require("hosts:activity-provide");
+          need("hosts:activity-provide");
           return ctx.hosts.activity.provide(provider);
         },
       },
       folders: {
         ensure: async (name, style) => {
-          require("hosts:write");
+          need("hosts:write");
           return ctx.hosts.folders.ensure(name, style);
         },
         removeEmpty: async (name) => {
-          require("hosts:write");
+          need("hosts:write");
           return ctx.hosts.folders.removeEmpty(name);
         },
       },
       locks: {
         provide: (provider) => {
-          require("hosts:lock");
+          need("hosts:lock");
           return ctx.hosts.locks.provide(provider);
         },
       },
       connectPolicy: {
         provide: (provider) => {
-          require("hosts:connect-policy");
+          need("hosts:connect-policy");
           return ctx.hosts.connectPolicy.provide(provider);
         },
         disconnect: async (hostId, options) => {
-          require("hosts:connect-policy");
+          need("hosts:connect-policy");
           return ctx.hosts.connectPolicy.disconnect!(hostId, options);
         },
       },
       status: {
         provide: (provider) => {
-          require("hosts:read");
-          require("hosts:status-provide");
+          need("hosts:read");
+          need("hosts:status-provide");
           return ctx.hosts.status.provide(provider);
         },
         get: async (hostId) => {
-          require("hosts:read");
+          need("hosts:read");
           return ctx.hosts.status.get(hostId);
         },
         check: async (hostId) => {
-          require("hosts:read");
+          need("hosts:read");
           return ctx.hosts.status.check(hostId);
         },
         reportLogin: (hostId, outcome) => {
-          require("hosts:read");
+          need("hosts:read");
           ctx.hosts.status.reportLogin(hostId, outcome);
         },
         registerPort: (connectionType, resolve) => {
-          require("hosts:read");
+          need("hosts:read");
           return ctx.hosts.status.registerPort(connectionType, resolve);
         },
       },
@@ -2583,131 +2586,131 @@ export function createMockCtx(
       ...ctx.ssh,
       transports: {
         provide: (provider) => {
-          require("ssh:transport");
+          need("ssh:transport");
           return ctx.ssh.transports.provide(provider);
         },
       },
       probe: async (hostId, probeOptions) => {
-        require("ssh:connect");
+        need("ssh:connect");
         return ctx.ssh.probe(hostId, probeOptions);
       },
       connect: async (host, connectOptions) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.connect(host, connectOptions);
       },
       exec: async (host, command, execOptions) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.exec(host, command, execOptions);
       },
       withConnection: async (host, connectOptions, fn) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.withConnection(host, connectOptions, fn);
       },
       prepare: async (host, prepareOptions) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.prepare(host, prepareOptions);
       },
       openTransport: async (host, config, transportOptions) => {
-        require("ssh:connect");
+        need("ssh:connect");
         return ctx.ssh.openTransport(host, config, transportOptions);
       },
       resolveHost: async (hostId, resolveOptions) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.resolveHost(hostId, resolveOptions);
       },
       startInteraction: async (interaction, request) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.startInteraction(interaction, request);
       },
       cancelInteraction: async (interaction, request) => {
-        require("ssh:connect");
+        need("ssh:connect");
         return ctx.ssh.cancelInteraction(interaction, request);
       },
       jumpChain: async (jumpHosts, chainOptions) => {
-        require("ssh:connect");
-        require("credentials:use");
+        need("ssh:connect");
+        need("credentials:use");
         return ctx.ssh.jumpChain(jumpHosts, chainOptions);
       },
     },
 
     auth: {
       registerSshAuthProvider: (provider) => {
-        require("auth:provide");
+        need("auth:provide");
         ctx.auth.registerSshAuthProvider(provider);
       },
       registerKeyboardInteractiveHandler: (handler) => {
-        require("auth:provide");
+        need("auth:provide");
         ctx.auth.registerKeyboardInteractiveHandler(handler);
       },
       registerLoginMethod: (method) => {
-        require("auth:provide");
+        need("auth:provide");
         ctx.auth.registerLoginMethod(method);
       },
       registerSecondFactor: (factor) => {
-        require("auth:provide");
+        need("auth:provide");
         ctx.auth.registerSecondFactor(factor);
       },
       registerWebAuthnCeremony: (ceremony) => {
-        require("auth:provide");
+        need("auth:provide");
         ctx.auth.registerWebAuthnCeremony!(ceremony);
       },
       recordEnrollment: async (userId, factorId) => {
-        require("auth:provide");
+        need("auth:provide");
         return ctx.auth.recordEnrollment(userId, factorId);
       },
       removeEnrollment: async (userId, factorId) => {
-        require("auth:provide");
+        need("auth:provide");
         return ctx.auth.removeEnrollment(userId, factorId);
       },
       completeRedirectLogin: async (methodId, req, res) => {
-        require("auth:provide");
+        need("auth:provide");
         return ctx.auth.completeRedirectLogin(methodId, req, res);
       },
       revokeSessions: async (match) => {
-        require("auth:provide");
+        need("auth:provide");
         return ctx.auth.revokeSessions(match);
       },
       loginRateLimit: {
         isLocked: async (ip, key) => {
-          require("auth:provide");
+          need("auth:provide");
           return ctx.auth.loginRateLimit.isLocked(ip, key);
         },
         recordFailure: async (ip, key) => {
-          require("auth:provide");
+          need("auth:provide");
           return ctx.auth.loginRateLimit.recordFailure(ip, key);
         },
       },
       countLinkedUsers: async (provider) => {
-        require("auth:provide");
+        need("auth:provide");
         return ctx.auth.countLinkedUsers(provider);
       },
       identities: {
         list: async (userId) => {
-          require("auth:provide");
+          need("auth:provide");
           return ctx.auth.identities.list(userId);
         },
         link: async (userId, identity) => {
-          require("auth:provide");
+          need("auth:provide");
           return ctx.auth.identities.link(userId, identity);
         },
         unlink: async (userId, provider) => {
-          require("auth:provide");
+          need("auth:provide");
           return ctx.auth.identities.unlink(userId, provider);
         },
       },
       issueUserToken: async (userId, tokenOptions) => {
-        require("users:impersonate");
+        need("users:impersonate");
         return ctx.auth.issueUserToken(userId, tokenOptions);
       },
       policy: {
         provide: (provider) => {
-          require("auth:policy");
+          need("auth:policy");
           return ctx.auth.policy.provide(provider);
         },
       },
@@ -2716,47 +2719,47 @@ export function createMockCtx(
 
     users: {
       getLocale: async (userId) => {
-        require("users:read");
+        need("users:read");
         return ctx.users.getLocale(userId);
       },
       get: async (userId) => {
-        require("users:read");
+        need("users:read");
         return ctx.users.get!(userId);
       },
       findByUsername: async (username) => {
-        require("users:read");
+        need("users:read");
         return ctx.users.findByUsername!(username);
       },
       findByEmail: async (email) => {
-        require("users:read");
+        need("users:read");
         return ctx.users.findByEmail!(email);
       },
       listRoles: async () => {
-        require("users:read");
+        need("users:read");
         return ctx.users.listRoles!();
       },
       create: async (input) => {
-        require("users:write");
+        need("users:write");
         return ctx.users.create!(input);
       },
       update: async (userId, input) => {
-        require("users:write");
+        need("users:write");
         return ctx.users.update!(userId, input);
       },
       setDisabled: async (userId, disabled, reason) => {
-        require("users:write");
+        need("users:write");
         return ctx.users.setDisabled!(userId, disabled, reason);
       },
       delete: async (userId, deleteOptions) => {
-        require("users:write");
+        need("users:write");
         return ctx.users.delete!(userId, deleteOptions);
       },
       syncRoles: async (userId, roles) => {
-        require("users:write");
+        need("users:write");
         return ctx.users.syncRoles!(userId, roles);
       },
       setAdmin: async (userId, isAdmin) => {
-        require("users:write");
+        need("users:write");
         return ctx.users.setAdmin!(userId, isAdmin);
       },
     },
@@ -2764,28 +2767,28 @@ export function createMockCtx(
     audit: {
       record: (entry) => ctx.audit.record(entry),
       subscribe: (handler) => {
-        require("audit:read");
+        need("audit:read");
         return ctx.audit.subscribe(handler);
       },
       list: async (listOptions) => {
-        require("audit:read");
+        need("audit:read");
         return ctx.audit.list(listOptions);
       },
       exportBatches: (filters, batchSize) => {
-        require("audit:read");
+        need("audit:read");
         return ctx.audit.exportBatches(filters, batchSize);
       },
       chain: {
         status: async () => {
-          require("audit:read");
+          need("audit:read");
           return ctx.audit.chain.status();
         },
         verify: async () => {
-          require("audit:read");
+          need("audit:read");
           return ctx.audit.chain.verify();
         },
         checkHead: async (head) => {
-          require("audit:read");
+          need("audit:read");
           return ctx.audit.chain.checkHead(head);
         },
       },
@@ -2793,38 +2796,36 @@ export function createMockCtx(
 
     desktop: {
       openIsolatedWindow: async (request) => {
-        require("desktop:window");
+        need("desktop:window");
         return ctx.desktop.openIsolatedWindow(request);
       },
       launchExternalClient: async (request) => {
-        require("desktop:window");
+        need("desktop:window");
         return ctx.desktop.launchExternalClient(request);
       },
       grantView: async (request) => {
-        require("desktop:window");
+        need("desktop:window");
         return ctx.desktop.grantView!(request);
       },
       available: () => ctx.desktop.available(),
-      local: gateDesktopLocal(ctx.desktop.local, () =>
-        require("desktop:local"),
-      ),
+      local: gateDesktopLocal(ctx.desktop.local, () => need("desktop:local")),
     },
 
     credentials: {
       list: async () => {
-        require("credentials:use");
+        need("credentials:use");
         return ctx.credentials.list();
       },
       listSshKeys: async () => {
-        require("credentials:use");
+        need("credentials:use");
         return ctx.credentials.listSshKeys();
       },
       createSshKey: async (input) => {
-        require("credentials:write");
+        need("credentials:write");
         return ctx.credentials.createSshKey(input);
       },
       resolveHostProtocol: async (hostId, protocol) => {
-        require("credentials:read");
+        need("credentials:read");
         const declared = ctx.manifest.contributes?.protocols;
         if (declared && !declared.some((entry) => entry.id === protocol)) {
           throw new Error(
@@ -2834,72 +2835,72 @@ export function createMockCtx(
         return ctx.credentials.resolveHostProtocol(hostId, protocol);
       },
       resolveLogin: async (credentialId) => {
-        require("credentials:read");
+        need("credentials:read");
         return ctx.credentials.resolveLogin(credentialId);
       },
       publicKey: async (credentialId) => {
-        require("credentials:use");
+        need("credentials:use");
         return ctx.credentials.publicKey(credentialId);
       },
       setSshKeyCertificate: async (credentialId, certificate) => {
-        require("credentials:write");
+        need("credentials:write");
         return ctx.credentials.setSshKeyCertificate(credentialId, certificate);
       },
       resolveKeyRefs: async (key, passphrase) => {
-        require("credentials:read");
+        need("credentials:read");
         return ctx.credentials.resolveKeyRefs(key, passphrase);
       },
       registerSecretResolver: (scheme, resolve) => {
-        require("auth:provide");
+        need("auth:provide");
         ctx.credentials.registerSecretResolver(scheme, resolve);
       },
     },
 
     notify: {
       channels: async () => {
-        require("notify:send");
+        need("notify:send");
         return ctx.notify.channels();
       },
       send: async (notification) => {
-        require("notify:send");
+        need("notify:send");
         return ctx.notify.send(notification);
       },
       serve: (hub) => {
-        require("notify:hub");
+        need("notify:hub");
         return ctx.notify.serve(hub);
       },
     },
 
     fetch: async (url, init) => {
-      require("network:outbound");
+      need("network:outbound");
       return ctx.fetch(url, init);
     },
 
     network: {
       tcpProbe: async (host, port, probeOptions) => {
-        require("network:probe");
+        need("network:probe");
         return ctx.network.tcpProbe(host, port, probeOptions);
       },
       lookup: async (host, lookupOptions) => {
-        require("network:probe");
+        need("network:probe");
         return ctx.network.lookup(host, lookupOptions);
       },
     },
 
     process: {
       run: async (file, args, runOptions) => {
-        require("process:spawn");
+        need("process:spawn");
         return ctx.process.run(file, args, runOptions);
       },
       ensureBinary: async (spec) => {
-        require("process:spawn");
+        need("process:spawn");
         return ctx.process.ensureBinary(spec);
       },
     },
 
     plugins: {
       list: async () => {
-        require("plugins:read");
+        need("plugins:read");
         return ctx.plugins.list();
       },
     },
@@ -2910,23 +2911,23 @@ export function createMockCtx(
 
     system: {
       tlsStatus: async () => {
-        require("system:tls");
+        need("system:tls");
         return ctx.system.tlsStatus();
       },
       writeTlsCertificate: async (certificatePem, privateKeyPem) => {
-        require("system:tls");
+        need("system:tls");
         return ctx.system.writeTlsCertificate(certificatePem, privateKeyPem);
       },
       reloadTls: async () => {
-        require("system:tls");
+        need("system:tls");
         return ctx.system.reloadTls();
       },
       publishHttpChallenge: async (token, content) => {
-        require("system:tls");
+        need("system:tls");
         return ctx.system.publishHttpChallenge(token, content);
       },
       registerTlsRenewer: async () => {
-        require("system:tls");
+        need("system:tls");
         return ctx.system.registerTlsRenewer();
       },
     },
@@ -2934,23 +2935,23 @@ export function createMockCtx(
     secrets: {
       ...ctx.secrets,
       get: async (key) => {
-        require("secrets:own");
+        need("secrets:own");
         return ctx.secrets.get(key);
       },
       set: async (key, value) => {
-        require("secrets:own");
+        need("secrets:own");
         return ctx.secrets.set(key, value);
       },
       delete: async (key) => {
-        require("secrets:own");
+        need("secrets:own");
         return ctx.secrets.delete(key);
       },
       seal: async (value) => {
-        require("secrets:own");
+        need("secrets:own");
         return ctx.secrets.seal(value);
       },
       unseal: async (sealed) => {
-        require("secrets:own");
+        need("secrets:own");
         return ctx.secrets.unseal(sealed);
       },
     },
@@ -2958,7 +2959,7 @@ export function createMockCtx(
     capabilities: {
       has: async (capability) => granted.has(capability),
       require: async (capability) => {
-        require(capability);
+        need(capability);
       },
     },
   };

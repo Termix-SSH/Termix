@@ -1,11 +1,12 @@
 import { randomUUID } from "crypto";
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
-import { runDetached } from "./detached.js";
 import { createLivenessCheck, probeHost } from "./liveness.js";
-import type { RecordingSink } from "./services.js";
+import { REQUIRED_CODE } from "../session-recording/policy.js";
+import type { CutShort } from "../session-recording/writer.js";
 import {
   MAX_SESSIONS_PER_USER,
+  type SessionParticipant,
   type TerminalSession,
 } from "./session-types.js";
 import { TerminalSessionStore } from "./session-store.js";
@@ -25,7 +26,11 @@ export class TerminalSessionManager extends TerminalSessionStore {
     cols: number,
     rows: number,
     tabInstanceId?: string,
-    sessionLoggingEnabled = true,
+    /** What the recording settings are read for, or false to never record. */
+    recorded: { hostId: number | null; target: string } | false = {
+      hostId: hostId || null,
+      target: hostName,
+    },
   ): string {
     const userSessions = this.getUserSessions(userId);
     if (userSessions.length >= MAX_SESSIONS_PER_USER) {
@@ -74,41 +79,6 @@ export class TerminalSessionManager extends TerminalSessionStore {
 
     const id = randomUUID();
     const now = Date.now();
-    let recordingSink: Promise<RecordingSink | null> | null = null;
-    let recordingHeader: string | null = null;
-    if (sessionLoggingEnabled) {
-      // Events recorded before this resolves wait in pendingRecordingData.
-      recordingSink = this.deps
-        .getRecordings()
-        .then(
-          (recordings) =>
-            recordings?.open({
-              sessionId: id,
-              hostId,
-              userId,
-              protocol: "ssh",
-              format: "asciicast",
-              startedAt: now,
-            }) ?? null,
-        )
-        .catch((err) => {
-          this.log.warn("Could not start a session recording", {
-            operation: "session_recording_open_error",
-            sessionId: id,
-            error: err instanceof Error ? err.message : String(err),
-          });
-          return null;
-        });
-    }
-    if (recordingSink) {
-      recordingHeader = `${JSON.stringify({
-        version: 2,
-        width: cols,
-        height: rows,
-        timestamp: Math.floor(now / 1000),
-        env: { TERM: "xterm-256color", SHELL: "/bin/sh" },
-      })}\n`;
-    }
     const session: TerminalSession = {
       id,
       userId,
@@ -131,37 +101,25 @@ export class TerminalSessionManager extends TerminalSessionStore {
       outputBufferBytes: 0,
       outputTail: "",
       dataListeners: new Set(),
-      recordingSink,
-      recording: false,
-      recordingHeader,
-      recordingBytes: 0,
-      recordingWriteChain: Promise.resolve(),
-      recordingPersistChain: Promise.resolve(),
-      pendingRecordingData: "",
-      recordingFlushTimer: null,
+      recorder: null,
+      refused: false,
       drainTimer: null,
       tmuxSessionName: null,
       tmuxSessionCreated: null,
-      sessionLoggingEnabled: !!recordingSink,
-      sessionStartedAt: now,
-      lastPersistedBytes: 0,
       terminatedByOwner: false,
       terminationReason: null,
       liveness: null,
     };
     this.sessions.set(id, session);
-    if (recordingSink) {
-      void recordingSink.then((sink) => {
-        const live = this.sessions.get(id);
-        if (!live) return;
-        if (!sink) {
-          // Nobody records sessions right now.
-          live.sessionLoggingEnabled = false;
-          live.recordingSink = null;
-          return;
-        }
-        live.recording = true;
-        this.sendRecordingNotice(live);
+    if (recorded) {
+      session.recorder = this.deps.record({
+        ...recorded,
+        userId,
+        protocol: "ssh",
+        cols,
+        rows,
+        onState: () => this.sendRecordingNotice(session),
+        onRefused: (message) => this.refuseSession(session, message),
       });
     }
 
@@ -217,6 +175,25 @@ export class TerminalSessionManager extends TerminalSessionStore {
     }
     session.sshConn = null;
     this.destroySession(sessionId);
+  }
+
+  /** Recording is required and can't go on, so neither does the session. */
+  private refuseSession(session: TerminalSession, message: string): void {
+    session.refused = true;
+    this.broadcast(session.id, {
+      type: "error",
+      code: REQUIRED_CODE,
+      message,
+    });
+    this.destroySession(session.id);
+  }
+
+  /** The owner starts or stops recording by hand. */
+  async setRecording(sessionId: string, on: boolean): Promise<void> {
+    const session = this.sessions.get(sessionId);
+    if (!session?.recorder) return;
+    await session.recorder.setOn(on);
+    this.sendRecordingNotice(session);
   }
 
   markAgent(sessionId: string): void {
@@ -334,6 +311,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
         /* ignore */
       }
       session.participants.delete(ownerEntry[0]);
+      session.agentPrompts?.refuseAll();
     }
 
     if (session.detachTimeout) {
@@ -344,7 +322,6 @@ export class TerminalSessionManager extends TerminalSessionStore {
     const participantId = randomUUID();
     session.participants.set(participantId, {
       ws,
-      userId,
       permissionLevel: "read-write",
       isOwner: true,
       tabInstanceId,
@@ -352,7 +329,9 @@ export class TerminalSessionManager extends TerminalSessionStore {
     session.attachedTabInstanceId = tabInstanceId;
     session.lastDetachedAt = null;
     this.broadcastParticipants(sessionId);
-    if (session.recording) this.sendRecordingNotice(session, ws);
+    if (session.recorder?.state.recording) {
+      this.sendRecordingNotice(session, ws);
+    }
 
     this.log.info("WebSocket attached to session", {
       operation: "session_attach",
@@ -365,34 +344,21 @@ export class TerminalSessionManager extends TerminalSessionStore {
   }
 
   /**
-   * Adds a non-owner participant (in-app share join or anonymous link guest).
-   * Purely additive - never evicts the owner or any other participant.
+   * Adds someone watching a shared session. Purely additive, it never evicts
+   * the owner or anyone else.
    */
   joinAsParticipant(
     sessionId: string,
     ws: WebSocket,
-    opts: {
-      userId: string | null;
-      permissionLevel: "read-write" | "read-only";
-      displayName?: string;
-      guestLabel?: string;
-      tabInstanceId?: string;
-      shareId?: string;
-    },
+    permissionLevel: SessionParticipant["permissionLevel"],
   ): TerminalSession | null {
     const session = this.sessions.get(sessionId);
     if (!session || !session.isConnected) return null;
 
-    const participantId = randomUUID();
-    session.participants.set(participantId, {
+    session.participants.set(randomUUID(), {
       ws,
-      userId: opts.userId,
-      permissionLevel: opts.permissionLevel,
+      permissionLevel,
       isOwner: false,
-      displayName: opts.displayName,
-      guestLabel: opts.guestLabel,
-      tabInstanceId: opts.tabInstanceId,
-      joinedViaShareId: opts.shareId,
     });
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(
@@ -403,126 +369,36 @@ export class TerminalSessionManager extends TerminalSessionStore {
         }),
       );
     }
-    if (session.recording) this.sendRecordingNotice(session, ws);
+    if (session.recorder?.state.recording) {
+      this.sendRecordingNotice(session, ws);
+    }
     this.broadcastParticipants(sessionId);
 
-    this.log.info("Participant joined shared session", {
+    this.log.info("Viewer joined shared session", {
       operation: "session_join_participant",
       sessionId,
-      userId: opts.userId,
-      permissionLevel: opts.permissionLevel,
-      shareId: opts.shareId,
+      permissionLevel,
     });
 
     return session;
   }
 
   /**
-   * Tells everyone in a shared session who is present. Sent on join and
-   * leave, and only while someone besides the owner is (or just was) in the
-   * room - a solo owner never receives presence traffic.
+   * Tells the owner who is watching. Sent on join and leave, and only while
+   * someone is, or just was. Viewers never get it.
    */
   private broadcastParticipants(sessionId: string, includeSolo = false): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
     const participants = Array.from(session.participants.values()).map(
-      (participant) => ({
-        isOwner: participant.isOwner,
-        permissionLevel: participant.permissionLevel,
-        label: participant.displayName ?? participant.guestLabel ?? null,
-      }),
+      ({ isOwner, permissionLevel }) => ({ isOwner, permissionLevel }),
     );
-    if (
-      !includeSolo &&
-      participants.every((participant) => participant.isOwner)
-    )
-      return;
-    // Link guests are anonymous viewers; they do not get the roster.
+    if (!includeSolo && participants.every(({ isOwner }) => isOwner)) return;
     this.broadcast(
       sessionId,
       { type: "participants", participants },
-      (participant) => participant.userId !== null,
+      ({ isOwner }) => isOwner,
     );
-  }
-
-  /** The anonymous link guests watching through one share. */
-  listShareGuests(
-    sessionId: string,
-    shareId: string,
-  ): { label: string | null }[] {
-    const session = this.sessions.get(sessionId);
-    if (!session) return [];
-    return Array.from(session.participants.values())
-      .filter(
-        (participant) =>
-          participant.userId === null &&
-          participant.joinedViaShareId === shareId,
-      )
-      .map((participant) => ({ label: participant.guestLabel ?? null }));
-  }
-
-  /**
-   * Grants stage control: participants joined via this share become
-   * read-write only while they are the controller. The owner is untouched.
-   */
-  setRoomShareControl(
-    sessionId: string,
-    shareId: string,
-    controllerUserId: string | null,
-  ): void {
-    const session = this.sessions.get(sessionId);
-    if (!session) return;
-    for (const participant of session.participants.values()) {
-      if (participant.isOwner || participant.joinedViaShareId !== shareId)
-        continue;
-      participant.permissionLevel =
-        controllerUserId && participant.userId === controllerUserId
-          ? "read-write"
-          : "read-only";
-    }
-  }
-
-  /**
-   * Disconnects non-owner participants that joined through one share.
-   * Supplying userId narrows the kick to that authenticated user; null targets
-   * anonymous guests. Omitting it revokes the share for every participant.
-   */
-  disconnectShareParticipants(
-    sessionId: string,
-    shareId: string,
-    options: { userId?: string | null; reason: string },
-  ): number {
-    const session = this.sessions.get(sessionId);
-    if (!session) return 0;
-    const filterByUser = Object.hasOwn(options, "userId");
-    let disconnected = 0;
-    for (const [id, participant] of session.participants.entries()) {
-      if (
-        participant.isOwner ||
-        participant.joinedViaShareId !== shareId ||
-        (filterByUser && participant.userId !== options.userId)
-      ) {
-        continue;
-      }
-      session.participants.delete(id);
-      disconnected += 1;
-      if (participant.ws.readyState === WebSocket.OPEN) {
-        try {
-          participant.ws.send(
-            JSON.stringify({
-              type: "sessionExpired",
-              sessionId,
-              message: options.reason,
-            }),
-          );
-          participant.ws.close(1008, options.reason);
-        } catch {
-          participant.ws.terminate();
-        }
-      }
-    }
-    if (disconnected > 0) this.broadcastParticipants(sessionId, true);
-    return disconnected;
   }
 
   /**
@@ -536,10 +412,9 @@ export class TerminalSessionManager extends TerminalSessionStore {
       if (participant.ws === ws && !participant.isOwner) {
         session.participants.delete(id);
         this.broadcastParticipants(sessionId, true);
-        this.log.info("Participant left shared session", {
+        this.log.info("Viewer left shared session", {
           operation: "session_leave_participant",
           sessionId,
-          userId: participant.userId,
         });
         return;
       }
@@ -577,11 +452,8 @@ export class TerminalSessionManager extends TerminalSessionStore {
     if (ownerEntry) {
       session.participants.delete(ownerEntry[0]);
     }
+    session.agentPrompts?.refuseAll();
     session.lastDetachedAt = Date.now();
-
-    // Persist log immediately when the user detaches so it appears right away,
-    // regardless of whether the session is later reattached or times out.
-    this.maybePersistLog(session);
 
     const timeoutMs = this.getTimeoutMs();
 
@@ -602,7 +474,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
     });
   }
 
-  destroySession(sessionId: string): void {
+  destroySession(sessionId: string, cutShort: CutShort | null = null): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
 
@@ -617,13 +489,13 @@ export class TerminalSessionManager extends TerminalSessionStore {
       session.drainTimer = null;
     }
 
-    this.maybePersistLog(session, true);
-    if (session.recordingSink && session.recordingBytes === 0) {
-      void session.recordingSink.then((sink) =>
-        runDetached(() => sink?.discard()),
-      );
-    }
+    void session.recorder?.end({
+      terminatedByOwner: session.terminatedByOwner,
+      terminationReason: session.terminationReason,
+      cutShort,
+    });
     session.dataListeners.clear();
+    session.agentPrompts?.refuseAll();
 
     for (const participant of session.participants.values()) {
       if (participant.isOwner) continue;
@@ -636,6 +508,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
             message: "Session has ended",
           }),
         );
+        participant.ws.close(1000, "Session has ended");
       } catch {
         /* ignore */
       }
@@ -730,7 +603,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
 
   destroyAll(): void {
     for (const id of [...this.sessions.keys()]) {
-      this.destroySession(id);
+      this.destroySession(id, "stopped");
     }
     if (this.healthCheckTimer) {
       clearInterval(this.healthCheckTimer);

@@ -1,17 +1,19 @@
+import { mirrored } from "@/i18n/direction";
 import { Suspense, lazy } from "react";
 import { useTranslation } from "@/app-api";
-import { Button, ButtonGroup } from "@/components/button";
+import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { HostPickerView } from "@/components/host-picker";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   DeviceDesktopIcon,
+  ArrowSwitchIcon,
 } from "@/components/icons";
 import { List, ListRow } from "@/components/list";
 import { ActionRow, Pane } from "@/components/pane";
 import { Select, type SelectOption } from "@/components/select";
 import { cn } from "@/lib/utils";
-import { StatusTabContext } from "@/shell/frame/ToolStatus";
+import { StatusTabContext } from "@/shell/frame/tool-status-outlet.ts";
 import type { FilesPaneLink } from "./file-manager-types";
 import type { SSHHost } from "./host-types";
 import {
@@ -42,6 +44,8 @@ interface TransferSideProps {
   sendCount: number;
   canMove: boolean;
   onSend: (move: boolean) => void;
+  /** Opens folder sync with the other side. */
+  onSync?: () => void;
   link: FilesPaneLink;
   /** For this computer's pane. */
   local: {
@@ -52,7 +56,7 @@ interface TransferSideProps {
     onUpload?: (localPaths: string[]) => void;
   };
   hidden?: boolean;
-  edge: "left" | "top" | "none";
+  edge: "start" | "top" | "none";
 }
 
 function hostLabel(host: SSHHost): string {
@@ -126,13 +130,21 @@ export function TransferSide(props: TransferSideProps) {
     <Pane
       as="section"
       edge={props.edge}
-      aria-label={t(`sftpTransfer.side.${side}`)}
+      aria-label={t(`sftpTransfer.side.${mirrored(side)}`)}
       data-side={side}
       className={cn("flex-1 flex-col", props.hidden ? "hidden" : "flex")}
     >
       <ActionRow>
         {side === "right" && send}
         {picker}
+        {props.onSync && (
+          <IconButton
+            label={t("sftpTransfer.sync.open")}
+            onClick={props.onSync}
+          >
+            <ArrowSwitchIcon />
+          </IconButton>
+        )}
         {side === "left" && send}
       </ActionRow>
       <Pane edge="top" className="relative flex min-h-0 flex-1 flex-col">

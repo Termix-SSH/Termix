@@ -60,14 +60,14 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   encryptSystemSecret: async (value: string) => `sysenc:${value}`,
   decryptSystemSecret: async (value: string) => value.replace(/^sysenc:/, ""),
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:"),
 }));
 
 const systemKey = vi.hoisted(() => Buffer.alloc(32, 7));
-vi.mock("../../utils/system-crypto.js", () => ({
+vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
       getEncryptionKey: async () => systemKey,
@@ -76,7 +76,7 @@ vi.mock("../../utils/system-crypto.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },

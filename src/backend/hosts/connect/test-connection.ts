@@ -6,6 +6,7 @@ import {
 import type { SshConnectHost } from "./types.js";
 import { parseSshOptions } from "../ssh-options.js";
 import { resolveHostCredentials } from "../resolve-host-credentials.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Why a test connection failed, in words the form can show. */
 export type TestFailure =
@@ -29,7 +30,7 @@ const TEST_TIMEOUT_MS = 15000;
 /** Turns a connect error into a reason, never passing its text on. */
 export function classifyTestError(error: unknown): TestFailure {
   const code = String((error as { code?: unknown })?.code ?? "");
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   if (error instanceof SshConnectError) {
     if (code === "missing-secret" || code.endsWith("-required")) return "auth";
   }
@@ -187,4 +188,36 @@ export async function testHostConnection(
     host = await withCredential(host, userId);
   }
   return tryConnect(host, userId);
+}
+
+/**
+ * The same test with a saved login in place of the host's own. Only the
+ * host's owner may try another login on it.
+ */
+export async function testSavedLoginOnHost(
+  userId: string,
+  hostId: number,
+  login: { id: number; username?: unknown },
+): Promise<TestResult> {
+  let saved: SshConnectHost;
+  try {
+    saved = await resolveConnectHost(hostId, userId);
+  } catch (error) {
+    if (error instanceof SshConnectError) {
+      return { ok: false, reason: classifyTestError(error) };
+    }
+    throw new TestHostNotFoundError();
+  }
+  if (saved.userId !== userId) throw new TestHostNotFoundError();
+  return testHostConnection(userId, hostId, {
+    authType: "credential",
+    credentialId: login.id,
+    // Cleared so nothing the host saved stands in for it.
+    password: null,
+    key: null,
+    keyPassword: null,
+    ...(typeof login.username === "string" && login.username
+      ? { username: login.username }
+      : {}),
+  });
 }

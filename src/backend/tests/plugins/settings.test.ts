@@ -72,6 +72,15 @@ const settingsRepository = {
       rows.push({ pluginId, scope, scopeId, key, value, encrypted });
     },
   ),
+  getAllForScopeIds: vi.fn(
+    async (scope: string, ids: string[], pluginId: string) =>
+      rows.filter(
+        (row) =>
+          row.pluginId === pluginId &&
+          row.scope === scope &&
+          ids.includes(row.scopeId ?? ""),
+      ),
+  ),
   listByKey: vi.fn(async (pluginId: string, scope: string, key: string) =>
     rows.filter(
       (row) =>
@@ -86,9 +95,9 @@ const coreSettings = new Map<string, string>();
 
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginSettingsRepository: () => settingsRepository,
-  createCurrentHostRepository: () => ({
-    findById: async (id: number) =>
-      hostOwners.has(id) ? { id, userId: hostOwners.get(id) } : null,
+  createCurrentHostResolutionRepository: () => ({
+    listHostOwners: async (ids: number[]) =>
+      new Map([...hostOwners].filter(([id]) => ids.includes(id))),
   }),
   createCurrentSettingsRepository: () => ({
     get: async (key: string) => coreSettings.get(key) ?? null,
@@ -97,7 +106,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
 
 // Real AES would need the system key on disk. The prefix and the idempotence
 // are what the service depends on, so the double keeps both.
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:v1:"),
   encryptSystemSecret: async (plaintext: string) =>
     !plaintext || plaintext.startsWith("sysenc:v1:")
@@ -116,6 +125,7 @@ const {
   clearSettingsListeners,
   declaredFields,
   findField,
+  getAllHostSettings,
   getAllSettings,
   getSetting,
   listHostValues,
@@ -579,6 +589,37 @@ describe("listHostValues", () => {
     await expect(listHostValues(withHostField, "token")).rejects.toThrow(
       /secret/,
     );
+  });
+});
+
+describe("getAllHostSettings", () => {
+  const withHostFields = manifest({
+    host: {
+      enableKey: "on",
+      enableLabelKey: "x",
+      fields: [
+        { key: "path", type: "string", labelKey: "x", default: "auto" },
+        { key: "token", type: "secret", labelKey: "x" },
+      ],
+    },
+  });
+
+  it("reads every host in one query and answers like getAllSettings", async () => {
+    await setSetting(withHostFields, "host", 7, "on", true);
+    await setSetting(withHostFields, "host", 7, "token", "s3cret");
+    await setSetting(withHostFields, "host", 8, "path", "/opt/docker");
+    settingsRepository.getAllForScopeIds.mockClear();
+
+    const all = await getAllHostSettings(withHostFields, [7, 8, 9]);
+
+    expect(settingsRepository.getAllForScopeIds).toHaveBeenCalledTimes(1);
+    expect([...all.keys()]).toEqual([7, 8, 9]);
+    for (const id of [7, 8, 9]) {
+      expect(all.get(id)).toEqual(
+        await getAllSettings(withHostFields, "host", id),
+      );
+    }
+    expect(all.get(8)?.path).toBe("/opt/docker");
   });
 });
 

@@ -1,3 +1,5 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
+import { createListeners } from "@/lib/listeners";
 import { useCallback, useSyncExternalStore } from "react";
 import type { DashboardHealth, HostMetricsApi } from "./host-metrics-api";
 
@@ -9,8 +11,8 @@ const REFRESH_MS = 60_000;
  */
 export function createHealthSummaryStore(api: HostMetricsApi) {
   let data = new Map<number, DashboardHealth>();
-  const listeners = new Set<() => void>();
-  let timer: ReturnType<typeof setInterval> | null = null;
+  const listeners = createListeners();
+  let stopPolling: (() => void) | null = null;
   let loading: Promise<void> | null = null;
 
   function refresh(): Promise<void> {
@@ -18,7 +20,7 @@ export function createHealthSummaryStore(api: HostMetricsApi) {
       .healthSummary()
       .then((rows) => {
         data = new Map(rows.map((row) => [row.hostId, row]));
-        for (const listener of listeners) listener();
+        listeners.emit();
       })
       .catch(() => {
         // Keep the last result; the next tick tries again.
@@ -30,23 +32,20 @@ export function createHealthSummaryStore(api: HostMetricsApi) {
   }
 
   function stop() {
-    if (timer) clearInterval(timer);
-    timer = null;
+    stopPolling?.();
+    stopPolling = null;
   }
 
   return {
     subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      if (!timer) {
+      const leave = listeners.subscribe(listener);
+      if (!stopPolling) {
         void refresh();
-        timer = setInterval(() => {
-          if (typeof document === "undefined" || !document.hidden)
-            void refresh();
-        }, REFRESH_MS);
+        stopPolling = runVisibleInterval(() => void refresh(), REFRESH_MS);
       }
       return () => {
-        listeners.delete(listener);
-        if (!listeners.size) stop();
+        leave();
+        if (!listeners.size()) stop();
       };
     },
     get(hostId: number): DashboardHealth | null {

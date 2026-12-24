@@ -1,6 +1,7 @@
+import { promptPassword } from "../shared/sudo.js";
 import type { TOTPResponseData } from "./terminal-connection.js";
 import type { ConnectToHostData } from "./terminal-connection.js";
-import { getErrorMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { PluginSshInteractionError } from "../../plugins/sdk/backend.js";
 import { isAtPasswordPrompt } from "../../../types/ssh-terminal/password-prompt.js";
 import { stripAnsi } from "../../../types/ssh-terminal/password-prompt.js";
@@ -241,7 +242,7 @@ export function onConnectToHost(c: TerminalConnection, data: unknown) {
   });
 }
 
-export async function startAuthInteraction(
+async function startAuthInteraction(
   c: TerminalConnection,
   interaction: string,
   hostId: number,
@@ -363,29 +364,21 @@ export async function handleSignInMessage(
   return true;
 }
 
-export async function fillSavedPassword(
+async function fillSavedPassword(
   c: TerminalConnection,
   kind: "sudo" | "login",
 ): Promise<boolean> {
-  if (c.isJoiner || !c.currentSessionId) return false;
+  if (!c.currentSessionId) return false;
   const session = c.sessionManager.getSession(c.currentSessionId);
   if (!session || session.userId !== c.userId) return false;
   if (!isAtPasswordPrompt(stripAnsi(session.outputTail))) return false;
   const stream = session.sshStream ?? c.sshStream;
   if (!stream) return false;
-  const host = (await c.ctx.ssh
-    .resolveHost(session.hostId, {
-      syncId: session.hostSyncId ?? null,
-    } as { syncId?: string | null })
-    .catch(() => null)) as {
-    password?: unknown;
-    sudoPassword?: unknown;
-  } | null;
-  const password =
-    kind === "sudo"
-      ? host?.sudoPassword || host?.password
-      : host?.password || host?.sudoPassword;
-  if (typeof password !== "string" || !password) return false;
+  const host = await c.ctx.ssh
+    .resolveHost(session.hostId, { syncId: session.hostSyncId ?? null })
+    .catch(() => null);
+  const password = promptPassword(host, kind);
+  if (!password) return false;
   session.outputTail = "";
   stream.write(`${password}\n`);
   return true;

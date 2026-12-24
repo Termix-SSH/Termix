@@ -1,38 +1,142 @@
 import type { Express, Request, Response } from "express";
-import { and, desc, eq } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import type { FeatureContext, FeatureTable } from "../types.js";
+import type {
+  PinnedRow,
+  RecentRow,
+  ShortcutRow,
+  TransferRecentRow,
+} from "./tables.js";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// The tables come from ctx.db.define, which the SDK hands back untyped, and
-// the drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-interface BookmarkTables {
-  table: Table;
-  pinnedTable: Table;
-  shortcutsTable: Table;
-  transferRecentTable: Table;
+export interface BookmarkTables {
+  recent: FeatureTable<RecentRow>;
+  pinned: FeatureTable<PinnedRow>;
+  shortcuts: FeatureTable<ShortcutRow>;
+  transferRecent: FeatureTable<TransferRecentRow>;
 }
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
+/** What the three lists of paths on a host share. */
+type PathRow = Omit<RecentRow, "lastOpened">;
+
+const RECENT_SHOWN = 20;
+const TRANSFER_TARGETS_KEPT = 10;
+
+/** The id in a query, or null. */
+function queryId(value: unknown): number | null {
+  const first: unknown = Array.isArray(value) ? value[0] : value;
+  return (typeof first === "string" && parseInt(first)) || null;
 }
 
-/**
- * Recent/pinned/shortcut files and recent transfer destinations, adopted from
- * core's host.ts and host-file-manager-bookmark-routes.ts. Kept simple, direct
- * Drizzle calls rather than a repository layer, since each is a handful of
- * lines and nothing else in the plugin reuses them.
- */
+/** Recent, pinned and shortcut files, and recent transfer destinations. */
 export function registerBookmarkRoutes(
   app: Express,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   tables: BookmarkTables,
 ): void {
-  const { table, pinnedTable, shortcutsTable, transferRecentTable } = tables;
-  const client = () => ctx.db.client<Drizzle>();
+  const { recent, pinned, shortcuts, transferRecent } = tables;
+
+  /** Runs a handler for the signed in user; a failure is logged and a 500. */
+  const handle =
+    (
+      failed: string,
+      run: (userId: string, req: Request, res: Response) => Promise<unknown>,
+    ) =>
+    async (req: Request, res: Response) => {
+      const userId = ctx.currentActor();
+      if (!userId) return res.status(400).json({ error: "Invalid userId" });
+      try {
+        await run(userId, req, res);
+      } catch (error) {
+        ctx.log.error(failed, error as Error);
+        res.status(500).json({ error: failed });
+      }
+    };
+
+  /** The three handlers of one list, newest first by its `time` column. */
+  function pathList<Row extends PathRow>(
+    listTable: FeatureTable<Row>,
+    time: Exclude<keyof Row & string, keyof PathRow>,
+    texts: Record<"fetch" | "add" | "added" | "remove" | "removed", string>,
+  ) {
+    const table = listTable as unknown as FeatureTable<PathRow>;
+    const newest = desc(listTable[time]);
+    const db = () => ctx.db.client();
+    const onHost = (userId: string, hostId: number) =>
+      and(eq(table.userId, userId), eq(table.hostId, hostId));
+
+    /** Adds a path; `again` answers for one that is there already. */
+    const add = (
+      again: (row: PathRow, name: unknown, res: Response) => Promise<unknown>,
+    ) =>
+      handle(texts.add, async (userId, req, res) => {
+        const { hostId, path, name } = req.body;
+        if (!hostId || !path)
+          return res.status(400).json({ error: "Invalid data" });
+        const [existing] = await db()
+          .select()
+          .from(table)
+          .where(and(onHost(userId, hostId), eq(table.path, path)))
+          .limit(1);
+        if (existing) return again(existing as PathRow, name, res);
+        await db()
+          .insert(table)
+          .values({
+            userId,
+            hostId,
+            path,
+            name: name ?? path,
+            [time]: new Date().toISOString(),
+          });
+        res.json({ message: texts.added });
+      });
+
+    return {
+      add,
+      list: (limit = -1) =>
+        handle(texts.fetch, async (userId, req, res) => {
+          const hostId = queryId(req.query.hostId);
+          if (!hostId)
+            return res.status(400).json({ error: "Host ID is required" });
+          const rows = db()
+            .select()
+            .from(table)
+            .where(onHost(userId, hostId))
+            .orderBy(newest);
+          res.json(await (limit > 0 ? rows.limit(limit) : rows));
+        }),
+      remove: handle(texts.remove, async (userId, req, res) => {
+        const { hostId, path } = req.body;
+        if (!hostId || !path)
+          return res.status(400).json({ error: "Invalid data" });
+        await db()
+          .delete(table)
+          .where(and(onHost(userId, hostId), eq(table.path, path)));
+        res.json({ message: texts.removed });
+      }),
+    };
+  }
+
+  const recentList = pathList(recent, "lastOpened", {
+    fetch: "Failed to fetch recent files",
+    add: "Failed to add recent file",
+    added: "Recent file added",
+    remove: "Failed to remove recent file",
+    removed: "Recent file removed",
+  });
+  const pinnedList = pathList(pinned, "pinnedAt", {
+    fetch: "Failed to fetch pinned files",
+    add: "Failed to pin file",
+    added: "File pinned",
+    remove: "Failed to remove pinned file",
+    removed: "Pinned file removed",
+  });
+  const shortcutList = pathList(shortcuts, "createdAt", {
+    fetch: "Failed to fetch shortcuts",
+    add: "Failed to add shortcut",
+    added: "Shortcut added",
+    remove: "Failed to remove shortcut",
+    removed: "Shortcut removed",
+  });
 
   /**
    * @openapi
@@ -56,34 +160,7 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to fetch recent files.
    */
-  app.get("/recent", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const hostIdQuery = Array.isArray(req.query.hostId)
-      ? req.query.hostId[0]
-      : req.query.hostId;
-    const hostId = hostIdQuery ? parseInt(hostIdQuery as string) : null;
-
-    if (!isNonEmptyString(userId)) {
-      return res.status(400).json({ error: "Invalid userId" });
-    }
-    if (!hostId) {
-      return res.status(400).json({ error: "Host ID is required" });
-    }
-
-    try {
-      const drizzle = await client();
-      const rows = await drizzle
-        .select()
-        .from(table)
-        .where(and(eq(table.userId, userId), eq(table.hostId, hostId)))
-        .orderBy(desc(table.lastOpened))
-        .limit(20);
-      res.json(rows);
-    } catch (err) {
-      ctx.log.error("Failed to fetch recent files", err as Error);
-      res.status(500).json({ error: "Failed to fetch recent files" });
-    }
-  });
+  app.get("/recent", recentList.list(RECENT_SHOWN));
 
   /**
    * @openapi
@@ -101,50 +178,20 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to add recent file.
    */
-  app.post("/recent", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { hostId, path, name } = req.body;
-
-    if (!isNonEmptyString(userId) || !hostId || !path) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      const existing = await drizzle
-        .select()
-        .from(table)
-        .where(
-          and(
-            eq(table.userId, userId),
-            eq(table.hostId, hostId),
-            eq(table.path, path),
-          ),
-        )
-        .limit(1);
-
-      const now = new Date().toISOString();
-      if (existing[0]) {
-        await drizzle
-          .update(table)
-          .set({ name: name ?? existing[0].name, lastOpened: now })
-          .where(eq(table.id, existing[0].id));
-      } else {
-        await drizzle.insert(table).values({
-          userId,
-          hostId,
-          path,
-          name: name ?? path,
-          lastOpened: now,
-        });
-      }
-      await ctx.db.persist();
+  app.post(
+    "/recent",
+    recentList.add(async (row, name, res) => {
+      await ctx.db
+        .client()
+        .update(recent)
+        .set({
+          name: (name as string) ?? row.name,
+          lastOpened: new Date().toISOString(),
+        })
+        .where(eq(recent.id, row.id));
       res.json({ message: "Recent file added" });
-    } catch (err) {
-      ctx.log.error("Failed to add recent file", err as Error);
-      res.status(500).json({ error: "Failed to add recent file" });
-    }
-  });
+    }),
+  );
 
   /**
    * @openapi
@@ -161,32 +208,7 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to remove recent file.
    */
-  app.delete("/recent", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { hostId, path } = req.body;
-
-    if (!isNonEmptyString(userId) || !hostId || !path) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      await drizzle
-        .delete(table)
-        .where(
-          and(
-            eq(table.userId, userId),
-            eq(table.hostId, hostId),
-            eq(table.path, path),
-          ),
-        );
-      await ctx.db.persist();
-      res.json({ message: "Recent file removed" });
-    } catch (err) {
-      ctx.log.error("Failed to remove recent file", err as Error);
-      res.status(500).json({ error: "Failed to remove recent file" });
-    }
-  });
+  app.delete("/recent", recentList.remove);
 
   /**
    * @openapi
@@ -209,35 +231,7 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to fetch pinned files.
    */
-  app.get("/pinned", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const hostIdQuery = Array.isArray(req.query.hostId)
-      ? req.query.hostId[0]
-      : req.query.hostId;
-    const hostId = hostIdQuery ? parseInt(hostIdQuery as string) : null;
-
-    if (!isNonEmptyString(userId)) {
-      return res.status(400).json({ error: "Invalid userId" });
-    }
-    if (!hostId) {
-      return res.status(400).json({ error: "Host ID is required" });
-    }
-
-    try {
-      const drizzle = await client();
-      const rows = await drizzle
-        .select()
-        .from(pinnedTable)
-        .where(
-          and(eq(pinnedTable.userId, userId), eq(pinnedTable.hostId, hostId)),
-        )
-        .orderBy(desc(pinnedTable.pinnedAt));
-      res.json(rows);
-    } catch (err) {
-      ctx.log.error("Failed to fetch pinned files", err as Error);
-      res.status(500).json({ error: "Failed to fetch pinned files" });
-    }
-  });
+  app.get("/pinned", pinnedList.list());
 
   /**
    * @openapi
@@ -256,46 +250,12 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to pin file.
    */
-  app.post("/pinned", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { hostId, path, name } = req.body;
-
-    if (!isNonEmptyString(userId) || !hostId || !path) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      const existing = await drizzle
-        .select()
-        .from(pinnedTable)
-        .where(
-          and(
-            eq(pinnedTable.userId, userId),
-            eq(pinnedTable.hostId, hostId),
-            eq(pinnedTable.path, path),
-          ),
-        )
-        .limit(1);
-
-      if (existing[0]) {
-        return res.status(409).json({ error: "File already pinned" });
-      }
-
-      await drizzle.insert(pinnedTable).values({
-        userId,
-        hostId,
-        path,
-        name: name ?? path,
-        pinnedAt: new Date().toISOString(),
-      });
-      await ctx.db.persist();
-      res.json({ message: "File pinned" });
-    } catch (err) {
-      ctx.log.error("Failed to pin file", err as Error);
-      res.status(500).json({ error: "Failed to pin file" });
-    }
-  });
+  app.post(
+    "/pinned",
+    pinnedList.add(async (_row, _name, res) =>
+      res.status(409).json({ error: "File already pinned" }),
+    ),
+  );
 
   /**
    * @openapi
@@ -312,32 +272,7 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to remove pinned file.
    */
-  app.delete("/pinned", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { hostId, path } = req.body;
-
-    if (!isNonEmptyString(userId) || !hostId || !path) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      await drizzle
-        .delete(pinnedTable)
-        .where(
-          and(
-            eq(pinnedTable.userId, userId),
-            eq(pinnedTable.hostId, hostId),
-            eq(pinnedTable.path, path),
-          ),
-        );
-      await ctx.db.persist();
-      res.json({ message: "Pinned file removed" });
-    } catch (err) {
-      ctx.log.error("Failed to remove pinned file", err as Error);
-      res.status(500).json({ error: "Failed to remove pinned file" });
-    }
-  });
+  app.delete("/pinned", pinnedList.remove);
 
   /**
    * @openapi
@@ -360,38 +295,7 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to fetch shortcuts.
    */
-  app.get("/shortcuts", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const hostIdQuery = Array.isArray(req.query.hostId)
-      ? req.query.hostId[0]
-      : req.query.hostId;
-    const hostId = hostIdQuery ? parseInt(hostIdQuery as string) : null;
-
-    if (!isNonEmptyString(userId)) {
-      return res.status(400).json({ error: "Invalid userId" });
-    }
-    if (!hostId) {
-      return res.status(400).json({ error: "Host ID is required" });
-    }
-
-    try {
-      const drizzle = await client();
-      const rows = await drizzle
-        .select()
-        .from(shortcutsTable)
-        .where(
-          and(
-            eq(shortcutsTable.userId, userId),
-            eq(shortcutsTable.hostId, hostId),
-          ),
-        )
-        .orderBy(desc(shortcutsTable.createdAt));
-      res.json(rows);
-    } catch (err) {
-      ctx.log.error("Failed to fetch shortcuts", err as Error);
-      res.status(500).json({ error: "Failed to fetch shortcuts" });
-    }
-  });
+  app.get("/shortcuts", shortcutList.list());
 
   /**
    * @openapi
@@ -410,46 +314,12 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to add shortcut.
    */
-  app.post("/shortcuts", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { hostId, path, name } = req.body;
-
-    if (!isNonEmptyString(userId) || !hostId || !path) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      const existing = await drizzle
-        .select()
-        .from(shortcutsTable)
-        .where(
-          and(
-            eq(shortcutsTable.userId, userId),
-            eq(shortcutsTable.hostId, hostId),
-            eq(shortcutsTable.path, path),
-          ),
-        )
-        .limit(1);
-
-      if (existing[0]) {
-        return res.status(409).json({ error: "Shortcut already exists" });
-      }
-
-      await drizzle.insert(shortcutsTable).values({
-        userId,
-        hostId,
-        path,
-        name: name ?? path,
-        createdAt: new Date().toISOString(),
-      });
-      await ctx.db.persist();
-      res.json({ message: "Shortcut added" });
-    } catch (err) {
-      ctx.log.error("Failed to add shortcut", err as Error);
-      res.status(500).json({ error: "Failed to add shortcut" });
-    }
-  });
+  app.post(
+    "/shortcuts",
+    shortcutList.add(async (_row, _name, res) =>
+      res.status(409).json({ error: "Shortcut already exists" }),
+    ),
+  );
 
   /**
    * @openapi
@@ -466,32 +336,20 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to remove shortcut.
    */
-  app.delete("/shortcuts", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { hostId, path } = req.body;
+  app.delete("/shortcuts", shortcutList.remove);
 
-    if (!isNonEmptyString(userId) || !hostId || !path) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      await drizzle
-        .delete(shortcutsTable)
-        .where(
-          and(
-            eq(shortcutsTable.userId, userId),
-            eq(shortcutsTable.hostId, hostId),
-            eq(shortcutsTable.path, path),
-          ),
-        );
-      await ctx.db.persist();
-      res.json({ message: "Shortcut removed" });
-    } catch (err) {
-      ctx.log.error("Failed to remove shortcut", err as Error);
-      res.status(500).json({ error: "Failed to remove shortcut" });
-    }
-  });
+  const targetsOf = (userId: string, sourceHostId: number) =>
+    ctx.db
+      .client()
+      .select()
+      .from(transferRecent)
+      .where(
+        and(
+          eq(transferRecent.userId, userId),
+          eq(transferRecent.sourceHostId, sourceHostId),
+        ),
+      )
+      .orderBy(desc(transferRecent.lastUsed));
 
   /**
    * @openapi
@@ -515,44 +373,17 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to fetch recent destinations.
    */
-  app.get("/transfer-recent", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const sourceHostIdQuery = Array.isArray(req.query.sourceHostId)
-      ? req.query.sourceHostId[0]
-      : req.query.sourceHostId;
-    const sourceHostId = sourceHostIdQuery
-      ? parseInt(sourceHostIdQuery as string)
-      : null;
-
-    if (!isNonEmptyString(userId)) {
-      return res.status(400).json({ error: "Invalid userId" });
-    }
-    if (!sourceHostId) {
-      return res.status(400).json({ error: "Source host ID is required" });
-    }
-
-    try {
-      const drizzle = await client();
-      const rows = await drizzle
-        .select()
-        .from(transferRecentTable)
-        .where(
-          and(
-            eq(transferRecentTable.userId, userId),
-            eq(transferRecentTable.sourceHostId, sourceHostId),
-          ),
-        )
-        .orderBy(desc(transferRecentTable.lastUsed))
-        .limit(10);
-      res.json(rows);
-    } catch (err) {
-      ctx.log.error(
-        "Failed to fetch transfer recent destinations",
-        err as Error,
+  app.get(
+    "/transfer-recent",
+    handle("Failed to fetch recent destinations", async (userId, req, res) => {
+      const sourceHostId = queryId(req.query.sourceHostId);
+      if (!sourceHostId)
+        return res.status(400).json({ error: "Source host ID is required" });
+      res.json(
+        await targetsOf(userId, sourceHostId).limit(TRANSFER_TARGETS_KEPT),
       );
-      res.status(500).json({ error: "Failed to fetch recent destinations" });
-    }
-  });
+    }),
+  );
 
   /**
    * @openapi
@@ -569,77 +400,47 @@ export function registerBookmarkRoutes(
    *       500:
    *         description: Failed to save recent destination.
    */
-  app.post("/transfer-recent", async (req: Request, res: Response) => {
-    const userId = ctx.currentActor();
-    const { sourceHostId, destHostId, destPath, destPathLabel } = req.body;
+  app.post(
+    "/transfer-recent",
+    handle("Failed to save recent destination", async (userId, req, res) => {
+      const { sourceHostId, destHostId, destPath, destPathLabel } = req.body;
+      if (!sourceHostId || !destHostId || !destPath)
+        return res.status(400).json({ error: "Invalid data" });
 
-    if (
-      !isNonEmptyString(userId) ||
-      !sourceHostId ||
-      !destHostId ||
-      !destPath
-    ) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
-
-    try {
-      const drizzle = await client();
-      const existing = await drizzle
-        .select()
-        .from(transferRecentTable)
-        .where(
-          and(
-            eq(transferRecentTable.userId, userId),
-            eq(transferRecentTable.sourceHostId, sourceHostId),
-            eq(transferRecentTable.destHostId, destHostId),
-            eq(transferRecentTable.destPath, destPath),
-          ),
-        )
-        .limit(1);
-
-      const now = new Date().toISOString();
-      if (existing[0]) {
-        await drizzle
-          .update(transferRecentTable)
+      const db = ctx.db.client();
+      const lastUsed = new Date().toISOString();
+      const targets = await targetsOf(userId, sourceHostId);
+      const known = targets.find(
+        (row) =>
+          row.destHostId === Number(destHostId) && row.destPath === destPath,
+      );
+      if (known) {
+        await db
+          .update(transferRecent)
           .set({
-            destPathLabel: destPathLabel ?? existing[0].destPathLabel,
-            lastUsed: now,
+            destPathLabel: destPathLabel ?? known.destPathLabel,
+            lastUsed,
           })
-          .where(eq(transferRecentTable.id, existing[0].id));
+          .where(eq(transferRecent.id, known.id));
       } else {
-        await drizzle.insert(transferRecentTable).values({
+        await db.insert(transferRecent).values({
           userId,
           sourceHostId,
           destHostId,
           destPath,
           destPathLabel: destPathLabel ?? destPath,
-          lastUsed: now,
+          lastUsed,
         });
+        const old = targets.slice(TRANSFER_TARGETS_KEPT - 1);
+        if (old.length)
+          await db.delete(transferRecent).where(
+            inArray(
+              transferRecent.id,
+              old.map((row) => row.id),
+            ),
+          );
       }
-
-      // Keep only the 10 most recent destinations per source host.
-      const all = await drizzle
-        .select()
-        .from(transferRecentTable)
-        .where(
-          and(
-            eq(transferRecentTable.userId, userId),
-            eq(transferRecentTable.sourceHostId, sourceHostId),
-          ),
-        )
-        .orderBy(desc(transferRecentTable.lastUsed));
-      const stale = all.slice(10);
-      for (const row of stale) {
-        await drizzle
-          .delete(transferRecentTable)
-          .where(eq(transferRecentTable.id, row.id));
-      }
-
-      await ctx.db.persist();
       res.json({ message: "Recent destination saved" });
-    } catch (err) {
-      ctx.log.error("Failed to save transfer recent destination", err as Error);
-      res.status(500).json({ error: "Failed to save recent destination" });
-    }
-  });
+    }),
+  );
 }

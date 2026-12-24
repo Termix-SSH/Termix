@@ -12,9 +12,10 @@ import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/host-metrics/manifest.js";
 import { migrations } from "../../../features/host-metrics/migrations.js";
 import { featureDir } from "../shared/feature-dir.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 export const pluginDir = featureDir("host-metrics", migrations);
-export const manifest = manifestJson as unknown as PluginManifest;
+const manifest = manifestJson as unknown as PluginManifest;
 
 export interface TestServer {
   db: TestDb;
@@ -24,8 +25,9 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
+  /** A route that answers with a file rather than JSON. */
+  text: (path: string) => Promise<{ status: number; text: string }>;
   close: () => Promise<void>;
 }
 
@@ -96,7 +98,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/host-metrics/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());
@@ -125,6 +127,12 @@ export async function startServer(
       });
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
+    },
+    async text(path) {
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+        headers: { "x-test-user": "user-1" },
+      });
+      return { status: response.status, text: await response.text() };
     },
     async close() {
       for (const dispose of mock.disposals.reverse()) await dispose();

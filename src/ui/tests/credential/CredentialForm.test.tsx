@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -27,13 +34,21 @@ vi.mock("@/api/admin-user-data-api", () => ({
   adminCreateUserCredential: vi.fn(),
   adminUpdateUserCredential: vi.fn(),
 }));
-vi.mock("@/plugin-host/component-registry", () => ({
-  PluginComponent: () => null,
+const slot = vi.hoisted(() => ({
+  ready: false,
+  props: {} as Record<string, unknown>,
 }));
-vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
+vi.mock("@/plugin-host/component-registry", () => ({
+  PluginComponent: (props: Record<string, unknown>) => {
+    if (props.id === "credentials.secretManager") slot.props = props;
+    return null;
+  },
+  usePluginComponent: () => (slot.ready ? () => null : undefined),
+}));
+vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({}),
 }));
-vi.mock("@/features/classic-layout/sidebar/FolderPathPicker", () => ({
+vi.mock("@/hosts/FolderPathPicker", () => ({
   FolderPathPicker: () => null,
 }));
 vi.mock("@/credential/DeployKeyRow", () => ({
@@ -142,6 +157,58 @@ describe("CredentialForm", () => {
     expect(screen.getByText("hosts.saveCredentialAsNewBtn")).toBeTruthy();
   });
 
+  it("asks about a field someone else saved too, and merges the rest", async () => {
+    const conflict = {
+      response: {
+        data: {
+          code: "EDIT_CONFLICT",
+          changed: ["name", "key"],
+          current: {
+            ...saved,
+            id: 1,
+            authType: "key",
+            name: "Theirs",
+            editVersion: "now",
+          },
+        },
+      },
+    };
+    api.updateCredential.mockRejectedValueOnce(conflict);
+    const onDone = vi.fn();
+    render(
+      <CredentialForm
+        credential={{ ...saved, editVersion: "old" }}
+        folders={[]}
+        hosts={[]}
+        onDone={onDone}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("hosts.friendlyNameLabel"), {
+      target: { value: "Mine" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    fireEvent.click(
+      await screen.findByRole("radio", { name: "editConflict.keepMine" }),
+    );
+    expect(screen.getByText("Theirs")).toBeTruthy();
+    expect(onDone).not.toHaveBeenCalled();
+    const buttons = screen.getAllByRole("button", { name: "common.save" });
+    await act(async () => {
+      fireEvent.click(
+        buttons.find((item) => !(item as HTMLButtonElement).disabled)!,
+      );
+    });
+    const bodies = (api.updateCredential.mock.calls as unknown[][]).map(
+      (call) => call[1],
+    );
+    expect(bodies).toMatchObject([
+      { name: "Mine", editVersion: "old" },
+      { name: "Mine", editVersion: "now" },
+    ]);
+    expect(bodies[1]).not.toHaveProperty("key");
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+  });
+
   it("cancels from the action row, and with Escape as a sub page", () => {
     const onDone = vi.fn();
     render(
@@ -159,5 +226,73 @@ describe("CredentialForm", () => {
     expect(onDone).toHaveBeenCalledWith(null);
     fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
     expect(onDone).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("CredentialForm with a secret manager", () => {
+  const manager = () =>
+    screen.getByRole("radio", { name: "hostEditor.secretManager" });
+  const call = (name: string, value: string) =>
+    act(() => (slot.props[name] as (value: string) => void)(value));
+  const submit = () =>
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+
+  beforeEach(() => {
+    slot.ready = true;
+  });
+  afterEach(() => {
+    slot.ready = false;
+  });
+
+  const open = (credential: Credential | null) =>
+    render(
+      <CredentialForm
+        credential={credential}
+        folders={[]}
+        hosts={[]}
+        onDone={vi.fn()}
+      />,
+    );
+
+  it("opens a referenced credential in the choice and saves it as it was", async () => {
+    open({
+      ...saved,
+      type: "key",
+      secretRefs: { key: "op://v/i/key", keyPassword: "op://v/i/pass" },
+    } as Credential);
+    expect(manager().getAttribute("aria-checked")).toBe("true");
+    expect(slot.props.use).toBe("key");
+    expect(slot.props.privateKey).toBe("op://v/i/key");
+    await act(async () => submit());
+    const body = api.updateCredential.mock.calls[0] as unknown[];
+    expect(body[1]).toMatchObject({ authType: "key" });
+    expect(body[1]).not.toHaveProperty("key");
+    expect(body[1]).not.toHaveProperty("keyPassword");
+  });
+
+  it("saves a password reference and drops the saved key", async () => {
+    open(saved);
+    fireEvent.click(manager());
+    call("onUse", "password");
+    await act(async () => submit());
+    expect(screen.getByText("credentials.referenceRequired")).toBeTruthy();
+    expect(api.updateCredential).not.toHaveBeenCalled();
+    call("onPassword", "vault://secret/a#password");
+    await act(async () => submit());
+    expect((api.updateCredential.mock.calls[0] as unknown[])[1]).toMatchObject({
+      authType: "password",
+      password: "vault://secret/a#password",
+      key: null,
+    });
+  });
+
+  it("never shows a saved plain password in the reference box", () => {
+    open({
+      ...saved,
+      type: "password",
+      password: "hunter2",
+    } as Credential);
+    fireEvent.click(manager());
+    expect(slot.props.password).toBe("");
   });
 });

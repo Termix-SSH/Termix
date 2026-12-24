@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "GHSA-2p57-rm9w-gvfp"
+ignoreUntil = 2027-04-01
+reason = "Only ftp-srv uses ip, a test server in development dependencies. It is not in any release and ip has no fixed version."

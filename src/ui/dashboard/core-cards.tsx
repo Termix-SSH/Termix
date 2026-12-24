@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
@@ -25,9 +33,10 @@ import {
   PlusIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
+import { pinnedAndRecent } from "@/dashboard/pinned-and-recent";
 
-export type VersionStatus =
-  "up_to_date" | "requires_update" | "beta" | "unknown";
+type VersionStatus = "up_to_date" | "requires_update" | "beta" | "unknown";
 
 export interface ServerFacts {
   version: string;
@@ -56,7 +65,7 @@ export function FleetCount({
     "flex h-auto min-h-touch flex-auto flex-col items-start justify-center gap-1 rounded-control px-2 py-1 pointer-coarse:h-auto";
   const content = (
     <>
-      <span className="flex items-baseline gap-1">
+      <span dir="ltr" className="flex items-baseline gap-1">
         <span
           className={cn(
             "text-title font-strong tabular-nums",
@@ -169,7 +178,7 @@ function hostAddress(host: Host) {
   return host.username ? `${host.username}@${host.ip}` : host.ip;
 }
 
-function HostLine({
+const HostLine = memo(function HostLine({
   host,
   statusLoading,
   showSlots,
@@ -240,27 +249,28 @@ function HostLine({
       )}
     </RowButton>
   );
-}
+});
 
-const RECENT_LIMIT = 8;
+/** Rows drawn at a time. More follow when the end scrolls near. */
+const HOST_CHUNK = 60;
 
-/** Pinned hosts first, then the ones opened last, with no repeats. */
-export function pinnedAndRecent(
-  hosts: Host[],
-  activity: RecentActivityItem[],
-): Host[] {
-  const pinned = hosts.filter((host) => host.pin);
-  const seen = new Set(pinned.map((host) => host.id));
-  const byId = new Map(hosts.map((host) => [host.id, host]));
-  const recent: Host[] = [];
-  for (const item of activity) {
-    const host = byId.get(String(item.hostId));
-    if (!host || seen.has(host.id)) continue;
-    seen.add(host.id);
-    recent.push(host);
-    if (recent.length >= RECENT_LIMIT) break;
-  }
-  return [...pinned, ...recent];
+function useChunkedRows<T>(rows: T[]) {
+  const [count, setCount] = useState(() =>
+    typeof IntersectionObserver === "undefined" ? Infinity : HOST_CHUNK,
+  );
+  const end = useRef<HTMLDivElement>(null);
+  const more = count < rows.length;
+  useEffect(() => {
+    if (!more || !end.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting))
+        setCount((old) => old + HOST_CHUNK);
+    });
+    observer.observe(end.current);
+    return () => observer.disconnect();
+    // count: a new observer looks again when the end is still in view.
+  }, [more, count]);
+  return { shown: more ? rows.slice(0, count) : rows, end, more };
 }
 
 /**
@@ -271,6 +281,7 @@ export function HostsCard({
   hosts,
   activity,
   show,
+  sort = "default",
   statusLoading,
   isVisible = true,
   onOpenTab,
@@ -278,13 +289,22 @@ export function HostsCard({
   hosts: Host[];
   activity: RecentActivityItem[];
   show: "pinned" | "all";
+  /** The order of all hosts. Pinned and recent have their own. */
+  sort?: SortKey;
   statusLoading?: boolean;
   /** Row stats from other features only load while the page shows. */
   isVisible?: boolean;
   onOpenTab: (host: Host, type: TabType) => void;
 }) {
   const { t } = useTranslation();
-  const list = show === "all" ? hosts : pinnedAndRecent(hosts, activity);
+  const list = useMemo(
+    () =>
+      show === "all"
+        ? (sortHostTree({ name: "", children: hosts }, sort).children as Host[])
+        : pinnedAndRecent(hosts, activity),
+    [hosts, activity, show, sort],
+  );
+  const { shown, end, more } = useChunkedRows(list);
   const connect = (host: Host) => {
     const type = getDefaultConnectionTab(host);
     if (type) onOpenTab(host, type);
@@ -297,6 +317,13 @@ export function HostsCard({
       defaultConnectAction(actions, host)?.tabType;
     if (target) onOpenTab(host, target);
   };
+  // Rows only redraw when their host changes, so they get one function.
+  const open = show === "all" ? overview : connect;
+  const openRef = useRef(open);
+  useLayoutEffect(() => {
+    openRef.current = open;
+  });
+  const onOpen = useCallback((host: Host) => openRef.current(host), []);
   if (list.length === 0) {
     return (
       <p className="p-3 text-normal text-fg-dim">
@@ -308,15 +335,16 @@ export function HostsCard({
   }
   return (
     <div className="flex flex-col py-1">
-      {list.map((host) => (
+      {shown.map((host) => (
         <HostLine
           key={host.id}
           host={host}
           statusLoading={statusLoading}
           showSlots={show === "all" && isVisible}
-          onOpen={show === "all" ? overview : connect}
+          onOpen={onOpen}
         />
       ))}
+      {more && <div ref={end} className="h-row shrink-0" />}
     </div>
   );
 }

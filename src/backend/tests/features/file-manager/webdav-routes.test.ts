@@ -1,17 +1,27 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
 import {
   cleanBase,
   encodePath,
+  MultistatusReader,
   parseMultistatus,
   webdavProtocol,
 } from "../../../features/file-manager/remote-fs/webdav.js";
+import { RemoteStopError } from "../../../features/file-manager/remote-fs/limits.js";
 import { manifest } from "./helpers.js";
+
+vi.mock(
+  "../../../features/file-manager/remote-fs/start-worker.js",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    startRemoteWorker: (await import("./remote-worker.js")).startBundledWorker,
+  }),
+);
 
 /** A small WebDAV server over a Map, enough for the routes. */
 function fakeDav(base: string) {
@@ -76,9 +86,12 @@ function fakeDav(base: string) {
             res.writeHead(404).end();
             return;
           }
-          const range = /bytes=(\d+)-/.exec(String(req.headers.range ?? ""));
-          if (range) {
-            res.writeHead(206).end(data.subarray(Number(range[1])));
+          const range = /bytes=(\d+)-(\d*)/.exec(
+            String(req.headers.range ?? ""),
+          );
+          if (range && !path.endsWith(".norange")) {
+            const end = range[2] ? Number(range[2]) + 1 : data.length;
+            res.writeHead(206).end(data.subarray(Number(range[1]), end));
           } else res.writeHead(200).end(data);
           return;
         }
@@ -224,7 +237,12 @@ describe("webdav parsing", () => {
   it("reads hostile answers in linear time", () => {
     const fast = (xml: string) => {
       const start = performance.now();
-      parseMultistatus(xml, "/dav");
+      try {
+        parseMultistatus(xml, "/dav");
+      } catch (error) {
+        // Refusing it is just as good, as long as it is quick.
+        expect(error).toBeInstanceOf(RemoteStopError);
+      }
       return performance.now() - start;
     };
     expect(fast("<d:response ".repeat(200_000))).toBeLessThan(1000);
@@ -232,6 +250,22 @@ describe("webdav parsing", () => {
       fast("<d:response>" + "<d:href>".repeat(200_000) + "</d:response>"),
     ).toBeLessThan(1000);
     expect(fast("<".repeat(500_000))).toBeLessThan(1000);
+  });
+
+  it("reads the same rows however the answer is cut up", () => {
+    const xml =
+      '<d:multistatus xmlns:d="DAV:"><d:response><d:href>/dav/a%20&amp;b.txt</d:href><d:propstat><d:prop>' +
+      "<d:getcontentlength>12</d:getcontentlength><d:getlastmodified>Fri, 20 Nov 2026 10:00:00 GMT</d:getlastmodified>" +
+      "</d:prop></d:propstat></d:response></d:multistatus>";
+    const whole = parseMultistatus(xml, "/dav");
+    expect(whole).toMatchObject([{ path: "/a &b.txt", size: 12 }]);
+    for (const size of [1, 2, 7, 50]) {
+      const reader = new MultistatusReader("/dav");
+      for (let at = 0; at < xml.length; at += size) {
+        reader.feed(xml.slice(at, at + size));
+      }
+      expect(reader.entries).toEqual(whole);
+    }
   });
 
   it("skips empty and self closing elements and unrelated tags", () => {
@@ -318,6 +352,30 @@ describe("webdav routes", () => {
     expect(response.status).toBe(206);
     expect(response.headers.get("content-range")).toBe("bytes 6-9/10");
     expect(await response.text()).toBe("6789");
+  });
+
+  it("reads a part of a file, also from a server without ranges", async () => {
+    dav.files.set("/part.bin", Buffer.from("0123456789"));
+    dav.files.set("/part.norange", Buffer.from("0123456789"));
+    await call("POST", "/connect", { sessionId: "w3", hostId: 7 });
+    for (const path of ["/part.bin", "/part.norange"]) {
+      const res = await call(
+        "GET",
+        `/readRange?sessionId=w3&path=${path}&offset=4&length=3`,
+      );
+      expect(res.body).toEqual({
+        size: 10,
+        offset: 4,
+        data: Buffer.from("456").toString("base64"),
+      });
+    }
+    const past = await call(
+      "GET",
+      "/readRange?sessionId=w3&path=/part.bin&offset=40&length=3",
+    );
+    expect(past.body).toMatchObject({ size: 10, data: "" });
+    const bad = await call("GET", "/readRange?sessionId=w3&path=/part.bin");
+    expect(bad.status).toBe(400);
   });
 
   it("keeps sessions to their owner", async () => {

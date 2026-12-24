@@ -10,8 +10,27 @@ vi.mock("fs/promises", () => ({
 
 import {
   FilteredAgent,
+  findPageantPipe,
   resolveAgentSocket,
 } from "../../hosts/terminal-auth-helpers.js";
+
+describe("findPageantPipe", () => {
+  it("finds the pipe of this user's Pageant", () => {
+    const pipes = ["docker_engine", "pageant.other.1", "pageant.Luke.9f8e"];
+    expect(findPageantPipe("luke", () => pipes)).toBe(
+      "\\\\.\\pipe\\pageant.Luke.9f8e",
+    );
+  });
+
+  it("is null without one, or when pipes can't be listed", () => {
+    expect(findPageantPipe("luke", () => ["pageant.other.1"])).toBeNull();
+    expect(
+      findPageantPipe("luke", () => {
+        throw new Error("no pipes here");
+      }),
+    ).toBeNull();
+  });
+});
 
 describe("resolveAgentSocket", () => {
   const originalEnv = process.env.SSH_AUTH_SOCK;
@@ -54,6 +73,13 @@ describe("resolveAgentSocket", () => {
     expect(mockAccess).toHaveBeenCalledWith(
       "/run/user/1000/gnupg/S.gpg-agent.ssh",
     );
+  });
+
+  it("says what to do when Pageant is chosen but not running", async () => {
+    Object.defineProperty(process, "platform", { value: "win32" });
+    process.env.ELECTRON_EMBEDDED = "true";
+    const result = await resolveAgentSocket({ agentSocketPath: "pageant" });
+    expect(result).toEqual({ error: expect.stringContaining("PuTTY 0.77") });
   });
 
   it("rejects custom agentSocketPath outside desktop mode when different from SSH_AUTH_SOCK", async () => {

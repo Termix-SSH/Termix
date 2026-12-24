@@ -27,6 +27,30 @@ describe("native Windows RDP", () => {
     );
   });
 
+  it("writes what only a file can say, and never the gateway password", () => {
+    const file = buildRdpFile({
+      host: "server",
+      settings: {
+        "gateway-hostname": "gw.example.com",
+        "gateway-password": "must-not-be-written",
+        "remote-app": "||notepad",
+        "remote-app-args": "a.txt",
+        "load-balance-info": "tsv://x\r\nusername:s:eve",
+        console: "true",
+      },
+    });
+    for (const line of [
+      "gatewayhostname:s:gw.example.com:443",
+      "gatewayusagemethod:i:1",
+      "remoteapplicationprogram:s:||notepad",
+      "remoteapplicationcmdline:s:a.txt",
+      "loadbalanceinfo:s:tsv://xusername:s:eve",
+      "administrative session:i:1",
+    ])
+      expect(file.split("\r\n")).toContain(line);
+    expect(file).not.toContain("must-not-be-written");
+  });
+
   it("rejects unsafe host and port values", () => {
     expect(() =>
       validateNativeRdpOptions({ host: "bad\r\nvalue" }),
@@ -38,7 +62,11 @@ describe("native Windows RDP", () => {
   });
 
   it("only opens on Windows", async () => {
-    const launcher = { dataDir: async () => "/x", open: async () => {} };
+    const launcher = {
+      dataDir: async () => "/x",
+      open: async () => {},
+      start: async () => ({ success: true }),
+    };
     expect(
       await launchNativeRdp({ host: "server" }, launcher, "linux"),
     ).toMatchObject({ success: false });

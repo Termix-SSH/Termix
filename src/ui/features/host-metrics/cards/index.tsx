@@ -143,11 +143,19 @@ export const CARD_DEFINITIONS: Record<string, CardDefinition> = {
       <GpuCard metrics={metrics} gpuHistories={histories.gpu} />
     ),
   },
-  health_check: managerCard(
-    "health_check",
-    "hostMetrics.managers.healthCheck",
-    HealthCheckCard,
-  ),
+  health_check: {
+    ...managerCard(
+      "health_check",
+      "hostMetrics.managers.healthCheck",
+      HealthCheckCard,
+    ),
+    render: ({ metrics, hostId }) => (
+      <HealthCheckCard
+        hostId={hostId}
+        windows={metrics?.system?.platform === "windows"}
+      />
+    ),
+  },
   disk_breakdown: managerCard(
     "disk_breakdown",
     "hostMetrics.managers.diskBreakdown",
@@ -192,6 +200,13 @@ export function definitionsFromSlot(
 export const IMPLEMENTED_CARD_IDS = Object.keys(
   CARD_DEFINITIONS,
 ) as HostMetricsCardId[];
+
+/** Manager cards that run Unix commands, so Windows hosts don't offer them. */
+const UNIX_ONLY = new Set(["disk_breakdown", "top_memory"]);
+
+export function cardWorksOn(id: string, platform: string | undefined): boolean {
+  return platform !== "windows" || !UNIX_ONLY.has(id);
+}
 
 export function getCardDefinition(
   id: string,

@@ -1,3 +1,4 @@
+import { pluginsChanged } from "@/lib/change-events";
 import { asLocalJob } from "@/jobs";
 import { rbacApi } from "@/main-axios";
 import {
@@ -332,11 +333,6 @@ export async function getPlugins(): Promise<PluginSummary[]> {
 }
 
 /** Fired after any change to installed plugins; the loader resyncs on it. */
-export const PLUGINS_CHANGED_EVENT = "termix:plugins-changed";
-
-export function announcePluginsChanged(): void {
-  window.dispatchEvent(new CustomEvent(PLUGINS_CHANGED_EVENT));
-}
 
 export type PluginChannel = "stable" | "beta";
 
@@ -492,7 +488,7 @@ export async function installPlugin(
     );
     return response.data;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -510,7 +506,7 @@ export async function updatePlugin(
     );
     return response.data;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -529,7 +525,7 @@ export async function switchPluginRegistry(
     );
     return response.data;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -595,7 +591,7 @@ export async function updateAllPlugins(): Promise<UpdateAllResult> {
     );
     return response.data;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -603,7 +599,7 @@ export async function uninstallPlugin(pluginId: string): Promise<void> {
   try {
     await rbacApi.delete(pluginPath(pluginId));
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -631,7 +627,7 @@ export async function setPluginState(
     });
     return response.data;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -639,7 +635,7 @@ export async function retryPlugin(pluginId: string): Promise<void> {
   try {
     await rbacApi.post(`${pluginPath(pluginId)}/retry`);
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -730,7 +726,7 @@ export async function deletePluginData(pluginId: string): Promise<void> {
   try {
     await rbacApi.delete(`${pluginPath(pluginId)}/data`);
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 
@@ -799,6 +795,6 @@ export async function installUploadedPlugin(
     );
     return response.data;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }

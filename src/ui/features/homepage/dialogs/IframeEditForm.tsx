@@ -16,6 +16,7 @@ export function IframeEditForm({
           {t("homepage.url")}
         </label>
         <Input
+          aria-label={t("homepage.url")}
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://example.com"
@@ -27,6 +28,7 @@ export function IframeEditForm({
           {t("homepage.scrolling")}
         </label>
         <Switch
+          aria-label={t("homepage.scrolling")}
           checked={config.scrolling}
           onCheckedChange={(v) => onChange({ ...config, scrolling: v })}
         />

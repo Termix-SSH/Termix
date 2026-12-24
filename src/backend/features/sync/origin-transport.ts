@@ -5,18 +5,15 @@
  * covers every other plugin that opens its own SSH connection here (file
  * manager, metrics, tmux monitor, docker and so on). The SSH login still
  * happens on this machine, only the bytes pass through the server.
- *
- * Termix 26.10.6 and later tell transports the host's owner, sync id and
- * origin. Older cores do not, and then nothing is claimed.
  */
 
 import type { Duplex } from "node:stream";
 import WebSocket, { createWebSocketStream } from "ws";
 import type {
-  PluginContext,
   PluginSyncHost,
   SyncLinkInfo,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 const RELAY_PATH = "/plugin-ws/core/ssh-relay";
 const JWT_PROTOCOL_PREFIX = "termix.jwt.";
@@ -34,7 +31,7 @@ interface OriginHost {
 }
 
 export function originRelayUrl(serverUrl: string, syncId: string): string {
-  const url = new URL(serverUrl.replace(/\/+$/, "") + RELAY_PATH);
+  const url = new URL(serverUrl.replace(/(?<!\/)\/+$/, "") + RELAY_PATH);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.searchParams.set("syncId", syncId);
   return url.toString();
@@ -138,7 +135,7 @@ export function createOriginTransport(options: {
 }
 
 export function registerOriginTransport(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   host: PluginSyncHost,
 ): void {
   if (!host.embedded) return;

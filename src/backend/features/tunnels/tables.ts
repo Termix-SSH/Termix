@@ -33,6 +33,14 @@ export const presets = adoptLegacyTable(
   }),
 );
 
+export interface SshTunnelsRow {
+  id: number;
+  userId: string;
+  hostId: number;
+  connections: string;
+  updatedAt: string;
+}
+
 /** A host's saved server tunnels. One row per host, the list is JSON. */
 export const sshTunnels = defineTable(
   "ssh",

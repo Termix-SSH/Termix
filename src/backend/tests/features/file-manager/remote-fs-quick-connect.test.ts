@@ -6,8 +6,16 @@ import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
 import { webdavProtocol } from "../../../features/file-manager/remote-fs/webdav.js";
 import { smbProtocol } from "../../../features/file-manager/remote-fs/smb.js";
-import { ftpProtocol } from "../../../features/file-manager/ftp-routes.js";
+import { ftpProtocol } from "../../../features/file-manager/remote-fs/ftp.js";
 import { manifest } from "./helpers.js";
+
+vi.mock(
+  "../../../features/file-manager/remote-fs/start-worker.js",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    startRemoteWorker: (await import("./remote-worker.js")).startBundledWorker,
+  }),
+);
 
 // "dav.example" stands in for a LAN name; every other address goes through
 // the real check, which refuses loopback.

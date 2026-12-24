@@ -1,3 +1,5 @@
+import { formatDateTime } from "@/lib/format";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import {
   useHosts,
@@ -42,8 +44,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
   useEffect(() => {
     if (!isVisible || !allowed) return;
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [isVisible, allowed, load]);
 
   if (!allowed) return null;
@@ -56,7 +57,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
       fill
       empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
-      {rows.map((row, index) => {
+      {rows.map((row) => {
         const host = hosts.find((h) => Number(h.id) === row.hostId);
         return (
           <ListRow
@@ -65,7 +66,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
             icon={<DeviceDesktopIcon />}
             title={host?.name || row.hostName}
             badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
-            meta={new Date(row.openedAt).toLocaleString()}
+            meta={formatDateTime(row.openedAt)}
             onClick={() =>
               host &&
               tabs.openTab(host, row.protocol === "ard" ? "vnc" : row.protocol)

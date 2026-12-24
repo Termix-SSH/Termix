@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
-import speakeasy from "speakeasy";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
+import {
+  generateTotpSecret,
+  matchTotpStep,
+  otpauthUrl,
+} from "../../auth/totp.js";
 import type { EnrollmentRepository } from "./repository.js";
 
 const FEATURE_ID = "totp";
@@ -20,20 +24,6 @@ export function generateBackupCode(): string {
 
 function generateBackupCodes(): string[] {
   return Array.from({ length: BACKUP_CODE_COUNT }, () => generateBackupCode());
-}
-
-const STEP_SECONDS = 30;
-
-/** The time step a code matched, or null when it is not a current code. */
-function matchTotpStep(secret: string, code: string): number | null {
-  const match = speakeasy.totp.verifyDelta({
-    secret,
-    encoding: "base32",
-    token: code,
-    window: 2,
-  });
-  if (!match) return null;
-  return Math.floor(Date.now() / 1000 / STEP_SECONDS) + match.delta;
 }
 
 /** Six digits, or a backup code typed with spaces or dashes in any case. */
@@ -114,11 +104,11 @@ export function createTotpService(repository: EnrollmentRepository) {
 
     /** Starts setup with a new secret, replacing any unfinished one. */
     async startSetup(userId: string, label: string) {
-      const secret = speakeasy.generateSecret({ name: label, length: 32 });
+      const secret = generateTotpSecret();
       await repository.save(userId, {
-        pendingSecret: await seal(secret.base32),
+        pendingSecret: await seal(secret),
       });
-      return { secret: secret.base32, otpauthUrl: secret.otpauth_url ?? "" };
+      return { secret, otpauthUrl: otpauthUrl(secret, label) };
     },
 
     /** The unfinished setup's secret, when a code from it verifies. */

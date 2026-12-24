@@ -5,6 +5,9 @@ import { EmptyState } from "@/components/empty-state";
 import {
   ContainerIcon,
   CopyIcon,
+  FileDirectoryIcon,
+  HistoryIcon,
+  InfoIcon,
   ListUnorderedIcon,
   PauseIcon,
   PlayIcon,
@@ -23,32 +26,26 @@ import { ListRow } from "@/components/list";
 import { DockerPhoneList } from "../components/DockerPhoneList";
 import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn } from "@/components/table";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDockerApi } from "../docker-api";
 import type { DockerContainer, DockerStats } from "../types";
-import { UpdateBadge, useUpdates } from "../updates";
+import { UpdateBadge } from "../updates";
+import { useUpdates } from "@/features/docker/use-updates";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
+import { portList } from "@/features/docker/containers/port-list";
+import { useDockerPolling } from "../use-docker-polling";
 
-export type ContainerPageTab = "logs" | "stats" | "console";
+export type ContainerPageTab =
+  "logs" | "stats" | "console" | "files" | "details";
 
 const STATES = ["running", "paused", "exited", "restarting"] as const;
 
 function percent(value: string | undefined): number | null {
   const parsed = Number.parseFloat(value ?? "");
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-/** Splits "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp" and drops repeats. */
-export function portList(ports: string): string[] {
-  const seen = new Set<string>();
-  for (const part of ports.split(",")) {
-    const text = part.trim().replace(/^(?:0\.0\.0\.0|\[::\]):/, "");
-    if (text) seen.add(text);
-  }
-  return [...seen];
 }
 
 /**
@@ -63,13 +60,23 @@ export function ContainersView({
   loaded,
   onRefresh,
   onOpen,
+  canBrowse,
+  onCreate,
+  onDuplicate,
+  rollbacks,
 }: {
+  /** Missing where the host can't make containers. */
+  onCreate?: () => void;
+  onDuplicate?: (container: DockerContainer) => void;
+  rollbacks: Rollbacks;
   nav: React.ReactNode;
   sessionId: string;
   containers: DockerContainer[];
   loaded: boolean;
   onRefresh: () => void;
   onOpen: (container: DockerContainer, tab: ContainerPageTab) => void;
+  /** False while Files is off or the host can't be browsed. */
+  canBrowse?: boolean;
 }) {
   const { t } = useTranslation();
   const docker = useDockerApi();
@@ -84,7 +91,7 @@ export function ContainersView({
   const [stats, setStats] = React.useState<Record<string, DockerStats>>({});
 
   const anyRunning = containers.some((item) => item.state === "running");
-  useAdaptivePolling(
+  useDockerPolling(
     async () => {
       const rows = await docker.allStats(sessionId);
       const next: Record<string, DockerStats> = {};
@@ -134,6 +141,22 @@ export function ContainersView({
         disabled: !running,
         onSelect: () => onOpen(container, "console"),
       },
+      ...(canBrowse
+        ? [
+            {
+              id: "files",
+              label: t("docker.files.tab"),
+              icon: <FileDirectoryIcon />,
+              onSelect: () => onOpen(container, "files"),
+            },
+          ]
+        : []),
+      {
+        id: "details",
+        label: t("docker.resources.inspect"),
+        icon: <InfoIcon />,
+        onSelect: () => onOpen(container, "details"),
+      },
       {
         id: running ? "stop" : "start",
         label: running ? t("docker.stop") : t("docker.start"),
@@ -156,6 +179,17 @@ export function ContainersView({
         disabled: !running && !paused,
         onSelect: () => void run(container, paused ? "unpause" : "pause"),
       },
+      ...(rollbacks.of(containerName(container))
+        ? [
+            {
+              id: "go-back",
+              label: t("docker.rollback.goBack"),
+              icon: <HistoryIcon />,
+              disabled: rollbacks.busy !== null,
+              onSelect: () => void rollbacks.restore(containerName(container)),
+            },
+          ]
+        : []),
       ...(update
         ? [
             {
@@ -164,6 +198,16 @@ export function ContainersView({
               icon: <UploadIcon />,
               disabled: updates.updating.size > 0,
               onSelect: () => updates.update(container),
+            },
+          ]
+        : []),
+      ...(onDuplicate
+        ? [
+            {
+              id: "duplicate",
+              label: t("docker.duplicate"),
+              icon: <ContainerIcon />,
+              onSelect: () => onDuplicate(container),
             },
           ]
         : []),
@@ -211,7 +255,7 @@ export function ContainersView({
     {
       id: "image",
       header: t("docker.image"),
-      width: 240,
+      width: 216,
       mono: true,
       dim: true,
       sortValue: (item) => item.image,
@@ -232,7 +276,7 @@ export function ContainersView({
     {
       id: "cpu",
       header: t("docker.cpu"),
-      width: 72,
+      width: 96,
       align: "end",
       mono: true,
       sortValue: (item) => percent(statsOf(item)?.cpu),
@@ -329,24 +373,36 @@ export function ContainersView({
       )}
     />
   );
+  const updateParts = outdated.length > 0 && (
+    <>
+      <span className="text-small text-fg-dim whitespace-nowrap">
+        {t("docker.updates.available", { count: outdated.length })}
+      </span>
+      <Button
+        disabled={updates.updating.size > 0}
+        onClick={() => updates.updateAll(outdated)}
+      >
+        {t("docker.updates.updateAll")}
+      </Button>
+    </>
+  );
   return (
     <TableLayout
-      actions={nav}
+      actions={
+        <>
+          {nav}
+          {onCreate && (
+            <Button variant="primary" onClick={() => onCreate()}>
+              {t("docker.create.title")}
+            </Button>
+          )}
+        </>
+      }
+      // On a phone the row is too narrow for these beside the search.
+      band={isMobile ? updateParts || undefined : undefined}
       end={
         <>
-          {outdated.length > 0 && (
-            <>
-              <span className="text-small text-fg-dim whitespace-nowrap">
-                {t("docker.updates.available", { count: outdated.length })}
-              </span>
-              <Button
-                disabled={updates.updating.size > 0}
-                onClick={() => updates.updateAll(outdated)}
-              >
-                {t("docker.updates.updateAll")}
-              </Button>
-            </>
-          )}
+          {!isMobile && updateParts}
           <IconButton
             label={t("docker.updates.check")}
             disabled={updates.checking}

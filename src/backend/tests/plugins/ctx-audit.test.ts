@@ -35,7 +35,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
-import { emitAuditEntry } from "../../utils/audit-hooks.js";
+import { emitAuditEntry } from "../../audit/audit-hooks.js";
 import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(pluginId: string, capabilities: string[]) {
@@ -56,7 +56,7 @@ function contextFor(pluginId: string, capabilities: string[]) {
 
 const line = (id: number) => ({
   id,
-  timestamp: new Date(1_700_000_000_000 + id),
+  timestamp: `2026-12-01 10:00:0${id}`,
   userId: null,
   username: "root",
   action: "login",
@@ -95,7 +95,8 @@ describe("ctx.audit reading", () => {
     const page = await ctx.audit.list({ limit: 2 });
     expect(page.total).toBe(3);
     expect(page.entries.map((entry) => entry.id)).toEqual([1, 2]);
-    expect(page.entries[0].timestamp).toMatch(/^20\d\d-/);
+    // Stored without a zone, but always UTC.
+    expect(page.entries[0].timestamp).toBe("2026-12-01T10:00:01.000Z");
   });
 
   it("exports in batches", async () => {

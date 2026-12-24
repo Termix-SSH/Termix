@@ -3,6 +3,7 @@
 import "reflect-metadata";
 
 import { webcrypto } from "node:crypto";
+import { isIP } from "node:net";
 import * as x509 from "@peculiar/x509";
 
 x509.cryptoProvider.set(webcrypto as unknown as Crypto);
@@ -33,7 +34,7 @@ async function keyPem(key: webcrypto.CryptoKey): Promise<string> {
 
 function sans(names: string[]) {
   return new x509.SubjectAlternativeNameExtension(
-    names.map((value) => ({ type: "dns" as const, value })),
+    names.map((value) => ({ type: isIP(value) ? "ip" : "dns", value })),
   );
 }
 
@@ -60,7 +61,7 @@ export async function selfSignedPair(
 /** A leaf signed by a throwaway CA, like one from Let's Encrypt. */
 export async function caIssuedPair(
   name = "termix.example.com",
-  options: { daysLeft?: number } = {},
+  options: { daysLeft?: number; daysOld?: number } = {},
 ): Promise<TestPair> {
   const caKeys = await keys();
   const leafKeys = await keys();
@@ -68,7 +69,7 @@ export async function caIssuedPair(
     serialNumber: "02",
     subject: `CN=${name}`,
     issuer: "CN=Test CA",
-    notBefore: new Date(Date.now() - 2 * DAY),
+    notBefore: new Date(Date.now() - (options.daysOld ?? 2) * DAY),
     notAfter: new Date(Date.now() + (options.daysLeft ?? 90) * DAY),
     signingKey: caKeys.privateKey,
     publicKey: leafKeys.publicKey,

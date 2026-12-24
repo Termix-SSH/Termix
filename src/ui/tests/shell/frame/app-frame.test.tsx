@@ -11,6 +11,9 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   ShellConfirmCapture: () => null,
+}));
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     isMobile: m.isMobile,
     hosts: { list: [] },
@@ -23,10 +26,10 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     tabs: { list: m.list, topLevel: m.list, activeId: m.activeId },
   }),
 }));
-vi.mock("@/features/classic-layout/InterfaceDefaultsSync", () => ({
+vi.mock("@/shell/InterfaceDefaultsSync", () => ({
   InterfaceDefaultsSync: () => null,
 }));
-vi.mock("@/features/classic-layout/shell/TabBar", () => ({
+vi.mock("@/shell/tab-bar/TabBar", () => ({
   TabBar: ({ bottom }: { bottom?: boolean }) => (
     <div data-testid="tab-bar" data-bottom={!!bottom} />
   ),

@@ -20,9 +20,11 @@ export const DEFAULT_OVERVIEW = [
   tileCardId("host-metrics.memory"),
   tileCardId("host-metrics.disk"),
   tileCardId("host-metrics.network"),
+  tileCardId("host-status.history"),
   "activity",
   "notes",
   "containers",
+  "connection",
 ];
 
 /** Tiles left out of the default; they stay in the add list. */
@@ -45,6 +47,8 @@ const SIZES: Record<string, { w: number; h: number }> = {
   activity: { w: 6, h: 300 },
   notes: { w: 3, h: 300 },
   containers: { w: 3, h: 300 },
+  connection: { w: 6, h: 360 },
+  [tileCardId("host-status.history")]: { w: 6, h: 300 },
 };
 
 export function overviewCardSize(id: string): { w: number; h: number } {

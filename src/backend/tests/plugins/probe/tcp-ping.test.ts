@@ -1,8 +1,8 @@
 import type { Client } from "ssh2";
 import { describe, expect, it, vi } from "vitest";
-import { tcpPingThroughJumpHost } from "../../../plugins/probe/tcp-ping.js";
+import { tcpPingThroughJumpHostResult } from "../../../plugins/probe/tcp-ping.js";
 
-describe("tcpPingThroughJumpHost", () => {
+describe("tcpPingThroughJumpHostResult", () => {
   it("reports the final destination online when forwarding succeeds", async () => {
     const stream = { destroy: vi.fn() };
     const jumpClient = {
@@ -15,8 +15,8 @@ describe("tcpPingThroughJumpHost", () => {
     } as unknown as Pick<Client, "forwardOut" | "end">;
 
     await expect(
-      tcpPingThroughJumpHost(jumpClient, "private.example", 22),
-    ).resolves.toBe(true);
+      tcpPingThroughJumpHostResult(jumpClient, "private.example", 22),
+    ).resolves.toBe("ok");
     expect(stream.destroy).toHaveBeenCalledOnce();
     expect(jumpClient.end).toHaveBeenCalledOnce();
   });
@@ -30,8 +30,8 @@ describe("tcpPingThroughJumpHost", () => {
     } as unknown as Pick<Client, "forwardOut" | "end">;
 
     await expect(
-      tcpPingThroughJumpHost(jumpClient, "private.example", 22),
-    ).resolves.toBe(false);
+      tcpPingThroughJumpHostResult(jumpClient, "private.example", 22),
+    ).resolves.toBe("refused");
     expect(jumpClient.end).toHaveBeenCalledOnce();
   });
 
@@ -42,7 +42,7 @@ describe("tcpPingThroughJumpHost", () => {
       forwardOut: vi.fn(),
     } as unknown as Pick<Client, "forwardOut" | "end">;
 
-    const result = tcpPingThroughJumpHost(
+    const result = tcpPingThroughJumpHostResult(
       jumpClient,
       "private.example",
       22,
@@ -50,7 +50,7 @@ describe("tcpPingThroughJumpHost", () => {
     );
     await vi.advanceTimersByTimeAsync(5000);
 
-    await expect(result).resolves.toBe(false);
+    await expect(result).resolves.toBe("timeout");
     expect(jumpClient.end).toHaveBeenCalledOnce();
     vi.useRealTimers();
   });

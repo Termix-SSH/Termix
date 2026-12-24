@@ -1,4 +1,4 @@
-import { errorMessage } from "./host-remote";
+import { anyErrorMessage } from "@/lib/error-message";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guacamole from "guacamole-common-js";
 import { useTranslation } from "@/app-api";
@@ -52,19 +52,23 @@ export function GuacamoleFileBrowser({
   // The last finished upload, shown in the panel instead of a toast.
   const [done, setDone] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const asked = useRef(0);
 
   const refresh = useCallback(
     async (target: string) => {
+      const ask = ++asked.current;
       setLoading(true);
       setError(null);
       try {
-        setEntries(await listDirectory(filesystem, target));
+        const list = await listDirectory(filesystem, target);
+        if (ask !== asked.current) return;
+        setEntries(list);
       } catch (err) {
+        if (ask !== asked.current) return;
         setEntries([]);
-        setError(errorMessage(err, t("remoteDesktop.files.listFailed")));
-      } finally {
-        setLoading(false);
+        setError(anyErrorMessage(err, t("remoteDesktop.files.listFailed")));
       }
+      setLoading(false);
     },
     [filesystem, t],
   );
@@ -129,7 +133,7 @@ export function GuacamoleFileBrowser({
   return (
     <Pane
       as="aside"
-      edge="left"
+      edge="start"
       aria-label={t("remoteDesktop.files.title")}
       className="flex h-full w-side-list max-w-full shrink-0 flex-col"
     >

@@ -2,7 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { checkBinary, foreign, scan } from "./architecture.mjs";
+import { foreign } from "../binary-arch.cjs";
+import { checkBinary, scan } from "./architecture.mjs";
 
 it("rejects an x64 ELF addon in an arm64 package", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-arch-"));

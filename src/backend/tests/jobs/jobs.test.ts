@@ -199,3 +199,29 @@ it("lets only the owner pause and resume a running transfer", async () => {
   expect(await jobs.setPaused("alice", job.id, true)).toBe(false);
   expect(setPaused.mock.calls).toEqual([[true], [false]]);
 });
+
+it("sets a speed only for the owner and only while the job has one", async () => {
+  const { jobs } = setup();
+  const setSpeedLimit = vi.fn();
+  const job = jobs.start({ ...base, ownerId: "alice", setSpeedLimit });
+  const shown = async () => (await jobs.get("alice", job.id))!.speedLimit;
+  expect(await shown()).toBeUndefined();
+  expect(await jobs.setSpeedLimit("alice", job.id, 5)).toBe(false);
+  job.update({ canLimitSpeed: true });
+  expect(await shown()).toBeNull();
+  expect(await jobs.setSpeedLimit("bob", job.id, 5)).toBeNull();
+  expect(await jobs.setSpeedLimit("alice", job.id, 5)).toBe(true);
+  expect(await shown()).toBe(5);
+  job.update({ canLimitSpeed: false });
+  expect(await shown()).toBeUndefined();
+  job.update({ canLimitSpeed: true });
+  expect(await shown()).toBe(5);
+  job.done();
+  expect(await shown()).toBeUndefined();
+  expect(await jobs.setSpeedLimit("alice", job.id, 0)).toBe(false);
+  expect(setSpeedLimit.mock.calls).toEqual([[5]]);
+
+  const plain = jobs.start({ ...base, ownerId: "alice" });
+  plain.update({ canLimitSpeed: true });
+  expect(await jobs.setSpeedLimit("alice", plain.id, 5)).toBe(false);
+});

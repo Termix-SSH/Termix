@@ -45,7 +45,6 @@
   "diagnostics": "guide/diagnostics",
   "remoteDesktop": "plugins/remote-desktop",
   "remoteDesktopRecording": "plugins/remote-desktop#recording",
-  "remoteDesktopWakeOnLan": "plugins/remote-desktop#wake-on-lan",
   "singleSignOnAddAProvider": "plugins/sso#add-a-provider",
   "singleSignOnOidcFields": "plugins/sso#oidc-fields",
   "singleSignOn": "plugins/sso",
@@ -56,5 +55,6 @@
   "terminalGuideMacros": "plugins/ssh-terminal/macros",
   "filesGuideTrash": "plugins/file-manager#trash",
   "tunnelsGuide": "plugins/tunnels",
+  "webPages": "plugins/web-endpoint",
   "totpGuide": "plugins/totp"
 }

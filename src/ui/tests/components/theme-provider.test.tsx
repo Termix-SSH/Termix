@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
-import { ThemeProvider, useTheme } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { setAccent } from "@/theme/accent";
+import { setUiFont } from "@/theme/ui-font";
 
 let api: ReturnType<typeof useTheme> | null = null;
 function Capture() {
@@ -87,5 +89,15 @@ describe("ThemeProvider", () => {
     expect(api!.accent).toBe("#e5484d");
     act(() => setAccent(null));
     expect(style.getPropertyValue("--tmx-accent")).toBe("");
+  });
+
+  it("puts the picked font over the theme and only changes font-ui", () => {
+    mount();
+    act(() => setUiFont("custom:Fira Sans"));
+    const style = document.documentElement.style;
+    expect(style.getPropertyValue("--tmx-font-ui")).toMatch(/^"Fira Sans", /);
+    expect(style.getPropertyValue("--tmx-font-mono")).toBe("");
+    act(() => setUiFont(null));
+    expect(style.getPropertyValue("--tmx-font-ui")).toBe("");
   });
 });

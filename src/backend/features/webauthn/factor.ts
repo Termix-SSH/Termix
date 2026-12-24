@@ -1,13 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { FeatureAuth } from "../auth.js";
-import type { FeatureContext } from "../types.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 
 export const SECURITY_KEY_FACTOR = "security-key";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+type Table = FeatureTable<{ userId: string; enabledAt: string }>;
 
 export type FactorState = ReturnType<typeof createFactorState>;
 
@@ -17,11 +14,10 @@ export function createFactorState(
   db: FeatureContext["db"],
   table: Table,
 ) {
-  const client = () => db.client<Drizzle>();
+  const client = () => db.client();
   const remove = async (userId: string) => {
     const drizzle = await client();
     await drizzle.delete(table).where(eq(table.userId, userId));
-    await db.persist();
   };
 
   return {
@@ -43,7 +39,6 @@ export function createFactorState(
       await drizzle
         .insert(table)
         .values({ userId, enabledAt: new Date().toISOString() });
-      await db.persist();
     },
 
     async turnOff(userId: string): Promise<void> {

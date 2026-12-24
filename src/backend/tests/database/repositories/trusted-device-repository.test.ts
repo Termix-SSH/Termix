@@ -12,7 +12,7 @@ describe("TrustedDeviceRepository", () => {
     }
   });
 
-  async function createRepository(onWrite?: () => void): Promise<{
+  async function createRepository(): Promise<{
     trustedDevices: TrustedDeviceRepository;
   }> {
     adapter = new TestSqliteDatabase();
@@ -24,7 +24,7 @@ describe("TrustedDeviceRepository", () => {
     `);
 
     return {
-      trustedDevices: new TrustedDeviceRepository(context, onWrite),
+      trustedDevices: new TrustedDeviceRepository(context),
     };
   }
 
@@ -120,10 +120,7 @@ describe("TrustedDeviceRepository", () => {
   });
 
   it("runs the write hook after trusted device writes", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.trustedDevices.upsert({
       id: "device-1",
@@ -138,7 +135,5 @@ describe("TrustedDeviceRepository", () => {
       "user-1",
       "fingerprint",
     );
-
-    expect(writeCount).toBe(3);
   });
 });

@@ -1,5 +1,5 @@
 import { SmoothSparkline as Sparkline } from "../SmoothCharts";
-import { Button, AddButton } from "@/components/button";
+import { IconButton, Button, AddButton } from "@/components/button";
 import { Select } from "@/components/select";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -21,16 +21,17 @@ import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { cn } from "@/lib/utils";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
+type DiskKind = "space" | "inodes";
 
 interface HealthCheck {
   id: string;
   name: string;
-  type: "tcp" | "http" | "script";
+  type: "tcp" | "http" | "script" | "disk";
   target: string;
   port?: number;
   path?: string;
   command?: string;
-  kind?: ScriptKind;
+  kind?: ScriptKind | DiskKind;
   unit?: string;
   warn?: number | null;
   crit?: number | null;
@@ -68,10 +69,25 @@ function checkSummary(check: HealthCheck): string {
   return check.target;
 }
 
+/** Changing the type keeps only what the new one uses. */
+function typePatch(
+  check: HealthCheck,
+  type: HealthCheck["type"],
+): Partial<HealthCheck> {
+  const target = check.type === "disk" ? "" : check.target;
+  if (type === "script") return { type, target, kind: "status" };
+  if (type === "disk")
+    return { type, target: "/", kind: "inodes", warn: 80, crit: 90 };
+  return { type, target, kind: undefined };
+}
+
+const hasDetail = (check: HealthCheck) =>
+  check.type === "script" || check.type === "disk";
+
 /** The numbers to chart for a check: latency, or a script's value. */
 function chartValues(check: HealthCheck, rows: HistoryRow[]): number[] {
-  if (check.type !== "script") return rows.map((h) => h.latencyMs ?? 0);
-  if (check.kind !== "number") return [];
+  if (!hasDetail(check)) return rows.map((h) => h.latencyMs ?? 0);
+  if (check.type === "script" && check.kind !== "number") return [];
   return rows
     .map((h) => Number.parseFloat(h.detail ?? ""))
     .filter((v) => Number.isFinite(v));
@@ -93,7 +109,43 @@ function newCheck(): HealthCheck {
   };
 }
 
-export function HealthCheckCard({ hostId }: { hostId: number | null }) {
+/** Where a value starts to warn and to fail. */
+function LimitFields({
+  check,
+  onChange,
+}: {
+  check: HealthCheck;
+  onChange: (id: string, patch: Partial<HealthCheck>) => void;
+}) {
+  const { t } = useTranslation();
+  const limits = [
+    ["warn", t("hostMetrics.managers.healthWarn")],
+    ["crit", t("hostMetrics.managers.healthCrit")],
+  ] as const;
+  return limits.map(([field, label]) => (
+    <input
+      key={field}
+      type="number"
+      aria-label={label}
+      title={label}
+      value={check[field] ?? ""}
+      onChange={(e) =>
+        onChange(check.id, { [field]: optionalNumber(e.target.value) })
+      }
+      placeholder={label}
+      className={`${inputClass} w-short-field`}
+    />
+  ));
+}
+
+export function HealthCheckCard({
+  hostId,
+  windows = false,
+}: {
+  hostId: number | null;
+  /** The TCP, HTTP and disk checks run Unix commands. */
+  windows?: boolean;
+}) {
   const { managerPost } = useHostMetricsApi();
   const { t } = useTranslation();
   const { data, loading, error, refresh } = useManagerData<HealthData>(
@@ -228,6 +280,11 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
         )
       }
     >
+      {windows && (
+        <p className="pb-2 text-small text-fg-dim">
+          {t("hostStatsNotes.windowsChecks")}
+        </p>
+      )}
       {editing ? (
         <div className="flex flex-col gap-2">
           <label className="flex items-center gap-2 text-small text-fg-dim">
@@ -244,25 +301,23 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
           {draft.map((c) => (
             <div
               key={c.id}
-              className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
+              className={`flex flex-col gap-1 rounded-control p-2 ${kit.hoverFill} ${kit.lineBox}`}
             >
               <div className="flex items-center gap-1">
                 <input
+                  aria-label={t("hostMetrics.managers.healthName")}
                   value={c.name}
                   onChange={(e) => updateDraft(c.id, { name: e.target.value })}
                   placeholder={t("hostMetrics.managers.healthName")}
                   className={cn(fieldClass, "h-control flex-1")}
                 />
                 <Select
+                  className="w-auto"
+                  aria-label={t("hostMetrics.managers.healthType")}
                   value={c.type}
                   onChange={(e) => {
                     const type = e.target.value as HealthCheck["type"];
-                    updateDraft(
-                      c.id,
-                      type === "script"
-                        ? { type, kind: c.kind ?? "status" }
-                        : { type },
-                    );
+                    updateDraft(c.id, typePatch(c, type));
                   }}
                 >
                   <option value="tcp">TCP</option>
@@ -270,19 +325,23 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   <option value="script">
                     {t("hostMetrics.managers.healthScript")}
                   </option>
+                  <option value="disk">
+                    {t("hostMetrics.managers.healthDisk")}
+                  </option>
                 </Select>
-                <button
+                <IconButton
+                  label={t("common.remove")}
                   onClick={() =>
                     setDraft((d) => d.filter((x) => x.id !== c.id))
                   }
-                  className="flex size-control items-center justify-center text-fg-dim hover:text-error"
                 >
-                  <TrashIcon className="size-icon" />
-                </button>
+                  <TrashIcon />
+                </IconButton>
               </div>
               {c.type === "script" ? (
                 <div className="flex flex-col gap-1">
                   <textarea
+                    aria-label={t("hostMetrics.managers.healthCommand")}
                     value={c.command ?? ""}
                     onChange={(e) =>
                       updateDraft(c.id, { command: e.target.value })
@@ -296,6 +355,8 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   />
                   <div className="flex flex-wrap items-center gap-1">
                     <Select
+                      className="w-auto"
+                      aria-label={t("hostMetrics.managers.healthType")}
                       value={c.kind ?? "status"}
                       onChange={(e) =>
                         updateDraft(c.id, {
@@ -316,6 +377,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     {c.kind === "number" && (
                       <>
                         <input
+                          aria-label={t("hostMetrics.managers.healthUnit")}
                           value={c.unit ?? ""}
                           onChange={(e) =>
                             updateDraft(c.id, { unit: e.target.value })
@@ -323,28 +385,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                           placeholder={t("hostMetrics.managers.healthUnit")}
                           className={`${inputClass} w-touch`}
                         />
-                        <input
-                          type="number"
-                          value={c.warn ?? ""}
-                          onChange={(e) =>
-                            updateDraft(c.id, {
-                              warn: optionalNumber(e.target.value),
-                            })
-                          }
-                          placeholder={t("hostMetrics.managers.healthWarn")}
-                          className={`${inputClass} w-short-field`}
-                        />
-                        <input
-                          type="number"
-                          value={c.crit ?? ""}
-                          onChange={(e) =>
-                            updateDraft(c.id, {
-                              crit: optionalNumber(e.target.value),
-                            })
-                          }
-                          placeholder={t("hostMetrics.managers.healthCrit")}
-                          className={`${inputClass} w-short-field`}
-                        />
+                        <LimitFields check={c} onChange={updateDraft} />
                         <label className="flex items-center gap-1 text-small text-fg-dim">
                           <input
                             type="checkbox"
@@ -364,9 +405,41 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     )}
                   </span>
                 </div>
+              ) : c.type === "disk" ? (
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <input
+                      aria-label={t("hostMetrics.managers.healthPath")}
+                      value={c.target}
+                      onChange={(e) =>
+                        updateDraft(c.id, { target: e.target.value })
+                      }
+                      placeholder={t("hostMetrics.managers.healthPath")}
+                      className={cn(fieldClass, "h-control flex-1 font-mono")}
+                    />
+                    <Select
+                      className="w-auto"
+                      aria-label={t("hostMetrics.managers.healthType")}
+                      value={c.kind}
+                      onChange={(e) =>
+                        updateDraft(c.id, { kind: e.target.value as DiskKind })
+                      }
+                    >
+                      <option value="space">
+                        {t("hostMetrics.managers.healthSpace")}
+                      </option>
+                      <option value="inodes">{t("hostMetrics.inodes")}</option>
+                    </Select>
+                    <LimitFields check={c} onChange={updateDraft} />
+                  </div>
+                  <span className="text-small text-fg-dim">
+                    {t("hostMetrics.managers.healthDiskHint")}
+                  </span>
+                </div>
               ) : (
                 <div className="flex items-center gap-1">
                   <input
+                    aria-label={t("hostMetrics.managers.healthTarget")}
                     value={c.target}
                     onChange={(e) =>
                       updateDraft(c.id, { target: e.target.value })
@@ -376,6 +449,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   />
                   {c.type === "tcp" ? (
                     <input
+                      aria-label={t("hostMetrics.ports.port")}
                       type="number"
                       value={c.port ?? ""}
                       onChange={(e) =>
@@ -386,6 +460,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     />
                   ) : (
                     <input
+                      aria-label={t("hostMetrics.managers.healthPath")}
                       value={c.path ?? ""}
                       onChange={(e) =>
                         updateDraft(c.id, { path: e.target.value })
@@ -444,7 +519,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
             return (
               <div
                 key={check.id}
-                className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
+                className={`flex flex-col gap-1 rounded-control p-2 ${kit.hoverFill} ${kit.lineBox}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -465,12 +540,12 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       className={
                         level === "warn"
                           ? "text-warn"
-                          : level === "crit" && check.type === "script"
+                          : level === "crit" && hasDetail(check)
                             ? "text-error"
                             : undefined
                       }
                     >
-                      {check.type === "script"
+                      {hasDetail(check)
                         ? (result?.detail ?? "-")
                         : result?.latencyMs != null
                           ? `${result.latencyMs}ms`
@@ -480,7 +555,12 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   </span>
                 </div>
                 {chart.length > 1 && (
-                  <Sparkline data={chart} height={28} showLastDot={false} />
+                  <Sparkline
+                    data={chart}
+                    height={28}
+                    showLastDot={false}
+                    format={(ms) => `${Math.round(ms)}ms`}
+                  />
                 )}
               </div>
             );

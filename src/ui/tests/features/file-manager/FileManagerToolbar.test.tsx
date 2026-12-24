@@ -207,3 +207,31 @@ describe("compact toolbar", () => {
     expect(screen.getByText("fileManager.upload")).toBeInTheDocument();
   });
 });
+
+describe("path", () => {
+  it("keeps the current folder in view when the bar gets narrower", () => {
+    let resized = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    try {
+      render(<FileManagerToolbar {...props} />);
+      const strip = screen.getByRole("button", {
+        name: "alice",
+      }).parentElement!;
+      Object.defineProperty(strip, "scrollWidth", { value: 300 });
+      expect(strip.scrollLeft).toBe(0);
+      resized();
+      expect(strip.scrollLeft).toBe(300);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

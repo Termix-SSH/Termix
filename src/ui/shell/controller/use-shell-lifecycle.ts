@@ -1,11 +1,11 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { FontSizeId, ThemeId } from "@/types/ui-types";
 import { resetPermissionsCache } from "@/hooks/use-permissions";
 import { applyAccentColor, applyFontSize } from "@/lib/theme";
-import { useTheme } from "@/components/theme-provider";
+import { setUiFont } from "@/theme/ui-font";
+import { useTheme } from "@/components/use-theme";
 import {
   getUserInfo,
   getUserPreferences,
@@ -19,6 +19,8 @@ import {
   requestFromLegacyEvent,
   requestManage,
 } from "@/manage/manage-requests";
+import { deviceTimeZone, setDateFormatPrefs } from "@/lib/format";
+import { parseDateFormat } from "@/types/date-format";
 
 /** Keys a cloud-synced profile overwrites, snapshotted first so they can come back. */
 const SNAPSHOT_KEYS = [
@@ -26,6 +28,7 @@ const SNAPSHOT_KEYS = [
   "termix-font-size",
   "termix-ui-font",
   "i18nextLng",
+  "termix-date-format",
   "commandPaletteShortcutEnabled",
   "showHostTags",
   "hostTrayOnClick",
@@ -37,7 +40,7 @@ const SNAPSHOT_KEYS = [
 ];
 
 /** Applies a cloud-synced profile to this browser. */
-function applyCloudPreferences(
+export function applyCloudPreferences(
   prefs: UserPreferences,
   setTheme: (theme: ThemeId) => void,
   currentLanguage: string,
@@ -62,6 +65,12 @@ function applyCloudPreferences(
     else localStorage.removeItem("termix-accent");
     applyAccentColor(prefs.accentColor);
   }
+  // Same for the interface font. Empty means the theme's own, null means
+  // the profile never set one and this browser keeps what it has.
+  if (prefs.uiFont !== undefined && prefs.uiFont !== null) {
+    setUiFont(prefs.uiFont || null, true);
+  }
+  if (prefs.dateFormat) setDateFormatPrefs(parseDateFormat(prefs.dateFormat));
   const preferredLanguage = loginLanguage ?? prefs.language;
   if (preferredLanguage && preferredLanguage !== currentLanguage) {
     void changeAppLanguage(preferredLanguage);
@@ -111,6 +120,19 @@ function applyCloudPreferences(
     localStorage.setItem("hiddenRailTabs", prefs.hiddenRailTabs);
     window.dispatchEvent(new CustomEvent("hiddenRailTabsChanged"));
   }
+}
+
+/**
+ * Keeps the zone of the device in use in the profile, for dates in what the
+ * server sends. The person's own picks stay as they are.
+ */
+function reportTimeZone(prefs: UserPreferences) {
+  const saved = parseDateFormat(prefs.dateFormat);
+  const seenZone = deviceTimeZone();
+  if (saved.seenZone === seenZone) return;
+  void saveUserPreferences({
+    dateFormat: JSON.stringify({ ...saved, seenZone }),
+  }).catch(() => {});
 }
 
 /**
@@ -187,7 +209,7 @@ export function useShellLifecycle({
     } catch {
       toast.error(t("nav.fullscreenFailed"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -233,7 +255,7 @@ export function useShellLifecycle({
 
     const handleRestored = () => {
       toast.dismiss("db-connection-degraded");
-      toast.success(t("common.backendReconnected"), { duration: 3000 });
+      toast.success(t("common.backendReconnected"), { duration: 8000 });
     };
 
     dbHealthMonitor.on("database-connection-degraded", handleDegraded);
@@ -254,12 +276,14 @@ export function useShellLifecycle({
       .then((prefs) => {
         const loginLanguage = consumeLoginLanguage();
         setUserPrefs(prefs);
+        reportTimeZone(prefs);
         if (prefs.storageMode === "cloud") {
           applyCloudPreferences(prefs, setTheme, i18n.language, loginLanguage);
         }
       })
       .catch(() => {})
       .finally(() => setUserPrefsLoaded(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- preferences load once, at sign in
   }, []);
 
   return {

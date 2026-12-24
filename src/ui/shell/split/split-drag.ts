@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { DropTarget } from "./split-tree";
 
@@ -35,10 +36,10 @@ type DropHandler = (source: SplitDragSource, hover: SplitDropHover) => void;
 let state: SplitDragState | null = null;
 let hitTest: HitTest | null = null;
 let dropHandler: DropHandler | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function emit() {
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function beginSplitDrag(source: SplitDragSource, x: number, y: number) {
@@ -79,14 +80,9 @@ export function setSplitDropHandler(next: DropHandler): () => void {
   };
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export function useSplitDrag(): SplitDragState | null {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => state,
     () => null,
   );

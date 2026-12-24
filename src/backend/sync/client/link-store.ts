@@ -10,16 +10,14 @@ import { eq } from "drizzle-orm";
 import { getActiveUserId } from "../accounts.js";
 import { syncLink } from "../../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
 import {
   decryptSystemSecret,
   encryptSystemSecret,
-} from "../../utils/system-secret-crypto.js";
+} from "../../crypto/system-secret-crypto.js";
 
-export type LinkStatus =
-  "idle" | "syncing" | "offline" | "error" | "signed_out";
+type LinkStatus = "idle" | "syncing" | "offline" | "error" | "signed_out";
 
-export interface LinkAccount {
+interface LinkAccount {
   remoteUserId?: string;
   username?: string;
   isAdmin?: boolean;
@@ -232,7 +230,6 @@ export async function createLink(link: NewLink): Promise<SyncLink> {
       knownTypes: "[]",
       linkedAt: new Date().toISOString(),
     });
-  await DatabaseSaveTrigger.forceSave("sync_link");
   return (await getLink(link.userId))!;
 }
 
@@ -312,7 +309,6 @@ export async function updateLink(
   if (patch.lastSyncAt !== undefined) set.lastSyncAt = patch.lastSyncAt;
   if (Object.keys(set).length > 0) {
     await db().update(syncLink).set(set).where(eq(syncLink.id, current.id));
-    DatabaseSaveTrigger.triggerSave("sync_link");
   }
   return getLink(current.userId);
 }
@@ -321,5 +317,4 @@ export async function deleteLink(userId?: string): Promise<void> {
   const owner = userId ?? (await getActiveUserId());
   if (!owner) return;
   await db().delete(syncLink).where(eq(syncLink.userId, owner));
-  await DatabaseSaveTrigger.forceSave("sync_link");
 }

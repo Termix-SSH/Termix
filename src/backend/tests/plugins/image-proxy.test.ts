@@ -7,7 +7,7 @@ import {
 import {
   createDnsLookupHook,
   isLoopbackAddress,
-} from "../../utils/safe-outbound-fetch.js";
+} from "../../network/safe-outbound-fetch.js";
 
 function reply(
   status: number,

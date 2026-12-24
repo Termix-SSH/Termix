@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
   failSet: false,
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log, systemLogger: log, databaseLogger: log };
 });
@@ -222,6 +222,38 @@ describe("afterGoodStart", () => {
     await afterGoodStart();
     expect(h.alerts).toHaveLength(1);
     expect(h.restoreStarted).toBe(2);
+  });
+
+  it("takes over a plugin a later version built in after it came back", async () => {
+    fs.mkdirSync(path.join(pluginsDir(), ".unpacked", "tunnels"), {
+      recursive: true,
+    });
+    for (const file of [
+      "tunnels.tmxplug",
+      "tunnels.tmxplug.sig",
+      "notes.tmxplug",
+    ])
+      fs.writeFileSync(path.join(pluginsDir(), file), "x");
+    await writeRecord(
+      record({
+        builtIn: ["snippets"],
+        builtInFilesRemoved: true,
+        noticeSent: true,
+        plugins: {
+          tunnels: entry("tunnels", { status: "back" }),
+          notes: entry("notes", { status: "back" }),
+        },
+      }),
+    );
+    await afterGoodStart();
+    expect(fs.readdirSync(pluginsDir()).sort()).toEqual([
+      ".unpacked",
+      "notes.tmxplug",
+    ]);
+    expect(fs.readdirSync(path.join(pluginsDir(), ".unpacked"))).toEqual([]);
+    const after = (await readRecord())!;
+    expect(after.builtIn).toEqual(["snippets", "tunnels"]);
+    expect(Object.keys(after.plugins)).toEqual(["notes"]);
   });
 
   it("tells nobody when nothing changed for plugins", async () => {

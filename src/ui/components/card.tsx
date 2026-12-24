@@ -1,36 +1,20 @@
-/* eslint-disable react-refresh/only-export-components */
 import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 import { LoadingState } from "@/components/loading-state";
 import { useFocusableWhileScrolling } from "@/lib/scroll-focus";
+import { CardContext, type CardContextValue } from "@/components/card-context";
 
-interface CardContextValue {
-  /** The outer card shows a header, so an inner one leaves its own out. */
-  header: boolean;
-  /** Where an inner card puts its header actions. */
-  actions: HTMLElement | null;
-  /** The body has no padding, so a list in it runs to the card's lines. */
-  flush: boolean;
+/** For a page opened from inside a card, whose own cards draw their boxes. */
+export function OutsideCard({ children }: { children: React.ReactNode }) {
+  return <CardContext.Provider value={null}>{children}</CardContext.Provider>;
 }
 
-const CardContext = React.createContext<CardContextValue | null>(null);
-
-/** True inside a Card, which already draws the box. */
-export function useInCard(): boolean {
-  return React.useContext(CardContext) !== null;
-}
-
-/** True inside a flush Card, so a list there draws no box of its own. */
-export function useFlushCard(): boolean {
-  return React.useContext(CardContext)?.flush ?? false;
-}
-
-export const cardHeadClass =
+const cardHeadClass =
   "card-head flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1";
 
-export const cardFrameClass = "rounded-card line-box bg-frame";
+const cardFrameClass = "rounded-card line-box bg-frame";
 
 type CardProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** The one title. Leave out for a card that is only a body. */
@@ -169,7 +153,7 @@ export function Card({
             <button
               type="button"
               onClick={onTitleClick}
-              className="min-w-0 flex-1 truncate text-left text-normal font-strong text-fg hover:text-link"
+              className="min-w-0 flex-1 truncate text-start text-normal font-strong text-fg hover:text-link"
             >
               {title}
             </button>

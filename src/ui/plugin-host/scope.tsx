@@ -1,105 +1,19 @@
-/* eslint-disable react-refresh/only-export-components */
 import {
-  Component,
-  createContext,
   isValidElement,
   Suspense,
   useContext,
   type ComponentType,
-  type ErrorInfo,
-  type ReactNode,
 } from "react";
 import { Puzzle } from "lucide-react";
 import { scopeHostFields } from "./host-scope";
-import { useTranslation } from "react-i18next";
-import { pluginName } from "@/lib/plugin-i18n";
-import { getPluginRecord } from "./plugin-store";
 import { WRAPPED_ICON } from "@/plugin-frame/wire";
 import { frameMetaOf, setFrameMeta } from "./frames/frame-meta";
-
-const PluginScopeContext = createContext<string | null>(null);
+import { IconBoundary, PluginScope } from "@/plugin-host/scope-boundaries";
+import { PluginScopeContext } from "@/plugin-host/plugin-scope-context";
 
 /** The plugin whose component is rendering, or null in core UI. */
 export function usePluginScope(): string | null {
   return useContext(PluginScopeContext);
-}
-
-function CrashNotice({
-  pluginId,
-  onRetry,
-}: {
-  pluginId: string;
-  onRetry: () => void;
-}) {
-  const { t } = useTranslation();
-  const summary = getPluginRecord(pluginId)?.summary;
-  const name = summary ? pluginName(t, summary) : pluginId;
-  return (
-    <div
-      data-testid="plugin-crash"
-      data-plugin={pluginId}
-      className="flex flex-col items-center justify-center gap-2 p-4 text-center text-normal text-fg-dim"
-    >
-      <span>{t("plugins.runtime.crashed", { name })}</span>
-      <button
-        type="button"
-        className="text-small underline underline-offset-2 hover:text-fg"
-        onClick={onRetry}
-      >
-        {t("plugins.runtime.retry")}
-      </button>
-    </div>
-  );
-}
-
-interface BoundaryProps {
-  pluginId: string;
-  children: ReactNode;
-}
-
-/** A plugin component that throws takes down itself, never the shell. */
-class PluginErrorBoundary extends Component<BoundaryProps, { error: boolean }> {
-  state = { error: false };
-
-  static getDerivedStateFromError() {
-    return { error: true };
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(
-      `[plugins] ${this.props.pluginId} crashed while rendering`,
-      error,
-      info.componentStack,
-    );
-  }
-
-  render() {
-    if (this.state.error) {
-      return (
-        <CrashNotice
-          pluginId={this.props.pluginId}
-          onRetry={() => this.setState({ error: false })}
-        />
-      );
-    }
-    return this.props.children;
-  }
-}
-
-function PluginScope({
-  pluginId,
-  children,
-}: {
-  pluginId: string;
-  children: ReactNode;
-}) {
-  return (
-    <PluginScopeContext.Provider value={pluginId}>
-      <PluginErrorBoundary pluginId={pluginId}>
-        <Suspense fallback={null}>{children}</Suspense>
-      </PluginErrorBoundary>
-    </PluginScopeContext.Provider>
-  );
 }
 
 /**
@@ -146,23 +60,6 @@ export function withPluginContext<P extends object>(
   }
   Scoped.displayName = `Plugin(${pluginId}:${Inner.displayName ?? Inner.name ?? "Component"})`;
   return Scoped;
-}
-
-/** Renders nothing when a plugin's icon throws, instead of a crash notice. */
-class IconBoundary extends Component<BoundaryProps, { error: boolean }> {
-  state = { error: false };
-
-  static getDerivedStateFromError() {
-    return { error: true };
-  }
-
-  componentDidCatch(error: Error) {
-    console.error(`[plugins] ${this.props.pluginId} icon failed`, error);
-  }
-
-  render() {
-    return this.state.error ? null : this.props.children;
-  }
 }
 
 /**

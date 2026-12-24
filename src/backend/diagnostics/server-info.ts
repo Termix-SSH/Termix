@@ -6,7 +6,9 @@
 import fs from "fs";
 import os from "os";
 import { getLocalVersion } from "../utils/app-version.js";
-import { getGlobalLogLevel, redactText } from "../utils/logger.js";
+import { retiredEnvSet } from "../server/retired-env.js";
+import { getGlobalLogLevel, redactText } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Config whose value says how the server runs and never holds a secret. */
 const ENV_VALUES = new Set([
@@ -14,6 +16,8 @@ const ENV_VALUES = new Set([
   "SSL_PORT",
   "ENABLE_SSL",
   "DATABASE_DIALECT",
+  "DATABASE_SLOW_QUERY_MS",
+  "TERMIX_ALLOW_MULTIPLE_INSTANCES",
   "LOG_LEVEL",
   "LOG_TIMESTAMP_FORMAT",
   "TERMIX_SAFE_MODE",
@@ -43,7 +47,7 @@ const ENV_VALUES = new Set([
 
 /** Names worth listing when set, with the value hidden. */
 const ENV_NAME =
-  /^(TERMIX_|SSL_|DATABASE_|DB_|ENCRYPTION_|JWT_|OIDC_|LOG_|ALLOW_|EXTERNAL_|TRUSTED_|CORS_|WEBAUTHN_|AUDIT_|SESSION_|PLUGIN_|EMBEDDED_|INTERNAL_|HTTPS?_PROXY$|NO_PROXY$|NODE_EXTRA_CA_CERTS$|DATA_DIR$|PORT$|NODE_ENV$|TZ$|PUID$|PGID$|VERSION$|BASE_PATH$|VITE_BASE_PATH$)/;
+  /^(TERMIX_|SSL_|DATABASE_|DB_|ENCRYPTION_|JWT_|OIDC_|LOG_|ALLOW_|EXTERNAL_|TRUSTED_|CORS_|WEBAUTHN_|AUDIT_|METRICS_|SESSION_|PLUGIN_|EMBEDDED_|INTERNAL_|HTTPS?_PROXY$|NO_PROXY$|NODE_EXTRA_CA_CERTS$|DATA_DIR$|PORT$|NODE_ENV$|TZ$|PUID$|PGID$|VERSION$|BASE_PATH$|VITE_BASE_PATH$)/;
 
 export function describeEnv(
   env: NodeJS.ProcessEnv = process.env,
@@ -98,9 +102,7 @@ async function databaseInfo(): Promise<Record<string, unknown>> {
     out.health = "ok";
   } catch (error) {
     out.health = "failed";
-    out.error = redactText(
-      error instanceof Error ? error.message : String(error),
-    ).slice(0, 300);
+    out.error = redactText(getErrorMessage(error)).slice(0, 300);
   }
   out.checkMs = Date.now() - started;
   return out;
@@ -160,5 +162,6 @@ export async function describeServer(): Promise<Record<string, unknown>> {
     database: await databaseInfo(),
     tls: await tlsInfo(),
     env: describeEnv(),
+    retiredEnv: retiredEnvSet(),
   };
 }

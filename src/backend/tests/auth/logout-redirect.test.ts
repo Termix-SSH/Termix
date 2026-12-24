@@ -7,7 +7,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentSessionRepository: () => ({ findById }),
 }));
 
-vi.mock("../../utils/request-origin.js", () => ({
+vi.mock("../../http/request-origin.js", () => ({
   getRequestBaseUrlWithForceHTTPS: () => "https://termix.example",
 }));
 

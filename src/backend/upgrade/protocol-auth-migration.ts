@@ -3,8 +3,8 @@
  * columns into host_protocol_auth, re-encrypted with the owner's data key
  * under the new table's context.
  *
- * The columns stay in the database, unused, until 26.10.0. A user's hosts are
- * copied once their data key opens (at boot for a system-wrapped key, at the
+ * retired-columns.ts drops the columns once every owner is done. A user's hosts
+ * are copied once their data key opens (at boot for a system-wrapped key, at the
  * next password login for a 2.8 key that only the password opens), and a
  * per-user marker then stops a later boot from bringing back a login the
  * user removed. A host that already has a login for a protocol is skipped,
@@ -16,18 +16,16 @@
  */
 
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { FieldCrypto } from "../utils/field-crypto.js";
+import { databaseLogger } from "../logging/logger.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
 import {
   createCurrentHostProtocolAuthRepository,
   createCurrentSettingsRepository,
 } from "../database/repositories/factory.js";
 import type { HostProtocolLogin } from "../database/repositories/host-protocol-auth-repository.js";
-import {
-  selectLegacyRows,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { selectLegacyRows, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface LegacyProtocol {
   id: string;
@@ -87,7 +85,6 @@ function text(value: unknown): string {
 function openLegacySecret(
   value: unknown,
   dek: Buffer,
-  _recordId: string,
   fieldNames: string[],
 ): string | null {
   const raw = typeof value === "string" ? value : "";
@@ -111,7 +108,6 @@ export function legacyLogin(
   dek: Buffer,
   credentialExists: (id: number) => boolean,
 ): HostProtocolLogin | null {
-  const recordId = String(row.id);
   const storedType = text(row[protocol.authType]);
   const credentialValue = Number(row[protocol.credential]);
   const credentialId =
@@ -121,7 +117,7 @@ export function legacyLogin(
       ? credentialValue
       : null;
   let username = text(row[protocol.user]);
-  let password = openLegacySecret(row[protocol.password], dek, recordId, [
+  let password = openLegacySecret(row[protocol.password], dek, [
     protocol.passwordField,
     protocol.password,
     "password",
@@ -137,7 +133,7 @@ export function legacyLogin(
   if (!hasOwn) {
     if (text(row.connection_type) !== protocol.id) return null;
     username = text(row.username);
-    password = openLegacySecret(row.password, dek, recordId, ["password"]);
+    password = openLegacySecret(row.password, dek, ["password"]);
     domain = protocol.domain ? text(row.domain) : "";
     if (!username && !password && !domain) return null;
   } else if (protocol.domain && row[protocol.domain] == null) {
@@ -228,7 +224,7 @@ export async function runProtocolAuthMigration(
       databaseLogger.warn("Protocol login copy failed for a user", {
         operation: "protocol_auth_migration",
         userId: owner,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

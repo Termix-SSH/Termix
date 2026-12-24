@@ -37,7 +37,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
@@ -45,15 +45,6 @@ vi.mock("../../utils/audit-logger.js", () => ({
 
 vi.mock("../../database/db/index.js", () => ({
   getDb: () => ({ marker: "db-handle" }),
-}));
-
-const saves: string[] = [];
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    forceSave: async (reason: string) => {
-      saves.push(reason);
-    },
-  },
 }));
 
 vi.mock("../../database/db/schema.js", () => ({
@@ -101,29 +92,14 @@ beforeEach(() => {
   invalidatePluginPermissionCache();
   delete process.env.PLUGIN_MAX_KV_KEYS;
   delete process.env.DATABASE_DIALECT;
-  saves.length = 0;
 });
 
 describe("ctx.db.persist", () => {
-  it("flushes SQLite to disk under the plugin's name", async () => {
+  it("still answers, though every write is on disk already", async () => {
     grants.set("demo", ["db:own"]);
     const { ctx } = contextFor("demo", ["db:own"]);
 
-    await ctx.db.persist();
-
-    expect(saves).toEqual(["plugin_demo_write"]);
-    expect(ctx.db.dialect).toBe("sqlite");
-  });
-
-  it("does nothing on an engine that is already durable", async () => {
-    process.env.DATABASE_DIALECT = "postgres";
-    grants.set("demo", ["db:own"]);
-    const { ctx } = contextFor("demo", ["db:own"]);
-
-    await ctx.db.persist();
-
-    expect(saves).toEqual([]);
-    expect(ctx.db.dialect).toBe("postgres");
+    await expect(ctx.db.persist()).resolves.toBeUndefined();
   });
 
   it("refuses without db:own", async () => {
@@ -131,7 +107,6 @@ describe("ctx.db.persist", () => {
     const { ctx } = contextFor("demo", []);
 
     await expect(ctx.db.persist()).rejects.toThrow(/db:own/);
-    expect(saves).toEqual([]);
   });
 });
 

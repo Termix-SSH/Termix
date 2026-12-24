@@ -1,3 +1,5 @@
+import { IconButton } from "@/components/button";
+import { formatDate } from "@/lib/format";
 import { useState, useEffect } from "react";
 import {
   CalendarIcon,
@@ -63,10 +65,11 @@ function CalendarWidget({
         t("homepage.calSat"),
       ];
 
-  const monthLabel = new Intl.DateTimeFormat("en-US", {
+  const monthLabel = formatDate(Date.UTC(viewYear, viewMonth, 1), {
     month: "long",
-    year: "numeric",
-  }).format(new Date(viewYear, viewMonth, 1));
+    day: false,
+    timeZone: "UTC",
+  });
 
   const cells: (number | null)[] = [
     ...Array(offset).fill(null),
@@ -93,13 +96,13 @@ function CalendarWidget({
       <WidgetTitle title={widget.title} icon={<CalendarIcon size={12} />} />
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-hidden">
         <div className="flex items-center justify-between shrink-0">
-          <button onClick={prevMonth} className="p-0 text-fg-dim hover:text-fg">
-            <ChevronLeftIcon size={12} />
-          </button>
+          <IconButton label={t("homepage.previousMonth")} onClick={prevMonth}>
+            <ChevronLeftIcon />
+          </IconButton>
           <span className="text-small font-strong text-fg">{monthLabel}</span>
-          <button onClick={nextMonth} className="p-0 text-fg-dim hover:text-fg">
-            <ChevronRightIcon size={12} />
-          </button>
+          <IconButton label={t("homepage.nextMonth")} onClick={nextMonth}>
+            <ChevronRightIcon />
+          </IconButton>
         </div>
 
         <div className="grid grid-cols-7 gap-0 shrink-0">

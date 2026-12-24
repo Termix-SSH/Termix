@@ -1,8 +1,10 @@
+import { hostsChanged } from "@/lib/change-events";
 import type { TFunction } from "i18next";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
 import {
@@ -14,23 +16,19 @@ import {
 } from "@/lib/desktop-updates";
 import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
+import { AppLockBlock } from "./AppLockBlock";
+import { WebDeviceRows } from "./WebDeviceRows";
+import { isElectron } from "@/lib/electron";
+import { DeviceSystemAdvanced, DeviceSystemRows } from "./DeviceSystemRows";
+import { useSystemSettings } from "@/settings/you/use-system-settings";
+import { desktopBridge } from "@/lib/desktop-bridge";
+import type { DesktopPageSettings } from "@/types/desktop-bridge";
 
-type Bridge = {
-  invoke?: (channel: string, ...args: unknown[]) => Promise<unknown>;
-};
-
-interface DesktopSettings {
-  defaultConnectionOrigin: "local" | "remote";
-  closeToTray: boolean;
-  hardwareAcceleration: boolean;
-  /** Missing on a desktop app too old to keep web page logins. */
-  keepWebLogins?: boolean;
-  keepWebLoginsAvailable?: boolean;
-}
-
-function bridge(): Bridge | undefined {
-  return (window as { electronAPI?: Bridge }).electronAPI;
-}
+const LINK_SETTINGS = [
+  { key: "openSshLinks", name: "SSH" },
+  { key: "openRdpLinks", name: "RDP" },
+  { key: "openVncLinks", name: "VNC" },
+] as const;
 
 function statusText(t: TFunction, state: DesktopUpdateState): string {
   const version = state.version;
@@ -128,46 +126,40 @@ export function DeviceUpdates() {
   );
 }
 
-/** Settings > This device: the desktop app on this computer. */
+/**
+ * Settings > This device: this browser or phone, or the desktop app on this
+ * computer.
+ */
 export default function DevicePlace() {
   const { t } = useTranslation();
-  const [settings, setSettings] = React.useState<DesktopSettings | null>(null);
+  const [settings, setSettings] = React.useState<DesktopPageSettings | null>(
+    null,
+  );
+
+  const system = useSystemSettings();
 
   React.useEffect(() => {
-    bridge()
+    desktopBridge()
       ?.invoke?.("get-desktop-settings")
-      .then((saved) => {
-        const value = (saved ?? {}) as Partial<DesktopSettings>;
-        setSettings({
-          defaultConnectionOrigin:
-            value.defaultConnectionOrigin === "remote" ? "remote" : "local",
-          closeToTray: value.closeToTray !== false,
-          hardwareAcceleration: value.hardwareAcceleration !== false,
-          ...(typeof value.keepWebLogins === "boolean"
-            ? {
-                keepWebLogins: value.keepWebLogins,
-                keepWebLoginsAvailable: value.keepWebLoginsAvailable !== false,
-              }
-            : {}),
-        });
-      })
+      .then((saved) => setSettings(saved ?? null))
       .catch(() => setSettings(null));
   }, []);
 
-  const change = async <K extends keyof DesktopSettings>(
+  const change = async <K extends keyof DesktopPageSettings>(
     key: K,
-    next: DesktopSettings[K],
+    next: DesktopPageSettings[K],
   ) => {
     const before = settings;
     setSettings((current) => (current ? { ...current, [key]: next } : current));
     try {
-      const result = (await bridge()?.invoke?.("save-desktop-settings", {
+      const result = await desktopBridge()?.invoke?.("save-desktop-settings", {
         [key]: next,
-      })) as { success?: boolean } | undefined;
+      });
       if (result?.success === false) throw new Error("Not saved");
+      if (result?.pickInSystem) toast(t("settings.device.pickInSystem"));
       if (key === "defaultConnectionOrigin") {
         invalidateServerStatusCache();
-        window.dispatchEvent(new CustomEvent("hosts:refresh"));
+        hostsChanged.notify();
       }
     } catch {
       setSettings(before);
@@ -179,6 +171,7 @@ export default function DevicePlace() {
     <PlaceBody>
       <Block title={t("settings.place.device")}>
         <DeviceUpdates />
+        {!isElectron() && <WebDeviceRows />}
         {settings && (
           <>
             <SettingRow
@@ -208,7 +201,29 @@ export default function DevicePlace() {
                 onCheckedChange={(on) => void change("closeToTray", on)}
               />
             </SettingRow>
+            <DeviceSystemRows {...system} />
             <Advanced>
+              <DeviceSystemAdvanced {...system} />
+              <SettingRow
+                id="device.openLinks"
+                label={t("settings.device.openLinks")}
+                hint={t("settings.device.openLinksHint")}
+              >
+                <div className="flex flex-wrap items-center gap-4">
+                  {LINK_SETTINGS.map(({ key, name }) => (
+                    <label
+                      key={key}
+                      className="flex min-h-control items-center gap-2 pointer-coarse:min-h-touch"
+                    >
+                      <Checkbox
+                        checked={settings[key] === true}
+                        onCheckedChange={(on) => void change(key, on === true)}
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </div>
+              </SettingRow>
               <SettingRow
                 id="device.hardwareAcceleration"
                 label={t("settings.device.hardwareAcceleration")}
@@ -221,27 +236,26 @@ export default function DevicePlace() {
                   }
                 />
               </SettingRow>
-              {settings.keepWebLogins !== undefined && (
-                <SettingRow
-                  id="device.keepWebLogins"
-                  label={t("settings.device.keepWebLogins")}
-                  hint={
-                    settings.keepWebLoginsAvailable
-                      ? t("settings.device.keepWebLoginsHint")
-                      : t("settings.device.keepWebLoginsUnavailable")
-                  }
-                >
-                  <Switch
-                    checked={settings.keepWebLogins}
-                    disabled={!settings.keepWebLoginsAvailable}
-                    onCheckedChange={(on) => void change("keepWebLogins", on)}
-                  />
-                </SettingRow>
-              )}
+              <SettingRow
+                id="device.keepWebLogins"
+                label={t("settings.device.keepWebLogins")}
+                hint={
+                  settings.keepWebLoginsAvailable
+                    ? t("settings.device.keepWebLoginsHint")
+                    : t("settings.device.keepWebLoginsUnavailable")
+                }
+              >
+                <Switch
+                  checked={settings.keepWebLogins}
+                  disabled={!settings.keepWebLoginsAvailable}
+                  onCheckedChange={(on) => void change("keepWebLogins", on)}
+                />
+              </SettingRow>
             </Advanced>
           </>
         )}
       </Block>
+      {desktopBridge() && <AppLockBlock />}
     </PlaceBody>
   );
 }

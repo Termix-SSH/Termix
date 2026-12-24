@@ -1,3 +1,4 @@
+import { setLigatures } from "../../look/ligatures";
 import type { ITerminalOptions, ITheme } from "@xterm/xterm";
 import type { TerminalSession } from "./terminal-session";
 import type { SessionEnv, TerminalConfig } from "./session-types";
@@ -13,6 +14,7 @@ import {
 } from "../../look/terminal-global-styles";
 import { fontSizeStorageKey, readFontSize } from "../font-size-storage";
 import { applyTerminalPadding } from "../terminal-padding";
+import { markGutter } from "../shell/session-shell";
 
 /** The host's saved theme pick wins over the settings one. */
 export function effectiveConfig(
@@ -107,6 +109,7 @@ function sharedOptions(s: TerminalSession): ITerminalOptions {
     fontFamily: resolveTerminalFontFamily(config.fontFamily),
     rightClickSelectsWord: config.rightClickSelectsWord,
     macOptionIsMeta: config.macOptionIsMeta,
+    screenReaderMode: s.env.user.screenReaderMode === true,
     fastScrollSensitivity: config.fastScrollSensitivity,
     minimumContrastRatio: config.minimumContrastRatio,
     letterSpacing: config.letterSpacing,
@@ -146,7 +149,8 @@ export function applyTerminalOptions(s: TerminalSession): void {
       (term.options as Record<string, unknown>)[key] = options[key];
     }
   }
-  applyTerminalPadding(term, s.env.config.padding);
+  setLigatures(term, !!s.env.config.fontLigatures);
+  applyTerminalPadding(term, s.env.config.padding, markGutter(s));
   if (s.fitAddon && s.state.isFitted) s.performFit();
   s.hardRefresh();
 }

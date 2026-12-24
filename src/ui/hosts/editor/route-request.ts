@@ -21,6 +21,7 @@ function pageFor(request: ManageRequest): string {
     case "host":
       return "add-host";
     case "credential":
+    case "credential-page":
       return "credentials";
     case "defaults":
       return "host-defaults";

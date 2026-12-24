@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { EventEmitter } from "events";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   buildListUpgradableCommand,
   buildPackageActionCommand,

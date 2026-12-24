@@ -1,4 +1,7 @@
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { formatDateTime } from "@/lib/format";
+import { hostsChanged } from "@/lib/change-events";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { Pane } from "@/components/pane";
@@ -45,8 +48,10 @@ import {
   XIcon,
 } from "@/components/icons";
 import { Spinner } from "@/components/spinner";
+import { desktopBridge } from "@/lib/desktop-bridge";
+import type { DesktopPageSettings } from "@/types/desktop-bridge";
 
-type DesktopSettings = { defaultConnectionOrigin: "local" | "remote" };
+type DesktopSettings = Pick<DesktopPageSettings, "defaultConnectionOrigin">;
 
 function Section({
   title,
@@ -117,7 +122,7 @@ function useRelativeTime() {
       return t("sync.minutesAgo", { count: Math.round(seconds / 60) });
     if (seconds < 86400)
       return t("sync.hoursAgo", { count: Math.round(seconds / 3600) });
-    return new Date(value).toLocaleString();
+    return formatDateTime(value);
   };
 }
 
@@ -156,10 +161,10 @@ export function SyncPanel() {
   }, []);
 
   useEffect(() => {
-    window.electronAPI
+    desktopBridge()
       ?.invoke?.("get-desktop-settings")
       .then((settings) => {
-        if (settings) setDesktopSettings(settings as DesktopSettings);
+        if (settings) setDesktopSettings(settings);
       })
       .catch(() => {});
   }, []);
@@ -242,7 +247,7 @@ export function SyncPanel() {
           </h2>
         </div>
         <p className="text-normal text-fg-dim">{t("sync.unlinkedBody")}</p>
-        <ul className="flex list-disc flex-col gap-1 pl-4 text-normal text-fg-dim">
+        <ul className="flex list-disc flex-col gap-1 ps-4 text-normal text-fg-dim">
           <li>{t("sync.unlinkedPointHosts")}</li>
           <li>{t("sync.unlinkedPointOffline")}</li>
           <li>{t("sync.unlinkedPointAccount")}</li>
@@ -284,13 +289,14 @@ export function SyncPanel() {
       apply(await updateSyncSettings({ disabledTypes: [...disabled] }));
     });
 
-  const handleOriginChange = async (origin: "local" | "remote") => {
-    const next = { ...desktopSettings, defaultConnectionOrigin: origin };
-    setDesktopSettings(next);
-    await window.electronAPI?.invoke?.("save-desktop-settings", next);
-    invalidateServerStatusCache();
-    window.dispatchEvent(new CustomEvent("hosts:refresh"));
-  };
+  const handleOriginChange = (origin: "local" | "remote") =>
+    run("origin", async () => {
+      const next = { ...desktopSettings, defaultConnectionOrigin: origin };
+      await desktopBridge()?.invoke?.("save-desktop-settings", next);
+      setDesktopSettings(next);
+      invalidateServerStatusCache();
+      hostsChanged.notify();
+    });
 
   const draft = proxyDraft ?? {
     customHeaders: status.customHeaders ?? [],
@@ -588,7 +594,7 @@ export function SyncPanel() {
         onOpenChange={setUnlinkOpen}
         title={t("sync.unlinkTitle")}
         footer={
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
             <Button onClick={() => setUnlinkOpen(false)}>
               {t("common.cancel")}
             </Button>

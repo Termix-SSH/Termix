@@ -1,23 +1,48 @@
 import { lazy, Suspense } from "react";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useReopenBackground } from "./use-connections";
 import { LoadingState } from "@/components/loading-state";
+import {
+  finishConnectRequest,
+  useConnectRequest,
+} from "@/lib/connect-requests";
 const QuickConnectPanel = lazy(() =>
-  import("@/features/classic-layout/sidebar/QuickConnectPanel").then((m) => ({
+  import("@/sidebar/QuickConnectPanel").then((m) => ({
     default: m.QuickConnectPanel,
   })),
 );
 const ConnectionsPanel = lazy(() =>
-  import("@/features/classic-layout/sidebar/ConnectionsPanel").then((m) => ({
+  import("@/sidebar/ConnectionsPanel").then((m) => ({
     default: m.ConnectionsPanel,
   })),
 );
 
+/** Counts requests, so each one gets a form of its own. */
+const requestKeys = new WeakMap<object, number>();
+let lastKey = 0;
+function keyOf(request: object | null): number {
+  if (!request) return 0;
+  const key = requestKeys.get(request) ?? ++lastKey;
+  requestKeys.set(request, key);
+  return key;
+}
+
 export function QuickConnectPage() {
-  const { tabs } = useShellController();
+  const { tabs, hosts } = useShellController();
+  const request = useConnectRequest();
   return (
     <Suspense fallback={<LoadingState />}>
-      <QuickConnectPanel onConnect={(host, type) => tabs.open(host, type)} />
+      <QuickConnectPanel
+        key={keyOf(request)}
+        request={request ?? undefined}
+        savedHosts={hosts.list}
+        onConnect={(host, type) => tabs.open(host, type)}
+        onRequestDone={(cancelled) => {
+          if (!request || finishConnectRequest(request) || !cancelled) return;
+          const page = tabs.list.find((tab) => tab.type === "quick-connect");
+          if (page) tabs.close(page.id);
+        }}
+      />
     </Suspense>
   );
 }

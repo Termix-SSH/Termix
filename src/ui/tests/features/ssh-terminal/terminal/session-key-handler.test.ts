@@ -169,6 +169,32 @@ describe("terminal key handler", () => {
     expect(handler(key("ArrowLeft", "ArrowLeft", { altKey: true }))).toBe(true);
   });
 
+  it("gives an unused Ctrl+Shift+Enter to a program that asked", () => {
+    const { s, handler } = setUp();
+    let zoomed = false;
+    globalShortcutHandler.current = (e) => {
+      if (zoomed) e.preventDefault();
+    };
+    const taken = vi.fn(() => true);
+    let flags = 0;
+    s.kitty = { flags: () => flags, handleKeyDown: taken } as never;
+    const enter = () =>
+      key("Enter", "Enter", { ctrlKey: true, shiftKey: true });
+
+    expect(handler(enter())).toBe(false);
+    expect(taken).not.toHaveBeenCalled();
+    flags = 1;
+    expect(handler(enter())).toBe(false);
+    expect(taken).toHaveBeenCalledTimes(1);
+    zoomed = true;
+    expect(handler(enter())).toBe(false);
+    expect(taken).toHaveBeenCalledTimes(1);
+    // A pop out window has no shell, so there is nothing to zoom.
+    globalShortcutHandler.current = null;
+    expect(handler(enter())).toBe(false);
+    expect(taken).toHaveBeenCalledTimes(2);
+  });
+
   it("zooms the font", () => {
     const { s, handler } = setUp();
     const zoom = vi.spyOn(s, "changeFontSize").mockImplementation(() => {});

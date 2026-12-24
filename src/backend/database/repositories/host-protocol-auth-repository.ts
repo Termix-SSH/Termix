@@ -1,8 +1,9 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { hostProtocolAuth } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { FieldCrypto } from "../../utils/field-crypto.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export type HostProtocolAuthRecord = typeof hostProtocolAuth.$inferSelect;
 
@@ -57,7 +58,7 @@ function openField(
       operation: "host_protocol_auth_decrypt",
       recordId,
       fieldName,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return null;
   }
@@ -124,10 +125,7 @@ function encryptProtocolLogin(
  * the host owner's data key.
  */
 export class HostProtocolAuthRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listRowsForHosts(hostIds: number[]): Promise<HostProtocolAuthRecord[]> {
     const unique = Array.from(new Set(hostIds));
@@ -199,7 +197,6 @@ export class HostProtocolAuthRepository {
         protocol: login.protocol,
       });
     }
-    await this.afterWrite();
   }
 
   async delete(hostId: number, protocol: string): Promise<boolean> {
@@ -208,25 +205,7 @@ export class HostProtocolAuthRepository {
     await this.context.drizzle
       .delete(hostProtocolAuth)
       .where(eq(hostProtocolAuth.id, existing.id));
-    await this.afterWrite();
     return true;
-  }
-
-  /** The owner's hosts whose login for some protocol uses the credential. */
-  async listHostIdsForCredential(
-    ownerId: string,
-    credentialId: number,
-  ): Promise<number[]> {
-    const rows = await this.context.drizzle
-      .select({ hostId: hostProtocolAuth.hostId })
-      .from(hostProtocolAuth)
-      .where(
-        and(
-          eq(hostProtocolAuth.userId, ownerId),
-          eq(hostProtocolAuth.credentialId, credentialId),
-        ),
-      );
-    return Array.from(new Set(rows.map((row) => row.hostId)));
   }
 
   /** Every login a user owns, for an export. */
@@ -235,9 +214,5 @@ export class HostProtocolAuthRepository {
       .select()
       .from(hostProtocolAuth)
       .where(eq(hostProtocolAuth.userId, userId));
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

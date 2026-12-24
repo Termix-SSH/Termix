@@ -1,0 +1,1 @@
+=?xml version="1.0"?><d:multistatus xmlns:d="DAV:"><d:response><d:href>/dav//</d:href:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype><d:getlastmodified>Thu, 24 Dec 2026 10:15:00 GMT</d:getlastmodified></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response><D:response><D:href>http://

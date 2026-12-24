@@ -1,13 +1,13 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
-let current: PluginContext | null = null;
+let current: FeatureContext | null = null;
 
 /** Set in activate, cleared on deactivate. */
-export function setPluginCtx(ctx: PluginContext | null): void {
+export function setPluginCtx(ctx: FeatureContext | null): void {
   current = ctx;
 }
 
-export function pluginCtx(): PluginContext {
+export function pluginCtx(): FeatureContext {
   if (!current) throw new Error("The plugin is not active");
   return current;
 }

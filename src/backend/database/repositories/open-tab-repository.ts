@@ -6,7 +6,10 @@ import { rowsAffected } from "./mutation-result.js";
 type OpenTabRecord = typeof userOpenTabs.$inferSelect;
 type NewOpenTabRecord = typeof userOpenTabs.$inferInsert;
 type OpenTabUpdate = Partial<
-  Pick<NewOpenTabRecord, "hostId" | "label" | "tabOrder" | "backendSessionId">
+  Pick<
+    NewOpenTabRecord,
+    "hostId" | "label" | "tabOrder" | "backendSessionId" | "tabGroup"
+  >
 >;
 
 type OpenTabUpsertInput = Pick<
@@ -15,6 +18,7 @@ type OpenTabUpsertInput = Pick<
 > & {
   hostId?: number | null;
   backendSessionId?: string | null;
+  tabGroup?: string | null;
 };
 
 // Tab ids come from the client and one-of-a-kind tabs use their type as the
@@ -34,10 +38,7 @@ const withPlainId = (row: OpenTabRecord): OpenTabRecord => ({
 });
 
 export class OpenTabRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listRecentForUser(
     userId: string,
@@ -74,10 +75,11 @@ export class OpenTabRepository {
             input.backendSessionId !== undefined
               ? input.backendSessionId
               : existing.backendSessionId,
+          tabGroup:
+            input.tabGroup !== undefined ? input.tabGroup : existing.tabGroup,
           updatedAt,
         })
         .where(eq(userOpenTabs.id, existing.id));
-      await this.afterWrite();
       return;
     }
 
@@ -89,9 +91,9 @@ export class OpenTabRepository {
       label: input.label,
       tabOrder: input.tabOrder,
       backendSessionId: input.backendSessionId ?? null,
+      tabGroup: input.tabGroup ?? null,
       updatedAt,
     });
-    await this.afterWrite();
   }
 
   async replaceForUser(
@@ -113,12 +115,11 @@ export class OpenTabRepository {
           label: tab.label,
           tabOrder: tab.tabOrder,
           backendSessionId: tab.backendSessionId ?? null,
+          tabGroup: tab.tabGroup ?? null,
           updatedAt,
         })),
       );
     }
-
-    await this.afterWrite();
   }
 
   async updateForUser(
@@ -127,14 +128,12 @@ export class OpenTabRepository {
     update: OpenTabUpdate,
     updatedAt = new Date().toISOString(),
   ): Promise<boolean> {
+    // Named one by one: the owner and type of a tab never change.
+    const { hostId, label, tabOrder, backendSessionId, tabGroup } = update;
     const result = await this.context.drizzle
       .update(userOpenTabs)
-      .set({ ...update, updatedAt })
+      .set({ hostId, label, tabOrder, backendSessionId, tabGroup, updatedAt })
       .where(idMatches(userId, id));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result) > 0;
   }
@@ -144,10 +143,6 @@ export class OpenTabRepository {
       .delete(userOpenTabs)
       .where(idMatches(userId, id));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -155,10 +150,6 @@ export class OpenTabRepository {
     const result = await this.context.drizzle
       .delete(userOpenTabs)
       .where(eq(userOpenTabs.userId, userId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -174,9 +165,5 @@ export class OpenTabRepository {
       .limit(1);
 
     return rows[0] ?? null;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

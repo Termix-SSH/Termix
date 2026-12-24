@@ -1,8 +1,18 @@
+import { hostname } from "node:os";
 import type {
-  PluginContext,
   PluginLocalPty,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
+import { listLocalShells } from "../../plugins/desktop-local/local-shells.js";
+import {
+  recordSocketTerminal,
+  setRecording,
+  type TerminalRecorder,
+} from "../session-recording/terminal.js";
+import type { FeatureContext } from "../types.js";
+import { hookForProgram, powershellArgs } from "./shell-hooks.js";
+import { ShellSetup } from "./shell-setup.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface Socket {
   readyState: number;
@@ -24,11 +34,13 @@ function clampSize(value: unknown, min: number, max: number, fallback: number) {
  * One socket is one local shell. The shell dies with the socket, and only the
  * user who opened the socket can reach it.
  *
- * Client sends: {type:"ready"}, {type:"input",data}, {type:"resize",cols,rows}
- * Server sends: {type:"started",shell}, {type:"data",data}, {type:"exit",exitCode},
- * {type:"error",message}
+ * Client sends: {type:"ready"}, {type:"input",data}, {type:"resize",cols,rows},
+ * {type:"set_recording",on}
+ * Server sends: {type:"shells",shells}, {type:"started",shell},
+ * {type:"data",data}, {type:"exit",exitCode},
+ * {type:"error",message,code?}, {type:"recording",active,required,cutShort?}
  */
-export function createLocalTerminalSocket(ctx: PluginContext) {
+export function createLocalTerminalSocket(ctx: FeatureContext) {
   const sockets = new Set<Socket>();
 
   async function handleConnection(
@@ -39,7 +51,7 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
     sockets.add(ws);
     ws.on("close", (() => sockets.delete(ws)) as never);
 
-    const send = (payload: Record<string, unknown>) => {
+    const send = (payload: object) => {
       if (ws.readyState === OPEN) ws.send(JSON.stringify(payload));
     };
 
@@ -60,28 +72,81 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
     const cols = clampSize(params.get("cols"), 2, 500, 80);
     const rows = clampSize(params.get("rows"), 1, 300, 24);
     const shell = params.get("shell") ?? undefined;
+    const integration = params.get("integration") === "auto";
+    // What this machine can start, by id. Paths stay here.
+    send({
+      type: "shells",
+      shells: listLocalShells().map(({ id, name, custom }) => ({
+        id,
+        name,
+        custom: !!custom,
+      })),
+    });
+
+    let recorder: TerminalRecorder | null = null;
+    ws.on("close", (() => void recorder?.end()) as never);
+    recorder = await recordSocketTerminal(
+      {
+        hostId: null,
+        target: hostname(),
+        userId: connection.userId,
+        protocol: "local",
+        cols,
+        rows,
+      },
+      send,
+      () => ws.close(1008, "Recording required"),
+    );
+    if (!recorder) return;
 
     let pty: PluginLocalPty;
     try {
-      pty = await ctx.desktop.local.pty.spawn({ cols, rows, shell });
+      const options = {
+        cols,
+        rows,
+        shell,
+        ...(integration
+          ? { powershellArgs: powershellArgs("powershell") }
+          : {}),
+      };
+      pty = await ctx.desktop.local.pty.spawn(options);
     } catch (error) {
       send({
         type: "error",
-        message: error instanceof Error ? error.message : String(error),
+        message: getErrorMessage(error),
       });
       ws.close(1011, "Could not start");
+      return;
+    }
+    if (ws.readyState !== OPEN) {
+      pty.kill();
+      void recorder.end();
       return;
     }
 
     let ready = false;
     let buffered = "";
-    const stopData = pty.onData((data) => {
+    const show = (data: string) => {
+      if (!data) return;
+      recorder.output(data);
       if (!ready) {
         buffered = (buffered + data).slice(-MAX_BUFFERED);
         return;
       }
       send({ type: "data", data });
-    });
+    };
+    const hook = integration ? hookForProgram(pty.shell) : null;
+    const setup =
+      hook && hook !== "powershell"
+        ? new ShellSetup({
+            shell: hook,
+            write: (data) => pty.write(data),
+            show,
+            onDone: (result) =>
+              ctx.log.info(`Shell integration in the local shell: ${result}`),
+          })
+        : null;
+    const stopData = pty.onData((data) => show(setup?.output(data) ?? data));
     const stopExit = pty.onExit((exitCode) => {
       send({ type: "exit", exitCode });
       ws.close(1000, "Exited");
@@ -105,13 +170,21 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
         typeof message.data === "string" &&
         message.data.length <= MAX_WRITE
       ) {
-        pty.write(message.data);
+        recorder.input(message.data);
+        if (!setup?.input(message.data)) pty.write(message.data);
       } else if (message.type === "resize") {
-        pty.resize(Number(message.cols), Number(message.rows));
+        const size = [Number(message.cols), Number(message.rows)] as const;
+        pty.resize(...size);
+        if (size.every((n) => Number.isInteger(n) && n > 0)) {
+          recorder.resize(...size);
+        }
+      } else if (message.type === "set_recording") {
+        void setRecording(recorder, message.on, send);
       }
     }) as never);
 
     ws.on("close", (() => {
+      setup?.close();
       stopData();
       stopExit();
       pty.kill();

@@ -133,7 +133,7 @@ describe(`${manifest.id} activate`, () => {
     fireEvent.change(screen.getByPlaceholderText("your-client-id"), {
       target: { value: "termix" },
     });
-    fireEvent.click(screen.getByText(locales.providers.save));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(post).toHaveBeenCalled());
     const [path, body] = post.mock.calls[0] as unknown as [
       string,
@@ -163,11 +163,11 @@ describe(`${manifest.id} activate`, () => {
       api: { get, put } as never,
     });
     rendered.renderSettingsComponent("providers");
-    fireEvent.click(await screen.findByTitle(locales.providers.edit));
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
     fireEvent.change(await screen.findByDisplayValue("admins"), {
       target: { value: "" },
     });
-    fireEvent.click(screen.getByText(locales.providers.save));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(put).toHaveBeenCalled());
     const [path, body] = put.mock.calls[0] as unknown as [
       string,
@@ -197,17 +197,69 @@ describe(`${manifest.id} activate`, () => {
       api: { get, put } as never,
     });
     rendered.renderSettingsComponent("providers");
-    fireEvent.click(await screen.findByTitle(locales.providers.edit));
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
     fireEvent.change(await screen.findByDisplayValue(/a@x.test/), {
       target: { value: "a@x.test" },
     });
-    fireEvent.click(screen.getByText(locales.providers.save));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(put).toHaveBeenCalled());
     const [, body] = put.mock.calls[0] as unknown as [
       string,
       { config: Record<string, string> },
     ];
     expect(body.config.allowed_users).toBe("a@x.test");
+  });
+
+  it.each(["oidc", "saml"])("edits the group roles of %s", async (type) => {
+    const get = vi.fn(async () => ({
+      data: {
+        ...providers,
+        providers: [
+          {
+            ...providers.providers[0],
+            type,
+            config: { ...OIDC_FIELDS, role_map: "ops-team:ops" },
+          },
+        ],
+      },
+    }));
+    const put = vi.fn(async () => ({ data: {} }));
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: { get, put } as never,
+    });
+    rendered.renderSettingsComponent("providers");
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
+    const field = await screen.findByDisplayValue("ops-team:ops");
+    fireEvent.change(field, { target: { value: "no-role" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect((await screen.findAllByText(/no-role/)).length).toBeGreaterThan(1);
+    expect(put).not.toHaveBeenCalled();
+
+    fireEvent.change(field, { target: { value: "dev-team:developers" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(put).toHaveBeenCalled());
+    const [, body] = put.mock.calls[0] as unknown as [
+      string,
+      { config: Record<string, string> },
+    ];
+    expect(body.config.role_map).toBe("dev-team:developers");
+  });
+
+  it("locks the group roles that OIDC_ROLE_MAP sets", async () => {
+    const get = vi.fn(async () => ({
+      data: { ...providers, envRoleMap: "ops-team:from-env" },
+    }));
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: { get } as never,
+    });
+    rendered.renderSettingsComponent("providers");
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
+    const field = await screen.findByDisplayValue("ops-team:from-env");
+    expect((field as HTMLTextAreaElement).disabled).toBe(true);
   });
 
   it("removes everything on deactivate", async () => {

@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: async () => {} }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: async () => {} }));
 vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginStorageRepository: () => ({
@@ -20,7 +20,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listKeys: async () => [],
   }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (userId: string, permission: string) =>

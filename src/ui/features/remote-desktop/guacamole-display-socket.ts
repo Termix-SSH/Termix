@@ -1,8 +1,6 @@
-import { getGuacamoleToken, remoteByDefault } from "./guacamole-api";
-import {
-  buildGuacamoleWebSocketBaseUrl,
-  localBackendPort,
-} from "./guacamole-websocket-url.ts";
+import { getGuacamoleToken } from "./guacamole-api";
+import { buildGuacamoleWebSocketBaseUrl } from "./guacamole-websocket-url.ts";
+import { localBackendPort } from "@/lib/electron";
 import {
   buildOriginWsUrl,
   resolveConnectionOrigin,
@@ -12,13 +10,12 @@ import { getBasePath } from "@/lib/base-path";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { isElectron } from "@/lib/electron";
 import { getGuacamoleDisplaySize } from "./guacamole-display-size.ts";
-
-export type GuacamoleConnectionType = "rdp" | "vnc" | "ard" | "telnet";
+import type { Protocol } from "./host-remote";
 
 export interface GuacamoleConnectionConfig {
   token?: string;
-  protocol?: GuacamoleConnectionType;
-  type?: GuacamoleConnectionType;
+  protocol?: Protocol;
+  type?: Protocol;
   hostname?: string;
   port?: number;
   username?: string;
@@ -30,8 +27,8 @@ export interface GuacamoleConnectionConfig {
   dpi?: number;
   /**
    * Which backend serves this session. Supplied by the owning app so the
-   * websocket dials the same backend that minted the token; omitted by
-   * shared/collab views, which follow the default for the connection type.
+   * websocket dials the same backend that minted the token; without
+   * one it follows the default for the connection type.
    */
   connectionOrigin?: ConnectionOrigin | null;
   [key: string]: unknown;
@@ -54,10 +51,9 @@ export async function displaySocket(
   // Resolved before the token is minted, not just before the socket is
   // opened: the token has to come from whichever backend will serve the
   // session, so both steps have to agree on the origin.
-  const origin = await resolveConnectionOrigin(
-    { connectionOrigin: config.connectionOrigin },
-    { defaultRemote: await remoteByDefault() },
-  );
+  const origin = await resolveConnectionOrigin({
+    connectionOrigin: config.connectionOrigin,
+  });
 
   if (config.token) {
     token = config.token;
@@ -76,9 +72,6 @@ export async function displaySocket(
           typeof config.ignoreCert === "boolean"
             ? config.ignoreCert
             : undefined,
-        guacamoleConfig: config.guacamoleConfig as Parameters<
-          typeof getGuacamoleToken
-        >[0]["guacamoleConfig"],
       },
       origin,
     );
@@ -109,7 +102,9 @@ export async function displaySocket(
     wsBase = target.url;
   } else {
     // Core knows the right address, including Vite's dev proxy.
-    const target = await pluginWsUrl("remote-desktop", "/display");
+    const target = await pluginWsUrl("remote-desktop", "/display", {
+      login: false,
+    });
     wsBase =
       target?.url ??
       buildGuacamoleWebSocketBaseUrl({

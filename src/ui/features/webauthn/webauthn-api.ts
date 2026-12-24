@@ -13,7 +13,7 @@ export type WebAuthnCredentialSummary = {
   lastUsedAt?: string | null;
 };
 
-/** app.auth from Termix 26.11.2: the shell runs the browser prompt. */
+/** app.auth: the shell runs the browser prompt. */
 export interface KeySteps {
   webauthn: (
     ceremonyId: string,

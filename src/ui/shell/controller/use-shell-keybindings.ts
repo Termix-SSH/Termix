@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import type { TabHandle } from "@/app-api";
 import {
@@ -7,6 +6,7 @@ import {
   isShiftKey,
 } from "@/lib/app-keyboard-shortcuts";
 import { isElectron } from "@/lib/electron";
+import { lockApp } from "@/lib/app-lock";
 import { getUserPreferences } from "@/main-axios";
 import { parseCustomKeybindings } from "@/api/open-tabs-api";
 import {
@@ -24,6 +24,7 @@ import {
   SHELL_KEYBINDING_ACTION_IDS,
   runKeybindingAction,
 } from "@/shell/keybinding-registry";
+import { setCustomShortcuts } from "@/shell/shortcut-keys";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
 import { toggleCompanion } from "@/shell/terminal-side-list";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
@@ -61,6 +62,7 @@ export function useShellKeybindings({
           globalKeybindingsRef.current = parseCustomKeybindings(
             prefs.customKeybindings,
           );
+          setCustomShortcuts(globalKeybindingsRef.current);
         })
         .catch(() => {});
     };
@@ -83,6 +85,14 @@ export function useShellKeybindings({
         if (!tabId) return;
         const termRef = tabsState.terminalRefs.current.get(tabId);
         (termRef?.current as TabHandle | null)?.reconnect?.();
+        return;
+      }
+      if (type === "lockApp") {
+        lockApp();
+        return;
+      }
+      if (type === "reopenClosedTab") {
+        tabsState.reopenClosed();
         return;
       }
       if (type === "toggleSidebar") {
@@ -149,6 +159,7 @@ export function useShellKeybindings({
       window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener(GLOBAL_KEYBINDING_EVENT, handleAction);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   // Desktop app on Windows and Linux: Ctrl+W closes the tab unless what has
@@ -163,6 +174,7 @@ export function useShellKeybindings({
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs
   }, []);
 
   const [commandPaletteShortcutEnabled, setCommandPaletteShortcutEnabled] =
@@ -189,6 +201,7 @@ export function useShellKeybindings({
       window.removeEventListener("blur", shortcut.reset);
       window.removeEventListener("compositionstart", shortcut.reset);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- palette.setOpen is a state setter
   }, [commandPaletteShortcutEnabled]);
 
   // Ctrl+Shift+E shows a hidden sidebar, or goes back to the page or host
@@ -209,6 +222,7 @@ export function useShellKeybindings({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   // Split-screen and tab navigation hotkeys
@@ -299,6 +313,7 @@ export function useShellKeybindings({
       globalShortcutHandler.current = null;
       window.removeEventListener("keydown", handleKeyDown);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   useEffect(() => {

@@ -21,12 +21,13 @@ this SDK.
 A plugin is:
 
 - `manifest.json`: what it is, what it adds and what it may do. Termix reads it without running any code.
-- A backend, `src/backend/index.ts`, run inside the Termix server process. It exports `activate(ctx)`.
-- A frontend, `src/frontend/index.tsx`, run in the browser in the same page as Termix. It exports
-  `activate(app)`.
+- A backend, `src/backend/index.ts`, run in its own process next to the Termix server. It exports
+  `activate(ctx)`.
+- A frontend, `src/frontend/index.tsx`, run in the browser in a sandboxed frame. It exports `activate(app)`.
 
-There is no sandbox. Capabilities make a plugin honest and easy to audit, but code runs with the server's
-rights. Write it as if an admin will read every line, because reviewers do.
+Both reach Termix only through `ctx` and `app`, and only for the capabilities an admin approved. That still lets
+a plugin do a lot, like run commands on hosts, so write it as if an admin will read every line, because
+reviewers do.
 
 ## Hard rules
 
@@ -107,8 +108,8 @@ Before you call a change finished:
 
 - [ ] `npm test` passes
 - [ ] `npm run typecheck` passes
-- [ ] `npm run validate` passes with no warnings you can fix
 - [ ] `npm run build` passes
+- [ ] `npm run validate` passes with no warnings you can fix (it checks the built files, so build first)
 - [ ] `npm run format:check` passes
 - [ ] `npx termix-plugin migrations --check` passes (you ran `npm run migrations` after changing tables)
 - [ ] New strings are in `locales/en.json`, and `plugin.name` / `plugin.description` match the manifest
@@ -389,6 +390,8 @@ won't run before an admin updates.
 
 ### What ctx has
 
+The main members. Every call with its type is in `PLUGIN-API.md` next to this file.
+
 | Member                                                                     | Capability                       | What it does                                                    |
 | -------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------- |
 | `pluginId`, `manifest`                                                     | none                             | Your id and manifest                                            |
@@ -546,6 +549,11 @@ router.post("/notes", async (req, res) => {
   may only be reachable through the linked server. Check it with `ctx.ssh.probe(id)`, which goes through the relay,
   not with `ctx.network.tcpProbe`. A host object you build yourself for `ctx.ssh.connect` or `openTransport` gets
   its connection origin from the saved host, so the relay still applies.
+- A target with `routed: true` (Termix 27.1.0) is behind a proxy or needs a port knock. Check it with
+  `ctx.ssh.probe(id)` too.
+- `ctx.hosts.status.registerPort(connectionType, resolve)` tells core which port shows a host of your type is up.
+  Return null when just connecting to it does harm. The status then comes from open sessions only.
+- `ctx.hosts.get` returns the user's own `customFields` as name and value pairs (Termix 27.1.0). `list` doesn't.
 - Secret references that need the person to unlock something first (Termix 26.11.3): register with
   `ctx.credentials.registerSecretResolver(scheme, resolve, { unlockTab })` and throw an error whose `code` is
   `"unlock-required"`. A connect by the person whose reference it is then gets `access-required` with your tab and
@@ -555,7 +563,11 @@ Headers and cookies (Termix 26.11.2+): every answer from `/plugin-api/<id>/` and
 `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and a default
 `Content-Security-Policy: object-src 'none'; base-uri 'none'; frame-ancestors 'self'`, so only Termix itself can
 frame a plugin page. A route that serves its own HTML page sets its own `Content-Security-Policy`, which replaces
-the default. Over HTTPS the session cookie is `__Host-jwt`; core
+the default. From Termix 27.1.0 core also adds `sandbox` (scripts, forms, popups and downloads allowed) to every page
+a route answers, also in a tab of its own: the page has an origin of its own, with no Termix login, cookies or
+storage. Put what it needs in the page, or give it public routes with a token in the path. PDF files stay as they are.
+Headers that act on the whole site (`Clear-Site-Data`, `Strict-Transport-Security`, `Service-Worker-Allowed` and so on)
+are dropped. Over HTTPS the session cookie is `__Host-jwt`; core
 rewrites the request so plugins still read it as `req.cookies.jwt` and in the `Cookie` header as `jwt`.
 
 ### Errors
@@ -587,6 +599,10 @@ commands and parses their output; send a script on stdin to the command `scriptS
 A connection with no terminal to prompt on refuses a host whose key was never trusted, unless the admin
 turned on trust on first use. The error has code `HOST_KEY_UNVERIFIED` (or `HOST_KEY_CHANGED`) and tells the
 user to open a terminal to the host once. Show that message as it is.
+
+A host's `sshOptions.agentAsk` (Termix 27.1.0) means the user wants to be asked before a server uses the
+forwarded SSH key. Core asks in its own terminal. If your plugin forwards an agent itself, ask first when it is
+set, or don't forward.
 
 ### The desktop app
 
@@ -656,8 +672,8 @@ if (typeof ctx.diagnostics?.provide === "function") {
 
 ### Operations
 
-Declare what your plugin can do in `contributes.operations`, and it shows up in Automations, Fleets, the
-assistant, the CLI, the phone app and the command palette with no other wiring. It also gets per host results,
+Declare what your plugin can do in `contributes.operations`, and it shows up in the phone app, the API and
+plugins that run other plugins' actions (Automations, Fleets) with no other wiring. It also gets per host results,
 dry runs, run history, approvals and drift checks.
 
 ```json
@@ -724,7 +740,7 @@ ctx.operations.register("demo.restart", {
   requests, as the person on it, never with an API key. A frame can't post to `/operations/runs/:id/cancel` or `/undo`.
 - To run another plugin's action, add `operations:invoke`, list it in `operations.invokes` and call
   `ctx.operations.invoke(id, { hostId, input, via: "automation" })`. It acts as the current user and rules still apply.
-- `risk` is your plugin's claim. Plugins run in-process, so this is not a sandbox. Actions from plugins not signed as
+- `risk` is your plugin's claim, and Termix can't check it. Actions from plugins not signed as
   official count as `change` when rules decide what needs a person, and stay off the assistant and MCP until an admin
   allows them.
 - Set `engine.termix` to at least `>=26.11.1-0`. Keep `engine.api` as it was unless you import something new from
@@ -893,7 +909,7 @@ your plugin's error boundary and Suspense.
 | `registerComponent`, `registerExtension`                                           | Offer a component by id, add to an extension point                |
 | `registerOnboardingStep`                                                           | A first run setup step (`section`, `position`, `replaces`)        |
 | `registerLoginMethod`, `registerSecondFactorUI`, `registerSshAuthEditor`           | Enrolment screens and SSH auth editors                            |
-| `registerLayout`                                                                   | A whole-app layout (`contributes.layouts`, API 1.4)               |
+| `registerLayout`                                                                   | Termix before 27.1.0 only: newer ones never load a layout         |
 | `api`                                                                              | Axios client for your `/plugin-api/<id>/` routes, auth included   |
 | `fetch(path)`, `wsUrl(path)`                                                       | Raw fetch for streams, socket URL and auth                        |
 | `docs`, `tabs`, `confirm`, `listHosts`, `getHost`, `t`, `hasPermission`, `desktop` | Helpers                                                           |
@@ -1293,6 +1309,25 @@ checkedConfirmLabel? }` (Termix 26.11.3): keep the last `onChange` value and use
   desktop layout.
 - Tailwind classes work. `build` compiles the ones you use against Termix's theme.
 - Link to your docs with `DocsLink` or `PanelShell`'s `docs` prop, never a hard coded URL.
+
+### Keyboard and screen readers
+
+Termix screens work with the keyboard alone and with a screen reader. Yours should too.
+
+- Use the UI kit parts. They have the right roles, keys and focus ring already.
+- Every field and icon only button needs a name: a `<label>`, or `aria-label` with a translated text. A
+  placeholder is not a name.
+- Everything a mouse can do needs a key too. Give each drag a menu item or button that does the same.
+- Use `<button>` for actions and `<a>` for links, not a `<div>` with a click handler.
+- Show where the focus is, and put it back on the button that opened something when that closes.
+- Don't show a state by color alone. Add a word or an icon.
+- Put a result people wait for in `role="status"` and an error in `role="alert"`. Don't announce numbers that
+  change all the time.
+- Something that takes every key, like a console, still has to let go. Leave Ctrl+Shift+F6 alone, it is the key
+  that leaves a terminal in Termix.
+- Buttons are at least 24 px, and 44 px on a phone. The page has to fit 320 px wide.
+
+To check, put the mouse away and do the main job of your plugin, then run axe-core on the page.
 
 ## Settings
 
@@ -1696,7 +1731,8 @@ To run your own registry instead, see https://docs.termix.site/develop/registrie
 Frames run on a frozen plugin kit that ships inside Termix, not on core's own screens. Core can change its
 look and code without breaking your screens, and the kit only changes on purpose.
 
-`stable-api.json` in the SDK package lists everything a plugin can rely on: every `ctx` and `app` member and its
+`stable-api.json` in the SDK package, and `PLUGIN-API.md` in a form that is easier to read, list everything a
+plugin can rely on: every `ctx` and `app` member and its
 shape, every bridge message, every `/ui` export, the theme tokens, and the service ids, slots, `uses` ids,
 actions and extensions core promises. Termix checks it on every change. Nothing in it is removed or changed
 without a `deprecations` entry in that file at least 6 months ahead, with the date it goes and what to use
@@ -1751,7 +1787,7 @@ Additions can come in any SDK release. When you need something new, guard it
 | `notify:hub`             | high     | Receive every alert (the alerts hub only)                     |
 | `operations:invoke`      | high     | Run other plugins' declared actions, listed in `invokes`      |
 | `operations:approve`     | high     | Decide which actions need a person                            |
-| `ui:layout`              | high     | Replace the whole app layout                                  |
+| `ui:layout`              | high     | Before Termix 27.1.0 only: newer ones never load it           |
 | `hosts:write`            | medium   | Add and edit hosts                                            |
 | `hosts:status-provide`   | medium   | Be the source of host status dots                             |
 | `hosts:activity-provide` | medium   | Be the source of the recent activity list                     |
@@ -1779,7 +1815,7 @@ Additions can come in any SDK release. When you need something new, guard it
 | `settings:read-core`     | low      | Read Termix server settings                                   |
 | `plugins:read`           | low      | See installed plugins                                         |
 | `ui:surface`             | low      | Add tabs, panels and settings                                 |
-| `ui:theme`               | low      | Add color themes, CSS only                                    |
+| `ui:theme`               | low      | Before Termix 27.1.0 only: newer ones never load it           |
 
 An update that adds a capability waits for an admin to approve it.
 
@@ -1800,6 +1836,7 @@ An update that adds a capability waits for an admin to approve it.
 
 ## Where to look next
 
+- `PLUGIN-API.md` next to this file: every `ctx` and `app` call with its type and what it does
 - Docs: https://docs.termix.site/develop
 - The old official plugins are frozen but open source and built the same way. Plugin-Workspaces is a small
   one to start from, Plugin-Docker runs commands on hosts, Plugin-Snippets offers a service, Plugin-Automations uses

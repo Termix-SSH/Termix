@@ -37,7 +37,7 @@ interface SqlGuardTables {
 type Token =
   | { kind: "word"; value: string }
   | { kind: "name"; value: string }
-  | { kind: "string" }
+  | { kind: "string"; escaped?: boolean }
   | { kind: "param" }
   | { kind: "number" }
   | { kind: "punct"; value: string };
@@ -93,6 +93,7 @@ const FORBIDDEN_WORDS = new Set([
   "security",
   "comment",
   "import",
+  "merge",
 ]);
 
 /** Functions that read files, run code or leave the database. */
@@ -124,16 +125,31 @@ const FORBIDDEN_FUNCTIONS = new Set([
   "pg_terminate_backend",
   "pg_cancel_backend",
   "pg_reload_conf",
-  "query_to_xml",
-  "table_to_xml",
-  "database_to_xml",
+  "ts_stat",
+  "ts_rewrite",
+  "crosstab",
+  "connectby",
+  "get_lock",
+]);
+
+/** The only pg_ functions a query may call. The rest reach the server. */
+const ALLOWED_PG_FUNCTIONS = new Set([
+  "pg_typeof",
+  "pg_column_size",
+  "pg_advisory_xact_lock",
+  "pg_try_advisory_xact_lock",
 ]);
 
 function forbiddenFunction(name: string): boolean {
   return (
     FORBIDDEN_FUNCTIONS.has(name) ||
     name.startsWith("sqlite3mc_") ||
-    name.startsWith("pragma_")
+    name.startsWith("pragma_") ||
+    (name.startsWith("pg_") && !ALLOWED_PG_FUNCTIONS.has(name)) ||
+    name.startsWith("lo_") ||
+    name.startsWith("dblink") ||
+    // query_to_xml and its relatives run SQL given as text.
+    name.includes("_to_xml")
   );
 }
 
@@ -156,12 +172,18 @@ function isIdentPart(ch: string): boolean {
   return /[A-Za-z0-9_$\u0080-￿]/.test(ch);
 }
 
+/** The characters that turn -- into a comment for MySQL. */
+function isMysqlBlank(code: number): boolean {
+  return code <= 32 || code === 127;
+}
+
 class SqlTokenError extends Error {}
 
 function tokenize(sql: string, dialect: SqlDialect): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   const n = sql.length;
+  if (sql.includes("\0")) throw new SqlTokenError("bad character");
   while (i < n) {
     const ch = sql[i];
     const next = sql[i + 1];
@@ -170,9 +192,19 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
       i++;
       continue;
     }
-    // -- comment (MySQL wants a space after it, but treat it the same)
-    if (ch === "-" && next === "-") {
-      while (i < n && sql[i] !== "\n") i++;
+    // -- comment. MySQL only sees one when a space or control character
+    // follows, and Postgres also ends it at a carriage return.
+    if (
+      ch === "-" &&
+      next === "-" &&
+      (dialect !== "mysql" || i + 2 >= n || isMysqlBlank(sql.charCodeAt(i + 2)))
+    ) {
+      while (
+        i < n &&
+        sql[i] !== "\n" &&
+        !(dialect === "postgres" && sql[i] === "\r")
+      )
+        i++;
       continue;
     }
     if (ch === "#" && dialect === "mysql") {
@@ -180,8 +212,12 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
       continue;
     }
     if (ch === "/" && next === "*") {
-      // MySQL runs the body of /*! ... */ as code, so refuse it outright.
-      if (dialect === "mysql" && (sql[i + 2] === "!" || sql[i + 2] === "+")) {
+      // MySQL runs the body of /*! ... */ as code and MariaDB that of
+      // /*M! ... */, so refuse them outright.
+      if (
+        dialect === "mysql" &&
+        /^(?:[!+]|M!)/i.test(sql.slice(i + 2, i + 4))
+      ) {
         throw new SqlTokenError("executable comments are not allowed");
       }
       // Postgres nests block comments.
@@ -201,13 +237,31 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
       if (depth > 0) throw new SqlTokenError("unterminated comment");
       continue;
     }
-    // String literals. E'..' and X'..' style prefixes are words followed by
-    // a string, which is fine: the prefix is never a table name.
-    if (ch === "'") {
-      i++;
+    // Postgres names and strings with \\ escapes for characters, which could
+    // spell a name this check never sees.
+    if (
+      dialect === "postgres" &&
+      /^U&['"]/i.test(sql.slice(i, i + 3)) &&
+      !isIdentPart(sql[i - 1] ?? " ")
+    ) {
+      throw new SqlTokenError("unicode escapes are not allowed");
+    }
+    // String literals. An X'..' style prefix is a word followed by a string,
+    // which is fine: the prefix is never a table name. In MySQL and in the
+    // Postgres E'..' form a backslash escapes the quote.
+    const escapeString =
+      dialect === "postgres" && (ch === "E" || ch === "e") && next === "'";
+    if (ch === "'" || escapeString) {
+      // Postgres joins strings split over lines and keeps the first one's
+      // rules, so the second would be read differently here.
+      const last = tokens[tokens.length - 1];
+      if (last?.kind === "string" && last.escaped) {
+        throw new SqlTokenError("split strings are not allowed");
+      }
+      i += escapeString ? 2 : 1;
       let closed = false;
       while (i < n) {
-        if (sql[i] === "\\" && dialect === "mysql") {
+        if (sql[i] === "\\" && (dialect === "mysql" || escapeString)) {
           i += 2;
           continue;
         }
@@ -223,20 +277,22 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
         i++;
       }
       if (!closed) throw new SqlTokenError("unterminated string");
-      tokens.push({ kind: "string" });
+      tokens.push({ kind: "string", escaped: escapeString });
       continue;
     }
     // Postgres dollar quoting: $$...$$ or $tag$...$tag$.
     if (ch === "$" && dialect === "postgres" && !/[0-9]/.test(next ?? "")) {
-      const match = /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i));
-      if (match) {
-        const tag = match[0];
-        const end = sql.indexOf(tag, i + tag.length);
-        if (end < 0) throw new SqlTokenError("unterminated dollar quote");
-        i = end + tag.length;
-        tokens.push({ kind: "string" });
-        continue;
-      }
+      const match =
+        /^\$([A-Za-z_\u0080-\uffff][A-Za-z0-9_\u0080-\uffff]*)?\$/.exec(
+          sql.slice(i),
+        );
+      if (!match) throw new SqlTokenError("unexpected $");
+      const tag = match[0];
+      const end = sql.indexOf(tag, i + tag.length);
+      if (end < 0) throw new SqlTokenError("unterminated dollar quote");
+      i = end + tag.length;
+      tokens.push({ kind: "string" });
+      continue;
     }
     // Quoted names.
     if (ch === '"' && dialect !== "mysql") {
@@ -325,31 +381,33 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
       tokens.push({ kind: "param" });
       continue;
     }
-    if ((ch === ":" || ch === "@") && isIdentStart(next ?? "")) {
-      if (dialect === "postgres" && ch === ":" && sql[i - 1] === ":") {
-        // a :: cast is punctuation, handled below
-      } else {
-        // MySQL @var and @@system variables reach server state.
-        if (dialect === "mysql" && ch === "@") {
-          throw new SqlTokenError("variables are not allowed");
-        }
-        i++;
-        while (i < n && isIdentPart(sql[i])) i++;
-        tokens.push({ kind: "param" });
-        continue;
+    // MySQL @var and @@system variables reach server state.
+    if (ch === "@" && dialect === "mysql") {
+      throw new SqlTokenError("variables are not allowed");
+    }
+    // Only SQLite has named parameters. Elsewhere : and @ are operators.
+    if (/[:@$#]/.test(ch) && dialect === "sqlite") {
+      if (ch === "#" || ch === "$" || !isIdentStart(next ?? "")) {
+        throw new SqlTokenError(`unexpected ${ch}`);
       }
+      i++;
+      while (i < n && isIdentPart(sql[i])) i++;
+      // SQLite takes $name(anything) and name::name as one parameter.
+      if (sql[i] === "(" || sql[i] === ":") {
+        throw new SqlTokenError("unexpected text after a parameter");
+      }
+      tokens.push({ kind: "param" });
+      continue;
     }
     if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(next ?? ""))) {
-      i++;
-      while (i < n && /[0-9a-fA-FxX.eE_+-]/.test(sql[i])) {
-        // Stop a number at an operator that is not part of an exponent.
-        if (
-          (sql[i] === "+" || sql[i] === "-") &&
-          !/[eE]/.test(sql[i - 1] ?? "")
-        ) {
-          break;
-        }
-        i++;
+      const found =
+        /^(?:0[xX][0-9a-fA-F]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)/.exec(
+          sql.slice(i, i + 512),
+        );
+      i += found?.[0].length ?? 1;
+      // 1.0from is a number and a keyword to some databases.
+      if (isIdentPart(sql[i] ?? " ")) {
+        throw new SqlTokenError("a number must end before a word");
       }
       tokens.push({ kind: "number" });
       continue;
@@ -456,7 +514,7 @@ export function checkPluginSql(
     }
   }
 
-  return checkTables(tokens, tables.own, readOnly);
+  return checkTables(tokens, tables.own, readOnly, dialect);
 }
 
 /** Words that end a table list (or a join condition inside one). */
@@ -512,6 +570,12 @@ const FROM_ARGUMENT_FUNCTIONS = new Set([
 ]);
 
 /** MySQL words allowed between DELETE or UPDATE and what follows. */
+const INSERT_MODIFIERS = new Set([
+  "low_priority",
+  "high_priority",
+  "delayed",
+  "ignore",
+]);
 const DML_MODIFIERS = new Set(["low_priority", "quick", "ignore"]);
 
 interface Cte {
@@ -543,6 +607,7 @@ function checkTables(
   tokens: Token[],
   own: ReadonlySet<string>,
   readOnly: ReadonlySet<string>,
+  dialect: SqlDialect,
 ): SqlGuardResult {
   const closes = new Map<number, number>();
   const groupOf: number[] = [];
@@ -750,6 +815,32 @@ function checkTables(
     const keyword = wordOf(tokens[index]);
     const prev = wordOf(tokens[index - 1]);
     const group = groupOf[index];
+
+    // MySQL takes "insert users ..." with no into, which would name a table
+    // nothing below looks at.
+    if (
+      (keyword === "insert" || keyword === "replace") &&
+      prev !== "or" &&
+      !isPunct(tokens[index - 1], ".") &&
+      !isPunct(tokens[index + 1], "(")
+    ) {
+      let j = index + 1;
+      if (wordOf(tokens[j]) === "or") j += 2;
+      while (INSERT_MODIFIERS.has(wordOf(tokens[j]) ?? "")) j++;
+      if (wordOf(tokens[j]) !== "into") {
+        return refuse(`${keyword} must name its table after into`, seen);
+      }
+      continue;
+    }
+
+    // SQLite takes "x in users" as a read of the whole table.
+    if (
+      keyword === "in" &&
+      dialect === "sqlite" &&
+      tableName(tokens[index + 1])
+    ) {
+      return refuse("in needs a list or a query", seen);
+    }
 
     if (keyword === "delete") {
       let j = index + 1;

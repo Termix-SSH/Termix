@@ -1,10 +1,10 @@
-import type { Router } from "express";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { presets, sshTunnels } from "./tables.js";
+import { presets, sshTunnels, type SshTunnelsRow } from "./tables.js";
 import { registerGatewayNotice } from "./gateway-notice.js";
-import { createPresetRepository } from "./repository.js";
+import { createPresetRepository, type PresetRecord } from "./repository.js";
 import { createSavedTunnelStore } from "./saved-store.js";
+import { sharedSaveRefusal } from "./shared-saves.js";
+import { readTunnelConnections } from "./connections.js";
 import { registerSavedTunnelRoutes } from "./saved-routes.js";
 import {
   mirrorAllTunnels,
@@ -18,33 +18,39 @@ import { createTunnelsService, setRunningTunnelsAccess } from "./service.js";
 import { registerOperations } from "./operations.js";
 import { startAutoStartTunnels } from "./autostart.js";
 import { registerC2SLocal } from "./c2s-local/local.js";
+import { moveOwnXServer } from "./x-server.js";
 import { createX11Apps, registerX11Routes } from "./x11-apps.js";
+import type { FeatureContext } from "../types.js";
 // Long enough for core's host settings migration, which runs right after
 // plugins activate, to have copied old saved tunnels into host settings, which
 // are then moved to the table here.
 const AUTOSTART_DELAY_MS = 3000;
 
-export async function activate(ctx: PluginContext) {
-  const table = await ctx.db.define(presets);
+export async function activate(ctx: FeatureContext) {
+  const table = ctx.db.define<PresetRecord>(presets);
   const repository = createPresetRepository(ctx.db, table);
   const store = createSavedTunnelStore(
     ctx.db,
-    await ctx.db.define(sshTunnels),
+    ctx.db.define<SshTunnelsRow>(sshTunnels),
     (hostId, connections) => mirrorTunnels(ctx, hostId, connections),
   );
 
   const manager = createTunnelManager(ctx);
   ctx.disposables.add(() => manager.dispose());
 
-  const router = ctx.http.router<Router>();
-  registerTunnelRoutes(router, ctx, manager, repository);
+  const router = ctx.http.router();
+  registerTunnelRoutes(router, ctx, manager, repository, store);
   registerSavedTunnelRoutes(router, ctx, store);
 
+  await moveOwnXServer(ctx);
+  ctx.disposables.add(
+    ctx.settings.onChange("x11Display", () => void moveOwnXServer(ctx)),
+  );
   const x11 = createX11Apps(ctx);
   ctx.disposables.add(() => x11.dispose());
   registerX11Routes(router, ctx, x11);
 
-  await registerGatewayNotice(ctx, router);
+  registerGatewayNotice(ctx, router);
 
   // Client tunnels on this computer. Only the desktop app's own backend has them.
   await registerC2SLocal(ctx, router);
@@ -53,6 +59,19 @@ export async function activate(ctx: PluginContext) {
   ctx.ws.route("/c2s/stream", (connection) =>
     relay(connection.socket as WebSocket, connection.userId),
   );
+
+  ctx.settings.onValidate("host", async (values, { hostId }) => {
+    if (!hostId || !("tunnelConnections" in values) || !ctx.currentActor()) {
+      return;
+    }
+    const refusal = await sharedSaveRefusal(
+      ctx,
+      hostId,
+      readTunnelConnections(values.tunnelConnections),
+      (await store.get(hostId))?.connections ?? [],
+    );
+    if (refusal) return { tunnelConnections: refusal };
+  });
 
   // Older clients and linked desktops carry tunnels as a host setting. Take them from there.
   ctx.disposables.add(

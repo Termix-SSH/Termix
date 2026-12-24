@@ -1,13 +1,33 @@
 import type { Request, Response, Router } from "express";
 import { containerCommand } from "./container-runtime.js";
-import { CONTAINER_ID_RE, sendFailure, type DockerLogger } from "./helpers.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
+import { sendFailure } from "../shared/responses.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
-import { runCommand, shellQuote } from "./stacks.js";
+import { runCommand } from "./stack-io.js";
+import { composeBase, composeTargetOf } from "./compose-target.js";
+import {
+  LoginError,
+  loginsFor,
+  parseLoginChoice,
+  pullImage,
+  runWithLogins,
+  type LoginChoice,
+} from "./logins.js";
+import {
+  imageConfigOf,
+  inspectContainer,
+  recreateContainer,
+  recreateRequest,
+} from "./recreate.js";
+import { registryOf } from "./registry.js";
+import type { Rollbacks } from "./rollback.js";
+import type { FeatureContext } from "../types.js";
+import { shellQuote } from "./stacks.js";
 import { asDockerJob } from "./jobs.js";
 
 const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}$/;
-const PROJECT_RE = /^[a-z0-9][a-z0-9_-]{0,62}$/;
-const SERVICE_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,126}$/;
 const CACHE_MS = 30 * 60 * 1000;
 const PARALLEL = 4;
 
@@ -17,11 +37,6 @@ interface ImageUpdate {
   status: UpdateStatus;
   /** Why the check could not tell, shown as a hint. */
   reason?: string;
-}
-
-interface CacheEntry {
-  at: number;
-  result: ImageUpdate;
 }
 
 /** The sha256 parts of a `RepoDigests` list like ["nginx@sha256:abc"]. */
@@ -47,43 +62,29 @@ export function compareDigests(local: string[], remote: string): ImageUpdate {
   return { status: local.includes(wanted) ? "current" : "update" };
 }
 
-interface ComposeTarget {
-  project: string;
-  service: string;
-  workingDir: string;
-  configFiles: string[];
-}
+export { composeTargetOf };
 
-/** The compose project a container belongs to, from its labels. */
-export function composeTargetOf(
-  labels: Record<string, string> | null | undefined,
-): ComposeTarget | null {
-  if (!labels) return null;
-  const project = labels["com.docker.compose.project"] ?? "";
-  const service = labels["com.docker.compose.service"] ?? "";
-  const workingDir = labels["com.docker.compose.project.working_dir"] ?? "";
-  const files = (labels["com.docker.compose.project.config_files"] ?? "")
-    .split(",")
-    .map((file) => file.trim())
-    .filter(Boolean);
-  if (!PROJECT_RE.test(project) || !SERVICE_RE.test(service)) return null;
-  if (!workingDir.startsWith("/")) return null;
-  if (files.some((file) => !file.startsWith("/"))) return null;
-  return { project, service, workingDir, configFiles: files };
+interface Details {
+  Name?: string;
+  Image?: string;
+  State?: { Running?: boolean };
+  Config?: { Image?: string; Labels?: Record<string, string> };
 }
 
 interface Deps {
+  ctx: FeatureContext;
+  rollbacks: Rollbacks;
   sessions: DockerSessions;
-  log: DockerLogger;
+  log: FeatureLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
   canChange: (session: DockerSession, res: Response) => Promise<boolean>;
 }
 
 export function registerUpdates(
   router: Router,
-  { sessions, log, sessionOf, canChange }: Deps,
+  { ctx, rollbacks, sessions, log, sessionOf, canChange }: Deps,
 ) {
-  const cache = new Map<string, CacheEntry>();
+  const cache = new ExpiringMap<ImageUpdate>(CACHE_MS, 5_000);
 
   const checkImage = async (
     session: DockerSession,
@@ -98,16 +99,93 @@ export function registerUpdates(
       `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{json .RepoDigests}}'`)} 2>/dev/null`,
     );
     if (local.code !== 0) return { status: "unknown", reason: "local" };
-    const remoteCommand =
+    const remoteCommand = (env: string) =>
       session.runtime === "podman"
-        ? `skopeo inspect --format '{{.Digest}}' docker://${shellQuote(image)}`
+        ? `${env ? `${env} ` : ""}skopeo inspect --format '{{.Digest}}' docker://${shellQuote(image)}`
         : containerCommand(
             session.cli,
             `buildx imagetools inspect ${shellQuote(image)} --format '{{.Manifest.Digest}}'`,
+            false,
+            env,
           );
-    const remote = await runCommand(session, `${remoteCommand} 2>/dev/null`);
+    const logins = await loginsFor(ctx, session.userId, session.hostId, [
+      registryOf(image),
+    ]).catch(() => []);
+    const remote =
+      logins.length > 0
+        ? await runWithLogins(session, logins, remoteCommand)
+        : await runCommand(session, `${remoteCommand("")} 2>/dev/null`);
     if (remote.code !== 0) return { status: "unknown", reason: "registry" };
-    return compareDigests(parseRepoDigests(local.output), remote.output);
+    // With a login the sign-in message comes first, so the digest is last.
+    const digest = remote.output.trim().split("\n").pop() ?? "";
+    return compareDigests(parseRepoDigests(local.output), digest);
+  };
+
+  const failed = (output: string) =>
+    Object.assign(new Error("Update failed"), { output });
+
+  /** Pulls and recreates one compose service, keeping the image it had. */
+  const updateService = async (
+    session: DockerSession,
+    details: Details,
+    target: NonNullable<ReturnType<typeof composeTargetOf>>,
+    choice: LoginChoice | null,
+  ): Promise<string> => {
+    const logins = await loginsFor(
+      ctx,
+      session.userId,
+      session.hostId,
+      [registryOf(details.Config?.Image ?? "")],
+      choice,
+    );
+    const snapshot = await rollbacks.prepare(session, details, target);
+    try {
+      const pulled = await runWithLogins(
+        session,
+        logins,
+        (env) =>
+          `${composeBase(session.cli, target, env)} pull ${target.service}`,
+        choice?.keep,
+      );
+      if (pulled.code !== 0) throw failed(pulled.output);
+      const up = await runCommand(
+        session,
+        `${composeBase(session.cli, target)} up -d ${target.service} 2>&1`,
+      );
+      if (up.code !== 0) throw failed(pulled.output + up.output);
+      return pulled.output + up.output;
+    } finally {
+      if (snapshot) await rollbacks.finish(session, snapshot);
+    }
+  };
+
+  /** Makes a container compose does not own again, from the pulled image. */
+  const recreate = async (
+    session: DockerSession,
+    details: Details,
+  ): Promise<boolean> => {
+    const image = details.Config?.Image ?? "";
+    const pulled = await runCommand(
+      session,
+      `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{.Id}}'`)} 2>&1`,
+    );
+    const newId = pulled.output.trim().replace(/^sha256:/, "");
+    if (newId === (details.Image ?? "").replace(/^sha256:/, "")) return false;
+
+    const name = (details.Name ?? "").replace(/^\//, "");
+    const old = await inspectContainer(session, name);
+    const request = recreateRequest(
+      old,
+      await imageConfigOf(session, old.Image),
+      image,
+    );
+    const snapshot = await rollbacks.prepare(session, details, null);
+    try {
+      await recreateContainer(session, name, request, false);
+      return true;
+    } finally {
+      if (snapshot) await rollbacks.finish(session, snapshot);
+    }
   };
 
   /**
@@ -166,14 +244,14 @@ export function registerUpdates(
           for (let image = queue.shift(); image; image = queue.shift()) {
             const key = `${session.hostId}|${image}`;
             const hit = cache.get(key);
-            if (hit && !refresh && Date.now() - hit.at < CACHE_MS) {
-              result[image] = hit.result;
+            if (hit && !refresh) {
+              result[image] = hit;
               continue;
             }
             const checked = await checkImage(session, image).catch(
               (): ImageUpdate => ({ status: "unknown", reason: "registry" }),
             );
-            cache.set(key, { at: Date.now(), result: checked });
+            cache.set(key, checked);
             result[image] = checked;
           }
         };
@@ -196,7 +274,7 @@ export function registerUpdates(
    * /plugin-api/docker/updates/{sessionId}/{containerId}:
    *   post:
    *     summary: Update a container
-   *     description: For a compose container, pulls its image and recreates the service. For any other container, pulls the image only, so the container has to be recreated by hand.
+   *     description: For a compose container, pulls its image and recreates the service. For any other container, pulls the image, and with recreate also makes the container again with the same settings. The old image is kept so the container can go back.
    *     tags:
    *       - Docker
    *     parameters:
@@ -210,9 +288,20 @@ export function registerUpdates(
    *         required: true
    *         schema:
    *           type: string
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               recreate:
+   *                 type: boolean
+   *               login:
+   *                 type: object
+   *                 description: A registry login for the pull, a saved credentialId or a username and password.
    *     responses:
    *       200:
-   *         description: The image was pulled, and the service recreated when it is a compose service.
+   *         description: The image was pulled, and the container recreated when it is a compose service or recreate is set.
    *       400:
    *         description: SSH session not found or not connected.
    *       404:
@@ -235,6 +324,8 @@ export function registerUpdates(
         .status(400)
         .json({ error: "Updates need a Linux or macOS host" });
     }
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const choice = parseLoginChoice(body.login);
     try {
       const outcome = await sessions.run(session, () =>
         asDockerJob(
@@ -250,11 +341,9 @@ export function registerUpdates(
               `${containerCommand(session.cli, `inspect ${containerId}`)} 2>&1`,
             );
             if (inspected.code !== 0) return { missing: true as const };
-            const details = JSON.parse(inspected.output) as Array<{
-              Config?: { Image?: string; Labels?: Record<string, string> };
-            }>;
-            const image = details[0]?.Config?.Image ?? "";
-            const target = composeTargetOf(details[0]?.Config?.Labels);
+            const [details = {}] = JSON.parse(inspected.output) as Details[];
+            const image = details.Config?.Image ?? "";
+            const target = composeTargetOf(details.Config?.Labels);
             log.info("Docker container update", {
               hostId: session.hostId,
               containerId,
@@ -262,41 +351,19 @@ export function registerUpdates(
             });
 
             let output = "";
+            let recreated = !!target;
             if (target) {
-              const files = target.configFiles
-                .map((file) => `-f ${shellQuote(file)}`)
-                .join(" ");
-              const base = `cd ${shellQuote(target.workingDir)} && ${containerCommand(
-                session.cli,
-                `compose -p ${target.project} ${files}`.trim(),
-              )}`;
-              for (const step of [
-                `pull ${target.service}`,
-                `up -d ${target.service}`,
-              ]) {
-                const result = await runCommand(
-                  session,
-                  `${base} ${step} 2>&1`,
-                );
-                output += result.output;
-                if (result.code !== 0) {
-                  throw Object.assign(new Error("Update failed"), { output });
-                }
-              }
+              output = await updateService(session, details, target, choice);
             } else {
               if (!IMAGE_RE.test(image))
                 throw new Error("Image cannot be pulled");
-              const result = await runCommand(
-                session,
-                `${containerCommand(session.cli, `pull ${shellQuote(image)}`)} 2>&1`,
-              );
-              output = result.output;
-              if (result.code !== 0) {
-                throw Object.assign(new Error("Update failed"), { output });
+              output = await pullImage(ctx, session, image, choice);
+              if (body.recreate === true) {
+                recreated = await recreate(session, details);
               }
             }
             cache.delete(`${session.hostId}|${image}`);
-            return { missing: false as const, recreated: !!target, output };
+            return { missing: false as const, recreated, output };
           },
         ),
       );
@@ -311,6 +378,9 @@ export function registerUpdates(
         output: outcome.output,
       });
     } catch (error) {
+      if (error instanceof LoginError) {
+        return res.status(error.status).json({ error: error.message });
+      }
       const output = (error as { output?: string }).output;
       if (output !== undefined) {
         return res

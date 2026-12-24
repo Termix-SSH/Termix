@@ -16,7 +16,7 @@ export async function getRecentFiles(
   hostId: number,
 ): Promise<FileManagerEntry[]> {
   try {
-    const response = await fileManagerApi().get("/recent", {
+    const response = await fileManagerApi().get<FileManagerEntry[]>("/recent", {
       params: { hostId },
     });
     return response.data;
@@ -31,11 +31,14 @@ export async function addRecentFile(
   name?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().post("/recent", {
-      hostId,
-      path,
-      name,
-    });
+    const response = await fileManagerApi().post<Record<string, unknown>>(
+      "/recent",
+      {
+        hostId,
+        path,
+        name,
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "add recent file");
@@ -47,9 +50,12 @@ export async function removeRecentFile(
   path: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().delete("/recent", {
-      data: { hostId, path },
-    });
+    const response = await fileManagerApi().delete<Record<string, unknown>>(
+      "/recent",
+      {
+        data: { hostId, path },
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "remove recent file");
@@ -60,7 +66,7 @@ export async function getPinnedFiles(
   hostId: number,
 ): Promise<FileManagerEntry[]> {
   try {
-    const response = await fileManagerApi().get("/pinned", {
+    const response = await fileManagerApi().get<FileManagerEntry[]>("/pinned", {
       params: { hostId },
     });
     return response.data;
@@ -75,11 +81,14 @@ export async function addPinnedFile(
   name?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().post("/pinned", {
-      hostId,
-      path,
-      name,
-    });
+    const response = await fileManagerApi().post<Record<string, unknown>>(
+      "/pinned",
+      {
+        hostId,
+        path,
+        name,
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "add pinned file");
@@ -91,9 +100,12 @@ export async function removePinnedFile(
   path: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().delete("/pinned", {
-      data: { hostId, path },
-    });
+    const response = await fileManagerApi().delete<Record<string, unknown>>(
+      "/pinned",
+      {
+        data: { hostId, path },
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "remove pinned file");
@@ -104,9 +116,12 @@ export async function getFolderShortcuts(
   hostId: number,
 ): Promise<FileManagerEntry[]> {
   try {
-    const response = await fileManagerApi().get("/shortcuts", {
-      params: { hostId },
-    });
+    const response = await fileManagerApi().get<FileManagerEntry[]>(
+      "/shortcuts",
+      {
+        params: { hostId },
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "get folder shortcuts");
@@ -119,11 +134,14 @@ export async function addFolderShortcut(
   name?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().post("/shortcuts", {
-      hostId,
-      path,
-      name,
-    });
+    const response = await fileManagerApi().post<Record<string, unknown>>(
+      "/shortcuts",
+      {
+        hostId,
+        path,
+        name,
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "add folder shortcut");
@@ -135,9 +153,12 @@ export async function removeFolderShortcut(
   path: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().delete("/shortcuts", {
-      data: { hostId, path },
-    });
+    const response = await fileManagerApi().delete<Record<string, unknown>>(
+      "/shortcuts",
+      {
+        data: { hostId, path },
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "remove folder shortcut");

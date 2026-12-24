@@ -2,8 +2,9 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { execSync } from "child_process";
 import { promises as fs } from "fs";
 import path from "path";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import { readCertificateInfo } from "./certificate.js";
+import { persistSSLEnv } from "./nginx-reload.js";
 
 const RENEW_WINDOW_MS = 30 * 86_400_000;
 
@@ -18,7 +19,6 @@ export class AutoSSLSetup {
     AutoSSLSetup.SSL_DIR,
     "termix.key",
   );
-  private static readonly ENV_FILE = path.join(AutoSSLSetup.DATA_DIR, ".env");
 
   static async initialize(): Promise<void> {
     if (process.env.ENABLE_SSL !== "true") {
@@ -43,7 +43,7 @@ export class AutoSSLSetup {
       } else {
         await this.logCertificateInfo();
       }
-      await this.setupEnvironmentVariables();
+      this.setupEnvironmentVariables();
     } catch (error) {
       systemLogger.error("Failed to initialize SSL configuration", error, {
         operation: "ssl_auto_init_failed",
@@ -186,97 +186,34 @@ IP.3 = 0.0.0.0
   }
 
   private static async logCertificateInfo(): Promise<void> {
-    try {
-      const subject = execSync(
-        `openssl x509 -in "${this.CERT_FILE}" -noout -subject`,
-        { stdio: "pipe" },
-      )
-        .toString()
-        .trim();
-      const issuer = execSync(
-        `openssl x509 -in "${this.CERT_FILE}" -noout -issuer`,
-        { stdio: "pipe" },
-      )
-        .toString()
-        .trim();
-      const notAfter = execSync(
-        `openssl x509 -in "${this.CERT_FILE}" -noout -enddate`,
-        { stdio: "pipe" },
-      )
-        .toString()
-        .trim();
-      const notBefore = execSync(
-        `openssl x509 -in "${this.CERT_FILE}" -noout -startdate`,
-        { stdio: "pipe" },
-      )
-        .toString()
-        .trim();
-
-      systemLogger.info("SSL Certificate Information:", {
-        operation: "ssl_cert_info",
-        subject: subject.replace("subject=", ""),
-        issuer: issuer.replace("issuer=", ""),
-        valid_from: notBefore.replace("notBefore=", ""),
-        valid_until: notAfter.replace("notAfter=", ""),
-      });
-    } catch (error) {
-      systemLogger.warn("Could not retrieve certificate information", {
-        operation: "ssl_cert_info_error",
-        error: getErrorMessage(error),
-      });
-    }
+    const pem = await fs.readFile(this.CERT_FILE, "utf8").catch(() => "");
+    const info = readCertificateInfo(pem);
+    if (!info) return;
+    systemLogger.info("SSL Certificate Information:", {
+      operation: "ssl_cert_info",
+      subject: info.subject,
+      issuer: info.issuer,
+      valid_from: info.notBefore,
+      valid_until: info.notAfter,
+    });
   }
 
-  private static async setupEnvironmentVariables(): Promise<void> {
-    const certPath = this.CERT_FILE;
-    const keyPath = this.KEY_FILE;
-
-    // Values already in the environment win, so custom paths and a real
-    // domain survive a restart instead of being reset to the defaults.
-    const sslEnvVars = {
-      ENABLE_SSL: "true",
-      SSL_PORT: process.env.SSL_PORT || "8443",
-      SSL_CERT_PATH: process.env.SSL_CERT_PATH || certPath,
-      SSL_KEY_PATH: process.env.SSL_KEY_PATH || keyPath,
-      SSL_DOMAIN: process.env.SSL_DOMAIN || "localhost",
-    };
-
-    let envContent = "";
-    try {
-      envContent = await fs.readFile(this.ENV_FILE, "utf8");
-    } catch {
-      // expected - env file may not exist yet
-    }
-
-    let updatedContent = envContent;
-    let hasChanges = false;
-
-    for (const [key, value] of Object.entries(sslEnvVars)) {
-      const regex = new RegExp(`^${key}=.*$`, "m");
-
-      if (regex.test(updatedContent)) {
-        updatedContent = updatedContent.replace(regex, `${key}=${value}`);
-      } else {
-        if (!updatedContent.includes(`# SSL Configuration`)) {
-          updatedContent += `\n# SSL Configuration (Auto-generated)\n`;
-        }
-        updatedContent += `${key}=${value}\n`;
-        hasChanges = true;
-      }
-    }
-
-    if (hasChanges || !envContent) {
-      await fs.writeFile(this.ENV_FILE, updatedContent.trim() + "\n");
-
-      systemLogger.info("SSL environment variables configured", {
-        operation: "ssl_env_configured",
-        file: this.ENV_FILE,
-        variables: Object.keys(sslEnvVars),
-      });
-    }
-
-    for (const [key, value] of Object.entries(sslEnvVars)) {
-      process.env[key] = value;
-    }
+  /**
+   * Values already in the environment win, so custom paths and a real domain
+   * survive a restart instead of being reset to the defaults.
+   */
+  private static setupEnvironmentVariables(): void {
+    const { env } = process;
+    env.ENABLE_SSL = "true";
+    env.SSL_PORT ||= "8443";
+    env.SSL_CERT_PATH ||= this.CERT_FILE;
+    env.SSL_KEY_PATH ||= this.KEY_FILE;
+    env.SSL_DOMAIN ||= "localhost";
+    persistSSLEnv(
+      env.SSL_PORT,
+      env.SSL_CERT_PATH,
+      env.SSL_KEY_PATH,
+      env.SSL_DOMAIN,
+    );
   }
 }

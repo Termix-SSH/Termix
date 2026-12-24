@@ -1,5 +1,13 @@
+import { gzipSync } from "node:zlib";
+import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
-import { decodeFileBytes } from "@/features/import-export/app-import";
+import {
+  decodeFileBytes,
+  ImportTooLargeError,
+  importSummary,
+  readImportFiles,
+} from "@/features/import-export/app-import";
+import { zipSshConfig } from "@/features/import-export/ssh-config-download";
 
 const utf16le = (text: string, bom = true) => {
   const body = new Uint8Array(text.length * 2);
@@ -27,6 +35,81 @@ describe("decodeFileBytes", () => {
     expect(decodeFileBytes(bytes)).toBe("Label,Host\nü,1");
     expect(decodeFileBytes(new Uint8Array([0xef, 0xbb, 0xbf, ...bytes]))).toBe(
       "Label,Host\nü,1",
+    );
+  });
+});
+
+describe("readImportFiles", () => {
+  const xml = "<RTSZDocument><RoyalDocument/></RTSZDocument>";
+  const file = (bytes: Uint8Array | string, name: string) =>
+    new File([bytes as BlobPart], name);
+  const zipped = async (entries: Record<string, string>) => {
+    const zip = new JSZip();
+    for (const [name, content] of Object.entries(entries)) {
+      zip.file(name, content);
+    }
+    return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+  };
+
+  it("reads plain files as they are", async () => {
+    expect(await readImportFiles([file(xml, "a.rtsz")])).toEqual([
+      { name: "a.rtsz", content: xml },
+    ]);
+  });
+
+  it("unpacks a zipped Royal TS document", async () => {
+    const bytes = await zipped({ "doc.rtsx": xml, "icon.png": "no" });
+    expect(await readImportFiles([file(bytes, "a.rtsz")])).toEqual([
+      { name: "a.rtsz", content: xml },
+    ]);
+  });
+
+  it("unpacks a gzipped Royal TS document", async () => {
+    const bytes = new Uint8Array(gzipSync(xml));
+    expect(await readImportFiles([file(bytes, "a.rtsz")])).toEqual([
+      { name: "a.rtsz", content: xml },
+    ]);
+  });
+
+  it("stops at files that unpack or add up to too much", async () => {
+    const huge = "a".repeat(21 * 1024 * 1024);
+    const zip = await zipped({ "doc.xml": huge });
+    for (const picked of [
+      file(zip, "a.rtsz"),
+      file(new Uint8Array(gzipSync(huge)), "a.rtsz"),
+      file(huge, "a.csv"),
+    ]) {
+      await expect(readImportFiles([picked])).rejects.toBeInstanceOf(
+        ImportTooLargeError,
+      );
+    }
+  });
+});
+
+describe("zipSshConfig", () => {
+  it("keeps the config and keys private to their owner", async () => {
+    const bytes = await zipSshConfig({
+      config: "Host web\n",
+      keys: [{ path: "termix/web", content: "KEY" }],
+      count: 1,
+    });
+    const zip = await JSZip.loadAsync(bytes);
+    expect(await zip.files["termix_config"].async("string")).toBe("Host web\n");
+    expect(await zip.files["termix/web"].async("string")).toBe("KEY");
+    expect(Number(zip.files["termix/web"].unixPermissions) & 0o777).toBe(0o600);
+  });
+});
+
+describe("importSummary", () => {
+  const t = (key: string, options: { count: number }) =>
+    `${options.count} ${key.split(".")[1]}`;
+
+  it("says what was skipped and leaves out what did not happen", () => {
+    expect(importSummary(t, { success: 1, updated: 0, skipped: 2 })).toBe(
+      "1 imported, 2 skipped",
+    );
+    expect(importSummary(t, { success: 0, updated: 3, failed: 1 })).toBe(
+      "0 imported, 3 updated, 1 failed",
     );
   });
 });

@@ -19,7 +19,16 @@ const SIGNER_ISSUER = "https://token.actions.githubusercontent.com";
 const SIGNER_IDENTITY =
   /^https:\/\/github\.com\/Termix-SSH\/Termix\/\.github\/workflows\/release\.yml@refs\/(heads|tags)\/[A-Za-z0-9._\/-]+$/;
 
+/**
+ * @typedef {typeof import("./trust-chain.cjs").ROOT_KEYS} Roots
+ * @typedef {(bundleJson: any, data: Buffer) => Promise<unknown>} VerifyBundle
+ */
+
 class UpdateVerifyError extends Error {
+  /**
+   * @param {"unsigned" | "signature" | "mismatch"} code
+   * @param {string} message
+   */
   constructor(code, message) {
     super(message);
     this.name = "UpdateVerifyError";
@@ -30,10 +39,15 @@ class UpdateVerifyError extends Error {
   }
 }
 
+/** @param {Buffer} data */
 function sha256(data) {
   return crypto.createHash("sha256").update(data).digest("hex");
 }
 
+/**
+ * @param {string} file
+ * @param {Pick<typeof import("fs"), "createReadStream">} fs
+ */
 async function sha256File(file, fs) {
   const hash = crypto.createHash("sha256");
   await new Promise((resolve, reject) => {
@@ -45,7 +59,11 @@ async function sha256File(file, fs) {
   return hash.digest("hex");
 }
 
-/** name -> sha256 hex, from `sha256sum` output. Refuses anything odd. */
+/**
+ * name -> sha256 hex, from `sha256sum` output. Refuses anything odd.
+ * @param {unknown} text
+ * @returns {Map<string, string>}
+ */
 function parseSums(text) {
   const sums = new Map();
   for (const raw of String(text).split(/\r?\n/)) {
@@ -63,6 +81,11 @@ function parseSums(text) {
   return sums;
 }
 
+/**
+ * @param {Map<string, string>} sums
+ * @param {string} name
+ * @param {string} actual
+ */
 function expect(sums, name, actual) {
   const wanted = sums.get(name);
   if (!wanted) {
@@ -79,6 +102,15 @@ function expect(sums, name, actual) {
 /**
  * Checks the Sigstore bundle against the checksum file with the public
  * Sigstore trust root, kept fresh through TUF in cachePath.
+ * @param {{
+ *   cachePath?: string,
+ *   identity?: RegExp | string,
+ *   issuer?: string,
+ *   load?: typeof loadSigstore,
+ *   removeCache?: (dir: string) => void,
+ *   log?: import("./types").Log,
+ * }} options
+ * @returns {VerifyBundle}
  */
 function sigstoreBundleVerifier({
   cachePath,
@@ -90,6 +122,7 @@ function sigstoreBundleVerifier({
   log = () => {},
 }) {
   let cacheCleared = false;
+  /** @type {VerifyBundle} */
   const check = async (bundleJson, data) => {
     const {
       getTrustedRoot,
@@ -149,6 +182,14 @@ function loadSigstore() {
  * in date, for releases, with the key not on the root signed revocation
  * list. A list that can't be fetched or checked counts as empty, so being
  * offline never blocks the check, only a revoked key does.
+ * @param {Buffer} sumsData
+ * @param {Buffer} chainData
+ * @param {{
+ *   fetchRevocations?: () => Promise<any>,
+ *   roots: Roots,
+ *   now?: number,
+ *   log: import("./types").Log,
+ * }} options
  */
 async function verifyChain(
   sumsData,
@@ -164,6 +205,7 @@ async function verifyChain(
       "The release key signature is not valid",
     );
   }
+  /** @type {Set<string>} */
   let revokedKeys = new Set();
   try {
     const raw = fetchRevocations ? await fetchRevocations() : null;
@@ -197,6 +239,15 @@ async function verifyChain(
  * such file. verifyBundle(bundleJson, data) throws unless the signature is
  * good and made by the release workflow. fetchRevocations() gives the
  * parsed official revocation list. roots and now are test seams.
+ * @param {{
+ *   fetchAsset: (tag: string, name: string) => Promise<Buffer | null>,
+ *   verifyBundle: VerifyBundle,
+ *   fetchRevocations?: () => Promise<any>,
+ *   fs: Pick<typeof import("fs"), "createReadStream">,
+ *   log?: import("./types").Log,
+ *   roots?: Roots,
+ *   now?: number | (() => number),
+ * }} deps
  */
 function createReleaseVerifier({
   fetchAsset,
@@ -207,6 +258,7 @@ function createReleaseVerifier({
   roots = trustChain.ROOT_KEYS,
   now,
 }) {
+  /** @param {{ tag: string, channelFile: string }} release */
   async function verifyRelease({ tag, channelFile }) {
     const [sumsData, bundleData, chainData] = await Promise.all([
       fetchAsset(tag, SUMS_FILE),
@@ -252,6 +304,8 @@ function createReleaseVerifier({
   /**
    * The downloaded installer must match the checksum of one of the files
    * the (already checked) channel file names.
+   * @param {{ sums: Map<string, string> } | null} verified
+   * @param {{ downloadedFile?: string, files?: { url: string }[] }} download
    */
   async function verifyDownload(verified, { downloadedFile, files }) {
     if (!verified || !downloadedFile) {
@@ -267,7 +321,7 @@ function createReleaseVerifier({
             return null;
           }
         })
-        .filter(Boolean),
+        .filter((name) => name !== null),
     );
     names.add(path.basename(downloadedFile));
     for (const name of names) {

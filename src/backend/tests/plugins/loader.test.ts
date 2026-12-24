@@ -12,15 +12,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
+import { PluginLoader, type LoadedPlugin } from "../../plugins/loader.js";
 import {
-  PluginLoader,
-  type LoadedPlugin,
   assertBundledUpdate,
   isRetiredLook,
   isRetiredLookRecord,
   removeStaleStaging,
   unsafeArchivePath,
-} from "../../plugins/loader.js";
+} from "../../plugins/install-checks.js";
 import { createFixturePlugin } from "./fixture-plugin.js";
 import {
   clearRevocationLists,

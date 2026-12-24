@@ -9,16 +9,11 @@
  */
 import { sql } from "drizzle-orm";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
-import { decryptSystemSecret } from "../utils/system-secret-crypto.js";
+import { decryptSystemSecret } from "../crypto/system-secret-crypto.js";
 import { sealForPlugin } from "../plugins/plugin-seal.js";
-import {
-  exec,
-  query,
-  rawDb,
-  SEALED,
-  textColumns,
-} from "../utils/key-rotation.js";
-import { databaseLogger } from "../utils/logger.js";
+import { SEALED, textColumns } from "../crypto/key-rotation.js";
+import { exec, query, rawDb } from "../database/raw-query.js";
+import { databaseLogger } from "../logging/logger.js";
 
 const MARKER = "%sysenc:v1:%";
 
@@ -121,11 +116,6 @@ export async function runPluginSealMigration(): Promise<{
       `Moved ${moved} plugin sealed value(s) to their plugin's own key`,
       { operation: "plugin_seal_migration", moved, failed },
     );
-  }
-  if (moved > 0) {
-    const { DatabaseSaveTrigger } =
-      await import("../utils/database-save-trigger.js");
-    await DatabaseSaveTrigger.forceSave("plugin_seal_migration");
   }
   return { moved, failed };
 }

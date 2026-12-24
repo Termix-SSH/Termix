@@ -6,14 +6,15 @@ import { cn } from "@/lib/utils";
  * everything inside the frame. Float: menus, dialogs, small panels.
  * check-borders.mjs reads this to check each area's background and lines.
  */
-export type PaneArea = "frame" | "content" | "float";
+type PaneArea = "frame" | "content" | "float";
 
 /**
- * The one line a pane draws, on its own top or left side. "between" is for
+ * The one line a pane draws, on its own top or start side (left, or right in
+ * right to left). "between" is for
  * a stack of panes: a top line on each but the first, whose top edge is
  * already drawn by what holds the stack.
  */
-export type PaneEdge = "top" | "left" | "between" | "none";
+export type PaneEdge = "top" | "start" | "between" | "none";
 
 const AREA_BG: Record<PaneArea, string> = {
   frame: "bg-frame",
@@ -23,22 +24,22 @@ const AREA_BG: Record<PaneArea, string> = {
 
 const EDGE_LINE: Record<PaneEdge, string> = {
   top: "line-t",
-  left: "line-l",
+  start: "line-s",
   between: "not-first:line-t",
   none: "",
 };
 
 type PaneProps = React.HTMLAttributes<HTMLElement> & {
   area?: PaneArea;
-  /** Draw the line at the top or the left. The pane above or left draws none. */
+  /** Draw the line at the top or the start. The pane before draws none. */
   edge?: PaneEdge;
   as?: "div" | "section" | "aside" | "header" | "footer" | "nav" | "main";
 };
 
 /**
  * Every area on screen is a Pane. Where two areas meet, the later one (below
- * or to the right) draws exactly one line on its own top or left edge, so a
- * line can't be doubled or forgotten.
+ * or after it in the reading direction) draws exactly one line on its own top
+ * or start edge, so a line can't be doubled or forgotten.
  */
 export const Pane = React.forwardRef<HTMLElement, PaneProps>(function Pane(
   { area = "content", edge = "none", as = "div", className, ...props },
@@ -120,7 +121,7 @@ export function ActionRow({
     >
       {children}
       {end && (
-        <div className="ml-auto flex min-w-0 items-center gap-2">{end}</div>
+        <div className="ms-auto flex min-w-0 items-center gap-2">{end}</div>
       )}
     </Pane>
   );
@@ -167,6 +168,8 @@ export function CodePreview({
 }: React.ComponentProps<"pre">) {
   return (
     <pre
+      tabIndex={0}
+      translate="no"
       className={cn(
         "max-h-form-width overflow-auto rounded-card bg-field p-3 font-mono text-small",
         className,

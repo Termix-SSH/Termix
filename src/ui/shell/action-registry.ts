@@ -21,6 +21,7 @@
  * subscribe/getSnapshot plumbing for useSyncExternalStore.
  */
 
+import { createListeners } from "@/lib/listeners";
 import type { ComponentType } from "react";
 import type { DataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
@@ -89,7 +90,7 @@ const actions = new Map<string, RegisteredAction>();
 const slots = new Map<string, ActionSlotDefinition>();
 /** slotId -> actionId -> contribution. */
 const contributions = new Map<string, Map<string, SlotContribution>>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 /**
  * Cached per-slot arrays.
@@ -104,7 +105,7 @@ const EMPTY: SlotContribution[] = [];
 
 function emit(): void {
   snapshots.clear();
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function registerAction(
@@ -247,12 +248,7 @@ export function getActionSlot(
   return slots.get(slotId);
 }
 
-export function subscribeToActionRegistry(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const subscribeToActionRegistry = listeners.subscribe;
 
 /** Test seam, mirroring resetPluginState(). */
 export function resetActionRegistry(): void {

@@ -1,4 +1,3 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   normalizeTouchInputSettings,
   type TouchInputSettings,
@@ -13,6 +12,7 @@ import {
   readUserSettings,
   type TerminalUserSettings,
 } from "../../../types/ssh-terminal/terminal-settings.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * Admin setting keys, as declared in manifest.json. The image storage fields
@@ -33,6 +33,12 @@ export const ADMIN_KEYS = {
   x11Display: "x11Display",
 } as const;
 
+export const USER_KEYS = {
+  pauseHistory: "pauseHistory",
+  /** The old entries were checked for secrets, or the user kept them. */
+  historyChecked: "historyChecked",
+} as const;
+
 export const HOST_KEYS = {
   enableTerminal: "enableTerminal",
   enableTerminalToolbar: "enableTerminalToolbar",
@@ -45,6 +51,8 @@ export const HOST_KEYS = {
   autoTmux: "autoTmux",
   autoTmuxAskWhenOne: "autoTmuxAskWhenOne",
   forwardX11: "forwardX11",
+  shellIntegration: "shellIntegration",
+  programNotifications: "programNotifications",
   cloudflareTunnelEnabled: "cloudflareTunnelEnabled",
   cloudflareTunnelHostname: "cloudflareTunnelHostname",
   cloudflareTunnelPort: "cloudflareTunnelPort",
@@ -70,7 +78,7 @@ const IMAGE_FIELD_BY_LEGACY_KEY: Record<string, string> = {
 };
 
 export async function readImageStorageSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): Promise<TerminalImageStorageSettings> {
   return resolveTerminalImageStorageSettings(
     {
@@ -91,7 +99,7 @@ export async function readImageStorageSettings(
  * A plugin process has no DATA_DIR of core's, so the default image folder
  * goes in the plugin's own data folder there.
  */
-async function imageEnv(ctx: PluginContext): Promise<NodeJS.ProcessEnv> {
+async function imageEnv(ctx: FeatureContext): Promise<NodeJS.ProcessEnv> {
   if (process.env.DATA_DIR) return process.env;
   try {
     return { ...process.env, DATA_DIR: await ctx.files.dataDir() };
@@ -111,7 +119,7 @@ interface ClientSettings {
 
 /** What every signed-in user's terminal needs, whether or not they are an admin. */
 export async function readClientSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): Promise<ClientSettings> {
   const all = await ctx.settings.getAll("admin");
   const timeout = Number(all[ADMIN_KEYS.sessionTimeoutMinutes]);

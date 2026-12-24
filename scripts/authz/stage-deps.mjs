@@ -5,11 +5,8 @@
 //   node scripts/authz/stage-deps.mjs <pluginDir> <outDir>
 //   node scripts/authz/stage-deps.mjs --seed <outDir>
 //
-// The seed also needs login-security (pending, setup and expired sessions),
-// so it is built too unless it is the plugin itself. --seed builds it plus
-// alerts, for core's own run: pinned releases can still be builds for an
-// older plugin API that core no longer runs. Features built into core are
-// never built here.
+// Features built into core are never built here. --seed is for core's own run,
+// which needs no plugin any more, so it stages nothing.
 //
 // Repos come from the official registry index. Only source is cloned: CI must
 // never download a .tmxplug, which would count as a download.
@@ -18,7 +15,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { newestDevBranch } from "./lib/dev-branch.mjs";
-import { HARNESS } from "./lib/plugin-source.mjs";
 
 const INDEX =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/official/index.json";
@@ -31,8 +27,6 @@ if (!pluginDir || !outDir) {
 }
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-// Core's own run also needs an operation to run (alerts).
-const CORE_SEED = [...HARNESS, "alerts"];
 const builtIn = createRequire(import.meta.url)(
   "../lib/bundled-plugins.cjs",
 ).builtInFeatureIds();
@@ -51,18 +45,12 @@ async function main() {
       );
   const done = new Set([own.id]);
   const queue = [seedOnly ? null : path.resolve(pluginDir)];
-  let first = true;
   while (queue.length) {
     const dir = queue.shift();
     const manifest = dir
       ? JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"))
       : {};
-    const wanted = [
-      ...Object.keys(manifest.dependencies ?? {}),
-      ...(first ? (seedOnly ? CORE_SEED : HARNESS) : []),
-    ];
-    first = false;
-    for (const id of wanted) {
+    for (const id of Object.keys(manifest.dependencies ?? {})) {
       if (done.has(id) || builtIn.has(id)) continue;
       done.add(id);
       const repository = byId.get(id)?.repository;

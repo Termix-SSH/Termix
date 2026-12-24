@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildLinePath,
-  gapStarts,
-  pointPositions,
-} from "@/components/charts/LineChart";
+import { buildLinePath } from "@/components/charts/line-geometry";
+import { gapStarts } from "@/components/charts/line-geometry";
+import { pointPositions } from "@/components/charts/line-geometry";
 
 const at = (minute: number) =>
   new Date(Date.UTC(2026, 11, 15, 10, minute)).toISOString();

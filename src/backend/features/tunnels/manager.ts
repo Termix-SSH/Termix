@@ -1,6 +1,5 @@
 import { AsyncResource } from "node:async_hooks";
 import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   CONNECTION_STATES,
   type TunnelConfig,
@@ -12,6 +11,9 @@ import {
   getTunnelScope,
   isReservedTunnelName,
 } from "./utils.js";
+import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { TOPIC_PROBLEM_RESOLVED } from "../shared/problems.js";
 
 export interface TunnelRuntime {
   sourceClient: Client;
@@ -27,15 +29,6 @@ type TunnelStatusMap = Record<string, TunnelStatus>;
 const MANUAL_DISCONNECT_HOLD_MS = 5_000;
 const ACCESS_CACHE_MS = 60_000;
 
-export function errorMessage(
-  error: unknown,
-  fallback = "Unknown error",
-): string {
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === "string" && error) return error;
-  return fallback;
-}
-
 export type TunnelManager = ReturnType<typeof createTunnelManager>;
 
 /**
@@ -47,7 +40,7 @@ export type TunnelManager = ReturnType<typeof createTunnelManager>;
  * does. The endpoint leg of a source-to-endpoint tunnel is opened over a
  * forwardOut channel on the source connection, handed to ctx.ssh as `sock`.
  */
-export function createTunnelManager(ctx: PluginContext) {
+export function createTunnelManager(ctx: FeatureContext) {
   const log = ctx.log;
   // A tunnel outlives the request that started it, and that request's token
   // stops working 30 s after it ends. New connections and retries run here.
@@ -77,7 +70,7 @@ export function createTunnelManager(ctx: PluginContext) {
       try {
         listener();
       } catch (error) {
-        log.warn(`Tunnel status listener failed: ${errorMessage(error)}`);
+        log.warn(`Tunnel status listener failed: ${getErrorMessage(error)}`);
       }
     }
   }
@@ -110,10 +103,15 @@ export function createTunnelManager(ctx: PluginContext) {
           audience: { userId: config.requestingUserId },
           link: { tab: "tunnel" },
           dedupeKey: `tunnels.tunnel_down:${name}`,
-          context: { hostId, hostName: config.hostName },
+          context: {
+            hostId,
+            hostName: config.hostName,
+            problemKey: `tunnel:${name}`,
+          },
         })
         .catch(() => undefined);
     } else if (back && alerted.delete(name)) {
+      ctx.events.emit(TOPIC_PROBLEM_RESOLVED, { key: `tunnel:${name}` });
       void ctx.operations
         .emit("tunnels.tunnel-up", { name }, { hostId })
         .catch(() => undefined);
@@ -423,7 +421,7 @@ export function createTunnelManager(ctx: PluginContext) {
       return runtime;
     } catch (error) {
       connecting.delete(name);
-      const message = errorMessage(error, "Failed to create tunnel");
+      const message = getErrorMessage(error, "Failed to create tunnel");
       const errorType = classifyTunnelError(message);
       log.error(
         `Tunnel ${name} failed to connect: ${message}`,

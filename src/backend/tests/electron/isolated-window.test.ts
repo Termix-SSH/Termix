@@ -1,9 +1,9 @@
 import { createRequire } from "node:module";
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const { createIsolatedWindows } = createRequire(import.meta.url)(
-  "../../../../electron/isolated-window.cjs",
-);
+const { acceptedCertificate, createIsolatedWindows } = createRequire(
+  import.meta.url,
+)("../../../../electron/isolated-window.cjs");
 const created: FakeWindow[] = [];
 class FakeWindow extends EventEmitter {
   options: Record<string, unknown>;
@@ -123,8 +123,8 @@ describe("isolated windows", () => {
         .webPreferences.session,
     ).toBe(sessions[0]);
     expect(open({ url: "file:///tmp/secret" }).action).toBe("deny");
-    const navigation = { preventDefault: vi.fn() };
-    win.webContents.emit("will-redirect", navigation, "file:///tmp/secret");
+    const navigation = { url: "file:///tmp/secret", preventDefault: vi.fn() };
+    win.webContents.emit("will-redirect", navigation);
     expect(navigation.preventDefault).toHaveBeenCalled();
     const callback = vi.fn();
     sessions[0].webRequest.onBeforeRequest.mock.calls[0][0](
@@ -164,6 +164,59 @@ describe("isolated windows", () => {
         callback,
       ),
     ).toBe(false);
+  });
+  it("accepts one certificate only, at the page's own origin", async () => {
+    const hex = "ab".repeat(32);
+    const pinned = hex.toUpperCase().match(/../g)!.join(":");
+    const shown = acceptedCertificate(pinned);
+    expect(shown).toBe(`sha256/${Buffer.from(hex, "hex").toString("base64")}`);
+    await manager.open({
+      url: "https://service.test:8443",
+      certificate: pinned,
+    });
+    const ask = (url: string, certificate?: unknown) => {
+      const callback = vi.fn();
+      manager.handleCertificateError(
+        { preventDefault: vi.fn() },
+        created[0].webContents,
+        url,
+        callback,
+        certificate,
+      );
+      return callback.mock.calls[0][0];
+    };
+    expect(ask("https://service.test:8443/x", { fingerprint: shown })).toBe(
+      true,
+    );
+    expect(ask("https://service.test:9443/", { fingerprint: shown })).toBe(
+      false,
+    );
+    expect(
+      ask("https://service.test:8443/x", { fingerprint: "sha256/other" }),
+    ).toBe(false);
+    expect(ask("https://service.test:8443/x")).toBe(false);
+  });
+  it("trusts nothing for a fingerprint it can't read", async () => {
+    for (const bad of [null, 5, "", "AB:CD", "zz".repeat(32)]) {
+      expect(acceptedCertificate(bad)).toBeNull();
+    }
+    await manager.open({ url: "https://service.test", certificate: "AB:CD" });
+    const callback = vi.fn();
+    manager.handleCertificateError(
+      { preventDefault: vi.fn() },
+      created[0].webContents,
+      "https://service.test/",
+      callback,
+      { fingerprint: null },
+    );
+    expect(callback).toHaveBeenCalledWith(false);
+  });
+  it("downloads only when asked to", async () => {
+    await manager.open({ url: "https://service.test" });
+    await manager.open({ url: "https://service.test", downloads: true });
+    expect(sessions.map((s) => s.listenerCount("will-download"))).toEqual([
+      1, 0,
+    ]);
   });
   it("closes login popups and clears session data when the endpoint closes", async () => {
     await manager.open({ url: "https://service.test" });

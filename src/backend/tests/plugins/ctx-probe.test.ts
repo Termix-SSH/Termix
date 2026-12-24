@@ -40,7 +40,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
       state.sharedIds.map((hostId) => ({ hostId })),
   }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       filterAccessibleHostIds: async (_user: string, ids: number[]) =>
@@ -55,7 +55,21 @@ const dns = vi.hoisted(() => ({
   lookup: vi.fn(),
 }));
 vi.mock("node:dns/promises", () => ({ lookup: dns.lookup }));
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: async () => {} }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: async () => {} }));
+const routed = vi.hoisted(() => ({
+  host: null as Record<string, unknown> | null,
+  knock: vi.fn(async () => {}),
+  socks: vi.fn(),
+}));
+vi.mock("../../hosts/host-resolver.js", () => ({
+  resolveHostById: async () => routed.host,
+}));
+vi.mock("../../hosts/terminal-auth-helpers.js", () => ({
+  performPortKnocking: routed.knock,
+}));
+vi.mock("../../network/proxy-helper.js", () => ({
+  createSocks5Connection: routed.socks,
+}));
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
@@ -301,5 +315,82 @@ describe("ctx.ssh.probe", () => {
     expect(
       await runAsActor("alice", "request", () => ctx.ssh.probe(2, { port })),
     ).toBe(true);
+  });
+});
+
+describe("hosts behind a proxy or a port knock", () => {
+  beforeEach(() => {
+    routed.knock.mockClear();
+    routed.socks.mockReset();
+    state.shared = [
+      { ...row(2, "bob"), ip: "192.0.2.1", useSocks5: true },
+      {
+        ...row(3, "bob"),
+        port,
+        portKnockSequence: JSON.stringify([{ port: 7101 }]),
+      },
+    ];
+    state.allowed = new Set([2, 3]);
+  });
+
+  it("marks them so core probes them", async () => {
+    grants.set("demo", ["hosts:read"]);
+    const ctx = contextFor(["hosts:read"]);
+    const targets = await runAsActor("alice", "request", () =>
+      ctx.hosts.probeTargets(),
+    );
+    expect(targets.find((t) => t.id === 1)?.routed).toBeUndefined();
+    expect(targets.find((t) => t.id === 2)?.routed).toBe(true);
+    expect(targets.find((t) => t.id === 3)?.routed).toBe(true);
+  });
+
+  it("opens the port through the proxy", async () => {
+    grants.set("demo", ["ssh:connect"]);
+    const ctx = contextFor(["ssh:connect"]);
+    const destroy = vi.fn();
+    routed.host = {
+      id: 2,
+      ip: "192.0.2.1",
+      port: 22,
+      useSocks5: true,
+      socks5Host: "proxy",
+      socks5Port: 1080,
+    };
+    routed.socks.mockResolvedValue({ destroy });
+    expect(await runAsActor("alice", "request", () => ctx.ssh.probe(2))).toBe(
+      true,
+    );
+    expect(routed.socks).toHaveBeenCalledWith(
+      "192.0.2.1",
+      22,
+      expect.objectContaining({ socks5Host: "proxy" }),
+    );
+    expect(destroy).toHaveBeenCalled();
+  });
+
+  it("is offline when the proxy refuses", async () => {
+    grants.set("demo", ["ssh:connect"]);
+    const ctx = contextFor(["ssh:connect"]);
+    routed.host = { id: 2, ip: "192.0.2.1", useSocks5: true, socks5Host: "p" };
+    routed.socks.mockRejectedValue(new Error("refused"));
+    expect(await runAsActor("alice", "request", () => ctx.ssh.probe(2))).toBe(
+      false,
+    );
+  });
+
+  it("knocks before pinging", async () => {
+    grants.set("demo", ["ssh:connect"]);
+    const ctx = contextFor(["ssh:connect"]);
+    routed.host = {
+      id: 3,
+      ip: "127.0.0.1",
+      port,
+      portKnockSequence: [{ port: 7101 }],
+    };
+    expect(
+      await runAsActor("alice", "request", () => ctx.ssh.probe(3, { port })),
+    ).toBe(true);
+    expect(routed.knock).toHaveBeenCalledWith("127.0.0.1", [{ port: 7101 }]);
+    expect(routed.socks).not.toHaveBeenCalled();
   });
 });

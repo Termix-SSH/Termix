@@ -6,6 +6,16 @@ import {
   plainText,
 } from "../../../features/ssh-terminal/agent-sessions.js";
 import { TerminalSessionManager } from "../../../features/ssh-terminal/session-manager.js";
+import { recordTerminal } from "../../../features/session-recording/terminal.js";
+
+import { recording } from "../../fixtures/recording.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 class FakeStream extends EventEmitter {
   written: string[] = [];
@@ -45,7 +55,7 @@ function setup(actor = "alice") {
   const manager = new TerminalSessionManager({
     log: log as never,
     getTimeoutMinutes: () => 30,
-    getRecordings: async () => null,
+    record: recordTerminal,
   });
   return {
     stream,
@@ -58,6 +68,7 @@ function setup(actor = "alice") {
 
 const live: TerminalSessionManager[] = [];
 afterEach(() => {
+  recording.reset();
   for (const manager of live.splice(0)) manager.destroyAll();
   vi.useRealTimers();
 });
@@ -82,6 +93,25 @@ describe("agent terminal sessions", () => {
     });
     // Nobody watches yet, so it has to time out on its own.
     expect(session.detachTimeout).not.toBeNull();
+  });
+
+  it("records what an assistant does", async () => {
+    recording.policy = { on: true, required: false, typedKeys: false };
+    const { agent, manager, stream } = setup();
+    live.push(manager);
+    await agent.open(1);
+    stream.emit("data", Buffer.from("docs"));
+    expect(recording.made[0].subject).toMatchObject({ hostId: 1 });
+    expect(recording.made[0].data).toContain('"o","docs"');
+  });
+
+  it("opens nothing that can't be recorded and has to be", async () => {
+    recording.require();
+    recording.startFails = "diskFull";
+    const { agent, manager, dispose } = setup();
+    live.push(manager);
+    await expect(agent.open(1)).rejects.toThrow("requires recording");
+    expect(dispose).toHaveBeenCalled();
   });
 
   it("types and returns what came back", async () => {

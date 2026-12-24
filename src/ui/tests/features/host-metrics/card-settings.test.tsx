@@ -11,10 +11,8 @@ import "@testing-library/jest-dom/vitest";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import featureStringsJson from "@/locales/en.json";
 const en = featureStringsJson.features["host-metrics"];
-import {
-  CardSettingsContext,
-  CardSettingsView,
-} from "@/features/host-metrics/card-settings";
+import { CardSettingsView } from "@/features/host-metrics/card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context";
 import { CARD_DEFINITIONS } from "@/features/host-metrics/cards";
 import {
   HistoryRangeProvider,

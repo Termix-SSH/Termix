@@ -1,3 +1,5 @@
+import { timeZone } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { asLocalJob } from "@/jobs";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -12,27 +14,40 @@ import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
 import { List, ListRow } from "@/components/list";
-import { FormFooter, FormRow } from "@/components/form-row";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { Input } from "@/components/input";
+import { ErrorLine, FormFooter, FormRow } from "@/components/form-row";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { PasswordInput } from "@/components/password-input";
+import { Switch } from "@/components/switch";
 import { LoadingState } from "@/components/loading-state";
 import {
   NumberField,
   SelectField,
   SwitchRow,
+  TextAreaField,
   TextField,
 } from "@/components/form-fields";
-import { SectionCard } from "@/components/section-card";
+import { AdvancedBlock, SectionCard } from "@/components/section-card";
+import { hourOptions, pathStyleFor, zoneOptions } from "@/lib/backup-fields";
 import { getErrorMessage } from "@/lib/error-message";
 
 type Schedule = "off" | "daily" | "weekly";
 
-interface Config {
-  accountId: number;
+interface Bucket {
+  endpoint: string;
+  region: string;
   bucket: string;
   prefix: string;
+  pathStyle: boolean;
+  accessKeyId: string;
+  ca: string | null;
+}
+
+interface Config {
+  s3: Bucket | null;
   schedule: Schedule;
   hour: number;
+  zone: string;
   keep: number;
   hasPassphrase: boolean;
   lastRunAt: string | null;
@@ -41,20 +56,31 @@ interface Config {
   nextRunAt: string | null;
 }
 
-interface State {
-  available: boolean;
-  config: Config | null;
-  accounts: Array<{ id: number; name: string }>;
-}
-
 interface BackupFile {
   key: string;
   size: number;
   modifiedAt: string | null;
 }
 
-const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString() : "";
+const when = (iso: string | null) => (iso ? formatDateTime(iso) : "");
+
+/** What the fields hold; secrets are only sent when typed. */
+const formOf = (config: Config | null) => ({
+  endpoint: config?.s3?.endpoint ?? "",
+  region: config?.s3?.region ?? "",
+  bucket: config?.s3?.bucket ?? "",
+  prefix: config?.s3?.prefix ?? "termix/",
+  pathStyle: (config?.s3?.pathStyle ?? null) as boolean | null,
+  accessKeyId: config?.s3?.accessKeyId ?? "",
+  secretAccessKey: "",
+  ca: config?.s3?.ca ?? "",
+  schedule: (config?.schedule ?? "daily") as Schedule,
+  hour: config?.hour ?? 3,
+  // A new setup runs on the clock of whoever makes it.
+  zone: config?.zone ?? timeZone(),
+  keep: config?.keep ?? 14,
+  passphrase: "",
+});
 
 /** Backs the user's hosts up to a bucket on a schedule, and restores them. */
 export function BackupView({
@@ -68,45 +94,37 @@ export function BackupView({
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const [state, setState] = useState<State | null>(null);
-  const [buckets, setBuckets] = useState<string[]>([]);
-  const [accountId, setAccountId] = useState(0);
-  const [bucket, setBucket] = useState("");
-  const [prefix, setPrefix] = useState("termix");
-  const [schedule, setSchedule] = useState<Schedule>("daily");
-  const [hour, setHour] = useState(3);
-  const [keep, setKeep] = useState(14);
-  const [passphrase, setPassphrase] = useState("");
+  const [config, setConfig] = useState<Config | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [form, setForm] = useState(() => formOf(null));
   const [files, setFiles] = useState<BackupFile[] | null>(null);
   const [overwrite, setOverwrite] = useState(false);
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  const set = <K extends keyof ReturnType<typeof formOf>>(
+    key: K,
+    value: ReturnType<typeof formOf>[K],
+  ) => setForm((current) => ({ ...current, [key]: value }));
+
   const loadFiles = useCallback(async () => {
     try {
       setFiles(
         (await api.get<{ files: BackupFile[] }>("/backup/files")).data.files,
       );
-    } catch {
+    } catch (e) {
       setFiles([]);
+      toast.error(getErrorMessage(e, t("backup.listFailed")));
     }
-  }, [api]);
+  }, [api, t]);
 
   const load = useCallback(async () => {
-    const { data } = await api.get<State>("/backup");
-    setState(data);
-    if (data.config) {
-      setAccountId(data.config.accountId);
-      setBucket(data.config.bucket);
-      setPrefix(data.config.prefix.replace(/\/$/, ""));
-      setSchedule(data.config.schedule);
-      setHour(data.config.hour);
-      setKeep(data.config.keep);
-      void loadFiles();
-    } else if (data.accounts[0]) {
-      setAccountId(data.accounts[0].id);
-    }
+    const { data } = await api.get<{ config: Config | null }>("/backup");
+    setConfig(data.config);
+    setForm(formOf(data.config));
+    setLoaded(true);
+    if (data.config) void loadFiles();
   }, [api, loadFiles]);
 
   const start = useCallback(() => {
@@ -119,34 +137,30 @@ export function BackupView({
 
   useEffect(() => start(), [start]);
 
-  useEffect(() => {
-    if (!accountId) return;
-    void api
-      .get<{ buckets: string[] }>(`/backup/buckets?accountId=${accountId}`)
-      .then(({ data }) => setBuckets(data.buckets))
-      .catch(() => setBuckets([]));
-  }, [api, accountId]);
-
-  const config = state?.config ?? null;
+  const sameKey =
+    !!config?.s3 &&
+    config.s3.endpoint === form.endpoint.trim() &&
+    config.s3.accessKeyId === form.accessKeyId.trim();
   const canSave =
-    accountId > 0 &&
-    !!bucket &&
-    (passphrase.length >= 8 || (!!config?.hasPassphrase && !passphrase)) &&
+    !!form.bucket.trim() &&
+    !!form.accessKeyId.trim() &&
+    (!!form.secretAccessKey || sameKey) &&
+    (form.passphrase.length >= 8 ||
+      (!!config?.hasPassphrase && !form.passphrase)) &&
     !saving;
 
   async function save() {
     setSaving(true);
     try {
+      const { schedule, hour, zone, keep, passphrase, ...s3 } = form;
       await api.put("/backup", {
-        accountId,
-        bucket,
-        prefix,
+        s3: { ...s3, pathStyle: pathStyleFor(s3.endpoint, s3.pathStyle) },
         schedule,
         hour,
+        zone,
         keep,
         passphrase,
       });
-      setPassphrase("");
       toast.success(t("backup.saved"));
       await load();
     } catch (e) {
@@ -200,7 +214,7 @@ export function BackupView({
     }
   }
 
-  const ready = !failed && !!state?.available && state.accounts.length > 0;
+  const ready = !failed && loaded;
 
   return (
     <InlineView
@@ -237,90 +251,123 @@ export function BackupView({
           title={t("backup.loadFailed")}
           action={<Button onClick={start}>{t("backup.retry")}</Button>}
         />
-      ) : !state ? (
+      ) : !loaded ? (
         <LoadingState compact />
-      ) : !state.available ? (
-        <EmptyState icon={CloudIcon} title={t("backup.needsStorage")} />
-      ) : state.accounts.length === 0 ? (
-        <EmptyState icon={CloudIcon} title={t("backup.noAccounts")} />
       ) : (
         <>
+          {config?.lastError && <ErrorLine>{config.lastError}</ErrorLine>}
           <SectionCard
             title={t("backup.where")}
             icon={<CloudIcon />}
             help={{ core: "importExport" }}
           >
-            <SelectField
-              label={t("backup.account")}
-              value={accountId ? String(accountId) : ""}
-              onChange={(value) => {
-                setAccountId(Number(value));
-                setBucket("");
-              }}
-              options={state.accounts.map((a) => ({
-                value: String(a.id),
-                label: a.name,
-              }))}
+            <TextField
+              label={t("backup.endpoint")}
+              hint={t("backup.endpointHint")}
+              value={form.endpoint}
+              placeholder="https://minio.example.com:9000"
+              onChange={(value) => set("endpoint", value)}
             />
-            <SelectField
+            <TextField
+              label={t("backup.region")}
+              value={form.region}
+              placeholder="us-east-1"
+              onChange={(value) => set("region", value)}
+            />
+            <TextField
               label={t("backup.bucket")}
-              value={bucket}
-              placeholder={t("backup.pickBucket")}
-              onChange={setBucket}
-              options={buckets.map((name) => ({ value: name, label: name }))}
+              value={form.bucket}
+              onChange={(value) => set("bucket", value)}
             />
             <TextField
               label={t("backup.folder")}
-              value={prefix}
-              placeholder="termix"
-              onChange={setPrefix}
+              value={form.prefix}
+              placeholder="termix/"
+              onChange={(value) => set("prefix", value)}
             />
+            <TextField
+              label={t("backup.accessKey")}
+              value={form.accessKeyId}
+              onChange={(value) => set("accessKeyId", value)}
+            />
+            <FormRow
+              label={t("backup.secretKey")}
+              hint={config?.s3 ? t("backup.secretKept") : undefined}
+            >
+              <PasswordInput
+                autoComplete="new-password"
+                value={form.secretAccessKey}
+                placeholder={config?.s3 ? "••••••••" : undefined}
+                onChange={(e) => set("secretAccessKey", e.target.value)}
+              />
+            </FormRow>
+            <AdvancedBlock>
+              <div className="flex flex-col gap-3 p-3">
+                <FormRow label={t("backup.pathStyle")}>
+                  <Switch
+                    checked={pathStyleFor(form.endpoint, form.pathStyle)}
+                    onCheckedChange={(value) => set("pathStyle", value)}
+                  />
+                </FormRow>
+                <TextAreaField
+                  label={t("backup.ca")}
+                  hint={t("backup.caHint")}
+                  mono
+                  value={form.ca}
+                  placeholder="-----BEGIN CERTIFICATE-----"
+                  onChange={(value) => set("ca", value)}
+                />
+              </div>
+            </AdvancedBlock>
           </SectionCard>
 
           <SectionCard title={t("backup.when")} icon={<ClockIcon />}>
             <SelectField
               label={t("backup.schedule")}
-              value={schedule}
-              onChange={(value) => setSchedule(value as Schedule)}
+              value={form.schedule}
+              onChange={(value) => set("schedule", value)}
               options={[
                 { value: "off", label: t("backup.scheduleOff") },
                 { value: "daily", label: t("backup.scheduleDaily") },
                 { value: "weekly", label: t("backup.scheduleWeekly") },
               ]}
             />
-            <NumberField
-              label={t("backup.hour")}
-              hint={t("backup.hourHint")}
-              value={hour}
-              min={0}
-              max={23}
-              disabled={schedule === "off"}
-              onChange={(value) =>
-                setHour(Math.min(23, Math.max(0, Math.floor(value) || 0)))
-              }
-            />
+            {form.schedule !== "off" && (
+              <>
+                <SelectField
+                  label={t("backup.hour")}
+                  value={String(form.hour)}
+                  onChange={(value) => set("hour", Number(value))}
+                  options={hourOptions()}
+                />
+                <SelectField
+                  label={t("backup.zone")}
+                  value={form.zone}
+                  onChange={(value) => set("zone", value)}
+                  options={zoneOptions(form.zone)}
+                />
+              </>
+            )}
             <NumberField
               label={t("backup.keep")}
-              value={keep}
+              value={form.keep}
               min={1}
               max={365}
               onChange={(value) =>
-                setKeep(Math.min(365, Math.max(1, Math.floor(value) || 1)))
+                set("keep", Math.min(365, Math.max(1, Math.floor(value) || 1)))
               }
             />
             <FormRow
               label={t("backup.passphrase")}
               hint={t("backup.passphraseHint")}
-              error={config?.lastError ?? undefined}
             >
-              <Input
-                type="password"
+              <PasswordInput
                 autoComplete="new-password"
-                value={passphrase}
+                value={form.passphrase}
                 placeholder={
                   config?.hasPassphrase ? t("backup.passphraseKept") : ""
                 }
-                onChange={(e) => setPassphrase(e.target.value)}
+                onChange={(e) => set("passphrase", e.target.value)}
               />
             </FormRow>
           </SectionCard>

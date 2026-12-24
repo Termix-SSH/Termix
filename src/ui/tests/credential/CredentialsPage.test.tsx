@@ -11,9 +11,11 @@ const m = vi.hoisted(() => ({
   mobile: false,
   credentials: [] as unknown[],
   hosts: [] as unknown[],
+  pages: [] as unknown[],
   copy: vi.fn(),
   copySuccess: vi.fn(),
   copyError: vi.fn(),
+  health: {} as Record<string, unknown>,
 }));
 
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: m.copy }));
@@ -27,7 +29,8 @@ vi.mock("react-i18next", () => ({
       opts?.count === undefined ? key : `${key}:${opts.count}`,
   }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: { list: m.hosts, reload: vi.fn() },
     tabs: { open: vi.fn() },
@@ -40,21 +43,33 @@ vi.mock("@/api/credentials-api", () => ({
   duplicateCredential: vi.fn(),
   renameCredentialFolder: vi.fn(),
   updateCredential: vi.fn(),
+  getCredentialHealth: vi.fn(async () => m.health),
+  testCredentialOnHost: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
-vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => [] }));
+vi.mock("@/hooks/use-action-slot", () => ({
+  useActionSlot: (slot: string) =>
+    slot === "credentials.pages" ? m.pages : [],
+}));
 vi.mock("@/components/data-view/DataSlot", () => ({ DataSlot: () => null }));
 vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
   ComponentSlot: () => null,
 }));
-vi.mock("@/features/classic-layout/sidebar/CredentialShareModal", () => ({
+vi.mock("@/credential/CredentialShareModal", () => ({
   CredentialShareModal: () => null,
 }));
-vi.mock("@/hosts/editor/HostEditPage", () => ({
+vi.mock("@/credential/change/LoginChangePage", () => ({
+  LoginChangePage: (props: { credentialId?: number; changeId?: string }) => (
+    <div>{`change page ${props.credentialId ?? props.changeId}`}</div>
+  ),
+}));
+vi.mock("@/hosts/editor/use-unsaved-guard", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUnsavedGuard: () => ({ setDirty: vi.fn(), ask: async () => true }),
 }));
 vi.mock("@/credential/CredentialForm", () => ({
@@ -62,11 +77,14 @@ vi.mock("@/credential/CredentialForm", () => ({
 }));
 
 import { CredentialsPage } from "@/credential/CredentialsPage";
+import { requestManage, resetManageRequests } from "@/manage/manage-requests";
 import { deployKeyCommand } from "@/credential/credential-columns";
 
 const publicKey = "ssh-ed25519 test-public-key";
 
 beforeEach(() => {
+  m.pages = [];
+  m.health = {};
   m.mobile = false;
   m.copy.mockReset().mockResolvedValue(true);
   m.copySuccess.mockClear();
@@ -129,6 +147,60 @@ describe("CredentialsPage", () => {
     expect(m.copySuccess).not.toHaveBeenCalled();
   });
 
+  it("filters to the credentials that need attention", async () => {
+    m.health = { 2: { warnings: ["reused"], reusedOn: 3 } };
+    render(<CredentialsPage />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "credentialChecks.needsAttentionCount:1",
+      }),
+    );
+    expect(screen.getByText("credentialChecks.reused")).toBeTruthy();
+    expect(screen.queryByText("Main Key")).toBeNull();
+  });
+
+  it("has no filter button when nothing is wrong", async () => {
+    render(<CredentialsPage />);
+    await screen.findByText("Main Key");
+    expect(screen.queryByText(/needsAttention/)).toBeNull();
+  });
+
+  it("tests a credential against one of the person's hosts", async () => {
+    render(<CredentialsPage />);
+    fireEvent.contextMenu(await screen.findByText("Main Key"));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "credentialChecks.test" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "credentialChecks.testButton" }),
+    );
+    expect(await screen.findByText("credentialChecks.testOk")).toBeTruthy();
+  });
+
+  it("changes a login on its hosts from the row, only for the owner", async () => {
+    m.credentials = [
+      ...m.credentials,
+      { id: 3, name: "Lent", authType: "password", isShared: true },
+    ];
+    render(<CredentialsPage />);
+    const name = "credentials.changeOnHosts";
+    fireEvent.contextMenu(await screen.findByText("Lent"));
+    expect(screen.queryByRole("menuitem", { name })).toBeNull();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    fireEvent.contextMenu(screen.getByText("Backup"));
+    fireEvent.click(await screen.findByRole("menuitem", { name }));
+    expect(await screen.findByText("change page 2")).toBeTruthy();
+  });
+
+  it("opens a change its job asked for, also in an open tab", async () => {
+    const tab = (data?: Record<string, unknown>) =>
+      ({ tab: { data } }) as unknown as Parameters<typeof CredentialsPage>[0];
+    const view = render(<CredentialsPage {...tab()} />);
+    await screen.findByText("Main Key");
+    view.rerender(<CredentialsPage {...tab({ changeId: "c9" })} />);
+    expect(await screen.findByText("change page c9")).toBeTruthy();
+  });
+
   it("opens the short form from Add credential", async () => {
     render(<CredentialsPage />);
     await screen.findByText("Main Key");
@@ -136,5 +208,53 @@ describe("CredentialsPage", () => {
       screen.getByRole("button", { name: "credentials.addCredential" }),
     );
     expect(await screen.findByText("credential form")).toBeTruthy();
+  });
+});
+
+describe("CredentialsPage sub pages", () => {
+  afterEach(() => {
+    cleanup();
+    resetManageRequests();
+  });
+
+  const page = {
+    actionId: "vault.profiles",
+    titleKey: "Certificate profiles",
+    kind: "component",
+    component: ({ onBack }: { onBack: () => void }) => (
+      <button onClick={onBack}>profiles page</button>
+    ),
+  };
+
+  it("opens a page from the More menu and goes back", async () => {
+    m.pages = [page];
+    render(<CredentialsPage />);
+    fireEvent.pointerDown(
+      await screen.findByRole("button", { name: "credentials.more" }),
+      {
+        button: 0,
+        ctrlKey: false,
+      },
+    );
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual([
+      "credentials.knownHosts",
+      "Certificate profiles",
+      "hostsPage.trash",
+    ]);
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Certificate profiles" }),
+    );
+    fireEvent.click(screen.getByText("profiles page"));
+    expect(screen.queryByText("profiles page")).toBeNull();
+    expect(await screen.findByText("Main Key")).toBeTruthy();
+  });
+
+  it("opens the page another screen asked for", async () => {
+    m.pages = [page];
+    requestManage({ kind: "credential-page", pageId: "vault.profiles" });
+    render(<CredentialsPage />);
+    expect(await screen.findByText("profiles page")).toBeTruthy();
   });
 });

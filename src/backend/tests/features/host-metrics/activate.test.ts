@@ -1,46 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import express from "express";
-import {
-  createMockCtx,
-  createTestDb,
-  type TestDb,
-} from "../../../plugins/sdk/testing.js";
-import { activate } from "../../../features/host-metrics/activate.js";
+
 import type { MetricsViewersV1 } from "../../../features/host-metrics/activate.js";
 import { hostImportNormalizer } from "../../../features/host-metrics/host-import.js";
 import { MetricsPoller } from "../../../features/host-metrics/poller.js";
-import { manifest, pluginDir, startServer, type TestServer } from "./server";
+import { startServer, type TestServer } from "./server";
 
-let db: TestDb | null = null;
 let server: TestServer | null = null;
 
 afterEach(async () => {
-  db?.close();
-  db = null;
   await server?.close();
   server = null;
 });
 
 describe("host-metrics activate", () => {
-  it.each(["db:own", "network:serve"])(
-    "fails closed without %s",
-    async (missing) => {
-      db = await createTestDb(pluginDir);
-      const mock = createMockCtx({
-        pluginId: manifest.id,
-        manifest,
-        sandbox: true,
-        capabilities: manifest.capabilities.filter((cap) => cap !== missing),
-        db: db.database,
-        router: () => express.Router(),
-      });
-      await expect(activate(mock.ctx)).rejects.toMatchObject({
-        name: "PluginCapabilityError",
-        capability: missing,
-      });
-    },
-  );
-
   it("syncs layouts per host and templates to linked desktops", async () => {
     server = await startServer();
     const layouts = server.mock.syncEntities.find(

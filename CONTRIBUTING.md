@@ -6,7 +6,18 @@ Pull requests that add large new features may not be merged.
 
 ## Running it
 
-You need Node.js 24 (see `.nvmrc`), npm and Git.
+You need Node.js 24 (see `.nvmrc`), npm and Git. Some packages compile native code on install, so you also need
+Python 3 and a C++ toolchain (`build-essential` on Debian, the Xcode command line tools on macOS, the Visual Studio
+Build Tools on Windows).
+
+`package.json` and `package-lock.json` list every library. Two parts are written in Rust and need
+[rustup](https://rustup.rs) only when you change or package them:
+
+- The remote desktop engine (`native/remote-desktop-engine`). Its built WASM file is committed. After a change run
+  `npm run build:engine`, which needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
+- The desktop plugin sandbox (`native/plugin-jail`), with the toolchain in its `rust-toolchain.toml`.
+
+The release builds are in `docker/Dockerfile` (server) and `.github/workflows/electron.yml` (desktop).
 
 ```sh
 git clone https://github.com/Termix-SSH/Termix
@@ -26,6 +37,22 @@ npm run lint         # lint and the repo checks
 npm run format       # Prettier
 npm run build:backend
 ```
+
+## Tests
+
+| What                            | Where it runs                                  | How to run it yourself                                                |
+| ------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
+| Unit and component tests        | Every pull request (PR Check)                  | `npm test`                                                            |
+| Permission check of every route | Every pull request (PR Check)                  | `npm run build:backend`, then `npm run test:authz`                    |
+| Accessibility of every screen   | Pull requests and dev branches (Accessibility) | `npm run build:backend:core`, then `npm run test:a11y` (needs Docker) |
+| Postgres and MySQL              | Every pull request (PR Check)                  | `npm run verify:dialect -- <database url>`                            |
+| Plugins built to break out      | Pull requests and pushes that touch them       | `scripts/hostile`, needs Docker                                       |
+| Speed and size budgets          | Pull requests and pushes                       | `scripts/budgets`                                                     |
+| Desktop sandbox and smoke tests | Pull requests, pushes and desktop builds       | `.github/workflows/desktop-fence.yml`                                 |
+| Coverage                        | Weekly and by hand                             | `.github/workflows/coverage.yml`                                      |
+
+A failed check shows the test and the reason in its log on the pull request. A release also runs the checks in the
+[release gate](https://github.com/Termix-SSH/Termix-Registry/blob/main/.github/workflows/release-gate.yml).
 
 ## Where things live
 
@@ -58,6 +85,11 @@ npm run build:backend
 
 Fork the repo, make a branch from the current `dev-*` branch, and open the pull request against that branch. Say what
 it changes and link the issue. `npm test`, `npm run lint` and `npm run format:check` must pass.
+
+By contributing you agree that your work is licensed under Apache 2.0 and that you have the right to give it, as
+[GitHub's terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license)
+say. How dependencies and scan findings are handled is in the
+[dependency policy](https://docs.termix.site/security/dependencies).
 
 Security problems go through a private report, never a pull request or issue. See
 [SECURITY.md](https://github.com/Termix-SSH/.github/blob/main/SECURITY.md).

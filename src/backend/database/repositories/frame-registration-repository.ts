@@ -6,10 +6,7 @@ import { rowsAffected } from "./mutation-result.js";
 type FrameRegistrationRecord = typeof frameRegistrations.$inferSelect;
 
 export class FrameRegistrationRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findForClient(
     userId: string,
@@ -68,7 +65,6 @@ export class FrameRegistrationRepository {
         }
       }
     }
-    await this.onWrite?.();
   }
 
   /** Every user's rows for a plugin, when it stops or another copy loads. */
@@ -76,7 +72,6 @@ export class FrameRegistrationRepository {
     const result = await this.context.drizzle
       .delete(frameRegistrations)
       .where(eq(frameRegistrations.pluginId, pluginId));
-    if (rowsAffected(result) > 0) await this.onWrite?.();
     return rowsAffected(result);
   }
 
@@ -84,7 +79,6 @@ export class FrameRegistrationRepository {
     const result = await this.context.drizzle
       .delete(frameRegistrations)
       .where(eq(frameRegistrations.userId, userId));
-    if (rowsAffected(result) > 0) await this.onWrite?.();
     return rowsAffected(result);
   }
 }

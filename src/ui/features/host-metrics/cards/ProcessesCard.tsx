@@ -1,4 +1,5 @@
-import { useCardSettings } from "../card-settings";
+import { serverMessage } from "@/lib/error-message";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
@@ -6,7 +7,7 @@ import { SearchBox } from "@/components/search-box";
 import { ButtonGroup } from "@/components/button";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import type { RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { copyToClipboard } from "@/lib/clipboard";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import {
@@ -27,12 +28,6 @@ import {
 const SIGNALS = ["TERM", "KILL", "HUP", "INT", "STOP", "CONT"] as const;
 type Signal = (typeof SIGNALS)[number];
 const DEFAULT_SORT: TableSort = { column: "cpu", direction: "desc" };
-
-function errorText(error: unknown): string | undefined {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  return typeof data?.error === "string" ? data.error : undefined;
-}
 
 /** Sends a signal to a process after the user says yes. */
 function useProcessSignal(hostId: number | null) {
@@ -63,7 +58,7 @@ function useProcessSignal(hostId: number | null) {
         });
     } catch (error) {
       toast.error(t("hostMetrics.process.failed", names), {
-        description: errorText(error),
+        description: serverMessage(error),
       });
     }
   };
@@ -85,6 +80,8 @@ export function ProcessesCard({
   const [view, setView] = useState<"list" | "tree">("list");
   const send = useProcessSignal(hostId);
   const active = sort ?? DEFAULT_SORT;
+  // Windows has no signals to send.
+  const signals = metrics?.system?.platform === "windows" ? [] : SIGNALS;
   const rows = useMemo(
     () =>
       viewProcesses(
@@ -155,7 +152,7 @@ export function ProcessesCard({
       icon: <CopyIcon />,
       onSelect: () => void copyToClipboard(row.proc.command),
     },
-    ...SIGNALS.map((signal, index): RowAction => ({
+    ...signals.map((signal, index): RowAction => ({
       id: `signal-${signal}`,
       label: t(`hostMetrics.process.signal.${signal}`),
       icon:
@@ -173,10 +170,12 @@ export function ProcessesCard({
 
   const summary =
     settings.showDetails !== false && procs?.total != null
-      ? t("hostMetrics.processesSummary", {
-          total: procs.total,
-          running: procs.running ?? 0,
-        })
+      ? procs.running == null
+        ? t("hostStatsNotes.processesTotal", { total: procs.total })
+        : t("hostMetrics.processesSummary", {
+            total: procs.total,
+            running: procs.running,
+          })
       : null;
 
   return (

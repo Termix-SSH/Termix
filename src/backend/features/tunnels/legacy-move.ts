@@ -1,8 +1,8 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { errorMessage } from "./manager.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { readTunnelConnections } from "./connections.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import type { TunnelConnection } from "./types.js";
+import type { FeatureContext } from "../types.js";
 
 const SETTING = "tunnelConnections";
 
@@ -19,7 +19,7 @@ const same = (a: TunnelConnection[] | undefined, b: TunnelConnection[]) =>
  * holds replaces the host's row when it differs.
  */
 export async function moveLegacyTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
   overwrite = false,
 ): Promise<number> {
@@ -28,7 +28,9 @@ export async function moveLegacyTunnels(
   try {
     values = await ctx.settings.listHostValues(SETTING);
   } catch (error) {
-    ctx.log.warn(`Could not read old tunnel settings: ${errorMessage(error)}`);
+    ctx.log.warn(
+      `Could not read old tunnel settings: ${getErrorMessage(error)}`,
+    );
     return 0;
   }
 
@@ -46,7 +48,7 @@ export async function moveLegacyTunnels(
       }
     } catch (error) {
       ctx.log.warn(
-        `Could not move tunnels of host ${hostId}: ${errorMessage(error)}`,
+        `Could not move tunnels of host ${hostId}: ${getErrorMessage(error)}`,
       );
     }
   }
@@ -57,7 +59,7 @@ export async function moveLegacyTunnels(
 
 /** Writes a host's saved tunnels to its setting, if the setting differs. */
 export async function mirrorTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   connections: TunnelConnection[],
 ): Promise<void> {
@@ -69,14 +71,14 @@ export async function mirrorTunnels(
     await ctx.settings.setHost(hostId, SETTING, connections);
   } catch (error) {
     ctx.log.warn(
-      `Could not mirror tunnels of host ${hostId}: ${errorMessage(error)}`,
+      `Could not mirror tunnels of host ${hostId}: ${getErrorMessage(error)}`,
     );
   }
 }
 
 /** Mirrors every saved list, for rows saved before the mirror existed. */
 export async function mirrorAllTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
 ): Promise<void> {
   for (const saved of await store.listAll()) {

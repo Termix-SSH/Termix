@@ -31,7 +31,7 @@ vi.mock("@/sidebar/rail-items", async (importOriginal) => ({
     { id: "docker", labelKey: "Docker", pluginId: "docker" },
   ],
 }));
-vi.mock("@/features/classic-layout/interface-defaults", () => ({
+vi.mock("@/shell/interface-defaults", () => ({
   useInterfaceDefaults: () => ({
     defaults: { everyone: null, roles: {} },
     loaded: true,

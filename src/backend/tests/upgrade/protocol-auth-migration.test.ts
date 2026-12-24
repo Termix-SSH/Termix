@@ -21,13 +21,7 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-  },
-}));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: (userId: string) => state.keys.get(userId) ?? null,
   },
@@ -39,7 +33,7 @@ import {
   runProtocolAuthMigration,
 } from "../../upgrade/protocol-auth-migration.js";
 import { createCurrentHostProtocolAuthRepository } from "../../database/repositories/factory.js";
-import { FieldCrypto } from "../../utils/field-crypto.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
 
 const ownerKey = crypto.randomBytes(32);
 

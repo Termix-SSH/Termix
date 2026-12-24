@@ -15,6 +15,7 @@ export function CalendarEditForm({
           {t("homepage.timezone")}
         </label>
         <Input
+          aria-label={t("homepage.timezone")}
           value={config.timezone ?? ""}
           onChange={(e) =>
             onChange({ ...config, timezone: e.target.value || undefined })

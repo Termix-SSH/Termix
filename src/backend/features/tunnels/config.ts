@@ -1,7 +1,4 @@
-import type {
-  PluginContext,
-  PluginHostSummary,
-} from "../../plugins/sdk/backend.js";
+import type { PluginHostSummary } from "../../plugins/sdk/backend.js";
 import type {
   TunnelConfig,
   TunnelConnectRequest,
@@ -9,12 +6,14 @@ import type {
 } from "./types.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import { serverTunnelName } from "../../../types/tunnels/tunnel-naming.js";
+import { socketOf } from "../../../types/tunnels/sockets.js";
 import {
   findHostByTunnelEndpoint,
   getTunnelMode,
   isSingleHostTunnel,
   parseTunnelName,
 } from "./utils.js";
+import type { FeatureContext } from "../types.js";
 
 export function hostLabel(host: {
   name?: string | null;
@@ -64,6 +63,8 @@ export function buildTunnelConfig(
     endpointHost: (request.endpointHost ?? "").trim(),
     sourcePort: Number(request.sourcePort),
     endpointPort: Number(request.endpointPort),
+    listenSocket: socketOf(request.listenSocket),
+    targetSocket: socketOf(request.targetSocket),
     maxRetries: Number(request.maxRetries) || 3,
     retryInterval: (Number(request.retryInterval) || 5) * 1000,
     autoStart: Boolean(request.autoStart),
@@ -86,9 +87,35 @@ export function connectionToRequest(
     endpointHost: connection.endpointHost,
     sourcePort: connection.sourcePort,
     endpointPort: connection.endpointPort,
+    listenSocket: connection.listenSocket,
+    targetSocket: connection.targetSocket,
     maxRetries: connection.maxRetries,
     retryInterval: connection.retryInterval,
     autoStart: connection.autoStart,
+  };
+}
+
+/**
+ * Apps from before socket tunnels send no socket fields, so those come from
+ * the saved tunnel the request names.
+ */
+export function withSavedSockets(
+  host: PluginHostSummary,
+  request: TunnelConnectRequest,
+  saved: TunnelConnection | undefined,
+): TunnelConnectRequest {
+  if (
+    !saved ||
+    request.listenSocket !== undefined ||
+    request.targetSocket !== undefined ||
+    savedTunnelName(host, request.tunnelIndex, saved) !== request.name
+  ) {
+    return request;
+  }
+  return {
+    ...request,
+    listenSocket: saved.listenSocket,
+    targetSocket: saved.targetSocket,
   };
 }
 
@@ -99,7 +126,7 @@ export function connectionToRequest(
  * Must run as the tunnel's user.
  */
 export async function resolveEndpoint(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   config: TunnelConfig,
 ): Promise<TunnelConfig> {
   if (isSingleHostTunnel(config)) return config;
@@ -138,7 +165,7 @@ export async function resolveEndpoint(
  * (automations). Must run as the user it is for.
  */
 export async function findSavedTunnel(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
   name: string,
 ): Promise<{

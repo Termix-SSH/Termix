@@ -78,6 +78,15 @@ export function useFileSelection() {
     setSelectedFiles(files);
   }, []);
 
+  /** After a list is read again: what is still in it stays selected. */
+  const keepSelection = useCallback((files: FileItem[]) => {
+    setSelectedFiles((prev) => {
+      if (!prev.length) return prev;
+      const paths = new Set(prev.map((f) => f.path));
+      return files.filter((f) => paths.has(f.path));
+    });
+  }, []);
+
   return {
     selectedFiles,
     selectFile,
@@ -88,5 +97,6 @@ export function useFileSelection() {
     isSelected,
     getSelectedCount,
     setSelection,
+    keepSelection,
   };
 }

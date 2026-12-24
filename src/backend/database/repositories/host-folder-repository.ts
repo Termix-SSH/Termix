@@ -1,7 +1,12 @@
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import { hosts, sshCredentials, sshFolders } from "../db/schema.js";
+import {
+  hosts,
+  pluginSettings,
+  sshCredentials,
+  sshFolders,
+} from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { likePrefix } from "./like-prefix.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -20,10 +25,7 @@ interface RenameFolderResult {
 }
 
 export class HostFolderRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async renameFolder(
     userId: string,
@@ -70,8 +72,6 @@ export class HostFolderRepository {
       .update(sshFolders)
       .set({ name: renameExpr(sshFolders.name), updatedAt: now })
       .where(and(eq(sshFolders.userId, userId), folderMatch(sshFolders.name)));
-
-    await this.afterWrite();
     return {
       updatedHosts: rowsAffected(updatedHosts),
       updatedCredentials: rowsAffected(updatedCredentials),
@@ -104,7 +104,6 @@ export class HostFolderRepository {
       .update(hosts)
       .set({ localOnly, updatedAt: new Date().toISOString() })
       .where(and(eq(hosts.userId, userId), inFolder(hosts.folder)));
-    await this.afterWrite();
   }
 
   async upsertMetadata(
@@ -126,8 +125,6 @@ export class HostFolderRepository {
         },
         and(eq(sshFolders.userId, userId), eq(sshFolders.name, name)),
       );
-
-      await this.afterWrite();
       return { folder: updated, created: false };
     }
 
@@ -140,8 +137,6 @@ export class HostFolderRepository {
       createdAt: now,
       updatedAt: now,
     });
-
-    await this.afterWrite();
     return { folder: created, created: true };
   }
 
@@ -216,10 +211,6 @@ export class HostFolderRepository {
       });
     }
 
-    if (affected > 0) {
-      await this.afterWrite();
-    }
-
     return affected;
   }
 
@@ -255,7 +246,6 @@ export class HostFolderRepository {
         ),
       ),
     );
-    await this.afterWrite();
     return true;
   }
 
@@ -268,6 +258,16 @@ export class HostFolderRepository {
 
     const hostsToDelete = await this.listHostsInFolder(userId, folderName);
     if (hostsToDelete.length > 0) {
+      // scope_id has no foreign key, so these do not go with the hosts.
+      await this.context.drizzle.delete(pluginSettings).where(
+        and(
+          eq(pluginSettings.scope, "host"),
+          inArray(
+            pluginSettings.scopeId,
+            hostsToDelete.map((host) => String(host.id)),
+          ),
+        ),
+      );
       await this.context.drizzle
         .delete(hosts)
         .where(and(eq(hosts.userId, userId), folderMatch(hosts.folder)));
@@ -278,8 +278,6 @@ export class HostFolderRepository {
       sshFolders,
       and(eq(sshFolders.userId, userId), folderMatch(sshFolders.name)),
     );
-
-    await this.afterWrite();
 
     return {
       hostSyncIds: hostsToDelete
@@ -296,10 +294,6 @@ export class HostFolderRepository {
       .delete(sshFolders)
       .where(eq(sshFolders.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -314,9 +308,5 @@ export class HostFolderRepository {
       .limit(1);
 
     return rows[0] ?? null;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

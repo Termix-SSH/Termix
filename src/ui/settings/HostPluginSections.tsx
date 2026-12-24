@@ -10,37 +10,23 @@
  * group does not appear as an empty tab.
  */
 
-import { useMemo } from "react";
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useTranslation } from "react-i18next";
 import { SectionCard } from "@/components/section-card";
 import { DocsLink } from "@/components/docs-link";
 import { PluginIcon } from "@/lib/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
 import { type PluginSummary } from "@/api/plugins-api";
-import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { usePluginScope } from "@/plugin-host/scope";
 import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 import { SettingsFieldRow } from "./SettingsFields";
-import { hasVisibleFields, isFieldShown } from "./settings-fields-util";
+import { isFieldShown } from "./settings-fields-util";
 
 import { kit } from "@/components/kit-looks";
+import type { HostSectionForm } from "@/app-api/contributions";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
 /** Values for every plugin on one host: { [pluginId]: { [key]: value } }. */
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
-
-/** Enabled plugins declaring host-scope settings. */
-export function usePluginHostSections(): PluginSummary[] {
-  const plugins = useInstalledPlugins();
-
-  return useMemo(
-    () =>
-      plugins.filter((plugin) => {
-        if (!plugin.enabled) return false;
-        const host = plugin.contributes?.settings?.host;
-        return !!host && (hasVisibleFields(host.fields) || !!host.enableKey);
-      }),
-    [plugins],
-  );
-}
 
 /** What each field reads before the host saves it. */
 function hostFieldDefaults(plugin: PluginSummary): Record<string, unknown> {
@@ -82,9 +68,7 @@ export function HostPluginSections({
 }
 
 interface HostFeatureFieldsProps {
-  // The host editor form, as handed to a host editor section.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  form: any;
+  form: HostSectionForm;
   updateForm: (
     patch: (form: Record<string, unknown>) => Record<string, unknown>,
   ) => void;
@@ -101,22 +85,12 @@ export function HostFeatureFields({
   const pluginId = usePluginScope();
   const plugin = usePluginHostSections().find((p) => p.id === pluginId);
   if (!plugin) return null;
-  const values = (form?.pluginSettings as HostPluginSettings | undefined) ?? {};
   return (
     <HostPluginSection
       plugin={plugin}
-      values={values[plugin.id] ?? {}}
+      values={featureSettings(form, plugin.id)}
       setValue={(key, value) =>
-        updateForm((current) => {
-          const all = (current.pluginSettings ?? {}) as HostPluginSettings;
-          return {
-            ...current,
-            pluginSettings: {
-              ...all,
-              [plugin.id]: { ...(all[plugin.id] ?? {}), [key]: value },
-            },
-          };
-        })
+        updateForm(patchFeatureSettings(plugin.id, { [key]: value }))
       }
     />
   );

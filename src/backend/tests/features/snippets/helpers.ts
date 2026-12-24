@@ -10,6 +10,7 @@ import {
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/snippets/manifest.js";
 import { migrations } from "../../../features/snippets/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 /** A test database with the feature's own migrations applied. */
 export async function createFeatureDb(
@@ -30,6 +31,8 @@ export const manifest = manifestJson as unknown as PluginManifest;
 export interface TestServer {
   db: TestDb;
   mock: MockPluginContext;
+  /** What was registered for sync, with what only a feature may add. */
+  synced: Array<[any, any]>;
   request: (
     method: string,
     path: string,
@@ -74,8 +77,15 @@ export async function startServer(
     ],
   });
 
+  const synced: Array<[any, any]> = [];
+  const register = mock.ctx.sync.registerEntity;
+  mock.ctx.sync.registerEntity = (...args: any[]) => {
+    synced.push(args as [any, any]);
+    register(args[0]);
+  };
+
   const { activate } = await import("../../../features/snippets/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());
@@ -92,6 +102,7 @@ export async function startServer(
   return {
     db,
     mock,
+    synced,
     async request(method, path, { user = "user-1", body: given } = {}) {
       const body = method === "GET" ? undefined : given;
       const response = await fetch(`http://127.0.0.1:${port}${path}`, {

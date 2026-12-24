@@ -13,7 +13,6 @@ const h = vi.hoisted(() => ({
   values: {} as Record<string, unknown>,
   openTab: vi.fn(),
   run: vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined),
-  merged: null as null | { macros: unknown[]; clear: () => void },
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
@@ -30,7 +29,6 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal<Record<string, unknown>>()),
     runTerminalMacro: h.run,
-    mergeLocalMacros: () => h.merged,
   }),
 );
 
@@ -58,7 +56,6 @@ function withTerminal() {
 
 beforeEach(() => {
   h.values = { macros: [macro], macrosAlwaysShowActions: true };
-  h.merged = null;
   h.save.mockResolvedValue(undefined);
   h.run.mockResolvedValue(undefined);
   vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -106,14 +103,6 @@ describe("MacrosPanel", () => {
     expect(h.openTab).toHaveBeenCalledWith("settings", {
       data: { section: "plugin:ssh-terminal" },
     });
-  });
-
-  it("moves macros a browser kept into the setting once", async () => {
-    const clear = vi.fn();
-    h.merged = { macros: [macro], clear };
-    show();
-    await vi.waitFor(() => expect(clear).toHaveBeenCalled());
-    expect(h.save).toHaveBeenCalledWith({ macros: [macro] });
   });
 
   it("needs a name before saving a new macro", async () => {

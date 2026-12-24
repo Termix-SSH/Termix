@@ -12,7 +12,6 @@ import path from "path";
 
 const mocks = vi.hoisted(() => ({
   db: null as unknown,
-  forceSave: vi.fn(async () => {}),
 }));
 
 vi.mock("../../database/db/index.js", () => ({ getDb: () => mocks.db }));
@@ -20,13 +19,10 @@ vi.mock("../../database/db/dialect.js", async (orig) => ({
   ...(await orig<object>()),
   resolveDatabaseDialect: () => "sqlite",
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: mocks.forceSave },
-}));
 
-const { SystemCrypto } = await import("../../utils/system-crypto.js");
+const { SystemCrypto } = await import("../../crypto/system-crypto.js");
 const { encryptSystemSecret } =
-  await import("../../utils/system-secret-crypto.js");
+  await import("../../crypto/system-secret-crypto.js");
 const { unsealForPlugin } = await import("../../plugins/plugin-seal.js");
 const { runPluginSealMigration, tableOwner } =
   await import("../../upgrade/plugin-seal-migration.js");
@@ -51,7 +47,6 @@ beforeEach(() => {
   `);
   sqlite.exec("insert into plugins values ('demo'), ('demo-x')");
   mocks.db = drizzle(sqlite);
-  mocks.forceSave.mockClear();
 });
 
 afterAll(() => {
@@ -92,7 +87,6 @@ describe("runPluginSealMigration", () => {
     sqlite.prepare("insert into p_gone_rows values (1, ?)").run(orphan);
 
     expect(await runPluginSealMigration()).toEqual({ moved: 3, failed: 0 });
-    expect(mocks.forceSave).toHaveBeenCalledWith("plugin_seal_migration");
 
     expect(one("select value as v from settings")).toBe(core);
     const json = JSON.parse(one("select blob_json as v from p_demo_things"));
@@ -107,8 +101,6 @@ describe("runPluginSealMigration", () => {
     expect(one("select secret as v from p_gone_rows")).toBe(orphan);
 
     // A second start finds nothing.
-    mocks.forceSave.mockClear();
     expect(await runPluginSealMigration()).toEqual({ moved: 0, failed: 0 });
-    expect(mocks.forceSave).not.toHaveBeenCalled();
   });
 });

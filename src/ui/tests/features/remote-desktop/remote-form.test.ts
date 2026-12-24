@@ -119,3 +119,31 @@ it("defaults RDP resizing on and preserves an explicit opt-out on save and reope
     remoteDesktopForm(sectionProps(state.form).props).form.rdpAutoResize,
   ).toBe(false);
 });
+
+describe("a RustDesk host's address", () => {
+  const start = (ip: string, settings: Record<string, unknown> = {}) =>
+    sectionProps({ ip, pluginSettings: { "remote-desktop": settings } });
+
+  it("uses the ID while there is no address", () => {
+    const { props, state } = start("");
+    remoteDesktopForm(props).setField("rustdeskId", "422 251");
+    expect(state.form.ip).toBe("422251");
+    remoteDesktopForm(props).setField("rustdeskId", "422 251 264");
+    expect(state.form.ip).toBe("422251264");
+  });
+
+  it("keeps an address the user typed", () => {
+    const { props, state } = start("10.0.0.5");
+    remoteDesktopForm(props).setField("rustdeskId", "422251264");
+    remoteDesktopForm(props).setField("rustdeskDirect", true);
+    expect(state.form.ip).toBe("10.0.0.5");
+  });
+
+  it("asks for a real address for direct IP", () => {
+    const { props, state } = start("422251264", { rustdeskId: "422251264" });
+    remoteDesktopForm(props).setField("rustdeskDirect", true);
+    expect(state.form.ip).toBe("");
+    remoteDesktopForm(props).setField("rustdeskDirect", false);
+    expect(state.form.ip).toBe("422251264");
+  });
+});

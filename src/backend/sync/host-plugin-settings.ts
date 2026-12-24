@@ -8,111 +8,122 @@
 import { consume } from "../plugins/registry.js";
 import {
   declaredFields,
-  getAllSettings,
+  getAllHostSettings,
   setSetting,
 } from "../plugins/settings.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import type { DefaultOverrides } from "../../types/host-defaults.js";
 import {
   hostSettingsPlugins,
-  withHostPluginSettings,
+  loadHostPluginSettings,
+  visibleHostPluginSettings,
   type HostPluginSettings,
-} from "../database/routes/host-plugin-settings.js";
+} from "../hosts/host-plugin-settings.js";
+import { applyPersonalHostValues } from "../hosts/defaults/personal.js";
 import {
   deletePendingHostSettings,
   getPendingHostSettings,
   listPendingHostSettings,
   setPendingHostSettings,
 } from "./pending-host-settings.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export interface PluginHostSettingsSync {
   exportValue?: (key: string, value: unknown) => unknown | Promise<unknown>;
   importValue?: (key: string, value: unknown) => unknown | Promise<unknown>;
 }
 
-/** Who a shared host's copy is for, and at what share level. */
-interface SharedHostViewer {
+/** Who shared hosts' copies are for, and the share level of each host. */
+interface SharedHostsViewer {
   userId: string;
-  permissionLevel: string;
+  levels: Map<number, string>;
 }
 
 /**
- * What a host carries to the other side of a sync pair. With a viewer, only
- * what that user sees of a host shared with them, as the host routes show it.
+ * What hosts carry to the other side of a sync pair, by host id. With a
+ * viewer, only what that user sees of hosts shared with them, as the host
+ * routes show it.
  */
 export async function exportHostPluginSettings(
-  hostId: number,
-  viewer?: SharedHostViewer,
-): Promise<HostPluginSettings> {
-  const visible = viewer
-    ? (((
-        await withHostPluginSettings(
-          {
-            id: hostId,
-            isShared: true,
-            permissionLevel: viewer.permissionLevel,
-          },
-          viewer.userId,
-        )
-      ).pluginSettings as HostPluginSettings | undefined) ?? {})
-    : null;
-  return exportRunningPlugins(hostId, visible, false);
+  hostIds: number[],
+  viewer?: SharedHostsViewer,
+): Promise<Map<number, HostPluginSettings>> {
+  if (!viewer) return exportRunningPlugins(hostIds, null, false);
+  const settings = await loadHostPluginSettings(hostIds);
+  await applyPersonalHostValues(settings, viewer.userId).catch(() => {});
+  const visible = new Map(
+    [...settings].map(([id, values]) => [
+      id,
+      visibleHostPluginSettings(values, {
+        isShared: true,
+        permissionLevel: viewer.levels.get(id),
+      }),
+    ]),
+  );
+  return exportRunningPlugins(hostIds, visible, false);
 }
 
 /**
- * What a host carries from a linked desktop back to its server: the values
- * the desktop holds, from the server or set here, never a plugin's built-in
- * default, and what it keeps for plugins not running here. The host then
- * reads the same whichever plugins run here, so one starting is not an edit.
+ * What hosts carry from a linked desktop back to its server: the values the
+ * desktop holds, from the server or set here, never a plugin's built-in
+ * default, and what it keeps for plugins not running here. A host then reads
+ * the same whichever plugins run here, so one starting is not an edit.
  */
 export async function exportLinkedHostPluginSettings(
-  hostId: number,
-): Promise<HostPluginSettings> {
-  return {
-    ...(await exportRunningPlugins(hostId, null, true)),
-    ...(await getPendingHostSettings(hostId)),
-  };
+  hostIds: number[],
+): Promise<Map<number, HostPluginSettings>> {
+  const result = await exportRunningPlugins(hostIds, null, true);
+  for (const [hostId, kept] of await getPendingHostSettings(hostIds)) {
+    result.set(hostId, { ...result.get(hostId), ...kept });
+  }
+  return result;
 }
 
 async function exportRunningPlugins(
-  hostId: number,
-  visible: HostPluginSettings | null,
+  hostIds: number[],
+  visible: Map<number, HostPluginSettings> | null,
   storedOnly: boolean,
-): Promise<HostPluginSettings> {
-  const result: HostPluginSettings = {};
+): Promise<Map<number, HostPluginSettings>> {
+  const result = new Map<number, HostPluginSettings>(
+    hostIds.map((id) => [id, {}]),
+  );
   for (const manifest of hostSettingsPlugins()) {
-    let fields = declaredFields(manifest, "host").filter(
-      (field) =>
-        field.type !== "secret" &&
-        (!visible || field.key in (visible[manifest.id] ?? {})),
+    const declared = declaredFields(manifest, "host").filter(
+      (field) => field.type !== "secret",
     );
-    if (fields.length === 0) continue;
-    const values = visible
-      ? visible[manifest.id]
-      : await getAllSettings(manifest, "host", hostId, {
+    if (declared.length === 0) continue;
+    const stored = visible
+      ? null
+      : await getAllHostSettings(manifest, hostIds, {
           redactSecrets: true,
           storedOnly,
         });
-    if (storedOnly) {
-      // A field with nothing stored would go out as the plugin's built-in
-      // default. One without a default has no value to send either way.
-      fields = fields.filter(
-        (field) => field.key in values || field.default === undefined,
-      );
-      if (fields.length === 0) continue;
-    }
     const hook = consume<PluginHostSettingsSync>(
       `${manifest.id}.hostSettingsSync`,
     );
-    const own: Record<string, unknown> = {};
-    for (const field of fields) {
-      const value = values[field.key];
-      own[field.key] = hook?.exportValue
-        ? await hook.exportValue(field.key, value)
-        : value;
+    for (const hostId of hostIds) {
+      const values =
+        (visible ? visible.get(hostId)?.[manifest.id] : stored?.get(hostId)) ??
+        {};
+      const fields = declared.filter((field) =>
+        visible
+          ? field.key in values
+          : // A field with nothing stored would go out as the plugin's
+            // built-in default. One without a default has no value to send
+            // either way.
+            !storedOnly || field.key in values || field.default === undefined,
+      );
+      if (fields.length === 0) continue;
+      const own: Record<string, unknown> = {};
+      for (const field of fields) {
+        const value = values[field.key];
+        own[field.key] = hook?.exportValue
+          ? await hook.exportValue(field.key, value)
+          : value;
+      }
+      result.get(hostId)![manifest.id] = own;
     }
-    result[manifest.id] = own;
   }
   return result;
 }
@@ -158,7 +169,7 @@ export async function importHostPluginSettings(
           pluginId: manifest.id,
           hostId,
           key: field.key,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

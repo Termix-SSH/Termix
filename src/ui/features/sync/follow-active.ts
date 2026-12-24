@@ -1,4 +1,5 @@
 import type { PluginApiClient } from "@/app-api";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export interface DesktopAccount {
   id: string;
@@ -10,9 +11,7 @@ export interface DesktopAccount {
   status: string | null;
 }
 
-export const isDesktop = () =>
-  typeof window !== "undefined" &&
-  Boolean((window as { electronAPI?: unknown }).electronAPI);
+export const isDesktop = () => Boolean(desktopBridge());
 
 /** The app starts again as whoever is now active. A token replaces the old one. */
 export function reloadApp(token?: string): void {

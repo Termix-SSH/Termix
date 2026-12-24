@@ -1,3 +1,4 @@
+import { pluginsChanged } from "@/lib/change-events";
 import {
   getEmbeddedServerFailure,
   waitForEmbeddedPlugins,
@@ -50,7 +51,7 @@ async function refreshOnceListed(session: number): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, LATE_PLUGINS_CHECK_MS));
   }
   if (session !== appSession) return;
-  window.dispatchEvent(new Event("termix:plugins-changed"));
+  pluginsChanged.notify();
 }
 
 /**

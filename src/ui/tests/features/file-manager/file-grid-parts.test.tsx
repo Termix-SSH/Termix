@@ -10,9 +10,9 @@ import {
   CreateIntentGridItem,
   CreateIntentListItem,
   DirSize,
-  getFileIcon,
-  getFileTypeColor,
 } from "@/features/file-manager/file-grid-parts";
+import { getFileIcon } from "@/features/file-manager/file-icons";
+import { getFileTypeColor } from "@/features/file-manager/file-icons";
 import type { FileItem } from "@/features/file-manager/host-types";
 
 afterEach(() => {

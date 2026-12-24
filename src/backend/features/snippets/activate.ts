@@ -1,15 +1,31 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import {
   snippetAccess,
   snippetFolders,
+  snippetSchedules,
   snippetSecrets,
   snippets,
+  snippetVersions,
 } from "./tables.js";
-import { createSnippetRepository } from "./repository.js";
+import { createSnippetHistory, type SnippetVersionRow } from "./history.js";
+import {
+  createSnippetSchedules,
+  type SnippetScheduleRow,
+} from "./schedules.js";
+import { createRunStore } from "./runs.js";
+import {
+  createSnippetRepository,
+  type SnippetAccessRow,
+  type SnippetFolderRecord,
+  type SnippetRecord,
+} from "./repository.js";
 import { registerOperations } from "./operations.js";
 import { registerSnippetRoutes } from "./routes.js";
-import { createSecretStore, registerSecretRoutes } from "./secrets.js";
+import {
+  createSecretStore,
+  registerSecretRoutes,
+  type SnippetSecretRow,
+} from "./secrets.js";
 import {
   extractSecretNames,
   extractSnippetInputs,
@@ -67,34 +83,69 @@ interface SnippetsService {
   remove: (id: number) => Promise<boolean>;
 }
 
-export async function activate(ctx: PluginContext) {
-  const snippetsTable = await ctx.db.define(snippets);
-  const foldersTable = await ctx.db.define(snippetFolders);
-  const accessTable = await ctx.db.define(snippetAccess);
-  const secretsTable = await ctx.db.define(snippetSecrets);
+export async function activate(ctx: FeatureContext) {
+  const snippetsTable = ctx.db.define<SnippetRecord>(snippets);
+  const foldersTable = ctx.db.define<SnippetFolderRecord>(snippetFolders);
+  const accessTable = ctx.db.define<SnippetAccessRow>(snippetAccess);
+  const secretsTable = ctx.db.define<SnippetSecretRow>(snippetSecrets);
   const secretStore = createSecretStore(ctx, secretsTable);
+
+  const history = createSnippetHistory(
+    ctx,
+    ctx.db.define<SnippetVersionRow>(snippetVersions),
+  );
 
   const repo = createSnippetRepository(
     ctx.db,
     snippetsTable,
     foldersTable,
     accessTable,
+    history.record,
+    async (snippet) => {
+      await history.removeFor(snippet.id);
+      // Other people's schedules stay until their next run tells them.
+      for (const row of await schedules.rows(snippet.userId, snippet.id)) {
+        await schedules.remove(row.id);
+      }
+    },
   );
+  const runs = createRunStore();
+  const schedules = createSnippetSchedules({
+    ctx,
+    table: ctx.db.define<SnippetScheduleRow>(snippetSchedules),
+    repo,
+    secrets: secretStore,
+    runs,
+  });
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router();
   registerSecretRoutes(router, secretStore, ctx);
-  registerSnippetRoutes(router, repo, ctx, secretStore);
+  registerSnippetRoutes(router, repo, ctx, secretStore, {
+    runs,
+    history,
+    schedules,
+  });
+  await schedules.restore();
 
   ctx.sync.registerEntity({
     type: "snippetFolders",
     table: foldersTable,
     order: 40,
   });
-  ctx.sync.registerEntity({
-    type: "snippets",
-    table: snippetsTable,
-    order: 60,
-  });
+  ctx.sync.registerEntity(
+    {
+      type: "snippets",
+      table: snippetsTable,
+      order: 60,
+    },
+    {
+      // A change another device made is kept in the history too.
+      onReplace: (current, next) => {
+        void history.record(current, next, String(current.userId));
+        return {};
+      },
+    },
+  );
 
   // Host settings that name a snippet by its local id, and the 2.8 host
   // fields they came from. Keybindings name one through the runSnippet
@@ -126,6 +177,8 @@ export async function activate(ctx: PluginContext) {
     if (userId) {
       void repo.deleteByUserId(userId);
       void secretStore.removeAll(userId);
+      void history.removeAll(userId);
+      void schedules.removeAll(userId);
     }
   });
 

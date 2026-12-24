@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
-import { DataCrypto } from "../../../utils/data-crypto.js";
+import { DataCrypto } from "../../../crypto/data-crypto.js";
 import { HostResolutionRepository } from "../../../database/repositories/host-resolution-repository.js";
 
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: vi.fn(),
     decryptRecord: vi.fn((_tableName, record) => record),
@@ -22,9 +22,7 @@ describe("HostResolutionRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<HostResolutionRepository> {
+  async function createRepository(): Promise<HostResolutionRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -37,20 +35,19 @@ describe("HostResolutionRepository", () => {
         (7, 'user-1', 'owner', 'password', 'root', 'secret', NULL, NULL),
         (8, 'user-2', 'override', 'key', 'alice', NULL, 'private', 'pass');
       INSERT INTO ssh_data (
-        id, user_id, name, ip, port, username, auth_type, credential_id,
-        tunnel_connections
+        id, user_id, name, ip, port, username, auth_type, credential_id
       )
       VALUES
-        (1, 'user-1', 'web', '10.0.0.1', 22, 'root', 'password', 7, '[{"autoStart":true}]'),
-        (2, 'user-1', 'db', '10.0.0.2', 22, 'admin', 'none', NULL, NULL),
-        (3, 'user-2', 'other', '10.0.0.3', 22, 'root', 'none', NULL, '[{"autoStart":false}]');
+        (1, 'user-1', 'web', '10.0.0.1', 22, 'root', 'password', 7),
+        (2, 'user-1', 'db', '10.0.0.2', 22, 'admin', 'none', NULL),
+        (3, 'user-2', 'other', '10.0.0.3', 22, 'root', 'none', NULL);
       INSERT INTO host_access (
         host_id, user_id, granted_by, permission_level
       )
       VALUES (1, 'user-2', 'user-1', 'execute');
     `);
 
-    return new HostResolutionRepository(context, onWrite);
+    return new HostResolutionRepository(context);
   }
 
   it("loads host and credential rows through the decryption boundary", async () => {
@@ -84,14 +81,6 @@ describe("HostResolutionRepository", () => {
       username: "root",
       password: "secret",
     });
-    await expect(
-      repository.findCredentialByIdForOwnerDecryptedAs(7, "user-1", "user-2"),
-    ).resolves.toMatchObject({
-      id: 7,
-      userId: "user-1",
-      username: "root",
-      password: "secret",
-    });
     expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
       "ssh_data",
       expect.objectContaining({ id: 1 }),
@@ -102,12 +91,6 @@ describe("HostResolutionRepository", () => {
       "ssh_credentials",
       expect.objectContaining({ id: 7 }),
       "user-1",
-      Buffer.from("user-key"),
-    );
-    expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
-      "ssh_credentials",
-      expect.objectContaining({ id: 7 }),
-      "user-2",
       Buffer.from("user-key"),
     );
   });
@@ -213,46 +196,6 @@ describe("HostResolutionRepository", () => {
     );
   });
 
-  it("lists all hosts through each owner decryption boundary", async () => {
-    vi.mocked(DataCrypto.getUserDataKey).mockImplementation((userId) =>
-      Buffer.from(`${userId}-key`),
-    );
-    const repository = await createRepository();
-
-    const rows = await repository.listAllHosts();
-
-    expect(rows.map((row) => row.id)).toEqual([1, 2, 3]);
-    expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
-      "ssh_data",
-      expect.objectContaining({ id: 1 }),
-      "user-1",
-      Buffer.from("user-1-key"),
-    );
-    expect(DataCrypto.decryptRecord).toHaveBeenCalledWith(
-      "ssh_data",
-      expect.objectContaining({ id: 3 }),
-      "user-2",
-      Buffer.from("user-2-key"),
-    );
-  });
-
-  it("skips owner-scoped host list rows when that user's data is locked", async () => {
-    vi.mocked(DataCrypto.getUserDataKey).mockImplementation((userId) =>
-      userId === "user-1" ? Buffer.from("user-1-key") : null,
-    );
-    const repository = await createRepository();
-
-    const rows = await repository.listAllHosts();
-
-    expect(rows.map((row) => row.id)).toEqual([1, 2]);
-    expect(DataCrypto.decryptRecord).not.toHaveBeenCalledWith(
-      "ssh_data",
-      expect.objectContaining({ id: 3 }),
-      expect.any(String),
-      expect.any(Buffer),
-    );
-  });
-
   it("loads host key verification metadata without decrypting credentials", async () => {
     const repository = await createRepository();
 
@@ -269,14 +212,14 @@ describe("HostResolutionRepository", () => {
   });
 
   it("stores and updates host key verification metadata through the write boundary", async () => {
-    const onWrite = vi.fn();
-    const repository = await createRepository(onWrite);
+    const repository = await createRepository();
 
     await repository.storeHostKey(
       1,
       "fingerprint-1",
       "ssh-rsa",
       "sha256",
+      "user-1",
       "t1",
     );
     await expect(
@@ -295,6 +238,7 @@ describe("HostResolutionRepository", () => {
       "ssh-ed25519",
       "sha256",
       0,
+      "user-2",
       "t3",
     );
 
@@ -306,7 +250,6 @@ describe("HostResolutionRepository", () => {
       hostKeyAlgorithm: "sha256",
       hostKeyChangedCount: 1,
     });
-    expect(onWrite).toHaveBeenCalledTimes(3);
   });
 
   it("returns null when user data is locked", async () => {

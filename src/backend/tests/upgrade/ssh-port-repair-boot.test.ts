@@ -3,9 +3,10 @@ import os from "os";
 import path from "path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { oldDatabase, oldEncryptionKey } from "../fixtures/old-database.js";
 
 /**
- * The SSH port repair on a real 2.8 database file, run by the core boot: the
+ * The SSH port repair on a real 26.10.0 database file, run by the core boot: the
  * repair is saved, survives a reopen, and a second boot has nothing left to
  * write.
  */
@@ -18,6 +19,7 @@ beforeEach(() => {
   vi.stubEnv("DATA_DIR", dataDir);
   vi.stubEnv("DB_FILE_ENCRYPTION", "false");
   vi.stubEnv("ALLOW_EMPTY_DATA_DIR", "true");
+  vi.stubEnv("ENCRYPTION_KEY", oldEncryptionKey("26.10.0"));
 });
 
 afterEach(() => {
@@ -34,43 +36,23 @@ async function boot() {
   return { db, repair: runCoreBootMigrations };
 }
 
-it("repairs 2.8 and classified rows once, across reopened boots", async () => {
-  const seed = new Database(":memory:");
-  seed.exec(
-    fs.readFileSync(
-      new URL("../fixtures/sqlite-2.8-schema.sql", import.meta.url),
-      "utf8",
-    ),
+it("repairs rows once, across reopened boots", async () => {
+  const seed = new Database(oldDatabase("26.10.0"));
+  const owner = seed.prepare("SELECT user_id FROM ssh_data").pluck().get();
+  seed.exec("PRAGMA foreign_keys = ON; DELETE FROM ssh_data");
+  // The last one was already classified as inheriting the default.
+  const add = seed.prepare(
+    `INSERT INTO ssh_data (id, user_id, ip, port, ssh_port, username, auth_type, connection_type, default_overrides)
+     VALUES (?, ?, '192.0.2.1', ?, ?, 'root', 'password', ?, ?)`,
   );
-  seed.exec(`
-    CREATE TABLE plugin_migrations (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      plugin_id TEXT NOT NULL,
-      migration_id TEXT NOT NULL,
-      checksum TEXT NOT NULL,
-      applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE (plugin_id, migration_id),
-      FOREIGN KEY (plugin_id) REFERENCES plugins (id) ON DELETE CASCADE
-    );
-    INSERT INTO users (id, username, password_hash) VALUES ('owner', 'alice', 'hash');
-    INSERT INTO ssh_data (id, user_id, ip, port, ssh_port, username, auth_type, connection_type)
-    VALUES
-      (1, 'owner', '192.0.2.1', 2222, 22, 'root', 'password', 'ssh'),
-      (2, 'owner', '192.0.2.2', 3389, 22, '', 'password', 'rdp'),
-      (3, 'owner', '192.0.2.3', 2223, 2223, 'root', 'password', 'ssh');
-  `);
+  add.run(1, owner, 2222, 22, "ssh", null);
+  add.run(2, owner, 3389, 22, "rdp", null);
+  add.run(3, owner, 2223, 2223, "ssh", null);
+  add.run(4, owner, 2224, 22, "ssh", '{"core":[]}');
   fs.writeFileSync(path.join(dataDir, "db.sqlite"), seed.serialize());
   seed.close();
 
   const first = await boot();
-  // A host 2.9 already classified as inheriting the default.
-  first.db
-    .getSqlite()
-    .prepare(
-      `INSERT INTO ssh_data (id, user_id, ip, port, ssh_port, username, auth_type, default_overrides)
-       VALUES (4, 'owner', '192.0.2.4', 2224, 22, 'root', 'password', '{"core":[]}')`,
-    )
-    .run();
   await first.repair();
 
   const read = (db: typeof first.db) =>

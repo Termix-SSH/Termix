@@ -6,11 +6,13 @@ import { applyFontSize, normalizeFontSize, FONT_SIZES } from "@/lib/theme";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
 import { LANGUAGES } from "@/i18n/languages";
 import type { FontSizeId } from "@/types/ui-types";
-import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
+import { useHostSidebarPreferences } from "@/sidebar/tree/hooks/useHostSidebarPreferences";
 import { ThemeSettings, ServerThemeSettings } from "./ThemeSettings";
 import { Branding } from "./Branding";
+import { CommunityThemes } from "./CommunityThemes";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { savePrefs, useSettings } from "../context";
+import { DateRows } from "./DateRows";
 
 const FONT_SIZE_KEYS: Record<FontSizeId, string> = {
   xs: "settings.look.fontXs",
@@ -56,6 +58,7 @@ export default function LookPlace() {
           />
         </SettingRow>
       </Block>
+      <CommunityThemes />
       <Block title={t("settings.look.text")}>
         <SettingRow id="look.fontSize" label={t("settings.look.fontSize")}>
           <ToolbarSelect
@@ -88,6 +91,9 @@ export default function LookPlace() {
             }
           />
         </SettingRow>
+        <Advanced>
+          <DateRows cloud={cloud} />
+        </Advanced>
       </Block>
       {isAdmin && (
         <Block title={t("settings.look.forEveryone")}>

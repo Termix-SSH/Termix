@@ -26,7 +26,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/features/host-metrics/host-metrics-api", () => ({
   useHostMetricsApi: () => ({ managerPost: h.managerPost }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => h.confirm,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));
@@ -185,5 +186,35 @@ describe("ProcessesCard", () => {
     render(<ProcessesCard metrics={metrics([p("42", "1", "nginx")])} />);
     await pick(screen.getAllByRole("row")[1], "hostMetrics.process.copyPid");
     expect(h.copy).toHaveBeenCalledWith("42");
+  });
+});
+
+describe("processes of a Windows host", () => {
+  it("offers no signals", async () => {
+    render(
+      <ProcessesCard
+        hostId={1}
+        metrics={
+          {
+            ...metrics([p("10", "1", "explorer.exe")]),
+            system: { platform: "windows" },
+          } as ServerMetrics
+        }
+      />,
+    );
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: "common.moreActions" }),
+      { key: "Enter" },
+    );
+    expect(
+      await screen.findByRole("menuitem", {
+        name: "hostMetrics.process.copyPid",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "hostMetrics.process.signal.KILL",
+      }),
+    ).toBeNull();
   });
 });

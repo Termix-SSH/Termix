@@ -1,3 +1,4 @@
+import { capLines } from "../../utils/cap-lines.js";
 import { execCommand } from "../../hosts/commands.js";
 import type { Client } from "ssh2";
 import type { CollectedMetrics } from "./collect.js";
@@ -6,7 +7,7 @@ import {
   counterRate,
   type NetworkCounters,
 } from "./widgets/network-collector.js";
-import { toFixedNum } from "./util.js";
+import { formatUptime, humanBytes, toFixedNum } from "./util.js";
 
 /**
  * MikroTik RouterOS v7. Its shell is not POSIX, so none of the bash
@@ -21,33 +22,18 @@ const ROUTEROS_INTERFACES =
 const ROUTEROS_ADDRESSES =
   ':foreach i in=[/ip address find] do={:put ([/ip address get $i interface].";".[/ip address get $i address])}';
 
-/** Hosts found to run RouterOS, so later samples skip the detection. */
-const knownRouterOs = new Set<number>();
-
 /** Whether the host answers like RouterOS. Only asked when uname failed. */
-export async function isRouterOs(
-  client: Client,
-  hostId: number,
-): Promise<boolean> {
-  if (knownRouterOs.has(hostId)) return true;
+export async function isRouterOs(client: Client): Promise<boolean> {
   try {
     const { stdout } = await execCommand(
       client,
       ":put [/system resource get version]",
       10000,
     );
-    if (/^\d+\.\d+/.test(stdout.trim())) {
-      knownRouterOs.add(hostId);
-      return true;
-    }
+    return /^\d+\.\d+/.test(stdout.trim());
   } catch {
-    // not RouterOS
+    return false;
   }
-  return false;
-}
-
-export function isKnownRouterOs(hostId: number): boolean {
-  return knownRouterOs.has(hostId);
 }
 
 /** `:put` of an array: key=value pairs split by ";". */
@@ -87,29 +73,10 @@ export function parseRouterOsUptime(value: string | undefined): number | null {
   return seconds;
 }
 
-function formatUptime(seconds: number | null): string | null {
-  if (seconds === null) return null;
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor((seconds % 86400) / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  return `${days}d ${hours}h ${minutes}m`;
-}
-
 function num(value: string | undefined): number | null {
   if (value === undefined || value === "") return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-function humanize(bytes: number): string {
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
-  let value = bytes;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return `${value.toFixed(value >= 10 || unit === 0 ? 0 : 1)}${units[unit]}`;
 }
 
 interface RouterOsHealthSensor {
@@ -163,7 +130,7 @@ function parseRouterOsAddresses(output: string): Map<string, string> {
 
 async function run(client: Client, command: string): Promise<string> {
   try {
-    return (await execCommand(client, command, 15000)).stdout;
+    return capLines((await execCommand(client, command, 15000)).stdout);
   } catch {
     return "";
   }
@@ -236,9 +203,9 @@ export function buildRouterOsMetrics(
     type: "routeros",
     mount: "/",
     percent: diskPercent,
-    usedHuman: usedHdd !== null ? humanize(usedHdd) : null,
-    totalHuman: totalHdd !== null ? humanize(totalHdd) : null,
-    availableHuman: freeHdd !== null ? humanize(freeHdd) : null,
+    usedHuman: usedHdd !== null ? humanBytes(usedHdd, "iB") : null,
+    totalHuman: totalHdd !== null ? humanBytes(totalHdd, "iB") : null,
+    availableHuman: freeHdd !== null ? humanBytes(freeHdd, "iB") : null,
     usedBytes: usedHdd,
     totalBytes: totalHdd,
     availableBytes: freeHdd,
@@ -262,7 +229,10 @@ export function buildRouterOsMetrics(
       filesystems: totalHdd !== null ? [filesystem] : [],
     },
     network: { interfaces },
-    uptime: { seconds: uptimeSeconds, formatted: formatUptime(uptimeSeconds) },
+    uptime: {
+      seconds: uptimeSeconds,
+      formatted: uptimeSeconds === null ? null : formatUptime(uptimeSeconds),
+    },
     processes: { total: null, running: null, top: [] },
     system: {
       hostname: input.identity.trim() || null,

@@ -36,14 +36,14 @@ import { runAsActor, type ActorOrigin } from "../plugins/actor.js";
 import { hasCapability } from "../plugins/permissions.js";
 import { qualifyPermission } from "../plugins/manifest.js";
 import { safeModeOn } from "../plugins/safe-mode.js";
-import { PermissionManager } from "../utils/permission-manager.js";
-import { logAudit } from "../utils/audit-logger.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
+import { logAudit } from "../audit/audit-logger.js";
 import {
   decryptSystemSecret,
   encryptSystemSecret,
   isSystemEncrypted,
-} from "../utils/system-secret-crypto.js";
-import { pluginLogger } from "../utils/logger.js";
+} from "../crypto/system-secret-crypto.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   createCurrentOperationRepository,
   createCurrentUserRepository,
@@ -52,6 +52,7 @@ import type {
   OperationApprovalRecord,
   OperationRunRecord,
 } from "../database/repositories/operation-repository.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const MAX_OUTPUT = 32_000;
 const DEFAULT_TIMEOUT_MS = 300_000;
@@ -169,7 +170,7 @@ function now(): string {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 async function loadedPlugin(pluginId: string) {
@@ -645,7 +646,7 @@ export async function runOperation(
     );
   }
 
-  // Internal reads poll constantly and would flood history and the save loop.
+  // Internal reads poll constantly and would flood history.
   if (request.internal && isRead) {
     return execute(prepared, request, null, username);
   }

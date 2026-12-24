@@ -2,48 +2,17 @@ import { useTranslation } from "@/app-api";
 import { Spinner } from "@/components/spinner";
 import { Input } from "@/components/input";
 import {
-  PackageIcon as Archive,
-  CodeSquareIcon as Code,
   FileIcon as File,
-  PlayIcon as FileAudio,
-  EyeIcon as FileImage,
-  LinkIcon as FileSymlink,
-  NoteIcon as FileText,
-  DeviceCameraVideoIcon as FileVideo,
   FileDirectoryIcon as Folder,
-  LinkIcon as FolderSymlink,
-  GearIcon as Settings,
 } from "@/components/icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { CreateIntent } from "./file-manager-types.ts";
 import { formatFileSize } from "./file-manager-utils.ts";
-import { type ResizableColumnSpec } from "./hooks/useResizableColumns.ts";
 import type { FileItem } from "./host-types";
 export function DirSize({ v }: { v: number | null | undefined }) {
   if (v === undefined) return <Spinner className="inline size-icon" />;
   return <>{v === null ? "-" : formatFileSize(v)}</>;
 }
-export const LIST_COLUMNS: ResizableColumnSpec[] = [
-  {
-    key: "modified",
-    labelKey: "fileManager.modified",
-    defaultWidth: 120,
-    minWidth: 70,
-  },
-  {
-    key: "owner",
-    labelKey: "fileManager.owner",
-    defaultWidth: 150,
-    minWidth: 60,
-  },
-  { key: "size", labelKey: "fileManager.size", defaultWidth: 80, minWidth: 56 },
-  {
-    key: "permissions",
-    labelKey: "fileManager.permissions",
-    defaultWidth: 90,
-    minWidth: 70,
-  },
-];
 export const LIST_COLUMNS_STORAGE_KEY = "termix:file-manager:columns:remote";
 export interface DragState {
   /**
@@ -126,109 +95,12 @@ export interface FileManagerGridProps {
   parentPath?: string | null;
   onNavigateUp?: () => void;
 }
-export const getFileTypeColor = (file: FileItem): string => {
-  if (file.type === "directory") {
-    return "text-accent";
-  }
-
-  if (file.type === "link") {
-    return "text-accent";
-  }
-
-  return "text-fg-dim";
-};
-export const getFileIcon = (
-  file: FileItem,
-  viewMode: "grid" | "list" = "grid",
-  compact = false,
-) => {
-  const iconClass = compact
-    ? viewMode === "grid"
-      ? "size-6"
-      : "size-4"
-    : viewMode === "grid"
-      ? "size-control"
-      : "size-6";
-  const colorClass = getFileTypeColor(file);
-
-  if (file.type === "directory") {
-    return <Folder className={`${iconClass} ${colorClass}`} />;
-  }
-
-  if (file.type === "link" && file.linkTargetType === "directory") {
-    return <FolderSymlink className={`${iconClass} ${colorClass}`} />;
-  }
-
-  if (file.type === "link") {
-    return <FileSymlink className={`${iconClass} ${colorClass}`} />;
-  }
-
-  const ext = file.name.split(".").pop()?.toLowerCase();
-
-  switch (ext) {
-    case "txt":
-    case "md":
-    case "readme":
-      return <FileText className={`${iconClass} ${colorClass}`} />;
-    case "png":
-    case "jpg":
-    case "jpeg":
-    case "gif":
-    case "bmp":
-    case "svg":
-      return <FileImage className={`${iconClass} ${colorClass}`} />;
-    case "mp4":
-    case "avi":
-    case "mkv":
-    case "mov":
-      return <FileVideo className={`${iconClass} ${colorClass}`} />;
-    case "mp3":
-    case "wav":
-    case "flac":
-    case "ogg":
-      return <FileAudio className={`${iconClass} ${colorClass}`} />;
-    case "zip":
-    case "tar":
-    case "gz":
-    case "rar":
-    case "7z":
-      return <Archive className={`${iconClass} ${colorClass}`} />;
-    case "js":
-    case "ts":
-    case "jsx":
-    case "tsx":
-    case "py":
-    case "java":
-    case "cpp":
-    case "c":
-    case "cs":
-    case "php":
-    case "rb":
-    case "go":
-    case "rs":
-      return <Code className={`${iconClass} ${colorClass}`} />;
-    case "json":
-    case "xml":
-    case "yaml":
-    case "yml":
-    case "toml":
-    case "ini":
-    case "conf":
-    case "config":
-      return <Settings className={`${iconClass} ${colorClass}`} />;
-    default:
-      return <File className={`${iconClass} ${colorClass}`} />;
-  }
-};
-export function CreateIntentGridItem({
-  intent,
-  onConfirm,
-  onCancel,
-}: {
-  intent: CreateIntent;
-  onConfirm?: (name: string) => void;
-  onCancel?: () => void;
-}) {
+/** The name box of a file or folder that is being made. Settles once. */
+function useNameEntry(
+  intent: CreateIntent,
+  onConfirm?: (name: string) => void,
+  onCancel?: () => void,
+) {
   const { t } = useTranslation();
   const [inputName, setInputName] = useState(intent.currentName);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -271,6 +143,31 @@ export function CreateIntentGridItem({
       onCancel?.();
     }
   };
+
+  return {
+    ref: inputRef,
+    type: "text",
+    value: inputName,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setInputName(e.target.value),
+    onKeyDown: handleKeyDown,
+    onBlur: () => commit(inputName.trim()),
+    placeholder:
+      intent.type === "directory"
+        ? t("fileManager.folderName")
+        : t("fileManager.fileName"),
+  };
+}
+export function CreateIntentGridItem({
+  intent,
+  onConfirm,
+  onCancel,
+}: {
+  intent: CreateIntent;
+  onConfirm?: (name: string) => void;
+  onCancel?: () => void;
+}) {
+  const input = useNameEntry(intent, onConfirm, onCancel);
 
   return (
     <div
@@ -286,18 +183,8 @@ export function CreateIntentGridItem({
         )}
       </div>
       <Input
-        ref={inputRef}
-        type="text"
-        value={inputName}
-        onChange={(e) => setInputName(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => commit(inputName.trim())}
+        {...input}
         className="w-full max-w-full px-2 py-1 text-small text-center rounded-control"
-        placeholder={
-          intent.type === "directory"
-            ? t("fileManager.folderName")
-            : t("fileManager.fileName")
-        }
       />
     </div>
   );
@@ -313,48 +200,7 @@ export function CreateIntentListItem({
   onCancel?: () => void;
   gridTemplateColumns?: string;
 }) {
-  const { t } = useTranslation();
-  const [inputName, setInputName] = useState(intent.currentName);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const doneRef = useRef(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (inputRef.current) {
-        inputRef.current.focus();
-        inputRef.current.select();
-      }
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [intent.id]);
-
-  const commit = useCallback(
-    (name: string) => {
-      if (doneRef.current) return;
-      doneRef.current = true;
-      if (name) {
-        onConfirm?.(name);
-      } else {
-        onCancel?.();
-      }
-    },
-    [onConfirm, onCancel],
-  );
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      // Stop the global grid Enter-to-open shortcut firing after the input unmounts.
-      e.stopPropagation();
-      commit(inputName.trim());
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (doneRef.current) return;
-      doneRef.current = true;
-      onCancel?.();
-    }
-  };
+  const input = useNameEntry(intent, onConfirm, onCancel);
 
   return (
     <div
@@ -374,18 +220,8 @@ export function CreateIntentListItem({
           )}
         </div>
         <Input
-          ref={inputRef}
-          type="text"
-          value={inputName}
-          onChange={(e) => setInputName(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={() => commit(inputName.trim())}
+          {...input}
           className="flex-1 min-w-0 max-w-full px-2 py-1 text-small rounded-control"
-          placeholder={
-            intent.type === "directory"
-              ? t("fileManager.folderName")
-              : t("fileManager.fileName")
-          }
         />
       </div>
     </div>

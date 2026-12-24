@@ -280,9 +280,20 @@ export function ownPluginValues(
 
 /** A plugin's draft for a new host makes what it filled in the host's own. */
 export function draftOwnKeys(
-  draft: { port?: unknown; username?: unknown; authType?: unknown } | undefined,
+  draft:
+    | {
+        port?: unknown;
+        username?: unknown;
+        authType?: unknown;
+        protocol?: string;
+      }
+    | undefined,
 ): DefaultOverrides {
   const own: string[] = [];
+  // Another protocol's port and user are not SSH defaults.
+  if (draft?.protocol && draft.protocol !== "ssh") {
+    return { [CORE_NAMESPACE]: own };
+  }
   if (draft?.port !== undefined) own.push("sshPort");
   if (draft?.username !== undefined) own.push("username");
   if (draft?.authType !== undefined) own.push("auth");

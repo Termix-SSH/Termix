@@ -1,16 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  createAlertsStore,
-  parseServerSentEvents,
-} from "@/features/alerts/store";
+import { createAlertsStore } from "@/features/alerts/store";
 import { shouldPopUp } from "@/features/alerts/popups";
 import { createUserEventsClient } from "@/lib/user-events";
 import {
   configFrom,
+  draftFrom,
   parseHeaders,
   EMPTY,
 } from "@/features/alerts/channel-config";
-import type { AlertItem } from "../../../../types/alerts/types.js";
+import { CHANNEL_FORMS } from "@/features/alerts/channel-fields";
+import {
+  CHANNEL_TYPES,
+  type AlertItem,
+} from "../../../../types/alerts/types.js";
 
 function item(id: number, severity: AlertItem["severity"]): AlertItem {
   return {
@@ -40,18 +42,6 @@ function streaming(chunks: string[]): Response {
     headers: { "Content-Type": "text/event-stream" },
   });
 }
-
-describe("parseServerSentEvents", () => {
-  it("parses whole events and keeps the rest for later", () => {
-    const events: Array<{ event: string; data: string }> = [];
-    const rest = parseServerSentEvents(
-      'event: unread\ndata: {"count":2}\n\n: keepalive\n\nevent: item\ndata: {"id"',
-      (event) => events.push(event),
-    );
-    expect(events).toEqual([{ event: "unread", data: '{"count":2}' }]);
-    expect(rest).toBe('event: item\ndata: {"id"');
-  });
-});
 
 describe("createAlertsStore", () => {
   it("follows the unread count and hands on each alert once as new", async () => {
@@ -146,4 +136,24 @@ describe("channel config", () => {
       }),
     ).toEqual({ url: "https://discord.com/api/webhooks/1" });
   });
+
+  it.each(CHANNEL_TYPES.filter((type) => type !== "mobile"))(
+    "gives %s the same config back after a load",
+    (type) => {
+      const config: Record<string, unknown> = Object.fromEntries(
+        CHANNEL_FORMS[type].fields.map(({ key, configKey }) => [
+          configKey ?? key,
+          key === "headers" ? { A: "b" } : `value of ${key}`,
+        ]),
+      );
+      if (type === "webhook") config.method = "PUT";
+      if (CHANNEL_FORMS[type].privateNetwork) config.allowPrivateNetwork = true;
+      const channel = { id: 1, name: "n", type, enabled: true, config };
+      expect(
+        configFrom(
+          draftFrom({ ...channel, createdAt: "", usable: true } as never),
+        ),
+      ).toEqual(config);
+    },
+  );
 });

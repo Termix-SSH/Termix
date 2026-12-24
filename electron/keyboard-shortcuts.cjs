@@ -3,6 +3,7 @@
  * Electron's default one closes the window on Ctrl+W, so this one has no
  * Close: Ctrl+W goes to the page, where a terminal can use it and the shell
  * closes the tab otherwise.
+ * @returns {import("electron").MenuItemConstructorOptions[]}
  */
 function windowsLinuxMenuTemplate() {
   return [

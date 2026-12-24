@@ -46,7 +46,7 @@ export function TunnelsCard({ isVisible, shell }: DashboardCardProps) {
         <button
           type="button"
           onClick={() => shell.openSingletonTab("tunnel")}
-          className="px-3 py-2 text-left text-small text-fg-dim hover:text-fg"
+          className="px-3 py-2 text-start text-small text-fg-dim hover:text-fg"
         >
           {t("tunnels.noSshTunnels")}
         </button>

@@ -4,10 +4,12 @@ const api = vi.hoisted(() => ({
   getLook: vi.fn(),
   saveUserTheme: vi.fn(async () => {}),
   saveDefaultTheme: vi.fn(async (theme: string | null) => ({ theme })),
+  saveOwnLook: vi.fn(),
 }));
 vi.mock("@/api/look-api", () => api);
 
 import {
+  chooseCommunityTheme,
   chooseDefaultTheme,
   chooseThemeForAccount,
   FALLBACK_THEME,
@@ -77,6 +79,17 @@ describe("theme choice", () => {
     await expect(refreshing).resolves.toBe(false);
     expect(api.saveUserTheme).toHaveBeenCalledWith("dracula");
     expect(getLookState().response?.themeId).toBe("dracula");
+  });
+
+  it("keeps the applied community theme", async () => {
+    api.getLook.mockResolvedValueOnce(response);
+    await loadLook();
+    const theme = { format: 1, name: "A", base: "dark" as const, tokens: {} };
+    const community = { id: "a1", theme };
+    api.saveOwnLook.mockResolvedValue({ community, density: "normal" });
+    await chooseCommunityTheme("a1", theme);
+    expect(api.saveOwnLook).toHaveBeenCalledWith({ community });
+    expect(getLookState().response?.community).toEqual(community);
   });
 
   it("saves the admin default", async () => {

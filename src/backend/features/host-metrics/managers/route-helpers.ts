@@ -2,9 +2,10 @@ import { ElevationError } from "../../../hosts/commands.js";
 import type { Request, Response } from "express";
 import type { Client } from "ssh2";
 import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
-import { errorMessage } from "../util.js";
-import type { MetricsLogger } from "../log.js";
+import { sendFailure } from "../../shared/responses.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 import type { ManagerHost, RunOnHost } from "./types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 export class AccessDeniedError extends Error {
   constructor(
@@ -39,7 +40,7 @@ export class ManagerInputError extends Error {
  * given access level, and maps known errors to clean HTTP responses.
  */
 export function managerHandler(
-  { runOnHost, log }: { runOnHost: RunOnHost; log: MetricsLogger },
+  { runOnHost, log }: { runOnHost: RunOnHost; log: FeatureLogger },
   level: PluginHostShareLevel,
   operation: string,
   fn: (client: Client, host: ManagerHost, req: Request) => Promise<unknown>,
@@ -51,7 +52,7 @@ export function managerHandler(
 
 /** Like managerHandler, but `fn` gets no connection and does its own access check. */
 export function guardedHandler(
-  log: MetricsLogger,
+  log: FeatureLogger,
   operation: string,
   fn: (hostId: number, req: Request) => Promise<unknown>,
 ) {
@@ -75,11 +76,9 @@ export function guardedHandler(
       log.error(`Manager operation failed: ${operation}`, {
         operation,
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
-      return res.status(500).json({
-        error: errorMessage(error, "Operation failed"),
-      });
+      return sendFailure(res, error, "Operation failed");
     }
   };
 }

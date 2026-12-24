@@ -28,7 +28,7 @@ function openTag(name: string): RegExp {
 
 /**
  * The next element with this name from `from`, or null. With `needClose`
- * false a self closing or unclosed element is returned with no inner text.
+ * false only its open tag is read, and the inner text stays empty.
  */
 function nextElement(
   src: string,
@@ -46,15 +46,11 @@ function nextElement(
     start.index + 1,
     Math.min(tagEnd, start.index + MAX_TAG_CHARS),
   );
-  if (src[tagEnd - 1] === "/" && !needClose) {
-    return { tag, inner: "", end: tagEnd + 1 };
-  }
+  if (!needClose) return { tag, inner: "", end: tagEnd + 1 };
   const close = new RegExp(`</${name}\\s*>`, "gi");
   close.lastIndex = tagEnd + 1;
   const done = close.exec(src);
-  if (!done) {
-    return needClose ? null : { tag, inner: "", end: tagEnd + 1 };
-  }
+  if (!done) return null;
   return {
     tag,
     inner: src.slice(tagEnd + 1, done.index),

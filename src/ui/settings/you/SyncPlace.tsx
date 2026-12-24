@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo, type LinkedAccountInfo } from "@/main-axios";
 import { shell } from "@/plugin-host/shell-bridge";
-import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
+import { useHostSidebarPreferences } from "@/sidebar/tree/hooks/useHostSidebarPreferences";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { useSettings } from "../context";
 import {

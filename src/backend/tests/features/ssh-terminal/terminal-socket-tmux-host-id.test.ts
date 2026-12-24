@@ -1,3 +1,4 @@
+import { onTmuxAttach } from "../../../features/ssh-terminal/socket-tmux.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createTerminalSocket } from "../../../features/ssh-terminal/terminal-socket.js";
@@ -77,8 +78,7 @@ async function connect(options: {
       broadcast: vi.fn(),
     } as never,
     getTmux: async () => tmux,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
 
   const ws = new FakeSocket();
@@ -132,4 +132,35 @@ describe("terminal socket tmux attach from a linked desktop app", () => {
     expect(call[1]).toBe("work");
     expect(call[3]).toBe(SERVER_HOST_ID);
   });
+});
+
+describe("tmux session picker on a linked server", () => {
+  it.each(["work", ""])(
+    "reads host settings for picker choice %j",
+    async (sessionName) => {
+      const attachOrCreate = vi.fn(async () => {});
+      const session = {
+        sshStream: {},
+        hostId: DESKTOP_HOST_ID,
+        serverHostId: SERVER_HOST_ID,
+      };
+      await onTmuxAttach(
+        {
+          currentSessionId: "session-1",
+          sessionManager: { getSession: () => session },
+          deps: { getTmux: async () => ({ attachOrCreate }) },
+          sshLogger: { info: vi.fn() },
+          ws: { send: vi.fn() },
+        } as never,
+        { sessionName },
+      );
+
+      expect(attachOrCreate).toHaveBeenCalledWith(
+        expect.anything(),
+        sessionName || undefined,
+        sessionName ? undefined : expect.stringMatching(/^termix-/),
+        SERVER_HOST_ID,
+      );
+    },
+  );
 });

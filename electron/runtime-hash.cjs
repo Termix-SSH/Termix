@@ -6,11 +6,15 @@
 const crypto = require("crypto");
 const fs = require("fs");
 
+/** @param {Buffer} buffer */
 function sha256(buffer) {
   return crypto.createHash("sha256").update(buffer).digest("hex");
 }
 
-/** Byte ranges of a PE file that signing leaves alone, or null. */
+/**
+ * Byte ranges of a PE file that signing leaves alone, or null.
+ * @param {Buffer} buffer
+ */
 function peRanges(buffer) {
   if (buffer.length < 0x40 || buffer.readUInt16LE(0) !== 0x5a4d) return null;
   const pe = buffer.readUInt32LE(0x3c);
@@ -47,7 +51,10 @@ function peRanges(buffer) {
   return ranges;
 }
 
-/** The hash the lock file keeps for a runtime binary. */
+/**
+ * The hash the lock file keeps for a runtime binary.
+ * @param {string} file
+ */
 function runtimeHash(file) {
   const buffer = fs.readFileSync(file);
   const ranges = peRanges(buffer);

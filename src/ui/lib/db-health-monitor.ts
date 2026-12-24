@@ -1,18 +1,7 @@
 /**
- * DatabaseHealthMonitor
- *
- * Non-blocking health tracker for backend/database connectivity. The
- * monitor no longer gates the whole UI: there is no full-screen overlay.
- * When a transient failure is observed we emit a "degraded" event so the
- * UI can surface a persistent but non-intrusive toast. A success from any
- * API request clears the state. Session-expired events are also relayed
- * to the UI.
- *
- * The previous "database-connection-lost" / "database-connection-restored"
- * events have been retired along with the overlay. Listeners should use
- * "database-connection-degraded" / "database-connection-degraded-cleared"
- * to reflect the current UX contract: users can keep working regardless
- * of backend hiccups and are simply informed via a toast.
+ * Tracks whether the backend and its database answer. A failed request marks
+ * the connection as degraded, which the UI shows as a toast that stays, and any
+ * request that works clears it. Session expiry is passed on the same way.
  */
 type EventListener = (...args: unknown[]) => void;
 

@@ -1,41 +1,9 @@
 import { setAccent } from "@/theme/accent";
-import type {
-  DashboardCardConfig,
-  FontSizeId,
-  UiFontId,
-} from "@/types/ui-types";
-
-export const DASHBOARD_CARDS: DashboardCardConfig[] = [
-  {
-    id: "fleet",
-    label: "Fleet",
-    description: "Hosts on and off, CPU and memory hot spots, server facts",
-    defaultEnabled: true,
-  },
-  {
-    id: "hosts",
-    label: "Pinned and recent hosts",
-    description: "Pinned hosts and the ones used last, or every host",
-    defaultEnabled: true,
-  },
-  {
-    id: "recent_activity",
-    label: "Recent activity",
-    description: "Feed of recent connection events",
-    defaultEnabled: true,
-  },
-  {
-    id: "quick_actions",
-    label: "Quick actions",
-    description: "Shortcuts to add hosts, credentials, settings",
-    defaultEnabled: false,
-  },
-];
+import type { FontSizeId, UiFontId } from "@/types/ui-types";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 /** Shows a saved accent color over the theme (Settings, Look). */
 export function applyAccentColor(colorValue: string | null) {
-  // Builds before 27.1 put it on the page as their own variable.
-  document.documentElement.style.removeProperty("--accent-brand");
   setAccent(colorValue);
 }
 
@@ -62,14 +30,10 @@ export function applyFontSize(id: string) {
 
   // Every length is in rem, so the root size scales the whole interface. An
   // earlier desktop build zoomed the window instead; undo that if it did.
-  (
-    window as Window & {
-      electronAPI?: { setZoomFactor?: (factor: number) => void };
-    }
-  ).electronAPI?.setZoomFactor?.(1);
+  desktopBridge()?.setZoomFactor?.(1);
 }
 
-export const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
+const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
   {
     id: "jetbrains-mono",
     label: "JetBrains Mono",

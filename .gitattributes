@@ -15,3 +15,6 @@
 *.woff2 binary
 *.ttf binary
 *.eot binary
+
+# Saved fuzz inputs and recordings are exact bytes.
+*.bin binary

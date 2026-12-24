@@ -1,35 +1,16 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { HomepageRepository } from "./repository.js";
 import {
   isValidServiceLinkUrl,
   normalizeServiceLinkUrl,
 } from "../../../types/service-link-url.js";
-
-function actor(ctx: PluginContext): string {
-  // Core's plugin router authenticates every request and runs it as that user.
-  return ctx.currentActor() as string;
-}
+import { actor, logError } from "../shared/requests.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 function parseId(raw: unknown): number | null {
   const id = typeof raw === "string" ? parseInt(raw, 10) : NaN;
   return Number.isInteger(id) ? id : null;
-}
-
-function isNonEmptyString(val: unknown): val is string {
-  return typeof val === "string" && val.trim().length > 0;
-}
-
-function logError(
-  ctx: PluginContext,
-  message: string,
-  error: unknown,
-  operation: string,
-): void {
-  ctx.log.error(
-    `${message} (${operation})`,
-    error instanceof Error ? error : new Error(String(error)),
-  );
 }
 
 /**
@@ -39,7 +20,7 @@ function logError(
 export function registerHomepageRoutes(
   router: Router,
   repo: HomepageRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   router.use(ctx.rbac.require("use") as never);
 
@@ -269,23 +250,11 @@ export function registerHomepageRoutes(
    *         description: Not an embed widget, or it has no address.
    *       404:
    *         description: No such widget of the caller's.
-   *       501:
-   *         description: This Termix can't draw embedded pages.
    */
   router.post("/items/:id/view", async (req: Request, res: Response) => {
     const userId = actor(ctx);
     const id = parseId(req.params.id);
     if (id === null) return res.status(404).json({ error: "Not found" });
-    const grantView = (
-      ctx.desktop as {
-        grantView?: (request: {
-          url: string;
-        }) => Promise<{ grant: string; expiresAt: number }>;
-      }
-    ).grantView;
-    if (typeof grantView !== "function") {
-      return res.status(501).json({ error: "Not available" });
-    }
     try {
       const item = await repo.findItemById(userId, id);
       if (!item) return res.status(404).json({ error: "Not found" });
@@ -298,7 +267,7 @@ export function registerHomepageRoutes(
       if (item.typeId !== "iframe_embed" || !isNonEmptyString(url)) {
         return res.status(400).json({ error: "Not an embedded page" });
       }
-      const { grant } = await grantView.call(ctx.desktop, { url });
+      const { grant } = await ctx.desktop.grantView({ url });
       res.json({ grant });
     } catch (err) {
       logError(

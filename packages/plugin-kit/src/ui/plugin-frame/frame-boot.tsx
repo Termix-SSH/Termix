@@ -386,6 +386,7 @@ async function boot() {
       ownOnly(id);
       return api as never;
     },
+    remoteApi: remoteApi as never,
     tabs,
     foreign,
   });

@@ -1,3 +1,4 @@
+import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { CSSProperties } from "react";
 import type { PluginApiClient, TranslateFn, SlotContribution } from "@/app-api";
 import type { LogEntry } from "@/types/connection-log";
@@ -8,14 +9,19 @@ import type {
   TerminalUserSettings,
 } from "../../../../../types/ssh-terminal/terminal-settings";
 import type { ZmodemState } from "../zmodem-transfer";
+import type { SessionRecording } from "@/types/session-recording/live";
+import type { TerminalLink } from "@/types/ssh-terminal/terminal-link";
 import type { TerminalHostConfig } from "../terminal-types";
 import type { Host, TabType } from "../../types";
+import type { MarkView } from "../shell/mark-view";
 
 export type TerminalConfig = TerminalAppearance & TerminalBehavior;
 
 /** What the tab hands the terminal, read fresh on every render. */
 export interface SessionProps {
   hostConfig: TerminalHostConfig;
+  /** Runs the session over this instead of SSH to a host. */
+  link?: TerminalLink;
   isVisible: boolean;
   splitScreen: boolean;
   initialPath?: string;
@@ -52,7 +58,7 @@ export interface SessionEnv {
   dockIds: string[];
 }
 
-export interface HostKeyPrompt {
+interface HostKeyPrompt {
   scenario: "new" | "changed";
   data: Record<string, unknown>;
 }
@@ -77,7 +83,7 @@ export interface SessionState {
   connectionError: string | null;
   showDisconnected: boolean;
   reconnectAttempt: number;
-  isRecording: boolean;
+  recording: SessionRecording | null;
   accessRequestTab: string | null;
   accessRequestVerify: boolean;
   mfa: {
@@ -95,11 +101,22 @@ export interface SessionState {
     url: string;
     code: string;
   } | null;
+  /** The server holds the connection for a check in a browser. */
+  browserCheck: {
+    type: string;
+    url: string;
+    message: string;
+    waiting: boolean;
+  } | null;
   hostKey: HostKeyPrompt | null;
+  /** Servers waiting to use the forwarded key, oldest first. */
+  agentQuestions: AgentSignQuestion[];
   tmuxPicker: TmuxSessionInfo[] | null;
   isTmuxAttached: boolean;
   linkDialog: string | null;
   menuAt: { x: number; y: number } | null;
+  /** The command mark pointed at or clicked. */
+  mark: MarkView | null;
   showSearch: boolean;
   searchAll: boolean;
   searchQuery: string;
@@ -135,7 +152,7 @@ export const INITIAL_STATE: SessionState = {
   connectionError: null,
   showDisconnected: false,
   reconnectAttempt: 0,
-  isRecording: false,
+  recording: null,
   accessRequestTab: null,
   accessRequestVerify: false,
   mfa: null,
@@ -143,11 +160,14 @@ export const INITIAL_STATE: SessionState = {
   passphrase: false,
   askingUsername: false,
   browserSignIn: null,
+  browserCheck: null,
   hostKey: null,
+  agentQuestions: [],
   tmuxPicker: null,
   isTmuxAttached: false,
   linkDialog: null,
   menuAt: null,
+  mark: null,
   showSearch: false,
   searchAll: false,
   searchQuery: "",

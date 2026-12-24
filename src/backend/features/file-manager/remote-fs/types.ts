@@ -1,8 +1,5 @@
 import type { Readable, Writable } from "node:stream";
-import type {
-  PluginContext,
-  PluginProtocolTarget,
-} from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../types.js";
 
 /** One row of a listing, in the shape the File Manager shows. */
 export interface RemoteItem {
@@ -28,6 +25,8 @@ export interface RemoteFs {
   list(dir: string): Promise<RemoteItem[]>;
   /** Writes the file into sink from byte start, and resolves when done. */
   downloadTo(sink: Writable, path: string, start: number): Promise<void>;
+  /** Up to length bytes from start, without reading what comes before. */
+  readRange(path: string, start: number, length: number): Promise<Uint8Array>;
   /** Size in bytes, or 0 when the server won't say. */
   size(path: string): Promise<number>;
   uploadFrom(source: Readable, path: string): Promise<void>;
@@ -40,13 +39,21 @@ export interface RemoteFs {
   ping(): Promise<void>;
 }
 
+/** Where to connect and as whom. No username means no login. */
+export interface RemoteLogin {
+  /** What to dial. For Quick Connect the address that was checked. */
+  host: string;
+  username: string;
+  password: string;
+}
+
 /** Everything the shared routes need to know about one protocol. */
 export interface RemoteProtocol<S = unknown> {
   /** Route prefix and the id in manifest contributes.protocols. */
   id: string;
   /** Shown in messages, like "FTP connection not established". */
   label: string;
-  readSettings(ctx: PluginContext, hostId: number): Promise<S>;
+  readSettings(ctx: FeatureContext, hostId: number): Promise<S>;
   /**
    * Settings for a Quick Connect address that is never saved, from the
    * fields the user typed. serverName is the typed name, for TLS checks.
@@ -57,7 +64,21 @@ export interface RemoteProtocol<S = unknown> {
     serverName: string,
   ): S;
   port(settings: S): number;
-  connect(target: PluginProtocolTarget, settings: S): Promise<RemoteFs>;
+  /** Connects and logs in. Runs in the worker, so S must be plain data. */
+  open(login: RemoteLogin, settings: S): Promise<RemoteFs>;
+}
+
+/**
+ * A session opened from something live instead of a saved host or an address,
+ * like the files of a container.
+ */
+export interface SessionProtocol {
+  id: string;
+  label: string;
+  /** From the quick.fields of a connect request. */
+  openSession(
+    fields: Record<string, string>,
+  ): Promise<{ fs: RemoteFs; hostId: number }>;
 }
 
 export function joinPath(dir: string, name: string): string {

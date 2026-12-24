@@ -17,8 +17,10 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 
 const { SurfaceScope } = await import("@/components/surface/surface-scope");
-const { LinkServerDialog, forgetLastLinkTarget } =
+const { LinkServerDialog } =
   await import("@/features/sync/sync/LinkServerDialog");
+const { forgetLastLinkTarget } =
+  await import("@/features/sync/sync/last-link-target");
 
 afterEach(() => {
   cleanup();

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "@/components/frame-kit";
 import { JobProgress } from "@/components/job-progress";
@@ -9,7 +9,9 @@ import { AlertIcon, SyncIcon } from "@/components/icons";
 import { jobsStore, type ClientJob } from "./index";
 import { jobDetail, jobTitle } from "./job-text";
 import { useBarJobs } from "./use-bar-jobs";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
+
+const JobSpeed = lazy(() => import("./JobSpeed"));
 
 type JobAction = "pause" | "resume" | "stop" | "seen" | "retry" | "cleanup";
 
@@ -37,7 +39,17 @@ function useJobsMenu(phone = false) {
     setOpen(value);
     if (value) for (const j of failed) act(j.id, "seen");
   };
-  return { ...state, open, setOpen, onOpenChange, error, act, label };
+  const failedAct = () => setError(true);
+  return {
+    ...state,
+    open,
+    setOpen,
+    onOpenChange,
+    error,
+    act,
+    failedAct,
+    label,
+  };
 }
 
 function JobsMenu({
@@ -52,9 +64,10 @@ function JobsMenu({
   const openLink = (j: ClientJob) => {
     const link = j.link!;
     const host = hosts.list.find((h) => Number(h.id) === link.hostId);
-    if (host) callbacks.openTab(host, link.tabType, { data: link.data });
-    else if (!link.hostId)
-      callbacks.openSingletonTab(link.tabType, { data: link.data });
+    // A new object, so a tab that is open already sees the second click too.
+    const data = link.data && { ...link.data };
+    if (host) callbacks.openTab(host, link.tabType, { data });
+    else if (!link.hostId) callbacks.openSingletonTab(link.tabType, { data });
     menu.setOpen(false);
   };
   return (
@@ -72,6 +85,7 @@ function JobsMenu({
             key={j.id}
             title={jobTitle(t, j)}
             detail={detail ? `${state}, ${detail}` : state}
+            wrapDetail={j.state === "failed"}
             progress={
               j.state === "running" && (
                 <JobProgress percent={j.percent} label={jobTitle(t, j)} />
@@ -79,6 +93,11 @@ function JobsMenu({
             }
             actions={
               <>
+                {j.state === "running" && j.speedLimit !== undefined && (
+                  <Suspense fallback={null}>
+                    <JobSpeed job={j} onError={menu.failedAct} />
+                  </Suspense>
+                )}
                 {(["pause", "resume", "stop", "retry", "cleanup"] as const)
                   .filter((action) => j.can[action])
                   .map((action) => (
@@ -102,6 +121,18 @@ function JobsMenu({
         );
       })}
     </BarMenu>
+  );
+}
+
+/** Says when a job starts, asks something or ends, never its percent. */
+export function JobsStatus() {
+  const { t } = useTranslation();
+  const { job } = useBarJobs();
+  return (
+    <span role="status" className="sr-only">
+      {job &&
+        `${jobTitle(t, job)}, ${t(`jobs.state.${job.paused ? "paused" : job.state}`)}`}
+    </span>
   );
 }
 

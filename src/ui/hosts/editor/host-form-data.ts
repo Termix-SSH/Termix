@@ -1,6 +1,7 @@
 import { type Host } from "@/types/ui-types";
 import { type HostProtocolAuthInput, type SSHHostData } from "@/types";
 import { type DefaultOverrides } from "@/types/host-defaults";
+import { type CustomField } from "@/types/custom-fields";
 import {
   listHostProtocols,
   protocolPort,
@@ -8,10 +9,10 @@ import {
 } from "@/sidebar/host-protocols";
 import {
   HOST_PROTOCOL_SECRET_KEPT,
-  type HostDraft,
   type HostProtocolAuthForm,
   type HostProtocolAuthSummary,
 } from "@/app-api";
+import type { LinkedHostDraft } from "@/hosts/link/link-draft";
 
 type HostSocks5ProxyNode = NonNullable<Host["socks5ProxyChain"]>[number];
 
@@ -31,17 +32,67 @@ export function connectionOriginAppliesTo(protocols: HostProtocols): boolean {
   return Object.values(protocols).some(Boolean);
 }
 
-/** Overlays a plugin's draft on a new host's form. */
+/** The protocol a draft signs in with, when it is not SSH. */
+function draftProtocol(draft: LinkedHostDraft | undefined) {
+  if (!draft?.protocol || draft.protocol === "ssh") return undefined;
+  return listHostProtocols().find((item) => item.id === draft.protocol);
+}
+
+/** The connection types a new host starts with. */
+export function draftProtocolFlags(
+  draft: LinkedHostDraft | undefined,
+  flags: HostProtocols,
+): HostProtocols {
+  const protocol = draftProtocol(draft);
+  if (!protocol) return flags;
+  return { ...flags, enableSsh: false, [protocol.settingKey]: true };
+}
+
+/** Overlays a draft from a plugin or a link on a new host's form. */
 export function applyHostDraft(
   form: HostEditorForm,
-  draft: HostDraft | undefined,
+  draft: LinkedHostDraft | undefined,
 ): HostEditorForm {
   if (!draft) return form;
-  return {
+  const filled: HostEditorForm = {
     ...form,
     ...(draft.folder !== undefined ? { folder: draft.folder } : {}),
     ...(draft.name !== undefined ? { name: draft.name } : {}),
     ...(draft.ip !== undefined ? { ip: draft.ip } : {}),
+    ...(draft.tags !== undefined ? { tags: draft.tags } : {}),
+  };
+  const protocol = draftProtocol(draft);
+  if (protocol) {
+    // The port and user belong to that protocol's sign in, not to SSH.
+    return {
+      ...filled,
+      pluginSettings: {
+        ...filled.pluginSettings,
+        [protocol.pluginId]: {
+          ...filled.pluginSettings[protocol.pluginId],
+          [protocol.settingKey]: true,
+          ...(protocol.portKey && draft.port !== undefined
+            ? { [protocol.portKey]: draft.port }
+            : {}),
+          ...draft.protocolSettings,
+        },
+      },
+      protocolAuth: {
+        ...filled.protocolAuth,
+        [protocol.id]: {
+          authType: "direct",
+          credentialId: "",
+          username: draft.username ?? "",
+          password: "",
+          fields: { ...draft.loginFields },
+        },
+      },
+    };
+  }
+  // A port for a protocol this server does not have says nothing about SSH.
+  if (draft.protocol && draft.protocol !== "ssh") return filled;
+  return {
+    ...filled,
     ...(draft.port !== undefined ? { sshPort: draft.port } : {}),
     ...(draft.username !== undefined ? { username: draft.username } : {}),
     ...(draft.authType !== undefined
@@ -112,6 +163,12 @@ function protocolAuthPayload(
 
 export function createHostEditorForm(host: Host | null) {
   const sshOptions = host?.sshOptions ?? {};
+  // A reference to a secret manager comes back, so the form can show it. With
+  // a credential these belong to the credential, not to the host.
+  const refs =
+    host?.authType === "password" || host?.authType === "key"
+      ? (host.secretRefs ?? {})
+      : {};
 
   return {
     name: host?.name ?? "",
@@ -120,11 +177,15 @@ export function createHostEditorForm(host: Host | null) {
     sshPort: host?.sshPort ?? host?.port ?? 22,
     authType: host?.authType ?? "password",
     shareSshAuth: host?.shareSshAuth ?? false,
-    password: host?.hasPassword ? "existing_password" : (host?.password ?? ""),
-    key: host?.key ?? (host?.hasKey ? "existing_key" : ""),
-    keyPassword: host?.hasKeyPassword
-      ? "existing_key_password"
-      : (host?.keyPassword ?? ""),
+    password:
+      refs.password ??
+      (host?.hasPassword ? "existing_password" : (host?.password ?? "")),
+    key: refs.key ?? host?.key ?? (host?.hasKey ? "existing_key" : ""),
+    keyPassword:
+      refs.keyPassword ??
+      (host?.hasKeyPassword
+        ? "existing_key_password"
+        : (host?.keyPassword ?? "")),
     keyType: host?.keyType ?? "auto",
     keySubTab: "paste" as "paste" | "upload",
     credentialId: host?.credentialId != null ? String(host.credentialId) : "",
@@ -133,6 +194,7 @@ export function createHostEditorForm(host: Host | null) {
     parentHostId: host?.parentHostId ?? "",
     tags: host?.tags ?? ([] as string[]),
     tagInput: "",
+    customFields: host?.customFields ?? ([] as CustomField[]),
     notes: host?.notes ?? "",
     icon: host?.icon ?? "",
     pin: host?.pin ?? false,
@@ -149,15 +211,18 @@ export function createHostEditorForm(host: Host | null) {
       "local" | "remote" | null,
     localOnly: host?.localOnly ?? false,
     forceKeyboardInteractive: host?.forceKeyboardInteractive ?? false,
-    sudoPassword: host?.hasSudoPassword
-      ? "existing_sudo_password"
-      : (host?.sudoPassword ?? ""),
+    sudoPassword:
+      host?.secretRefs?.sudoPassword ??
+      (host?.hasSudoPassword
+        ? "existing_sudo_password"
+        : (host?.sudoPassword ?? "")),
     keepaliveInterval: sshOptions.keepaliveInterval ?? 60,
     keepaliveCountMax: sshOptions.keepaliveCountMax ?? 5,
     allowLegacyAlgorithms: sshOptions.allowLegacyAlgorithms ?? true,
     agentForwarding: sshOptions.agentForwarding ?? false,
-    // Typed loosely so older SDK types still build.
-    ipFamily: ((sshOptions as { ipFamily?: string }).ipFamily ?? "") as
+    // Null on a host that forwards from before Termix could ask.
+    agentAsk: sshOptions.agentAsk ?? (sshOptions.agentForwarding ? null : true),
+    ipFamily: (sshOptions.ipFamily ?? "") as
       "" | "ipv4" | "ipv6" | "prefer-ipv4" | "prefer-ipv6",
     agentSocketPath: sshOptions.agentSocketPath ?? "",
     agentIdentity: sshOptions.agentIdentity ?? "",
@@ -217,6 +282,11 @@ export function omitOwnerSshAuthFromSharedEdit(
   } as SSHHostData;
 }
 
+/** A row left empty is not a field. */
+export function filledCustomFields(fields: CustomField[]): CustomField[] {
+  return fields.filter((field) => field.name.trim() || field.value.trim());
+}
+
 export function buildHostEditorPayload(
   form: HostEditorForm,
   protocols: HostProtocols,
@@ -268,6 +338,7 @@ export function buildHostEditorPayload(
       usesCredential && form.credentialId ? Number(form.credentialId) : null,
     overrideCredentialUsername: form.overrideCredentialUsername,
     notes: form.notes,
+    customFields: filledCustomFields(form.customFields),
     icon: form.icon || null,
     useSocks5: form.useSocks5,
     socks5Host:
@@ -307,6 +378,9 @@ export function buildHostEditorPayload(
             keepaliveCountMax: Number(form.keepaliveCountMax),
             allowLegacyAlgorithms: form.allowLegacyAlgorithms,
             agentForwarding: form.agentForwarding,
+            ...(form.agentForwarding && form.agentAsk !== null
+              ? { agentAsk: form.agentAsk }
+              : {}),
             ...(form.ipFamily ? { ipFamily: form.ipFamily } : {}),
             agentSocketPath: usesAgent ? form.agentSocketPath || null : null,
             agentIdentity: usesAgent ? form.agentIdentity || null : null,

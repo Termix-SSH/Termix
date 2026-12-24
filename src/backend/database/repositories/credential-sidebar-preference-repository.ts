@@ -8,10 +8,7 @@ type CredentialSidebarPreferenceRecord =
   typeof credentialSidebarPreferences.$inferSelect;
 
 export class CredentialSidebarPreferenceRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findByUserId(
     userId: string,
@@ -39,7 +36,6 @@ export class CredentialSidebarPreferenceRepository {
         { userId, data, updatedAt: now },
         eq(credentialSidebarPreferences.userId, userId),
       );
-      await this.afterWrite();
       return rows[0];
     }
 
@@ -49,7 +45,6 @@ export class CredentialSidebarPreferenceRepository {
       { data, updatedAt: now },
       eq(credentialSidebarPreferences.userId, userId),
     );
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -58,14 +53,6 @@ export class CredentialSidebarPreferenceRepository {
       .delete(credentialSidebarPreferences)
       .where(eq(credentialSidebarPreferences.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

@@ -59,13 +59,6 @@ function setup() {
     bufferOutput: vi.fn(),
     broadcast: vi.fn(),
   };
-  const sharing = {
-    authorizeJoin: async () => ({
-      share: { id: "share-1", sessionId: live.id, permissionLevel: "control" },
-      displayName: "guest",
-    }),
-    recordJoin: async () => {},
-  };
   const { ctx } = createMockCtx({
     pluginId: manifest.id,
     manifest,
@@ -84,16 +77,26 @@ function setup() {
     log: log as never,
     sessionManager: sessionManager as never,
     getTmux: async () => null,
-    getSharing: async () => sharing as never,
-    getGuests: async () => null,
+    admitViewer: async () => ({
+      shareId: "share-1",
+      sessionId: live.id,
+      protocol: "ssh",
+      readOnly: false,
+      viewer: { userId: null, label: "Guest" },
+      entered: () => {},
+      left: () => {},
+    }),
   });
 }
 
-async function openSocket(terminal: ReturnType<typeof setup>) {
+async function openSocket(
+  terminal: ReturnType<typeof setup>,
+  url = "/terminal",
+) {
   const ws = new FakeSocket();
   await terminal.handleConnection({
     socket: ws,
-    request: { url: "/terminal", headers: {} },
+    request: { url, headers: {} },
     userId: "user-1",
     clientIp: "10.0.0.1",
     requestOrigin: "",
@@ -138,8 +141,7 @@ describe("GHSA-q5v9-x2h3-7hv4 reattach does not rerun setup", () => {
 
   it("does not mark a joined share", async () => {
     const terminal = setup();
-    const ws = await openSocket(terminal);
-    ws.message("joinSharedSession", { shareId: "share-1" });
+    const ws = await openSocket(terminal, "/terminal?shareToken=ticket");
     await vi.waitFor(() => expect(connected(ws)).toHaveLength(1));
     expect(connected(ws)[0].newSession).toBeUndefined();
     terminal.closeAll();

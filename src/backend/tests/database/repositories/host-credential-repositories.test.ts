@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
 import { CredentialRepository } from "../../../database/repositories/credential-repository.js";
 import { HostRepository } from "../../../database/repositories/host-repository.js";
-import { DataCrypto } from "../../../utils/data-crypto.js";
-import { FieldCrypto } from "../../../utils/field-crypto.js";
+import { DataCrypto } from "../../../crypto/data-crypto.js";
+import { FieldCrypto } from "../../../crypto/field-crypto.js";
 import crypto from "crypto";
 
 describe("HostRepository and CredentialRepository", () => {
@@ -18,10 +18,7 @@ describe("HostRepository and CredentialRepository", () => {
     }
   });
 
-  async function createRepositories(
-    onCredentialWrite?: () => void,
-    onHostWrite?: () => void,
-  ): Promise<{
+  async function createRepositories(): Promise<{
     credentials: CredentialRepository;
     hosts: HostRepository;
   }> {
@@ -34,10 +31,40 @@ describe("HostRepository and CredentialRepository", () => {
     `);
 
     return {
-      credentials: new CredentialRepository(context, onCredentialWrite),
-      hosts: new HostRepository(context, onHostWrite),
+      credentials: new CredentialRepository(context),
+      hosts: new HostRepository(context),
     };
   }
+
+  it("never leaves a host or credential behind without its secrets", async () => {
+    const repo = await createRepositories();
+    vi.spyOn(DataCrypto, "validateUserAccess").mockReturnValue(
+      Buffer.alloc(32, 7),
+    );
+    vi.spyOn(DataCrypto, "encryptRecord").mockImplementation(() => {
+      throw new Error("stopped here");
+    });
+    await expect(
+      repo.credentials.createEncryptedForUser("user-1", {
+        userId: "user-1",
+        name: "ops",
+        authType: "password",
+        password: "secret",
+      }),
+    ).rejects.toThrow("stopped here");
+    await expect(
+      repo.hosts.createEncryptedForUser("user-1", {
+        userId: "user-1",
+        ip: "10.0.0.1",
+        port: 22,
+        username: "root",
+        authType: "password",
+        password: "secret",
+      }),
+    ).rejects.toThrow("stopped here");
+    expect(await repo.credentials.listByUserId("user-1")).toEqual([]);
+    expect(await repo.hosts.listByUserId("user-1")).toEqual([]);
+  });
 
   it("creates, finds, updates, lists, and deletes credentials", async () => {
     const repo = await createRepositories();
@@ -85,8 +112,7 @@ describe("HostRepository and CredentialRepository", () => {
   });
 
   it("deletes user credentials through the cleanup boundary", async () => {
-    const onWrite = vi.fn();
-    const repo = await createRepositories(onWrite);
+    const repo = await createRepositories();
 
     await repo.credentials.create({
       userId: "user-1",
@@ -103,13 +129,11 @@ describe("HostRepository and CredentialRepository", () => {
       name: "other",
       authType: "password",
     });
-    onWrite.mockClear();
 
     await expect(repo.credentials.deleteByUserId("user-1")).resolves.toBe(2);
 
     expect(await repo.credentials.listByUserId("user-1")).toEqual([]);
     expect((await repo.credentials.listByUserId("user-2")).length).toBe(1);
-    expect(onWrite).toHaveBeenCalledTimes(1);
   });
 
   it("loads credentials through the decryption boundary", async () => {
@@ -231,8 +255,7 @@ describe("HostRepository and CredentialRepository", () => {
   });
 
   it("renames credential folders through the write boundary", async () => {
-    const onWrite = vi.fn();
-    const repo = await createRepositories(onWrite);
+    const repo = await createRepositories();
 
     const primary = await repo.credentials.create({
       userId: "user-1",
@@ -255,7 +278,6 @@ describe("HostRepository and CredentialRepository", () => {
     await adapter!.run(
       sql`UPDATE ssh_credentials SET updated_at = ${"2000-01-01 00:00:00"} WHERE id = ${primary.id}`,
     );
-    onWrite.mockClear();
 
     await expect(
       repo.credentials.renameFolder("user-1", "prod", "ops"),
@@ -263,7 +285,6 @@ describe("HostRepository and CredentialRepository", () => {
 
     expect(await repo.credentials.listFolders("user-1")).toEqual(["ops"]);
     expect(await repo.credentials.listFolders("user-2")).toEqual(["prod"]);
-    expect(onWrite).toHaveBeenCalledTimes(1);
 
     const renamedRow = (
       await adapter!.query(
@@ -420,7 +441,7 @@ describe("HostRepository and CredentialRepository", () => {
   it("checks host import identity", async () => {
     const repo = await createRepositories();
 
-    await repo.hosts.create({
+    const host = await repo.hosts.create({
       userId: "user-1",
       name: "web-1",
       ip: "10.0.0.10",
@@ -430,16 +451,15 @@ describe("HostRepository and CredentialRepository", () => {
     });
 
     await expect(
-      repo.hosts.existsForImportIdentity("user-1", "10.0.0.10", 22, "root"),
-    ).resolves.toBe(true);
+      repo.hosts.findIdForImportIdentity("user-1", "10.0.0.10", 22, "root"),
+    ).resolves.toBe(host.id);
     await expect(
-      repo.hosts.existsForImportIdentity("user-1", "10.0.0.10", 2222, "root"),
-    ).resolves.toBe(false);
+      repo.hosts.findIdForImportIdentity("user-1", "10.0.0.10", 2222, "root"),
+    ).resolves.toBeNull();
   });
 
   it("deletes user hosts through the cleanup boundary", async () => {
-    const onWrite = vi.fn();
-    const repo = await createRepositories(undefined, onWrite);
+    const repo = await createRepositories();
 
     await repo.hosts.create({
       userId: "user-1",
@@ -465,18 +485,15 @@ describe("HostRepository and CredentialRepository", () => {
       username: "root",
       authType: "password",
     });
-    onWrite.mockClear();
 
     await expect(repo.hosts.deleteByUserId("user-1")).resolves.toBe(2);
 
     expect(await repo.hosts.listByUserId("user-1")).toEqual([]);
     expect((await repo.hosts.listByUserId("user-2")).length).toBe(1);
-    expect(onWrite).toHaveBeenCalledTimes(1);
   });
 
   it("lists bulk update state and updates multiple owned hosts", async () => {
-    const onWrite = vi.fn();
-    const repo = await createRepositories(undefined, onWrite);
+    const repo = await createRepositories();
 
     const first = await repo.hosts.create({
       userId: "user-1",
@@ -505,7 +522,6 @@ describe("HostRepository and CredentialRepository", () => {
     await adapter!.run(
       sql`UPDATE ssh_data SET updated_at = ${"2000-01-01 00:00:00"} WHERE id IN (${first.id}, ${second.id})`,
     );
-    onWrite.mockClear();
 
     const states = await repo.hosts.listBulkUpdateState("user-1", [
       first.id,
@@ -521,7 +537,6 @@ describe("HostRepository and CredentialRepository", () => {
     ).resolves.toBe(2);
     expect((await repo.hosts.findById(first.id))?.folder).toBe("ops");
     expect((await repo.hosts.findById(other.id))?.folder).toBeNull();
-    expect(onWrite).toHaveBeenCalledTimes(1);
     expect((await repo.hosts.findById(first.id))?.updatedAt).not.toBe(
       "2000-01-01 00:00:00",
     );
@@ -563,8 +578,7 @@ describe("HostRepository and CredentialRepository", () => {
   });
 
   it("sets a distinct sortOrder per credential via reorderForUser", async () => {
-    const onWrite = vi.fn();
-    const repo = await createRepositories(onWrite);
+    const repo = await createRepositories();
 
     const first = await repo.credentials.create({
       userId: "user-1",
@@ -576,14 +590,12 @@ describe("HostRepository and CredentialRepository", () => {
       name: "two",
       authType: "password",
     });
-    onWrite.mockClear();
 
     const updated = await repo.credentials.reorderForUser("user-1", [
       { id: first.id, sortOrder: 2000 },
       { id: second.id, sortOrder: 1000 },
     ]);
     expect(updated).toBe(2);
-    expect(onWrite).toHaveBeenCalledTimes(1);
 
     expect(
       await adapter!.query(
@@ -689,11 +701,9 @@ describe("HostRepository and CredentialRepository", () => {
     await adapter!.run(
       sql`UPDATE ssh_data SET password = ${await stored("ssh_data", a.id)} WHERE id = ${b.id}`,
     );
-    const copied = await repo.hosts.findDecryptedByIdAs("user-1", b.id);
-    expect(copied?.password).toBe("");
-    expect(
-      (await repo.hosts.findDecryptedByIdAs("user-1", a.id))?.password,
-    ).toBe("secret-a");
+    const opened = await repo.hosts.listDecryptedByUserId("user-1");
+    expect(opened.find((row) => row.id === b.id)?.password).toBe("");
+    expect(opened.find((row) => row.id === a.id)?.password).toBe("secret-a");
 
     const cred = await repo.credentials.createEncryptedForUser("user-1", {
       userId: "user-1",

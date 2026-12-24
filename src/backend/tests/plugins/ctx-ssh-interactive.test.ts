@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
   built: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { pluginLogger: log, sshLogger: log, logger: log, authLogger: log };
 });
@@ -45,8 +45,10 @@ vi.mock("../../plugins/permissions.js", async () => {
       new PluginCapabilityError(pluginId, capability),
   };
 });
-vi.mock("../../plugins/actor.js", () => ({ getActor: () => h.actor }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => h.actor),
+}));
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async (_userId: string, hostId: number) => ({

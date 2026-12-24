@@ -24,6 +24,10 @@ describe("keybinding registry", () => {
         id: "toggleSidebar",
         combo: expect.objectContaining({ key: "KeyB", meta: true }),
       }),
+      expect.objectContaining({
+        id: "reopenClosedTab",
+        combo: expect.objectContaining({ key: "KeyT", ctrl: true, alt: true }),
+      }),
     ]);
   });
 

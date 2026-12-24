@@ -1,20 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Client } from "ssh2";
-import {
-  ARC_SCRIPT,
-  parseArcReclaimableBytes,
-  splitArc,
-} from "../../../../features/host-metrics/widgets/zfs-arc.js";
-import { collectMemoryMetrics } from "../../../../features/host-metrics/widgets/memory-collector.js";
+import { describe, expect, it } from "vitest";
+import { buildSampleScript } from "../../../../hosts/scripts/index.js";
+import { parseArcReclaimableBytes } from "../../../../features/host-metrics/widgets/zfs-arc.js";
+import { readMemory } from "../../../../features/host-metrics/widgets/memory-collector.js";
 import { mergeLive } from "../../../../../ui/features/host-metrics/live-metrics.js";
 import type {
   LiveSample,
   ServerMetrics,
 } from "../../../../../types/host-metrics/metrics.js";
-
-const exec = vi.hoisted(() => vi.fn());
-vi.mock("../../../../hosts/commands.js", () => ({ execCommand: exec }));
-beforeEach(() => vi.clearAllMocks());
 
 const GiB = 1024 * 1024 * 1024;
 const arcstats = `13 1 0x01 123 33456 1234 5678
@@ -30,9 +22,10 @@ MemAvailable:   ${5 * 1024 * 1024} kB
 
 describe("ZFS ARC", () => {
   it("checks the QNAP QuTS hero paths too", () => {
-    expect(ARC_SCRIPT).toContain("/proc/spl/kstat/zfs/arcstats");
-    expect(ARC_SCRIPT).toContain("/proc/lpl/kstat/zfs/arcstats");
-    expect(ARC_SCRIPT).toContain("/proc/sys/kstat/zfs/misc/arcstats");
+    const script = buildSampleScript({ parts: new Set(), facts: new Set() });
+    expect(script).toContain("/proc/spl/kstat/zfs/arcstats");
+    expect(script).toContain("/proc/lpl/kstat/zfs/arcstats");
+    expect(script).toContain("/proc/sys/kstat/zfs/misc/arcstats");
   });
 
   it("counts ARC above c_min as reclaimable", () => {
@@ -41,22 +34,19 @@ describe("ZFS ARC", () => {
     expect(parseArcReclaimableBytes(`size 4 10\nc_min 4 20`)).toBe(0);
   });
 
-  it("leaves output without an ARC section alone", () => {
-    expect(splitArc(meminfo)).toEqual({ rest: meminfo, arcBytes: 0 });
-  });
-
-  it("takes reclaimable ARC out of used memory", async () => {
-    exec.mockResolvedValue({ stdout: `${meminfo}\n@@ARC\n${arcstats}` });
-    const m = await collectMemoryMetrics({} as Client, "linux");
+  it("takes reclaimable ARC out of used memory", () => {
+    const m = readMemory(meminfo, arcstats);
     expect(m.arcKb).toBe(40 * 1024 * 1024);
     expect(m.usedGiB).toBe(19);
     expect(m.percent).toBe(30);
+    expect(readMemory(meminfo)).not.toHaveProperty("arcKb");
   });
 
-  it("never takes more than used memory", async () => {
-    const tiny = `MemTotal: 1000 kB\nMemAvailable: 900 kB\n`;
-    exec.mockResolvedValue({ stdout: `${tiny}\n@@ARC\nsize 4 ${GiB}` });
-    const m = await collectMemoryMetrics({} as Client, "linux");
+  it("never takes more than used memory", () => {
+    const m = readMemory(
+      "MemTotal: 1000 kB\nMemAvailable: 900 kB\n",
+      `size 4 ${GiB}`,
+    );
     expect(m.arcKb).toBe(100);
     expect(m.percent).toBe(0);
   });

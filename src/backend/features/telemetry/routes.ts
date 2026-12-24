@@ -1,12 +1,12 @@
 import type { Request, RequestHandler, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { isEnabled, readSettings } from "./collect.js";
 import type { Reporter } from "./reporter.js";
 import { sanitizeUsage, type UsageStore } from "./usage.js";
 
 /** Whether the signed-in user's feature usage should be counted. */
 async function shouldTrackUser(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   userId: string | undefined,
   env?: Record<string, string | undefined>,
 ): Promise<boolean> {
@@ -17,7 +17,7 @@ async function shouldTrackUser(
 }
 
 export function registerRoutes(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   router: Router,
   reporter: Reporter,
   usage: UsageStore,

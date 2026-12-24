@@ -1,6 +1,18 @@
 import { stripAnsi } from "../../../../../types/ssh-terminal/password-prompt";
+import type { HighlightColor } from "../../../../../types/ssh-terminal/terminal-settings";
+import {
+  linearRegexReady,
+  literalMatcher,
+  regexMatcher,
+} from "../../lib/linear-regex";
 
-export type WatchKind = "match" | "quiet" | "activity";
+export type WatchKind = "match" | "quiet" | "activity" | "command";
+
+export interface EndedCommand {
+  /** Null when the shell did not say. */
+  exit: number | null;
+  ms: number;
+}
 
 export interface WatchRule {
   id: string;
@@ -9,8 +21,13 @@ export interface WatchRule {
   /** The text or regex a match rule looks for. */
   pattern?: string;
   regex?: boolean;
-  /** How long a quiet rule waits after the last output. */
+  /**
+   * How long a quiet rule waits after the last output, or the shortest
+   * command a command rule tells about.
+   */
   seconds?: number;
+  /** Colors a match rule's text while the rule is on. */
+  color?: HighlightColor;
 }
 
 export const ALERT_GAP_MS = 30_000;
@@ -20,13 +37,15 @@ const ECHO_WINDOW_MS = 500;
 // An escape code cut off at the end of a chunk continues in the next one.
 const PARTIAL_ESCAPE = /\x1b(?:\[[0-9:;<=>?!]*|\][^\x07\x1b]*|[()#%*+])?$/;
 
-function compile(rule: WatchRule): RegExp | null {
+function compile(rule: WatchRule): { test(text: string): boolean } | null {
   if (!rule.pattern) return null;
-  const source = rule.regex
-    ? rule.pattern
-    : rule.pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!rule.regex) return literalMatcher(rule.pattern, false);
+  const linear = regexMatcher(rule.pattern, false);
+  if (linear) return linear;
+  // A rule saved before with syntax RE2 lacks (lookaround, back references),
+  // or RE2 not loaded yet.
   try {
-    return new RegExp(source, "i");
+    return new RegExp(rule.pattern, "i");
   } catch {
     return null;
   }
@@ -37,9 +56,15 @@ export function validateWatchRule(rule: WatchRule): string | null {
   if (!rule.name.trim()) return "terminalTools.watch.nameRequired";
   if (rule.kind === "match") {
     if (!rule.pattern) return "terminalTools.watch.patternRequired";
-    if (!compile(rule)) return "terminalTools.watch.badRegex";
+    // A new rule must be one RE2 can run.
+    const usable =
+      rule.regex && linearRegexReady()
+        ? regexMatcher(rule.pattern, false)
+        : compile(rule);
+    if (!usable) return "terminalTools.watch.badRegex";
   }
-  if (rule.kind === "quiet" && !((rule.seconds ?? 0) >= 1)) {
+  const timed = rule.kind === "quiet" || rule.kind === "command";
+  if (timed && !((rule.seconds ?? 0) >= 1)) {
     return "terminalTools.watch.secondsRequired";
   }
   return null;
@@ -48,6 +73,7 @@ export function validateWatchRule(rule: WatchRule): string | null {
 export interface WatchHit {
   /** The line that matched. Stays in the browser, it can hold secrets. */
   line?: string;
+  command?: EndedCommand;
 }
 
 export interface WatchTracker {
@@ -55,11 +81,12 @@ export interface WatchTracker {
   /** Away means the terminal is behind another tab or the window has no focus. */
   feed: (chunk: string, now: number, away: boolean) => WatchHit | null;
   tick: (now: number, away: boolean) => WatchHit | null;
+  ended: (command: EndedCommand, away: boolean) => WatchHit | null;
 }
 
 export function createWatchTracker(rule: WatchRule): WatchTracker {
   const regex = rule.kind === "match" ? compile(rule) : null;
-  const quietMs = (rule.seconds ?? 0) * 1000;
+  const waitMs = (rule.seconds ?? 0) * 1000;
   let carry = "";
   let line = "";
   let lastFired = -Infinity;
@@ -103,9 +130,13 @@ export function createWatchTracker(rule: WatchRule): WatchTracker {
       if (now - lastInput > ECHO_WINDOW_MS) armed = true;
       return null;
     },
+    ended(command, away) {
+      if (rule.kind !== "command" || !away) return null;
+      return command.ms >= waitMs ? { command } : null;
+    },
     tick(now, away) {
       if (rule.kind !== "quiet" || !armed || !away) return null;
-      if (now - lastOutput < quietMs) return null;
+      if (now - lastOutput < waitMs) return null;
       armed = false;
       return fire(now, {});
     },

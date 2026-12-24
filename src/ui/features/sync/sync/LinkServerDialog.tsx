@@ -29,6 +29,11 @@ import {
   getSavedServerUrls,
   rememberServerUrl,
 } from "./saved-servers";
+import { desktopBridge } from "@/lib/desktop-bridge";
+import {
+  getLastLinkTarget,
+  setLastLinkTarget,
+} from "@/features/sync/sync/last-link-target";
 
 type Step = "server" | "signin" | "choose" | "finishing";
 
@@ -71,16 +76,6 @@ function problemText(
   }
 }
 
-// What was last typed for a server, kept in memory for this run of the app,
-// so trying again (or the dialog opening anew) still sends the proxy headers
-// a login proxy needs. Never written to disk.
-let lastTarget: ServerTarget | null = null;
-
-/** Test seam. */
-export function forgetLastLinkTarget(): void {
-  lastTarget = null;
-}
-
 export function LinkServerDialog({
   open,
   onOpenChange,
@@ -90,21 +85,20 @@ export function LinkServerDialog({
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(relogin ? "signin" : "server");
   const [savedUrls, setSavedUrls] = useState<string[]>(getSavedServerUrls);
-  const [target, setTargetState] = useState<ServerTarget>(() =>
-    !relogin && lastTarget
-      ? lastTarget
-      : {
-          serverUrl: relogin?.serverUrl ?? "",
-          customHeaders: [],
-          basicAuth: null,
-          clientCert: null,
-          allowInvalidCertificate: false,
-        },
+  const [target, setTargetState] = useState<ServerTarget>(
+    () =>
+      (!relogin && getLastLinkTarget()) || {
+        serverUrl: relogin?.serverUrl ?? "",
+        customHeaders: [],
+        basicAuth: null,
+        clientCert: null,
+        allowInvalidCertificate: false,
+      },
   );
   const setTarget: typeof setTargetState = (next) =>
     setTargetState((current) => {
       const value = typeof next === "function" ? next(current) : next;
-      if (!relogin) lastTarget = value;
+      if (!relogin) setLastLinkTarget(value);
       return value;
     });
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -130,10 +124,10 @@ export function LinkServerDialog({
       return;
     }
     // An older version of the app may have saved a server address.
-    window.electronAPI
+    desktopBridge()
       ?.invoke?.("get-previous-server-url")
       .then((result) => {
-        const url = (result as { serverUrl?: string | null } | null)?.serverUrl;
+        const url = result?.serverUrl;
         if (url) {
           setTarget((current) =>
             current.serverUrl ? current : { ...current, serverUrl: url },
@@ -141,6 +135,7 @@ export function LinkServerDialog({
         }
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setTarget is a wrapper that changes every render
   }, [open, relogin]);
 
   const handleCheck = async (override?: ServerTarget) => {
@@ -442,7 +437,6 @@ export function LinkServerDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      width="wide"
       scroll={!wide}
     >
       {!wide && (

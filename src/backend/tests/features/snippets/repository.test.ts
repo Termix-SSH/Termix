@@ -10,6 +10,7 @@ import {
   type SnippetRepository,
 } from "../../../features/snippets/repository.js";
 import { createFeatureDb } from "./helpers.js";
+import { featureDbOf } from "../../fixtures/feature-context.js";
 
 let db: TestDb;
 let repo: SnippetRepository;
@@ -23,11 +24,12 @@ beforeEach(async () => {
       );
     },
   });
+  const database = await featureDbOf("snippets", db.database);
   repo = createSnippetRepository(
-    db.database,
-    await db.database.define(snippets),
-    await db.database.define(snippetFolders),
-    await db.database.define(snippetAccess),
+    database,
+    database.define(snippets),
+    database.define(snippetFolders),
+    database.define(snippetAccess),
   );
 });
 

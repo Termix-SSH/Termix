@@ -1,5 +1,5 @@
 import { getErrorMessage } from "../utils/error-message.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import { findUsableCredential } from "./usable-credential.js";
 import {
   pickResolvedPassword,
@@ -10,22 +10,24 @@ import { listHostProtocols } from "./protocol-auth/registry.js";
 import {
   requiresPersonalHostAuthentication,
   resolveRecipientSharedHostAuthentication,
-} from "../utils/shared-host-auth-resolver.js";
+  type SharedSshLogins,
+} from "../rbac/shared-host-auth-resolver.js";
 import type {
   HostResolutionCredentialRecord,
   HostResolutionHostRecord,
 } from "../database/repositories/host-resolution-repository.js";
 
+/** What the host list reads for all its hosts at once. */
+export interface StoredHostLogins {
+  credentials: Map<number, HostResolutionCredentialRecord>;
+  shared?: SharedSshLogins;
+}
+
 /** A host with its credential's secrets filled in for the asking user. */
 export async function resolveHostCredentials(
   host: Record<string, unknown>,
   requestingUserId?: string,
-  /**
-   * Credentials already fetched for this request, keyed by id. The host list
-   * preloads them in one query; single-host callers omit it and fall back to
-   * fetching the one credential they need.
-   */
-  preloadedCredentials?: Map<number, HostResolutionCredentialRecord>,
+  stored?: StoredHostLogins,
 ): Promise<Record<string, unknown>> {
   try {
     const ownerId = (host.ownerId || host.userId) as string | undefined;
@@ -49,11 +51,12 @@ export async function resolveHostCredentials(
       const authOverrides: Record<string, unknown> = {
         ssh: baseSshOverrideState,
       };
-      const overrideCredentialIds =
-        await createCurrentSharedHostAuthOverrideRepository().listCredentialIds(
-          host.id,
-          requestingUserId,
-        );
+      const overrideCredentialIds = stored?.shared
+        ? (stored.shared.overrides.get(host.id) ?? {})
+        : await createCurrentSharedHostAuthOverrideRepository().listCredentialIds(
+            host.id,
+            requestingUserId,
+          );
       // Whether a plugin protocol is on is its plugin's host setting; the
       // client only offers an override for one that is.
       for (const { id: protocol } of listHostProtocols()) {
@@ -79,6 +82,7 @@ export async function resolveHostCredentials(
           host.id,
           requestingUserId,
           "ssh",
+          stored?.shared,
         );
 
         if (resolution.source === "personal-override") {
@@ -182,9 +186,9 @@ export async function resolveHostCredentials(
       const credentialId = host.credentialId as number;
       const credentialOwnerId = (host.ownerId || host.userId) as string;
 
-      const credential =
-        preloadedCredentials?.get(credentialId) ??
-        (await findUsableCredential(credentialId, credentialOwnerId));
+      const credential = stored
+        ? stored.credentials.get(credentialId)
+        : await findUsableCredential(credentialId, credentialOwnerId);
 
       if (credential) {
         const resolvedHost: Record<string, unknown> = {

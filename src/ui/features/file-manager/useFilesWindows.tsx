@@ -1,11 +1,10 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { DiffWindow } from "./components/DiffWindow.tsx";
 import { PropertiesWindow } from "./components/PropertiesWindow.tsx";
 import { TerminalWindow } from "./components/TerminalWindow.tsx";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { shortcutKey } from "./lib/shortcut-key";
 import type { useFilesDesktopDrag } from "./useFilesDesktopDrag";
 import type { useFilesEdit } from "./useFilesEdit";
@@ -57,7 +56,8 @@ export function useFilesWindows(
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [currentPath, isFtp]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleOpenTerminal changes every render, the path is passed in
+  }, [currentPath, isFtp, paneVisibleRef]);
 
   function handleOpenProperties(file: FileItem) {
     if (!sshSessionId) {

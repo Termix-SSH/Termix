@@ -1,3 +1,4 @@
+import { readLocal, saveLocal } from "@/lib/local-storage";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -14,19 +15,11 @@ const TOAST_ID = "desktop-update";
 const LATER_KEY = "termix-desktop-update-later";
 
 function readLater(): string | null {
-  try {
-    return localStorage.getItem(LATER_KEY);
-  } catch {
-    return null;
-  }
+  return readLocal(LATER_KEY);
 }
 
 function saveLater(value: string) {
-  try {
-    localStorage.setItem(LATER_KEY, value);
-  } catch {
-    // Only means the toast comes back next launch.
-  }
+  saveLocal(LATER_KEY, value);
 }
 
 /** The download as a job in the bottom bar, like every other long task. */

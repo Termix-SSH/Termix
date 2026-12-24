@@ -16,10 +16,10 @@ import { FormPage } from "@/components/form-page";
 import { SectionCard } from "@/components/section-card";
 import { LoadingState } from "@/components/loading-state";
 import { EmptyState } from "@/components/empty-state";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { isSecretName } from "../../../types/snippets/variables.js";
 import { createSnippetsApi, type SnippetSecret } from "./snippets-api";
-import { errorMessage } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 interface Draft {
   id: number | null;
@@ -79,7 +79,7 @@ export function SnippetSecretsSection({
       setDraft(null);
       reload();
     } catch (err) {
-      toast.error(errorMessage(err, t("secrets.saveFailed")));
+      toast.error(apiErrorMessage(err, t("secrets.saveFailed")));
     } finally {
       setSaving(false);
     }
@@ -96,7 +96,7 @@ export function SnippetSecretsSection({
       await client.deleteSecret(secret.id);
       reload();
     } catch (err) {
-      toast.error(errorMessage(err, t("secrets.deleteFailed")));
+      toast.error(apiErrorMessage(err, t("secrets.deleteFailed")));
     }
   };
 

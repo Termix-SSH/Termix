@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, waitFor } from "@testing-library/react";
-import { hasPluginIcon, PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 import { iconFileName } from "@/plugin-frame/frame-icons";
 
 describe("frame PluginIcon", () => {

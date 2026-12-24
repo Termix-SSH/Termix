@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore, type ComponentType } from "react";
 import type { Host, Tab } from "@/types/ui-types";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
@@ -124,7 +125,7 @@ const STORAGE_KEY = "termix:companions";
 const EMPTY: CompanionTabState = { openId: null, seen: false };
 
 let states = new Map<string, CompanionTabState>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let version = 0;
 
 function load(): void {
@@ -171,17 +172,12 @@ export function patchCompanionState(
   states.set(key, next);
   version += 1;
   save();
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  listeners.emit();
 }
 
 export function useCompanionState(key: string): CompanionTabState {
   useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => version,
     () => version,
   );
@@ -207,5 +203,5 @@ export function toggleCompanion(tab: Tab, id?: string): void {
 export function resetCompanionStates(): void {
   states = new Map();
   version += 1;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }

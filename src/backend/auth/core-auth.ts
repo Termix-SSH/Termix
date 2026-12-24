@@ -3,8 +3,8 @@
  */
 
 import { getCurrentSettingValue } from "../database/repositories/factory.js";
-import { authLogger } from "../utils/logger.js";
-import { isTrustedProxyAuthEnabled } from "../utils/trusted-proxy-auth.js";
+import { authLogger } from "../logging/logger.js";
+import { isTrustedProxyAuthEnabled } from "./trusted-proxy-auth.js";
 import { registerPasswordLoginMethod } from "./builtin-login-methods.js";
 import { listLoginMethods } from "./registry.js";
 import { LoginMethodError } from "./types.js";

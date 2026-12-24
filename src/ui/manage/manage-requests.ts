@@ -1,14 +1,16 @@
 import type { HostDraft } from "@/app-api";
 import type { HostDefaultsLevel } from "@/types/host-defaults";
 
-export type ManageMode = "hosts" | "credentials" | "defaults";
+type ManageMode = "hosts" | "credentials" | "defaults";
 
 /** What to open in the Manage tab. */
 export type ManageRequest =
   | { kind: "host"; hostId: string | null; draft?: HostDraft }
   | { kind: "credential"; credentialId: string | null; forHostId?: string }
   | { kind: "defaults"; level: HostDefaultsLevel; folderName?: string }
-  | { kind: "browse"; mode: ManageMode };
+  | { kind: "browse"; mode: ManageMode }
+  /** A sub page of Credentials, by its "credentials.pages" id. */
+  | { kind: "credential-page"; pageId: string };
 
 export const MANAGE_REQUEST_EVENT = "manage:request";
 
@@ -31,8 +33,8 @@ export function takePendingManageRequest(): ManageRequest | null {
 }
 
 /**
- * The window events older callers fire (the dashboard, folder menus, the
- * palette), turned into a request. Null for anything else.
+ * The window events the dashboard, folder menus and the palette fire,
+ * turned into a request. Null for anything else.
  */
 export function requestFromLegacyEvent(
   name: string,

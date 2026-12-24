@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { PluginSummary } from "@/api/plugins-api";
 
@@ -33,18 +34,11 @@ interface StoreState {
 }
 
 let state: StoreState = { loaded: false, settled: false, records: new Map() };
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function commit(next: StoreState): void {
   state = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribePluginStore(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  listeners.emit();
 }
 
 export function getPluginStoreState(): StoreState {
@@ -53,7 +47,7 @@ export function getPluginStoreState(): StoreState {
 
 export function usePluginStore(): StoreState {
   return useSyncExternalStore(
-    subscribePluginStore,
+    listeners.subscribe,
     getPluginStoreState,
     getPluginStoreState,
   );
@@ -114,18 +108,6 @@ export function noteMissingCall(pluginId: string, call: string): void {
 
 export function getPluginRecord(pluginId: string): PluginRecord | undefined {
   return state.records.get(pluginId);
-}
-
-/** Resolves once plugins have settled; at once if they already have. */
-export function settledPromise(): Promise<void> {
-  if (state.settled) return Promise.resolve();
-  return new Promise((resolve) => {
-    const unsubscribe = subscribePluginStore(() => {
-      if (!state.settled) return;
-      unsubscribe();
-      resolve();
-    });
-  });
 }
 
 /** Plugin ids known to the server, used to resolve permission namespaces. */

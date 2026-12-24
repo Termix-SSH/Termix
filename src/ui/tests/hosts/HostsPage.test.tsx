@@ -17,7 +17,7 @@ const m = vi.hoisted(() => ({
   openSingleton: vi.fn(),
   reload: vi.fn(async () => undefined),
   bulk: vi.fn(async () => ({ failed: 0 })),
-  remove: vi.fn(async () => undefined),
+  remove: vi.fn(async () => true),
   mobile: false,
 }));
 
@@ -27,7 +27,8 @@ vi.mock("react-i18next", () => ({
       opts?.count === undefined ? key : `${key}:${opts.count}`,
   }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: {
       list: m.list,
@@ -46,8 +47,8 @@ const status = vi.hoisted(() => ({
   offline: new Set<number>(),
   read: vi.fn(),
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
-  // Rows read one host each; the page never reads the whole map.
+vi.mock("@/lib/server-status", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useHostStatus: (id: number) => {
     status.read(id);
     return status.offline.has(id) ? "offline" : "online";
@@ -56,15 +57,26 @@ vi.mock("@/lib/ServerStatusContext", () => ({
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
+vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: true }),
 }));
 vi.mock("@/main-axios", () => ({
   bulkUpdateSSHHosts: m.bulk,
-  deleteSSHHost: m.remove,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/trash/delete", () => ({ deleteHosts: m.remove }));
+vi.mock("@/trash/TrashPage", () => ({
+  TrashPage: ({ area }: { area: string }) => <div>trash of {area}</div>,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
+}));
+vi.mock("@/features/session-sharing/SharedWithYou", () => ({
+  SharedWithYou: ({ onOpen }: { onOpen: (share: object) => void }) => (
+    <button onClick={() => onOpen({ shareId: "s1", hostName: "web-01" })}>
+      shared session
+    </button>
+  ),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
 vi.mock("@/manage/manage-requests", () => ({ requestManage: vi.fn() }));
@@ -74,10 +86,10 @@ vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
   ComponentSlot: () => null,
 }));
-vi.mock("@/features/classic-layout/sidebar/tree/HostItem/HostItem", () => ({
+vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => <div>row menu</div>,
 }));
-vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
+vi.mock("@/hosts/HostShareModal", () => ({
   HostShareModal: (props: {
     host: Host | null;
     folder?: string;
@@ -90,10 +102,36 @@ vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
   ),
 }));
 
+vi.mock("@/hosts/sources/SourcesView", () => ({
+  SourcesView: (props: { request: { view: string }; onClose: () => void }) => (
+    <button onClick={props.onClose}>sources {props.request.view}</button>
+  ),
+}));
+
+vi.mock("@/hosts/HostUpdateWatch", () => ({
+  HostUpdateWatch: (props: {
+    onChange: (updates: Map<number, object>) => void;
+  }) => (
+    <button
+      onClick={() =>
+        props.onChange(
+          new Map([
+            [1, { pending: 3, rebootNeeded: false }],
+            [2, { pending: 0, rebootNeeded: true }],
+          ]),
+        )
+      }
+    >
+      updates arrive
+    </button>
+  ),
+}));
+
 import { HostsPage } from "@/hosts/HostsPage";
+import { requestSources } from "@/hosts/page-requests";
 import { filterHosts, statSort } from "@/hosts/host-columns";
 import { registerHostStats } from "@/hosts/host-stats";
-import { clearShareRequest, requestShare } from "@/hosts/share-request";
+import { clearShareRequest, requestShare } from "@/hosts/page-requests";
 
 const host = (id: number, extra: Partial<Host> = {}) =>
   ({
@@ -211,7 +249,9 @@ describe("HostsPage", () => {
   it("moves selected hosts to a folder and deletes them", async () => {
     m.list = [host(1), host(2), host(3)];
     render(<HostsPage />);
-    const boxes = screen.getAllByRole("checkbox", { name: "common.selectRow" });
+    const boxes = screen.getAllByRole("checkbox", {
+      name: "common.selectRowNamed",
+    });
     fireEvent.click(boxes[0]);
     fireEvent.click(boxes[2]);
     openMenu("hostsPage.selected:2");
@@ -225,9 +265,21 @@ describe("HostsPage", () => {
     );
     openMenu("hostsPage.selected:2");
     fireEvent.click(await screen.findByText("common.delete"));
-    await waitFor(() => expect(m.remove).toHaveBeenCalledTimes(2));
-    expect(m.remove).toHaveBeenCalledWith(1);
-    expect(m.remove).toHaveBeenCalledWith(3);
+    await waitFor(() => expect(m.remove).toHaveBeenCalledTimes(1));
+    expect(m.remove).toHaveBeenCalledWith(expect.any(Function), [
+      m.list[0],
+      m.list[2],
+    ]);
+  });
+
+  it("opens the trash", async () => {
+    m.list = [host(1)];
+    render(<HostsPage />);
+    openMenu("hostsPage.more");
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "hostsPage.trash" }),
+    );
+    expect(await screen.findByText("trash of hosts")).toBeTruthy();
   });
 
   it("adds a tag to the selection", async () => {
@@ -315,6 +367,22 @@ describe("HostsPage", () => {
     expect(screen.queryByText("hostsPage.tags")).toBeNull();
   });
 
+  it("can show only hosts with updates or a restart waiting", async () => {
+    m.list = [host(1), host(2), host(3)];
+    render(<HostsPage />);
+    openMenu("hostsPage.view");
+    fireEvent.click(await screen.findByText("hostsPage.only.updates"));
+    fireEvent.click(await screen.findByText("updates arrive"));
+    expect(screen.getByText("host001")).toBeTruthy();
+    expect(screen.queryByText("host002")).toBeNull();
+
+    openMenu("hostsPage.view");
+    fireEvent.click(await screen.findByText("hostsPage.only.restart"));
+    expect(screen.queryByText("host001")).toBeNull();
+    expect(screen.getByText("host002")).toBeTruthy();
+    expect(screen.queryByText("host003")).toBeNull();
+  });
+
   it("sorts stat columns by the cached sample only", () => {
     const off = registerHostStats({
       watch: () => () => {},
@@ -334,9 +402,34 @@ describe("HostsPage", () => {
     m.mobile = true;
     m.list = [host(4)];
     render(<HostsPage />);
-    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+    // The checkbox, the name and the row menu.
+    expect(screen.getAllByRole("columnheader")).toHaveLength(3);
     fireEvent.click(screen.getByRole("row", { name: /host004/ }));
     expect(m.open).toHaveBeenCalledWith(m.list[0], "host-overview");
     expect(screen.getByText("root@10.0.0.4")).toBeTruthy();
   });
+});
+
+it("shows the sources from its import menu, and when another screen asks", async () => {
+  m.list = [host(1)];
+  render(<HostsPage />);
+  openMenu("hostsPage.more");
+  fireEvent.click(await screen.findByText("hostSources.title"));
+  fireEvent.click(await screen.findByText("sources list"));
+  expect(screen.getByText("host001")).toBeTruthy();
+  act(() => requestSources({ view: "edit", sourceId: 4 }));
+  fireEvent.click(await screen.findByText("sources edit"));
+  expect(screen.getByText("host001")).toBeTruthy();
+});
+
+it("opens a session someone shared in its own tab", () => {
+  render(<HostsPage />);
+  fireEvent.click(screen.getByText("shared session"));
+  expect(m.openSingleton).toHaveBeenCalledWith(
+    "shared",
+    undefined,
+    undefined,
+    { shareId: "s1" },
+    "web-01",
+  );
 });

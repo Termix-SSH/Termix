@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
@@ -8,8 +9,10 @@ import { AddButton } from "@/components/button";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { SecretField, TextField } from "@/components/form-fields";
+import { anyErrorMessage } from "@/lib/error-message";
 
 interface Site {
   id: number;
@@ -53,13 +56,6 @@ const EMPTY: Form = {
   shareRoles: [],
 };
 
-function errorMessage(error: unknown): string {
-  const data = (error as { response?: { data?: { error?: string } } })?.response
-    ?.data;
-  if (data?.error) return data.error;
-  return error instanceof Error ? error.message : String(error);
-}
-
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col">
@@ -88,14 +84,13 @@ export function SitesSetting(_props: SettingsComponentProps) {
       setSites(list.data.sites);
       setOverview(rollup.data);
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }, [api]);
 
   useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), 30_000);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), 30_000);
   }, [load]);
 
   useEffect(() => {
@@ -127,7 +122,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
       setForm(null);
       await load();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -138,7 +133,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
       await api.post(`/sites/${site.id}/refresh`);
       await load();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 
@@ -152,7 +147,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
       await api.delete(`/sites/${site.id}`);
       await load();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 
@@ -201,7 +196,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
         <EmptyState title={t("sites.emptyTitle")} hint={t("sites.empty")} />
       ) : (
         <div>
-          {sites.map((site, index) => (
+          {sites.map((site) => (
             <ListRow
               key={site.id}
               title={site.name}

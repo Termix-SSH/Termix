@@ -10,9 +10,14 @@ import {
 } from "@/api/user-management-api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useSettings } from "../context";
-import { Block, Muted, PlaceBody, ServerSwitch } from "../parts";
+import { Advanced, Block, Muted, PlaceBody, ServerSwitch } from "../parts";
 import { PlaceFields } from "../PlaceFields";
+import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
+import { AllowedAddresses } from "./AllowedAddresses";
+import { AuditForwarding } from "./AuditForwarding";
 import { AuditLog } from "./AuditLog";
+import { KeyRotation } from "./KeyRotation";
+import { ScanPublic } from "./ScanPublic";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
 import { Tls } from "./Tls";
@@ -44,7 +49,7 @@ export function ForceHttps() {
   );
 }
 
-/** Settings > Security: audit log, sessions, keys and how the server talks. */
+/** Settings > Security: how the server talks, keys, then the long lists. */
 export default function SecurityPlace() {
   const { t } = useTranslation();
   const { isAdmin } = useSettings();
@@ -60,12 +65,9 @@ export default function SecurityPlace() {
 
   return (
     <PlaceBody>
-      {(isAdmin || has("admin.audit.view")) && <AuditLog />}
-      {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
+      {isAdmin && userId && <WaitingChanges userId={userId} />}
       {isAdmin && (
         <>
-          {userId && <ServerApiKeys userId={userId} />}
-          <Tls />
           <Block title={t("settings.security.server")}>
             <ForceHttps />
             <ServerSwitch
@@ -77,18 +79,31 @@ export default function SecurityPlace() {
               }
               save={(on) => updateHostKeyPolicy(on)}
             />
-            <ServerSwitch
-              id="security.credentialStorage"
-              label={t("admin.credentialStorage")}
-              hint={t("admin.credentialStorageDesc")}
-              fallback
-              load={() => getCredentialStorage().then((state) => state.enabled)}
-              save={(on) => updateCredentialStorage(on)}
-            />
+            <Advanced>
+              <ServerSwitch
+                id="security.credentialStorage"
+                label={t("admin.credentialStorage")}
+                hint={t("admin.credentialStorageDesc")}
+                fallback
+                load={() =>
+                  getCredentialStorage().then((state) => state.enabled)
+                }
+                save={(on) => updateCredentialStorage(on)}
+              />
+              <AdminWaitMinutes />
+              <AllowedAddresses />
+              <ScanPublic />
+              <KeyRotation />
+            </Advanced>
           </Block>
+          {userId && <ServerApiKeys userId={userId} />}
+          <Tls />
           <PlaceFields place="security" />
         </>
       )}
+      {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
+      {(isAdmin || has("admin.audit.view")) && <AuditLog />}
+      {isAdmin && <AuditForwarding />}
     </PlaceBody>
   );
 }

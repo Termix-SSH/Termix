@@ -3,22 +3,43 @@
  * the pipeline does second factors and the session.
  */
 
-import bcrypt from "bcryptjs";
-import crypto from "node:crypto";
-import { authLogger } from "../utils/logger.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { isTrustedProxyAuthEnabled } from "../utils/trusted-proxy-auth.js";
+import { setTimeout as sleep } from "node:timers/promises";
+import { getErrorMessage } from "../utils/error-message.js";
+import { authLogger } from "../logging/logger.js";
+import { hashPassword, needsRehash, verifyPassword } from "./passwords.js";
+import { attemptName, loginRateLimiter } from "./login-rate-limiter.js";
+import { isTrustedProxyAuthEnabled } from "./trusted-proxy-auth.js";
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import { getPasswordLoginStatus } from "./core-auth.js";
 import { registerLoginMethod, type LoginMethod } from "./registry.js";
+import { recordLogin } from "./login-history.js";
 import { LoginMethodError, type VerifiedIdentity } from "./types.js";
 
-// Compared against when there is no usable hash, so a missing user takes as
-// long as a wrong password. Same cost as real password hashes.
-let dummyHash: Promise<string> | null = null;
-function spendCompare(password: string): Promise<boolean> {
-  dummyHash ??= bcrypt.hash(crypto.randomBytes(16).toString("hex"), 10);
-  return dummyHash.then((hash) => bcrypt.compare(password, hash));
+/**
+ * A wrong login takes at least this long. Old bcrypt hashes are slower to
+ * check than new ones, and that must not tell which names exist.
+ */
+const FAILED_LOGIN_MS = 500;
+
+/** Swaps a hash from before 27.1 for a new one. Never fails the login. */
+async function upgradeHash(
+  user: { id: string; passwordHash: string },
+  password: string,
+): Promise<void> {
+  if (!needsRehash(user.passwordHash)) return;
+  try {
+    await createCurrentUserRepository().replacePasswordHash(
+      user.id,
+      user.passwordHash,
+      await hashPassword(password),
+    );
+  } catch (error) {
+    authLogger.warn("Failed to update a password hash", {
+      operation: "password_rehash",
+      userId: user.id,
+      error: getErrorMessage(error, "Unknown"),
+    });
+  }
 }
 
 function nonEmpty(value: unknown): value is string {
@@ -44,7 +65,10 @@ export async function verifyPasswordLogin(request: {
     throw new LoginMethodError("Invalid username or password", 400);
   }
 
-  const lockStatus = loginRateLimiter.isLocked(clientIp, username);
+  const startedAt = Date.now();
+  const user = await createCurrentUserRepository().findByUsername(username);
+  const triesName = attemptName(username, user?.username);
+  const lockStatus = loginRateLimiter.isLocked(clientIp, triesName);
   if (lockStatus.locked) {
     authLogger.warn("Login attempt blocked due to rate limiting", {
       operation: "user_login_blocked",
@@ -67,10 +91,21 @@ export async function verifyPasswordLogin(request: {
     );
   }
 
-  const user = await createCurrentUserRepository().findByUsername(username);
+  const isMatch = await verifyPassword(password, user?.passwordHash);
+  if (!isMatch) {
+    // Written before the wait, so it does not show in the time taken.
+    if (user) {
+      await recordLogin(request as never, user.id, {
+        methodId: "password",
+        success: false,
+        reason: "wrong_password",
+      });
+    }
+    await sleep(Math.max(0, startedAt + FAILED_LOGIN_MS - Date.now()));
+  }
+
   if (!user) {
-    await spendCompare(password);
-    loginRateLimiter.recordFailedAttempt(clientIp, username);
+    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
     authLogger.warn("Login failed: user not found", {
       operation: "user_login",
       username,
@@ -83,8 +118,7 @@ export async function verifyPasswordLogin(request: {
     user.isExternal &&
     (!user.passwordHash || user.passwordHash.trim() === "")
   ) {
-    await spendCompare(password);
-    loginRateLimiter.recordFailedAttempt(clientIp, username);
+    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
     authLogger.warn("External-only user attempted password login", {
       operation: "user_login",
       username,
@@ -93,9 +127,8 @@ export async function verifyPasswordLogin(request: {
     throw new LoginMethodError("Invalid username or password", 401);
   }
 
-  const isMatch = await bcrypt.compare(password, user.passwordHash);
   if (!isMatch) {
-    loginRateLimiter.recordFailedAttempt(clientIp, username);
+    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
     authLogger.warn("Login failed: incorrect password", {
       operation: "user_login",
       username,
@@ -105,12 +138,14 @@ export async function verifyPasswordLogin(request: {
     throw new LoginMethodError("Invalid username or password", 401);
   }
 
+  await upgradeHash(user, password);
+
   return {
     kind: "user",
     userId: user.id,
     password,
     rememberMe: !!request.body.rememberMe,
-    rateLimitUsername: username,
+    rateLimitUsername: triesName,
   };
 }
 

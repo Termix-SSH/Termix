@@ -56,7 +56,7 @@ export function createQuickConnectHost(input: QuickConnectInput): Host {
   }
   return {
     id: `${QUICK_CONNECT_ID_PREFIX}${Date.now()}`,
-    name: `${input.username}@${input.ip}`,
+    name: input.username ? `${input.username}@${input.ip}` : input.ip,
     ip: input.ip,
     port: input.port,
     username: input.username,

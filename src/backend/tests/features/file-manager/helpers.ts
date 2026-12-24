@@ -9,7 +9,11 @@ import {
   type TestDb,
 } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
-import type { PluginSshHost } from "../../../plugins/sdk/backend.js";
+import type {
+  PluginHostSummary,
+  PluginSshHost,
+} from "../../../plugins/sdk/backend.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 import { manifest as manifestJson } from "../../../features/file-manager/manifest.js";
 import { migrations } from "../../../features/file-manager/migrations.js";
 
@@ -44,9 +48,8 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
-  close: () => Promise<void>;
+  close: (keepDb?: boolean) => Promise<void>;
 }
 
 /**
@@ -58,15 +61,17 @@ export async function startServer(
   options: {
     permissions?: string[];
     users?: string[];
+    /** An earlier server's database, to act like a restart. */
+    db?: TestDb;
     sshHosts?: PluginSshHost[];
     /** Replaces ctx.ssh.connect, for tests that dial a real server. */
     sshConnect?: MockPluginContext["ctx"]["ssh"]["connect"];
   } = {},
 ): Promise<TestServer> {
-  const db = await createFeatureDb();
+  const db = options.db ?? (await createFeatureDb());
   for (const user of options.users ?? ["user-1", "user-2"]) {
     db.sqlite
-      .prepare("INSERT INTO users (id, username) VALUES (?, ?)")
+      .prepare("INSERT OR IGNORE INTO users (id, username) VALUES (?, ?)")
       .run(user, user);
   }
 
@@ -80,6 +85,7 @@ export async function startServer(
     router: () => (router = express.Router()),
     permissions: options.permissions ?? ["file-manager.use"],
     sshHosts: options.sshHosts,
+    hosts: options.sshHosts as unknown as PluginHostSummary[] | undefined,
   });
 
   if (options.sshConnect) {
@@ -88,7 +94,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/file-manager/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());
@@ -119,9 +125,9 @@ export async function startServer(
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
     },
-    async close() {
+    async close(keepDb = false) {
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      db.close();
+      if (!keepDb) db.close();
     },
   };
 }

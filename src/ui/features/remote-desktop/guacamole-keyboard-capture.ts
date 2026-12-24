@@ -1,7 +1,7 @@
 import { useCallback, useEffect, type MutableRefObject } from "react";
 import type Guacamole from "guacamole-common-js";
 import type { TunnelWatch } from "./tunnel-watch";
-import type { GuacamoleConnectionType } from "./guacamole-display-socket.ts";
+import type { Protocol } from "./host-remote";
 import { isToggleKey, remoteKeysym } from "./guacamole-meta-key.ts";
 
 export interface KeyboardCaptureRefs {
@@ -11,7 +11,7 @@ export interface KeyboardCaptureRefs {
   windowFocusedRef: MutableRefObject<boolean>;
   hasKeyboardFocusRef: MutableRefObject<boolean>;
   systemKeysRef: MutableRefObject<(on: boolean) => void>;
-  sessionProtocolRef: MutableRefObject<GuacamoleConnectionType | undefined>;
+  sessionProtocolRef: MutableRefObject<Protocol | undefined>;
   wasConnectedRef: MutableRefObject<boolean>;
   tunnelWatchRef: MutableRefObject<TunnelWatch | null>;
 }

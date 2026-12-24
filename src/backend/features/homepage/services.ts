@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { HomepageRepository } from "./repository.js";
 
 /** The "homepage.items" service, version 1. Runs as the caller's user. */
@@ -9,7 +9,7 @@ interface HomepageItemsV1 {
 }
 
 export function createHomepageItemsService(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   repo: HomepageRepository,
 ): HomepageItemsV1 {
   return {

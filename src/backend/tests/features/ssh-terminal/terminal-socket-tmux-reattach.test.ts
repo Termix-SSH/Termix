@@ -94,8 +94,7 @@ async function connect(options: {
       broadcast: vi.fn(),
     } as never,
     getTmux: async () => tmux,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
 
   const ws = new FakeSocket();
@@ -246,8 +245,7 @@ function setupLive(tmuxSessionName: string | null, created: number | null) {
       broadcast: vi.fn(),
     } as never,
     getTmux: async () => tmux,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
   return { terminal, live };
 }
