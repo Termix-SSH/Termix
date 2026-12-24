@@ -7,6 +7,7 @@ import {
   APP_REPORT_ONLY_CSP,
   appCsp,
   COMMON_HEADERS,
+  desktopMetaCsp,
   HSTS_VALUE,
   importMapHashFromHtml,
   PLUGIN_CSP,
@@ -128,5 +129,15 @@ describe("security headers", () => {
     const digest = crypto.createHash("sha256").update(map).digest("base64");
     expect(importMapHashFromHtml(html)).toBe(`'sha256-${digest}'`);
     expect(importMapHashFromHtml("<head></head>")).toBeNull();
+  });
+
+  it("gives the desktop meta policy the local backend and no frame-ancestors", () => {
+    const meta = desktopMetaCsp();
+    expect(meta).toMatch(/script-src [^;]*http:\/\/localhost:\*/);
+    expect(meta).not.toContain("sha256-");
+    expect(meta).not.toContain("'unsafe-inline'");
+    // Ignored in a meta tag, and the header policy carries it.
+    expect(meta).not.toContain("frame-ancestors");
+    expect(meta).toContain("object-src 'none'");
   });
 });
