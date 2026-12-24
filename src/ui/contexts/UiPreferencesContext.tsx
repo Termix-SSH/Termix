@@ -128,8 +128,7 @@ export function UiPreferencesProvider({
     return () => {
       cancelled = true;
     };
-    // initial only matters on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial only matters on mount
   }, []);
 
   const flush = useCallback((keepalive = false): Promise<void> => {

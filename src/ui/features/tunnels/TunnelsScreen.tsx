@@ -132,7 +132,8 @@ export function TunnelsScreen({
   useEffect(() => {
     if (typeof hostId !== "number") return;
     logActivity("tunnel", hostId, hostName).catch(() => {});
-  }, [hostId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- logs once per host
+  }, [hostId]);
 
   useEffect(() => {
     if (given) setHostFilter(String(given.id));

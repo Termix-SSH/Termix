@@ -70,8 +70,7 @@ export function useDashboardData(isVisible: boolean) {
   const { statuses, getStatus } = useServerStatus();
   const hosts = useMemo(
     () => withLiveHostStatus(configHosts, getStatus),
-    // statuses changes identity whenever a host's status changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- statuses changes when a host status changes
     [configHosts, statuses, getStatus],
   );
   const [isAdmin, setIsAdmin] = useState(false);

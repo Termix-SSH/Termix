@@ -47,7 +47,7 @@ export function LinkedAccounts() {
     const onFocus = () => void load().catch(() => {});
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load is new each render, api covers it
   }, [api]);
 
   async function link(provider: string) {

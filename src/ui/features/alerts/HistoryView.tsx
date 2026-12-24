@@ -93,8 +93,7 @@ export function HistoryView({
     if (!item) return;
     setWanted(null);
     open(item);
-    // open only reads the item and sets state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open only reads the item and sets state
   }, [wanted, items]);
 
   const remove = async (item: AlertItem) => {

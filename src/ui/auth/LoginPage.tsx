@@ -175,7 +175,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setView((current) => (current === "register" ? "login" : current));
       })
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, the token comes from the link
   }, []);
 
   // A proxy in front (Authelia, Cloudflare Access) may vouch for the person.
@@ -218,7 +218,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setError(t("errors.failedUserInfo")),
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the address once
   }, []);
 
   // The desktop window that holds this page answers a system browser login.
@@ -276,7 +276,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setBusy(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers reach the latest ones through a ref
     [remember, t, showError],
   );
 

@@ -142,6 +142,7 @@ export function LinkServerDialog({
         }
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setTarget is a wrapper that changes every render
   }, [open, relogin]);
 
   const handleCheck = async (override?: ServerTarget) => {

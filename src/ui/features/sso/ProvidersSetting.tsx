@@ -201,8 +201,7 @@ export function ProvidersSetting({
       failed(error);
     }
     setDirectories(await found);
-    // api is rebuilt each render from the same client.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once, api is rebuilt each render
   }, []);
 
   useEffect(() => {

@@ -54,8 +54,7 @@ export function LoginChangePage({
     return () => {
       live = false;
     };
-    // onBack is a new function on every render of the list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onBack is new on every render of the list
   }, [changeId, credentialId, t]);
 
   if (changeId) return <ChangeProgress id={changeId} onBack={onBack} />;

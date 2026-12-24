@@ -125,8 +125,7 @@ export function DiagnosticsView({
 
   useEffect(() => {
     void collect();
-    // Collects once on open; Refresh collects again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- collects once on open, Refresh collects again
   }, []);
 
   // Typing in the description should not rebuild a big report each key.

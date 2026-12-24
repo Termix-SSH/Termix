@@ -87,8 +87,7 @@ export function SecretBrowser({
       live = false;
       window.clearTimeout(timer);
     };
-    // failure only reads t, which would restart the request on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- failure only reads t, which would restart the request
   }, [api, id, path, search, item, attempt]);
 
   const openItem = async (row: PickItem) => {

@@ -241,8 +241,7 @@ function App() {
           timerRef.current = setTimeout(() => setRetries((c) => c + 1), delay);
         });
       });
-    // loadAndOpen only sets state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadAndOpen only sets state
   }, [phase, retries]);
 
   function handleLogin(name: string) {

@@ -174,7 +174,7 @@ export function useConnectionRetry({
       isMountedRef.current = false;
       clearTimers();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once on mount
   }, []);
 
   useEffect(() => {
@@ -185,7 +185,7 @@ export function useConnectionRetry({
       clearTimers();
       setNextRetryInMs(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the enabled switch starts or stops retries
   }, [enabled]);
 
   return {

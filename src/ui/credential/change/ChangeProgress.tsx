@@ -65,8 +65,7 @@ export function ChangeProgress({
       toast.info(t("loginChange.gone"));
       onBack();
     }
-    // onBack is a new function on every render of the list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onBack is new on every render of the list
   }, [id, t]);
 
   // The job says when something happened, the timer covers a lost event.

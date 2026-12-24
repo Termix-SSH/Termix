@@ -297,8 +297,7 @@ export function DashboardPage({
     // A layout kept only in this browser that was just a default is not
     // one anybody arranged.
     setArranged((current) => current && !isDefault(cards));
-    // savedKey stands in for the saved lines, whose identity changes each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- savedKey stands in for the saved lines
   }, [savedKey, auto, prefsLoaded]);
 
   useEffect(() => {
@@ -311,8 +310,7 @@ export function DashboardPage({
     if (lines && savedLines) layoutPrefs.set("dashboardSlots", null);
     writeLocal(GRID_KEY, isAuto ? null : JSON.stringify(shown));
     writeLocal(OLD_KEY, null);
-    // layoutPrefs is a new object each render; savedKey covers what it holds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- layoutPrefs is new each render, savedKey covers it
   }, [shown, arranged, merged, savedKey, syncedKey, prefsLoaded]);
 
   // The phone app still reads the Homepage's own layout.
@@ -515,8 +513,7 @@ export function DashboardPage({
     return () => {
       stop = true;
     };
-    // registeredIds stands in for the list, whose identity changes each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registeredIds stands in for the list
   }, [editMode, registeredIds, language]);
 
   const byKey = useMemo(
@@ -610,8 +607,7 @@ export function DashboardPage({
       ),
     );
     return out;
-    // labels is rebuilt each render from the same inputs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- labels is rebuilt each render from the same inputs
   }, [shown, entries, registeredCards, t, homepage.pickerEntries]);
 
   const addWidget = async (typeId: string) => {

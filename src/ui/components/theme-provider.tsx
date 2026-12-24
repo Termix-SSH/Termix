@@ -115,8 +115,7 @@ export function ThemeProvider({
         ...uiFontTokens(uiFont),
       },
     };
-    // systemMode: System follows the OS when it switches.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the System theme follows the OS when it switches
   }, [
     themePreview,
     shownTheme,
