@@ -112,7 +112,7 @@ export function SubPageHeader({
         </span>
       )}
       {status && (
-        <span className="min-w-0 shrink truncate text-small text-fg-dim">
+        <span className="min-w-0 shrink truncate text-small text-fg-dim has-data-[slot=badge]:shrink-0">
           {status}
         </span>
       )}
