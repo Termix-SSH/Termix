@@ -12343,6 +12343,7 @@
     "finished": "Change finished",
     "gone": "This change is finished already",
     "reason": {
+      "old-new-key": "Open a terminal to it once and accept its key",
       "gone": "The host is not in Termix any more",
       "locked": "The host is locked",
       "shared": "The host belongs to someone else",
