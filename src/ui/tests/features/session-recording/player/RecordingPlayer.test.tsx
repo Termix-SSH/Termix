@@ -198,7 +198,7 @@ describe("the player", () => {
     const marks = [
       ...container.querySelectorAll<HTMLElement>("[data-slot=slider-mark]"),
     ];
-    expect(marks.map(({ style }) => style.left)).toEqual(["25%", "75%"]);
+    expect(marks.map(({ style }) => style.insetInlineStart)).toEqual(["25%", "75%"]);
 
     await press("player.nextMatch");
     expect(position()).toBe(30_000);

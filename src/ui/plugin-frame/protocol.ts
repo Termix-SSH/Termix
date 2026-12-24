@@ -146,8 +146,6 @@ export interface FrameInit {
   /** Null on a guest page, which has no session. */
   token: { value: string; expiresAt: number } | null;
   language: string;
-  /** Which way the shell reads. The frozen kit ignores it. */
-  dir?: "ltr" | "rtl";
   /** Locale files the plugin ships, "en" plus xx_YY names. */
   locales: string[];
   /** Every installed plugin id, for permission names. */
