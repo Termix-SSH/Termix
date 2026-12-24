@@ -12,6 +12,7 @@ import { SubPage } from "@/components/sub-page";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
+import { timeAgo } from "@/lib/format";
 import { useDockerApi } from "../docker-api";
 import type { StackHistory, StackVersion, StackVersionInfo } from "../types";
 
@@ -38,7 +39,7 @@ export function HistoryView({
   onBack,
   onRestored,
 }: HistoryViewProps): React.ReactElement {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const isMobile = useIsMobile();
   const docker = useDockerApi();
   const confirm = useConfirm();
@@ -126,6 +127,8 @@ export function HistoryView({
   };
 
   const same = !!version && version.content === version.current;
+  const created = history?.versions.find((item) => item.id === selected);
+  const when = created ? new Date(created.createdAt).toLocaleString() : "";
 
   return (
     <SubPage
@@ -139,6 +142,7 @@ export function HistoryView({
         <EmptyState title={t("docker.stacks.history.empty")} />
       ) : (
         <ListDetailLayout
+          widerList
           showDetail={selected !== null}
           onBack={() => setSelected(null)}
           list={
@@ -148,7 +152,7 @@ export function HistoryView({
                   key={item.id}
                   selected={item.id === selected}
                   onSelect={() => setSelected(item.id)}
-                  title={new Date(item.createdAt).toLocaleString()}
+                  title={timeAgo(item.createdAt, language, "narrow")}
                   detail={
                     item.origin === "host"
                       ? t("docker.stacks.history.onHost")
@@ -187,6 +191,7 @@ export function HistoryView({
                   }
                 >
                   <span className="truncate text-small text-fg-dim">
+                    {when} |{" "}
                     {same
                       ? t("docker.stacks.history.same")
                       : t("docker.stacks.history.compared", {

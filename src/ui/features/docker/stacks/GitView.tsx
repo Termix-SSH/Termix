@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FormFooter, FormRow } from "@/components/form-row";
 import { GearIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { List, ListRow } from "@/components/list";
+import { List, ListGroup, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
@@ -176,31 +176,34 @@ export function GitView({
                 {t("docker.stacks.git.upToDate", { branch: git.branch })}
               </p>
             )}
-            {behind && preview.commits.length > 0 && (
-              <List label={t("docker.stacks.git.commits")}>
-                {preview.commits.map((commit) => (
-                  <ListRow
-                    key={commit.id}
-                    title={commit.subject}
-                    detail={`${commit.id.slice(0, 7)} | ${commit.author} | ${new Date(commit.date).toLocaleString()}`}
-                  />
-                ))}
+            {((behind && preview.commits.length + preview.files.length > 0) ||
+              hasEdits) && (
+              <List fill className="flex-none overflow-visible">
+                {behind && preview.commits.length > 0 && (
+                  <ListGroup title={t("docker.stacks.git.commits")}>
+                    {preview.commits.map((commit) => (
+                      <ListRow
+                        key={commit.id}
+                        title={commit.subject}
+                        detail={`${commit.id.slice(0, 7)} | ${commit.author} | ${new Date(commit.date).toLocaleString()}`}
+                      />
+                    ))}
+                  </ListGroup>
+                )}
+                {behind && preview.files.length > 0 && (
+                  <ListGroup title={t("docker.stacks.git.files")}>
+                    {changeRows(preview.files)}
+                  </ListGroup>
+                )}
+                {hasEdits && (
+                  <ListGroup title={t("docker.stacks.git.edits")}>
+                    <p className="px-3 py-2 text-small text-warn line-b">
+                      {t("docker.stacks.git.editsHint")}
+                    </p>
+                    {changeRows(edits)}
+                  </ListGroup>
+                )}
               </List>
-            )}
-            {behind && preview.files.length > 0 && (
-              <List label={t("docker.stacks.git.files")}>
-                {changeRows(preview.files)}
-              </List>
-            )}
-            {hasEdits && (
-              <>
-                <p className="px-3 pt-2 text-small text-warn">
-                  {t("docker.stacks.git.editsHint")}
-                </p>
-                <List label={t("docker.stacks.git.edits")}>
-                  {changeRows(edits)}
-                </List>
-              </>
             )}
             {!preview && !hasEdits && (
               <EmptyState
@@ -212,7 +215,7 @@ export function GitView({
               />
             )}
             {behind && changedCompose && (
-              <Pane edge="top" className="flex h-dialog shrink-0 flex-col">
+              <div className="flex h-dialog shrink-0 flex-col">
                 <p className="px-3 py-2 text-small text-fg-dim">
                   {t("docker.stacks.git.compose", { file: git.composePath })}
                 </p>
@@ -227,7 +230,7 @@ export function GitView({
                     />
                   </React.Suspense>
                 </Pane>
-              </Pane>
+              </div>
             )}
           </>
         )}
