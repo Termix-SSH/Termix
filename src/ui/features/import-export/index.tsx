@@ -21,7 +21,7 @@ const FileImportView = lazyPart(() =>
 
 type View =
   | { type: "json" }
-  | { type: "app"; format?: "sshconfig" }
+  | { type: "app" }
   | { type: "export"; hostIds: string[] }
   | { type: "backup" };
 
@@ -75,13 +75,7 @@ export function activate(app: TermixApp): void {
         );
       case "app":
         return (
-          <AppImportView
-            key={view.format ?? "app"}
-            api={app.api}
-            initialFormat={view.format}
-            onClose={close}
-            onImported={changed}
-          />
+          <AppImportView api={app.api} onClose={close} onImported={changed} />
         );
       case "backup":
         return (
@@ -121,12 +115,6 @@ export function activate(app: TermixApp): void {
       titleKey: "hosts.importTermix",
       icon: UploadIcon,
       view: () => ({ type: "json" }),
-    },
-    {
-      id: "import-export.importSshConfig",
-      titleKey: "hosts.importSSHConfig",
-      icon: UploadIcon,
-      view: () => ({ type: "app", format: "sshconfig" }),
     },
     {
       id: "import-export.importApp",

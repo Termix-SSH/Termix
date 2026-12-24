@@ -8255,7 +8255,6 @@
       "hosts": {
         "downloadSample": "Download sample",
         "importTermix": "Import a Termix file...",
-        "importSSHConfig": "Import from SSH config",
         "importExportBtn": "Import and export",
         "hostsExported": "Hosts exported successfully",
         "export": {
@@ -8297,7 +8296,6 @@
         },
         "importNoHosts": "No hosts found in the file",
         "importTooMany": "You can import up to {{max}} hosts at once",
-        "importSummary": "Import done: {{imported}} imported, {{updated}} updated, {{failed}} failed",
         "importHostsFailed": "Failed to import hosts"
       },
       "operations": {
@@ -8362,7 +8360,7 @@
         "lastFailed": "Last backup failed {{when}}"
       },
       "appImport": {
-        "menuItem": "Import from another app...",
+        "menuItem": "Import from SSH config or another app...",
         "title": "Import from another app",
         "source": "Source",
         "app": "App",
@@ -8442,6 +8440,13 @@
         "import": "Import",
         "importCount_one": "Import {{count}} host",
         "importCount_other": "Import {{count}} hosts"
+      },
+      "importResult": {
+        "imported_one": "{{count}} host imported",
+        "imported_other": "{{count}} hosts imported",
+        "updated": "{{count}} updated",
+        "skipped": "{{count}} already here",
+        "failed": "{{count}} failed"
       },
       "fileImport": {
         "file": "File",

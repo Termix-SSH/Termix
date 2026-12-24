@@ -8,6 +8,7 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
+import { importSummary } from "./app-import";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
 
 const MAX_IMPORT_HOSTS = 100;
@@ -17,6 +18,7 @@ const SHOWN_ERRORS = 3;
 interface ImportResult {
   success?: number;
   updated?: number;
+  skipped?: number;
   failed?: number;
   errors?: string[];
 }
@@ -40,11 +42,7 @@ export function FileImportView({
   const [overwrite, setOverwrite] = useState(false);
 
   const done = (data: ImportResult) => {
-    const summary = t("hosts.importSummary", {
-      imported: data.success ?? 0,
-      updated: data.updated ?? 0,
-      failed: data.failed ?? 0,
-    });
+    const summary = importSummary(t, data);
     if (data.failed) {
       // Say why the hosts failed, not only how many.
       const errors = Array.isArray(data.errors) ? data.errors : [];
