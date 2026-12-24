@@ -11,6 +11,8 @@ on:
       - "package*.json"
       - "vite*.ts"
       - "scripts/budgets/**"
+      - "scripts/big-database/**"
+      - "src/backend/tests/fixtures/upgrade/**"
       - ".github/workflows/budgets.yml"
   # Every pull request runs it, since it is a required check.
   pull_request:
@@ -91,9 +93,25 @@ jobs:
       - name: Check budgets
         run: node scripts/budgets/check.mjs budget-result.json
 
+      # 5,000 hosts and 500,000 metric rows from 26.12.2, on all three databases.
+      # The SQLite server stays up for the next step.
+      - name: Upgrade a big database
+        run: |
+          docker stop termix
+          npx tsx scripts/big-database/check.mjs --image termix-budget \
+            --keep --out big-database-result.json
+
+      - name: Measure what people feel
+        run: >
+          node scripts/budgets/feel.mjs
+          --url "http://$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' termix-big):8080"
+          --target target --out feel-result.json
+
       - name: Server log
         if: failure()
-        run: docker logs termix 2>&1 | tail -300
+        run: |
+          docker logs termix 2>&1 | tail -300
+          docker logs termix-big 2>&1 | tail -100
 
       - name: Keep the numbers
         if: always()
@@ -102,6 +120,9 @@ jobs:
           name: budget-result
           path: |
             budget-result.json
+            big-database-result.json
+            feel-result.json
             budget-failure.png
+            feel-failure.png
           if-no-files-found: ignore
           retention-days: 14

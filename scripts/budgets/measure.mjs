@@ -199,6 +199,19 @@ async function main() {
     requests.push({ method: request.method(), url: request.url() });
   });
 
+  // Styles and scripts the page's own policy refused, like a package that adds
+  // a style tag before install-strict-csp.ts ran.
+  const refused = [];
+  page.on("console", (message) => {
+    const text = message.text();
+    if (
+      message.type() === "error" &&
+      text.includes("violates the following Content Security Policy") &&
+      !text.includes("Report Only")
+    )
+      refused.push(text);
+  });
+
   // The server at rest, before a browser wakes any plugin.
   const idleRss = args.container
     ? await lowestSample(() => containerRssMb(String(args.container)), {
@@ -326,6 +339,8 @@ async function main() {
     },
     topRequests: countRequests(requests).slice(0, 25),
   };
+  if (refused.length)
+    throw new Error(`Refused by the page policy:\n${refused.join("\n")}`);
   await browser.close();
   const text = JSON.stringify(result, null, 2);
   if (args.out) writeFileSync(String(args.out), `${text}\n`);
