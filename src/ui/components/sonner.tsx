@@ -75,7 +75,8 @@ const Toaster = ({ position, ...props }: ToasterProps) => {
 
 /**
  * The body of a `toast.custom`. Sonner puts the toast classes, and so the box,
- * on every toast, so this adds no box of its own.
+ * on every toast, so this adds no box of its own. It sits in the title slot,
+ * which is bold.
  */
 function ToastCard({
   className,
@@ -83,7 +84,10 @@ function ToastCard({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex min-w-0 flex-1 flex-col gap-2", className)}
+      className={cn(
+        "flex min-w-0 flex-1 flex-col gap-2 font-normal",
+        className,
+      )}
       {...props}
     />
   );
