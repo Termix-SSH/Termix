@@ -75,6 +75,20 @@ async function exists(sftp: SFTPWrapper, target: string) {
   }
 }
 
+/**
+ * Whether an item is there, also a link that points nowhere. Only "no such
+ * file" counts as gone: any other error must not make the trash forget it.
+ */
+async function itemExists(sftp: SFTPWrapper, target: string) {
+  try {
+    await lstat(sftp, target);
+    return true;
+  } catch (error) {
+    if ((error as { code?: number })?.code === 2) return false;
+    throw error;
+  }
+}
+
 async function ensureDirectory(sftp: SFTPWrapper, target: string) {
   // Usually there already: one round trip instead of one per segment.
   if (await exists(sftp, target)) return;
@@ -272,12 +286,12 @@ export async function listTrash(
     try {
       const item = await readStoredItem(sftp, dirs, id);
       if (new Date(item.deletedAt).getTime() < cutoff) {
-        if (await exists(sftp, item.trashPath))
+        if (await itemExists(sftp, item.trashPath))
           await removeTree(sftp, item.trashPath);
         await unlink(sftp, path.posix.join(dirs.info, entry.filename));
         continue;
       }
-      if (await exists(sftp, item.trashPath)) items.push(publicItem(item));
+      if (await itemExists(sftp, item.trashPath)) items.push(publicItem(item));
       else await unlink(sftp, path.posix.join(dirs.info, entry.filename));
     } catch {
       // Ignore corrupt metadata without exposing arbitrary paths to deletion.
@@ -289,7 +303,7 @@ export async function listTrash(
 export async function restoreTrashItem(sftp: SFTPWrapper, id: string) {
   const dirs = await trashPaths(sftp);
   const item = await readStoredItem(sftp, dirs, id);
-  if (await exists(sftp, item.originalPath)) {
+  if (await itemExists(sftp, item.originalPath)) {
     throw new Error("A file already exists at the original path");
   }
   await rename(sftp, item.trashPath, item.originalPath);
@@ -303,7 +317,7 @@ export async function permanentlyDeleteTrashItem(
 ) {
   const dirs = await trashPaths(sftp);
   const item = await readStoredItem(sftp, dirs, id);
-  if (await exists(sftp, item.trashPath))
+  if (await itemExists(sftp, item.trashPath))
     await removeTree(sftp, item.trashPath);
   await unlink(sftp, path.posix.join(dirs.info, `${id}.json`));
 }

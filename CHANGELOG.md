@@ -539,6 +539,7 @@
 - The top memory card lists processes on macOS and FreeBSD hosts
 - Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
 - Numbers on the GPU card no longer overlap when the card is narrow
+- A deleted link that points to a relative path stays in the trash of the file manager and can be restored, and a failed lookup no longer makes the trash forget an item
 
 ### Removed
 
