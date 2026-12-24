@@ -66,10 +66,10 @@ export function registerScheduleRoutes(
       throw new Refused(403, "An API key limited to some hosts can't do this");
     }
     if (input.target.type === "hosts") {
-      for (const hostId of input.target.hostIds) {
-        if (!(await ctx.hosts.checkAccess(hostId, "edit")).hasAccess) {
-          throw new Refused(403, "Host edit access required");
-        }
+      const { hostIds } = input.target;
+      const editable = await ctx.hosts.withAccess(hostIds, "edit");
+      if (!hostIds.every((id) => editable.has(id))) {
+        throw new Refused(403, "Host edit access required");
       }
     }
     return snippet;

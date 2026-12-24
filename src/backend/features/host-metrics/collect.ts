@@ -19,11 +19,7 @@ import { sessionKey, type MetricsSessions } from "./sessions.js";
 import type { MetricsState } from "./state.js";
 import type { CollectorRegistry } from "./collectors.js";
 import { type FeatureLogger } from "../shared/logger.js";
-import {
-  collectRouterOsMetrics,
-  isKnownRouterOs,
-  isRouterOs,
-} from "./routeros.js";
+import { collectRouterOsMetrics, isRouterOs } from "./routeros.js";
 import type { FeatureSsh } from "../ssh.js";
 
 export function isHostKeyVerificationError(error: unknown): boolean {
@@ -87,7 +83,8 @@ export async function collectMetrics(
 
     try {
       const collect = async (client: Client): Promise<CollectedMetrics> => {
-        if (isKnownRouterOs(host.id)) {
+        const facts = state.facts.get(host.id);
+        if (facts.platform === "routeros") {
           return collectRouterOsMetrics(client, host.id, state);
         }
         const target: CollectorTarget = {
@@ -104,13 +101,13 @@ export async function collectMetrics(
           monitoredMounts: mounts.monitoredMounts,
           defaultMount: mounts.defaultMount,
         };
-        const facts = state.facts.get(host.id);
         let result: CollectedMetrics | null = facts.platform
           ? null
           : await collectUnix(target);
         if (!result) {
           const platform = facts.platform ?? (await detectHostPlatform(client));
-          if (platform === "other" && (await isRouterOs(client, host.id))) {
+          if (platform === "other" && (await isRouterOs(client))) {
+            facts.platform = "routeros";
             return collectRouterOsMetrics(client, host.id, state);
           }
           if (platform === "windows") {

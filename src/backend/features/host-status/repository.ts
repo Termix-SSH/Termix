@@ -38,26 +38,19 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
   const table = db.define<ChangeRow>(statusChanges);
   const persist = () => db.persist({ lazy: true });
 
-  async function latest(hostId: number, before?: number) {
+  async function latest(hostId: number) {
     const rows = await db
       .client()
       .select()
       .from(table)
-      .where(
-        before === undefined
-          ? eq(table.hostId, hostId)
-          : and(
-              eq(table.hostId, hostId),
-              lt(table.ts, sqlTimestamp(new Date(before))),
-            ),
-      )
+      .where(eq(table.hostId, hostId))
       .orderBy(desc(table.ts), desc(table.id))
       .limit(1);
     return rows[0] ? toChange(rows[0] as ChangeRow) : null;
   }
 
   const store: RecorderStore = {
-    latest: (hostId) => latest(hostId),
+    latest,
 
     async latestAll() {
       const newest = db
@@ -106,33 +99,57 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
     },
   };
 
-  /** The changes that decide `from` to now, oldest first. */
+  /** The changes that decide `from` to now for each host, oldest first. */
   async function changesSince(
-    hostId: number,
+    hostIds: number[],
     from: number,
-  ): Promise<HistoryChange[]> {
-    const rows = await db
-      .client()
-      .select()
-      .from(table)
-      .where(
-        and(
-          eq(table.hostId, hostId),
-          gte(table.ts, sqlTimestamp(new Date(from))),
-        ),
-      )
-      .orderBy(asc(table.ts), asc(table.id));
-    const before = await latest(hostId, from);
-    const changes = (rows as ChangeRow[]).map(toChange);
-    return before ? [before, ...changes] : changes;
+  ): Promise<Map<number, HistoryChange[]>> {
+    const start = sqlTimestamp(new Date(from));
+    const out = new Map<number, HistoryChange[]>();
+    const add = (rows: ChangeRow[]) => {
+      for (const row of rows) {
+        const hostId = Number(row.hostId);
+        const list = out.get(hostId);
+        if (list) list.push(toChange(row));
+        else out.set(hostId, [toChange(row)]);
+      }
+    };
+    for (let i = 0; i < hostIds.length; i += 500) {
+      const mine = inArray(table.hostId, hostIds.slice(i, i + 500));
+      // Rows are only added, one at a time, so the highest id is the newest.
+      const last = db
+        .client()
+        .select({ id: max(table.id) })
+        .from(table)
+        .where(and(mine, lt(table.ts, start)))
+        .groupBy(table.hostId);
+      add(
+        await db.client().select().from(table).where(inArray(table.id, last)),
+      );
+      add(
+        await db
+          .client()
+          .select()
+          .from(table)
+          .where(and(mine, gte(table.ts, start)))
+          .orderBy(asc(table.ts), asc(table.id)),
+      );
+    }
+    return out;
   }
 
   return {
     ...store,
     changesSince,
 
-    async segments(hostId: number, from: number, to: number) {
-      return buildSegments(await changesSince(hostId, from), from, to);
+    async segments(hostIds: number[], from: number, to: number) {
+      const changes = await changesSince(hostIds, from);
+      return new Map(
+        hostIds.map((id) => [
+          id,
+          buildSegments(changes.get(id) ?? [], from, to),
+        ]),
+      );
     },
 
     /**

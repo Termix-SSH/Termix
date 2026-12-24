@@ -101,23 +101,36 @@ export class StatusHistory {
     await this.repository.prune(Date.now() - days * DAY_MS);
   }
 
-  async read(hostId: number, now = Date.now()): Promise<HostHistory> {
+  async read(hostId: number, now?: number): Promise<HostHistory> {
+    return (await this.readMany([hostId], now)).get(hostId)!;
+  }
+
+  async readMany(
+    hostIds: number[],
+    now = Date.now(),
+  ): Promise<Map<number, HostHistory>> {
     const days = keptDays(await this.ctx.settings.get("historyDays"));
     const from = now - days * DAY_MS;
-    const segments = applyWindows(
-      await this.repository.segments(hostId, from, now),
-      await maintenanceWindows(hostId, from, now),
+    const stored = await this.repository.segments(hostIds, from, now);
+    const windows = await maintenanceWindows(hostIds, from, now);
+    return new Map(
+      [...stored].map(([hostId, found]) => {
+        const segments = applyWindows(found, windows.get(hostId) ?? []);
+        const percent = (span: number) =>
+          availability(segments, now - span * DAY_MS, now).percent;
+        return [
+          hostId,
+          {
+            from,
+            to: now,
+            keptDays: days,
+            segments,
+            outages: outages(segments),
+            percent: { "7": percent(7), "30": percent(30), "90": percent(90) },
+          },
+        ];
+      }),
     );
-    const percent = (span: number) =>
-      availability(segments, now - span * DAY_MS, now).percent;
-    return {
-      from,
-      to: now,
-      keptDays: days,
-      segments,
-      outages: outages(segments),
-      percent: { "7": percent(7), "30": percent(30), "90": percent(90) },
-    };
   }
 
   private async alive(): Promise<void> {

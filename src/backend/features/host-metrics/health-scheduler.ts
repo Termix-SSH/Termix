@@ -85,7 +85,12 @@ export class HealthScheduler {
     const now = Date.now();
     const random = this.deps.random ?? Math.random;
     const seen = new Set<string>();
-    const due: Array<{ key: string; userId: string; hostId: number }> = [];
+    const due: Array<{
+      key: string;
+      userId: string;
+      hostId: number;
+      intervalMs: number;
+    }> = [];
     for (const row of rows) {
       const checks = parseChecks(row.checks);
       if (!checks.length) continue;
@@ -102,7 +107,7 @@ export class HealthScheduler {
       at = Math.min(at, now + intervalMs);
       this.nextRun.set(key, at);
       if (at > now || this.running.has(key)) continue;
-      due.push({ key, userId: row.userId, hostId: row.hostId });
+      due.push({ key, userId: row.userId, hostId: row.hostId, intervalMs });
     }
     for (const key of [...this.nextRun.keys()]) {
       if (!seen.has(key)) this.nextRun.delete(key);
@@ -117,13 +122,7 @@ export class HealthScheduler {
           this.running.delete(job.key);
           this.inflight.delete(run);
           if (!this.disposed && this.nextRun.has(job.key)) {
-            const row = rows.find(
-              (r) => r.userId === job.userId && r.hostId === job.hostId,
-            );
-            this.nextRun.set(
-              job.key,
-              Date.now() + intervalMsOf(row?.intervalSeconds),
-            );
+            this.nextRun.set(job.key, Date.now() + job.intervalMs);
           }
         });
       this.inflight.add(run);
@@ -162,7 +161,7 @@ export class HealthScheduler {
   }
 }
 
-function intervalMsOf(seconds: number | undefined): number {
+function intervalMsOf(seconds: number): number {
   const value = Number(seconds) || DEFAULT_HEALTH_INTERVAL;
   return Math.max(MIN_HEALTH_INTERVAL, value) * 1000;
 }

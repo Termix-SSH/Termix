@@ -9,7 +9,7 @@ import {
   gte,
   lt,
   lte,
-  notInArray,
+  inArray,
   type SQL,
 } from "drizzle-orm";
 import { int, longtext, mysqlTable, varchar } from "drizzle-orm/mysql-core";
@@ -103,6 +103,8 @@ export type HostMetricsRepository = ReturnType<
  * Config upserts read the row by its unique (user, host) pair first.
  */
 const SAMPLE_GAP_MS = 55_000;
+/** Old health results dropped at a time, under every query size limit. */
+const PRUNE_ROWS = 500;
 const PRUNE_GAP_MS = 10 * 60_000;
 const HISTORY_PERSIST_GAP_MS = 5 * 60_000;
 
@@ -372,23 +374,21 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
         .insert(health)
         .values(results.map((result) => ({ ...result, userId, hostId, ts })));
       const scope = and(eq(health.userId, userId), eq(health.hostId, hostId));
-      const retained = await drizzle
+      const old = await drizzle
         .select({ id: health.id })
         .from(health)
         .where(scope)
         .orderBy(desc(health.ts), desc(health.id))
-        .limit(keep);
-      await drizzle.delete(health).where(
-        retained.length
-          ? and(
-              scope,
-              notInArray(
-                health.id,
-                retained.map((row) => row.id),
-              ),
-            )
-          : scope,
-      );
+        .limit(PRUNE_ROWS)
+        .offset(keep);
+      if (old.length) {
+        await drizzle.delete(health).where(
+          inArray(
+            health.id,
+            old.map((row) => row.id),
+          ),
+        );
+      }
       await db.persist({ lazy: true });
     },
 
@@ -457,9 +457,10 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       hostId: number,
       fromTs: string,
       toTs: string,
+      limit?: number,
     ): Promise<MetricsHistoryRow[]> {
       const drizzle = db.client();
-      return drizzle
+      const query = drizzle
         .select({
           ts: history.ts,
           cpuPercent: history.cpuPercent,
@@ -478,6 +479,7 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           ),
         )
         .orderBy(asc(history.ts));
+      return limit === undefined ? query : query.limit(limit);
     },
 
     /** The next `limit` samples after `after`, for the CSV export. */

@@ -60,9 +60,8 @@ export function startHostAlerts(options: HostAlertsOptions): {
 
     const problems = await probe(hostId);
     const seen = known.get(hostId) ?? new Set<string>();
-    const name =
-      (await ctx.hosts.list()).find((host) => host.id === hostId)?.name ??
-      `#${hostId}`;
+    if (problems.length === 0 && seen.size === 0) return;
+    const name = (await ctx.hosts.get(hostId))?.name ?? `#${hostId}`;
     for (const problem of problems) {
       if (seen.has(problem.key)) continue;
       await ctx.notify.send({

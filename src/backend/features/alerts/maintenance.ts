@@ -89,11 +89,17 @@ export function createMaintenance(deps: MaintenanceDeps) {
     };
   }
 
-  async function windowsFor(hostId: number): Promise<MaintenanceRow[]> {
+  async function windowsFor(
+    hostIds: number[],
+  ): Promise<Map<number, MaintenanceRow[]>> {
+    const found = new Map<number, MaintenanceRow[]>();
     const rows = await repository.listMaintenance();
-    if (!rows.length) return [];
-    const [host] = await deps.hosts([hostId]);
-    return host ? coverage(rows)(host) : [];
+    if (!rows.length) return found;
+    const covering = coverage(rows);
+    for (const host of await deps.hosts(hostIds)) {
+      found.set(host.id, await covering(host));
+    }
+    return found;
   }
 
   return {
@@ -103,7 +109,8 @@ export function createMaintenance(deps: MaintenanceDeps) {
       now: number,
     ): Promise<{ row: MaintenanceRow; until: number } | null> {
       let longest: { row: MaintenanceRow; until: number } | null = null;
-      for (const row of await windowsFor(hostId)) {
+      const windows = (await windowsFor([hostId])).get(hostId) ?? [];
+      for (const row of windows) {
         const until = activeUntil(row, now);
         if (until !== null && (!longest || until > longest.until)) {
           longest = { row, until };
@@ -114,12 +121,15 @@ export function createMaintenance(deps: MaintenanceDeps) {
 
     /** For the uptime history, which leaves these times out. */
     async intervals(
-      hostId: number,
+      hostIds: number[],
       from: number,
       to: number,
-    ): Promise<{ from: number; to: number }[]> {
-      return (await windowsFor(hostId)).flatMap((row) =>
-        windowIntervals(row, from, to),
+    ): Promise<Map<number, { from: number; to: number }[]>> {
+      return new Map(
+        [...(await windowsFor(hostIds))].map(([hostId, rows]) => [
+          hostId,
+          rows.flatMap((row) => windowIntervals(row, from, to)),
+        ]),
       );
     },
 

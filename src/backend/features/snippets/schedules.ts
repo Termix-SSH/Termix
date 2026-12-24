@@ -263,13 +263,11 @@ export function createSnippetSchedules(deps: {
       );
     });
     const ssh = new Set(await world.sshHosts(matching.map((host) => host.id)));
-    const usable: { id: number; name: string }[] = [];
-    for (const host of matching) {
-      if (!ssh.has(host.id)) continue;
-      if (!(await ctx.hosts.checkAccess(host.id, "edit")).hasAccess) continue;
-      usable.push({ id: host.id, name: host.name || host.ip });
-    }
-    return usable.slice(0, MAX_RUN_HOSTS);
+    const editable = await ctx.hosts.withAccess(ssh, "edit");
+    return matching
+      .filter((host) => editable.has(host.id))
+      .slice(0, MAX_RUN_HOSTS)
+      .map((host) => ({ id: host.id, name: host.name || host.ip }));
   }
 
   function refused(error: string): ExecOutcome {

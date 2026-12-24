@@ -100,6 +100,8 @@ async function setup({ rows }: Setup = {}) {
       checkAccess: async (id: number) => ({
         hasAccess: !state.noEdit.has(id),
       }),
+      withAccess: async (ids: Iterable<number>) =>
+        new Set([...ids].filter((id) => !state.noEdit.has(id))),
     },
     notify: {
       send: async (notification: unknown) => {

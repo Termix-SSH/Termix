@@ -154,11 +154,7 @@ export async function activate(ctx: FeatureContext) {
 
   const timed = createTimedRepository(ctx.db);
   const maintenance = createMaintenance(createMaintenanceDeps(timed));
-  ctx.disposables.add(
-    provideMaintenanceWindows((hostId, from, to) =>
-      maintenance.intervals(hostId, from, to),
-    ),
-  );
+  ctx.disposables.add(provideMaintenanceWindows(maintenance.intervals));
   const readLinks = await createReadLinks(ctx);
   const fired = (userId: string, item: AlertItem) =>
     ctx.events.emit(TOPIC_ALERT_FIRED, firedEvent(userId, item));

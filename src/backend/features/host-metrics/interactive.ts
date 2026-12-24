@@ -15,7 +15,6 @@ import {
 import type { FeatureSsh } from "../ssh.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
-const TOTP_TTL_MS = 180_000;
 const MAX_TOTP_ATTEMPTS = 3;
 
 type StartResult =
@@ -346,10 +345,6 @@ export async function submitTotp(
       status: 404,
       body: { error: "TOTP session not found or expired" },
     };
-  }
-  if (Date.now() - session.createdAt > TOTP_TTL_MS) {
-    sessions.dropPending(sessionId, true);
-    return { status: 408, body: { error: "TOTP session timeout" } };
   }
   if (session.userId !== userId) {
     return { status: 403, body: { error: "Unauthorized" } };

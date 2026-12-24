@@ -16,6 +16,7 @@ import type {
   PluginDesktopLocal,
   PluginViewGrantRequest,
   PluginHosts,
+  PluginHostShareLevel,
   PluginHostStatusApi,
   PluginConnectPolicyProvider,
   PluginFetch,
@@ -189,8 +190,13 @@ export interface FeatureContext {
     | "trackSession"
     | "recordActivity"
     | "probeTargets"
-  > &
-    ReturnType<typeof createHostWrites> &
+  > & {
+    /** The host ids the actor has `level` ("connect") on, in one go. */
+    withAccess(
+      hostIds: Iterable<number>,
+      level?: PluginHostShareLevel,
+    ): Promise<Set<number>>;
+  } & ReturnType<typeof createHostWrites> &
     ReturnType<typeof createHostTransfer> & {
       readonly status: Omit<PluginHostStatusApi, "provide">;
       /** Hosts this feature manages, which nobody else may change. */

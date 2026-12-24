@@ -51,6 +51,7 @@ import {
 } from "../hosts/protocol-auth/session-login.js";
 import {
   checkHostAccess,
+  filterVisibleHosts,
   getVisibleHost,
   listVisibleHosts,
   recordHostActivity,
@@ -209,6 +210,7 @@ export function createFeatureContext(
       list: listVisibleHosts,
       get: getVisibleHost,
       checkAccess: checkHostAccess,
+      withAccess: filterVisibleHosts,
       trackSession: trackHostSession,
       recordActivity: recordHostActivity,
       probeTargets: visibleProbeTargets,
