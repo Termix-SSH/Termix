@@ -261,6 +261,10 @@ describe("a scheduled backup", () => {
       "termix/termix-1-20200101-000000-ffffffff.tmxbackup",
       Buffer.from("another server"),
     );
+    // One of another server that shares the folder.
+    const other = "termix-1-20200101-000000-ffffffff.tmxbackup";
+    fs.mkdirSync(folder(), { recursive: true });
+    fs.writeFileSync(path.join(folder(), other), "another server");
     for (let i = 0; i < 3; i++) {
       vi.useFakeTimers({ now: Date.UTC(2027, 0, 1 + i), toFake: ["Date"] });
       await run();
@@ -273,7 +277,8 @@ describe("a scheduled backup", () => {
       [true, "ok"],
       [true, "ok"],
     ]);
-    expect(files()).toHaveLength(2);
+    expect(files()).toHaveLength(3);
+    expect(files()).toContain(other);
     const id = backups.instanceId();
     const mine = [...s3.objects.keys()].filter((key) => key.includes(id));
     expect(mine).toHaveLength(2);
