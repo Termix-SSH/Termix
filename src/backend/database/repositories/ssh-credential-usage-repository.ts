@@ -7,10 +7,7 @@ import { insertReturning } from "./returning.js";
 type SshCredentialUsageRecord = typeof sshCredentialUsage.$inferSelect;
 
 export class SshCredentialUsageRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByUserId(userId: string): Promise<SshCredentialUsageRecord[]> {
     return this.context.drizzle
@@ -29,7 +26,6 @@ export class SshCredentialUsageRepository {
       hostId,
       userId,
     });
-    await this.afterWrite();
     return created;
   }
 
@@ -38,10 +34,6 @@ export class SshCredentialUsageRepository {
       .delete(sshCredentialUsage)
       .where(eq(sshCredentialUsage.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -49,10 +41,6 @@ export class SshCredentialUsageRepository {
     const result = await this.context.drizzle
       .delete(sshCredentialUsage)
       .where(eq(sshCredentialUsage.hostId, hostId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -66,14 +54,6 @@ export class SshCredentialUsageRepository {
       .delete(sshCredentialUsage)
       .where(inArray(sshCredentialUsage.hostId, hostIds));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

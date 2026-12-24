@@ -10,6 +10,7 @@ import {
   protocolPatchHasSecret,
   readProtocolAuthPayload,
 } from "../protocol-auth/protocol-auth.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** What every host route file is handed, built once so guards match. */
 export interface HostRouteDeps {
@@ -57,7 +58,7 @@ export function notifyStatsHostUpdated(
     sshLogger.warn("Failed to publish host update event", {
       operation,
       hostId,
-      error: err instanceof Error ? err.message : String(err),
+      error: getErrorMessage(err),
     });
   }
 }

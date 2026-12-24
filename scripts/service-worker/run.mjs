@@ -354,7 +354,7 @@ try {
     const marker =
       open === "quick-connect"
         ? page.getByText("IP or hostname")
-        : page.getByRole("button", { name: "Import and export" });
+        : page.getByRole("button", { name: "Add host" });
     const seen = await marker
       .first()
       .isVisible()

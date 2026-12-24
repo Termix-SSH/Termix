@@ -33,7 +33,11 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { isRecord } from "../utils/values.js";
 import { isDefaultableField } from "./defaults/catalog.js";
 import { writeCoreDefault } from "./defaults/core-columns.js";
-import { applyDefaultsAfterHostWrites } from "./defaults/index.js";
+import {
+  applyDefaultsAfterHostWrites,
+  loadDefaultsContext,
+  type DefaultsContext,
+} from "./defaults/index.js";
 import { changeHostOverrides } from "./defaults/overrides.js";
 import { hostSettingsPlugins, touchHost } from "./host-plugin-settings.js";
 import { saveHostEdit } from "./host-update.js";
@@ -373,6 +377,16 @@ export async function applyBulkEdit({
     ),
   );
 
+  // Shared hosts belong to others, so there can be more than one owner.
+  const contexts = new Map<string, Promise<DefaultsContext>>();
+  const defaultsOf = (ownerId: string) => {
+    let context = contexts.get(ownerId);
+    if (!context) {
+      context = loadDefaultsContext(ownerId);
+      contexts.set(ownerId, context);
+    }
+    return context;
+  };
   const results: BulkEditResult[] = [];
   /** Hosts grouped by the keys that became their own, to write them at once. */
   const owned = new Map<string, number[]>();
@@ -457,7 +471,7 @@ export async function applyBulkEdit({
           columns: { ...columns },
           protocolAuthPatch: null,
           requestMeta,
-          deferDefaults: true,
+          batch: await defaultsOf(stored.userId),
         });
         if ("error" in saved) {
           results.push(

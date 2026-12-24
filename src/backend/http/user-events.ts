@@ -20,13 +20,24 @@ interface Client {
   topics: ReadonlySet<string>;
 }
 
+/** What may wait for a window that reads slower than events come in. */
+const MAX_WAITING_BYTES = 4 * 1024 * 1024;
+
 export function createUserEvents() {
   const clients = new Map<string, Set<Client>>();
   const hellos = new Map<string, HelloProvider>();
 
-  const write = (res: Response, event: string, data: unknown) => {
+  const frame = (event: string, data: unknown) =>
+    `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+
+  const write = (res: Response, text: string) => {
+    // A window that stopped reading connects again and gets a fresh hello.
+    if (res.writableLength > MAX_WAITING_BYTES) {
+      res.destroy();
+      return;
+    }
     try {
-      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      res.write(text);
     } catch {
       // The close handler removes it.
     }
@@ -83,7 +94,7 @@ export function createUserEvents() {
         if (!hello) continue;
         try {
           for (const item of await hello(userId)) {
-            write(res, item.event, item.data);
+            write(res, frame(item.event, item.data));
           }
         } catch {
           // The next published event brings the stream up to date.
@@ -111,8 +122,11 @@ export function createUserEvents() {
     },
 
     publish(userId: string, topic: string, event: string, data: unknown) {
+      let text: string | undefined;
       for (const client of clients.get(userId) ?? []) {
-        if (client.topics.has(topic)) write(client.res, event, data);
+        if (!client.topics.has(topic)) continue;
+        text ??= frame(event, data);
+        write(client.res, text);
       }
     },
 

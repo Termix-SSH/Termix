@@ -44,7 +44,7 @@ interface FactValues {
 
 export interface HostFacts {
   /** Set once the host is known not to take the Linux script. */
-  platform?: "darwin" | "freebsd" | "windows";
+  platform?: "darwin" | "freebsd" | "windows" | "routeros";
   /** The host has answered the script before. */
   answered?: boolean;
   at: Partial<Record<SampleFact, number>>;

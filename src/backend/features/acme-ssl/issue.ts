@@ -3,13 +3,11 @@
  * guard: only a directory an admin typed may be on a private address.
  */
 
+import { readTextLimited } from "../../utils/read-limited.js";
 import { isIP } from "node:net";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
 import { publishChallenge } from "../../tls/acme-challenges.js";
-import {
-  readResponseTextLimited,
-  safeOutboundFetch,
-} from "../../network/safe-outbound-fetch.js";
+import { safeOutboundFetch } from "../../network/safe-outbound-fetch.js";
 import type { FeatureContext } from "../types.js";
 import { createTxtRecord, type OutboundFetch } from "./cloudflare.js";
 import {
@@ -20,6 +18,7 @@ import {
   type AcmeProblem,
 } from "./failure.js";
 import { directoryUrlFor, type AcmeSettings } from "./settings.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const FEATURE_ID = "acme-ssl";
 const ACCOUNT_KEY = "account";
@@ -105,7 +104,7 @@ export function createTransport(
           },
           privateHosts,
         );
-        const text = await readResponseTextLimited(response, MAX_ANSWER);
+        const text = await readTextLimited(response, MAX_ANSWER);
         if (response.status >= 500) {
           throw new AcmeFailure(
             "directory",
@@ -301,7 +300,7 @@ export async function issueCertificate(
           await cleanup?.();
         } catch (error) {
           deps.warn(
-            `Could not remove the DNS record of the certificate check: ${error instanceof Error ? error.message : String(error)}`,
+            `Could not remove the DNS record of the certificate check: ${getErrorMessage(error)}`,
           );
         }
       },

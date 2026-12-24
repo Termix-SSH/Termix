@@ -4,6 +4,7 @@
 // ps and killed leaves first. Windows uses taskkill /T.
 
 const { spawnSync } = require("child_process");
+const path = require("path");
 
 const BACKEND_STOP_TIMEOUT_MS = 5000;
 
@@ -156,6 +157,42 @@ function isAlive(pid, kill = process.kill.bind(process)) {
 }
 
 /**
+ * Whether a pid noted by an earlier run still belongs to that run's backend.
+ * After a crash or a reboot the system may have given the number to another
+ * program. False when that can't be told.
+ * @param {number} pid
+ * @param {{ platform?: string, execPath?: string, spawnSync?: SpawnSync }} [deps]
+ */
+function isBackendProcess(pid, deps = {}) {
+  const platform = deps.platform ?? process.platform;
+  const execPath = deps.execPath ?? process.execPath;
+  const run = deps.spawnSync ?? spawnSync;
+  const windows = platform === "win32";
+  const result = windows
+    ? run("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], {
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: 5000,
+      })
+    : run("ps", ["-ww", "-o", "command=", "-p", String(pid)], {
+        encoding: "utf8",
+        timeout: 5000,
+      });
+  if (result?.status !== 0 || typeof result.stdout !== "string") return false;
+  const found = result.stdout.trim().toLowerCase();
+  if (windows) {
+    return found.startsWith(
+      `"${path.win32.basename(execPath).toLowerCase()}","${pid}"`,
+    );
+  }
+  // macOS runs it as "Termix Helper", so only the start of the name matches.
+  return (
+    found.includes(`/${path.posix.basename(execPath).toLowerCase()}`) &&
+    found.includes("node.mojom.nodeservice")
+  );
+}
+
+/**
  * Asks the backend to shut down and waits for it to exit. Past the timeout
  * the whole tree is killed. Resolves once the backend is gone either way.
  * @param {Pick<import("./types").BackendChild, "pid" | "exitCode" | "signalCode" | "once" | "send"> | null} child
@@ -231,5 +268,6 @@ module.exports = {
   listDescendants,
   wrapUtilityProcess,
   isAlive,
+  isBackendProcess,
   stopBackendProcess,
 };

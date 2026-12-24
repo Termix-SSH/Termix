@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import net from "node:net";
@@ -192,6 +193,18 @@ describe("the embedded backend's start", () => {
     expect(fs.readFileSync(file, "utf8")).toBe("123");
     child.emit("exit", 0);
     expect(fs.existsSync(file)).toBe(false);
+  });
+
+  it("does not end a program that got the pid of the old backend", async () => {
+    const h = service();
+    const other = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e3)"]);
+    const file = path.join(h.electron.userData, "backend.pid");
+    fs.writeFileSync(file, String(other.pid));
+    void h.backend.start();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(other.signalCode).toBeNull();
+    expect(fs.existsSync(file)).toBe(false);
+    other.kill();
   });
 
   it("says nothing about the dev runner's backend", () => {

@@ -24,6 +24,24 @@ const LATER = "virtual:termix-en-later";
 /** Strings every feature has that the first screens ask for by its id. */
 const OF_EVERY_FEATURE = { whole: ["plugin.name", "signIn"], starts: [] };
 
+/**
+ * Names the login page gets from the server: a login method or second factor
+ * says how it is called in the backend file that registers it.
+ */
+function signInNames(root, id) {
+  const folder = path.join(root, "src/backend/features", id);
+  const whole = new Set();
+  if (!fs.existsSync(folder)) return { whole, starts: new Set() };
+  for (const file of fs.readdirSync(folder)) {
+    if (!/\.ts$/.test(file)) continue;
+    const source = fs.readFileSync(path.join(folder, file), "utf8");
+    if (!/\.register(LoginMethod|SecondFactor)\(/.test(source)) continue;
+    for (const [, name] of source.matchAll(/\blabelKey:\s*"([\w.-]+)"/g))
+      whole.add(name);
+  }
+  return { whole, starts: new Set() };
+}
+
 /** The shell keeps its strings under this feature's old id (ShellLayout.tsx). */
 const SHELL = "classic-layout";
 const isShellFile = (source) => source.includes('"@/app-api"');
@@ -129,7 +147,12 @@ export function sortStrings(root, en) {
     outside.starts.delete("");
     [first[id], rest[id]] = splitStrings(
       strings,
-      merge([OF_EVERY_FEATURE, outside, ...(own.get(id) ?? [])]),
+      merge([
+        OF_EVERY_FEATURE,
+        signInNames(root, id),
+        outside,
+        ...(own.get(id) ?? []),
+      ]),
     );
   }
   return {

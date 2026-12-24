@@ -42,14 +42,12 @@ describe("metrics history on real SQLite", () => {
         .get() as { n: number }
     ).n;
 
-  it("keeps one sample a minute per host and saves only now and then", async () => {
+  it("keeps one sample a minute per host", async () => {
     db.sqlite.exec("PRAGMA foreign_keys = OFF");
-    const persist = vi.spyOn(db.database, "persist");
     await repository.recordSample(sample, 7);
     await repository.recordSample(sample, 7);
     await repository.recordSample({ ...sample, hostId: 2 }, 7);
     expect(rows()).toBe(2);
-    expect(persist).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -68,7 +66,6 @@ describe("layout template repository on real SQLite", () => {
     expect(await repository.findTemplate("user-1", first!.id)).toBeNull();
     expect(await repository.listTemplates("user-1")).toEqual([second]);
     expect(await repository.listTemplates("user-2")).toEqual([other]);
-    expect(db.persisted).toBe(5);
   });
 
   it("returns each insert's own ID during concurrent creations, including duplicate names and identical snapshots", async () => {
@@ -91,7 +88,6 @@ describe("layout template repository on real SQLite", () => {
         row,
       );
     }
-    expect(db.persisted).toBe(inputs.length);
   });
 
   it("does not exceed the per-user cap when many creates arrive together", async () => {
@@ -123,7 +119,6 @@ describe("layout template repository on real SQLite", () => {
     expect(await repository.listTemplates("user-1")).toEqual([
       succeeded.status === "fulfilled" ? succeeded.value : null,
     ]);
-    expect(db.persisted).toBe(1);
   });
 });
 

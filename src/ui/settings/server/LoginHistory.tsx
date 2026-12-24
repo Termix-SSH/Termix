@@ -4,13 +4,11 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/badge";
 import { AlertIcon, CheckIcon } from "@/components/icons";
-import { ListRow } from "@/components/list";
-import { Facts } from "@/components/panel-layout";
 import {
   getLoginHistory,
   type LoginHistoryEntry,
 } from "@/api/user-management-api";
-import { Muted } from "../parts";
+import { FactsRow, Muted } from "../parts";
 import { Pager } from "./users/shared";
 
 const PAGE_SIZE = 10;
@@ -72,23 +70,17 @@ export function LoginHistory({ userId }: { userId?: string }) {
           methodLabel(t, entry.method),
         ];
         return (
-          <div key={entry.id} className="flex min-w-0 flex-col gap-1">
-            <ListRow
-              boxed
-              icon={entry.success ? <CheckIcon /> : <AlertIcon />}
-              title={formatDateTime(entry.createdAt)}
-              detail={<Facts className="max-md:hidden">{facts}</Facts>}
-              end={
-                <Badge variant={entry.success ? "neutral" : "warn"}>
-                  {resultLabel(t, entry)}
-                </Badge>
-              }
-            />
-            {/* A phone has no room for these in the row. */}
-            <Facts className="px-2 text-small text-fg-dim md:hidden [&>span:first-child]:shrink-0">
-              {facts}
-            </Facts>
-          </div>
+          <FactsRow
+            key={entry.id}
+            icon={entry.success ? <CheckIcon /> : <AlertIcon />}
+            title={formatDateTime(entry.createdAt)}
+            facts={facts}
+            end={
+              <Badge variant={entry.success ? "neutral" : "warn"}>
+                {resultLabel(t, entry)}
+              </Badge>
+            }
+          />
         );
       })}
       <Pager

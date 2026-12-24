@@ -3,7 +3,7 @@ import {
   changedFields,
   credentialStorageAllowed,
 } from "../../hosts/credential-storage.js";
-import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { sshCredentials, sshCredentialUsage } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
@@ -12,10 +12,11 @@ import { rowsAffected } from "./mutation-result.js";
 import {
   deleteReturning,
   insertReturning,
+  insertSealed,
   updateReturning,
 } from "./returning.js";
 
-type CredentialRecord = typeof sshCredentials.$inferSelect;
+export type CredentialRecord = typeof sshCredentials.$inferSelect;
 export type NewCredentialRecord = typeof sshCredentials.$inferInsert;
 type CredentialUpdate = Partial<Omit<NewCredentialRecord, "id" | "userId">>;
 
@@ -37,17 +38,13 @@ export function ageUpdate(
 }
 
 export class CredentialRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(credential: NewCredentialRecord): Promise<CredentialRecord> {
     const rows = await insertReturning(this.context, sshCredentials, {
       syncId: randomUUID(),
       ...credential,
     });
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -68,9 +65,9 @@ export class CredentialRepository {
     ) {
       record.secretChangedAt = new Date().toISOString();
     }
-    let rows: CredentialRecord[];
+    let row: CredentialRecord;
     if (record.id) {
-      rows = await insertReturning(
+      [row] = await insertReturning(
         this.context,
         sshCredentials,
         this.encryptCredentialRecordForWrite(
@@ -82,43 +79,35 @@ export class CredentialRepository {
     } else {
       // Secrets are sealed with the row id, so they go in once it has one.
       const { plain, secrets } = splitSecrets("ssh_credentials", record);
-      const [inserted] = await insertReturning(
+      row = await insertSealed(
         this.context,
         sshCredentials,
         plain as NewCredentialRecord,
-      );
-      rows = [inserted];
-      if (Object.keys(secrets).length) {
-        try {
-          const sealed = this.encryptCredentialRecordForWrite(
-            { ...secrets, id: inserted.id },
+        (id) => {
+          if (Object.keys(secrets).length === 0) return null;
+          const { id: _id, ...sealed } = this.encryptCredentialRecordForWrite(
+            { ...secrets, id },
             userId,
             userDataKey,
           ) as Record<string, unknown>;
-          delete sealed.id;
-          const updated = await updateReturning(
-            this.context,
-            sshCredentials,
-            sealed as CredentialUpdate,
-            eq(sshCredentials.id, inserted.id),
-          );
-          rows = [updated[0] ?? inserted];
-        } catch (error) {
-          await this.context.drizzle
-            .delete(sshCredentials)
-            .where(eq(sshCredentials.id, inserted.id));
-          throw error;
-        }
-      }
+          return sealed as CredentialUpdate;
+        },
+      );
     }
-
-    await this.afterWrite();
     return DataCrypto.decryptRecord(
       "ssh_credentials",
-      rows[0],
+      row,
       userId,
       userDataKey,
     );
+  }
+
+  async listByIds(ids: number[]): Promise<CredentialRecord[]> {
+    if (ids.length === 0) return [];
+    return this.context.drizzle
+      .select()
+      .from(sshCredentials)
+      .where(inArray(sshCredentials.id, ids));
   }
 
   async findByIdForUser(
@@ -176,7 +165,6 @@ export class CredentialRepository {
       .update(sshCredentials)
       .set({ secretReminderSentAt: sentAt })
       .where(eq(sshCredentials.id, credentialId));
-    await this.afterWrite();
   }
 
   async findIdForImportIdentity(
@@ -191,7 +179,9 @@ export class CredentialRepository {
         and(
           eq(sshCredentials.userId, userId),
           eq(sshCredentials.name, name),
-          eq(sshCredentials.username, username),
+          username === null
+            ? isNull(sshCredentials.username)
+            : eq(sshCredentials.username, username),
         ),
       )
       .limit(1);
@@ -236,10 +226,6 @@ export class CredentialRepository {
         ),
       );
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -257,8 +243,6 @@ export class CredentialRepository {
         eq(sshCredentials.userId, userId),
       ),
     );
-
-    await this.afterWrite();
     return rows[0] ?? null;
   }
 
@@ -294,8 +278,6 @@ export class CredentialRepository {
         eq(sshCredentials.userId, userId),
       ),
     );
-
-    await this.afterWrite();
     return this.decryptOne(rows[0] ?? null, userId);
   }
 
@@ -342,10 +324,6 @@ export class CredentialRepository {
       });
     }
 
-    if (affected > 0) {
-      await this.afterWrite();
-    }
-
     return affected;
   }
 
@@ -361,8 +339,6 @@ export class CredentialRepository {
         eq(sshCredentials.userId, userId),
       ),
     );
-
-    await this.afterWrite();
     return rows[0] ? { syncId: rows[0].syncId } : null;
   }
 
@@ -370,10 +346,6 @@ export class CredentialRepository {
     const result = await this.context.drizzle
       .delete(sshCredentials)
       .where(eq(sshCredentials.userId, userId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -403,7 +375,6 @@ export class CredentialRepository {
           eq(sshCredentials.userId, userId),
         ),
       );
-    await this.afterWrite();
   }
 
   private decryptOne<T extends Record<string, unknown>>(
@@ -479,7 +450,6 @@ export class CredentialRepository {
         .where(eq(sshCredentials.id, row.id));
       moved.push(row.id);
     }
-    if (moved.length) await this.afterWrite();
     return moved;
   }
 
@@ -494,9 +464,5 @@ export class CredentialRepository {
       userId,
       userDataKey,
     );
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

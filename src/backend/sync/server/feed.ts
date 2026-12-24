@@ -11,10 +11,12 @@
 import type { Response } from "express";
 import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { listEntities } from "../../plugins/sync-registry.js";
+import { coreTimers } from "../../schedule/timers.js";
 import { syncLogger } from "../../logging/logger.js";
 import { registerCoreSyncEntities } from "../entities.js";
 import { createResolvers, loadWireRows } from "../store.js";
-import { allocateSeq, listRecords, putRecord, recordKey } from "../records.js";
+import { allocateSeq, listRecords, putRecords, recordKey } from "../records.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const locks = new Map<string, Promise<unknown>>();
 
@@ -60,6 +62,7 @@ function setSnapshot(userId: string, snapshot: Snapshot): void {
     if (oldestKey !== undefined) snapshots.delete(oldestKey);
   }
   snapshots.set(userId, snapshot);
+  ensureTimers();
 }
 
 interface ReconcileResult {
@@ -97,7 +100,7 @@ export async function reconcileUser(
   const records = await listRecords(userId);
   const resolvers = createResolvers(userId);
   const wire = new Map<string, SyncRow>();
-  let changed = false;
+  const changes: Parameters<typeof putRecords>[1] = [];
 
   for (const entity of listEntities()) {
     let loaded;
@@ -110,7 +113,7 @@ export async function reconcileUser(
         operation: "sync_reconcile",
         entityType: entity.type,
         userId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       continue;
     }
@@ -120,13 +123,17 @@ export async function reconcileUser(
       wire.set(key, row.wire);
       const record = records.get(key);
       if (record && !record.deleted && record.hash === row.hash) continue;
-      await putRecord(userId, entity.type, row.syncId, {
-        revision: (record?.revision ?? 0) + 1,
-        seq: await allocateSeq(),
-        hash: row.hash,
-        deleted: false,
+      changes.push({
+        entityType: entity.type,
+        syncId: row.syncId,
+        current: record,
+        values: {
+          revision: (record?.revision ?? 0) + 1,
+          seq: await allocateSeq(),
+          hash: row.hash,
+          deleted: false,
+        },
       });
-      changed = true;
     }
 
     for (const record of records.values()) {
@@ -135,15 +142,22 @@ export async function reconcileUser(
         continue;
       }
       if (entity.covers && !entity.covers(record.syncId)) continue;
-      await putRecord(userId, entity.type, record.syncId, {
-        revision: record.revision + 1,
-        seq: await allocateSeq(),
-        hash: null,
-        deleted: true,
+      changes.push({
+        entityType: entity.type,
+        syncId: record.syncId,
+        current: record,
+        values: {
+          revision: record.revision + 1,
+          seq: await allocateSeq(),
+          hash: null,
+          deleted: true,
+        },
       });
-      changed = true;
     }
   }
+
+  const changed = changes.length > 0;
+  if (changed) await putRecords(userId, changes);
 
   setSnapshot(userId, {
     at: Date.now(),
@@ -157,8 +171,7 @@ export async function reconcileUser(
 
 const listeners = new Map<string, Set<Response>>();
 let debounce: NodeJS.Timeout | null = null;
-let heartbeat: NodeJS.Timeout | null = null;
-let sweep: NodeJS.Timeout | null = null;
+let stopTimers: (() => void) | null = null;
 
 function scheduleReconcile(): void {
   if (listeners.size === 0) return;
@@ -209,7 +222,7 @@ async function reconcileListeners(forceAll = false): Promise<void> {
       syncLogger.warn("Background sync reconcile failed", {
         operation: "sync_reconcile_background",
         userId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -233,27 +246,45 @@ export function addListener(userId: string, res: Response): () => void {
   ensureTimers();
   return () => {
     set!.delete(res);
-    if (set!.size === 0) listeners.delete(userId);
+    if (set!.size === 0 && listeners.get(userId) === set) {
+      listeners.delete(userId);
+    }
   };
 }
 
 function ensureTimers(): void {
-  if (!heartbeat) {
-    heartbeat = setInterval(() => {
+  if (stopTimers) return;
+  const heartbeat = coreTimers.every(
+    25_000,
+    () => {
       for (const set of listeners.values()) {
         for (const res of set) res.write(`: ping\n\n`);
       }
-    }, 25_000);
-    heartbeat.unref?.();
-  }
-  if (!sweep) {
-    // Background jobs write without a request; this catches them.
-    sweep = setInterval(() => {
+    },
+    { id: "sync_heartbeat" },
+  );
+  // Background jobs write without a request; this catches them.
+  const sweep = coreTimers.every(
+    60_000,
+    () => {
+      const now = Date.now();
+      for (const [userId, { at }] of snapshots) {
+        if (now - at >= SNAPSHOT_TTL_MS) snapshots.delete(userId);
+      }
       globalGeneration++;
-      void reconcileListeners(true);
-    }, 60_000);
-    sweep.unref?.();
-  }
+      return reconcileListeners(true);
+    },
+    { id: "sync_sweep" },
+  );
+  stopTimers = () => {
+    heartbeat();
+    sweep();
+  };
+}
+
+/** How many users' rows are held in memory. */
+export function heldSnapshots(): number {
+  return snapshots.size;
 }
 
 /** Test seam. */
@@ -265,8 +296,8 @@ export function resetFeed(): void {
   locks.clear();
   globalGeneration = 0;
   globalDirty = false;
-  for (const timer of [debounce, heartbeat, sweep]) {
-    if (timer) clearTimeout(timer);
-  }
-  debounce = heartbeat = sweep = null;
+  if (debounce) clearTimeout(debounce);
+  debounce = null;
+  stopTimers?.();
+  stopTimers = null;
 }

@@ -6,6 +6,7 @@ import { prepareExec, type DockerCli } from "./docker-cli.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
 import { countSessions } from "../../metrics/registry.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const SESSION_IDLE_MS = 60 * 60 * 1000;
 const PENDING_SWEEP_MS = 60 * 1000;
@@ -182,7 +183,7 @@ export function createDockerSessions(
           hostId: session.hostId,
           command: command.match(/(?:\bdocker|\bpodman|') (\S+)/)?.[1],
           durationMs: Date.now() - started,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
         throw error;
       }

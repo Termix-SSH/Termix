@@ -20,6 +20,7 @@ import {
   type Collector,
   type DeliveryFailure,
 } from "./collector.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export const STATE_KEY = "forwardState";
 /** The plugin's position: the time of the last entry the collector had. */
@@ -153,7 +154,7 @@ export function createForwarder(
       return true;
     } catch (error) {
       ctx.log.warn(
-        `Could not send an audit forwarding alert: ${error instanceof Error ? error.message : String(error)}`,
+        `Could not send an audit forwarding alert: ${getErrorMessage(error)}`,
       );
       return false;
     }

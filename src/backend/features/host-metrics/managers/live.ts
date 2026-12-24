@@ -132,6 +132,7 @@ export function registerLiveRoutes(app: Router, deps: ManagerRoutesDeps): void {
    *     responses:
    *       200: { description: One live sample, shared per host and reused until the admin minimum interval passes. With ?stream it is read from a held stream per host, which on hosts with an NVIDIA or AMD GPU also carries gpu and gpuAt, and with ?nowait it answers pending true instead of waiting for the stream's first frames. Includes minIntervalS. }
    *       403: { description: No access, or live updates are disabled (code LIVE_DISABLED). }
+   *       422: { description: "The host refused, for example because its key is not trusted yet." }
    */
   app.get(
     "/host-metrics/managers/live/:id",

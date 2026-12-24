@@ -5,6 +5,7 @@ import {
 } from "../../plugins/sdk/ssh-keys.js";
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
 import { readTextLimited } from "../../utils/read-limited.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_ANSWER_BYTES = 5 * 1024 * 1024;
 
@@ -119,9 +120,7 @@ async function vaultRequest(
     });
   } catch (e) {
     throw new Error(
-      `Failed to reach ${label} at ${url.split("?")[0]}: ${
-        e instanceof Error ? e.message : String(e)
-      }`,
+      `Failed to reach ${label} at ${url.split("?")[0]}: ${getErrorMessage(e)}`,
     );
   }
 

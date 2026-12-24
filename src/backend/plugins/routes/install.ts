@@ -14,6 +14,7 @@ import {
   readCapabilities,
   readVersion,
 } from "./shared.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export function registerInstallRoutes(router: Router): void {
   /**
@@ -54,7 +55,7 @@ export function registerInstallRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.warn("Plugin registry fetch failed", {
           operation: "plugin_registry",
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
         res.status(502).json({
           error: "Could not reach the plugin registry",

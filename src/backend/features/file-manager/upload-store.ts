@@ -156,7 +156,6 @@ export class UploadStore {
         createdAt: now,
         updatedAt: now,
       } as never);
-    await this.ctx.db.persist();
     return upload;
   }
 
@@ -195,7 +194,6 @@ export class UploadStore {
         updatedAt: upload.updatedAt,
       } as never)
       .where(eq(this.table.id, upload.id));
-    await this.ctx.db.persist({ lazy: true });
   }
 
   async complete(upload: OpenUpload, path: string): Promise<void> {
@@ -212,7 +210,6 @@ export class UploadStore {
     this.live.delete(id);
     this.leases.delete(id);
     await this.ctx.db.client().delete(this.table).where(eq(this.table.id, id));
-    await this.ctx.db.persist();
   }
 
   /** The user's rows are going away with their other data. */

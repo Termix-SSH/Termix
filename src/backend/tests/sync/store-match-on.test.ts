@@ -14,9 +14,6 @@ vi.mock("../../crypto/data-crypto.js", () => ({
 vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: { getInstance: () => ({ getEncryptionKey: async () => "k" }) },
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { triggerSave: vi.fn() },
-}));
 vi.mock("../../logging/logger.js", () => ({
   syncLogger: { warn: vi.fn(), error: vi.fn() },
 }));

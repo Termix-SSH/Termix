@@ -3,46 +3,23 @@
  * large rollout or an all hosts table needs its own limit here.
  */
 
-const MAX_RUNNING = 32;
+import { ConcurrentLimiter } from "../utils/limiter.js";
+
+export const MAX_RUNNING = 32;
 const MAX_PER_HOST = 3;
 
-class Slots {
-  private used = 0;
-  private readonly waiting: (() => void)[] = [];
-
-  constructor(private readonly size: number) {}
-
-  async take(): Promise<void> {
-    if (this.used < this.size) {
-      this.used++;
-      return;
-    }
-    await new Promise<void>((resolve) => this.waiting.push(resolve));
-  }
-
-  give(): void {
-    const next = this.waiting.shift();
-    if (next) next();
-    else this.used--;
-  }
-
-  get idle(): boolean {
-    return this.used === 0 && this.waiting.length === 0;
-  }
-}
-
-const everything = new Slots(MAX_RUNNING);
-const perHost = new Map<number, Slots>();
-const exclusive = new Map<number, Slots>();
+const everything = new ConcurrentLimiter(MAX_RUNNING);
+const perHost = new Map<number, ConcurrentLimiter>();
+const exclusive = new Map<number, ConcurrentLimiter>();
 
 function slotsFor(
-  map: Map<number, Slots>,
+  map: Map<number, ConcurrentLimiter>,
   hostId: number,
   size: number,
-): Slots {
+): ConcurrentLimiter {
   let slots = map.get(hostId);
   if (!slots) {
-    slots = new Slots(size);
+    slots = new ConcurrentLimiter(size);
     map.set(hostId, slots);
   }
   return slots;
@@ -54,10 +31,18 @@ export async function withLimits<T>(
   work: () => Promise<T>,
 ): Promise<T> {
   const { hostId } = options;
-  const held: { map?: Map<number, Slots>; slots: Slots }[] = [];
-  const hold = async (slots: Slots, map?: Map<number, Slots>) => {
-    await slots.take();
-    held.push({ slots, map });
+  const release: Array<() => void> = [];
+  const hold = async (
+    slots: ConcurrentLimiter,
+    map?: Map<number, ConcurrentLimiter>,
+  ) => {
+    const give = await slots.acquire();
+    release.unshift(() => {
+      give();
+      if (map && hostId !== undefined && slots.activeCount === 0) {
+        map.delete(hostId);
+      }
+    });
   };
 
   try {
@@ -71,10 +56,7 @@ export async function withLimits<T>(
     await hold(everything);
     return await work();
   } finally {
-    for (const { slots, map } of held.reverse()) {
-      slots.give();
-      if (map && hostId !== undefined && slots.idle) map.delete(hostId);
-    }
+    for (const give of release) give();
   }
 }
 

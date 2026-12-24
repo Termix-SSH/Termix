@@ -1,10 +1,17 @@
 import type { Express, Response } from "express";
+import type { SFTPWrapper } from "ssh2";
 import {
   getSessionSftp,
   isSftpUnavailable,
   type SSHSession,
 } from "./session.js";
-import { execCollected } from "./exec-collected.js";
+import { answerWithCommand } from "./exec-collected.js";
+import {
+  isEntryName,
+  joinPath,
+  openSession,
+  type SessionDeps,
+} from "./open-session.js";
 import {
   promisifySftpClose,
   promisifySftpOpen,
@@ -16,30 +23,47 @@ import { assertNoLinksBelow, UploadGuardError } from "./upload-guard.js";
 import { buildTransferCommand } from "./operation-commands.js";
 
 import { sendRemoteFailure } from "./error-message.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import type { FeatureContext } from "../types.js";
-
-type AnswerIfSessionLost = (
-  session: SSHSession,
-  error: unknown,
-  res: Response,
-) => boolean;
+import { shellQuote } from "../../../types/shell-quote.js";
 
 /** Making, renaming and moving files and folders. */
 export function registerFileEntryRoutes(
   app: Express,
-  {
-    ctx,
-    sshSessions,
-    verifySessionOwnership,
-    answerIfSessionLost,
-  }: {
-    ctx: FeatureContext;
-    sshSessions: Record<string, SSHSession>;
-    verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-    answerIfSessionLost: AnswerIfSessionLost;
+  deps: SessionDeps & {
+    answerIfSessionLost: (
+      session: SSHSession,
+      error: unknown,
+      res: Response,
+    ) => boolean;
   },
 ): void {
+  const { ctx, answerIfSessionLost } = deps;
+
+  /**
+   * Answers with what `run` returns, or with why it failed. True, and no
+   * answer, when the host has no SFTP and a shell command has to do it.
+   */
+  async function trySftp(
+    session: SSHSession,
+    res: Response,
+    label: string,
+    run: (sftp: SFTPWrapper) => Promise<Record<string, unknown>>,
+  ): Promise<boolean> {
+    let opened = false;
+    try {
+      const sftp = await getSessionSftp(session);
+      opened = true;
+      res.json(await run(sftp));
+    } catch (error) {
+      if (answerIfSessionLost(session, error, res)) return false;
+      if (!opened && !session.usedSftp && isSftpUnavailable(error)) return true;
+      const denied = (error as { code?: number })?.code === 3;
+      res
+        .status(denied ? 403 : 409)
+        .json({ error: denied ? "Permission denied" : label });
+    }
+    return false;
+  }
+
   /**
    * @openapi
    * /plugin-api/file-manager/createFile:
@@ -75,42 +99,20 @@ export function registerFileEntryRoutes(
    */
   app.post("/createFile", async (req, res) => {
     const { sessionId, path: filePath, fileName } = req.body;
-    const sshConn = sshSessions[sessionId];
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
-    if (
-      typeof filePath !== "string" ||
-      !filePath ||
-      typeof fileName !== "string" ||
-      !fileName ||
-      fileName === "." ||
-      fileName === ".." ||
-      /[/\0]/.test(fileName)
-    ) {
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
+    if (typeof filePath !== "string" || !filePath || !isEntryName(fileName)) {
       return res.status(400).json({ error: "File path and name are required" });
     }
 
-    sshConn.lastActive = Date.now();
-
-    const fullPath = filePath.endsWith("/")
-      ? filePath + fileName
-      : filePath + "/" + fileName;
-    let sftpOpened = false;
-    try {
-      const sftp = await getSessionSftp(sshConn);
-      sftpOpened = true;
+    const fullPath = joinPath(filePath, fileName);
+    const success = {
+      message: "File created successfully",
+      path: fullPath,
+      toast: { type: "success", message: `File created: ${fullPath}` },
+    };
+    const label = "Failed to create file";
+    const useShell = await trySftp(session, res, label, async (sftp) => {
       const handle = await promisifySftpOpen(
         sftp,
         fullPath,
@@ -118,98 +120,21 @@ export function registerFileEntryRoutes(
         0o666,
       );
       await promisifySftpClose(sftp, handle);
-      return res.json({
-        message: "File created successfully",
-        path: fullPath,
-        toast: { type: "success", message: `File created: ${fullPath}` },
-      });
-    } catch (error) {
-      if (answerIfSessionLost(sshConn, error, res)) return;
-      if (sftpOpened || sshConn.usedSftp || !isSftpUnavailable(error)) {
-        const denied = (error as { code?: number })?.code === 3;
-        return res.status(denied ? 403 : 409).json({
-          error: denied ? "Permission denied" : "Failed to create file",
-        });
-      }
-    }
-    const escapedPath = escapeSingleQuoted(fullPath);
-
-    const createCommand = `touch -- '${escapedPath}' && echo "SUCCESS" && exit 0`;
-
-    execCollected(sshConn, createCommand, (err, stream) => {
-      if (err) {
-        ctx.log.error("SSH createFile error:", err);
-        if (!res.headersSent) {
-          return sendRemoteFailure(res, "Failed to create file", err);
-        }
-        return;
-      }
-
-      let outputData = "";
-      let errorData = "";
-
-      stream.on("data", (chunk: Buffer) => {
-        outputData += chunk.toString();
-      });
-
-      stream.stderr.on("data", (chunk: Buffer) => {
-        errorData += chunk.toString();
-
-        if (chunk.toString().includes("Permission denied")) {
-          ctx.log.error(`Permission denied creating file: ${fullPath}`);
-          if (!res.headersSent) {
-            return res.status(403).json({
-              error: `Permission denied: Cannot create file ${fullPath}. Check directory permissions.`,
-            });
-          }
-          return;
-        }
-      });
-
-      stream.on("close", (code) => {
-        if (outputData.includes("SUCCESS")) {
-          if (!res.headersSent) {
-            res.json({
-              message: "File created successfully",
-              path: fullPath,
-              toast: { type: "success", message: `File created: ${fullPath}` },
-            });
-          }
-          return;
-        }
-
-        if (code !== 0) {
-          ctx.log.error(
-            `SSH createFile command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
-          );
-          if (!res.headersSent) {
-            return res.status(422).json({
-              error: `Command failed: ${errorData}`,
-              toast: {
-                type: "error",
-                message: `File creation failed: ${errorData}`,
-              },
-            });
-          }
-          return;
-        }
-
-        if (!res.headersSent) {
-          res.json({
-            message: "File created successfully",
-            path: fullPath,
-            toast: { type: "success", message: `File created: ${fullPath}` },
-          });
-        }
-      });
-
-      stream.on("error", (streamErr) => {
-        ctx.log.error("SSH createFile stream error:", streamErr);
-        if (!res.headersSent) {
-          sendRemoteFailure(res, "Stream error", streamErr);
-        }
-      });
+      return success;
     });
+    if (!useShell) return;
+    await answerWithCommand(
+      ctx,
+      res,
+      session,
+      `touch -- ${shellQuote(fullPath)} && echo "SUCCESS"`,
+      {
+        label,
+        failed: "File creation failed",
+        denied: `Cannot create file ${fullPath}. Check directory permissions.`,
+        success,
+      },
+    );
   });
 
   /**
@@ -245,35 +170,18 @@ export function registerFileEntryRoutes(
    */
   app.post("/createFolder", async (req, res) => {
     const { sessionId, path: folderPath, folderName, uploadRoot } = req.body;
-    const sshConn = sshSessions[sessionId];
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
     if (!folderPath || !folderName) {
       return res
         .status(400)
         .json({ error: "Folder path and name are required" });
     }
 
-    sshConn.lastActive = Date.now();
-
-    const fullPath = folderPath.endsWith("/")
-      ? folderPath + folderName
-      : folderPath + "/" + folderName;
+    const fullPath = joinPath(folderPath, folderName);
     ctx.log.info(`Creating directory: ${sessionId} (${fullPath})`);
     try {
-      const sftp = await getSessionSftp(sshConn);
+      const sftp = await getSessionSftp(session);
       if (typeof uploadRoot === "string" && uploadRoot) {
         await assertNoLinksBelow(sftp, uploadRoot, fullPath, "directory");
       }
@@ -327,153 +235,43 @@ export function registerFileEntryRoutes(
    */
   app.put("/renameItem", async (req, res) => {
     const { sessionId, oldPath, newName } = req.body;
-    const sshConn = sshSessions[sessionId];
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
-    if (
-      typeof oldPath !== "string" ||
-      !oldPath ||
-      typeof newName !== "string" ||
-      !newName ||
-      newName === "." ||
-      newName === ".." ||
-      /[/\0]/.test(newName)
-    ) {
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
+    if (typeof oldPath !== "string" || !oldPath || !isEntryName(newName)) {
       return res
         .status(400)
         .json({ error: "Old path and new name are required" });
     }
 
-    sshConn.lastActive = Date.now();
-
-    const oldDir = oldPath.substring(0, oldPath.lastIndexOf("/") + 1);
-    const newPath = oldDir + newName;
+    const newPath = oldPath.slice(0, oldPath.lastIndexOf("/") + 1) + newName;
     ctx.log.info(`Renaming item: ${sessionId} (${oldPath} -> ${newPath})`);
-    let sftpOpened = false;
-    try {
-      const sftp = await getSessionSftp(sshConn);
-      sftpOpened = true;
+    const success = {
+      message: "Item renamed successfully",
+      oldPath,
+      newPath,
+      toast: {
+        type: "success",
+        message: `Item renamed: ${oldPath} -> ${newPath}`,
+      },
+    };
+    const label = "Failed to rename item";
+    const useShell = await trySftp(session, res, label, async (sftp) => {
       await promisifySftpRename(sftp, oldPath, newPath);
-      return res.json({
-        message: "Item renamed successfully",
-        oldPath,
-        newPath,
-        toast: {
-          type: "success",
-          message: `Item renamed: ${oldPath} -> ${newPath}`,
-        },
-      });
-    } catch (error) {
-      if (answerIfSessionLost(sshConn, error, res)) return;
-      if (sftpOpened || sshConn.usedSftp || !isSftpUnavailable(error)) {
-        const denied = (error as { code?: number })?.code === 3;
-        return res.status(denied ? 403 : 409).json({
-          error: denied ? "Permission denied" : "Failed to rename item",
-        });
-      }
-    }
-    const escapedOldPath = escapeSingleQuoted(oldPath);
-    const escapedNewPath = escapeSingleQuoted(newPath);
-
-    const renameCommand = `mv '${escapedOldPath}' '${escapedNewPath}' && echo "SUCCESS" && exit 0`;
-
-    execCollected(sshConn, renameCommand, (err, stream) => {
-      if (err) {
-        ctx.log.error("SSH renameItem error:", err);
-        if (!res.headersSent) {
-          return sendRemoteFailure(res, "Failed to rename", err);
-        }
-        return;
-      }
-
-      let outputData = "";
-      let errorData = "";
-
-      stream.on("data", (chunk: Buffer) => {
-        outputData += chunk.toString();
-      });
-
-      stream.stderr.on("data", (chunk: Buffer) => {
-        errorData += chunk.toString();
-
-        if (chunk.toString().includes("Permission denied")) {
-          ctx.log.error(`Permission denied renaming: ${oldPath}`);
-          if (!res.headersSent) {
-            return res.status(403).json({
-              error: `Permission denied: Cannot rename ${oldPath}. Check file permissions.`,
-            });
-          }
-          return;
-        }
-      });
-
-      stream.on("close", (code) => {
-        if (outputData.includes("SUCCESS")) {
-          ctx.log.info(
-            `Item renamed successfully: ${sessionId} (${oldPath} -> ${newPath})`,
-          );
-          if (!res.headersSent) {
-            res.json({
-              message: "Item renamed successfully",
-              oldPath,
-              newPath,
-              toast: {
-                type: "success",
-                message: `Item renamed: ${oldPath} -> ${newPath}`,
-              },
-            });
-          }
-          return;
-        }
-
-        if (code !== 0) {
-          ctx.log.error(
-            `SSH renameItem command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
-          );
-          if (!res.headersSent) {
-            return res.status(422).json({
-              error: `Command failed: ${errorData}`,
-              toast: { type: "error", message: `Rename failed: ${errorData}` },
-            });
-          }
-          return;
-        }
-
-        ctx.log.info(
-          `Item renamed successfully: ${sessionId} (${oldPath} -> ${newPath})`,
-        );
-        if (!res.headersSent) {
-          res.json({
-            message: "Item renamed successfully",
-            oldPath,
-            newPath,
-            toast: {
-              type: "success",
-              message: `Item renamed: ${oldPath} -> ${newPath}`,
-            },
-          });
-        }
-      });
-
-      stream.on("error", (streamErr) => {
-        ctx.log.error("SSH renameItem stream error:", streamErr);
-        if (!res.headersSent) {
-          sendRemoteFailure(res, "Stream error", streamErr);
-        }
-      });
+      return success;
     });
+    if (!useShell) return;
+    await answerWithCommand(
+      ctx,
+      res,
+      session,
+      `mv -- ${shellQuote(oldPath)} ${shellQuote(newPath)} && echo "SUCCESS"`,
+      {
+        label,
+        failed: "Rename failed",
+        denied: `Cannot rename ${oldPath}. Check file permissions.`,
+        success,
+      },
+    );
   });
 
   /**
@@ -513,21 +311,8 @@ export function registerFileEntryRoutes(
    */
   app.put("/moveItem", async (req, res) => {
     const { sessionId, oldPath, newPath, overwrite } = req.body;
-    const sshConn = sshSessions[sessionId];
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Session ID is required" });
-    }
-
-    if (!sshConn?.isConnected) {
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
     if (
       typeof oldPath !== "string" ||
       !oldPath ||
@@ -539,132 +324,41 @@ export function registerFileEntryRoutes(
         .json({ error: "Old path and new path are required" });
     }
 
-    sshConn.lastActive = Date.now();
-
+    const success = {
+      message: "Item moved successfully",
+      oldPath,
+      newPath,
+      toast: {
+        type: "success",
+        message: `Item moved: ${oldPath} -> ${newPath}`,
+      },
+    };
     if (overwrite !== true) {
       try {
-        const sftp = await getSessionSftp(sshConn);
+        const sftp = await getSessionSftp(session);
         await promisifySftpRename(sftp, oldPath, newPath);
-        return res.json({
-          message: "Item moved successfully",
-          oldPath,
-          newPath,
-          toast: {
-            type: "success",
-            message: `Item moved: ${oldPath} -> ${newPath}`,
-          },
-        });
+        return res.json(success);
       } catch (error) {
-        if (answerIfSessionLost(sshConn, error, res)) return;
+        if (answerIfSessionLost(session, error, res)) return;
         // Cross-filesystem moves may need the guarded shell implementation.
       }
     }
 
-    const moveCommand = buildTransferCommand(
-      "move",
-      oldPath,
-      newPath,
-      overwrite === true,
-    );
-
-    const commandTimeout = setTimeout(() => {
-      if (!res.headersSent) {
-        res.status(408).json({
+    await answerWithCommand(
+      ctx,
+      res,
+      session,
+      buildTransferCommand("move", oldPath, newPath, overwrite === true),
+      {
+        label: "Failed to move",
+        failed: "Move failed",
+        denied: `Cannot move ${oldPath}. Check file permissions.`,
+        success,
+        timeout: {
+          ms: 60_000,
           error: "Move operation timed out. SSH connection may be unstable.",
-          toast: {
-            type: "error",
-            message:
-              "Move operation timed out. SSH connection may be unstable.",
-          },
-        });
-      }
-    }, 60000);
-
-    execCollected(sshConn, moveCommand, (err, stream) => {
-      if (err) {
-        clearTimeout(commandTimeout);
-        ctx.log.error("SSH moveItem error:", err);
-        if (!res.headersSent) {
-          return sendRemoteFailure(res, "Failed to move", err);
-        }
-        return;
-      }
-
-      let outputData = "";
-      let errorData = "";
-
-      stream.on("data", (chunk: Buffer) => {
-        outputData += chunk.toString();
-      });
-
-      stream.stderr.on("data", (chunk: Buffer) => {
-        errorData += chunk.toString();
-
-        if (chunk.toString().includes("Permission denied")) {
-          ctx.log.error(`Permission denied moving: ${oldPath}`);
-          if (!res.headersSent) {
-            return res.status(403).json({
-              error: `Permission denied: Cannot move ${oldPath}. Check file permissions.`,
-              toast: {
-                type: "error",
-                message: `Permission denied: Cannot move ${oldPath}. Check file permissions.`,
-              },
-            });
-          }
-          return;
-        }
-      });
-
-      stream.on("close", (code) => {
-        clearTimeout(commandTimeout);
-        if (outputData.includes("SUCCESS")) {
-          if (!res.headersSent) {
-            res.json({
-              message: "Item moved successfully",
-              oldPath,
-              newPath,
-              toast: {
-                type: "success",
-                message: `Item moved: ${oldPath} -> ${newPath}`,
-              },
-            });
-          }
-          return;
-        }
-
-        if (code !== 0) {
-          ctx.log.error(
-            `SSH moveItem command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
-          );
-          if (!res.headersSent) {
-            return res.status(422).json({
-              error: `Command failed: ${errorData}`,
-              toast: { type: "error", message: `Move failed: ${errorData}` },
-            });
-          }
-          return;
-        }
-
-        if (!res.headersSent) {
-          res.json({
-            message: "Item moved successfully",
-            oldPath,
-            newPath,
-            toast: {
-              type: "success",
-              message: `Item moved: ${oldPath} -> ${newPath}`,
-            },
-          });
-        }
-      });
-
-      stream.on("error", (streamErr) => {
-        clearTimeout(commandTimeout);
-        ctx.log.error("SSH moveItem stream error:", streamErr);
-        if (!res.headersSent) {
-          sendRemoteFailure(res, "Stream error", streamErr);
-        }
-      });
-    });
+        },
+      },
+    );
   });
 }

@@ -259,6 +259,25 @@ describe("container files", () => {
     expect(fake.commands.join()).not.toContain("pw-for-test");
   });
 
+  it("reports why an upload stopped halfway instead of waiting", async () => {
+    const { fs } = files([
+      [
+        / cp - /,
+        (channel) => {
+          // Takes the header, then never drains again, like a full disk.
+          channel._write = () => {};
+          channel.reply("", 1, "Error: no space left on device");
+        },
+      ],
+      [/ cp /, missing],
+    ]);
+    const upload = fs.uploadFrom(
+      Readable.from([Buffer.alloc(300_000)]),
+      "/big.bin",
+    );
+    await expect(upload).rejects.toThrow("no space left");
+  });
+
   it("refuses writes without edit access and on images", async () => {
     const denied = files([], undefined, { canWrite: async () => false });
     await expect(denied.fs.remove("/a", false)).rejects.toThrow("edit access");

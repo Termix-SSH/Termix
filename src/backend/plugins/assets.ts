@@ -312,6 +312,20 @@ interface PluginAssetsOptions {
   frameCsp?: (req: Request, pluginId: string) => string;
 }
 
+function notFound(res: Response): void {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(404).json({ error: "Not found" });
+}
+
+function sendAsset(res: Response, file: string): void {
+  // An AppImage runs from /tmp/.mount_* and installed plugins unpack under
+  // .unpacked/, which send would refuse as dotfile paths. The caller already
+  // kept the file inside its folder.
+  res.sendFile(file, { dotfiles: "allow" }, (error) => {
+    if (error && !res.headersSent) notFound(res);
+  });
+}
+
 export function createPluginAssetsRouter(
   getPlugin: (id: string) => AssetPlugin | undefined,
   options: PluginAssetsOptions = {},
@@ -361,20 +375,12 @@ export function createPluginAssetsRouter(
       res.removeHeader("Access-Control-Allow-Credentials");
       res.setHeader("X-Content-Type-Options", "nosniff");
       if (!file) {
-        res.setHeader("Cache-Control", "no-store");
-        res.status(404).json({ error: "Not found" });
+        notFound(res);
         return;
       }
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.type(CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream");
-      // The Linux AppImage runs from /tmp/.mount_*, which send would refuse
-      // as a dotfile path. resolveFrameAsset already kept the file inside.
-      res.sendFile(file, { dotfiles: "allow" }, (error) => {
-        if (error && !res.headersSent) {
-          res.setHeader("Cache-Control", "no-store");
-          res.status(404).json({ error: "Not found" });
-        }
-      });
+      sendAsset(res, file);
     },
   );
 
@@ -442,8 +448,7 @@ export function createPluginAssetsRouter(
       res.setHeader("X-Content-Type-Options", "nosniff");
 
       if (!file) {
-        res.setHeader("Cache-Control", "no-store");
-        res.status(404).json({ error: "Not found" });
+        notFound(res);
         return;
       }
 
@@ -473,19 +478,11 @@ export function createPluginAssetsRouter(
         try {
           res.send(readSourceMap(file));
         } catch {
-          res.setHeader("Cache-Control", "no-store");
-          res.status(404).json({ error: "Not found" });
+          notFound(res);
         }
         return;
       }
-      // Installed plugins unpack under .unpacked/, which send would refuse as a
-      // dotfile path. resolvePluginAsset already kept the file in the plugin.
-      res.sendFile(file, { dotfiles: "allow" }, (error) => {
-        if (error && !res.headersSent) {
-          res.setHeader("Cache-Control", "no-store");
-          res.status(404).json({ error: "Not found" });
-        }
-      });
+      sendAsset(res, file);
     },
   );
 

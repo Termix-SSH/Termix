@@ -235,7 +235,11 @@ vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   },
 }));
 
+vi.mock("../../hosts/follow-host-write.js", () => ({
+  followHostWrite: async () => {},
+}));
 vi.mock("../../hosts/defaults/index.js", () => ({
+  hostMoved: () => false,
   applyHostDefaultsToWrite: async () => ({ core: [] }),
   applyDefaultsAfterHostWrite: async () => {},
 }));

@@ -16,6 +16,7 @@ import type { FeatureContext } from "../types.js";
 import { buildMagicPacket, EVERYONE, sendPacket } from "./magic-packet.js";
 import { NO_SENDER, relayScript } from "./relay.js";
 import { devices } from "./tables.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** A machine with a slow start can take minutes until its port answers. */
 export const WAIT_MS = 5 * 60_000;
@@ -161,7 +162,7 @@ export function createWaker(
       })
       .catch((error: unknown) => {
         ctx.log.warn(
-          `Could not wake host ${hostId} through host ${relay}: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not wake host ${hostId} through host ${relay}: ${getErrorMessage(error)}`,
         );
         throw new WakeError("relayFailed");
       });

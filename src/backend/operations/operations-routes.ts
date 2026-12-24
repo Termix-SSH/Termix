@@ -17,6 +17,7 @@ import {
 } from "./gate.js";
 import {
   canSeeRun,
+  runsSeenBy,
   cancelRunAs,
   undoRunAs,
   VIEW_ALL_RUNS,
@@ -418,17 +419,17 @@ router.get("/approvals", authenticateJWT, async (req, res) => {
   const { userId } = authReq;
   try {
     const repository = createCurrentOperationRepository();
-    const approvals = [];
-    for (const approval of await repository.listPendingApprovals()) {
-      const run = await repository.findRun(approval.runId);
-      if (
-        run &&
-        keySees(authReq, run.hostId) &&
-        (await canSeeRun(run, userId))
-      ) {
-        approvals.push({ ...approval, run: publicRun(run) });
-      }
-    }
+    const pending = await repository.listPendingApprovals();
+    const found = await repository.findRuns(pending.map((one) => one.runId));
+    const seen = new Map(
+      (await runsSeenBy(found, userId))
+        .filter((run) => keySees(authReq, run.hostId))
+        .map((run) => [run.id, run]),
+    );
+    const approvals = pending.flatMap((approval) => {
+      const run = seen.get(approval.runId);
+      return run ? [{ ...approval, run: publicRun(run) }] : [];
+    });
     res.json({ approvals });
   } catch (error) {
     sendError(res, error, "operations_approvals");
@@ -558,23 +559,12 @@ router.get("/timeline", authenticateJWT, async (req, res) => {
       limitFrom(req.query.limit),
     );
     const viewAll = await permissions.hasPermission(userId, VIEW_ALL_RUNS);
-    const access = new Map<number, boolean>();
-    const events = [];
-    for (const row of rows) {
-      if (row.hostId === null) {
-        if (viewAll) events.push(row);
-        continue;
-      }
-      if (!keySees(authReq, row.hostId)) continue;
-      let allowed = access.get(row.hostId);
-      if (allowed === undefined) {
-        allowed = (
-          await permissions.canAccessHost(userId, row.hostId, "connect")
-        ).hasAccess;
-        access.set(row.hostId, allowed);
-      }
-      if (allowed) events.push(row);
-    }
+    const access = await permissions.hostAccessChecker(userId);
+    const events = rows.filter((row) =>
+      row.hostId === null
+        ? viewAll
+        : keySees(authReq, row.hostId) && access(row.hostId).hasAccess,
+    );
     res.json({
       events: events.map((event) => ({
         ...event,

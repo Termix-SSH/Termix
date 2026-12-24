@@ -6,6 +6,7 @@ import {
   withoutCapture,
   type BufferedLevel,
 } from "./log-buffer.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 type LogLevel = "debug" | "info" | "warn" | "error" | "success";
 
@@ -176,13 +177,19 @@ export function redactError(error: unknown): string {
 
 const TRUNCATE_FIELDS = ["data", "content", "body", "response", "request"];
 
+// The same line is written this often a minute at most.
+const REPEAT_WINDOW_MS = 60_000;
+const REPEAT_MAX = 10;
+const REPEAT_KEYS = 2000;
+
 export class Logger {
   private serviceName: string;
   private serviceIcon: string;
   private serviceColor: string;
-  private logCounts = new Map<string, { count: number; lastLog: number }>();
-  private readonly RATE_LIMIT_WINDOW = 60000;
-  private readonly RATE_LIMIT_MAX = 10;
+  private readonly repeats = new ExpiringMap<{ count: number }>(
+    REPEAT_WINDOW_MS,
+    REPEAT_KEYS,
+  );
 
   constructor(serviceName: string, serviceIcon: string, serviceColor: string) {
     this.serviceName = serviceName;
@@ -246,16 +253,6 @@ export class Logger {
         contextParts.push(`req:${sanitizedContext.requestId}`);
       if (sanitizedContext.source)
         contextParts.push(`source:${sanitizedContext.source}`);
-      if (sanitizedContext.sequence !== undefined)
-        contextParts.push(`seq:${sanitizedContext.sequence}`);
-      if (sanitizedContext.clientUploadTimestamp)
-        contextParts.push(
-          `clientUpload:${sanitizedContext.clientUploadTimestamp}`,
-        );
-      if (sanitizedContext.serverReceivedAt)
-        contextParts.push(
-          `serverReceived:${sanitizedContext.serverReceivedAt}`,
-        );
       if (sanitizedContext.bytes !== undefined)
         contextParts.push(`bytes:${sanitizedContext.bytes}`);
       if (sanitizedContext.duration)
@@ -293,25 +290,14 @@ export class Logger {
       return false;
     }
 
-    const now = Date.now();
-    const logKey = `${level}:${message}`;
-    const logInfo = this.logCounts.get(logKey);
-
-    if (logInfo) {
-      if (now - logInfo.lastLog < this.RATE_LIMIT_WINDOW) {
-        logInfo.count++;
-        if (logInfo.count > this.RATE_LIMIT_MAX) {
-          return false;
-        }
-      } else {
-        logInfo.count = 1;
-        logInfo.lastLog = now;
-      }
-    } else {
-      this.logCounts.set(logKey, { count: 1, lastLog: now });
+    const key = `${level}:${message}`;
+    const seen = this.repeats.get(key);
+    if (!seen) {
+      this.repeats.set(key, { count: 1 });
+      return true;
     }
-
-    return true;
+    seen.count++;
+    return seen.count <= REPEAT_MAX;
   }
 
   private emit(
@@ -367,52 +353,6 @@ ${errorText}`
 
   success(message: string, context?: LogContext): void {
     this.emit("success", console.log, message, context);
-  }
-
-  auth(message: string, context?: LogContext): void {
-    this.info(`AUTH: ${message}`, { ...context, operation: "auth" });
-  }
-
-  db(message: string, context?: LogContext): void {
-    this.info(`DB: ${message}`, { ...context, operation: "database" });
-  }
-
-  ssh(message: string, context?: LogContext): void {
-    this.info(`SSH: ${message}`, { ...context, operation: "ssh" });
-  }
-
-  file(message: string, context?: LogContext): void {
-    this.info(`FILE: ${message}`, { ...context, operation: "file" });
-  }
-
-  api(message: string, context?: LogContext): void {
-    this.info(`API: ${message}`, { ...context, operation: "api" });
-  }
-
-  request(message: string, context?: LogContext): void {
-    this.info(`REQUEST: ${message}`, { ...context, operation: "request" });
-  }
-
-  response(message: string, context?: LogContext): void {
-    this.info(`RESPONSE: ${message}`, { ...context, operation: "response" });
-  }
-
-  connection(message: string, context?: LogContext): void {
-    this.info(`CONNECTION: ${message}`, {
-      ...context,
-      operation: "connection",
-    });
-  }
-
-  disconnect(message: string, context?: LogContext): void {
-    this.info(`DISCONNECT: ${message}`, {
-      ...context,
-      operation: "disconnect",
-    });
-  }
-
-  retry(message: string, context?: LogContext): void {
-    this.warn(`RETRY: ${message}`, { ...context, operation: "retry" });
   }
 }
 

@@ -265,6 +265,19 @@ describe("ExtrasSection", () => {
     expect(screen.queryByLabelText("hostEditor.jumpNumber")).toBeNull();
   });
 
+  it("draws nothing for a level that cannot set jump hosts", () => {
+    const state = {
+      form: {},
+      protocols: {},
+      defaultsMode: true,
+      defaults: { isAvailable: () => false },
+    } as unknown as HostFormState;
+    const { container } = render(
+      <ExtrasSection state={state} hosts={hosts} host={null} />,
+    );
+    expect(container.innerHTML).toBe("");
+  });
+
   it("offers sharing only when a share action is given", () => {
     render(<Extras />);
     expect(screen.getByText("hostEditor.shareHost")).toBeTruthy();

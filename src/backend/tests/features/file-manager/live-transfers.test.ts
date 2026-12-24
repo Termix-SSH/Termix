@@ -176,6 +176,77 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
     ).toBe("z");
   });
 
+  it("copies empty files", async () => {
+    const from = folder("empty-from");
+    fs.writeFileSync(path.join(from, "a"), "");
+    fs.writeFileSync(path.join(from, "b"), "b");
+    const to = folder("empty-to");
+    const one = await transfer({
+      sourcePaths: [path.join(from, "a")],
+      destPath: path.join(to, "a"),
+    });
+    expect(one.status, JSON.stringify(one)).toBe("success");
+    expect(fs.statSync(path.join(to, "a")).size).toBe(0);
+    const all = await transfer({
+      sourcePaths: [from],
+      destPath: to,
+      methodPreference: "item_sftp",
+    });
+    expect(all.status, JSON.stringify(all)).toBe("success");
+    expect(fs.readdirSync(path.join(to, "empty-from")).sort()).toEqual([
+      "a",
+      "b",
+    ]);
+  });
+
+  it.each(["item_sftp", "tar"])(
+    "goes on after the link drops (%s)",
+    async (methodPreference) => {
+      const { speedLimits } =
+        await import("../../../features/file-manager/speed-limit.js");
+      const MB = 1024 * 1024;
+      const from = folder(`drop-${methodPreference}`);
+      const files = ["a.bin", "b.bin", "c.bin"];
+      for (const name of files)
+        fs.writeFileSync(path.join(from, name), crypto.randomBytes(2 * MB));
+      const to = folder(`drop-${methodPreference}-to`);
+      speedLimits.setSource(async () => 4 * MB);
+      try {
+        const start = await server.request("POST", "/transferToHost", {
+          body: {
+            sourceSessionId: "src",
+            destSessionId: "dst",
+            sourcePaths: [from],
+            destPath: to,
+            move: true,
+            methodPreference,
+          },
+        });
+        const { transferId } = start.body;
+        await vi.waitFor(
+          async () => {
+            const now = await server.request(
+              "GET",
+              `/transferStatus/${transferId}`,
+            );
+            expect(now.body.phase).toBe("transferring");
+            expect(now.body.bytesTransferred).toBeGreaterThan(MB);
+          },
+          { timeout: 10_000, interval: 10 },
+        );
+        expect(source.drop(1)).toBeGreaterThan(0);
+        speedLimits.setSource(async () => 0);
+        const done = await waitForTransfer(transferId);
+        expect(done.status, JSON.stringify(done)).toBe("success");
+        const made = path.join(to, path.basename(from));
+        expect(fs.readdirSync(made).sort()).toEqual(files);
+        expect(fs.existsSync(from)).toBe(false);
+      } finally {
+        speedLimits.setSource(async () => 0);
+      }
+    },
+  );
+
   it("stays paused between the files of a folder", async () => {
     const { jobs } = await import("../../../jobs/jobs.js");
     const from = folder("pause-from");

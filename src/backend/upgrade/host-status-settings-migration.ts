@@ -12,6 +12,7 @@ import {
   createCurrentPluginSettingsRepository,
   createCurrentSettingsRepository,
 } from "../database/repositories/factory.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const PLUGIN_ID = "host-status";
 const LEGACY_KEY = "global_status_check_interval";
@@ -57,7 +58,7 @@ export async function runHostStatusSettingsMigration(): Promise<number | null> {
   } catch (error) {
     databaseLogger.warn("Host status settings migration failed", {
       operation: "host_status_settings_migration",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return null;
   }

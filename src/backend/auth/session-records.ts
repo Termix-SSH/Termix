@@ -12,7 +12,8 @@ import {
   createCurrentTrustedDeviceRepository,
 } from "../database/repositories/factory.js";
 
-function parseExternalSession(
+/** What a session row keeps of the external sign in that made it. */
+export function parseExternalSession(
   value: string | null | undefined,
 ): ExternalSessionRef | null {
   if (!value) return null;
@@ -25,6 +26,9 @@ function parseExternalSession(
 }
 
 export class SessionRecords {
+  /** Rows from before tokens were hashed are looked for once per start. */
+  private tokensHashed = false;
+
   async revokeSession(sessionId: string): Promise<boolean> {
     try {
       authLogger.info("User session invalidated", {
@@ -115,9 +119,6 @@ export class SessionRecords {
         sessionCount: matchedIds.length,
       });
 
-      const { DatabaseSaveTrigger } = await import("../database/db/index.js");
-      await DatabaseSaveTrigger.forceSave("external_session_revoked");
-
       return matchedIds.length;
     } catch (error) {
       databaseLogger.error(
@@ -134,19 +135,11 @@ export class SessionRecords {
   async cleanupExpiredSessions(): Promise<number> {
     try {
       const sessionRepository = createCurrentSessionRepository();
-      const now = new Date();
-      await sessionRepository.hashStoredTokens();
-      const expiredSessions = await sessionRepository.listExpired(now);
-
-      const expiredCount = expiredSessions.length;
-
-      if (expiredCount === 0) {
-        return 0;
+      if (!this.tokensHashed) {
+        await sessionRepository.hashStoredTokens();
+        this.tokensHashed = true;
       }
-
-      await sessionRepository.deleteExpired(now);
-
-      return expiredCount;
+      return await sessionRepository.deleteExpired();
     } catch (error) {
       databaseLogger.error("Failed to cleanup expired sessions", error, {
         operation: "sessions_cleanup_failed",
@@ -156,26 +149,11 @@ export class SessionRecords {
   }
 
   async getAllSessions(): Promise<Record<string, unknown>[]> {
-    try {
-      return createCurrentSessionRepository().listAll();
-    } catch (error) {
-      databaseLogger.error("Failed to get all sessions", error, {
-        operation: "sessions_get_all_failed",
-      });
-      return [];
-    }
+    return createCurrentSessionRepository().listAll();
   }
 
   async getUserSessions(userId: string): Promise<Record<string, unknown>[]> {
-    try {
-      return createCurrentSessionRepository().listByUserId(userId);
-    } catch (error) {
-      databaseLogger.error("Failed to get user sessions", error, {
-        operation: "sessions_get_user_failed",
-        userId,
-      });
-      return [];
-    }
+    return createCurrentSessionRepository().listByUserId(userId);
   }
 
   async logoutUser(userId: string, sessionId?: string): Promise<void> {

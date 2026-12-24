@@ -16,6 +16,7 @@ import { systemLogger } from "../logging/logger.js";
 import { restartServer } from "../utils/restart.js";
 import { openLockConnection, type LockConnection } from "./db/connect.js";
 import type { DatabaseDialect } from "./db/dialect.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const MULTIPLE_INSTANCES_ENV = "TERMIX_ALLOW_MULTIPLE_INSTANCES";
 const LOCK_FILE = ".instance.lock";
@@ -119,7 +120,7 @@ export function takeFolderLock(dataDir: string): (() => void) | null {
     // Some network folders can't lock at all, which must not stop the start.
     systemLogger.warn("The data folder can't be locked", {
       operation: "instance_folder_lock",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return () => {};
   }
@@ -297,7 +298,7 @@ export async function releaseInstanceLock(): Promise<void> {
   } catch (error) {
     systemLogger.warn("Could not release the instance lock", {
       operation: "instance_release",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

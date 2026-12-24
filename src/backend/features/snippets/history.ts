@@ -8,6 +8,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { users } from "../../database/db/schema.js";
 import type { SnippetVersion } from "../../../types/snippets/schedules.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_VERSIONS = 50;
 
@@ -83,10 +84,9 @@ export function createSnippetHistory(
               ),
             );
         }
-        await ctx.db.persist();
       } catch (error) {
         ctx.log.warn(
-          `Could not keep a snippet version: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not keep a snippet version: ${getErrorMessage(error)}`,
         );
       }
     },
@@ -127,12 +127,10 @@ export function createSnippetHistory(
 
     async removeFor(snippetId: number): Promise<void> {
       await ctx.db.client().delete(table).where(eq(table.snippetId, snippetId));
-      await ctx.db.persist();
     },
 
     async removeAll(userId: string): Promise<void> {
       await ctx.db.client().delete(table).where(eq(table.userId, userId));
-      await ctx.db.persist();
     },
   };
 }

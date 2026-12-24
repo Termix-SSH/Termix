@@ -23,11 +23,6 @@ export function isLoopbackRequest(req: Request): boolean {
   );
 }
 
-/**
- * Whether this backend may hand out the desktop auto-session at all: the
- * embedded desktop backend, or a development backend the desktop app points
- * at. A production server never does, whoever asks.
- */
 // The desktop app makes a new one each launch and sends it on its own
 // requests, so another program or another user on the same machine can't
 // reach the loopback port and get a session. Taken out of the environment
@@ -47,6 +42,11 @@ function launchSecretMatches(sent: unknown): boolean {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/**
+ * Whether this backend may hand out the desktop auto-session at all: the
+ * embedded desktop backend, or a development backend the desktop app points
+ * at. A production server never does, whoever asks.
+ */
 export function allowsDesktopAutoSession(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {

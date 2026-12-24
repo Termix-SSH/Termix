@@ -90,7 +90,6 @@ export function createPresetRepository(
         createdAt: now,
         updatedAt: now,
       });
-      await db.persist();
       const rows = await drizzle
         .select()
         .from(table)
@@ -110,7 +109,6 @@ export function createPresetRepository(
         .update(table)
         .set({ ...updates, updatedAt: now })
         .where(and(eq(table.id, id), eq(table.userId, userId)));
-      await db.persist();
       return findByIdForUser(userId, id);
     },
 
@@ -120,7 +118,6 @@ export function createPresetRepository(
       await drizzle
         .delete(table)
         .where(and(eq(table.id, id), eq(table.userId, userId)));
-      await db.persist();
       return true;
     },
   };

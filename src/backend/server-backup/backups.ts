@@ -179,9 +179,15 @@ export async function takeInterrupted(): Promise<BackupRun | null> {
   };
 }
 
-/** Keeps the newest ones, and never removes the one just made. */
+/**
+ * Keeps this server's newest ones, and never removes the one just made. Another
+ * server may use the same TERMIX_BACKUP_DIR.
+ */
 async function pruneFolder(keep: number, made: string): Promise<void> {
-  const others = (await listBackups()).filter(({ name }) => name !== made);
+  const own = `-${instanceId()}.tmxbackup`;
+  const others = (await listBackups()).filter(
+    ({ name }) => name !== made && name.endsWith(own),
+  );
   for (const { name } of others.slice(Math.max(0, keep - 1))) {
     await deleteBackup(name);
   }

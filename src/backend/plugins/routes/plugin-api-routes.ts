@@ -69,7 +69,8 @@ router.use("/:pluginId", (req: Request, res: Response, next) => {
   void wakePlugin(pluginId).then((woke) => {
     const started = woke ? getPluginRouter(pluginId) : undefined;
     if (started) started(req, res, next);
-    else notServing(res, pluginId);
+    // It runs and has no routes. Phone apps read a 404 as "not on this server".
+    else notServing(res, woke ? "" : pluginId);
   });
 });
 

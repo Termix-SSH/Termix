@@ -8,7 +8,10 @@ import {
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, Response, Router } from "express";
 import { authLogger } from "../../logging/logger.js";
-import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
+import {
+  parseKeyForStorage,
+  unreadableKeyMessage,
+} from "../../hosts/stored-ssh-key.js";
 import {
   logAudit,
   getAuditUsername,
@@ -167,9 +170,7 @@ export function registerCredentialCreateRoutes(router: Router) {
               error: keyInfo.error,
             });
             return res.status(400).json({
-              error: keyInfo.error
-                ? `Invalid SSH key: ${keyInfo.error}`
-                : "Unrecognized SSH key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.",
+              error: unreadableKeyMessage(keyInfo.error),
             });
           }
         }
@@ -299,9 +300,7 @@ export function registerCredentialCreateRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const { name, username, password, key, keyPassword, certPublicKey } =
         req.body ?? {};
 
@@ -338,9 +337,7 @@ export function registerCredentialCreateRoutes(router: Router) {
           keyInfo = parseKeyForStorage(plainKey, plainKeyPassword);
           if (!keyInfo.success) {
             return res.status(400).json({
-              error: keyInfo.error
-                ? `Invalid SSH key: ${keyInfo.error}`
-                : "Unrecognized SSH key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.",
+              error: unreadableKeyMessage(keyInfo.error),
             });
           }
         }

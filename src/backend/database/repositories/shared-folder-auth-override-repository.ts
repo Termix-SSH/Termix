@@ -17,11 +17,24 @@ export function folderAndParents(folder: string | null | undefined): string[] {
   return out;
 }
 
+export interface FolderLogin {
+  folder: string;
+  credentialId: number;
+}
+
+export function closestFolderLogin(
+  logins: FolderLogin[],
+  hostFolder: string | null | undefined,
+): FolderLogin | null {
+  for (const folder of folderAndParents(hostFolder)) {
+    const login = logins.find((candidate) => candidate.folder === folder);
+    if (login) return login;
+  }
+  return null;
+}
+
 export class SharedFolderAuthOverrideRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findCredentialId(
     userId: string,
@@ -50,10 +63,22 @@ export class SharedFolderAuthOverrideRepository {
     userId: string,
     hostFolder: string | null | undefined,
     protocol: AuthOverrideProtocol,
-  ): Promise<{ folder: string; credentialId: number } | null> {
+  ): Promise<FolderLogin | null> {
     const folders = folderAndParents(hostFolder);
     if (folders.length === 0) return null;
-    const rows = await this.context.drizzle
+    return closestFolderLogin(
+      await this.listForUser(userId, protocol, folders),
+      hostFolder,
+    );
+  }
+
+  /** The logins a user set on folders, all of them or the named ones. */
+  async listForUser(
+    userId: string,
+    protocol: AuthOverrideProtocol,
+    folders?: string[],
+  ): Promise<FolderLogin[]> {
+    return this.context.drizzle
       .select({
         folder: sharedFolderAuthOverrides.folder,
         credentialId: sharedFolderAuthOverrides.credentialId,
@@ -63,14 +88,9 @@ export class SharedFolderAuthOverrideRepository {
         and(
           eq(sharedFolderAuthOverrides.userId, userId),
           eq(sharedFolderAuthOverrides.protocol, protocol),
-          inArray(sharedFolderAuthOverrides.folder, folders),
+          folders && inArray(sharedFolderAuthOverrides.folder, folders),
         ),
       );
-    for (const folder of folders) {
-      const row = rows.find((candidate) => candidate.folder === folder);
-      if (row) return row;
-    }
-    return null;
   }
 
   async setCredential(
@@ -92,7 +112,6 @@ export class SharedFolderAuthOverrideRepository {
         set: { credentialId, updatedAt: new Date().toISOString() },
       },
     );
-    await this.onWrite?.();
   }
 
   async clearCredential(
@@ -109,7 +128,6 @@ export class SharedFolderAuthOverrideRepository {
         eq(sharedFolderAuthOverrides.protocol, protocol),
       ),
     );
-    if (rows.length > 0) await this.onWrite?.();
     return rows.length > 0;
   }
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   GitInputError,
-  isSafePath,
   parseBranch,
   parseComposePath,
   parseRepoUrl,
@@ -109,12 +108,5 @@ describe("parseComposePath", () => {
     "a'b.yml",
   ])("refuses %j", (path) => {
     expect(() => parseComposePath(path)).toThrow(GitInputError);
-  });
-
-  it("checks repository paths", () => {
-    expect(isSafePath("a/b/c.txt")).toBe(true);
-    for (const bad of ["../a", "a/../b", "/a", "a/.git/b", "a\\b", "a\u0000"]) {
-      expect(isSafePath(bad)).toBe(false);
-    }
   });
 });

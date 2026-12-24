@@ -12,6 +12,7 @@ import { prefixedTableName } from "@termix-ssh/plugin-sdk/db";
 import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 import { listAllTables } from "./data.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /**
  * Rows that never come in from a file: they give access, sign someone in or
@@ -293,7 +294,7 @@ export async function importUserPluginRows(
         summary.imported++;
       } catch (error) {
         summary.errors.push(
-          `${owned.table} import error: ${error instanceof Error ? error.message : String(error)}`,
+          `${owned.table} import error: ${getErrorMessage(error)}`,
         );
       }
     }

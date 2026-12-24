@@ -266,6 +266,17 @@ export async function hasOwnPermission(
   return checkPermission(userId, resolvePermission(manifest, permission));
 }
 
+/** Every account the permission is granted to. */
+export async function usersWithOwnPermission(
+  manifest: PluginManifest,
+  permission: string,
+): Promise<Set<string>> {
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
+  return PermissionManager.getInstance().usersWithPermission(
+    resolvePermission(manifest, permission),
+  );
+}
+
 /**
  * Runs fn as a named user. The same user keeps the session and scopes they
  * came with; a switch is audited, and nothing runs as an account that is

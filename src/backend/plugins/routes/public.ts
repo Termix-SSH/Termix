@@ -16,21 +16,31 @@ import { getAuditUsername, logAudit } from "../../audit/audit-logger.js";
 import { authManager, authenticateJWT } from "./shared.js";
 
 const MAX_FRAME_TOKEN_IDS = 200;
+
+type PageRequest = AuthenticatedRequest & {
+  userId: string;
+  sessionId: string;
+};
+
+/** The request of a signed-in page. A frame token or an API key gets a 401. */
+function pageRequest(req: Request, res: Response): PageRequest | null {
+  const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
+  if (authReq.sessionId && !authReq.apiKeyId) return authReq as PageRequest;
+  res.status(401).json({ error: "A login session is required" });
+  return null;
+}
+
 /** A ceremony call from the shell for one of a plugin's frames. */
 async function runCeremonyStep(
   req: Request,
   res: Response,
   step: "options" | "finish",
 ): Promise<void> {
-  const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
-  // The shell asks for a signed-in page, never a frame token or an API key.
-  if (!authReq.sessionId || authReq.apiKeyId) {
-    res.status(401).json({ error: "A login session is required" });
-    return;
-  }
+  const page = pageRequest(req, res);
+  if (!page) return;
   const pluginId = String(req.params.id);
   const ceremonyId = String(req.params.ceremonyId);
-  const userId = authReq.userId as string;
+  const userId = page.userId;
   const origin = req.headers.origin;
   if (typeof origin !== "string" || !/^[a-z][a-z0-9+.-]*:\/\//i.test(origin)) {
     res.status(400).json({ error: "An origin is required" });
@@ -44,7 +54,7 @@ async function runCeremonyStep(
             pluginId,
             ceremonyId,
             userId,
-            sessionId: authReq.sessionId,
+            sessionId: page.sessionId,
             origin,
             extra: body.extra,
           })
@@ -53,7 +63,7 @@ async function runCeremonyStep(
             ceremonyId,
             ticket: body.ticket,
             userId,
-            sessionId: authReq.sessionId,
+            sessionId: page.sessionId,
             response: body.response,
           });
     if (step === "finish") {
@@ -95,11 +105,9 @@ function listHandler(what: string, operation: string, list: () => unknown) {
     try {
       res.json(await list());
     } catch (error) {
-      databaseLogger.error(
-        `Failed to list ${what} plugins`,
-        error instanceof Error ? error : new Error(String(error)),
-        { operation },
-      );
+      databaseLogger.error(`Failed to list ${what} plugins`, error, {
+        operation,
+      });
       res.status(500).json({ error: "Failed to list plugins" });
     }
   };
@@ -229,13 +237,9 @@ export function registerPublicRoutes(router: Router): void {
     "/:id/frame-token",
     authenticateJWT,
     async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
+      const page = pageRequest(req, res);
+      if (!page) return;
       const pluginId = String(req.params.id);
-      // Frames belong to a signed-in page, never to an API key.
-      if (!authReq.sessionId || authReq.apiKeyId) {
-        res.status(401).json({ error: "A login session is required" });
-        return;
-      }
       const plugin = getPluginRuntime().loader.get(pluginId);
       if (
         !plugin ||
@@ -247,8 +251,8 @@ export function registerPublicRoutes(router: Router): void {
       }
       try {
         const { token, expiresIn } = await authManager.issuePluginFrameToken(
-          authReq.userId as string,
-          authReq.sessionId,
+          page.userId,
+          page.sessionId,
           pluginId,
         );
         res.setHeader("Cache-Control", "no-store");
@@ -309,12 +313,9 @@ export function registerPublicRoutes(router: Router): void {
     "/:id/download-tickets",
     authenticateJWT,
     async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
+      const page = pageRequest(req, res);
+      if (!page) return;
       const pluginId = String(req.params.id);
-      if (!authReq.sessionId || authReq.apiKeyId) {
-        res.status(401).json({ error: "A login session is required" });
-        return;
-      }
       const plugin = getPluginRuntime().loader.get(pluginId);
       if (!plugin || plugin.state !== "active") {
         res.status(404).json({ error: "Not found" });
@@ -329,13 +330,13 @@ export function registerPublicRoutes(router: Router): void {
       }
       try {
         const { token } = await authManager.issuePluginFrameToken(
-          authReq.userId as string,
-          authReq.sessionId,
+          page.userId,
+          page.sessionId,
           pluginId,
         );
         const ticket = issueDownloadTicket({
           pluginId,
-          sessionId: authReq.sessionId,
+          sessionId: page.sessionId,
           target,
           token,
         });
@@ -470,12 +471,8 @@ export function registerPublicRoutes(router: Router): void {
     "/frame-tokens",
     authenticateJWT,
     async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
-      // Frames belong to a signed-in page, never to an API key.
-      if (!authReq.sessionId || authReq.apiKeyId) {
-        res.status(401).json({ error: "A login session is required" });
-        return;
-      }
+      const page = pageRequest(req, res);
+      if (!page) return;
       const ids = (req.body as { ids?: unknown } | undefined)?.ids;
       if (
         !Array.isArray(ids) ||
@@ -500,8 +497,8 @@ export function registerPublicRoutes(router: Router): void {
             continue;
           }
           tokens[pluginId] = await authManager.issuePluginFrameToken(
-            authReq.userId as string,
-            authReq.sessionId,
+            page.userId,
+            page.sessionId,
             pluginId,
           );
         }
@@ -551,16 +548,13 @@ export function registerPublicRoutes(router: Router): void {
     "/:id/web-views/:grant",
     authenticateJWT,
     async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest & { apiKeyId?: string };
-      if (!authReq.sessionId || authReq.apiKeyId) {
-        res.status(401).json({ error: "A login session is required" });
-        return;
-      }
+      const page = pageRequest(req, res);
+      if (!page) return;
       const entry = readViewGrant(
         String(req.params.id),
         req.params.grant,
-        authReq.userId as string,
-        authReq.sessionId,
+        page.userId,
+        page.sessionId,
       );
       if (!entry) {
         res.status(404).json({ error: "Not found" });

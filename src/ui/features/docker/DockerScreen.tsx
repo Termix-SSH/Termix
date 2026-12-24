@@ -54,6 +54,7 @@ export interface DockerScreenProps {
   onClose?: () => void;
   /** Opens the host editor from the connection screen. */
   onEditHost?: () => void;
+  onOpenTerminal?: () => void;
   /** A container to open, by name, like one picked in a host tree. */
   focus?: { container?: string };
 }
@@ -144,6 +145,7 @@ function DockerScreenInner({
   isVisible = true,
   onClose,
   onEditHost,
+  onOpenTerminal,
   focus,
 }: DockerScreenProps): React.ReactElement {
   const { t } = useTranslation();
@@ -317,6 +319,7 @@ function DockerScreenInner({
           nextRetryInMs={retry.nextRetryInMs}
           onManualRetry={retry.retryNow}
           onEditHost={onEditHost}
+          onOpenTerminal={onOpenTerminal}
           hostId={current.id}
           onClose={onClose ?? undefined}
         />

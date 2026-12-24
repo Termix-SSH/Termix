@@ -34,6 +34,8 @@ export interface LocalSshServer {
   stub: Map<RegExp, { stdout?: string; stderr?: string; code?: number }>;
   /** A channel to the agent the last client forwarded, like a program there gets. */
   openAgent: () => Promise<Duplex>;
+  /** Cuts every connection but the first ones, like a link that drops. */
+  drop: (keep?: number) => number;
   close: () => Promise<void>;
 }
 
@@ -338,6 +340,11 @@ export async function startLocalSshServer(
           protocol.x11 = x11;
         }
       }),
+    drop: (keep = 0) => {
+      const cut = [...clients].slice(keep);
+      for (const client of cut) client.end();
+      return cut.length;
+    },
     close: () =>
       new Promise<void>((resolve) => {
         for (const client of clients) client.end();

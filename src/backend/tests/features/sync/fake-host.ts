@@ -299,9 +299,12 @@ export function createHost(
       ensureCore: async () => {},
       onChanged: () => () => {},
       onLocalWrite: () => () => {},
-      idsOf: async (_type: string, _userId: string, syncIds: string[]) =>
+      idsOf: async (type: string, _userId: string, syncIds: string[]) =>
         Object.fromEntries(
-          syncIds.filter((id) => id.startsWith("own-")).map((id) => [id, 7]),
+          syncIds.flatMap((id) => {
+            if (type === "hosts") return id === "host-1" ? [[id, 11]] : [];
+            return type === side.type && id.startsWith("own-") ? [[id, 7]] : [];
+          }),
         ),
     } as PluginSyncHost["entities"],
     replica: {

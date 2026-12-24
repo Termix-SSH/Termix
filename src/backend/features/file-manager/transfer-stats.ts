@@ -2,7 +2,7 @@ import { performance } from "node:perf_hooks";
 
 const TRANSFER_PROGRESS_INTERVAL_MS = 200;
 
-type TransferHopId = "source_read" | "dest_sftp_write" | "dest_local_write";
+type TransferHopId = "source_read" | "dest_sftp_write";
 
 interface TransferHopMetrics {
   id: TransferHopId;
@@ -95,7 +95,6 @@ export interface PipelinedXferStats {
   bytes: number;
   sourceReadSpanMs: number;
   destWriteSpanMs: number;
-  destWriteKind: "sftp" | "local";
 }
 
 export function createEmptyXferStats(): PipelinedXferStats {
@@ -103,7 +102,6 @@ export function createEmptyXferStats(): PipelinedXferStats {
     bytes: 0,
     sourceReadSpanMs: 0,
     destWriteSpanMs: 0,
-    destWriteKind: "sftp",
   };
 }
 
@@ -114,7 +112,6 @@ export function mergeXferStats(
   target.bytes += source.bytes;
   target.sourceReadSpanMs += source.sourceReadSpanMs;
   target.destWriteSpanMs += source.destWriteSpanMs;
-  target.destWriteKind = source.destWriteKind;
 }
 
 export function buildTransferHopTimings(
@@ -136,12 +133,10 @@ export function buildTransferHopTimings(
     });
   }
 
-  const destHopId: TransferHopId =
-    stats.destWriteKind === "local" ? "dest_local_write" : "dest_sftp_write";
   const destRate = computeTransferMbPerSec(stats.bytes, stats.destWriteSpanMs);
   if (destRate !== undefined) {
     hops.push({
-      id: destHopId,
+      id: "dest_sftp_write",
       bytes: stats.bytes,
       spanMs: stats.destWriteSpanMs,
       mbPerSec: destRate,

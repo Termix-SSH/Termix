@@ -1,7 +1,6 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { getRequestMeta } from "../../audit/audit-logger.js";
-import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { sshLogger } from "../../logging/logger.js";
 import { MAX_KNOWN_HOSTS_BYTES } from "../known-hosts-file.js";
 import {
@@ -119,15 +118,13 @@ export function registerKnownHostsRoutes(
     "/known-hosts/forget",
     authenticateJWT,
     requireEditPermission,
-    DatabaseSaveTrigger.batched(
-      handle("known_hosts_forget", async (req, res) => {
-        const hostIds = readHostIds(req.body?.hostIds);
-        if (!hostIds?.length) {
-          return res.status(400).json({ error: "hostIds is required" });
-        }
-        res.json(await forgetHostKeys(actorOf(req), hostIds));
-      }),
-    ),
+    handle("known_hosts_forget", async (req, res) => {
+      const hostIds = readHostIds(req.body?.hostIds);
+      if (!hostIds?.length) {
+        return res.status(400).json({ error: "hostIds is required" });
+      }
+      res.json(await forgetHostKeys(actorOf(req), hostIds));
+    }),
   );
 
   /**
@@ -200,14 +197,12 @@ export function registerKnownHostsRoutes(
     "/known-hosts/import/apply",
     authenticateJWT,
     requireEditPermission,
-    DatabaseSaveTrigger.batched(
-      handle("known_hosts_import", async (req, res) => {
-        const content = readContent(req.body?.content);
-        const replace = readHostIds(req.body?.replace ?? []);
-        if (!content || !replace) return badFile(res);
-        res.json(await applyKnownHostsImport(actorOf(req), content, replace));
-      }),
-    ),
+    handle("known_hosts_import", async (req, res) => {
+      const content = readContent(req.body?.content);
+      const replace = readHostIds(req.body?.replace ?? []);
+      if (!content || !replace) return badFile(res);
+      res.json(await applyKnownHostsImport(actorOf(req), content, replace));
+    }),
   );
 
   /**

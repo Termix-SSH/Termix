@@ -66,7 +66,6 @@ describe("client tunnel presets", () => {
         (p: { name: string }) => p.name,
       ),
     ).toEqual(["Alpha"]);
-    expect(server.db.persisted).toBeGreaterThan(0);
   });
 
   it("takes a client tunnel with a socket end", async () => {

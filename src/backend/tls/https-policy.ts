@@ -11,7 +11,7 @@ import { getTlsConfig } from "./tls-service.js";
 import { HSTS_VALUE, isSecureRequest } from "../http/security-headers.js";
 const FORCE_HTTPS_KEY = "force_https";
 // Certificate checks and health probes must still work over plain HTTP.
-const EXEMPT = [/^\/\.well-known\/acme-challenge\//, /^\/health$/];
+const EXEMPT = [/^\/\.well-known\/acme-challenge\//, /^\/health(\/|$)/];
 
 let forceHttps: boolean | null = null;
 

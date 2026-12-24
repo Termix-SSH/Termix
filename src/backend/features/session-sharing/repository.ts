@@ -93,7 +93,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
           .set({ linkToken: hashToken(row.token) })
           .where(eq(table.id, row.id));
       }
-      if (plain.length) await db.persist();
     },
 
     async hostExists(hostId: number): Promise<boolean> {
@@ -114,7 +113,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
           linkToken: share.linkToken && hashToken(share.linkToken),
           createdAt: new Date().toISOString(),
         });
-      await db.persist();
     },
 
     async findById(id: string): Promise<ShareRow | null> {
@@ -167,7 +165,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .update(table)
         .set({ revokedAt: new Date().toISOString() })
         .where(and(eq(table.id, id), isNull(table.revokedAt)));
-      await db.persist();
     },
 
     async recordJoin(
@@ -185,7 +182,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .update(table)
         .set({ lastJoinedAt: now, joinCount: sql`${table.joinCount} + 1` })
         .where(eq(table.id, shareId));
-      await db.persist({ lazy: true });
     },
   };
 }

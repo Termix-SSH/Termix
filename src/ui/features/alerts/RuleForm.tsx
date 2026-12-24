@@ -18,7 +18,7 @@ import {
   type Severity,
 } from "../../../types/alerts/types.js";
 import type { RuleInput } from "./api";
-import { sourceLabel } from "./format";
+import { useSourceLabel } from "./format";
 import { matchOptions } from "@/features/alerts/rule-match.js";
 
 const CUSTOM = "__custom";
@@ -53,6 +53,7 @@ export function RuleForm({
   error?: string | null;
 }) {
   const { t } = useTranslation();
+  const sourceLabel = useSourceLabel();
   const id = useId();
   const set = <K extends keyof RuleInput>(key: K, value: RuleInput[K]) =>
     onChange({ ...draft, [key]: value });
@@ -61,7 +62,7 @@ export function RuleForm({
   const matchLabel = (value: string) => {
     if (value === "*") return t("rules.everything");
     if (value.endsWith(".*"))
-      return t("rules.allFrom", { source: sourceLabel(value.slice(0, -2), t) });
+      return t("rules.allFrom", { source: sourceLabel(value.slice(0, -2)) });
     return value;
   };
   const picked = channels.filter((channel) =>

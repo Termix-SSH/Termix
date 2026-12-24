@@ -57,3 +57,8 @@ describe("the image's nginx extras", () => {
     expect(dockerfile).toContain("node scripts/brotli-assets.mjs dist/assets");
   });
 });
+
+// Without it glibc keeps each password hash's 19 MB in the thread that made it.
+it("the image makes glibc give big blocks back", () => {
+  expect(read("docker/Dockerfile")).toMatch(/MALLOC_MMAP_THRESHOLD_=4194304/);
+});

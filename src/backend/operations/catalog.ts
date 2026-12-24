@@ -22,7 +22,7 @@ import {
   type OperationSignal,
   type OperationSurfaces,
 } from "../plugins/sdk/operations.js";
-import { settingsFor } from "./hosts.js";
+import { whenSettings } from "./hosts.js";
 import { getAction } from "./registry.js";
 import { qualifyPermission, type PluginManifest } from "../plugins/manifest.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
@@ -211,10 +211,7 @@ export async function buildCatalog(options: {
     let hostSettings: Map<number, Record<string, unknown>> | null = null;
     const fittingHosts = async (when: OperationAction["when"]) => {
       if (!hostSettings) {
-        hostSettings = new Map();
-        for (const id of await userHosts()) {
-          hostSettings.set(id, await settingsFor(plugin.manifest, id));
-        }
+        hostSettings = await whenSettings(plugin.manifest, await userHosts());
       }
       return [...hostSettings]
         .filter(([, settings]) => matchesWhen(when, { settings }))

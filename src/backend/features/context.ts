@@ -4,14 +4,12 @@
  * part of core.
  */
 
+import { hostValuesFor } from "../hosts/defaults/personal.js";
 import type { RequestHandler } from "express";
 import { pluginLogger } from "../logging/logger.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
 import { getDb } from "../database/db/index.js";
-import {
-  needsExplicitPersist,
-  resolveDatabaseDialect,
-} from "../database/db/dialect.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { registerTable } from "../plugins/data.js";
 import {
   createPluginRouter,
@@ -31,6 +29,7 @@ import {
   createOwnSettings,
   getOwnService,
   hasOwnPermission,
+  usersWithOwnPermission,
   nameUser,
   ownDataDir,
   runAsUser,
@@ -39,6 +38,7 @@ import { createDesktopLocal } from "../plugins/ctx-desktop-local.js";
 import { pluginEvents } from "../plugins/events.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
 import * as registry from "../plugins/registry.js";
+import { getAllHostSettings } from "../plugins/settings.js";
 import { createPluginSchedule } from "../plugins/schedule.js";
 import { savedSchedules } from "../schedule/saved-schedules.js";
 import { registerEntity } from "../plugins/sync-registry.js";
@@ -49,6 +49,7 @@ import {
 } from "../hosts/protocol-auth/session-login.js";
 import {
   checkHostAccess,
+  filterVisibleHosts,
   getVisibleHost,
   listVisibleHosts,
   recordHostActivity,
@@ -77,6 +78,7 @@ import { grantPageView } from "../plugins/web-view-grants.js";
 import type { PluginHandle } from "../plugins/ctx.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { FeatureContext, FeatureLog } from "./types.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export function createFeatureContext(
   manifest: PluginManifest,
@@ -119,16 +121,6 @@ export function createFeatureContext(
     db: {
       define: (definition) => registerTable(id, definition) as never,
       client: getDb,
-      persist: async (options) => {
-        if (!needsExplicitPersist(resolveDatabaseDialect())) return;
-        const { DatabaseSaveTrigger } =
-          await import("../database/database-save-trigger.js");
-        if (options?.lazy) {
-          DatabaseSaveTrigger.triggerSave(`feature_${id}_write`);
-          return;
-        }
-        await DatabaseSaveTrigger.forceSave(`feature_${id}_write`);
-      },
       get dialect() {
         return resolveDatabaseDialect();
       },
@@ -167,11 +159,17 @@ export function createFeatureContext(
       },
     },
 
-    settings: createOwnSettings(manifest, bag),
+    settings: {
+      ...createOwnSettings(manifest, bag),
+      getAllForHosts: (hostIds) => getAllHostSettings(manifest, hostIds),
+      hostValuesFor: (userId, hostId) =>
+        hostValuesFor(manifest, userId, hostId),
+    },
 
     permissions: {
       has: (userId, permission) =>
         hasOwnPermission(manifest, userId, permission),
+      usersWith: (permission) => usersWithOwnPermission(manifest, permission),
     },
 
     rbac: {
@@ -203,6 +201,7 @@ export function createFeatureContext(
       list: listVisibleHosts,
       get: getVisibleHost,
       checkAccess: checkHostAccess,
+      withAccess: filterVisibleHosts,
       trackSession: trackHostSession,
       recordActivity: recordHostActivity,
       probeTargets: visibleProbeTargets,
@@ -256,8 +255,7 @@ export function createFeatureContext(
             } catch (error) {
               await audit("secret_resolve", details, {
                 success: false,
-                errorMessage:
-                  error instanceof Error ? error.message : String(error),
+                errorMessage: getErrorMessage(error),
               });
               throw error;
             }
@@ -369,7 +367,6 @@ export function createFeatureContext(
           pluginName: manifest.name,
           implementation: implementation as Record<string, unknown>,
         });
-        handle.providedServices.push(registration);
         bag.add(
           () => void serviceRegistry.revokeService(service, registration),
           `service "${service}"`,

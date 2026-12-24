@@ -192,10 +192,6 @@ describe("session output and participants", () => {
     expect(lines.at(-1)).toBe(String(total - 1).padStart(7, "0"));
     expect(Number(lines[0])).toBe(total - lines.length);
     expect(session.outputTail).toBe(text.slice(-256));
-    expect(sessionManager.flushBuffer(session)).toBe(text);
-    expect(sessionManager.getBuffer(session)).toBeNull();
-    sessionManager.bufferOutput(id, "again");
-    expect(sessionManager.getBuffer(session)).toBe("again");
     sessionManager.destroySession(id);
   });
 });

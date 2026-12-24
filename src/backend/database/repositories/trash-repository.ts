@@ -26,10 +26,7 @@ const SUMMARY = {
 };
 
 export class TrashRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   /** No save here: the delete that follows saves both. */
   async add(values: NewTrashRecord): Promise<number> {
@@ -141,7 +138,6 @@ export class TrashRepository {
       .update(trashItems)
       .set({ parentId })
       .where(inArray(trashItems.id, ids));
-    await this.onWrite?.();
   }
 
   async setPayload(id: number, payload: string): Promise<void> {
@@ -149,7 +145,6 @@ export class TrashRepository {
       .update(trashItems)
       .set({ payload })
       .where(eq(trashItems.id, id));
-    await this.onWrite?.();
   }
 
   /** Removes items, and with a folder what was deleted with it. */
@@ -161,7 +156,6 @@ export class TrashRepository {
     const result = await this.context.drizzle
       .delete(trashItems)
       .where(inArray(trashItems.id, ids));
-    await this.onWrite?.();
     return rowsAffected(result);
   }
 
@@ -169,6 +163,5 @@ export class TrashRepository {
     await this.context.drizzle
       .delete(trashItems)
       .where(eq(trashItems.userId, userId));
-    await this.onWrite?.();
   }
 }

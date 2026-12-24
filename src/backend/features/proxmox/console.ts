@@ -32,6 +32,7 @@ import {
   listGuests,
   type Guest,
 } from "./pvesh.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export type ConsoleKind = "screen" | "shell" | "serial";
 
@@ -342,9 +343,7 @@ export function registerConsole(ctx: FeatureContext): void {
         });
       } catch (error) {
         if (!(error instanceof SourceError)) {
-          ctx.log.warn(
-            `Proxmox console failed: ${error instanceof Error ? error.message : String(error)}`,
-          );
+          ctx.log.warn(`Proxmox console failed: ${getErrorMessage(error)}`);
         }
         send({
           type: "error",

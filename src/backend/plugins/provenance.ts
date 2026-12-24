@@ -5,6 +5,7 @@
  * plugin, so the plugins page can show which workflow run built it.
  */
 import path from "path";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type ProvenanceTier = "official" | "community";
 
@@ -139,9 +140,7 @@ export function sigstoreSignatureCheck(cacheDir: string): BundleSignatureCheck {
     try {
       trustedRoot = await getTrustedRoot({ cachePath: cacheDir });
     } catch (error) {
-      throw new ProvenanceUnavailableError(
-        error instanceof Error ? error.message : String(error),
-      );
+      throw new ProvenanceUnavailableError(getErrorMessage(error));
     }
     const verifier = new Verifier(toTrustMaterial(trustedRoot), {
       tlogThreshold: 1,

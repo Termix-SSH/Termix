@@ -13,6 +13,7 @@ import {
 import type { CredentialRepository } from "./repository.js";
 import { passkeysOnSsoPage, passwordlessEnabled } from "./login-options.js";
 import { findUser as lookupUser } from "./users.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export const PUBLIC_PATHS = ["/authenticate/options", "/login-options"];
 
@@ -138,9 +139,7 @@ export function registerPasskeyRoutes(
       res.json({ success: true });
     } catch (error) {
       ctx.log.warn(
-        `Passkey registration failed for ${userId}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Passkey registration failed for ${userId}: ${getErrorMessage(error)}`,
       );
       res.status(400).json({ error: "Passkey registration failed" });
     }

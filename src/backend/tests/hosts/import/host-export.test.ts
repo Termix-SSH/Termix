@@ -24,7 +24,7 @@ vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
-  listProtocolLogins: async () => [],
+  listProtocolLoginsForHosts: async () => new Map(),
   toPortableLogins: () => ({
     rdp: {
       authType: "credential",
@@ -42,6 +42,8 @@ vi.mock("../../../hosts/protocol-auth/registry.js", () => ({
 }));
 vi.mock("../../../hosts/usable-credential.js", () => ({
   canRevealCredential: async () => state.reveal,
+  findUsableCredentials: async (ids: number[]) =>
+    new Map(ids.map((id) => [id, { id, userId: "someone-else" }])),
 }));
 vi.mock("../../../hosts/resolve-host-credentials.js", () => ({
   resolveHostCredentials: state.resolve,

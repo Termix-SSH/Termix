@@ -72,7 +72,6 @@ describe("command history routes", () => {
     expect(history(server)).toEqual([
       { user_id: "user-2", host_id: 1, command: "whoami" },
     ]);
-    expect(server.db.persisted).toBeGreaterThan(0);
   });
 
   it("refuses a host the user can't reach without database details", async () => {

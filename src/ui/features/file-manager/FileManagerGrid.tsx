@@ -191,9 +191,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
 
   const counts = (
     <>
-      <span>
-        {files.length} {t("fileManager.items")}
-      </span>
+      <span>{t("transfer.itemsSummary", { count: files.length })}</span>
       {selectedFiles.length > 0 && (
         <span>
           {selectedFiles.length} {t("fileManager.selected")}

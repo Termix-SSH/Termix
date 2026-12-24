@@ -58,4 +58,24 @@ describe("ListDetailLayout on a phone", () => {
     expect(screen.queryByRole("button", { name: /back/i })).toBeNull();
     m.mobile = true;
   });
+
+  it("keeps what was typed when the phone turns to a wide screen and back", () => {
+    const layout = () => (
+      <ListDetailLayout
+        list={<p>the list</p>}
+        detail={<input aria-label="Rule name" />}
+        showDetail
+        onBack={() => {}}
+      />
+    );
+    const view = render(layout());
+    const input = screen.getByLabelText("Rule name");
+    fireEvent.change(input, { target: { value: "half" } });
+    for (const mobile of [false, true]) {
+      m.mobile = mobile;
+      view.rerender(layout());
+      expect(screen.getByLabelText("Rule name")).toBe(input);
+    }
+    expect((input as HTMLInputElement).value).toBe("half");
+  });
 });

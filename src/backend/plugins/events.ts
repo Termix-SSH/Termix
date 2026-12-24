@@ -104,11 +104,9 @@ class PluginEventBus {
   }
 
   private report(topic: string, error: unknown): void {
-    pluginLogger.error(
-      `Event listener for "${topic}" failed`,
-      error instanceof Error ? error : new Error(String(error)),
-      { operation: "plugin_events" },
-    );
+    pluginLogger.error(`Event listener for "${topic}" failed`, error, {
+      operation: "plugin_events",
+    });
   }
 }
 

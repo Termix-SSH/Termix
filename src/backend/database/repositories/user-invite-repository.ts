@@ -22,14 +22,10 @@ interface UserInviteListRecord {
 }
 
 export class UserInviteRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(invite: NewUserInviteRecord): Promise<UserInviteRecord> {
     const rows = await insertReturning(this.context, userInvites, invite);
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -78,7 +74,6 @@ export class UserInviteRepository {
       .set({ revokedAt: now })
       .where(and(eq(userInvites.id, id), isNull(userInvites.revokedAt)));
     const changed = rowsAffected(result) > 0;
-    if (changed) await this.afterWrite();
     return changed;
   }
 
@@ -98,7 +93,6 @@ export class UserInviteRepository {
         ),
       );
     const claimed = rowsAffected(result) > 0;
-    if (claimed) await this.afterWrite();
     return claimed;
   }
 
@@ -108,10 +102,5 @@ export class UserInviteRepository {
       .update(userInvites)
       .set({ uses: sql`${userInvites.uses} - 1` })
       .where(eq(userInvites.id, id));
-    await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

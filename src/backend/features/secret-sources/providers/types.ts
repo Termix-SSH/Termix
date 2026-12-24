@@ -1,5 +1,5 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../../network/safe-outbound-fetch.js";
+import { readTextLimited } from "../../../utils/read-limited.js";
 import type { OpenVault } from "../bitwarden/vault-items.js";
 
 /** What a provider gets to reach its server. */
@@ -129,7 +129,7 @@ export async function readJson<T>(
   response: Response,
   label: string,
 ): Promise<T> {
-  const text = await readResponseTextLimited(response, MAX_ANSWER_BYTES);
+  const text = await readTextLimited(response, MAX_ANSWER_BYTES);
   try {
     return JSON.parse(text) as T;
   } catch {

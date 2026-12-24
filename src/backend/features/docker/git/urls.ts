@@ -129,7 +129,3 @@ export function isSafeName(part: string): boolean {
     !/[\\/\u0000]/.test(part)
   );
 }
-
-export function isSafePath(path: string): boolean {
-  return path.split("/").every(isSafeName);
-}

@@ -66,7 +66,7 @@ export class DisposableBag {
     } catch (error) {
       pluginLogger.error(
         `Plugin ${this.pluginId} failed to dispose ${entry.label}`,
-        error instanceof Error ? error : new Error(String(error)),
+        error,
         { operation: "plugin_dispose" },
       );
     }

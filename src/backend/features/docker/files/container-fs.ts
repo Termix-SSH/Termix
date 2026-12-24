@@ -434,18 +434,27 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
       ),
     );
     const input = stream.channel as Writable;
+    // docker cp can give up halfway, on a full disk for one.
+    const ended = new AbortController();
+    void stream.done.finally(() => ended.abort()).catch(() => undefined);
     const send = async (chunk: Uint8Array) => {
-      if (!input.write(chunk)) await once(input, "drain");
+      if (!input.write(chunk)) {
+        await once(input, "drain", { signal: ended.signal });
+      }
     };
     stream.channel.resume();
-    await send(header);
-    if (content) {
-      for await (const chunk of createReadStream(content.file)) {
-        await send(chunk as Buffer);
+    try {
+      await send(header);
+      if (content) {
+        for await (const chunk of createReadStream(content.file)) {
+          await send(chunk as Buffer);
+        }
+        await send(tarPadding(content.size));
       }
-      await send(tarPadding(content.size));
+      input.end(TAR_END);
+    } catch (error) {
+      if (!ended.signal.aborted) throw error;
     }
-    input.end(TAR_END);
     const { code, stderr } = await stream.done;
     if (code !== 0) throw hostError(stderr);
   };

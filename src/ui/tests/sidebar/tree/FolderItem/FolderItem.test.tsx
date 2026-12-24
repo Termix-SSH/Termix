@@ -145,3 +145,17 @@ it("keeps the folder name readable on hover in a narrow sidebar", () => {
   expect(menu.className).toContain("has-[[data-state=open]]:flex");
   expect(menu.querySelector("button")).not.toBeNull();
 });
+
+it("opens the folder's own actions on a right click", () => {
+  const onToggle = renderFolder();
+  const header = document.querySelector('[role="treeitem"][aria-expanded]')!;
+  const passed = fireEvent.contextMenu(header);
+  // The menu of the empty space behind it stays shut when this is prevented.
+  expect(passed).toBe(false);
+  const items = [...document.querySelectorAll('[role="menuitem"]')].map(
+    (item) => item.textContent,
+  );
+  expect(items).toContain("hosts.editFolder");
+  expect(items).toContain("hosts.deleteFolder");
+  expect(onToggle).not.toHaveBeenCalled();
+});

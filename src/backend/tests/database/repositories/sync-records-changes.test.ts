@@ -10,9 +10,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentRepositoryContext: () => state.context,
 }));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { triggerSave: vi.fn() },
-}));
 
 const { listChanges } = await import("../../../sync/records.js");
 

@@ -18,8 +18,8 @@ const boot = starter
     starter.indexOf(
       'const { serverReady } = await import("./database/database.js");',
     ),
-    starter.lastIndexOf(
-      "if (process.env.TERMIX_DEV_RELOAD",
+    starter.indexOf(
+      "} catch (error)",
       starter.indexOf("const { listenForDevReloads }"),
     ),
   )
@@ -83,8 +83,11 @@ function runBoot(env: Record<string, string>) {
     "./upgrade/old-plugins/index.js": { afterGoodStart: async () => {} },
     "./server/retired-env.js": { logRetiredEnv: noop },
     "./upgrade/guacd-retirement.js": { tellAdminsGuacdIsGone: noop },
+    "./plugins/dev-reload.js": { listenForDevReloads: noop },
+    "./upgrade/stopped-notice.js": { tellAdminsWhatStopped: noop },
   };
   const imported: string[] = [];
+  const failures: unknown[] = [];
   const finished = vi.fn();
   const done = (
     runInNewContext(`(async () => { ${boot} })()`, {
@@ -93,6 +96,15 @@ function runBoot(env: Record<string, string>) {
         return modules[name];
       },
       process: { env },
+      embedded: env.ELECTRON_EMBEDDED === "true",
+      // As in starter.ts: one part that fails does not stop the rest.
+      startPart: async (_name: string, start: () => Promise<void>) => {
+        try {
+          await start();
+        } catch (error) {
+          failures.push(error);
+        }
+      },
       sendToParent: send,
       systemLogger,
       setGlobalLogLevel,
@@ -114,6 +126,7 @@ function runBoot(env: Record<string, string>) {
     initializePlugins,
     modules,
     imported,
+    failures,
     finished,
     done,
   };
@@ -150,6 +163,7 @@ describe("backend readiness announcement", () => {
         expect(run.imported.filter((name) => !(name in run.modules))).toEqual(
           [],
         );
+        expect(run.failures).toEqual([]);
       } finally {
         setGlobalLogLevel(original);
         log.mockRestore();

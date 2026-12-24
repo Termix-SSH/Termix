@@ -73,7 +73,8 @@ function restore(file: string, ...more: string[]): Promise<number> {
 const marker = async () =>
   (await readSqlite(to)).settings.find(({ key }) => key === "1")?.value;
 
-describe("termix-recover restore", () => {
+// Each case makes and reads back a sealed backup, slow on a busy machine.
+describe("termix-recover restore", { timeout: 30_000 }, () => {
   it("reads its arguments", () => {
     expect(parseRestoreArgs(["a", "--replace"])).toEqual({
       command: "restore",

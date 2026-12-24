@@ -17,6 +17,7 @@ type StoredTrashItem = TrashItem & { trashPath: string };
 const TRASH_DIR = ".termix-trash";
 const ID_PATTERN = /^[0-9a-f-]{36}$/i;
 const SFTP_CALL_TIMEOUT_MS = 30_000;
+const LIST_AT_ONCE = 16;
 
 function call<T>(
   run: (done: (error: Error | undefined, value: T) => void) => void,
@@ -240,6 +241,23 @@ export async function moveToTrash(
   return publicItem(item);
 }
 
+/** Runs work for every entry, a few at a time: each costs round trips. */
+async function forEachFew<T>(
+  entries: T[],
+  concurrency: number,
+  work: (entry: T, index: number) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, entries.length) }, async () => {
+      while (next < entries.length) {
+        const index = next++;
+        await work(entries[index], index);
+      }
+    }),
+  );
+}
+
 // Results keep input order; a failing item never affects the others. Once
 // shouldStop() is true no further item is started; those report "Cancelled".
 export async function moveManyToTrash(
@@ -250,26 +268,17 @@ export async function moveManyToTrash(
 ): Promise<Array<{ path: string; item?: TrashItem; error?: string }>> {
   const results: Array<{ path: string; item?: TrashItem; error?: string }> =
     paths.map((p) => ({ path: p }));
-  let next = 0;
-  await Promise.all(
-    Array.from(
-      { length: Math.min(Math.max(1, concurrency), paths.length) },
-      async () => {
-        while (next < paths.length) {
-          const i = next++;
-          if (shouldStop()) {
-            results[i].error = "Cancelled";
-            continue;
-          }
-          try {
-            results[i].item = await moveToTrash(sftp, paths[i]);
-          } catch (error) {
-            results[i].error = (error as Error).message;
-          }
-        }
-      },
-    ),
-  );
+  await forEachFew(paths, Math.max(1, concurrency), async (target, i) => {
+    if (shouldStop()) {
+      results[i].error = "Cancelled";
+      return;
+    }
+    try {
+      results[i].item = await moveToTrash(sftp, target);
+    } catch (error) {
+      results[i].error = (error as Error).message;
+    }
+  });
   return results;
 }
 
@@ -280,23 +289,28 @@ export async function listTrash(
   const dirs = await trashPaths(sftp);
   const cutoff = Date.now() - retentionDays * 86_400_000;
   const items: TrashItem[] = [];
-  for (const entry of await readdir(sftp, dirs.info)) {
-    if (!entry.filename.endsWith(".json")) continue;
-    const id = entry.filename.slice(0, -5);
-    try {
-      const item = await readStoredItem(sftp, dirs, id);
-      if (new Date(item.deletedAt).getTime() < cutoff) {
+  await forEachFew(
+    await readdir(sftp, dirs.info),
+    LIST_AT_ONCE,
+    async (entry) => {
+      if (!entry.filename.endsWith(".json")) return;
+      const id = entry.filename.slice(0, -5);
+      try {
+        const item = await readStoredItem(sftp, dirs, id);
+        if (new Date(item.deletedAt).getTime() < cutoff) {
+          if (await itemExists(sftp, item.trashPath))
+            await removeTree(sftp, item.trashPath);
+          await unlink(sftp, path.posix.join(dirs.info, entry.filename));
+          return;
+        }
         if (await itemExists(sftp, item.trashPath))
-          await removeTree(sftp, item.trashPath);
-        await unlink(sftp, path.posix.join(dirs.info, entry.filename));
-        continue;
+          items.push(publicItem(item));
+        else await unlink(sftp, path.posix.join(dirs.info, entry.filename));
+      } catch {
+        // Ignore corrupt metadata without exposing arbitrary paths to deletion.
       }
-      if (await itemExists(sftp, item.trashPath)) items.push(publicItem(item));
-      else await unlink(sftp, path.posix.join(dirs.info, entry.filename));
-    } catch {
-      // Ignore corrupt metadata without exposing arbitrary paths to deletion.
-    }
-  }
+    },
+  );
   return items.sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
 }
 
@@ -324,6 +338,8 @@ export async function permanentlyDeleteTrashItem(
 
 export async function emptyTrash(sftp: SFTPWrapper) {
   const items = await listTrash(sftp, 365_000);
-  for (const item of items) await permanentlyDeleteTrashItem(sftp, item.id);
+  await forEachFew(items, LIST_AT_ONCE, (item) =>
+    permanentlyDeleteTrashItem(sftp, item.id),
+  );
   return items.length;
 }

@@ -15,16 +15,17 @@ vi.mock("../../../database/repositories/factory.js", async (actual) => ({
     typeof import("../../../database/repositories/factory.js")
   >()),
   createCurrentHostResolutionRepository: () => ({
-    findHostPlacement: async (id: number) => (id === 1 ? core.placement : null),
+    listHostPlacements: async (ids: number[]) =>
+      ids.includes(1) ? [{ id: 1, ...core.placement }] : [],
   }),
   createCurrentUserRepository: () => ({
-    findById: async (id: string) => ({ id, username: id }),
+    listByIds: async (ids: string[]) => ids.map((id) => ({ id, username: id })),
   }),
 }));
 vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
-      canAccessHost: async (userId: string) => ({
+      hostAccessChecker: async (userId: string) => () => ({
         hasAccess: core.editors.has(userId),
       }),
     }),
@@ -50,6 +51,7 @@ const MINUTE = 60_000;
 let server: TestServer | null = null;
 
 beforeEach(() => {
+  core.editors = new Set(["alice"]);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(START);
 });
@@ -200,8 +202,11 @@ describe("a muted host", () => {
     expect(muted.body).toEqual([
       expect.objectContaining({ hostId: 1, by: "alice", reason: "updates" }),
     ]);
-    const list = await s.request("GET", "/maintenance", { user: "bob" });
-    expect(list.body[0]).toMatchObject({ hostName: "web", canRemove: true });
+    const seen = async () =>
+      (await s.request("GET", "/maintenance", { user: "bob" })).body[0];
+    expect(await seen()).toMatchObject({ hostName: "web", canRemove: false });
+    core.editors.add("bob");
+    expect(await seen()).toMatchObject({ hostName: "web", canRemove: true });
   });
 
   it("refuses a window without edit rights or with bad times", async () => {

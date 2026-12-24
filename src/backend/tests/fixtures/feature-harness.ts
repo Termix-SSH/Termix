@@ -148,8 +148,6 @@ export interface FeatureServer {
   /** Migration ids this start applied. */
   applied: string[];
   ctx: FeatureContext;
-  /** How many times ctx.db.persist() was called. */
-  readonly persisted: number;
   notifications: PluginNotification[];
   services: Array<{ service: string; implementation: object }>;
   logs: Array<{ level: string; message: string }>;
@@ -290,7 +288,6 @@ export async function startFeature(
   const logs: FeatureServer["logs"] = [];
   const permissions = new Set(options.permissions ?? []);
   let router: Router | null = null;
-  let persisted = 0;
   let wasOff = options.pluginWasOff === true;
 
   const log = (level: string) => (message: string) => {
@@ -353,9 +350,6 @@ export async function startFeature(
     db: {
       define: (definition) => buildTable(id, definition) as never,
       client: () => client as never,
-      persist: async () => {
-        persisted += 1;
-      },
       dialect: "sqlite",
     },
     settings: {
@@ -374,6 +368,8 @@ export async function startFeature(
     permissions: {
       has: async (userId, permission) =>
         !!userId && permissions.has(permission),
+      usersWith: async (permission) =>
+        new Set(permissions.has(permission) ? (options.users ?? []) : []),
     },
     kv: {
       get: async (key) => kv.get(key) ?? null,
@@ -437,9 +433,6 @@ export async function startFeature(
     sqlite,
     applied,
     ctx,
-    get persisted() {
-      return persisted;
-    },
     notifications,
     services,
     logs,

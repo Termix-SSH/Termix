@@ -9,7 +9,7 @@ import {
   gte,
   lt,
   lte,
-  notInArray,
+  inArray,
   type SQL,
 } from "drizzle-orm";
 import { int, longtext, mysqlTable, varchar } from "drizzle-orm/mysql-core";
@@ -22,6 +22,7 @@ import {
   hostMetricsPreferences,
   layoutTemplates,
 } from "./tables.js";
+import { insertId } from "../shared/insert-id.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
 
 interface HealthResultInput {
@@ -89,11 +90,6 @@ type TemplateRow = LayoutTemplateRow & {
   syncId: string | null;
 };
 
-/** What the MySQL driver has instead of RETURNING. */
-interface MySqlInsertedId {
-  $returningId(): Promise<Array<{ id: number }>>;
-}
-
 /** Timestamps are text in `YYYY-MM-DD HH:MM:SS` UTC, which sorts in time order. */
 export function sqlTimestamp(date: Date): string {
   return date.toISOString().slice(0, 19).replace("T", " ");
@@ -107,12 +103,12 @@ export type HostMetricsRepository = ReturnType<
  * Config upserts read the row by its unique (user, host) pair first.
  */
 const SAMPLE_GAP_MS = 55_000;
+/** Old health results dropped at a time, under every query size limit. */
+const PRUNE_ROWS = 500;
 const PRUNE_GAP_MS = 10 * 60_000;
-const HISTORY_PERSIST_GAP_MS = 5 * 60_000;
 
 export function createHostMetricsRepository(db: FeatureDatabase) {
   const sampleTimes = new Map<number, { written: number; pruned: number }>();
-  let lastHistoryPersist = 0;
   const preferences = db.define<LayoutRow>(hostMetricsPreferences);
   const checks = db.define<ChecksRow>(hostHealthChecks);
   const health = db.define<HealthRow>(hostHealthHistory);
@@ -167,7 +163,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
         updatedAt: now,
       });
     }
-    await db.persist();
   }
 
   async function readChecks(where?: SQL): Promise<HealthChecksRow[]> {
@@ -260,7 +255,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           .insert(history)
           .values(fresh.slice(i, i + 200).map((row) => ({ ...row, hostId })));
       }
-      if (fresh.length) await db.persist({ lazy: true });
       return fresh.length;
     },
 
@@ -288,7 +282,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
             fresh.slice(i, i + 200).map((row) => ({ ...row, userId, hostId })),
           );
       }
-      if (fresh.length) await db.persist({ lazy: true });
       return fresh.length;
     },
 
@@ -335,14 +328,8 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
             .from(templates)
             .where(eq(templates.userId, userId));
           if (total.value >= MAX_TEMPLATES) return null;
-          const insert = drizzle
-            .insert(templates)
-            .values({ userId, ...values });
-          const [row] = await (db.dialect === "mysql"
-            ? (insert as unknown as MySqlInsertedId).$returningId()
-            : insert.returning({ id: templates.id }));
-          await db.persist();
-          return { id: Number(row.id), ...values };
+          const id = await insertId(db, templates, { userId, ...values });
+          return { id, ...values };
         });
       templateCreates.set(userId, pending);
       try {
@@ -358,7 +345,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       await drizzle
         .delete(templates)
         .where(and(eq(templates.userId, userId), eq(templates.id, id)));
-      await db.persist();
     },
 
     /** One user's saved sets of checks, for the dashboard summary. */
@@ -381,24 +367,21 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
         .insert(health)
         .values(results.map((result) => ({ ...result, userId, hostId, ts })));
       const scope = and(eq(health.userId, userId), eq(health.hostId, hostId));
-      const retained = await drizzle
+      const old = await drizzle
         .select({ id: health.id })
         .from(health)
         .where(scope)
         .orderBy(desc(health.ts), desc(health.id))
-        .limit(keep);
-      await drizzle.delete(health).where(
-        retained.length
-          ? and(
-              scope,
-              notInArray(
-                health.id,
-                retained.map((row) => row.id),
-              ),
-            )
-          : scope,
-      );
-      await db.persist({ lazy: true });
+        .limit(PRUNE_ROWS)
+        .offset(keep);
+      if (old.length) {
+        await drizzle.delete(health).where(
+          inArray(
+            health.id,
+            old.map((row) => row.id),
+          ),
+        );
+      }
     },
 
     async listHealth(
@@ -451,10 +434,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
             ),
           );
       }
-      if (nowMs - lastHistoryPersist >= HISTORY_PERSIST_GAP_MS) {
-        lastHistoryPersist = nowMs;
-        await db.persist({ lazy: true });
-      }
     },
 
     /** The host is gone, and its samples went with it. */
@@ -466,9 +445,10 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       hostId: number,
       fromTs: string,
       toTs: string,
+      limit?: number,
     ): Promise<MetricsHistoryRow[]> {
       const drizzle = db.client();
-      return drizzle
+      const query = drizzle
         .select({
           ts: history.ts,
           cpuPercent: history.cpuPercent,
@@ -487,6 +467,7 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           ),
         )
         .orderBy(asc(history.ts));
+      return limit === undefined ? query : query.limit(limit);
     },
 
     /** The next `limit` samples after `after`, for the CSV export. */

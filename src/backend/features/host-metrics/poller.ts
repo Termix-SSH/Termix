@@ -21,6 +21,7 @@ import type { SavedUpdates } from "./widgets/updates.js";
 import { runWithoutActor } from "../../plugins/actor.js";
 import { pluginEvents } from "../../plugins/events.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const DEFAULT_METRICS_INTERVAL = 30;
 const DEFAULT_RETENTION_DAYS = 7;
@@ -163,7 +164,7 @@ export class MetricsPoller {
         this.deps.log.warn("Could not start metrics polling", {
           operation: "start_metrics_unhandled",
           hostId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       });
     } else this.pollForNeeds(hostId);
@@ -608,7 +609,7 @@ export class MetricsPoller {
       this.deps.log.warn("Failed to write metrics history", {
         operation: "insert_metrics_history",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

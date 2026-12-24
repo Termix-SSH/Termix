@@ -10,6 +10,7 @@ import {
 import { coreTimers } from "../schedule/timers.js";
 import { systemLogger } from "../logging/logger.js";
 import { sendCoreAlert } from "./core-notify.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export type DiskLevel = "ok" | "low" | "full";
 
@@ -75,7 +76,7 @@ async function remember(level: DiskLevel): Promise<void> {
     // A full disk may refuse the write; memory still stops a repeat.
     systemLogger.warn("Could not save the disk space warning state", {
       operation: "disk_space_state",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

@@ -17,6 +17,7 @@ import { assertCapability, capabilityRefused } from "./permissions.js";
 import * as registry from "./registry.js";
 import type { DisposableBag } from "./disposables.js";
 import { createHostTransfer } from "../hosts/import/host-transfer.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type AuditFn = (
   action: string,
@@ -56,7 +57,7 @@ export function createPluginHostImport({
     } catch (error) {
       await audit(action, details, {
         success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }

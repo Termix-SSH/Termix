@@ -25,6 +25,7 @@ import {
 } from "../database/repositories/factory.js";
 import type { HostProtocolLogin } from "../database/repositories/host-protocol-auth-repository.js";
 import { selectLegacyRows, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface LegacyProtocol {
   id: string;
@@ -223,7 +224,7 @@ export async function runProtocolAuthMigration(
       databaseLogger.warn("Protocol login copy failed for a user", {
         operation: "protocol_auth_migration",
         userId: owner,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
