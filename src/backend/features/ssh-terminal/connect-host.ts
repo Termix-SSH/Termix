@@ -391,7 +391,7 @@ export async function loadServerHost(
           a.sendLog(
             "shell",
             "warning",
-            "X11 forwarding is on for this host, but no X server is set in Settings, SSH Terminal",
+            "X11 forwarding is on for this host, but no X server is set in Settings, Connections",
           );
         }
       }

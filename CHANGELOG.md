@@ -447,6 +447,7 @@
 - The Docker image serves the app with brotli, and with HTTPS on also HTTP/2, so it loads faster on slow links
 - Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
 - Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
+- Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
 
 ### Fixed
 

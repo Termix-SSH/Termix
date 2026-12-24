@@ -465,12 +465,6 @@ export const PLACES: PlaceDef[] = [
         ],
       },
       {
-        feature: "tunnels",
-        scope: "admin",
-        headingKey: "settings.connections.tunnels",
-        advanced: ["x11Display"],
-      },
-      {
         feature: "remote-desktop",
         scope: "admin",
         headingKey: "settings.connections.remoteDesktop",

@@ -2795,7 +2795,6 @@
       "stats": "Host metrics",
       "status": "Host status",
       "terminal": "Terminal",
-      "tunnels": "Tunnels",
       "sshCertificates": "SSH certificates",
       "secretSources": "Secret sources",
       "webPages": "Web pages",
@@ -3584,8 +3583,8 @@
             "description": "Keep a disconnected terminal alive on the server for the time above, so reopening its tab picks up where it left off."
           },
           "x11Display": {
-            "label": "X server for X11 forwarding",
-            "description": "Where windows from hosts with X11 forwarding show up, like localhost:0. It must be reachable from the Termix server, so this is mostly for the desktop app with VcXsrv, XQuartz or Xwayland on this computer. Leave empty to turn X11 forwarding off.",
+            "label": "X server for X11 programs",
+            "description": "Where windows of graphical programs show up, for terminals with X11 forwarding and for X11 apps in Tunnels, like localhost:0. The Termix server connects to it, so this is mostly for the desktop app with VcXsrv, XQuartz or Xwayland on this computer. Leave empty to turn both off.",
             "placeholder": "localhost:0"
           }
         },
@@ -3780,7 +3779,7 @@
           },
           "forwardX11": {
             "label": "X11 forwarding",
-            "description": "Show windows of graphical programs you start in the terminal, like xclock or a settings tool. Needs an X server set in Settings, SSH Terminal, and X11Forwarding yes on the host."
+            "description": "Show windows of graphical programs you start in the terminal, like xclock or a settings tool. Needs an X server set in Settings, Connections, and X11Forwarding yes on the host."
           },
           "fontLigatures": {
             "label": "Ligatures"
@@ -7448,9 +7447,7 @@
         },
         "admin": {
           "x11Display": {
-            "label": "X server for X11 programs",
-            "description": "Where windows of programs started from X11 apps show up, like localhost:0. The Termix server connects to it, so this is mostly for the desktop app with VcXsrv, XQuartz or Xwayland on this computer. Leave empty to turn X11 apps off.",
-            "placeholder": "localhost:0"
+            "label": "X server for X11 programs"
           }
         }
       },
@@ -7495,7 +7492,7 @@
         "startFailed": "Could not start the program.",
         "stopFailed": "Could not stop the program.",
         "notConfigured": "No X server is set",
-        "notConfiguredHint": "An admin sets the X server for X11 programs in Settings, Tunnels, like localhost:0 with VcXsrv or XQuartz running next to the desktop app.",
+        "notConfiguredHint": "An admin sets the X server for X11 programs in Settings, Connections, under Advanced, like localhost:0 with VcXsrv or XQuartz running next to the desktop app.",
         "startTitle": "Start a program",
         "host": "Host",
         "pickHost": "Pick a host",
