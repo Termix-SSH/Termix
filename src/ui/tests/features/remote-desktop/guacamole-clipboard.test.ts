@@ -38,6 +38,14 @@ describe("Guacamole clipboard paste", () => {
     ).toBe(false);
   });
 
+  it("recognizes the V key on a non-Latin layout, not on a Latin one", () => {
+    const ctrl = { ctrlKey: true, metaKey: false, altKey: false };
+    expect(isPasteShortcut({ ...ctrl, key: "м", code: "KeyV" })).toBe(true);
+    expect(isPasteShortcut({ ...ctrl, key: "с", code: "KeyC" })).toBe(false);
+    // Dvorak has K on the US V key.
+    expect(isPasteShortcut({ ...ctrl, key: "k", code: "KeyV" })).toBe(false);
+  });
+
   it("updates the remote clipboard before sending Ctrl+V", () => {
     const events: string[] = [];
     const client: GuacamoleClipboardClient = {
