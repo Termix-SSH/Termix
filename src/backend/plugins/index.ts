@@ -92,7 +92,8 @@ export function getPluginRuntime(): { loader: PluginLoader } {
     // A plugin process that starts on first use is started by the request.
     setPluginWakeHook(async (pluginId) => {
       const plugin = loader?.get(pluginId);
-      if (plugin?.state !== "active" || !plugin.sandboxed) return false;
+      if (plugin?.state !== "active") return false;
+      if (!plugin.sandboxed) return true;
       const { getPluginRunner } = await import("./sandbox/runner.js");
       return (await getPluginRunner()).wake(pluginId);
     });
