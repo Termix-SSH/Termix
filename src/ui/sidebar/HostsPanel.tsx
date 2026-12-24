@@ -524,7 +524,7 @@ export function HostsPanel({
                   title={t("hosts.exitSelectionTitle")}
                   aria-label={t("hosts.exitSelectionTitle")}
                   onClick={toggleSelectionMode}
-                  className={`flex items-center justify-center size-control shrink-0 text-link ${kit.selected}`}
+                  className={`flex items-center justify-center size-control shrink-0 rounded-control text-link ${kit.selected}`}
                 >
                   <ChecklistIcon className="size-icon" />
                 </button>

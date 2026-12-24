@@ -2,6 +2,7 @@ import { hostsChanged } from "@/lib/change-events";
 import { ActionSlot } from "@/shell/ActionSlot";
 import { resetHostToDefaults } from "@/api/host-defaults-api";
 import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon as SlotIcon } from "@/shell/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
 import { type usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import {
@@ -16,7 +17,6 @@ import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { useTranslation } from "@/app-api";
 import {
   ChevronDownIcon,
-  DownloadIcon,
   FileDirectoryOpenFillIcon,
   PencilIcon,
   TerminalIcon,
@@ -66,7 +66,6 @@ export function SelectionBar({
         <span className="text-small font-strong tabular-nums shrink-0">
           {t("hosts.nSelected", { count: selectedHostIds.size })}
         </span>
-        <div className={`w-1 h-4 mx-0 ${kit.lineFill}`} />
         <button
           className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control ${kit.hover}`}
           onClick={() => {
@@ -221,7 +220,9 @@ export function SelectionBar({
                 onToggleSelectionMode();
               }}
             >
-              <DownloadIcon className="size-3" />
+              {contribution.icon && (
+                <SlotIcon icon={contribution.icon} className="size-3" />
+              )}
               {t(contribution.titleKey)}
             </button>
           )}

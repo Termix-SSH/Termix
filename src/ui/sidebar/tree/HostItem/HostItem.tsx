@@ -68,7 +68,6 @@ import {
 } from "../host-bar-actions";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
-  CheckIcon,
   ChevronRightIcon,
   GrabberIcon,
   KeyIcon,
@@ -112,6 +111,7 @@ import {
 } from "./host-row-format";
 
 import { kit } from "@/components/kit-looks";
+import { CheckboxMark } from "@/components/checkbox";
 import { lazyPart } from "@/lib/lazy-part";
 
 const HostAuthOverrideModal = lazyPart(() =>
@@ -1004,13 +1004,7 @@ export function HostItem({
               />
             </button>
           )}
-          {selectionMode && (
-            <div
-              className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${selected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
-            >
-              {selected && <CheckIcon className="size-2 text-accent-fg" />}
-            </div>
-          )}
+          {selectionMode && <CheckboxMark checked={!!selected} />}
           {isCompact && showOsLogo && (
             <LeadingIcon
               host={host}

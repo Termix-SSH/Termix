@@ -13,7 +13,6 @@ import {
 import { useTranslation } from "@/app-api";
 import { useState } from "react";
 import {
-  CheckIcon,
   ChevronRightIcon,
   FilterIcon,
   GrabberIcon,
@@ -32,6 +31,7 @@ import {
 } from "@/hosts/editor/host-permissions";
 import { lazyPart } from "@/lib/lazy-part";
 import { kit } from "@/components/kit-looks";
+import { CheckboxMark } from "@/components/checkbox";
 import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
 const FolderAuthOverrideModal = lazyPart(() =>
@@ -293,11 +293,9 @@ export function FolderItem({
                   e.stopPropagation();
                   onToggleSelectFolder(folder);
                 }}
-                className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${folderSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
+                className="flex shrink-0"
               >
-                {folderSelected && (
-                  <CheckIcon className="size-2 text-accent-fg" />
-                )}
+                <CheckboxMark checked={folderSelected} />
               </div>
             )}
             {isSmart ? (
