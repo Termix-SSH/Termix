@@ -34,7 +34,15 @@ const notes = (h) => h.page.locator('[data-file-path$="notes.txt"]').first();
 async function files(h) {
   await h.openHost();
   await h.tool("Files");
-  await notes(h).waitFor({ timeout: 20_000 });
+  const row = h.page.locator("[data-file-path]").filter({ visible: true });
+  await row.first().waitFor({ timeout: 20_000 });
+  // The list only draws the rows in view, so a small screen has to scroll.
+  await row.first().hover();
+  for (let i = 0; i < 40 && !(await notes(h).isVisible()); i++) {
+    await h.page.mouse.wheel(0, 200);
+    await wait(h, 100);
+  }
+  await notes(h).waitFor({ timeout: 5_000 });
 }
 
 const DESKTOP = ["1440x900"];
