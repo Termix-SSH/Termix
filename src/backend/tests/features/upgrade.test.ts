@@ -484,6 +484,7 @@ const ADDED_IN_CORE: Record<string, string[]> = {
   "host-status": ["0001_status_changes"],
   "session-recording": ["0003_keep_without_host"],
   "session-sharing": ["0002_link_password"],
+  snippets: ["0004_history_schedules"],
   "ssh-terminal": ["0002_history_newest_first"],
   vault: ["0003_certificate_authorities"],
 };
