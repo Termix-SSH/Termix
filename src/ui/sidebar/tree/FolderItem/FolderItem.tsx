@@ -23,7 +23,8 @@ import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
 import { collectAllHosts } from "../visible-rows";
 import { RowMoveMenu } from "../RowMoveMenu";
 import { RowContextMenu } from "@/components/row-actions";
-import { FolderActions, useFolderActions } from "./FolderActions";
+import { FolderActions } from "./FolderActions";
+import { useFolderActions } from "./use-folder-actions";
 
 import {
   authOverrideProtocols,
