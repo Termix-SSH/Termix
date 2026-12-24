@@ -2,7 +2,7 @@ import * as React from "react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
-import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 import {
   menuCheckItemClass,
   menuContentClass,
@@ -24,14 +24,6 @@ function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
-}
-
-function DropdownMenuPortal({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
-  return (
-    <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
-  );
 }
 
 function DropdownMenuTrigger({
@@ -68,14 +60,6 @@ function DropdownMenuContent({
         {...props}
       />
     </DropdownMenuPrimitive.Portal>
-  );
-}
-
-function DropdownMenuGroup({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
-  return (
-    <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
   );
 }
 
@@ -228,7 +212,7 @@ function DropdownMenuSubTrigger({
     >
       {children}
       {/* Wrapped, or a row without an icon looks like it starts with one. */}
-      <span className="ml-auto flex">
+      <span className="ms-auto flex">
         <ChevronRightIcon />
       </span>
     </DropdownMenuPrimitive.SubTrigger>
@@ -262,10 +246,8 @@ function DropdownMenuSubContent({
 
 export {
   DropdownMenu,
-  DropdownMenuPortal,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,

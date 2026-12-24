@@ -143,7 +143,8 @@ export function getRequestOrigin(req: Request | IncomingMessage): string {
 function getRequestOriginWithForceHTTPS(
   req: Request | IncomingMessage,
 ): string {
-  // OIDC_FORCE_HTTPS is the 2.9 name, still read for one release.
+  // OIDC_FORCE_HTTPS is the 2.9 name. Installs that set it still work,
+  // so it stays until a release that says to rename it.
   const forceHttps =
     process.env.EXTERNAL_FORCE_HTTPS ?? process.env.OIDC_FORCE_HTTPS;
   if (forceHttps === "true") {

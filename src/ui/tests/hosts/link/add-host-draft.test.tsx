@@ -12,13 +12,15 @@ vi.mock("@/hosts/editor/HostEditView", () => ({
     return <p>address:{draft?.ip ?? ""}</p>;
   },
 }));
-vi.mock("@/hosts/editor/HostEditPage", () => ({
+vi.mock("@/hosts/editor/use-unsaved-guard", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useUnsavedGuard: () => ({ setDirty: () => {} }),
 }));
 vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: true }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({ hosts: { list: [] }, tabs: {} }),
 }));
 

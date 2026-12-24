@@ -16,8 +16,8 @@ export function ReorderIndicator({ top }: { top: number }) {
       className={`absolute inset-x-0 h-1 pointer-events-none z-30 ${kit.accentFill}`}
       style={{ top: top - 1 }}
     >
-      <span className={`absolute left-0 -top-1 size-2 ${kit.accentFill}`} />
-      <span className={`absolute right-0 -top-1 size-2 ${kit.accentFill}`} />
+      <span className={`absolute inset-s-0 -top-1 size-2 ${kit.accentFill}`} />
+      <span className={`absolute inset-e-0 -top-1 size-2 ${kit.accentFill}`} />
     </div>
   );
 }

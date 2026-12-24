@@ -3,7 +3,8 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { FormFooter } from "@/components/form-row";
 import { Button, IconButton } from "@/components/button";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import {
@@ -35,7 +36,7 @@ import type {
   ResourceKind,
 } from "../types";
 
-export type ResourceSection = "images" | "volumes" | "networks";
+type ResourceSection = "images" | "volumes" | "networks";
 
 const KIND: Record<ResourceSection, ResourceKind> = {
   images: "image",
@@ -624,6 +625,7 @@ export function ResourcesView({
         title={inspecting?.name ?? ""}
       >
         <pre
+          tabIndex={0}
           translate="no"
           className="overflow-auto p-3 font-mono text-small text-fg"
         >

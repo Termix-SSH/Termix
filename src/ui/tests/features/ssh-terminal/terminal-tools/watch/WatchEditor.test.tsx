@@ -76,9 +76,7 @@ it("saves a rule for the end of a command with its shortest run time", async () 
       "terminalTools.watch.kindCommand",
     ),
   );
-  expect(
-    screen.getByText("terminalTools.watch.commandUnmarked"),
-  ).toBeTruthy();
+  expect(screen.getByText("terminalTools.watch.commandUnmarked")).toBeTruthy();
   const seconds = screen.getByLabelText("terminalTools.watch.commandSeconds");
   expect((seconds as HTMLInputElement).value).toBe("30");
   fireEvent.change(screen.getByLabelText("terminalTools.watch.name"), {

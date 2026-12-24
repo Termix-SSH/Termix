@@ -5,8 +5,10 @@ import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
 import { SectionCard } from "@/components/section-card";
 import { ListCard, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
-import { ShareRecipients, toggleTarget } from "../hosts/ShareRecipients";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { ShareRecipients } from "../hosts/ShareRecipients";
+import { toggleTarget } from "@/hosts/toggle-target";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import {

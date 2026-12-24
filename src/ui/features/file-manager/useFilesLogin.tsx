@@ -1,11 +1,11 @@
 import { toast } from "sonner";
 import {
   connectSSH,
-  listSSHFiles,
   verifySSHBrowserSignIn,
   verifySSHTOTP,
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
+import { listAfterConnect } from "./first-listing";
 import { filesSessionId } from "./host-settings";
 import { getErrorMessage } from "@/lib/error-message";
 import type { useFilesSession } from "./useFilesSession";
@@ -64,7 +64,7 @@ export function useFilesLogin(
 
         try {
           const authRequestId = ++directoryRequestRef.current;
-          const response = await listSSHFiles(totpSessionId, currentPath);
+          const response = await listAfterConnect(totpSessionId, currentPath);
           publishConnectedListing(
             totpSessionId,
             currentPath,
@@ -80,7 +80,7 @@ export function useFilesLogin(
           reportConnectedListingError(dirError, currentPath);
         }
       }
-    } catch (error: unknown) {
+    } catch {
       toast.error(t("fileManager.totpVerificationFailed"));
     } finally {
       setIsLoading(false);
@@ -111,7 +111,7 @@ export function useFilesLogin(
 
         try {
           const authRequestId = ++directoryRequestRef.current;
-          const response = await listSSHFiles(
+          const response = await listAfterConnect(
             browserSignInSessionId,
             currentPath,
           );
@@ -130,7 +130,7 @@ export function useFilesLogin(
           reportConnectedListingError(dirError, currentPath);
         }
       }
-    } catch (error: unknown) {
+    } catch {
       toast.error(t("fileManager.browserSignInFailed"));
     } finally {
       setIsLoading(false);
@@ -217,7 +217,7 @@ export function useFilesLogin(
 
       try {
         const authRequestId = ++directoryRequestRef.current;
-        const response = await listSSHFiles(sessionId, currentPath);
+        const response = await listAfterConnect(sessionId, currentPath);
         publishConnectedListing(
           sessionId,
           currentPath,
@@ -310,7 +310,7 @@ export function useFilesLogin(
 
       try {
         const authRequestId = ++directoryRequestRef.current;
-        const response = await listSSHFiles(sessionId, currentPath);
+        const response = await listAfterConnect(sessionId, currentPath);
         publishConnectedListing(
           sessionId,
           currentPath,

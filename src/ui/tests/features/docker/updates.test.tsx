@@ -15,13 +15,14 @@ const m = vi.hoisted(() => ({
   t: (key: string) => key,
 }));
 vi.mock("@/app-api", () => ({ useTranslation: () => ({ t: m.t }) }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/docker/docker-api", () => ({ useDockerApi: () => m }));
 
-import { useUpdateChecker } from "@/features/docker/updates";
+import { useUpdateChecker } from "@/features/docker/use-updates";
 
 it("updates every selected container in order, without issuing duplicate requests", async () => {
   m.updateContainer.mockImplementationOnce(async () => {

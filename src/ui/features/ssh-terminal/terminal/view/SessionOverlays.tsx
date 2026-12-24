@@ -211,7 +211,7 @@ export function SessionOverlays({
   // Rebuilt once xterm exists, so the slot's input access has a terminal.
   const overlayProps = useMemo(
     () => createOverlayProps(session, backgroundColor),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fitted marks when xterm exists
     [session, backgroundColor, st.fitted],
   );
 

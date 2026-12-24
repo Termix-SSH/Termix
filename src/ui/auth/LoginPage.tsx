@@ -33,9 +33,11 @@ import {
   type FinishHandlers,
   type SignedIn,
 } from "./finish-login";
+import { KeepFocus } from "./KeepFocus";
 import { loginErrorText } from "./login-errors";
 import { LoginFrame } from "./LoginFrame";
-import { MethodList, splitMethods, type MethodActions } from "./MethodList";
+import { MethodList, type MethodActions } from "./MethodList";
+import { splitMethods } from "@/auth/split-methods";
 import { PasswordForm } from "./PasswordForm";
 import { RememberRow } from "./login-fields";
 import { RegisterForm } from "./RegisterForm";
@@ -175,7 +177,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setView((current) => (current === "register" ? "login" : current));
       })
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, the token comes from the link
   }, []);
 
   // A proxy in front (Authelia, Cloudflare Access) may vouch for the person.
@@ -218,7 +220,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setError(t("errors.failedUserInfo")),
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the address once
   }, []);
 
   // The desktop window that holds this page answers a system browser login.
@@ -276,7 +278,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setBusy(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers reach the latest ones through a ref
     [remember, t, showError],
   );
 
@@ -561,7 +563,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   return (
     <LoginFrame title={title} description={description}>
       <LoginToasts sessionEnded={sessionEnded} notice={notice} error={error} />
-      {body}
+      <KeepFocus busy={busy}>{body}</KeepFocus>
       {switchLine}
     </LoginFrame>
   );

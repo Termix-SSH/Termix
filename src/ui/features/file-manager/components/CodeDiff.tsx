@@ -3,8 +3,8 @@ import { MergeView, unifiedMergeView } from "@codemirror/merge";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { getLanguageExtension } from "@/components/code-editor";
-import { useTheme } from "@/components/theme-provider";
+import { getLanguageExtension } from "@/components/editor-language";
+import { useTheme } from "@/components/use-theme";
 
 interface CodeDiffProps {
   fileName: string;

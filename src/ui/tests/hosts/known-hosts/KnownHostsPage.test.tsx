@@ -35,7 +35,8 @@ vi.mock("@/api/known-hosts-api", () => ({
   importKnownHosts: m.apply,
   exportKnownHostsFile: m.exportFile,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));

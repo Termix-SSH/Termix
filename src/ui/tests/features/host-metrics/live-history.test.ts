@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyHistories, pushLive } from "@/features/host-metrics/live-history";
-import { liveDomain } from "@/features/host-metrics/cards/LiveUsage";
+import { liveDomain } from "@/features/host-metrics/cards/live-domain.js";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 
 const reading = (cpu: number | null) =>

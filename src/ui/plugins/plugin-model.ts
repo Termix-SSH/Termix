@@ -379,7 +379,7 @@ export function categoriesOf(rows: PluginEntry[]): string[] {
 }
 
 /** Contribution keys worth filtering by, in the order the filter lists them. */
-export const PLUGIN_KINDS = [
+const PLUGIN_KINDS = [
   "layouts",
   "themes",
   "tabs",

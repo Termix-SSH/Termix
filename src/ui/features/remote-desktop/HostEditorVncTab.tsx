@@ -6,9 +6,9 @@ import {
   ConnectionCard,
   RemoteLoginCard,
   RemotePasswordField,
-  useGuacFields,
   type HostEditorTabProps,
 } from "./host-editor-shared";
+import { useGuacFields } from "@/features/remote-desktop/use-guac-fields";
 
 /**
  * VNC and Apple Remote Desktop share this tab: ARD is RFB with Apple's login,

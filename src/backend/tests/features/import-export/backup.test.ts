@@ -71,6 +71,22 @@ describe("backup files", () => {
     expect(() => openBackup("{}", "x")).toThrow(/not a Termix/);
   });
 
+  it("refuses a damaged file before it works on the key", () => {
+    const sealed = JSON.parse(sealBackup("{}", "correct horse"));
+    for (const change of [
+      { n: (1 << 15) + 1 },
+      { n: 1 << 20 },
+      { salt: 5 },
+      { iv: "" },
+      { tag: "AAAA" },
+      { data: null },
+    ]) {
+      expect(() =>
+        openBackup(JSON.stringify({ ...sealed, ...change }), "correct horse"),
+      ).toThrow("This backup is damaged");
+    }
+  });
+
   it("plans daily and weekly times in the saved zone", () => {
     const from = new Date("2026-11-19T10:00:00Z");
     const next = (schedule: "daily" | "weekly", hour: number, zone = "UTC") =>

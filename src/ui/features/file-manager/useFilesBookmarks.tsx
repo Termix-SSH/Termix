@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
 import { toast } from "sonner";
 import {
@@ -45,7 +44,7 @@ export function useFilesBookmarks(
       toast.success(
         t("fileManager.filePinnedSuccessfully", { name: file.name }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.pinFileFailed"));
     }
   }
@@ -64,7 +63,7 @@ export function useFilesBookmarks(
       toast.success(
         t("fileManager.fileUnpinnedSuccessfully", { name: file.name }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.unpinFileFailed"));
     }
   }
@@ -79,7 +78,7 @@ export function useFilesBookmarks(
       toast.success(
         t("fileManager.shortcutAddedSuccessfully", { name: folderName }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.addShortcutFailed"));
     }
   }
@@ -115,6 +114,7 @@ export function useFilesBookmarks(
 
   useEffect(() => {
     if (currentHost?.id) loadPinnedFiles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pins load again only for another host
   }, [currentHost?.id]);
   return {
     handleFileNotFound,

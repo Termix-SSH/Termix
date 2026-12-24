@@ -5,7 +5,7 @@ import { isRedactedSecret } from "../../plugins/sdk/settings.js";
 import { plainAddress } from "../../tls/certificate.js";
 import type { FeatureContext } from "../types.js";
 
-export type AcmeProvider = "letsencrypt" | "letsencrypt-staging" | "custom";
+type AcmeProvider = "letsencrypt" | "letsencrypt-staging" | "custom";
 /** "dns-plugin" went away with the DNS plugin; it only comes from old setups. */
 export type AcmeCheck = "http-01" | "dns-cloudflare" | "dns-plugin";
 
@@ -51,7 +51,7 @@ export function cleanDomain(value: unknown): string {
 }
 
 /** An address a public authority can't reach is only good for your own. */
-export function isAddress(name: string, options: { local: boolean }): boolean {
+function isAddress(name: string, options: { local: boolean }): boolean {
   return isIP(name) !== 0 && (options.local || !isPrivateAddress(name));
 }
 

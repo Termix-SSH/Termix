@@ -16,10 +16,9 @@ import {
   encryptSystemSecret,
 } from "../../crypto/system-secret-crypto.js";
 
-export type LinkStatus =
-  "idle" | "syncing" | "offline" | "error" | "signed_out";
+type LinkStatus = "idle" | "syncing" | "offline" | "error" | "signed_out";
 
-export interface LinkAccount {
+interface LinkAccount {
   remoteUserId?: string;
   username?: string;
   isAdmin?: boolean;

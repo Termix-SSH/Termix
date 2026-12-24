@@ -32,8 +32,6 @@ export interface ReleasesRSSResponse {
 export interface VersionInfo {
   status?: "up_to_date" | "requires_update" | "beta" | "unknown";
   channel?: "stable" | "beta";
-  /** Same value as remoteVersion; the endpoint sends both. */
-  version?: string;
   localVersion?: string;
   remoteVersion?: string;
   latest_release?: {
@@ -45,11 +43,6 @@ export interface VersionInfo {
   };
   cached?: boolean;
   cache_age?: number;
-  // Callers reach for fields beyond the ones above -- SystemOverviewWidget
-  // reads `updateAvailable`, which this endpoint does not in fact return --
-  // so keep the index signature the previous `Record<string, unknown>` gave
-  // them. Typing those reads out of existence is a separate change.
-  [key: string]: unknown;
 }
 
 // Where the release page lives inside a version response. Both surfaces that

@@ -30,7 +30,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useHosts: () => ({ hosts: app.hosts, loaded: true }),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));

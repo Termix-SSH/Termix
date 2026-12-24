@@ -19,7 +19,10 @@ const body = (request: IncomingMessage) =>
 
 const amzTime = (stamp: string) =>
   new Date(
-    stamp.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, "$1-$2-$3T$4:$5:$6Z"),
+    stamp.replace(
+      /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/,
+      "$1-$2-$3T$4:$5:$6Z",
+    ),
   );
 
 export async function startFakeS3(bucket = "backups") {
@@ -53,7 +56,10 @@ export async function startFakeS3(bucket = "backups") {
       region: "us-east-1",
       headers: Object.fromEntries(
         signed
-          .filter((name) => !["host", "x-amz-date", "x-amz-content-sha256"].includes(name))
+          .filter(
+            (name) =>
+              !["host", "x-amz-date", "x-amz-content-sha256"].includes(name),
+          )
           .map((name) => [name, String(request.headers[name])]),
       ),
       payloadHash: createHash("sha256").update(data).digest("hex"),
@@ -79,7 +85,9 @@ export async function startFakeS3(bucket = "backups") {
       return answer(
         200,
         `<ListBucketResult><IsTruncated>${more}</IsTruncated>${
-          more ? `<NextContinuationToken>${page.at(-1)}</NextContinuationToken>` : ""
+          more
+            ? `<NextContinuationToken>${page.at(-1)}</NextContinuationToken>`
+            : ""
         }${page
           .map(
             (k) =>
@@ -106,7 +114,9 @@ export async function startFakeS3(bucket = "backups") {
       if (!parts) return error(404, "NoSuchUpload");
       objects.set(
         key,
-        Buffer.concat([...parts.entries()].sort((a, b) => a[0] - b[0]).map((p) => p[1])),
+        Buffer.concat(
+          [...parts.entries()].sort((a, b) => a[0] - b[0]).map((p) => p[1]),
+        ),
       );
       uploads.delete(uploadId);
       return answer(200, "<CompleteMultipartUploadResult/>");

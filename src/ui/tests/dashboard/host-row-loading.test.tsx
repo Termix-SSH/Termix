@@ -35,3 +35,36 @@ it("loads row metrics after the host scrolls into view", () => {
   expect(queryByText("dashboard.hostRow")).toBeTruthy();
   expect(queryByText("dashboard.hostRowBadge")).toBeTruthy();
 });
+
+it("draws a long host list in parts as it scrolls", () => {
+  const ends: Array<(entries: { isIntersecting: boolean }[]) => void> = [];
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback: (typeof ends)[number]) {
+        ends.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const hosts = Array.from(
+    { length: 150 },
+    (_, i) => ({ id: String(i), name: `Host ${i}` }) as Host,
+  );
+  const { queryAllByText } = render(
+    <HostsCard
+      hosts={hosts}
+      activity={[]}
+      show="all"
+      isVisible={false}
+      onOpenTab={vi.fn()}
+    />,
+  );
+  const drawn = () => queryAllByText(/^Host \d+$/).length;
+  expect(drawn()).toBe(60);
+  act(() => ends.at(-1)!([{ isIntersecting: true }]));
+  expect(drawn()).toBe(120);
+  act(() => ends.at(-1)!([{ isIntersecting: true }]));
+  expect(drawn()).toBe(150);
+});

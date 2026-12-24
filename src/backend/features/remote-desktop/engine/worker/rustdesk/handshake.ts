@@ -29,12 +29,12 @@ import {
   type ServerAddress,
 } from "./address.js";
 
-export const RENDEZVOUS_PORT = 21116;
-export const RELAY_PORT = 21117;
+const RENDEZVOUS_PORT = 21116;
+const RELAY_PORT = 21117;
 export const DIRECT_PORT = 21118;
 /** RustDesk's public server and its key, used when nothing is set. */
-export const PUBLIC_SERVER = "rs-ny.rustdesk.com";
-export const PUBLIC_KEY = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
+const PUBLIC_SERVER = "rs-ny.rustdesk.com";
+const PUBLIC_KEY = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
 /** The RustDesk version this client says it is. Peers gate features on it. */
 export const CLIENT_VERSION = "1.4.3";
 

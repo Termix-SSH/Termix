@@ -86,7 +86,7 @@ export function WeatherWidget({
       cancelled = true;
       stop();
     };
-  }, [location]);
+  }, [api, location]);
 
   if (!location) {
     return (

@@ -5,7 +5,7 @@ import { Pane, StatusBar, StatusBarItem } from "@/components/pane";
 import { Select } from "@/components/select";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { ThemeEditor } from "@/components/theme-editor";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { TooltipProvider } from "@/components/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/theme/theme-file";
 import { DENSITIES, type Density } from "@/theme/tokens";
 import stressFile from "@/theme/test-themes/stress.json";
+import { forceDirection, type Direction } from "@/i18n/direction";
 import { THEME_PRESETS } from "@/theme/presets";
 import { LookSamples } from "./look-samples";
 import {
@@ -43,7 +44,7 @@ import { BarSection } from "./bar-samples";
  *
  * URL options: look=dark|light|stress|edited|<preset id>, density=compact|normal|roomy,
  * state=full|empty|loading|error (the layouts), open=menu|dialog|confirm|
- * select|tooltip|toast|side|edit, only=<section id>.
+ * select|tooltip|toast|side|edit, only=<section id>, dir=ltr|rtl.
  */
 
 type Look = string;
@@ -56,6 +57,7 @@ const LOOKS: Look[] = [
   ...THEME_PRESETS.map((preset) => preset.id),
 ];
 const STATES: LayoutState[] = ["full", "empty", "loading", "error"];
+const DIRECTIONS: Direction[] = ["ltr", "rtl"];
 const OPENS: Exclude<GalleryOpen, null>[] = [
   "menu",
   "dialog",
@@ -167,6 +169,15 @@ export default function Gallery() {
     "normal",
   );
   const [state, setState] = useUrlOption<LayoutState>("state", STATES, "full");
+  const [direction, setDirection] = useUrlOption<Direction>(
+    "dir",
+    DIRECTIONS,
+    "ltr",
+  );
+  React.useLayoutEffect(() => {
+    forceDirection(direction);
+    return () => forceDirection(null);
+  }, [direction]);
   const [open] = React.useState<GalleryOpen>(() => {
     const value = new URLSearchParams(window.location.search).get("open");
     return OPENS.find((option) => option === value) ?? null;
@@ -233,8 +244,14 @@ export default function Gallery() {
               options={STATES}
               onChange={setState}
             />
+            <OptionSelect
+              label="Direction"
+              value={direction}
+              options={DIRECTIONS}
+              onChange={setDirection}
+            />
             {!isMobile && (
-              <Button variant="ghost" className="ml-auto" asChild>
+              <Button variant="ghost" className="ms-auto" asChild>
                 <a href="/">Back to the app</a>
               </Button>
             )}
@@ -262,7 +279,7 @@ export default function Gallery() {
             )}
             <Pane
               as="main"
-              edge={isMobile ? "none" : "left"}
+              edge={isMobile ? "none" : "start"}
               className="relative flex min-w-0 flex-1 flex-col"
             >
               <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto">
@@ -311,7 +328,7 @@ export default function Gallery() {
           <StatusBar>
             <StatusBarItem>{look}</StatusBarItem>
             <StatusBarItem>{density}</StatusBarItem>
-            <StatusBarItem className="ml-auto">dev only</StatusBarItem>
+            <StatusBarItem className="ms-auto">dev only</StatusBarItem>
           </StatusBar>
         </div>
       </SurfaceScope>

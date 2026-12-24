@@ -1,10 +1,8 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  ContainerStateBadge,
-  containerStateLabel,
-} from "@/features/docker/containers/ContainerStateBadge";
+import { ContainerStateBadge } from "@/features/docker/containers/ContainerStateBadge";
+import { containerStateLabel } from "@/features/docker/containers/state-label";
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),

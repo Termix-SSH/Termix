@@ -23,7 +23,7 @@ import {
   type SettingsState,
 } from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { createPluginApi, pluginApiFor } from "@/lib/plugin-transport";
 import {
   getPluginAdminSettings,
@@ -45,9 +45,9 @@ import {
 } from "@/api/open-tabs-api";
 import { runKeybindingAction } from "@/shell/keybinding-registry";
 import { usePluginScope } from "./scope";
-import { usePluginDocsUrl } from "@/components/docs-link";
+import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 import { knownPluginIds, usePluginStore } from "./plugin-store";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { tabsApi, useShellHosts } from "./shell-bridge";
 import { invokeAction } from "@/shell/action-registry";
@@ -55,10 +55,8 @@ import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { usePluginComponent } from "./component-registry";
 import { usePluginShell } from "@/shell/controller/plugin-shell";
-import {
-  getLiveHostStatus,
-  useOptionalHostStatusEntry,
-} from "@/lib/ServerStatusContext";
+import { useOptionalHostStatusEntry } from "@/lib/server-status";
+import { getLiveHostStatus } from "@/lib/server-status";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 
 /**

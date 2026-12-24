@@ -338,6 +338,21 @@ describe("IdP metadata", () => {
     expect(splitCerts(parsed.saml_idp_cert)).toEqual([body]);
   });
 
+  it("reads a large broken document at once", () => {
+    const started = Date.now();
+    for (const piece of [
+      "<IDPSSODescriptor>",
+      "<EntityDescriptor ",
+      "<KeyDescriptor>",
+      "-----BEGIN CERTIFICATE-----",
+    ]) {
+      const text = piece.repeat(Math.floor(2_000_000 / piece.length));
+      expect(() => parseIdpMetadata(text)).toThrow();
+      expect(splitCerts(text).length).toBeLessThan(2);
+    }
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
   it("is read through the admin route", async () => {
     server = await startServer();
     const bad = await server.request("POST", "/providers/saml-metadata", {

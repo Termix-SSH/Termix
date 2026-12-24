@@ -4,7 +4,6 @@ import {
   getSessionHandle,
   inputSessionsSnapshot,
   listSessions,
-  subscribeInputSessions,
   subscribeSessions,
   type TerminalSessionInfo,
 } from "../../session-registry";
@@ -62,10 +61,7 @@ export function useBroadcast(): BroadcastState {
 
 /** The SSH terminals a group can reach, in every tab. */
 export function useBroadcastSessions(): TerminalSessionInfo[] {
-  const all = useSyncExternalStore(
-    subscribeInputSessions,
-    inputSessionsSnapshot,
-  );
+  const all = useSyncExternalStore(subscribeSessions, inputSessionsSnapshot);
   return useMemo(
     () => all.filter((session) => session.kind !== "local"),
     [all],

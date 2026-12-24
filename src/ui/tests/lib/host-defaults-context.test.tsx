@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   HostDefaultBadge,
-  HostDefaultsContext,
   HostOnly,
   type HostDefaultsContextValue,
 } from "@/lib/host-defaults-context";
+import { HostDefaultsContext } from "@/lib/host-defaults";
 import { SettingRow } from "@/components/section-card";
 
 vi.mock("react-i18next", () => ({

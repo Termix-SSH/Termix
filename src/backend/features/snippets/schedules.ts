@@ -54,7 +54,7 @@ export interface ScheduleWorld {
   sshHosts(ids: number[]): Promise<number[]>;
 }
 
-export const coreWorld: ScheduleWorld = {
+const coreWorld: ScheduleWorld = {
   async user(userId) {
     const user = await createCurrentUserRepository().findById(userId);
     if (!user) return "gone";
@@ -72,7 +72,7 @@ export const coreWorld: ScheduleWorld = {
   },
 };
 
-export const SCHEDULE_FAILED = "snippets.schedule_failed";
+const SCHEDULE_FAILED = "snippets.schedule_failed";
 const REASONS = {
   disabled: "Your account is turned off",
   locked: "Sign in to Termix once so your saved logins can be opened",

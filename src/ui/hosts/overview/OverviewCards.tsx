@@ -1,5 +1,4 @@
 import { formatDateTime } from "@/lib/format";
-import "@/i18n/parts/host-sources";
 import { updateText } from "../update-text";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

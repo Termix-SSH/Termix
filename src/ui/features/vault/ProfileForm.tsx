@@ -15,6 +15,7 @@ import {
   type SignerKind,
 } from "./types";
 import { apiErrorMessage } from "@/lib/error-message";
+import { profilePayload } from "@/features/vault/profile-payload";
 
 const ADDRESS_PLACEHOLDER: Record<SignerKind, string> = {
   vault: "https://vault:8200",
@@ -28,7 +29,7 @@ const KEY_TYPES = [
   { value: "ssh-rsa", label: "RSA 4096" },
 ];
 
-type Form = {
+export type Form = {
   name: string;
   provider: SignerKind;
   vaultAddr: string;
@@ -65,30 +66,6 @@ function toForm(profile: CertificateProfile | null): Form {
     provisioner: profile?.provisioner ?? "",
     requireUsernamePrincipal: profile?.requireUsernamePrincipal ?? true,
     shared: profile?.shared ?? false,
-  };
-}
-
-const blank = (value: string) => value.trim() || null;
-
-/** The body POST and PUT /profiles take; a step-ca one has no signer roles. */
-export function profilePayload(form: Form, canShare: boolean) {
-  const stepCa = form.provider === "step-ca";
-  const signer = (value: string) => (stepCa ? null : blank(value));
-  return {
-    name: form.name.trim(),
-    provider: form.provider,
-    vaultAddr: form.vaultAddr.trim(),
-    vaultNamespace: signer(form.vaultNamespace),
-    oidcMount: signer(form.oidcMount),
-    oidcRole: signer(form.oidcRole),
-    sshMount: signer(form.sshMount),
-    sshRole: stepCa ? "" : form.sshRole.trim(),
-    validPrincipals: signer(form.validPrincipals),
-    keyType: signer(form.keyType),
-    fingerprint: stepCa ? blank(form.fingerprint) : null,
-    provisioner: stepCa ? blank(form.provisioner) : null,
-    requireUsernamePrincipal: form.requireUsernamePrincipal,
-    ...(canShare ? { shared: form.shared } : {}),
   };
 }
 

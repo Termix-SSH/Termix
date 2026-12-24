@@ -2,13 +2,7 @@
 export const SYNC_PROTOCOL_VERSION = 1;
 
 /** What kind of client is syncing. Sent when linking, optional for older clients. */
-export const CLIENT_TYPES = [
-  "desktop",
-  "mobile",
-  "web",
-  "cli",
-  "master",
-] as const;
+const CLIENT_TYPES = ["desktop", "mobile", "web", "cli", "master"] as const;
 export type ClientType = (typeof CLIENT_TYPES)[number];
 
 export function readClientType(value: unknown): ClientType {

@@ -16,7 +16,7 @@ import { PanelToolbar } from "@/components/panel-layout";
 import { Pane } from "@/components/pane";
 import { Select } from "@/components/select";
 import { List, ListRow } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   useHosts,
   usePluginApi,

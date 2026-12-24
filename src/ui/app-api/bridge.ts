@@ -37,7 +37,7 @@ export interface SettingsState {
 }
 
 /** An SSH auth type the server can connect with. */
-export interface SshAuthTypeInfo {
+interface SshAuthTypeInfo {
   type: string;
   /** Core translation key, or the plugin editor's title. */
   labelKey: string;
@@ -122,7 +122,7 @@ export interface KeyCombo {
  * The shell's own actions (nextTab, previousTab, openCommandPalette,
  * reconnectSession) or one a plugin declared in contributes.keybindingActions.
  */
-export type KeybindingActionType = string;
+type KeybindingActionType = string;
 
 /** A bound action: its type plus the parameters its declaration lists. */
 export interface KeybindingAction {

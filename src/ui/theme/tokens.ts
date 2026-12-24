@@ -7,7 +7,7 @@
  * No DOM here: the server reads it too, to clean theme files.
  */
 
-export type TokenKind = "color" | "length" | "number" | "font" | "shadow";
+type TokenKind = "color" | "length" | "number" | "font" | "shadow";
 
 export type TokenGroup =
   "colors" | "lines" | "corners" | "spacing" | "sizes" | "type" | "shadows";
@@ -356,7 +356,7 @@ export function tokenVar(name: string): string {
  * size setting scales them like everything else. Lines stay in px so they
  * are always one crisp device line.
  */
-export const REM_BASE = 14;
+const REM_BASE = 14;
 
 const PX_TOKENS = new Set(["line-width"]);
 
@@ -378,7 +378,7 @@ export function tokenCss(def: TokenDef, value: TokenValue): string {
 }
 
 /** "x y blur spread #color" in px, or "none". */
-export function shadowCss(value: string): string {
+function shadowCss(value: string): string {
   if (value === "none") return "none";
   const [x, y, blur, spread, shade] = value.split(" ");
   const px = (part: string) =>

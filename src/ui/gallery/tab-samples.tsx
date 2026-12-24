@@ -82,7 +82,7 @@ export function WindowTabsSample() {
         <IconButton label="More tools">
           <KebabHorizontalIcon />
         </IconButton>
-        <div className="ml-auto flex items-center gap-1 pl-2">
+        <div className="ms-auto flex items-center gap-1 ps-2">
           <IconButton label="Snippets">
             <CodeSquareIcon />
           </IconButton>

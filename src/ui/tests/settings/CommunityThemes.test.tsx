@@ -26,10 +26,12 @@ vi.mock("@/look/theme-choice", () => ({
 vi.mock("@/look/use-look-theme", () => ({
   useChooseTheme: () => m.chooseTheme,
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: m.current }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 

@@ -14,7 +14,7 @@ import type {
   TermixApp,
 } from "@/app-api";
 import type { HostMetricsTab as HostMetricsTabType } from "./HostMetricsTab";
-import { metricsChartWidget } from "./MetricsChartWidget";
+import { metricsChartWidget } from "./metrics-chart-widget";
 import { useTerminalStatusValue } from "./TerminalMetricsStatus";
 import { createHostMetricsApi, type HostMetricsApi } from "./host-metrics-api";
 import { createListeners } from "@/lib/listeners";

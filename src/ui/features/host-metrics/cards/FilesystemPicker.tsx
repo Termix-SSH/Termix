@@ -67,7 +67,7 @@ export function FilesystemPicker({
                 {fs.mount}
               </span>
             )}
-            <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-fg-dim">
+            <span className="ms-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-fg-dim">
               <span>
                 {fs.usedHuman && fs.totalHuman
                   ? `${fs.usedHuman}/${fs.totalHuman}`

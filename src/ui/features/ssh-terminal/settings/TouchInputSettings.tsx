@@ -101,7 +101,7 @@ export function TouchInputSettings({
 
       <button
         type="button"
-        className="flex items-center gap-2 py-3 text-left text-small font-strong text-fg"
+        className="flex items-center gap-2 py-3 text-start text-small font-strong text-fg"
         onClick={() => setAdvancedOpen((value) => !value)}
       >
         <ChevronDownIcon

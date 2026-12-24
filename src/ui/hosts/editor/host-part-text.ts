@@ -1,4 +1,3 @@
-import "@/i18n/parts/edit-conflict";
 import type { TFunction } from "i18next";
 import type { PluginSummary } from "@/api/plugins-api";
 import type { ValueText } from "@/edit-conflict/EditConflictView";

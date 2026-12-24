@@ -17,7 +17,7 @@ export interface RouteChannel {
   summary: SummarySettings | null;
 }
 
-export interface RepeatRule {
+interface RepeatRule {
   channelIds: number[];
   repeatMinutes: number;
   repeatCount: number;
@@ -133,7 +133,7 @@ export function advanceFollowup(
   return { send: route.send, next: followupStep(next) ? next : null };
 }
 
-export function summaryTiming(summary: SummarySettings): Timing {
+function summaryTiming(summary: SummarySettings): Timing {
   const [hour, minute] = summary.time.split(":").map(Number);
   const time = { hour, minute, zone: summary.zone };
   return summary.every === "weekly" ? weekly([summary.day], time) : daily(time);

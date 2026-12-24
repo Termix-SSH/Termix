@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   exportLog: vi.fn(),
   last: vi.fn(),
   check: vi.fn(),
+  compare: vi.fn(),
   saveFile: vi.fn(),
   toast: vi.fn(),
 }));
@@ -24,6 +25,7 @@ vi.mock("@/api/audit-tools-api", () => ({
   exportAuditLog: m.exportLog,
   getLastAuditCheck: m.last,
   checkAuditLog: m.check,
+  compareAuditHash: m.compare,
 }));
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: m.may }),
@@ -278,6 +280,38 @@ describe("AuditLog", () => {
     await waitFor(() =>
       expect(m.toast).toHaveBeenCalledWith("features.audit-tools.check.failed"),
     );
+  });
+
+  it("compares a hash saved before", async () => {
+    m.may.mockReturnValue(true);
+    m.last.mockResolvedValue(null);
+    m.compare.mockResolvedValue({
+      ...intact,
+      ok: false,
+      brokenAt: 12,
+      problem: "head_mismatch",
+    });
+    render(<AuditLog />);
+    const input = await screen.findByTestId("audit-hash-file");
+    const pick = (text: string) =>
+      fireEvent.change(input, {
+        target: { files: [new File([text], "hash.json")] },
+      });
+    for (const text of ["not json", '{"id":"12"}']) {
+      m.toast.mockClear();
+      pick(text);
+      await waitFor(() =>
+        expect(m.toast).toHaveBeenCalledWith(
+          "features.audit-tools.check.notHash",
+        ),
+      );
+    }
+    expect(m.compare).not.toHaveBeenCalled();
+    pick('{"id":12,"hash":"ab","savedAt":"x"}');
+    expect(
+      await screen.findByText(/check\.problem\.head_mismatch/),
+    ).toBeTruthy();
+    expect(m.compare).toHaveBeenCalledWith({ id: 12, hash: "ab" });
   });
 
   it("shows a broken hourly check without a click", async () => {

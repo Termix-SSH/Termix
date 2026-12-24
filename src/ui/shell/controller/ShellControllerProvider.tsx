@@ -1,5 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
-/* eslint-disable react-hooks/exhaustive-deps */
 import { NewGroupPrompt } from "../NewGroupPrompt";
 import {
   useCallback,
@@ -13,10 +11,8 @@ import { useHostLinks } from "./use-host-links";
 import { useAppViewLink } from "./use-app-view-link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
-import {
-  useConfirm,
-  type ConfirmOptions,
-} from "@/components/surface/surface-scope";
+import { type ConfirmOptions } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { Host, TabType } from "@/types/ui-types";
 import { openPageWith, closePageWith } from "@/shell/frame/open-page";
 import { MANAGE_REQUEST_EVENT, requestManage } from "@/manage/manage-requests";
@@ -48,11 +44,6 @@ import {
   ShellControllerContext,
   TabStageContext,
   useOptionalShellController,
-} from "./shell-context";
-export {
-  useShellController,
-  useOptionalShellController,
-  useTabStageStore,
 } from "./shell-context";
 
 /**
@@ -240,15 +231,16 @@ export function ShellControllerProvider({
 
   // Panels close the sidebar on mobile after opening something, the same as
   // the hosts panel does.
+  const setSidebarOpen = regions.left.setOpen;
   const panelCallbacks = useMemo<TabShellCallbacks>(
     () => ({
       ...callbacks,
       openTab: (...args) => {
         callbacks.openTab(...args);
-        if (isMobile) regions.left.setOpen(false);
+        if (isMobile) setSidebarOpen(false);
       },
     }),
-    [callbacks, isMobile],
+    [callbacks, isMobile, setSidebarOpen],
   );
 
   // Resize all terminals in panes + active terminal when split mode or sidebar changes
@@ -278,6 +270,7 @@ export function ShellControllerProvider({
     if (regions.left.dragging || regions.right.dragging) return;
     const id = resizeAllTerminals();
     return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the layout changes, after a drag ends
   }, [
     splitShapeKey,
     regions.left.width,

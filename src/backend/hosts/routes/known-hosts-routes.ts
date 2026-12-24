@@ -15,7 +15,7 @@ import {
 
 const MAX_IDS = 5000;
 
-export function readHostIds(value: unknown): number[] | null {
+function readHostIds(value: unknown): number[] | null {
   if (!Array.isArray(value) || value.length > MAX_IDS) return null;
   return value.every((id) => Number.isInteger(id) && id > 0) ? value : null;
 }

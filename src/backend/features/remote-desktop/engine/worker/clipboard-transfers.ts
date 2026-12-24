@@ -13,13 +13,13 @@ export const SESSION_OPCODE = "termix-session";
 /** The page answers with this argv value once it knows the opcode above. */
 export const PAGE_ARGUMENT = "termix-page";
 /** The files copied in the session: an id and a JSON list, empty when gone. */
-export const FILES_OPCODE = "termix-clipboard-files";
+const FILES_OPCODE = "termix-clipboard-files";
 /** The page offers files: a JSON object with an id and a list. */
 export const OFFER_ARGUMENT = "termix-clipboard-offer";
 /** Says why an offer was refused, or that it was taken. */
-export const OFFERED_OPCODE = "termix-clipboard-offered";
+const OFFERED_OPCODE = "termix-clipboard-offered";
 /** Asks the page for part of an offered file. */
-export const READ_OPCODE = "termix-clipboard-read";
+const READ_OPCODE = "termix-clipboard-read";
 /** The answer, an argv stream named after the request. */
 export const DATA_ARGUMENT = "termix-clipboard-data:";
 /** The Guacamole object the copied files are read from. The drive is 1. */
@@ -43,7 +43,7 @@ export interface ClipboardLimits {
   filesIn: boolean;
 }
 
-export function clipboardLimits(settings: Settings): ClipboardLimits {
+function clipboardLimits(settings: Settings): ClipboardLimits {
   const copy = !settings.bool("disable-copy");
   const paste = !settings.bool("disable-paste") && !settings.bool("read-only");
   return {

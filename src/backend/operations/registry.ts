@@ -11,7 +11,7 @@ import type {
   OperationResult,
 } from "../plugins/sdk/operations.js";
 
-export interface OperationRunContext {
+interface OperationRunContext {
   hostId?: number;
   resourceKey?: string;
   runId: string | null;

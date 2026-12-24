@@ -36,6 +36,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unused files, exports and dependencies
+        run: npm run knip
+
       - name: Run Prettier check
         run: npx prettier --check .
 

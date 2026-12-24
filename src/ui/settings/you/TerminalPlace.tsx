@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { StickyFooter } from "@/components/form-row";
 import { useHostForm } from "@/hosts/editor/use-host-form";
-import { HostDefaultsContext } from "@/lib/host-defaults-context";
+import { HostDefaultsContext } from "@/lib/host-defaults";
 import { withPluginScope } from "@/plugin-host/scope";
 import { HostTerminalSettings } from "@/features/ssh-terminal/settings/HostTerminalSettings";
 import { UserHighlights } from "@/features/ssh-terminal/settings/UserHighlights";

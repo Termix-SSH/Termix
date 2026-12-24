@@ -97,7 +97,7 @@ export interface ReportData {
   desktop?: DesktopPart | null;
 }
 
-export interface DesktopPart {
+interface DesktopPart {
   updater: DesktopUpdateState | null;
   log: string[];
 }

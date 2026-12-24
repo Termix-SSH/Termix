@@ -1,10 +1,9 @@
-import "@/i18n/parts/app-lock";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import { tokenColor } from "@/theme/token-color";
 import type { DesktopLockLook } from "@/types/desktop-bridge";
-import { toHexColor } from "./TitleBar";
+import { toHexColor } from "@/shell/title-bar-colors";
 
 const COLORS: Record<keyof DesktopLockLook["colors"], string> = {
   background: "content",

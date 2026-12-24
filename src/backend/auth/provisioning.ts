@@ -53,7 +53,8 @@ async function isExternalProvisioningAllowed(): Promise<boolean> {
   } catch {
     // fall through to the environment
   }
-  // OIDC_ALLOW_REGISTRATION is the 2.9 name, still read for one release.
+  // OIDC_ALLOW_REGISTRATION is the 2.9 name. Installs that set it still
+  // work, so it stays until a release that says to rename it.
   const allow =
     process.env.EXTERNAL_ALLOW_REGISTRATION ??
     process.env.OIDC_ALLOW_REGISTRATION ??

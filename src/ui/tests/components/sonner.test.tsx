@@ -3,7 +3,8 @@ import { act, render, screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { Toaster, ToastCard } from "@/components/sonner";
 
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ mode: "dark" }),
 }));
 

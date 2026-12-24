@@ -40,7 +40,7 @@ function endpointProblem(value: unknown): string | null {
 }
 
 /** What the service worker gets. It shows its own words when hidden. */
-export function webPushPayload(
+function webPushPayload(
   config: ChannelConfig,
   alert: OutgoingAlert,
 ): Record<string, unknown> {

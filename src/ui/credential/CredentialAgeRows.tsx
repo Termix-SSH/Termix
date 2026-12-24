@@ -8,7 +8,8 @@ import { REMINDER_DAYS, reminderDueAt } from "@/types/credential-health";
 import type { Credential } from "@/types/ui-types";
 import type { Attention } from "./credential-attention";
 import { certificateOf } from "./credential-attention";
-import { AttentionBadges, useSecretAge } from "./CredentialState";
+import { AttentionBadges } from "./CredentialState";
+import { useSecretAge } from "@/credential/use-secret-age";
 
 /** What is wrong with the credential, said in full. */
 export function CredentialWarnings({ items }: { items: Attention[] }) {

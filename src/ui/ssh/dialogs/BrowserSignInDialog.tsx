@@ -87,6 +87,7 @@ export function BrowserSignInDialog({
           </p>
           <div className="flex gap-2">
             <Input
+              aria-label={t("sshAuth.browserSignInUrl")}
               type="text"
               value={url}
               readOnly
@@ -102,7 +103,7 @@ export function BrowserSignInDialog({
           <button
             type="button"
             onClick={onCancel}
-            className={`${PROMPT_BUTTON} sm:mr-auto`}
+            className={`${PROMPT_BUTTON} sm:me-auto`}
           >
             {t("common.cancel")}
           </button>

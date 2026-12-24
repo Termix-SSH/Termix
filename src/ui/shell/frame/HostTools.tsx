@@ -5,6 +5,7 @@ import { Button, IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
 import { ToolTab } from "@/components/frame-kit";
+import { moveBetweenTabs } from "@/components/tab-keys";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Pane, ToolRow } from "@/components/pane";
 import {
@@ -39,7 +40,7 @@ import {
 } from "@/sidebar/host-contributions";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Host, Tab } from "@/types/ui-types";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
 import {
   companionApplies,
@@ -104,7 +105,7 @@ export function HostTools({ side }: { side: boolean }) {
       </Pane>
     ) : (
       <ToolRow>
-        <div className="ml-auto flex items-center gap-1 pl-2">{splitMenu}</div>
+        <div className="ms-auto flex items-center gap-1 ps-2">{splitMenu}</div>
       </ToolRow>
     )
   ) : null;
@@ -275,7 +276,7 @@ export function HostTools({ side }: { side: boolean }) {
       className={
         side
           ? "flex flex-wrap items-center gap-1"
-          : "ml-auto flex items-center gap-1 pl-2"
+          : "ms-auto flex items-center gap-1 ps-2"
       }
     >
       <ActionSlot
@@ -343,6 +344,7 @@ export function HostTools({ side }: { side: boolean }) {
         {marked}
         <div
           role="tablist"
+          onKeyDown={moveBetweenTabs}
           aria-label={t("frame.tools")}
           aria-orientation="vertical"
           className="flex flex-col gap-1"
@@ -359,6 +361,7 @@ export function HostTools({ side }: { side: boolean }) {
       {marked}
       <div
         role="tablist"
+        onKeyDown={moveBetweenTabs}
         aria-label={t("frame.tools")}
         className="flex shrink-0 items-center gap-1"
       >

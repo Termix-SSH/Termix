@@ -11,7 +11,7 @@ vi.mock("@/features/docker/docker-api", () => ({
 
 import { ContainersView } from "@/features/docker/containers/ContainersView";
 import type { DockerContainer } from "@/features/docker/types";
-import type { Rollbacks } from "@/features/docker/rollback";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
 
 const rollbacks: Rollbacks = {
   of: () => undefined,

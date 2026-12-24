@@ -21,7 +21,7 @@ const TICK_MS = 15_000;
 const POLL_INTERVAL_MS = 60_000;
 const HOST_CACHE_MS = 5 * 60_000;
 
-export interface DockerContainerSummary {
+interface DockerContainerSummary {
   id: string;
   name: string;
   image: string;
@@ -31,7 +31,7 @@ export interface DockerContainerSummary {
   created: string;
 }
 
-export type DockerContainerAction =
+type DockerContainerAction =
   "start" | "stop" | "restart" | "pause" | "unpause" | "remove";
 
 const ACTIONS: DockerContainerAction[] = [

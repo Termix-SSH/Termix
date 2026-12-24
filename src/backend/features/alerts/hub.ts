@@ -70,10 +70,7 @@ function cleanContext(context: unknown): Record<string, unknown> | null {
   }
 }
 
-export function firedEvent(
-  userId: string,
-  item: AlertItem,
-): AlertFiredEvent {
+export function firedEvent(userId: string, item: AlertItem): AlertFiredEvent {
   return {
     userId,
     itemId: item.id,

@@ -15,7 +15,7 @@ vi.mock("@/lib/apply-ui-preset", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   applyPresetSideEffects: state.applyPresetSideEffects,
 }));
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useUiPreferencesContext: () => ({
     loaded: true,

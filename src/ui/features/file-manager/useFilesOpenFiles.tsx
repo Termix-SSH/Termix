@@ -1,5 +1,4 @@
 import { listSSHFiles } from "./api/ssh-file-operations-api";
-/* eslint-disable react-hooks/exhaustive-deps */
 import {
   getAdaptiveResourceBudget,
   markAdaptiveResourceUsed,
@@ -83,7 +82,13 @@ export function useFilesOpenFiles(
     };
 
     openDocument(file);
-  }, [sshSessionId, initialFilePath]);
+  }, [
+    sshSessionId,
+    initialFilePath,
+    initialFileOpenedRef,
+    openDocument,
+    setCurrentPath,
+  ]);
 
   const handleSymlinkClick = async (file: FileItem) => {
     if (!currentHost || !sshSessionId) {
@@ -376,7 +381,7 @@ export function useFilesOpenFiles(
         );
       }
     },
-    [sshSessionId, isVisible],
+    [sshSessionId, isVisible, directoryPrefetchRef],
   );
 
   async function handleSidebarFileOpen(sidebarItem: SidebarItem) {

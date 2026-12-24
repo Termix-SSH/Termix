@@ -6,7 +6,7 @@
 
 import { systemLogger } from "../logging/logger.js";
 
-export interface EveryOptions {
+interface EveryOptions {
   /** Names the job in the log. */
   id?: string;
   runNow?: boolean;

@@ -51,6 +51,79 @@ describe("ProxySettingsFields client certificate", () => {
   });
 });
 
+describe("ProxySettingsFields headers and basic auth", () => {
+  const show = (props: object) => {
+    const onChange = vi.fn();
+    render(
+      <ProxySettingsFields
+        customHeaders={[]}
+        basicAuth={null}
+        clientCert={null}
+        onChange={onChange}
+        {...props}
+      />,
+    );
+    return onChange;
+  };
+  const type = (placeholder: string, value: string) =>
+    fireEvent.change(screen.getByPlaceholderText(placeholder), {
+      target: { value },
+    });
+
+  it("adds, edits and removes headers", () => {
+    const onChange = show({ customHeaders: [{ name: "A", value: "1" }] });
+    fireEvent.click(screen.getByText("sync.proxy.addHeader"));
+    type("sync.proxy.headerName", "B");
+    type("sync.proxy.headerValue", "2");
+    fireEvent.click(screen.getByLabelText("sync.proxy.removeHeader"));
+    expect(onChange.mock.calls.map(([next]) => next.customHeaders)).toEqual([
+      [
+        { name: "A", value: "1" },
+        { name: "", value: "" },
+      ],
+      [{ name: "B", value: "1" }],
+      [{ name: "A", value: "2" }],
+      [],
+    ]);
+  });
+
+  it("edits the basic login and says when a value is already saved", () => {
+    const onChange = show({
+      customHeaders: [{ name: "A", value: "", set: true }],
+      basicAuth: { username: "me", password: "" },
+    });
+    expect(screen.getByPlaceholderText("sync.proxy.savedValue")).toBeTruthy();
+    type("sync.proxy.username", "you");
+    type("sync.proxy.password", "pw");
+    fireEvent.click(screen.getAllByRole("switch")[0]);
+    expect(onChange.mock.calls.map(([next]) => next.basicAuth)).toEqual([
+      { username: "you", password: "" },
+      { username: "me", password: "pw" },
+      null,
+    ]);
+  });
+
+  it("reads a chosen certificate file", async () => {
+    const onChange = show({
+      clientCert: { pfx: "", passphrase: "", name: null },
+    });
+    type("sync.proxy.certPassphrase", "pw");
+    fireEvent.change(document.querySelector('input[type="file"]')!, {
+      target: { files: [new File(["abc"], "mine")] },
+    });
+    await waitFor(() =>
+      expect(onChange).toHaveBeenLastCalledWith({
+        clientCert: {
+          pfx: btoa("abc"),
+          passphrase: "",
+          name: "mine",
+          set: false,
+        },
+      }),
+    );
+  });
+});
+
 describe("ProxySettingsFields login proxy sign in (#1957)", () => {
   it("is hidden outside the desktop app", () => {
     render(

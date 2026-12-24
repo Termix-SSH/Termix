@@ -9,12 +9,13 @@
  *     [--sizes 1440x900,1024x700,390x844] [--only dashboard,settings] \
  *     [--host Testing] [--user test --pass test123] [--plugins] \
  *     [--axe node_modules/axe-core/axe.min.js] [--browser firefox] \
- *     [--jobs 4]
+ *     [--jobs 4] [--lang ar] [--states]
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
  * every page under the Pages menu > Plugin pages. --axe runs that axe-core file
- * on each screen. --jobs opens that many screens at once. --browser picks chromium, firefox or webkit. Anything the page
+ * on each screen, --states adds the dialogs and menus of ui-walk/states.mjs. --jobs opens that many screens at once. --browser picks chromium, firefox or webkit. --lang walks in that
+ * language code (locales/languages.json); screen steps stay written in English. Anything the page
  * policy blocks or reports is a fault too: walk a built app to check that, the
  * dev server sends no policy. Text drawn over other text is an "overlap" fault. Writes report.json and
  * report.md to --out. Exit 1 when any screen has a fault or a page error.
@@ -25,7 +26,10 @@ import { fileURLToPath } from "node:url";
 import playwright from "playwright";
 import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
 import { findOverlaps, textBoxesScript } from "./lib/overlap-core.mjs";
+import { translatePage } from "./ui-walk/translate.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
+import { STATES } from "./ui-walk/states.mjs";
+import { runAxe } from "./a11y/axe.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,6 +51,9 @@ const PASS = arg("--pass", "test123");
 const AXE = arg("--axe", "");
 const JOBS = Number(arg("--jobs", "1"));
 const BROWSER = arg("--browser", "chromium");
+// Holds the date still, so two walks of the same data can be compared.
+const CLOCK = arg("--clock", "");
+const LANG = arg("--lang", "");
 const KEY = process.env.TERMIX_API_KEY;
 
 async function api(method, route, body) {
@@ -86,6 +93,14 @@ async function settle(page, ms = 300) {
       ),
   );
   if (ms) await page.waitForTimeout(ms);
+}
+
+async function setLanguage(context) {
+  if (LANG)
+    await context.addInitScript(
+      (lang) => localStorage.setItem("i18nextLng", lang),
+      LANG,
+    );
 }
 
 async function login(browser, size) {
@@ -225,10 +240,13 @@ async function walkOne(browser, state, look, sizeText, screen) {
     hasTouch: phone,
     // Firefox has no mobile mode.
     isMobile: phone && BROWSER !== "firefox",
-    colorScheme: look === "light" ? "light" : "dark",
+    colorScheme: look.endsWith("light") ? "light" : "dark",
     bypassCSP: Boolean(AXE),
   });
-  const page = await context.newPage();
+  await setLanguage(context);
+  let page = await context.newPage();
+  if (LANG) page = translatePage(page, LANG);
+  if (CLOCK) await page.clock.setFixedTime(new Date(CLOCK));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
   const csp = new Set();
@@ -249,15 +267,16 @@ async function walkOne(browser, state, look, sizeText, screen) {
     if (screen.run) await screen.run(h);
     await settle(page, screen.wait ?? 300);
     await page.waitForFunction(
-      ({ look, content }) => {
+      ({ look, content, lang }) => {
         const root = document.documentElement;
         return (
-          root.classList.contains(look === "light" ? "light" : "dark") &&
+          (!lang || root.lang === lang) &&
+          root.classList.contains(look.endsWith("light") ? "light" : "dark") &&
           (look !== "stress" ||
             root.style.getPropertyValue("--tmx-content").trim() === content)
         );
       },
-      { look, content: stress.tokens.content },
+      { look, content: stress.tokens.content, lang: LANG },
       { timeout: 10000 },
     );
   } catch (e) {
@@ -279,32 +298,10 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let a11y;
   if (AXE) {
     try {
-      await page.addScriptTag({ path: AXE });
-      a11y = await page.evaluate(async () =>
-        // Terminal surfaces draw the user's terminal theme, not ours.
-        (
-          await window.axe.run(
-            { exclude: [["[data-check-bg=skip]"]] },
-            { resultTypes: ["violations"] },
-          )
-        ).violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          help: v.help,
-          nodes: v.nodes.length,
-          targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
-          why: v.nodes[0]?.failureSummary?.slice(0, 300),
-          html: v.nodes[0]?.html?.slice(0, 300),
-        })),
-      );
+      a11y = await runAxe(page, AXE);
     } catch (e) {
       a11y = [
-        {
-          id: "axe-failed",
-          impact: "minor",
-          help: String(e.message || e).slice(0, 200),
-          nodes: 0,
-        },
+        { id: "axe-failed", impact: "serious", help: String(e.message || e) },
       ];
     }
   }
@@ -334,7 +331,9 @@ async function pluginScreens(browser, state) {
     storageState: state,
     viewport: { width: 1440, height: 900 },
   });
-  const page = await context.newPage();
+  await setLanguage(context);
+  let page = await context.newPage();
+  if (LANG) page = translatePage(page, LANG);
   const h = helpers(page, false);
   await h.home();
   await h.moreMenu();
@@ -364,7 +363,7 @@ async function main() {
     args: JSON.parse(process.env.AUDIT_BROWSER_ARGS ?? "[]"),
   });
   let state;
-  let screens = SCREENS;
+  let screens = flag("--states") ? [...SCREENS, ...STATES] : SCREENS;
   try {
     state = await login(browser, parseSize("1440x900"));
     if (flag("--plugins"))
@@ -432,7 +431,7 @@ async function main() {
     for (const f of r.faults.slice(0, 30))
       lines.push(`- ${f.kind}: ${f.message}`);
     for (const v of r.a11y ?? [])
-      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes})`);
+      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes?.length ?? 1})`);
     lines.push("");
   }
   const failed = results.filter(

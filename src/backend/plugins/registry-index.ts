@@ -832,7 +832,7 @@ export async function downloadRelease(
     staging,
     `${pluginId}-${release.version}-${crypto.randomBytes(4).toString("hex")}.tmxplug`,
   );
-  const provenance = await releaseProvenance(pluginId, release, source, buffer);
+  const provenance = await releaseProvenance(pluginId, release, source);
   await fs.promises.writeFile(base, buffer);
   await fs.promises.writeFile(`${base}.sig`, verified.sig);
   const provenanceFile = `${base}${PROVENANCE_SUFFIX}`;
@@ -863,7 +863,6 @@ async function releaseProvenance(
   pluginId: string,
   release: RegistryVersion,
   source: Pick<RegistrySource, "tier" | "keys">,
-  buffer: Buffer,
 ): Promise<ProvenanceRecord | null> {
   if (!release.provenance || source.tier === "custom") return null;
   const bundleUrl = release.provenance.url;

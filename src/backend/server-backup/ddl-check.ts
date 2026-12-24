@@ -117,7 +117,8 @@ export function assertSafeDdl(
       new RegExp(`\\b(on|references|table|index|exists) ${NAME} ?\\(`, "gi"),
       " (",
     )
-    .matchAll(/([A-Za-z_][A-Za-z0-9_.]*) ?\(/g);
+    // A word is only tried from where it starts, so a long one stays quick.
+    .matchAll(/(?<![A-Za-z0-9_.])[0-9.]*([A-Za-z_][A-Za-z0-9_.]*) ?\(/g);
   for (const [, word] of calls) {
     if (!BEFORE_BRACKET.has(word.toLowerCase())) refuse();
   }

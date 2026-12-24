@@ -6,17 +6,16 @@ import React, {
   useState,
 } from "react";
 import { logActivity, useHost, useTabs, useTranslation } from "@/app-api";
-import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up";
 import { Button } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { ShieldIcon } from "@/components/icons";
 import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import type { RemoteApiError } from "./guacamole-api";
 import { GuacamoleToolbar } from "./GuacamoleToolbar";
 import {

@@ -17,7 +17,7 @@ export interface ScanRow {
   saved: { id: number; name: string } | null;
 }
 
-export type ScanState = "running" | "done" | "stopped" | "failed";
+type ScanState = "running" | "done" | "stopped" | "failed";
 
 /** Why a scan failed or was refused. Each has a text under `networkScan.error`. */
 export type ScanError =

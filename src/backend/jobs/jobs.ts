@@ -41,7 +41,7 @@ type AccessCheck = (userId: string, hostId: number) => Promise<boolean>;
 
 const FINISHED: ReadonlySet<JobState> = new Set(["done", "failed", "stopped"]);
 
-export const RESTARTED: JobText = { key: "jobs.detail.restarted" };
+const RESTARTED: JobText = { key: "jobs.detail.restarted" };
 const HIDDEN: JobText = { key: "jobs.title.hidden" };
 
 function nowIso(): string {
@@ -466,8 +466,6 @@ export function createJobs(
     },
   };
 }
-
-export type Jobs = ReturnType<typeof createJobs>;
 
 /** The server's one job list. */
 export const jobs = createJobs();

@@ -1,19 +1,20 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { CheckCircleIcon } from "@/components/icons";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
 import { ViewTabs } from "@/components/view-tabs";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/auth/session";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";
+import { useInertOutside } from "@/lib/use-inert-outside";
 import { lazyPart } from "@/lib/lazy-part";
 
 const LinkServer = lazy(() => import("./LinkServer"));
@@ -64,7 +65,10 @@ export function FirstRun() {
         isEmbeddedAuthFrame() ||
         new URLSearchParams(window.location.search).has("view"),
     });
-  if (closed || (screen === "host" && !show)) return null;
+  const hidden = closed || (screen === "host" && !show);
+  const box = useRef<HTMLDivElement>(null);
+  useInertOutside(box, !hidden);
+  if (hidden) return null;
 
   const finish = (skipped: boolean) => {
     prefs?.markOnboardingSeen(
@@ -81,7 +85,7 @@ export function FirstRun() {
   };
 
   const skip = (
-    <Button variant="ghost" className="mr-auto" onClick={() => finish(true)}>
+    <Button variant="ghost" className="me-auto" onClick={() => finish(true)}>
       {t("firstRun.skip")}
     </Button>
   );
@@ -101,6 +105,7 @@ export function FirstRun() {
 
   return (
     <Pane
+      ref={box}
       role="dialog"
       aria-modal="true"
       aria-label={t("firstRun.label")}

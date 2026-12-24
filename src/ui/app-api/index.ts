@@ -18,9 +18,7 @@ export type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
 export { HOST_PROTOCOL_SECRET_KEPT } from "./hosts.js";
 export type {
   Disposer,
-  IconComponent,
   PluginHostRecord,
-  HostAuthOverrideSummary,
   QuickConnectLogin,
   HostProtocolAuthType,
   HostProtocolAuthSummary,
@@ -28,114 +26,60 @@ export type {
 } from "./hosts.js";
 export type {
   PluginTabRecord,
-  OpenTabOptions,
   HostDraft,
   ShellApi,
-  DeepLinkEvent,
-  ConfirmRequest,
-  TabsApi,
-  LayoutContribution,
   ShellTabState,
-  ShellDockState,
   ShellController,
 } from "./shell.js";
 export type {
   RailItemContribution,
   PanelProps,
-  PanelOptions,
   TabHandle,
   TabProps,
   StandaloneViewProps,
-  TabOptions,
   HostEditorSectionProps,
-  HostEditorSectionContribution,
   HostActionContribution,
 } from "./contributions.js";
-export type {
-  QuickConnectField,
-  QuickConnectOptions,
-  HostProtocolContribution,
-} from "./protocols.js";
+export type { QuickConnectField, QuickConnectOptions } from "./protocols.js";
 export type {
   DataTone,
-  DataBadgeVariant,
   DataBar,
   DataStat,
   DataValue,
   DataResult,
-  HostBadgeContribution,
-  HostStatusIndicatorContribution,
-  HostIconContribution,
-  HostEditorToolbarItemContribution,
-  HostTreeChildrenContribution,
-  HostSectionContribution,
-  HostContextMenuItemContribution,
 } from "./host-data.js";
 export type {
-  PaletteEntryContribution,
-  PaletteRunContext,
   PaletteItem,
-  PaletteGroupContribution,
   KeybindingActionEditorProps,
   KeybindingRunContext,
-  KeybindingActionContribution,
   KeybindingDefaultContribution,
 } from "./palette-and-keys.js";
 export type {
   DashboardCardProps,
-  DashboardCardContribution,
   ExtensionContribution,
   SettingsComponentProps,
   CompanionDefaults,
-  CompanionInfo,
-  CompanionLayout,
   CompanionProps,
-  CompanionOptions,
-  ActionHandler,
-  ActionSlotDefinition,
   SlotContribution,
 } from "./views.js";
 export type {
   OnboardingMode,
   OnboardingSection,
   OnboardingStepProps,
-  OnboardingStepContribution,
-  SshAuthEditorContribution,
   LoginMethodUIProps,
-  LoginMethodContribution,
   MFAPromptMode,
   SecondFactorUIProps,
-  SecondFactorContribution,
-  SerialApi,
 } from "./sign-in.js";
-export type {
-  PluginApiClient,
-  PluginWsTarget,
-  DesktopApi,
-  DocsApi,
-  FrameInfo,
-  TermixApp,
-  FrontendActivate,
-  FrontendModule,
-} from "./app.js";
+export type { PluginApiClient, TermixApp, FrontendModule } from "./app.js";
 export { __setPluginHost } from "./bridge.js";
 export type {
   TranslateFn,
-  CurrentUser,
-  ToastApi,
   SettingsScope,
   SettingsState,
-  SshAuthTypeInfo,
   PluginHostBridge,
-  KeyCombo,
-  KeybindingActionType,
   KeybindingAction,
-  PluginCoreApi,
-  ActivityTargetInfo,
-  HostStatusInfo,
 } from "./bridge.js";
 export {
-  usePluginId,
   useTranslation,
   usePermission,
   useSettings,
@@ -156,11 +100,9 @@ export {
   usePluginApi,
   usePluginApiFor,
   usePluginUiPreferences,
-  usePluginPanelView,
   useTabs,
   useSlotContributions,
   useHostActions,
-  useCompanions,
   useActivityTypes,
   activityTarget,
   useExtensions,

@@ -1,5 +1,4 @@
 import { formatDate } from "@/lib/format";
-import "@/i18n/parts/own-settings";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -11,7 +10,7 @@ import { Badge } from "@/components/badge";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   changePassword,
   deleteAccount,
@@ -29,7 +28,7 @@ import {
 import { isElectron } from "@/lib/electron";
 import { roleLabel } from "@/lib/role-label";
 import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
-import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import { updateMyProfile } from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
 import { CopiedPasswords } from "./CopiedPasswords";
 import { YourData } from "./YourData";
@@ -61,7 +60,7 @@ const ENROLLMENT_SETTING: Record<string, string> = {
 
 function Profile({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
-  const editable = hasUserAdminApi("updateMyProfile") && !isElectron();
+  const editable = !isElectron();
   const [displayName, setDisplayName] = React.useState(info.display_name ?? "");
   const [email, setEmail] = React.useState(info.email ?? "");
   const [savedEmail, setSavedEmail] = React.useState(
@@ -93,7 +92,7 @@ function Profile({ info }: { info: UserInfo }) {
   const save = async () => {
     setSaving(true);
     try {
-      await requireUserAdminApi().updateMyProfile({
+      await updateMyProfile({
         displayName: displayName.trim() || null,
         email: email.trim() || null,
         ...(needsPassword ? { currentPassword: password } : {}),

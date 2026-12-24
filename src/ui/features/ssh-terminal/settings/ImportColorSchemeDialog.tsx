@@ -1,4 +1,3 @@
-import "@/i18n/parts/terminal-look";
 import { useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -11,7 +10,8 @@ import {
   DialogTitle,
 } from "@/components/dialog";
 import { SelectField, TextField } from "@/components/form-fields";
-import { ErrorLine, FormStackContext } from "@/components/form-row";
+import { ErrorLine } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context";
 import { TerminalPreview } from "../look/TerminalPreview";
 import {
   cleanSchemeName,

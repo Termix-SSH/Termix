@@ -27,6 +27,8 @@ const RULES = {
   lucide: "a Lucide icon outside the plugin area (use components/icons)",
   line: "a line or background set outside the shared parts (use Pane and the kit)",
   motion: "a transition, animation or smooth scroll",
+  physical:
+    "a left or right class, which does not mirror in Arabic or Hebrew (use ms, me, ps, pe, inset-s, inset-e, text-start, border-s, rounded-s)",
 };
 
 /** Paths (relative to the repo, with /) a rule never looks at, and why. */
@@ -46,6 +48,12 @@ const EXEMPT = {
     "src/ui/lib/utils.ts",
     // Dev only page that shows the parts.
     "src/ui/gallery/",
+  ],
+  physical: [
+    // A window placed by screen coordinates, with a handle on each side.
+    "src/ui/features/file-manager/components/DraggableWindow.tsx",
+    // The person picks left or right for their banner text.
+    "src/ui/features/homepage/widgets/TextBannerWidget.tsx",
   ],
   motion: [
     // The spinner and progress bar are allowed to move.
@@ -88,7 +96,7 @@ const LENGTH = /(?<![\w$}.-])-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em)\b/g;
 
 // Longest first, so inset-x-2 is read as inset-x and not inset.
 const SPACING_UTIL =
-  "p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y|w|h|size|min-w|min-h|max-w|max-h|inset|inset-x|inset-y|top|right|bottom|left|start|end|translate-x|translate-y|basis|indent|scroll-m[trblxy]?|scroll-p[trblxy]?"
+  "p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y|w|h|size|min-w|min-h|max-w|max-h|inset|inset-x|inset-y|top|right|bottom|left|start|end|inset-s|inset-e|translate-x|translate-y|basis|indent|scroll-m[trblxy]?|scroll-p[trblxy]?"
     .split("|")
     .sort((a, b) => b.length - a.length)
     .join("|");
@@ -158,7 +166,7 @@ const LINE_CLASS = [
   /^ring(?:-.+)?$/,
   /^shadow-.+$/,
   /^inset-shadow(?:-.+)?$/,
-  /^line-(?:t|b|l|r|box)$/,
+  /^line-(?:t|b|l|r|s|e|box)$/,
   /^tab-mark$/,
   /^bg-.+$/,
 ];
@@ -185,6 +193,15 @@ const LINE_OK = new Set([
   "bg-left",
   "bg-right",
 ]);
+
+// Sizes after left-, ml- and the like, so words such as "right-click" pass.
+const SIDE_VALUE =
+  "(?:\\d|px$|auto$|full$|touch$|row$|sidebar$|icon$|control$|[[(])";
+const PHYSICAL_CLASS = new RegExp(
+  `^-?(?:(?:ml|mr|pl|pr|left|right|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-${SIDE_VALUE}.*|(?:border-[lr]|rounded-(?:l|r|tl|tr|bl|br)|line-[lr])(?:-.+)?|(?:text|float|clear)-(?:left|right)|overlap-r)$`,
+);
+// Centering with a translate is the same both ways.
+const PHYSICAL_OK = new Set(["left-1/2"]);
 
 const MOTION_CLASS =
   /^(?:transition(?:-.+)?|animate-.+|duration-.+|ease-.+|delay-.+|scroll-smooth)$/;
@@ -294,6 +311,8 @@ function classFaults(token) {
     faults.push("line");
   }
   if (MOTION_CLASS.test(cls)) faults.push("motion");
+  if (PHYSICAL_CLASS.test(cls) && !PHYSICAL_OK.has(cls))
+    faults.push("physical");
   return faults;
 }
 
@@ -368,6 +387,9 @@ function cssFaults(source) {
   const line =
     /(?:^|[\s;{])((?:border(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?(?:-(?:color|width|style))?|outline|box-shadow|background(?:-color)?)\s*:(?!\s*(?:none|0|transparent)\s*[;}]))/g;
   while ((match = line.exec(code))) add("line", match.index, match[1]);
+  const side =
+    /(?:^|[\s;{])((?:(?:margin|padding|border)-(?:left|right)(?:-[a-z]+)?|left|right)\s*:|text-align\s*:\s*(?:left|right))/g;
+  while ((match = side.exec(code))) add("physical", match.index, match[1]);
   const apply = /@apply\s+([^;]+);/g;
   while ((match = apply.exec(code))) {
     for (const token of match[1].trim().split(/\s+/)) {

@@ -1,15 +1,13 @@
-import { CardSettingsContext } from "./card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import { Button } from "@/components/button";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { ActionRow } from "@/components/pane";
 import { SyncIcon } from "@/components/icons";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
-import { useTabsSafe } from "@/shell/TabContext";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { useTabsSafe } from "@/shell/tabs-context.js";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.js";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { connectionTarget } from "@/components/connection/connection-status";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";
@@ -19,7 +17,6 @@ import {
   type HostMetricsLayout,
 } from "../../../types/host-metrics/host-metrics.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
-/* eslint-disable react-hooks/exhaustive-deps */
 import React from "react";
 import { useHostMetricsApi } from "./host-metrics-api";
 
@@ -264,6 +261,7 @@ function HostMetricsInner({
       ...prev,
       gpu: appendGpuHistories(prev.gpu, liveGpu.gpus, HISTORY_LEN),
     }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one history point per GPU sample
   }, [liveGpuAt]);
 
   const renderCard = React.useCallback(
@@ -310,7 +308,7 @@ function HostMetricsInner({
       metricsApi.heartbeat(viewerSessionId, needsRef.current).catch(() => {});
     }, 30000);
     return () => clearInterval(interval);
-  }, [viewerSessionId, isActuallyVisible]);
+  }, [viewerSessionId, isActuallyVisible, metricsApi]);
 
   // A card was added: ask the host for it now, not at the next poll.
   const sentNeedsRef = React.useRef(needsKey);
@@ -337,6 +335,7 @@ function HostMetricsInner({
       setHistories(emptyHistories());
     }
     setCurrentHostConfig(hostConfig);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another host resets the view
   }, [hostConfig?.id]);
 
   const logServerActivity = async () => {
@@ -438,15 +437,16 @@ function HostMetricsInner({
 
   // Core's status check, the same one behind the host list's dot.
   const hostStatus = useHostStatus(hostId ?? undefined);
+  const polledStatus = hostStatus?.status;
   React.useEffect(() => {
     if (!statusCheckEnabled) {
       setServerStatus("offline");
       return;
     }
-    if (hostStatus) {
-      setServerStatus(hostStatus.status === "online" ? "online" : "offline");
+    if (polledStatus) {
+      setServerStatus(polledStatus === "online" ? "online" : "offline");
     }
-  }, [hostStatus?.status, statusCheckEnabled]);
+  }, [polledStatus, statusCheckEnabled]);
 
   const stopMetricsPollingRef = React.useRef<(() => void) | null>(null);
 
@@ -539,6 +539,7 @@ function HostMetricsInner({
       { runImmediately: false },
     );
     return true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- logServerActivity only reads the host, listed here
   }, [
     currentHostConfig,
     totpVerified,
@@ -629,6 +630,7 @@ function HostMetricsInner({
         metricsApi.stopMetrics(currentHostConfig.id).catch(() => {});
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reconnects only for another host, page visibility or the toggle
   }, [currentHostConfig?.id, isPageVisible, metricsEnabled]);
 
   // After a successful TOTP submit, resume the connect flow immediately.

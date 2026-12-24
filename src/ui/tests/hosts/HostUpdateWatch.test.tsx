@@ -15,7 +15,8 @@ vi.mock("@/lib/plugin-transport", () => ({
     },
   }),
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getLiveHostStatus: (id: number) => (m.offline.has(id) ? "offline" : "online"),
 }));
 

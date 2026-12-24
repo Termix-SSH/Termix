@@ -14,8 +14,8 @@ import {
   ToolbarBand,
   ToolbarSelect,
   ViewToggle,
-  gridSizeStyle,
 } from "@/components/panel-layout";
+import { gridSizeStyle } from "@/components/panel-sizes";
 
 afterEach(cleanup);
 

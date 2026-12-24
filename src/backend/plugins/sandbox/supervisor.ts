@@ -121,7 +121,7 @@ const KEEP_ON_CAPABILITIES = new Set([
   "system:tls",
 ]);
 
-export type ProcessState =
+type ProcessState =
   "stopped" | "starting" | "ready" | "stopping" | "waiting" | "failed";
 
 export interface SandboxConfig {

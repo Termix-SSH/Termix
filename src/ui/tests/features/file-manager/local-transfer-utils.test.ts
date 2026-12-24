@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   LOCAL_FILES_DRAG_MIME,
   REMOTE_FILES_DRAG_MIME,
@@ -9,9 +9,7 @@ import {
   clampTransferConcurrency,
   describeLocalKind,
   runWithConcurrency,
-  takeLegacyTransferConcurrency,
   DEFAULT_TRANSFER_CONCURRENCY,
-  TRANSFER_CONCURRENCY_STORAGE_KEY,
   formatLocalModified,
   isLocalFilesDrag,
   isRemoteFilesDrag,
@@ -297,21 +295,11 @@ describe("local entry presentation", () => {
 });
 
 describe("parallel transfers", () => {
-  beforeEach(() => localStorage.clear());
-
   it("clamps the concurrency preference", () => {
     expect(clampTransferConcurrency(0)).toBe(1);
     expect(clampTransferConcurrency(99)).toBe(8);
     expect(clampTransferConcurrency("3.7")).toBe(3);
     expect(clampTransferConcurrency("nope")).toBe(DEFAULT_TRANSFER_CONCURRENCY);
-  });
-
-  it("reads the value a browser kept before 2.9.0 once, then forgets it", () => {
-    expect(takeLegacyTransferConcurrency()).toBeNull();
-    localStorage.setItem(TRANSFER_CONCURRENCY_STORAGE_KEY, "12");
-    expect(takeLegacyTransferConcurrency()).toBe(8);
-    expect(localStorage.getItem(TRANSFER_CONCURRENCY_STORAGE_KEY)).toBeNull();
-    expect(takeLegacyTransferConcurrency()).toBeNull();
   });
 
   const deferred = () => {

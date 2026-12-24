@@ -41,10 +41,9 @@ export class DriveFolder {
 
   private inside(full: string): boolean {
     const relative = path.relative(this.root, full);
-    return (
-      relative === "" ||
-      (!relative.startsWith("..") && !path.isAbsolute(relative))
-    );
+    // A name may start with two dots without being the parent folder.
+    const up = relative === ".." || relative.startsWith(`..${path.sep}`);
+    return !up && !path.isAbsolute(relative);
   }
 
   /** The stream-index JSON Guacamole sends for a directory. */

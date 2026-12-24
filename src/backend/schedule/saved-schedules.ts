@@ -36,7 +36,7 @@ export interface SavedScheduleOptions {
   jitterMs?: number;
 }
 
-export interface SavedScheduleState {
+interface SavedScheduleState {
   timing: Timing;
   nextRunAt: string;
   lastRunAt: string | null;

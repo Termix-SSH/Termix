@@ -5,15 +5,14 @@
  * can't drift apart.
  */
 
-export interface DesktopDeepLink {
+interface DesktopDeepLink {
   url: string;
   source: "os-scheme" | "command-line";
 }
 
-export type DesktopLinkItem =
-  DesktopDeepLink | DesktopConnectItem | DesktopAction;
+type DesktopLinkItem = DesktopDeepLink | DesktopConnectItem | DesktopAction;
 
-export interface DesktopViewBounds {
+interface DesktopViewBounds {
   x: number;
   y: number;
   width: number;
@@ -21,7 +20,7 @@ export interface DesktopViewBounds {
 }
 
 /** A page comes as a url (the shell's own) or a grant a plugin's backend made. */
-export interface DesktopViewOptions {
+interface DesktopViewOptions {
   id: string;
   url?: string;
   grant?: string;
@@ -30,7 +29,7 @@ export interface DesktopViewOptions {
   visible: boolean;
 }
 
-export interface DesktopDialogOptions {
+interface DesktopDialogOptions {
   title?: string;
   buttonLabel?: string;
   message?: string;
@@ -40,26 +39,26 @@ export interface DesktopDialogOptions {
   properties?: string[];
 }
 
-export interface DesktopActionResult {
+interface DesktopActionResult {
   success: boolean;
   error?: string;
 }
 
-export interface DesktopTempResult extends DesktopActionResult {
+interface DesktopTempResult extends DesktopActionResult {
   tempId?: string;
   path?: string;
 }
 
-export interface DesktopTempFile {
+interface DesktopTempFile {
   content: string;
   encoding?: "base64" | "utf8";
 }
 
 export type DesktopUpdateMode = "automatic" | "prompt" | "never";
 
-export type DesktopInstallKind = "auto" | "manual" | "store" | "disabled";
+type DesktopInstallKind = "auto" | "manual" | "store" | "disabled";
 
-export type DesktopUpdateStatus =
+type DesktopUpdateStatus =
   | "idle"
   | "checking"
   | "available"
@@ -164,7 +163,7 @@ export interface DesktopHostShortcut {
 }
 
 /** The words the main process shows, in the person's language. */
-export interface DesktopSystemTexts {
+interface DesktopSystemTexts {
   lockedAlertTitle: string;
   lockedAlertBody: string;
   pinnedHosts: string;
@@ -201,13 +200,13 @@ export interface DesktopSystemChanges {
 }
 
 /** What saving desktop settings answers. */
-export interface DesktopSettingsResult extends DesktopActionResult {
+interface DesktopSettingsResult extends DesktopActionResult {
   /** Termix can't become the app for these links itself on this system. */
   pickInSystem?: boolean;
 }
 
 /** The desktop app's own backend. */
-export interface EmbeddedServerStatus {
+interface EmbeddedServerStatus {
   running: boolean;
   /** Null when the dev runner owns the backend. */
   pluginsListed: boolean | null;

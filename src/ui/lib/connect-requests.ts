@@ -15,7 +15,7 @@ const PROTOCOLS = ["ssh", "rdp", "vnc"];
 const MAX_WAITING = 10;
 
 /** Links and files that were not taken, for a short message. */
-export type ConnectNotice = Exclude<
+type ConnectNotice = Exclude<
   DesktopConnectItem,
   { connect: DesktopConnectRequest }
 >;

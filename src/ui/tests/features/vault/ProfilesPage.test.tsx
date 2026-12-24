@@ -5,7 +5,7 @@ import {
   type RenderedPluginApp,
 } from "../../../../backend/plugins/sdk/testing";
 import * as feature from "@/features/vault/index";
-import { profilePayload } from "@/features/vault/ProfileForm";
+import { profilePayload } from "@/features/vault/profile-payload";
 import { apiStub, locales, manifest, profile } from "./fixtures";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

@@ -38,7 +38,7 @@ export interface SendMail {
   ): Promise<void>;
 }
 
-export interface WebPushSender {
+interface WebPushSender {
   keys: () => Promise<VapidKeys>;
   /** Posts bytes to a push service, behind the outbound guard. */
   post: (

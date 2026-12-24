@@ -51,7 +51,7 @@ vi.mock("../../../logging/logger.js", () => {
     debug: vi.fn(),
   };
   return {
-    logger: log,
+    systemLogger: log,
     authLogger: log,
     sshLogger: log,
     databaseLogger: log,

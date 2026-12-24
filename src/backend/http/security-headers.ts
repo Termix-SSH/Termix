@@ -9,6 +9,7 @@ import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 
 export const HSTS_VALUE = "max-age=31536000";
+/** @public read by scripts/check-nginx-headers.cjs */
 export const COOP_VALUE = "same-origin";
 
 export const COMMON_HEADERS: Readonly<Record<string, string>> = {

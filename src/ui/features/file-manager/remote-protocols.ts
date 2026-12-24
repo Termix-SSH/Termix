@@ -27,12 +27,19 @@ const PROTOCOLS: Record<
   RemoteProtocolId,
   {
     defaultPort: number;
+    // Written out in full, so the build sees these texts are needed early.
+    titleKey: string;
+    descriptionKey: string;
+    originNoteKey: string;
     section: ComponentType<HostEditorSectionProps>;
     quickConnect: QuickConnectOptions;
   }
 > = {
   ftp: {
     defaultPort: 21,
+    titleKey: "ftp.title",
+    descriptionKey: "ftp.description",
+    originNoteKey: "ftp.originNote",
     section: FtpHostSection,
     quickConnect: {
       fields: [
@@ -57,6 +64,9 @@ const PROTOCOLS: Record<
   },
   webdav: {
     defaultPort: 443,
+    titleKey: "webdav.title",
+    descriptionKey: "webdav.description",
+    originNoteKey: "webdav.originNote",
     section: WebdavHostSection,
     quickConnect: {
       fields: [
@@ -78,6 +88,9 @@ const PROTOCOLS: Record<
   },
   smb: {
     defaultPort: 445,
+    titleKey: "smb.title",
+    descriptionKey: "smb.description",
+    originNoteKey: "smb.originNote",
     section: SmbHostSection,
     quickConnect: {
       showDomain: true,
@@ -91,15 +104,16 @@ const PROTOCOLS: Record<
 export function registerRemoteProtocols(app: TermixApp): void {
   const ids = Object.keys(PROTOCOLS) as RemoteProtocolId[];
   ids.forEach((id, index) => {
-    const { defaultPort, section, quickConnect } = PROTOCOLS[id];
+    const protocol = PROTOCOLS[id];
+    const { defaultPort, titleKey, section, quickConnect } = protocol;
     app.registerHostProtocol({
       id,
       settingKey: REMOTE_PROTOCOLS[id],
       portKey: `${id}Port`,
       defaultPort,
-      titleKey: `${id}.title`,
-      descriptionKey: `${id}.description`,
-      connectionOriginNoteKey: `${id}.originNote`,
+      titleKey,
+      descriptionKey: protocol.descriptionKey,
+      connectionOriginNoteKey: protocol.originNoteKey,
       icon: FileDirectoryIcon,
       order: 70 + index,
       quickConnect,
@@ -107,7 +121,7 @@ export function registerRemoteProtocols(app: TermixApp): void {
     app.registerHostEditorSection({
       id,
       group: "top",
-      titleKey: `${id}.title`,
+      titleKey,
       icon: FileDirectoryIcon,
       order: 14 + index,
       visible: (protocols) => !!protocols[REMOTE_PROTOCOLS[id]],

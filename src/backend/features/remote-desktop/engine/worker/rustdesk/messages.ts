@@ -44,9 +44,9 @@ export const MISC = {
 export const VIDEO = { vp9: 6, h264: 10, h265: 11, vp8: 12, av1: 13 } as const;
 export type VideoCodec = keyof typeof VIDEO;
 
-export const NAT_SYMMETRIC = 2;
-export const CONN_DEFAULT = 0;
-export const KEYBOARD_LEGACY = 0;
+const NAT_SYMMETRIC = 2;
+const CONN_DEFAULT = 0;
+const KEYBOARD_LEGACY = 0;
 
 export const KEY_MISMATCH = 3;
 export const PUNCH_FAILURE: Record<number, string> = {
@@ -60,7 +60,7 @@ function rendezvous(field: number, body: PbWriter): Uint8Array {
   return new PbWriter().message(field, body).finish();
 }
 
-export function message(field: number, body: PbWriter): Uint8Array {
+function message(field: number, body: PbWriter): Uint8Array {
   return new PbWriter().message(field, body).finish();
 }
 

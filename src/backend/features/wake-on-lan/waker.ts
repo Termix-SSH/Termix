@@ -29,7 +29,7 @@ const GAVE_UP_MS = 2 * 60_000;
 type WakeErrorCode =
   "noMac" | "noAccess" | "relayGone" | "relayFailed" | "relayTools" | "failed";
 
-export const WAKE_ERRORS: Record<WakeErrorCode, string> = {
+const WAKE_ERRORS: Record<WakeErrorCode, string> = {
   noMac: "This host has no MAC address",
   noAccess: "You need access to this host to wake it",
   relayGone: "The host it wakes through is gone, or you have no access to it",

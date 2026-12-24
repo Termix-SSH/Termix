@@ -134,7 +134,6 @@ describe("the order of the server's middleware and routes", () => {
         "post /database/export authenticateJWT",
         "post /database/import authenticateJWT upload.single(...)",
         "post /database/export/preview authenticateJWT",
-        "post /database/restore requireAdmin",
         "get /database/disk-space requireAdmin",
         "get /server-backup requireAdmin",
         "post /server-backup requireAdmin",
@@ -175,8 +174,6 @@ describe("the order of the server's middleware and routes", () => {
         "use express.static(...)",
         "use inline { if ( req.method === "GET" && req.accepts("html") && !req.headers.aut",
         "use finalErrorHandler",
-        "get /database/migration/status authenticateJWT requireAdmin",
-        "get /database/migration/history authenticateJWT requireAdmin",
       ]
     `);
   });

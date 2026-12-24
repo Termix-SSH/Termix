@@ -10,11 +10,9 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/main-axios", () => api);
 
-import {
-  UiPreferencesProvider,
-  useAreaPreferences,
-  useUiPreferencesContext,
-} from "@/contexts/UiPreferencesContext";
+import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { defaultUiPreferences, PRESETS } from "@/types/ui-preferences";
 
 function wrapper({ children }: { children: ReactNode }) {

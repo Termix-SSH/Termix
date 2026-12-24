@@ -5,7 +5,7 @@ import { getActiveSessions, type OpenTabRecord } from "@/api/open-tabs-api";
 import type { TabHandle } from "@/app-api";
 import { useTabHandlesVersion } from "../tab-handles";
 import { getTabType } from "../tab-registry";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 
 export interface ConnectionState {
   connected: boolean;

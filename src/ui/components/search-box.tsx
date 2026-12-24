@@ -22,6 +22,7 @@ export function SearchBox({
   inputRef,
   onEnter,
   onKeyDown,
+  inputProps,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -38,6 +39,8 @@ export function SearchBox({
   onEnter?: () => void;
   /** Runs after Escape had its chance to clear the text. */
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  /** More for the input, like the combobox attributes. */
+  inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
 }) {
   const { t } = useTranslation();
   const text = placeholder ?? t("common.search");
@@ -85,6 +88,7 @@ export function SearchBox({
           }
           onKeyDown?.(event);
         }}
+        {...inputProps}
         className="h-full min-w-0 flex-1 bg-transparent text-normal text-fg outline-none placeholder:text-fg-dim disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
       />
       {value && !disabled && (
@@ -96,7 +100,7 @@ export function SearchBox({
             onChange("");
             localRef.current?.focus({ preventScroll: true });
           }}
-          className="inline-flex size-icon shrink-0 items-center justify-center rounded-control text-fg-dim hover:text-fg [&_svg]:size-full"
+          className="-me-1 inline-flex size-6 shrink-0 items-center justify-center rounded-control text-fg-dim hover:text-fg [&_svg]:size-icon"
         >
           <XIcon />
         </button>

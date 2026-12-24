@@ -135,7 +135,7 @@ export interface SshInteractionRequest {
   payload: Record<string, unknown>;
 }
 
-export interface SshAuthField {
+interface SshAuthField {
   key: string;
   type:
     | "boolean"
@@ -232,7 +232,7 @@ export interface SshAuthProvider {
   ) => SshBannerDecision | undefined | Promise<SshBannerDecision | undefined>;
 }
 
-export type SshBannerDecision =
+type SshBannerDecision =
   | {
       /** Hold the connect timeout open and wait for the out-of-band step. */
       action: "hold";
@@ -310,7 +310,7 @@ export interface SshPromptChannel {
   hostKeySocket?: WebSocket | null;
 }
 
-export type SshPromptRequest =
+type SshPromptRequest =
   | { kind: "totp"; prompt: string; retry: boolean }
   | { kind: "input"; prompt: string; echo: boolean; isPush: boolean }
   | BrowserSignInRound;

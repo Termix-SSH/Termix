@@ -61,7 +61,7 @@ describe("sessions across tabs", () => {
     const handle = terminal();
     registry.registerSession({ id: "tab-1", hostId: 7 }, handle as never);
 
-    const stop = registry.subscribeInputSessions(() => {});
+    const stop = registry.subscribeSessions(() => {});
     expect(registry.inputSessionsSnapshot()).toEqual([
       { id: "tab-1", hostId: 7 },
     ]);

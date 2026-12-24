@@ -58,7 +58,7 @@ interface PgClient {
 
 const asText = { getTypeParser: () => (value: string) => value };
 
-export async function openPostgresSession(db: unknown): Promise<RemoteSession> {
+async function openPostgresSession(db: unknown): Promise<RemoteSession> {
   const pool = (db as { $client: { connect(): Promise<PgClient> } }).$client;
   const client = await pool.connect();
   let cursors = 0;
@@ -108,7 +108,7 @@ interface MysqlConnection {
   destroy(): void;
 }
 
-export async function openMysqlSession(db: unknown): Promise<RemoteSession> {
+async function openMysqlSession(db: unknown): Promise<RemoteSession> {
   const pool = (
     db as {
       $client: {

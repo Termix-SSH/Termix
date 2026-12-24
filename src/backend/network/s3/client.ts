@@ -51,7 +51,7 @@ export interface S3Object {
   modifiedAt: string | null;
 }
 
-export const PART_SIZE = 8 * 1024 * 1024;
+const PART_SIZE = 8 * 1024 * 1024;
 const MAX_PARTS = 9000;
 const ANSWER_LIMIT = 4 * 1024 * 1024;
 const ATTEMPTS = 3;
@@ -255,7 +255,10 @@ export class S3Client {
       try {
         const parts: string[] = [];
         for (let position = 0; position < size; position += partSize) {
-          const body = await read(position, Math.min(partSize, size - position));
+          const body = await read(
+            position,
+            Math.min(partSize, size - position),
+          );
           const response = await this.send("PUT", {
             key,
             body,

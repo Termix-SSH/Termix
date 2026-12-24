@@ -55,7 +55,7 @@ beforeAll(async () => {
   write(path.join(frameDir, "frame.html"), "<!doctype html>frame");
   write(path.join(frameDir, "assets/frame-abc.js"), "export {}");
   write(path.join(frameDir, "shared/react.js"), "export {}");
-  write(path.join(ui, "fonts/Mono-Regular.ttf"), "font");
+  write(path.join(ui, "fonts/Mono-Regular.woff2"), "font");
   write(path.join(ui, "index.html"), "<!doctype html>shell");
   write(path.join(root, "secret.js"), "nope");
 
@@ -270,11 +270,11 @@ describe("frame fonts", () => {
       fs.mkdirSync(dir, { recursive: true });
       expect(resolveFrameAsset(dir, "_frame/fonts/a.ttf")).toBeNull();
 
-      const source = path.join(base, "public", "fonts", "a.ttf");
+      const source = path.join(base, "public", "fonts", "a.woff2");
       write(source, "source");
       expect(resolveFrameAsset(dir, "_frame/fonts/a.ttf")).toBe(source);
 
-      const built = path.join(base, "dist", "fonts", "a.ttf");
+      const built = path.join(base, "dist", "fonts", "a.woff2");
       write(built, "built");
       expect(resolveFrameAsset(dir, "_frame/fonts/a.ttf")).toBe(built);
 

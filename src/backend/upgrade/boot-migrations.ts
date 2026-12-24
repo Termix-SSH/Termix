@@ -17,6 +17,7 @@ import { runTotpMigration } from "./totp-migration.js";
 import { runNotificationChannelMigration } from "./notification-channel-migration.js";
 import { runTermixIdentityCaMigration } from "./termix-identity-ca-migration.js";
 import { runSshCertMigration } from "./ssh-cert-migration.js";
+import { dropMovedColumns } from "./retired-columns.js";
 
 const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["runAiSettingsMigration", runAiSettingsMigration],
@@ -25,6 +26,8 @@ const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["runNotificationChannelMigration", runNotificationChannelMigration],
   ["runTermixIdentityCaMigration", runTermixIdentityCaMigration],
   ["runSshCertMigration", runSshCertMigration],
+  // Last: only drops what the ones above have emptied.
+  ["dropMovedColumns", dropMovedColumns],
 ];
 
 export const runPluginDataMigrations = DatabaseSaveTrigger.batched(

@@ -26,7 +26,7 @@ describe("LayoutPreview", () => {
     expect(part("tab-bar")).toBeNull();
     expect(part("bottom-bar")).toBeTruthy();
     expect(part("jobs-indicator")).toBeNull();
-    expect(part("sidebar")?.className).toContain("line-r");
+    expect(part("sidebar")?.className).toContain("line-e");
     expect(part("sidebar")?.parentElement?.className).not.toContain(
       "flex-row-reverse",
     );
@@ -40,7 +40,7 @@ describe("LayoutPreview", () => {
       toolRow: "left",
       bottomBar: "off",
     });
-    expect(part("sidebar")?.className).toContain("line-l");
+    expect(part("sidebar")?.className).toContain("line-s");
     expect(part("sidebar")?.parentElement?.className).toContain(
       "flex-row-reverse",
     );

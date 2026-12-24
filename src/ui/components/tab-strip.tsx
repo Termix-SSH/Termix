@@ -56,7 +56,7 @@ export function TabStrip({
         }))}
       />
       {trailing && (
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           {trailing}
         </div>
       )}

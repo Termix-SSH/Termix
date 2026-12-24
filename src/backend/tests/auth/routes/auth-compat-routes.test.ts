@@ -1,6 +1,6 @@
 /**
- * The 2.8 login URLs 2.8 clients still call. They forward to the login
- * pipeline and, with the method's plugin gone, sign nobody in.
+ * The 2.8 login URL the phone app still calls. It forwards to the login
+ * pipeline and, with single sign-on off, starts nothing.
  */
 
 import http from "node:http";
@@ -63,7 +63,7 @@ function registerSso() {
   });
 }
 
-describe("the old client routes", () => {
+describe("the old client route", () => {
   it("starts an SSO login through the oidc method", async () => {
     registerSso();
     const response = await get("/users/oidc/authorize?providerId=3");
@@ -73,24 +73,9 @@ describe("the old client routes", () => {
     });
   });
 
-  it("lists providers in the 2.8 shape", async () => {
-    registerSso();
-    const response = await get("/users/sso-providers");
-    expect(await response.json()).toEqual([
-      { id: 3, name: "Keycloak", type: "oidc", displayOrder: 0 },
-    ]);
-  });
-
-  it("answers 404 once the plugins are gone", async () => {
+  it("answers 404 once the method is gone", async () => {
     const dispose = registerSso();
     dispose();
     expect((await get("/users/oidc/authorize?providerId=3")).status).toBe(404);
-    expect(await (await get("/users/sso-providers")).json()).toEqual([]);
-    const ldap = await fetch(`${base}/users/ldap/login`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ providerId: 4, username: "bob", password: "x" }),
-    });
-    expect(ldap.status).toBe(404);
   });
 });

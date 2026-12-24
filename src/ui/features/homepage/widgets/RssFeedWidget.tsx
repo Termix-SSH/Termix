@@ -57,7 +57,7 @@ function RssFeedWidget({
     return () => {
       cancelled = true;
     };
-  }, [feedUrl, maxItems]);
+  }, [api, feedUrl, maxItems]);
 
   if (!feedUrl) {
     return (

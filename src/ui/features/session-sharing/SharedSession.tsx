@@ -35,7 +35,7 @@ const Viewer = PluginComponent as unknown as ComponentType<
 >;
 
 /** Someone else's live session, from a link or shared with this account. */
-export function SharedSession({
+function SharedSession({
   source,
   tabId,
   isVisible = true,

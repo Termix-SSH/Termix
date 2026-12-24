@@ -1,7 +1,6 @@
 import { createDisposerBag } from "./disposer-bag";
 import { useEffect, type ComponentType } from "react";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
-import { startPluginDownload } from "./frames/download-link";
 import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { dataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
@@ -101,7 +100,7 @@ import { pluginKey } from "@/lib/plugin-i18n";
 import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
-import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestStepUp } from "@/auth/step-up";
 import {
   closeSerial,
   parseSerialOptions,
@@ -838,7 +837,9 @@ export function createPluginApp(
     stepUp: () => requestStepUp(),
 
     downloadFromApi: (path, options) =>
-      startPluginDownload(pluginId, path, options?.fileName),
+      import("./frames/download-link").then((m) =>
+        m.startPluginDownload(pluginId, path, options?.fileName),
+      ),
 
     openDiagnostics: (options) =>
       openDiagnostics({

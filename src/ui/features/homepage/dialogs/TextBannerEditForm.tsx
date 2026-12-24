@@ -45,6 +45,7 @@ export function TextBannerEditForm({
           {t("homepage.content")}
         </label>
         <Textarea
+          aria-label={t("homepage.content")}
           value={config.text}
           onChange={(e) => onChange({ ...config, text: e.target.value })}
           rows={2}
@@ -90,6 +91,7 @@ export function TextBannerEditForm({
         </label>
         <div className="flex items-center gap-2">
           <input
+            aria-label={t("homepage.backgroundColor")}
             type="color"
             value={config.backgroundColor ?? tokenColor("frame")}
             onChange={(e) =>
@@ -98,6 +100,7 @@ export function TextBannerEditForm({
             className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
+            aria-label={t("homepage.backgroundColor")}
             value={config.backgroundColor ?? ""}
             onChange={(e) =>
               onChange({

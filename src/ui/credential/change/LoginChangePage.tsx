@@ -1,6 +1,3 @@
-import "@/i18n/parts/credentials";
-import "@/i18n/parts/credential-checks";
-import "@/i18n/parts/login-change";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -54,8 +51,7 @@ export function LoginChangePage({
     return () => {
       live = false;
     };
-    // onBack is a new function on every render of the list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onBack is new on every render of the list
   }, [changeId, credentialId, t]);
 
   if (changeId) return <ChangeProgress id={changeId} onBack={onBack} />;

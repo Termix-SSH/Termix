@@ -3,6 +3,7 @@ import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { ToolbarBand } from "@/components/panel-layout";
 import { cn } from "@/lib/utils";
+import { keyboardMenuPoint } from "./grid-active";
 import {
   ArrowUpIcon,
   ArrowUpLeftIcon,
@@ -47,7 +48,6 @@ export function LocalFilePane(props: LocalFilePaneProps) {
     homePath,
     currentPath,
     parentPath,
-    entries,
     loading,
     error,
     pathInput,
@@ -101,6 +101,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
     openContextMenu,
     closeContextMenu,
     handleKeyDown,
+    rowIds,
+    activeIndex,
+    activeShown,
     showPaneOverlay,
     parentEntry,
     isParentDropTarget,
@@ -138,7 +141,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={goForward}
             disabled={!nav.canForward}
             title={t("fileManager.forward")}
@@ -148,7 +151,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={goUp}
             disabled={!parentPath}
             title={t("fileManager.up")}
@@ -158,7 +161,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={goHome}
             disabled={!homePath}
             title={t("fileManager.localHome")}
@@ -168,6 +171,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         </div>
 
         <Input
+          aria-label={t("fileManager.localPathPlaceholder")}
           value={pathInput}
           onChange={(e) => setPathInput(e.target.value)}
           onKeyDown={(e) => {
@@ -196,7 +200,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={() => setCreating("folder")}
             disabled={!currentPath}
             title={t("fileManager.newFolder")}
@@ -206,7 +210,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={() => setShowHidden((prev) => !prev)}
             title={
               showHidden
@@ -223,7 +227,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={() => currentPath && void revealLocalPath(currentPath)}
             disabled={!currentPath}
             title={t("fileManager.localRevealInFileManager")}
@@ -258,7 +262,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
       >
         <button
           type="button"
-          className="flex items-center gap-1 hover:text-link text-left min-w-0"
+          className="flex items-center gap-1 hover:text-link text-start min-w-0"
           onClick={() => toggleSort("name")}
         >
           <span className="truncate">{t("fileManager.name")}</span>
@@ -266,10 +270,13 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         </button>
         {columns.isVisible("modified") && (
           <div className="relative flex min-w-0">
-            <ColumnResizeHandle {...columns.getHandleProps("modified")} />
+            <ColumnResizeHandle
+              {...columns.getHandleProps("modified")}
+              label={t("fileManager.modified")}
+            />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-start min-w-0 flex-1"
               onClick={() => toggleSort("modified")}
             >
               <span className="truncate">{t("fileManager.modified")}</span>
@@ -279,7 +286,10 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         )}
         {columns.isVisible("size") && (
           <div className="relative flex min-w-0">
-            <ColumnResizeHandle {...columns.getHandleProps("size")} />
+            <ColumnResizeHandle
+              {...columns.getHandleProps("size")}
+              label={t("fileManager.size")}
+            />
             <button
               type="button"
               className="flex items-center gap-1 justify-end hover:text-link min-w-0 flex-1"
@@ -292,10 +302,13 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         )}
         {columns.isVisible("kind") && (
           <div className="relative flex min-w-0">
-            <ColumnResizeHandle {...columns.getHandleProps("kind")} />
+            <ColumnResizeHandle
+              {...columns.getHandleProps("kind")}
+              label={t("fileManager.kind")}
+            />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-start min-w-0 flex-1"
               onClick={() => toggleSort("kind")}
             >
               <span className="truncate">{t("fileManager.kind")}</span>
@@ -326,50 +339,76 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           setSelected(new Set());
           setAnchorPath(null);
         }}
-        onContextMenu={(e) => openContextMenu(e)}
+        onContextMenu={(e) => {
+          const at =
+            activeShown && keyboardMenuPoint(e, rowIds.cell(activeIndex));
+          if (at) openContextMenu(at, visibleEntries[activeIndex]);
+          else openContextMenu(e);
+        }}
+        role={visibleEntries.length && !error ? "grid" : "group"}
+        aria-label={t("fileManager.localFiles")}
+        {...(visibleEntries.length > 0 &&
+          !error && {
+            "aria-multiselectable": true,
+            "aria-rowcount": visibleEntries.length,
+            "aria-activedescendant": activeShown
+              ? rowIds.cell(activeIndex)
+              : undefined,
+          })}
       >
         {parentEntry && (
-          <div
-            data-parent-entry
-            title={t("fileManager.goToParentFolder")}
-            style={rowStyle}
-            className={cn(
-              `grid gap-2 px-3 items-center text-small cursor-default rounded-control select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
-              isParentDropTarget && `${kit.selected} ${kit.ringFocus}`,
-            )}
-            onClick={(e) => {
-              e.stopPropagation();
-              goUp();
-            }}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-            onDragOver={(e) => handleFolderDragOver(e, parentEntry)}
-            onDragLeave={(e) => handleFolderDragLeave(e, parentEntry)}
-            onDrop={(e) => handleFolderDrop(e, parentEntry)}
-          >
-            <div className="flex items-center gap-2 overflow-hidden pointer-events-none">
-              <span className="shrink-0">
-                <ArrowUpLeftIcon className="size-4 text-fg-dim" />
-              </span>
-              <span className="font-strong text-fg-dim">..</span>
+          <div role="row">
+            <div role="gridcell">
+              <button
+                type="button"
+                data-parent-entry
+                title={t("fileManager.goToParentFolder")}
+                aria-label={t("fileManager.goToParentFolder")}
+                style={rowStyle}
+                className={cn(
+                  `grid w-full gap-2 px-3 items-center text-start text-small cursor-default rounded-control select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
+                  isParentDropTarget && `${kit.selected} ${kit.ringFocus}`,
+                )}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goUp();
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onDragOver={(e) => handleFolderDragOver(e, parentEntry)}
+                onDragLeave={(e) => handleFolderDragLeave(e, parentEntry)}
+                onDrop={(e) => handleFolderDrop(e, parentEntry)}
+              >
+                <div className="flex items-center gap-2 overflow-hidden pointer-events-none">
+                  <span className="shrink-0">
+                    <ArrowUpLeftIcon className="size-4 text-fg-dim" />
+                  </span>
+                  <span className="font-strong text-fg-dim">..</span>
+                </div>
+              </button>
             </div>
           </div>
         )}
 
         {creating && (
           <div
+            role={visibleEntries.length ? "row" : undefined}
             className={`grid gap-2 px-3 items-center text-small h-tool-row ${kit.lineBottom}`}
             style={rowStyle}
           >
-            <div className="flex items-center gap-2">
+            <div
+              role={visibleEntries.length ? "gridcell" : undefined}
+              className="flex items-center gap-2"
+            >
               {creating === "folder" ? (
                 <FileDirectoryIcon className="size-4 text-accent shrink-0" />
               ) : (
                 <FileIcon className="size-4 text-fg-dim shrink-0" />
               )}
               <input
+                aria-label={t("fileManager.name")}
                 ref={newEntryInputRef}
                 value={newEntryName}
                 onChange={(e) => setNewEntryName(e.target.value)}
@@ -429,16 +468,21 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                   key={entry.path}
                   data-index={vItem.index}
                   ref={virtualizer.measureElement}
-                  className="absolute top-0 left-0 w-full"
+                  className="absolute top-0 inset-s-0 w-full"
                   style={{ transform: `translateY(${vItem.start}px)` }}
                 >
                   <div
+                    id={rowIds.cell(vItem.index)}
+                    role="row"
+                    aria-rowindex={vItem.index + 1}
+                    aria-selected={isSelected}
                     data-local-path={entry.path}
                     draggable
                     style={rowStyle}
                     className={cn(
                       `grid gap-2 px-3 items-center text-small cursor-default rounded-control select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
                       isSelected && `${kit.selected} ${kit.hoverSelected}`,
+                      vItem.index === activeIndex && kit.gridActive,
                       isFolderTarget && `${kit.selected} ${kit.ringFocus}`,
                       entry.hidden && "opacity-60",
                     )}
@@ -450,13 +494,24 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     onDrop={(e) => handleFolderDrop(e, entry)}
                     title={entry.path}
                   >
-                    <div className="flex items-center gap-2 overflow-hidden pointer-events-none">
+                    <div
+                      role="gridcell"
+                      className="flex items-center gap-2 overflow-hidden pointer-events-none"
+                    >
                       <span className="shrink-0">
+                        {entry.type === "directory" && (
+                          <span className="sr-only">
+                            {t("fileManager.type_directory")}
+                          </span>
+                        )}
                         <LocalEntryIcon entry={entry} />
                       </span>
                       {renaming?.path === entry.path ? (
                         <input
                           ref={renameInputRef}
+                          aria-label={t("fileManager.newNameFor", {
+                            name: entry.name,
+                          })}
                           value={renaming.name}
                           onChange={(e) =>
                             setRenaming({
@@ -480,7 +535,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                         <span className="font-strong truncate">
                           {entry.name}
                           {entry.type === "link" && entry.linkTarget && (
-                            <span className="text-link ml-1 font-normal">
+                            <span className="text-link ms-1 font-normal">
                               → {entry.linkTarget}
                             </span>
                           )}
@@ -488,19 +543,28 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                       )}
                     </div>
                     {columns.isVisible("modified") && (
-                      <span className="text-fg-dim truncate pointer-events-none tabular-nums">
+                      <span
+                        role="gridcell"
+                        className="text-fg-dim truncate pointer-events-none tabular-nums"
+                      >
                         {formatLocalModified(entry.modifiedTimestamp)}
                       </span>
                     )}
                     {columns.isVisible("size") && (
-                      <span className="text-fg-dim text-right pointer-events-none tabular-nums truncate">
+                      <span
+                        role="gridcell"
+                        className="text-fg-dim text-end pointer-events-none tabular-nums truncate"
+                      >
                         {entry.type === "directory"
                           ? "--"
                           : formatFileSize(entry.size)}
                       </span>
                     )}
                     {columns.isVisible("kind") && (
-                      <span className="text-fg-dim truncate pointer-events-none">
+                      <span
+                        role="gridcell"
+                        className="text-fg-dim truncate pointer-events-none"
+                      >
                         {describeLocalKind(entry)}
                       </span>
                     )}

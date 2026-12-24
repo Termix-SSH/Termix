@@ -20,13 +20,11 @@ import { usePluginStore } from "../plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
-import { useInCard } from "@/components/card";
-import {
-  useSurfaceClose,
-  useSurfaceCover,
-  useSurfaceKind,
-  type EditingWidth,
-} from "@/components/surface/surface-scope";
+import { useInCard } from "@/components/card-context";
+import { type EditingWidth } from "@/components/surface/surface-scope";
+import { useSurfaceClose } from "@/components/surface/surface-hooks";
+import { useSurfaceCover } from "@/components/surface/surface-hooks";
+import { useSurfaceKind } from "@/components/surface/surface-hooks";
 import {
   connectFrame,
   frameUrl,
@@ -41,7 +39,7 @@ const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
 /** A full size view that has not started by now is called stuck. */
-export const STUCK_MS = 20_000;
+const STUCK_MS = 20_000;
 
 type Size = { width: number; height: number };
 
@@ -318,8 +316,7 @@ ${src}`;
     });
     connection.current = next;
     return keepAlive(element, sig, next, controlRef, connection);
-    // controlRef is read once per frame.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- controlRef is read once per frame
   }, [pluginId, frameKey, src]);
 
   // The layer for other plugins' parts sits next to the frame from the
@@ -387,8 +384,7 @@ ${src}`;
     if (known && fit !== "fill" && fit !== "overlay") {
       eventRef.current?.("size", known);
     }
-    // Once per view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per view
   }, [pluginId, frameKey]);
 
   // No background frame here: a call into the plugin's code starts it.

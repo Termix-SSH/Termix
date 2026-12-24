@@ -18,6 +18,7 @@ import type {
   ConnectConfig,
   PublicKeyAuthMethod,
 } from "ssh2";
+import { keyCostError } from "./key-cost.js";
 
 type SignCallback = (
   data: Buffer,
@@ -410,6 +411,8 @@ export async function applyCertificateAuth(
   const keyBuf = Buffer.isBuffer(credentials.privateKey)
     ? credentials.privateKey
     : Buffer.from(credentials.privateKey, "utf8");
+  const tooCostly = keyCostError(keyBuf);
+  if (tooCostly) throw new Error(tooCostly);
   const parsed = credentials.passphrase
     ? parseKey(keyBuf, credentials.passphrase)
     : parseKey(keyBuf);

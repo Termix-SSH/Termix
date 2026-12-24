@@ -6,8 +6,8 @@ import { HostTerminalSettings } from "./HostTerminalSettings";
 /** The host editor's Terminal tab: switches, the toolbar, the panel bar, then the look. Simple shows the switches and the look. */
 export function HostTerminalSection(props: HostEditorSectionProps) {
   const { form, setField, updateForm, host } = props;
-  // Only on SDK 2.10.0 types; older cores leave it unset, which means all.
-  const advanced = (props as { advanced?: boolean }).advanced !== false;
+  // Unset means everything is shown.
+  const advanced = props.advanced !== false;
   return (
     <>
       <HostFeatureFields form={form} updateForm={updateForm} />

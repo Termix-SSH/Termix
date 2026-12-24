@@ -34,7 +34,8 @@ vi.mock("@/features/sync/follow-active", () => ({
   isDesktop: () => mocks.desktop,
   reloadApp: mocks.reload,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => mocks.confirm,
 }));
 vi.mock("@/components/dropdown-menu", () => {

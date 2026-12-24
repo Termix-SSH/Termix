@@ -61,7 +61,11 @@ class DesktopIndexer {
         this.newFrame = true;
         return;
       case "blob":
-        if (this.video && args[0] === this.video.stream) {
+        if (
+          this.video &&
+          args[0] === this.video.stream &&
+          args[1] !== undefined
+        ) {
           this.videoBlob(args[1], start);
         }
     }

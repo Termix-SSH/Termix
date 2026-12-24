@@ -25,6 +25,7 @@ export function ServiceLinkEditForm({
           {t("homepage.url")}
         </label>
         <Input
+          aria-label={t("homepage.url")}
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://example.com"
@@ -36,6 +37,7 @@ export function ServiceLinkEditForm({
           {t("homepage.description")}
         </label>
         <Input
+          aria-label={t("homepage.description")}
           value={config.description ?? ""}
           onChange={(e) => onChange({ ...config, description: e.target.value })}
           placeholder={t("homepage.serviceNamePlaceholder")}
@@ -47,6 +49,7 @@ export function ServiceLinkEditForm({
           {t("homepage.showImage")}
         </label>
         <Switch
+          aria-label={t("homepage.showImage")}
           checked={showImage}
           onCheckedChange={(v) => onChange({ ...config, showImage: v })}
         />
@@ -57,6 +60,7 @@ export function ServiceLinkEditForm({
             {t("homepage.imageUrl")}
           </label>
           <Input
+            aria-label={t("homepage.imageUrl")}
             value={config.imageUrl ?? ""}
             onChange={(e) =>
               onChange({ ...config, imageUrl: e.target.value || undefined })
@@ -75,6 +79,7 @@ export function ServiceLinkEditForm({
         </label>
         <div className="flex items-center gap-2">
           <input
+            aria-label={t("homepage.color")}
             type="color"
             value={config.accentColor || accent}
             onChange={(e) =>
@@ -83,6 +88,7 @@ export function ServiceLinkEditForm({
             className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
+            aria-label={t("homepage.color")}
             value={config.accentColor ?? ""}
             onChange={(e) =>
               onChange({ ...config, accentColor: e.target.value || undefined })

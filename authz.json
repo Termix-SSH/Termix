@@ -239,12 +239,6 @@
     "POST /database/import": {
       "access": "user"
     },
-    "GET /database/migration/history": {
-      "access": "admin"
-    },
-    "GET /database/migration/status": {
-      "access": "admin"
-    },
     "GET /server-backup": {
       "access": "admin"
     },
@@ -281,10 +275,6 @@
     },
     "GET /database/disk-space": {
       "access": "admin"
-    },
-    "POST /database/restore": {
-      "access": "admin",
-      "destructive": true
     },
     "GET /diagnostics/logs": {
       "access": "admin"
@@ -1625,9 +1615,6 @@
     "GET /users/:method/authorize": {
       "access": "public"
     },
-    "POST /users/:method/login": {
-      "access": "public"
-    },
     "POST /users/admin-create": {
       "access": "user",
       "permission": "admin.users.manage"
@@ -2000,9 +1987,6 @@
       "destructive": true
     },
     "GET /users/setup-required": {
-      "access": "public"
-    },
-    "GET /users/sso-providers": {
       "access": "public"
     },
     "GET /users/tls-certificate": {

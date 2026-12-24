@@ -7,7 +7,7 @@ import {
 import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as feature from "@/features/opkssh/index";
 import { needsSignIn } from "@/features/opkssh/index";
-import { redirectUri } from "@/features/opkssh/RedirectUriSetting";
+import { redirectUri } from "@/features/opkssh/redirect-uri.js";
 import { manifest as manifestJson } from "../../../../backend/features/opkssh/manifest.js";
 import featureStringsJson from "@/locales/en.json";
 

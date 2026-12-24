@@ -29,7 +29,7 @@ const UPDATES_MS = 6 * 60 * 60_000;
 const REOPEN_MS = 60_000;
 
 /** The parsed facts that go into a sample as they are. */
-export interface FactValues {
+interface FactValues {
   login_stats?: unknown;
   ports?: unknown;
   firewall?: unknown;

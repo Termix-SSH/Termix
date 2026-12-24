@@ -134,7 +134,7 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
   {
     name: "login",
     methods: ["POST"],
-    path: /^\/users\/(login|proxy-login|[^/]+\/login|auth\/[^/]+\/(verify|callback|options))$/,
+    path: /^\/users\/(login|proxy-login|auth\/[^/]+\/(verify|callback|options))$/,
     perIp: { max: 30, windowMs: MINUTE },
     perAccount: { max: 10, windowMs: MINUTE },
     account: usernameAccount,

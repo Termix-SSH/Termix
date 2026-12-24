@@ -8,6 +8,11 @@
 
 import crypto from "crypto";
 import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
+import type {
+  SQLiteColumn,
+  SQLiteTableWithColumns,
+  TableConfig,
+} from "drizzle-orm/sqlite-core";
 import type { SyncRow } from "../plugins/sdk/backend.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
@@ -35,8 +40,9 @@ import {
   type ResolveSyncId,
 } from "./wire.js";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type AnyTable = any;
+/** A registered table; its columns are only known at run time. */
+type AnyTable = SQLiteTableWithColumns<TableConfig> &
+  Record<string, SQLiteColumn>;
 
 function tableOf(entity: RegisteredSyncEntity): AnyTable {
   if (!entity.table) {
@@ -46,7 +52,7 @@ function tableOf(entity: RegisteredSyncEntity): AnyTable {
 }
 
 function db() {
-  return createCurrentRepositoryContext().drizzle as any;
+  return createCurrentRepositoryContext().drizzle;
 }
 
 function ownerColumn(entity: RegisteredSyncEntity) {
@@ -265,7 +271,7 @@ export function createResolvers(
         .select({ id: table.id, owner: ownerColumn(target) })
         .from(table)
         .where(eq(table.syncId, syncId));
-      const own = rows.find((row: any) => row.owner === userId);
+      const own = rows.find((row) => row.owner === userId);
       if (own) return own.id;
       for (const row of rows) {
         if (await allowed(entityType, row.owner, row.id)) return row.id;

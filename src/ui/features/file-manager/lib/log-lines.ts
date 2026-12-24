@@ -1,6 +1,6 @@
 /** What a followed file keeps in the browser. */
 export const MAX_LINES = 5000;
-export const MAX_LINE_LENGTH = 4000;
+const MAX_LINE_LENGTH = 4000;
 
 export interface LogLine {
   /** Grows forever, so rows keep their identity when old ones go. */
@@ -25,7 +25,6 @@ export const emptyLog = (): LogBuffer => ({
 
 // Color and cursor codes that terminals read and a browser would show raw.
 const ANSI =
-  // eslint-disable-next-line no-control-regex
   /\u001b(\[[0-?]*[ -/]*[@-~]|\][^\u0007\u001b]*(\u0007|\u001b\\)|[@-_])/g;
 
 const clean = (text: string) =>

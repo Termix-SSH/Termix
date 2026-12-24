@@ -21,7 +21,8 @@ vi.mock("@/api/trash-api", () => ({
   getTrashSettings: m.read,
   updateTrashSettings: m.write,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 

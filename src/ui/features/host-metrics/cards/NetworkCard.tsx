@@ -1,7 +1,8 @@
 import { formatRate } from "@/lib/format";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { NetworkPerformance } from "./PerformanceDetails";
-import { useCardSettings, chartHeight } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { List, ListRow } from "@/components/list";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ import {
 } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { ChartMenu } from "../compare/ChartMenu";
 
 function ifaceIcon(name: string) {

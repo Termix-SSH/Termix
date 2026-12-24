@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-// Termix 26.11.2 keeps plugin views from loading pictures from other sites,
+// Termix keeps plugin views from loading pictures from other sites,
 // so they come through Termix and show from a blob: URL.
 const loaded = new Map<string, Promise<string | null>>();
 

@@ -3,7 +3,6 @@
  * picked language. English is built into the worker.
  */
 
-import "@/i18n/parts/offline-page";
 import i18n from "@/i18n/i18n";
 
 const WORDS = [

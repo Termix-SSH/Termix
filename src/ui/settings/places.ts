@@ -50,10 +50,10 @@ export interface SettingEntry {
 }
 
 /** Who sees a place: everyone, admins, or anyone holding one of these. */
-export type PlaceAudience = "anyone" | "admin" | { anyOf: string[] };
+type PlaceAudience = "anyone" | "admin" | { anyOf: string[] };
 
 /** A built-in feature's manifest settings shown on a place. */
-export interface PlacedFields {
+interface PlacedFields {
   feature: string;
   scope: "user" | "admin";
   /** Field keys that go under Advanced. */
@@ -416,7 +416,7 @@ export const PLACES: PlaceDef[] = [
     docs: "auditLog",
     entries: entries(
       "security",
-      "auditLog auditForwarding@ sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@! adminWait@! allowedAddresses@! scanPublic@!",
+      "auditLog auditForwarding@ sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@! adminWait@! allowedAddresses@! scanPublic@! newSignInKey@! newEncryptionKey@!",
       {
         auditLog: "admin.sectionAuditLog",
         auditForwarding:
@@ -463,12 +463,6 @@ export const PLACES: PlaceDef[] = [
           "imageStorageTest",
           "x11Display",
         ],
-      },
-      {
-        feature: "tunnels",
-        scope: "admin",
-        headingKey: "settings.connections.tunnels",
-        advanced: ["x11Display"],
       },
       {
         feature: "remote-desktop",

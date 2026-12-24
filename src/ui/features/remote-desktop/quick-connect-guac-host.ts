@@ -36,13 +36,12 @@ export function quickConnectGuacHost(
     rdpAuthType: "direct",
     username: login?.username,
     password: login?.password,
-    // Newer than the SDK types: Termix 26.11.3 carries it.
     credentialId: credentialIdOf(login),
     ...(connectionType === "rustdesk"
       ? { rustdeskFields: login?.fields ?? {} }
       : {}),
     ...(connectionType === "rdp" ? { rdpFields: rdpFieldsOf(login) } : {}),
-    viewOnly: (login as { viewOnly?: unknown } | undefined)?.viewOnly === true,
+    viewOnly: login?.viewOnly === true,
   };
 }
 

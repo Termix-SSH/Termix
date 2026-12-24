@@ -65,11 +65,7 @@ import {
   registerExportRoute,
 } from "./export-routes.js";
 import { registerImportRoute, uploadsDir } from "./import-routes.js";
-import {
-  registerMigrationRoutes,
-  registerRestoreRoute,
-  registerDiskSpaceRoute,
-} from "./maintenance-routes.js";
+import { registerDiskSpaceRoute } from "./maintenance-routes.js";
 import {
   registerHealthRoutes,
   startDraining,
@@ -137,7 +133,6 @@ registerEncryptionRoutes(app, requireAdmin);
 registerExportRoute(app, authenticateJWT);
 registerImportRoute(app, authenticateJWT);
 registerExportPreviewRoute(app, authenticateJWT);
-registerRestoreRoute(app, requireAdmin);
 registerDiskSpaceRoute(app, requireAdmin);
 registerServerBackupRoutes(app, requireAdmin);
 
@@ -218,8 +213,6 @@ async function initializeSecurity() {
     throw error;
   }
 }
-
-registerMigrationRoutes(app, authenticateJWT, requireAdmin);
 
 const httpServer = http.createServer(app);
 allowLongRequests(httpServer);

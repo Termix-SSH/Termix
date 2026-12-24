@@ -46,7 +46,7 @@ export function useGridDrag(
       return () =>
         document.removeEventListener("mousemove", handleGlobalMouseMove);
     }
-  }, [dragState.type, dragState.files.length]);
+  }, [dragState.type, dragState.files.length, setDragState]);
 
   const handleFileDragStart = (e: React.DragEvent, file: FileItem) => {
     const filesToDrag = selectedFiles.includes(file) ? selectedFiles : [file];
@@ -212,7 +212,7 @@ export function useGridDrag(
         }));
       }
     },
-    [dragState.type],
+    [dragState.type, setDragState],
   );
 
   // A cancelled drag (Escape, drop elsewhere) can skip dragleave and leave the overlay up.
@@ -240,7 +240,7 @@ export function useGridDrag(
       window.removeEventListener("drop", reset, true);
       window.removeEventListener("keydown", onKey, true);
     };
-  }, [outsideDragActive]);
+  }, [outsideDragActive, setDragState]);
 
   const handleDragLeave = useCallback(
     (e: React.DragEvent) => {
@@ -264,7 +264,7 @@ export function useGridDrag(
         });
       }
     },
-    [dragState.type],
+    [dragState.type, setDragState],
   );
 
   const handleDragOver = useCallback(
@@ -284,7 +284,7 @@ export function useGridDrag(
         e.dataTransfer.dropEffect = "copy";
       }
     },
-    [dragState.type],
+    [dragState.type, setDragState],
   );
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
@@ -331,7 +331,15 @@ export function useGridDrag(
         onUpload(files);
       }
     },
-    [onUpload, onUploadItems, onLocalFilesDrop, dragState, props.onPaneDrop],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dropFromPane reads only refs, state setters and props.onPaneDrop
+    [
+      onUpload,
+      onUploadItems,
+      onLocalFilesDrop,
+      dragState,
+      setDragState,
+      props.onPaneDrop,
+    ],
   );
   return {
     handleFileDragOver,

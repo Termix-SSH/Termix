@@ -139,6 +139,7 @@ export function HostCloudflareTunnelSettings({
               <div className="flex max-w-side-list items-center gap-2 w-full">
                 <div className="relative flex-1">
                   <Input
+                    aria-label={t("terminal.cloudflareTunnelClientSecret")}
                     type={showSecret ? "text" : "password"}
                     value={secretText}
                     onChange={(e) =>
@@ -151,7 +152,7 @@ export function HostCloudflareTunnelSettings({
                           )
                         : t("terminal.cloudflareTunnelClientSecretPlaceholder")
                     }
-                    className="pr-6"
+                    className="pe-6"
                     autoFocus={isSecretConfigured && isEditingSecret}
                   />
                   <Button
@@ -159,7 +160,7 @@ export function HostCloudflareTunnelSettings({
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowSecret((prev) => !prev)}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-control w-control text-fg-dim hover:text-fg"
+                    className="absolute inset-e-1 top-1/2 -translate-y-1/2 h-control w-control text-fg-dim hover:text-fg"
                     aria-label={
                       showSecret
                         ? t("terminal.hideSecret")

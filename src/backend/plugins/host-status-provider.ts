@@ -5,7 +5,7 @@
  * is unknown.
  */
 
-export type ProviderHostStatus = "online" | "reachable" | "offline";
+type ProviderHostStatus = "online" | "reachable" | "offline";
 
 export interface HostStatusEntry {
   status: ProviderHostStatus;

@@ -1,6 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -18,12 +16,18 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { PanelShell } from "@/components/panel-layout";
 import { Pane } from "@/components/pane";
-import { SubPageHeader, useBrowserBack } from "@/components/sub-page";
+import { SubPageHeader } from "@/components/sub-page";
+import { useBrowserBack } from "@/components/use-sub-page";
 import {
   PROMPT_BUTTON,
   PROMPT_DESTRUCTIVE_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "./prompt-styles";
+import {
+  ScopeContext,
+  type ScopeValue,
+} from "@/components/surface/surface-hooks";
+import { keepTabInside, usePromptFocus } from "./use-prompt-focus";
 
 /**
  * A surface is a sidebar panel, a tab or a split pane. Inline views and
@@ -31,7 +35,7 @@ import {
  */
 
 export type EditingWidth = boolean | "wide";
-type SurfaceKind = "panel" | "tab" | "pane";
+export type SurfaceKind = "panel" | "tab" | "pane";
 
 export interface ConfirmOptions {
   title: string;
@@ -48,7 +52,7 @@ export interface ConfirmOptions {
   checkbox?: ConfirmCheckbox;
 }
 
-export interface ConfirmCheckbox {
+interface ConfirmCheckbox {
   label: string;
   checked?: boolean;
   onChange?: (checked: boolean) => void;
@@ -62,18 +66,6 @@ interface PendingConfirm extends ConfirmOptions {
   id: number;
   resolve: (ok: boolean) => void;
 }
-
-interface ScopeValue {
-  kind: SurfaceKind;
-  overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
-  closeView: (id: string) => void;
-  topView: string | null;
-  confirm: (options: ConfirmOptions) => Promise<boolean>;
-  close: (() => void) | null;
-}
-
-const ScopeContext = createContext<ScopeValue | null>(null);
 
 function widest(widths: EditingWidth[]): EditingWidth {
   if (widths.includes("wide")) return "wide";
@@ -193,53 +185,6 @@ export function SurfaceScope({
   );
 }
 
-/** Which kind of surface this code renders in, or null outside any. */
-export function useSurfaceKind(): SurfaceKind | null {
-  return useContext(ScopeContext)?.kind ?? null;
-}
-
-/**
- * Opens a view on the surface without drawing into it, for a plugin frame
- * that grows over the surface itself. Null outside any surface.
- */
-export function useSurfaceCover(): {
-  overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
-  closeView: (id: string) => void;
-} | null {
-  const scope = useContext(ScopeContext);
-  const overlay = scope?.overlay ?? null;
-  const openView = scope?.openView;
-  const closeView = scope?.closeView;
-  return useMemo(
-    () => (openView && closeView ? { overlay, openView, closeView } : null),
-    [overlay, openView, closeView],
-  );
-}
-
-/** Closes the surface this code renders in, or null when it can't be closed. */
-export function useSurfaceClose(): (() => void) | null {
-  return useContext(ScopeContext)?.close ?? null;
-}
-
-/**
- * Asks a yes or no question over the surface that called it. Enter confirms
- * and Esc cancels, before a terminal can see the key.
- */
-export function useConfirm(): (options: ConfirmOptions) => Promise<boolean> {
-  const scope = useContext(ScopeContext);
-  return useCallback(
-    (options: ConfirmOptions) => {
-      if (scope) return scope.confirm(options);
-      const text = [options.title, options.description]
-        .filter((part) => typeof part === "string")
-        .join("\n\n");
-      return Promise.resolve(window.confirm(text));
-    },
-    [scope],
-  );
-}
-
 function ConfirmCard({
   options,
   onSettle,
@@ -312,7 +257,7 @@ function ConfirmCard({
             {(checked && box?.checkedConfirmLabel) ||
               options.confirmLabel ||
               (destructive ? t("common.delete") : t("common.confirm"))}
-            <span aria-hidden className="ml-1">
+            <span aria-hidden className="ms-1">
               ↵
             </span>
           </button>
@@ -357,6 +302,7 @@ export function PanePrompt({
   role = "dialog",
   labelledBy,
   layer = "pane",
+  quiet = false,
   backgroundColor,
   className,
   children,
@@ -377,12 +323,16 @@ export function PanePrompt({
    * with an opaque backdrop, above everything the surface draws.
    */
   layer?: "pane" | "connection";
+  /** Never takes the focus, only says it is there, for one nobody asked for. */
+  quiet?: boolean;
   /** Backdrop color for the connection layer, usually the terminal theme. */
   backgroundColor?: string;
   className?: string;
   children?: React.ReactNode;
 }) {
   const fallbackId = useId();
+  const boxRef = useRef<HTMLDivElement>(null);
+  usePromptFocus(boxRef, open && !quiet);
   if (!open) return null;
   const headingId = titleId ?? fallbackId;
   return (
@@ -401,12 +351,22 @@ export function PanePrompt({
       }}
     >
       <div
+        ref={boxRef}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          keepTabInside(event);
+          if (event.key !== "Escape" || !onCancel || event.defaultPrevented)
+            return;
+          event.preventDefault();
+          event.stopPropagation();
+          onCancel();
+        }}
         role={role}
         data-area="float"
         aria-modal="true"
         aria-labelledby={labelledBy ?? headingId}
         className={cn(
-          "my-auto flex w-dialog max-w-full flex-col rounded-card line-box bg-frame shadow-dialog",
+          "my-auto flex w-dialog max-w-full flex-col rounded-card line-box bg-frame shadow-dialog outline-none",
           tone === "destructive" && "border-error",
           className,
         )}
@@ -423,9 +383,14 @@ export function PanePrompt({
             </span>
           )}
           <div className="flex min-w-0 flex-col gap-1">
-            <p id={headingId} className="text-medium font-strong text-fg">
+            <h2 id={headingId} className="text-medium font-strong text-fg">
               {title}
-            </p>
+            </h2>
+            {quiet && (
+              <span role="alert" className="sr-only">
+                {title}
+              </span>
+            )}
             {description && (
               <div className="text-normal text-fg-dim">{description}</div>
             )}

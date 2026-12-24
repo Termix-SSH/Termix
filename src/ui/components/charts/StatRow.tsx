@@ -23,7 +23,7 @@ export function StatRow({
       <span className="shrink-0 text-fg-dim">{label}</span>
       <span
         className={cn(
-          "min-w-0 truncate text-right font-strong",
+          "min-w-0 truncate text-end font-strong",
           mono && "font-mono",
         )}
       >
