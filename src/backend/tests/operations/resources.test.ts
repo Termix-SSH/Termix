@@ -59,6 +59,7 @@ vi.mock("../../operations/gate.js", () => ({
   OperationError: class extends Error {},
 }));
 
+import { MAX_RUNNING } from "../../operations/limits.js";
 import {
   clearResourceCache,
   createReadScope,
@@ -102,7 +103,7 @@ describe("readAcrossHosts", () => {
     expect(state.settingsCalls).toBe(1);
   });
 
-  it("reads a big fleet a part at a time and starts with hosts never read", async () => {
+  it("reads a big fleet a part at a time, leaves room for people and starts with hosts never read", async () => {
     const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
     state.targets = [1];
     await readAcrossHosts({ userId: "u", actionId: "demo.a", origin });
@@ -121,14 +122,14 @@ describe("readAcrossHosts", () => {
       });
     expect(await read()).toHaveLength(999);
     await settle();
-    expect(state.runs).toHaveLength(32);
+    expect(state.runs).toHaveLength(MAX_RUNNING / 2);
     expect(state.runs).not.toContain(1);
 
     release();
     await settle();
-    expect(state.runs).toHaveLength(32 + 256);
+    expect(state.runs).toHaveLength(MAX_RUNNING / 2 + 256);
     await read();
     await settle();
-    expect(new Set(state.runs).size).toBeGreaterThan(32 + 256);
+    expect(new Set(state.runs).size).toBeGreaterThan(MAX_RUNNING / 2 + 256);
   });
 });

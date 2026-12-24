@@ -13,7 +13,7 @@
 import { ConcurrentLimiter } from "../utils/limiter.js";
 import type { ResourceListResult } from "../plugins/sdk/operations.js";
 import { RESOURCE_FRESH_MS } from "./constants.js";
-import { coalesce } from "./limits.js";
+import { coalesce, MAX_RUNNING } from "./limits.js";
 import { getAction } from "./registry.js";
 import { matchesWhen } from "../plugins/sdk/operations.js";
 import { whenSettings } from "./hosts.js";
@@ -121,9 +121,10 @@ export function createReadScope(): ReadScope {
 /**
  * How many hosts are read at once, and how many may wait in line. Whoever does
  * not fit in is read on a later poll, so a big fleet does not pile up work for
- * a page that may be closed by then.
+ * a page that may be closed by then. Half of all runs, so hosts that don't
+ * answer never keep an action someone started waiting.
  */
-const refreshes = new ConcurrentLimiter(32);
+const refreshes = new ConcurrentLimiter(MAX_RUNNING / 2);
 const MAX_WAITING_REFRESHES = 256;
 
 function memo<T>(map: Map<string, T>, key: string, load: () => T): T {

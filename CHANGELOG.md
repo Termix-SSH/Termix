@@ -576,6 +576,7 @@
 - One part of the server that fails to start no longer keeps the features from starting
 - A host shared with someone directly and through a role now gives them the higher of the two levels
 - Sync gives a host shared with you more than once the highest of its levels, like the rest of the app
+- An action no longer waits behind status checks of hosts that don't answer
 
 ### Removed
 
