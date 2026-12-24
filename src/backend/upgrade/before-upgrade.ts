@@ -163,10 +163,11 @@ export async function copyBeforeUpgrade(options: {
     );
     return { status: "no-room", oldVersion };
   }
+  let temp = "";
   try {
     for (const file of files) {
       const out = path.join(options.dataDir, copyNameFor(file, oldVersion));
-      const temp = `${out}.part`;
+      temp = `${out}.part`;
       if (options.copyLiveFile && file === options.file) {
         fs.rmSync(temp, { force: true });
         options.copyLiveFile(temp);
@@ -190,6 +191,12 @@ export async function copyBeforeUpgrade(options: {
     );
     return { status: "copied", oldVersion, file: target };
   } catch (error) {
+    try {
+      // Half a copy would keep a full disk full.
+      fs.rmSync(temp, { force: true });
+    } catch {
+      // The next copy writes over it.
+    }
     databaseLogger.warn(
       `Could not copy the database before the update from Termix ${oldVersion}: ${getErrorMessage(
         error,
