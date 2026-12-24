@@ -60,6 +60,23 @@ describe("useMetricsFeed", () => {
     expect(api.heartbeat).toHaveBeenLastCalledWith("v1", ["cpu"]);
   });
 
+  it("lets go of a viewer the server made after the last tile left", async () => {
+    const api = fakeApi();
+    let started: (value: { viewerSessionId: string }) => void = () => {};
+    api.startMetrics.mockReturnValueOnce(
+      new Promise((resolve) => (started = resolve)),
+    );
+    const view = renderHook(() =>
+      useCards(api as unknown as HostMetricsApi, 4, ["cpu"]),
+    );
+    await settle();
+    view.unmount();
+    started({ viewerSessionId: "late" });
+    await settle();
+    expect(api.stopMetrics).toHaveBeenLastCalledWith(4, "late");
+    expect(api.getMetrics).not.toHaveBeenCalled();
+  });
+
   it("registers again when the server dropped the viewer", async () => {
     const api = fakeApi();
     const view = renderHook(() =>

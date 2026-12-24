@@ -5,7 +5,7 @@ import { Card } from "@/components/card";
 import { HistoryChart } from "./HistoryChart";
 import { LiveUsage } from "./LiveUsage";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
@@ -33,20 +33,12 @@ export function DiskCard({
     [metrics?.disk?.filesystems],
   );
   const defaultMount = metrics?.disk?.mount ?? null;
-  const [selectedMount, setSelectedMount] = useState<string | null>(null);
-
-  // Drop a stale selection if the mount disappears between polls, so the card
-  // falls back to the primary filesystem instead of rendering nothing.
-  useEffect(() => {
-    if (
-      selectedMount !== null &&
-      filesystems.length > 0 &&
-      !filesystems.some((fs) => fs.mount === selectedMount)
-    ) {
-      setSelectedMount(null);
-    }
-  }, [filesystems, selectedMount]);
-
+  const [picked, setPicked] = useState<string | null>(null);
+  // Back to the main filesystem when the picked one is gone.
+  const selectedMount =
+    filesystems.length === 0 || filesystems.some((fs) => fs.mount === picked)
+      ? picked
+      : null;
   const activeMount = selectedMount ?? defaultMount;
   const activeFs = filesystems.find((fs) => fs.mount === activeMount) ?? null;
   const isCustomMount = selectedMount !== null && activeFs !== null;
@@ -78,7 +70,7 @@ export function DiskCard({
             <FilesystemPicker
               filesystems={filesystems}
               value={activeMount}
-              onChange={setSelectedMount}
+              onChange={setPicked}
             />
           )}
           <ChartMenu hostId={hostId} metric="disk" />

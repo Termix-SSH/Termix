@@ -465,6 +465,9 @@
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
+- Host stats go on by themselves after the computer slept with their tab open, instead of showing the last numbers
+- Closing a host stats tab while it still connects no longer leaves it asking the server for numbers
+- Cancel on the code or passphrase question of host stats closes the tab
 - Opening a link in Files works after the connection dropped, instead of saying it could not reconnect
 - Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
 - Properties and other floating windows in Files fit on a phone screen

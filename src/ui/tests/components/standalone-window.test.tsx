@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 
@@ -32,9 +31,6 @@ vi.mock("@/lib/embedded-server-status.ts", () => ({
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
-}));
-vi.mock("@/shell/TabContext.tsx", () => ({
-  TabProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock("@/auth/LoginPage.tsx", () => ({
   LoginPage: () => <div>login form</div>,

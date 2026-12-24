@@ -127,7 +127,10 @@ function start(
       await Promise.resolve();
       sent = needs();
       const started = await api.startMetrics(hostId, { needs: sent });
-      if (cancelled) return;
+      if (cancelled) {
+        await api.stopMetrics(hostId, started.viewerSessionId);
+        return;
+      }
       if (started.requires_totp) return publish("totp");
       viewer = started.viewerSessionId;
       feed.cardsChanged();
