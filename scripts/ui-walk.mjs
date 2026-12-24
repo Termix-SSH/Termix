@@ -9,12 +9,12 @@
  *     [--sizes 1440x900,1024x700,390x844] [--only dashboard,settings] \
  *     [--host Testing] [--user test --pass test123] [--plugins] \
  *     [--axe node_modules/axe-core/axe.min.js] [--browser firefox] \
- *     [--jobs 4] [--lang ar]
+ *     [--jobs 4] [--lang ar] [--states]
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
  * every page under the Pages menu > Plugin pages. --axe runs that axe-core file
- * on each screen. --jobs opens that many screens at once. --browser picks chromium, firefox or webkit. --lang walks in that
+ * on each screen, --states adds the dialogs and menus of ui-walk/states.mjs. --jobs opens that many screens at once. --browser picks chromium, firefox or webkit. --lang walks in that
  * language code (locales/languages.json); screen steps stay written in English. Anything the page
  * policy blocks or reports is a fault too: walk a built app to check that, the
  * dev server sends no policy. Text drawn over other text is an "overlap" fault. Writes report.json and
@@ -28,6 +28,8 @@ import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
 import { findOverlaps, textBoxesScript } from "./lib/overlap-core.mjs";
 import { translatePage } from "./ui-walk/translate.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
+import { STATES } from "./ui-walk/states.mjs";
+import { runAxe } from "./a11y/axe.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -238,7 +240,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
     hasTouch: phone,
     // Firefox has no mobile mode.
     isMobile: phone && BROWSER !== "firefox",
-    colorScheme: look === "light" ? "light" : "dark",
+    colorScheme: look.endsWith("light") ? "light" : "dark",
     bypassCSP: Boolean(AXE),
   });
   await setLanguage(context);
@@ -269,7 +271,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
         const root = document.documentElement;
         return (
           (!lang || root.lang === lang) &&
-          root.classList.contains(look === "light" ? "light" : "dark") &&
+          root.classList.contains(look.endsWith("light") ? "light" : "dark") &&
           (look !== "stress" ||
             root.style.getPropertyValue("--tmx-content").trim() === content)
         );
@@ -296,32 +298,10 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let a11y;
   if (AXE) {
     try {
-      await page.addScriptTag({ path: AXE });
-      a11y = await page.evaluate(async () =>
-        // Terminal surfaces draw the user's terminal theme, not ours.
-        (
-          await window.axe.run(
-            { exclude: [["[data-check-bg=skip]"]] },
-            { resultTypes: ["violations"] },
-          )
-        ).violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          help: v.help,
-          nodes: v.nodes.length,
-          targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
-          why: v.nodes[0]?.failureSummary?.slice(0, 300),
-          html: v.nodes[0]?.html?.slice(0, 300),
-        })),
-      );
+      a11y = await runAxe(page, AXE);
     } catch (e) {
       a11y = [
-        {
-          id: "axe-failed",
-          impact: "minor",
-          help: String(e.message || e).slice(0, 200),
-          nodes: 0,
-        },
+        { id: "axe-failed", impact: "serious", help: String(e.message || e) },
       ];
     }
   }
@@ -383,7 +363,7 @@ async function main() {
     args: JSON.parse(process.env.AUDIT_BROWSER_ARGS ?? "[]"),
   });
   let state;
-  let screens = SCREENS;
+  let screens = flag("--states") ? [...SCREENS, ...STATES] : SCREENS;
   try {
     state = await login(browser, parseSize("1440x900"));
     if (flag("--plugins"))
@@ -451,7 +431,7 @@ async function main() {
     for (const f of r.faults.slice(0, 30))
       lines.push(`- ${f.kind}: ${f.message}`);
     for (const v of r.a11y ?? [])
-      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes})`);
+      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes?.length ?? 1})`);
     lines.push("");
   }
   const failed = results.filter(
