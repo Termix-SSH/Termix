@@ -93,6 +93,9 @@ jobs:
       - name: Check budgets
         run: node scripts/budgets/check.mjs budget-result.json
 
+      - name: Build plugin SDK
+        run: npm run build:sdk
+
       # 5,000 hosts and 500,000 metric rows from 26.12.2, on all three databases.
       # The SQLite server stays up for the next step.
       - name: Upgrade a big database
