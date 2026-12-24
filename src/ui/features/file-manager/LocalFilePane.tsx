@@ -171,6 +171,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         </div>
 
         <Input
+          aria-label={t("fileManager.localPathPlaceholder")}
           value={pathInput}
           onChange={(e) => setPathInput(e.target.value)}
           onKeyDown={(e) => {
@@ -407,6 +408,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                 <FileIcon className="size-4 text-fg-dim shrink-0" />
               )}
               <input
+                aria-label={t("fileManager.name")}
                 ref={newEntryInputRef}
                 value={newEntryName}
                 onChange={(e) => setNewEntryName(e.target.value)}
@@ -498,7 +500,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     >
                       <span className="shrink-0">
                         {entry.type === "directory" && (
-                          <span className="sr-only">{t("common.folder")}</span>
+                          <span className="sr-only">
+                            {t("fileManager.type_directory")}
+                          </span>
                         )}
                         <LocalEntryIcon entry={entry} />
                       </span>

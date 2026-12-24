@@ -106,6 +106,7 @@ export function EnvEditor({
                 line.kind === "kv" ? (
                   <div key={index} className="flex items-center gap-1">
                     <Input
+                      aria-label={t("docker.stacks.variableName")}
                       value={line.key}
                       onChange={(event) =>
                         update(
@@ -121,6 +122,7 @@ export function EnvEditor({
                       className="w-1/3 shrink-0 font-mono"
                     />
                     <Input
+                      aria-label={t("docker.stacks.variableValue")}
                       value={line.value}
                       type={revealed.has(index) ? "text" : "password"}
                       onChange={(event) =>

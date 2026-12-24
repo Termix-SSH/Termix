@@ -269,6 +269,7 @@ export function DiagnosticsView({
 
           <SectionCard title={t("diagnostics.whatHappened")}>
             <Textarea
+              aria-label={t("diagnostics.whatHappenedHint")}
               value={options.description}
               onChange={(event) => set({ description: event.target.value })}
               placeholder={t("diagnostics.whatHappenedHint")}

@@ -142,11 +142,13 @@ export function AdminUserSnippets({
       {editing && (
         <Pane edge="top" className="flex flex-col gap-2 py-3">
           <Input
+            aria-label={t("admin.namePlaceholder")}
             placeholder={t("admin.namePlaceholder")}
             value={form.name}
             onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
           />
           <Textarea
+            aria-label={t("admin.contentPlaceholder")}
             rows={4}
             placeholder={t("admin.contentPlaceholder")}
             value={form.content}
@@ -156,6 +158,7 @@ export function AdminUserSnippets({
             className="resize-none font-mono text-small"
           />
           <Input
+            aria-label={t("admin.folderPlaceholder")}
             placeholder={t("admin.folderPlaceholder")}
             value={form.folder}
             onChange={(e) => setForm((p) => ({ ...p, folder: e.target.value }))}

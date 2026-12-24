@@ -1,5 +1,5 @@
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
-import { AddButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { useIsDefaultsEditor } from "@/lib/host-defaults.js";
 import { Input } from "@/components/input";
@@ -185,6 +185,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           </p>
           <div className="grid grid-cols-[1fr_0.7fr_auto] gap-2">
             <Input
+              aria-label={t("hosts.monitoredMountPathPlaceholder")}
               className="h-control text-small"
               placeholder={t("hosts.monitoredMountPathPlaceholder")}
               value={newMonitoredPath}
@@ -197,6 +198,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               }}
             />
             <Input
+              aria-label={t("hosts.monitoredMountLabelPlaceholder")}
               className="h-control text-small"
               placeholder={t("hosts.monitoredMountLabelPlaceholder")}
               value={newMonitoredLabel}
@@ -227,8 +229,9 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   {entry.label}
                 </span>
               )}
-              <button
-                className="text-fg-dim hover:text-error"
+              <IconButton
+                label={t("common.remove")}
+
                 onClick={() =>
                   patch({
                     monitoredMounts: monitoredMounts.filter(
@@ -237,8 +240,8 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <TrashIcon className="size-icon" />
-              </button>
+                <TrashIcon />
+              </IconButton>
             </div>
           ))}
         </div>
@@ -254,6 +257,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           </p>
           <div className="flex items-center gap-2">
             <Input
+              aria-label={t("hosts.excludedMountsPlaceholder")}
               className="h-control text-small flex-1"
               placeholder={t("hosts.excludedMountsPlaceholder")}
               value={newMount}
@@ -287,8 +291,9 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               <span className="text-small flex-1 font-mono truncate">
                 {mount}
               </span>
-              <button
-                className="text-fg-dim hover:text-error"
+              <IconButton
+                label={t("common.remove")}
+
                 onClick={() =>
                   patch({
                     excludedMounts: excludedMounts.filter(
@@ -297,8 +302,8 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <TrashIcon className="size-icon" />
-              </button>
+                <TrashIcon />
+              </IconButton>
             </div>
           ))}
         </div>

@@ -395,6 +395,7 @@ export function PluginDetail({
                 </span>
                 <div className="flex items-center gap-2">
                   <Select
+                    aria-label={t("plugins.manager.version")}
                     value={picked}
                     onValueChange={setPicked}
                     className="flex-1"
@@ -447,6 +448,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.autoUpdate")}
                     checked={plugin.autoUpdate}
                     disabled={busy || locked || !!plugin.pinnedVersion}
                     onChange={(v) =>
@@ -469,6 +471,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.beta.channel")}
                     checked={plugin.channel === "beta"}
                     disabled={busy || locked}
                     onChange={(v) =>
@@ -491,6 +494,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.pin")}
                     checked={!!plugin.pinnedVersion}
                     disabled={busy || locked}
                     onChange={(v) =>

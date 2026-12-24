@@ -178,14 +178,16 @@ async function seed(base, ip) {
       replace: [],
     });
   await host({ name: "Offline", ip: "127.0.0.1", port: 9, folder: "Away" });
-  await host({
+  const desktop = await host({
     name: "S27 RDP fixture",
     ip: "127.0.0.1",
     connectionType: "rdp",
     port: 3389,
-    enableTerminal: false,
-    pluginSettings: { "remote-desktop": { enableRdp: true } },
   });
+  const settings = (id, values) =>
+    call("PUT", `/plugins/${id}/settings/host/${desktop.data.id}`, values);
+  await settings("remote-desktop", { enableRdp: true });
+  await settings("ssh-terminal", { enableTerminal: false });
   await call("POST", "/credentials", {
     name: "Lab login",
     authType: "password",

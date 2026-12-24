@@ -3,6 +3,7 @@ import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
+import { useRowLabel } from "@/components/row-label";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/spinner";
 import { useDelayedBusy } from "@/components/use-delayed-busy";
@@ -156,6 +157,7 @@ function ButtonGroup<T extends string>(
         disabled?: boolean;
         className?: string;
         tabs?: boolean;
+        "aria-describedby"?: string;
         children?: never;
       }
     | {
@@ -165,11 +167,13 @@ function ButtonGroup<T extends string>(
         items?: never;
       },
 ) {
+  const rowLabel = useRowLabel({ "aria-label": props.label });
   if (!props.items) {
     return (
       <div
         role="group"
         aria-label={props.label}
+        aria-labelledby={rowLabel}
         data-slot="button-group"
         className={cn(
           "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-s-control [&>*:last-child]:rounded-e-control [&>*:not(:first-child)]:border-s-0",
@@ -212,6 +216,8 @@ function ButtonGroup<T extends string>(
     <div
       role={tabs ? "tablist" : "radiogroup"}
       aria-label={label}
+      aria-labelledby={rowLabel}
+      aria-describedby={props["aria-describedby"]}
       data-slot="button-group"
       className={cn(
         "inline-flex h-control w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none rounded-control line-box bg-hover pointer-coarse:min-h-touch",

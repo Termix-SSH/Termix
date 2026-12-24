@@ -74,6 +74,7 @@ export function PasskeyEnrollment() {
 
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Input
+          aria-label={t("namePlaceholder")}
           placeholder={t("namePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -81,6 +82,7 @@ export function PasskeyEnrollment() {
           disabled={loading}
         />
         <Select
+          aria-label={t("userVerification")}
           value={userVerification}
           onChange={(e) =>
             setUserVerification(e.target.value as WebAuthnUserVerification)

@@ -283,7 +283,7 @@ export const STATES = [
         .first()
         .click();
       await h.page
-        .getByRole("group", { name: "Tab bar", exact: true })
+        .getByRole("radiogroup", { name: "Tab bar", exact: true })
         .getByText("Top", { exact: true })
         .click();
       await h.openHost();

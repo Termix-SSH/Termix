@@ -79,6 +79,7 @@ export function SudoPasswordDialog({
     >
       <form onSubmit={handleSubmit}>
         <PasswordInput
+          aria-label={t("fileManager.sudoPassword")}
           className="h-control pe-6 text-small"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

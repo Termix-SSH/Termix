@@ -98,6 +98,8 @@ function MatchField({
     <div className="space-y-1">
       <div className="text-small text-fg-dim">{label}</div>
       <Input
+        aria-label={label}
+        aria-invalid={badRegex}
         className={`font-mono ${badRegex ? kit.errorColor : ""}`}
         placeholder={placeholder}
         value={pattern}
@@ -208,6 +210,7 @@ export function StepList({
               {step.type === "send" && (
                 <div className="space-y-2">
                   <Textarea
+                    aria-label={t("macros.send.textPlaceholder")}
                     className="min-h-compact-list font-mono"
                     placeholder={t("macros.send.textPlaceholder")}
                     value={step.text}

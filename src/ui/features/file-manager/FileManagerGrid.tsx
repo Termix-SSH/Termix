@@ -400,7 +400,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               >
                                 {file.type === "directory" && (
                                   <span className="sr-only">
-                                    {t("common.folder")}
+                                    {t("fileManager.type_directory")}
                                   </span>
                                 )}
                                 {getFileIcon(file, viewMode, compact)}
@@ -585,7 +585,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                           <div className="shrink-0">
                             {file.type === "directory" && (
                               <span className="sr-only">
-                                {t("common.folder")}
+                                {t("fileManager.type_directory")}
                               </span>
                             )}
                             {getFileIcon(file, viewMode, compact)}

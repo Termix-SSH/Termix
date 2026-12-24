@@ -139,6 +139,7 @@ export function HostCloudflareTunnelSettings({
               <div className="flex max-w-side-list items-center gap-2 w-full">
                 <div className="relative flex-1">
                   <Input
+                    aria-label={t("terminal.cloudflareTunnelClientSecret")}
                     type={showSecret ? "text" : "password"}
                     value={secretText}
                     onChange={(e) =>

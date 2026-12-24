@@ -396,6 +396,7 @@ export function PermissionsDialog({
             {t("fileManager.octal")}
           </span>
           <Input
+            aria-label={t("fileManager.octal")}
             value={octal}
             readOnly
             className={`w-short-field rounded-control text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}

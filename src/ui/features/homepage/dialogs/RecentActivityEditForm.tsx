@@ -29,6 +29,7 @@ export function RecentActivityEditForm({
           {t("homepage.maxItems")}
         </label>
         <Input
+          aria-label={t("homepage.maxItems")}
           type="number"
           min={1}
           max={50}
@@ -47,7 +48,11 @@ export function RecentActivityEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.filterActivityTypes")}
         </label>
-        <div className="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label={t("homepage.filterActivityTypes")}
+          className="flex flex-wrap gap-1"
+        >
           {activityTypes.map((type) => (
             <Button
               key={type}

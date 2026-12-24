@@ -383,6 +383,7 @@ export function HostShareModal({
 
         {expiryPreset === "custom" && (
           <Input
+            aria-label={t("hosts.sharing.customHoursPlaceholder")}
             type="number"
             autoFocus
             placeholder={t("hosts.sharing.customHoursPlaceholder")}

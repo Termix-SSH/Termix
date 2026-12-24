@@ -40,6 +40,7 @@ export function SearchLinksEditForm({
           <div key={i} className={`flex flex-col gap-1 p-2 ${kit.lineBox}`}>
             <div className="flex items-center gap-1">
               <Input
+                aria-label={t("homepage.icon")}
                 value={s.icon ?? ""}
                 onChange={(e) =>
                   update(i, { icon: e.target.value || undefined })
@@ -48,6 +49,7 @@ export function SearchLinksEditForm({
                 className="h-control text-small w-action-row text-center"
               />
               <Input
+                aria-label={t("homepage.linkLabel")}
                 value={s.label}
                 onChange={(e) => update(i, { label: e.target.value })}
                 placeholder={t("homepage.linkLabel")}
@@ -58,6 +60,7 @@ export function SearchLinksEditForm({
               </IconButton>
             </div>
             <Input
+              aria-label={t("homepage.url")}
               value={s.queryTemplate}
               onChange={(e) => update(i, { queryTemplate: e.target.value })}
               placeholder="https://example.com/search?q={q}"

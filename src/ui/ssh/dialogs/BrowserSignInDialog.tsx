@@ -87,6 +87,7 @@ export function BrowserSignInDialog({
           </p>
           <div className="flex gap-2">
             <Input
+              aria-label={t("sshAuth.browserSignInUrl")}
               type="text"
               value={url}
               readOnly

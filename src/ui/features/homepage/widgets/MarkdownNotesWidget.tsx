@@ -1,3 +1,4 @@
+import { useTranslation } from "@/app-api";
 import { useState, useCallback, type ReactNode } from "react";
 import { FileIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
@@ -63,6 +64,7 @@ function MarkdownNotesWidget({
   isReadOnly,
   onConfigUpdate,
 }: WidgetComponentProps<MarkdownNotesConfig>) {
+  const { t } = useTranslation();
   const { content, backgroundColor, renderMarkdown: doRender } = config;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(content);
@@ -95,6 +97,7 @@ function MarkdownNotesWidget({
       <div className="flex-1 overflow-auto p-2 relative">
         {editing ? (
           <textarea
+            aria-label={t("homepage.content")}
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

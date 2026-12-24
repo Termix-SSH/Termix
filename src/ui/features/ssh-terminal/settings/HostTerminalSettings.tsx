@@ -243,6 +243,7 @@ export function HostTerminalSettings({
                 </Select>
                 {isCustomFont && (
                   <Input
+                    aria-label={t("hosts.fontFamilyCustomPlaceholder")}
                     value={form.fontFamily}
                     onChange={(e) => setField("fontFamily", e.target.value)}
                     placeholder={t("hosts.fontFamilyCustomPlaceholder")}
@@ -375,6 +376,7 @@ export function HostTerminalSettings({
                     {t("hosts.savedThemesLabel")}
                   </label>
                   <Input
+                    aria-label={t("hosts.savedThemesLabel")}
                     value={themeName}
                     onChange={(e) => setThemeName(e.target.value)}
                     onKeyDown={(e) => {
@@ -476,6 +478,7 @@ export function HostTerminalSettings({
                   </label>
                   <div className="flex items-center gap-1">
                     <input
+                      aria-label={t(`hosts.${labelKey}`)}
                       type="color"
                       value={
                         form.customThemeColors?.[key] ??
@@ -500,7 +503,11 @@ export function HostTerminalSettings({
               <label className="text-small font-strong text-fg-dim mt-1">
                 {t("hosts.customThemeAnsiColors")}
               </label>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+              <div
+                role="group"
+                aria-label={t("hosts.customThemeAnsiColors")}
+                className="grid grid-cols-2 gap-x-4 gap-y-2"
+              >
                 {(
                   [
                     ["black", "customThemeBlack"],
@@ -530,6 +537,7 @@ export function HostTerminalSettings({
                     </label>
                     <div className="flex items-center gap-1">
                       <input
+                        aria-label={t(`hosts.${labelKey}`)}
                         type="color"
                         value={
                           form.customThemeColors?.[key] ??

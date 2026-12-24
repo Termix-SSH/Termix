@@ -89,6 +89,7 @@ export function SnippetsWidgetEditForm({
         {t("widget.maxItems")}
       </label>
       <Input
+        aria-label={t("widget.maxItems")}
         type="number"
         min={1}
         max={50}

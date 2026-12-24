@@ -179,6 +179,7 @@ function QuickKeysSheet({
 
         <div className={`flex gap-2 px-4 py-2 ${kit.lineTop}`}>
           <Input
+            aria-label={t("mobileKeyboard.quickKeyPlaceholder")}
             ref={inputRef}
             value={newSymbol}
             onChange={(e) => setNewSymbol(e.target.value)}

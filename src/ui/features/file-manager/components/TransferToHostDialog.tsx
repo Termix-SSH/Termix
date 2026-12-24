@@ -155,7 +155,11 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                     <BookmarkIcon className="size-3" />
                     {t("fileManager.folderShortcuts")}
                   </Label>
-                  <div className={kit.lineBox}>
+                  <div
+                    role="group"
+                    aria-label={t("fileManager.folderShortcuts")}
+                    className={kit.lineBox}
+                  >
                     {shortcuts.map((entry, i) => (
                       <div
                         key={entry.id}
@@ -250,7 +254,11 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   <Label className="text-small font-strong text-fg-dim">
                     {t("transfer.browseFolders")}
                   </Label>
-                  <div className={kit.lineBox}>
+                  <div
+                    role="group"
+                    aria-label={t("transfer.browseFolders")}
+                    className={kit.lineBox}
+                  >
                     <div
                       className={`flex min-w-0 items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
                     >
@@ -350,6 +358,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   </Label>
                   <div className="relative">
                     <Select
+                      aria-label={t("transfer.methodLabel")}
                       value={methodPreference}
                       onChange={(e) =>
                         setMethodPreference(
@@ -380,6 +389,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   </Label>
                   <div className="relative">
                     <Select
+                      aria-label={t("transfer.parallelSegmentsLabel")}
                       value={parallelSegmentCount}
                       onChange={(e) => setParallelSegmentCount(e.target.value)}
                       className="w-full"

@@ -594,6 +594,7 @@ export function FileViewer({
                   <div className={`flex-1 ${kit.lineEnd}`}>
                     <div className={`h-full p-4 ${kit.content}`}>
                       <textarea
+                        aria-label={t("fileManager.startWritingMarkdown")}
                         value={editedContent}
                         onChange={(e) => handleContentChange(e.target.value)}
                         onFocus={() => setEditorFocused(true)}

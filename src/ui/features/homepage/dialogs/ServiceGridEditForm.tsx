@@ -34,12 +34,14 @@ export function ServiceGridEditForm({
         {services.map((s, i) => (
           <div key={i} className="flex items-center gap-1">
             <Input
+              aria-label={t("homepage.linkLabel")}
               value={s.label}
               onChange={(e) => updateItem(i, { label: e.target.value })}
               placeholder={t("homepage.linkLabel")}
               className="h-control text-small flex-1"
             />
             <Input
+              aria-label={t("homepage.url")}
               value={s.url}
               onChange={(e) => updateItem(i, { url: e.target.value })}
               placeholder="https://..."

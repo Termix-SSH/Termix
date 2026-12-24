@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
+import a11y from "./scripts/a11y/eslint-names.mjs";
 
 export default tseslint.config([
   globalIgnores(["**/dist", "release", "Mobile"]),
@@ -91,6 +92,12 @@ export default tseslint.config([
       "@typescript-eslint/no-explicit-any": "off",
       "unused-imports/no-unused-vars": "off",
     },
+  },
+  {
+    files: ["src/ui/**/*.tsx"],
+    ignores: ["src/ui/tests/**"],
+    plugins: { a11y },
+    rules: { "a11y/control-name": "error" },
   },
   {
     // Split a file by what it does before it gets this long.

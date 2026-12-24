@@ -14,6 +14,7 @@ export function NotesEditForm({
           {t("homepage.content")}
         </label>
         <Textarea
+          aria-label={t("homepage.content")}
           value={config.content}
           onChange={(e) => onChange({ ...config, content: e.target.value })}
           placeholder={t("homepage.notesPlaceholder")}

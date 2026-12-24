@@ -124,6 +124,7 @@ export function ProxySettingsFields({
         {customHeaders.map((header, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
+              aria-label={t("sync.proxy.headerName")}
               placeholder={t("sync.proxy.headerName")}
               value={header.name}
               onChange={(event) =>
@@ -131,6 +132,7 @@ export function ProxySettingsFields({
               }
             />
             <PasswordInput
+              aria-label={t("sync.proxy.headerValue")}
               placeholder={
                 header.set
                   ? t("sync.proxy.savedValue")
@@ -175,6 +177,7 @@ export function ProxySettingsFields({
             </span>
           </div>
           <Switch
+            aria-label={t("sync.proxy.basicAuthTitle")}
             checked={!!basicAuth}
             onCheckedChange={(checked) =>
               onChange({
@@ -186,6 +189,7 @@ export function ProxySettingsFields({
         {basicAuth && (
           <div className="flex items-center gap-2">
             <Input
+              aria-label={t("sync.proxy.username")}
               placeholder={t("sync.proxy.username")}
               value={basicAuth.username}
               onChange={(event) =>
@@ -195,6 +199,7 @@ export function ProxySettingsFields({
               }
             />
             <PasswordInput
+              aria-label={t("sync.proxy.password")}
               placeholder={
                 basicAuth.set
                   ? t("sync.proxy.savedValue")
@@ -222,6 +227,7 @@ export function ProxySettingsFields({
             </span>
           </div>
           <Switch
+            aria-label={t("sync.proxy.clientCertTitle")}
             checked={!!clientCert}
             onCheckedChange={(checked) =>
               onChange({
@@ -261,6 +267,7 @@ export function ProxySettingsFields({
               {clientCert.name ?? t("sync.proxy.noCert")}
             </span>
             <PasswordInput
+              aria-label={t("sync.proxy.certPassphrase")}
               className="max-w-form-label"
               placeholder={t("sync.proxy.certPassphrase")}
               value={clientCert.passphrase}
