@@ -42,9 +42,7 @@ vi.mock("../../../network/safe-outbound-fetch.js", () => ({
         `${net.repos}/${name}`,
       ],
       {
-        input: advertise
-          ? undefined
-          : Buffer.from(init.body as Uint8Array),
+        input: advertise ? undefined : Buffer.from(init.body as Uint8Array),
         env: { ...process.env, GIT_PROTOCOL: protocol },
       },
     );
@@ -80,6 +78,7 @@ import { migrations } from "../../../features/docker/migrations.js";
 import { featureDir } from "../shared/feature-dir.js";
 import { FakeClient, type FakeStream } from "./fake-ssh.js";
 import { commitFiles, localClient, makeRepo } from "./git-shell.js";
+import { jobs } from "../../../jobs/jobs.js";
 import { startServer, type TestServer } from "./server.js";
 
 const COMPOSE = "services:\n  web:\n    image: nginx\n";
@@ -117,25 +116,23 @@ afterEach(async () => {
 
 /** SFTP over the local disk. */
 function diskSftp() {
-  const done =
-    (work: () => void) => (cb: (err?: Error | null) => void) => {
-      try {
-        work();
-        cb();
-      } catch (error) {
-        cb(error as Error);
-      }
-    };
-  const stats = (read: typeof statSync) => (
-    path: string,
-    cb: (err: Error | null, stats?: unknown) => void,
-  ) => {
+  const done = (work: () => void) => (cb: (err?: Error | null) => void) => {
     try {
-      cb(null, read(path));
+      work();
+      cb();
     } catch (error) {
       cb(error as Error);
     }
   };
+  const stats =
+    (read: typeof statSync) =>
+    (path: string, cb: (err: Error | null, stats?: unknown) => void) => {
+      try {
+        cb(null, read(path));
+      } catch (error) {
+        cb(error as Error);
+      }
+    };
   return {
     stat: stats(statSync),
     lstat: stats(lstatSync),
@@ -231,10 +228,7 @@ async function ready(hasGit = true) {
   return { server, composeArgs };
 }
 
-const create = (
-  s: TestServer,
-  body: Record<string, unknown> = {},
-) =>
+const create = (s: TestServer, body: Record<string, unknown> = {}) =>
   s.request("POST", "/stacks/s1/git", {
     body: {
       name: "app",
@@ -297,8 +291,9 @@ describe.each([
 
     const preview = await s.request("POST", "/stacks/s1/app/git/check");
     expect(preview.status).toBe(200);
-    expect(preview.body.commits.map((c: { subject: string }) => c.subject))
-      .toEqual(["restart"]);
+    expect(
+      preview.body.commits.map((c: { subject: string }) => c.subject),
+    ).toEqual(["restart"]);
     expect(preview.body.files).toEqual([
       { status: "M", path: "deploy/compose.yaml" },
     ]);
@@ -359,6 +354,7 @@ describe.each([
 describe("Git stack input", () => {
   it("refuses hostile input and unusable credentials", async () => {
     const { server: s } = await ready();
+    jobs.clear();
 
     for (const url of [
       "ext::sh -c 'touch x'",
@@ -369,6 +365,8 @@ describe("Git stack input", () => {
     }
     expect((await create(s, { branch: "-b" })).status).toBe(400);
     expect((await create(s, { composePath: "../x.yml" })).status).toBe(400);
+    // Nothing above got as far as a job.
+    expect(await jobs.list("user-1")).toEqual([]);
     expect((await create(s, { credentialId: 6 })).status).toBe(403);
     expect((await create(s, { credentialId: "x" })).status).toBe(400);
     expect((await create(s, { name: "../app" })).status).toBe(400);

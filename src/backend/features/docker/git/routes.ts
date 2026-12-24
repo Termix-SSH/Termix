@@ -12,7 +12,12 @@ import { gitAuthFor } from "./credential.js";
 import { GIT_DIR, GitError, type LocalMode } from "./host-git.js";
 import { parseCredentialId, type GitService } from "./service.js";
 import type { GitStack } from "./store.js";
-import { GitInputError, parseBranch, parseRepoUrl } from "./urls.js";
+import {
+  GitInputError,
+  parseBranch,
+  parseComposePath,
+  parseRepoUrl,
+} from "./urls.js";
 
 /** How long before the optional update check looks again. */
 const CHECK_EVERY_MS = 10 * 60_000;
@@ -186,6 +191,11 @@ export function registerGitRoutes(
       return res.status(400).json({ error: "Invalid stack name" });
     }
     try {
+      // A mistyped field answers at once and leaves no failed job behind.
+      parseRepoUrl(body.url);
+      parseBranch(body.branch);
+      parseComposePath(body.composePath);
+      parseCredentialId(body.credentialId);
       const result = await asJob(session, "clone", name, async () => {
         const made = await git.create(session, root, {
           name,
