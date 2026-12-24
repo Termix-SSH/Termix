@@ -136,9 +136,14 @@ describe("settings places", () => {
     const over: string[] = [];
     for (const place of PLACES) {
       // In a You place, admin only rows sit in their own block for everyone.
-      let most = place.entries.filter(
+      // Nobody sees the desktop and the browser rows together.
+      const rows = place.entries.filter(
         (entry) => !entry.advanced && !(place.group === "you" && entry.admin),
-      ).length;
+      );
+      let most = Math.max(
+        rows.filter((entry) => !entry.web).length,
+        rows.filter((entry) => !entry.desktop).length,
+      );
       for (const placed of place.fields ?? [])
         most += shownFields(placed.feature, placed.scope).filter(
           (field) =>
@@ -199,7 +204,7 @@ describe("who sees a place", () => {
       const place = PLACES.find((entry) => entry.id === id)!;
       expect(place.group === "you" || id === "about").toBe(true);
     }
-    expect(seen).not.toContain("device");
+    expect(seen).toContain("device");
     expect(seen).not.toContain("users");
   });
 

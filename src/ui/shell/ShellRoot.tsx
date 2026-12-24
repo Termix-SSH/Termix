@@ -18,6 +18,7 @@ import { IdleSignOut } from "@/auth/IdleSignOut";
 
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
 const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
+const DeviceExtras = lazy(() => import("@/shell/DeviceExtras"));
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -44,6 +45,9 @@ export function ShellRoot({
         <StepUpPromptHost />
         <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
+        <Suspense fallback={null}>
+          <DeviceExtras />
+        </Suspense>
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
         {isElectron() && (

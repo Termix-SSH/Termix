@@ -7,6 +7,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Textarea } from "@/components/textarea";
 import {
   CREATABLE_CHANNEL_TYPES,
+  LINKED_CHANNEL_TYPES,
   type ChannelType,
 } from "../../../types/alerts/types.js";
 import { CHANNEL_FORMS } from "./channel-fields";
@@ -35,10 +36,19 @@ export function ChannelForm({
           onChange={(event) => set("name", event.target.value)}
         />
       </FormRow>
-      {draft.type === "mobile" ? (
-        <FormRow label={t("channels.type")} hint={t("settings.mobileHint")}>
+      {LINKED_CHANNEL_TYPES.includes(draft.type) ? (
+        <FormRow
+          label={t("channels.type")}
+          hint={t(
+            draft.type === "mobile"
+              ? "settings.mobileHint"
+              : "settings.browserHint",
+          )}
+        >
           <span className="flex min-h-control items-center">
-            {t("settings.group.mobile")}
+            {draft.type === "mobile"
+              ? t("settings.group.mobile")
+              : t("channels.types.webpush")}
           </span>
         </FormRow>
       ) : (

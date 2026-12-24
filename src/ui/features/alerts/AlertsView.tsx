@@ -81,7 +81,12 @@ export function AlertsView({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       {section === "inbox" && (
-        <HistoryView store={store} tabs={tabs} end={end} />
+        <HistoryView
+          store={store}
+          tabs={tabs}
+          end={end}
+          sections={sections}
+        />
       )}
       {section === "rules" && <RulesView api={api} tabs={tabs} end={end} />}
       {section === "channels" && (

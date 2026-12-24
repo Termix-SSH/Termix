@@ -18,6 +18,8 @@ import {
 import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { AppLockBlock } from "./AppLockBlock";
+import { WebDeviceRows } from "./WebDeviceRows";
+import { isElectron } from "@/lib/electron";
 import {
   DeviceSystemAdvanced,
   DeviceSystemRows,
@@ -128,7 +130,10 @@ export function DeviceUpdates() {
   );
 }
 
-/** Settings > This device: the desktop app on this computer. */
+/**
+ * Settings > This device: this browser or phone, or the desktop app on this
+ * computer.
+ */
 export default function DevicePlace() {
   const { t } = useTranslation();
   const [settings, setSettings] = React.useState<DesktopPageSettings | null>(
@@ -170,6 +175,7 @@ export default function DevicePlace() {
     <PlaceBody>
       <Block title={t("settings.place.device")}>
         <DeviceUpdates />
+        {!isElectron() && <WebDeviceRows />}
         {settings && (
           <>
             <SettingRow
@@ -253,7 +259,7 @@ export default function DevicePlace() {
           </>
         )}
       </Block>
-      <AppLockBlock />
+      {desktopBridge() && <AppLockBlock />}
     </PlaceBody>
   );
 }

@@ -215,4 +215,5 @@ export const CHANNEL_FORMS: Record<ChannelType, ChannelForm> = {
     ],
   },
   mobile: { fields: [] },
+  webpush: { fields: [] },
 };

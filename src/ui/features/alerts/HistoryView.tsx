@@ -20,6 +20,7 @@ import {
   type Severity,
 } from "../../../types/alerts/types.js";
 import { AlertDetail } from "./AlertDetail";
+import type { SectionRequests } from "./sections";
 import { sourceLabel } from "./format";
 import { SeverityIcon } from "./severity";
 import type { AlertsStore } from "./store";
@@ -34,8 +35,10 @@ export function HistoryView({
   store,
   tabs: viewTabs,
   end,
+  sections,
 }: {
   store: AlertsStore;
+  sections?: SectionRequests;
   /** The view tabs that start the action row. */
   tabs: ReactNode;
   /** Buttons for the whole page, at the far right. */
@@ -73,6 +76,26 @@ export function HistoryView({
     if (item.link?.tab) tabs.openSingletonTab(item.link.tab);
     else setShownItem(item);
   };
+
+  // An alert asked for by id, such as from a tapped notification.
+  const [wanted, setWanted] = useState<number | null>(null);
+  useEffect(() => {
+    if (!sections) return;
+    const read = () => {
+      const id = sections.takeItem();
+      if (id) setWanted(id);
+    };
+    read();
+    return sections.subscribe(read);
+  }, [sections]);
+  useEffect(() => {
+    const item = wanted && items.find((entry) => entry.id === wanted);
+    if (!item) return;
+    setWanted(null);
+    open(item);
+    // open only reads the item and sets state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, items]);
 
   const remove = async (item: AlertItem) => {
     const ok = await confirm({

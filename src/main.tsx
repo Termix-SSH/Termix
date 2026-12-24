@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { captureAppReturn } from "@/lib/app-return";
 import { captureAddHostLink } from "@/lib/add-host-link";
+import { captureOpenLink } from "@/lib/open-link";
 import { resumeViewLink } from "@/lib/view-link-resume";
 import { getEmbeddedServerFailure } from "@/lib/embedded-server-status";
 import {
@@ -49,6 +50,7 @@ import { lazyPart } from "@/lib/lazy-part";
 import { desktopBridge } from "@/lib/desktop-bridge";
 enableShellEventStream();
 captureAddHostLink();
+captureOpenLink();
 
 // Dev only: every part of the kit in each state (/?gallery).
 const Gallery = import.meta.env.DEV
@@ -249,6 +251,11 @@ function App() {
     loggingOutRef.current = true;
     // Ends the session on the server too. A login method may send the
     // browser on, such as to the identity provider's sign out page.
+    if (options?.manual && !isElectron()) {
+      void import("@/lib/browser-push")
+        .then((push) => push.dropSubscription())
+        .catch(() => {});
+    }
     const serverLogout = options?.manual
       ? logoutUser()
           .then((result) => {
