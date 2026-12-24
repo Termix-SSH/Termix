@@ -31,6 +31,7 @@ jobs:
     permissions: {}
     outputs:
       matrix: ${{ steps.pick.outputs.matrix }}
+      linux: ${{ steps.pick.outputs.linux }}
     steps:
       - name: Pick platforms
         id: pick
@@ -55,6 +56,7 @@ jobs:
             const include = all.filter((j) => want === "all" || j.os === want);
             if (!include.length) throw new Error("no smoke jobs for " + want);
             console.log("matrix=" + JSON.stringify({ include }));
+            console.log("linux=" + include.some((j) => j.os === "linux"));
           ' >> "$GITHUB_OUTPUT"
 
   smoke:
@@ -169,3 +171,44 @@ jobs:
           path: desktop-result/
           retention-days: 14
           if-no-files-found: error
+
+  # The rpm on the systems it is for, each from a fresh image.
+  rpm:
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
+    name: rpm ${{ matrix.arch }} ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [fedora, rocky]
+        arch: [x64, arm64]
+        include:
+          - system: fedora
+            image: quay.io/fedora/fedora:44
+          - system: rocky
+            image: rockylinux/rockylinux:9
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ inputs.electron_run_id }}
+          github-token: ${{ github.token }}
+          name: termix_linux_${{ matrix.arch }}_rpm
+          path: package
+      - name: Install and start
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm --volume "$PWD:/work:ro" --workdir /work "$IMAGE" \
+            sh scripts/desktop-smoke/rpm-start.sh

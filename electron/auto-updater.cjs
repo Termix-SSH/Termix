@@ -122,7 +122,7 @@ function resolveRelease(releases, { currentVersion, platform, arch }) {
 /**
  * How this copy of the app was installed, which decides whether it can
  * replace itself:
- * - auto: NSIS, DMG, AppImage or deb, updated in place
+ * - auto: NSIS, DMG, AppImage, deb or rpm, updated in place
  * - manual: MSI, Chocolatey, Flatpak, portable builds and 32-bit Windows, told where to download
  * - store: Mac App Store
  * - disabled: dev builds
@@ -162,6 +162,8 @@ function getInstallKind({
       if (type === "deb" && exists("/var/lib/dpkg/info/termix.list")) {
         return "auto";
       }
+      // Atomic Fedora changes its packages only through rpm-ostree.
+      if (type === "rpm" && !exists("/run/ostree-booted")) return "auto";
     } catch {
       // Not a package install.
     }

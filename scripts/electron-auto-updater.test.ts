@@ -263,6 +263,15 @@ describe("getInstallKind", () => {
       "manual",
     );
     expect(updates.getInstallKind(linux)).toBe("manual");
+    const rpm = { ...linux, readFile: () => "rpm\n" };
+    expect(updates.getInstallKind(rpm)).toBe("auto");
+    // rpm-ostree systems can't install over the running tree.
+    expect(
+      updates.getInstallKind({
+        ...rpm,
+        exists: (target: string) => target === "/run/ostree-booted",
+      }),
+    ).toBe("manual");
   });
 });
 
