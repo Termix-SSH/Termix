@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { useCommandHistory } from "../../../../features/ssh-terminal/terminal/command-history/CommandHistoryContext";
+import { useCommandHistory } from "@/features/ssh-terminal/terminal/command-history/use-command-history";
 
 const captured = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 

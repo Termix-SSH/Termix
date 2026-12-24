@@ -11,17 +11,12 @@ import {
 } from "@/components/icons";
 import type { TaskEvent } from "../api/tasks-api";
 import type { SearchRun } from "../hooks/useFileSearch";
+import { relativeTo } from "@/features/file-manager/lib/relative-to";
 
 const ICONS = {
   directory: FileDirectoryIcon,
   link: LinkIcon,
 } as const;
-
-/** The path as seen from the folder that was searched. */
-export function relativeTo(root: string, path: string): string {
-  const base = root.endsWith("/") ? root : `${root}/`;
-  return path.startsWith(base) ? path.slice(base.length) : path;
-}
 
 function parentOf(path: string): string {
   const at = path.lastIndexOf("/");

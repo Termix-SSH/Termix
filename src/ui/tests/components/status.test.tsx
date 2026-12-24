@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { StatusBadge, StatusDot, statusTone } from "../../components/status";
+import { StatusBadge, StatusDot } from "../../components/status";
+import { statusTone } from "@/components/status-tone";
 
 afterEach(cleanup);
 

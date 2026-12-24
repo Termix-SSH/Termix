@@ -3,7 +3,7 @@ import { ActionSlot } from "@/shell/ActionSlot";
 import { resetHostToDefaults } from "@/api/host-defaults-api";
 import { PluginIcon } from "@/lib/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
-import { type usePluginHostSections } from "@/settings/HostPluginSections";
+import { type usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,9 +59,9 @@ export function SelectionBar({
   );
 
   return (
-    <div className="absolute bottom-4 inset-x-3 z-50">
+    <div className="shrink-0 p-2">
       <div
-        className={`px-2 py-2 flex items-center gap-1 flex-wrap ${kit.frame} ${kit.dialogShadow} ${kit.lineBox}`}
+        className={`px-2 py-2 flex items-center gap-1 flex-wrap rounded-card ${kit.frame} ${kit.lineBox}`}
       >
         <span className="text-small font-strong tabular-nums shrink-0">
           {t("hosts.nSelected", { count: selectedHostIds.size })}
@@ -108,7 +108,7 @@ export function SelectionBar({
                     }
                   }}
                 >
-                  <PluginIcon name={plugin.icon} className="size-icon mr-2" />
+                  <PluginIcon name={plugin.icon} className="size-icon me-2" />
                   {t(
                     value
                       ? "hosts.enablePluginFeature"
@@ -159,7 +159,7 @@ export function SelectionBar({
                   }
                 }}
               >
-                <UndoIcon className="size-icon mr-2" />
+                <UndoIcon className="size-icon me-2" />
                 {option.label}
               </DropdownMenuItem>
             ))}
@@ -180,7 +180,7 @@ export function SelectionBar({
                 onMoveHostsToFolder(Array.from(selectedHostIds), "")
               }
             >
-              <FileDirectoryOpenFillIcon className="size-icon mr-2" />
+              <FileDirectoryOpenFillIcon className="size-icon me-2" />
               {t("hosts.noFolderOption")}
             </DropdownMenuItem>
             {allFolderPaths.map((f) => (
@@ -190,7 +190,7 @@ export function SelectionBar({
                   onMoveHostsToFolder(Array.from(selectedHostIds), f)
                 }
               >
-                <FileDirectoryOpenFillIcon className="size-icon mr-2" />
+                <FileDirectoryOpenFillIcon className="size-icon me-2" />
                 {f}
               </DropdownMenuItem>
             ))}

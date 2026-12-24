@@ -9,7 +9,10 @@ const electron = vi.hoisted(() => ({ isElectron: vi.fn(() => true) }));
 
 vi.mock("@/main-axios", () => api);
 vi.mock("@/lib/electron", () => electron);
-vi.mock("@/components/theme-provider", () => ({ useTheme: () => ({}) }));
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTheme: () => ({}),
+}));
 vi.mock("@/i18n/i18n", () => ({
   changeAppLanguage: vi.fn(),
   consumeLoginLanguage: vi.fn(() => null),

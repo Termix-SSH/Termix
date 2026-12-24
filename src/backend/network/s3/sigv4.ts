@@ -77,10 +77,7 @@ export function signS3(input: SignInput): Record<string, string> {
     sha256Hex(canonical),
   ].join("\n");
   const key = hmac(
-    hmac(
-      hmac(hmac(`AWS4${input.secretAccessKey}`, day), input.region),
-      "s3",
-    ),
+    hmac(hmac(hmac(`AWS4${input.secretAccessKey}`, day), input.region), "s3"),
     "aws4_request",
   );
   const signature = createHmac("sha256", key)

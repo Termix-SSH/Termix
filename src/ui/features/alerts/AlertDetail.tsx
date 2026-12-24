@@ -7,7 +7,8 @@ import {
   ANNOUNCEMENT_SOURCE,
   type AlertItem,
 } from "../../../types/alerts/types.js";
-import { ActionButtons, itemActions } from "./actions";
+import { ActionButtons } from "./actions";
+import { itemActions } from "@/features/alerts/announcement-item";
 import { sourceLabel } from "./format";
 import { Markdown } from "./markdown";
 import { SeverityIcon } from "./severity";

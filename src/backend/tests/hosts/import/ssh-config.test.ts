@@ -7,8 +7,6 @@ import {
 } from "../../../hosts/import/ssh-config.js";
 
 const lines = (...all: string[]) => all.join("\n");
-const byName = (content: string, name: string) =>
-  parseSshConfig(content).hosts.find((host) => host.name === name);
 
 describe("parseSshConfig", () => {
   it("reads quoted values, = and trailing comments", () => {
@@ -245,6 +243,43 @@ describe("parseJumpList", () => {
     ]);
     expect(parseJumpList("%r@x")).toBeNull();
     expect(parseJumpList("a:b")).toBeNull();
+  });
+});
+
+describe("parseSshConfig on a large or odd file", () => {
+  const byName = (content: string, name: string) =>
+    parseSshConfig(content).hosts.find((host) => host.name === name);
+
+  it("answers at once whatever the patterns are", () => {
+    const names = Array.from({ length: 20_000 }, (_, i) => `h${i}`);
+    const config = lines(
+      `Host ${names.join(" ")}`,
+      "  HostName x",
+      `Host ${"a".repeat(40)}`,
+      "  HostName y",
+      `Host ${"*a".repeat(8)}*b`,
+      "  User u",
+    );
+    const started = performance.now();
+
+    const { hosts } = parseSshConfig(config);
+
+    expect(hosts.map((host) => host.hostname)).toEqual(["x", "y"]);
+    expect(performance.now() - started).toBeLessThan(5000);
+  });
+
+  it("applies wildcard and negated blocks in file order", () => {
+    const config = lines(
+      "Host web db",
+      "  HostName %h.lan",
+      "Host w?b* !db",
+      "  User first",
+      "Host *",
+      "  User second",
+      "  Port 2200",
+    );
+    expect(byName(config, "web")).toMatchObject({ user: "first", port: 2200 });
+    expect(byName(config, "db")).toMatchObject({ user: "second" });
   });
 });
 

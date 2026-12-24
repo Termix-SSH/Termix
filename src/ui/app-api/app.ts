@@ -74,13 +74,13 @@ export interface PluginApiClient {
   ): Promise<{ data: T }>;
 }
 
-export interface PluginWsTarget {
+interface PluginWsTarget {
   url: string;
   protocols?: string[];
 }
 
 /** Where the frontend runs, for a plugin that behaves differently in the desktop app. */
-export interface DesktopApi {
+interface DesktopApi {
   /** True inside the Termix desktop app. */
   readonly available: boolean;
   /**
@@ -93,7 +93,7 @@ export interface DesktopApi {
 }
 
 /** Links into this plugin's docs, from the manifest's docs field. */
-export interface DocsApi {
+interface DocsApi {
   /** The docs link, or null when the manifest has none. */
   readonly url: string | null;
   /** A page of the docs ("setup"), with an optional anchor. */
@@ -118,7 +118,7 @@ interface TermixAppInfo {
  * groups, keybindings, badges and overlays, and one frame per view shown.
  * Skip background work (polling, timers) when role is "view".
  */
-export interface FrameInfo {
+interface FrameInfo {
   role: "background" | "view";
   available: true;
 }
@@ -393,7 +393,7 @@ export interface TermixApp extends TermixAppInfo {
   onDispose: (dispose: Disposer) => void;
 }
 
-export type FrontendActivate = (app: TermixApp) => void | Promise<void>;
+type FrontendActivate = (app: TermixApp) => void | Promise<void>;
 
 export interface FrontendModule {
   activate: FrontendActivate;

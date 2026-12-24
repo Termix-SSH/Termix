@@ -7,7 +7,7 @@ import { GatewayError } from "./packets.js";
 const MAX_ROUNDS = 8;
 const MAX_TOKEN = 64 * 1024;
 
-export interface GatewayAccount {
+interface GatewayAccount {
   username: string;
   domain: string;
   password: string;

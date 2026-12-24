@@ -84,7 +84,7 @@ export function requestText(
 }
 
 /** One API request. Stdin stays open until the engine has answered. */
-export function engineRequest(
+function engineRequest(
   session: Pick<DockerSession, "client" | "cli">,
   method: string,
   path: string,

@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
 import type { TermixApp } from "@/app-api";
+import { SignOutIcon } from "@/components/icons";
 import { lazyPart } from "@/lib/lazy-part";
+import { signOut } from "./sign-out";
 
 const OpksshOverlay = lazyPart(() =>
   import("./OpksshOverlay").then((m) => m.OpksshOverlay),
@@ -27,6 +29,13 @@ export function activate(app: TermixApp): void {
     component: OpksshOverlay as unknown as ComponentType<
       Record<string, unknown>
     >,
+  });
+  app.registerHostContextMenuItem({
+    id: "opkssh.signOut",
+    titleKey: "signOut.menu",
+    icon: SignOutIcon,
+    when: (host) => (host as { authType?: string }).authType === "opkssh",
+    run: (host) => void signOut(app, host),
   });
   app.registerSettingsComponent("redirectUri", RedirectUriSetting);
 }

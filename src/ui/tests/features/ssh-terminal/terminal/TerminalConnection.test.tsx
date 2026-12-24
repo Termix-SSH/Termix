@@ -40,19 +40,22 @@ function mount(host = {}) {
   return { ...f, edit, close };
 }
 
+const card = () =>
+  document.querySelector<HTMLElement>("[data-slot=connection-screen]");
+
 describe("TerminalConnection", () => {
   it("shows nothing while idle or connected", () => {
     const { session } = mount();
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(card()).toBeNull();
     act(() => session.set({ isConnected: true }));
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(card()).toBeNull();
   });
 
   it("covers the terminal while connecting, after a short wait", () => {
     vi.useFakeTimers();
     const { session } = mount();
     act(() => session.set({ isConnecting: true }));
-    const layer = screen.getByRole("status");
+    const layer = card()!;
     expect(layer.getAttribute("data-status")).toBe("connecting");
     expect(layer.className).toContain("pointer-events-none");
     act(() => vi.advanceTimersByTime(400));
@@ -112,7 +115,7 @@ describe("TerminalConnection", () => {
         passphrase: true,
       }),
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(card()).toBeNull();
   });
 
   it("shows a link's line and why it dropped, with Reconnect", () => {

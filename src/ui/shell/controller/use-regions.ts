@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
+import { inlineSign } from "@/i18n/direction";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditingWidth } from "@/components/surface/surface-scope";
 import { remScale } from "@/lib/rem";
@@ -9,11 +9,11 @@ import type { ShellRegions } from "./types";
 import { TOKENS_BY_NAME } from "@/theme/tokens";
 import { getLayout } from "../layout/use-layout";
 
-const MIN_WIDTH = 160;
-const MAX_WIDTH = 480;
+export const DOCK_MIN_WIDTH = 160;
+export const DOCK_MAX_WIDTH = 480;
 
-function clampWidth(width: number): number {
-  return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
+export function clampWidth(width: number): number {
+  return Math.max(DOCK_MIN_WIDTH, Math.min(DOCK_MAX_WIDTH, width));
 }
 
 /** A saved width, clamped, or the default when it is missing or garbled. */
@@ -35,6 +35,7 @@ function startDockDrag(
   setDragging(true);
   beginLayoutDrag();
   const startX = e.clientX;
+  const grow = sign * inlineSign();
   // Widths are kept in Normal-size pixels, so a drag is scaled back.
   const scale = remScale();
   let frame = 0;
@@ -45,7 +46,7 @@ function startDockDrag(
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      setWidth(clampWidth(startW + (sign * (clientX - startX)) / scale));
+      setWidth(clampWidth(startW + (grow * (clientX - startX)) / scale));
     });
   }
   function stop(commit = true) {
@@ -58,7 +59,7 @@ function startDockDrag(
     endLayoutDrag();
     onDone();
     if (commit) {
-      setWidth(clampWidth(startW + (sign * (clientX - startX)) / scale));
+      setWidth(clampWidth(startW + (grow * (clientX - startX)) / scale));
       setDragging(false);
     }
   }
@@ -156,6 +157,7 @@ export function useRegions(isMobile: boolean): ShellRegions {
     } else {
       setSidebarOpen(sidebarOpenBeforeMobile.current);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a switch to or from mobile moves the sidebar
   }, [isMobile]);
 
   // The panel shown before the current one, for Ctrl+Shift+E.

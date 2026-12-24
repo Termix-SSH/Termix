@@ -8,12 +8,11 @@ import { ListBadge } from "@/components/list";
 import { RowMenuButton } from "@/components/row-actions";
 import { StatusBadge } from "@/components/status";
 import { Switch } from "@/components/switch";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { apiErrorMessage } from "@/lib/error-message";
 import type { SnippetSchedule } from "../../../types/snippets/schedules.js";
 import { repeatText, targetText } from "./schedule-text";
 import type { SnippetsApi } from "./snippets-api";
-import "@/i18n/parts/snippet-schedule";
 
 /** The person's own schedules for one snippet. */
 export function ScheduleSection({

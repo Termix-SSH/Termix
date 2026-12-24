@@ -1,6 +1,6 @@
 import { readLocal } from "@/lib/local-storage";
 import { useCallback, useLayoutEffect } from "react";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 import { setAccent } from "@/theme/accent";
 import { setUiFont } from "@/theme/ui-font";
@@ -30,8 +30,7 @@ export function useLookTheme(): void {
     const next = resolveThemeId(look.response, readLocalTheme());
     if (next === theme) return;
     setTheme(next, !!look.response?.themeId);
-    // Only when the look itself changes, not on every theme switch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the look changes, not on every theme switch
   }, [look]);
 }
 

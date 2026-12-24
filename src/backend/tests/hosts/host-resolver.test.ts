@@ -91,7 +91,7 @@ vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
 }));
 
 vi.mock("../../logging/logger.js", () => ({
-  logger: {
+  systemLogger: {
     debug: vi.fn(),
     info: vi.fn(),
     warn: vi.fn(),

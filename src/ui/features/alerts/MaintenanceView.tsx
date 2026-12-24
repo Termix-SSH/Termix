@@ -8,7 +8,7 @@ import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import type { RowAction } from "@/components/row-actions";
 import { Table, type TableColumn } from "@/components/table";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import type { AlertsApi, MaintenanceEntry } from "./api";
@@ -17,7 +17,7 @@ import {
   type MaintenanceStore,
 } from "./maintenance-store";
 import { formatWhen } from "./maintenance-targets";
-import { windowText } from "./schedule-fields";
+import { windowText } from "@/features/alerts/schedule-text";
 
 /** The windows that mute alerts: what, when, who and why. */
 export function MaintenanceView({

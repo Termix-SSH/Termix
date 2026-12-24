@@ -40,7 +40,7 @@ const MISSING: Record<TargetKind, string> = {
   image: "The image is no longer on the host",
 };
 
-export const NO_HELPER_IMAGE =
+const NO_HELPER_IMAGE =
   "No image on this host can read the volume. Pull busybox first";
 
 /** A small image to make a helper from, from `docker images` lines. */

@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Spinner } from "@/components/spinner";
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import { PencilIcon, SyncIcon } from "@/components/icons";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { ConnectionLog } from "@/components/connection/ConnectionLog";
-import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useOptionalConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
-import { useSurfaceClose } from "@/components/surface/surface-scope";
+import { useSurfaceClose } from "@/components/surface/surface-hooks";
 import {
   connectionReason,
   connectionReasonCode,
@@ -135,8 +136,7 @@ export function ConnectionScreen({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      data-slot="connection-screen"
       data-status={unavailable ? "unavailable" : status}
       data-check-bg={overlay ? "skip" : undefined}
       className={cn(
@@ -150,6 +150,14 @@ export function ConnectionScreen({
           : backgroundColor || "var(--tmx-content)",
       }}
     >
+      {/* Read out alone: the log and the countdown would never stop talking. */}
+      <p role="status" className="sr-only">
+        {shown &&
+          !emptyState &&
+          [title, showHeadline && headline, failed && reason]
+            .filter(Boolean)
+            .join(". ")}
+      </p>
       {emptyState ? (
         <div className="m-auto">{emptyState}</div>
       ) : (
@@ -225,7 +233,7 @@ export function ConnectionScreen({
               )}
               {stopped && extraActions}
               {close && (
-                <Button variant="ghost" className="ml-auto" onClick={close}>
+                <Button variant="ghost" className="ms-auto" onClick={close}>
                   {stopped ? t("connection.close") : t("connection.cancel")}
                 </Button>
               )}

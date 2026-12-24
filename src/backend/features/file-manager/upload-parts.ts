@@ -30,7 +30,7 @@ export function isPartName(name: string): boolean {
 }
 
 /** Most file systems allow 255 bytes per name, so long names are cut. */
-export function partPathFor(target: string): string {
+function partPathFor(target: string): string {
   const cut = target.lastIndexOf("/") + 1;
   let name = target.slice(cut);
   while (Buffer.byteLength(name) > 200) name = [...name].slice(0, -1).join("");

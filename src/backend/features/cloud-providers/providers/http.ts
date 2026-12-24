@@ -23,7 +23,7 @@ export function cloudError(
   return new SourceError(`features.cloud-providers.errors.${name}`, params);
 }
 
-export interface Answer {
+interface Answer {
   text: string;
   headers: Headers;
   json<T>(): T;

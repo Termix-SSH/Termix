@@ -16,6 +16,7 @@ export function RssFeedEditForm({
           {t("homepage.feedUrl")}
         </label>
         <Input
+          aria-label={t("homepage.feedUrl")}
           value={config.feedUrl}
           onChange={(e) => onChange({ ...config, feedUrl: e.target.value })}
           placeholder="https://example.com/feed.xml"
@@ -27,6 +28,7 @@ export function RssFeedEditForm({
           {t("homepage.maxItems")}
         </label>
         <Input
+          aria-label={t("homepage.maxItems")}
           type="number"
           min={1}
           max={50}
@@ -45,6 +47,7 @@ export function RssFeedEditForm({
           {t("homepage.showDescription")}
         </label>
         <Switch
+          aria-label={t("homepage.showDescription")}
           checked={config.showDescription}
           onCheckedChange={(v) => onChange({ ...config, showDescription: v })}
         />

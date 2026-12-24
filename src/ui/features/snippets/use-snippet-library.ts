@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { copyToClipboard } from "@/lib/clipboard";
 import { createSnippetsApi } from "./snippets-api";
 import type { FolderFormValues } from "./SnippetFolderDialog";

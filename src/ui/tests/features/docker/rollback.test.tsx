@@ -20,11 +20,13 @@ const api = vi.hoisted(() => ({
 const confirm = vi.hoisted(() => vi.fn(async (_options: unknown) => true));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/features/docker/docker-api", () => ({ useDockerApi: () => api }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
 
-import { RollbackBand, useRollbacks } from "@/features/docker/rollback";
+import { RollbackBand } from "@/features/docker/rollback";
+import { useRollbacks } from "@/features/docker/use-rollbacks";
 
 const changed = vi.fn();
 

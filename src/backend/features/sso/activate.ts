@@ -59,8 +59,7 @@ export async function activate(
     },
     start: login.start,
     callback: login.callback,
-    // Termix 26.11.3 and later ask for it on sign out; older ones skip it.
-    ...({ logoutRedirect: createLogout(ctx, store) } as object),
+    logoutRedirect: createLogout(ctx, store),
   });
 
   registerSsoRoutes(

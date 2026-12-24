@@ -285,6 +285,14 @@ export function usePinchZoom(
       container.removeEventListener("touchcancel", onTouchEnd, true);
       removeDocumentListeners();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [applyZoom, protocol, isReady]);
+  }, [
+    applyZoom,
+    protocol,
+    isReady,
+    containerRef,
+    displayElementRef,
+    scaleRef,
+    touchGateRef,
+    zoomRef,
+  ]);
 }

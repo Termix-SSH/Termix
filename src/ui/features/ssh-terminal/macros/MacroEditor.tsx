@@ -12,7 +12,8 @@ import {
   TerminalIcon,
 } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
-import { AddStepMenu, StepList, createStep } from "./MacroStepList";
+import { AddStepMenu, StepList } from "./MacroStepList";
+import { createStep } from "@/features/ssh-terminal/macros/create-step";
 import type { TerminalMacro } from "./terminal-macros";
 
 /**

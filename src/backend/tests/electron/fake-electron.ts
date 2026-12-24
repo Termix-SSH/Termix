@@ -93,13 +93,13 @@ export class FakeTray extends EventEmitter {
   }
 }
 
-export interface FakeImage {
+interface FakeImage {
   path: string;
   isEmpty: () => boolean;
   setTemplateImage: ReturnType<typeof vi.fn>;
 }
 
-export class FakeBackend extends EventEmitter {
+class FakeBackend extends EventEmitter {
   pid = 123;
   stdout = new EventEmitter();
   stderr = new EventEmitter();

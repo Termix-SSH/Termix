@@ -5,7 +5,7 @@ import { XIcon } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/button";
-import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 function Dialog({
   ...props
@@ -75,7 +75,7 @@ function DialogContent({
             <DialogPrimitive.Close data-slot="dialog-close" asChild>
               <IconButton
                 label={t("common.close")}
-                className="absolute top-2 right-2"
+                className="absolute top-2 inset-e-2"
               >
                 <XIcon />
               </IconButton>
@@ -91,7 +91,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1 pr-6 text-left", className)}
+      className={cn("flex flex-col gap-1 pe-6 text-start", className)}
       {...props}
     />
   );

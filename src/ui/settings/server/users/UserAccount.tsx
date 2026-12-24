@@ -1,5 +1,4 @@
 import { formatDateTime } from "@/lib/format";
-import "@/i18n/parts/admin";
 import { usePermissions } from "@/hooks/use-permissions";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +12,7 @@ import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
 import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   adminExportUserData,
   adminResetUserPassword,
@@ -36,11 +35,16 @@ import {
 } from "@/api/auth-methods-api";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { roleLabel } from "@/lib/role-label";
-import { hasUserAdminApi, requireUserAdminApi } from "../../user-admin-api";
+import {
+  adminUpdateUserProfile,
+  disableUser,
+  enableUser,
+} from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "../../you/NewApiKeyForm";
 import { Block, Muted } from "../../parts";
 import { LinkedLogin } from "./LinkedLogin";
-import { saveBlob, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { saveBlob } from "@/settings/server/users/admin-user";
 import { apiErrorMessage } from "@/lib/error-message";
 
 interface Props {
@@ -68,9 +72,8 @@ function Status({ user, isAdmin, onChange }: Props) {
     }
     setSaving(true);
     try {
-      const api = requireUserAdminApi();
-      if (disabled) await api.disableUser(user.id);
-      else await api.enableUser(user.id);
+      if (disabled) await disableUser(user.id);
+      else await enableUser(user.id);
       onChange({ disabled, disabledReason: disabled ? "admin" : null });
       toast.success(
         disabled
@@ -132,7 +135,7 @@ function Profile({ user, isAdmin, onChange }: Props) {
   const save = async () => {
     setSaving(true);
     try {
-      await requireUserAdminApi().adminUpdateUserProfile(user.id, {
+      await adminUpdateUserProfile(user.id, {
         displayName: name.trim() || null,
         email: email.trim() || null,
       });
@@ -524,14 +527,11 @@ export function UserAccount(props: Props) {
   const { has } = usePermissions();
   const canManage = props.isAdmin || has("admin.users.manage");
   const canManageRoles = props.isAdmin || has("admin.roles.manage");
-  const accountApi =
-    canManage &&
-    hasUserAdminApi("disableUser", "enableUser", "adminUpdateUserProfile");
   return (
     <>
       <Block title={t("admin.manageTabAccount")}>
-        {accountApi && <Status {...props} />}
-        {accountApi && <Profile {...props} />}
+        {canManage && <Status {...props} />}
+        {canManage && <Profile {...props} />}
         {canManage && <ResetPassword user={props.user} />}
         <SecondFactors
           {...props}

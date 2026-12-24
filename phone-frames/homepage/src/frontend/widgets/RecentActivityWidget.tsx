@@ -44,27 +44,29 @@ function RecentActivityWidget({
   const [items, setItems] = useState<RecentActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchData = async () => {
-    try {
-      const data = await getRecentActivity(maxItems * 3);
-      const filtered =
-        filterTypes.length > 0
-          ? data.filter((i) => filterTypes.includes(i.type as ActivityType))
-          : data;
-      setItems(filtered.slice(0, maxItems));
-    } catch {
-      /* ignore */
-    } finally {
-      setLoading(false);
-    }
-  };
+  const typesKey = filterTypes.join(",");
 
   useEffect(() => {
+    const types = typesKey ? typesKey.split(",") : [];
+    const fetchData = async () => {
+      try {
+        const data = await getRecentActivity(maxItems * 3);
+        const filtered =
+          types.length > 0
+            ? data.filter((i) => types.includes(i.type as ActivityType))
+            : data;
+        setItems(filtered.slice(0, maxItems));
+      } catch {
+        /* ignore */
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();
     }, 60_000);
-  }, [maxItems, filterTypes.join(",")]);
+  }, [maxItems, typesKey]);
 
   if (loading) {
     return <LoadingState compact label={t("common.loading")} />;

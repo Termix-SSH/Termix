@@ -14,7 +14,7 @@ import {
 import { PictureDecoder } from "./rdp-graphics-decoder";
 
 /** What the built-in engine sends RDP graphics as; matches the worker. */
-export const RDP_GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
+const RDP_GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
 
 /** Failures this close together mean the browser can't play it. */
 const FAILURE_WINDOW_MS = 60_000;

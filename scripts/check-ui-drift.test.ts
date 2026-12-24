@@ -57,6 +57,11 @@ describe("check-ui-drift", () => {
     ["lucide", `import { X } from "lucide-react";\n`],
     ["line", screen("border-b")],
     ["line", screen("bg-frame")],
+    ["physical", screen("ml-2")],
+    ["physical", screen("hover:-mr-1")],
+    ["physical", screen("left-0")],
+    ["physical", screen("text-right")],
+    ["physical", screen("rounded-l-control")],
   ])("fails a screen with %s: %s", (rule, source) => {
     const found = rulesIn({ "src/ui/settings/Screen.tsx": source });
     expect(found["src/ui/settings/Screen.tsx"]).toContain(rule);
@@ -100,6 +105,21 @@ describe("check-ui-drift", () => {
       "src/ui/x/notes.ts": `// transition-colors and #fff in a comment\n/* p-5 */\nconst url = "https://x.test/#abc";\n`,
     });
     expect(found).toEqual({});
+  });
+
+  it("refuses left and right in classes and css, not in words", () => {
+    const found = rulesIn({
+      "src/ui/x/A.tsx": screen(
+        "ms-2 pe-3 inset-s-0 text-start border-s-0 rounded-e-control left-1/2",
+      ),
+      "src/ui/x/words.ts": `const a = "right-click to open";\nconst b = "left-hand";\n`,
+      "src/ui/x/b.css": ".a { margin-left: 0; }\n.b { right: 0; }\n",
+      "src/ui/x/c.css": ".a { margin-inline-start: 0; inset-inline-end: 0; }\n",
+    });
+    expect(found["src/ui/x/A.tsx"] ?? []).not.toContain("physical");
+    expect(found["src/ui/x/words.ts"]).toBeUndefined();
+    expect(found["src/ui/x/b.css"]).toEqual(["physical"]);
+    expect(found["src/ui/x/c.css"]).toBeUndefined();
   });
 
   it("keeps Lucide to the files that load plugin icons", () => {

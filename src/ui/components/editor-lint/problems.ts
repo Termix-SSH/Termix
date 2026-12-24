@@ -1,10 +1,7 @@
-import strings from "virtual:termix-en-part/editorLint";
 import { parseTree, printParseErrorCode, type ParseError } from "jsonc-parser";
 import { parseAllDocuments } from "yaml";
-import { addEnglishPart } from "@/i18n/add-english-part";
+import { yamlNestsTooDeep } from "@/lib/yaml-nesting";
 import type { LintKind } from "./lint-kind";
-
-addEnglishPart("editorLint", strings);
 
 export interface Problem {
   from: number;
@@ -69,7 +66,7 @@ function jsonProblems(source: string, comments: boolean): Problem[] {
 }
 
 function yamlProblems(source: string): Problem[] {
-  if (TEMPLATE.test(source)) return [];
+  if (TEMPLATE.test(source) || yamlNestsTooDeep(source)) return [];
   // Unknown tags are warnings, which are left alone.
   const documents = parseAllDocuments(source, {
     prettyErrors: false,

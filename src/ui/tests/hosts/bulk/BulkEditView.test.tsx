@@ -22,7 +22,8 @@ vi.mock("@/api/ssh-host-management-api", () => ({ bulkEditSSHHosts: apply }));
 vi.mock("@/hosts/editor/use-credential-options", () => ({
   useCredentialOptions: () => [{ id: "7", name: "Deploy", username: "d" }],
 }));
-vi.mock("@/settings/HostPluginSections", () => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   usePluginHostSections: () => [{ id: "ssh-terminal" }],
 }));
 vi.mock("@/jobs", () => ({

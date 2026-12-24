@@ -22,7 +22,7 @@ import {
 import type { SSHSession } from "./session.js";
 import type { TaskHandle } from "./tasks.js";
 
-export const MAX_RESULTS = 1000;
+const MAX_RESULTS = 1000;
 const MAX_WALK_FOLDERS = 5000;
 
 export interface SearchRequest {

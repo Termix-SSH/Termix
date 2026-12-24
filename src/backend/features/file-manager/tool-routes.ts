@@ -101,11 +101,7 @@ function abortWithRequest(res: Response): AbortController {
 }
 
 /** Where a link should point, as chosen: from its folder or from "/". */
-export function linkTarget(
-  folder: string,
-  target: string,
-  relative: boolean,
-): string {
+function linkTarget(folder: string, target: string, relative: boolean): string {
   if (relative) {
     return path.posix.isAbsolute(target)
       ? path.posix.relative(folder, target) || "."

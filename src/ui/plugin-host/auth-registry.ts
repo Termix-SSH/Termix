@@ -5,6 +5,7 @@ import {
   declareActionSlot,
   registerSlotContribution,
 } from "@/shell/action-registry";
+import type { HostSectionForm } from "@/app-api/contributions";
 
 /**
  * Every enrolment screen is also offered in this slot, so a framed plugin
@@ -59,8 +60,7 @@ interface SshAuthEditorDef {
   titleKey: string;
   hintKey?: string;
   component?: ComponentType<{
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: any;
+    form: HostSectionForm;
     setField: (key: string, value: unknown) => void;
   }>;
 }

@@ -1,9 +1,23 @@
 import { and, eq } from "drizzle-orm";
+import type { FeatureTable } from "../types.js";
 import type { OpksshDeps } from "./deps.js";
 
-// ctx.db.define hands the table back untyped.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Table = any;
+type Table = FeatureTable<TokenRow>;
+
+export interface TokenRow {
+  id: number;
+  userId: string;
+  hostId: number;
+  sshCert: string;
+  privateKey: string;
+  email: string | null;
+  sub: string | null;
+  issuer: string | null;
+  audience: string | null;
+  createdAt: string;
+  expiresAt: string;
+  lastUsed: string | null;
+}
 
 /** How long a certificate is cached after sign-in. */
 const TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;

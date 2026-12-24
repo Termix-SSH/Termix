@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { usePermission, useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { RowAction } from "@/components/row-actions";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { Recording } from "@/types/session-recording/api";
@@ -13,7 +13,7 @@ import { recordingTitle } from "./format";
 import { deleteRecording, holdRecording } from "./recordings-api";
 
 /** A link that opens a recording, at a time when one is given. */
-export function recordingLink(id: number, seconds = 0): string {
+function recordingLink(id: number, seconds = 0): string {
   const url = new URL("/", location.href);
   url.searchParams.set("view", "session-logs");
   url.searchParams.set("recording", String(id));

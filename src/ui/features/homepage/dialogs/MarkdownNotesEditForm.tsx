@@ -19,6 +19,7 @@ export function MarkdownNotesEditForm({
           {t("homepage.content")}
         </label>
         <Textarea
+          aria-label={t("homepage.content")}
           value={config.content}
           onChange={(e) => onChange({ ...config, content: e.target.value })}
           className="text-normal min-h-compact-list resize-none font-mono"
@@ -39,6 +40,7 @@ export function MarkdownNotesEditForm({
         </label>
         <div className="flex items-center gap-2">
           <input
+            aria-label={t("homepage.backgroundColor")}
             type="color"
             value={config.backgroundColor ?? tokenColor("frame")}
             onChange={(e) =>
@@ -47,6 +49,7 @@ export function MarkdownNotesEditForm({
             className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
+            aria-label={t("homepage.backgroundColor")}
             value={config.backgroundColor ?? ""}
             onChange={(e) =>
               onChange({

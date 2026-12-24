@@ -1,4 +1,3 @@
-import "@/i18n/parts/plugin-capabilities";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, PlugIcon } from "@/components/icons";
@@ -226,7 +225,7 @@ export function BrowseSection({
             placeholder={t("plugins.manager.searchPlugins")}
           >
             {filtersButton}
-            <div className="ml-auto flex flex-wrap items-center gap-2">
+            <div className="ms-auto flex flex-wrap items-center gap-2">
               <SortSelect value={sort} onChange={setSort} />
               {layoutControls}
             </div>
@@ -298,7 +297,7 @@ export function BrowseSection({
   );
 }
 
-export function BrowseCard({
+function BrowseCard({
   plugin,
   manager,
   onOpen,
@@ -349,7 +348,7 @@ export function BrowseCard({
   );
 }
 
-export function BrowseAction({
+function BrowseAction({
   plugin,
   manager,
 }: {

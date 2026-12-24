@@ -12,7 +12,6 @@ import {
 } from "@/components/icons";
 import { Button, ButtonGroup } from "@/components/button";
 import { Card } from "@/components/card";
-import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
 import { FormPage } from "@/components/form-page";
 import { ErrorLine, FormRow } from "@/components/form-row";
@@ -20,7 +19,7 @@ import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type {
   ShareableRole,
   ShareableUser,
@@ -333,13 +332,7 @@ export function SnippetShareView({
                     key={entry.key}
                     selected={entry.checked}
                     onSelect={entry.toggle}
-                    icon={
-                      <Checkbox
-                        checked={entry.checked}
-                        tabIndex={-1}
-                        aria-hidden
-                      />
-                    }
+                    checked={entry.checked}
                     title={entry.name}
                   />
                 ))}

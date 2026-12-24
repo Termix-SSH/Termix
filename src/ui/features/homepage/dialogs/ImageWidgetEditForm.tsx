@@ -15,6 +15,7 @@ export function ImageWidgetEditForm({
           {t("homepage.imageUrl")}
         </label>
         <Input
+          aria-label={t("homepage.imageUrl")}
           value={config.imageUrl}
           onChange={(e) => onChange({ ...config, imageUrl: e.target.value })}
           placeholder="https://example.com/image.png"
@@ -26,6 +27,7 @@ export function ImageWidgetEditForm({
           {t("homepage.imageLinkUrl")}
         </label>
         <Input
+          aria-label={t("homepage.imageLinkUrl")}
           value={config.linkUrl ?? ""}
           onChange={(e) =>
             onChange({ ...config, linkUrl: e.target.value || undefined })
@@ -54,6 +56,7 @@ export function ImageWidgetEditForm({
           {t("homepage.altText")}
         </label>
         <Input
+          aria-label={t("homepage.altText")}
           value={config.alt ?? ""}
           onChange={(e) =>
             onChange({ ...config, alt: e.target.value || undefined })

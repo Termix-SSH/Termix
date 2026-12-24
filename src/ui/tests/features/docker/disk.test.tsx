@@ -10,7 +10,6 @@ const confirm = vi.hoisted(() =>
 );
 vi.mock("@/features/docker/docker-api", () => ({ useDockerApi: () => api }));
 vi.mock("@/components/surface/surface-scope", () => ({
-  useConfirm: () => confirm,
   InlineView: ({
     open,
     children,
@@ -18,6 +17,10 @@ vi.mock("@/components/surface/surface-scope", () => ({
     open: boolean;
     children: React.ReactNode;
   }) => (open ? <div>{children}</div> : null),
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => confirm,
 }));
 
 import { DiskView } from "@/features/docker/disk/DiskView";

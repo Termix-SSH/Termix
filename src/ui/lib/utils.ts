@@ -9,8 +9,8 @@ const twMerge = extendTailwindMerge({
       "border-w": ["line-box"],
       "border-w-t": ["line-t"],
       "border-w-b": ["line-b"],
-      "border-w-l": ["line-l"],
-      "border-w-r": ["line-r"],
+      "border-w-s": ["line-s"],
+      "border-w-e": ["line-e"],
     },
     theme: {
       text: ["small", "normal", "medium", "large", "title"],

@@ -20,7 +20,7 @@ import type {
 } from "@/shell/split/split-tabs";
 import type { HostActionDef } from "@/sidebar/host-contributions";
 
-export interface DockRegion {
+interface DockRegion {
   view: string;
   open: boolean;
   width: number;
@@ -33,7 +33,7 @@ export interface DockRegion {
   resetWidth: () => void;
 }
 
-export interface RightDockRegion {
+interface RightDockRegion {
   view: string | null;
   open: boolean;
   width: number;
@@ -72,7 +72,7 @@ export interface RestoreTarget {
   group?: string;
 }
 
-export interface ShellTabs {
+interface ShellTabs {
   list: Tab[];
   /** Tabs shown in a tab bar: everything not sitting inside a split. */
   topLevel: Tab[];
@@ -122,7 +122,7 @@ export interface ShellTabs {
   handleFor: (id: string) => TabHandle | null | undefined;
 }
 
-export interface EmptyPaneApi {
+interface EmptyPaneApi {
   freeTabs: Tab[];
   newTabOptions: NewTabOption[];
   pickTab: (splitTabId: string, paneId: string, tabId: string) => void;
@@ -161,7 +161,7 @@ export interface ShellSplit {
   aimFocusedPane: () => void;
 }
 
-export interface ShellHosts {
+interface ShellHosts {
   list: Host[];
   tree: HostFolder | null;
   loading: boolean;
@@ -177,7 +177,7 @@ export interface ShellPalette {
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
 }
 
-export interface ShellSettingsProps {
+interface ShellSettingsProps {
   username: string;
   isAdmin: boolean;
   onLogout: (options?: { manual?: boolean }) => void;

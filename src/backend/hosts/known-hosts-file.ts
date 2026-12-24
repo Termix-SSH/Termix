@@ -20,7 +20,7 @@ const KEY_TYPES = new Set([
   "ssh-dss",
 ]);
 
-export interface KnownHostName {
+interface KnownHostName {
   host: string;
   port: number;
 }

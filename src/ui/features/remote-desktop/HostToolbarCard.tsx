@@ -171,6 +171,7 @@ export function HostToolbarCard({
                           }
                           trailing={
                             <FakeSwitch
+                              aria-label={t(item.titleKey)}
                               checked={visible}
                               onChange={(value) => toggle(item.id, value)}
                             />

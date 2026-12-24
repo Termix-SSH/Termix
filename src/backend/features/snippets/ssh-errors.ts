@@ -45,7 +45,7 @@ export function classifySshError(
       error: `Cannot authenticate to ${target}: its stored credentials are missing or unusable`,
     };
   }
-  // Core names the reason since 26.11.2; older cores pass on ssh2's text.
+  // Core names the reason. ssh2's own text comes through when it can't.
   if (/host's key (is not trusted yet|has changed)/i.test(err.message)) {
     return {
       status: 409,

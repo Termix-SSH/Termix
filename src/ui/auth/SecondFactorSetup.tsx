@@ -60,7 +60,7 @@ export function SecondFactorSetup({
         }
         footer={
           <>
-            <Button variant="ghost" className="mr-auto" onClick={onLogout}>
+            <Button variant="ghost" className="me-auto" onClick={onLogout}>
               <SignOutIcon />
               {t("auth.factorSetup.signOut")}
             </Button>

@@ -190,10 +190,15 @@ export interface TabOptions {
   preload?: () => Promise<unknown>;
 }
 
+/**
+ * The host form a section reads. Each section reads its own fields, plugins
+ * add fields core does not know, and quick connect passes only a few.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- no one type fits every section
+export type HostSectionForm = any;
+
 export interface HostEditorSectionProps {
-  // The editor form is a plain object; a section reads the fields it owns.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  form: any;
+  form: HostSectionForm;
   setField: (key: string, value: unknown) => void;
   /** Sets several fields at once, computed from the latest form. */
   updateForm: (

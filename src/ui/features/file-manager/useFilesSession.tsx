@@ -1,13 +1,13 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { logActivity, useConnectionRetry } from "@/app-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   connectSSH,
   getSSHStatus,
   keepSSHAlive,
-  listSSHFiles,
+  type listSSHFiles,
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
+import { listAfterConnect } from "./first-listing";
 import { canOpenFiles, filesSessionId } from "./host-settings";
 import { needsUsername } from "./lib/ask-username";
 import { getErrorMessage } from "@/lib/error-message";
@@ -116,14 +116,14 @@ export function useFilesSession(
         }
       }
     }, 30 * 1000);
-  }, [sshSessionId]);
+  }, [sshSessionId, keepaliveTimerRef]);
 
   const stopKeepalive = useCallback(() => {
     if (keepaliveTimerRef.current) {
       clearInterval(keepaliveTimerRef.current);
       keepaliveTimerRef.current = null;
     }
-  }, []);
+  }, [keepaliveTimerRef]);
 
   const [lastConnectionError, setLastConnectionError] = useState<string | null>(
     null,
@@ -139,7 +139,7 @@ export function useFilesSession(
       });
       connectRetryRef.current?.markFailed();
     },
-    [addLog],
+    [addLog, setHasConnectionError],
   );
 
   const connectRetry = useConnectionRetry({
@@ -195,12 +195,12 @@ export function useFilesSession(
       const hostName =
         currentHost.name || `${currentHost.username}@${currentHost.ip}`;
       await logActivity("file_manager", currentHost.id, hostName);
-    } catch (err) {
+    } catch {
       activityLoggedRef.current = false;
     } finally {
       activityLoggingRef.current = false;
     }
-  }, [currentHost]);
+  }, [currentHost, activityLoggedRef, activityLoggingRef]);
 
   const isConnectingRef = useRef(false);
 
@@ -294,7 +294,7 @@ export function useFilesSession(
 
       try {
         const authRequestId = ++directoryRequestRef.current;
-        const response = await listSSHFiles(sessionId, currentPath);
+        const response = await listAfterConnect(sessionId, currentPath);
         publishConnectedListing(
           sessionId,
           currentPath,

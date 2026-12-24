@@ -7,6 +7,7 @@ import {
   CopyIcon,
   FileDirectoryIcon,
   HistoryIcon,
+  InfoIcon,
   ListUnorderedIcon,
   PauseIcon,
   PlayIcon,
@@ -30,28 +31,21 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDockerApi } from "../docker-api";
 import type { DockerContainer, DockerStats } from "../types";
-import { UpdateBadge, useUpdates } from "../updates";
-import type { Rollbacks } from "../rollback";
+import { UpdateBadge } from "../updates";
+import { useUpdates } from "@/features/docker/use-updates";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
+import { portList } from "@/features/docker/containers/port-list";
 
-export type ContainerPageTab = "logs" | "stats" | "console" | "files";
+export type ContainerPageTab =
+  "logs" | "stats" | "console" | "files" | "details";
 
 const STATES = ["running", "paused", "exited", "restarting"] as const;
 
 function percent(value: string | undefined): number | null {
   const parsed = Number.parseFloat(value ?? "");
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-/** Splits "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp" and drops repeats. */
-export function portList(ports: string): string[] {
-  const seen = new Set<string>();
-  for (const part of ports.split(",")) {
-    const text = part.trim().replace(/^(?:0\.0\.0\.0|\[::\]):/, "");
-    if (text) seen.add(text);
-  }
-  return [...seen];
 }
 
 /**
@@ -68,10 +62,12 @@ export function ContainersView({
   onOpen,
   canBrowse,
   onCreate,
+  onDuplicate,
   rollbacks,
 }: {
   /** Missing where the host can't make containers. */
   onCreate?: () => void;
+  onDuplicate?: (container: DockerContainer) => void;
   rollbacks: Rollbacks;
   nav: React.ReactNode;
   sessionId: string;
@@ -156,6 +152,12 @@ export function ContainersView({
           ]
         : []),
       {
+        id: "details",
+        label: t("docker.resources.inspect"),
+        icon: <InfoIcon />,
+        onSelect: () => onOpen(container, "details"),
+      },
+      {
         id: running ? "stop" : "start",
         label: running ? t("docker.stop") : t("docker.start"),
         icon: running ? <SquareIcon /> : <PlayIcon />,
@@ -196,6 +198,16 @@ export function ContainersView({
               icon: <UploadIcon />,
               disabled: updates.updating.size > 0,
               onSelect: () => updates.update(container),
+            },
+          ]
+        : []),
+      ...(onDuplicate
+        ? [
+            {
+              id: "duplicate",
+              label: t("docker.duplicate"),
+              icon: <ContainerIcon />,
+              onSelect: () => onDuplicate(container),
             },
           ]
         : []),

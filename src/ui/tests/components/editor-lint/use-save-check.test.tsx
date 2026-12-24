@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 
 const confirm = vi.fn(async () => true);
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
 vi.mock("react-i18next", () => ({

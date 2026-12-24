@@ -17,7 +17,7 @@ import { restartServer } from "../utils/restart.js";
 import { openLockConnection, type LockConnection } from "./db/connect.js";
 import type { DatabaseDialect } from "./db/dialect.js";
 
-export const MULTIPLE_INSTANCES_ENV = "TERMIX_ALLOW_MULTIPLE_INSTANCES";
+const MULTIPLE_INSTANCES_ENV = "TERMIX_ALLOW_MULTIPLE_INSTANCES";
 const LOCK_FILE = ".instance.lock";
 const ID_FILE = ".instance-id";
 const TABLE = "termix_instance_lock";
@@ -51,7 +51,7 @@ export function multipleInstancesAllowed(
 }
 
 /** Answers the health checks while this server waits for its turn. */
-export function startStandby(
+function startStandby(
   port: number,
   readyUntil: number,
   message: string,

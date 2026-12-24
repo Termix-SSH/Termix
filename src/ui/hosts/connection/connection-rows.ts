@@ -1,4 +1,3 @@
-import "@/i18n/parts/connection-details";
 import { weakness, type AlgorithmKind, type Weakness } from "@/lib/ssh-weak";
 import type {
   ConnectionDetails,

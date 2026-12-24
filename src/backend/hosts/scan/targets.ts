@@ -7,9 +7,9 @@ import { scanRefusal } from "../net-guard.js";
 import type { ScanError } from "../../../types/host-scan.js";
 
 /** A /20, the most one run takes. */
-export const MAX_ADDRESSES = 4096;
-export const MAX_PORTS = 16;
-export const DEFAULT_PORTS = [22, 3389, 5900];
+const MAX_ADDRESSES = 4096;
+const MAX_PORTS = 16;
+const DEFAULT_PORTS = [22, 3389, 5900];
 
 export class ScanRefused extends Error {
   constructor(readonly code: ScanError) {

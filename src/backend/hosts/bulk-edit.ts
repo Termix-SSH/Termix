@@ -117,7 +117,6 @@ export function readBulkChanges(value: unknown): BulkEditChanges {
   if (value.username !== undefined) {
     const username =
       typeof value.username === "string" ? value.username.trim() : "";
-    // eslint-disable-next-line no-control-regex
     if (
       !username ||
       username.length > 255 ||

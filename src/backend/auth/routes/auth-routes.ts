@@ -1,8 +1,7 @@
 /**
  * The generic login surface: every registered login method and second factor
- * is reachable here, core's and plugins' alike. The older per-method routes
- * (/users/login, /users/oidc/*, /users/ldap/login, ...) stay as thin wrappers
- * so existing clients keep working.
+ * is reachable here, core's and plugins' alike. /users/login and
+ * /users/oidc/authorize stay as thin wrappers for the phone and desktop apps.
  */
 
 import type { Request, Response, Router } from "express";
@@ -89,36 +88,6 @@ export async function listExternalLoginMethods(): Promise<LoginMethod[]> {
     }
   }
   return found;
-}
-
-/** The 2.8 `GET /users/sso-providers` shape, built from external methods. */
-export async function listLegacySsoProviders(): Promise<
-  Array<{
-    id: number | string;
-    name: string;
-    type: string;
-    displayOrder: number;
-  }>
-> {
-  const providers: Array<{
-    id: number | string;
-    name: string;
-    type: string;
-    displayOrder: number;
-  }> = [];
-  for (const method of await listExternalLoginMethods()) {
-    if (!method.describe) continue;
-    for (const instance of await enabledInstances(method)) {
-      const numeric = Number(instance.id);
-      providers.push({
-        id: Number.isInteger(numeric) ? numeric : instance.id,
-        name: instance.label,
-        type: instance.type ?? method.id,
-        displayOrder: providers.length,
-      });
-    }
-  }
-  return providers;
 }
 
 /** What the login screen may know: ids, labels and enabled instances. */

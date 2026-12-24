@@ -4,13 +4,6 @@ import { kit } from "@/components/kit-looks";
 import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 
-export function toggleTarget<T>(previous: Set<T>, id: T) {
-  const next = new Set(previous);
-  if (next.has(id)) next.delete(id);
-  else next.add(id);
-  return next;
-}
-
 export function ShareRecipients({
   users,
   roles,

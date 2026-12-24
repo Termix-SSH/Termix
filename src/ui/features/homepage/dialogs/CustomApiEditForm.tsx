@@ -25,6 +25,7 @@ export function CustomApiEditForm({
           {t("homepage.url")}
         </label>
         <Input
+          aria-label={t("homepage.url")}
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://api.example.com/data"
@@ -51,6 +52,7 @@ export function CustomApiEditForm({
               {t("homepage.displayField")}
             </label>
             <Input
+              aria-label={t("homepage.displayField")}
               value={config.displayField ?? ""}
               onChange={(e) =>
                 onChange({
@@ -68,6 +70,7 @@ export function CustomApiEditForm({
                 {t("homepage.customApiLabel")}
               </label>
               <Input
+                aria-label={t("homepage.customApiLabel")}
                 value={config.label ?? ""}
                 onChange={(e) =>
                   onChange({ ...config, label: e.target.value || undefined })
@@ -81,6 +84,7 @@ export function CustomApiEditForm({
                 {t("homepage.customApiUnit")}
               </label>
               <Input
+                aria-label={t("homepage.customApiUnit")}
                 value={config.unit ?? ""}
                 onChange={(e) =>
                   onChange({ ...config, unit: e.target.value || undefined })
@@ -99,6 +103,7 @@ export function CustomApiEditForm({
             {t("homepage.jsonPath")}
           </label>
           <Input
+            aria-label={t("homepage.jsonPath")}
             value={config.jsonPath ?? ""}
             onChange={(e) =>
               onChange({ ...config, jsonPath: e.target.value || undefined })
@@ -114,6 +119,7 @@ export function CustomApiEditForm({
           {t("homepage.refreshInterval")} ({t("homepage.seconds")})
         </label>
         <Input
+          aria-label={t("homepage.refreshInterval")}
           type="number"
           min={10}
           max={86400}

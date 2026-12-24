@@ -1,4 +1,4 @@
-import { buttonVariants } from "@/components/button";
+import { buttonVariants } from "@/components/button-variants";
 
 /** Buttons shared by every PanePrompt, so confirms and prompts match. */
 export const PROMPT_BUTTON = buttonVariants({ variant: "normal" });

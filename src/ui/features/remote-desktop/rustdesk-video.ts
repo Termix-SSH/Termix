@@ -2,7 +2,7 @@ import { base64ToBytes } from "@/lib/base64";
 import type Guacamole from "guacamole-common-js";
 
 /** What the built-in engine sends RustDesk video as; matches the worker. */
-export const RUSTDESK_VIDEO_MIMETYPE = "video/x-termix-rustdesk";
+const RUSTDESK_VIDEO_MIMETYPE = "video/x-termix-rustdesk";
 export const RUSTDESK_DISPLAYS_ARGUMENT = "rustdesk-display";
 export const RUSTDESK_REFRESH_ARGUMENT = "rustdesk-refresh";
 const FRAME_KEY = 1;

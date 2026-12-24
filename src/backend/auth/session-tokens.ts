@@ -305,8 +305,6 @@ export class SessionTokens extends UserUnlock {
               .catch(() => {});
             return null;
           }
-
-          await this.migrateDataKeyFromPayload(payload);
         } catch (dbError) {
           databaseLogger.error(
             "Failed to check session in database during JWT verification",
@@ -318,9 +316,7 @@ export class SessionTokens extends UserUnlock {
           );
           return null;
         }
-      } else if (payload.pendingTOTP) {
-        await this.migrateDataKeyFromPayload(payload);
-      } else {
+      } else if (!payload.pendingTOTP) {
         // Every real login has a session row to revoke; a signed token
         // without one did not come from this server's login.
         return null;

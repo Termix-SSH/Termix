@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { getTrashSettings, updateTrashSettings } from "@/api/trash-api";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { SettingRow } from "../parts";
 
 /** How long deleted hosts, credentials and folders can still come back. */

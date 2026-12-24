@@ -30,7 +30,7 @@ export const NFT = `table inet filter {
 `;
 
 export const ok = (stdout = "", stderr = "") => ({ stdout, stderr, code: 0 });
-export type CommandResult = {
+type CommandResult = {
   stdout: string;
   stderr: string;
   code: number | null;

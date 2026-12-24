@@ -6,6 +6,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,11 +36,16 @@ function findLocalesDir(): string {
 
 const parsed = new Map<string, Record<string, unknown> | null>();
 
-function readFile(file: string): Record<string, unknown> | null {
+/** The features in one locale file, or null. Exported for its test. */
+export function readFeatures(file: string): Record<string, unknown> | null {
   if (parsed.has(file)) return parsed.get(file)!;
   let value: Record<string, unknown> | null = null;
   try {
-    const data = JSON.parse(fs.readFileSync(file, "utf8")) as unknown;
+    // The build gzips the translations.
+    const text = fs.existsSync(file)
+      ? fs.readFileSync(file, "utf8")
+      : gunzipSync(fs.readFileSync(`${file}.gz`)).toString("utf8");
+    const data = JSON.parse(text) as unknown;
     const features = (data as { features?: unknown })?.features;
     value =
       typeof features === "object" && features !== null
@@ -62,5 +68,5 @@ export function featureLocale(id: string, file: string): unknown {
     file === "en"
       ? path.join(findLocalesDir(), "en.json")
       : path.join(findLocalesDir(), "translated", `${file}.json`);
-  return readFile(name)?.[id] ?? null;
+  return readFeatures(name)?.[id] ?? null;
 }

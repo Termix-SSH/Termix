@@ -38,6 +38,8 @@ export function QuickConnectEditForm({
           {t("homepage.selectHosts")}
         </label>
         <div
+          role="group"
+          aria-label={t("homepage.selectHosts")}
           className={`flex flex-col gap-1 max-h-form-label overflow-y-auto p-2 ${kit.lineBox}`}
         >
           {hosts.length === 0 && (
@@ -70,7 +72,11 @@ export function QuickConnectEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.connectionTypes")}
         </label>
-        <div className="grid grid-cols-2 gap-1">
+        <div
+          role="group"
+          aria-label={t("homepage.connectionTypes")}
+          className="grid grid-cols-2 gap-1"
+        >
           {targets.map(({ type, labelKey }) => (
             <label
               key={type}
@@ -90,7 +96,11 @@ export function QuickConnectEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.layout")}
         </label>
-        <div className="flex gap-3">
+        <div
+          role="group"
+          aria-label={t("homepage.layout")}
+          className="flex gap-3"
+        >
           {(["list", "grid"] as const).map((l) => (
             <label
               key={l}

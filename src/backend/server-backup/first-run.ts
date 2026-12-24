@@ -51,7 +51,7 @@ let upload: Upload | null = null;
 let status: Status = { step: "idle", percent: 0, code: null };
 
 /** Whether someone uses this server. A new desktop app has its own account. */
-export async function serverInUse(): Promise<boolean> {
+async function serverInUse(): Promise<boolean> {
   const users = createCurrentUserRepository();
   const count = await users.countAll();
   if (count === 0) return false;

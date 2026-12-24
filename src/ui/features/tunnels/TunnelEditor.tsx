@@ -6,7 +6,8 @@ import { FormActionRow } from "@/components/form-page";
 import { Input } from "@/components/input";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Switch } from "@/components/switch";
 import type {
   TunnelConnection,

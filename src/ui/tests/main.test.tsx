@@ -65,6 +65,9 @@ vi.mock("@/components/theme-provider", () => ({
 }));
 vi.mock("@/contexts/BrandingContext", () => ({
   BrandingProvider: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/contexts/branding", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useBranding: () => ({ appName: "Termix" }),
 }));
 vi.mock("@/contexts/UiPreferencesContext", () => ({
@@ -133,8 +136,8 @@ vi.mock("@/plugin-host/plugin-store", () => ({
   settledPromise: async () => {},
 }));
 vi.mock("@/plugin-host/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
-vi.mock("@/plugin-host/frames/FrameStateSync", () => ({
-  FrameStateSync: () => <div>frame state</div>,
+vi.mock("@/plugin-host/frames/FrameState", () => ({
+  FrameState: () => <div>frame state</div>,
 }));
 vi.mock("@/shell/controller/use-hosts", () => ({
   useHostList: mocks.useHostList,

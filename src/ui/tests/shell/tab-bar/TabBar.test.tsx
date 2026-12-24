@@ -52,7 +52,8 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     tabs: {
       refresh: vi.fn(),
@@ -61,6 +62,7 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       handleFor: () => undefined,
       setGroup: vi.fn(),
       list: [],
+      topLevel: [],
     },
     hosts: { list: [], edit: vi.fn() },
     split: { handleAction: vi.fn(), summaries: [] },
@@ -103,6 +105,10 @@ function props(
   };
 }
 
+// The tab itself, with the buttons beside it.
+const boxOf = (tab: HTMLElement) =>
+  tab.closest<HTMLElement>("[data-slot=bar-tab]")!;
+
 describe("TabBar workspace continuity", () => {
   it("marks only the tab in front", () => {
     const { getAllByRole, rerender } = render(<TabBar {...props()} />);
@@ -117,7 +123,7 @@ describe("TabBar workspace continuity", () => {
 
     expect(active()).toHaveLength(1);
     expect(active()[0].textContent).toContain("web-01");
-    expect(active()[0].className).toContain("rounded-t-control");
+    expect(boxOf(active()[0]).className).toContain("rounded-t-control");
   });
 
   it("hangs tabs from the top line when the bar sits under the page", () => {
@@ -127,9 +133,9 @@ describe("TabBar workspace continuity", () => {
     const front = getAllByRole("tab").find(
       (tab) => tab.getAttribute("aria-selected") === "true",
     )!;
-    expect(front.className).toContain("rounded-b-control");
-    expect(front.className).toContain("tab-mark-bottom");
-    expect(front.className).not.toContain("tab-mark-top");
+    expect(boxOf(front).className).toContain("rounded-b-control");
+    expect(boxOf(front).className).toContain("tab-mark-bottom");
+    expect(boxOf(front).className).not.toContain("tab-mark-top");
     const bar = getByRole("tablist").parentElement!;
     expect(bar.className).toContain("line-t");
     expect(bar.className).not.toContain("line-b");
@@ -145,7 +151,7 @@ describe("TabBar workspace continuity", () => {
     for (const tab of getAllByRole("tab")) {
       expect(tab.querySelector("svg")).toBeTruthy();
       if (tab.getAttribute("aria-label") === "nav.dashboard") continue;
-      expect(within(tab).getByLabelText("nav.close")).toBeTruthy();
+      expect(within(boxOf(tab)).getByLabelText("nav.close")).toBeTruthy();
     }
   });
 
@@ -189,7 +195,9 @@ describe("TabBar long tab titles", () => {
 
   it("caps the tab width on mobile only", () => {
     const { getByText } = render(<TabBar {...props({ tabs: longTabs })} />);
-    const tabRoot = getByText(longName).parentElement as HTMLElement;
+    const tabRoot = getByText(longName).closest(
+      "[data-slot=bar-tab]",
+    ) as HTMLElement;
     const classes = Array.from(tabRoot.classList);
 
     expect(
@@ -202,7 +210,9 @@ describe("TabBar long tab titles", () => {
     const { getByText } = render(
       <TabBar {...props({ tabs: longTabs, activeTabId: "terminal-2" })} />,
     );
-    const tabRoot = getByText(longName).parentElement as HTMLElement;
+    const tabRoot = getByText(longName).closest(
+      "[data-slot=bar-tab]",
+    ) as HTMLElement;
 
     expect(within(tabRoot).getByLabelText("nav.refreshTab")).toBeTruthy();
     expect(within(tabRoot).getByLabelText("nav.close")).toBeTruthy();

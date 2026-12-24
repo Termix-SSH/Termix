@@ -82,6 +82,8 @@ export function ImagePreview({
   return (
     <div
       ref={pane}
+      // Panning counts from the left.
+      dir="ltr"
       className={`h-full relative flex p-6 ${zoom ? "overflow-auto" : "items-center justify-center overflow-hidden"}`}
     >
       {imageLoadError ? (

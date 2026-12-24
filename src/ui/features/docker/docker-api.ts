@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
-import { asksForFactor } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up";
 import { type ConnectionStage } from "@/types/connection-log";
 import type {
   ContainerSpec,

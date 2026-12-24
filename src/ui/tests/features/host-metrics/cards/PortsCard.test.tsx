@@ -12,10 +12,8 @@ vi.mock("@/app-api", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
-import {
-  PortsCard,
-  filterPorts,
-} from "@/features/host-metrics/cards/PortsCard";
+import { PortsCard } from "@/features/host-metrics/cards/PortsCard";
+import { filterPorts } from "@/features/host-metrics/cards/filter-ports";
 
 afterEach(cleanup);
 

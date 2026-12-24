@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { HOST_USED_EVENT } from "@/sidebar/use-smart-folders";
 import {
   createRef,
@@ -53,21 +52,14 @@ import {
   requestManage,
 } from "@/manage/manage-requests";
 import {
-  addSplitTab,
   canJoinSplit,
   isSplitTab,
-  makeSplitTab,
   placeTabInPane,
   removeTab,
   restoreSplitTabs,
   serializeSplitTabs,
 } from "@/shell/split/split-tabs";
-import {
-  createSplitState,
-  findPane,
-  listPanes,
-} from "@/shell/split/split-tree";
-import { fromLegacyConfig } from "@/shell/split/split-presets";
+import { findPane } from "@/shell/split/split-tree";
 import {
   notifyShellReady,
   notifyTabsChanged,
@@ -138,7 +130,6 @@ export function useTabs({
   layoutDeps: unknown[];
 }) {
   const { t } = useTranslation();
-  const splitLabel = useSplitLabel();
   const [tabs, setTabs] = useState<Tab[]>([dashboardTab(t("nav.dashboard"))]);
   const [activeTabId, setActiveTabId] = useState("dashboard");
   // Flips to true once the initial DB read (restore or skip) is done. Sync must not fire before this
@@ -321,6 +312,7 @@ export function useTabs({
       cancelAnimationFrame(outerRafId);
       cancelAnimationFrame(innerRafId);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a tab switch refits, not every change to the tab list
   }, [activeTabId]);
 
   // Sync tab host data when hosts update (e.g. after editing terminal theme in host settings)
@@ -453,6 +445,7 @@ export function useTabs({
     }
 
     loadSavedTabs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restores once, when hosts, preferences and plugins are ready
   }, [hostsLoaded, userPrefsLoaded, pluginsSettled]);
 
   // Plugins that act once the session is back (the workspaces plugin applies
@@ -461,8 +454,7 @@ export function useTabs({
     if (tabsReady) notifyShellReady();
   }, [tabsReady]);
 
-  // Restore split tabs once their child sessions have stable live ids. The
-  // oldest single-split keys are migrated once into a first split.
+  // Restore split tabs once their child sessions have stable live ids.
   useEffect(() => {
     if (!tabsReady || paneLayoutRestoredRef.current) return;
     paneLayoutRestoredRef.current = true;
@@ -473,46 +465,11 @@ export function useTabs({
       ) as unknown;
       if (Array.isArray(savedSplitTabs) && savedSplitTabs.length > 0) {
         setTabs((prev) => restoreSplitTabs(savedSplitTabs, prev));
-        return;
-      }
-
-      const savedInstanceIds = JSON.parse(
-        localStorage.getItem("termix_paneInstanceIds") ?? "null",
-      ) as unknown;
-      const savedMode = localStorage.getItem("termix_splitMode");
-      if (!Array.isArray(savedInstanceIds) || !savedMode) return;
-      const savedSizes = JSON.parse(
-        localStorage.getItem("termix_paneSizes") ?? "null",
-      ) as { rowSizes?: unknown; rowColSizes?: unknown } | null;
-      const tabIdByInstanceId = new Map(
-        tabs.map((tab) => [tab.instanceId, tab.id]),
-      );
-      const root = fromLegacyConfig(
-        savedMode,
-        savedInstanceIds.map((instanceId) =>
-          typeof instanceId === "string"
-            ? (tabIdByInstanceId.get(instanceId) ?? null)
-            : null,
-        ),
-        savedSizes?.rowSizes,
-        savedSizes?.rowColSizes,
-      );
-      if (root && listPanes(root).some((pane) => pane.tabId)) {
-        const splitTab = makeSplitTab(
-          createId(),
-          splitLabel(1),
-          createSplitState(root),
-        );
-        setTabs((prev) => addSplitTab(prev, splitTab));
-        setActiveTabId(splitTab.id);
       }
     } catch {
       // silently fail
     } finally {
       splitTabsRestoredRef.current = true;
-      localStorage.removeItem("termix_splitMode");
-      localStorage.removeItem("termix_paneInstanceIds");
-      localStorage.removeItem("termix_paneSizes");
     }
   }, [tabsReady, tabs]);
 
@@ -550,6 +507,7 @@ export function useTabs({
   // keep its last-session snapshot current.
   useEffect(() => {
     if (tabsReady) notifyTabsChanged();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's layout values are part of the change being watched
   }, [tabs, tabsReady, ...layoutDeps]);
 
   // ─── Tab management ──────────────────────────────────────────────────────
@@ -836,6 +794,7 @@ export function useTabs({
       }
       return id;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- openMultiInstanceTab reads only t, setters and refs
     [t],
   );
 
@@ -854,6 +813,7 @@ export function useTabs({
     );
     if (page) openSingletonTabRef.current(page as TabType);
     // Runs once, when the tabs are first ready.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the tabs are first ready
   }, [tabsReady]);
 
   useEffect(() => {

@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   backendRssMb,
   countRequests,
+  limitFailures,
+  limitTable,
   lowestSample,
+  median,
   newestDevBranch,
   overBudget,
   parseArgs,
+  percentile,
   requestKey,
   SETUP_BUTTONS,
 } from "./budgets/lib.mjs";
@@ -137,5 +141,25 @@ describe("budget scripts", () => {
     });
     expect(lowest).toBe(100);
     expect(calls).toBe(1);
+  });
+
+  it("takes the median and the 95th percentile", () => {
+    const values = Array.from({ length: 20 }, (_, i) => 20 - i);
+    expect(median([9, 1, 5])).toBe(5);
+    expect(percentile(values, 95)).toBe(19);
+    expect(percentile([3], 95)).toBe(3);
+    expect(percentile([], 50)).toBeNull();
+  });
+
+  it("fails numbers over their limit and missing ones", () => {
+    const limits = { terminalOpenMs: 100, keyToScreenMs: 50, hostsOpenMs: 10 };
+    const result = { terminalOpenMs: 100, keyToScreenMs: 51 };
+    expect(limitFailures(result, limits)).toEqual([
+      "keyToScreenMs is 51, the limit is 50",
+      "hostsOpenMs is missing, the limit is 10",
+    ]);
+    expect(limitTable("Feel", result, limits)).toContain(
+      "| keyToScreenMs | 51 | 50 | over |",
+    );
   });
 });

@@ -7,8 +7,8 @@ import { ThemeSwatch } from "@/components/look-controls";
 import { SearchBox } from "@/components/search-box";
 import { LoadingState } from "@/components/loading-state";
 import { PaintbrushIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { useTheme } from "@/components/theme-provider";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { useTheme } from "@/components/use-theme";
 import {
   getCommunityTheme,
   listCommunityThemes,

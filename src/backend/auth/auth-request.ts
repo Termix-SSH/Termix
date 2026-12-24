@@ -24,16 +24,8 @@ export interface JWTPayload {
   restriction?: string | null;
   /** On a socket ticket an API key asked for: the socket lives as long as the key. */
   apiKeyId?: string;
-  dataKeyWrap?: WrappedDataKey;
   iat?: number;
   exp?: number;
-}
-
-export interface WrappedDataKey {
-  version: "v1";
-  iv: string;
-  tag: string;
-  data: string;
 }
 
 export interface AuthenticatedRequest extends Request {

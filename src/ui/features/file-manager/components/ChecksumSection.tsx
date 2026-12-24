@@ -6,18 +6,13 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { CopyIcon } from "@/components/icons";
 import { copyToClipboard } from "@/lib/clipboard";
 import { getChecksum, refusalOf, type Algorithm } from "../api/tools-api";
+import { digestIn } from "@/features/file-manager/lib/digest-in";
 
 const LENGTHS: Record<number, Algorithm> = {
   32: "md5",
   40: "sha1",
   64: "sha256",
 };
-
-/** `ABC...  name` and `SHA256 (name) = abc...` both give the digest. */
-export function digestIn(text: string): string {
-  const found = text.match(/\b([0-9a-f]{64}|[0-9a-f]{40}|[0-9a-f]{32})\b/i);
-  return found ? found[1].toLowerCase() : text.trim().toLowerCase();
-}
 
 export function ChecksumSection({
   sessionId,

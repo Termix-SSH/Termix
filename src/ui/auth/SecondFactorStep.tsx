@@ -7,45 +7,8 @@ import {
 } from "@/api/auth-methods-api";
 import { useSecondFactors } from "@/plugin-host/auth-registry";
 import { pluginKey } from "@/lib/plugin-i18n";
-import {
-  canDrawSecondFactor,
-  PluginSecondFactorView,
-  type ShowError,
-} from "./PluginLoginParts";
-
-/**
- * The factors to offer. A server that named none (a redirect login that
- * only passed ids, or none at all) gets every factor this page can draw.
- */
-export function factorsToShow(
-  asked: SecondFactorRef[],
-  known: SecondFactorRef[],
-  uis: { id: string; pluginId?: string; titleKey: string }[],
-): SecondFactorRef[] {
-  const base: SecondFactorRef[] =
-    asked.length > 0
-      ? asked
-      : [
-          ...known.filter((factor) => canDrawSecondFactor(factor)),
-          ...uis
-            .filter((ui) => !known.some((factor) => factor.id === ui.id))
-            .map((ui) => ({
-              id: ui.id,
-              pluginId: ui.pluginId ?? "",
-              labelKey: ui.titleKey,
-            })),
-        ];
-  return base.map((factor) => {
-    const found = known.find((entry) => entry.id === factor.id);
-    return {
-      ...found,
-      ...factor,
-      pluginId: factor.pluginId || found?.pluginId || "",
-      labelKey: factor.labelKey || found?.labelKey || "",
-      prompt: factor.prompt ?? found?.prompt,
-    };
-  });
-}
+import { PluginSecondFactorView, type ShowError } from "./PluginLoginParts";
+import { canDrawSecondFactor, factorsToShow } from "@/auth/second-factor-kinds";
 
 /** The step after the password: a code, a security key, or a plugin's own. */
 export function SecondFactorStep({

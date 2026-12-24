@@ -7,7 +7,8 @@ import { FileIcon, TrashIcon, UndoIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { LoadingState } from "@/components/loading-state";
 import {
   emptySSHTrash,

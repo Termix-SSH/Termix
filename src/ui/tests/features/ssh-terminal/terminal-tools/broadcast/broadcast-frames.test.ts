@@ -55,7 +55,7 @@ describe("broadcast across tabs (#126)", () => {
     const { registry } = await load();
     registry.registerSession({ id: "a", hostId: 1 }, terminal() as never);
     registry.registerSession({ id: "b", hostId: 2 }, terminal() as never);
-    const stop = registry.subscribeInputSessions(() => {});
+    const stop = registry.subscribeSessions(() => {});
     expect(
       registry.inputSessionsSnapshot().map((session) => session.id),
     ).toEqual(["a", "b"]);

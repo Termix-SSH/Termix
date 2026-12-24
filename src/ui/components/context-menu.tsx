@@ -2,7 +2,7 @@ import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
-import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 import {
   menuCheckItemClass,
   menuContentClass,
@@ -153,7 +153,7 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRightIcon className="ms-auto" />
     </ContextMenuPrimitive.SubTrigger>
   );
 }

@@ -48,7 +48,6 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   close: (keepDb?: boolean) => Promise<void>;
 }

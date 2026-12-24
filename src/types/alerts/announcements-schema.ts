@@ -4,17 +4,17 @@
  * backend reads that file back through the same parser.
  */
 
-export const ANNOUNCEMENT_SEVERITIES = [
+const ANNOUNCEMENT_SEVERITIES = [
   "info",
   "success",
   "warning",
   "critical",
 ] as const;
 const ANNOUNCEMENT_AUDIENCES = ["everyone", "admins"] as const;
-export const ANNOUNCEMENT_DISPLAYS = ["inbox", "popup"] as const;
+const ANNOUNCEMENT_DISPLAYS = ["inbox", "popup"] as const;
 const MAX_ACTIONS = 4;
 
-export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
+type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
 export type AnnouncementDisplay = (typeof ANNOUNCEMENT_DISPLAYS)[number];
 
 /** A button under an announcement: a web page or a Termix tab. */

@@ -475,7 +475,7 @@ export function registerSsoRoutes(
    * /plugin-api/sso/config:
    *   get:
    *     summary: Default provider's public configuration
-   *     description: Public, for 2.8 clients. The client id, issuer, authorization URL and scopes of the default provider, or null.
+   *     description: Public, for the phone apps. The client id, issuer, authorization URL and scopes of the default provider, or null.
    *     tags:
    *       - SSO
    *     responses:

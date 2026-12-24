@@ -8,7 +8,7 @@ import { FormRow } from "@/components/form-row";
 import { PencilIcon, TrashIcon } from "@/components/icons";
 import { List, ListCard, ListRow, ListRowAction } from "@/components/list";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Switch } from "@/components/switch";
 import { DirectoryForm } from "../ldap/DirectoryForm";
 import {
@@ -201,8 +201,7 @@ export function ProvidersSetting({
       failed(error);
     }
     setDirectories(await found);
-    // api is rebuilt each render from the same client.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once, api is rebuilt each render
   }, []);
 
   useEffect(() => {

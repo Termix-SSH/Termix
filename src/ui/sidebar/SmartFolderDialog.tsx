@@ -1,4 +1,3 @@
-import "@/i18n/parts/smart-folder-form";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -13,14 +12,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/dialog";
-import { FormRow, FormStackContext } from "@/components/form-row";
+import { FormRow } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context";
 import { FilterIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { smartFoldersChanged } from "@/lib/change-events";
 import { pluginName } from "@/lib/plugin-i18n";
-import { usePluginHostSections } from "@/settings/HostPluginSections";
+import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import {
   checkSmartRules,
   MAX_SMART_DAYS,
@@ -348,7 +348,7 @@ function RuleRow({
               {draft.values.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {draft.values.map((value) => (
-                    <Badge key={value} variant="default" className="pr-0">
+                    <Badge key={value} variant="default" className="pe-0">
                       {labelOf(value)}
                       <button
                         type="button"

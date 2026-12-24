@@ -42,8 +42,8 @@ vi.mock(
   }),
 );
 vi.mock("@/features/session-recording/export/video", () => ({ canMakeVideo }));
-vi.mock("@/components/surface/surface-scope", async (original) => ({
-  ...(await original<object>()),
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
 vi.mock("@/app-api", async (original) => ({

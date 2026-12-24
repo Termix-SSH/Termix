@@ -1,4 +1,3 @@
-import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -12,7 +11,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { ListRow } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   adminDeleteUserCredential,
   adminDeleteUserHost,

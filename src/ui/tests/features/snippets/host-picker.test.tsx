@@ -12,11 +12,9 @@ vi.mock("react-i18next", async (importOriginal) => ({
   }),
 }));
 
-import {
-  folderState,
-  groupHosts,
-  HostPickerView,
-} from "@/components/host-picker";
+import { HostPickerView } from "@/components/host-picker";
+import { folderState } from "@/components/host-groups";
+import { groupHosts } from "@/components/host-groups";
 
 const HOSTS = [
   { id: "1", name: "web-01", ip: "10.0.0.11", folder: "Production" },

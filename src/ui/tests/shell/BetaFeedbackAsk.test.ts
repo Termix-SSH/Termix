@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { betaAsk } from "@/shell/BetaFeedbackAsk";
+import { betaAsk } from "@/shell/beta-ask";
 
 const DAY = 24 * 60 * 60 * 1000;
 

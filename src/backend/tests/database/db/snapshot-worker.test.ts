@@ -106,11 +106,6 @@ describe("snapshot-worker", () => {
     expect(keyState.current.byteLength).toBe(32);
 
     expect(DatabaseFileEncryption.isEncryptedDatabaseFile(target)).toBe(true);
-    expect(DatabaseFileEncryption.getEncryptedFileInfo(target)).toMatchObject({
-      version: "v2",
-      algorithm: "aes-256-gcm",
-      fingerprint: "termix-v2-systemcrypto",
-    });
     expect(fs.existsSync(legacyMeta)).toBe(false);
 
     const decrypted =

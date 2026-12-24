@@ -139,9 +139,7 @@ export function createTimedRepository(db: FeatureDatabase) {
     },
 
     /** Every channel that sends a summary, whoever owns it. */
-    async summaryChannels(): Promise<
-      { userId: string; channelId: number }[]
-    > {
+    async summaryChannels(): Promise<{ userId: string; channelId: number }[]> {
       const drizzle = db.client();
       const rows = await drizzle
         .select({ id: channels.id, userId: channels.userId })

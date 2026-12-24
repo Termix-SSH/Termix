@@ -17,9 +17,9 @@ import { parseHostList, type StepCaSessions } from "./step-ca-session.js";
 import type { TokenStore } from "./token-store.js";
 import { isStepCa, normalizeAddr, providerLabel } from "./vault-client.js";
 
-export const AUTH_TYPE = "ssh-cert";
+const AUTH_TYPE = "ssh-cert";
 /** The Vault plugin's type, now an alias. Its sign-in messages keep the name. */
-export const VAULT_ALIAS = "vault";
+const VAULT_ALIAS = "vault";
 /** The Step CA plugin's type, now an alias. Its sign-in messages keep the name. */
 export const STEP_CA_ALIAS = "stepca";
 /** kv key: the profile the Step CA admin settings became. */
@@ -104,7 +104,7 @@ export async function stepCaPrivateHosts(
  * by its id. A "stepca" host without a step-ca profile of its own uses the
  * one the Step CA settings became.
  */
-export async function profileForHost(
+async function profileForHost(
   deps: Pick<ProviderDeps, "ctx" | "profiles">,
   host: HostRef,
   wantsStepCa: boolean,

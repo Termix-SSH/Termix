@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 
-export type TaskEvent = Record<string, unknown>;
+type TaskEvent = Record<string, unknown>;
 
-export interface TaskEnd {
+interface TaskEnd {
   /** A code the browser has words for, like "sudo" or "noShell". */
   error?: string;
   /** The result cap was reached. */

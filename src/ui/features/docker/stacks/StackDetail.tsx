@@ -19,7 +19,7 @@ import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { Badge } from "@/components/badge";
 import { ViewTabs } from "@/components/view-tabs";
@@ -433,7 +433,7 @@ export function StackDetail({
     />
   ) : (
     <ViewTabs
-      className="ml-2"
+      className="ms-2"
       label={name}
       value={tab}
       onChange={setTab}
@@ -559,7 +559,7 @@ export function StackDetail({
             className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
           >
             {dirty && (
-              <span className="mr-auto text-small text-fg-dim">
+              <span className="me-auto text-small text-fg-dim">
                 {t("docker.stacks.unsaved")}
               </span>
             )}

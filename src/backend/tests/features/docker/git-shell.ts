@@ -44,7 +44,7 @@ export function localClient(
   } as unknown as Client;
 }
 
-export function git(cwd: string, ...args: string[]): string {
+function git(cwd: string, ...args: string[]): string {
   return execFileSync(
     "git",
     ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args],

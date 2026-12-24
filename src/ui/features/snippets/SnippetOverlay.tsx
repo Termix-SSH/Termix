@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 import { useSettings } from "@/app-api";
-import { SnippetVariablesDialog } from "./SnippetVariablesDialog";
+import { lazyPart } from "@/lib/lazy-part";
 import { readSnippetSettings } from "./settings";
 import { setConfirmExecution, usePendingPrompt } from "./prompt-store";
+
+const SnippetVariablesDialog = lazyPart(() =>
+  import("./SnippetVariablesDialog").then((m) => m.SnippetVariablesDialog),
+);
 
 /**
  * Always mounted at the shell's root (the shell.overlay slot), so a snippet

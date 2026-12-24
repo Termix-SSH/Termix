@@ -307,7 +307,9 @@ describe("a page that does not open", () => {
   it("shows the server's words and tries again", async () => {
     api.launchPage.mockRejectedValueOnce(failure({ message: "Timed out" }));
     await show();
-    expect(await screen.findByText(/Timed out/)).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toContain("Timed out"),
+    );
     fireEvent.click(await button("Retry"));
     await framed();
   });
@@ -321,12 +323,16 @@ describe("a page that does not open", () => {
 
   it("says when the page or all of them are gone", async () => {
     await show([NAS], "other");
-    expect(await screen.findByText(TEXT.tab.notFound)).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: TEXT.tab.notFound }),
+    ).toBeTruthy();
     expect(api.launchPage).not.toHaveBeenCalled();
     cleanup();
     await rendered!.deactivate();
     await show([], null);
-    expect(await screen.findByText(TEXT.tab.noPages)).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: TEXT.tab.noPages }),
+    ).toBeTruthy();
   });
 });
 

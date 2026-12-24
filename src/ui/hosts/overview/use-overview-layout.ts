@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { TileSlot } from "@/components/card-grid/layout";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { OverviewLayouts } from "@/types/overview-layout";
 import {
   resetOverview,

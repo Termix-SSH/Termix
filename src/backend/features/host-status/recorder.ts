@@ -13,7 +13,7 @@ const FLAP_WINDOW_MS = 60 * 60_000;
 /** A flapping host that stays put this long is steady again. */
 const FLAP_CALM_MS = 15 * 60_000;
 /** A shorter stop than this is a restart, not time worth leaving out. */
-export const OFF_GAP_MS = 2 * 60_000;
+const OFF_GAP_MS = 2 * 60_000;
 
 export interface RecorderStore {
   latest(hostId: number): Promise<{ state: StoredState; at: number } | null>;

@@ -32,7 +32,7 @@ export async function startBuiltInFeature(
   if (applied.length > 0 || manifest.contributes?.settings?.admin?.length) {
     const { runPluginDataMoves } =
       await import("../upgrade/plugin-data-moves.js");
-    await runPluginDataMoves();
+    await runPluginDataMoves(manifest.id);
   }
 
   const module = await feature.load();

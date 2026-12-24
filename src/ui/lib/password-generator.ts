@@ -1,6 +1,6 @@
 // Passwords made in the browser from the platform's secure random numbers.
 
-export const DEFAULT_LENGTH = 24;
+const DEFAULT_LENGTH = 24;
 export const MIN_LENGTH = 8;
 export const MAX_LENGTH = 128;
 export const DEFAULT_WORDS = 6;
@@ -14,8 +14,6 @@ const SETS = {
 };
 /** Characters that read as one another in many fonts. */
 const LOOK_ALIKE = /[0Oo1lI|]/g;
-
-export type CharacterSet = keyof typeof SETS;
 
 export interface PasswordOptions {
   length: number;
@@ -44,7 +42,7 @@ export function randomBelow(below: number): number {
   return value[0] % below;
 }
 
-export function characterSets(options: PasswordOptions): string[] {
+function characterSets(options: PasswordOptions): string[] {
   return (["letters", "digits", "symbols"] as const)
     .filter((name) => options[name])
     .map((name) =>

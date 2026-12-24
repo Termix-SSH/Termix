@@ -60,6 +60,12 @@ serde_json = "1"
 [dev-dependencies]
 wasm-bindgen-test = "=0.3.54"
 
+# Tests run with the checks the module ships with: IronRDP and zune-jpeg wrap
+# and assert in places, and a fuzz test should report what breaks the real build.
+[profile.test]
+debug-assertions = false
+overflow-checks = false
+
 [profile.release]
 opt-level = 3
 lto = true

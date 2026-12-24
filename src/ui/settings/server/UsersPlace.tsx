@@ -1,10 +1,12 @@
-import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { getRoles } from "@/api/rbac-api";
 import type { Role } from "@/main-axios";
 import { usePermissions } from "@/hooks/use-permissions";
-import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import {
+  getAdminHostBypass,
+  updateAdminHostBypass,
+} from "@/api/user-lifecycle-api";
 import { useSettings } from "../context";
 import { PlaceBody, ServerSwitch } from "../parts";
 import { AccessReview } from "./users/AccessReview";
@@ -51,7 +53,6 @@ export default function UsersPlace() {
     );
 
   const canViewUsers = isAdmin || has("admin.users.view");
-  const bypass = hasUserAdminApi("getAdminHostBypass", "updateAdminHostBypass");
   return (
     <PlaceBody>
       {canViewUsers && (
@@ -61,17 +62,15 @@ export default function UsersPlace() {
             onOpen={setOpen}
             version={version}
           >
-            {isAdmin && bypass && (
+            {isAdmin && (
               <ServerSwitch
                 id="users.adminHostAccess"
                 label={t("admin.adminHostBypass")}
                 hint={t("admin.adminHostBypassDesc")}
                 load={() =>
-                  requireUserAdminApi()
-                    .getAdminHostBypass()
-                    .then((answer) => answer.enabled)
+                  getAdminHostBypass().then((answer) => answer.enabled)
                 }
-                save={(on) => requireUserAdminApi().updateAdminHostBypass(on)}
+                save={(on) => updateAdminHostBypass(on)}
               />
             )}
           </UserList>

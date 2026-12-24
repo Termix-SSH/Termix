@@ -87,7 +87,10 @@ export function PdfPreview({
         </div>
       </div>
 
-      <div className={`flex-1 overflow-auto thin-scrollbar p-6 ${kit.content}`}>
+      <div
+        dir="ltr"
+        className={`flex-1 overflow-auto thin-scrollbar p-6 ${kit.content}`}
+      >
         <div className="flex justify-center">
           {pdfError ? (
             <div className="text-center text-fg-dim p-6">

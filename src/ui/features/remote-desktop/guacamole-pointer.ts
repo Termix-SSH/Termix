@@ -7,7 +7,7 @@ import {
 
 type GuacamoleTouchMode = "touchscreen" | "touchpad";
 
-export type PointerSource = "touch" | "mouse";
+type PointerSource = "touch" | "mouse";
 
 /**
  * How long after a claimed multi-touch gesture ends button presses from the

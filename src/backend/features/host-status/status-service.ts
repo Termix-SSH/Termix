@@ -30,7 +30,7 @@ const FIRST_CHECK_WAIT_MS = 6_000;
 /** A status younger than this is fresh enough for check(). */
 const FRESH_MS = 30_000;
 
-export type HostStatus = "online" | "offline";
+type HostStatus = "online" | "offline";
 
 export interface HostStatusPayload {
   hostId: number;

@@ -4,9 +4,9 @@ import { effectiveConfig } from "../session/terminal-options";
 import type { SessionEnv, SessionProps } from "../session/session-types";
 import { useTerminalSettings } from "../../terminal-settings";
 import { TERMINAL_SIDE_PANEL_SLOT } from "../terminal-slots";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { useTheme } from "@/components/theme-provider";
-import { useConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { useTheme } from "@/components/use-theme";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import {
   useHost,
   useHosts,

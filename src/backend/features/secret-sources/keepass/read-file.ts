@@ -13,9 +13,9 @@ const kdbxweb =
   (kdbxwebModule as unknown as { default?: Kdbxweb }).default ?? kdbxwebModule;
 
 export const MAX_UNPACKED_BYTES = 32 * 1024 * 1024;
-export const MAX_ARGON2_KIB = 256 * 1024;
+const MAX_ARGON2_KIB = 256 * 1024;
 /** Memory times passes, which is what Argon2 time grows with. */
-export const MAX_ARGON2_WORK_KIB = 16 * 1024 * 1024;
+const MAX_ARGON2_WORK_KIB = 16 * 1024 * 1024;
 export const MAX_AES_ROUNDS = 200_000_000;
 
 export interface KeepassInput {

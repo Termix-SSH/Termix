@@ -199,7 +199,7 @@ function swapOf(total: number, used: number): SwapMetrics {
 }
 
 /** `sysctl vm.swapusage` on a Mac, `swapinfo -k` on FreeBSD. */
-export function readBsdSwap(
+function readBsdSwap(
   text: string | undefined,
   platform: BsdPlatform,
 ): SwapMetrics | null {
@@ -233,7 +233,7 @@ const SKIP_MOUNT =
   /^\/(System\/Volumes\/(VM|Preboot|Update|xarts|iSCPreboot|Hardware)|System\/Library\/AssetsV2|private\/var\/run\/com\.apple\.[^/]+)(\/|$)/;
 
 /** Rows of `df -ik`, which has sizes and inodes on macOS and FreeBSD. */
-export function parseBsdDf(
+function parseBsdDf(
   output = "",
   types: Map<string, string> = new Map(),
 ): DiskFilesystem[] {
@@ -299,7 +299,7 @@ function readDisk(
 }
 
 /** Byte counters from the link rows of `netstat -ibn`. */
-export function parseBsdNetstat(output = ""): Map<string, NetworkCounters> {
+function parseBsdNetstat(output = ""): Map<string, NetworkCounters> {
   const counters = new Map<string, NetworkCounters>();
   for (const line of output.split("\n")) {
     const parts = words(line);
@@ -358,7 +358,7 @@ function readNetwork(
 }
 
 /** `ps` rows: pid, parent, user, CPU, memory, state and command. */
-export function readBsdProcesses(text: Sections): Collected["processes"] {
+function readBsdProcesses(text: Sections): Collected["processes"] {
   // The idle loop of FreeBSD is not a process anyone looks for.
   const real = (command: string) => command.trim() !== "[idle]";
   if (text.PS === undefined) {
@@ -432,7 +432,7 @@ function sorted(source: PortsMetrics["source"], found: ListeningPort[]) {
  * FreeBSD's `sockstat -46l`. The last three columns are the protocol, the
  * local and the remote address.
  */
-export function parseSockstat(output = ""): PortsMetrics {
+function parseSockstat(output = ""): PortsMetrics {
   const found = lines(output).flatMap((line): ListeningPort[] => {
     const parts = words(line);
     if (parts.length < 7) return [];
@@ -458,7 +458,7 @@ export function parseSockstat(output = ""): PortsMetrics {
  * A Mac's `netstat -an`, with the names `lsof -F pcPn` could see. The port is
  * after the last dot.
  */
-export function parseDarwinSockets(sockets = "", lsof = ""): PortsMetrics {
+function parseDarwinSockets(sockets = "", lsof = ""): PortsMetrics {
   const owners = new Map<string, { pid: number; process: string }>();
   let pid = 0;
   let process = "";
@@ -501,7 +501,7 @@ const DAY = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/;
  * `last` without seconds, in UTC: user, terminal, maybe an address, then
  * "Tue Dec 22 10:00", on FreeBSD with the year when it takes -y.
  */
-export function parseBsdLast(
+function parseBsdLast(
   output = "",
   now = new Date(),
 ): Collected["login_stats"]["recentLogins"] {
@@ -570,7 +570,7 @@ function packetFilter(output = ""): FirewallChain | null {
   return chain("pf", status === "Enabled", rules);
 }
 
-export function readBsdFirewall(
+function readBsdFirewall(
   text: Sections,
   platform: BsdPlatform,
 ): { firewall: FirewallMetrics; needsAdmin: boolean } {
@@ -829,7 +829,7 @@ function freebsdDetails(
 }
 
 /** `geom disk list`. */
-export function parseGeom(output: string): PhysicalDisk[] {
+function parseGeom(output: string): PhysicalDisk[] {
   return output.split(/^Geom name: /m).flatMap((block) => {
     const id = block.split("\n")[0]?.trim();
     const value = (name: string) => {
@@ -895,7 +895,7 @@ function keepFacts(
 }
 
 /** Turns the sections of a sample into the numbers the cards show. */
-export function readBsdSample(
+function readBsdSample(
   target: Omit<CollectorTarget, "client">,
   text: Sections,
   platform: BsdPlatform,

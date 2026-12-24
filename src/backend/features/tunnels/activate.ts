@@ -16,6 +16,7 @@ import { createTunnelsService, setRunningTunnelsAccess } from "./service.js";
 import { registerOperations } from "./operations.js";
 import { startAutoStartTunnels } from "./autostart.js";
 import { registerC2SLocal } from "./c2s-local/local.js";
+import { moveOwnXServer } from "./x-server.js";
 import { createX11Apps, registerX11Routes } from "./x11-apps.js";
 import type { FeatureContext } from "../types.js";
 // Long enough for core's host settings migration, which runs right after
@@ -39,6 +40,10 @@ export async function activate(ctx: FeatureContext) {
   registerTunnelRoutes(router, ctx, manager, repository, store);
   registerSavedTunnelRoutes(router, ctx, store);
 
+  await moveOwnXServer(ctx);
+  ctx.disposables.add(
+    ctx.settings.onChange("x11Display", () => void moveOwnXServer(ctx)),
+  );
   const x11 = createX11Apps(ctx);
   ctx.disposables.add(() => x11.dispose());
   registerX11Routes(router, ctx, x11);

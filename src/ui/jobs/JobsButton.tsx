@@ -9,7 +9,7 @@ import { AlertIcon, SyncIcon } from "@/components/icons";
 import { jobsStore, type ClientJob } from "./index";
 import { jobDetail, jobTitle } from "./job-text";
 import { useBarJobs } from "./use-bar-jobs";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 
 const JobSpeed = lazy(() => import("./JobSpeed"));
 
@@ -121,6 +121,18 @@ function JobsMenu({
         );
       })}
     </BarMenu>
+  );
+}
+
+/** Says when a job starts, asks something or ends, never its percent. */
+export function JobsStatus() {
+  const { t } = useTranslation();
+  const { job } = useBarJobs();
+  return (
+    <span role="status" className="sr-only">
+      {job &&
+        `${jobTitle(t, job)}, ${t(`jobs.state.${job.paused ? "paused" : job.state}`)}`}
+    </span>
   );
 }
 

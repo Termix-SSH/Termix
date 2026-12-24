@@ -13,8 +13,6 @@ import {
 } from "./toolbar-settings";
 import { type ButtonLayout } from "@/lib/button-layout";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * The host editor fields the protocol tabs edit. The logins are core's, under form.protocolAuth (this plugin declares the protocols in its
  * manifest); the options (ports, security, display settings) are this plugin's
@@ -43,7 +41,7 @@ export interface RemoteDesktopForm {
   moonlightBitrate: number;
   moonlightFps: number;
   moonlightTransport: MoonlightTransport;
-  guacamoleConfig: Record<string, any>;
+  guacamoleConfig: Record<string, unknown>;
   enableToolbar: boolean;
   toolbarPosition: ToolbarPosition;
   toolbarLabels: ToolbarLabels;
@@ -223,7 +221,7 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
     moonlightTransport: options.moonlightTransport,
     security: OLD_SECURITY[options.rdpSecurity] ?? options.rdpSecurity,
     ignoreCert: options.rdpIgnoreCert,
-    guacamoleConfig: options.guacamoleConfig as Record<string, any>,
+    guacamoleConfig: options.guacamoleConfig as Record<string, unknown>,
     enableToolbar: options.enableToolbar,
     toolbarPosition: toolbar.position,
     toolbarLabels: toolbar.labels,

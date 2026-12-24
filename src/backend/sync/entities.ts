@@ -108,12 +108,6 @@ function syncedSecretAge(current: SyncRow, next: SyncRow): SyncRow {
   return age;
 }
 
-/**
- * Columns 26.10.0 dropped. A 2.9 desktop still sends them; they never reach
- * the table.
- */
-const HOST_RETIRED_FIELDS = ["quickActions", "terminalConfig"];
-
 let registered = false;
 
 /** Registers core's entities. Idempotent. */
@@ -225,7 +219,7 @@ export function registerCoreSyncEntities(): void {
       table: hosts,
       order: 50,
       encryptedFields: FieldCrypto.fieldsFor("ssh_data"),
-      readOnlyFields: [...HOST_LOCAL_FIELDS, ...HOST_RETIRED_FIELDS],
+      readOnlyFields: [...HOST_LOCAL_FIELDS],
       references: HOST_REFERENCES,
       shouldSync: (row) => !row.localOnly && !row.sharedSource,
       permissions: {

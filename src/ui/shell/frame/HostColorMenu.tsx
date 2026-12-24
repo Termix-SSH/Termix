@@ -39,9 +39,12 @@ const PARTS = {
 export function HostColorMenu({
   host,
   menu,
+  iconClass,
 }: {
   host: Host;
   menu: keyof typeof PARTS;
+  /** Spacing the menu gives its other icons. */
+  iconClass?: string;
 }) {
   const { t } = useTranslation();
   const { Check, Sub, SubTrigger, SubContent } = PARTS[menu];
@@ -62,7 +65,7 @@ export function HostColorMenu({
   return (
     <Sub>
       <SubTrigger>
-        <BookmarkIcon />
+        <BookmarkIcon className={iconClass} />
         {t("nav.color")}
       </SubTrigger>
       <SubContent>

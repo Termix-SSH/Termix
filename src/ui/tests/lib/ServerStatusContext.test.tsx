@@ -8,14 +8,14 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/main-axios", () => api);
 
+const { ServerStatusProvider } = await import("@/lib/ServerStatusContext");
 const {
   getLiveHostStatus,
-  ServerStatusProvider,
   useHostStatus,
   useOptionalHostStatusEntry,
   useServerStatus,
   useServerStatusMeta,
-} = await import("@/lib/ServerStatusContext");
+} = await import("@/lib/server-status");
 
 const wrap =
   (isAuthenticated: boolean) =>

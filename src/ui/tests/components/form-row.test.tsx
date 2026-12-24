@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { FormRow, FormStackContext } from "@/components/form-row";
+import { FormRow } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context";
 
 afterEach(cleanup);
 

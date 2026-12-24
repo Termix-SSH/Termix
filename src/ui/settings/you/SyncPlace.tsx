@@ -1,11 +1,10 @@
-import "@/i18n/parts/own-settings";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo, type LinkedAccountInfo } from "@/main-axios";
 import { shell } from "@/plugin-host/shell-bridge";

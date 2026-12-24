@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
-import { usePluginDocsUrl } from "@/components/docs-link";
-import { Block, PlaceBody, PlaceLoading, PlaceDocsContext } from "./parts";
+import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
+import { Block, PlaceBody, PlaceLoading } from "./parts";
+import { PlaceDocsContext } from "@/settings/parts-context";
 import { EmptyState } from "@/components/empty-state";
 import { PluginIcon } from "@/lib/plugin-icon";
-import { CardIconContext } from "@/components/section-card";
+import { CardIconContext } from "@/components/card-icon-context";
 import { pluginName } from "@/lib/plugin-i18n";
 import { isElectron } from "@/lib/electron";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -28,7 +29,8 @@ import {
 import { resolveSection } from "./old-ids";
 import { searchItems, searchSettings, type SearchItem } from "./search";
 import { SettingsContext, type SettingsContextValue } from "./context";
-import { viewFor, PluginPlace } from "./place-views";
+import { viewFor } from "./place-views";
+import { PluginPlace } from "@/settings/PluginPlace";
 
 export interface SettingsPageProps {
   section?: string;
@@ -152,8 +154,7 @@ export function SettingsPage(props: SettingsPageProps) {
             pluginPages.map((entry) => entry.id),
           )
         : [],
-    // Pin order does not affect the settings in search.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pin order does not affect the settings search
     [query, viewer, plugins],
   );
   const hits = query.trim() ? searchSettings(items, query, t) : [];

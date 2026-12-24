@@ -69,6 +69,18 @@ describe("databases from 26.10 and newer", () => {
       }
       expect(sqlite.pragma("foreign_key_check")).toEqual([]);
 
+      const { dropMovedColumns } =
+        await import("../../upgrade/retired-columns.js");
+      await dropMovedColumns();
+      const columns = sqlite
+        .prepare(
+          "SELECT name FROM pragma_table_info('ssh_data') UNION ALL SELECT name FROM pragma_table_info('host_access')",
+        )
+        .pluck()
+        .all();
+      expect(columns).not.toContain("domain");
+      expect(columns).not.toContain("override_credential_id");
+
       const row = sqlite
         .prepare(
           "SELECT * FROM ssh_credentials WHERE name = 'prod-deploy-password'",

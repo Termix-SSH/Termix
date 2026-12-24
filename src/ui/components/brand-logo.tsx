@@ -1,5 +1,6 @@
-import { useTheme } from "@/components/theme-provider";
-import { brandIconHref, useBranding } from "@/contexts/BrandingContext";
+import { useTheme } from "@/components/use-theme";
+import { useBranding } from "@/contexts/branding";
+import { brandIconHref } from "@/contexts/branding";
 import { getBasePath } from "@/lib/base-path";
 import { TriangleDownIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ export function BrandMenuButton({
         <BrandLogo className="group-hover:opacity-75 group-active:opacity-60 group-aria-expanded:opacity-60" />
         <TriangleDownIcon
           aria-hidden
-          className="pointer-events-none absolute -bottom-1 -right-1 size-icon text-fg"
+          className="pointer-events-none absolute -bottom-1 -inset-e-1 size-icon text-fg"
         />
       </span>
     </button>

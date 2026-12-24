@@ -2,7 +2,7 @@ import type { ListInput } from "../../../hosts/sources/types.js";
 import type { SourceField } from "../../../../types/host-sources.js";
 import type { Call } from "./http.js";
 
-export type InstanceState = "running" | "stopped" | "other";
+type InstanceState = "running" | "stopped" | "other";
 
 export interface CloudInstance {
   /** Unique at this provider, and never changes for the same machine. */

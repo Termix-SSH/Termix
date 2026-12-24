@@ -28,6 +28,7 @@ export function EnvEditor({
   // Rows with an empty name live only here until they get one.
   React.useEffect(() => {
     if (value !== serializeEnv(lines)) setLines(parseEnv(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a value from outside replaces the rows
   }, [value]);
 
   const update = (next: typeof lines) => {
@@ -42,6 +43,19 @@ export function EnvEditor({
       else next.add(index);
       return next;
     });
+
+  // Rows below move up one, so what is shown moves with them.
+  const remove = (index: number) => {
+    setRevealed(
+      (current) =>
+        new Set(
+          [...current]
+            .filter((row) => row !== index)
+            .map((row) => (row > index ? row - 1 : row)),
+        ),
+    );
+    update(lines.filter((_, i) => i !== index));
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -92,6 +106,7 @@ export function EnvEditor({
                 line.kind === "kv" ? (
                   <div key={index} className="flex items-center gap-1">
                     <Input
+                      aria-label={t("docker.stacks.variableName")}
                       value={line.key}
                       onChange={(event) =>
                         update(
@@ -107,6 +122,7 @@ export function EnvEditor({
                       className="w-1/3 shrink-0 font-mono"
                     />
                     <Input
+                      aria-label={t("docker.stacks.variableValue")}
                       value={line.value}
                       type={revealed.has(index) ? "text" : "password"}
                       onChange={(event) =>
@@ -131,9 +147,7 @@ export function EnvEditor({
                     </IconButton>
                     <IconButton
                       label={t("common.remove")}
-                      onClick={() =>
-                        update(lines.filter((_, i) => i !== index))
-                      }
+                      onClick={() => remove(index)}
                     >
                       <TrashIcon />
                     </IconButton>

@@ -239,6 +239,7 @@ export function LogPane({
         ) : (
           <div
             ref={box}
+            dir="ltr"
             role="log"
             aria-label={t("docker.logs")}
             onScroll={(event) => {

@@ -39,7 +39,7 @@ export function parseGcpReference(raw: string): GcpReference | null {
     : null;
 }
 
-export interface ServiceAccount {
+interface ServiceAccount {
   client_email: string;
   private_key: string;
   project_id?: string;

@@ -7,34 +7,7 @@ import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { type Host } from "@/types/ui-types";
 import { useTranslation } from "react-i18next";
 import { ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
-
-/**
- * Walks parentHostId to collect every descendant id of `hostId`, so a host
- * can never be assigned under its own descendant (which would form a cycle).
- * Mirrors the ancestor-walk cycle guard used server-side and in buildHostTree.
- */
-export function collectDescendantIds(
-  hostId: string,
-  hosts: Host[],
-): Set<string> {
-  const childrenByParent = new Map<string, string[]>();
-  for (const h of hosts) {
-    if (!h.parentHostId) continue;
-    const list = childrenByParent.get(h.parentHostId) ?? [];
-    list.push(h.id);
-    childrenByParent.set(h.parentHostId, list);
-  }
-
-  const out = new Set<string>();
-  const stack = [...(childrenByParent.get(hostId) ?? [])];
-  while (stack.length > 0) {
-    const id = stack.pop()!;
-    if (out.has(id)) continue;
-    out.add(id);
-    stack.push(...(childrenByParent.get(id) ?? []));
-  }
-  return out;
-}
+import { collectDescendantIds } from "@/hosts/descendant-ids";
 
 export function HostParentPicker({
   value,
@@ -105,11 +78,11 @@ export function HostParentPicker({
                 <span className="truncate">{selected.name || selected.ip}</span>
               </span>
             ) : (
-              <span className="flex-1 text-left text-fg-dim">
+              <span className="flex-1 text-start text-fg-dim">
                 {emptyLabel ?? t("hosts.parentHostPickerPlaceholder")}
               </span>
             )}
-            {value && <span className="size-3 shrink-0" />}
+            {value && <span className="size-6 shrink-0" />}
             <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
           </button>
         </PopoverTrigger>
@@ -120,7 +93,7 @@ export function HostParentPicker({
             aria-label={t("common.clear")}
             title={t("common.clear")}
             onClick={() => onChange("")}
-            className="absolute right-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
+            className="absolute inset-e-6 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-control text-fg-dim hover:text-fg"
           >
             <XIcon className="size-3" />
           </button>

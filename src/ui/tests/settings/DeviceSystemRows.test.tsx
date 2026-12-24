@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DeviceSystemAdvanced,
   DeviceSystemRows,
-  useSystemSettings,
 } from "@/settings/you/DeviceSystemRows";
+import { useSystemSettings } from "@/settings/you/use-system-settings";
 import { acceleratorOf } from "@/settings/you/accelerator";
 
 const features = {

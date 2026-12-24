@@ -46,8 +46,9 @@ const DEFAULT_GROUP_ATTRS = [
 /** Base64 body of each certificate, as node-saml wants them. */
 export function splitCerts(raw: string | undefined): string[] {
   if (!raw) return [];
+  // Base64 has no dash, so a block that never ends is left at the next one.
   const blocks = raw.match(
-    /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g,
+    /-----BEGIN CERTIFICATE-----[^-]*-----END CERTIFICATE-----/g,
   );
   const bodies = blocks
     ? blocks.map((block) =>
@@ -243,18 +244,35 @@ interface ParsedIdpMetadata {
   saml_idp_cert: string;
 }
 
+/**
+ * Each element of a name with all that is in it. The document is read once,
+ * however broken it is.
+ */
+function elements(xml: string, name: string): string[] {
+  const tags = new RegExp(`<(/?)(?:\\w+:)?${name}\\b[^<>]*>`, "g");
+  const found: string[] = [];
+  let start = -1;
+  for (const tag of xml.matchAll(tags)) {
+    if (!tag[1]) {
+      if (start < 0) start = tag.index;
+    } else if (start >= 0) {
+      found.push(xml.slice(start, tag.index + tag[0].length));
+      start = -1;
+    }
+  }
+  return found;
+}
+
 /** Reads the fields Termix needs out of an IdP metadata document. */
 export function parseIdpMetadata(xml: string): ParsedIdpMetadata {
-  const descriptor = xml.match(
-    /<(?:\w+:)?IDPSSODescriptor[\s\S]*?<\/(?:\w+:)?IDPSSODescriptor>/,
-  )?.[0];
+  const descriptor = elements(xml, "IDPSSODescriptor")[0];
   if (!descriptor) throw new Error("No IDPSSODescriptor in the metadata");
   const entity = xml.match(
-    /<(?:\w+:)?EntityDescriptor[^>]*\sentityID="([^"]+)"/,
+    /<(?:\w+:)?EntityDescriptor[^<>]*\sentityID="([^"<]+)"/,
   );
   let entryPoint = "";
   for (const tag of descriptor.match(
-    /<(?:\w+:)?SingleSignOnService\b[^>]*>/g,
+    /<(?:\w+:)?SingleSignOnService\b[^<>]*>/g,
   ) ?? []) {
     if (
       /Binding="urn:oasis:names:tc:SAML:2\.0:bindings:HTTP-Redirect"/.test(tag)
@@ -265,14 +283,10 @@ export function parseIdpMetadata(xml: string): ParsedIdpMetadata {
   }
   if (!entryPoint) throw new Error("The IdP has no HTTP-Redirect sign in URL");
   const certs: string[] = [];
-  for (const key of descriptor.match(
-    /<(?:\w+:)?KeyDescriptor\b[^>]*>[\s\S]*?<\/(?:\w+:)?KeyDescriptor>/g,
-  ) ?? []) {
+  for (const key of elements(descriptor, "KeyDescriptor")) {
     if (/use="encryption"/.test(key)) continue;
-    for (const cert of key.match(
-      /<(?:\w+:)?X509Certificate>([\s\S]*?)<\/(?:\w+:)?X509Certificate>/g,
-    ) ?? []) {
-      const body = cert.replace(/<[^>]+>/g, "").replace(/\s+/g, "");
+    for (const cert of elements(key, "X509Certificate")) {
+      const body = cert.replace(/<[^<>]*>/g, "").replace(/\s+/g, "");
       if (body && !certs.includes(body)) certs.push(body);
     }
   }

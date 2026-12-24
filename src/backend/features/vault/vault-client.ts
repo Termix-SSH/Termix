@@ -56,9 +56,12 @@ export interface EphemeralKeyPair {
   publicKey: string;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type VaultJson = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/** The parts of a Vault or OpenBao answer that are read here. */
+interface VaultJson {
+  errors?: unknown;
+  data?: { auth_url?: string; signed_key?: string };
+  auth?: { client_token?: string };
+}
 
 export function normalizeAddr(addr: string): string {
   return addr.trim().replace(/\/+$/, "");
@@ -98,7 +101,7 @@ async function vaultRequest(
   method: "GET" | "POST",
   headers: Record<string, string>,
   body?: Record<string, unknown>,
-): Promise<VaultJson> {
+): Promise<VaultJson | undefined> {
   const label = providerLabel(profile.provider);
   let response: Response;
   try {
@@ -120,7 +123,7 @@ async function vaultRequest(
   }
 
   const text = await response.text();
-  let json: VaultJson;
+  let json: VaultJson | undefined;
   if (text) {
     try {
       json = JSON.parse(text);

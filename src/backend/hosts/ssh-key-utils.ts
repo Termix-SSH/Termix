@@ -3,6 +3,8 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { toOpenSshPrivateKey } from "./openssh-key.js";
 import ssh2Pkg from "ssh2";
 import { ExpiringMap } from "../utils/expiring-map.js";
+import { keyCostError } from "./key-cost.js";
+
 const ssh2Utils = ssh2Pkg.utils;
 
 function detectKeyTypeFromContent(keyContent: string): string {
@@ -310,6 +312,8 @@ export function preparePrivateKeyForSSH2(
   passphrase?: string,
 ): Buffer {
   if (isSecurityKeyFile(privateKeyData)) throw new Error(SECURITY_KEY_ERROR);
+  const tooCostly = keyCostError(privateKeyData);
+  if (tooCostly) throw new Error(tooCostly);
   let cleanKey = unlockOpenSSHKey(
     normalizePrivateKeyText(privateKeyData),
     passphrase,
@@ -349,6 +353,16 @@ export function parseSSHKey(
   privateKeyData: string,
   passphrase?: string,
 ): KeyInfo {
+  const tooCostly = keyCostError(privateKeyData);
+  if (tooCostly) {
+    return {
+      privateKey: privateKeyData,
+      publicKey: "",
+      keyType: "unknown",
+      success: false,
+      error: tooCostly,
+    };
+  }
   try {
     const cleanKey = normalizePrivateKeyText(privateKeyData);
     let keyType = "unknown";

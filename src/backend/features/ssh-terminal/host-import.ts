@@ -39,9 +39,9 @@ export function hostImportNormalizer(
 
 /**
  * Registered as "ssh-terminal.hostPayloadLegacy": the terminal keys of the
- * 2.8 terminalConfig, for clients that still read it (Termix-Mobile). Core
- * merges them into the terminalConfig it sends, never over a key it set.
- * Remove once the mobile app reads pluginSettings["ssh-terminal"].
+ * 2.8 terminalConfig, which phone app 1.6.0 reads. Core merges them into the
+ * terminalConfig it sends, never over a key it set. Goes when 1.6.0 is no
+ * longer served; 2.0 and newer read pluginSettings["ssh-terminal"].
  */
 export function hostPayloadLegacy(
   values: Record<string, unknown>,

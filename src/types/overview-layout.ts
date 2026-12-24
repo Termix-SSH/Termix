@@ -49,7 +49,7 @@ export function encodeOverviewLine(card: OverviewCardLine): string {
 }
 
 /** Valid lines only, each card once. An empty list stays, it means no cards. */
-export function sanitizeOverviewLines(input: unknown): string[] | undefined {
+function sanitizeOverviewLines(input: unknown): string[] | undefined {
   if (!Array.isArray(input)) return undefined;
   const seen = new Set<string>();
   const out: string[] = [];

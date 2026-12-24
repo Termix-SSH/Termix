@@ -73,7 +73,7 @@ export function useNativeDragOut(sshSessionId: string) {
         pending.current.set(k, job);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key only adds sshSessionId, listed here
     [sshSessionId],
   );
 
@@ -91,7 +91,7 @@ export function useNativeDragOut(sshSessionId: string) {
       a.startDragFiles(ids);
       return true;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key only adds sshSessionId, listed here
     [sshSessionId],
   );
 

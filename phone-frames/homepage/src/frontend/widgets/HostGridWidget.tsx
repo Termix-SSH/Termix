@@ -15,14 +15,6 @@ import {
   LoadingState,
 } from "@termix-ssh/plugin-sdk/ui";
 
-function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
-}
-
 function HostDot({ status }: { status: string }) {
   return <StatusDot state={status} className="size-1.5" />;
 }

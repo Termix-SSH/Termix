@@ -20,6 +20,7 @@ export function FileManagerWidgetEditForm({
         {t("common.host")}
       </label>
       <Select
+        aria-label={t("common.host")}
         value={config.hostId || ""}
         onChange={(e) =>
           onChange({ ...config, hostId: Number(e.target.value) })

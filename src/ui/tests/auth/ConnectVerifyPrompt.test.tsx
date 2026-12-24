@@ -22,8 +22,8 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const { ConnectVerifyPrompt, asksForFactor } =
-  await import("@/auth/StepUpPrompt");
+const { ConnectVerifyPrompt } = await import("@/auth/StepUpPrompt");
+const { asksForFactor } = await import("@/auth/step-up");
 const { registerSecondFactor } = await import("@/plugin-host/auth-registry");
 
 function Totp({ verify }: SecondFactorUIProps) {

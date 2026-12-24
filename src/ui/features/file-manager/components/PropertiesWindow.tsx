@@ -4,7 +4,7 @@ import { Button } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { DraggableWindow } from "./DraggableWindow.tsx";
 import { ChecksumSection } from "./ChecksumSection.tsx";
-import { useWindowManager } from "./WindowManager.tsx";
+import { useWindowManager } from "@/features/file-manager/components/window-context.ts";
 import {
   getDirectorySizes,
   getFileProperties,

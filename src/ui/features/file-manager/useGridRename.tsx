@@ -18,7 +18,7 @@ export function useGridRename(
         editInputRef.current?.select();
       }, 0);
     }
-  }, [editingFile]);
+  }, [editingFile, setEditingName]);
 
   const handleEditConfirm = () => {
     if (

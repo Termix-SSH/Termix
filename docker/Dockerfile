@@ -32,14 +32,13 @@ WORKDIR /app
 
 COPY . .
 
-RUN find public/fonts -name "*.ttf" ! -name "*Regular.ttf" ! -name "*Bold.ttf" ! -name "*Italic.ttf" -delete
-
 # The full build also writes the backend, which the image takes from the
-# backend stage, so only the web files are kept here. No source maps ship.
+# backend stage, so only the web files are kept here. No source maps ship, and
+# no .woff copies of fonts, since every browser Termix runs in reads .woff2.
 RUN npm cache clean --force && \
     TERMIX_RUNTIME_BASE_PATH=true NODE_OPTIONS="--max-old-space-size=3072" npm run build && \
     rm -rf dist/backend dist/plugins && \
-    find dist -name "*.map" -delete && \
+    find dist \( -name "*.map" -o -name "*.woff" \) -delete && \
     node scripts/brotli-assets.mjs dist/assets && \
     find dist/assets -type f \( -name "*.js" -o -name "*.css" -o -name "*.mjs" \) -exec gzip -n -9 {} +
 
@@ -51,9 +50,12 @@ COPY . .
 
 RUN npm run build:backend:core
 
-# CycloneDX SBOM of the runtime dependencies, shipped in the image.
-RUN npm run sbom && rm -rf dist/backend/backend/tests && \
-    find dist/backend packages/plugin-sdk/dist \( -name "*.map" -o -name "*.d.ts" \) -delete
+# CycloneDX SBOM of the runtime dependencies, shipped in the image. The SDK's
+# dist/host is only for building and testing a plugin. SQLite builds its
+# tables itself, so its migrations stay out.
+RUN npm run sbom && rm -rf dist/backend/backend/tests packages/plugin-sdk/dist/host && \
+    find dist/backend packages/plugin-sdk/dist \( -name "*.map" -o -name "*.d.ts" \) -delete && \
+    rm -rf drizzle/sqlite drizzle/*.ts
 
 # Stage 4: Production dependencies only
 FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS production-deps
@@ -79,7 +81,9 @@ COPY scripts/patch-ssh2.cjs ./scripts/
 # Node's own crypto, and there is no addon to crash or rebuild.
 # Peer packages (React, Vitest) and the SDK's plugin build tools are only for
 # building plugins, never for running one, so they are left out. So are other
-# platforms' prebuilt binaries, C sources, type files, source maps and docs.
+# platforms' prebuilt binaries, C sources, type files, source maps, docs, tests
+# and the copies packages carry for browsers. The import at the end fails the
+# build when one of those was needed.
 RUN npm ci --omit=dev --omit=peer --ignore-scripts && \
     node scripts/patch-ssh2.cjs && \
     rm -rf node_modules/better-sqlite3/prebuilds && \
@@ -103,9 +107,17 @@ RUN npm ci --omit=dev --omit=peer --ignore-scripts && \
     find . -type f ! -iname "licen[cs]e*" ! -iname "copying*" ! -iname "notice*" \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" -o -name "*.md" -o -name "*.markdown" \
       -o -name "*.tsbuildinfo" -o -name "*.gyp" -o -name "*.gypi" -o -name "*.cc" -o -name "*.c" -o -name "*.h" -o -name "*.hpp" \
       -o -name "Makefile" -o -name "*.mk" \) -delete && \
-    rm -rf better-sqlite3/build/Release/sqlite3.a moment/min moment/src moment/dist moment-timezone/builds js-md4/doc xml2js/lib/xml2js.bc.js && \
+    find . -type d -regextype posix-extended -regex '.*/node_modules/(@[^/]+/)?[^/]+/(tests?|__tests__|examples?|bench|benchmarks?|coverage|\.github)|\./(@[^/]+/)?[^/]+/(tests?|__tests__|examples?|bench|benchmarks?|coverage|\.github)' -prune -exec rm -rf {} + && \
+    find . -type f \( -name ".eslintrc*" -o -name ".nycrc" -o -name ".npmignore" -o -name ".editorconfig" -o -name ".jshintrc" -o -name "*.umd.min.js" -o -name "*.esm.min.js" \) -delete && \
+    rm -rf better-sqlite3/build/Release/sqlite3.a moment/min moment/src moment/dist moment-timezone/builds js-md4/doc xml2js/lib/xml2js.bc.js \
+      axios/dist/browser axios/dist/esm axios/dist/axios*.js pngjs/browser.js qrcode/node_modules/pngjs/browser.js \
+      hash-wasm/dist/index.esm.js isomorphic-git/index.js js-yaml/dist/browser kdbxweb/dist/kdbxweb.min.js \
+      node-forge/dist node-forge/flash opentype.js/dist/opentype.mjs opentype.js/dist/*.min.* pako/dist plist/dist && \
     cd .. && \
-    node -e "const D = require('./node_modules/better-sqlite3'); const db = new D(':memory:'); db.close(); require('./node_modules/sharp');" && \
+    node -e "const D = require('better-sqlite3'); const db = new D(':memory:'); db.close(); \
+      const skip = ['@noble/hashes', 'electron-updater', 'node-pty', 'guacamole-common-js', '@simplewebauthn/browser', '@tanstack/react-virtual']; \
+      const names = Object.keys(require('./package.json').dependencies).filter((n) => !skip.includes(n) && !n.startsWith('@types/')); \
+      Promise.all(names.map((n) => import(n))).then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });" && \
     cp /usr/local/bin/node /node && strip --strip-all /node && \
     npm cache clean --force
 
@@ -168,7 +180,7 @@ COPY --chown=node:node package.json ./
 COPY --chown=node:node --from=backend-builder /app/sbom.cdx.json ./sbom.cdx.json
 # Schema for Postgres and MySQL. Unused by the default SQLite deployment, which
 # builds its tables at startup instead.
-COPY --chown=node:node drizzle ./drizzle
+COPY --chown=node:node --from=backend-builder /app/drizzle ./drizzle
 
 VOLUME ["/app/data"]
 

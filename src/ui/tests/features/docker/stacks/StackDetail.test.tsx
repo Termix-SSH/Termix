@@ -35,7 +35,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 vi.mock("@/features/docker/docker-api", () => ({
   useDockerApi: () => mocks.docker,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => mocks.confirm,
 }));

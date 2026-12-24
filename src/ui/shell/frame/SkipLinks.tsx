@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { SkipLink } from "@/components/skip-link";
+import { watchLeaveKey } from "../leave-key";
+import { CONTENT_ID, SIDEBAR_ID } from "./ids";
 
-export const CONTENT_ID = "termix-content";
-export const SIDEBAR_ID = "termix-sidebar";
+export { CONTENT_ID, SIDEBAR_ID };
 
 /**
  * The first focus stops of the page, seen only while focused. A terminal keeps
@@ -10,6 +12,7 @@ export const SIDEBAR_ID = "termix-sidebar";
  */
 export function SkipLinks({ sidebar }: { sidebar: boolean }) {
   const { t } = useTranslation();
+  useEffect(() => watchLeaveKey(t), [t]);
   return (
     <>
       <SkipLink target={CONTENT_ID} label={t("frame.skipToContent")} />

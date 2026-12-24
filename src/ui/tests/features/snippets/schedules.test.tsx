@@ -18,7 +18,8 @@ vi.mock("react-i18next", async (importOriginal) => ({
 vi.mock("@/app-api", () => ({
   useHosts: () => ({ hosts: [{ id: "1", name: "web", folder: "a / b" }] }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => () => Promise.resolve(true),
 }));
 vi.mock("@/components/host-picker", () => ({

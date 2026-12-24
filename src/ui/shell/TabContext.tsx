@@ -1,8 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
 import { getTabType } from "./tab-registry";
 import React, {
-  createContext,
-  useContext,
   useState,
   useEffect,
   useRef,
@@ -12,66 +9,13 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabContextTab, TerminalRefHandle } from "@/types/index";
-import { clearTermixSessionStorage } from "@/lib/session-storage";
+import { TabContext, type TabContextType } from "@/shell/tabs-context";
 
 type Tab = TabContextTab;
-
-interface TabContextType {
-  tabs: Tab[];
-  currentTab: number | null;
-  allSplitScreenTab: number[];
-  addTab: (tab: Omit<Tab, "id">) => number;
-  removeTab: (tabId: number) => void;
-  setCurrentTab: (tabId: number) => void;
-  setSplitScreenTab: (tabId: number) => void;
-  getTab: (tabId: number) => Tab | undefined;
-  reorderTabs: (fromIndex: number, toIndex: number) => void;
-  updateHostConfig: (
-    hostId: number,
-    newHostConfig: {
-      id: number;
-      name?: string;
-      username: string;
-      ip: string;
-      port: number;
-    },
-  ) => void;
-  updateTab: (tabId: number, updates: Partial<Omit<Tab, "id">>) => void;
-}
-
-const TabContext = createContext<TabContextType | undefined>(undefined);
-
-export function useTabs() {
-  const context = useContext(TabContext);
-  if (context === undefined) {
-    throw new Error("useTabs must be used within a TabProvider");
-  }
-  return context;
-}
-
-const NOOP_TABS: TabContextType = {
-  tabs: [],
-  currentTab: null,
-  allSplitScreenTab: [],
-  addTab: () => -1,
-  removeTab: () => {},
-  setCurrentTab: () => {},
-  setSplitScreenTab: () => {},
-  getTab: () => undefined,
-  reorderTabs: () => {},
-  updateHostConfig: () => {},
-  updateTab: () => {},
-};
-
-export function useTabsSafe(): TabContextType {
-  return useContext(TabContext) ?? NOOP_TABS;
-}
 
 interface TabProviderProps {
   children: ReactNode;
 }
-
-export { clearTermixSessionStorage };
 
 export function TabProvider({ children }: TabProviderProps) {
   const { t } = useTranslation();

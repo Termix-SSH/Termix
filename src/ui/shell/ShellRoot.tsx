@@ -12,7 +12,7 @@ import { SafeModeNotice } from "@/shell/SafeModeNotice";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
-import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
+import { FrameState } from "@/plugin-host/frames/FrameState";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { useDeviceExtras } from "@/lib/device-extras";
@@ -38,7 +38,7 @@ export function ShellRoot({
   return (
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>
-        <FrameStateSync />
+        <FrameState />
         <ShellLayout />
         <TabPortals />
         <ComponentSlot slotId="shell.overlay" />
