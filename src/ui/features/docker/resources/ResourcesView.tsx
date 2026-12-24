@@ -9,6 +9,7 @@ import { ErrorLine, FormRow } from "@/components/form-row";
 import {
   CodeSquareIcon,
   ContainerIcon,
+  FileDirectoryIcon,
   PackageIcon,
   SyncIcon,
   TrashIcon,
@@ -64,6 +65,8 @@ interface ResourcesViewProps {
   nav: React.ReactNode;
   /** Missing where the host can't make containers. */
   onCreateContainer?: (image: string) => void;
+  /** Opens a volume's or an image's files; missing when it can't be done. */
+  onBrowse?: (name: string) => void;
 }
 
 /** Images, volumes or networks of a host, with add, inspect, remove and prune. */
@@ -72,6 +75,7 @@ export function ResourcesView({
   section,
   nav,
   onCreateContainer,
+  onBrowse,
 }: ResourcesViewProps): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
@@ -477,6 +481,16 @@ export function ResourcesView({
                     label: t("docker.create.title"),
                     icon: <ContainerIcon />,
                     onSelect: () => onCreateContainer(row.target),
+                  },
+                ]
+              : []),
+            ...(kind !== "network" && onBrowse
+              ? [
+                  {
+                    id: "files",
+                    label: t("docker.files.browse"),
+                    icon: <FileDirectoryIcon />,
+                    onSelect: () => onBrowse(row.target),
                   },
                 ]
               : []),

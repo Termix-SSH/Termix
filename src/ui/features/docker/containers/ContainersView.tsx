@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import {
   ContainerIcon,
   CopyIcon,
+  FileDirectoryIcon,
   HistoryIcon,
   ListUnorderedIcon,
   PauseIcon,
@@ -34,7 +35,7 @@ import type { Rollbacks } from "../rollback";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
 
-export type ContainerPageTab = "logs" | "stats" | "console";
+export type ContainerPageTab = "logs" | "stats" | "console" | "files";
 
 const STATES = ["running", "paused", "exited", "restarting"] as const;
 
@@ -65,6 +66,7 @@ export function ContainersView({
   loaded,
   onRefresh,
   onOpen,
+  canBrowse,
   onCreate,
   rollbacks,
 }: {
@@ -77,6 +79,8 @@ export function ContainersView({
   loaded: boolean;
   onRefresh: () => void;
   onOpen: (container: DockerContainer, tab: ContainerPageTab) => void;
+  /** False while Files is off or the host can't be browsed. */
+  canBrowse?: boolean;
 }) {
   const { t } = useTranslation();
   const docker = useDockerApi();
@@ -141,6 +145,16 @@ export function ContainersView({
         disabled: !running,
         onSelect: () => onOpen(container, "console"),
       },
+      ...(canBrowse
+        ? [
+            {
+              id: "files",
+              label: t("docker.files.tab"),
+              icon: <FileDirectoryIcon />,
+              onSelect: () => onOpen(container, "files"),
+            },
+          ]
+        : []),
       {
         id: running ? "stop" : "start",
         label: running ? t("docker.stop") : t("docker.start"),

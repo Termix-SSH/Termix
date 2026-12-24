@@ -1,5 +1,5 @@
 import {
-  isRemoteProtocol,
+  isLoginProtocol,
   REMOTE_PROTOCOLS,
   type FileProtocol,
   type RemoteProtocolId,
@@ -60,7 +60,7 @@ export function availableProtocols(
   // A Quick Connect host opens only the protocol it was typed for.
   const quick = (host as { quickConnectLogin?: { protocol?: string } } | null)
     ?.quickConnectLogin?.protocol;
-  if (isRemoteProtocol(quick)) return [quick];
+  if (isLoginProtocol(quick)) return [quick];
   return [
     ...(canBrowseFiles(host) ? (["sftp"] as const) : []),
     ...remoteProtocols(host),

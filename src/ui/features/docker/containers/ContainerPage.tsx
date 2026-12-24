@@ -1,7 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { PauseIcon, PlayIcon, SyncIcon, TrashIcon } from "@/components/icons";
-import { useTranslation } from "@/app-api";
+import { useTranslation, usePluginComponent } from "@/app-api";
 import { Button } from "@/components/button";
 import { SubPage } from "@/components/sub-page";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -15,6 +15,10 @@ import type { DockerContainer, DockerHost } from "../types";
 import { useDockerApi } from "../docker-api";
 import { RollbackBand, type Rollbacks } from "../rollback";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
+import {
+  CONTAINER_FILES,
+  ContainerFilesView,
+} from "../files/ContainerFilesView";
 import { ContainerStats } from "../components/ContainerStats";
 import { LogViewer } from "../components/LogViewer";
 import type { ContainerPageTab } from "./ContainersView";
@@ -87,7 +91,12 @@ export function ContainerPage({
   onRefresh,
   rollbacks,
   canRestartPolicy,
+  canBrowse,
+  isVisible,
 }: {
+  /** False on hosts whose containers can't be browsed, like Windows. */
+  canBrowse: boolean;
+  isVisible: boolean;
   rollbacks: Rollbacks;
   /** False where the runtime can't change it, like an old Podman. */
   canRestartPolicy: boolean;
@@ -102,6 +111,7 @@ export function ContainerPage({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { run, busy } = useContainerActions(sessionId, onRefresh);
+  const files = usePluginComponent(CONTAINER_FILES);
 
   if (!container) {
     return (
@@ -119,6 +129,9 @@ export function ContainerPage({
     { id: "logs", label: t("docker.logs") },
     { id: "stats", label: t("docker.stats") },
     { id: "console", label: t("docker.consoleTab") },
+    ...(files && canBrowse
+      ? [{ id: "files" as const, label: t("docker.files.tab") }]
+      : []),
   ];
 
   return (
@@ -230,6 +243,17 @@ export function ContainerPage({
             containerName={name}
             containerState={container.state}
             hostConfig={host}
+          />
+        )}
+        {tab === "files" && (
+          <ContainerFilesView
+            key={container.id}
+            dockerSessionId={sessionId}
+            kind="container"
+            target={container.id}
+            name={name}
+            hostAddress={host.ip}
+            isVisible={isVisible}
           />
         )}
       </Pane>

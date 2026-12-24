@@ -34,6 +34,9 @@ const FileManager = lazy(() =>
   import("./FilesScreen.tsx").then((m) => ({ default: m.FileManager })),
 );
 const FileManagerApp = lazy(() => import("./FileManagerApp.tsx"));
+const ContainerFiles = lazy(() =>
+  import("./ContainerFiles.tsx").then((m) => ({ default: m.ContainerFiles })),
+);
 const SftpTransferTab = lazy(() =>
   import("./SftpTransferTab.tsx").then((m) => ({
     default: m.SftpTransferTab,
@@ -78,6 +81,16 @@ function FilesStandalone({ hostId, params }: StandaloneViewProps) {
   );
 }
 
+function ContainerFilesView(props: Record<string, unknown>) {
+  return (
+    <Suspense fallback={null}>
+      <ContainerFiles
+        {...(props as unknown as Parameters<typeof ContainerFiles>[0])}
+      />
+    </Suspense>
+  );
+}
+
 function SftpTab() {
   return (
     <Suspense fallback={null}>
@@ -115,6 +128,8 @@ function openEditorAction(
 export function activate(app: TermixApp): void {
   setFileManagerApp(app);
   app.onDispose(() => setFileManagerApp(null));
+  // The Docker pages browse containers and volumes with the Files screen.
+  app.registerComponent("file-manager.container-files", ContainerFilesView);
   app.registerTab("files", FilesTab as unknown as ComponentType<TabProps>, {
     icon: SearchIcon,
     titleKey: "nav.files",

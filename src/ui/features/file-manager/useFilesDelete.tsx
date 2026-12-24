@@ -91,7 +91,7 @@ export function useFilesDelete(
             key: "jobs.title.deleting",
             params: { count: targets.length },
           },
-          hostIds: currentHost ? [currentHost.id] : [],
+          hostIds: currentHost?.id ? [currentHost.id] : [],
           stop: () => {
             controller.abort();
             void cancelDeleteItems(operationSession, opId);

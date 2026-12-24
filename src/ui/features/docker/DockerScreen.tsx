@@ -18,6 +18,9 @@ import {
   type ContainerPageTab,
 } from "./containers/ContainersView";
 import { ResourcesView } from "./resources/ResourcesView";
+import { SubPage } from "@/components/sub-page";
+import { ContainerFilesView } from "./files/ContainerFilesView";
+import { useBrowse } from "./files/use-browse";
 import { useRollbacks } from "./rollback";
 import { StacksView } from "./stacks/StacksView";
 import {
@@ -231,6 +234,8 @@ function DockerScreenInner({
   const updates = useUpdateChecker(sessionId, ready && isVisible, changed);
   const features = validation?.features;
 
+  const files = useBrowse(sessionId ?? null, !!features?.create);
+
   // Opens the container a host tree asked for once the list has loaded.
   // A new focus object asks again, even for the same container.
   React.useEffect(() => {
@@ -324,6 +329,7 @@ function DockerScreenInner({
       onChange={(next) => {
         setView(next);
         setOpen(null);
+        files.close();
       }}
       stacks={stacksOn}
       disk={!!features?.diskUse}
@@ -377,6 +383,8 @@ function DockerScreenInner({
             onRefresh={refresh}
             rollbacks={rollbacks}
             canRestartPolicy={!!features?.restartPolicy}
+            canBrowse={!!features?.create}
+            isVisible={isVisible}
           />
         ) : view === "containers" ? (
           <ContainersView
@@ -390,6 +398,7 @@ function DockerScreenInner({
             }
             onCreate={create}
             rollbacks={rollbacks}
+            canBrowse={!!files.browse}
           />
         ) : view === "stacks" ? (
           <StacksView sessionId={sessionId} host={current} nav={viewTabs} />
@@ -397,12 +406,36 @@ function DockerScreenInner({
           <React.Suspense fallback={null}>
             <DiskView sessionId={sessionId} nav={viewTabs} />
           </React.Suspense>
+        ) : files.browsed ? (
+          <SubPage
+            onBack={files.close}
+            title={files.browsed.name}
+            scroll={false}
+          >
+            <ContainerFilesView
+              dockerSessionId={sessionId}
+              kind={files.browsed.kind}
+              target={files.browsed.name}
+              name={files.browsed.name}
+              hostAddress={current.ip}
+              isVisible={isVisible}
+            />
+          </SubPage>
         ) : (
           <ResourcesView
             sessionId={sessionId}
             section={view}
             nav={viewTabs}
             onCreateContainer={create}
+            onBrowse={
+              files.browse && view !== "networks"
+                ? (name) =>
+                    void files.browse!({
+                      kind: view === "volumes" ? "volume" : "image",
+                      name,
+                    })
+                : undefined
+            }
           />
         )}
       </UpdatesProvider>

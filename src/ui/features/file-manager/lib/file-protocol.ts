@@ -11,7 +11,14 @@ export const REMOTE_PROTOCOLS = {
 export type RemoteProtocolId = keyof typeof REMOTE_PROTOCOLS;
 export const isRemoteProtocol = (value: unknown): value is RemoteProtocolId =>
   typeof value === "string" && Object.hasOwn(REMOTE_PROTOCOLS, value);
-export type FileProtocol = "sftp" | RemoteProtocolId;
+/**
+ * Ways in that only a Quick Connect style login asks for, with no host
+ * setting. "container" is opened from the Docker pages.
+ */
+type LoginProtocolId = RemoteProtocolId | "container";
+export const isLoginProtocol = (value: unknown): value is LoginProtocolId =>
+  value === "container" || isRemoteProtocol(value);
+export type FileProtocol = "sftp" | LoginProtocolId;
 
 /** The protocol a person picked for a host, when it has more than one. */
 const KEY_PREFIX = "termix-fm-protocol:";

@@ -6477,6 +6477,15 @@
           "confirm": "Put {{name}} back on its previous image?",
           "done": "{{name}} is back on its previous image",
           "failed": "Could not go back for {{name}}: {{error}}"
+        },
+        "files": {
+          "tab": "Files",
+          "browse": "Browse files",
+          "off": "Turn on Files to browse",
+          "pullTitle": "Pull {{image}}?",
+          "pullBody": "Volume files are read by a short lived container, and this host has no image to make one from.",
+          "pull": "Pull",
+          "failed": "The files could not be opened"
         }
       },
       "nav": {

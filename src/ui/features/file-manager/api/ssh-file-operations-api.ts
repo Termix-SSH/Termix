@@ -1,4 +1,4 @@
-import { isRemoteProtocol } from "../lib/file-protocol";
+import { isLoginProtocol } from "../lib/file-protocol";
 import { asksForFactor } from "@/auth/StepUpPrompt";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { createFrontendLogger } from "@/lib/frontend-logger";
@@ -141,7 +141,7 @@ export async function connectSSH(
     await resolveConnectionOrigin({ connectionOrigin }),
   );
   let protocol: string | null = null;
-  if (quickLogin && isRemoteProtocol(quickLogin.protocol)) {
+  if (quickLogin && isLoginProtocol(quickLogin.protocol)) {
     protocol = quickLogin.protocol;
   } else {
     try {
