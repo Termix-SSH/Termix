@@ -396,6 +396,18 @@ describe("SftpTransferTab", () => {
     ).toBeNull();
   });
 
+  it("waits with folder sync until the host's folder is known", async () => {
+    state.electron = true;
+    state.panes[2] = { path: "." };
+    saveSides("local", "host:2");
+    render(<SftpTransferTab />);
+    await screen.findByTestId("files-2");
+    await screen.findByTestId("local-pane");
+    expect(
+      screen.queryByRole("button", { name: "sftpTransfer.sync.open" }),
+    ).toBeNull();
+  });
+
   it("shows one side at a time on a phone", async () => {
     state.mobile = true;
     saveSides("host:1", "host:2");

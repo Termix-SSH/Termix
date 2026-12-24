@@ -253,6 +253,8 @@ export function SftpTransferTab() {
     const there = end(OTHER[side]);
     if (here.kind !== "local" || !here.path) return undefined;
     if (there.kind !== "host" || !there.sessionId) return undefined;
+    // It is "." until the host said where it is.
+    if (there.path === ".") return undefined;
     const { path: localPath } = here;
     const { sessionId, hostId, path: remotePath } = there;
     const name = nameOf(OTHER[side]);
