@@ -816,7 +816,7 @@ export class PluginLoader {
       ) {
         const { runPluginDataMoves } =
           await import("../upgrade/plugin-data-moves.js");
-        await runPluginDataMoves();
+        await runPluginDataMoves(plugin.id);
       }
 
       const noop = () => undefined;
