@@ -27,6 +27,7 @@ import {
   ScopeContext,
   type ScopeValue,
 } from "@/components/surface/surface-hooks";
+import { keepTabInside, usePromptFocus } from "./use-prompt-focus";
 
 /**
  * A surface is a sidebar panel, a tab or a split pane. Inline views and
@@ -301,6 +302,7 @@ export function PanePrompt({
   role = "dialog",
   labelledBy,
   layer = "pane",
+  quiet = false,
   backgroundColor,
   className,
   children,
@@ -321,12 +323,16 @@ export function PanePrompt({
    * with an opaque backdrop, above everything the surface draws.
    */
   layer?: "pane" | "connection";
+  /** Never takes the focus, only says it is there, for one nobody asked for. */
+  quiet?: boolean;
   /** Backdrop color for the connection layer, usually the terminal theme. */
   backgroundColor?: string;
   className?: string;
   children?: React.ReactNode;
 }) {
   const fallbackId = useId();
+  const boxRef = useRef<HTMLDivElement>(null);
+  usePromptFocus(boxRef, open && !quiet);
   if (!open) return null;
   const headingId = titleId ?? fallbackId;
   return (
@@ -345,12 +351,22 @@ export function PanePrompt({
       }}
     >
       <div
+        ref={boxRef}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          keepTabInside(event);
+          if (event.key !== "Escape" || !onCancel || event.defaultPrevented)
+            return;
+          event.preventDefault();
+          event.stopPropagation();
+          onCancel();
+        }}
         role={role}
         data-area="float"
         aria-modal="true"
         aria-labelledby={labelledBy ?? headingId}
         className={cn(
-          "my-auto flex w-dialog max-w-full flex-col rounded-card line-box bg-frame shadow-dialog",
+          "my-auto flex w-dialog max-w-full flex-col rounded-card line-box bg-frame shadow-dialog outline-none",
           tone === "destructive" && "border-error",
           className,
         )}
@@ -367,9 +383,14 @@ export function PanePrompt({
             </span>
           )}
           <div className="flex min-w-0 flex-col gap-1">
-            <p id={headingId} className="text-medium font-strong text-fg">
+            <h2 id={headingId} className="text-medium font-strong text-fg">
               {title}
-            </p>
+            </h2>
+            {quiet && (
+              <span role="alert" className="sr-only">
+                {title}
+              </span>
+            )}
             {description && (
               <div className="text-normal text-fg-dim">{description}</div>
             )}

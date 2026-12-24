@@ -136,8 +136,7 @@ export function ConnectionScreen({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      data-slot="connection-screen"
       data-status={unavailable ? "unavailable" : status}
       data-check-bg={overlay ? "skip" : undefined}
       className={cn(
@@ -151,6 +150,14 @@ export function ConnectionScreen({
           : backgroundColor || "var(--tmx-content)",
       }}
     >
+      {/* Read out alone: the log and the countdown would never stop talking. */}
+      <p role="status" className="sr-only">
+        {shown &&
+          !emptyState &&
+          [title, showHeadline && headline, failed && reason]
+            .filter(Boolean)
+            .join(". ")}
+      </p>
       {emptyState ? (
         <div className="m-auto">{emptyState}</div>
       ) : (

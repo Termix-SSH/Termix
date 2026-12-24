@@ -32,7 +32,10 @@ export function moveOn() {
   if (main && active?.matches(TAKES_KEYS)) {
     const out =
       last(
-        main.querySelectorAll<HTMLElement>("[role=tab][aria-selected=true]"),
+        // The tool tabs sit above the stage, inside the same main part.
+        (main.closest("main") ?? main).querySelectorAll<HTMLElement>(
+          "[role=tab][aria-selected=true]",
+        ),
         active,
       ) ?? last(main.querySelectorAll<HTMLElement>(FOCUSABLE), active);
     (out ?? side ?? main).focus();

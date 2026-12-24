@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { setPageTitle } from "@/lib/page-title";
-import { tabLabel } from "@/shell/split/PaneHeader";
+import { tabLabel } from "@/shell/split/tab-label";
 import { getTabType } from "@/shell/tab-registry";
 import { renderTabContent } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";

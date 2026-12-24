@@ -64,6 +64,9 @@ describe("Slider", () => {
     const marks = [
       ...container.querySelectorAll<HTMLElement>('[data-slot="slider-mark"]'),
     ];
-    expect(marks.map(({ style }) => style.insetInlineStart)).toEqual(["25%", "100%"]);
+    expect(marks.map(({ style }) => style.insetInlineStart)).toEqual([
+      "25%",
+      "100%",
+    ]);
   });
 });
