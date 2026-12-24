@@ -303,7 +303,7 @@ export function SftpTransferTab() {
               : undefined,
         }}
         hidden={mobile && shown !== side}
-        edge={mobile ? "top" : side === "right" ? "left" : "none"}
+        edge={mobile ? "top" : side === "right" ? "start" : "none"}
       />
     );
   };

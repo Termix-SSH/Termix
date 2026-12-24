@@ -355,7 +355,7 @@ export function PermissionsDialog({
             ].map((h) => (
               <div
                 key={h}
-                className={`py-2 text-small font-strong text-fg-dim text-center ${kit.lineLeft}`}
+                className={`py-2 text-small font-strong text-fg-dim text-center ${kit.lineStart}`}
               >
                 {h}
               </div>
@@ -376,7 +376,7 @@ export function PermissionsDialog({
               ].map((perm, j) => (
                 <div
                   key={j}
-                  className={`flex items-center justify-center py-3 ${kit.lineLeft}`}
+                  className={`flex items-center justify-center py-3 ${kit.lineStart}`}
                 >
                   <Checkbox
                     aria-label={`${row.label} | ${t(`fileManager.${perm.name}`)}`}

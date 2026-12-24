@@ -109,7 +109,7 @@ export function SnippetVariablesDialog({
         open
         onOpenChange={(open) => !open && onCancel()}
         title={title}
-        footer={<div className="ml-auto flex gap-2">{actions}</div>}
+        footer={<div className="ms-auto flex gap-2">{actions}</div>}
       >
         <div className="flex flex-col gap-3 p-4">
           <p className="text-small text-fg-dim">

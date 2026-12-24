@@ -270,7 +270,7 @@ export function DiskView({
                   ? t("docker.resources.inUse")
                   : t("docker.resources.unused")}
               </StatusBadge>
-              <span className="w-short-field shrink-0 text-right font-mono text-small text-fg-dim">
+              <span className="w-short-field shrink-0 text-end font-mono text-small text-fg-dim">
                 {size(item.size)}
               </span>
             </div>

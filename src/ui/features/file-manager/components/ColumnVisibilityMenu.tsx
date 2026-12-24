@@ -87,7 +87,7 @@ export function ColumnVisibilityMenu({
             role="menuitemcheckbox"
             aria-checked={visible}
             disabled={disabled}
-            className={cn(menuButtonClass, "pr-6")}
+            className={cn(menuButtonClass, "pe-6")}
             onClick={() => {
               if (!disabled) columns.toggleColumn(column.key);
             }}

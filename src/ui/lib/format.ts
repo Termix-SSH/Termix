@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { isolateLtr } from "@/i18n/direction";
 import { parseServerTime } from "./server-time";
 import {
   formatWith,
@@ -15,6 +16,13 @@ import {
  */
 export function formatBytes(
   bytes: number,
+  options?: { digits?: number; iec?: boolean },
+): string {
+  return isolateLtr(bytesText(bytes, options));
+}
+
+function bytesText(
+  bytes: number,
   { digits, iec = false }: { digits?: number; iec?: boolean } = {},
 ): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
@@ -29,7 +37,7 @@ export function formatBytes(
 }
 
 export function formatRate(bytesPerSecond: number): string {
-  return `${formatBytes(bytesPerSecond, { digits: 1 })}/s`;
+  return isolateLtr(`${bytesText(bytesPerSecond, { digits: 1 })}/s`);
 }
 
 export function splitDuration(totalSeconds: number) {

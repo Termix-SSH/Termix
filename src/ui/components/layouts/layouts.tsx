@@ -92,7 +92,7 @@ export function TableLayout({
         </Pane>
       )}
       {places && !isMobile ? (
-        <Pane edge="left" className="flex min-w-0 flex-1 flex-col">
+        <Pane edge="start" className="flex min-w-0 flex-1 flex-col">
           {main}
         </Pane>
       ) : (
@@ -156,7 +156,7 @@ export function ListDetailLayout({
   );
   const detailPane = (
     <Pane
-      edge={isMobile ? "none" : "left"}
+      edge={isMobile ? "none" : "start"}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
       onKeyDown={
         phoneDetail
@@ -286,7 +286,7 @@ export function SideList({
   if (!open) return null;
   const body = (
     <>
-      <div className="flex h-tool-row shrink-0 items-center gap-2 pl-3 pr-1">
+      <div className="flex h-tool-row shrink-0 items-center gap-2 ps-3 pe-1">
         <span className="min-w-0 flex-1 truncate font-strong">{title}</span>
         <IconButton label={t("common.close")} onClick={onClose}>
           <XIcon />
@@ -313,7 +313,7 @@ export function SideList({
   return (
     <Pane
       as="aside"
-      edge="left"
+      edge="start"
       aria-label={title}
       className="flex w-side-list shrink-0 flex-col"
     >

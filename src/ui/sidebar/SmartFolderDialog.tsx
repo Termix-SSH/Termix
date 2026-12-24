@@ -348,7 +348,7 @@ function RuleRow({
               {draft.values.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {draft.values.map((value) => (
-                    <Badge key={value} variant="default" className="pr-0">
+                    <Badge key={value} variant="default" className="pe-0">
                       {labelOf(value)}
                       <button
                         type="button"

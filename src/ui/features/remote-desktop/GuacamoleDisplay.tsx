@@ -1018,6 +1018,8 @@ export const GuacamoleDisplay = forwardRef<
     >
       <div
         ref={displayRef}
+        // The remote screen is not ours to mirror.
+        dir="ltr"
         className="relative flex min-h-full min-w-full items-center justify-center overflow-hidden"
         style={{
           // Without its own pointer to move, a watcher keeps the normal one.

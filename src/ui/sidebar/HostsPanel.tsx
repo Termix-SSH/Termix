@@ -776,7 +776,7 @@ export function HostsPanel({
                       <StackIcon className="size-icon shrink-0" />
                       {t("hosts.groupBy")}
                       {groupKey !== "folder" && (
-                        <span className="ml-auto text-link">
+                        <span className="ms-auto text-link">
                           {t(
                             `hosts.GroupBy${groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}`,
                           )}

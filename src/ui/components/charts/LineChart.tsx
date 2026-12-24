@@ -272,6 +272,8 @@ export function LineChart({
   return (
     <div
       ref={containerRef}
+      // Time runs left to right in every language.
+      dir="ltr"
       className={cn("relative select-none w-full", className)}
     >
       {width > 0 && (

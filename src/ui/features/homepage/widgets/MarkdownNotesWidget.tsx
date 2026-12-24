@@ -43,13 +43,13 @@ function MarkdownLine({ line }: { line: string }) {
     );
   if (line.startsWith("- "))
     return (
-      <li className="text-small ml-3 list-disc text-fg">
+      <li className="text-small ms-3 list-disc text-fg">
         {inlineFormat(line.slice(2))}
       </li>
     );
   if (/^\d+\. /.test(line))
     return (
-      <li className="text-small ml-3 list-decimal text-fg">
+      <li className="text-small ms-3 list-decimal text-fg">
         {inlineFormat(line.replace(/^\d+\. /, ""))}
       </li>
     );

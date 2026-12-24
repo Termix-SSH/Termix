@@ -112,7 +112,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 onChange={(e) =>
                   patch({ metricsInterval: Number(e.target.value) })
                 }
-                className="w-short-field h-control text-small text-right number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-short-field h-control text-small text-end number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </SettingRow>
           )}
@@ -157,7 +157,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   onChange={(e) =>
                     patch({ failedLoginCount: Number(e.target.value) })
                   }
-                  className="w-short-field h-control text-small text-right"
+                  className="w-short-field h-control text-small text-end"
                 />
               </SettingRow>
               <SettingRow label={t("settings.host.failedLoginMinutes")}>
@@ -169,7 +169,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   onChange={(e) =>
                     patch({ failedLoginMinutes: Number(e.target.value) })
                   }
-                  className="w-short-field h-control text-small text-right"
+                  className="w-short-field h-control text-small text-end"
                 />
               </SettingRow>
             </>

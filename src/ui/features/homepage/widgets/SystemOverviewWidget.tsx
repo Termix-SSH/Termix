@@ -21,7 +21,7 @@ function InfoRow({ label, value, valueColor }: InfoRowProps) {
     <div className="flex justify-between text-small gap-2">
       <span className="text-fg-dim shrink-0">{label}</span>
       <span
-        className="text-fg truncate text-right font-strong"
+        className="text-fg truncate text-end font-strong"
         style={valueColor ? { color: valueColor } : undefined}
       >
         {value}

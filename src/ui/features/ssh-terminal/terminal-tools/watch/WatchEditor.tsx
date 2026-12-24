@@ -133,7 +133,7 @@ export function WatchEditor({
   return (
     <div
       data-area="float"
-      className={`absolute inset-y-0 right-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card p-2 ${kit.float}`}
+      className={`absolute inset-y-0 inset-e-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card p-2 ${kit.float}`}
       onMouseDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();

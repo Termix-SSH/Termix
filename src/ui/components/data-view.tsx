@@ -189,7 +189,7 @@ export function DataView<T>({
               role="columnheader"
               className={cn(
                 "truncate py-2",
-                column.align === "end" && "text-right",
+                column.align === "end" && "text-end",
                 columnVisibility(column.hideBelow),
               )}
             >
@@ -225,7 +225,7 @@ export function DataView<T>({
                     role="cell"
                     className={cn(
                       "min-w-0 truncate",
-                      column.align === "end" && "text-right",
+                      column.align === "end" && "text-end",
                       columnVisibility(column.hideBelow),
                     )}
                   >

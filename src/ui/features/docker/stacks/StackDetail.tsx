@@ -433,7 +433,7 @@ export function StackDetail({
     />
   ) : (
     <ViewTabs
-      className="ml-2"
+      className="ms-2"
       label={name}
       value={tab}
       onChange={setTab}
@@ -559,7 +559,7 @@ export function StackDetail({
             className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
           >
             {dirty && (
-              <span className="mr-auto text-small text-fg-dim">
+              <span className="me-auto text-small text-fg-dim">
                 {t("docker.stacks.unsaved")}
               </span>
             )}

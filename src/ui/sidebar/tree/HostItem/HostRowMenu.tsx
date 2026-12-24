@@ -69,7 +69,7 @@ export function RowEntryItems({
         item.run();
       }}
     >
-      <Icon className="size-icon mr-2" />
+      <Icon className="size-icon me-2" />
       {item.label}
     </DropdownMenuItem>
   ));
@@ -80,7 +80,7 @@ function RowEntry({ entry }: { entry: HostRowEntry }) {
   return entry.items ? (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <Icon className="size-icon mr-2" />
+        <Icon className="size-icon me-2" />
         {entry.label}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
@@ -94,7 +94,7 @@ function RowEntry({ entry }: { entry: HostRowEntry }) {
         entry.run();
       }}
     >
-      <Icon className="size-icon mr-2" />
+      <Icon className="size-icon me-2" />
       {entry.label}
     </DropdownMenuItem>
   );
@@ -226,7 +226,7 @@ export function HostRowMenu({
         {menuRestEntries.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <TerminalIcon className="size-icon mr-2" />
+              <TerminalIcon className="size-icon me-2" />
               {t("hostTools.moreTools")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -248,7 +248,7 @@ export function HostRowMenu({
               openDefault({ forceNewTab: true });
             }}
           >
-            <PlusCircleIcon className="size-icon mr-2" />
+            <PlusCircleIcon className="size-icon me-2" />
             {t("hosts.openInNewTab")}
           </DropdownMenuItem>
         )}
@@ -256,7 +256,7 @@ export function HostRowMenu({
           (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <SplitViewIcon className="size-icon mr-2" />
+                <SplitViewIcon className="size-icon me-2" />
                 {t("splitScreen.openInSplit")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-w-side-list">
@@ -343,7 +343,7 @@ export function HostRowMenu({
               onEditHost();
             }}
           >
-            <PencilIcon className="size-icon mr-2" />
+            <PencilIcon className="size-icon me-2" />
             {t("hosts.editHostAction")}
           </DropdownMenuItem>
         )}
@@ -354,7 +354,7 @@ export function HostRowMenu({
               onShareHost();
             }}
           >
-            <ShareAndroidIcon className="size-icon mr-2" />
+            <ShareAndroidIcon className="size-icon me-2" />
             {t("hosts.shareHost")}
           </DropdownMenuItem>
         )}
@@ -365,7 +365,7 @@ export function HostRowMenu({
               onLinkHost();
             }}
           >
-            <DeviceMobileIcon className="size-icon mr-2" />
+            <DeviceMobileIcon className="size-icon me-2" />
             {t("hostLink.menu")}
           </DropdownMenuItem>
         )}
@@ -381,12 +381,12 @@ export function HostRowMenu({
             );
           }}
         >
-          <CopyIcon className="size-icon mr-2" />
+          <CopyIcon className="size-icon me-2" />
           {t("hosts.copyAddress")}
         </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
-            <KebabHorizontalIcon className="size-icon mr-2" />
+            <KebabHorizontalIcon className="size-icon me-2" />
             {t("hostTools.more")}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap">
@@ -400,7 +400,7 @@ export function HostRowMenu({
                     item.run(host, rowShell);
                   }}
                 >
-                  {Icon && <Icon className="size-icon mr-2" />}
+                  {Icon && <Icon className="size-icon me-2" />}
                   {t(item.titleKey)}
                 </DropdownMenuItem>
               );
@@ -413,7 +413,7 @@ export function HostRowMenu({
                   setAuthOverrideProtocol(protocol);
                 }}
               >
-                <KeyIcon className="size-icon mr-2" />
+                <KeyIcon className="size-icon me-2" />
                 {t("hosts.sharing.authOverrideActionProtocol", {
                   protocol: authProtocolLabel(protocol, t),
                 })}
@@ -423,7 +423,7 @@ export function HostRowMenu({
               <DropdownMenuItem
                 onClick={(e) => handleCopyPassword(e, "password")}
               >
-                <KeyIcon className="size-icon mr-2" />
+                <KeyIcon className="size-icon me-2" />
                 {t("nav.copyPassword")}
               </DropdownMenuItem>
             )}
@@ -431,14 +431,14 @@ export function HostRowMenu({
               <DropdownMenuItem
                 onClick={(e) => handleCopyPassword(e, "sudoPassword")}
               >
-                <KeyIcon className="size-icon mr-2" />
+                <KeyIcon className="size-icon me-2" />
                 {t("nav.copySudoPassword")}
               </DropdownMenuItem>
             )}
             {copyLinkActions.length > 0 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <LinkIcon className="size-icon mr-2" />
+                  <LinkIcon className="size-icon me-2" />
                   {t("hosts.copyLink")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -454,7 +454,7 @@ export function HostRowMenu({
                           );
                         }}
                       >
-                        <Icon className="size-icon mr-2" />
+                        <Icon className="size-icon me-2" />
                         {t("hosts.copyViewUrlAction", {
                           name: t(action.titleKey),
                         })}
@@ -469,7 +469,7 @@ export function HostRowMenu({
             {!pageOnly && canChangeHostRows() && clickable.length > 1 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <CursorIcon className="size-icon mr-2" />
+                  <CursorIcon className="size-icon me-2" />
                   {t("hostTools.clickOpens")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -498,7 +498,7 @@ export function HostRowMenu({
                           value={entry.key}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <Icon className="size-icon mr-2" />
+                          <Icon className="size-icon me-2" />
                           {entry.label}
                         </DropdownMenuRadioItem>
                       );
@@ -518,7 +518,7 @@ export function HostRowMenu({
                 onDuplicate();
               }}
             >
-              <DuplicateIcon className="size-icon mr-2" />
+              <DuplicateIcon className="size-icon me-2" />
               {t("hosts.cloneHostAction")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -529,7 +529,7 @@ export function HostRowMenu({
                 onDelete();
               }}
             >
-              <TrashIcon className="size-icon mr-2" />
+              <TrashIcon className="size-icon me-2" />
               {t("common.delete")}
             </DropdownMenuItem>
           </>

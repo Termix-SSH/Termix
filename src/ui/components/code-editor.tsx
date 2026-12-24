@@ -262,7 +262,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           <Pane edge="top" className="shrink-0">
             <button
               type="button"
-              className="flex w-full items-center gap-2 px-3 py-1 text-left text-small text-error hover:bg-hover"
+              className="flex w-full items-center gap-2 px-3 py-1 text-start text-small text-error hover:bg-hover"
               onClick={() => showProblem(first)}
             >
               <span className="min-w-0 flex-1">

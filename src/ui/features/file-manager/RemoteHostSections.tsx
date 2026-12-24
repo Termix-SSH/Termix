@@ -111,7 +111,7 @@ function ProtocolLogin({
             <div className="flex flex-col gap-1">
               <label className={LABEL}>{t("ftp.password")}</label>
               <PasswordInput
-                className="h-control text-small pr-6"
+                className="h-control text-small pe-6"
                 placeholder={
                   login.password === HOST_PROTOCOL_SECRET_KEPT
                     ? t("ftp.passwordSaved")

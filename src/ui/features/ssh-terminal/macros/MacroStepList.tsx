@@ -217,7 +217,7 @@ export function StepList({
             className={`overflow-hidden rounded-card ${kit.content} ${kit.lineBox}`}
           >
             <div
-              className={`flex h-row items-center gap-2 pl-2 ${kit.lineBottom}`}
+              className={`flex h-row items-center gap-2 ps-2 ${kit.lineBottom}`}
             >
               <span className="w-icon shrink-0 text-center text-small tabular-nums text-fg-dim">
                 {index + 1}
@@ -313,7 +313,7 @@ export function StepList({
                     placeholder={t("macros.ifStep.patternPlaceholder")}
                     onChange={(next) => update(index, { ...step, ...next })}
                   />
-                  <div className={`pl-2 ${kit.lineLeft}`}>
+                  <div className={`ps-2 ${kit.lineStart}`}>
                     <div className="mb-1 text-small font-strong text-ok">
                       {t("macros.ifStep.then")}
                     </div>
@@ -323,7 +323,7 @@ export function StepList({
                       onChange={(then) => update(index, { ...step, then })}
                     />
                   </div>
-                  <div className={`pl-2 ${kit.lineLeft}`}>
+                  <div className={`ps-2 ${kit.lineStart}`}>
                     <div className="mb-1 text-small font-strong text-warn">
                       {t("macros.ifStep.else")}
                     </div>
@@ -364,7 +364,7 @@ export function StepList({
                       {t("macros.repeat.times")}
                     </span>
                   </label>
-                  <div className={`pl-2 ${kit.lineLeft}`}>
+                  <div className={`ps-2 ${kit.lineStart}`}>
                     <StepList
                       steps={step.steps}
                       depth={depth + 1}

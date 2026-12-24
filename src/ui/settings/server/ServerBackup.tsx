@@ -59,7 +59,7 @@ function RestoreSteps() {
   const { t } = useTranslation();
   return (
     <AdvancedBlock title={t("serverBackup.restoreSteps.title")}>
-      <ol className="list-decimal p-3 pl-6 text-normal text-fg-dim">
+      <ol className="list-decimal p-3 ps-6 text-normal text-fg-dim">
         {["install", "fetch", "choose", "signIn"].map((step) => (
           <li key={step}>{t(`serverBackup.restoreSteps.${step}`)}</li>
         ))}

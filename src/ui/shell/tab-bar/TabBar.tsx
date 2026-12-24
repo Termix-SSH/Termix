@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
@@ -178,7 +179,8 @@ export function TabBar({
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY !== 0) {
         e.preventDefault();
-        el.scrollLeft += e.deltaY;
+        // In right to left the far end is at a negative scroll.
+        el.scrollLeft += e.deltaY * inlineSign();
       }
     };
     el.addEventListener("wheel", handleWheel, { passive: false });
@@ -234,10 +236,10 @@ export function TabBar({
         const rect = el.getBoundingClientRect();
         const mid = rect.left + rect.width / 2;
         const idx = tabs.findIndex((t) => t.id === id);
-        if (idx < d.index && centerX < mid)
-          newTarget = Math.min(newTarget, idx);
-        if (idx > d.index && centerX > mid)
-          newTarget = Math.max(newTarget, idx);
+        // Past the middle, in the direction the tabs run.
+        const past = (centerX - mid) * inlineSign();
+        if (idx < d.index && past < 0) newTarget = Math.min(newTarget, idx);
+        if (idx > d.index && past > 0) newTarget = Math.max(newTarget, idx);
       });
 
       if (tabs[0].type === "dashboard") newTarget = Math.max(1, newTarget);
@@ -399,7 +401,7 @@ export function TabBar({
             const groupEnd = members.at(-1) === tab && (
               <span
                 aria-hidden
-                className={cn("my-2 shrink-0 self-stretch", kit.lineRight)}
+                className={cn("my-2 shrink-0 self-stretch", kit.lineEnd)}
               />
             );
             // A folded group still shows the tab in front.
@@ -424,9 +426,9 @@ export function TabBar({
               const draggedWidth =
                 tabEls.current.get(dragTabId)?.offsetWidth ?? 0;
               if (dragIdx < target && index > dragIdx && index <= target)
-                translateX = -draggedWidth;
+                translateX = -draggedWidth * inlineSign();
               else if (dragIdx > target && index < dragIdx && index >= target)
-                translateX = draggedWidth;
+                translateX = draggedWidth * inlineSign();
             }
 
             const item = (

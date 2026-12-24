@@ -606,6 +606,7 @@ function ConsoleTerminalInner({
       >
         <div
           ref={xtermRef}
+          dir="ltr"
           translate="no"
           className="h-full w-full"
           style={{

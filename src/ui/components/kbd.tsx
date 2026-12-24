@@ -60,7 +60,7 @@ function KeyHint({
         className,
       )}
     >
-      {label && <span className="mr-1">{label}</span>}
+      {label && <span className="me-1">{label}</span>}
       {keys.map((key, index) => (
         <React.Fragment key={`${key}-${index}`}>
           {index > 0 && <KbdSeparator />}

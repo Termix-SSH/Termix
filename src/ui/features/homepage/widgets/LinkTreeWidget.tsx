@@ -23,7 +23,7 @@ function TreeLink({
   return (
     <WidgetLink url={link.url} off={isReadOnly} className="block no-underline">
       <div
-        className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} pl-2 pr-1 overflow-hidden ${kit.hover}`}
+        className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} ps-2 pe-1 overflow-hidden ${kit.hover}`}
       >
         <LinkExternalIcon
           size={12}

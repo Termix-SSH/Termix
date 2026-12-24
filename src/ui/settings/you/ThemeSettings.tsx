@@ -179,7 +179,10 @@ export function ThemeSettings() {
     setDraft(
       copyTheme(
         shownTheme,
-        t("settings.look.copyName", { name: themeLabel(shownTheme, t) }),
+        t("settings.look.copyName", {
+          name: themeLabel(shownTheme, t),
+          interpolation: { escapeValue: false },
+        }),
       ),
     );
   };

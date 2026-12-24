@@ -149,7 +149,7 @@ function Divider({
     <Pane
       ref={ref}
       data-split-divider=""
-      edge={row ? "left" : "top"}
+      edge={row ? "start" : "top"}
       className="relative z-20 shrink-0"
     >
       <SplitHandle

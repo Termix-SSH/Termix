@@ -88,7 +88,7 @@ export function AppFrame() {
         )}
         <Pane
           as="main"
-          edge={isMobile ? "top" : right ? "none" : "left"}
+          edge={isMobile ? "top" : right ? "none" : "start"}
           className={
             tree
               ? "hidden"
@@ -105,7 +105,7 @@ export function AppFrame() {
             >
               {!inSplit && <HostTools side={side} />}
               <Pane
-                edge={hasTool ? (side ? "left" : "top") : "none"}
+                edge={hasTool ? (side ? "start" : "top") : "none"}
                 className="flex min-w-0 flex-1 flex-col"
               >
                 <TabStage />

@@ -5,6 +5,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import enTranslation from "virtual:termix-en";
 import enFeatureFiles from "virtual:termix-en-features";
 import { partsOfFeature } from "./add-english-part";
+import { applyDocumentLanguage, isolateValue } from "./direction";
 import { TRANSLATED_LANGUAGES } from "./languages";
 
 type LocaleModule = { default: ResourceKey };
@@ -162,11 +163,24 @@ const localeBackend: BackendModule = {
   },
 };
 
-// The html lang follows the picked language, for screen readers and browser
-// translation. Set before React paints anything.
+/** The saved pick, read the way the detector below reads it. */
+function storedLanguage(): string | null {
+  try {
+    return (
+      localStorage.getItem("i18nextLng") ??
+      /(?:^|;\s*)i18nextLng=([^;]+)/.exec(document.cookie)?.[1] ??
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
+// The html lang and dir follow the picked language. Set before React paints
+// anything, and again on every change.
+applyDocumentLanguage(normalizeLanguageCode(storedLanguage()));
 i18n.on("languageChanged", (language) => {
-  if (typeof document !== "undefined")
-    document.documentElement.lang = normalizeLanguageCode(language);
+  applyDocumentLanguage(normalizeLanguageCode(language));
 });
 
 i18n
@@ -196,7 +210,9 @@ i18n
     partialBundledLanguages: true,
 
     interpolation: {
-      escapeValue: false,
+      // React escapes. This only keeps a path in order in Arabic and Hebrew.
+      escapeValue: true,
+      escape: isolateValue,
     },
 
     react: {

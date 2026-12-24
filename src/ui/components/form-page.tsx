@@ -42,7 +42,7 @@ export function FormActionRow({
       )}
       {actions}
       {status && (
-        <div className="flex min-w-0 items-center gap-2 pl-1 max-sm:order-last max-sm:basis-full max-sm:pb-1">
+        <div className="flex min-w-0 items-center gap-2 ps-1 max-sm:order-last max-sm:basis-full max-sm:pb-1">
           {status}
         </div>
       )}

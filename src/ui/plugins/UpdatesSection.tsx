@@ -134,7 +134,7 @@ export function UpdateRow({
               {t("plugins.manager.releaseNotes")}
             </a>
           )}
-          <label className="flex items-center gap-1 pl-2">
+          <label className="flex items-center gap-1 ps-2">
             <span className="text-small text-fg-dim">
               {t("plugins.manager.auto")}
             </span>
@@ -157,7 +157,7 @@ export function UpdateRow({
             size="xs"
             disabled={busy || manager.managedByServer}
             onClick={() => void manager.requestUpdate(plugin)}
-            className={`ml-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`ms-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
           >
             {gated ? t("plugins.manager.review") : t("plugins.manager.update")}
           </Button>

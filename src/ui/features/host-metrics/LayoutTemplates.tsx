@@ -404,7 +404,7 @@ export function LayoutTemplates({
                   }
                   meta={host.folder}
                   leading={
-                    <div className="flex shrink-0 items-center pl-2">
+                    <div className="flex shrink-0 items-center ps-2">
                       <Checkbox
                         id={`${fieldId}-host-${host.id}`}
                         aria-label={text("selectHost", { name: host.name })}

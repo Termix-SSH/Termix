@@ -157,7 +157,7 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
         </div>
         {/* Left aligned so the value stays by its own bar, not the next label. */}
         <span
-          className="w-control shrink-0 text-left text-small tabular-nums text-fg-dim"
+          className="w-control shrink-0 text-start text-small tabular-nums text-fg-dim"
           data-data-bar-value
         >
           {item.value === null ? "--" : percent(item.value)}
@@ -170,10 +170,10 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
       <div className="flex flex-col gap-1" data-data-bar>
         <div className="flex justify-between gap-2 text-small text-fg-dim">
           <span className="truncate">{item.label}</span>
-          <span className="shrink-0 text-right">
+          <span className="shrink-0 text-end">
             {item.value === null ? "N/A" : percent(item.value)}
             {item.detail && (
-              <span className="ml-1 opacity-60">{item.detail}</span>
+              <span className="ms-1 opacity-60">{item.detail}</span>
             )}
           </span>
         </div>
@@ -217,9 +217,7 @@ function Stat({ item, layout }: { item: DataStat; layout: DataLayout }) {
         data-data-stat
       >
         <span className="shrink-0 text-fg-dim">{item.label}</span>
-        <span className={cn("truncate text-right", tone)}>
-          {statText(item)}
-        </span>
+        <span className={cn("truncate text-end", tone)}>{statText(item)}</span>
       </div>
     );
   }

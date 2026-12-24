@@ -74,6 +74,7 @@ export function ConnectionLog({
     <div className="flex flex-col gap-2">
       <div
         ref={listRef}
+        dir="ltr"
         role="log"
         tabIndex={0}
         aria-label={t("connection.logTitle")}

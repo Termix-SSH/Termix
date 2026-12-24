@@ -83,13 +83,13 @@ export function formatHostAddress(
 /** Per-density spacing and optional detail rows. */
 export const HOST_ITEM_DENSITY_TOKENS = {
   comfortable: {
-    rowPadding: "pl-2 pr-2 py-2",
+    rowPadding: "ps-2 pe-2 py-2",
     nameTextSize: "text-normal",
     showAddressRow: true,
     showResourceRow: true,
   },
   compact: {
-    rowPadding: "pl-2 pr-1 py-1",
+    rowPadding: "ps-2 pe-1 py-1",
     nameTextSize: "text-small",
     showAddressRow: false,
     showResourceRow: false,

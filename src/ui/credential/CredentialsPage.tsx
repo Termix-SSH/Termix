@@ -242,7 +242,11 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
   const clone = async (item: Credential) => {
     try {
       await duplicateCredential(Number(item.id), {
-        name: t("credentials.clonedCredentialName", { name: item.name }),
+        name: t("credentials.clonedCredentialName", {
+          name: item.name,
+          // Saved, so no direction marks.
+          interpolation: { escapeValue: false },
+        }),
       });
       credentialsChanged.notify();
       toast.success(t("credentials.clonedCredential", { name: item.name }));

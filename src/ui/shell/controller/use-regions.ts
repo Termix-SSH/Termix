@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditingWidth } from "@/components/surface/surface-scope";
@@ -35,6 +36,7 @@ function startDockDrag(
   setDragging(true);
   beginLayoutDrag();
   const startX = e.clientX;
+  const grow = sign * inlineSign();
   // Widths are kept in Normal-size pixels, so a drag is scaled back.
   const scale = remScale();
   let frame = 0;
@@ -45,7 +47,7 @@ function startDockDrag(
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      setWidth(clampWidth(startW + (sign * (clientX - startX)) / scale));
+      setWidth(clampWidth(startW + (grow * (clientX - startX)) / scale));
     });
   }
   function stop(commit = true) {
@@ -58,7 +60,7 @@ function startDockDrag(
     endLayoutDrag();
     onDone();
     if (commit) {
-      setWidth(clampWidth(startW + (sign * (clientX - startX)) / scale));
+      setWidth(clampWidth(startW + (grow * (clientX - startX)) / scale));
       setDragging(false);
     }
   }

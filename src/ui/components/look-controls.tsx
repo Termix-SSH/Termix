@@ -158,7 +158,7 @@ export function AccentPicker({
           aria-hidden
           value={current ?? themeAccent}
           onChange={(event) => onChange(cleanAccent(event.target.value))}
-          className="sr-only bottom-0 left-0"
+          className="sr-only bottom-0 inset-s-0"
         />
       </span>
     </div>

@@ -117,7 +117,7 @@ export function RegistryLogins({
                 >
                   <span className="min-w-0 flex-1 truncate text-normal text-fg">
                     {NAMES[item.registry] ?? item.registry}
-                    <span className="ml-2 text-fg-dim">
+                    <span className="ms-2 text-fg-dim">
                       {credential?.name || credential?.username}
                     </span>
                   </span>

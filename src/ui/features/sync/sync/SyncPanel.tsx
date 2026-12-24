@@ -246,7 +246,7 @@ export function SyncPanel() {
           </h2>
         </div>
         <p className="text-normal text-fg-dim">{t("sync.unlinkedBody")}</p>
-        <ul className="flex list-disc flex-col gap-1 pl-4 text-normal text-fg-dim">
+        <ul className="flex list-disc flex-col gap-1 ps-4 text-normal text-fg-dim">
           <li>{t("sync.unlinkedPointHosts")}</li>
           <li>{t("sync.unlinkedPointOffline")}</li>
           <li>{t("sync.unlinkedPointAccount")}</li>
@@ -592,7 +592,7 @@ export function SyncPanel() {
         onOpenChange={setUnlinkOpen}
         title={t("sync.unlinkTitle")}
         footer={
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
             <Button onClick={() => setUnlinkOpen(false)}>
               {t("common.cancel")}
             </Button>

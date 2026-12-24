@@ -108,7 +108,7 @@ export function SelectionBar({
                     }
                   }}
                 >
-                  <PluginIcon name={plugin.icon} className="size-icon mr-2" />
+                  <PluginIcon name={plugin.icon} className="size-icon me-2" />
                   {t(
                     value
                       ? "hosts.enablePluginFeature"
@@ -159,7 +159,7 @@ export function SelectionBar({
                   }
                 }}
               >
-                <UndoIcon className="size-icon mr-2" />
+                <UndoIcon className="size-icon me-2" />
                 {option.label}
               </DropdownMenuItem>
             ))}
@@ -180,7 +180,7 @@ export function SelectionBar({
                 onMoveHostsToFolder(Array.from(selectedHostIds), "")
               }
             >
-              <FileDirectoryOpenFillIcon className="size-icon mr-2" />
+              <FileDirectoryOpenFillIcon className="size-icon me-2" />
               {t("hosts.noFolderOption")}
             </DropdownMenuItem>
             {allFolderPaths.map((f) => (
@@ -190,7 +190,7 @@ export function SelectionBar({
                   onMoveHostsToFolder(Array.from(selectedHostIds), f)
                 }
               >
-                <FileDirectoryOpenFillIcon className="size-icon mr-2" />
+                <FileDirectoryOpenFillIcon className="size-icon me-2" />
                 {f}
               </DropdownMenuItem>
             ))}

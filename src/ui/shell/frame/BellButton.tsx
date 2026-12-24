@@ -31,7 +31,7 @@ export function BellButton({ item }: { item: RailItemDef }) {
       <span id={nameId} className="pointer-events-none absolute inset-0">
         <span className="sr-only">{label}</span>{" "}
         {item.useBadge && (
-          <RailBadge useBadge={item.useBadge} className="top-0 right-0" />
+          <RailBadge useBadge={item.useBadge} className="top-0 inset-e-0" />
         )}
       </span>
     </IconButton>

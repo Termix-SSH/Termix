@@ -312,7 +312,7 @@ function ConfirmCard({
             {(checked && box?.checkedConfirmLabel) ||
               options.confirmLabel ||
               (destructive ? t("common.delete") : t("common.confirm"))}
-            <span aria-hidden className="ml-1">
+            <span aria-hidden className="ms-1">
               ↵
             </span>
           </button>

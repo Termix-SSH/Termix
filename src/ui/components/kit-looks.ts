@@ -7,8 +7,8 @@
 export const kit = {
   lineTop: "line-t",
   lineBottom: "line-b",
-  lineLeft: "line-l",
-  lineRight: "line-r",
+  lineStart: "line-s",
+  lineEnd: "line-e",
   lineBox: "line-box",
   /** Only the color, for a box whose sides are set elsewhere. */
   lineColor: "border-line",
@@ -16,9 +16,9 @@ export const kit = {
   linesBetween: "divide-y divide-line",
   /** Lines between rows on a phone and between columns on a wide window. */
   linesBetweenWide: "divide-y divide-line lg:divide-x lg:divide-y-0",
-  lineRightWide: "lg:line-r",
+  lineEndWide: "lg:line-e",
   /** A line after each shown tab bar button. */
-  shownBarLineRight: "[&>[data-bar-shown]]:line-r",
+  shownBarLineEnd: "[&>[data-bar-shown]]:line-e",
   linesBetweenX: "divide-x divide-line",
   noLineLast: "last:border-b-0",
   noLineTop: "border-t-0",
@@ -27,7 +27,7 @@ export const kit = {
   dropBox: "border border-dashed border-line",
   /** The chosen box in a set. */
   pickedBox: "border border-accent",
-  pickedLeft: "border-l border-accent",
+  pickedStart: "border-s border-accent",
   pickedBottom: "tab-mark",
   /** The accent along the top of the one in front, like the active bar tab. */
   pickedTop: "tab-mark-top",

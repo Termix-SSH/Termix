@@ -174,7 +174,7 @@ export function Card({
             <button
               type="button"
               onClick={onTitleClick}
-              className="min-w-0 flex-1 truncate text-left text-normal font-strong text-fg hover:text-link"
+              className="min-w-0 flex-1 truncate text-start text-normal font-strong text-fg hover:text-link"
             >
               {title}
             </button>

@@ -904,7 +904,7 @@ export function SidebarTree({
           {[28, 20, 24, 20, 28, 20].map((w, i) => (
             <div
               key={i}
-              className={`flex items-center gap-2 px-3 py-2 ${i % 2 === 1 ? "ml-4" : ""}`}
+              className={`flex items-center gap-2 px-3 py-2 ${i % 2 === 1 ? "ms-4" : ""}`}
             >
               <div
                 className={`size-3 rounded-control shrink-0 ${kit.hoverFill}`}
@@ -1041,7 +1041,7 @@ export function SidebarTree({
                     (speedSearch.open && activeMatch?.index === vItem.index) ||
                     undefined
                   }
-                  className={`absolute top-0 left-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? `${kit.hoverFill} ${kit.ringFocus}` : ""}`}
+                  className={`absolute top-0 inset-s-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? `${kit.hoverFill} ${kit.ringFocus}` : ""}`}
                   style={{
                     transform: `translateY(${vItem.start}px)`,
                   }}

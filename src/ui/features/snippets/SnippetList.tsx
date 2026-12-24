@@ -76,7 +76,7 @@ export function SnippetList({
     return (
       <ListRow
         key={snippet.id}
-        className={nested ? "pl-6" : undefined}
+        className={nested ? "ps-6" : undefined}
         icon={snippet.isNote ? <NoteIcon /> : <CodeSquareIcon />}
         title={snippet.name}
         detail={

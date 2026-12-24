@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEndSide } from "@/i18n/direction";
 import { IconButton } from "@/components/button";
 import { AppsIcon, PinIcon } from "@/components/icons";
 import {
@@ -37,6 +38,7 @@ export function PageMenuList({
   onTogglePin: (id: string) => void;
 }) {
   const { t } = useTranslation();
+  const endSide = useEndSide();
   const [query, setQuery] = useState("");
   const found = query.trim().toLowerCase();
   const shown = found
@@ -60,7 +62,7 @@ export function PageMenuList({
           <IconButton
             label={t(isPinned ? "frame.unpin" : "frame.pin")}
             aria-pressed={isPinned}
-            side="right"
+            side={endSide}
             className={isPinned ? "text-accent" : "text-fg-dim"}
             onClick={() => onTogglePin(page.id)}
           >
@@ -110,7 +112,7 @@ export function PageMenu({
   side = "bottom",
 }: {
   onNavigate?: () => void;
-  side?: "bottom" | "right";
+  side?: "bottom" | "left" | "right";
 }) {
   const { t } = useTranslation();
   const { callbacks, tabs } = useShellController();

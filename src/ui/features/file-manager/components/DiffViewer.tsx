@@ -185,7 +185,7 @@ export function DiffViewer({
           <FileIcon className="size-preview-icon mx-auto mb-4 text-error opacity-50" />
           <p className="text-error mb-4">{error}</p>
           <Button onClick={loadFileContents} variant="outline">
-            <SyncIcon className="w-4 h-4 mr-2" />
+            <SyncIcon className="w-4 h-4 me-2" />
             {t("fileManager.reload")}
           </Button>
         </div>
@@ -242,7 +242,7 @@ export function DiffViewer({
               onClick={() => handleDownloadFile(file1)}
               title={t("fileManager.downloadFile", { name: file1.name })}
             >
-              <DownloadIcon className="w-4 h-4 mr-1" />
+              <DownloadIcon className="w-4 h-4 me-1" />
               {file1.name}
             </Button>
 
@@ -252,7 +252,7 @@ export function DiffViewer({
               onClick={() => handleDownloadFile(file2)}
               title={t("fileManager.downloadFile", { name: file2.name })}
             >
-              <DownloadIcon className="w-4 h-4 mr-1" />
+              <DownloadIcon className="w-4 h-4 me-1" />
               {file2.name}
             </Button>
 
@@ -269,7 +269,7 @@ export function DiffViewer({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1">
+      <div className="min-h-0 flex-1" dir="ltr">
         <Suspense fallback={<LoadingState />}>
           <CodeDiff
             fileName={file1.name}

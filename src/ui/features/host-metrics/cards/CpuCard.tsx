@@ -122,7 +122,7 @@ export function CpuCard({
                           style={{ width: `${c ?? 0}%` }}
                         />
                       </div>
-                      <span className="w-control shrink-0 text-right">
+                      <span className="w-control shrink-0 text-end">
                         {c == null ? "-" : `${c.toFixed(0)}%`}
                       </span>
                     </div>

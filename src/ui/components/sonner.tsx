@@ -1,6 +1,7 @@
 import { useTheme } from "@/components/theme-provider";
 import { Toaster as Sonner } from "sonner";
 import { cn } from "@/lib/utils";
+import { useDirection } from "@/i18n/direction";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -19,12 +20,22 @@ const TOAST_BOX =
  * They show and go at once; the state is in the icon's color. They list
  * open instead of stacking, so nothing needs a hover to be read.
  */
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ position, ...props }: ToasterProps) => {
   const { mode } = useTheme();
+  const dir = useDirection();
+  // A corner is picked for left to right.
+  const corner =
+    dir === "rtl"
+      ? (position?.replace(/left|right/, (side) =>
+          side === "left" ? "right" : "left",
+        ) as ToasterProps["position"])
+      : position;
 
   return (
     <Sonner
       theme={mode}
+      dir={dir}
+      position={corner}
       className="toaster group"
       expand
       gap={8}
@@ -37,7 +48,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           title: "font-strong",
           description: "text-fg-dim",
           actionButton:
-            "ml-auto h-control shrink-0 rounded-control line-box bg-primary px-3 font-strong text-primary-fg hover:bg-selected hover:text-selected-fg",
+            "ms-auto h-control shrink-0 rounded-control line-box bg-primary px-3 font-strong text-primary-fg hover:bg-selected hover:text-selected-fg",
           cancelButton:
             "h-control shrink-0 rounded-control line-box bg-hover px-3 text-fg hover:bg-primary hover:text-primary-fg",
           closeButton: "text-fg-dim hover:text-fg",

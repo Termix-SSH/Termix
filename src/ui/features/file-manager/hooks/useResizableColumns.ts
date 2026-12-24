@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import { saveLocalJson } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
@@ -149,9 +150,10 @@ export function useResizableColumns({
       setResizingKey(key);
 
       const onMove = (e: MouseEvent) => {
-        // The handle sits on the column's left edge, so dragging right
-        // narrows the column and dragging left widens it.
-        const next = clamp(startWidth - (e.clientX - startX), column);
+        // The handle sits on the column's start edge, so dragging toward the
+        // end narrows the column.
+        const moved = (e.clientX - startX) * inlineSign();
+        const next = clamp(startWidth - moved, column);
         if (next !== widthsRef.current[key]) {
           setWidths((prev) => ({ ...prev, [key]: next }));
         }

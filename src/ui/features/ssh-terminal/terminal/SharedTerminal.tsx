@@ -194,7 +194,7 @@ export function SharedTerminal({
       className="h-full w-full"
       style={{ backgroundColor: colors.background }}
     >
-      <div ref={box} className="h-full w-full overflow-hidden" />
+      <div ref={box} dir="ltr" className="h-full w-full overflow-hidden" />
     </div>
   );
 }

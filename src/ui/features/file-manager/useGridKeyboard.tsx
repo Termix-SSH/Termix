@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import { useEffect, useRef } from "react";
 import type { FileManagerGridProps } from "./file-grid-parts";
 import { shortcutKey } from "./lib/shortcut-key";
@@ -63,8 +64,8 @@ export function useGridKeyboard(
       const steps: Record<string, number> = {
         ArrowDown: tiles ? gridCols : 1,
         ArrowUp: tiles ? -gridCols : -1,
-        ArrowLeft: -1,
-        ArrowRight: 1,
+        ArrowLeft: -inlineSign(),
+        ArrowRight: inlineSign(),
       };
       const delta = steps[event.key];
       const printable =

@@ -35,7 +35,7 @@ export function SearchLinksEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-list overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-list overflow-y-auto pe-1">
         {shortcuts.map((s, i) => (
           <div key={i} className={`flex flex-col gap-1 p-2 ${kit.lineBox}`}>
             <div className="flex items-center gap-1">

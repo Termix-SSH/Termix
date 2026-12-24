@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
@@ -222,7 +223,7 @@ function ButtonGroup<T extends string>(
         aria-label={props.label}
         data-slot="button-group"
         className={cn(
-          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
+          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-s-control [&>*:last-child]:rounded-e-control [&>*:not(:first-child)]:border-s-0",
           props.className,
         )}
       >
@@ -234,11 +235,15 @@ function ButtonGroup<T extends string>(
     props as ChoiceGroupProps<T>;
   const move = (event: React.KeyboardEvent, index: number) => {
     const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
+      event.key === "ArrowDown"
         ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        : event.key === "ArrowUp"
           ? -1
-          : 0;
+          : event.key === "ArrowRight"
+            ? inlineSign()
+            : event.key === "ArrowLeft"
+              ? -inlineSign()
+              : 0;
     if (!step) return;
     event.preventDefault();
     for (let i = 1; i <= items.length; i++) {
@@ -285,7 +290,7 @@ function ButtonGroup<T extends string>(
             className={cn(
               "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap text-normal outline-none focus-visible:bg-hover focus-visible:text-fg disabled:text-fg-dim [&_svg]:size-icon [&_svg]:shrink-0",
               item.iconOnly ? "aspect-square" : "px-3",
-              index > 0 && "line-l",
+              index > 0 && "line-s",
               active
                 ? "bg-selected text-selected-fg"
                 : "text-fg-dim hover:bg-primary hover:text-primary-fg",

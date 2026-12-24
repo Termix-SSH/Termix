@@ -276,7 +276,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
         </span>
       )}
       <span ref={outlet} className="flex min-w-0 items-center gap-2 truncate" />
-      <div className="ml-auto flex h-full items-center gap-1">
+      <div className="ms-auto flex h-full items-center gap-1">
         <JobsButton />
         <RunningTunnels />
         {connectedTabs.length + background.length > 0 && (

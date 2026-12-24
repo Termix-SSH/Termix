@@ -55,7 +55,7 @@ interface TransferSideProps {
     onUpload?: (localPaths: string[]) => void;
   };
   hidden?: boolean;
-  edge: "left" | "top" | "none";
+  edge: "start" | "top" | "none";
 }
 
 function hostLabel(host: SSHHost): string {

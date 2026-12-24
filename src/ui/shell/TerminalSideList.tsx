@@ -246,7 +246,7 @@ function CompanionLayout({
         )}
       >
         <Pane
-          edge={active && side === "left" ? "left" : "none"}
+          edge={active && side === "left" ? "start" : "none"}
           className="relative flex-1"
         >
           {children}
@@ -260,7 +260,7 @@ function CompanionLayout({
             <Pane
               key={def.id}
               data-side-list-open={open || undefined}
-              edge={vertical ? "top" : side === "right" ? "left" : "none"}
+              edge={vertical ? "top" : side === "right" ? "start" : "none"}
               className={cn(
                 "relative shrink-0 flex-col",
                 open ? "flex" : "hidden",
@@ -280,7 +280,9 @@ function CompanionLayout({
                   onDoubleClick={() =>
                     patchCompanionState(key, { size: undefined })
                   }
-                  className={side === "left" ? "left-auto -right-1" : undefined}
+                  className={
+                    side === "left" ? "inset-s-auto -inset-e-1" : undefined
+                  }
                 />
               )}
               <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0">

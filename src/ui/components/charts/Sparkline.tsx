@@ -43,6 +43,7 @@ export function Sparkline({
 
   return (
     <div
+      dir="ltr"
       className={cn(
         "relative w-full overflow-hidden",
         !bare && "rounded-control line-box bg-content",

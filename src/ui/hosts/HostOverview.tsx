@@ -276,7 +276,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
             <Button variant="ghost" onClick={() => void reset()}>
               {t("tileGrid.reset")}
             </Button>
-            <label className="flex items-center gap-2 pl-2">
+            <label className="flex items-center gap-2 ps-2">
               <Switch
                 checked={layout.own}
                 onCheckedChange={(on) => void setOwn(on)}

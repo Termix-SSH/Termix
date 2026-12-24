@@ -144,7 +144,7 @@ export function TotpEnrollment() {
           <DocsLink core="totpGuide" label={t("enrollment.docs")} />
         </div>
         {enabled ? (
-          <div className="ml-3 flex shrink-0 gap-2">
+          <div className="ms-3 flex shrink-0 gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -167,7 +167,7 @@ export function TotpEnrollment() {
           <Button
             variant="outline"
             size="sm"
-            className={`shrink-0 ml-3 h-control ${accentButton}`}
+            className={`shrink-0 ms-3 h-control ${accentButton}`}
             onClick={startSetup}
             disabled={loading || step !== "idle"}
           >

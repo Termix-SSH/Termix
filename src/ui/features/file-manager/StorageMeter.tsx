@@ -57,7 +57,7 @@ export function StorageMeter({
                   <span className="min-w-0 flex-1 truncate font-strong">
                     {fs.mount}
                   </span>
-                  <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-fg-dim">
+                  <span className="ms-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-fg-dim">
                     <span>
                       {fs.usedHuman && fs.totalHuman
                         ? `${fs.usedHuman}/${fs.totalHuman}`

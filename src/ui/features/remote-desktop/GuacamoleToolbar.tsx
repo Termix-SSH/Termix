@@ -820,7 +820,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       aria-hidden="true"
       // Measured only: never clickable, never in the tab order.
       inert
-      className="pointer-events-none invisible absolute left-0 top-0 flex whitespace-nowrap"
+      className="pointer-events-none invisible absolute inset-s-0 top-0 flex whitespace-nowrap"
     >
       {items.map((item) => renderItem(item, labeled))}
       {moreButton}

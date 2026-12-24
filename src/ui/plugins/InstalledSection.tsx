@@ -185,7 +185,7 @@ export function InstalledSection({
             placeholder={t("plugins.manager.searchInstalled")}
           >
             {filtersButton}
-            <div className="ml-auto flex flex-wrap items-center gap-2">
+            <div className="ms-auto flex flex-wrap items-center gap-2">
               <SortSelect value={sort} onChange={setSort} />
               {layoutControls}
               {manager.developerMode && !manager.signedOnly && (

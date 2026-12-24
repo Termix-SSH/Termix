@@ -61,7 +61,7 @@ export function ScreenReaderOffer() {
 
   if (!ready) return null;
   return (
-    <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:left-2 focus-within:top-2 focus-within:z-20">
+    <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:inset-s-2 focus-within:top-2 focus-within:z-20">
       <Button
         type="button"
         variant="outline"

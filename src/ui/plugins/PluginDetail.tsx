@@ -54,7 +54,7 @@ import { PluginReleaseNotes, PluginVideo } from "./PluginReleaseNotes";
 import type { PluginsManager } from "./use-plugins-manager";
 
 import { kit } from "@/components/kit-looks";
-const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-left text-small text-fg-dim hover:text-fg ${kit.hover}`;
+const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-start text-small text-fg-dim hover:text-fg ${kit.hover}`;
 
 export function PluginDetail({
   plugin,

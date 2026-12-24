@@ -66,7 +66,7 @@ function Slider({
           aria-hidden
           data-slot="slider-mark"
           className="pointer-events-none absolute inset-y-2 w-1 bg-warn"
-          style={{ left: `${mark * 100}%` }}
+          style={{ insetInlineStart: `${mark * 100}%` }}
         />
       ))}
       {Array.from({ length: _values.length }, (_, index) => (
@@ -88,7 +88,7 @@ function Slider({
       {slider}
       <output
         aria-hidden
-        className="min-w-short-field shrink-0 whitespace-nowrap text-right text-small tabular-nums text-fg-dim"
+        className="min-w-short-field shrink-0 whitespace-nowrap text-end text-small tabular-nums text-fg-dim"
       >
         {valueText}
       </output>

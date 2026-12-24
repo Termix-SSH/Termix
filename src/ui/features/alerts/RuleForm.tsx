@@ -139,7 +139,7 @@ export function RuleForm({
                 }
               >
                 {channel.name}
-                <span className="ml-auto pl-3 text-fg-dim">
+                <span className="ms-auto ps-3 text-fg-dim">
                   {t(`channels.types.${channel.type}`)}
                 </span>
               </DropdownMenuCheckboxItem>

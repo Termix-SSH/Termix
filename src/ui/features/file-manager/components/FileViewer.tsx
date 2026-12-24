@@ -463,6 +463,7 @@ export function FileViewer({
               </Suspense>
             ) : (
               <div
+                dir="ltr"
                 className={`h-full p-4 font-mono text-normal whitespace-pre-wrap overflow-auto thin-scrollbar text-fg ${kit.content}`}
               >
                 <TextAtLine
@@ -564,7 +565,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(true)}
                   >
-                    <PencilIcon className="w-4 h-4 mr-1" />
+                    <PencilIcon className="w-4 h-4 me-1" />
                     {t("fileManager.edit")}
                   </Button>
                   <Button
@@ -572,7 +573,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(false)}
                   >
-                    <EyeIcon className="w-4 h-4 mr-1" />
+                    <EyeIcon className="w-4 h-4 me-1" />
                     {t("fileManager.preview")}
                   </Button>
                 </div>
@@ -583,7 +584,7 @@ export function FileViewer({
             <div className="flex-1 flex overflow-hidden">
               {markdownEditMode ? (
                 <>
-                  <div className={`flex-1 ${kit.lineRight}`}>
+                  <div className={`flex-1 ${kit.lineEnd}`}>
                     <div className={`h-full p-4 ${kit.content}`}>
                       <textarea
                         value={editedContent}

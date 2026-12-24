@@ -208,7 +208,7 @@ function MetricsChartWidget({
           )}
         </div>
 
-        <div ref={containerRef} className="flex-1 min-h-0 relative">
+        <div ref={containerRef} dir="ltr" className="flex-1 min-h-0 relative">
           {loading ? (
             <LoadingState compact label={t("homeWidgets.loading")} />
           ) : values.length < 2 ? (

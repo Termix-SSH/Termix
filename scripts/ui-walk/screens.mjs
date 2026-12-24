@@ -41,7 +41,11 @@ async function openSettings(h) {
       .getByRole("menuitem", { name: "Settings", exact: true })
       .click();
   } else
-    await h.page.locator("aside button[aria-label=Settings]").first().click();
+    await h.page
+      .locator("aside")
+      .getByRole("button", { name: "Settings", exact: true })
+      .first()
+      .click();
   await h.page.waitForTimeout(1200);
 }
 

@@ -79,7 +79,7 @@ const WidgetTile = withPluginContext(
             onClick={onSettings}
             title={t("homepage.editWidget")}
             aria-label={t("homepage.editWidget")}
-            className="absolute left-1 top-1 z-10 p-1 text-fg-dim hover:text-fg"
+            className="absolute inset-s-1 top-1 z-10 p-1 text-fg-dim hover:text-fg"
           >
             <SlidersIcon className="size-icon" />
           </button>

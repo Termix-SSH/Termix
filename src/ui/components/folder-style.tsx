@@ -237,7 +237,7 @@ export function IconGridPicker({
         onChange={setQuery}
         placeholder={t("hosts.iconSearchPlaceholder")}
       />
-      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
+      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pe-1">
         {none && !needle && (
           <button
             type="button"

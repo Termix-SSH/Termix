@@ -505,7 +505,12 @@ export function LocalTerminal({
     <div className={`flex h-full w-full flex-col ${kit.content}`}>
       <ShellPicker shells={shells} value={shell} onChange={pickShell} />
       <div className="relative min-h-0 flex-1">
-        <div ref={xtermRef} translate="no" className="h-full w-full" />
+        <div
+          ref={xtermRef}
+          dir="ltr"
+          translate="no"
+          className="h-full w-full"
+        />
         <ComponentSlot
           slotId={TERMINAL_OVERLAY_SLOT}
           when={{ host: undefined }}

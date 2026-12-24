@@ -4,6 +4,7 @@
 
 ### Added
 
+- Arabic and Hebrew read right to left. The layout mirrors, while terminals, code, paths and addresses stay left to right
 - One date and time setting in Look, under Advanced: 12 or 24 hour, date order and time zone. Automatic follows the language picked in Termix, and alerts from the server use each person's time zone
 - A Skip to content link as the first stop for the keyboard
 - Windows high contrast mode shows focus, selected rows, switches, checkboxes, meters and status dots

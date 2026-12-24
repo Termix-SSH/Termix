@@ -1,4 +1,5 @@
-"use client";
+import { mirroredKey } from "@/i18n/direction";
+("use client");
 import React, {
   useState,
   useCallback,
@@ -267,7 +268,7 @@ const Root: React.FC<RootProps> = ({
         (item) => item.getAttribute("data-id") === focusedId,
       );
 
-      switch (e.key) {
+      switch (mirroredKey(e.key)) {
         case "ArrowDown":
           e.preventDefault();
           if (currentIndex < visibleItems.length - 1) {
@@ -470,7 +471,7 @@ const Item: React.FC<ItemProps> = ({
     return (
       <span
         className={cn(
-          "ml-auto text-small px-2 py-0 rounded-pill",
+          "ms-auto text-small px-2 py-0 rounded-pill",
           badgeData.className,
         )}
         aria-label={badgeData.ariaLabel || `Custom badge: ${badgeData.content}`}
@@ -489,7 +490,7 @@ const Item: React.FC<ItemProps> = ({
             data-selected={isSelected ? "true" : "false"}
             data-id={id}
             className={cn(
-              "flex h-row cursor-default select-none items-center gap-1 pr-2 text-normal pointer-coarse:min-h-touch",
+              "flex h-row cursor-default select-none items-center gap-1 pe-2 text-normal pointer-coarse:min-h-touch",
               className,
               isSelected
                 ? `text-selected-fg ${kit.selected}`
@@ -547,7 +548,7 @@ const Item: React.FC<ItemProps> = ({
             <span className="min-w-0 flex-1 truncate">{label}</span>
             {badge && (
               <span
-                className={`ml-auto text-small text-fg-dim px-2 py-0 rounded-pill ${kit.hoverFill}`}
+                className={`ms-auto text-small text-fg-dim px-2 py-0 rounded-pill ${kit.hoverFill}`}
                 aria-label={`Badge: ${badge}`}
               >
                 {badge}
@@ -556,12 +557,12 @@ const Item: React.FC<ItemProps> = ({
             {renderBadge(
               modified,
               "M",
-              "ml-auto text-small text-warn px-2 py-0 rounded-pill",
+              "ms-auto text-small text-warn px-2 py-0 rounded-pill",
             )}
             {renderBadge(
               untracked,
               "U",
-              `ml-auto text-small text-ok dark:text-ok px-2 py-0 rounded-pill ${kit.okFill}`,
+              `ms-auto text-small text-ok dark:text-ok px-2 py-0 rounded-pill ${kit.okFill}`,
             )}
           </div>
           {children}

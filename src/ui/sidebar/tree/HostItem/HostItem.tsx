@@ -1,3 +1,4 @@
+import { useEndSide } from "@/i18n/direction";
 import { RowEndButton } from "@/components/frame-kit";
 /* eslint-disable react-refresh/only-export-components */
 import { ColorMark } from "@/components/color-mark";
@@ -229,6 +230,7 @@ export function HostItem({
   onDropChildHosts?: (hostIds: string[]) => void;
 }) {
   const { t } = useTranslation();
+  const endSide = useEndSide();
   // Shared hosts expose actions matching the recipient's permission level.
   const onEditHost = canOpenHostEditor(host) ? onEditHostProp : undefined;
   const onShareHost = canShareHost(host) ? onShareHostProp : undefined;
@@ -730,7 +732,7 @@ export function HostItem({
                 {t("hosts.sharing.sharedBadge")}
               </span>
             </TooltipTrigger>
-            <TooltipContent side="right">
+            <TooltipContent side={endSide}>
               {t("hosts.sharing.sharedBadgeTooltip", {
                 owner: host.ownerUsername || "?",
                 level: t(
@@ -753,7 +755,7 @@ export function HostItem({
         e.stopPropagation();
         onTrayOpenChange?.(!isTrayOpen);
       }}
-      className={`ml-auto flex items-center justify-center size-4 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
+      className={`ms-auto flex items-center justify-center size-4 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
     >
       <ChevronRightIcon className={`size-3 ${isTrayOpen ? "rotate-90" : ""}`} />
     </button>
@@ -769,7 +771,7 @@ export function HostItem({
     </span>
   );
   const compactActions = !selectionMode && (
-    <div className="flex items-center min-w-0 max-w-full shrink-0 ml-auto">
+    <div className="flex items-center min-w-0 max-w-full shrink-0 ms-auto">
       <div
         data-testid="host-inline-actions"
         className={`flex items-center gap-1 min-w-0 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 ${alwaysShowTray || actionsOnly || trayOpenState || hoverTrayOpen ? "" : "hidden"}`}
@@ -903,10 +905,10 @@ export function HostItem({
         <LeadingIcon
           host={host}
           size="large"
-          className={`ml-2 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+          className={`ms-2 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
           fallback={
             <ServerIcon
-              className={`ml-2 size-4 shrink-0 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+              className={`ms-2 size-4 shrink-0 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
             />
           }
         />
@@ -970,7 +972,7 @@ export function HostItem({
                 </span>
               </TooltipTrigger>
               <TooltipContent
-                side="right"
+                side={endSide}
                 className={
                   isCompact
                     ? "max-w-side-list whitespace-pre-line break-words"
@@ -1004,7 +1006,7 @@ export function HostItem({
                     <LockIcon className="size-3 text-fg-dim" />
                   </span>
                 </TooltipTrigger>
-                <TooltipContent side="right">
+                <TooltipContent side={endSide}>
                   {t("hosts.managedTooltip", {
                     plugin: host.lock.pluginName,
                   })}
@@ -1019,7 +1021,7 @@ export function HostItem({
           {compactOneLine && compactActions}
           {((openCount > 0 && frame?.showClose) ||
             (frame?.menuButton && !selectionMode)) && (
-            <span className="ml-auto flex shrink-0 items-center">
+            <span className="ms-auto flex shrink-0 items-center">
               {openCount > 0 && frame?.showClose && (
                 <RowEndButton
                   data-testid="host-close"

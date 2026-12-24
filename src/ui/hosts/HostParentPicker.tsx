@@ -105,7 +105,7 @@ export function HostParentPicker({
                 <span className="truncate">{selected.name || selected.ip}</span>
               </span>
             ) : (
-              <span className="flex-1 text-left text-fg-dim">
+              <span className="flex-1 text-start text-fg-dim">
                 {emptyLabel ?? t("hosts.parentHostPickerPlaceholder")}
               </span>
             )}
@@ -120,7 +120,7 @@ export function HostParentPicker({
             aria-label={t("common.clear")}
             title={t("common.clear")}
             onClick={() => onChange("")}
-            className="absolute right-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
+            className="absolute inset-e-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
           >
             <XIcon className="size-3" />
           </button>

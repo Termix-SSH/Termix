@@ -284,7 +284,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     <div
                       key={vRow.key}
                       data-index={vRow.index}
-                      className="absolute top-0 left-0 w-full"
+                      className="absolute top-0 inset-s-0 w-full"
                       style={{
                         height: GRID_ROW_H,
                         transform: `translateY(${vRow.start}px)`,
@@ -537,7 +537,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               {file.type === "link" && file.linkTarget && (
                                 <span
                                   className={cn(
-                                    "ml-1 normal-case font-normal",
+                                    "ms-1 normal-case font-normal",
                                     file.linkBroken
                                       ? "text-error"
                                       : "text-link",
@@ -574,7 +574,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         )}
 
                         {!isEditing && listColumns.isVisible("size") && (
-                          <td className="text-small text-right text-fg-dim tabular-nums pointer-events-none truncate">
+                          <td className="text-small text-end text-fg-dim tabular-nums pointer-events-none truncate">
                             {file.type === "file" &&
                             file.size !== undefined &&
                             file.size !== null ? (
@@ -588,7 +588,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         )}
 
                         {!isEditing && listColumns.isVisible("permissions") && (
-                          <td className="text-small text-right font-mono text-fg-dim pointer-events-none truncate">
+                          <td className="text-small text-end font-mono text-fg-dim pointer-events-none truncate">
                             {file.permissions || "-"}
                           </td>
                         )}

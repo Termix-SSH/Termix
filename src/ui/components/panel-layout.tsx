@@ -219,7 +219,7 @@ export function PanelShell({
         className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-line`}
       >
         {leading && (
-          <div className="flex shrink-0 items-center pl-2">{leading}</div>
+          <div className="flex shrink-0 items-center ps-2">{leading}</div>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
           {icon && <span className="shrink-0 text-link">{icon}</span>}
@@ -354,7 +354,7 @@ export function PanelToolbar({
             variant="primary"
             label={addLabel}
             onClick={onAdd}
-            className="mr-1"
+            className="me-1"
           />
         )}
         <SearchBox

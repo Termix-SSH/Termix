@@ -138,7 +138,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={goForward}
             disabled={!nav.canForward}
             title={t("fileManager.forward")}
@@ -148,7 +148,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={goUp}
             disabled={!parentPath}
             title={t("fileManager.up")}
@@ -158,7 +158,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={goHome}
             disabled={!homePath}
             title={t("fileManager.localHome")}
@@ -196,7 +196,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={() => setCreating("folder")}
             disabled={!currentPath}
             title={t("fileManager.newFolder")}
@@ -206,7 +206,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={() => setShowHidden((prev) => !prev)}
             title={
               showHidden
@@ -223,7 +223,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-control ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineStart}`}
             onClick={() => currentPath && void revealLocalPath(currentPath)}
             disabled={!currentPath}
             title={t("fileManager.localRevealInFileManager")}
@@ -258,7 +258,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
       >
         <button
           type="button"
-          className="flex items-center gap-1 hover:text-link text-left min-w-0"
+          className="flex items-center gap-1 hover:text-link text-start min-w-0"
           onClick={() => toggleSort("name")}
         >
           <span className="truncate">{t("fileManager.name")}</span>
@@ -269,7 +269,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("modified")} />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-start min-w-0 flex-1"
               onClick={() => toggleSort("modified")}
             >
               <span className="truncate">{t("fileManager.modified")}</span>
@@ -295,7 +295,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("kind")} />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-start min-w-0 flex-1"
               onClick={() => toggleSort("kind")}
             >
               <span className="truncate">{t("fileManager.kind")}</span>
@@ -429,7 +429,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                   key={entry.path}
                   data-index={vItem.index}
                   ref={virtualizer.measureElement}
-                  className="absolute top-0 left-0 w-full"
+                  className="absolute top-0 inset-s-0 w-full"
                   style={{ transform: `translateY(${vItem.start}px)` }}
                 >
                   <div
@@ -480,7 +480,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                         <span className="font-strong truncate">
                           {entry.name}
                           {entry.type === "link" && entry.linkTarget && (
-                            <span className="text-link ml-1 font-normal">
+                            <span className="text-link ms-1 font-normal">
                               → {entry.linkTarget}
                             </span>
                           )}
@@ -493,7 +493,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                       </span>
                     )}
                     {columns.isVisible("size") && (
-                      <span className="text-fg-dim text-right pointer-events-none tabular-nums truncate">
+                      <span className="text-fg-dim text-end pointer-events-none tabular-nums truncate">
                         {entry.type === "directory"
                           ? "--"
                           : formatFileSize(entry.size)}

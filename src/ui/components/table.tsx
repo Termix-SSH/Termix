@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import { remToPx } from "@/theme/length";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -320,7 +321,7 @@ export function Table<T>({
     const move = (moveEvent: PointerEvent) => {
       const width = Math.max(
         column.minWidth ?? MIN_WIDTH,
-        Math.round(startWidth + moveEvent.clientX - startX),
+        Math.round(startWidth + (moveEvent.clientX - startX) * inlineSign()),
       );
       setWidths((current) => ({ ...current, [column.id]: width }));
     };
@@ -391,7 +392,7 @@ export function Table<T>({
         >
           <tr className="h-table-head">
             {selectable && (
-              <th className="line-b px-3 text-left align-middle">
+              <th className="line-b px-3 text-start align-middle">
                 <Checkbox
                   aria-label={t("common.selectAll", {
                     defaultValue: "Select all",
@@ -420,7 +421,7 @@ export function Table<T>({
                   }
                   className={cn(
                     "relative line-b px-3 font-normal text-fg-dim",
-                    column.align === "end" ? "text-right" : "text-left",
+                    column.align === "end" ? "text-end" : "text-start",
                   )}
                 >
                   {column.sortValue ? (
@@ -451,9 +452,9 @@ export function Table<T>({
                       })}
                       data-motion=""
                       onPointerDown={(event) => startResize(event, column)}
-                      className="absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
+                      className="absolute inset-y-0 -inset-e-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
                     >
-                      <span aria-hidden className="h-full line-l" />
+                      <span aria-hidden className="h-full line-s" />
                     </span>
                   )}
                 </th>
@@ -525,7 +526,7 @@ export function Table<T>({
                     colSpan={colSpan - (selectable ? 1 : 0)}
                     className={cn(
                       index > 0 && "line-t",
-                      "line-b px-3 text-left font-strong",
+                      "line-b px-3 text-start font-strong",
                     )}
                   >
                     <div className="flex h-row min-w-0 items-center gap-2">
@@ -594,7 +595,7 @@ export function Table<T>({
                         className={cn(
                           line,
                           "overflow-hidden text-ellipsis whitespace-nowrap px-3",
-                          column.align === "end" && "text-right",
+                          column.align === "end" && "text-end",
                           column.mono && "font-mono",
                           column.dim &&
                             "text-fg-dim group-data-selected:text-selected-fg",
@@ -616,10 +617,7 @@ export function Table<T>({
                   })}
                   {(rowActions || onRowMenu) && (
                     <td
-                      className={cn(
-                        line,
-                        "px-1 text-right pointer-coarse:px-0",
-                      )}
+                      className={cn(line, "px-1 text-end pointer-coarse:px-0")}
                     >
                       <div
                         className={cn(

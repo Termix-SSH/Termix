@@ -225,7 +225,7 @@ export function ConnectionScreen({
               )}
               {stopped && extraActions}
               {close && (
-                <Button variant="ghost" className="ml-auto" onClick={close}>
+                <Button variant="ghost" className="ms-auto" onClick={close}>
                   {stopped ? t("connection.close") : t("connection.cancel")}
                 </Button>
               )}

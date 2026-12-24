@@ -104,7 +104,7 @@ export function HostTools({ side }: { side: boolean }) {
       </Pane>
     ) : (
       <ToolRow>
-        <div className="ml-auto flex items-center gap-1 pl-2">{splitMenu}</div>
+        <div className="ms-auto flex items-center gap-1 ps-2">{splitMenu}</div>
       </ToolRow>
     )
   ) : null;
@@ -275,7 +275,7 @@ export function HostTools({ side }: { side: boolean }) {
       className={
         side
           ? "flex flex-wrap items-center gap-1"
-          : "ml-auto flex items-center gap-1 pl-2"
+          : "ms-auto flex items-center gap-1 ps-2"
       }
     >
       <ActionSlot

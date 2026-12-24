@@ -70,7 +70,7 @@ export const NavRow = React.forwardRef<HTMLDivElement, NavRowProps>(
           "data-selected:bg-selected data-selected:text-selected-fg data-selected:hover:bg-selected",
           "data-[tone=ok]:text-ok data-selected:data-[tone=ok]:text-selected-fg",
           "[&>svg]:size-icon [&>svg]:shrink-0 [&>svg]:text-fg-dim data-selected:[&>svg]:text-selected-fg",
-          depth === 1 && "pl-6",
+          depth === 1 && "ps-6",
           className,
         )}
         {...props}
@@ -219,7 +219,7 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         aria-selected={active}
         className={cn(
           "inline-flex h-full min-w-0 items-center gap-2 rounded-control outline-none focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
-          onClose ? "pl-3 pr-1" : cn(pill, "px-3"),
+          onClose ? "ps-3 pe-1" : cn(pill, "px-3"),
           stacked && "justify-start",
           stacked && onClose && "flex-1",
           className,
@@ -246,7 +246,7 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
       <span
         data-slot="tool-tab-group"
         data-active={active || undefined}
-        className={cn(pill, "pr-2")}
+        className={cn(pill, "pe-2")}
       >
         {button}
         {/* A tab list may only hold tabs, so screen readers and the
@@ -318,7 +318,7 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
                 "bg-content text-fg",
               )
             : "text-fg-dim hover:bg-hover hover:text-fg",
-          onClose && "pr-2",
+          onClose && "pe-2",
           className,
         )}
         {...props}

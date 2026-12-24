@@ -135,7 +135,7 @@ function CustomApiWidget({
                 if (typeof row !== "object" || row === null) {
                   return (
                     <tr key={i}>
-                      <td className="py-0 pr-2 text-fg">{String(row)}</td>
+                      <td className="py-0 pe-2 text-fg">{String(row)}</td>
                     </tr>
                   );
                 }
@@ -144,7 +144,7 @@ function CustomApiWidget({
                     {Object.entries(row as Record<string, unknown>)
                       .slice(0, 4)
                       .map(([k, v]) => (
-                        <td key={k} className="py-0 pr-2">
+                        <td key={k} className="py-0 pe-2">
                           <span className="text-fg-dim">{k}: </span>
                           <span className="text-fg">{String(v ?? "")}</span>
                         </td>

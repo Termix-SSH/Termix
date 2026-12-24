@@ -209,7 +209,7 @@ export function ContainerPage({
             <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
           )}
           {canRestartPolicy && (
-            <span className="ml-auto">
+            <span className="ms-auto">
               <RestartSelect sessionId={sessionId} containerId={container.id} />
             </span>
           )}

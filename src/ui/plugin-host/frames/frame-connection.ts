@@ -1,3 +1,4 @@
+import { languageDirection } from "@/i18n/direction";
 /**
  * The shell's end of every plugin frame.
  *
@@ -906,6 +907,7 @@ async function buildInit(connection: FrameConnection): Promise<FrameInit> {
     // A guest page has no session: its frames reach only public routes.
     token: isGuestRuntime() ? null : await frameToken(pluginId),
     language: i18n.language || "en",
+    dir: languageDirection(i18n.language || "en"),
     locales: summary.locales ?? [],
     pluginIds: knownPluginIds(),
     state: frameStateFor(pluginId),

@@ -81,7 +81,7 @@ export function FirstRun() {
   };
 
   const skip = (
-    <Button variant="ghost" className="mr-auto" onClick={() => finish(true)}>
+    <Button variant="ghost" className="me-auto" onClick={() => finish(true)}>
       {t("firstRun.skip")}
     </Button>
   );

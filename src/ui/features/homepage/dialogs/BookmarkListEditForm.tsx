@@ -30,7 +30,7 @@ export function BookmarkListEditForm({
   };
 
   return (
-    <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pr-1">
+    <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pe-1">
       {links.map((link, i) => (
         <div key={i} className="flex items-center gap-1">
           <Input

@@ -418,7 +418,7 @@ export function HostTerminalSettings({
                           type="button"
                           title={t("hosts.applyGlobalThemeTooltip")}
                           onClick={() => handleApplyGlobalTheme(theme.id)}
-                          className="flex items-center gap-2 text-small text-left flex-1 min-w-0 hover:text-fg"
+                          className="flex items-center gap-2 text-small text-start flex-1 min-w-0 hover:text-fg"
                         >
                           <span
                             className={`size-icon shrink-0 ${kit.lineBox}`}

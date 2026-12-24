@@ -1,3 +1,4 @@
+import { useEndSide } from "@/i18n/direction";
 import {
   useDeferredValue,
   useEffect,
@@ -167,6 +168,7 @@ export function FrameSidebar({
     ],
   );
   const right = !isMobile && layout.sidebarSide === "right";
+  const endSide = useEndSide();
   const sessions = useOpenSessions(layout.tabBar === "off");
   if (!isMobile && !left.open)
     return (
@@ -176,10 +178,10 @@ export function FrameSidebar({
         tabIndex={-1}
         area="frame"
         aria-label={t("common.sidebar")}
-        edge={right ? "left" : "none"}
+        edge={right ? "start" : "none"}
         className="flex w-touch shrink-0 flex-col items-center gap-1 overflow-y-auto py-2"
       >
-        <PageMenu side="right" />
+        <PageMenu side={endSide} />
         <IconButton label={t("frame.findAnything")} onClick={palette.open}>
           <SearchIcon />
         </IconButton>
@@ -220,7 +222,7 @@ export function FrameSidebar({
       tabIndex={-1}
       area="frame"
       aria-label={t("common.sidebar")}
-      edge={right ? "left" : isMobile ? "top" : "none"}
+      edge={right ? "start" : isMobile ? "top" : "none"}
       className="relative flex shrink-0 flex-col overflow-hidden"
       style={isMobile ? { flex: 1 } : { width: rem(left.width) }}
     >
@@ -363,7 +365,7 @@ export function FrameSidebar({
             onDoubleClick={left.resetWidth}
             className={
               "absolute inset-y-0 w-1 cursor-col-resize " +
-              (right ? "left-0" : "right-0")
+              (right ? "inset-s-0" : "inset-e-0")
             }
           />
         </>

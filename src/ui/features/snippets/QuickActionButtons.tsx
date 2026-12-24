@@ -135,7 +135,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
 
   return (
     <>
-      <div className="mr-3 flex flex-wrap gap-2">
+      <div className="me-3 flex flex-wrap gap-2">
         {actions.map((action, index) => {
           const busy = running.has(action.snippetId);
           return (

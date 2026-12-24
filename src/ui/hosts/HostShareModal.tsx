@@ -366,7 +366,7 @@ export function HostShareModal({
             }
             onClick={handleShare}
           >
-            <ShareAndroidIcon className="size-icon mr-1" />
+            <ShareAndroidIcon className="size-icon me-1" />
             {selectedCount > 0
               ? t("hosts.sharing.shareWithCount", { count: selectedCount })
               : t("hosts.sharing.shareButton")}
@@ -520,9 +520,9 @@ export function HostShareModal({
                               onClick={() => handleLevelChange(record, level)}
                             >
                               {record.permissionLevel === level ? (
-                                <CheckIcon className="size-3 mr-1" />
+                                <CheckIcon className="size-3 me-1" />
                               ) : (
-                                <span className="size-3 mr-1" />
+                                <span className="size-3 me-1" />
                               )}
                               {t(`hosts.sharing.levels.${level}.label`)}
                             </DropdownMenuItem>
@@ -564,7 +564,7 @@ export function HostShareModal({
                       </Button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim pl-4">
+                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim ps-4">
                     <span>
                       {t("hosts.sharing.grantedBy")}:{" "}
                       <span className="text-fg">

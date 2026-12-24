@@ -216,7 +216,7 @@ export function FolderMetadataDialog({
                       setName(`${path} / `);
                       nameRef.current?.focus();
                     }}
-                    className={`flex items-center gap-2 px-2 py-1 text-left text-small text-fg ${kit.hover}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-start text-small text-fg ${kit.hover}`}
                   >
                     <ArrowDownRightIcon className="size-icon shrink-0 text-fg-dim" />
                     <span className="truncate">{path}</span>

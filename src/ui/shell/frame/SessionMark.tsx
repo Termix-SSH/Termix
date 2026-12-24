@@ -50,7 +50,7 @@ export function SessionMark({
       bar,
     );
   }
-  const place = cn("absolute right-2 z-30", below ? "top-tool-row" : "top-2");
+  const place = cn("absolute inset-e-2 z-30", below ? "top-tool-row" : "top-2");
   return onClick ? (
     <Badge asChild className={cn(place, "cursor-pointer hover:text-fg")}>
       <button type="button" onClick={onClick}>

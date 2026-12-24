@@ -428,7 +428,7 @@ export function RowButton({
         onClick();
       }}
       className={cn(
-        "flex h-row min-w-0 cursor-pointer items-center gap-2 px-3 text-left text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:h-touch",
+        "flex h-row min-w-0 cursor-pointer items-center gap-2 px-3 text-start text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:h-touch",
         className,
       )}
     >

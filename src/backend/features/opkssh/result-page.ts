@@ -80,7 +80,8 @@ if(saved&&saved!=="en"){
 var short=saved.split("-")[0];
 var file=boot.languages.filter(function(name){return name===saved.replace("-","_");})[0]||
 boot.languages.filter(function(name){return name.split("_")[0]===short;})[0];
-if(file&&boot.translations[file]){apply(boot.translations[file]);document.documentElement.lang=short;}
+if(file&&boot.translations[file]){apply(boot.translations[file]);document.documentElement.lang=short;
+if(short==="ar"||short==="he")document.documentElement.dir="rtl";}
 }
 fetch(root+"/users/branding",{credentials:"include"}).then(function(r){return r.ok?r.json():null;}).then(function(brand){
 if(!brand)return;

@@ -1,3 +1,4 @@
+import { useEndSide } from "@/i18n/direction";
 /* eslint-disable react-refresh/only-export-components */
 import { folderColor } from "@/theme/tag-colors";
 import { rem } from "@/lib/rem";
@@ -146,6 +147,7 @@ export function FolderItem({
   onReorderHoverChange?: (edge: "before" | "after" | null) => void;
 }) {
   const { t } = useTranslation();
+  const endSide = useEndSide();
   const { getStatus } = useServerStatus();
   const total = folderHostCount(folder);
   const online = collectAllHosts(folder.children).filter(
@@ -281,7 +283,7 @@ export function FolderItem({
             }
           }}
           onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder @container/frow flex h-row items-center gap-2 w-full pl-2 pr-2 text-left pointer-coarse:h-auto pointer-coarse:min-h-touch ${
+          className={`group/folder @container/frow flex h-row items-center gap-2 w-full ps-2 pe-2 text-start pointer-coarse:h-auto pointer-coarse:min-h-touch ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
@@ -330,7 +332,7 @@ export function FolderItem({
             <>
               <span id={nameId} className="min-w-0 flex-1 truncate">
                 {breadcrumb && (
-                  <span className="text-small text-fg-dim truncate mr-1">
+                  <span className="text-small text-fg-dim truncate me-1">
                     {breadcrumb} /
                   </span>
                 )}
@@ -349,14 +351,14 @@ export function FolderItem({
                         <LockIcon className="size-3 text-fg-dim" />
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent side="right">
+                    <TooltipContent side={endSide}>
                       {t("hosts.managedTooltip", { plugin: managedBy })}
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
               )}
               <span
-                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
+                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
               >
                 {online > 0 && (
                   <span className="text-fg font-strong">{online}</span>
@@ -391,7 +393,7 @@ export function FolderItem({
         </div>
       </div>
       {!flat && isOpen && (
-        <div className={`ml-6 ${kit.lineLeft}`}>
+        <div className={`ms-6 ${kit.lineStart}`}>
           {folder.children.map((child, i) =>
             isFolder(child) ? (
               <FolderItem

@@ -1,3 +1,4 @@
+import { inlineSign, isRtl, mirroredKey } from "@/i18n/direction";
 import {
   useCallback,
   useEffect,
@@ -64,32 +65,38 @@ const SCROLL_EDGE = 48;
 
 const styles = `
 .tg-grid { position: relative; overflow-x: clip; }
-.tg-tile { position: absolute; left: 0; top: 0; min-width: 0; display: flex; flex-direction: column; }
+.tg-tile { position: absolute; inset-inline-start: 0; top: 0; min-width: 0; display: flex; flex-direction: column; }
 .tg-tile[data-active] { z-index: 40; }
 .tg-tile[data-active="move"] { opacity: 0.85; cursor: grabbing; }
 .tg-grid[data-edit-mode="true"] [data-slot="card-actions"] { display: none; }
 .tg-grid[data-edit-mode="true"] .tg-tile { user-select: none; }
 .tg-grid[data-edit-mode="true"] .tg-tile:not([data-active]) { cursor: grab; }
 [data-tg-drop-preview] {
-  position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; box-sizing: border-box;
+  position: absolute; inset-inline-start: 0; top: 0; z-index: 5; pointer-events: none; box-sizing: border-box;
   border-radius: var(--tmx-radius-card);
   background: var(--tmx-selected);
   border: var(--tmx-line-width) dashed var(--tmx-accent);
 }
+[dir="rtl"] .tg-edge-corner { cursor: nesw-resize; }
 .tg-handle { position: absolute; z-index: 30; display: flex; touch-action: none; align-items: center; justify-content: center; }
 .tg-handle > span { background: var(--tmx-fg-dim); }
 .tg-handle:hover > span { background: var(--tmx-accent); }
 .tg-edge-left, .tg-edge-right { top: var(--tmx-control); bottom: var(--tmx-space-4); width: var(--tmx-space-3); cursor: ew-resize; }
-.tg-edge-left { left: 0; }
-.tg-edge-right { right: 0; }
-.tg-edge-bottom { bottom: 0; left: var(--tmx-space-4); right: var(--tmx-space-4); height: var(--tmx-space-3); cursor: ns-resize; }
-.tg-edge-corner { bottom: 0; right: 0; width: var(--tmx-space-4); height: var(--tmx-space-4); cursor: nwse-resize; }
-.tg-edge-corner::after { content: ""; width: var(--tmx-space-2); height: var(--tmx-space-2); border-right: var(--tmx-line-width) solid var(--tmx-line); border-bottom: var(--tmx-line-width) solid var(--tmx-line); }
+/* "left" and "right" are the start and end edges. */
+.tg-edge-left { inset-inline-start: 0; }
+.tg-edge-right { inset-inline-end: 0; }
+.tg-edge-bottom { bottom: 0; inset-inline: var(--tmx-space-4); height: var(--tmx-space-3); cursor: ns-resize; }
+.tg-edge-corner { bottom: 0; inset-inline-end: 0; width: var(--tmx-space-4); height: var(--tmx-space-4); cursor: nwse-resize; }
+.tg-edge-corner::after { content: ""; width: var(--tmx-space-2); height: var(--tmx-space-2); border-inline-end: var(--tmx-line-width) solid var(--tmx-line); border-bottom: var(--tmx-line-width) solid var(--tmx-line); }
 .tg-handle:focus-visible { outline: var(--tmx-line-width) solid var(--tmx-focus); }
 .tg-card { height: 100%; }
 .tg-card[data-fixed-height="true"] > .tg-content { overflow: hidden; }
 .tg-card[data-fixed-height="true"] > .tg-content > * { height: 100%; }
 `;
+
+/** How far a pointer is from the side the columns are counted from. */
+const fromStart = (clientX: number, rect: DOMRect) =>
+  isRtl() ? rect.right - clientX : clientX - rect.left;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
@@ -277,7 +284,7 @@ export function GridCanvas({
     const fixed = slot.h != null;
     const startX = event.clientX;
     const startY = event.clientY;
-    const grabX = startX - origin.left - startLeft;
+    const grabX = fromStart(startX, origin) - startLeft;
     const grabY = startY - origin.top - startTop;
     const scroller = scrollParent(element);
     const others = settled.filter((b) => b.id !== id);
@@ -289,7 +296,7 @@ export function GridCanvas({
     const compute = (): Interaction => {
       const rect = element.getBoundingClientRect();
       if (kind === "move") {
-        const left = pointer.x - rect.left - grabX;
+        const left = fromStart(pointer.x, rect) - grabX;
         const top = pointer.y - rect.top - grabY;
         return {
           id,
@@ -307,7 +314,7 @@ export function GridCanvas({
           },
         };
       }
-      const dx = pointer.x - startX;
+      const dx = (pointer.x - startX) * inlineSign();
       const dy = pointer.y - rect.top - (startY - origin.top);
       const proposal: Proposal = {};
       const frame: Interaction["frame"] = {
@@ -429,8 +436,9 @@ export function GridCanvas({
       (b) => b.id !== id && b.x < box.x + box.w && box.x < b.x + b.w,
     );
     let proposal: Proposal | null = null;
-    if (event.key === "ArrowLeft" && box.x > 0) proposal = { x: box.x - 1 };
-    if (event.key === "ArrowRight" && box.x + box.w < TILE_COLUMNS)
+    const arrow = mirroredKey(event.key);
+    if (arrow === "ArrowLeft" && box.x > 0) proposal = { x: box.x - 1 };
+    if (arrow === "ArrowRight" && box.x + box.w < TILE_COLUMNS)
       proposal = { x: box.x + 1 };
     if (event.key === "ArrowUp") {
       const above = near
@@ -457,10 +465,11 @@ export function GridCanvas({
     if (!box) return;
     const keys =
       axis === "width" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
-    if (![...keys, "Home", "End"].includes(event.key)) return;
+    const pressed = mirroredKey(event.key);
+    if (![...keys, "Home", "End"].includes(pressed)) return;
     event.preventDefault();
     event.stopPropagation();
-    const sign = event.key === keys[1] ? 1 : -1;
+    const sign = pressed === keys[1] ? 1 : -1;
     if (axis === "width") {
       const max = TILE_COLUMNS - box.x;
       const w =
@@ -549,7 +558,7 @@ export function GridCanvas({
                 data-tg-drop-preview={activeBox.id}
                 aria-hidden="true"
                 style={{
-                  transform: `translate(${leftOf(activeBox)}px, ${activeBox.y * scale}px)`,
+                  transform: `translate(${leftOf(activeBox) * inlineSign()}px, ${activeBox.y * scale}px)`,
                   width: widthOf(activeBox),
                   height: activeBox.h * scale,
                 }}
@@ -678,7 +687,7 @@ function Tile({
       data-active={active}
       className="tg-tile"
       style={{
-        transform: `translate(${left}px, ${top}px)`,
+        transform: `translate(${left * inlineSign()}px, ${top}px)`,
         width,
         height,
       }}
@@ -699,7 +708,7 @@ function Tile({
         {editMode && (
           <>
             <div className="pointer-events-none absolute inset-0 z-10 rounded-card outline-1 outline-dashed outline-accent -outline-offset-1" />
-            <div className="absolute top-1 right-1 z-20 flex items-center gap-1">
+            <div className="absolute top-1 inset-e-1 z-20 flex items-center gap-1">
               <button
                 type="button"
                 className={cn(button, "cursor-grab active:cursor-grabbing")}

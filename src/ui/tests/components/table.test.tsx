@@ -159,7 +159,7 @@ it("shows a visible line between resizable column heads", () => {
   ];
   render(<Table {...props} columns={two} />);
   const handle = screen.getByRole("separator", { name: "common.resizeColumn" });
-  expect(handle.querySelector(".line-l")).not.toBeNull();
+  expect(handle.querySelector(".line-s")).not.toBeNull();
 });
 
 it("keeps the given order when presorted and still reports header clicks", () => {

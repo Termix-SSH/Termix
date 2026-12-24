@@ -99,7 +99,7 @@ function Group({
           <Badge>{t("admin.rolePermissions.pluginDisabled")}</Badge>
         )}
       </label>
-      <div className="flex flex-col gap-1 pl-6">
+      <div className="flex flex-col gap-1 ps-6">
         {entry.permissions.map((permission) => (
           <label
             key={permission}
@@ -146,7 +146,7 @@ export function PermissionEditor({
     });
   const sections = sortCatalog(catalog, plugins);
   return (
-    <div className="flex flex-col gap-4 py-2 pl-6">
+    <div className="flex flex-col gap-4 py-2 ps-6">
       {(["core", "features", "plugins"] as const).map((section) =>
         sections[section].length ? (
           <div key={section} className="flex flex-col gap-3">

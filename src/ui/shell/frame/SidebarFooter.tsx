@@ -121,7 +121,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
             >
               <PersonIcon />
-              <span className="min-w-0 flex-1 truncate text-left">
+              <span className="min-w-0 flex-1 truncate text-start">
                 {username}
               </span>
               <ChevronUpIcon className="text-fg-dim" />

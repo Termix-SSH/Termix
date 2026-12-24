@@ -8,11 +8,21 @@ import {
   TITLE_BAR_OFFSET,
   useTitleBarOverlayColors,
 } from "@/shell/TitleBar";
-import { StrictMode, Suspense, lazy, useEffect, useRef, useState } from "react";
+import {
+  StrictMode,
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import "./ui/index.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./ui/i18n/i18n";
+import { useDirection } from "@/i18n/direction";
+import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { captureAppReturn } from "@/lib/app-return";
@@ -360,6 +370,13 @@ function RootApp() {
   );
 }
 
+/** Menus, tabs and sliders take their arrow keys from the direction. */
+function DirectionRoot({ children }: { children: ReactNode }) {
+  return (
+    <Direction.Provider dir={useDirection()}>{children}</Direction.Provider>
+  );
+}
+
 installElectronWheelZoomGuard();
 
 prepareClientCacheVersion().finally(() => {
@@ -382,7 +399,9 @@ prepareClientCacheVersion().finally(() => {
     <StrictMode>
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
         <BrandingProvider>
-          <RootApp />
+          <DirectionRoot>
+            <RootApp />
+          </DirectionRoot>
         </BrandingProvider>
       </ThemeProvider>
     </StrictMode>,

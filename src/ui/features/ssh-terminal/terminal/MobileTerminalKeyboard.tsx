@@ -139,7 +139,7 @@ function QuickKeysSheet({
         side="bottom"
         className={`max-h-[70vh] flex flex-col ${kit.lineColor}`}
       >
-        <SheetHeader className="flex-row items-start justify-between pr-6">
+        <SheetHeader className="flex-row items-start justify-between pe-6">
           <div>
             <SheetTitle>{t("mobileKeyboard.quickKeysTitle")}</SheetTitle>
             <SheetDescription>
@@ -152,7 +152,7 @@ function QuickKeysSheet({
             className="text-small"
             onClick={resetDefaults}
           >
-            <UndoIcon className="size-3 mr-1" />
+            <UndoIcon className="size-3 me-1" />
             {t("mobileKeyboard.resetDefaults")}
           </Button>
         </SheetHeader>
@@ -162,7 +162,7 @@ function QuickKeysSheet({
             {quickKeys.map((sym, i) => (
               <div
                 key={i}
-                className={`flex items-center gap-1 h-control pl-3 pr-1 rounded-control text-small font-strong text-fg ${kit.hoverFill} ${kit.lineBox}`}
+                className={`flex items-center gap-1 h-control ps-3 pe-1 rounded-control text-small font-strong text-fg ${kit.hoverFill} ${kit.lineBox}`}
               >
                 <span className="font-mono">{sym}</span>
                 <button
@@ -196,7 +196,7 @@ function QuickKeysSheet({
             onClick={addKey}
             disabled={!newSymbol.trim() || quickKeys.includes(newSymbol.trim())}
           >
-            <PlusIcon className="size-icon mr-1" />
+            <PlusIcon className="size-icon me-1" />
             {t("mobileKeyboard.addQuickKey")}
           </Button>
         </div>
@@ -560,7 +560,7 @@ export function MobileTerminalKeyboard({
           </button>
         ))}
 
-        <div className="ml-auto shrink-0">
+        <div className="ms-auto shrink-0">
           <button
             className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
             onPointerDown={(e) => {

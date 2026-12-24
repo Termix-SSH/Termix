@@ -194,6 +194,8 @@ export function createOnlineHistoryCard(
               ))}
             </dl>
             <div
+              // Time runs left to right.
+              dir="ltr"
               className="flex h-control w-full"
               style={{ gap: "var(--tmx-line-width)" }}
               role="img"

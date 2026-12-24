@@ -227,7 +227,7 @@ export function DiagnosticsView({
       footer={
         tab === "report" ? (
           <div className="flex w-full flex-wrap items-center gap-2">
-            <span className="mr-auto truncate text-small text-fg-dim">
+            <span className="me-auto truncate text-small text-fg-dim">
               {t("diagnostics.footerHint")}
             </span>
             <Button

@@ -27,7 +27,7 @@ export function ColumnResizeHandle({
       data-column-resize-handle
       data-resizing={resizing}
       className={cn(
-        "absolute -left-2 top-0 bottom-0 w-3 cursor-col-resize group/handle z-10",
+        "absolute -inset-s-2 top-0 bottom-0 w-3 cursor-col-resize group/handle z-10",
       )}
       {...handlers}
     >

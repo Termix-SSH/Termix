@@ -58,7 +58,7 @@ export function LinkTreeEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pe-1">
         {sections.map((section, si) => (
           <div key={si} className={`flex flex-col gap-1 p-2 ${kit.lineBox}`}>
             <div className="flex items-center gap-1">
@@ -75,7 +75,7 @@ export function LinkTreeEditForm({
                 <TrashIcon />
               </IconButton>
             </div>
-            <div className="flex flex-col gap-1 pl-2">
+            <div className="flex flex-col gap-1 ps-2">
               {section.links.map((link, li) => (
                 <div key={li} className="flex items-center gap-1">
                   <Input

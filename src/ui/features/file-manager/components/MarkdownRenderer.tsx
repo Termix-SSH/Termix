@@ -28,10 +28,10 @@ export function MarkdownRenderer({
     ? "text-medium font-strong mb-2 mt-3 text-fg"
     : "text-large font-strong mb-2 mt-3 text-fg";
   const pClass = compact ? "mb-3 text-fg" : "mb-4 text-fg";
-  const listClass = compact ? "mb-3 ml-4 text-fg" : "mb-4 ml-6 text-fg";
+  const listClass = compact ? "mb-3 ms-4 text-fg" : "mb-4 ms-6 text-fg";
   const quoteClass = compact
-    ? `pl-3 mb-3 italic text-fg-dim py-1 ${kit.hoverFill} ${kit.lineLeft}`
-    : `pl-4 mb-4 italic text-fg-dim py-2 ${kit.hoverFill} ${kit.lineLeft}`;
+    ? `ps-3 mb-3 italic text-fg-dim py-1 ${kit.hoverFill} ${kit.lineStart}`
+    : `ps-4 mb-4 italic text-fg-dim py-2 ${kit.hoverFill} ${kit.lineStart}`;
   const tableWrapClass = compact
     ? "mb-3 overflow-x-auto thin-scrollbar"
     : "mb-4 overflow-x-auto thin-scrollbar";
@@ -39,8 +39,8 @@ export function MarkdownRenderer({
     ? `min-w-full text-normal ${kit.lineBox}`
     : `min-w-full ${kit.lineBox}`;
   const thClass = compact
-    ? "px-3 py-2 text-left font-strong text-fg"
-    : "px-4 py-2 text-left font-strong text-fg";
+    ? "px-3 py-2 text-start font-strong text-fg"
+    : "px-4 py-2 text-start font-strong text-fg";
   const tdClass = compact ? "px-3 py-2 text-fg" : "px-4 py-2 text-fg";
 
   return (

@@ -988,7 +988,7 @@ describe("HostItem open mark", () => {
     expect(screen.queryByTitle("hosts.expandActions")).toBeNull();
     const close = screen.getByTestId("host-close");
     const end = close.parentElement!;
-    expect(end.className).toContain("ml-auto");
+    expect(end.className).toContain("ms-auto");
     expect(end.parentElement?.lastElementChild).toBe(end);
     expect(screen.queryByTestId("host-menu-button")).toBeNull();
   });

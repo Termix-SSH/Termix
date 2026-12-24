@@ -102,7 +102,7 @@ export function BrowserSignInDialog({
           <button
             type="button"
             onClick={onCancel}
-            className={`${PROMPT_BUTTON} sm:mr-auto`}
+            className={`${PROMPT_BUTTON} sm:me-auto`}
           >
             {t("common.cancel")}
           </button>

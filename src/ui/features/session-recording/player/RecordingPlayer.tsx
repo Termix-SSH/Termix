@@ -346,7 +346,11 @@ export function RecordingPlayer({
           data-check-bg="skip"
           data-seeking={state.seeking || undefined}
         >
-          <div ref={setRoom} className={problem ? "hidden" : undefined} />
+          <div
+            ref={setRoom}
+            dir="ltr"
+            className={problem ? "hidden" : undefined}
+          />
           {!player && !problem && (
             <div className="absolute inset-0 flex">
               <LoadingState />

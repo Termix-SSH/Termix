@@ -71,7 +71,7 @@ export function FileListHeadRow({
         onColumnMenu(e.clientX, e.clientY);
       }}
     >
-      <th scope="col" className="min-w-0 text-left">
+      <th scope="col" className="min-w-0 text-start">
         <button
           type="button"
           className="flex min-w-0 cursor-pointer items-center gap-1 hover:text-fg"

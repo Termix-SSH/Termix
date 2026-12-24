@@ -30,7 +30,7 @@ export function PingStatusEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-menu overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-menu overflow-y-auto pe-1">
         {urls.map((u, i) => (
           <div key={i} className="flex items-center gap-1">
             <Input

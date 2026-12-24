@@ -118,7 +118,7 @@ export function HostPickerView({
         key={host.id}
         selected={checked}
         onSelect={() => toggle(host.id)}
-        className={nested ? "pl-6" : undefined}
+        className={nested ? "ps-6" : undefined}
         icon={
           single ? (
             <ServerIcon />
