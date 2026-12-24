@@ -31,4 +31,18 @@ describe("resolveTermixThemeColors", () => {
     const colors = resolveTermixThemeColors("nord", "dracula");
     expect(colors.background).toBe(TERMINAL_THEMES.nord.colors.background);
   });
+
+  it("keeps white text readable on the light background", () => {
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((at) => {
+        const c = parseInt(hex.slice(at, at + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const colors = TERMINAL_THEMES.termixLight.colors;
+    const back = luminance(colors.background);
+    for (const text of [colors.white, colors.brightWhite])
+      expect((back + 0.05) / (luminance(text) + 0.05)).toBeGreaterThan(4);
+  });
 });

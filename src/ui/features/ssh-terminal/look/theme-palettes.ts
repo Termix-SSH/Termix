@@ -78,7 +78,7 @@ export const TERMINAL_THEMES: Record<string, TerminalTheme> = {
       blue: "#2563eb",
       magenta: "#9333ea",
       cyan: "#0891b2",
-      white: "#f4f4f5",
+      white: "#6b6b74",
       brightBlack: "#71717a",
       brightRed: "#ef4444",
       brightGreen: "#22c55e",
@@ -86,7 +86,7 @@ export const TERMINAL_THEMES: Record<string, TerminalTheme> = {
       brightBlue: "#3b82f6",
       brightMagenta: "#a855f7",
       brightCyan: "#06b6d4",
-      brightWhite: "#ffffff",
+      brightWhite: "#767680",
     },
   },
 
