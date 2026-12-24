@@ -12,6 +12,7 @@ async function hashSftpFile(
   path: string,
   shouldAbort: () => boolean = () => false,
   createAbortError: () => Error = () => new Error("Transfer cancelled"),
+  onProgress: () => void = () => {},
 ): Promise<string> {
   const stream = sftp.createReadStream(path);
   const hash = createHash("sha256");
@@ -24,6 +25,7 @@ async function hashSftpFile(
         throw error;
       }
       hash.update(chunk);
+      onProgress();
     }
   } finally {
     // Closing the handle can fail once the session ends; the hash is done by then.
@@ -42,10 +44,17 @@ export async function verifySftpFileIntegrity(
   destPath: string,
   shouldAbort: () => boolean = () => false,
   createAbortError: () => Error = () => new Error("Transfer cancelled"),
+  onProgress: () => void = () => {},
 ): Promise<TransferIntegrityResult> {
   const [sourceDigest, destDigest] = await Promise.all([
-    hashSftpFile(sourceSftp, sourcePath, shouldAbort, createAbortError),
-    hashSftpFile(destSftp, destPath, shouldAbort, createAbortError),
+    hashSftpFile(
+      sourceSftp,
+      sourcePath,
+      shouldAbort,
+      createAbortError,
+      onProgress,
+    ),
+    hashSftpFile(destSftp, destPath, shouldAbort, createAbortError, onProgress),
   ]);
 
   if (sourceDigest !== destDigest) {

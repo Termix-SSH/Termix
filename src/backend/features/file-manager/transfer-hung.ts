@@ -104,31 +104,6 @@ export function checkHungTransfers(): void {
     if (progress.status !== "running" || pauseGates.get(transferId)?.waiting)
       continue;
 
-    if (
-      !progress.moveRequested &&
-      progress.method === "stream" &&
-      progress.totalBytes &&
-      progress.totalBytes > 0 &&
-      progress.bytesTransferred !== undefined &&
-      progress.bytesTransferred >= progress.totalBytes
-    ) {
-      pluginCtx().log.info(
-        `Transfer progress at 100%, marking complete: ${transferId} (${progress.bytesTransferred}/${progress.totalBytes})`,
-      );
-      finalizeTransfer(transferId, {
-        status: "success",
-        phase: "transferring",
-        method: "stream",
-        bytesTransferred: progress.totalBytes,
-        totalBytes: progress.totalBytes,
-        sourcePaths: progress.sourcePaths,
-        destPath: progress.destPath,
-        moveRequested: progress.moveRequested,
-        timings: buildStreamTransferTimings(transferId, progress.totalBytes),
-      });
-      continue;
-    }
-
     if (progress.phase === "reconnecting") {
       const reconnectStarted =
         progress.reconnectingAt ?? progress.lastActivityAt ?? now;
@@ -174,7 +149,9 @@ export async function probeHungStreamTransfers(
     if (
       pauseGates.get(transferId)?.waiting ||
       progress.status !== "running" ||
-      progress.method !== "stream"
+      progress.method !== "stream" ||
+      // The size says nothing here: the checksum is what decides.
+      progress.phase === "verifying"
     ) {
       continue;
     }

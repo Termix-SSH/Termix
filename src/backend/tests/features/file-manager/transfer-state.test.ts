@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requestTransferCancel } from "../../../features/file-manager/transfer-cancel.js";
 import {
@@ -7,6 +8,7 @@ import {
 import {
   checkHungTransfers,
   finalizeStreamTransferIfDestAtSize,
+  probeHungStreamTransfers,
 } from "../../../features/file-manager/transfer-hung.js";
 import { TransferPause } from "../../../features/file-manager/transfer-pause.js";
 import { setPluginCtx } from "../../../features/file-manager/plugin-ctx.js";
@@ -23,7 +25,10 @@ import {
   trackDestArtifact,
   updateTransfer,
 } from "../../../features/file-manager/transfer-state.js";
-import { deleteSourcePathsAfterSuccess } from "../../../features/file-manager/transfer-verify.js";
+import {
+  deleteSourcePathsAfterSuccess,
+  verifyTransferredFile,
+} from "../../../features/file-manager/transfer-verify.js";
 
 const NOW = 1_000_000_000;
 
@@ -178,6 +183,76 @@ describe("transfers that stopped moving", () => {
     confirmBytes("t", "/d", 100);
     expect(await check()).toBe(true);
     expect(state().status).toBe("success");
+  });
+});
+
+describe("checking the copy", () => {
+  // Reads three parts and asks for the status after each, like the page does.
+  function verify(copy: string[], onPart: () => void) {
+    const sftp = {
+      createReadStream: (path: string) =>
+        Readable.from(
+          (function* () {
+            for (const part of path === "/copy" ? copy : ["a", "b", "c"]) {
+              if (path === "/copy") onPart();
+              yield Buffer.from(part);
+            }
+          })(),
+        ),
+    };
+    const deps = {
+      openDedicatedTransferSession: async () => ({}),
+      getSessionSftp: async () => sftp,
+    } as never;
+    return verifyTransferredFile(deps, "t", {} as never, "/file", "/copy");
+  }
+
+  it("does not report success before the checksum matches", async () => {
+    add({ method: "stream", totalBytes: 3, bytesTransferred: 3 });
+    const seen = new Set<string>();
+    const result = verify(["a", "b", "x"], () => {
+      checkHungTransfers();
+      seen.add(state().status);
+    });
+    await expect(result).rejects.toThrow("SHA-256 verification failed");
+    expect([...seen]).toEqual(["running"]);
+  });
+
+  it.each(["stream", "item_sftp", "direct_rsync"])(
+    "keeps a long check of a %s transfer running",
+    async (method) => {
+      add({ method, totalBytes: 3, bytesTransferred: 3, moveRequested: true });
+      await verify(["a", "b", "c"], () => {
+        vi.setSystemTime(Date.now() + 60_000);
+        checkHungTransfers();
+      });
+      expect(state()).toMatchObject({
+        status: "running",
+        integrityVerified: true,
+      });
+    },
+  );
+
+  it("fails a check that stops reading, even when the size is right", async () => {
+    add({
+      method: "stream",
+      phase: "verifying",
+      totalBytes: 100,
+      bytesTransferred: 100,
+      destPath: "/copy",
+      destSessionId: "browse",
+    });
+    confirmBytes("t", "/copy", 100);
+    vi.setSystemTime(NOW + 91_000);
+    await probeHungStreamTransfers({
+      sshSessions: { "xfer:t:dst": { isConnected: true } },
+      getSessionSftp: async () => ({
+        stat: (_path: string, cb: (err: null, s: unknown) => void) =>
+          cb(null, { size: 100 }),
+      }),
+    } as never);
+    checkHungTransfers();
+    expect(state().status).toBe("error");
   });
 });
 

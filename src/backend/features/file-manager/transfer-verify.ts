@@ -19,8 +19,20 @@ export async function verifyTransferredFile(
   sourcePath: string,
   destPath: string,
 ): Promise<void> {
-  updateTransfer(transferId, { phase: "verifying" });
   const verifyStart = Date.now();
+  updateTransfer(transferId, {
+    phase: "verifying",
+    lastActivityAt: verifyStart,
+  });
+  // No bytes are copied here, so reading has to count as activity or a large
+  // file is taken for a hung transfer.
+  let lastReport = verifyStart;
+  const reportActivity = () => {
+    const now = Date.now();
+    if (now - lastReport < 1000) return;
+    lastReport = now;
+    updateTransfer(transferId, { lastActivityAt: now });
+  };
   const [sourceSession, destSession] = await Promise.all([
     deps.openDedicatedTransferSession(
       reconnectMeta.browseSourceSessionId,
@@ -48,6 +60,7 @@ export async function verifyTransferredFile(
     destPath,
     createTransferShouldAbort(transferId),
     () => new TransferCancelledError(),
+    reportActivity,
   );
   const current = activeTransfers.get(transferId);
   updateTransfer(transferId, {
