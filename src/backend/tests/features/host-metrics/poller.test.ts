@@ -313,12 +313,14 @@ describe("MetricsPoller", () => {
   it("marks a changed host key", async () => {
     collectMetrics.mockRejectedValue(new Error("Host key changed"));
     const { fake, poller, state } = setup();
+    const logged = vi.spyOn(fake.ctx.log, "error");
 
     poller.registerViewer(7, "viewer-a", "user-1");
     await flush();
 
     expect(fake.statusReports).toEqual([]);
     expect(state.authFailures.shouldSkip(7)).toBe(true);
+    expect(logged).toHaveBeenCalled();
     poller.hostKeyAccepted(7);
     expect(state.authFailures.shouldSkip(7)).toBe(false);
   });
@@ -327,10 +329,13 @@ describe("MetricsPoller", () => {
     collectMetrics.mockRejectedValueOnce(
       new Error("This host's key is not trusted yet"),
     );
-    const { poller } = setup();
+    const { fake, poller } = setup();
+    const logged = vi.spyOn(fake.ctx.log, "error");
     poller.registerViewer(7, "viewer-a", "user-1");
     await flush();
     expect(poller.getMetrics(7)).toBeUndefined();
+    // Waiting for trust is expected, not a server error.
+    expect(logged).not.toHaveBeenCalled();
     collectMetrics.mockResolvedValueOnce(sample);
     poller.hostKeyAccepted(7);
     await flush();
