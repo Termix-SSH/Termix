@@ -1,4 +1,3 @@
-import "@/i18n/parts/known-hosts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

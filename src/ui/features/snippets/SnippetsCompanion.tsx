@@ -1,4 +1,3 @@
-import { mirrored } from "@/i18n/direction";
 import { useState } from "react";
 import {
   invokeAction,
@@ -6,7 +5,6 @@ import {
   usePermission,
   useSettings,
   useTranslation,
-  type CompanionDefaults,
   type CompanionProps,
 } from "@/app-api";
 import { AddButton, Button, IconButton } from "@/components/button";
@@ -37,19 +35,6 @@ import type { Snippet } from "./types";
 import { SnippetList } from "./SnippetList";
 import { useSnippetLibrary } from "./use-snippet-library";
 import { useSnippetRunner } from "./use-snippet-runner";
-
-/** Starting state of the panel, from the user's settings. */
-export function useSnippetsCompanionDefaults(): CompanionDefaults {
-  const { values } = useSettings("user");
-  const side = values.companionSide;
-  return {
-    open: values.companionAutoOpen === true,
-    // The setting names a side of the screen.
-    side: mirrored(side === "left" || side === "bottom" ? side : "right"),
-    size: typeof values.companionSize === "number" ? values.companionSize : 320,
-    edgeButton: values.companionEdgeButton !== false,
-  };
-}
 
 /** Lists open terminals while the picker is open, so picking one is live. */
 function TerminalPicker({

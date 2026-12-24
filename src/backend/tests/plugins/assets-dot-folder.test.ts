@@ -26,7 +26,7 @@ beforeAll(async () => {
   write(path.join(frameDir, "assets/frame-abc.js"), "export {}");
   write(path.join(frameDir, "assets/.hidden.js"), "hidden");
   write(path.join(frameDir, ".secret/x.js"), "hidden");
-  write(path.join(ui, "fonts/Mono-Regular.ttf"), "font");
+  write(path.join(ui, "fonts/Mono-Regular.woff2"), "font");
   write(path.join(ui, "secret.js"), "nope");
 
   const framed = {

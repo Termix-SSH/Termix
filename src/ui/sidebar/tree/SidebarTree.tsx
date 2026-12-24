@@ -44,7 +44,6 @@ import { planReorder, renumberSiblings } from "../reorder-utils";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { HostItem } from "./HostItem/HostItem";
 import { sameRowProps } from "./same-row-props";
-import { SelectionBar } from "./SelectionBar";
 
 const TreeHostItem = memo(HostItem, sameRowProps);
 import { FolderItem, folderHostCount } from "./FolderItem/FolderItem";
@@ -72,6 +71,10 @@ import { useSidebarDragState } from "./hooks/useSidebarDragState";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 
 import { kit } from "@/components/kit-looks";
+
+const SelectionBar = lazyPart(() =>
+  import("./SelectionBar").then((m) => m.SelectionBar),
+);
 
 const FolderMetadataDialog = lazyPart(() =>
   import("../FolderMetadataDialog").then((m) => m.FolderMetadataDialog),

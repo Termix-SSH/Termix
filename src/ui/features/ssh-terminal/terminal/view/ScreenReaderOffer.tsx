@@ -1,4 +1,3 @@
-import "@/i18n/parts/terminal-look";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";

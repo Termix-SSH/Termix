@@ -19,6 +19,7 @@ import { SkipLinks } from "./SkipLinks";
 import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
 import { useClosePagesLeftBehind } from "./tab-places";
+import { loadLaterEnglish } from "@/i18n/i18n";
 import { warmLazyParts } from "@/lib/lazy-part";
 import { useBarJobs } from "@/jobs/use-bar-jobs";
 
@@ -31,7 +32,7 @@ export function AppFrame() {
   const previous = useRef(tabs.activeId);
   // Once the frame shows, screens not open yet load in idle time.
   useEffect(() => {
-    warmLazyParts();
+    warmLazyParts([loadLaterEnglish]);
   }, []);
   useEffect(() => {
     if (previous.current !== tabs.activeId) setPhoneTree(false);

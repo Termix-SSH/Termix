@@ -32,8 +32,6 @@ import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { lockApp, useAppLock } from "@/lib/app-lock";
 import { pluginIcon } from "@/shell/plugin-icon";
-import { labelKeyOf } from "@/settings/places";
-import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
@@ -89,24 +87,24 @@ export function hostMatches(host: Host, query: string): boolean {
     .some((text) => String(text).toLowerCase().includes(needle));
 }
 
-type DocsSearch = typeof import("@/lib/docs-search").searchDocs;
+type FindMore = typeof import("./find-more");
 
-/** The docs list ships with the app and loads at the first search. */
-function useDocsSearch(searching: boolean): DocsSearch | null {
-  const [search, setSearch] = useState<DocsSearch | null>(null);
+/** Settings and docs are searched by code that loads at the first search. */
+function useFindMore(searching: boolean): FindMore | null {
+  const [more, setMore] = useState<FindMore | null>(null);
   useEffect(() => {
-    if (!searching || search) return;
+    if (!searching || more) return;
     let live = true;
-    void import("@/lib/docs-search")
+    void import("./find-more")
       .then((module) => {
-        if (live) setSearch(() => module.searchDocs);
+        if (live) setMore(module);
       })
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [searching, search]);
-  return search;
+  }, [searching, more]);
+  return more;
 }
 
 /**
@@ -131,7 +129,7 @@ export function useFindSections(
   >({});
   const needle = query.trim().toLowerCase();
   const searching = needle.length > 0;
-  const docsSearch = useDocsSearch(searching);
+  const more = useFindMore(searching);
 
   // Snippets and other plugin lists load the first time someone searches.
   useEffect(() => {
@@ -147,13 +145,6 @@ export function useFindSections(
       cancelled = true;
     };
   }, [searching, paletteGroups]);
-
-  // Rows of places not opened yet have their names in a part that loads late
-  const [labels, setLabels] = useState(false);
-  useEffect(() => {
-    if (!searching) return;
-    void import("@/i18n/parts/settings-labels").then(() => setLabels(true));
-  }, [searching]);
 
   const { tabs, hosts, isAdmin, callbacks } = shell;
   const target = tabs.targetTerminal;
@@ -363,11 +354,11 @@ export function useFindSections(
       });
     }
 
-    if (searching) {
+    if (more && searching) {
       const viewer = { isAdmin, isDesktop: isElectron(), has };
-      const pages = pluginPageIds(plugins, isAdmin);
-      const hits = searchSettings(
-        searchItems(viewer, plugins, pages),
+      const pages = more.pluginPageIds(plugins, isAdmin);
+      const hits = more.searchSettings(
+        more.searchItems(viewer, plugins, pages),
         needle,
         t,
       );
@@ -382,7 +373,7 @@ export function useFindSections(
           label: t("nav.settings"),
           items: hits.slice(0, SECTION_LIMIT).map(({ place, entry }) => ({
             id: `settings-${place}-${entry.id}`,
-            label: t(labelKeyOf(entry)),
+            label: t(more.labelKeyOf(entry)),
             detail: placeLabel(place),
             icon: GearIcon,
             run: () =>
@@ -445,7 +436,7 @@ export function useFindSections(
       }
     }
     if (searching) {
-      const found = docsSearch?.(needle, SECTION_LIMIT) ?? [];
+      const found = more?.searchDocs(needle, SECTION_LIMIT) ?? [];
       if (found.length) {
         sections.push({
           id: "docs",
@@ -500,7 +491,6 @@ export function useFindSections(
         items: links,
       });
     return sections;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- labels redraws once the late names arrive
   }, [
     t,
     searching,
@@ -521,8 +511,7 @@ export function useFindSections(
     has,
     plugins,
     closed,
-    docsSearch,
-    labels,
+    more,
   ]);
 }
 

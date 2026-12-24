@@ -19,7 +19,6 @@ import { ManagerCardShell } from "./ManagerShell";
 
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { cn } from "@/lib/utils";
-import "@/i18n/parts/host-stats-notes";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
 type DiskKind = "space" | "inodes";

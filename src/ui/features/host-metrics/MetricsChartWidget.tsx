@@ -1,16 +1,13 @@
+import { GraphIcon } from "@/components/icons";
 import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { useEffect, useState, useRef } from "react";
-import { GraphIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
-import { MetricsChartEditForm } from "./MetricsChartEditForm";
 import {
-  GRID_SIZE,
   type MetricsChartConfig,
   type MetricsChartMetric,
   type WidgetComponentProps,
-  type WidgetDefinition,
 } from "../../../types/host-metrics/homepage.js";
 import { type MetricsHistoryRow, useHostMetricsApi } from "./host-metrics-api";
 import { tokenColor } from "@/theme/token-color";
@@ -128,7 +125,7 @@ function Sparkline({ values, width, height, color, floor }: SparklineProps) {
   );
 }
 
-function MetricsChartWidget({
+export function MetricsChartWidget({
   widget,
   config,
 }: WidgetComponentProps<MetricsChartConfig>) {
@@ -231,21 +228,3 @@ function MetricsChartWidget({
     </div>
   );
 }
-
-/** Registered by the plugin while it runs. */
-export const metricsChartWidget: WidgetDefinition<MetricsChartConfig> = {
-  id: "metrics_chart",
-  name: "Metrics Chart",
-  description: "Historical CPU, memory, disk, or network chart for a host",
-  category: "monitoring",
-  icon: <GraphIcon size={16} />,
-  defaultConfig: {
-    hostId: 0,
-    metric: "cpu",
-    range: "1h",
-    showCurrentValue: true,
-  },
-  defaultSize: { w: GRID_SIZE * 12, h: GRID_SIZE * 6 },
-  minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 4 },
-  components: { view: MetricsChartWidget, editForm: MetricsChartEditForm },
-};

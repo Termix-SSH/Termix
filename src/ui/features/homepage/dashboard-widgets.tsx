@@ -5,6 +5,7 @@ import { Card } from "@/components/card";
 import { columnsFor, type CardPickerEntry } from "@/components/card-grid";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { withPluginContext } from "@/plugin-host/scope";
+import { lazyPart } from "@/lib/lazy-part";
 import {
   createHomepageItem,
   deleteHomepageItem,
@@ -14,8 +15,8 @@ import {
   updateHomepageItem,
 } from "./api";
 import { homepageLayoutFromCards, type DashboardCard } from "./dashboard-merge";
-import { WidgetEditDialog } from "./dialogs/WidgetEditDialog";
 import { getWidgetType, useWidgetTypes } from "./widgets/WidgetRegistry";
+import { loadWidgets } from "./widgets/load-widgets";
 import {
   GRID_SIZE,
   type CanvasWidget,
@@ -99,7 +100,10 @@ const WidgetTile = withPluginContext(
   },
 );
 
-const EditDialog = withPluginContext(FEATURE_ID, WidgetEditDialog);
+const EditDialog = lazyPart(async () => {
+  const { WidgetEditDialog } = await import("./dialogs/WidgetEditDialog");
+  return withPluginContext(FEATURE_ID, WidgetEditDialog);
+});
 
 interface WidgetState {
   /** Items and layout answered. False while loading or when they failed. */
@@ -113,7 +117,7 @@ interface WidgetState {
  * picker entries for each widget type, and adding, editing and removing.
  * Items stay in the Homepage's own table.
  */
-export function useHomepageWidgets() {
+export function useHomepageWidgets(editMode: boolean) {
   const { t } = useTranslation(FEATURE_ID);
   const types = useWidgetTypes();
   const [state, setState] = useState<WidgetState>({
@@ -129,7 +133,9 @@ export function useHomepageWidgets() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([getHomepageItems(), getHomepageLayout()])
-      .then(([items, row]) => {
+      .then(async ([items, row]) => {
+        // A widget whose code did not load shows its placeholder.
+        if (items.length) await loadWidgets().catch(() => {});
         if (cancelled) return;
         savedLayout.current = JSON.stringify(row?.layout ?? null);
         setState({
@@ -149,6 +155,11 @@ export function useHomepageWidgets() {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, []);
+
+  // The list of cards to add names every widget.
+  useEffect(() => {
+    if (editMode) void loadWidgets().catch(() => {});
+  }, [editMode]);
 
   const byId = useMemo(
     () => new Map(state.items.map((item) => [item.id, item])),
@@ -276,7 +287,7 @@ export function useHomepageWidgets() {
     );
   };
 
-  const dialog = (
+  const dialog = editing && (
     <EditDialog
       key={dialogKey}
       widget={editing}

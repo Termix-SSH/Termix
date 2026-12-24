@@ -1,11 +1,23 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createId } from "@/lib/create-id";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { usePluginScope } from "./scope";
-import { GrantedWebView } from "./frames/granted-web-view";
 import { embeddedViewCoordinator } from "./embedded-view-coordinator";
 import type { DesktopBridge } from "@/types/desktop-bridge";
 import { desktopBridge } from "@/lib/desktop-bridge";
+
+const GrantedWebView = lazy(() =>
+  import("./frames/granted-web-view").then((m) => ({
+    default: m.GrantedWebView,
+  })),
+);
 
 export function embeddedViewApi(): DesktopBridge["embeddedView"] | null {
   return desktopBridge()?.embeddedView ?? null;
@@ -72,7 +84,9 @@ export function NativeView(props: NativeViewProps) {
     if (!pluginId) return <>{props.fallback ?? null}</>;
     return (
       <div className={className} style={hide}>
-        <GrantedWebView pluginId={pluginId} grant={grant} hidden={hidden} />
+        <Suspense fallback={null}>
+          <GrantedWebView pluginId={pluginId} grant={grant} hidden={hidden} />
+        </Suspense>
       </div>
     );
   }

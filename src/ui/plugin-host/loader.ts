@@ -17,7 +17,6 @@ import {
   setPluginSummaries,
 } from "./plugin-store";
 import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
-import { startFramedPlugin } from "./frames/frame-plugins";
 import { reportFrameFailure } from "./frames/frame-failures";
 import { dropFrameToken } from "./frames/frame-token";
 
@@ -257,7 +256,9 @@ async function activateFramed(summary: PluginSummary): Promise<void> {
   if (preLoginMode) return;
   try {
     const framed = await withTimeout(
-      startFramedPlugin(summary),
+      import("./frames/frame-plugins").then((frames) =>
+        frames.startFramedPlugin(summary),
+      ),
       FRAMED_ACTIVATE_TIMEOUT_MS,
       `activate() did not finish within ${FRAMED_ACTIVATE_TIMEOUT_MS / 1000}s`,
     );

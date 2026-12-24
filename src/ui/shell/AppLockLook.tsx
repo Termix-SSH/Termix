@@ -1,4 +1,3 @@
-import "@/i18n/parts/app-lock";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { desktopBridge } from "@/lib/desktop-bridge";

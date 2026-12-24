@@ -1,4 +1,3 @@
-import "@/i18n/parts/terminal-look";
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { lazy, Suspense, useMemo, useState, useEffect } from "react";

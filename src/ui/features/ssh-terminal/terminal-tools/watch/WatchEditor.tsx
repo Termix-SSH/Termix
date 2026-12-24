@@ -1,4 +1,3 @@
-import "@/i18n/parts/terminal-look";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TrashIcon, XIcon } from "@/components/icons";

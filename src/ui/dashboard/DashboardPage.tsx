@@ -242,7 +242,7 @@ export function DashboardPage({
 
   // Homepage widgets share the grid. Ones the saved layout does not hold
   // yet go under the dashboard's cards, and that layout is saved once.
-  const homepage = useHomepageWidgets();
+  const homepage = useHomepageWidgets(editMode);
   const base = arranged ? cards : auto;
   const shown = useMemo(
     () =>

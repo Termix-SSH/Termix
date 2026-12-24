@@ -4,7 +4,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 
 import enTranslation from "virtual:termix-en";
 import enFeatureFiles from "virtual:termix-en-features";
-import { partsOfFeature } from "./add-english-part";
+import { laterStringsOf } from "./add-english";
 import { applyDocumentLanguage, isolateValue } from "./direction";
 import { TRANSLATED_LANGUAGES } from "./languages";
 
@@ -46,8 +46,10 @@ async function englishFeatureStrings(id: string): Promise<ResourceKey | null> {
       true,
       false,
     );
-    // A part leaves whole top level keys out of the feature's strings.
-    return Object.assign({}, strings, ...partsOfFeature(id));
+    // i18next merges these, so strings a screen already added stay.
+    for (const later of laterStringsOf(id))
+      i18n.addResourceBundle("en", id, later, true, false);
+    return strings;
   } catch {
     return null;
   }
@@ -92,6 +94,26 @@ export function setPluginLocaleResolver(
   resolver: PluginLocaleResolver | null,
 ): void {
   pluginLocaleResolver = resolver;
+}
+
+let laterEnglish: Promise<unknown> | null = null;
+
+/**
+ * Loads the English strings the first page load left out. Screens bring what
+ * they need themselves; this is for the idle warm up, and for a name only
+ * known while running, like one a server sent.
+ */
+export function loadLaterEnglish(): Promise<unknown> {
+  laterEnglish ??= import("virtual:termix-en-later")
+    .then((later) => later.default())
+    .then(
+      // Draws again what already showed a bare name.
+      () => i18n.emit("loaded", {}),
+      () => {
+        laterEnglish = null;
+      },
+    );
+  return laterEnglish;
 }
 
 const supportedLngs = ["en", ...Object.keys(localeLoaders)];
@@ -213,6 +235,12 @@ i18n
       // React escapes. This only keeps a path in order in Arabic and Hebrew.
       escapeValue: true,
       escape: isolateValue,
+    },
+
+    parseMissingKeyHandler: (key: string, defaultValue?: string) => {
+      if (defaultValue !== undefined) return defaultValue;
+      if (import.meta.env.PROD) void loadLaterEnglish();
+      return key;
     },
 
     react: {

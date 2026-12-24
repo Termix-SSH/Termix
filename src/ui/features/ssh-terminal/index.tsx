@@ -58,11 +58,7 @@ import {
   SendTextEditor,
 } from "./lib/keybinding-editors";
 import { installTerminalGlobalStyles } from "./look/terminal-global-styles";
-import {
-  listTerminalThemes,
-  resolveTerminalLook,
-  type ResolveLookRequest,
-} from "./look/look-actions";
+import type { ResolveLookRequest } from "./look/look-actions";
 import {
   invalidateTerminalClientSettings,
   loadTerminalClientSettings,
@@ -431,9 +427,12 @@ export function activate(app: TermixApp): void {
           (entry) => String(entry.id) === String(request.hostId),
         );
     }
+    const { resolveTerminalLook } = await import("./look/look-actions");
     return resolveTerminalLook({ ...request, host });
   }) as never);
-  app.registerAction("terminal.themes", () => listTerminalThemes());
+  app.registerAction("terminal.themes", async () =>
+    (await import("./look/look-actions")).listTerminalThemes(),
+  );
 
   app.registerSettingsComponent("touchInput", TouchInputSettings);
   app.registerSettingsComponent("imageStorageTest", ImageStorageTest);

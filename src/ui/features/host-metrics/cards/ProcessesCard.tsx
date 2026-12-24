@@ -1,6 +1,5 @@
 import { serverMessage } from "@/lib/error-message";
 import { useCardSettings } from "../card-settings";
-import "@/i18n/parts/host-stats-notes";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/card";

@@ -1,5 +1,3 @@
-import "@/i18n/parts/credentials";
-import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

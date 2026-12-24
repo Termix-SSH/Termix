@@ -1,5 +1,4 @@
 import { formatDate } from "@/lib/format";
-import "@/i18n/parts/own-settings";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

@@ -3,13 +3,17 @@ import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SplitView } from "@/shell/split/SplitView";
 import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
-import { EmptyPanePicker } from "@/shell/split/EmptyPanePicker";
+import { lazyPart } from "@/lib/lazy-part";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
 import { PaneTools } from "@/shell/split/PaneTools";
 import {
   useShellController,
   useTabStageStore,
 } from "@/shell/controller/ShellControllerProvider";
+
+const EmptyPanePicker = lazyPart(() =>
+  import("@/shell/split/EmptyPanePicker").then((m) => m.EmptyPanePicker),
+);
 
 /**
  * The area tabs show in: the active tab, or the active split's panes, plus

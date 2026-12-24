@@ -1,15 +1,15 @@
 {
-  "about": "Docker on Linux with 100 saved hosts, three SSH terminals and the host list open. Memory is the median cgroup working set and summed process RSS in MiB. Allow 5 percent for memory and half a second for startup. Image is the size of the files in it, the same on every Docker store. First load JS is the compressed JS the first visit downloads; about 340 KB is the floor with perfect splitting, so 250 KB is out of reach. allHostsMs is the Hosts click until the first row shows.",
+  "about": "Docker on Linux with 100 saved hosts, three SSH terminals and the host list open. Memory is the median cgroup working set and summed process RSS in MiB. Allow 5 percent for memory and half a second for startup. Image is the size of the files in it, the same on every Docker store. First load JS is the compressed JS the first visit downloads until the dashboard shows: about 165 KB of packages, 65 KB for the login page and 250 KB for the shell, dashboard and host list. allHostsMs is the Hosts click until the first row shows.",
   "idleRssMb": 210,
   "inUseRssMb": 315,
   "idleWorkingSetMb": 210,
   "inUseWorkingSetMb": 315,
-  "imageMb": 400,
+  "imageMb": 310,
   "freshStartMs": 3500,
   "startMs": 3500,
   "framesAfterLogin": 0,
   "jsHeapMb": 40,
   "timeToDashboardMs": 1500,
-  "firstLoadJsKb": 800,
+  "firstLoadJsKb": 510,
   "allHostsMs": 1000
 }

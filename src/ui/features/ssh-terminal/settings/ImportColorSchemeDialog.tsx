@@ -1,4 +1,3 @@
-import "@/i18n/parts/terminal-look";
 import { useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";

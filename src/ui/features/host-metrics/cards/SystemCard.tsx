@@ -1,5 +1,4 @@
 import { useCardSettings } from "../card-settings";
-import "@/i18n/parts/host-stats-notes";
 import { updateText } from "@/hosts/update-text";
 import { StatRow } from "@/components/charts";
 import { Card } from "@/components/card";

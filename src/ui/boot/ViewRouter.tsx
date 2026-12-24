@@ -16,7 +16,7 @@ import { ServerStatusProvider } from "@/lib/ServerStatusContext";
 import { fetchGuestViews, startPluginRuntime } from "@/plugin-host/loader";
 import { ForeignViewHost } from "@/plugin-host/frames/foreign-views";
 import { DataWatchHost } from "@/plugin-host/frames/data-watches";
-import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
+import { FrameState } from "@/plugin-host/frames/FrameState";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { useHostList } from "@/shell/controller/use-hosts";
 import {
@@ -50,13 +50,13 @@ function FullscreenApp() {
 }
 
 /**
- * Framed plugin views get the hosts, theme and the rest from FrameStateSync,
+ * Framed plugin views get the hosts, theme and the rest from FrameState,
  * which the shell mounts. A full-screen window has no shell, so it loads the
  * hosts and mounts it here.
  */
 function StandaloneFrameState() {
   useHostList();
-  return <FrameStateSync />;
+  return <FrameState />;
 }
 
 /**
@@ -199,7 +199,7 @@ function GuestView({ view }: { view: string }) {
       />
       {/* A guest view in a frame draws other plugins' parts, like a shared
           terminal or desktop, through these. The signed-in shell mounts
-          them with FrameStateSync. */}
+          them with FrameState. */}
       <ForeignViewHost />
       <DataWatchHost />
       <Toaster />

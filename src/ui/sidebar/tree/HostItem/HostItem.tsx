@@ -91,7 +91,6 @@ import {
   canShareHost,
   authOverrideProtocols as listAuthOverrideProtocols,
 } from "@/hosts/editor/host-permissions";
-import { HostAuthOverrideModal } from "@/sidebar/HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
 import { pluginIcon } from "@/shell/plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
@@ -113,6 +112,12 @@ import {
 
 import { kit } from "@/components/kit-looks";
 import { lazyPart } from "@/lib/lazy-part";
+
+const HostAuthOverrideModal = lazyPart(() =>
+  import("@/sidebar/HostAuthOverrideModal").then(
+    (m) => m.HostAuthOverrideModal,
+  ),
+);
 export { statusCheckEnabled, buildStatusTooltip, formatHostAddress };
 
 const HostLinkDialog = lazyPart(() =>

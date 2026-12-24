@@ -1,4 +1,3 @@
-import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { getRoles } from "@/api/rbac-api";

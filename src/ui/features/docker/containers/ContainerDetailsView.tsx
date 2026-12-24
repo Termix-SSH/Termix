@@ -1,4 +1,3 @@
-import "@/i18n/parts/docker-details";
 import React from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";

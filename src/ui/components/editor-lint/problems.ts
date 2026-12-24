@@ -1,10 +1,6 @@
-import strings from "virtual:termix-en-part/editorLint";
 import { parseTree, printParseErrorCode, type ParseError } from "jsonc-parser";
 import { parseAllDocuments } from "yaml";
-import { addEnglishPart } from "@/i18n/add-english-part";
 import type { LintKind } from "./lint-kind";
-
-addEnglishPart("editorLint", strings);
 
 export interface Problem {
   from: number;

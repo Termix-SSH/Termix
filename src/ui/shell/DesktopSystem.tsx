@@ -1,4 +1,3 @@
-import "@/i18n/parts/device-system";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

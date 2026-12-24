@@ -1,4 +1,3 @@
-import "@/i18n/parts/diagnostics";
 import { formatBytes } from "@/lib/format";
 import {
   useCallback,

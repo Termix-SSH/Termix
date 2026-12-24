@@ -1,5 +1,4 @@
 import { formatDateTime, formatDate } from "@/lib/format";
-import "@/i18n/parts/admin";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

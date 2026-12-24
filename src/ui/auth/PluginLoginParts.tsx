@@ -38,7 +38,7 @@ function usePluginText(pluginId: string) {
   return (key: string, options?: Record<string, unknown>) =>
     t(pluginKey(pluginId, key), {
       ...options,
-      defaultValue: t(key, options),
+      defaultValue: t(key, { defaultValue: key, ...options }),
     });
 }
 

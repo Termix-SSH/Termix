@@ -1,4 +1,3 @@
-import "@/i18n/parts/plugin-manager";
 import { RefreshIcon } from "@/components/spinner";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

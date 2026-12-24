@@ -50,14 +50,13 @@ function icon() {
   return null;
 }
 
-import { drainQueuedWidgets } from "@/features/homepage/widgets/WidgetRegistry";
+import { registeredWidgets } from "@/features/homepage/widgets/all";
 import type { WidgetTypeDefinition } from "@/features/homepage/types";
 
 let defs: WidgetTypeDefinition[] = [];
 
 beforeAll(async () => {
-  await import("@/features/homepage/index");
-  defs = drainQueuedWidgets();
+  defs = [...registeredWidgets()];
 });
 
 afterEach(() => {

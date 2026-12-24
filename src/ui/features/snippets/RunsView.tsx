@@ -5,7 +5,6 @@ import { useTranslation as useCoreTranslation } from "react-i18next";
 import { useTranslation } from "@/app-api";
 import { ButtonGroup } from "@/components/button";
 import { ListBadge } from "@/components/list";
-import "@/i18n/parts/snippet-schedule";
 import { HistoryIcon } from "@/components/icons";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine } from "@/components/form-row";

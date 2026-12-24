@@ -1,6 +1,6 @@
 /**
  * Mirrors the shell's state into frame-state, from which every plugin frame
- * gets its copy. Renders nothing. Mounted once inside the shell.
+ * gets its copy. Renders nothing. FrameState mounts it.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -25,8 +25,7 @@ import { iconToWire } from "@/plugin-frame/wire";
 import { usePluginStore } from "../plugin-store";
 import { useShellHosts, tabsApi } from "../shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
-import { activateTab, setSharedState, setTabActivator } from "./frame-state";
-import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
+import { setSharedState, setTabActivator } from "./frame-state";
 import { watchFrameFocus } from "./frame-focus";
 import { broadcastToFrames } from "./frame-connection";
 
@@ -238,11 +237,7 @@ export function FrameStateSync() {
   const setActive = controller?.tabs.setActive;
   useEffect(() => {
     setTabActivator(setActive ?? null);
-    setTerminalReveal(setActive ? (id) => void activateTab(id) : null);
-    return () => {
-      setTabActivator(null);
-      setTerminalReveal(null);
-    };
+    return () => setTabActivator(null);
   }, [setActive]);
   const splits = controller?.split.summaries;
   useEffect(() => {

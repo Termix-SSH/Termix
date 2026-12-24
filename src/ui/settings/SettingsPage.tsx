@@ -1,5 +1,4 @@
 import * as React from "react";
-import "@/i18n/parts/settings-labels";
 import { useTranslation } from "react-i18next";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";

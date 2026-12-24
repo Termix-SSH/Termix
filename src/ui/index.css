@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: "Caskaydia Cove Nerd Font Mono";
-  src: url("/fonts/CaskaydiaCoveNerdFontMono-Regular.ttf") format("truetype");
+  src: url("/fonts/CaskaydiaCoveNerdFontMono-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -29,7 +29,7 @@
 
 @font-face {
   font-family: "Caskaydia Cove Nerd Font Mono";
-  src: url("/fonts/CaskaydiaCoveNerdFontMono-Bold.ttf") format("truetype");
+  src: url("/fonts/CaskaydiaCoveNerdFontMono-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -37,7 +37,7 @@
 
 @font-face {
   font-family: "Caskaydia Cove Nerd Font Mono";
-  src: url("/fonts/CaskaydiaCoveNerdFontMono-Italic.ttf") format("truetype");
+  src: url("/fonts/CaskaydiaCoveNerdFontMono-Italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -45,7 +45,7 @@
 
 @font-face {
   font-family: "Caskaydia Cove Nerd Font Mono";
-  src: url("/fonts/CaskaydiaCoveNerdFontMono-BoldItalic.ttf") format("truetype");
+  src: url("/fonts/CaskaydiaCoveNerdFontMono-BoldItalic.woff2") format("woff2");
   font-weight: 700;
   font-style: italic;
   font-display: swap;

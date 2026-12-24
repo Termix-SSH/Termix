@@ -1,7 +1,6 @@
 import { createDisposerBag } from "./disposer-bag";
 import { useEffect, type ComponentType } from "react";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
-import { startPluginDownload } from "./frames/download-link";
 import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { dataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
@@ -838,7 +837,9 @@ export function createPluginApp(
     stepUp: () => requestStepUp(),
 
     downloadFromApi: (path, options) =>
-      startPluginDownload(pluginId, path, options?.fileName),
+      import("./frames/download-link").then((m) =>
+        m.startPluginDownload(pluginId, path, options?.fileName),
+      ),
 
     openDiagnostics: (options) =>
       openDiagnostics({

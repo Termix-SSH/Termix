@@ -19,11 +19,8 @@ import {
   readStartupSnippetId,
   snippetHostSettings,
 } from "../../../types/snippets/host-settings.js";
-import {
-  SnippetsCompanion,
-  useSnippetsCompanionDefaults,
-} from "./SnippetsCompanion";
-import { snippetsWidget } from "./SnippetsWidget";
+import { useSnippetsCompanionDefaults } from "./companion-defaults";
+import { snippetsWidget } from "./snippets-widget";
 import { SnippetOverlay } from "./SnippetOverlay";
 import { resetPrompts } from "./prompt-store";
 import { fetchSnippet, loadSecrets, runInSession } from "./run-flows";
@@ -44,6 +41,9 @@ const SnippetsScreen = lazyPart(() =>
 );
 const AdminUserSnippets = lazyPart(() =>
   import("./AdminUserSnippets").then((m) => m.AdminUserSnippets),
+);
+const SnippetsCompanion = lazyPart(() =>
+  import("./SnippetsCompanion").then((m) => m.SnippetsCompanion),
 );
 const SnippetsCard = lazyPart(() =>
   import("./SnippetsCard").then((m) => m.SnippetsCard),

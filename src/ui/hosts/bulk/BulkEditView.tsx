@@ -1,4 +1,3 @@
-import "@/i18n/parts/bulk-edit-form";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";

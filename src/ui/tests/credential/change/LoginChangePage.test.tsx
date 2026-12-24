@@ -33,8 +33,6 @@ vi.mock("react-i18next", () => {
   };
   return { useTranslation: () => ({ t }) };
 });
-vi.mock("@/i18n/parts/login-change", () => ({}));
-vi.mock("@/i18n/parts/credential-checks", () => ({}));
 vi.mock("@/api/login-change-api", () => m.api);
 vi.mock("@/api/client", () => ({
   ApiError: class ApiError extends Error {

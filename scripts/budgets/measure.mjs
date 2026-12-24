@@ -208,15 +208,19 @@ async function main() {
       })
     : null;
 
-  // Compressed JS fetched from the first visit until the app shows.
+  // Compressed JS the first visit asks for until the app shows. Three seconds
+  // later Termix starts fetching parts for later clicks, which don't count.
   const scriptSizes = [];
   const countScript = (request) => {
     if (request.resourceType() === "script")
       scriptSizes.push(
         request
           .sizes()
-          .then((sizes) => sizes.responseBodySize)
-          .catch(() => 0),
+          .then((sizes) => ({
+            at: request.timing().startTime,
+            size: sizes.responseBodySize,
+          }))
+          .catch(() => ({ at: 0, size: 0 })),
       );
   };
   page.on("requestfinished", countScript);
@@ -231,8 +235,9 @@ async function main() {
   let setup = await finishSetup(page);
   page.off("requestfinished", countScript);
   const firstLoadJsKb = Math.round(
-    (await Promise.all(scriptSizes)).reduce((sum, size) => sum + size, 0) /
-      1024,
+    (await Promise.all(scriptSizes))
+      .filter(({ at }) => at < setup.stageAt + 2500)
+      .reduce((sum, { size }) => sum + size, 0) / 1024,
   );
   const onboarding = setup.pressed;
   if (onboarding) {
