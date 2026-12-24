@@ -45,7 +45,12 @@ export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
                 ? t("hostMetrics.firewall.inactive")
                 : fw.status}
             </span>
-            <span className="font-mono text-small text-fg-dim">{fw.type}</span>
+            {/* The rows already name the Windows and macOS firewalls. */}
+            {fw.type !== "windows" && fw.type !== "alf" && (
+              <span className="font-mono text-small text-fg-dim">
+                {fw.type}
+              </span>
+            )}
           </div>
           {settings.showDetails !== false && rows.length > 0 && (
             <div className={`flex flex-col ${kit.linesBetween}`}>
