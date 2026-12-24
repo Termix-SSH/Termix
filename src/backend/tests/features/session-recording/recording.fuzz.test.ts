@@ -2,7 +2,6 @@ import assert from "node:assert";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import * as fc from "fast-check";
 import {
   fileHeader,
   openPlain,
@@ -137,12 +136,12 @@ async function readAll(
 /** Opened under a new name each time, as frame lists are kept by name. */
 async function withFile(
   bytes: Buffer,
-  use: (name: string) => Promise<void>,
+  check: (name: string) => Promise<void>,
 ): Promise<void> {
   const name = `${file}-${runs++}`;
   await fs.writeFile(name, bytes);
   try {
-    await use(name);
+    await check(name);
   } finally {
     await fs.rm(name);
   }

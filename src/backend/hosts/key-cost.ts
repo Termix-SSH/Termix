@@ -19,7 +19,7 @@ function pemBody(key: string, label: string): Buffer | null {
 function openSshRounds(data: Buffer): number {
   // After the magic: cipher, kdf name, kdf options, each with its length.
   let at = 15;
-  let field = Buffer.alloc(0);
+  let field: Buffer = Buffer.alloc(0);
   for (let i = 0; i < 3; i++) {
     if (at + 4 > data.length) return 0;
     const length = data.readUInt32BE(at);

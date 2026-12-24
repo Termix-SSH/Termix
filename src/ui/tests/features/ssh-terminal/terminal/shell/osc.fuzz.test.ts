@@ -66,8 +66,10 @@ fuzz({
     folder(readFolderUrl(data));
     folder(readPlainFolder(data));
     const nine = readOsc9(data);
-    if (nine && "folder" in nine) folder(nine.folder);
-    else if (nine) message(nine.message);
+    if (nine) {
+      if ("folder" in nine) folder(nine.folder);
+      else message(nine.message);
+    }
     message(readOsc777(data));
     message(readOsc99(data));
   },
