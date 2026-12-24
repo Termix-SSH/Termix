@@ -22,7 +22,8 @@ import {
 import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
 import { collectAllHosts } from "../visible-rows";
 import { RowMoveMenu } from "../RowMoveMenu";
-import { FolderActions } from "./FolderActions";
+import { RowContextMenu } from "@/components/row-actions";
+import { FolderActions, useFolderActions } from "./FolderActions";
 
 import {
   authOverrideProtocols,
@@ -142,6 +143,18 @@ export function FolderItem({
     !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
       ? folderHosts[0].lock?.pluginName
       : null;
+  const actions = useFolderActions({
+    folder,
+    hosts: folderHosts,
+    smart: isSmart,
+    managed: !!managedBy,
+    onOpenAllSessions,
+    onShareFolder,
+    onPersonalLogin:
+      loginProtocols.length > 0 ? () => setLoginOpen(true) : undefined,
+    onManageFolder,
+    onDeleteFolder,
+  });
   const folderSelected =
     folderHosts.length > 0 &&
     folderHosts.every((h) => selectedHostIds.has(h.id));
@@ -158,212 +171,204 @@ export function FolderItem({
       style={depth > 0 ? { paddingLeft: rem(depth * 12) } : undefined}
     >
       <div className="relative">
-        <div
-          role="treeitem"
-          aria-label={[
-            breadcrumb && `${breadcrumb} /`,
-            folder.name,
-            t("hosts.folderCount", { online, total }),
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          aria-level={depth + 1}
-          aria-setsize={setSize}
-          aria-posinset={posInSet}
-          aria-selected={selectionMode && !isGroup ? folderSelected : undefined}
-          tabIndex={tabIndex}
-          data-folder-path={virtual ? undefined : folderPath}
-          aria-expanded={isOpen}
-          onKeyDown={(e) => {
-            if (e.target !== e.currentTarget) return;
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              if (e.key === " " && selectionMode && !isGroup)
-                onToggleSelectFolder(folder);
-              else if (!searching) onToggleFolder(folderPath);
+        <RowContextMenu actions={isGroup ? undefined : actions}>
+          <div
+            role="treeitem"
+            aria-label={[
+              breadcrumb && `${breadcrumb} /`,
+              folder.name,
+              t("hosts.folderCount", { online, total }),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            aria-level={depth + 1}
+            aria-setsize={setSize}
+            aria-posinset={posInSet}
+            aria-selected={
+              selectionMode && !isGroup ? folderSelected : undefined
             }
-          }}
-          draggable={canDragFolder}
-          onDragStart={(e) => {
-            if (!canDragFolder) return;
-            e.dataTransfer.effectAllowed = "move";
-            onFolderDragStart?.(folderPath);
-          }}
-          onDragEnd={() => {
-            setDragOver(false);
-            onReorderHoverChange?.(null);
-            onFolderDragEnd?.();
-          }}
-          // The drop zones live on the header, not on the wrapper around the
-          // folder's whole subtree -- measuring the edges against the full
-          // expanded subtree made the before/after split land hundreds of
-          // pixels away from the header the user was actually pointing at.
-          onDragOver={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const offset = e.clientY - rect.top;
-            const band = Math.min(8, rect.height * 0.3);
-            const wantsInto =
-              (acceptsHostDrop || acceptsFolderDrop) &&
-              offset > band &&
-              offset < rect.height - band;
+            tabIndex={tabIndex}
+            data-folder-path={virtual ? undefined : folderPath}
+            aria-expanded={isOpen}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (e.key === " " && selectionMode && !isGroup)
+                  onToggleSelectFolder(folder);
+                else if (!searching) onToggleFolder(folderPath);
+              }
+            }}
+            draggable={canDragFolder}
+            onDragStart={(e) => {
+              if (!canDragFolder) return;
+              e.dataTransfer.effectAllowed = "move";
+              onFolderDragStart?.(folderPath);
+            }}
+            onDragEnd={() => {
+              setDragOver(false);
+              onReorderHoverChange?.(null);
+              onFolderDragEnd?.();
+            }}
+            // The drop zones live on the header, not on the wrapper around the
+            // folder's whole subtree -- measuring the edges against the full
+            // expanded subtree made the before/after split land hundreds of
+            // pixels away from the header the user was actually pointing at.
+            onDragOver={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const offset = e.clientY - rect.top;
+              const band = Math.min(8, rect.height * 0.3);
+              const wantsInto =
+                (acceptsHostDrop || acceptsFolderDrop) &&
+                offset > band &&
+                offset < rect.height - band;
 
-            if (wantsInto) {
-              e.preventDefault();
-              e.stopPropagation();
-              onReorderHoverChange?.(null);
-              setDragOver(true);
-              return;
-            }
-            if (arrangeMode && onReorderDrop && !virtual) {
-              e.preventDefault();
-              e.stopPropagation();
-              setDragOver(false);
-              onReorderHoverChange?.(
-                offset < rect.height / 2 ? "before" : "after",
-              );
-            }
-          }}
-          onDragLeave={(e) => {
-            if (e.currentTarget === e.target) setDragOver(false);
-          }}
-          onDrop={(e) => {
-            if (dragOver && acceptsFolderDrop) {
-              e.preventDefault();
-              e.stopPropagation();
-              setDragOver(false);
-              onMoveFolderInto?.(folderPath);
-              return;
-            }
-            if (dragOver && acceptsHostDrop && draggedHostIds) {
-              e.preventDefault();
-              e.stopPropagation();
-              setDragOver(false);
-              onMoveHostsToFolder(draggedHostIds, folderPath);
-              return;
-            }
-            if (arrangeMode && onReorderDrop && !virtual && reorderEdge) {
-              e.preventDefault();
-              e.stopPropagation();
-              onReorderDrop(`folder:${folderPath}`, reorderEdge);
-              onReorderHoverChange?.(null);
-            }
-          }}
-          onClick={() => !searching && onToggleFolder(folderPath)}
-          className={`group/folder @container/frow flex h-row items-center gap-2 w-full ps-2 pe-2 text-start pointer-coarse:h-auto pointer-coarse:min-h-touch ${
-            canDragFolder
-              ? "cursor-grab active:cursor-grabbing"
-              : "cursor-pointer"
-          } ${kit.hover} ${
-            isOpen || stripeIndex % 2 === 1 ? kit.groupFill : ""
-          } ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
-        >
-          {canDragFolder && (
-            <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
-          )}
-          <ChevronRightIcon
-            className={`size-icon shrink-0 text-fg-dim ${isOpen ? "rotate-90" : ""}`}
-          />
-          {selectionMode && !isGroup && folderHosts.length > 0 && (
-            <div
-              // The row says whether it is selected, and Space picks it.
-              aria-hidden
-              title={
-                folderSelected
-                  ? t("hosts.deselectFolder")
-                  : t("hosts.selectFolder")
-              }
-              onClick={(e) => {
+              if (wantsInto) {
+                e.preventDefault();
                 e.stopPropagation();
-                onToggleSelectFolder(folder);
-              }}
-              className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${folderSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
-            >
-              {folderSelected && (
-                <CheckIcon className="size-2 text-accent-fg" />
-              )}
-            </div>
-          )}
-          {isSmart ? (
-            <FilterIcon className="size-4 shrink-0 text-accent" />
-          ) : (
-            <FolderIconEl
-              icon={folder.icon ?? "folder"}
-              className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
-              style={
-                folder.color ? { color: folderColor(folder.color) } : undefined
+                onReorderHoverChange?.(null);
+                setDragOver(true);
+                return;
               }
-            />
-          )}
-          <span className="min-w-0 flex-1 truncate">
-            {breadcrumb && (
-              <span className="text-small text-fg-dim truncate me-1">
-                {breadcrumb} /
-              </span>
-            )}
-            <span className="text-normal font-strong text-fg">
-              {folder.name}
-            </span>
-          </span>
-          {managedBy && (
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span
-                    data-testid="folder-managed-marker"
-                    className="shrink-0"
-                  >
-                    <LockIcon className="size-3 text-fg-dim" />
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent side={endSide}>
-                  {t("hosts.managedTooltip", { plugin: managedBy })}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
-          <span
-            aria-hidden
-            className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
+              if (arrangeMode && onReorderDrop && !virtual) {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragOver(false);
+                onReorderHoverChange?.(
+                  offset < rect.height / 2 ? "before" : "after",
+                );
+              }
+            }}
+            onDragLeave={(e) => {
+              if (e.currentTarget === e.target) setDragOver(false);
+            }}
+            onDrop={(e) => {
+              if (dragOver && acceptsFolderDrop) {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragOver(false);
+                onMoveFolderInto?.(folderPath);
+                return;
+              }
+              if (dragOver && acceptsHostDrop && draggedHostIds) {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragOver(false);
+                onMoveHostsToFolder(draggedHostIds, folderPath);
+                return;
+              }
+              if (arrangeMode && onReorderDrop && !virtual && reorderEdge) {
+                e.preventDefault();
+                e.stopPropagation();
+                onReorderDrop(`folder:${folderPath}`, reorderEdge);
+                onReorderHoverChange?.(null);
+              }
+            }}
+            onClick={() => !searching && onToggleFolder(folderPath)}
+            className={`group/folder @container/frow flex h-row items-center gap-2 w-full ps-2 pe-2 text-start pointer-coarse:h-auto pointer-coarse:min-h-touch ${
+              canDragFolder
+                ? "cursor-grab active:cursor-grabbing"
+                : "cursor-pointer"
+            } ${kit.hover} ${
+              isOpen || stripeIndex % 2 === 1 ? kit.groupFill : ""
+            } ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
           >
-            <span dir="ltr" className="flex items-center gap-1">
-              {online > 0 && (
-                <span className="text-fg font-strong">{online}</span>
+            {canDragFolder && (
+              <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
+            )}
+            <ChevronRightIcon
+              className={`size-icon shrink-0 text-fg-dim ${isOpen ? "rotate-90" : ""}`}
+            />
+            {selectionMode && !isGroup && folderHosts.length > 0 && (
+              <div
+                // The row says whether it is selected, and Space picks it.
+                aria-hidden
+                title={
+                  folderSelected
+                    ? t("hosts.deselectFolder")
+                    : t("hosts.selectFolder")
+                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleSelectFolder(folder);
+                }}
+                className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${folderSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
+              >
+                {folderSelected && (
+                  <CheckIcon className="size-2 text-accent-fg" />
+                )}
+              </div>
+            )}
+            {isSmart ? (
+              <FilterIcon className="size-4 shrink-0 text-accent" />
+            ) : (
+              <FolderIconEl
+                icon={folder.icon ?? "folder"}
+                className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
+                style={
+                  folder.color
+                    ? { color: folderColor(folder.color) }
+                    : undefined
+                }
+              />
+            )}
+            <span className="min-w-0 flex-1 truncate">
+              {breadcrumb && (
+                <span className="text-small text-fg-dim truncate me-1">
+                  {breadcrumb} /
+                </span>
               )}
-              <span className="text-fg-dim">/{total}</span>
+              <span className="text-normal font-strong text-fg">
+                {folder.name}
+              </span>
             </span>
-          </span>
-          {!isGroup && (
-            <FolderActions
-              folder={folder}
-              hosts={folderHosts}
-              smart={isSmart}
-              managed={!!managedBy}
-              onOpenAllSessions={onOpenAllSessions}
-              onShareFolder={onShareFolder}
-              onPersonalLogin={
-                loginProtocols.length > 0 ? () => setLoginOpen(true) : undefined
-              }
-              onManageFolder={onManageFolder}
-              onDeleteFolder={onDeleteFolder}
-            />
-          )}
-          {canDragFolder && !selectionMode && (
-            <RowMoveMenu
-              rowKey={`folder:${folderPath}`}
-              name={folder.name}
-              tabIndex={tabIndex}
-            />
-          )}
-          {loginProtocols.length > 0 && loginOpen && (
-            <FolderAuthOverrideModal
-              open={loginOpen}
-              onOpenChange={setLoginOpen}
-              folder={folderPath}
-              sampleHost={sharedHosts[0]}
-              protocols={loginProtocols}
-            />
-          )}
-        </div>
+            {managedBy && (
+              <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span
+                      data-testid="folder-managed-marker"
+                      className="shrink-0"
+                    >
+                      <LockIcon className="size-3 text-fg-dim" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side={endSide}>
+                    {t("hosts.managedTooltip", { plugin: managedBy })}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            <span
+              aria-hidden
+              className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
+            >
+              <span dir="ltr" className="flex items-center gap-1">
+                {online > 0 && (
+                  <span className="text-fg font-strong">{online}</span>
+                )}
+                <span className="text-fg-dim">/{total}</span>
+              </span>
+            </span>
+            {!isGroup && <FolderActions actions={actions} />}
+            {canDragFolder && !selectionMode && (
+              <RowMoveMenu
+                rowKey={`folder:${folderPath}`}
+                name={folder.name}
+                tabIndex={tabIndex}
+              />
+            )}
+            {loginProtocols.length > 0 && loginOpen && (
+              <FolderAuthOverrideModal
+                open={loginOpen}
+                onOpenChange={setLoginOpen}
+                folder={folderPath}
+                sampleHost={sharedHosts[0]}
+                protocols={loginProtocols}
+              />
+            )}
+          </div>
+        </RowContextMenu>
       </div>
     </div>
   );

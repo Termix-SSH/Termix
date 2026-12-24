@@ -220,6 +220,7 @@
 - The Credentials table shows the Attention column without scrolling
 - Picking a host again when changing a login on many hosts checks that host again
 - Opening an alert about a host opens the tool on that host, and alerts name their source like the rest of the app
+- Right click a folder in the sidebar for the same actions its buttons have
 - Sessions opened by a script or another app say so instead of naming an unknown browser
 - Settings, Terminal shows the common choices, and the rest sit under Advanced
 - Settings, Security starts with the settings, with sessions and the audit log below them

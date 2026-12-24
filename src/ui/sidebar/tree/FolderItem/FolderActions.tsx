@@ -13,12 +13,8 @@ import { RowMenuButton, type RowAction } from "@/components/row-actions";
 
 import { kit } from "@/components/kit-looks";
 
-/**
- * Folder row buttons. With a mouse in a wide sidebar they show as icons on
- * hover. In a narrow sidebar, and on touch screens where nothing hovers, they
- * sit in one menu button so the folder name stays readable.
- */
-export function FolderActions({
+/** What a folder's buttons and its right click menu offer. */
+export function useFolderActions({
   folder,
   smart,
   managed,
@@ -41,7 +37,7 @@ export function FolderActions({
   onPersonalLogin?: () => void;
   onManageFolder: (folder: HostFolder) => void;
   onDeleteFolder: (folder: HostFolder) => void;
-}) {
+}): RowAction[] {
   const { t } = useTranslation();
   const extra = useFolderMenuItems();
   const actions: RowAction[] = [
@@ -106,7 +102,15 @@ export function FolderActions({
         onSelect: () => onDeleteFolder(folder),
       },
     );
+  return actions;
+}
 
+/**
+ * Folder row buttons. With a mouse in a wide sidebar they show as icons on
+ * hover. In a narrow sidebar, and on touch screens where nothing hovers, they
+ * sit in one menu button so the folder name stays readable.
+ */
+export function FolderActions({ actions }: { actions: RowAction[] }) {
   const buttonClass = `flex items-center justify-center size-6 rounded-control text-fg-dim hover:text-fg ${kit.hover}`;
   return (
     <>
