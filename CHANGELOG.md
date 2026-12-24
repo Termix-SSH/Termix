@@ -7,6 +7,9 @@
 - Arabic and Hebrew read right to left. The layout mirrors, while terminals, code, paths and addresses stay left to right
 - One date and time setting in Look, under Advanced: 12 or 24 hour, date order and time zone. Automatic follows the language picked in Termix, and alerts from the server use each person's time zone
 - A Skip to content link as the first stop for the keyboard
+- Every screen works with the keyboard alone. Hosts, folders, files, tables, cards, split panes and charts take the arrow keys, and Tab goes on to the next part
+- Ctrl+Shift+F6 leaves a terminal or a remote desktop, which keep every other key. Termix says so when you Tab into one. Ctrl+Shift+F7 goes to the newest message
+- Everything you can drag also has a menu or a key: hosts and folders in the sidebar (Alt+Up and Alt+Down), pinned pages, tabs, dashboard cards, widths and files
 - Windows high contrast mode shows focus, selected rows, switches, checkboxes, meters and status dots
 - Find anything lists matching docs pages. The list ships with Termix, so what you type is not sent anywhere
 - Snippets keep the last 50 versions. History compares an older one with the current text and can restore it
@@ -210,6 +213,10 @@
 
 ### Changed
 
+- Screen readers name every field and icon button, read out jobs that start or end, tie an error to its field, and hear a new heading and window title when the page changes
+- A question over a page takes the keyboard focus, and it goes back where it was when the question closes
+- Messages stay for 8 seconds, so there is time to read them
+- Termix fits a window 320 px wide and a page zoomed to 200 percent without hiding anything
 - Host metrics charts follow the date and time setting instead of their own clock setting
 - Host backups to S3 connect to the bucket themselves and no longer need the Object Storage plugin. Saved setups move over, and a new one runs at an hour in your time zone
 - Upgrading works from 26.10.0 or newer. With an older version, install 26.12.2 first, let it start once, then update. A database that is too old is left as it is, and Docker logs and the desktop app say what to do

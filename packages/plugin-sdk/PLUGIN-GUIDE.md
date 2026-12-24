@@ -1297,6 +1297,25 @@ checkedConfirmLabel? }` (Termix 26.11.3): keep the last `onChange` value and use
 - Tailwind classes work. `build` compiles the ones you use against Termix's theme.
 - Link to your docs with `DocsLink` or `PanelShell`'s `docs` prop, never a hard coded URL.
 
+### Keyboard and screen readers
+
+Termix screens work with the keyboard alone and with a screen reader. Yours should too.
+
+- Use the UI kit parts. They have the right roles, keys and focus ring already.
+- Every field and icon only button needs a name: a `<label>`, or `aria-label` with a translated text. A
+  placeholder is not a name.
+- Everything a mouse can do needs a key too. Give each drag a menu item or button that does the same.
+- Use `<button>` for actions and `<a>` for links, not a `<div>` with a click handler.
+- Show where the focus is, and put it back on the button that opened something when that closes.
+- Don't show a state by color alone. Add a word or an icon.
+- Put a result people wait for in `role="status"` and an error in `role="alert"`. Don't announce numbers that
+  change all the time.
+- Something that takes every key, like a console, still has to let go. Leave Ctrl+Shift+F6 alone, it is the key
+  that leaves a terminal in Termix.
+- Buttons are at least 24 px, and 44 px on a phone. The page has to fit 320 px wide.
+
+To check, put the mouse away and do the main job of your plugin, then run axe-core on the page.
+
 ## Settings
 
 Declare them in `contributes.settings` and Termix draws the form, stores values, encrypts secrets and

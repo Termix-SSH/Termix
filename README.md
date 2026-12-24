@@ -122,6 +122,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - HTTPS certificates from Let's Encrypt for a domain or IP address, renewed on their own
 - Sync between the desktop app and one or more servers, with an offline copy
 - A dashboard you can arrange, dark, light and community themes, color schemes from other terminals, and about 30 languages (Arabic and Hebrew read right to left)
+- Works with the keyboard alone, screen readers and high contrast
 - SQLite, PostgreSQL or MySQL, and a command to move a server from one to another
 - Low disk warnings and a Prometheus metrics page for the server itself
 
