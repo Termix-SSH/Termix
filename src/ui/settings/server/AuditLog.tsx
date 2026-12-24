@@ -32,6 +32,7 @@ import {
 import {
   AUDIT_EXPORT_PERMISSION,
   checkAuditLog,
+  compareAuditHash,
   exportAuditLog,
   getLastAuditCheck,
   type AuditCheckResult,
@@ -100,6 +101,18 @@ function when(value: string): string {
   }
 }
 
+/** The entry and hash in a file saved by Download newest hash. */
+function readHash(text: string): { id: number; hash: string } | null {
+  try {
+    const { id, hash } = JSON.parse(text);
+    return Number.isInteger(id) && typeof hash === "string"
+      ? { id, hash }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Who did what on the server, with filters and pages. */
 export function AuditLog() {
   const { t } = useTranslation();
@@ -116,6 +129,7 @@ export function AuditLog() {
   const [checking, setChecking] = React.useState(false);
   const [check, setCheck] = React.useState<AuditCheckResult | null>(null);
   const mayExport = usePermissions().has(AUDIT_EXPORT_PERMISSION);
+  const hashFile = React.useRef<HTMLInputElement>(null);
   // Only the newest request fills the list, so a slow old one never wins.
   const request = React.useRef(0);
 
@@ -182,6 +196,22 @@ export function AuditLog() {
     setChecking(true);
     try {
       setCheck(await checkAuditLog());
+    } catch {
+      toast.error(t("features.audit-tools.check.failed"));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const compare = async (file: File) => {
+    const head = readHash(await file.text());
+    if (!head) {
+      toast.error(t("features.audit-tools.check.notHash"));
+      return;
+    }
+    setChecking(true);
+    try {
+      setCheck(await compareAuditHash(head));
     } catch {
       toast.error(t("features.audit-tools.check.failed"));
     } finally {
@@ -299,6 +329,26 @@ export function AuditLog() {
               <ShieldCheckIcon />
               {t("features.audit-tools.check.run")}
             </Button>
+            <Button
+              variant="ghost"
+              disabled={checking}
+              title={t("features.audit-tools.check.compareHint")}
+              onClick={() => hashFile.current?.click()}
+            >
+              {t("features.audit-tools.check.compare")}
+            </Button>
+            <input
+              ref={hashFile}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              data-testid="audit-hash-file"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void compare(file);
+                event.target.value = "";
+              }}
+            />
           </>
         )}
       </div>
