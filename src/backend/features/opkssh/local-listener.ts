@@ -2,6 +2,7 @@ import type { IncomingHttpHeaders } from "node:http";
 import type { Readable } from "node:stream";
 
 const TIMEOUT_MS = 10_000;
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const MAX_BYTES = 5 * 1024 * 1024;
 
 // These belong to the browser's own connection. Compression goes too, since
@@ -33,6 +34,15 @@ export async function fetchLocal(
     body?: Readable;
   },
 ): Promise<LocalResponse> {
+  const target = new URL(url);
+  if (
+    target.protocol !== "http:" ||
+    target.username ||
+    target.password ||
+    !LOCAL_HOSTS.has(target.hostname)
+  ) {
+    throw new Error("Not an address of OPKSSH on this machine");
+  }
   const { Agent, request } = await import("undici");
   const headers = { ...options.headers };
   for (const name of DROPPED_HEADERS) delete headers[name];
