@@ -87,7 +87,7 @@ function Section({
 }) {
   return (
     <section className={`flex min-w-0 flex-col gap-2 pt-2 ${kit.lineTop}`}>
-      <h3 className="text-small font-strong text-fg-dim">{title}</h3>
+      <h2 className="text-small font-strong text-fg-dim">{title}</h2>
       {children}
     </section>
   );
@@ -342,9 +342,9 @@ export function DiskPerformance({
       aria-label={t("hostMetrics.performance.physicalDisks")}
       className="flex min-w-0 flex-col gap-3"
     >
-      <h3 className="text-small font-strong">
+      <h2 className="text-small font-strong">
         {t("hostMetrics.performance.physicalDisks")}
-      </h3>
+      </h2>
       <p className="text-small text-fg-dim">
         {t("hostMetrics.performance.diskDistinction")}
       </p>
@@ -353,7 +353,7 @@ export function DiskPerformance({
           key={d.id}
           className={`flex min-w-0 flex-col gap-2 pt-2 ${kit.lineTop}`}
         >
-          <h4 className="break-words font-mono text-small">{d.id}</h4>
+          <h3 className="break-words font-mono text-small">{d.id}</h3>
           {settings.showHardware !== false && (
             <DetailGrid
               data={d}
@@ -425,7 +425,7 @@ export function NetworkPerformance({
           aria-label={`${i.name} ${t("hostMetrics.performance.adapterDetails")}`}
           className="flex min-w-0 flex-col gap-2"
         >
-          <h3 className="break-words font-mono text-small">{i.name}</h3>
+          <h2 className="break-words font-mono text-small">{i.name}</h2>
           {settings.showLink !== false && (
             <DetailGrid
               data={i.details}
