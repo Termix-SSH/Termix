@@ -40,7 +40,7 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
           {allLogins.map((login, i) => (
             <div
               key={i}
-              className={`flex items-center justify-between p-2 ${kit.lineBox} ${login.status === "success" ? `${kit.hoverFill} ${kit.lineColor}` : kit.errorColor}`}
+              className={`flex items-center justify-between rounded-control p-2 ${kit.lineBox} ${login.status === "success" ? `${kit.hoverFill} ${kit.lineColor}` : kit.errorColor}`}
             >
               <div className="flex min-w-0 flex-col">
                 <div className="flex items-center gap-1">
