@@ -82,3 +82,25 @@ describe("log redaction", () => {
     expect(out).not.toContain("'abc'");
   });
 });
+
+describe("repeated lines", () => {
+  it("writes the same line ten times a minute at most", () => {
+    vi.useFakeTimers();
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const logger = new Logger("TEST", "T", "#ffffff");
+    for (let i = 0; i < 25; i++) logger.info("again");
+    expect(log).toHaveBeenCalledTimes(10);
+    vi.advanceTimersByTime(60_001);
+    logger.info("again");
+    expect(log).toHaveBeenCalledTimes(11);
+    vi.useRealTimers();
+  });
+
+  it("does not keep every line it ever wrote", () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const logger = new Logger("TEST", "T", "#ffffff");
+    for (let i = 0; i < 5000; i++) logger.info(`line ${i}`);
+    const { repeats } = logger as unknown as { repeats: { size: number } };
+    expect(repeats.size).toBeLessThanOrEqual(2000);
+  });
+});

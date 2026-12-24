@@ -584,6 +584,7 @@
 - Signing in no longer reads every saved host and credential each time
 - A host or credential can no longer be saved without its password or key when the server stops at that moment
 - Host stats history on MySQL opens fast on hosts with weeks of samples
+- The `/health/live` and `/health/ready` checks are no longer redirected when plain HTTP is sent to HTTPS
 
 ### Removed
 

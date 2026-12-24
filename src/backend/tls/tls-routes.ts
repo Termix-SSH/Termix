@@ -123,9 +123,7 @@ export function registerTlsRoutes(
         return res.status(400).json({ error: message });
       }
       authLogger.error("TLS certificate upload failed", err);
-      res
-        .status(500)
-        .json({ error: `Certificate installation failed: ${message}` });
+      res.status(500).json({ error: "Certificate installation failed" });
     }
   });
 }

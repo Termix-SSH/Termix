@@ -56,6 +56,18 @@ afterEach(() => {
 });
 
 describe("transfer progress", () => {
+  it("lets go of the oldest finished transfers, never a running one", () => {
+    add();
+    for (let i = 0; i < 300; i++) {
+      activeTransfers.set(`old${i}`, { ...state(), transferId: `old${i}` });
+      finalizeTransfer(`old${i}`, { status: "success" });
+    }
+    expect(activeTransfers.size).toBe(200);
+    expect(activeTransfers.has("t")).toBe(true);
+    expect(activeTransfers.has("old0")).toBe(false);
+    expect(activeTransfers.has("old299")).toBe(true);
+  });
+
   it("never reports more bytes than the file has", () => {
     add({ totalBytes: 100 });
     updateTransfer("t", { bytesTransferred: 140 });
