@@ -1,5 +1,5 @@
 import { usePluginStore } from "@/plugin-host/plugin-store";
-import { pluginDocsPage } from "../../backend/plugins/sdk/manifest";
+import { pluginDocsPage } from "../../backend/plugins/sdk/docs";
 
 /** A plugin's docs link from its manifest, or null when it has none. */
 export function usePluginDocsUrl(
