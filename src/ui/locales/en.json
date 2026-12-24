@@ -11691,6 +11691,7 @@
       "hosts": "Hosts",
       "actions": "Actions",
       "pages": "Pages",
+      "docs": "Docs",
       "needsTerminal": "Open a terminal first",
       "into": "Send to {{name}}",
       "commands": "Commands",

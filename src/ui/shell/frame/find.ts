@@ -5,7 +5,7 @@ import {
   getRecentActivity,
   type RecentActivityItem,
 } from "@/api/dashboard-api";
-import { docsUrl } from "@/lib/docs";
+import { docsUrl, DOCS_URL } from "@/lib/docs";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
 import { isPrerelease } from "@/lib/prerelease";
@@ -38,6 +38,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
 import {
+  BookIcon,
   GearIcon,
   HistoryIcon,
   KeyIcon,
@@ -88,6 +89,26 @@ export function hostMatches(host: Host, query: string): boolean {
     .some((text) => String(text).toLowerCase().includes(needle));
 }
 
+type DocsSearch = typeof import("@/lib/docs-search").searchDocs;
+
+/** The docs list ships with the app and loads at the first search. */
+function useDocsSearch(searching: boolean): DocsSearch | null {
+  const [search, setSearch] = useState<DocsSearch | null>(null);
+  useEffect(() => {
+    if (!searching || search) return;
+    let live = true;
+    void import("@/lib/docs-search")
+      .then((module) => {
+        if (live) setSearch(() => module.searchDocs);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [searching, search]);
+  return search;
+}
+
 /**
  * Everything "Find anything" finds, in sections. The sidebar box shows all
  * but hosts under the filtered tree; the box over the page shows hosts too.
@@ -110,6 +131,7 @@ export function useFindSections(
   >({});
   const needle = query.trim().toLowerCase();
   const searching = needle.length > 0;
+  const docsSearch = useDocsSearch(searching);
 
   // Snippets and other plugin lists load the first time someone searches.
   useEffect(() => {
@@ -415,6 +437,27 @@ export function useFindSections(
         });
       }
     }
+    if (searching) {
+      const found = docsSearch?.(needle, SECTION_LIMIT) ?? [];
+      if (found.length) {
+        sections.push({
+          id: "docs",
+          label: t("frame.find.docs"),
+          items: found.map((page) => ({
+            id: `docs-${page.path}`,
+            label: page.title,
+            detail: page.heading,
+            icon: BookIcon,
+            run: () =>
+              window.open(
+                `${DOCS_URL}/${page.path}`,
+                "_blank",
+                "noopener,noreferrer",
+              ),
+          })),
+        });
+      }
+    }
     const link = (id: string, key: string, url: string) => ({
       id,
       label: t(key),
@@ -470,6 +513,7 @@ export function useFindSections(
     has,
     plugins,
     closed,
+    docsSearch,
   ]);
 }
 
