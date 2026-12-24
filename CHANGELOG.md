@@ -474,6 +474,7 @@
 
 ### Fixed
 
+- Live host metrics no longer keep opening a new session every few seconds on hosts that cannot stream them, like Windows
 - The app page sends Strict-Transport-Security behind an HTTPS proxy, as the rest of the server does
 - Reconnect, its shortcut and the host tools work again in terminals that came back after a page reload
 - The page language is set to the language picked in Termix, so screen readers and browser translation read it right
