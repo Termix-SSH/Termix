@@ -88,7 +88,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 - Hosts in folders and smart folders with tags and your own fields, edited many at once and shared to another device by QR code
 - A trash for deleted hosts and credentials, and a clear choice when two people edit the same one
-- SSH terminal with split screen, snippets, macros, history, your own highlights and typing to many hosts at once
+- SSH terminal with split screen, snippets with version history and scheduled runs, macros, history, your own highlights and typing to many hosts at once
 - Marks for each command with its exit code, and a notification when a long one ends
 - Tabs you can reopen, group, color by host and move into their own window
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own

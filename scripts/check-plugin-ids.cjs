@@ -18,8 +18,8 @@
  * moves to.
  *
  * A few ids are also plain core words: the host "notes" column, the data
- * "backups" folder, the node "dns" module, the "git" program and the host's
- * "uptime" and "firewall" cards in Host Metrics. On their own they are not
+ * "backups" folder, the node "dns" module, the "git" program, a "cron" line
+ * in a schedule and the host's "uptime" and "firewall" cards in Host Metrics. On their own they are not
  * counted, but their routes and dotted ids ("notes.list") still are.
  */
 
@@ -29,6 +29,7 @@ const path = require("node:path");
 const CORE_WORDS = new Set([
   "notes",
   "backups",
+  "cron",
   "dns",
   "git",
   "uptime",

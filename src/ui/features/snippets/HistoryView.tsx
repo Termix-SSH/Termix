@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { Pane } from "@/components/pane";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
@@ -130,7 +131,7 @@ export function HistoryView({
               ? t("history.same")
               : t("history.compare")}
           </p>
-          <div className="min-h-0 flex-1 overflow-hidden rounded-card line-box">
+          <Pane edge="top" className="-mx-3 -mb-3 flex-1 overflow-hidden">
             <Suspense fallback={<LoadingState label={t("loading")} />}>
               <CodeDiff
                 fileName="snippet.sh"
@@ -140,7 +141,7 @@ export function HistoryView({
                 showLineNumbers
               />
             </Suspense>
-          </div>
+          </Pane>
         </div>
       )}
     </SubPage>
