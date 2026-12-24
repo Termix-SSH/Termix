@@ -605,6 +605,7 @@
 - Saved logins from version 2.8 are all converted when two people sign in at the same moment
 - The desktop app no longer ends another program that got the process number of its old backend after a crash
 - Desktop settings can be saved again after their file got damaged
+- After the password, the login page asks only for the second factors you set up, not every kind the server has
 
 ### Removed
 
