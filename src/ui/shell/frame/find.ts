@@ -148,6 +148,13 @@ export function useFindSections(
     };
   }, [searching, paletteGroups]);
 
+  // Rows of places not opened yet have their names in a part that loads late
+  const [labels, setLabels] = useState(false);
+  useEffect(() => {
+    if (!searching) return;
+    void import("@/i18n/parts/settings-labels").then(() => setLabels(true));
+  }, [searching]);
+
   const { tabs, hosts, isAdmin, callbacks } = shell;
   const target = tabs.targetTerminal;
   const closed = useClosedTabs();
@@ -493,6 +500,7 @@ export function useFindSections(
         items: links,
       });
     return sections;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- labels redraws once the late names arrive
   }, [
     t,
     searching,
@@ -514,6 +522,7 @@ export function useFindSections(
     plugins,
     closed,
     docsSearch,
+    labels,
   ]);
 }
 
