@@ -474,6 +474,7 @@
 
 ### Fixed
 
+- Plugins start on a desktop where a folder above the data folder, like the home folder, has its own node_modules
 - Live host metrics no longer keep opening a new session every few seconds on hosts that cannot stream them, like Windows
 - The app page sends Strict-Transport-Security behind an HTTPS proxy, as the rest of the server does
 - Reconnect, its shortcut and the host tools work again in terminals that came back after a page reload
