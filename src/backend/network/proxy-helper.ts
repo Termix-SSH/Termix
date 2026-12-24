@@ -186,7 +186,7 @@ function createHttpConnectConnection(
       const headerEnd = answer.indexOf("\r\n\r\n");
       if (headerEnd === -1) {
         if (answer.length > MAX_CONNECT_ANSWER) {
-          fail("HTTP CONNECT proxy sent an answer that never ends");
+          fail("HTTP CONNECT proxy answer is too long");
         }
         return;
       }

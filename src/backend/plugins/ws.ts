@@ -266,6 +266,9 @@ async function handlePluginUpgrade(
   const asCaller = (fn: () => void) =>
     userId ? runAsActor(userId, "request", fn) : fn();
 
+  // The peer may have left while its login was checked, and a socket closes once.
+  if (socket.destroyed) return true;
+
   if (route.rawHandler) {
     const rawHandler = route.rawHandler;
     const tracked = route.rawSockets;

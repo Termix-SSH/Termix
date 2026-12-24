@@ -7,7 +7,7 @@ import {
   decodePayload,
   encodePayload,
 } from "../../../plugins/sandbox/wire-codec.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { setParentTarget } from "../../../utils/parent-channel.js";
 import {
   relaySpawner,
@@ -106,6 +106,25 @@ describe("relay spawner", () => {
       message: "flag --inspect is not allowed",
     });
     await expect(pending).rejects.toThrow(/--inspect/);
+  });
+
+  it("stops a process that comes up after core gave up on it", async () => {
+    vi.useFakeTimers();
+    try {
+      const parent = fakeParent();
+      const pending = relaySpawner("launcher").spawn(request);
+      const refused = expect(pending).rejects.toThrow(/did not start/);
+      const id = parent.sent[0].id;
+      await vi.advanceTimersByTimeAsync(15_000);
+      await refused;
+      const before = parent.sent.length;
+      parent.reply({ type: SANDBOX_MESSAGE, op: "spawned", id, pid: 9 });
+      expect(parent.sent.slice(before)).toEqual([
+        { type: SANDBOX_MESSAGE, op: "kill", id },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("on the desktop, speaks encoded frames over the port main hands over", async () => {

@@ -21,7 +21,6 @@ import type { FeatureContext } from "../types.js";
 
 import { registerFileWriteRoutes } from "./write-routes.js";
 import { registerFileUploadRoutes } from "./upload-routes.js";
-import { getErrorMessage } from "../../utils/error-message.js";
 
 type FileContentRoutesDeps = {
   ctx: FeatureContext;

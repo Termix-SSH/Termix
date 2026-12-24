@@ -191,11 +191,14 @@ async function seedPlugins(
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginRepository();
-  const fresh = freshInstall && (await repository.listAll()).length === 0;
+  const stored = new Map(
+    (await repository.listAll()).map((record) => [record.id, record]),
+  );
+  const fresh = freshInstall && stored.size === 0;
 
   for (const plugin of loaded) {
     const manifestJson = JSON.stringify(plugin.manifest);
-    const existing = await repository.findById(plugin.id);
+    const existing = stored.get(plugin.id);
 
     if (
       plugin.source === "builtin" &&
@@ -210,20 +213,29 @@ async function seedPlugins(
     }
 
     if (existing) {
-      // Unconditionally, not just on a version change: a manifest edited
-      // without a version bump used to leave the stored copy stale forever,
-      // and the API and the grant check both read the stored copy.
-      await repository.update(plugin.id, {
-        name: plugin.manifest.name,
-        version: plugin.manifest.version,
-        source: plugin.source,
-        manifestJson,
-        // A built-in feature is part of core and always on, whatever its
-        // plugin was before.
-        ...(plugin.source === "builtin" && existing.state !== "enabled"
-          ? { state: "enabled", lastError: null }
-          : {}),
-      });
+      // Compared whole, not by version: a manifest edited without a version
+      // bump used to leave the stored copy stale forever, and the API and the
+      // grant check both read the stored copy.
+      const { name, version } = plugin.manifest;
+      // A built-in feature is part of core and always on, whatever its plugin
+      // was before.
+      const turnOn =
+        plugin.source === "builtin" && existing.state !== "enabled";
+      if (
+        turnOn ||
+        existing.name !== name ||
+        existing.version !== version ||
+        existing.source !== plugin.source ||
+        existing.manifestJson !== manifestJson
+      ) {
+        await repository.update(plugin.id, {
+          name,
+          version,
+          source: plugin.source,
+          manifestJson,
+          ...(turnOn ? { state: "enabled", lastError: null } : {}),
+        });
+      }
       continue;
     }
 
@@ -258,9 +270,11 @@ async function syncCapabilityGrants(loaded: LoadedPlugin[]): Promise<void> {
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginPermissionGrantRepository();
 
+  const grants = await repository.listAll();
+
   for (const plugin of loaded) {
     const declared = new Set(plugin.manifest.capabilities);
-    const existing = await repository.listByPlugin(plugin.id);
+    const existing = grants.filter((grant) => grant.pluginId === plugin.id);
 
     for (const grant of existing) {
       if (declared.has(grant.capability)) continue;
