@@ -294,21 +294,13 @@ export function userDefaultParams(
 }
 
 /**
- * The display settings a session runs with, as connection settings: the host's
- * as this user sees them (their own defaults while the host follows its
- * defaults), or with no host, this user's defaults.
+ * The display settings a session runs with, as connection settings. With no
+ * host, this user's defaults.
  */
 export async function readDisplayDefaults(
   ctx: FeatureContext,
   userId: string,
   hostId?: number,
 ): Promise<Record<string, unknown>> {
-  const values: Record<string, unknown> = {};
-  for (const key of Object.keys(USER_DEFAULT_PARAMS)) {
-    values[key] =
-      hostId === undefined
-        ? await ctx.settings.getHostDefault(userId, key)
-        : await ctx.settings.getHostFor(hostId, userId, key);
-  }
-  return userDefaultParams(values);
+  return userDefaultParams(await ctx.settings.hostValuesFor(userId, hostId));
 }

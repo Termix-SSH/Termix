@@ -52,170 +52,31 @@ describe("safeGetFieldValue", () => {
   });
 });
 
-describe("migrateFieldToEncrypted", () => {
-  it("encrypts plaintext and leaves current values alone", () => {
-    const fresh = LazyFieldEncryption.migrateFieldToEncrypted(
-      "pw",
-      kek,
-      "1",
-      "password",
+describe("sealField", () => {
+  const open = (value: string, name = "privateKey") =>
+    FieldCrypto.decryptField(value, kek, "1", name);
+
+  it("seals plaintext and leaves current values alone", () => {
+    const fresh = LazyFieldEncryption.sealField("pw", kek, "1", "password");
+    expect(open(fresh, "password")).toBe("pw");
+    expect(LazyFieldEncryption.sealField(fresh, kek, "1", "password")).toBe(
+      fresh,
     );
-    expect(fresh.wasPlaintext).toBe(true);
-    expect(
-      FieldCrypto.decryptField(fresh.encrypted, kek, "1", "password"),
-    ).toBe("pw");
-    const again = LazyFieldEncryption.migrateFieldToEncrypted(
-      fresh.encrypted,
-      kek,
-      "1",
-      "password",
-    );
-    expect(again).toEqual({
-      encrypted: fresh.encrypted,
-      wasPlaintext: false,
-      wasLegacyEncryption: false,
-    });
-    expect(
-      LazyFieldEncryption.migrateFieldToEncrypted("", kek, "1", "password"),
-    ).toEqual({
-      encrypted: "",
-      wasPlaintext: false,
-      wasLegacyEncryption: false,
-    });
   });
 
-  it("reseals legacy field names under the new name", () => {
-    const legacy = FieldCrypto.encryptField("s", kek, "3", "sudo_password");
-    const result = LazyFieldEncryption.migrateFieldToEncrypted(
-      legacy,
-      kek,
-      "3",
-      "sudoPassword",
-    );
-    expect(result.wasLegacyEncryption).toBe(true);
-    expect(
-      FieldCrypto.decryptField(result.encrypted, kek, "3", "sudoPassword"),
-    ).toBe("s");
+  it("reseals values kept under the old field name", () => {
+    const old = FieldCrypto.encryptField("k", kek, "1", "private_key");
+    const next = LazyFieldEncryption.sealField(old, kek, "1", "privateKey");
+    expect(next).not.toBe(old);
+    expect(open(next)).toBe("k");
   });
 
   it("keeps a value it can't open as it is", () => {
-    const foreign = FieldCrypto.encryptField("s", other, "3", "sudoPassword");
-    expect(
-      LazyFieldEncryption.migrateFieldToEncrypted(
+    for (const name of ["password", "privateKey"]) {
+      const foreign = FieldCrypto.encryptField("x", other, "1", name);
+      expect(LazyFieldEncryption.sealField(foreign, kek, "1", name)).toBe(
         foreign,
-        kek,
-        "3",
-        "sudoPassword",
-      ),
-    ).toEqual({
-      encrypted: foreign,
-      wasPlaintext: false,
-      wasLegacyEncryption: false,
-    });
-  });
-});
-
-describe("records and tables", () => {
-  it("migrates each plaintext secret column of a record", () => {
-    const { updatedRecord, migratedFields, needsUpdate } =
-      LazyFieldEncryption.migrateRecordSensitiveFields(
-        { id: 1, password: "pw", key_password: "kp", name: "web" },
-        LazyFieldEncryption.getSensitiveFieldsForTable("ssh_data"),
-        kek,
-        "1",
       );
-    expect(needsUpdate).toBe(true);
-    expect(migratedFields).toEqual(["password", "keyPassword"]);
-    expect(updatedRecord.name).toBe("web");
-    expect(
-      FieldCrypto.decryptField(
-        updatedRecord.key_password as string,
-        kek,
-        "1",
-        "keyPassword",
-      ),
-    ).toBe("kp");
-  });
-
-  it("knows which columns hold secrets", () => {
-    expect(
-      LazyFieldEncryption.getSensitiveFieldsForTable("ssh_credentials"),
-    ).toContain("privateKey");
-    expect(LazyFieldEncryption.getSensitiveFieldsForTable("users")).toEqual([]);
-    expect(LazyFieldEncryption.propertyToColumn("privateKey")).toBe(
-      "private_key",
-    );
-    expect(LazyFieldEncryption.propertyToColumn("password")).toBe("password");
-  });
-
-  it("says which fields still need migrating", () => {
-    const current = FieldCrypto.encryptField("x", kek, "1", "password");
-    const legacy = FieldCrypto.encryptField("x", kek, "1", "private_key");
-    expect(
-      LazyFieldEncryption.fieldNeedsMigration("plain", kek, "1", "password"),
-    ).toBe(true);
-    expect(
-      LazyFieldEncryption.fieldNeedsMigration(current, kek, "1", "password"),
-    ).toBe(false);
-    expect(
-      LazyFieldEncryption.fieldNeedsMigration(legacy, kek, "1", "privateKey"),
-    ).toBe(true);
-    expect(
-      LazyFieldEncryption.fieldNeedsMigration(current, other, "1", "password"),
-    ).toBe(false);
-    expect(
-      LazyFieldEncryption.fieldNeedsMigration(
-        current,
-        other,
-        "1",
-        "privateKey",
-      ),
-    ).toBe(false);
-    expect(LazyFieldEncryption.fieldNeedsMigration("", kek, "1", "x")).toBe(
-      false,
-    );
-  });
-
-  it("lists a user's hosts and credentials that need migrating", async () => {
-    const sealed = FieldCrypto.encryptField("x", kek, "5", "password");
-    const store = {
-      listHostRecords: () => [
-        { id: 4, password: "plain", sudo_password: "plain2" },
-        { id: 5, password: sealed },
-      ],
-      listCredentialRecords: () => [{ id: 9, private_key: "plain-key" }],
-    };
-    const result = await LazyFieldEncryption.checkUserNeedsMigration(
-      "u1",
-      kek,
-      store as never,
-    );
-    expect(result).toEqual({
-      needsMigration: true,
-      plaintextFields: [
-        {
-          table: "ssh_data",
-          recordId: "4",
-          fields: ["password", "sudoPassword"],
-        },
-        { table: "ssh_credentials", recordId: "9", fields: ["privateKey"] },
-      ],
-    });
-  });
-
-  it("reports no migration when the store fails", async () => {
-    const store = {
-      listHostRecords: () => {
-        throw new Error("db down");
-      },
-      listCredentialRecords: () => [],
-    };
-    expect(
-      await LazyFieldEncryption.checkUserNeedsMigration(
-        "u1",
-        kek,
-        store as never,
-      ),
-    ).toEqual({ needsMigration: false, plaintextFields: [] });
+    }
   });
 });

@@ -4,6 +4,7 @@
  * part of core.
  */
 
+import { hostValuesFor } from "../hosts/defaults/personal.js";
 import type { RequestHandler } from "express";
 import { pluginLogger } from "../logging/logger.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
@@ -173,6 +174,8 @@ export function createFeatureContext(
     settings: {
       ...createOwnSettings(manifest, bag),
       getAllForHosts: (hostIds) => getAllHostSettings(manifest, hostIds),
+      hostValuesFor: (userId, hostId) =>
+        hostValuesFor(manifest, userId, hostId),
     },
 
     permissions: {

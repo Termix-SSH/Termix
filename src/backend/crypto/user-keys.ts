@@ -106,6 +106,14 @@ export class UserKeyManager {
     return getCurrentSettingValue(userDekSettingsKey(userId)) !== null;
   }
 
+  /** Which of these users have a data key, in one query. */
+  async usersWithDEK(userIds: string[]): Promise<Set<string>> {
+    const keys = await createCurrentSettingsRepository().existing(
+      userIds.map(userDekSettingsKey),
+    );
+    return new Set(userIds.filter((id) => keys.has(userDekSettingsKey(id))));
+  }
+
   async createUserDEK(userId: string): Promise<Buffer> {
     if (this.hasUserDEK(userId)) {
       throw new Error(`User ${userId} already has a data encryption key`);

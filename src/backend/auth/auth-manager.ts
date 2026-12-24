@@ -50,7 +50,7 @@ class AuthManager extends SessionTokens {
   }
 
   async initialize(): Promise<void> {
-    await this.systemCrypto.initializeJWTSecret();
+    await this.systemCrypto.getJWTSecret();
   }
 
   getSecureCookieOptions(

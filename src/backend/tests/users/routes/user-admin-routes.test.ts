@@ -51,6 +51,15 @@ vi.mock("../../../crypto/data-crypto.js", () => ({
   },
 }));
 
+vi.mock("../../../crypto/user-keys.js", () => ({
+  UserKeyManager: {
+    getInstance: () => ({
+      usersWithDEK: async (ids: string[]) =>
+        new Set(ids.filter((id) => state.unlockedUsers.has(id))),
+    }),
+  },
+}));
+
 vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => ({}) },
 }));

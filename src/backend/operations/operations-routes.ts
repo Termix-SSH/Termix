@@ -17,6 +17,7 @@ import {
 } from "./gate.js";
 import {
   canSeeRun,
+  runsSeenBy,
   cancelRunAs,
   undoRunAs,
   VIEW_ALL_RUNS,
@@ -418,17 +419,17 @@ router.get("/approvals", authenticateJWT, async (req, res) => {
   const { userId } = authReq;
   try {
     const repository = createCurrentOperationRepository();
-    const approvals = [];
-    for (const approval of await repository.listPendingApprovals()) {
-      const run = await repository.findRun(approval.runId);
-      if (
-        run &&
-        keySees(authReq, run.hostId) &&
-        (await canSeeRun(run, userId))
-      ) {
-        approvals.push({ ...approval, run: publicRun(run) });
-      }
-    }
+    const pending = await repository.listPendingApprovals();
+    const found = await repository.findRuns(pending.map((one) => one.runId));
+    const seen = new Map(
+      (await runsSeenBy(found, userId))
+        .filter((run) => keySees(authReq, run.hostId))
+        .map((run) => [run.id, run]),
+    );
+    const approvals = pending.flatMap((approval) => {
+      const run = seen.get(approval.runId);
+      return run ? [{ ...approval, run: publicRun(run) }] : [];
+    });
     res.json({ approvals });
   } catch (error) {
     sendError(res, error, "operations_approvals");

@@ -1,4 +1,4 @@
-import { eq, like } from "drizzle-orm";
+import { eq, inArray, like } from "drizzle-orm";
 import { settings } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { forgetCachedSetting, updateCachedSetting } from "./settings-cache.js";
@@ -18,6 +18,19 @@ export class SettingsRepository {
       .limit(1);
 
     return rows[0]?.value ?? null;
+  }
+
+  /** Which of these keys have a value. */
+  async existing(keys: string[]): Promise<Set<string>> {
+    const found = new Set<string>();
+    for (let i = 0; i < keys.length; i += 500) {
+      const rows = await this.context.drizzle
+        .select({ key: settings.key })
+        .from(settings)
+        .where(inArray(settings.key, keys.slice(i, i + 500)));
+      for (const row of rows) found.add(row.key);
+    }
+    return found;
   }
 
   async listAll(): Promise<Array<{ key: string; value: string }>> {

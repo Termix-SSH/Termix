@@ -8,7 +8,7 @@ import { holdIfNeeded } from "../../auth/admin-holds.js";
 import { afterAdminStatusChange } from "../../auth/admin-status.js";
 import { canViewUsers } from "../../auth/user-admin-access.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
-import { DataCrypto } from "../../crypto/data-crypto.js";
+import { UserKeyManager } from "../../crypto/user-keys.js";
 import {
   createCurrentRoleRepository,
   createCurrentUserAuthRepository,
@@ -125,6 +125,11 @@ export function registerUserAdminRoutes(
       const secondFactorUsers = canView
         ? await createCurrentUserAuthRepository().listUserIdsWithSecondFactors()
         : new Set<string>();
+      const unlocked = canView
+        ? await UserKeyManager.getInstance().usersWithDEK(
+            pageUsers.map((u) => u.id),
+          )
+        : new Set<string>();
 
       res.json({
         users: pageUsers.map((u) => ({
@@ -139,7 +144,7 @@ export function registerUserAdminRoutes(
           disabled: !!u.disabledAt,
           ...(canView
             ? {
-                data_unlocked: DataCrypto.canUserAccessData(u.id),
+                data_unlocked: unlocked.has(u.id),
                 second_factor_enabled: secondFactorUsers.has(u.id),
                 email: u.email ?? null,
                 disabled_at: u.disabledAt ?? null,

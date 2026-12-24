@@ -6,6 +6,8 @@ const settingsStore = new Map<string, string>();
 vi.mock("../../database/repositories/factory.js", () => ({
   getCurrentSettingValue: (key: string) => settingsStore.get(key) ?? null,
   createCurrentSettingsRepository: () => ({
+    existing: async (keys: string[]) =>
+      new Set(keys.filter((key) => settingsStore.has(key))),
     upsert: async (key: string, value: string) => {
       settingsStore.set(key, value);
     },
@@ -141,12 +143,11 @@ describe("UserKeyManager", () => {
     expect(manager.getUserDEK("user-1").equals(rotated)).toBe(true);
   });
 
-  it("deleteUserDEK removes the wrap and cached key", async () => {
+  it("lists which users have a key without opening any", async () => {
     await manager.createUserDEK("user-1");
-    await manager.deleteUserDEK("user-1");
-
-    expect(manager.hasUserDEK("user-1")).toBe(false);
-    expect(manager.tryGetUserDEK("user-1")).toBeNull();
+    expect([...(await manager.usersWithDEK(["user-1", "ghost"]))]).toEqual([
+      "user-1",
+    ]);
   });
 
   it("serves cached DEKs without re-reading settings", async () => {

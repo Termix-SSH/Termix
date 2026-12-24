@@ -54,6 +54,13 @@ export async function featureContextOf(
     db: await featureDbOf(ctx.pluginId, ctx.db),
     // Tests change these after activation, so each call reads them again.
     settings: Object.assign(ctx.settings, {
+      hostValuesFor: async (userId: string, hostId?: number) =>
+        hostId === undefined
+          ? {
+              ...(await ctx.settings.getAll("host", null)),
+              ...(await ctx.settings.getAll("user", userId)),
+            }
+          : ctx.settings.getAll("host", hostId),
       getAllForHosts: async (ids: number[]) =>
         new Map(
           await Promise.all(

@@ -305,10 +305,9 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     const trustedProxyAuth = getTrustedProxyAuthConfig();
 
     const systemCrypto = SystemCrypto.getInstance();
-    await systemCrypto.initializeJWTSecret();
-    await systemCrypto.initializeDatabaseKey();
-    await systemCrypto.initializeEncryptionKey();
-    await systemCrypto.initializeInternalAuthToken();
+    await systemCrypto.getJWTSecret();
+    await systemCrypto.getDatabaseKey();
+    await systemCrypto.getEncryptionKey();
 
     const { needsExplicitPersist, resolveDatabaseDialect } =
       await import("./database/db/dialect.js");

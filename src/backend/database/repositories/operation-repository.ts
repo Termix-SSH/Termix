@@ -50,6 +50,19 @@ export class OperationRepository {
     return rows[0] ?? null;
   }
 
+  async findRuns(ids: string[]): Promise<OperationRunRecord[]> {
+    const rows: OperationRunRecord[] = [];
+    for (let i = 0; i < ids.length; i += 500) {
+      rows.push(
+        ...(await this.context.drizzle
+          .select()
+          .from(operationRuns)
+          .where(inArray(operationRuns.id, ids.slice(i, i + 500)))),
+      );
+    }
+    return rows;
+  }
+
   async findByIdempotencyKey(
     userId: string,
     key: string,

@@ -165,6 +165,14 @@ export interface FeatureContext {
     getAllForHosts(
       hostIds: number[],
     ): Promise<Map<number, Record<string, unknown>>>;
+    /**
+     * Every host value as this user gets it: the host's own, or their defaults
+     * where the host follows them. Without a host, their defaults.
+     */
+    hostValuesFor(
+      userId: string,
+      hostId?: number,
+    ): Promise<Record<string, unknown>>;
   };
   readonly permissions: {
     /** A short name is this feature's own permission. */
