@@ -124,6 +124,8 @@ fuzz({
 fuzz({
   name: "rd-gateway-tunnel",
   input: inputs,
+  // Each one is a whole tunnel, so the normal run has fewer of them.
+  runs: 100,
   errors: ["GatewayError", "GatewayQuestionError"],
   async run(input) {
     const link = new Duplex({ read() {}, write: (_c, _e, done) => done() });
