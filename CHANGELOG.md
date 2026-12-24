@@ -4,6 +4,10 @@
 
 ### Added
 
+- One date and time setting in Look, under Advanced: 12 or 24 hour, date order and time zone. Automatic follows the language picked in Termix, and alerts from the server use each person's time zone
+- A Skip to content link as the first stop for the keyboard
+- Windows high contrast mode shows focus, selected rows, switches, checkboxes, meters and status dots
+- Find anything lists matching docs pages. The list ships with Termix, so what you type is not sent anywhere
 - Snippets keep the last 50 versions. History compares an older one with the current text and can restore it
 - Run a snippet on a schedule on picked hosts, a folder or a tag. Results show in Runs, and you get an alert when it fails and when it works again. A schedule on someone else's snippet keeps the version you picked until you take the newer one
 - Plugin lists show their empty message when a row component returns no rows
@@ -195,6 +199,7 @@
 
 ### Changed
 
+- Host metrics charts follow the date and time setting instead of their own clock setting
 - Host backups to S3 connect to the bucket themselves and no longer need the Object Storage plugin. Saved setups move over, and a new one runs at an hour in your time zone
 - Upgrading works from 26.10.0 or newer. With an older version, install 26.12.2 first, let it start once, then update. A database that is too old is left as it is, and Docker logs and the desktop app say what to do
 - Desktop first run and the host editor can open folder and parent host pickers
@@ -434,6 +439,7 @@
 
 ### Fixed
 
+- The page language is set to the language picked in Termix, so screen readers and browser translation read it right
 - Uploads that take longer than 5 minutes are no longer cut off
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
