@@ -3390,7 +3390,6 @@
         "zoomIn": "Increase font size",
         "zoomOut": "Decrease font size",
         "sendFile": "Send file",
-        "splitPane": "Split pane",
         "find": "Find",
         "alt": "Alt"
       },
@@ -8955,7 +8954,6 @@
         "failedToCopyPassword": "Failed to copy password",
         "refreshTab": "Refresh connection",
         "renameTab": "Rename tab",
-        "toggleRightDock": "Toggle right dock",
         "enterFullscreen": "Enter fullscreen (Ctrl+Shift+F)",
         "exitFullscreen": "Exit fullscreen (Ctrl+Shift+F)",
         "moveUp": "Move up",

@@ -326,7 +326,6 @@ export function ListGroup({
   actions,
   dropActive,
   onDropItem,
-  emptyText,
   className,
   children,
 }: {
@@ -342,7 +341,6 @@ export function ListGroup({
   /** True while something is dragged that could drop in here. */
   dropActive?: boolean;
   onDropItem?: () => void;
-  emptyText?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -376,7 +374,7 @@ export function ListGroup({
         }}
         className={cn(
           "flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal font-strong text-fg outline-none pointer-coarse:h-touch",
-          open && children && !(empty && !emptyText) && "line-b",
+          open && children && !empty && "line-b",
           onToggle && "cursor-pointer hover:bg-hover",
           dragOver && dropActive && "bg-selected text-selected-fg",
         )}
@@ -423,14 +421,7 @@ export function ListGroup({
           </span>
         )}
       </div>
-      {open &&
-        (empty && emptyText ? (
-          <div className="flex h-row items-center px-6 text-small text-fg-dim">
-            {emptyText}
-          </div>
-        ) : (
-          children
-        ))}
+      {open && children}
     </div>
   );
 }

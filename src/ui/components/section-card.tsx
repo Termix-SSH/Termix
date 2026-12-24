@@ -24,11 +24,9 @@ export function SectionCard({
   action,
   actions,
   help,
-  footer,
   children,
   className,
   bodyClassName,
-  rowId,
 }: {
   title: React.ReactNode;
   icon?: React.ReactNode;
@@ -38,20 +36,15 @@ export function SectionCard({
   actions?: React.ReactNode;
   /** A docs page, shown as the help button in the header. */
   help?: { core?: DocsPage; href?: string | null; page?: string };
-  /** A row under the body, like Save for this section alone. */
-  footer?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
-  /** Lets settings search jump to this card. */
-  rowId?: string;
 }) {
   const fallbackIcon = useContext(CardIconContext);
   return (
     <Card
       as="section"
       data-slot="section-card"
-      data-setting-row={rowId}
       title={title}
       titleAs="h2"
       icon={icon ?? (title ? fallbackIcon : null) ?? undefined}
@@ -64,7 +57,6 @@ export function SectionCard({
           </>
         ) : undefined
       }
-      footer={footer}
       scroll={false}
       bodyClassName={cn("gap-3", bodyClassName)}
       className={className}
@@ -217,20 +209,18 @@ export function SettingRow({
 }
 
 export function FakeSwitch({
-  defaultChecked = false,
   disabled = false,
   checked,
   onChange,
   "aria-label": ariaLabel,
 }: {
-  defaultChecked?: boolean;
   disabled?: boolean;
   checked?: boolean;
   onChange?: (v: boolean) => void;
   "aria-label"?: string;
 }) {
   const rowLabel = useRowLabel({ "aria-label": ariaLabel });
-  const [internalOn, setInternalOn] = useState(defaultChecked);
+  const [internalOn, setInternalOn] = useState(false);
   const on = checked !== undefined ? checked : internalOn;
   return (
     <button

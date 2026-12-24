@@ -437,7 +437,6 @@ export function LinkServerDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      width="wide"
       scroll={!wide}
     >
       {!wide && (

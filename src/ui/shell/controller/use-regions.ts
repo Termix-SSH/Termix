@@ -1,6 +1,5 @@
 import { inlineSign } from "@/i18n/direction";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { EditingWidth } from "@/components/surface/surface-scope";
 import { remScale } from "@/lib/rem";
 import { beginLayoutDrag, endLayoutDrag } from "@/lib/layout-drag";
 import { rightDockableIds } from "@/sidebar/rail-items";
@@ -72,10 +71,10 @@ function startDockDrag(
   return stop;
 }
 
-/** The left sidebar and the right dock: what they show, open state and size. */
 /** A dock's width after Reset width, in Normal-size pixels. */
 export const DOCK_DEFAULT_WIDTH = Number(TOKENS_BY_NAME.get("sidebar")!.dark);
 
+/** The left sidebar and the right dock: what they show, open state and size. */
 export function useRegions(isMobile: boolean): ShellRegions {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [railView, setRailView] = useState<string>("hosts");
@@ -83,38 +82,6 @@ export function useRegions(isMobile: boolean): ShellRegions {
     savedWidth("termix_sidebarWidth"),
   );
   const [sidebarDragging, setSidebarDragging] = useState(false);
-  // How far each panel wants the sidebar widened: what the panel says itself,
-  // and what its open inline views say.
-  const [panelEditing, setPanelEditing] = useState<
-    Record<string, EditingWidth>
-  >({});
-  const [scopeEditing, setScopeEditing] = useState<
-    Record<string, EditingWidth>
-  >({});
-  const editingSetters = useRef(
-    new Map<string, (editing: EditingWidth) => void>(),
-  );
-  const panelEditingSetter = useCallback((view: string) => {
-    const key = `panel:${view}`;
-    if (!editingSetters.current.has(key))
-      editingSetters.current.set(key, (editing) =>
-        setPanelEditing((prev) =>
-          prev[view] === editing ? prev : { ...prev, [view]: editing },
-        ),
-      );
-    return editingSetters.current.get(key)!;
-  }, []);
-  const scopeEditingSetter = useCallback((view: string) => {
-    const key = `scope:${view}`;
-    if (!editingSetters.current.has(key))
-      editingSetters.current.set(key, (editing) =>
-        setScopeEditing((prev) =>
-          prev[view] === editing ? prev : { ...prev, [view]: editing },
-        ),
-      );
-    return editingSetters.current.get(key)!;
-  }, []);
-
   // Right dock: a second panel column so reference panels like history can
   // stay visible while the left sidebar is used for something else.
   const [rightRailView, setRightRailView] = useState<string | null>(() => {
@@ -159,16 +126,6 @@ export function useRegions(isMobile: boolean): ShellRegions {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a switch to or from mobile moves the sidebar
   }, [isMobile]);
-
-  // The panel shown before the current one, for Ctrl+Shift+E.
-  const previousRailViewRef = useRef<string | null>(null);
-  const currentRailViewRef = useRef(railView);
-  useEffect(() => {
-    if (currentRailViewRef.current !== railView) {
-      previousRailViewRef.current = currentRailViewRef.current;
-      currentRailViewRef.current = railView;
-    }
-  }, [railView]);
 
   // Moving a panel to the right dock rather than copying it: two live copies of
   // the same panel would fight over the shared editing state.
@@ -248,19 +205,12 @@ export function useRegions(isMobile: boolean): ShellRegions {
     [rightSidebarWidth],
   );
 
-  const leftEditing: EditingWidth = (() => {
-    const values = [panelEditing[railView], scopeEditing[railView]];
-    if (values.includes("wide")) return "wide";
-    return values.some(Boolean);
-  })();
-
   return {
     left: {
       view: railView,
       open: sidebarOpen,
       width: sidebarWidth,
       dragging: sidebarDragging,
-      editing: leftEditing,
       setView: setRailView,
       setOpen: setSidebarOpen,
       setWidth: setSidebarWidth,
@@ -280,8 +230,5 @@ export function useRegions(isMobile: boolean): ShellRegions {
     railClick,
     openInRightDock,
     toggleRightDock,
-    previousView: () => previousRailViewRef.current,
-    panelEditingSetter,
-    scopeEditingSetter,
   };
 }

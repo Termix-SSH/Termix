@@ -319,7 +319,6 @@ export function ExportDialog({
       onOpenChange={(next) => !next && onClose()}
       title={t("hosts.export.title")}
       icon={<DownloadIcon className="size-icon" />}
-      width="wide"
       footer={
         <FormFooter
           onCancel={onClose}

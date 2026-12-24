@@ -92,21 +92,11 @@ describe("Segmented", () => {
 });
 
 describe("ViewToggle", () => {
-  it("switches view and density", () => {
+  it("switches view", () => {
     const onView = vi.fn();
-    const onDensity = vi.fn();
-    render(
-      <ViewToggle
-        view="grid"
-        onView={onView}
-        density="comfortable"
-        onDensity={onDensity}
-      />,
-    );
+    render(<ViewToggle view="grid" onView={onView} />);
     fireEvent.click(screen.getByLabelText("panel.listView"));
     expect(onView).toHaveBeenCalledWith("list");
-    fireEvent.click(screen.getByLabelText("panel.compactRows"));
-    expect(onDensity).toHaveBeenCalledWith("compact");
   });
 
   it("shows the columns picker only in grid view", () => {
