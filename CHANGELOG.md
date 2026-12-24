@@ -519,6 +519,7 @@
 - Health check port tests work on macOS and FreeBSD hosts
 - The top memory card lists processes on macOS and FreeBSD hosts
 - Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
+- Numbers on the GPU card no longer overlap when the card is narrow
 
 ### Removed
 

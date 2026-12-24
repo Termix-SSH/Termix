@@ -99,7 +99,7 @@ function GpuDeviceRow({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {settings.showDetails !== false && (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(var(--tmx-short-field),1fr))] gap-2">
               <MiniStat
                 caption={t("hostMetrics.gpu.memory")}
                 value={formatVram(gpu)}
