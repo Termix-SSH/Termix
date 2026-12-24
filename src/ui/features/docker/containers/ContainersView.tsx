@@ -7,6 +7,7 @@ import {
   CopyIcon,
   FileDirectoryIcon,
   HistoryIcon,
+  InfoIcon,
   ListUnorderedIcon,
   PauseIcon,
   PlayIcon,
@@ -35,7 +36,8 @@ import type { Rollbacks } from "../rollback";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
 
-export type ContainerPageTab = "logs" | "stats" | "console" | "files";
+export type ContainerPageTab =
+  "logs" | "stats" | "console" | "files" | "details";
 
 const STATES = ["running", "paused", "exited", "restarting"] as const;
 
@@ -68,10 +70,12 @@ export function ContainersView({
   onOpen,
   canBrowse,
   onCreate,
+  onDuplicate,
   rollbacks,
 }: {
   /** Missing where the host can't make containers. */
   onCreate?: () => void;
+  onDuplicate?: (container: DockerContainer) => void;
   rollbacks: Rollbacks;
   nav: React.ReactNode;
   sessionId: string;
@@ -156,6 +160,12 @@ export function ContainersView({
           ]
         : []),
       {
+        id: "details",
+        label: t("docker.resources.inspect"),
+        icon: <InfoIcon />,
+        onSelect: () => onOpen(container, "details"),
+      },
+      {
         id: running ? "stop" : "start",
         label: running ? t("docker.stop") : t("docker.start"),
         icon: running ? <SquareIcon /> : <PlayIcon />,
@@ -196,6 +206,16 @@ export function ContainersView({
               icon: <UploadIcon />,
               disabled: updates.updating.size > 0,
               onSelect: () => updates.update(container),
+            },
+          ]
+        : []),
+      ...(onDuplicate
+        ? [
+            {
+              id: "duplicate",
+              label: t("docker.duplicate"),
+              icon: <ContainerIcon />,
+              onSelect: () => onDuplicate(container),
             },
           ]
         : []),

@@ -156,6 +156,7 @@
 - An alert for many failed logins on a host, off by default, set in the host's metrics settings
 - Create a Docker or Podman container from an image with a form, with a preview of the run command and Copy as compose
 - Change a container's restart policy from its page
+- Details on a container: its command, ports, volumes, networks, labels and environment, with the values hidden until you ask. Duplicate opens the create form filled from a container
 - Disk use page for Docker and Podman, showing what each prune would free
 - Go back to the previous image after a container or compose service update, kept for 14 days
 - Updating a container that did not come from compose can make it again with the same settings

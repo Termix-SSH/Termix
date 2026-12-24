@@ -76,6 +76,15 @@ export function parseImageDefaults(output: string): ImageDefaults {
       .map(quoteArg)
       .join(" "),
     user: typeof config.User === "string" ? config.User : "",
+    start: {
+      entrypoint: Array.isArray(config.Entrypoint)
+        ? (config.Entrypoint as string[])
+        : null,
+      workingDir:
+        typeof config.WorkingDir === "string" ? config.WorkingDir : "",
+      healthcheck: config.Healthcheck ?? null,
+      labels: (config.Labels ?? {}) as Record<string, string>,
+    },
   };
 }
 

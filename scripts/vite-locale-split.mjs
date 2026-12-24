@@ -26,6 +26,7 @@ const PARTS = [
   "diskSpace",
   "editConflict",
   "editorLint",
+  "features.docker.docker.details",
   "features.snippets.history",
   "features.snippets.schedule",
   "features.ssh-terminal.terminalLook",

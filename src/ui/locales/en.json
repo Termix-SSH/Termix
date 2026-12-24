@@ -899,19 +899,19 @@
       "ownerAuthShared": "The host owner has shared SSH authentication for this host. You can use it or choose your own credential from “Set personal SSH authentication.”",
       "authOverrideActionProtocol": "Set personal {{protocol}} authentication",
       "authOverrideTitleProtocol": "Personal {{protocol}} authentication",
-      "authOverrideDescriptionPrivate": "The host owner's SSH credentials stay private. Choose one of your saved credentials for connections to {{host}}.",
+      "authOverrideDescriptionPrivate": "The host owner's login stays private. Choose one of your saved credentials for connections to {{host}}.",
       "authOverrideDescriptionShared": "Use the authentication shared by the host owner, or replace it with one of your saved credentials for connections to {{host}}.",
       "authOverrideCredentialLabel": "Authentication credential",
       "useSharedAuthentication": "Use shared host authentication",
       "noPersonalCredential": "No personal credential",
-      "authOverrideNoCredentials": "You do not have any saved SSH credentials yet. Create one in Credentials to connect to hosts that require authentication.",
+      "authOverrideNoCredentials": "You do not have any saved credentials yet. Create one in Credentials to connect to hosts that require authentication.",
       "authOverrideRequired": "This host requires one of your saved credentials before you can connect.",
       "authOverridePrivateHint": "This credential is private to you. The host owner and other recipients cannot see or use it.",
-      "authOverrideSaved": "Personal SSH authentication saved",
-      "authOverrideCleared": "Personal SSH authentication removed",
+      "authOverrideSaved": "Personal login saved",
+      "authOverrideCleared": "Personal login removed",
       "authOverrideClearedToShared": "Using shared host authentication",
-      "authOverrideLoadError": "Failed to load your SSH authentication. Please try again.",
-      "authOverrideSaveError": "Failed to save your SSH authentication"
+      "authOverrideLoadError": "Failed to load your personal login. Please try again.",
+      "authOverrideSaveError": "Failed to save your personal login"
     },
     "arrangeUnlockedSwitchedToManual": "Switched to manual sort so your order sticks",
     "dragToRearrange": "Drag to rearrange",
@@ -6485,7 +6485,11 @@
             "hostNetwork": "Host networking gives the container every port and network of the host.",
             "socket": "With the runtime socket the container can control the host.",
             "hostRoot": "Mounting / lets the container read and change every file of the host."
-          }
+          },
+          "copying": "Reading the container...",
+          "copyFailed": "Could not read the container to copy",
+          "copyHint": "A new container with the same settings. Change the host ports before you start it while the first one runs. Named volumes are shared by both.",
+          "leftOut": "Not copied, set these by hand: {{flags}}"
         },
         "restartPolicy": {
           "label": "Restart policy",
@@ -6583,6 +6587,20 @@
           "pullBody": "Volume files are read by a short lived container, and this host has no image to make one from.",
           "pull": "Pull",
           "failed": "The files could not be opened"
+        },
+        "duplicate": "Duplicate",
+        "details": {
+          "loading": "Loading details...",
+          "failed": "Could not read the container",
+          "folder": "Working folder",
+          "started": "Started",
+          "stopped": "Stopped",
+          "exitCode": "Exit code",
+          "restarts": "Restarts",
+          "problem": "Error",
+          "randomPort": "Any free port",
+          "showValues": "Show values",
+          "hideValues": "Hide values"
         }
       },
       "nav": {

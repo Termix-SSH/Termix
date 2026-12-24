@@ -188,9 +188,10 @@ function DockerScreenInner({
     name: string;
     tab: ContainerPageTab;
   } | null>(null);
-  const [creating, setCreating] = React.useState<{ image?: string } | null>(
-    null,
-  );
+  const [creating, setCreating] = React.useState<{
+    image?: string;
+    copyOf?: string;
+  } | null>(null);
 
   const [containers, setContainers] = React.useState<DockerContainer[]>([]);
   const [loaded, setLoaded] = React.useState(false);
@@ -343,6 +344,9 @@ function DockerScreenInner({
   const create = features?.create
     ? (image?: string) => setCreating({ image })
     : undefined;
+  const duplicate = features?.create
+    ? (container: DockerContainer) => setCreating({ copyOf: container.id })
+    : undefined;
 
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
@@ -364,9 +368,11 @@ function DockerScreenInner({
               sessionId={sessionId}
               runtime={validation?.runtime ?? "docker"}
               image={creating.image}
+              copyOf={creating.copyOf}
               onCancel={() => setCreating(null)}
               onDone={() => {
                 setCreating(null);
+                setOpen(null);
                 setView("containers");
                 refresh();
               }}
@@ -381,6 +387,7 @@ function DockerScreenInner({
             onTab={(tab) => setOpen({ ...open, tab })}
             onBack={() => setOpen(null)}
             onRefresh={refresh}
+            onDuplicate={duplicate}
             rollbacks={rollbacks}
             canRestartPolicy={!!features?.restartPolicy}
             canBrowse={!!features?.create}
@@ -397,6 +404,7 @@ function DockerScreenInner({
               setOpen({ id: container.id, name: container.name, tab })
             }
             onCreate={create}
+            onDuplicate={duplicate}
             rollbacks={rollbacks}
             canBrowse={!!files.browse}
           />

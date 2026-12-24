@@ -54,6 +54,13 @@ export interface ImageDefaults {
   env: KeyValue[];
   command: string;
   user: string;
+  /** What else the image sets, to tell it from a container's own settings. */
+  start?: {
+    entrypoint: string[] | null;
+    workingDir: string;
+    healthcheck: unknown;
+    labels: Record<string, string>;
+  };
 }
 
 export type SpecField =
