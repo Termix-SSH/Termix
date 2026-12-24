@@ -285,8 +285,11 @@ export function parsePerformance(
       c.handles = numeric(raw.cpu.handles);
       c.uptimeSeconds = numeric(sys?.SystemUpTime);
       result.cpu = c;
-      const logical = arr(raw.cpu.logical);
-      result.coreIds = logical.map((p) => String(p.Name));
+      // Windows names them "group,number", which sorts as text: 0,10 before 0,2.
+      const logical = arr(raw.cpu.logical).sort((a, b) =>
+        String(a.Name).localeCompare(String(b.Name), "en", { numeric: true }),
+      );
+      result.coreIds = logical.map((_, i) => String(i));
       result.perCore = logical.map((p) => {
         const n = numeric(p.PercentProcessorTime);
         return n != null && n <= 100 ? n : null;

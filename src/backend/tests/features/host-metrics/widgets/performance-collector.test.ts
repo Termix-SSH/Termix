@@ -307,6 +307,17 @@ describe("remote performance fixtures", () => {
     ).toBeNull();
     expect(next.result.adapters?.Ethernet.linkMbps).toBe(1000);
   });
+  it("lists Windows cores by number, not by name as text", () => {
+    const raw = JSON.parse(windows());
+    raw.cpu.logical = ["0,0", "0,10", "0,2"].map((Name, i) => ({
+      Name,
+      PercentProcessorTime: [1, 10, 2][i],
+    }));
+    const { result } = parsePerformance(JSON.stringify(raw), "windows");
+    expect(result.perCore).toEqual([1, 2, 10]);
+    expect(result.coreIds).toEqual(["0", "1", "2"]);
+  });
+
   it("macOS uses actual page size and native memory semantics; no invented per-core data", () => {
     const raw = `\n@@SYSCTL\nmachdep.cpu.brand_string: Apple fixture\nhw.logicalcpu: 8\nhw.physicalcpu: 8\nhw.cpufrequency_max: 3200000000\nkern.boottime: { sec = 100, usec = 0 }\n@@NOW\n400\n@@VM\nMach Virtual Memory Statistics: (page size of 16384 bytes)\nPages occupied by compressor: 100.\nPages wired down: 200.\nFile-backed pages: 50.\n@@MEMSIZE\n17179869184\n@@MACDISKS\n{"AllDisksAndPartitions":[{"DeviceIdentifier":"disk0","Size":1000000}]}\n@@MACDISK:disk0\n{"MediaName":"Apple SSD","BusProtocol":"Apple Fabric","SolidState":true}\n@@IFCONFIG\nen0: flags=8863<UP>\n    inet 192.0.2.2 netmask 0xffffff00\n    inet6 fe80::1%en0 prefixlen 64\n    media: autoselect (1000baseT <full-duplex>)`;
     const { result } = parsePerformance(raw, "darwin");

@@ -518,6 +518,7 @@
 - The web server in the Docker image no longer runs out of connections with a few hundred tabs and terminals open
 - Health check port tests work on macOS and FreeBSD hosts
 - The top memory card lists processes on macOS and FreeBSD hosts
+- Per core CPU bars on Windows hosts are in order and their labels no longer sit under the bar
 
 ### Removed
 
