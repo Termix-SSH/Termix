@@ -3,6 +3,8 @@
  * .mobaconf configuration. Sessions sit in [Bookmarks] sections, each with
  * a SubRep folder, one session per line:
  *   name=#109#0%host%22%user%...#MobaFont%...
+ * 109 is the icon, which people can change, and 0 the session type. Some
+ * lines have a space or "; logout" before the first #.
  */
 
 import {
@@ -14,25 +16,29 @@ import {
 } from "./types.js";
 
 const TYPES: Record<string, ConnectionType> = {
-  "109": "ssh",
-  "140": "ssh",
-  "98": "telnet",
-  "91": "rdp",
-  "128": "vnc",
+  "0": "ssh",
+  "1": "telnet",
+  "4": "rdp",
+  "5": "vnc",
+  // SFTP
+  "7": "ssh",
 };
 
 const TYPE_NAMES: Record<string, string> = {
-  "99": "Rlogin",
-  "100": "Shell",
-  "130": "FTP",
-  "131": "Serial",
-  "132": "File",
-  "133": "Browser",
-  "135": "Mosh",
-  "136": "AWS S3",
-  "137": "WSL",
-  "77": "Xdmcp",
+  "2": "Rsh",
+  "3": "Xdmcp",
+  "6": "FTP",
+  "8": "Serial",
+  "9": "File",
+  "10": "Shell",
+  "11": "Browser",
+  "12": "Mosh",
+  "13": "AWS S3",
+  "14": "WSL",
 };
+
+/** The settings after the icon number: the type, the host and so on. */
+const SESSION = /^[^#]*#\d+#(\d+[^#]*)/;
 
 const KEY_FILE = /\.(ppk|pem|key)$|id_(rsa|ed25519|ecdsa|dsa)/i;
 
@@ -61,10 +67,11 @@ export function parseMobaXterm(files: ImportFile[]): ParseOutput {
         folder = folderParts(value, /\\/);
         continue;
       }
-      if (/^ImgNum$/i.test(key) || !value.startsWith("#")) continue;
+      const session = value.match(SESSION);
+      if (/^ImgNum$/i.test(key) || !session) continue;
 
-      const parts = value.split("#");
-      const typeCode = parts[1] ?? "";
+      const fields = session[1].split("%");
+      const typeCode = fields[0];
       const type = TYPES[typeCode];
       if (!type) {
         out.skipped.push({
@@ -74,7 +81,6 @@ export function parseMobaXterm(files: ImportFile[]): ParseOutput {
         });
         continue;
       }
-      const fields = (parts[2] ?? "").split("%");
       const host = (fields[1] ?? "").trim();
       if (!host) {
         out.skipped.push({ name: key, code: "noHost" });

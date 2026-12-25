@@ -568,6 +568,7 @@
 - Copy on select works when you let go of the mouse outside the terminal
 - A terminal has the keyboard right after a snippet is sent to it
 - A local terminal says when its connection was lost, like after sleep, and Reconnect opens a new shell in the same tab
+- MobaXterm sessions with a space before the icon, or an icon of your own, are imported with the right protocol
 
 ### Removed
 

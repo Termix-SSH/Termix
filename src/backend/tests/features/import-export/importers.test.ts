@@ -86,7 +86,7 @@ describe("MobaXterm", () => {
     "ImgNum=41",
     "dc01=#91#4%10.0.0.20%3390%Administrator%0%-1%0%0%-1%0%0%-1%0%0%0%0%-1%0#MobaFont%10%0%0%0%15#0# #-1",
     "vnc box=#128#5%10.0.0.30%5901%%0%-1%%#MobaFont#0# #-1",
-    "local shell=#100#2%Bash%%0%%%#MobaFont#0# #-1",
+    "local shell=#123#10%0__PIPE__Bash%%#MobaFont#0# #-1",
   ].join("\r\n");
 
   it("reads sessions, folders and ports", () => {
@@ -120,6 +120,66 @@ describe("MobaXterm", () => {
     ]);
     expect(out.skipped).toEqual([
       { name: "local shell", code: "protocol", detail: "Shell" },
+    ]);
+  });
+
+  it("reads sessions with a space or a logout command before the icon", () => {
+    const out = parseApp(
+      "mobaxterm",
+      file(
+        [
+          "[Bookmarks]",
+          "SubRep=",
+          "ImgNum=42",
+          "GNS3 VM= #109#0%192.168.56.10%22%gns3%%-1%-1%%%%0%0%0%%%#MobaFont%10#0# #-1",
+          "cluster=;  logout#109#0%login.example.org%2222%me%%-1%-1#MobaFont%10#0# #-1",
+          "switch= #98#1%10.0.0.2%23%admin%%2#MobaFont%10#0# #-1",
+          "console= #131#8%0%115200%3%0%0#MobaFont%10#0# #-1",
+        ].join("\r\n"),
+      ),
+    );
+    expect(
+      out.hosts.map((h) => [
+        h.name,
+        h.connectionType,
+        h.ip,
+        h.port,
+        h.username,
+      ]),
+    ).toEqual([
+      ["GNS3 VM", "ssh", "192.168.56.10", 22, "gns3"],
+      ["cluster", "ssh", "login.example.org", 2222, "me"],
+      ["switch", "telnet", "10.0.0.2", 23, "admin"],
+    ]);
+    expect(out.skipped).toEqual([
+      { name: "console", code: "protocol", detail: "Serial" },
+    ]);
+  });
+
+  it("tells the session type from the type number, not from the icon", () => {
+    const out = parseApp(
+      "mobaxterm",
+      file(
+        [
+          "[Bookmarks]",
+          "SubRep=",
+          "ImgNum=42",
+          "web=#132#0%10.0.0.5%22%root%%-1%-1#MobaFont%10#0# #-1",
+          "desktop=#109#4%10.0.0.6%3389%admin%0%-1#MobaFont%10#0# #-1",
+          "screen=#143#5%10.0.0.7%5902%-1%0#MobaFont%10#0# #-1",
+          "files=#130#7%10.0.0.8%22%backup%%-1#MobaFont%10#0# #-1",
+          "ubuntu=#109#14%Ubuntu%0#MobaFont%10#0# #-1",
+        ].join("\r\n"),
+      ),
+    );
+    expect(out.hosts.map((h) => [h.name, h.connectionType, h.port])).toEqual([
+      ["web", "ssh", 22],
+      ["desktop", "rdp", 3389],
+      ["screen", "vnc", 5902],
+      ["files", "ssh", 22],
+    ]);
+    expect(out.skipped).toEqual([
+      { name: "ubuntu", code: "protocol", detail: "WSL" },
     ]);
   });
 });
