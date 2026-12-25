@@ -36,12 +36,6 @@ function filterCiphers(list: CipherAlgorithm[]): CipherAlgorithm[] {
   });
 }
 
-const LEGACY_KEX: KexAlgorithm[] = [
-  "diffie-hellman-group14-sha1",
-  "diffie-hellman-group-exchange-sha1",
-  "diffie-hellman-group1-sha1",
-];
-
 const LEGACY_SERVER_HOST_KEY: ServerHostKeyAlgorithm[] = ["ssh-rsa", "ssh-dss"];
 
 const LEGACY_HMAC: MacAlgorithm[] = ["hmac-sha1", "hmac-md5"];
@@ -96,7 +90,16 @@ export function buildSSHAlgorithms(
   ]);
 
   if (allowLegacy) {
-    kex.push(...LEGACY_KEX);
+    // Old servers offer 8192-bit primes for group exchange, which take half a
+    // minute to check. Group 14 is what they have besides that.
+    const exchange = kex.indexOf("diffie-hellman-group-exchange-sha256");
+    kex.splice(exchange, 1);
+    kex.push(
+      "diffie-hellman-group14-sha1",
+      "diffie-hellman-group-exchange-sha256",
+      "diffie-hellman-group-exchange-sha1",
+      "diffie-hellman-group1-sha1",
+    );
     serverHostKey.push(...LEGACY_SERVER_HOST_KEY);
     hmac.push(...LEGACY_HMAC);
     cipher.push(...LEGACY_CIPHER);

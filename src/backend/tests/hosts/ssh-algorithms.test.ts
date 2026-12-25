@@ -89,6 +89,23 @@ async function requestedGroupBits(): Promise<number> {
   }
 }
 
+describe("legacy key exchange", () => {
+  it("tries group 14 before group exchange, after every modern one", () => {
+    const kex = buildSSHAlgorithms(true).kex as string[];
+    const at = (name: string) => kex.indexOf(name);
+    expect(at("diffie-hellman-group14-sha256")).toBeLessThan(
+      at("diffie-hellman-group14-sha1"),
+    );
+    expect(at("diffie-hellman-group14-sha1")).toBeLessThan(
+      at("diffie-hellman-group-exchange-sha256"),
+    );
+    expect(new Set(kex).size).toBe(kex.length);
+    expect(buildSSHAlgorithms(false).kex).not.toContain(
+      "diffie-hellman-group14-sha1",
+    );
+  });
+});
+
 describe("SSH cipher preference", () => {
   it("requests a 3072-bit group from a GEX-only peer offering both GCM ciphers", async () => {
     expect(await requestedGroupBits()).toBe(3072);

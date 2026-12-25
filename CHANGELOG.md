@@ -561,6 +561,7 @@
 - Icons in the dashboard's link cards no longer log a server error for sites that have no icon
 - Deleting a host while its stats are read no longer fills the log with errors
 - Sizes and speeds just under the next unit read 1.0 MB instead of 1024 KB, and sizes just under ten read 10 KB instead of 10.0 KB
+- Old servers such as OpenSSH 5.3 connect right away instead of taking up to 30 seconds or failing
 
 ### Removed
 
