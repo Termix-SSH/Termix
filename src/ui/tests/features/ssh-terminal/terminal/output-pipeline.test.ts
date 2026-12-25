@@ -21,6 +21,16 @@ describe("highlighting around a shell's marks", () => {
     expect(pipeline.process(title)).toBe(title);
   });
 
+  it("colors the output of a pasted command that comes in one chunk", () => {
+    const pipeline = new OutputPipeline(() => ({ syntaxHighlighting: true }));
+    const echoed = "\r\x1b[C\x1b[Cecho ERROR 10.0.0.7\r\n\x1b[?2004l\r";
+    const prompt = "\x1b[?2004huser@host:~$ ";
+    expect(pipeline.process(echoed + line + prompt)).toBe(
+      echoed + highlightTerminalOutput(line) + prompt,
+    );
+    expect(pipeline.process(prompt)).toBe(prompt);
+  });
+
   it("changes nothing when it is off", () => {
     const pipeline = new OutputPipeline(() => ({ syntaxHighlighting: false }));
     expect(pipeline.process(C + line + A)).toBe(C + line + A);

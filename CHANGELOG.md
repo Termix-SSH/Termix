@@ -563,6 +563,7 @@
 - Deleting a host while its stats are read no longer fills the log with errors
 - Sizes and speeds just under the next unit read 1.0 MB instead of 1024 KB, and sizes just under ten read 10 KB instead of 10.0 KB
 - Old servers such as OpenSSH 5.3 connect right away instead of taking up to 30 seconds or failing
+- Output of a pasted command is highlighted like output of a typed one
 
 ### Removed
 

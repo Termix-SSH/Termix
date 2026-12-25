@@ -69,6 +69,12 @@ const CONTROL_STRING_SEQUENCE = /\x1b[\]P^_]/;
 // chunks corrupts the cursor state, so we skip the whole chunk.
 const MID_LINE_CR = /\r(?!\n)/;
 
+// The shell turns bracketed paste off with this right after Enter, and on again
+// before the next prompt. A pasted command, its output and the prompt often
+// come in one chunk, so these must not stop the output from being colored.
+const PASTE_MODE_OFF = /(\x1b\[\?2004l\r?)/;
+const PASTE_MODE_ON = "\x1b[?2004h";
+
 // Detects shell prompt lines (user@host:/path$ or similar) after stripping ANSI.
 // These should not be highlighted, the server already colored them, and injecting
 // additional ANSI codes into the prompt fragments causes display corruption.
@@ -503,6 +509,22 @@ export function highlightTerminalOutput(
 ): string {
   if (!text || !text.trim()) return text;
   if (hasIncompleteAnsiSequence(text)) return text;
+
+  // What comes before it is the typed command, which the shell may redraw.
+  const off = PASTE_MODE_OFF.exec(text);
+  if (off) {
+    const start = off.index + off[0].length;
+    return (
+      text.slice(0, start) + highlightTerminalOutput(text.slice(start), options)
+    );
+  }
+  const prompt = text.indexOf(PASTE_MODE_ON);
+  if (prompt > 0) {
+    return (
+      highlightTerminalOutput(text.slice(0, prompt), options) +
+      text.slice(prompt)
+    );
+  }
 
   if (TUI_SEQUENCE.test(text)) return text;
   if (TUI_FRAME_SEQUENCE.test(text)) return text;
