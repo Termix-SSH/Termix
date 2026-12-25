@@ -6,7 +6,7 @@
 # files for a while. Security fixes still come from the commit's own time.
 # The builders only produce JS, so they run on the build machine's own arch
 # once instead of under QEMU per target. Rolldown hangs under arm64 emulation.
-FROM --platform=$BUILDPLATFORM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
+FROM --platform=$BUILDPLATFORM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
@@ -60,7 +60,7 @@ RUN npm run sbom && rm -rf dist/backend/backend/tests packages/plugin-sdk/dist/h
     rm -rf drizzle/sqlite drizzle/*.ts
 
 # Stage 4: Production dependencies only
-FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS production-deps
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS production-deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
