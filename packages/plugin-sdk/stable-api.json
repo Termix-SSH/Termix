@@ -510,7 +510,7 @@
     "call.port.write": "{\"in\":[\"string\",\"any\"],\"out\":\"undefined\"}",
     "call.session.reload": "{\"in\":[],\"out\":\"boolean\",\"capability\":\"auth:policy\"}",
     "call.session.signOut": "{\"in\":[],\"out\":\"undefined\",\"capability\":\"auth:policy\"}",
-    "call.settings.request": "{\"in\":[\"object\"],\"out\":\"object\",\"afterClick\":true,\"coreOnly\":true}",
+    "call.settings.request": "{\"in\":[\"object\"],\"out\":\"object\",\"afterClick\":true}",
     "call.stepUp": "{\"in\":[],\"out\":\"boolean\",\"afterClick\":true}",
     "call.tabs.applyLayout": "{\"in\":[\"object\",\"object?\"],\"out\":\"object\"}",
     "call.tabs.closeTab": "{\"in\":[\"string\"],\"out\":\"undefined\"}",
