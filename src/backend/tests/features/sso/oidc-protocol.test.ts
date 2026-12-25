@@ -53,6 +53,43 @@ describe("describeFetchFailure", () => {
   });
 });
 
+describe("redirects from a provider", () => {
+  const start = "https://cloud.example/.well-known/openid-configuration";
+  const redirectTo = (location: string) =>
+    new Response(null, { status: 301, headers: { location } });
+
+  it("follows one on the same host, and keeps https", async () => {
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        redirectTo("http://cloud.example/apps/oidc/openid-configuration"),
+      )
+      .mockResolvedValueOnce(new Response("{}"));
+    expect((await fetchWithOptions(start)).status).toBe(200);
+    expect(fetch.mock.calls[1][0]).toBe(
+      "https://cloud.example/apps/oidc/openid-configuration",
+    );
+  });
+
+  it.each(["https://other.example/x", "http://cloud.example:8080/x"])(
+    "does not follow one to %s",
+    async (location) => {
+      const fetch = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(redirectTo(location));
+      await expect(fetchWithOptions(start)).rejects.toThrow("not followed");
+      expect(fetch).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("stops when they go in circles", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      redirectTo("/again"),
+    );
+    await expect(fetchWithOptions(start)).rejects.toThrow("Too many");
+  });
+});
+
 describe("verifyOIDCToken JWKS diagnostics", () => {
   const issuer = "https://login.microsoftonline.com/example/v2.0";
   const token = "header.payload.signature";

@@ -87,6 +87,30 @@ export function setOidcFetch(fetcher: PluginFetch | null): void {
 }
 
 /**
+ * Where a provider's redirect may lead: the same host, and never from https
+ * back to http. A proxied Nextcloud answers with an http address for its own
+ * https one, so that is read as https.
+ */
+function sameHostRedirect(from: string, location: string): string {
+  const before = new URL(from);
+  const next = new URL(location, before);
+  if (before.protocol === "https:" && next.protocol === "http:" && !next.port) {
+    next.protocol = "https:";
+    next.port = before.port;
+  }
+  if (
+    next.hostname !== before.hostname ||
+    (next.protocol !== before.protocol && next.protocol !== "https:")
+  ) {
+    throw new Error(`Redirected to ${next.origin}, which is not followed`);
+  }
+  return next.toString();
+}
+
+const REDIRECTS = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECTS = 5;
+
+/**
  * Outbound HTTP through Termix's guarded fetch. A private address is reached
  * only when the admin's provider settings name that host, and the provider's
  * own CA is trusted when one is set.
@@ -102,14 +126,27 @@ export async function fetchWithOptions(
   if (!outbound) throw new Error("The SSO plugin is not active");
   const { ca, allowHosts, body, method, headers } = init;
   const host = new URL(url).hostname;
-  const response = await outbound(url, {
-    method: method ?? "GET",
-    ...(headers ? { headers } : {}),
-    ...(body === undefined || body === null ? {} : { body: String(body) }),
-    ...(ca ? { tls: { ca } } : {}),
-    ...(allowHosts?.includes(host) ? { allowPrivateHosts: [host] } : {}),
-  });
-  return limitResponse(response, MAX_SSO_RESPONSE_BYTES);
+  const reading = (method ?? "GET") === "GET";
+  let current = url;
+  for (let hops = 0; ; hops++) {
+    const response = await outbound(current, {
+      method: method ?? "GET",
+      ...(reading ? { redirect: "manual" as const } : {}),
+      ...(headers ? { headers } : {}),
+      ...(body === undefined || body === null ? {} : { body: String(body) }),
+      ...(ca ? { tls: { ca } } : {}),
+      ...(allowHosts?.includes(host) ? { allowPrivateHosts: [host] } : {}),
+    });
+    const location = REDIRECTS.has(response.status)
+      ? response.headers.get("location")
+      : null;
+    if (!reading || !location) {
+      return limitResponse(response, MAX_SSO_RESPONSE_BYTES);
+    }
+    await response.body?.cancel().catch(() => {});
+    if (hops >= MAX_REDIRECTS) throw new Error("Too many redirects");
+    current = sameHostRedirect(current, location);
+  }
 }
 
 /**
