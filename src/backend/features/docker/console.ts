@@ -34,14 +34,19 @@ import type { FeatureContext } from "../types.js";
 
 const SHELLS = ["bash", "sh", "ash", "zsh"];
 const PING_MS = 30_000;
+/**
+ * docker exec misses a size that comes just after it starts. It listens a few
+ * milliseconds after the first output.
+ */
+const LISTENS_MS = 500;
 
 interface ConsoleSession {
   client: Client;
   dispose: () => void;
   stream: ClientChannel | null;
   recorder: TerminalRecorder | null;
-  /** The shell has printed something, so docker listens for new sizes. */
-  started: boolean;
+  /** Docker listens for new sizes. */
+  listens: boolean;
   /** A size that came before that. */
   size: { cols: number; rows: number } | null;
   hostId: number;
@@ -263,7 +268,7 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
           dispose,
           stream: null,
           recorder: null,
-          started: false,
+          listens: false,
           size: null,
           hostId: host.id,
           containerId,
@@ -321,14 +326,15 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
 
             // Buffers split multi-byte UTF-8 sequences across chunks.
             const decoder = new StringDecoder("utf-8");
+            stream.once("data", () => {
+              setTimeout(() => {
+                current.listens = true;
+                if (!current.size || session !== current) return;
+                const { cols, rows } = current.size;
+                stream.setWindow(rows, cols, rows, cols);
+              }, LISTENS_MS);
+            });
             stream.on("data", (chunk: Buffer) => {
-              if (!current.started) {
-                current.started = true;
-                if (current.size) {
-                  const { cols, rows } = current.size;
-                  stream.setWindow(rows, cols, rows, cols);
-                }
-              }
               const text = decoder.write(chunk);
               if (!text) return;
               recorder.output(text);
@@ -397,7 +403,7 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
             const cols = toTerminalDimension(size.cols);
             const rows = toTerminalDimension(size.rows);
             if (session && cols && rows) {
-              if (session.started) {
+              if (session.listens) {
                 session.stream?.setWindow(rows, cols, rows, cols);
               } else {
                 session.size = { cols, rows };

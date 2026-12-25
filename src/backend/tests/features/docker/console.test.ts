@@ -154,7 +154,7 @@ describe("docker console", () => {
     );
   });
 
-  it("holds a size that comes before the shell is up until its first output", async () => {
+  it("holds a size that comes before the shell is up until docker listens", async () => {
     const { client, shells } = consoleClient();
     const mock = await activated(client);
     disposals.push(...mock.disposals);
@@ -171,8 +171,11 @@ describe("docker console", () => {
     socket.message({ type: "resize", data: { cols: 101, rows: 33 } });
     expect(setWindow).not.toHaveBeenCalled();
     shells[0].emit("data", Buffer.from("$ "));
+    socket.message({ type: "resize", data: { cols: 102, rows: 34 } });
     shells[0].emit("data", Buffer.from("ls"));
-    expect(setWindow.mock.calls).toEqual([[33, 101, 33, 101]]);
+    expect(setWindow).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(setWindow).toHaveBeenCalled());
+    expect(setWindow.mock.calls).toEqual([[34, 102, 34, 102]]);
 
     socket.message({ type: "resize", data: { cols: 80, rows: 24 } });
     expect(setWindow).toHaveBeenLastCalledWith(24, 80, 24, 80);
