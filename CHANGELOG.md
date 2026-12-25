@@ -559,6 +559,7 @@
 - A folder that only holds hosts other people shared with you no longer offers Edit, Delete, Share or Defaults, which did nothing there
 - Icons in the dashboard's link cards no longer log a server error for sites that have no icon
 - Deleting a host while its stats are read no longer fills the log with errors
+- Sizes and speeds just under the next unit read 1.0 MB instead of 1024 KB, and sizes just under ten read 10 KB instead of 10.0 KB
 
 ### Removed
 

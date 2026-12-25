@@ -26,14 +26,17 @@ function bytesText(
   { digits, iec = false }: { digits?: number; iec?: boolean } = {},
 ): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const places = (value: number, unit: number) =>
+    unit === 0 ? 0 : (digits ?? (Number(value.toFixed(1)) < 10 ? 1 : 0));
   let value = bytes;
   let unit = 0;
-  while (value >= 1024 && unit < 4) {
+  // Goes by the number as written, so 1048575 reads "1.0 MB" and not "1024 KB".
+  while (Number(value.toFixed(places(value, unit))) >= 1024 && unit < 4) {
     value /= 1024;
     unit++;
   }
   if (unit === 0) return `${Math.round(value)} B`;
-  return `${value.toFixed(digits ?? (value < 10 ? 1 : 0))} ${"BKMGT"[unit]}${iec ? "iB" : "B"}`;
+  return `${value.toFixed(places(value, unit))} ${"BKMGT"[unit]}${iec ? "iB" : "B"}`;
 }
 
 export function formatRate(bytesPerSecond: number): string {
