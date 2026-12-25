@@ -5468,6 +5468,7 @@
           "vncSizeDesc": "Asks the server for this screen size when both are set. Not every server can change its size.",
           "dpi": "DPI",
           "clientName": "Client name",
+          "clientNameHint": "Shown to the person who accepts the session on the remote device.",
           "initialProgram": "Initial program",
           "serverLayout": "Server layout",
           "timezone": "Timezone",

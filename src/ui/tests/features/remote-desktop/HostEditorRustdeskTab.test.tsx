@@ -49,6 +49,14 @@ function show(
 const K = "hosts.rustdesk";
 
 describe("HostEditorRustdeskTab", () => {
+  it("lets the user pick the name the remote device shows", () => {
+    const { setGuacField } = show({});
+    fireEvent.change(screen.getByLabelText("hosts.guac.clientName"), {
+      target: { value: "IT Support" },
+    });
+    expect(setGuacField).toHaveBeenCalledWith("client-name", "IT Support");
+  });
+
   it("asks for the ID and password, the rest sits under Advanced", () => {
     const { setField, advanced } = show({ rustdeskId: "123456789" });
     expect(advanced.open).toBe(false);

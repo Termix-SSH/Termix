@@ -54,17 +54,12 @@ export function useGuacFields(
         onChange={(e) => setGuacField(name, e.target.value)}
       />
     );
-    // A row names its field only when the field is its one child.
     return (
-      <FormRow label={t(`hosts.guac.${label}`)}>
-        {hint ? (
-          <>
-            {field}
-            <p className="text-small text-fg-dim">{t(`hosts.guac.${hint}`)}</p>
-          </>
-        ) : (
-          field
-        )}
+      <FormRow
+        label={t(`hosts.guac.${label}`)}
+        hint={hint && t(`hosts.guac.${hint}`)}
+      >
+        {field}
       </FormRow>
     );
   };

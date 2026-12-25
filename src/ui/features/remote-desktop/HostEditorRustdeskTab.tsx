@@ -140,6 +140,14 @@ export function HostEditorRustdeskTab({
       )}
 
       {advanced && (
+        <SectionCard title={t("hosts.guac.session")} icon={null}>
+          {guac.text("client-name", "clientName", {
+            placeholder: "Termix",
+            hint: "clientNameHint",
+          })}
+        </SectionCard>
+      )}
+      {advanced && (
         <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
           {guac.toggle("disable-audio", "disableAudio")}
           {guac.toggle("disable-copy", "disableCopy")}
