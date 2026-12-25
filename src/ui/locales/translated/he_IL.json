@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "מותקן",
         "browse": "דפדוף",
-        "updates": "עדכונים",
         "registries": "רשומות"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "כבוי במצב בטוח"
       },
       "groups": {
-        "running": "פעילים",
         "notRunning": "לא פעילים",
-        "onServer": "על השרת שלך",
         "unmaintained": "לא מתוחזק עוד"
       },
       "runsOnServerHint": "תוסף זה פועל רק על השרת שלך, לכן הוא נשאר כבוי באפליקציית שולחן העבודה. הוא עדיין עובד שם.",
-      "sortLabel": "מיון לפי {{value}}",
-      "sort": {
-        "popular": "הפופולריים ביותר",
-        "name": "שם",
-        "updated": "עודכן לאחרונה",
-        "category": "קטגוריה"
-      },
       "table": {
         "name": "שם",
         "version": "גרסה",
         "status": "סטטוס",
-        "category": "קטגוריה",
         "downloads": "הורדות",
         "memory": "זיכרון"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} שורות",
         "secrets_one": "{{count}} סוד",
         "secrets_two": "{{count}} סודות",
-        "secrets_other": "{{count}} סודות",
-        "migrations_one": "{{count}} הגירה הוחלה",
-        "migrations_two": "{{count}} הגירות הוחלו",
-        "migrations_other": "{{count}} הגירות הוחלו",
-        "grants_one": "{{count}} יכולת הוענקה",
-        "grants_two": "{{count}} יכולות הוענקו",
-        "grants_other": "{{count}} יכולות הוענקו"
+        "secrets_other": "{{count}} סודות"
       },
       "install": "התקן",
       "uninstall": "הסר התקנה",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "מכבה רק על שולחן העבודה הזה. השרת שלך ממשיך להפעיל אותו.",
       "offOnThisDevice": "כבוי על שולחן העבודה הזה. השרת שלך עדיין מפעיל אותו.",
       "restart": "הפעל מחדש",
-      "update": "עדכן",
       "updateAll": "עדכן הכל",
       "updateTo": "עדכן ל-{{version}}",
-      "review": "סקור",
       "reviewUpdate": "סקור עדכון",
       "updates": "עדכונים",
-      "auto": "אוטומטי",
       "autoUpdate": "עדכון עצמאי",
       "autoUpdateHint": "לעולם לא כשהעדכון דורש הרשאות חדשות.",
       "pin": "הישאר בגרסה זו",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "מה שהוא יכול לעשות",
       "addsToTermix": "מוסיף ל-Termix",
       "addsToTermixHint": "הסרת התקנה תסיר כל אחד מהם.",
-      "noServerAccess": "אין גישה לשרתים שלך",
       "recoveryBadge": {
         "back": "שוחזר בעדכון",
         "off": "הושאר כבוי בעדכון",
@@ -2259,15 +2238,9 @@
         "waiting": "ממתין לשחזור",
         "retired": "הוצא משימוש בעדכון"
       },
-      "searchInstalled": "חפש בהתקנים",
-      "searchPlugins": "חפש תוספים",
       "nothingMatches": "אין תוצאות תואמות.",
       "noneInstalled": "אין תוספים מותקנים עדיין. דפדף כדי להוסיף כמה.",
       "nothingHere": "אין כאן כלום.",
-      "nothingHereHint": "נסה קטגוריה אחרת או חיפוש.",
-      "showInstalled": "הצג מותקנים",
-      "allInstalled": "הכל כאן כבר מותקן.",
-      "allInstalledHint": "הפעל את הצג מותקנים כדי לראות אותם.",
       "communitySubmit": "איך להגיש",
       "registries": {
         "hostYourOwn": "ארח רשומה משלך",
@@ -2305,15 +2278,7 @@
         "allRegistries": "כל הרשומות",
         "browseHint": "הפעל תוספים קהילתיים או הוסף רשומה משלך בלשונית רשומות."
       },
-      "upToDate": "הכל מעודכן.",
       "lastChecked": "בדיקה אחרונה {{time}}",
-      "updatesReady_one": "עדכון אחד מוכן.",
-      "updatesReady_two": "שני עדכונים מוכנים.",
-      "updatesReady_other": "{{count}} עדכונים מוכנים.",
-      "updatesNeedReview_one": "עוד אחד דורש את הסקירה שלך קודם.",
-      "updatesNeedReview_two": "עוד שניים דורשים את הסקירה שלך קודם.",
-      "updatesNeedReview_other": "עוד {{count}} דורשים את הסקירה שלך קודם.",
-      "updateAsksMore": "עדכון זה דורש הרשאות נוספות, אז הוא מחכה לך.",
       "checkRegistry": "בדוק תוספים ועדכונים",
       "registryUnreachable": "לא ניתן להגיע לרשם התוספים ({{error}}). תוספים מותקנים עדיין עובדים.",
       "managedByServer": "שולחן העבודה הזה מקושר לשרת, שקובע את התוספים שלו. שינויים מתבצעים בשרת.",
@@ -2359,47 +2324,15 @@
       "envVars": "משתני סביבה",
       "envRequired": "נדרש",
       "envDefault": "ברירת מחדל: {{value}}",
-      "kinds": {
-        "layouts": "פריסות",
-        "themes": "ערכות נושא",
-        "tabs": "לשוניות",
-        "panels": "לוחות צד",
-        "dashboardCards": "כרטיסי לוח בקרה",
-        "protocols": "סוגי חיבור",
-        "auth": "שיטות כניסה",
-        "actions": "פעולות",
-        "hostCapability": "הגדרות מארח"
-      },
       "filters": {
-        "type": "סוג",
-        "allTypes": "כל הסוגים",
-        "category": "קטגוריה",
-        "allCategories": "כל הקטגוריות",
-        "results_one": "{{count}} תוסף",
-        "results_two": "{{count}} תוספים",
-        "results_other": "{{count}} תוספים",
-        "remove": "הסר מסנן {{name}}",
-        "clear": "נקה מסננים",
-        "button": "מסננים",
-        "buttonCount": "מסננים ({{count}})"
+        "button": "מסננים"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} מתוך {{total}}",
-        "page": "עמוד {{page}} מתוך {{pages}}",
-        "previous": "עמוד קודם",
-        "next": "עמוד הבא",
-        "perPage": "{{count}} בעמוד",
-        "perPageLabel": "תוספים בעמוד"
-      },
-      "showUnsupportedHint": "אלה מופיעים אך אין גרסה שרצה על גרסה זו עדיין. עדכן את Termix כדי להתקין אותם.",
       "unsupported": "דורש Termix חדש יותר",
       "unsupportedHint": "אין גרסה של תוסף זה שרצה על גרסה זו של Termix. עדכן את Termix כדי להתקין אותו.",
       "needsTermix": "דורש Termix {{range}}",
-      "showUnsupported": "הצג לא נתמך ({{count}})",
       "memory": {
         "summary": "זיכרון: {{total}} מתוך {{limit}} | תוספים {{plugins}} | {{running}} פעילים",
         "summaryContainer": "זיכרון: {{total}} מתוך {{limit}} | RSS של תוספים {{plugins}}, זיכרון משותף נספר בכל אחד | {{running}} פעילים",
-        "lowTitle": "לשרת זה חסר זיכרון",
         "lowBody": "Termix והתוספים שלו משתמשים ב-{{total}} מתוך {{limit}}. הוסף זיכרון לשרת או כבה תוספים שאינך משתמש בהם.",
         "idle": "באידייל",
         "idleHint": "לא פעיל כעת. מתחיל כשהדבר נדרש.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "צוות Termix אינו עובד עוד על תוספים אלו. הם עדיין מתקינים ופועלים, אך לא יקבלו תכונות חדשות. מישהו מהקהילה עשוי לקחת אחד מהם על עצמו.",
-        "label": "לא מתוחזק עוד",
         "newMaintainer": "מחזיק חדש: {{developer}}",
         "switch": "החלף",
         "switchBack": "החזר",
@@ -3032,13 +2964,7 @@
     "gridView": "רשת",
     "listView": "רשימה",
     "compactRows": "שורות צפופות",
-    "comfortableRows": "שורות נוחות",
-    "columns": {
-      "title": "עמודות",
-      "auto": "אוטומטי",
-      "count": "רוחב של {{count}}"
-    },
-    "view": "תצוגה"
+    "comfortableRows": "שורות נוחות"
   },
   "fields": {
     "secretSaved": "נשמר. הקלד כדי להחליף אותו."

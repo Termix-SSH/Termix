@@ -93,7 +93,7 @@ describe("AfterUpdateSection", () => {
     expect(screen.getByRole("status")).toBeTruthy();
   });
 
-  it("groups old plugins and marks each as no longer maintained", async () => {
+  it("groups old plugins and shows the full reason in a tooltip", async () => {
     await renderSection(view());
     expect(screen.getByText(/We're retiring official plugins/)).toBeTruthy();
     for (const title of [
@@ -105,12 +105,9 @@ describe("AfterUpdateSection", () => {
       "Built into Termix now",
     ])
       expect(screen.getByText(title)).toBeTruthy();
-    expect(screen.getAllByText("No longer maintained")).toHaveLength(5);
-    expect(
-      screen
-        .getByText("needs Termix 28")
-        .classList.contains("whitespace-normal"),
-    ).toBe(true);
+    expect(screen.getByTitle("needs Termix 28").textContent).toBe(
+      "needs Termix 28",
+    );
     expect(screen.getByText("Version 1.1.1")).toBeTruthy();
     expect(screen.getByText(/Next try at/)).toBeTruthy();
     expect(screen.getByText("Snippets")).toBeTruthy();

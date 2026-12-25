@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "Инсталирани",
         "browse": "Преглед",
-        "updates": "Ажурирања",
         "registries": "Регистри"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "Искључено у безбедном режиму"
       },
       "groups": {
-        "running": "Покренуто",
         "notRunning": "Није покренуто",
-        "onServer": "На вашем серверу",
         "unmaintained": "Више се не одржава"
       },
       "runsOnServerHint": "Овај додатак ради само на вашем серверу, па је искључен у десктоп апликацији. И даље ради тамо.",
-      "sortLabel": "Сортирај по {{value}}",
-      "sort": {
-        "popular": "Најпопуларнији",
-        "name": "Име",
-        "updated": "Недавно ажурирано",
-        "category": "Категорија"
-      },
       "table": {
         "name": "Име",
         "version": "Верзија",
         "status": "Статус",
-        "category": "Категорија",
         "downloads": "Преузимања",
         "memory": "Меморија"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} редова",
         "secrets_one": "{{count}} тајна",
         "secrets_few": "{{count}} тајне",
-        "secrets_other": "{{count}} тајни",
-        "migrations_one": "{{count}} миграција примењена",
-        "migrations_few": "{{count}} миграције примењене",
-        "migrations_other": "{{count}} миграција примењено",
-        "grants_one": "{{count}} могућност додељена",
-        "grants_few": "{{count}} могућности додељене",
-        "grants_other": "{{count}} могућности додељено"
+        "secrets_other": "{{count}} тајни"
       },
       "install": "Инсталирај",
       "uninstall": "Деинсталирај",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "Искључује га само на овом рачунару. Ваш сервер га држи укљученим.",
       "offOnThisDevice": "Искључено на овом рачунару. Ваш сервер га и даље покреће.",
       "restart": "Поново покренути",
-      "update": "Ажурирај",
       "updateAll": "Ажурирај све",
       "updateTo": "Ажурирај на {{version}}",
-      "review": "Преглед",
       "reviewUpdate": "Прегледај ажурирање",
       "updates": "Ажурирања",
-      "auto": "Аутоматски",
       "autoUpdate": "Ажурирај самостално",
       "autoUpdateHint": "Никад када ажурирање тражи нова дозволе.",
       "pin": "Задржи ову верзију",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "Шта може да уради",
       "addsToTermix": "Додаје у Termix",
       "addsToTermixHint": "Деинсталацијом ће све ово нестати.",
-      "noServerAccess": "Нема приступ вашим серверима",
       "recoveryBadge": {
         "back": "Обновљено при ажурирању",
         "off": "Остало искључено при ажурирању",
@@ -2259,15 +2238,9 @@
         "waiting": "Чека се обнављање",
         "retired": "Повућено при ажурирању"
       },
-      "searchInstalled": "Претражи инсталиране",
-      "searchPlugins": "Претражи плугине",
       "nothingMatches": "Ништа се не поклапа.",
       "noneInstalled": "Још нема инсталираних плугина. Прегледајте да бисте додали неке.",
       "nothingHere": "Ништа овде.",
-      "nothingHereHint": "Покушајте са другом категоријом или претрагом.",
-      "showInstalled": "Прикажи инсталиране",
-      "allInstalled": "Све овде је већ инсталирано.",
-      "allInstalledHint": "Укључите Прикажи инсталиране да бисте их видели.",
       "communitySubmit": "Како поднети",
       "registries": {
         "hostYourOwn": "Домаћин свог регистра",
@@ -2305,15 +2278,7 @@
         "allRegistries": "Сви регистри",
         "browseHint": "Укључите заједничке додате или додајте сопствени регистар у картици Регистри."
       },
-      "upToDate": "Све је ажурирано.",
       "lastChecked": "Последњи пут проверено {{time}}",
-      "updatesReady_one": "{{count}} ажурирање спремно.",
-      "updatesReady_few": "{{count}} ажурирања спремна.",
-      "updatesReady_other": "{{count}} ажурирања спремно.",
-      "updatesNeedReview_one": "Још {{count}} чека вашу ревизију.",
-      "updatesNeedReview_few": "Још {{count}} чекају вашу ревизију.",
-      "updatesNeedReview_other": "Још {{count}} чекају вашу ревизију.",
-      "updateAsksMore": "Ово ажурирање тражи више приступа, па чека на вас.",
       "checkRegistry": "Провери плугине и ажурирања",
       "registryUnreachable": "Није могуће доћи до регистра плугина ({{error}}). Инсталирани плугини и даље раде.",
       "managedByServer": "Овај десктоп је повезан са сервером који одређује његове плугине. Промене се врше на серверу.",
@@ -2359,47 +2324,15 @@
       "envVars": "Променљиве окружења",
       "envRequired": "Обавезно",
       "envDefault": "Подразумевано: {{value}}",
-      "kinds": {
-        "layouts": "Распоређивања",
-        "themes": "Теме",
-        "tabs": "Картице",
-        "panels": "Панели бочне траке",
-        "dashboardCards": "Картице контролне табле",
-        "protocols": "Врсте везе",
-        "auth": "Методи пријаве",
-        "actions": "Акције",
-        "hostCapability": "Подешавања домаћина"
-      },
       "filters": {
-        "type": "Врста",
-        "allTypes": "Све врсте",
-        "category": "Категорија",
-        "allCategories": "Све категорије",
-        "results_one": "{{count}} прикључак",
-        "results_few": "{{count}} прикључка",
-        "results_other": "{{count}} прикључака",
-        "remove": "Уклони филтер {{name}}",
-        "clear": "Обриши филтере",
-        "button": "Филтери",
-        "buttonCount": "Филтери ({{count}})"
+        "button": "Филтери"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} од {{total}}",
-        "page": "Страница {{page}} од {{pages}}",
-        "previous": "Претходна страница",
-        "next": "Следећа страница",
-        "perPage": "{{count}} по страници",
-        "perPageLabel": "Прикључака по страници"
-      },
-      "showUnsupportedHint": "Ови су наведени, али још нема издања које ради на овој верзији. Ажурирајте Termix да бисте их инсталирали.",
       "unsupported": "Потребна је новија верзија Termix-а",
       "unsupportedHint": "Нема издања овог прикључка које ради на овој верзији Termix-а. Ажурирајте Termix да бисте га инсталирали.",
       "needsTermix": "Потребан Termix {{range}}",
-      "showUnsupported": "Прикажи неподржане ({{count}})",
       "memory": {
         "summary": "Меморија: {{total}} од {{limit}} | плугини {{plugins}} | {{running}} активно",
         "summaryContainer": "Меморија: {{total}} од {{limit}} | RSS додатака {{plugins}}, заједничка меморија рачуната за сваког | {{running}} активно",
-        "lowTitle": "Овај сервер има мало меморије",
         "lowBody": "Termix и његови плугини користе {{total}} од {{limit}}. Додајте серверу више меморије или искључите плугине које не користите.",
         "idle": "Неактивно",
         "idleHint": "Сада не ради. Покреће се када нешто захтева.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "Тим Termix-а више не ради на овим прикључцима. И даље се инсталирају и раде, али не добијају нове функције. Неко из заједнице може да преузме један.",
-        "label": "Више се не одржава",
         "newMaintainer": "Нови одржавач: {{developer}}",
         "switch": "Пребаци",
         "switchBack": "Врати назад",
@@ -3032,13 +2964,7 @@
     "gridView": "Мрежа",
     "listView": "Листа",
     "compactRows": "Компактни редови",
-    "comfortableRows": "Удобни редови",
-    "columns": {
-      "title": "Колоне",
-      "auto": "Аутоматски",
-      "count": "{{count}} широка"
-    },
-    "view": "Приказ"
+    "comfortableRows": "Удобни редови"
   },
   "fields": {
     "secretSaved": "Сачувано. Унесите да бисте га заменили."

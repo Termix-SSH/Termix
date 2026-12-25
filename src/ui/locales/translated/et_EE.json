@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Paigaldatud",
         "browse": "Sirvi",
-        "updates": "Uuendused",
         "registries": "Registrid"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Turvarežiimis välja lülitatud"
       },
       "groups": {
-        "running": "Käimas",
         "notRunning": "Ei tööta",
-        "onServer": "Sinu serveris",
         "unmaintained": "Ei ole enam hoolduses"
       },
       "runsOnServerHint": "See plugin töötab ainult sinu serveris, seega on see töölauarakenduses väljas. See töötab seal ikkagi.",
-      "sortLabel": "Sorteeri {{value}} järgi",
-      "sort": {
-        "popular": "Kõige populaarsemad",
-        "name": "Nimi",
-        "updated": "Hiljuti uuendatud",
-        "category": "Kategooria"
-      },
       "table": {
         "name": "Nimi",
         "version": "Versioon",
         "status": "Olek",
-        "category": "Kategooria",
         "downloads": "Allalaadimised",
         "memory": "Mälu"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} rida",
         "rows_other": "{{count}} rida",
         "secrets_one": "{{count}} saladus",
-        "secrets_other": "{{count}} saladust",
-        "migrations_one": "{{count}} migratsioon rakendatud",
-        "migrations_other": "{{count}} migratsiooni rakendatud",
-        "grants_one": "{{count}} võimekus antud",
-        "grants_other": "{{count}} võimekust antud"
+        "secrets_other": "{{count}} saladust"
       },
       "install": "Paigalda",
       "uninstall": "Eemalda",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Lülitab selle välja ainult sellel töölauarakendusel. Teie server hoiab seda sisse lülitatuna.",
       "offOnThisDevice": "Väljas sellel töölauarakendusel. Teie server käivitab selle endiselt.",
       "restart": "Taaskäivita",
-      "update": "Uuenda",
       "updateAll": "Uuenda kõiki",
       "updateTo": "Uuenda versioonile {{version}}",
-      "review": "Ülevaade",
       "reviewUpdate": "Uuenduse ülevaade",
       "updates": "Uuendused",
-      "auto": "Automaatne",
       "autoUpdate": "Uuenda automaatselt",
       "autoUpdateHint": "Kui uuendus nõuab uusi õigusi, ei toimu seda automaatselt.",
       "pin": "Jää sellele versioonile",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Mida see oskab",
       "addsToTermix": "Lisab Termixile",
       "addsToTermixHint": "Kui eemaldada paigaldus, kaovad kõik need funktsioonid.",
-      "noServerAccess": "Puudub ligipääs teie serveritele",
       "recoveryBadge": {
         "back": "Taastatud uuendamisel",
         "off": "Jäeti välja uuendamisel",
@@ -2208,15 +2189,9 @@
         "waiting": "Ootab taastamist",
         "retired": "Eemaldatud uuendamisel"
       },
-      "searchInstalled": "Otsi paigaldatud",
-      "searchPlugins": "Otsi pistikmooduleid",
       "nothingMatches": "Ükski tulemus ei vasta sellele.",
       "noneInstalled": "Pistikmooduleid pole veel paigaldatud. Sirvige, et lisada mõned.",
       "nothingHere": "Siin pole midagi.",
-      "nothingHereHint": "Proovige teist kategooriat või otsingut.",
-      "showInstalled": "Kuva paigaldatud",
-      "allInstalled": "Kõik siin on juba paigaldatud.",
-      "allInstalledHint": "Lülita sisse Kuva paigaldatud, et neid näha.",
       "communitySubmit": "Kuidas esitada",
       "registries": {
         "hostYourOwn": "Hosti oma registrit",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Kõik registrid",
         "browseHint": "Lülitage sisse kogukonna pluginad või lisage oma registri Registrid-kaardil."
       },
-      "upToDate": "Kõik on ajakohane.",
       "lastChecked": "Viimati kontrollitud {{time}}",
-      "updatesReady_one": "{{count}} uuendus valmis.",
-      "updatesReady_other": "{{count}} uuendust valmis.",
-      "updatesNeedReview_one": "{{count}} uuendus vajab esmalt teie heakskiitu.",
-      "updatesNeedReview_other": "{{count}} uuendust vajavad esmalt teie heakskiitu.",
-      "updateAsksMore": "See uuendus nõuab rohkem ligipääsu, seega ootab teid.",
       "checkRegistry": "Kontrolli pistikmooduleid ja uuendusi",
       "registryUnreachable": "Pistikmoodulite registriga ei õnnestunud ühendust saada ({{error}}). Paigaldatud pistikmoodulid töötavad endiselt.",
       "managedByServer": "See töölaua seade on seotud serveriga, mis määrab selle pistikmoodulid. Muudatused tehakse serveris.",
@@ -2304,46 +2273,15 @@
       "envVars": "Keskkonnamuutujad",
       "envRequired": "Nõutud",
       "envDefault": "Vaikimisi: {{value}}",
-      "kinds": {
-        "layouts": "Paigutused",
-        "themes": "Teemad",
-        "tabs": "Vahekaardid",
-        "panels": "Külgriba paneelid",
-        "dashboardCards": "Juhtpaneeli kaardid",
-        "protocols": "Ühenduse tüübid",
-        "auth": "Sisselogimismeetodid",
-        "actions": "Tegevused",
-        "hostCapability": "Hosti seaded"
-      },
       "filters": {
-        "type": "Tüüp",
-        "allTypes": "Kõik tüübid",
-        "category": "Kategooria",
-        "allCategories": "Kõik kategooriad",
-        "results_one": "{{count}} plugin",
-        "results_other": "{{count}} pluginat",
-        "remove": "Eemalda filter {{name}}",
-        "clear": "Kustuta filtrid",
-        "button": "Filtrid",
-        "buttonCount": "Filtrid ({{count}})"
+        "button": "Filtrid"
       },
-      "pager": {
-        "range": "{{from}}–{{to}} kokku {{total}}",
-        "page": "Lehekülg {{page}} / {{pages}}",
-        "previous": "Eelmine lehekülg",
-        "next": "Järgmine lehekülg",
-        "perPage": "{{count}} leheküljel",
-        "perPageLabel": "Pluginaid leheküljel"
-      },
-      "showUnsupportedHint": "Need on loetletud, kuid sellel versioonil ei tööta veel ühtegi väljaannet. Uuenda Termixit, et need installida.",
       "unsupported": "Nõuab uuemat Termixit",
       "unsupportedHint": "Sellel Termixi versioonil ei tööta selle plugina ühtegi väljaannet. Uuenda Termixit, et see installida.",
       "needsTermix": "Nõuab Termixit {{range}}",
-      "showUnsupported": "Kuva mittetoetatud ({{count}})",
       "memory": {
         "summary": "Mälu: {{total}} / {{limit}} | pluginad {{plugins}} | {{running}} töötab",
         "summaryContainer": "Mälu: {{total}} / {{limit}} | plugin RSS {{plugins}}, jagatud mälu arvestatud igas | {{running}} käimas",
-        "lowTitle": "Sellel serveril on vähe mälu",
         "lowBody": "Termix ja selle pluginad kasutavad {{total}} / {{limit}}. Anna serverile rohkem mälu või lülita välja pluginad, mida sa ei kasuta.",
         "idle": "Ootel",
         "idleHint": "Praegu ei tööta. See käivitub, kui midagi seda vajab.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Termixi meeskond ei tööta nendega lisamoodulitega enam. Need paigaldatakse ja töötavad endiselt, kuid uusi funktsioone ei lisata. Keegi kogukonnast võib ühe neist üle võtta.",
-        "label": "Ei ole enam hoolduses",
         "newMaintainer": "Uus hooldaja: {{developer}}",
         "switch": "Lülita üle",
         "switchBack": "Lülita tagasi",
@@ -2967,13 +2904,7 @@
     "gridView": "Ruudustik",
     "listView": "Loend",
     "compactRows": "Kompaktsead read",
-    "comfortableRows": "Mugavad read",
-    "columns": {
-      "title": "Veerud",
-      "auto": "Automaatne",
-      "count": "{{count}} veeru laiune"
-    },
-    "view": "Vaade"
+    "comfortableRows": "Mugavad read"
   },
   "fields": {
     "secretSaved": "Salvestatud. Tüüpi, et asendada."

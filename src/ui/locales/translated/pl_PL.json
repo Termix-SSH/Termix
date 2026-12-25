@@ -2049,7 +2049,6 @@
       "tabs": {
         "installed": "Zainstalowane",
         "browse": "Przeglądaj",
-        "updates": "Aktualizacje",
         "registries": "Rejestry"
       },
       "status": {
@@ -2062,24 +2061,14 @@
         "safeMode": "Wyłączone w trybie awaryjnym"
       },
       "groups": {
-        "running": "Uruchomione",
         "notRunning": "Nie uruchomione",
-        "onServer": "Na Twoim serwerze",
         "unmaintained": "Nieaktualizowane"
       },
       "runsOnServerHint": "Ten wtyczka działa tylko na Twoim serwerze, więc jest wyłączona w aplikacji desktopowej. Nadal działa tam.",
-      "sortLabel": "Sortuj według {{value}}",
-      "sort": {
-        "popular": "Najpopularniejsze",
-        "name": "Nazwa",
-        "updated": "Ostatnio zaktualizowane",
-        "category": "Kategoria"
-      },
       "table": {
         "name": "Nazwa",
         "version": "Wersja",
         "status": "Status",
-        "category": "Kategoria",
         "downloads": "Pobrania",
         "memory": "Pamięć"
       },
@@ -2220,15 +2209,7 @@
         "secrets_one": "{{count}} sekret",
         "secrets_few": "{{count}} sekrety",
         "secrets_many": "{{count}} sekretów",
-        "secrets_other": "{{count}} sekretów",
-        "migrations_one": "{{count}} migracja zastosowana",
-        "migrations_few": "{{count}} migracje zastosowane",
-        "migrations_many": "{{count}} zastosowanych migracji",
-        "migrations_other": "{{count}} migracji zastosowanych",
-        "grants_one": "{{count}} przyznana zdolność",
-        "grants_few": "{{count}} przyznane zdolności",
-        "grants_many": "{{count}} przyznanych zdolności",
-        "grants_other": "{{count}} przyznanych zdolności"
+        "secrets_other": "{{count}} sekretów"
       },
       "install": "Zainstaluj",
       "uninstall": "Odinstaluj",
@@ -2238,13 +2219,10 @@
       "deviceToggleHint": "Wyłącza to tylko na tym komputerze. Twój serwer nadal go uruchamia.",
       "offOnThisDevice": "Wyłączony na tym komputerze. Twój serwer nadal go uruchamia.",
       "restart": "Uruchom ponownie",
-      "update": "Aktualizuj",
       "updateAll": "Aktualizuj wszystkie",
       "updateTo": "Aktualizuj do {{version}}",
-      "review": "Przejrzyj",
       "reviewUpdate": "Przejrzyj aktualizację",
       "updates": "Aktualizacje",
-      "auto": "Automatycznie",
       "autoUpdate": "Aktualizuj automatycznie",
       "autoUpdateHint": "Nigdy, gdy aktualizacja wymaga nowych uprawnień.",
       "pin": "Zablokuj tę wersję",
@@ -2302,7 +2280,6 @@
       "whatItCanDo": "Co potrafi",
       "addsToTermix": "Dodaje do Termix",
       "addsToTermixHint": "Po odinstalowaniu wszystkie te elementy znikną.",
-      "noServerAccess": "Brak dostępu do Twoich serwerów",
       "recoveryBadge": {
         "back": "Przywrócone po aktualizacji",
         "off": "Wyłączone po aktualizacji",
@@ -2310,15 +2287,9 @@
         "waiting": "Oczekiwanie na przywrócenie",
         "retired": "Wycofane po aktualizacji"
       },
-      "searchInstalled": "Szukaj wśród zainstalowanych",
-      "searchPlugins": "Szukaj wtyczek",
       "nothingMatches": "Nic nie pasuje do tego.",
       "noneInstalled": "Nie zainstalowano jeszcze żadnych wtyczek. Przeglądaj, aby dodać kilka.",
       "nothingHere": "Nic tutaj nie ma.",
-      "nothingHereHint": "Spróbuj innej kategorii lub wyszukiwania.",
-      "showInstalled": "Pokaż zainstalowane",
-      "allInstalled": "Wszystko tutaj jest już zainstalowane.",
-      "allInstalledHint": "Włącz Pokaż zainstalowane, aby je zobaczyć.",
       "communitySubmit": "Jak przesłać",
       "registries": {
         "hostYourOwn": "Hostuj własny rejestr",
@@ -2357,17 +2328,7 @@
         "allRegistries": "Wszystkie rejestry",
         "browseHint": "Włącz wtyczki społecznościowe lub dodaj własny rejestr w zakładce Rejestry."
       },
-      "upToDate": "Wszystko jest aktualne.",
       "lastChecked": "Ostatnio sprawdzono {{time}}",
-      "updatesReady_one": "{{count}} aktualizacja gotowa.",
-      "updatesReady_few": "{{count}} aktualizacje gotowe.",
-      "updatesReady_many": "{{count}} aktualizacji gotowych.",
-      "updatesReady_other": "{{count}} aktualizacji gotowych.",
-      "updatesNeedReview_one": "{{count}} więcej wymaga najpierw Twojej weryfikacji.",
-      "updatesNeedReview_few": "{{count}} więcej wymaga najpierw Twojej weryfikacji.",
-      "updatesNeedReview_many": "{{count}} więcej wymaga najpierw Twojej weryfikacji.",
-      "updatesNeedReview_other": "{{count}} więcej wymaga najpierw Twojej weryfikacji.",
-      "updateAsksMore": "Ta aktualizacja wymaga większych uprawnień, więc czeka na Ciebie.",
       "checkRegistry": "Sprawdź wtyczki i aktualizacje",
       "registryUnreachable": "Nie udało się połączyć z rejestrem wtyczek ({{error}}). Zainstalowane wtyczki nadal działają.",
       "managedByServer": "Ten pulpit jest powiązany z serwerem, który decyduje o wtyczkach. Zmiany są wprowadzane na serwerze.",
@@ -2414,48 +2375,15 @@
       "envVars": "Zmienne środowiskowe",
       "envRequired": "Wymagane",
       "envDefault": "Domyślnie: {{value}}",
-      "kinds": {
-        "layouts": "Układy",
-        "themes": "Motywy",
-        "tabs": "Karty",
-        "panels": "Panele boczne",
-        "dashboardCards": "Karty pulpitu",
-        "protocols": "Typy połączeń",
-        "auth": "Metody logowania",
-        "actions": "Akcje",
-        "hostCapability": "Ustawienia hosta"
-      },
       "filters": {
-        "type": "Typ",
-        "allTypes": "Wszystkie typy",
-        "category": "Kategoria",
-        "allCategories": "Wszystkie kategorie",
-        "results_one": "{{count}} wtyczka",
-        "results_few": "{{count}} wtyczki",
-        "results_many": "{{count}} wtyczek",
-        "results_other": "{{count}} wtyczek",
-        "remove": "Usuń filtr {{name}}",
-        "clear": "Wyczyść filtry",
-        "button": "Filtry",
-        "buttonCount": "Filtry ({{count}})"
+        "button": "Filtry"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} z {{total}}",
-        "page": "Strona {{page}} z {{pages}}",
-        "previous": "Poprzednia strona",
-        "next": "Następna strona",
-        "perPage": "{{count}} na stronę",
-        "perPageLabel": "Wtyczki na stronę"
-      },
-      "showUnsupportedHint": "Są wymienione, ale żadna wersja nie działa jeszcze na tej wersji. Zaktualizuj Termix, aby je zainstalować.",
       "unsupported": "Wymaga nowszej wersji Termix",
       "unsupportedHint": "Żadna wersja tej wtyczki nie działa na tej wersji Termix. Zaktualizuj Termix, aby ją zainstalować.",
       "needsTermix": "Wymaga Termix {{range}}",
-      "showUnsupported": "Pokaż nieobsługiwane ({{count}})",
       "memory": {
         "summary": "Pamięć: {{total}} z {{limit}} | wtyczki {{plugins}} | {{running}} uruchomionych",
         "summaryContainer": "Pamięć: {{total}} z {{limit}} | RSS wtyczki {{plugins}}, pamięć współdzielona liczona dla każdej | {{running}} uruchomionych",
-        "lowTitle": "Ten serwer ma mało pamięci",
         "lowBody": "Termix i jego wtyczki używają {{total}} z {{limit}}. Dodaj więcej pamięci do serwera lub wyłącz wtyczki, których nie używasz.",
         "idle": "Bezczynny",
         "idleHint": "Nie działa teraz. Uruchamia się, gdy coś go potrzebuje.",
@@ -2496,7 +2424,6 @@
       },
       "unmaintained": {
         "explain": "Zespół Termix nie rozwija już tych wtyczek. Nadal można je zainstalować i uruchomić, ale nie będą one otrzymywać nowych funkcji. Ktoś ze społeczności może je przejąć.",
-        "label": "Nieaktualizowane",
         "newMaintainer": "Nowy opiekun: {{developer}}",
         "switch": "Przełącz",
         "switchBack": "Przełącz z powrotem",
@@ -3097,13 +3024,7 @@
     "gridView": "Siatka",
     "listView": "Lista",
     "compactRows": "Zwięzłe wiersze",
-    "comfortableRows": "Przestrzenne wiersze",
-    "columns": {
-      "title": "Kolumny",
-      "auto": "Automatycznie",
-      "count": "Szerokość: {{count}}"
-    },
-    "view": "Widok"
+    "comfortableRows": "Przestrzenne wiersze"
   },
   "fields": {
     "secretSaved": "Zapisano. Wpisz nową wartość, aby ją zmienić."

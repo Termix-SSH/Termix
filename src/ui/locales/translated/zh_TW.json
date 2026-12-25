@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "已安裝",
         "browse": "瀏覽",
-        "updates": "更新",
         "registries": "登錄"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "安全模式下已停用"
       },
       "groups": {
-        "running": "執行中",
         "notRunning": "未執行",
-        "onServer": "在您的伺服器上",
         "unmaintained": "已停止維護"
       },
       "runsOnServerHint": "此外掛程式僅在您的伺服器上執行，因此在桌面應用程式中會保持關閉狀態。它在伺服器上仍會正常運作。",
-      "sortLabel": "依 {{value}} 排序",
-      "sort": {
-        "popular": "最受歡迎",
-        "name": "名稱",
-        "updated": "最近更新",
-        "category": "類別"
-      },
       "table": {
         "name": "名稱",
         "version": "版本",
         "status": "狀態",
-        "category": "類別",
         "downloads": "下載次數",
         "memory": "記憶體"
       },
@@ -2082,9 +2071,7 @@
         "settings": "設定",
         "files": "檔案",
         "rows_other": "{{count}} 列",
-        "secrets_other": "{{count}} 個機密",
-        "migrations_other": "已套用 {{count}} 個遷移",
-        "grants_other": "已授予 {{count}} 項功能"
+        "secrets_other": "{{count}} 個機密"
       },
       "install": "安裝",
       "uninstall": "解除安裝",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "僅在此桌面關閉。您的伺服器仍會保持開啟。",
       "offOnThisDevice": "在此桌面已關閉。您的伺服器仍在執行。",
       "restart": "重新啟動",
-      "update": "更新",
       "updateAll": "全部更新",
       "updateTo": "更新至 {{version}}",
-      "review": "檢視",
       "reviewUpdate": "檢視更新",
       "updates": "更新",
-      "auto": "自動",
       "autoUpdate": "自動更新",
       "autoUpdateHint": "若更新需要新增權限，則不會自動更新。",
       "pin": "固定此版本",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "功能說明",
       "addsToTermix": "為 Termix 新增的功能",
       "addsToTermixHint": "解除安裝後，這些功能將一併移除。",
-      "noServerAccess": "無法存取您的伺服器",
       "recoveryBadge": {
         "back": "升級後已還原",
         "off": "升級後保持關閉",
@@ -2157,15 +2140,9 @@
         "waiting": "等待還原",
         "retired": "升級後已淘汰"
       },
-      "searchInstalled": "搜尋已安裝項目",
-      "searchPlugins": "搜尋外掛",
       "nothingMatches": "找不到相符項目。",
       "noneInstalled": "尚未安裝任何外掛。瀏覽並安裝一些外掛吧。",
       "nothingHere": "此處無內容。",
-      "nothingHereHint": "請嘗試其他分類或搜尋。",
-      "showInstalled": "顯示已安裝",
-      "allInstalled": "此處的所有項目都已安裝。",
-      "allInstalledHint": "開啟「顯示已安裝」以查看它們。",
       "communitySubmit": "如何提交",
       "registries": {
         "hostYourOwn": "託管您自己的登錄",
@@ -2201,11 +2178,7 @@
         "allRegistries": "所有註冊表",
         "browseHint": "在「註冊表」分頁中啟用社群插件或新增您自己的註冊表。"
       },
-      "upToDate": "所有項目皆為最新。",
       "lastChecked": "上次檢查時間：{{time}}",
-      "updatesReady_other": "有 {{count}} 項更新待安裝。",
-      "updatesNeedReview_other": "還有 {{count}} 項需先經您確認。",
-      "updateAsksMore": "此更新要求更多權限，因此需等待您確認。",
       "checkRegistry": "檢查外掛與更新",
       "registryUnreachable": "無法連線至外掛登錄（{{error}}）。已安裝的外掛仍可正常使用。",
       "managedByServer": "此桌面已連結至伺服器，其外掛由伺服器決定。變更需在伺服器上進行。",
@@ -2249,45 +2222,15 @@
       "envVars": "環境變數",
       "envRequired": "必要",
       "envDefault": "預設值：{{value}}",
-      "kinds": {
-        "layouts": "版面配置",
-        "themes": "主題",
-        "tabs": "分頁",
-        "panels": "側邊欄面板",
-        "dashboardCards": "儀表板卡片",
-        "protocols": "連線類型",
-        "auth": "登入方式",
-        "actions": "動作",
-        "hostCapability": "主機設定"
-      },
       "filters": {
-        "type": "類型",
-        "allTypes": "所有類型",
-        "category": "類別",
-        "allCategories": "所有類別",
-        "results_other": "{{count}} 個外掛",
-        "remove": "移除篩選條件 {{name}}",
-        "clear": "清除篩選條件",
-        "button": "篩選條件",
-        "buttonCount": "篩選條件 ({{count}})"
+        "button": "篩選條件"
       },
-      "pager": {
-        "range": "第 {{from}}-{{to}} 項，共 {{total}} 項",
-        "page": "第 {{page}} 頁，共 {{pages}} 頁",
-        "previous": "上一頁",
-        "next": "下一頁",
-        "perPage": "每頁 {{count}} 項",
-        "perPageLabel": "每頁外掛數量"
-      },
-      "showUnsupportedHint": "這些項目已列出，但尚無版本可在此版本上執行。請更新 Termix 以安裝它們。",
       "unsupported": "需要更新版本的 Termix",
       "unsupportedHint": "此外掛尚無版本可在此版本的 Termix 上執行。請更新 Termix 以安裝它。",
       "needsTermix": "需要 Termix {{range}}",
-      "showUnsupported": "顯示不支援的項目 ({{count}})",
       "memory": {
         "summary": "記憶體：{{total}} / {{limit}} | 外掛程式 {{plugins}} | {{running}} 個正在執行",
         "summaryContainer": "記憶體：{{total}} / {{limit}} | 外掛 RSS {{plugins}}，共用記憶體計入每個項目 | {{running}} 個正在執行",
-        "lowTitle": "此伺服器記憶體不足",
         "lowBody": "Termix 及其外掛程式使用了 {{total}} / {{limit}} 的記憶體。請為伺服器增加記憶體，或停用您不使用的外掛程式。",
         "idle": "閒置",
         "idleHint": "目前未執行。當有需求時才會啟動。",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Termix 團隊已不再維護這些插件。它們仍可安裝與執行，但將不再獲得新功能。社群中的某人可能會接手維護。",
-        "label": "已停止維護",
         "newMaintainer": "新維護者：{{developer}}",
         "switch": "切換",
         "switchBack": "切換回官方版本",
@@ -2902,13 +2844,7 @@
     "gridView": "網格",
     "listView": "清單",
     "compactRows": "緊湊列",
-    "comfortableRows": "寬鬆列",
-    "columns": {
-      "title": "欄位",
-      "auto": "自動",
-      "count": "寬度 {{count}}"
-    },
-    "view": "檢視"
+    "comfortableRows": "寬鬆列"
   },
   "fields": {
     "secretSaved": "已儲存。輸入以取代。"

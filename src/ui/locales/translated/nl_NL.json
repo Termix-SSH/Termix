@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Geïnstalleerd",
         "browse": "Bladeren",
-        "updates": "Updates",
         "registries": "Registrars"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Uitgeschakeld in veilige modus"
       },
       "groups": {
-        "running": "Actief",
         "notRunning": "Niet actief",
-        "onServer": "Op je server",
         "unmaintained": "Niet langer onderhouden"
       },
       "runsOnServerHint": "Deze plugin wordt alleen uitgevoerd op je server, dus hij staat uit in de bureaublad-app. Hij werkt daar wel.",
-      "sortLabel": "Sorteren op {{value}}",
-      "sort": {
-        "popular": "Meest populair",
-        "name": "Naam",
-        "updated": "Recent bijgewerkt",
-        "category": "Categorie"
-      },
       "table": {
         "name": "Naam",
         "version": "Versie",
         "status": "Status",
-        "category": "Categorie",
         "downloads": "Downloads",
         "memory": "Geheugen"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} rij",
         "rows_other": "{{count}} rijen",
         "secrets_one": "{{count}} geheim",
-        "secrets_other": "{{count}} geheimen",
-        "migrations_one": "{{count}} migratie toegepast",
-        "migrations_other": "{{count}} migraties toegepast",
-        "grants_one": "{{count}} mogelijkheid verleend",
-        "grants_other": "{{count}} mogelijkheden verleend"
+        "secrets_other": "{{count}} geheimen"
       },
       "install": "Installeren",
       "uninstall": "Verwijderen",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Schakelt het alleen uit op dit bureaublad. Je server houdt het aan.",
       "offOnThisDevice": "Uitgeschakeld op dit bureaublad. Je server draait het nog steeds.",
       "restart": "Herstarten",
-      "update": "Bijwerken",
       "updateAll": "Alles bijwerken",
       "updateTo": "Bijwerken naar {{version}}",
-      "review": "Beoordelen",
       "reviewUpdate": "Update beoordelen",
       "updates": "Updates",
-      "auto": "Automatisch",
       "autoUpdate": "Automatisch bijwerken",
       "autoUpdateHint": "Niet als de update om nieuwe rechten vraagt.",
       "pin": "Op deze versie blijven",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Wat het kan",
       "addsToTermix": "Voegt toe aan Termix",
       "addsToTermixHint": "Als je het deïnstalleert, verdwijnen al deze functies.",
-      "noServerAccess": "Geen toegang tot je servers",
       "recoveryBadge": {
         "back": "Hersteld bij upgrade",
         "off": "Uitgeschakeld bij upgrade",
@@ -2208,15 +2189,9 @@
         "waiting": "Wachten op herstel",
         "retired": "Uitgefaseerd bij upgrade"
       },
-      "searchInstalled": "Zoeken in geïnstalleerde",
-      "searchPlugins": "Zoeken in plugins",
       "nothingMatches": "Niets komt hiermee overeen.",
       "noneInstalled": "Nog geen plugins geïnstalleerd. Blader om er een paar toe te voegen.",
       "nothingHere": "Hier is niets.",
-      "nothingHereHint": "Probeer een andere categorie of zoekopdracht.",
-      "showInstalled": "Geïnstalleerde tonen",
-      "allInstalled": "Alles hier is al geïnstalleerd.",
-      "allInstalledHint": "Zet Geïnstalleerde tonen aan om ze te zien.",
       "communitySubmit": "Hoe in te dienen",
       "registries": {
         "hostYourOwn": "Je eigen registrar hosten",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Alle registers",
         "browseHint": "Schakel community-plugins in of voeg je eigen register toe op het tabblad Registers."
       },
-      "upToDate": "Alles is bijgewerkt.",
       "lastChecked": "Laatst gecontroleerd {{time}}",
-      "updatesReady_one": "{{count}} update klaar.",
-      "updatesReady_other": "{{count}} updates klaar.",
-      "updatesNeedReview_one": "{{count}} andere moet eerst door jou worden beoordeeld.",
-      "updatesNeedReview_other": "{{count}} anderen moeten eerst door jou worden beoordeeld.",
-      "updateAsksMore": "Deze update vraagt om meer toegang, dus hij wacht op jou.",
       "checkRegistry": "Controleren op plugins en updates",
       "registryUnreachable": "Kon geen verbinding maken met het plugin-register ({{error}}). Geïnstalleerde plugins werken nog wel.",
       "managedByServer": "Dit bureaublad is gekoppeld aan een server, die bepaalt welke plugins worden gebruikt. Wijzigingen worden op de server aangebracht.",
@@ -2304,46 +2273,15 @@
       "envVars": "Omgevingsvariabelen",
       "envRequired": "Verplicht",
       "envDefault": "Standaard: {{value}}",
-      "kinds": {
-        "layouts": "Indelingen",
-        "themes": "Thema's",
-        "tabs": "Tabbladen",
-        "panels": "Zijbalkpanelen",
-        "dashboardCards": "Dashboardkaarten",
-        "protocols": "Verbindingstypen",
-        "auth": "Inlogmethoden",
-        "actions": "Acties",
-        "hostCapability": "Hostinstellingen"
-      },
       "filters": {
-        "type": "Type",
-        "allTypes": "Alle typen",
-        "category": "Categorie",
-        "allCategories": "Alle categorieën",
-        "results_one": "{{count}} plugin",
-        "results_other": "{{count}} plugins",
-        "remove": "Filter {{name}} verwijderen",
-        "clear": "Filters wissen",
-        "button": "Filters",
-        "buttonCount": "Filters ({{count}})"
+        "button": "Filters"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} van {{total}}",
-        "page": "Pagina {{page}} van {{pages}}",
-        "previous": "Vorige pagina",
-        "next": "Volgende pagina",
-        "perPage": "{{count}} per pagina",
-        "perPageLabel": "Plugins per pagina"
-      },
-      "showUnsupportedHint": "Deze worden weergegeven, maar er is nog geen release die op deze versie werkt. Werk Termix bij om ze te installeren.",
       "unsupported": "Vereist nieuwere Termix",
       "unsupportedHint": "Er is geen release van deze plugin die op deze versie van Termix werkt. Werk Termix bij om deze te installeren.",
       "needsTermix": "Vereist Termix {{range}}",
-      "showUnsupported": "Ongestuurde weergeven ({{count}})",
       "memory": {
         "summary": "Geheugen: {{total}} van {{limit}} | plugins {{plugins}} | {{running}} actief",
         "summaryContainer": "Geheugen: {{total}} van {{limit}} | plugin RSS {{plugins}}, gedeeld geheugen geteld in elk | {{running}} actief",
-        "lowTitle": "Deze server heeft weinig geheugen",
         "lowBody": "Termix en de plugins gebruiken {{total}} van {{limit}}. Geef de server meer geheugen of schakel plugins uit die je niet gebruikt.",
         "idle": "Inactief",
         "idleHint": "Niet nu actief. Start wanneer er iets naar vraagt.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Het Termix-team werkt niet meer aan deze plugins. Ze worden nog steeds geïnstalleerd en uitgevoerd, maar krijgen geen nieuwe functies. Iemand uit de community kan er een overnemen.",
-        "label": "Niet langer onderhouden",
         "newMaintainer": "Nieuwe onderhouder: {{developer}}",
         "switch": "Overschakelen",
         "switchBack": "Terug overschakelen",
@@ -2967,13 +2904,7 @@
     "gridView": "Raster",
     "listView": "Lijst",
     "compactRows": "Compacte rijen",
-    "comfortableRows": "Ruime rijen",
-    "columns": {
-      "title": "Kolommen",
-      "auto": "Automatisch",
-      "count": "{{count}} kolommen breed"
-    },
-    "view": "Weergave"
+    "comfortableRows": "Ruime rijen"
   },
   "fields": {
     "secretSaved": "Opgeslagen. Typ om het te vervangen."

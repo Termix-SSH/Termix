@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Telepítve",
         "browse": "Böngészés",
-        "updates": "Frissítések",
         "registries": "Regisztrációk"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Kikapcsolva biztonságos módban"
       },
       "groups": {
-        "running": "Fut",
         "notRunning": "Nem fut",
-        "onServer": "A szerverén",
         "unmaintained": "Nem karbantartott"
       },
       "runsOnServerHint": "Ez a bővítmény csak a szerverén fut, ezért az asztali alkalmazásban kikapcsolva marad. A szerveren továbbra is működik.",
-      "sortLabel": "Rendezés: {{value}}",
-      "sort": {
-        "popular": "Legnépszerűbb",
-        "name": "Név",
-        "updated": "Legutóbb frissítve",
-        "category": "Kategória"
-      },
       "table": {
         "name": "Név",
         "version": "Verzió",
         "status": "Állapot",
-        "category": "Kategória",
         "downloads": "Letöltések",
         "memory": "Memória"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} sor",
         "rows_other": "{{count}} sor",
         "secrets_one": "{{count}} titok",
-        "secrets_other": "{{count}} titok",
-        "migrations_one": "{{count}} migráció alkalmazva",
-        "migrations_other": "{{count}} migráció alkalmazva",
-        "grants_one": "{{count}} képesség megadva",
-        "grants_other": "{{count}} képesség megadva"
+        "secrets_other": "{{count}} titok"
       },
       "install": "Telepítés",
       "uninstall": "Eltávolítás",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Csak ezen az asztali gépen kapcsolja ki. A szervered továbbra is bekapcsolva hagyja.",
       "offOnThisDevice": "Kikapcsolva ezen az asztali gépen. A szervered továbbra is futtatja.",
       "restart": "Újraindítás",
-      "update": "Frissítés",
       "updateAll": "Összes frissítése",
       "updateTo": "Frissítés a(z) {{version}} verzióra",
-      "review": "Áttekintés",
       "reviewUpdate": "Frissítés áttekintése",
       "updates": "Frissítések",
-      "auto": "Automatikus",
       "autoUpdate": "Frissítés automatikusan",
       "autoUpdateHint": "Soha, ha a frissítés új engedélyt kér.",
       "pin": "Maradjon ezen a verzió",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Mit tud",
       "addsToTermix": "Kiegészíti a Termixet",
       "addsToTermixHint": "Eltávolításkor ezek mind eltűnnek.",
-      "noServerAccess": "Nincs hozzáférése a szervereihez",
       "recoveryBadge": {
         "back": "Visszaállítva a frissítés során",
         "off": "Kikapcsolva a frissítés során",
@@ -2208,15 +2189,9 @@
         "waiting": "Visszaállításra vár",
         "retired": "Visszavonva a frissítés során"
       },
-      "searchInstalled": "Telepítettek keresése",
-      "searchPlugins": "Bővítmények keresése",
       "nothingMatches": "Nincs találat.",
       "noneInstalled": "Még nincsenek telepített bővítmények. Böngésszen, és adjon hozzá néhányat.",
       "nothingHere": "Itt nincs semmi.",
-      "nothingHereHint": "Próbáljon meg másik kategóriát vagy keresést.",
-      "showInstalled": "Telepítettek megjelenítése",
-      "allInstalled": "Minden itt már telepítve van.",
-      "allInstalledHint": "Kapcsolja be a Telepítettek megjelenítése opciót, hogy lássa őket.",
       "communitySubmit": "Hogyan küldjem be",
       "registries": {
         "hostYourOwn": "Saját regisztráció üzemeltetése",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Összes regisztrációs tároló",
         "browseHint": "Kapcsolja be a közösségi bővítményeket, vagy adja hozzá saját regisztrációs tárolóját a Regisztrációs tárolók fülön."
       },
-      "upToDate": "Minden naprakész.",
       "lastChecked": "Utolsó ellenőrzés: {{time}}",
-      "updatesReady_one": "{{count}} frissítés kész.",
-      "updatesReady_other": "{{count}} frissítés kész.",
-      "updatesNeedReview_one": "{{count}} további először az Ön jóváhagyását igényli.",
-      "updatesNeedReview_other": "{{count}} további először az Ön jóváhagyását igényli.",
-      "updateAsksMore": "Ez a frissítés több hozzáférést kér, ezért vár az Önre.",
       "checkRegistry": "Bővítmények és frissítések keresése",
       "registryUnreachable": "Nem sikerült elérni a bővítmény-nyilvántartást ({{error}}). A telepített bővítmények továbbra is működnek.",
       "managedByServer": "Ez az asztali felület egy szerverhez van kapcsolva, amely meghatározza a bővítményeit. A módosításokat a szerveren végzik.",
@@ -2304,46 +2273,15 @@
       "envVars": "Környezeti változók",
       "envRequired": "Kötelező",
       "envDefault": "Alapértelmezett: {{value}}",
-      "kinds": {
-        "layouts": "Elrendezések",
-        "themes": "Témák",
-        "tabs": "Fülek",
-        "panels": "Oldalsáv paneljei",
-        "dashboardCards": "Vezérlőpult kártyák",
-        "protocols": "Csatlakozási típusok",
-        "auth": "Bejelentkezési módszerek",
-        "actions": "Műveletek",
-        "hostCapability": "Host beállítások"
-      },
       "filters": {
-        "type": "Típus",
-        "allTypes": "Minden típus",
-        "category": "Kategória",
-        "allCategories": "Minden kategória",
-        "results_one": "{{count}} bővítmény",
-        "results_other": "{{count}} bővítmény",
-        "remove": "Szűrő eltávolítása: {{name}}",
-        "clear": "Szűrők törlése",
-        "button": "Szűrők",
-        "buttonCount": "Szűrők ({{count}})"
+        "button": "Szűrők"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} / {{total}}",
-        "page": "{{page}}. oldal / {{pages}} összesen",
-        "previous": "Előző oldal",
-        "next": "Következő oldal",
-        "perPage": "{{count}} oldalanként",
-        "perPageLabel": "Bővítmények oldalanként"
-      },
-      "showUnsupportedHint": "Ezek szerepelnek a listában, de még nincs kiadás, amely ezen a verzión futna. Frissítse a Termixet a telepítéshez.",
       "unsupported": "Újabb Termix verzió szükséges",
       "unsupportedHint": "Nincs olyan kiadása ennek a bővítménynek, amely ezen a Termix verzión futna. Frissítse a Termixet a telepítéshez.",
       "needsTermix": "Termix {{range}} szükséges",
-      "showUnsupported": "Nem támogatottak megjelenítése ({{count}})",
       "memory": {
         "summary": "Memória: {{total}} / {{limit}} | bővítmények {{plugins}} | {{running}} fut",
         "summaryContainer": "Memória: {{total}} / {{limit}} | plugin RSS {{plugins}}, a megosztott memória mindegyikben szerepel | {{running}} fut",
-        "lowTitle": "Ennek a szervernek alacsony a memóriája",
         "lowBody": "A Termix és a bővítményei {{total}} / {{limit}} memóriát használnak. Adj több memóriát a szervernek, vagy kapcsold ki a nem használt bővítményeket.",
         "idle": "Tétlen",
         "idleHint": "Jelenleg nem fut. Indul, amikor valami szükség van rá.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "A Termix csapat már nem dolgozik ezeken a bővítményeken. Továbbra is telepíthetők és futtathatók, de nem kapnak új funkciókat. Valaki a közösségből átvetheti őket.",
-        "label": "Nem karbantartott",
         "newMaintainer": "Új karbantartó: {{developer}}",
         "switch": "Átváltás",
         "switchBack": "Visszaállítás",
@@ -2967,13 +2904,7 @@
     "gridView": "Rács",
     "listView": "Lista",
     "compactRows": "Kompakt sorok",
-    "comfortableRows": "Kényelmes sorok",
-    "columns": {
-      "title": "Oszlopok",
-      "auto": "Automatikus",
-      "count": "{{count}} oszlop széles"
-    },
-    "view": "Nézet"
+    "comfortableRows": "Kényelmes sorok"
   },
   "fields": {
     "secretSaved": "Mentve. Írjon be új értéket a helyettesítéshez."

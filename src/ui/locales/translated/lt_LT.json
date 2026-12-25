@@ -2049,7 +2049,6 @@
       "tabs": {
         "installed": "Įdiegti",
         "browse": "Naršyti",
-        "updates": "Atnaujinimai",
         "registries": "Registratūros"
       },
       "status": {
@@ -2062,24 +2061,14 @@
         "safeMode": "Išjungta saugiu režimu"
       },
       "groups": {
-        "running": "Veikia",
         "notRunning": "Nevykdoma",
-        "onServer": "Jūsų serveryje",
         "unmaintained": "Nebeprižiūrimi"
       },
       "runsOnServerHint": "Šis priedas veikia tik jūsų serveryje, todėl darbalaukio programėlėje jis išjungtas. Jame vis tiek veikia.",
-      "sortLabel": "Rikiuoti pagal {{value}}",
-      "sort": {
-        "popular": "Populiariausi",
-        "name": "Pavadinimas",
-        "updated": "Neseniai atnaujinti",
-        "category": "Kategorija"
-      },
       "table": {
         "name": "Pavadinimas",
         "version": "Versija",
         "status": "Būsena",
-        "category": "Kategorija",
         "downloads": "Atsisiuntimai",
         "memory": "Atmintis"
       },
@@ -2220,15 +2209,7 @@
         "secrets_one": "{{count}} slaptažodis",
         "secrets_few": "{{count}} slaptažodžiai",
         "secrets_many": "{{count}} slaptažodžių",
-        "secrets_other": "{{count}} slaptažodžių",
-        "migrations_one": "Pritaikyta {{count}} migracija",
-        "migrations_few": "Pritaikytos {{count}} migracijos",
-        "migrations_many": "Pritaikyta {{count}} migracijų",
-        "migrations_other": "Pritaikyta {{count}} migracijų",
-        "grants_one": "Suteikta {{count}} galimybė",
-        "grants_few": "Suteiktos {{count}} galimybės",
-        "grants_many": "Suteikta {{count}} galimybių",
-        "grants_other": "Suteikta {{count}} galimybių"
+        "secrets_other": "{{count}} slaptažodžių"
       },
       "install": "Įdiegti",
       "uninstall": "Pašalinti",
@@ -2238,13 +2219,10 @@
       "deviceToggleHint": "Išjungia tik šiame kompiuteryje. Jūsų serveris jį išlaiko įjungtą.",
       "offOnThisDevice": "Išjungta šiame kompiuteryje. Jūsų serveris jį vis dar vykdo.",
       "restart": "Perkrauti",
-      "update": "Atnaujinti",
       "updateAll": "Atnaujinti visus",
       "updateTo": "Atnaujinti į {{version}}",
-      "review": "Peržiūrėti",
       "reviewUpdate": "Peržiūrėti atnaujinimą",
       "updates": "Atnaujinimai",
-      "auto": "Automatiškai",
       "autoUpdate": "Atnaujinti automatiškai",
       "autoUpdateHint": "Niekada, jei naujinimas reikalauja naujų leidimų.",
       "pin": "Palaikyti šią versiją",
@@ -2302,7 +2280,6 @@
       "whatItCanDo": "Ką ji gali",
       "addsToTermix": "Prideda prie Termix",
       "addsToTermixHint": "Atsisiuntus, visos šios funkcijos bus pašalintos.",
-      "noServerAccess": "Nėra prieigos prie jūsų serverių",
       "recoveryBadge": {
         "back": "Atnaujinimo metu atstatyta",
         "off": "Atnaujinimo metu išjungta",
@@ -2310,15 +2287,9 @@
         "waiting": "Laukiama atstatymo",
         "retired": "Atnaujinimo metu panaikinta"
       },
-      "searchInstalled": "Ieškoti įdiegtų",
-      "searchPlugins": "Ieškoti priedų",
       "nothingMatches": "Nieko neatitinka.",
       "noneInstalled": "Dar nėra įdiegta jokių priedų. Naršykite, kad pridėtumėte.",
       "nothingHere": "Čia nieko nėra.",
-      "nothingHereHint": "Pabandykite kitą kategoriją arba paiešką.",
-      "showInstalled": "Rodyti įdiegtus",
-      "allInstalled": "Viskas čia jau įdiegta.",
-      "allInstalledHint": "Įjunkite Rodyti įdiegtus, kad juos pamatytumėte.",
       "communitySubmit": "Kaip pateikti",
       "registries": {
         "hostYourOwn": "Sukurkite savo registratūrą",
@@ -2357,17 +2328,7 @@
         "allRegistries": "Visi registrai",
         "browseHint": "Įjunkite bendruomenės priedus arba pridėkite savo registrą skirtuke „Registrai“."
       },
-      "upToDate": "Viskas yra naujausia.",
       "lastChecked": "Paskutinį kartą patikrinta {{time}}",
-      "updatesReady_one": "Pasiruošęs {{count}} naujinimas.",
-      "updatesReady_few": "Pasiruošę {{count}} naujinimai.",
-      "updatesReady_many": "Pasiruošę {{count}} naujinimų.",
-      "updatesReady_other": "Pasiruošę {{count}} naujinimai.",
-      "updatesNeedReview_one": "Dar {{count}} naujinimui reikia jūsų peržiūros.",
-      "updatesNeedReview_few": "Dar {{count}} naujinimams reikia jūsų peržiūros.",
-      "updatesNeedReview_many": "Dar {{count}} naujinimų reikia jūsų peržiūros.",
-      "updatesNeedReview_other": "Dar {{count}} naujinimams reikia jūsų peržiūros.",
-      "updateAsksMore": "Šis naujinimas reikalauja daugiau leidimų, todėl jis laukia jūsų.",
       "checkRegistry": "Patikrinti priedus ir naujinimus",
       "registryUnreachable": "Nepavyko pasiekti priedų registro ({{error}}). Įdiegti priedai vis dar veikia.",
       "managedByServer": "Šis darbalaukis yra susietas su serveriu, kuris nusprendžia dėl jo priedų. Pakeitimai atliekami serveryje.",
@@ -2414,48 +2375,15 @@
       "envVars": "Aplinkos kintamieji",
       "envRequired": "Būtina",
       "envDefault": "Numatyta: {{value}}",
-      "kinds": {
-        "layouts": "Išdėstymai",
-        "themes": "Temos",
-        "tabs": "Kortelės",
-        "panels": "Šoninės juostos skydeliai",
-        "dashboardCards": "Valdymo skydo kortelės",
-        "protocols": "Jungimo tipai",
-        "auth": "Prisijungimo būdai",
-        "actions": "Veiksmai",
-        "hostCapability": "Serverio nustatymai"
-      },
       "filters": {
-        "type": "Tipas",
-        "allTypes": "Visi tipai",
-        "category": "Kategorija",
-        "allCategories": "Visos kategorijos",
-        "results_one": "{{count}} priedas",
-        "results_few": "{{count}} priedai",
-        "results_many": "{{count}} priedų",
-        "results_other": "{{count}} priedų",
-        "remove": "Pašalinti filtrą {{name}}",
-        "clear": "Išvalyti filtrus",
-        "button": "Filtrai",
-        "buttonCount": "Filtrai ({{count}})"
+        "button": "Filtrai"
       },
-      "pager": {
-        "range": "{{from}}–{{to}} iš {{total}}",
-        "page": "Puslapis {{page}} iš {{pages}}",
-        "previous": "Ankstesnis puslapis",
-        "next": "Kitas puslapis",
-        "perPage": "{{count}} puslapyje",
-        "perPageLabel": "Priedų skaičius puslapyje"
-      },
-      "showUnsupportedHint": "Šie yra išvardyti, tačiau šiai versijai dar nėra išleista. Atnaujinkite Termix, kad galėtumėte juos įdiegti.",
       "unsupported": "Reikia naujesnės Termix versijos",
       "unsupportedHint": "Šio priedo nėra išleista šiai Termix versijai. Atnaujinkite Termix, kad galėtumėte jį įdiegti.",
       "needsTermix": "Reikia Termix {{range}}",
-      "showUnsupported": "Rodyti nepalaikomus ({{count}})",
       "memory": {
         "summary": "Atmintis: {{total}} iš {{limit}} | papildiniai {{plugins}} | {{running}} veikia",
         "summaryContainer": "Atmintis: {{total}} iš {{limit}} | įskiepio RSS {{plugins}}, bendra atmintis skaičiuojama kiekvienoje | {{running}} vykdoma",
-        "lowTitle": "Šiame serveryje trūksta atminties",
         "lowBody": "Termix ir jo papildiniai naudoja {{total}} iš {{limit}}. Pridėkite daugiau atminties serveriui arba išjunkite papildinius, kurių nenaudojate.",
         "idle": "Nenaudojamas",
         "idleHint": "Dabar neveikia. Jis paleidžiamas, kai kažkas jo reikia.",
@@ -2496,7 +2424,6 @@
       },
       "unmaintained": {
         "explain": "Termix komanda šių priedų nebeprižiūri. Jie vis tiek įsideda ir veikia, bet naujų funkcijų nebegaus. Kas nors iš bendruomenės gali juos perimti.",
-        "label": "Nebeprižiūrimi",
         "newMaintainer": "Naujas prižiūrėtojas: {{developer}}",
         "switch": "Perjungti",
         "switchBack": "Perjungti atgal",
@@ -3097,13 +3024,7 @@
     "gridView": "Tinklelis",
     "listView": "Sąrašas",
     "compactRows": "Kompaktiškos eilutės",
-    "comfortableRows": "Patogios eilutės",
-    "columns": {
-      "title": "Stulpeliai",
-      "auto": "Automatiškai",
-      "count": "{{count}} pločio"
-    },
-    "view": "Rodinys"
+    "comfortableRows": "Patogios eilutės"
   },
   "fields": {
     "secretSaved": "Išsaugota. Įveskite, kad pakeistumėte."

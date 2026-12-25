@@ -2049,7 +2049,6 @@
       "tabs": {
         "installed": "Nameščeni",
         "browse": "Raziskaj",
-        "updates": "Posodobitve",
         "registries": "Registrature"
       },
       "status": {
@@ -2062,24 +2061,14 @@
         "safeMode": "Izklopljeno v varnem načinu"
       },
       "groups": {
-        "running": "Delujoči",
         "notRunning": "Ne delujejo",
-        "onServer": "Na vašem strežniku",
         "unmaintained": "Ni več vzdrževan"
       },
       "runsOnServerHint": "Ta vtičnik se zažene le na vašem strežniku, zato je v namizni aplikaciji izklopljen. Tam še vedno deluje.",
-      "sortLabel": "Razvrsti po {{value}}",
-      "sort": {
-        "popular": "Najbolj priljubljeni",
-        "name": "Ime",
-        "updated": "Nedavno posodobljeni",
-        "category": "Kategorija"
-      },
       "table": {
         "name": "Ime",
         "version": "Različica",
         "status": "Stanje",
-        "category": "Kategorija",
         "downloads": "Prenosi",
         "memory": "Pomnilnik"
       },
@@ -2220,15 +2209,7 @@
         "secrets_one": "{{count}} skrivnost",
         "secrets_two": "{{count}} skrivnosti",
         "secrets_few": "{{count}} skrivnosti",
-        "secrets_other": "{{count}} skrivnosti",
-        "migrations_one": "{{count}} migracija uporabljena",
-        "migrations_two": "{{count}} migraciji uporabljeni",
-        "migrations_few": "{{count}} migracije uporabljene",
-        "migrations_other": "{{count}} migracij uporabljenih",
-        "grants_one": "{{count}} zmogljivost podeljena",
-        "grants_two": "{{count}} zmogljivosti podeljeni",
-        "grants_few": "{{count}} zmogljivosti podeljene",
-        "grants_other": "{{count}} zmogljivosti podeljenih"
+        "secrets_other": "{{count}} skrivnosti"
       },
       "install": "Namesti",
       "uninstall": "Odstrani",
@@ -2238,13 +2219,10 @@
       "deviceToggleHint": "Izklopi ga le na tem namiznem računalniku. Strežnik ga obdrži vklopljenega.",
       "offOnThisDevice": "Izklopljeno na tem namiznem računalniku. Strežnik ga še vedno izvaja.",
       "restart": "Ponovni zagon",
-      "update": "Posodobi",
       "updateAll": "Posodobi vse",
       "updateTo": "Posodobi na {{version}}",
-      "review": "Preglej",
       "reviewUpdate": "Preglej posodobitev",
       "updates": "Posodobitve",
-      "auto": "Samodejno",
       "autoUpdate": "Posodobi samodejno",
       "autoUpdateHint": "Nikoli, če posodobitev zahteva nova dovoljenja.",
       "pin": "Ohrani to različico",
@@ -2302,7 +2280,6 @@
       "whatItCanDo": "Kaj lahko stori",
       "addsToTermix": "Dodaja Termixu",
       "addsToTermixHint": "Ob odstranitvi vse to izgine.",
-      "noServerAccess": "Brez dostopa do vaših strežnikov",
       "recoveryBadge": {
         "back": "Obnovljeno ob nadgradnji",
         "off": "Izklopljeno ob nadgradnji",
@@ -2310,15 +2287,9 @@
         "waiting": "Čakanje na obnovitev",
         "retired": "Upokojeno ob nadgradnji"
       },
-      "searchInstalled": "Išči med nameščenimi",
-      "searchPlugins": "Išči vtičnike",
       "nothingMatches": "Nič se ne ujema.",
       "noneInstalled": "Še ni nameščenih vtičnikov. Brskajte in dodajte kakšnega.",
       "nothingHere": "Tukaj ni ničesar.",
-      "nothingHereHint": "Poskusite drugo kategorijo ali iskanje.",
-      "showInstalled": "Prikaži nameščene",
-      "allInstalled": "Vse tukaj je že nameščeno.",
-      "allInstalledHint": "Vklopite Prikaži nameščene, da jih vidite.",
       "communitySubmit": "Kako oddati",
       "registries": {
         "hostYourOwn": "Gostite svojo registraturo",
@@ -2357,17 +2328,7 @@
         "allRegistries": "Vsi registri",
         "browseHint": "Vklopite vtičnike skupnosti ali dodajte svoj registr na zavihku Registri."
       },
-      "upToDate": "Vse je posodobljeno.",
       "lastChecked": "Zadnjič preverjeno {{time}}",
-      "updatesReady_one": "{{count}} posodobitev pripravljena.",
-      "updatesReady_two": "{{count}} posodobitvi pripravljeni.",
-      "updatesReady_few": "{{count}} posodobitve pripravljene.",
-      "updatesReady_other": "{{count}} posodobitev pripravljenih.",
-      "updatesNeedReview_one": "Še {{count}} potrebuje vaš pregled.",
-      "updatesNeedReview_two": "Še {{count}} potrebujeta vaš pregled.",
-      "updatesNeedReview_few": "Še {{count}} potrebujejo vaš pregled.",
-      "updatesNeedReview_other": "Še {{count}} potrebuje vaš pregled.",
-      "updateAsksMore": "Ta posodobitev zahteva več dostopa, zato čaka na vas.",
       "checkRegistry": "Preveri vtičnike in posodobitve",
       "registryUnreachable": "Ni bilo mogoče doseči registra vtičnikov ({{error}}). Nameščeni vtičniki še vedno delujejo.",
       "managedByServer": "Ta namizna povezava je povezana s strežnikom, ki določa njegove vtičnike. Spremembe se izvedejo na strežniku.",
@@ -2414,48 +2375,15 @@
       "envVars": "Okoljske spremenljivke",
       "envRequired": "Obvezno",
       "envDefault": "Privzeto: {{value}}",
-      "kinds": {
-        "layouts": "Razporeditve",
-        "themes": "Teme",
-        "tabs": "Zavihki",
-        "panels": "Stranske plošče",
-        "dashboardCards": "Kartice nadzorne plošče",
-        "protocols": "Vrste povezav",
-        "auth": "Načini prijave",
-        "actions": "Dejanja",
-        "hostCapability": "Nastavitve gostitelja"
-      },
       "filters": {
-        "type": "Vrsta",
-        "allTypes": "Vse vrste",
-        "category": "Kategorija",
-        "allCategories": "Vse kategorije",
-        "results_one": "{{count}} vtičnik",
-        "results_two": "{{count}} vtičnika",
-        "results_few": "{{count}} vtičniki",
-        "results_other": "{{count}} vtičnikov",
-        "remove": "Odstrani filter {{name}}",
-        "clear": "Počisti filtre",
-        "button": "Filtri",
-        "buttonCount": "Filtri ({{count}})"
+        "button": "Filtri"
       },
-      "pager": {
-        "range": "{{from}}–{{to}} od {{total}}",
-        "page": "Stran {{page}} od {{pages}}",
-        "previous": "Prejšnja stran",
-        "next": "Naslednja stran",
-        "perPage": "{{count}} na stran",
-        "perPageLabel": "Vtičniki na stran"
-      },
-      "showUnsupportedHint": "Ti so na seznamu, a še nobena izdaja ne deluje na tej različici. Posodobite Termix, da jih namestite.",
       "unsupported": "Zahteva novejši Termix",
       "unsupportedHint": "Na tej različici Termix ne deluje nobena izdaja tega vtičnika. Posodobite Termix, da ga namestite.",
       "needsTermix": "Zahteva Termix {{range}}",
-      "showUnsupported": "Prikaži nepodprte ({{count}})",
       "memory": {
         "summary": "Pomnilnik: {{total}} od {{limit}} | vtičniki {{plugins}} | {{running}} deluje",
         "summaryContainer": "Pomnilnik: {{total}} od {{limit}} | RSS vtičnika {{plugins}}, skupni pomnilnik je vštet v vsak | {{running}} delujočih",
-        "lowTitle": "Na tem strežniku je malo pomnilnika",
         "lowBody": "Termix in njegovi vtičniki uporabljajo {{total}} od {{limit}}. Dajte strežniku več pomnilnika ali izklopite vtičnike, ki jih ne uporabljate.",
         "idle": "Neaktivno",
         "idleHint": "Trenutno ne deluje. Zažene se, ko ga nekaj potrebuje.",
@@ -2496,7 +2424,6 @@
       },
       "unmaintained": {
         "explain": "Ekipa Termix več ne dela na teh vtičnikih. Študi se namestijo in delujejo, vendar ne dobijo novih funkcij. Nekdo iz skupnosti jih lahko prevzame.",
-        "label": "Ni več vzdrževan",
         "newMaintainer": "Nov vzdrževalec: {{developer}}",
         "switch": "Preklopi",
         "switchBack": "Preklopi nazaj",
@@ -3097,13 +3024,7 @@
     "gridView": "Mreža",
     "listView": "Seznam",
     "compactRows": "Kompaktni vrstice",
-    "comfortableRows": "Udobne vrstice",
-    "columns": {
-      "title": "Stolpci",
-      "auto": "Samodejno",
-      "count": "{{count}} širok"
-    },
-    "view": "Pogled"
+    "comfortableRows": "Udobne vrstice"
   },
   "fields": {
     "secretSaved": "Shranjeno. Vnesite za zamenjavo."

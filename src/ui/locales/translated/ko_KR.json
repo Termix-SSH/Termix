@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "설치됨",
         "browse": "찾아보기",
-        "updates": "업데이트",
         "registries": "레지스트리"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "안전 모드에서 꺼짐"
       },
       "groups": {
-        "running": "실행 중",
         "notRunning": "실행 안 됨",
-        "onServer": "서버에 설치됨",
         "unmaintained": "더 이상 유지 관리되지 않음"
       },
       "runsOnServerHint": "이 플러그인은 서버에서만 실행되므로 데스크톱 앱에서는 비활성화됩니다. 서버에서는 정상적으로 작동합니다.",
-      "sortLabel": "{{value}}(으)로 정렬",
-      "sort": {
-        "popular": "인기순",
-        "name": "이름순",
-        "updated": "최근 업데이트순",
-        "category": "카테고리순"
-      },
       "table": {
         "name": "이름",
         "version": "버전",
         "status": "상태",
-        "category": "카테고리",
         "downloads": "다운로드",
         "memory": "메모리"
       },
@@ -2082,9 +2071,7 @@
         "settings": "설정",
         "files": "파일",
         "rows_other": "{{count}}개 행",
-        "secrets_other": "{{count}}개 보안 정보",
-        "migrations_other": "{{count}}개 마이그레이션 적용됨",
-        "grants_other": "{{count}}개 기능 부여됨"
+        "secrets_other": "{{count}}개 보안 정보"
       },
       "install": "설치",
       "uninstall": "제거",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "이 데스크톱에서만 끕니다. 서버에서는 켜진 상태로 유지됩니다.",
       "offOnThisDevice": "이 데스크톱에서 꺼짐. 서버에서는 여전히 실행 중입니다.",
       "restart": "다시 시작",
-      "update": "업데이트",
       "updateAll": "모두 업데이트",
       "updateTo": "{{version}}(으)로 업데이트",
-      "review": "확인",
       "reviewUpdate": "업데이트 확인",
       "updates": "업데이트",
-      "auto": "자동",
       "autoUpdate": "자동 업데이트",
       "autoUpdateHint": "새로운 권한이 필요한 업데이트는 절대 자동으로 설치되지 않습니다.",
       "pin": "현재 버전 유지",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "주요 기능",
       "addsToTermix": "Termix에 추가되는 기능",
       "addsToTermixHint": "설치 제거 시 이 모든 기능이 사라집니다.",
-      "noServerAccess": "서버에 대한 접근 권한 없음",
       "recoveryBadge": {
         "back": "업그레이드 시 복원됨",
         "off": "업그레이드 시 비활성화됨",
@@ -2157,15 +2140,9 @@
         "waiting": "복원 대기 중",
         "retired": "업그레이드 시 퇴역됨"
       },
-      "searchInstalled": "설치된 플러그인 검색",
-      "searchPlugins": "플러그인 검색",
       "nothingMatches": "일치하는 항목이 없습니다.",
       "noneInstalled": "아직 플러그인이 설치되지 않았습니다. 둘러보고 추가해 보세요.",
       "nothingHere": "내용이 없습니다.",
-      "nothingHereHint": "다른 카테고리나 검색어를 시도해 보세요.",
-      "showInstalled": "설치된 항목 표시",
-      "allInstalled": "여기에 있는 모든 항목이 이미 설치되어 있습니다.",
-      "allInstalledHint": "설치된 항목 표시를 켜면 볼 수 있습니다.",
       "communitySubmit": "제출 방법",
       "registries": {
         "hostYourOwn": "자신의 레지스트리 호스팅하기",
@@ -2201,11 +2178,7 @@
         "allRegistries": "모든 레지스트리",
         "browseHint": "커뮤니티 플러그인을 활성화하거나 레지스트리 탭에서 사용자 정의 레지스트리를 추가하세요."
       },
-      "upToDate": "모든 항목이 최신 상태입니다.",
       "lastChecked": "마지막 확인: {{time}}",
-      "updatesReady_other": "{{count}}개의 업데이트가 준비되었습니다.",
-      "updatesNeedReview_other": "나머지 {{count}}개는 먼저 검토가 필요합니다.",
-      "updateAsksMore": "이 업데이트는 더 많은 접근 권한을 요청하므로 사용자의 승인을 기다립니다.",
       "checkRegistry": "플러그인 및 업데이트 확인",
       "registryUnreachable": "플러그인 레지스트리에 연결할 수 없습니다 ({{error}}). 설치된 플러그인은 계속 작동합니다.",
       "managedByServer": "이 데스크톱은 서버와 연결되어 있으며, 서버가 플러그인을 결정합니다. 변경 사항은 서버에서 적용됩니다.",
@@ -2249,45 +2222,15 @@
       "envVars": "환경 변수",
       "envRequired": "필수",
       "envDefault": "기본값: {{value}}",
-      "kinds": {
-        "layouts": "레이아웃",
-        "themes": "테마",
-        "tabs": "탭",
-        "panels": "사이드바 패널",
-        "dashboardCards": "대시보드 카드",
-        "protocols": "연결 유형",
-        "auth": "로그인 방법",
-        "actions": "작업",
-        "hostCapability": "호스트 설정"
-      },
       "filters": {
-        "type": "유형",
-        "allTypes": "모든 유형",
-        "category": "카테고리",
-        "allCategories": "모든 카테고리",
-        "results_other": "{{count}}개 플러그인",
-        "remove": "필터 {{name}} 제거",
-        "clear": "필터 초기화",
-        "button": "필터",
-        "buttonCount": "필터 ({{count}})"
+        "button": "필터"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} / 총 {{total}}",
-        "page": "{{pages}}페이지 중 {{page}}페이지",
-        "previous": "이전 페이지",
-        "next": "다음 페이지",
-        "perPage": "페이지당 {{count}}개",
-        "perPageLabel": "페이지당 플러그인 수"
-      },
-      "showUnsupportedHint": "이 플러그인들은 목록에 있지만, 현재 버전에서는 아직 릴리스가 실행되지 않습니다. 설치하려면 Termix를 업데이트하세요.",
       "unsupported": "더 새로운 Termix 필요",
       "unsupportedHint": "이 플러그인의 릴리스는 현재 Termix 버전에서 실행되지 않습니다. 설치하려면 Termix를 업데이트하세요.",
       "needsTermix": "Termix {{range}} 필요",
-      "showUnsupported": "지원되지 않는 항목 표시 ({{count}})",
       "memory": {
         "summary": "메모리: {{limit}} 중 {{total}} | 플러그인 {{plugins}} | 실행 중 {{running}}",
         "summaryContainer": "메모리: {{limit}} 중 {{total}} | 플러그인 RSS {{plugins}}, 각 항목에 공유 메모리 포함 | {{running}}개 실행 중",
-        "lowTitle": "서버 메모리가 부족합니다",
         "lowBody": "Termix 및 플러그인이 {{limit}} 중 {{total}}을(를) 사용합니다. 서버에 더 많은 메모리를 제공하거나 사용하지 않는 플러그인을 끄세요.",
         "idle": "대기 중",
         "idleHint": "현재 실행 중이 아닙니다. 필요할 때 시작됩니다.",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Termix 팀은 더 이상 이 플러그인들을 개발하지 않습니다. 여전히 설치 및 실행은 가능하지만, 새로운 기능은 제공되지 않습니다. 커뮤니티의 누군가가 이들을 인수할 수 있습니다.",
-        "label": "더 이상 유지 관리되지 않음",
         "newMaintainer": "새 유지 관리자: {{developer}}",
         "switch": "전환",
         "switchBack": "되돌리기",
@@ -2902,13 +2844,7 @@
     "gridView": "그리드",
     "listView": "목록",
     "compactRows": "간결한 행",
-    "comfortableRows": "넓은 행",
-    "columns": {
-      "title": "열",
-      "auto": "자동",
-      "count": "{{count}}열 너비"
-    },
-    "view": "보기"
+    "comfortableRows": "넓은 행"
   },
   "fields": {
     "secretSaved": "저장되었습니다. 입력하여 교체하세요."

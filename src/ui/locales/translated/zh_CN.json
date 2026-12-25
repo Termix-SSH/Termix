@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "已安装",
         "browse": "浏览",
-        "updates": "更新",
         "registries": "注册表"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "安全模式下已关闭"
       },
       "groups": {
-        "running": "正在运行",
         "notRunning": "未运行",
-        "onServer": "在您的服务器上",
         "unmaintained": "不再维护"
       },
       "runsOnServerHint": "此插件仅在您的服务器上运行，因此在桌面应用中处于关闭状态。它在服务器上仍然正常工作。",
-      "sortLabel": "按 {{value}} 排序",
-      "sort": {
-        "popular": "最受欢迎",
-        "name": "名称",
-        "updated": "最近更新",
-        "category": "类别"
-      },
       "table": {
         "name": "名称",
         "version": "版本",
         "status": "状态",
-        "category": "类别",
         "downloads": "下载量",
         "memory": "内存"
       },
@@ -2082,9 +2071,7 @@
         "settings": "设置",
         "files": "文件",
         "rows_other": "{{count}} 行",
-        "secrets_other": "{{count}} 个密钥",
-        "migrations_other": "已应用 {{count}} 个迁移",
-        "grants_other": "已授予 {{count}} 项能力"
+        "secrets_other": "{{count}} 个密钥"
       },
       "install": "安装",
       "uninstall": "卸载",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "仅在此桌面设备上关闭。您的服务器仍保持开启状态。",
       "offOnThisDevice": "在此桌面设备上已关闭。您的服务器仍在运行它。",
       "restart": "重启",
-      "update": "更新",
       "updateAll": "全部更新",
       "updateTo": "更新至 {{version}}",
-      "review": "查看",
       "reviewUpdate": "查看更新",
       "updates": "更新",
-      "auto": "自动",
       "autoUpdate": "自动更新",
       "autoUpdateHint": "如果更新需要新的权限，则不会自动更新。",
       "pin": "锁定此版本",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "它能做什么",
       "addsToTermix": "为 Termix 添加",
       "addsToTermixHint": "卸载后，这些功能都将消失。",
-      "noServerAccess": "无法访问您的服务器",
       "recoveryBadge": {
         "back": "升级后已恢复",
         "off": "升级后保持关闭",
@@ -2157,15 +2140,9 @@
         "waiting": "等待恢复",
         "retired": "升级后已停用"
       },
-      "searchInstalled": "搜索已安装",
-      "searchPlugins": "搜索插件",
       "nothingMatches": "没有匹配的结果。",
       "noneInstalled": "尚未安装任何插件。浏览并添加一些。",
       "nothingHere": "这里什么都没有。",
-      "nothingHereHint": "尝试其他类别或搜索。",
-      "showInstalled": "显示已安装",
-      "allInstalled": "此处所有内容均已安装。",
-      "allInstalledHint": "开启“显示已安装”以查看它们。",
       "communitySubmit": "如何提交",
       "registries": {
         "hostYourOwn": "托管您自己的注册表",
@@ -2201,11 +2178,7 @@
         "allRegistries": "所有注册表",
         "browseHint": "在“注册表”选项卡中启用社区插件或添加您自己的注册表。"
       },
-      "upToDate": "所有内容均为最新。",
       "lastChecked": "上次检查于 {{time}}",
-      "updatesReady_other": "{{count}} 个更新就绪。",
-      "updatesNeedReview_other": "还有 {{count}} 个需要您先审核。",
-      "updateAsksMore": "此更新请求更多权限，因此等待您的确认。",
       "checkRegistry": "检查插件和更新",
       "registryUnreachable": "无法连接到插件注册表（{{error}}）。已安装的插件仍可正常工作。",
       "managedByServer": "此桌面已链接到服务器，由服务器决定其插件。更改需在服务器上进行。",
@@ -2249,45 +2222,15 @@
       "envVars": "环境变量",
       "envRequired": "必填",
       "envDefault": "默认值：{{value}}",
-      "kinds": {
-        "layouts": "布局",
-        "themes": "主题",
-        "tabs": "标签页",
-        "panels": "侧边栏面板",
-        "dashboardCards": "仪表板卡片",
-        "protocols": "连接类型",
-        "auth": "登录方式",
-        "actions": "操作",
-        "hostCapability": "主机设置"
-      },
       "filters": {
-        "type": "类型",
-        "allTypes": "所有类型",
-        "category": "类别",
-        "allCategories": "所有类别",
-        "results_other": "{{count}} 个插件",
-        "remove": "移除过滤器 {{name}}",
-        "clear": "清除过滤器",
-        "button": "过滤器",
-        "buttonCount": "过滤器 ({{count}})"
+        "button": "过滤器"
       },
-      "pager": {
-        "range": "共 {{total}} 项中的第 {{from}}-{{to}} 项",
-        "page": "第 {{page}} 页，共 {{pages}} 页",
-        "previous": "上一页",
-        "next": "下一页",
-        "perPage": "每页 {{count}} 项",
-        "perPageLabel": "每页插件数"
-      },
-      "showUnsupportedHint": "这些插件已列出，但尚无适用于此版本的发布版。请更新 Termix 以安装它们。",
       "unsupported": "需要更新 Termix",
       "unsupportedHint": "此插件尚无适用于此版本 Termix 的发布版。请更新 Termix 以安装它。",
       "needsTermix": "需要 Termix {{range}}",
-      "showUnsupported": "显示不兼容的插件 ({{count}})",
       "memory": {
         "summary": "内存：{{total}} / {{limit}} | 插件 {{plugins}} | {{running}} 正在运行",
         "summaryContainer": "内存：{{total}} / {{limit}} | 插件 RSS {{plugins}}，共享内存计入每个插件 | {{running}} 个正在运行",
-        "lowTitle": "此服务器内存不足",
         "lowBody": "Termix 及其插件使用了 {{total}} / {{limit}}。请为服务器增加内存或关闭您不使用的插件。",
         "idle": "空闲",
         "idleHint": "当前未运行。当有需求时它将启动。",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Termix 团队已不再维护这些插件。它们仍可安装和运行，但不会获得新功能。社区中的某人可能会接管其中一个。",
-        "label": "不再维护",
         "newMaintainer": "新维护者：{{developer}}",
         "switch": "切换",
         "switchBack": "切换回官方版本",
@@ -2902,13 +2844,7 @@
     "gridView": "网格",
     "listView": "列表",
     "compactRows": "紧凑行",
-    "comfortableRows": "宽松行",
-    "columns": {
-      "title": "列数",
-      "auto": "自动",
-      "count": "{{count}} 列宽"
-    },
-    "view": "视图"
+    "comfortableRows": "宽松行"
   },
   "fields": {
     "secretSaved": "已保存。输入以替换。"

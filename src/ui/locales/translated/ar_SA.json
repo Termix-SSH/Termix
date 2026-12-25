@@ -2111,7 +2111,6 @@
       "tabs": {
         "installed": "مثبتة",
         "browse": "تصفح",
-        "updates": "التحديثات",
         "registries": "السجلات"
       },
       "status": {
@@ -2124,24 +2123,14 @@
         "safeMode": "معطل في الوضع الآمن"
       },
       "groups": {
-        "running": "تعمل",
         "notRunning": "غير تعمل",
-        "onServer": "على خادمك",
         "unmaintained": "لم تعد مُصانة"
       },
       "runsOnServerHint": "هذا الإضافة تعمل فقط على خادمك، لذا تبقى معطلة في تطبيق سطح المكتب. لكنها لا تزال تعمل هناك.",
-      "sortLabel": "الترتيب حسب {{value}}",
-      "sort": {
-        "popular": "الأكثر شعبية",
-        "name": "الاسم",
-        "updated": "تم تحديثها مؤخراً",
-        "category": "الفئة"
-      },
       "table": {
         "name": "الاسم",
         "version": "الإصدار",
         "status": "الحالة",
-        "category": "الفئة",
         "downloads": "التحميلات",
         "memory": "الذاكرة"
       },
@@ -2312,19 +2301,7 @@
         "secrets_two": "{{count}} سريين",
         "secrets_few": "{{count}} أسرار",
         "secrets_many": "{{count}} سر",
-        "secrets_other": "{{count}} أسرار",
-        "migrations_zero": "{{count}} هجرة مطبقة",
-        "migrations_one": "{{count}} هجرة مطبقة",
-        "migrations_two": "{{count}} هجرتين مطبقتين",
-        "migrations_few": "{{count}} هجرات مطبقة",
-        "migrations_many": "{{count}} هجرة مطبقة",
-        "migrations_other": "{{count}} هجرة مطبقة",
-        "grants_zero": "{{count}} قدرات مُمنوحة",
-        "grants_one": "{{count}} قدرة مُمنوحة",
-        "grants_two": "{{count}} قدرتين مُمنوحتين",
-        "grants_few": "{{count}} قدرات مُمنوحة",
-        "grants_many": "{{count}} قدرة مُمنوحة",
-        "grants_other": "{{count}} قدرات مُمنوحة"
+        "secrets_other": "{{count}} أسرار"
       },
       "install": "تثبيت",
       "uninstall": "إلغاء التثبيت",
@@ -2334,13 +2311,10 @@
       "deviceToggleHint": "يُعطّل على سطح المكتب هذا فقط. سيظل الخادم يشغّله.",
       "offOnThisDevice": "معطّل على سطح المكتب هذا. لا يزال الخادم يشغّله.",
       "restart": "إعادة تشغيل",
-      "update": "تحديث",
       "updateAll": "تحديث الكل",
       "updateTo": "تحديث إلى {{version}}",
-      "review": "مراجعة",
       "reviewUpdate": "مراجعة التحديث",
       "updates": "التحديثات",
-      "auto": "تلقائي",
       "autoUpdate": "التحديث تلقائيًا",
       "autoUpdateHint": "أبداً عندما يطلب التحديث صلاحيات جديدة.",
       "pin": "البقاء على هذه النسخة",
@@ -2404,7 +2378,6 @@
       "whatItCanDo": "ما يمكنه فعله",
       "addsToTermix": "يضيف إلى Termix",
       "addsToTermixHint": "إلغاء التثبيت سيؤدي إلى إزالة كل هذه العناصر.",
-      "noServerAccess": "لا يوجد وصول إلى خوادمك",
       "recoveryBadge": {
         "back": "تمت الاستعادة عند الترقية",
         "off": "بقي معطلاً عند الترقية",
@@ -2412,15 +2385,9 @@
         "waiting": "في انتظار الاستعادة",
         "retired": "تم إيقافه عند الترقية"
       },
-      "searchInstalled": "البحث في المثبتة",
-      "searchPlugins": "البحث في الإضافات",
       "nothingMatches": "لا شيء يطابق ذلك.",
       "noneInstalled": "لم يتم تثبيت أي إضافات بعد. تصفح لإضافة بعض.",
       "nothingHere": "لا شيء هنا.",
-      "nothingHereHint": "جرب فئة أخرى أو البحث.",
-      "showInstalled": "عرض المثبتة",
-      "allInstalled": "كل شيء هنا مثبت بالفعل.",
-      "allInstalledHint": "قم بتشغيل عرض المثبتة لرؤيتها.",
       "communitySubmit": "كيفية التقديم",
       "registries": {
         "hostYourOwn": "استضف سجلاً خاصاً بك",
@@ -2461,21 +2428,7 @@
         "allRegistries": "جميع السجلات",
         "browseHint": "فعّل الإضافات المجتمعية أو أضف سجلك الخاص في علامة التبويب \"السجلات\"."
       },
-      "upToDate": "كل شيء محدث.",
       "lastChecked": "آخر فحص {{time}}",
-      "updatesReady_zero": "لا توجد تحديثات جاهزة.",
-      "updatesReady_one": "تحديث واحد جاهز.",
-      "updatesReady_two": "تحديثان جاهزان.",
-      "updatesReady_few": "{{count}} تحديثات جاهزة.",
-      "updatesReady_many": "{{count}} تحديثًا جاهزًا.",
-      "updatesReady_other": "{{count}} تحديث جاهز.",
-      "updatesNeedReview_zero": "لا حاجة لمراجعة إضافية.",
-      "updatesNeedReview_one": "يحتاج واحد إلى مراجعتك أولاً.",
-      "updatesNeedReview_two": "يحتاج اثنان إلى مراجعتك أولاً.",
-      "updatesNeedReview_few": "{{count}} تحتاج إلى مراجعتك أولاً.",
-      "updatesNeedReview_many": "{{count}} تحتاج إلى مراجعتك أولاً.",
-      "updatesNeedReview_other": "{{count}} يحتاج إلى مراجعتك أولاً.",
-      "updateAsksMore": "هذا التحديث يطلب صلاحيات إضافية، لذلك ينتظرك.",
       "checkRegistry": "التحقق من الإضافات والتحديثات",
       "registryUnreachable": "تعذر الوصول إلى سجل الإضافات ({{error}}). الإضافات المثبتة لا تزال تعمل.",
       "managedByServer": "هذا سطح المكتب مرتبط بخادم، والذي يحدد إضافاته. التغييرات تتم على الخادم.",
@@ -2524,50 +2477,15 @@
       "envVars": "متغيرات البيئة",
       "envRequired": "مطلوب",
       "envDefault": "الافتراضي: {{value}}",
-      "kinds": {
-        "layouts": "التخطيطات",
-        "themes": "السمات",
-        "tabs": "العلامات",
-        "panels": "لوحات الشريط الجانبي",
-        "dashboardCards": "بطاقات لوحة التحكم",
-        "protocols": "أنواع الاتصال",
-        "auth": "طرق تسجيل الدخول",
-        "actions": "الإجراءات",
-        "hostCapability": "إعدادات المضيف"
-      },
       "filters": {
-        "type": "النوع",
-        "allTypes": "جميع الأنواع",
-        "category": "الفئة",
-        "allCategories": "جميع الفئات",
-        "results_zero": "لا توجد إضافات",
-        "results_one": "إضافة واحدة",
-        "results_two": "إضافتان",
-        "results_few": "{{count}} إضافات",
-        "results_many": "{{count}} إضافة",
-        "results_other": "{{count}} إضافة",
-        "remove": "إزالة الفلتر {{name}}",
-        "clear": "مسح الفلاتر",
-        "button": "الفلاتر",
-        "buttonCount": "الفلاتر ({{count}})"
+        "button": "الفلاتر"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} من {{total}}",
-        "page": "الصفحة {{page}} من {{pages}}",
-        "previous": "الصفحة السابقة",
-        "next": "الصفحة التالية",
-        "perPage": "{{count}} في كل صفحة",
-        "perPageLabel": "الإضافات في كل صفحة"
-      },
-      "showUnsupportedHint": "هذه مدرجة ولكن لا يوجد إصدار يعمل على هذا الإصدار بعد. قم بتحديث Termix لتثبيتها.",
       "unsupported": "يتطلب إصدار أحدث من Termix",
       "unsupportedHint": "لا يوجد إصدار من هذه الإضافة يعمل على هذا الإصدار من Termix. قم بتحديث Termix لتثبيتها.",
       "needsTermix": "يتطلب Termix {{range}}",
-      "showUnsupported": "إظهار غير المدعوم ({{count}})",
       "memory": {
         "summary": "الذاكرة: {{total}} من {{limit}} | الإضافات {{plugins}} | {{running}} قيد التشغيل",
         "summaryContainer": "الذاكرة: {{total}} من {{limit}} | ذاكرة plugin RSS {{plugins}}، الذاكرة المشتركة محسوبة في كل منها | {{running}} قيد التشغيل",
-        "lowTitle": "هذا الخادم منخفض على الذاكرة",
         "lowBody": "يستخدم Termix وإضافاته {{total}} من {{limit}}. امنح الخادم ذاكرة أكثر أو عطّل الإضافات التي لا تستخدمها.",
         "idle": "خامل",
         "idleHint": "غير قيد التشغيل الآن. يبدأ عندما يحتاجه شيء ما.",
@@ -2610,7 +2528,6 @@
       },
       "unmaintained": {
         "explain": "لم يعد فريق Termix يعمل على هذه الإضافات. لا تزال قابلة للتثبيت والتشغيل، لكنها لن تحصل على ميزات جديدة. قد يتولى شخص من المجتمع صيانة إحداها.",
-        "label": "لم تعد مُصانة",
         "newMaintainer": "مُصان جديد: {{developer}}",
         "switch": "تبديل",
         "switchBack": "العودة",
@@ -3227,13 +3144,7 @@
     "gridView": "شبكة",
     "listView": "قائمة",
     "compactRows": "صفوف مدمجة",
-    "comfortableRows": "صفوف مريحة",
-    "columns": {
-      "title": "الأعمدة",
-      "auto": "تلقائي",
-      "count": "عرض {{count}}"
-    },
-    "view": "عرض"
+    "comfortableRows": "صفوف مريحة"
   },
   "fields": {
     "secretSaved": "تم الحفظ. اكتب لاستبداله."

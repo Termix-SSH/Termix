@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Asennetut",
         "browse": "Selaa",
-        "updates": "Päivitykset",
         "registries": "Rekisterit"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Pois käytöstä turvatoiminnossa"
       },
       "groups": {
-        "running": "Käynnissä",
         "notRunning": "Ei käynnissä",
-        "onServer": "Palvelimellasi",
         "unmaintained": "Ei enää ylläpidossa"
       },
       "runsOnServerHint": "Tämä lisäosa toimii vain palvelimellasi, joten se pysyy pois päältä työpöytäsovelluksessa. Se toimii silti palvelimella.",
-      "sortLabel": "Järjestä kohteen {{value}} mukaan",
-      "sort": {
-        "popular": "Suosituimmat",
-        "name": "Nimi",
-        "updated": "Viimeksi päivitetty",
-        "category": "Kategoria"
-      },
       "table": {
         "name": "Nimi",
         "version": "Versio",
         "status": "Tila",
-        "category": "Kategoria",
         "downloads": "Lataukset",
         "memory": "Muisti"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} rivi",
         "rows_other": "{{count}} riviä",
         "secrets_one": "{{count}} salainen arvo",
-        "secrets_other": "{{count}} salaista arvoa",
-        "migrations_one": "{{count}} migraatio sovellettu",
-        "migrations_other": "{{count}} migraatiota sovellettu",
-        "grants_one": "{{count}} oikeus myönnetty",
-        "grants_other": "{{count}} oikeutta myönnetty"
+        "secrets_other": "{{count}} salaista arvoa"
       },
       "install": "Asenna",
       "uninstall": "Poista asennus",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Sammuttaa sen vain tässä työpisteessä. Palvelimesi pitää sen päällä.",
       "offOnThisDevice": "Pois päältä tässä työpisteessä. Palvelimesi ajaa sen edelleen.",
       "restart": "Käynnistä uudelleen",
-      "update": "Päivitä",
       "updateAll": "Päivitä kaikki",
       "updateTo": "Päivitä versioon {{version}}",
-      "review": "Tarkastele",
       "reviewUpdate": "Tarkastele päivitystä",
       "updates": "Päivitykset",
-      "auto": "Automaattinen",
       "autoUpdate": "Päivitä automaattisesti",
       "autoUpdateHint": "Ei koskaan, jos päivitys vaatii uusia käyttöoikeuksia.",
       "pin": "Pidä tämä versio",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Mitä se osaa",
       "addsToTermix": "Lisää Termixiin",
       "addsToTermixHint": "Nämä kaikki poistuvat, kun asennat lisäosan pois.",
-      "noServerAccess": "Ei pääsyä palvelimiisi",
       "recoveryBadge": {
         "back": "Palautettu päivityksen yhteydessä",
         "off": "Jätetty pois päivityksen yhteydessä",
@@ -2208,15 +2189,9 @@
         "waiting": "Odottaa palauttamista",
         "retired": "Poistettu käytöstä päivityksen yhteydessä"
       },
-      "searchInstalled": "Hae asennetuista",
-      "searchPlugins": "Hae lisäosia",
       "nothingMatches": "Ei vastaavia tuloksia.",
       "noneInstalled": "Lisäosia ei ole vielä asennettu. Selaa ja lisää joitakin.",
       "nothingHere": "Täällä ei ole mitään.",
-      "nothingHereHint": "Kokeile toista kategoriaa tai haku.",
-      "showInstalled": "Näytä asennetut",
-      "allInstalled": "Kaikki tässä on jo asennettu.",
-      "allInstalledHint": "Ota Näytä asennetut -vaihtoehto käyttöön nähdäksesi ne.",
       "communitySubmit": "Miten lähetän",
       "registries": {
         "hostYourOwn": "Isännöi oma rekisterisi",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Kaikki rekisterit",
         "browseHint": "Ota yhteisön lisäosat käyttöön tai lisää oma rekisterisi Rekisterit-välilehdellä."
       },
-      "upToDate": "Kaikki on ajan tasalla.",
       "lastChecked": "Viimeksi tarkistettu {{time}}",
-      "updatesReady_one": "{{count}} päivitys valmis.",
-      "updatesReady_other": "{{count}} päivitystä valmiina.",
-      "updatesNeedReview_one": "{{count}} lisää vaatii ensin tarkastelusi.",
-      "updatesNeedReview_other": "{{count}} lisää vaativat ensin tarkastelusi.",
-      "updateAsksMore": "Tämä päivitys vaatii lisäoikeuksia, joten se odottaa sinua.",
       "checkRegistry": "Tarkista lisäosat ja päivitykset",
       "registryUnreachable": "Lisäosarekisteriin ei saatu yhteyttä ({{error}}). Asennetut lisäosat toimivat edelleen.",
       "managedByServer": "Tämä työpöytä on linkitetty palvelimeen, joka päättää lisäosista. Muutokset tehdään palvelimella.",
@@ -2304,46 +2273,15 @@
       "envVars": "Ympäristömuuttujat",
       "envRequired": "Vaadittu",
       "envDefault": "Oletus: {{value}}",
-      "kinds": {
-        "layouts": "Asettelut",
-        "themes": "Teemat",
-        "tabs": "Välilehdet",
-        "panels": "Sivupaneelit",
-        "dashboardCards": "Kojelaudan kortit",
-        "protocols": "Yhteydentyypit",
-        "auth": "Kirjautumistavat",
-        "actions": "Toiminnot",
-        "hostCapability": "Isäntäasetukset"
-      },
       "filters": {
-        "type": "Tyyppi",
-        "allTypes": "Kaikki tyypit",
-        "category": "Kategoria",
-        "allCategories": "Kaikki kategoriat",
-        "results_one": "{{count}} lisäosa",
-        "results_other": "{{count}} lisäosaa",
-        "remove": "Poista suodatin {{name}}",
-        "clear": "Tyhjennä suodattimet",
-        "button": "Suodattimet",
-        "buttonCount": "Suodattimet ({{count}})"
+        "button": "Suodattimet"
       },
-      "pager": {
-        "range": "{{from}}–{{to}} / {{total}}",
-        "page": "Sivu {{page}} / {{pages}}",
-        "previous": "Edellinen sivu",
-        "next": "Seuraava sivu",
-        "perPage": "{{count}} per sivu",
-        "perPageLabel": "Lisäosia per sivu"
-      },
-      "showUnsupportedHint": "Nämä on listattu, mutta mikään julkaisu ei vielä toimi tässä versiossa. Päivitä Termix asentamaan ne.",
       "unsupported": "Vaatii uudemman Termixin",
       "unsupportedHint": "Tämän lisäosan mikään julkaisu ei toimi tässä Termix-versiossa. Päivitä Termix asentamaan se.",
       "needsTermix": "Vaatii Termix {{range}}",
-      "showUnsupported": "Näytä tukevat ({{count}})",
       "memory": {
         "summary": "Muisti: {{total}} / {{limit}} | lisäosat {{plugins}} | {{running}} käynnissä",
         "summaryContainer": "Muisti: {{total}} / {{limit}} | lisäosan RSS {{plugins}}, jaettu muisti laskettu jokaisessa | {{running}} käynnissä",
-        "lowTitle": "Tällä palvelimella on vähän muistia",
         "lowBody": "Termix ja sen lisäosat käyttävät {{total}} / {{limit}}. Lisää palvelimelle muistia tai ota pois päältä käyttämättömiä lisäosia.",
         "idle": "Toimeton",
         "idleHint": "Ei nyt käynnissä. Se käynnistyy, kun jotain tarvitsee sitä.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Termix-tiimi ei enää kehitä näitä lisäosia. Ne asennuvat ja toimivat edelleen, mutta eivät saa uusia ominaisuuksia. Joku yhteisöstä voi ottaa yhden niistä ylläpidettäväkseen.",
-        "label": "Ei enää ylläpidossa",
         "newMaintainer": "Uusi ylläpitäjä: {{developer}}",
         "switch": "Vaihda",
         "switchBack": "Palauta",
@@ -2967,13 +2904,7 @@
     "gridView": "Ruudukko",
     "listView": "Lista",
     "compactRows": "Tiiviit rivit",
-    "comfortableRows": "Mukavat rivit",
-    "columns": {
-      "title": "Sarakkeet",
-      "auto": "Automaattinen",
-      "count": "{{count}} saraketta leveä"
-    },
-    "view": "Näkymä"
+    "comfortableRows": "Mukavat rivit"
   },
   "fields": {
     "secretSaved": "Tallennettu. Kirjoita korvataksesi sen."

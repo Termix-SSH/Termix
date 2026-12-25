@@ -2049,7 +2049,6 @@
       "tabs": {
         "installed": "Nainstalované",
         "browse": "Procházet",
-        "updates": "Aktualizace",
         "registries": "Rejstříky"
       },
       "status": {
@@ -2062,24 +2061,14 @@
         "safeMode": "Vypnuto v režimu nouzového spuštění"
       },
       "groups": {
-        "running": "Spuštěné",
         "notRunning": "Nespuštěné",
-        "onServer": "Na vašem serveru",
         "unmaintained": "Už není udržován"
       },
       "runsOnServerHint": "Tento plugin běží pouze na vašem serveru, takže je v desktopové aplikaci vypnutý. Na serveru stále funguje.",
-      "sortLabel": "Seřadit podle {{value}}",
-      "sort": {
-        "popular": "Nejoblíbenější",
-        "name": "Název",
-        "updated": "Nedávno aktualizované",
-        "category": "Kategorie"
-      },
       "table": {
         "name": "Název",
         "version": "Verze",
         "status": "Stav",
-        "category": "Kategorie",
         "downloads": "Stahování",
         "memory": "Paměť"
       },
@@ -2220,15 +2209,7 @@
         "secrets_one": "{{count}} tajný klíč",
         "secrets_few": "{{count}} tajné klíče",
         "secrets_many": "{{count}} tajných klíčů",
-        "secrets_other": "{{count}} tajných klíčů",
-        "migrations_one": "{{count}} migrace aplikováno",
-        "migrations_few": "{{count}} migrace aplikovány",
-        "migrations_many": "{{count}} migrací aplikováno",
-        "migrations_other": "{{count}} migrací aplikováno",
-        "grants_one": "{{count}} oprávnění uděleno",
-        "grants_few": "{{count}} oprávnění udělena",
-        "grants_many": "{{count}} oprávnění uděleno",
-        "grants_other": "{{count}} oprávnění uděleno"
+        "secrets_other": "{{count}} tajných klíčů"
       },
       "install": "Nainstalovat",
       "uninstall": "Odinstalovat",
@@ -2238,13 +2219,10 @@
       "deviceToggleHint": "Vypne jej pouze na tomto počítači. Na serveru zůstane zapnutý.",
       "offOnThisDevice": "Vypnuto na tomto počítači. Na serveru stále běží.",
       "restart": "Restartovat",
-      "update": "Aktualizovat",
       "updateAll": "Aktualizovat vše",
       "updateTo": "Aktualizovat na {{version}}",
-      "review": "Zkontrolovat",
       "reviewUpdate": "Zkontrolovat aktualizaci",
       "updates": "Aktualizace",
-      "auto": "Automaticky",
       "autoUpdate": "Aktualizovat automaticky",
       "autoUpdateHint": "Nikdy, pokud aktualizace vyžaduje nové oprávnění.",
       "pin": "Zůstat na této verzi",
@@ -2302,7 +2280,6 @@
       "whatItCanDo": "Co umí",
       "addsToTermix": "Přidává do Termix",
       "addsToTermixHint": "Po odinstalování zmizí všechny tyto funkce.",
-      "noServerAccess": "Žádný přístup k vašim serverům",
       "recoveryBadge": {
         "back": "Obnoveno při aktualizaci",
         "off": "Vypnuto při aktualizaci",
@@ -2310,15 +2287,9 @@
         "waiting": "Čeká na obnovení",
         "retired": "Vyřazeno při aktualizaci"
       },
-      "searchInstalled": "Hledat mezi nainstalovanými",
-      "searchPlugins": "Hledat pluginy",
       "nothingMatches": "Nic neodpovídá této položce.",
       "noneInstalled": "Zatím nejsou nainstalovány žádné pluginy. Prohledejte je a přidejte nějaké.",
       "nothingHere": "Nic zde není.",
-      "nothingHereHint": "Zkuste jinou kategorii nebo vyhledejte.",
-      "showInstalled": "Zobrazit nainstalované",
-      "allInstalled": "Všechno zde je již nainstalováno.",
-      "allInstalledHint": "Zapněte Zobrazit nainstalované, abyste je viděli.",
       "communitySubmit": "Jak odeslat",
       "registries": {
         "hostYourOwn": "Hostovat vlastní rejstřík",
@@ -2357,17 +2328,7 @@
         "allRegistries": "Všechny registry",
         "browseHint": "Zapněte komunitní pluginy nebo přidejte vlastní registr na kartě Registry."
       },
-      "upToDate": "Vše je aktuální.",
       "lastChecked": "Naposledy kontrolováno {{time}}",
-      "updatesReady_one": "{{count}} aktualizace připravena.",
-      "updatesReady_few": "{{count}} aktualizace připraveny.",
-      "updatesReady_many": "{{count}} aktualizací připraveno.",
-      "updatesReady_other": "{{count}} aktualizace připraveno.",
-      "updatesNeedReview_one": "{{count}} další vyžaduje vaši kontrolu.",
-      "updatesNeedReview_few": "{{count}} další vyžadují vaši kontrolu.",
-      "updatesNeedReview_many": "{{count}} dalších vyžaduje vaši kontrolu.",
-      "updatesNeedReview_other": "{{count}} další vyžaduje vaši kontrolu.",
-      "updateAsksMore": "Tato aktualizace vyžaduje více přístupů, proto čeká na vás.",
       "checkRegistry": "Zkontrolovat pluginy a aktualizace",
       "registryUnreachable": "Nelze se připojit k registru pluginů ({{error}}). Nainstalované pluginy stále fungují.",
       "managedByServer": "Tento desktop je propojen se serverem, který určuje jeho pluginy. Změny se provádějí na serveru.",
@@ -2414,48 +2375,15 @@
       "envVars": "Proměnné prostředí",
       "envRequired": "Povinné",
       "envDefault": "Výchozí: {{value}}",
-      "kinds": {
-        "layouts": "Rozložení",
-        "themes": "Témata",
-        "tabs": "Záložky",
-        "panels": "Panely postranního panelu",
-        "dashboardCards": "Karty přehledu",
-        "protocols": "Typy připojení",
-        "auth": "Způsoby přihlášení",
-        "actions": "Akce",
-        "hostCapability": "Nastavení hostitele"
-      },
       "filters": {
-        "type": "Typ",
-        "allTypes": "Všechny typy",
-        "category": "Kategorie",
-        "allCategories": "Všechny kategorie",
-        "results_one": "{{count}} plugin",
-        "results_few": "{{count}} pluginy",
-        "results_many": "{{count}} pluginů",
-        "results_other": "{{count}} pluginů",
-        "remove": "Odebrat filtr {{name}}",
-        "clear": "Vymazat filtry",
-        "button": "Filtry",
-        "buttonCount": "Filtry ({{count}})"
+        "button": "Filtry"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} z {{total}}",
-        "page": "Strana {{page}} z {{pages}}",
-        "previous": "Předchozí strana",
-        "next": "Další strana",
-        "perPage": "{{count}} na stranu",
-        "perPageLabel": "Pluginů na stranu"
-      },
-      "showUnsupportedHint": "Tyto jsou uvedeny, ale žádná verze zatím na této verzi neběží. Aktualizujte Termix pro jejich instalaci.",
       "unsupported": "Vyžaduje novější Termix",
       "unsupportedHint": "Žádná verze tohoto pluginu neběží na této verzi Termix. Aktualizujte Termix pro jeho instalaci.",
       "needsTermix": "Vyžaduje Termix {{range}}",
-      "showUnsupported": "Zobrazit nepodporované ({{count}})",
       "memory": {
         "summary": "Paměť: {{total}} z {{limit}} | pluginy {{plugins}} | {{running}} běžících",
         "summaryContainer": "Paměť: {{total}} z {{limit}} | RSS pluginů {{plugins}}, sdílená paměť započítána u každého | {{running}} spuštěných",
-        "lowTitle": "Tento server má málo paměti",
         "lowBody": "Termix a jeho pluginy používají {{total}} z {{limit}}. Dejte serveru více paměti nebo vypněte pluginy, které nepoužíváte.",
         "idle": "Nečinný",
         "idleHint": "Nyní neběží. Spustí se, když ho něco potřebuje.",
@@ -2496,7 +2424,6 @@
       },
       "unmaintained": {
         "explain": "Tým Termix na těchto pluginech již nepracuje. Stále se instalují a běží, ale nedostávají nové funkce. Někdo z komunity je může převzít.",
-        "label": "Už není udržován",
         "newMaintainer": "Nový správce: {{developer}}",
         "switch": "Přepnout",
         "switchBack": "Přepnout zpět",
@@ -3097,13 +3024,7 @@
     "gridView": "Mřížka",
     "listView": "Seznam",
     "compactRows": "Kompaktní řádky",
-    "comfortableRows": "Pohodlné řádky",
-    "columns": {
-      "title": "Sloupce",
-      "auto": "Automaticky",
-      "count": "šířka {{count}}"
-    },
-    "view": "Zobrazit"
+    "comfortableRows": "Pohodlné řádky"
   },
   "fields": {
     "secretSaved": "Uloženo. Napište pro nahrazení."

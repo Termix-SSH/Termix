@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "Instalados",
         "browse": "Explorar",
-        "updates": "Actualizaciones",
         "registries": "Registros"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "Desactivado en modo seguro"
       },
       "groups": {
-        "running": "En ejecución",
         "notRunning": "No en ejecución",
-        "onServer": "En tu servidor",
         "unmaintained": "Ya no se mantiene"
       },
       "runsOnServerHint": "Este complemento solo se ejecuta en tu servidor, por lo que permanece desactivado en la aplicación de escritorio. Sigue funcionando allí.",
-      "sortLabel": "Ordenar por {{value}}",
-      "sort": {
-        "popular": "Más populares",
-        "name": "Nombre",
-        "updated": "Actualizados recientemente",
-        "category": "Categoría"
-      },
       "table": {
         "name": "Nombre",
         "version": "Versión",
         "status": "Estado",
-        "category": "Categoría",
         "downloads": "Descargas",
         "memory": "Memoria"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} filas",
         "secrets_one": "{{count}} secreto",
         "secrets_many": "{{count}} secretos",
-        "secrets_other": "{{count}} secretos",
-        "migrations_one": "{{count}} migración aplicada",
-        "migrations_many": "{{count}} migraciones aplicadas",
-        "migrations_other": "{{count}} migraciones aplicadas",
-        "grants_one": "{{count}} capacidad concedida",
-        "grants_many": "{{count}} capacidades concedidas",
-        "grants_other": "{{count}} capacidades concedidas"
+        "secrets_other": "{{count}} secretos"
       },
       "install": "Instalar",
       "uninstall": "Desinstalar",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "Lo desactiva solo en este escritorio. Tu servidor lo mantiene activado.",
       "offOnThisDevice": "Desactivado en este escritorio. Tu servidor sigue ejecutándolo.",
       "restart": "Reiniciar",
-      "update": "Actualizar",
       "updateAll": "Actualizar todo",
       "updateTo": "Actualizar a {{version}}",
-      "review": "Revisar",
       "reviewUpdate": "Revisar actualización",
       "updates": "Actualizaciones",
-      "auto": "Automático",
       "autoUpdate": "Actualizar automáticamente",
       "autoUpdateHint": "Nunca cuando la actualización solicite nuevos permisos.",
       "pin": "Mantener esta versión",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "Qué puede hacer",
       "addsToTermix": "Añade a Termix",
       "addsToTermixHint": "Si desinstalas el complemento, todas estas funciones desaparecerán.",
-      "noServerAccess": "Sin acceso a tus servidores",
       "recoveryBadge": {
         "back": "Restaurado tras la actualización",
         "off": "Desactivado tras la actualización",
@@ -2259,15 +2238,9 @@
         "waiting": "Esperando para restaurar",
         "retired": "Retirado tras la actualización"
       },
-      "searchInstalled": "Buscar en instalados",
-      "searchPlugins": "Buscar complementos",
       "nothingMatches": "Nada coincide con eso.",
       "noneInstalled": "Aún no hay complementos instalados. Explora para añadir algunos.",
       "nothingHere": "No hay nada aquí.",
-      "nothingHereHint": "Prueba con otra categoría o realiza una búsqueda.",
-      "showInstalled": "Mostrar instalados",
-      "allInstalled": "Todo lo que hay aquí ya está instalado.",
-      "allInstalledHint": "Activa Mostrar instalados para verlos.",
       "communitySubmit": "Cómo enviar",
       "registries": {
         "hostYourOwn": "Aloja tu propio registro",
@@ -2305,15 +2278,7 @@
         "allRegistries": "Todos los registros",
         "browseHint": "Activa los complementos de la comunidad o añade tu propio registro en la pestaña Registros."
       },
-      "upToDate": "Todo está actualizado.",
       "lastChecked": "Última comprobación: {{time}}",
-      "updatesReady_one": "{{count}} actualización lista.",
-      "updatesReady_many": "{{count}} actualizaciones listas.",
-      "updatesReady_other": "{{count}} actualizaciones listas.",
-      "updatesNeedReview_one": "{{count}} actualización más necesita tu revisión primero.",
-      "updatesNeedReview_many": "{{count}} actualizaciones más necesitan tu revisión primero.",
-      "updatesNeedReview_other": "{{count}} actualizaciones más necesitan tu revisión primero.",
-      "updateAsksMore": "Esta actualización solicita más permisos, por lo que espera tu aprobación.",
       "checkRegistry": "Buscar complementos y actualizaciones",
       "registryUnreachable": "No se pudo conectar al registro de complementos ({{error}}). Los complementos instalados siguen funcionando.",
       "managedByServer": "Este escritorio está vinculado a un servidor, que decide sus complementos. Los cambios se realizan en el servidor.",
@@ -2359,47 +2324,15 @@
       "envVars": "Variables de entorno",
       "envRequired": "Obligatorio",
       "envDefault": "Predeterminado: {{value}}",
-      "kinds": {
-        "layouts": "Diseños",
-        "themes": "Temas",
-        "tabs": "Pestañas",
-        "panels": "Paneles de la barra lateral",
-        "dashboardCards": "Tarjetas del panel de control",
-        "protocols": "Tipos de conexión",
-        "auth": "Métodos de inicio de sesión",
-        "actions": "Acciones",
-        "hostCapability": "Configuración de hosts"
-      },
       "filters": {
-        "type": "Tipo",
-        "allTypes": "Todos los tipos",
-        "category": "Categoría",
-        "allCategories": "Todas las categorías",
-        "results_one": "{{count}} complemento",
-        "results_many": "{{count}} complementos",
-        "results_other": "{{count}} complementos",
-        "remove": "Quitar filtro {{name}}",
-        "clear": "Borrar filtros",
-        "button": "Filtros",
-        "buttonCount": "Filtros ({{count}})"
+        "button": "Filtros"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} de {{total}}",
-        "page": "Página {{page}} de {{pages}}",
-        "previous": "Página anterior",
-        "next": "Página siguiente",
-        "perPage": "{{count}} por página",
-        "perPageLabel": "Complementos por página"
-      },
-      "showUnsupportedHint": "Estos aparecen en la lista, pero aún no hay ninguna versión compatible con esta versión. Actualiza Termix para instalarlos.",
       "unsupported": "Requiere una versión más reciente de Termix",
       "unsupportedHint": "No hay ninguna versión de este complemento compatible con esta versión de Termix. Actualiza Termix para instalarlo.",
       "needsTermix": "Requiere Termix {{range}}",
-      "showUnsupported": "Mostrar no compatibles ({{count}})",
       "memory": {
         "summary": "Memoria: {{total}} de {{limit}} | plugins {{plugins}} | {{running}} en ejecución",
         "summaryContainer": "Memoria: {{total}} de {{limit}} | RSS del complemento {{plugins}}, memoria compartida contada en cada uno | {{running}} en ejecución",
-        "lowTitle": "Este servidor tiene poca memoria",
         "lowBody": "Termix y sus plugins usan {{total}} de {{limit}}. Añade más memoria al servidor o desactiva los plugins que no uses.",
         "idle": "Inactivo",
         "idleHint": "No se está ejecutando ahora. Se inicia cuando algo lo necesita.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "El equipo de Termix ya no trabaja en estos complementos. Siguen instalándose y funcionando, pero no recibirán nuevas funciones. Alguien de la comunidad podría asumir su mantenimiento.",
-        "label": "Ya no se mantiene",
         "newMaintainer": "Nuevo mantenedor: {{developer}}",
         "switch": "Cambiar",
         "switchBack": "Volver a cambiar",
@@ -3032,13 +2964,7 @@
     "gridView": "Cuadrícula",
     "listView": "Lista",
     "compactRows": "Filas compactas",
-    "comfortableRows": "Filas cómodas",
-    "columns": {
-      "title": "Columnas",
-      "auto": "Automático",
-      "count": "{{count}} de ancho"
-    },
-    "view": "Vista"
+    "comfortableRows": "Filas cómodas"
   },
   "fields": {
     "secretSaved": "Guardado. Escribe para reemplazarlo."

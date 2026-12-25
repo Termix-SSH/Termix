@@ -2,21 +2,15 @@ import { RefreshIcon } from "@/components/spinner";
 
 import { Children, Fragment, isValidElement } from "react";
 import type React from "react";
-import {
-  AppsIcon,
-  ArrowLeftIcon,
-  ColumnsIcon,
-  ListUnorderedIcon,
-} from "@/components/icons";
+import { ArrowLeftIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
-import { useInCard } from "@/components/card-context";
 import { Select } from "@/components/select";
 import { AddButton, Button, ButtonGroup } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
-import { GRID_SIZES, PANEL } from "@/components/panel-sizes";
+import { PANEL } from "@/components/panel-sizes";
 
 /** Makes every control in a toolbar row the same 32px height. */
 const TOOLBAR_FIT =
@@ -78,11 +72,6 @@ export function ToolbarBand({
   );
 }
 
-export type PanelViewMode = "grid" | "list";
-
-/** Cards per row. "auto" fits as many as the pane has room for. */
-export type GridSize = "auto" | "1" | "2" | "3" | "4" | "5" | "6";
-
 /** The header, toolbar band and body every tab and panel draws. */
 export function PanelShell({
   chrome = true,
@@ -123,7 +112,8 @@ export function PanelShell({
   const body = (
     <div
       className={cn(
-        "flex min-h-0 flex-1 flex-col",
+        // Relative, so hidden inputs scroll with it and don't stretch the page.
+        "relative flex min-h-0 flex-1 flex-col",
         scroll && "overflow-y-auto thin-scrollbar",
         className,
       )}
@@ -360,68 +350,6 @@ export function Segmented<T extends string>({
   );
 }
 
-/** Grid or list, plus the cards per row picker. */
-export function ViewToggle({
-  view,
-  onView,
-  columns,
-  onColumns,
-}: {
-  view: PanelViewMode;
-  onView: (next: PanelViewMode) => void;
-  /** Cards per row in grid view. Pass with onColumns to show the picker. */
-  columns?: GridSize;
-  onColumns?: (next: GridSize) => void;
-}) {
-  const { t } = useTranslation();
-  const toggle = (
-    <div data-slot="view-toggle" className="flex items-center gap-1">
-      <ButtonGroup
-        value={view}
-        onChange={onView}
-        label={t("panel.view")}
-        items={[
-          {
-            value: "grid",
-            label: t("panel.gridView"),
-            icon: <AppsIcon />,
-            iconOnly: true,
-          },
-          {
-            value: "list",
-            label: t("panel.listView"),
-            icon: <ListUnorderedIcon />,
-            iconOnly: true,
-          },
-        ]}
-      />
-    </div>
-  );
-
-  if (!columns || !onColumns || view !== "grid") return toggle;
-
-  return (
-    <div className="flex items-center gap-2">
-      <Select
-        value={columns}
-        onValueChange={(v) => onColumns(v as GridSize)}
-        title={t("panel.columns.title")}
-        aria-label={t("panel.columns.title")}
-        icon={<ColumnsIcon />}
-        className="w-auto"
-        options={GRID_SIZES.map((size) => ({
-          value: size,
-          label:
-            size === "auto"
-              ? t("panel.columns.auto")
-              : t("panel.columns.count", { count: Number(size) }),
-        }))}
-      />
-      {toggle}
-    </div>
-  );
-}
-
 /**
  * A run of peer facts with a rule between each pair, like "12 online | 40
  * hosts". A fact that does not fit is truncated, or goes to the next line
@@ -480,31 +408,5 @@ export function Facts({
         </Fragment>
       ))}
     </span>
-  );
-}
-
-/** Section label with a rule running to the edge. */
-export function GroupHeading({
-  title,
-  count,
-  plain,
-  className,
-}: {
-  title: string;
-  count?: number;
-  /** No rule after the title. The default inside a card. */
-  plain?: boolean;
-  className?: string;
-}) {
-  const inCard = useInCard();
-  const noRule = plain ?? inCard;
-  return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <span className="text-small font-strong text-fg-dim">{title}</span>
-      {count !== undefined && (
-        <span className="text-small tabular-nums text-fg-dim">{count}</span>
-      )}
-      {noRule ? <div className="flex-1" /> : <div className="line-t flex-1" />}
-    </div>
   );
 }

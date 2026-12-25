@@ -40,15 +40,15 @@
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
 - Files, Host metrics and Docker have an Open terminal button when a host's key is new or changed and has to be checked first
 - After the update from 26.12, admins get one alert that names the wake and shutdown schedules, recording rules and plugin alerts that no longer run
-- After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
-- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page
+- After an update, After the update on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
+- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in After the update on the Plugins page
 - Before an update, SQLite installs keep one copy of the database named after the old version for 30 days. Postgres and MySQL installs log a reminder to take a dump first
 - Make a new sign-in key or encryption key for the server from Settings, Security, under Advanced
 - Forget the saved OPKSSH sign-in of a host from its menu, before its 24 hours are over
 - Compare a hash of the audit log you saved before with the log as it is now
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
-- Browse has a Turn on link for community plugins while they are off
+- Browse has a Turn on button for community plugins while they are off
 - Pick an accent color in Look from a few swatches or any color. It colors controls, the sidebar logo and the browser tab icon, and a color picked in 26.12 comes back
 - Pick an interface font in Look: the theme font, a common font or any installed font by name. It changes the interface only, not the terminal, syncs with your profile, and a font picked in 26.12 comes back
 - 16 new themes: Midnight (Dark, but close to black), Black for OLED screens, Ayu Dark, Everforest, GitHub dark and light, Kanagawa, Monokai, Night Owl, Rosé Pine and Rosé Pine Dawn, Synthwave '84, Catppuccin Latte, Gruvbox light, One Light and Solarized light. Theme lists are sorted into dark, light, and high contrast and colorblind
@@ -265,7 +265,7 @@
 - Docker starts with less memory and ships smaller web assets
 - A new Docker container answers in a few seconds on its first start instead of about 15
 - Busy terminals and simultaneous SFTP downloads use less memory
-- The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
+- The Plugins page is rebuilt with the same table as the rest of the app. Installed, Browse and Registries are plain lists with one row each, updates are a button on the row, and Browse has one list to pick what it shows in place of the filter sidebar, pages and grid
 - Plugin pages follow the colors, font and corner size from Look
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
 - Host metrics charts place points by their time and show a gap where samples stopped, and new points no longer slide in

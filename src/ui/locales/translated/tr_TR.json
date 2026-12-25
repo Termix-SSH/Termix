@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Yüklü",
         "browse": "Göz at",
-        "updates": "Güncellemeler",
         "registries": "Kayıtlar"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Güvenli modda kapalı"
       },
       "groups": {
-        "running": "Çalışıyor",
         "notRunning": "Çalışmıyor",
-        "onServer": "Sunucunuzda",
         "unmaintained": "Artık bakım yapılmıyor"
       },
       "runsOnServerHint": "Bu eklenti yalnızca sunucunuzda çalışır, bu yüzden masaüstü uygulamasında kapalı kalır. Orada yine de çalışır.",
-      "sortLabel": "{{value}} göre sırala",
-      "sort": {
-        "popular": "En popüler",
-        "name": "Ad",
-        "updated": "Son güncellenen",
-        "category": "Kategori"
-      },
       "table": {
         "name": "Ad",
         "version": "Sürüm",
         "status": "Durum",
-        "category": "Kategori",
         "downloads": "İndirmeler",
         "memory": "Bellek"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} satır",
         "rows_other": "{{count}} satır",
         "secrets_one": "{{count}} gizli bilgi",
-        "secrets_other": "{{count}} gizli bilgi",
-        "migrations_one": "{{count}} göç uygulandı",
-        "migrations_other": "{{count}} göç uygulandı",
-        "grants_one": "{{count}} yetenek verildi",
-        "grants_other": "{{count}} yetenek verildi"
+        "secrets_other": "{{count}} gizli bilgi"
       },
       "install": "Yükle",
       "uninstall": "Kaldır",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Sadece bu masaüstünde kapatır. Sunucunuzda açık kalır.",
       "offOnThisDevice": "Bu masaüstünde kapalı. Sunucunuzda çalışmaya devam ediyor.",
       "restart": "Yeniden başlat",
-      "update": "Güncelle",
       "updateAll": "Tümünü güncelle",
       "updateTo": "{{version}} sürümüne güncelle",
-      "review": "İncele",
       "reviewUpdate": "Güncellemeyi incele",
       "updates": "Güncellemeler",
-      "auto": "Otomatik",
       "autoUpdate": "Kendi kendine güncelle",
       "autoUpdateHint": "Güncelleme yeni bir şey talep ettiğinde asla.",
       "pin": "Bu sürümde kal",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Ne yapabilir",
       "addsToTermix": "Termix'e ekler",
       "addsToTermixHint": "Kaldırırsanız bunların hepsi kaybolur.",
-      "noServerAccess": "Sunucularınıza erişim yok",
       "recoveryBadge": {
         "back": "Güncellemede geri yüklendi",
         "off": "Güncellemede kapalı bırakıldı",
@@ -2208,15 +2189,9 @@
         "waiting": "Geri yüklenmeyi bekliyor",
         "retired": "Güncellemede emekli edildi"
       },
-      "searchInstalled": "Yüklenenleri ara",
-      "searchPlugins": "Eklentileri ara",
       "nothingMatches": "Hiçbiri eşleşmiyor.",
       "noneInstalled": "Henüz eklenti yüklenmedi. Eklemek için göz atın.",
       "nothingHere": "Burada hiçbir şey yok.",
-      "nothingHereHint": "Başka bir kategori veya arama deneyin.",
-      "showInstalled": "Yüklenmiş olanları göster",
-      "allInstalled": "Buradaki her şey zaten yüklü.",
-      "allInstalledHint": "Görmek için Yüklenmiş olanları göster'i açın.",
       "communitySubmit": "Nasıl gönderilir",
       "registries": {
         "hostYourOwn": "Kendi kaydınızı barındırın",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Tüm kayıt defterleri",
         "browseHint": "Topluluk eklentilerini açın veya Kayıt Defterleri sekmesinden kendi kayıt defterinizi ekleyin."
       },
-      "upToDate": "Her şey güncel.",
       "lastChecked": "Son kontrol {{time}}",
-      "updatesReady_one": "{{count}} güncelleme hazır.",
-      "updatesReady_other": "{{count}} güncelleme hazır.",
-      "updatesNeedReview_one": "{{count}} tanesi önce sizin incelemenizi bekliyor.",
-      "updatesNeedReview_other": "{{count}} tanesi önce sizin incelemenizi bekliyor.",
-      "updateAsksMore": "Bu güncelleme daha fazla erişim talep ettiği için sizi bekliyor.",
       "checkRegistry": "Eklenti ve güncellemeleri kontrol et",
       "registryUnreachable": "Eklenti kayıt defterine ulaşılamadı ({{error}}). Yüklenen eklentiler çalışmaya devam ediyor.",
       "managedByServer": "Bu masaüstü bir sunucuya bağlıdır ve eklentileri sunucu belirler. Değişiklikler sunucuda yapılır.",
@@ -2304,46 +2273,15 @@
       "envVars": "Çevre değişkenleri",
       "envRequired": "Zorunlu",
       "envDefault": "Varsayılan: {{value}}",
-      "kinds": {
-        "layouts": "Düzenler",
-        "themes": "Temalar",
-        "tabs": "Sekmeler",
-        "panels": "Kenar çubuğu panelleri",
-        "dashboardCards": "Gösterge paneli kartları",
-        "protocols": "Bağlantı türleri",
-        "auth": "Giriş yöntemleri",
-        "actions": "Eylemler",
-        "hostCapability": "Ana bilgisayar ayarları"
-      },
       "filters": {
-        "type": "Tür",
-        "allTypes": "Tüm türler",
-        "category": "Kategori",
-        "allCategories": "Tüm kategoriler",
-        "results_one": "{{count}} eklenti",
-        "results_other": "{{count}} eklenti",
-        "remove": "{{name}} filtresini kaldır",
-        "clear": "Filtreleri temizle",
-        "button": "Filtreler",
-        "buttonCount": "Filtreler ({{count}})"
+        "button": "Filtreler"
       },
-      "pager": {
-        "range": "{{total}} içinde {{from}}-{{to}}",
-        "page": "{{pages}} içinde {{page}}. sayfa",
-        "previous": "Önceki sayfa",
-        "next": "Sonraki sayfa",
-        "perPage": "Sayfa başına {{count}}",
-        "perPageLabel": "Sayfa başına eklenti"
-      },
-      "showUnsupportedHint": "Bu eklentiler listelenmiştir ancak bu sürümde henüz hiçbir sürüm çalışmıyor. Yüklemek için Termix'i güncelleyin.",
       "unsupported": "Daha yeni bir Termix sürümü gerekiyor",
       "unsupportedHint": "Bu eklentinin bu Termix sürümünde çalışan bir sürümü yok. Yüklemek için Termix'i güncelleyin.",
       "needsTermix": "Termix {{range}} gerekiyor",
-      "showUnsupported": "Desteklenmeyenleri göster ({{count}})",
       "memory": {
         "summary": "Bellek: {{limit}}'den {{total}} | eklentiler {{plugins}} | {{running}} çalışıyor",
         "summaryContainer": "Bellek: {{limit}}'den {{total}} | eklenti RSS {{plugins}}, paylaşılan bellek her birine dahil | {{running}} çalışıyor",
-        "lowTitle": "Bu sunucuda bellek yetersiz",
         "lowBody": "Termix ve eklentileri {{limit}}'den {{total}} kullanıyor. Sunucuya daha fazla bellek verin veya kullanmadığınız eklentileri kapatın.",
         "idle": "Boşta",
         "idleHint": "Şu anda çalışmıyor. Bir şey ona ihtiyaç duyduğunda başlar.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Termix ekibi artık bu eklentiler üzerinde çalışmıyor. Yine de kurulup çalışabilirler ancak yeni özellik almayacaklar. Topluluktan biri bunları devralabilir.",
-        "label": "Artık bakım yapılmıyor",
         "newMaintainer": "Yeni bakım sorumlusu: {{developer}}",
         "switch": "Geç",
         "switchBack": "Geri al",
@@ -2967,13 +2904,7 @@
     "gridView": "Izgara",
     "listView": "Liste",
     "compactRows": "Sıkı satırlar",
-    "comfortableRows": "Rahat satırlar",
-    "columns": {
-      "title": "Sütunlar",
-      "auto": "Otomatik",
-      "count": "{{count}} geniş"
-    },
-    "view": "Görünüm"
+    "comfortableRows": "Rahat satırlar"
   },
   "fields": {
     "secretSaved": "Kaydedildi. Değiştirmek için yazın."

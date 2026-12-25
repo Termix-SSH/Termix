@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Installiert",
         "browse": "Durchsuchen",
-        "updates": "Updates",
         "registries": "Registries"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Im sicheren Modus deaktiviert"
       },
       "groups": {
-        "running": "Aktiv",
         "notRunning": "Nicht aktiv",
-        "onServer": "Auf deinem Server",
         "unmaintained": "Nicht mehr gepflegt"
       },
       "runsOnServerHint": "Dieses Plugin läuft nur auf deinem Server, daher ist es in der Desktop-App deaktiviert. Es funktioniert dort weiterhin.",
-      "sortLabel": "Nach {{value}} sortieren",
-      "sort": {
-        "popular": "Am beliebtesten",
-        "name": "Name",
-        "updated": "Kürzlich aktualisiert",
-        "category": "Kategorie"
-      },
       "table": {
         "name": "Name",
         "version": "Version",
         "status": "Status",
-        "category": "Kategorie",
         "downloads": "Downloads",
         "memory": "Speicher"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} Zeile",
         "rows_other": "{{count}} Zeilen",
         "secrets_one": "{{count}} Geheimnis",
-        "secrets_other": "{{count}} Geheimnisse",
-        "migrations_one": "{{count}} Migration angewendet",
-        "migrations_other": "{{count}} Migrationen angewendet",
-        "grants_one": "{{count}} Fähigkeit gewährt",
-        "grants_other": "{{count}} Fähigkeiten gewährt"
+        "secrets_other": "{{count}} Geheimnisse"
       },
       "install": "Installieren",
       "uninstall": "Deinstallieren",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Schaltet es nur auf diesem Desktop aus. Ihr Server hält es aktiviert.",
       "offOnThisDevice": "Auf diesem Desktop ausgeschaltet. Ihr Server führt es weiterhin aus.",
       "restart": "Neustarten",
-      "update": "Aktualisieren",
       "updateAll": "Alle aktualisieren",
       "updateTo": "Auf {{version}} aktualisieren",
-      "review": "Überprüfen",
       "reviewUpdate": "Update überprüfen",
       "updates": "Updates",
-      "auto": "Automatisch",
       "autoUpdate": "Automatisch aktualisieren",
       "autoUpdateHint": "Niemals, wenn das Update neue Berechtigungen anfordert.",
       "pin": "Auf dieser Version bleiben",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Was es kann",
       "addsToTermix": "Fügt Termix hinzu",
       "addsToTermixHint": "Deinstallieren Sie es, und all diese Funktionen verschwinden.",
-      "noServerAccess": "Kein Zugriff auf Ihre Server",
       "recoveryBadge": {
         "back": "Beim Upgrade wiederhergestellt",
         "off": "Beim Upgrade deaktiviert gelassen",
@@ -2208,15 +2189,9 @@
         "waiting": "Warten auf Wiederherstellung",
         "retired": "Beim Upgrade ausgemustert"
       },
-      "searchInstalled": "Installierte durchsuchen",
-      "searchPlugins": "Plugins durchsuchen",
       "nothingMatches": "Nichts passt dazu.",
       "noneInstalled": "Noch keine Plugins installiert. Stöbern Sie, um welche hinzuzufügen.",
       "nothingHere": "Hier ist nichts.",
-      "nothingHereHint": "Versuchen Sie eine andere Kategorie oder suchen Sie.",
-      "showInstalled": "Installierte anzeigen",
-      "allInstalled": "Alles hier ist bereits installiert.",
-      "allInstalledHint": "Aktiviere „Installierte anzeigen“, um sie zu sehen.",
       "communitySubmit": "So reichen Sie ein",
       "registries": {
         "hostYourOwn": "Eigene Registry hosten",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Alle Repositories",
         "browseHint": "Aktiviere Community-Plugins oder füge dein eigenes Repository im Tab „Repositories“ hinzu."
       },
-      "upToDate": "Alles ist auf dem neuesten Stand.",
       "lastChecked": "Zuletzt geprüft {{time}}",
-      "updatesReady_one": "{{count}} Update bereit.",
-      "updatesReady_other": "{{count}} Updates bereit.",
-      "updatesNeedReview_one": "{{count}} weitere benötigt zuerst Ihre Prüfung.",
-      "updatesNeedReview_other": "{{count}} weitere benötigen zuerst Ihre Prüfung.",
-      "updateAsksMore": "Dieses Update fordert mehr Zugriff an, daher wartet es auf Sie.",
       "checkRegistry": "Nach Plugins und Updates suchen",
       "registryUnreachable": "Das Plugin-Registrierungssystem konnte nicht erreicht werden ({{error}}). Installierte Plugins funktionieren weiterhin.",
       "managedByServer": "Dieser Desktop ist mit einem Server verknüpft, der die Plugins bestimmt. Änderungen werden auf dem Server vorgenommen.",
@@ -2304,46 +2273,15 @@
       "envVars": "Umgebungsvariablen",
       "envRequired": "Erforderlich",
       "envDefault": "Standard: {{value}}",
-      "kinds": {
-        "layouts": "Layouts",
-        "themes": "Farbschemata",
-        "tabs": "Tabs",
-        "panels": "Seitenleisten-Panel",
-        "dashboardCards": "Dashboard-Karten",
-        "protocols": "Verbindungstypen",
-        "auth": "Anmeldemethoden",
-        "actions": "Aktionen",
-        "hostCapability": "Host-Einstellungen"
-      },
       "filters": {
-        "type": "Typ",
-        "allTypes": "Alle Typen",
-        "category": "Kategorie",
-        "allCategories": "Alle Kategorien",
-        "results_one": "{{count}} Plugin",
-        "results_other": "{{count}} Plugins",
-        "remove": "Filter {{name}} entfernen",
-        "clear": "Filter löschen",
-        "button": "Filter",
-        "buttonCount": "Filter ({{count}})"
+        "button": "Filter"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} von {{total}}",
-        "page": "Seite {{page}} von {{pages}}",
-        "previous": "Vorherige Seite",
-        "next": "Nächste Seite",
-        "perPage": "{{count}} pro Seite",
-        "perPageLabel": "Plugins pro Seite"
-      },
-      "showUnsupportedHint": "Diese werden aufgelistet, aber es gibt noch keine Version, die mit dieser Version läuft. Aktualisieren Sie Termix, um sie zu installieren.",
       "unsupported": "Benötigt eine neuere Termix-Version",
       "unsupportedHint": "Keine Version dieses Plugins läuft mit dieser Version von Termix. Aktualisieren Sie Termix, um es zu installieren.",
       "needsTermix": "Benötigt Termix {{range}}",
-      "showUnsupported": "Nicht unterstützte anzeigen ({{count}})",
       "memory": {
         "summary": "Speicher: {{total}} von {{limit}} | Plugins {{plugins}} | {{running}} aktiv",
         "summaryContainer": "Speicher: {{total}} von {{limit}} | Plugin-RSS {{plugins}}, freigegebener Speicher in jedem enthalten | {{running}} aktiv",
-        "lowTitle": "Dieser Server hat wenig Speicher",
         "lowBody": "Termix und seine Plugins verwenden {{total}} von {{limit}}. Gib dem Server mehr Speicher oder deaktiviere Plugins, die du nicht verwendest.",
         "idle": "Inaktiv",
         "idleHint": "Derzeit nicht aktiv. Es startet, wenn etwas es benötigt.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Das Termix-Team arbeitet nicht mehr an diesen Plugins. Sie lassen sich weiterhin installieren und ausführen, erhalten aber keine neuen Funktionen. Jemand aus der Community könnte eines übernehmen.",
-        "label": "Nicht mehr gepflegt",
         "newMaintainer": "Neuer Betreuer: {{developer}}",
         "switch": "Wechseln",
         "switchBack": "Zurückwechseln",
@@ -2967,13 +2904,7 @@
     "gridView": "Raster",
     "listView": "Liste",
     "compactRows": "Kompakte Zeilen",
-    "comfortableRows": "Bequeme Zeilen",
-    "columns": {
-      "title": "Spalten",
-      "auto": "Automatisch",
-      "count": "{{count}} Spalten breit"
-    },
-    "view": "Ansicht"
+    "comfortableRows": "Bequeme Zeilen"
   },
   "fields": {
     "secretSaved": "Gespeichert. Tippen, um es zu ersetzen."

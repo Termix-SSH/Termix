@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "Instalate",
         "browse": "Răsfoire",
-        "updates": "Actualizări",
         "registries": "Registre"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "Oprit în modul sigur"
       },
       "groups": {
-        "running": "În execuție",
         "notRunning": "Nu este în execuție",
-        "onServer": "Pe serverul tău",
         "unmaintained": "Nu mai este întreținut"
       },
       "runsOnServerHint": "Acest plugin rulează doar pe serverul tău, așa că rămâne dezactivat în aplicația desktop. Funcționează totuși acolo.",
-      "sortLabel": "Sortează după {{value}}",
-      "sort": {
-        "popular": "Cele mai populare",
-        "name": "Nume",
-        "updated": "Actualizate recent",
-        "category": "Categorie"
-      },
       "table": {
         "name": "Nume",
         "version": "Versiune",
         "status": "Stare",
-        "category": "Categorie",
         "downloads": "Descărcări",
         "memory": "Memorie"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} rânduri",
         "secrets_one": "{{count}} secret",
         "secrets_few": "{{count}} secrete",
-        "secrets_other": "{{count}} secrete",
-        "migrations_one": "{{count}} migrare aplicată",
-        "migrations_few": "{{count}} migrări aplicate",
-        "migrations_other": "{{count}} migrări aplicate",
-        "grants_one": "{{count}} capabilitate acordată",
-        "grants_few": "{{count}} capabilități acordate",
-        "grants_other": "{{count}} capabilități acordate"
+        "secrets_other": "{{count}} secrete"
       },
       "install": "Instalează",
       "uninstall": "Dezinstalează",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "Îl dezactivează doar pe acest desktop. Serverul tău îl păstrează activ.",
       "offOnThisDevice": "Dezactivat pe acest desktop. Serverul tău îl execută încă.",
       "restart": "Repornire",
-      "update": "Actualizează",
       "updateAll": "Actualizează toate",
       "updateTo": "Actualizează la {{version}}",
-      "review": "Verifică",
       "reviewUpdate": "Verifică actualizarea",
       "updates": "Actualizări",
-      "auto": "Automat",
       "autoUpdate": "Actualizare automată",
       "autoUpdateHint": "Niciodată când actualizarea solicită permisiuni noi.",
       "pin": "Rămâi la această versiune",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "Ce poate face",
       "addsToTermix": "Adaugă în Termix",
       "addsToTermixHint": "Dezinstalarea va elimina toate acestea.",
-      "noServerAccess": "Fără acces la serverele tale",
       "recoveryBadge": {
         "back": "Restaurat la actualizare",
         "off": "Ramas oprit la actualizare",
@@ -2259,15 +2238,9 @@
         "waiting": "În așteptare pentru restaurare",
         "retired": "Retras la actualizare"
       },
-      "searchInstalled": "Caută în instalate",
-      "searchPlugins": "Caută plugin-uri",
       "nothingMatches": "Nimic nu se potrivește.",
       "noneInstalled": "Nu sunt plugin-uri instalate încă. Răsfoiește pentru a adăuga unele.",
       "nothingHere": "Nimic aici.",
-      "nothingHereHint": "Încearcă o altă categorie sau o căutare.",
-      "showInstalled": "Arată instalate",
-      "allInstalled": "Totul de aici este deja instalat.",
-      "allInstalledHint": "Activează „Arată instalate” pentru a le vedea.",
       "communitySubmit": "Cum să trimiți",
       "registries": {
         "hostYourOwn": "Găzduiește-ți propriul registru",
@@ -2305,15 +2278,7 @@
         "allRegistries": "Toate registrele",
         "browseHint": "Activează plugin-urile comunitare sau adaugă propriul registru în fila Registries."
       },
-      "upToDate": "Totul este la zi.",
       "lastChecked": "Ultima verificare {{time}}",
-      "updatesReady_one": "{{count}} actualizare gata.",
-      "updatesReady_few": "{{count}} actualizări gata.",
-      "updatesReady_other": "{{count}} actualizări gata.",
-      "updatesNeedReview_one": "Încă {{count}} necesită revizuirea ta.",
-      "updatesNeedReview_few": "Încă {{count}} necesită revizuirea ta.",
-      "updatesNeedReview_other": "Încă {{count}} necesită revizuirea ta.",
-      "updateAsksMore": "Această actualizare solicită mai multe permisiuni, așa că așteaptă aprobarea ta.",
       "checkRegistry": "Verifică plugin-urile și actualizările",
       "registryUnreachable": "Nu s-a putut accesa registrul de plugin-uri ({{error}}). Plugin-urile instalate continuă să funcționeze.",
       "managedByServer": "Acest desktop este legat de un server, care decide plugin-urile sale. Modificările se fac pe server.",
@@ -2359,47 +2324,15 @@
       "envVars": "Variabile de mediu",
       "envRequired": "Obligatoriu",
       "envDefault": "Implicit: {{value}}",
-      "kinds": {
-        "layouts": "Structuri",
-        "themes": "Teme",
-        "tabs": "File",
-        "panels": "Pânouri laterale",
-        "dashboardCards": "Carduri de tablou de bord",
-        "protocols": "Tipuri de conexiune",
-        "auth": "Metode de autentificare",
-        "actions": "Acțiuni",
-        "hostCapability": "Setări gazdă"
-      },
       "filters": {
-        "type": "Tip",
-        "allTypes": "Toate tipurile",
-        "category": "Categorie",
-        "allCategories": "Toate categoriile",
-        "results_one": "{{count}} plugin",
-        "results_few": "{{count}} pluginuri",
-        "results_other": "{{count}} pluginuri",
-        "remove": "Elimină filtrul {{name}}",
-        "clear": "Șterge filtrele",
-        "button": "Filtre",
-        "buttonCount": "Filtre ({{count}})"
+        "button": "Filtre"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} din {{total}}",
-        "page": "Pagina {{page}} din {{pages}}",
-        "previous": "Pagina anterioară",
-        "next": "Pagina următoare",
-        "perPage": "{{count}} per pagină",
-        "perPageLabel": "Pluginuri per pagină"
-      },
-      "showUnsupportedHint": "Acestea sunt listate, dar nicio versiune nu rulează încă pe această versiune. Actualizează Termix pentru a le instala.",
       "unsupported": "Necesită o versiune mai nouă de Termix",
       "unsupportedHint": "Nicio versiune a acestui plugin nu rulează pe această versiune de Termix. Actualizează Termix pentru a-l instala.",
       "needsTermix": "Necesită Termix {{range}}",
-      "showUnsupported": "Afișează nesuportate ({{count}})",
       "memory": {
         "summary": "Memorie: {{total}} din {{limit}} | pluginuri {{plugins}} | {{running}} active",
         "summaryContainer": "Memorie: {{total}} din {{limit}} | RSS plugin {{plugins}}, memoria partajată este calculată pentru fiecare | {{running}} în execuție",
-        "lowTitle": "Acest server are memorie insuficientă",
         "lowBody": "Termix și pluginurile sale folosesc {{total}} din {{limit}}. Adaugă mai multă memorie serverului sau dezactivează pluginurile pe care nu le folosești.",
         "idle": "Inactiv",
         "idleHint": "Nu rulează acum. Se pornește când este necesar.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "Echipa Termix nu mai lucrează la aceste pluginuri. Se instalează și rulează încă, dar nu primesc funcții noi. Cineva din comunitate ar putea prelua unul.",
-        "label": "Nu mai este întreținut",
         "newMaintainer": "Nou administrator: {{developer}}",
         "switch": "Comută",
         "switchBack": "Comută înapoi",
@@ -3032,13 +2964,7 @@
     "gridView": "Grilă",
     "listView": "Listă",
     "compactRows": "Rânduri compacte",
-    "comfortableRows": "Rânduri confortabile",
-    "columns": {
-      "title": "Coloane",
-      "auto": "Automat",
-      "count": "{{count}} coloane"
-    },
-    "view": "Vizualizare"
+    "comfortableRows": "Rânduri confortabile"
   },
   "fields": {
     "secretSaved": "Salvat. Tastează pentru a-l înlocui."

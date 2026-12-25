@@ -141,8 +141,8 @@ export function SettingsPage(props: SettingsPageProps) {
   }, []);
 
   const context: SettingsContextValue = React.useMemo(
-    () => ({ ...props, go, viewer }),
-    [props, go, viewer],
+    () => ({ ...props, go, viewer, target, request }),
+    [props, go, viewer, target, request],
   );
 
   const items = React.useMemo(
@@ -245,7 +245,10 @@ export function SettingsPage(props: SettingsPageProps) {
     <div
       data-settings-detail={placeId}
       ref={detailRef}
-      className={placeId === "plugins" ? "h-full min-h-0" : "min-h-0"}
+      // The Plugins page scrolls its own tables, never the whole pane.
+      className={
+        placeId === "plugins" ? "h-full min-h-0 overflow-clip" : "min-h-0"
+      }
     >
       <PlaceDocsContext.Provider value={placeDocs}>
         <CardIconContext.Provider value={placeIcon}>

@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Installert",
         "browse": "Utforsk",
-        "updates": "Oppdateringer",
         "registries": "Register"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Av i sikker modus"
       },
       "groups": {
-        "running": "Kjører",
         "notRunning": "Kjører ikke",
-        "onServer": "På serveren din",
         "unmaintained": "Ikke lenger vedlikeholdt"
       },
       "runsOnServerHint": "Denne utvidelsen kjører kun på serveren din, så den er avskrudd i skrivebordsappen. Den fungerer fortsatt der.",
-      "sortLabel": "Sorter etter {{value}}",
-      "sort": {
-        "popular": "Mest populære",
-        "name": "Navn",
-        "updated": "Nylig oppdatert",
-        "category": "Kategori"
-      },
       "table": {
         "name": "Navn",
         "version": "Versjon",
         "status": "Status",
-        "category": "Kategori",
         "downloads": "Nedlastinger",
         "memory": "Minne"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} rad",
         "rows_other": "{{count}} rader",
         "secrets_one": "{{count}} hemmelighet",
-        "secrets_other": "{{count}} hemmeligheter",
-        "migrations_one": "{{count}} migrering utført",
-        "migrations_other": "{{count}} migreringer utført",
-        "grants_one": "{{count}} evne tildelt",
-        "grants_other": "{{count}} evner tildelt"
+        "secrets_other": "{{count}} hemmeligheter"
       },
       "install": "Installer",
       "uninstall": "Avinstaller",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Slår det av kun på denne datamaskinen. Serveren din holder det på.",
       "offOnThisDevice": "Av på denne datamaskinen. Serveren din kjører det fortsatt.",
       "restart": "Start på nytt",
-      "update": "Oppdater",
       "updateAll": "Oppdater alle",
       "updateTo": "Oppdater til {{version}}",
-      "review": "Se over",
       "reviewUpdate": "Se over oppdatering",
       "updates": "Oppdateringer",
-      "auto": "Automatisk",
       "autoUpdate": "Oppdater automatisk",
       "autoUpdateHint": "Aldri når oppdateringen ber om nye tillatelser.",
       "pin": "Behold denne versjonen",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Hva den kan gjøre",
       "addsToTermix": "Legger til i Termix",
       "addsToTermixHint": "Avinstaller, og alle disse forsvinner.",
-      "noServerAccess": "Ingen tilgang til serverne dine",
       "recoveryBadge": {
         "back": "Gjenopprettet ved oppgradering",
         "off": "Fruktet av ved oppgradering",
@@ -2208,15 +2189,9 @@
         "waiting": "Venter på gjenoppretting",
         "retired": "Fruktet ut ved oppgradering"
       },
-      "searchInstalled": "Søk blant installerte",
-      "searchPlugins": "Søk etter plugins",
       "nothingMatches": "Ingenting samsvarer med dette.",
       "noneInstalled": "Ingen plugins er installert ennå. Bla gjennom for å legge til noen.",
       "nothingHere": "Ingenting her.",
-      "nothingHereHint": "Prøv en annen kategori eller søk.",
-      "showInstalled": "Vis installerte",
-      "allInstalled": "Alt her er allerede installert.",
-      "allInstalledHint": "Skru på Vis installerte for å se dem.",
       "communitySubmit": "Slik sender du inn",
       "registries": {
         "hostYourOwn": "Host ditt eget register",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Alle registre",
         "browseHint": "Aktiver fellesskapstillegg eller legg til ditt eget register i fanen Register."
       },
-      "upToDate": "Alt er oppdatert.",
       "lastChecked": "Sist sjekket {{time}}",
-      "updatesReady_one": "{{count}} oppdatering klar.",
-      "updatesReady_other": "{{count}} oppdateringer klare.",
-      "updatesNeedReview_one": "{{count}} til trenger din gjennomgang først.",
-      "updatesNeedReview_other": "{{count}} til trenger din gjennomgang først.",
-      "updateAsksMore": "Denne oppdateringen ber om mer tilgang, så den venter på deg.",
       "checkRegistry": "Sjekk etter plugins og oppdateringer",
       "registryUnreachable": "Kunne ikke nå plugin-registret ({{error}}). Installerte plugins fungerer fortsatt.",
       "managedByServer": "Denne skrivebordet er koblet til en server, som bestemmer hvilke plugins som brukes. Endringer gjøres på serveren.",
@@ -2304,46 +2273,15 @@
       "envVars": "Miljøvariabler",
       "envRequired": "Påkrevd",
       "envDefault": "Standard: {{value}}",
-      "kinds": {
-        "layouts": "Oppsett",
-        "themes": "Temaer",
-        "tabs": "Faner",
-        "panels": "Sidepaneler",
-        "dashboardCards": "Dashbordkort",
-        "protocols": "Tilkoplingstyper",
-        "auth": "Innloggingsmetoder",
-        "actions": "Handlinger",
-        "hostCapability": "Vertsinnstillinger"
-      },
       "filters": {
-        "type": "Type",
-        "allTypes": "Alle typer",
-        "category": "Kategori",
-        "allCategories": "Alle kategorier",
-        "results_one": "{{count}} programtillegg",
-        "results_other": "{{count}} programtillegg",
-        "remove": "Fjern filter {{name}}",
-        "clear": "Fjern filtre",
-        "button": "Filtre",
-        "buttonCount": "Filtre ({{count}})"
+        "button": "Filtre"
       },
-      "pager": {
-        "range": "{{from}}–{{to}} av {{total}}",
-        "page": "Side {{page}} av {{pages}}",
-        "previous": "Forrige side",
-        "next": "Neste side",
-        "perPage": "{{count}} per side",
-        "perPageLabel": "Programtillegg per side"
-      },
-      "showUnsupportedHint": "Disse er oppført, men ingen utgave kjører på denne versjonen ennå. Oppdater Termix for å installere dem.",
       "unsupported": "Krever nyere Termix",
       "unsupportedHint": "Ingen utgave av dette programtillegget kjører på denne versjonen av Termix. Oppdater Termix for å installere det.",
       "needsTermix": "Krever Termix {{range}}",
-      "showUnsupported": "Vis ikke støttet ({{count}})",
       "memory": {
         "summary": "Minne: {{total}} av {{limit}} | tillegg {{plugins}} | {{running}} kjører",
         "summaryContainer": "Minne: {{total}} av {{limit}} | plugin RSS {{plugins}}, delt minne tellt i hver | {{running}} kjørende",
-        "lowTitle": "Serveren har lite minne",
         "lowBody": "Termix og tilleggene bruker {{total}} av {{limit}}. Gi serveren mer minne eller skru av tilleg du ikke bruker.",
         "idle": "Inaktiv",
         "idleHint": "Kjører ikke nå. Starter når noe trenger den.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Termix-teamet jobber ikke lenger med disse utvidelsene. De installeres og kjører fortsatt, men får ikke nye funksjoner. Noen fra fellesskapet kan ta over en av dem.",
-        "label": "Ikke lenger vedlikeholdt",
         "newMaintainer": "Ny vedlikeholder: {{developer}}",
         "switch": "Bytt",
         "switchBack": "Bytt tilbake",
@@ -2967,13 +2904,7 @@
     "gridView": "Rutenett",
     "listView": "Liste",
     "compactRows": "Kompakte rader",
-    "comfortableRows": "Komfortable rader",
-    "columns": {
-      "title": "Kolonner",
-      "auto": "Auto",
-      "count": "{{count}} bred"
-    },
-    "view": "Visning"
+    "comfortableRows": "Komfortable rader"
   },
   "fields": {
     "secretSaved": "Lagret. Skriv for å erstatte den."

@@ -119,7 +119,8 @@ export function SubPage({
       <Pane
         edge="top"
         className={cn(
-          "flex min-h-0 flex-1 flex-col",
+          // Relative, so hidden inputs scroll with it and don't stretch the page.
+          "relative flex min-h-0 flex-1 flex-col",
           scroll && "overflow-y-auto thin-scrollbar",
           className,
         )}

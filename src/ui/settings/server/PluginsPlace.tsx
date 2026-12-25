@@ -5,6 +5,7 @@ import { PluginsTab } from "@/plugins/PluginsTab";
 import { Switch } from "@/components/switch";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { getDeveloperMode, setDeveloperMode } from "@/api/plugins-api";
+import { useSettings } from "../context";
 import { Muted, SettingRow } from "../parts";
 
 /** Lets admins install plugins from a file. Asks before turning it on. */
@@ -71,9 +72,13 @@ function DeveloperMode() {
 
 /** Settings > Plugins: the Plugins page, and file installs for developers. */
 export default function PluginsPlace() {
+  const { target, request } = useSettings();
   return (
     <div className="flex h-full min-h-0 flex-col" data-setting="plugins.open">
-      <PluginsTab advanced={<DeveloperMode />} />
+      <PluginsTab
+        advanced={<DeveloperMode />}
+        showAdvanced={target === "plugins.developerMode" ? request : undefined}
+      />
     </div>
   );
 }

@@ -127,7 +127,6 @@ export {
   SidebarExpandIcon,
   SignOutIcon,
   SlidersIcon,
-  SortDescIcon,
   SparkleIcon,
   SplitViewIcon,
   SquareIcon,

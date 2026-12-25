@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "Instal·lats",
         "browse": "Explorar",
-        "updates": "Actualitzacions",
         "registries": "Registres"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "Desactivat en mode segur"
       },
       "groups": {
-        "running": "En execució",
         "notRunning": "No en execució",
-        "onServer": "Al teu servidor",
         "unmaintained": "Ja no es manté"
       },
       "runsOnServerHint": "Aquest complement només s'executa al teu servidor, per la qual cosa es manté desactivat a l'aplicació d'escriptori. Funciona igual allà.",
-      "sortLabel": "Ordena per {{value}}",
-      "sort": {
-        "popular": "Més populars",
-        "name": "Nom",
-        "updated": "Actualitzats recentment",
-        "category": "Categoria"
-      },
       "table": {
         "name": "Nom",
         "version": "Versió",
         "status": "Estat",
-        "category": "Categoria",
         "downloads": "Descarregues",
         "memory": "Memòria"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} files",
         "secrets_one": "{{count}} secret",
         "secrets_many": "{{count}} secrets",
-        "secrets_other": "{{count}} secrets",
-        "migrations_one": "{{count}} migració aplicada",
-        "migrations_many": "{{count}} migracions aplicades",
-        "migrations_other": "{{count}} migracions aplicades",
-        "grants_one": "{{count}} capacitat concedida",
-        "grants_many": "{{count}} capacitats concedides",
-        "grants_other": "{{count}} capacitats concedides"
+        "secrets_other": "{{count}} secrets"
       },
       "install": "Instal·la",
       "uninstall": "Desinstal·la",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "El desactiva només en aquest escriptori. El teu servidor el manté activat.",
       "offOnThisDevice": "Desactivat en aquest escriptori. El teu servidor encara l'executa.",
       "restart": "Reinicia",
-      "update": "Actualitza",
       "updateAll": "Actualitza-ho tot",
       "updateTo": "Actualitza a {{version}}",
-      "review": "Revisa",
       "reviewUpdate": "Revisa l'actualització",
       "updates": "Actualitzacions",
-      "auto": "Automàtic",
       "autoUpdate": "Actualitzar automàticament",
       "autoUpdateHint": "Mai quan l'actualització requereixi permisos nous.",
       "pin": "Mantenir aquesta versió",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "Què pot fer",
       "addsToTermix": "Afegeix a Termix",
       "addsToTermixHint": "Si desinstal·les el complement, totes aquestes funcionalitats desapareixeran.",
-      "noServerAccess": "Sense accés als teus servidors",
       "recoveryBadge": {
         "back": "Restaurat en actualitzar",
         "off": "Desactivat en actualitzar",
@@ -2259,15 +2238,9 @@
         "waiting": "Esperant per restaurar",
         "retired": "Retirat en actualitzar"
       },
-      "searchInstalled": "Cercar entre els instal·lats",
-      "searchPlugins": "Cercar complements",
       "nothingMatches": "Res no coincideix amb la cerca.",
       "noneInstalled": "Encara no tens cap complement instal·lat. Navega per afegir-ne alguns.",
       "nothingHere": "No hi ha res aquí.",
-      "nothingHereHint": "Prova una altra categoria o cerca.",
-      "showInstalled": "Mostra els instal·lats",
-      "allInstalled": "Tot el que hi ha aquí ja està instal·lat.",
-      "allInstalledHint": "Activa Mostra els instal·lats per veure'ls.",
       "communitySubmit": "Com enviar-los",
       "registries": {
         "hostYourOwn": "Allotja el teu propi registre",
@@ -2305,15 +2278,7 @@
         "allRegistries": "Tots els registres",
         "browseHint": "Activa els connectors de la comunitat o afegeix el teu propi registre a la pestanya Registres."
       },
-      "upToDate": "Tot està actualitzat.",
       "lastChecked": "Última comprovació: {{time}}",
-      "updatesReady_one": "{{count}} actualització disponible.",
-      "updatesReady_many": "{{count}} actualitzacions disponibles.",
-      "updatesReady_other": "{{count}} actualitzacions disponibles.",
-      "updatesNeedReview_one": "{{count}} més necessita la teva revisió primer.",
-      "updatesNeedReview_many": "{{count}} més necessiten la teva revisió primer.",
-      "updatesNeedReview_other": "{{count}} més necessiten la teva revisió primer.",
-      "updateAsksMore": "Aquesta actualització demana més permisos, així que espera la teva aprovació.",
       "checkRegistry": "Comprovar complements i actualitzacions",
       "registryUnreachable": "No s'ha pogut connectar al registre de complements ({{error}}). Els complements instal·lats continuen funcionant.",
       "managedByServer": "Aquest escriptori està vinculat a un servidor, que decideix els seus complements. Els canvis s'han de fer al servidor.",
@@ -2359,47 +2324,15 @@
       "envVars": "Variables d'entorn",
       "envRequired": "Obligatori",
       "envDefault": "Per defecte: {{value}}",
-      "kinds": {
-        "layouts": "Disposicions",
-        "themes": "Temes",
-        "tabs": "Pestanyes",
-        "panels": "Panells de la barra lateral",
-        "dashboardCards": "Targetes del tauler de control",
-        "protocols": "Tipus de connexió",
-        "auth": "Mètodes d'inici de sessió",
-        "actions": "Accions",
-        "hostCapability": "Configuració de l'amfitrió"
-      },
       "filters": {
-        "type": "Tipus",
-        "allTypes": "Tots els tipus",
-        "category": "Categoria",
-        "allCategories": "Totes les categories",
-        "results_one": "{{count}} complement",
-        "results_many": "{{count}} complements",
-        "results_other": "{{count}} complements",
-        "remove": "Eliminar el filtre {{name}}",
-        "clear": "Esborrar filtres",
-        "button": "Filtres",
-        "buttonCount": "Filtres ({{count}})"
+        "button": "Filtres"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} de {{total}}",
-        "page": "Pàgina {{page}} de {{pages}}",
-        "previous": "Pàgina anterior",
-        "next": "Pàgina següent",
-        "perPage": "{{count}} per pàgina",
-        "perPageLabel": "Complements per pàgina"
-      },
-      "showUnsupportedHint": "Aquests es llisten, però encara no hi ha cap versió que s'executi en aquesta versió. Actualitza Termix per instal·lar-los.",
       "unsupported": "Cal una versió més recent de Termix",
       "unsupportedHint": "Cap versió d'aquest complement s'executa en aquesta versió de Termix. Actualitza Termix per instal·lar-lo.",
       "needsTermix": "Cal Termix {{range}}",
-      "showUnsupported": "Mostrar els no compatibles ({{count}})",
       "memory": {
         "summary": "Memòria: {{total}} de {{limit}} | connectors {{plugins}} | {{running}} en execució",
         "summaryContainer": "Memòria: {{total}} de {{limit}} | RSS del complement {{plugins}}, memòria compartida comptada en cadascun | {{running}} en execució",
-        "lowTitle": "Aquest servidor té poca memòria",
         "lowBody": "Termix i els seus connectors utilitzen {{total}} de {{limit}}. Afegeix més memòria al servidor o desactiva els connectors que no facis servir.",
         "idle": "Inactiu",
         "idleHint": "No s'està executant ara. S'inicia quan alguna cosa el necessita.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "L'equip de Termix ja no treballa en aquests complements. Encara s'instal·len i s'executen, però no rebran noves funcionalitats. Algú de la comunitat pot assumir-ne el control.",
-        "label": "Ja no es manté",
         "newMaintainer": "Nou mantenidor: {{developer}}",
         "switch": "Canvia",
         "switchBack": "Torna enrere",
@@ -3032,13 +2964,7 @@
     "gridView": "Graella",
     "listView": "Llista",
     "compactRows": "Files compactes",
-    "comfortableRows": "Files còmodes",
-    "columns": {
-      "title": "Columnes",
-      "auto": "Automàtic",
-      "count": "{{count}} d'ample"
-    },
-    "view": "Vista"
+    "comfortableRows": "Files còmodes"
   },
   "fields": {
     "secretSaved": "Desat. Escriu per substituir-lo."

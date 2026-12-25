@@ -1988,7 +1988,6 @@
       "tabs": {
         "installed": "Installed",
         "browse": "Browse",
-        "updates": "Updates",
         "registries": "Registries"
       },
       "status": {
@@ -2001,26 +2000,19 @@
         "safeMode": "Off in safe mode"
       },
       "groups": {
-        "running": "Running",
         "notRunning": "Not running",
-        "onServer": "On your server",
         "unmaintained": "No longer maintained"
       },
       "runsOnServerHint": "This plugin only runs on your server, so it stays off in the desktop app. It still works there.",
-      "sortLabel": "Sort by {{value}}",
-      "sort": {
-        "popular": "Most popular",
-        "name": "Name",
-        "updated": "Recently updated",
-        "category": "Category"
-      },
       "table": {
         "name": "Name",
         "version": "Version",
         "status": "Status",
-        "category": "Category",
         "downloads": "Downloads",
-        "memory": "Memory"
+        "memory": "Memory",
+        "author": "Author",
+        "description": "Description",
+        "on": "On"
       },
       "risk": {
         "critical": "Critical",
@@ -2129,11 +2121,7 @@
         "rows_one": "{{count}} row",
         "rows_other": "{{count}} rows",
         "secrets_one": "{{count}} secret",
-        "secrets_other": "{{count}} secrets",
-        "migrations_one": "{{count}} migration applied",
-        "migrations_other": "{{count}} migrations applied",
-        "grants_one": "{{count}} capability granted",
-        "grants_other": "{{count}} capabilities granted"
+        "secrets_other": "{{count}} secrets"
       },
       "install": "Install",
       "uninstall": "Uninstall",
@@ -2143,13 +2131,10 @@
       "deviceToggleHint": "Turns it off on this desktop only. Your server keeps it on.",
       "offOnThisDevice": "Off on this desktop. Your server still runs it.",
       "restart": "Restart",
-      "update": "Update",
       "updateAll": "Update all",
       "updateTo": "Update to {{version}}",
-      "review": "Review",
       "reviewUpdate": "Review update",
       "updates": "Updates",
-      "auto": "Auto",
       "autoUpdate": "Update on its own",
       "autoUpdateHint": "Never when the update asks for something new.",
       "pin": "Stay on this version",
@@ -2201,7 +2186,6 @@
       "whatItCanDo": "What it can do",
       "addsToTermix": "Adds to Termix",
       "addsToTermixHint": "Uninstall and every one of these goes away.",
-      "noServerAccess": "No access to your servers",
       "recoveryBadge": {
         "back": "Restored on upgrade",
         "off": "Left off on upgrade",
@@ -2209,15 +2193,9 @@
         "waiting": "Waiting to restore",
         "retired": "Retired on upgrade"
       },
-      "searchInstalled": "Search installed",
-      "searchPlugins": "Search plugins",
       "nothingMatches": "Nothing matches that.",
-      "noneInstalled": "No plugins installed yet. Browse to add some.",
+      "noneInstalled": "No plugins installed yet",
       "nothingHere": "Nothing here.",
-      "nothingHereHint": "Try another category or search.",
-      "showInstalled": "Show installed",
-      "allInstalled": "Everything here is already installed.",
-      "allInstalledHint": "Turn on Show installed to see them.",
       "communitySubmit": "How to submit",
       "registries": {
         "hostYourOwn": "Host your own registry",
@@ -2252,15 +2230,11 @@
         "unreachable": "Could not read it: {{error}}",
         "filter": "Registry",
         "allRegistries": "All registries",
-        "browseHint": "Turn on community plugins or add your own registry in the Registries tab."
+        "browseHint": "Turn on community plugins or add your own registry in the Registries tab.",
+        "address": "Address",
+        "key": "Signing key"
       },
-      "upToDate": "Everything is up to date.",
       "lastChecked": "Last checked {{time}}",
-      "updatesReady_one": "{{count}} update ready.",
-      "updatesReady_other": "{{count}} updates ready.",
-      "updatesNeedReview_one": "{{count}} more needs your review first.",
-      "updatesNeedReview_other": "{{count}} more need your review first.",
-      "updateAsksMore": "This update asks for more access, so it waits for you.",
       "checkRegistry": "Check for plugins and updates",
       "registryUnreachable": "Could not reach the plugin registry ({{error}}). Installed plugins still work.",
       "managedByServer": "This desktop is linked to a server, which decides its plugins. Changes are made on the server.",
@@ -2305,51 +2279,22 @@
       "envVars": "Environment variables",
       "envRequired": "Required",
       "envDefault": "Default: {{value}}",
-      "kinds": {
-        "layouts": "Layouts",
-        "themes": "Themes",
-        "tabs": "Tabs",
-        "panels": "Sidebar panels",
-        "dashboardCards": "Dashboard cards",
-        "protocols": "Connection types",
-        "auth": "Sign in methods",
-        "actions": "Actions",
-        "hostCapability": "Host settings"
-      },
       "filters": {
-        "type": "Type",
-        "allTypes": "All types",
-        "category": "Category",
-        "allCategories": "All categories",
-        "results_one": "{{count}} plugin",
-        "results_other": "{{count}} plugins",
-        "remove": "Remove filter {{name}}",
-        "clear": "Clear filters",
-        "button": "Filters",
-        "buttonCount": "Filters ({{count}})"
+        "button": "Show",
+        "all": "All plugins"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} of {{total}}",
-        "page": "Page {{page}} of {{pages}}",
-        "previous": "Previous page",
-        "next": "Next page",
-        "perPage": "{{count}} per page",
-        "perPageLabel": "Plugins per page"
-      },
-      "showUnsupportedHint": "These are listed but no release runs on this version yet. Update Termix to install them.",
       "unsupported": "Needs a newer Termix",
       "unsupportedHint": "No release of this plugin runs on this version of Termix. Update Termix to install it.",
       "needsTermix": "Needs Termix {{range}}",
-      "showUnsupported": "Show unsupported ({{count}})",
       "memory": {
         "summary": "Memory: {{total}} of {{limit}} | plugins {{plugins}} | {{running}} running",
         "summaryContainer": "Memory: {{total}} of {{limit}} | plugin RSS {{plugins}}, shared memory counted in each | {{running}} running",
-        "lowTitle": "This server is low on memory",
         "lowBody": "Termix and its plugins use {{total}} of {{limit}}. Give the server more memory or turn off plugins you do not use.",
         "idle": "Idle",
         "idleHint": "Not running now. It starts when something needs it.",
         "keptOn": "Stays running: {{reason}}",
-        "stopsWhenIdle": "Stops when idle"
+        "stopsWhenIdle": "Stops when idle",
+        "total": "{{total}} of {{limit}}"
       },
       "afterUpdate": {
         "title": "After the update",
@@ -2382,8 +2327,7 @@
         "fileFailed": "Could not use the file: {{error}}"
       },
       "unmaintained": {
-        "explain": "The Termix team no longer works on these plugins. They still install and run, but get no new features. Someone from the community may take one over.",
-        "label": "No longer maintained",
+        "explain": "These still install and run, but get no new features. Anyone can take one over.",
         "newMaintainer": "New maintainer: {{developer}}",
         "switch": "Switch",
         "switchBack": "Switch back",
@@ -2391,7 +2335,9 @@
         "switchBackHint": "Goes back to the last official version."
       },
       "communityOff": "Community plugins are off.",
-      "communityTurnOn": "Turn on"
+      "communityTurnOn": "Turn on",
+      "links": "Links",
+      "updatesCount": "Updates ({{count}})"
     },
     "firstLoad": {
       "title": "Getting plugins ready",
@@ -2968,13 +2914,7 @@
     "gridView": "Grid",
     "listView": "List",
     "compactRows": "Compact rows",
-    "comfortableRows": "Comfortable rows",
-    "columns": {
-      "title": "Columns",
-      "auto": "Auto",
-      "count": "{{count}} wide"
-    },
-    "view": "View"
+    "comfortableRows": "Comfortable rows"
   },
   "fields": {
     "secretSaved": "Saved. Type to replace it."

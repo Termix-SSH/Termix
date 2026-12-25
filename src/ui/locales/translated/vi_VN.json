@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "Đã cài đặt",
         "browse": "Duyệt",
-        "updates": "Cập nhật",
         "registries": "Registries"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "Tắt trong chế độ an toàn"
       },
       "groups": {
-        "running": "Đang chạy",
         "notRunning": "Không chạy",
-        "onServer": "Trên máy chủ của bạn",
         "unmaintained": "Không còn được duy trì"
       },
       "runsOnServerHint": "Plugin này chỉ chạy trên máy chủ của bạn, nên nó sẽ tắt trong ứng dụng máy tính để bàn. Nó vẫn hoạt động trên máy chủ.",
-      "sortLabel": "Sắp xếp theo {{value}}",
-      "sort": {
-        "popular": "Phổ biến nhất",
-        "name": "Tên",
-        "updated": "Mới cập nhật",
-        "category": "Danh mục"
-      },
       "table": {
         "name": "Tên",
         "version": "Phiên bản",
         "status": "Trạng thái",
-        "category": "Danh mục",
         "downloads": "Lượt tải",
         "memory": "Bộ nhớ"
       },
@@ -2082,9 +2071,7 @@
         "settings": "Cài đặt",
         "files": "Tệp",
         "rows_other": "{{count}} hàng",
-        "secrets_other": "{{count}} bí mật",
-        "migrations_other": "{{count}} di chuyển đã áp dụng",
-        "grants_other": "{{count}} khả năng đã được cấp"
+        "secrets_other": "{{count}} bí mật"
       },
       "install": "Cài đặt",
       "uninstall": "Gỡ cài đặt",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "Chỉ tắt trên máy tính để bàn này. Máy chủ của bạn vẫn giữ trạng thái bật.",
       "offOnThisDevice": "Đã tắt trên máy tính để bàn này. Máy chủ của bạn vẫn đang chạy nó.",
       "restart": "Khởi động lại",
-      "update": "Cập nhật",
       "updateAll": "Cập nhật tất cả",
       "updateTo": "Cập nhật lên {{version}}",
-      "review": "Xem lại",
       "reviewUpdate": "Xem lại bản cập nhật",
       "updates": "Bản cập nhật",
-      "auto": "Tự động",
       "autoUpdate": "Tự động cập nhật",
       "autoUpdateHint": "Không bao giờ khi bản cập nhật yêu cầu quyền mới.",
       "pin": "Giữ nguyên phiên bản này",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "Những gì nó có thể làm",
       "addsToTermix": "Thêm vào Termix",
       "addsToTermixHint": "Gỡ cài đặt và tất cả những mục này sẽ biến mất.",
-      "noServerAccess": "Không truy cập vào máy chủ của bạn",
       "recoveryBadge": {
         "back": "Đã khôi phục khi nâng cấp",
         "off": "Vẫn tắt sau khi nâng cấp",
@@ -2157,15 +2140,9 @@
         "waiting": "Đang chờ khôi phục",
         "retired": "Đã ngừng hỗ trợ khi nâng cấp"
       },
-      "searchInstalled": "Tìm kiếm đã cài đặt",
-      "searchPlugins": "Tìm kiếm plugin",
       "nothingMatches": "Không có kết quả phù hợp.",
       "noneInstalled": "Chưa cài đặt plugin nào. Hãy duyệt để thêm một số plugin.",
       "nothingHere": "Không có gì ở đây.",
-      "nothingHereHint": "Hãy thử một danh mục khác hoặc tìm kiếm.",
-      "showInstalled": "Hiển thị đã cài",
-      "allInstalled": "Tất cả ở đây đều đã được cài đặt.",
-      "allInstalledHint": "Bật Hiển thị đã cài để xem chúng.",
       "communitySubmit": "Cách gửi plugin",
       "registries": {
         "hostYourOwn": "Tự lưu trữ registry",
@@ -2201,11 +2178,7 @@
         "allRegistries": "Tất cả registry",
         "browseHint": "Bật plugin cộng đồng hoặc thêm registry của riêng bạn trong tab Registries."
       },
-      "upToDate": "Mọi thứ đều đã cập nhật.",
       "lastChecked": "Lần kiểm tra cuối cùng {{time}}",
-      "updatesReady_other": "{{count}} bản cập nhật sẵn sàng.",
-      "updatesNeedReview_other": "{{count}} bản cập nhật khác cần bạn xem xét trước.",
-      "updateAsksMore": "Bản cập nhật này yêu cầu quyền truy cập nhiều hơn, nên nó đang chờ bạn.",
       "checkRegistry": "Kiểm tra plugin và bản cập nhật",
       "registryUnreachable": "Không thể kết nối đến sổ đăng ký plugin ({{error}}). Các plugin đã cài đặt vẫn hoạt động.",
       "managedByServer": "Màn hình này được liên kết với một máy chủ, nơi quyết định các plugin của nó. Các thay đổi được thực hiện trên máy chủ.",
@@ -2249,45 +2222,15 @@
       "envVars": "Biến môi trường",
       "envRequired": "Bắt buộc",
       "envDefault": "Mặc định: {{value}}",
-      "kinds": {
-        "layouts": "Bố cục",
-        "themes": "Giao diện màu sắc",
-        "tabs": "Thẻ",
-        "panels": "Bảng điều khiển thanh bên",
-        "dashboardCards": "Thẻ bảng điều khiển",
-        "protocols": "Loại kết nối",
-        "auth": "Phương thức đăng nhập",
-        "actions": "Hành động",
-        "hostCapability": "Cài đặt máy chủ"
-      },
       "filters": {
-        "type": "Loại",
-        "allTypes": "Tất cả loại",
-        "category": "Danh mục",
-        "allCategories": "Tất cả danh mục",
-        "results_other": "{{count}} plugin",
-        "remove": "Xóa bộ lọc {{name}}",
-        "clear": "Xóa bộ lọc",
-        "button": "Bộ lọc",
-        "buttonCount": "Bộ lọc ({{count}})"
+        "button": "Bộ lọc"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} trong tổng số {{total}}",
-        "page": "Trang {{page}} trong tổng số {{pages}}",
-        "previous": "Trang trước",
-        "next": "Trang sau",
-        "perPage": "{{count}} mỗi trang",
-        "perPageLabel": "Plugin mỗi trang"
-      },
-      "showUnsupportedHint": "Những plugin này được liệt kê nhưng chưa có bản phát hành nào chạy trên phiên bản này. Hãy cập nhật Termix để cài đặt chúng.",
       "unsupported": "Yêu cầu phiên bản Termix mới hơn",
       "unsupportedHint": "Không có bản phát hành nào của plugin này chạy trên phiên bản Termix hiện tại. Hãy cập nhật Termix để cài đặt nó.",
       "needsTermix": "Yêu cầu Termix {{range}}",
-      "showUnsupported": "Hiển thị không hỗ trợ ({{count}})",
       "memory": {
         "summary": "Bộ nhớ: {{total}} trên {{limit}} | plugin {{plugins}} | {{running}} đang chạy",
         "summaryContainer": "Bộ nhớ: {{total}} trong {{limit}} | RSS plugin {{plugins}}, bộ nhớ chia sẻ được tính cho từng plugin | {{running}} đang chạy",
-        "lowTitle": "Máy chủ này đang thiếu bộ nhớ",
         "lowBody": "Termix và các plugin sử dụng {{total}} trên {{limit}}. Hãy cấp thêm bộ nhớ cho máy chủ hoặc tắt các plugin không sử dụng.",
         "idle": "Chờ rảnh",
         "idleHint": "Không chạy hiện tại. Sẽ khởi động khi có yêu cầu.",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Đội ngũ Termix không còn phát triển các plugin này nữa. Chúng vẫn có thể cài đặt và chạy, nhưng sẽ không nhận được tính năng mới. Một ai đó từ cộng đồng có thể tiếp quản chúng.",
-        "label": "Không còn được duy trì",
         "newMaintainer": "Người duy trì mới: {{developer}}",
         "switch": "Chuyển đổi",
         "switchBack": "Chuyển lại",
@@ -2902,13 +2844,7 @@
     "gridView": "Lưới",
     "listView": "Danh sách",
     "compactRows": "Hàng gọn",
-    "comfortableRows": "Hàng rộng",
-    "columns": {
-      "title": "Cột",
-      "auto": "Tự động",
-      "count": "Rộng {{count}}"
-    },
-    "view": "Xem"
+    "comfortableRows": "Hàng rộng"
   },
   "fields": {
     "secretSaved": "Đã lưu. Nhập để thay thế."

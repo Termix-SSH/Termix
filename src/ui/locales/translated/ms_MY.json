@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "Dipasang",
         "browse": "Semak imbas",
-        "updates": "Kemas kini",
         "registries": "Daftar"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "Mati dalam modus selamat"
       },
       "groups": {
-        "running": "Berjalan",
         "notRunning": "Tidak berjalan",
-        "onServer": "Pada pelayan anda",
         "unmaintained": "Tidak lagi dikekalkan"
       },
       "runsOnServerHint": "Plugin ini hanya berjalan pada pelayan anda, jadi ia kekal dimatikan dalam aplikasi desktop. Ia masih berfungsi di sana.",
-      "sortLabel": "Susun mengikut {{value}}",
-      "sort": {
-        "popular": "Paling popular",
-        "name": "Nama",
-        "updated": "Dikemas kini baru-baru ini",
-        "category": "Kategori"
-      },
       "table": {
         "name": "Nama",
         "version": "Versi",
         "status": "Status",
-        "category": "Kategori",
         "downloads": "Muat turun",
         "memory": "Memori"
       },
@@ -2082,9 +2071,7 @@
         "settings": "Tetapan",
         "files": "Fail",
         "rows_other": "{{count}} baris",
-        "secrets_other": "{{count}} rahsia",
-        "migrations_other": "{{count}} migrasi digunakan",
-        "grants_other": "{{count}} keupayaan diberikan"
+        "secrets_other": "{{count}} rahsia"
       },
       "install": "Pasang",
       "uninstall": "Nyahpasang",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "Mematikkannya pada desktop ini sahaja. Pelayan anda mengekalkannya hidup.",
       "offOnThisDevice": "Dimatikan pada desktop ini. Pelayan anda masih menjalankannya.",
       "restart": "Mula semula",
-      "update": "Kemas kini",
       "updateAll": "Kemas kini semua",
       "updateTo": "Kemas kini ke {{version}}",
-      "review": "Semak",
       "reviewUpdate": "Semak kemas kini",
       "updates": "Kemas kini",
-      "auto": "Auto",
       "autoUpdate": "Kemas kini secara automatik",
       "autoUpdateHint": "Tidak pernah apabila kemas kini meminta kebenaran baharu.",
       "pin": "Kekalkan versi ini",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "Apa yang boleh dilakukan",
       "addsToTermix": "Menambah kepada Termix",
       "addsToTermixHint": "Nyahpasang dan semua ini akan hilang.",
-      "noServerAccess": "Tiada akses ke pelayan anda",
       "recoveryBadge": {
         "back": "Dipulihkan semasa naik taraf",
         "off": "Dibiarkan mati semasa naik taraf",
@@ -2157,15 +2140,9 @@
         "waiting": "Menunggu pemulihan",
         "retired": "Ditamatkan semasa naik taraf"
       },
-      "searchInstalled": "Cari yang dipasang",
-      "searchPlugins": "Cari plugin",
       "nothingMatches": "Tiada padanan.",
       "noneInstalled": "Tiada plugin dipasang lagi. Layari untuk menambah beberapa.",
       "nothingHere": "Tiada apa-apa di sini.",
-      "nothingHereHint": "Cuba kategori lain atau carian.",
-      "showInstalled": "Paparkan yang dipasang",
-      "allInstalled": "Semua di sini sudah dipasang.",
-      "allInstalledHint": "Hidupkan Paparkan yang dipasang untuk melihatnya.",
       "communitySubmit": "Cara menghantar",
       "registries": {
         "hostYourOwn": "Hoskan daftar anda sendiri",
@@ -2201,11 +2178,7 @@
         "allRegistries": "Semua daftar",
         "browseHint": "Hidupkan plugin komuniti atau tambah daftar anda sendiri dalam tab Daftar."
       },
-      "upToDate": "Semuanya terkini.",
       "lastChecked": "Pemeriksaan terakhir {{time}}",
-      "updatesReady_other": "{{count}} kemas kini sedia.",
-      "updatesNeedReview_other": "{{count}} lagi memerlukan semakan anda dahulu.",
-      "updateAsksMore": "Kemas kini ini meminta lebih banyak akses, jadi ia menunggu anda.",
       "checkRegistry": "Semak plugin dan kemas kini",
       "registryUnreachable": "Tidak dapat menghubungi daftar plugin ({{error}}). Plugin yang dipasang masih berfungsi.",
       "managedByServer": "Meja ini disambungkan ke pelayan, yang menentukan pluginnya. Perubahan dibuat di pelayan.",
@@ -2249,45 +2222,15 @@
       "envVars": "Pembolehubah persekitaran",
       "envRequired": "Wajib",
       "envDefault": "Lalai: {{value}}",
-      "kinds": {
-        "layouts": "Susun atur",
-        "themes": "Tema",
-        "tabs": "Tab",
-        "panels": "Panel bar sisi",
-        "dashboardCards": "Kad papan pemuka",
-        "protocols": "Jenis sambungan",
-        "auth": "Kaedah log masuk",
-        "actions": "Tindakan",
-        "hostCapability": "Tetapan hos"
-      },
       "filters": {
-        "type": "Jenis",
-        "allTypes": "Semua jenis",
-        "category": "Kategori",
-        "allCategories": "Semua kategori",
-        "results_other": "{{count}} plugin",
-        "remove": "Buang penapis {{name}}",
-        "clear": "Kosongkan penapis",
-        "button": "Penapis",
-        "buttonCount": "Penapis ({{count}})"
+        "button": "Penapis"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} daripada {{total}}",
-        "page": "Halaman {{page}} daripada {{pages}}",
-        "previous": "Halaman sebelumnya",
-        "next": "Halaman seterusnya",
-        "perPage": "{{count}} setiap halaman",
-        "perPageLabel": "Plugin setiap halaman"
-      },
-      "showUnsupportedHint": "Ini disenaraikan tetapi tiada pelepasan yang berjalan pada versi ini lagi. Kemas kini Termix untuk memasangnya.",
       "unsupported": "Memerlukan Termix yang lebih baru",
       "unsupportedHint": "Tiada pelepasan plugin ini berjalan pada versi Termix ini. Kemas kini Termix untuk memasangnya.",
       "needsTermix": "Memerlukan Termix {{range}}",
-      "showUnsupported": "Papar yang tidak disokong ({{count}})",
       "memory": {
         "summary": "Memori: {{total}} daripada {{limit}} | plugin {{plugins}} | {{running}} berjalan",
         "summaryContainer": "Memori: {{total}} daripada {{limit}} | RSS plugin {{plugins}}, memori dikira dalam setiap | {{running}} sedang berjalan",
-        "lowTitle": "Pelayan ini kekurangan memori",
         "lowBody": "Termix dan pluginnya menggunakan {{total}} daripada {{limit}}. Berikan pelayan lebih memori atau matikan plugin yang tidak anda gunakan.",
         "idle": "Rehat",
         "idleHint": "Tidak berjalan sekarang. Ia bermula apabila sesuatu memerlukannya.",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Pasukan Termix tidak lagi bekerja pada plugin ini. Mereka masih dipasang dan berjalan, tetapi tidak menerima ciri baharu. Seseorang daripada komuniti mungkin mengambil alih salah satunya.",
-        "label": "Tidak lagi dikekalkan",
         "newMaintainer": "Pengurus baharu: {{developer}}",
         "switch": "Tukar",
         "switchBack": "Tukar semula",
@@ -2902,13 +2844,7 @@
     "gridView": "Grid",
     "listView": "Senarai",
     "compactRows": "Baris padat",
-    "comfortableRows": "Baris selesa",
-    "columns": {
-      "title": "Lajur",
-      "auto": "Auto",
-      "count": "Lebar {{count}}"
-    },
-    "view": "Paparan"
+    "comfortableRows": "Baris selesa"
   },
   "fields": {
     "secretSaved": "Disimpan. Taip untuk menggantikannya."

@@ -2049,7 +2049,6 @@
       "tabs": {
         "installed": "Nainštalované",
         "browse": "Prehľadávať",
-        "updates": "Aktualizácie",
         "registries": "Registratúry"
       },
       "status": {
@@ -2062,24 +2061,14 @@
         "safeMode": "Vypnuté v režime bezpečnosti"
       },
       "groups": {
-        "running": "Bežiaci",
         "notRunning": "Nebieži",
-        "onServer": "Na vašom serveri",
         "unmaintained": "Už sa neudržiava"
       },
       "runsOnServerHint": "Tento plugin beží iba na vašom serveri, preto je v desktopovej aplikácii vypnutý. Na serveri však stále funguje.",
-      "sortLabel": "Zoradiť podľa {{value}}",
-      "sort": {
-        "popular": "Najpopulárnejšie",
-        "name": "Názov",
-        "updated": "Nedávno aktualizované",
-        "category": "Kategória"
-      },
       "table": {
         "name": "Názov",
         "version": "Verzia",
         "status": "Stav",
-        "category": "Kategória",
         "downloads": "Sťahovania",
         "memory": "Pamäť"
       },
@@ -2220,15 +2209,7 @@
         "secrets_one": "{{count}} tajný kľúč",
         "secrets_few": "{{count}} tajné kľúče",
         "secrets_many": "{{count}} tajných kľúčov",
-        "secrets_other": "{{count}} tajný kľúč",
-        "migrations_one": "{{count}} migrácia aplikovaná",
-        "migrations_few": "{{count}} migrácie aplikované",
-        "migrations_many": "{{count}} migrácií aplikovaných",
-        "migrations_other": "{{count}} migrácia aplikovaná",
-        "grants_one": "{{count}} oprávnenie udelené",
-        "grants_few": "{{count}} oprávnenia udelené",
-        "grants_many": "{{count}} oprávnení udelených",
-        "grants_other": "{{count}} oprávnenie udelené"
+        "secrets_other": "{{count}} tajný kľúč"
       },
       "install": "Inštalovať",
       "uninstall": "Odinštalovať",
@@ -2238,13 +2219,10 @@
       "deviceToggleHint": "Vypne ho len na tomto počítači. Váš server ho má stále zapnutý.",
       "offOnThisDevice": "Vypnuté na tomto počítači. Váš server ho stále spúšťa.",
       "restart": "Reštartovať",
-      "update": "Aktualizovať",
       "updateAll": "Aktualizovať všetky",
       "updateTo": "Aktualizovať na verziu {{version}}",
-      "review": "Preskúmať",
       "reviewUpdate": "Preskúmať aktualizáciu",
       "updates": "Aktualizácie",
-      "auto": "Automaticky",
       "autoUpdate": "Aktualizovať automaticky",
       "autoUpdateHint": "Nikdy, ak aktualizácia vyžaduje nové oprávnenia.",
       "pin": "Zostať na tejto verzii",
@@ -2302,7 +2280,6 @@
       "whatItCanDo": "Čo dokáže",
       "addsToTermix": "Pridáva do Termix",
       "addsToTermixHint": "Po odinštalovaní zmizne všetko z tohto zoznamu.",
-      "noServerAccess": "Žiadny prístup k vašim serverom",
       "recoveryBadge": {
         "back": "Obnovené pri aktualizácii",
         "off": "Vypnuté pri aktualizácii",
@@ -2310,15 +2287,9 @@
         "waiting": "Čaká sa na obnovenie",
         "retired": "Vyrazené pri aktualizácii"
       },
-      "searchInstalled": "Hľadať v nainštalovaných",
-      "searchPlugins": "Hľadať pluginy",
       "nothingMatches": "Nič sa nenašlo.",
       "noneInstalled": "Zatiaľ nie sú nainštalované žiadne pluginy. Prezerajte a pridajte niektoré.",
       "nothingHere": "Tu nič nie je.",
-      "nothingHereHint": "Skúste inú kategóriu alebo vyhľadávanie.",
-      "showInstalled": "Zobraziť nainštalované",
-      "allInstalled": "Všetko tu je už nainštalované.",
-      "allInstalledHint": "Pre ich zobrazenie zapnite možnosť Zobraziť nainštalované.",
       "communitySubmit": "Ako odoslať",
       "registries": {
         "hostYourOwn": "Hostovať vlastnú registratúru",
@@ -2357,17 +2328,7 @@
         "allRegistries": "Všetky registry",
         "browseHint": "Zapnite komunitné pluginy alebo pridajte vlastný registr v karte Registry."
       },
-      "upToDate": "Všetko je aktuálne.",
       "lastChecked": "Posledná kontrola {{time}}",
-      "updatesReady_one": "{{count}} aktualizácia pripravená.",
-      "updatesReady_few": "{{count}} aktualizácie pripravené.",
-      "updatesReady_many": "{{count}} aktualizácií pripravených.",
-      "updatesReady_other": "{{count}} aktualizácie pripravené.",
-      "updatesNeedReview_one": "{{count}} ďalšia vyžaduje najprv vašu kontrolu.",
-      "updatesNeedReview_few": "{{count}} ďalšie vyžadujú najprv vašu kontrolu.",
-      "updatesNeedReview_many": "{{count}} ďalších vyžaduje najprv vašu kontrolu.",
-      "updatesNeedReview_other": "{{count}} ďalšie vyžadujú najprv vašu kontrolu.",
-      "updateAsksMore": "Táto aktualizácia vyžaduje viac oprávnení, preto čaká na vás.",
       "checkRegistry": "Skontrolovať pluginy a aktualizácie",
       "registryUnreachable": "Nepodarilo sa pripojiť k registru pluginov ({{error}}). Nainštalované pluginy stále fungujú.",
       "managedByServer": "Tento desktop je prepojený so serverom, ktorý riadi jeho pluginy. Zmeny sa vykonávajú na serveri.",
@@ -2414,48 +2375,15 @@
       "envVars": "Premenné prostredia",
       "envRequired": "Povinné",
       "envDefault": "Predvolené: {{value}}",
-      "kinds": {
-        "layouts": "Rozloženia",
-        "themes": "Témy",
-        "tabs": "Karty",
-        "panels": "Panely bočného panela",
-        "dashboardCards": "Karty na nástrojovej doske",
-        "protocols": "Typy pripojení",
-        "auth": "Metódy prihlásenia",
-        "actions": "Akcie",
-        "hostCapability": "Nastavenia hostov"
-      },
       "filters": {
-        "type": "Typ",
-        "allTypes": "Všetky typy",
-        "category": "Kategória",
-        "allCategories": "Všetky kategórie",
-        "results_one": "{{count}} plugin",
-        "results_few": "{{count}} pluginy",
-        "results_many": "{{count}} pluginov",
-        "results_other": "{{count}} pluginov",
-        "remove": "Odstrániť filter {{name}}",
-        "clear": "Vymazať filtre",
-        "button": "Filtre",
-        "buttonCount": "Filtre ({{count}})"
+        "button": "Filtre"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} z {{total}}",
-        "page": "Strana {{page}} z {{pages}}",
-        "previous": "Predchádzajúca strana",
-        "next": "Nasledujúca strana",
-        "perPage": "{{count}} na stranu",
-        "perPageLabel": "Pluginov na stranu"
-      },
-      "showUnsupportedHint": "Tieto sú uvedené, ale zatiaľ na tejto verzii nebeží žiadna verzia. Aktualizujte Termix na ich inštaláciu.",
       "unsupported": "Vyžaduje novší Termix",
       "unsupportedHint": "Na tejto verzii Termixu nebeží žiadna verzia tohto pluginu. Aktualizujte Termix na jeho inštaláciu.",
       "needsTermix": "Vyžaduje Termix {{range}}",
-      "showUnsupported": "Zobraziť nepodporované ({{count}})",
       "memory": {
         "summary": "Pamäť: {{total}} z {{limit}} | pluginy {{plugins}} | {{running}} beží",
         "summaryContainer": "Pamäť: {{total}} z {{limit}} | RSS pluginov {{plugins}}, zdieľaná pamäť započítaná v každom | {{running}} bežiacich",
-        "lowTitle": "Tento server má málo pamäte",
         "lowBody": "Termix a jeho pluginy používajú {{total}} z {{limit}}. Dajte serveru viac pamäte alebo vypnite pluginy, ktoré nepoužívate.",
         "idle": "Nečinný",
         "idleHint": "Teraz nebeží. Spustí sa, keď ho niečo potrebuje.",
@@ -2496,7 +2424,6 @@
       },
       "unmaintained": {
         "explain": "Tím Termix na týchto pluginoch už nepracuje. Stále sa dajú nainštalovať a spustiť, ale nedostávajú nové funkcie. Niekto z komunity ich môže prevziať.",
-        "label": "Už sa neudržiava",
         "newMaintainer": "Nový správca: {{developer}}",
         "switch": "Prepnúť",
         "switchBack": "Prepnúť späť",
@@ -3097,13 +3024,7 @@
     "gridView": "Mriežka",
     "listView": "Zoznam",
     "compactRows": "Kompaktné riadky",
-    "comfortableRows": "Pohodlné riadky",
-    "columns": {
-      "title": "Stĺpce",
-      "auto": "Automaticky",
-      "count": "Šírka {{count}}"
-    },
-    "view": "Zobrazenie"
+    "comfortableRows": "Pohodlné riadky"
   },
   "fields": {
     "secretSaved": "Uložené. Pre nahradenie zadajte novú hodnotu."

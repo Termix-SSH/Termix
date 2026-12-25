@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "インストール済み",
         "browse": "閲覧",
-        "updates": "アップデート",
         "registries": "レジストリ"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "セーフモードで無効"
       },
       "groups": {
-        "running": "実行中",
         "notRunning": "実行中ではない",
-        "onServer": "サーバー上",
         "unmaintained": "メンテナンス終了"
       },
       "runsOnServerHint": "このプラグインはサーバー上でのみ実行されるため、デスクトップアプリでは無効のままです。サーバー上では引き続き動作します。",
-      "sortLabel": "{{value}} で並べ替え",
-      "sort": {
-        "popular": "人気順",
-        "name": "名前",
-        "updated": "最近更新",
-        "category": "カテゴリ"
-      },
       "table": {
         "name": "名前",
         "version": "バージョン",
         "status": "ステータス",
-        "category": "カテゴリ",
         "downloads": "ダウンロード数",
         "memory": "メモリ"
       },
@@ -2082,9 +2071,7 @@
         "settings": "設定",
         "files": "ファイル",
         "rows_other": "{{count}} 行",
-        "secrets_other": "{{count}} 個のシークレット",
-        "migrations_other": "{{count}} 回のマイグレーションが適用済み",
-        "grants_other": "{{count}} 個の権限が付与済み"
+        "secrets_other": "{{count}} 個のシークレット"
       },
       "install": "インストール",
       "uninstall": "アンインストール",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "このデスクトップでのみオフになります。サーバー側ではオン状態のままです。",
       "offOnThisDevice": "このデスクトップではオフです。サーバー側では実行されています。",
       "restart": "再起動",
-      "update": "更新",
       "updateAll": "すべて更新",
       "updateTo": "{{version}} に更新",
-      "review": "確認",
       "reviewUpdate": "更新を確認",
       "updates": "更新",
-      "auto": "自動",
       "autoUpdate": "自動で更新する",
       "autoUpdateHint": "更新に新しい権限が必要な場合は、決して自動更新しません。",
       "pin": "このバージョンを固定する",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "できること",
       "addsToTermix": "Termix に追加されるもの",
       "addsToTermixHint": "アンインストールすると、これらすべてが削除されます。",
-      "noServerAccess": "サーバーへのアクセスなし",
       "recoveryBadge": {
         "back": "アップグレードで復元済み",
         "off": "アップグレードでオフのまま",
@@ -2157,15 +2140,9 @@
         "waiting": "復元待ち",
         "retired": "アップグレードで廃止済み"
       },
-      "searchInstalled": "インストール済みを検索",
-      "searchPlugins": "プラグインを検索",
       "nothingMatches": "一致するものはありません。",
       "noneInstalled": "まだプラグインがインストールされていません。閲覧して追加してください。",
       "nothingHere": "ここには何もありません。",
-      "nothingHereHint": "別のカテゴリや検索を試してください。",
-      "showInstalled": "インストール済みを表示",
-      "allInstalled": "ここにあるものはすべて既にインストール済みです。",
-      "allInstalledHint": "「インストール済みを表示」をオンにすると表示されます。",
       "communitySubmit": "提出方法",
       "registries": {
         "hostYourOwn": "独自のレジストリをホスト",
@@ -2201,11 +2178,7 @@
         "allRegistries": "すべてのレジストリ",
         "browseHint": "コミュニティプラグインを有効にするか、レジストリタブで独自のレジストリを追加してください。"
       },
-      "upToDate": "すべて最新です。",
       "lastChecked": "最終確認: {{time}}",
-      "updatesReady_other": "{{count}} 件の更新が準備完了です。",
-      "updatesNeedReview_other": "さらに {{count}} 件は、まず確認が必要です。",
-      "updateAsksMore": "この更新はより多くのアクセス権を要求しているため、あなたを待機しています。",
       "checkRegistry": "プラグインと更新を確認",
       "registryUnreachable": "プラグインレジストリに接続できませんでした ({{error}})。インストール済みのプラグインは引き続き動作します。",
       "managedByServer": "このデスクトップはサーバーにリンクされており、プラグインはサーバー側で決定されます。変更はサーバー側で行われます。",
@@ -2249,45 +2222,15 @@
       "envVars": "環境変数",
       "envRequired": "必須",
       "envDefault": "デフォルト: {{value}}",
-      "kinds": {
-        "layouts": "レイアウト",
-        "themes": "テーマ",
-        "tabs": "タブ",
-        "panels": "サイドバーパネル",
-        "dashboardCards": "ダッシュボードカード",
-        "protocols": "接続タイプ",
-        "auth": "サインイン方法",
-        "actions": "アクション",
-        "hostCapability": "ホスト設定"
-      },
       "filters": {
-        "type": "タイプ",
-        "allTypes": "すべてのタイプ",
-        "category": "カテゴリ",
-        "allCategories": "すべてのカテゴリ",
-        "results_other": "{{count}} 個のプラグイン",
-        "remove": "フィルター「{{name}}」を削除",
-        "clear": "フィルターをクリア",
-        "button": "フィルター",
-        "buttonCount": "フィルター ({{count}})"
+        "button": "フィルター"
       },
-      "pager": {
-        "range": "{{total}} 件中 {{from}}-{{to}}",
-        "page": "{{pages}} ページ中 {{page}} ページ目",
-        "previous": "前のページ",
-        "next": "次のページ",
-        "perPage": "1ページあたり {{count}} 件",
-        "perPageLabel": "1ページあたりのプラグイン数"
-      },
-      "showUnsupportedHint": "これらはリストされていますが、このバージョンではまだリリースが実行されません。インストールするには Termix をアップデートしてください。",
       "unsupported": "新しい Termix が必要です",
       "unsupportedHint": "このプラグインのリリースは、このバージョンの Termix では実行されません。インストールするには Termix をアップデートしてください。",
       "needsTermix": "Termix {{range}} が必要です",
-      "showUnsupported": "サポートされていないものを表示 ({{count}})",
       "memory": {
         "summary": "メモリ: {{total}} / {{limit}} | プラグイン {{plugins}} | {{running}} 実行中",
         "summaryContainer": "メモリ: {{total}} / {{limit}} | プラグイン RSS {{plugins}}、共有メモリはそれぞれにカウント | {{running}} 実行中",
-        "lowTitle": "このサーバーのメモリが不足しています",
         "lowBody": "Termixとそのプラグインは、{{limit}}のうち{{total}}を使用しています。サーバーにメモリを追加するか、使用していないプラグインを無効にしてください。",
         "idle": "アイドル",
         "idleHint": "現在実行されていません。必要なものが発生すると起動します。",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Termix チームはこれらのプラグインの開発を終了しました。引き続きインストール・実行可能ですが、新機能は追加されません。コミュニティの誰かが管理を引き継ぐ可能性があります。",
-        "label": "メンテナンス終了",
         "newMaintainer": "新しい管理者: {{developer}}",
         "switch": "切り替え",
         "switchBack": "元に戻す",
@@ -2902,13 +2844,7 @@
     "gridView": "グリッド",
     "listView": "リスト",
     "compactRows": "コンパクトな行",
-    "comfortableRows": "ゆったりした行",
-    "columns": {
-      "title": "カラム",
-      "auto": "自動",
-      "count": "{{count}} カラム"
-    },
-    "view": "表示"
+    "comfortableRows": "ゆったりした行"
   },
   "fields": {
     "secretSaved": "保存しました。入力して置き換えてください。"

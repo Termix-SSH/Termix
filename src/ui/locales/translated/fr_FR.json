@@ -2017,7 +2017,6 @@
       "tabs": {
         "installed": "Installés",
         "browse": "Parcourir",
-        "updates": "Mises à jour",
         "registries": "Registries"
       },
       "status": {
@@ -2030,24 +2029,14 @@
         "safeMode": "Désactivé en mode sans échec"
       },
       "groups": {
-        "running": "En cours d'exécution",
         "notRunning": "Non en cours d'exécution",
-        "onServer": "Sur votre serveur",
         "unmaintained": "Non plus maintenu"
       },
       "runsOnServerHint": "Ce plugin s'exécute uniquement sur votre serveur, il reste donc désactivé dans l'application de bureau. Il fonctionne toujours sur le serveur.",
-      "sortLabel": "Trier par {{value}}",
-      "sort": {
-        "popular": "Les plus populaires",
-        "name": "Nom",
-        "updated": "Récemment mis à jour",
-        "category": "Catégorie"
-      },
       "table": {
         "name": "Nom",
         "version": "Version",
         "status": "État",
-        "category": "Catégorie",
         "downloads": "Téléchargements",
         "memory": "Mémoire"
       },
@@ -2173,13 +2162,7 @@
         "rows_other": "{{count}} lignes",
         "secrets_one": "{{count}} secret",
         "secrets_many": "{{count}} secrets",
-        "secrets_other": "{{count}} secrets",
-        "migrations_one": "{{count}} migration appliquée",
-        "migrations_many": "{{count}} migrations appliquées",
-        "migrations_other": "{{count}} migrations appliquées",
-        "grants_one": "{{count}} capacité accordée",
-        "grants_many": "{{count}} capacités accordées",
-        "grants_other": "{{count}} capacités accordées"
+        "secrets_other": "{{count}} secrets"
       },
       "install": "Installer",
       "uninstall": "Désinstaller",
@@ -2189,13 +2172,10 @@
       "deviceToggleHint": "Le désactive uniquement sur cet ordinateur. Votre serveur le garde activé.",
       "offOnThisDevice": "Désactivé sur cet ordinateur. Votre serveur continue de l'exécuter.",
       "restart": "Redémarrer",
-      "update": "Mettre à jour",
       "updateAll": "Tout mettre à jour",
       "updateTo": "Mettre à jour vers {{version}}",
-      "review": "Consulter",
       "reviewUpdate": "Consulter la mise à jour",
       "updates": "Mises à jour",
-      "auto": "Auto",
       "autoUpdate": "Mise à jour automatique",
       "autoUpdateHint": "Jamais si la mise à jour demande de nouveaux accès.",
       "pin": "Conserver cette version",
@@ -2250,7 +2230,6 @@
       "whatItCanDo": "Ce qu'il peut faire",
       "addsToTermix": "Ajouts à Termix",
       "addsToTermixHint": "Désinstallez-le et tous ces éléments disparaîtront.",
-      "noServerAccess": "Aucun accès à vos serveurs",
       "recoveryBadge": {
         "back": "Rétabli lors de la mise à niveau",
         "off": "Désactivé lors de la mise à niveau",
@@ -2258,15 +2237,9 @@
         "waiting": "En attente de restauration",
         "retired": "Mis à la retraite lors de la mise à niveau"
       },
-      "searchInstalled": "Rechercher parmi les installés",
-      "searchPlugins": "Rechercher des plugins",
       "nothingMatches": "Rien ne correspond.",
       "noneInstalled": "Aucun plugin n'est installé. Parcourez la liste pour en ajouter.",
       "nothingHere": "Rien ici.",
-      "nothingHereHint": "Essayez une autre catégorie ou une recherche.",
-      "showInstalled": "Afficher les installés",
-      "allInstalled": "Tout est déjà installé ici.",
-      "allInstalledHint": "Activez Afficher les installés pour les voir.",
       "communitySubmit": "Comment soumettre",
       "registries": {
         "hostYourOwn": "Héberger votre propre registry",
@@ -2304,15 +2277,7 @@
         "allRegistries": "Tous les registres",
         "browseHint": "Activez les plugins communautaires ou ajoutez votre propre registre dans l'onglet Registres."
       },
-      "upToDate": "Tout est à jour.",
       "lastChecked": "Dernière vérification {{time}}",
-      "updatesReady_one": "{{count}} mise à jour disponible.",
-      "updatesReady_many": "{{count}} mises à jour disponibles.",
-      "updatesReady_other": "{{count}} mises à jour disponibles.",
-      "updatesNeedReview_one": "{{count}} autre nécessite votre examen préalable.",
-      "updatesNeedReview_many": "{{count}} autres nécessitent votre examen préalable.",
-      "updatesNeedReview_other": "{{count}} autres nécessitent votre examen préalable.",
-      "updateAsksMore": "Cette mise à jour demande plus d'accès, elle attend donc votre validation.",
       "checkRegistry": "Vérifier les plugins et mises à jour",
       "registryUnreachable": "Impossible d'atteindre le registre des plugins ({{error}}). Les plugins installés continuent de fonctionner.",
       "managedByServer": "Ce bureau est lié à un serveur, qui gère ses plugins. Les modifications sont effectuées sur le serveur.",
@@ -2358,47 +2323,15 @@
       "envVars": "Variables d'environnement",
       "envRequired": "Requis",
       "envDefault": "Par défaut : {{value}}",
-      "kinds": {
-        "layouts": "Mises en page",
-        "themes": "Thèmes",
-        "tabs": "Onglets",
-        "panels": "Panneaux de la barre latérale",
-        "dashboardCards": "Cartes du tableau de bord",
-        "protocols": "Types de connexion",
-        "auth": "Méthodes de connexion",
-        "actions": "Actions",
-        "hostCapability": "Paramètres des hôtes"
-      },
       "filters": {
-        "type": "Type",
-        "allTypes": "Tous les types",
-        "category": "Catégorie",
-        "allCategories": "Toutes les catégories",
-        "results_one": "{{count}} plugin",
-        "results_many": "{{count}} plugins",
-        "results_other": "{{count}} plugins",
-        "remove": "Supprimer le filtre {{name}}",
-        "clear": "Effacer les filtres",
-        "button": "Filtres",
-        "buttonCount": "Filtres ({{count}})"
+        "button": "Filtres"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} sur {{total}}",
-        "page": "Page {{page}} sur {{pages}}",
-        "previous": "Page précédente",
-        "next": "Page suivante",
-        "perPage": "{{count}} par page",
-        "perPageLabel": "Plugins par page"
-      },
-      "showUnsupportedHint": "Ceux-ci sont répertoriés, mais aucune version n'est encore compatible avec cette version. Mettez à jour Termix pour les installer.",
       "unsupported": "Nécessite une version plus récente de Termix",
       "unsupportedHint": "Aucune version de ce plugin n'est compatible avec cette version de Termix. Mettez à jour Termix pour l'installer.",
       "needsTermix": "Nécessite Termix {{range}}",
-      "showUnsupported": "Afficher les non pris en charge ({{count}})",
       "memory": {
         "summary": "Mémoire : {{total}} sur {{limit}} | plugins {{plugins}} | {{running}} en cours d'exécution",
         "summaryContainer": "Mémoire : {{total}} sur {{limit}} | RSS du plugin {{plugins}}, mémoire partagée comptée pour chacun | {{running}} en cours d'exécution",
-        "lowTitle": "Ce serveur manque de mémoire",
         "lowBody": "Termix et ses plugins utilisent {{total}} sur {{limit}}. Allouez plus de mémoire au serveur ou désactivez les plugins que vous n'utilisez pas.",
         "idle": "Inactif",
         "idleHint": "Ne s'exécute pas actuellement. Il démarre lorsque quelque chose en a besoin.",
@@ -2438,7 +2371,6 @@
       },
       "unmaintained": {
         "explain": "L'équipe Termix ne travaille plus sur ces extensions. Elles s'installent et fonctionnent toujours, mais ne reçoivent pas de nouvelles fonctionnalités. Quelqu'un de la communauté pourrait en reprendre une.",
-        "label": "Non plus maintenu",
         "newMaintainer": "Nouveau mainteneur : {{developer}}",
         "switch": "Basculer",
         "switchBack": "Revenir en arrière",
@@ -3031,13 +2963,7 @@
     "gridView": "Grille",
     "listView": "Liste",
     "compactRows": "Lignes compactes",
-    "comfortableRows": "Lignes confortables",
-    "columns": {
-      "title": "Colonnes",
-      "auto": "Auto",
-      "count": "{{count}} de large"
-    },
-    "view": "Affichage"
+    "comfortableRows": "Lignes confortables"
   },
   "fields": {
     "secretSaved": "Enregistré. Tapez pour le remplacer."

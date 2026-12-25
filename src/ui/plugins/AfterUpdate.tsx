@@ -1,45 +1,66 @@
-import { formatTime } from "@/lib/format";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { UploadIcon } from "@/components/icons";
-import { Button } from "@/components/button";
-import { GroupHeading } from "@/components/panel-layout";
-import { PANEL } from "@/components/panel-sizes";
-import { ListBadge, ListRow } from "@/components/list";
-import { LoadingState } from "@/components/loading-state";
 import {
   restoreOldPlugin,
   uploadOldPluginsFile,
   type AfterUpdateView,
   type OldPluginEntry,
 } from "@/api/plugins-after-update-api";
+import { Button } from "@/components/button";
+import { UploadIcon } from "@/components/icons";
+import { TableLayout } from "@/components/layouts/layouts";
+import { LoadingState } from "@/components/loading-state";
+import { Table, type TableColumn } from "@/components/table";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { anyErrorMessage } from "@/lib/error-message";
+import { formatTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { Notice, RowButton } from "./plugin-list";
 
-const GROUPS: Array<{
-  status: OldPluginEntry["status"];
-  title: string;
-  hint?: string;
-}> = [
-  { status: "failed", title: "failed", hint: "failedHint" },
-  { status: "waiting", title: "waiting" },
-  { status: "back", title: "back" },
-  { status: "off", title: "off", hint: "offHint" },
-  { status: "retired", title: "retired", hint: "retiredHint" },
+type Group = OldPluginEntry["status"] | "builtIn";
+
+/** What needs you comes first. */
+const GROUPS: Group[] = [
+  "failed",
+  "waiting",
+  "back",
+  "off",
+  "retired",
+  "builtIn",
 ];
 
+const HINTS: Partial<Record<Group, string>> = {
+  failed: "failedHint",
+  off: "offHint",
+  retired: "retiredHint",
+  builtIn: "builtInHint",
+};
+
+interface Row {
+  id: string;
+  name: string;
+  group: Group;
+  /** Missing on a plugin that is now part of Termix. */
+  entry?: OldPluginEntry;
+}
+
+/** What became of the plugins an older Termix shipped. */
 export function AfterUpdateSection({
+  views,
+  tools,
   view,
   onChanged,
 }: {
+  views?: React.ReactNode;
+  tools?: React.ReactNode;
   view: AfterUpdateView | null;
   onChanged: () => Promise<void> | void;
 }) {
   const { t } = useTranslation();
+  const mobile = useIsMobile();
   const [busy, setBusy] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-
-  if (!view) return <LoadingState />;
 
   const restore = async (entry: OldPluginEntry) => {
     setBusy(entry.id);
@@ -87,123 +108,96 @@ export function AfterUpdateSection({
     }
   };
 
-  const action = (entry: OldPluginEntry) => {
-    if (entry.status === "back" || entry.status === "retired") return undefined;
+  const title = (group: Group) => t(`plugins.manager.afterUpdate.${group}`);
+
+  const action = ({ entry }: Row) => {
+    if (!entry || entry.status === "back" || entry.status === "retired")
+      return null;
     const label =
       entry.status === "off"
         ? t("plugins.manager.afterUpdate.turnOn")
         : t("plugins.manager.afterUpdate.retry");
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={busy !== null}
-        onClick={() => void restore(entry)}
-      >
+      <RowButton disabled={busy !== null} onClick={() => void restore(entry)}>
         {busy === entry.id ? t("plugins.manager.afterUpdate.working") : label}
-      </Button>
+      </RowButton>
     );
   };
 
-  const meta = (entry: OldPluginEntry) => {
-    if (entry.status === "failed" && entry.error)
-      return (
-        <span className="block whitespace-normal break-words">
-          {entry.error}
-        </span>
-      );
-    if (entry.status === "waiting") {
-      const message = entry.nextTryAt
+  const result = ({ entry }: Row): string => {
+    if (entry?.status === "failed") return entry.error ?? "";
+    if (entry?.status === "waiting")
+      return entry.nextTryAt
         ? t("plugins.manager.afterUpdate.nextTry", {
             time: formatTime(entry.nextTryAt),
           })
         : t("plugins.manager.afterUpdate.downloading");
-      return (
-        <span className="block whitespace-normal break-words">{message}</span>
-      );
-    }
-    if (entry.status === "back" && entry.version)
+    if (entry?.status === "back" && entry.version)
       return t("plugins.manager.afterUpdate.version", {
         version: entry.version,
       });
-    return undefined;
+    return "";
   };
 
+  const rows: Row[] = [
+    ...(view?.plugins ?? []).map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      group: entry.status,
+      entry,
+    })),
+    ...(view?.builtIn ?? []).map((feature) => ({
+      ...feature,
+      group: "builtIn" as const,
+    })),
+  ];
+  const needsFile =
+    !!view?.offlineFile ||
+    rows.some((row) => row.group === "failed" || row.group === "waiting");
+
+  const columns: TableColumn<Row>[] = [
+    {
+      id: "name",
+      header: t("plugins.manager.table.name"),
+      width: 200,
+      title: (row) => row.name,
+      cell: (row) =>
+        mobile ? (
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="truncate">{row.name}</div>
+              <div className="truncate text-small text-fg-dim">
+                {result(row)}
+              </div>
+            </div>
+            {action(row)}
+          </div>
+        ) : (
+          row.name
+        ),
+    },
+    {
+      id: "result",
+      header: t("plugins.manager.table.status"),
+      fill: true,
+      minWidth: 200,
+      title: result,
+      cell: (row) => (
+        <span
+          className={cn(row.group === "failed" ? "text-error" : "text-fg-dim")}
+        >
+          {result(row)}
+        </span>
+      ),
+    },
+    { id: "action", header: "", width: 96, align: "end", cell: action },
+  ];
+
   return (
-    <div className="flex flex-col gap-2 p-2">
-      <p className={`${PANEL.body} text-small text-fg-dim`}>
-        {t("plugins.manager.afterUpdate.retirementIntro")}
-      </p>
-
-      {GROUPS.map((group) => {
-        const entries = view.plugins.filter((p) => p.status === group.status);
-        if (entries.length === 0) return null;
-        return (
-          <section key={group.status} className="flex flex-col gap-2 p-2">
-            <GroupHeading
-              className="px-3 pt-3 pb-1"
-              title={t(`plugins.manager.afterUpdate.${group.title}`)}
-              count={entries.length}
-            />
-            {group.hint && (
-              <p className="px-3 pb-2 text-small text-fg-dim">
-                {t(`plugins.manager.afterUpdate.${group.hint}`)}
-              </p>
-            )}
-            {entries.map((entry) => (
-              <ListRow
-                boxed
-                key={entry.id}
-                title={entry.name}
-                tone={
-                  entry.status === "failed"
-                    ? "destructive"
-                    : entry.status === "back"
-                      ? "success"
-                      : "muted"
-                }
-                badges={
-                  <ListBadge>
-                    {t("plugins.manager.afterUpdate.unmaintained")}
-                  </ListBadge>
-                }
-                meta={meta(entry)}
-                trailing={action(entry)}
-              />
-            ))}
-          </section>
-        );
-      })}
-
-      {view.builtIn.length > 0 && (
-        <section className="flex flex-col gap-2 p-2">
-          <GroupHeading
-            className="px-3 pt-3 pb-1"
-            title={t("plugins.manager.afterUpdate.builtIn")}
-            count={view.builtIn.length}
-          />
-          <p className="px-3 pb-2 text-small text-fg-dim">
-            {t("plugins.manager.afterUpdate.builtInHint")}
-          </p>
-          {view.builtIn.map((feature) => (
-            <ListRow boxed key={feature.id} title={feature.name} tone="brand" />
-          ))}
-        </section>
-      )}
-
-      <section className="flex flex-col gap-2 p-2">
-        <GroupHeading
-          className="px-3 pt-3 pb-1"
-          title={t("plugins.manager.afterUpdate.fileTitle")}
-        />
-        <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-          <p className="min-w-0 flex-1 text-small text-fg-dim">
-            {view.offlineFile
-              ? t("plugins.manager.afterUpdate.fileUsing", {
-                  name: view.offlineFile,
-                })
-              : t("plugins.manager.afterUpdate.fileHint")}
-          </p>
+    <TableLayout
+      actions={
+        <>
+          {views}
           <input
             ref={fileInput}
             type="file"
@@ -217,19 +211,54 @@ export function AfterUpdateSection({
             }}
           />
           <Button
-            variant="outline"
-            size="sm"
-            className="gap-1"
-            disabled={busy !== null}
+            disabled={busy !== null || !view}
+            title={t("plugins.manager.afterUpdate.fileHint")}
             onClick={() => fileInput.current?.click()}
           >
-            <UploadIcon className="size-icon" />
+            <UploadIcon />
             {busy === "file"
               ? t("plugins.manager.afterUpdate.working")
-              : t("plugins.manager.afterUpdate.pickFile")}
+              : t("plugins.manager.afterUpdate.fileTitle")}
           </Button>
-        </div>
-      </section>
-    </div>
+        </>
+      }
+      end={tools}
+    >
+      <Notice tone="info">
+        {t("plugins.manager.afterUpdate.retirementIntro")}
+      </Notice>
+      {needsFile && (
+        <Notice tone="info">
+          {view?.offlineFile
+            ? t("plugins.manager.afterUpdate.fileUsing", {
+                name: view.offlineFile,
+              })
+            : t("plugins.manager.afterUpdate.fileHint")}
+        </Notice>
+      )}
+      {rows
+        .filter((row) => row.group === "failed" && row.entry?.error)
+        .slice(0, mobile ? 3 : 0)
+        .map((row) => (
+          <Notice key={row.id} tone="error">
+            {row.name}: {row.entry!.error}
+          </Notice>
+        ))}
+      <Table
+        columns={mobile ? columns.slice(0, 1) : columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        label={t("plugins.manager.afterUpdate.title")}
+        tall={mobile}
+        groupBy={(row) => title(row.group)}
+        groupOrder={GROUPS.map(title)}
+        groupHint={(name) => {
+          const group = GROUPS.find((key) => title(key) === name);
+          const hint = group && HINTS[group];
+          return hint && t(`plugins.manager.afterUpdate.${hint}`);
+        }}
+        state={view ? undefined : <LoadingState />}
+      />
+    </TableLayout>
   );
 }

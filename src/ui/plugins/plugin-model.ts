@@ -85,8 +85,6 @@ export interface PluginEntry {
   offOnThisDevice: boolean;
   /** A linked desktop may switch it for itself, though the server manages it. */
   deviceToggle: boolean;
-  /** Contribution keys from the manifest or the registry, like layouts. */
-  kinds: string[];
   /** Listed, but no release runs on this build. */
   unsupported: boolean;
   /** The Termix range the newest release needs, when this build is too old. */
@@ -228,12 +226,6 @@ export function mergePlugins(
         (summary.offOnThisDevice
           ? true
           : !(summary.capabilities ?? []).includes("sync:provide")),
-      kinds: [
-        ...new Set([
-          ...Object.keys(summary.contributes ?? {}),
-          ...(entry?.contributes ?? []),
-        ]),
-      ],
       unsupported: false,
       needsTermix: null,
       isolation: summary.isolation ?? null,
@@ -272,7 +264,6 @@ export function mergePlugins(
       unverified: false,
       registryId: entry.registryId ?? "official",
       registryName: entry.registryName ?? null,
-      kinds: entry.contributes ?? [],
       unsupported: entry.latestVersion === null,
       needsTermix:
         entry.latestVersion === null
@@ -312,7 +303,6 @@ export function uploadEntry(preview: PluginUploadPreview): PluginEntry {
     unverified: true,
     registryId: null,
     registryName: null,
-    kinds: [],
     unsupported: false,
     needsTermix: null,
     maintained: true,
@@ -329,29 +319,12 @@ function latestPublished(versions: RegistryPluginVersion[]): string | null {
   return dates.at(-1) ?? null;
 }
 
-export type SortKey = "popular" | "name" | "updated" | "category";
-
-export function sortPlugins(rows: PluginEntry[], key: SortKey): PluginEntry[] {
-  const sorted = [...rows];
-  if (key === "popular") {
-    sorted.sort(
-      (a, b) =>
-        (b.downloads ?? -1) - (a.downloads ?? -1) ||
-        a.name.localeCompare(b.name),
-    );
-  } else if (key === "updated") {
-    sorted.sort((a, b) =>
-      (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
-    );
-  } else if (key === "category") {
-    sorted.sort(
-      (a, b) =>
-        a.category.localeCompare(b.category) || a.name.localeCompare(b.name),
-    );
-  } else {
-    sorted.sort((a, b) => a.name.localeCompare(b.name));
-  }
-  return sorted;
+/** Most downloaded first, then by name. */
+export function byDownloads(rows: PluginEntry[]): PluginEntry[] {
+  return [...rows].sort(
+    (a, b) =>
+      (b.downloads ?? -1) - (a.downloads ?? -1) || a.name.localeCompare(b.name),
+  );
 }
 
 export function matchesQuery(row: PluginEntry, query: string): boolean {
@@ -367,46 +340,6 @@ export function matchesQuery(row: PluginEntry, query: string): boolean {
 
 export function categoriesOf(rows: PluginEntry[]): string[] {
   return [...new Set(rows.map((row) => row.category).filter(Boolean))].sort();
-}
-
-/** Contribution keys worth filtering by, in the order the filter lists them. */
-const PLUGIN_KINDS = [
-  "layouts",
-  "themes",
-  "tabs",
-  "panels",
-  "dashboardCards",
-  "protocols",
-  "auth",
-  "actions",
-  "hostCapability",
-] as const;
-
-export type PluginKind = (typeof PLUGIN_KINDS)[number];
-
-/** The filterable kinds present in a set of rows, with how many have each. */
-export function kindsOf(
-  rows: PluginEntry[],
-): Array<{ kind: PluginKind; count: number }> {
-  return PLUGIN_KINDS.map((kind) => ({
-    kind,
-    count: rows.filter((row) => row.kinds.includes(kind)).length,
-  })).filter((entry) => entry.count > 0);
-}
-
-/** One page of rows, with the page clamped to what exists. */
-export function pageOf<T>(
-  rows: T[],
-  page: number,
-  size: number,
-): { items: T[]; page: number; pages: number } {
-  const pages = Math.max(1, Math.ceil(rows.length / size));
-  const current = Math.min(Math.max(1, page), pages);
-  return {
-    items: rows.slice((current - 1) * size, current * size),
-    page: current,
-    pages,
-  };
 }
 
 export function capabilityRisk(capability: string): CapabilityRisk {

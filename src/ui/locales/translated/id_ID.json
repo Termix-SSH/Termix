@@ -1956,7 +1956,6 @@
       "tabs": {
         "installed": "Terpasang",
         "browse": "Jelajahi",
-        "updates": "Pembaruan",
         "registries": "Registrasi"
       },
       "status": {
@@ -1969,24 +1968,14 @@
         "safeMode": "Nonaktif di mode aman"
       },
       "groups": {
-        "running": "Berjalan",
         "notRunning": "Tidak berjalan",
-        "onServer": "Di server Anda",
         "unmaintained": "Tidak lagi dipelihara"
       },
       "runsOnServerHint": "Plugin ini hanya berjalan di server Anda, jadi tetap nonaktif di aplikasi desktop. Plugin ini tetap berfungsi di sana.",
-      "sortLabel": "Urutkan berdasarkan {{value}}",
-      "sort": {
-        "popular": "Paling populer",
-        "name": "Nama",
-        "updated": "Baru diperbarui",
-        "category": "Kategori"
-      },
       "table": {
         "name": "Nama",
         "version": "Versi",
         "status": "Status",
-        "category": "Kategori",
         "downloads": "Unduhan",
         "memory": "Memori"
       },
@@ -2082,9 +2071,7 @@
         "settings": "Pengaturan",
         "files": "File",
         "rows_other": "{{count}} baris",
-        "secrets_other": "{{count}} rahasia",
-        "migrations_other": "{{count}} migrasi diterapkan",
-        "grants_other": "{{count}} kemampuan diberikan"
+        "secrets_other": "{{count}} rahasia"
       },
       "install": "Instal",
       "uninstall": "Hapus instalasi",
@@ -2094,13 +2081,10 @@
       "deviceToggleHint": "Mematikan hanya di desktop ini. Server Anda tetap menyalakannya.",
       "offOnThisDevice": "Mati di desktop ini. Server Anda masih menjalankannya.",
       "restart": "Mulai ulang",
-      "update": "Perbarui",
       "updateAll": "Perbarui semua",
       "updateTo": "Perbarui ke {{version}}",
-      "review": "Tinjau",
       "reviewUpdate": "Tinjau pembaruan",
       "updates": "Pembaruan",
-      "auto": "Otomatis",
       "autoUpdate": "Perbarui secara otomatis",
       "autoUpdateHint": "Tidak pernah jika pembaruan meminta izin baru.",
       "pin": "Tetap pada versi ini",
@@ -2149,7 +2133,6 @@
       "whatItCanDo": "Apa yang bisa dilakukan",
       "addsToTermix": "Menambahkan ke Termix",
       "addsToTermixHint": "Copot pemasangan dan semua ini akan hilang.",
-      "noServerAccess": "Tidak ada akses ke server Anda",
       "recoveryBadge": {
         "back": "Dipulihkan saat peningkatan",
         "off": "Tetap mati saat peningkatan",
@@ -2157,15 +2140,9 @@
         "waiting": "Menunggu pemulihan",
         "retired": "Dihentikan saat peningkatan"
       },
-      "searchInstalled": "Cari yang terpasang",
-      "searchPlugins": "Cari plugin",
       "nothingMatches": "Tidak ada yang cocok.",
       "noneInstalled": "Belum ada plugin terpasang. Jelajahi untuk menambahkan beberapa.",
       "nothingHere": "Tidak ada di sini.",
-      "nothingHereHint": "Coba kategori lain atau cari.",
-      "showInstalled": "Tampilkan yang terinstal",
-      "allInstalled": "Semua di sini sudah terinstal.",
-      "allInstalledHint": "Aktifkan Tampilkan yang terinstal untuk melihatnya.",
       "communitySubmit": "Cara mengirimkan",
       "registries": {
         "hostYourOwn": "Host registrasi Anda sendiri",
@@ -2201,11 +2178,7 @@
         "allRegistries": "Semua registri",
         "browseHint": "Aktifkan plugin komunitas atau tambahkan registri Anda sendiri di tab Registri."
       },
-      "upToDate": "Semuanya sudah diperbarui.",
       "lastChecked": "Terakhir diperiksa {{time}}",
-      "updatesReady_other": "{{count}} pembaruan siap.",
-      "updatesNeedReview_other": "{{count}} lainnya perlu ditinjau terlebih dahulu.",
-      "updateAsksMore": "Pembaruan ini meminta akses lebih, sehingga menunggu persetujuan Anda.",
       "checkRegistry": "Periksa plugin dan pembaruan",
       "registryUnreachable": "Tidak dapat menghubungi registri plugin ({{error}}). Plugin yang terpasang tetap berfungsi.",
       "managedByServer": "Desktop ini terhubung ke server, yang menentukan pluginnya. Perubahan dilakukan di server.",
@@ -2249,45 +2222,15 @@
       "envVars": "Variabel lingkungan",
       "envRequired": "Wajib",
       "envDefault": "Bawaan: {{value}}",
-      "kinds": {
-        "layouts": "Tata letak",
-        "themes": "Tema",
-        "tabs": "Tab",
-        "panels": "Panel bilah sisi",
-        "dashboardCards": "Kartu dasbor",
-        "protocols": "Jenis koneksi",
-        "auth": "Metode masuk",
-        "actions": "Tindakan",
-        "hostCapability": "Pengaturan host"
-      },
       "filters": {
-        "type": "Jenis",
-        "allTypes": "Semua jenis",
-        "category": "Kategori",
-        "allCategories": "Semua kategori",
-        "results_other": "{{count}} plugin",
-        "remove": "Hapus filter {{name}}",
-        "clear": "Hapus filter",
-        "button": "Filter",
-        "buttonCount": "Filter ({{count}})"
+        "button": "Filter"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} dari {{total}}",
-        "page": "Halaman {{page}} dari {{pages}}",
-        "previous": "Halaman sebelumnya",
-        "next": "Halaman berikutnya",
-        "perPage": "{{count}} per halaman",
-        "perPageLabel": "Plugin per halaman"
-      },
-      "showUnsupportedHint": "Ini terdaftar tetapi belum ada rilis yang berjalan di versi ini. Perbarui Termix untuk menginstalnya.",
       "unsupported": "Membutuhkan Termix yang lebih baru",
       "unsupportedHint": "Tidak ada rilis plugin ini yang berjalan di versi Termix ini. Perbarui Termix untuk menginstalnya.",
       "needsTermix": "Membutuhkan Termix {{range}}",
-      "showUnsupported": "Tampilkan yang tidak didukung ({{count}})",
       "memory": {
         "summary": "Memori: {{total}} dari {{limit}} | plugin {{plugins}} | {{running}} berjalan",
         "summaryContainer": "Memori: {{total}} dari {{limit}} | RSS plugin {{plugins}}, memori bersama dihitung di masing-masing | {{running}} berjalan",
-        "lowTitle": "Server ini kekurangan memori",
         "lowBody": "Termix dan plugin-nya menggunakan {{total}} dari {{limit}}. Berikan lebih banyak memori ke server atau matikan plugin yang tidak Anda gunakan.",
         "idle": "Idle",
         "idleHint": "Tidak berjalan saat ini. Dimulai ketika sesuatu membutuhkannya.",
@@ -2325,7 +2268,6 @@
       },
       "unmaintained": {
         "explain": "Tim Termix tidak lagi mengerjakan plugin ini. Plugin ini masih dapat diinstal dan dijalankan, tetapi tidak akan mendapatkan fitur baru. Seseorang dari komunitas mungkin akan mengambil alihnya.",
-        "label": "Tidak lagi dipelihara",
         "newMaintainer": "Pemelihara baru: {{developer}}",
         "switch": "Alihkan",
         "switchBack": "Alihkan kembali",
@@ -2902,13 +2844,7 @@
     "gridView": "Grid",
     "listView": "Daftar",
     "compactRows": "Baris ringkas",
-    "comfortableRows": "Baris nyaman",
-    "columns": {
-      "title": "Kolom",
-      "auto": "Otomatis",
-      "count": "Lebar {{count}}"
-    },
-    "view": "Tampilan"
+    "comfortableRows": "Baris nyaman"
   },
   "fields": {
     "secretSaved": "Tersimpan. Ketik untuk menggantinya."

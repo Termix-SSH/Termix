@@ -14,6 +14,9 @@ export interface SettingsContextValue {
   /** Opens another place, and a setting in it when given. */
   go: (place: string, setting?: string) => void;
   viewer: Viewer;
+  /** The setting a search or a link asked for, and a number new on each ask. */
+  target?: string;
+  request?: number;
 }
 
 export const SettingsContext = React.createContext<SettingsContextValue>({

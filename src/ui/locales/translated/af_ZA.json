@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Geïnstalleer",
         "browse": "Blaaie",
-        "updates": "Opdaterings",
         "registries": "Register"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Af in veilige modus"
       },
       "groups": {
-        "running": "Aktief",
         "notRunning": "Nie aktief nie",
-        "onServer": "Op jou bediener",
         "unmaintained": "Nie meer onderhou nie"
       },
       "runsOnServerHint": "Hierdie invoegtoepassing loop slegs op jou bediener, so dit bly af in die buro-toepassing. Dit werk steeds daar.",
-      "sortLabel": "Sorteer volgens {{value}}",
-      "sort": {
-        "popular": "Mees gewild",
-        "name": "Naam",
-        "updated": "Onlangs opgedateer",
-        "category": "Kategorie"
-      },
       "table": {
         "name": "Naam",
         "version": "Weergawe",
         "status": "Status",
-        "category": "Kategorie",
         "downloads": "Aflaai",
         "memory": "Geheue"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} ry",
         "rows_other": "{{count}} rye",
         "secrets_one": "{{count}} geheim",
-        "secrets_other": "{{count}} geheime",
-        "migrations_one": "{{count}} migrasie toegepas",
-        "migrations_other": "{{count}} migrasies toegepas",
-        "grants_one": "{{count}} vermoë toegestaan",
-        "grants_other": "{{count}} vermoëns toegestaan"
+        "secrets_other": "{{count}} geheime"
       },
       "install": "Installeer",
       "uninstall": "Deïnstalleer",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Skakel dit slegs op hierdie rekenaar af. Jou bediener hou dit aan.",
       "offOnThisDevice": "Af op hierdie rekenaar. Jou bediener draai dit steeds.",
       "restart": "Herbegin",
-      "update": "Opdateer",
       "updateAll": "Opdateer alles",
       "updateTo": "Opdateer na {{version}}",
-      "review": "Oorsig",
       "reviewUpdate": "Oorsig opdatering",
       "updates": "Opdaterings",
-      "auto": "Outo",
       "autoUpdate": "Opdateer outomaties",
       "autoUpdateHint": "Nooit wanneer die opdatering om nuwe toestemming vra nie.",
       "pin": "Bly by hierdie weergawe",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Wat dit kan doen",
       "addsToTermix": "Voeg by aan Termix",
       "addsToTermixHint": "Deïnstalleer en almal van hierdie verdwyn.",
-      "noServerAccess": "Geen toegang tot jou bedieners nie",
       "recoveryBadge": {
         "back": "Herstel na opgradering",
         "off": "Afgeskakel na opgradering",
@@ -2208,15 +2189,9 @@
         "waiting": "Wag om te herstel",
         "retired": "Uitgefaseer na opgradering"
       },
-      "searchInstalled": "Soek geïnstalleerdes",
-      "searchPlugins": "Soek plugins",
       "nothingMatches": "Niets pas by nie.",
       "noneInstalled": "Nog geen plugins geïnstalleer nie. Blaai om sommige by te voeg.",
       "nothingHere": "Niets hier nie.",
-      "nothingHereHint": "Probeer 'n ander kategorie of soek.",
-      "showInstalled": "Wys geïnstalleerdes",
-      "allInstalled": "Alles hier is reeds geïnstalleer.",
-      "allInstalledHint": "Skakel Wys geïnstalleerdes aan om hulle te sien.",
       "communitySubmit": "Hoe om in te dien",
       "registries": {
         "hostYourOwn": "Herberg jou eie register",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Alle registers",
         "browseHint": "Skakel gemeenskapsplugins aan of voeg jou eie register by in die Registers-oortjie."
       },
-      "upToDate": "Alles is op datum.",
       "lastChecked": "Laas gecheck {{time}}",
-      "updatesReady_one": "{{count}} opdatering gereed.",
-      "updatesReady_other": "{{count}} opdaterings gereed.",
-      "updatesNeedReview_one": "{{count}} meer benodig eers jou hersiening.",
-      "updatesNeedReview_other": "{{count}} meer benodig eers jou hersiening.",
-      "updateAsksMore": "Hierdie opdatering vra om meer toegang, dus wag dit op jou.",
       "checkRegistry": "Check vir plugins en opdaterings",
       "registryUnreachable": "Kon nie die pluginregister bereik nie ({{error}}). Geïnstalleerde plugins werk steeds.",
       "managedByServer": "Hierdie skryfstoel is gekoppel aan 'n bediener, wat sy plugins bepaal. Veranderinge word op die bediener gemaak.",
@@ -2304,46 +2273,15 @@
       "envVars": "Omgewingsveranderlikes",
       "envRequired": "Verpligtend",
       "envDefault": "Verstek: {{value}}",
-      "kinds": {
-        "layouts": "Indeling",
-        "themes": "Tema's",
-        "tabs": "Oortjies",
-        "panels": "Sypaneelpanele",
-        "dashboardCards": "Kontrolepaneelkaarte",
-        "protocols": "Verbindingstipes",
-        "auth": "Aanmeldmetodes",
-        "actions": "Aksies",
-        "hostCapability": "Gasheerinstellings"
-      },
       "filters": {
-        "type": "Tipe",
-        "allTypes": "Alle tipes",
-        "category": "Kategorie",
-        "allCategories": "Alle kategorieë",
-        "results_one": "{{count}} invoegprogram",
-        "results_other": "{{count}} invoegprogramme",
-        "remove": "Verwyder filter {{name}}",
-        "clear": "Vee filters uit",
-        "button": "Filters",
-        "buttonCount": "Filters ({{count}})"
+        "button": "Filters"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} van {{total}}",
-        "page": "Bladsy {{page}} van {{pages}}",
-        "previous": "Vorige bladsy",
-        "next": "Volgende bladsy",
-        "perPage": "{{count}} per bladsy",
-        "perPageLabel": "Invoegprogramme per bladsy"
-      },
-      "showUnsupportedHint": "Hierdie word gelys, maar geen vrylasing loop nog op hierdie weergawe nie. Werk Termix op om dit te installeer.",
       "unsupported": "Benodig 'n nuwer Termix",
       "unsupportedHint": "Geen vrylasing van hierdie invoegprogram loop op hierdie weergawe van Termix nie. Werk Termix op om dit te installeer.",
       "needsTermix": "Benodig Termix {{range}}",
-      "showUnsupported": "Wys nie-ondersteunde ({{count}})",
       "memory": {
         "summary": "Geheue: {{total}} van {{limit}} | invoegprogramme {{plugins}} | {{running}} loop",
         "summaryContainer": "Geheue: {{total}} van {{limit}} | plugin RSS {{plugins}}, gedeelde geheue tel in elk | {{running}} aan die gang",
-        "lowTitle": "Hierdie bediener het min geheue",
         "lowBody": "Termix en sy invoegprogramme gebruik {{total}} van {{limit}}. Gee die bediener meer geheue of skakel invoegprogramme af wat u nie gebruik nie.",
         "idle": "Rus",
         "idleHint": "Loop nie nou nie. Dit begin wanneer iets dit nodig het.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Die Termix-span werk nie meer aan hierdie invoegprogramme nie. Hulle installeer en loop steeds, maar kry geen nuwe funksies nie. Iemand van die gemeenskap mag een oorneem.",
-        "label": "Nie meer onderhou nie",
         "newMaintainer": "Nuwe onderhouder: {{developer}}",
         "switch": "Skakel oor",
         "switchBack": "Skakel terug",
@@ -2967,13 +2904,7 @@
     "gridView": "Rooster",
     "listView": "Lys",
     "compactRows": "Kompakte rye",
-    "comfortableRows": "Gerieflike rye",
-    "columns": {
-      "title": "Kolomme",
-      "auto": "Outo",
-      "count": "{{count}} breed"
-    },
-    "view": "Besigtig"
+    "comfortableRows": "Gerieflike rye"
   },
   "fields": {
     "secretSaved": "Opgeslaan. Tik om dit te vervang."

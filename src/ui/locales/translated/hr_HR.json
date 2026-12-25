@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "Instalirano",
         "browse": "Pregled",
-        "updates": "Ažuriranja",
         "registries": "Registri"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "Isključeno u sigurnom načinu rada"
       },
       "groups": {
-        "running": "Pokrenuto",
         "notRunning": "Nije pokrenuto",
-        "onServer": "Na vašem poslužitelju",
         "unmaintained": "Više se ne održava"
       },
       "runsOnServerHint": "Ovaj dodatak radi samo na vašem poslužitelju, pa je isključen u desktop aplikaciji. I dalje radi tamo.",
-      "sortLabel": "Poredaj po {{value}}",
-      "sort": {
-        "popular": "Najpopularniji",
-        "name": "Naziv",
-        "updated": "Nedavno ažurirano",
-        "category": "Kategorija"
-      },
       "table": {
         "name": "Naziv",
         "version": "Verzija",
         "status": "Status",
-        "category": "Kategorija",
         "downloads": "Preuzimanja",
         "memory": "Memorija"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} redaka",
         "secrets_one": "{{count}} tajna",
         "secrets_few": "{{count}} tajne",
-        "secrets_other": "{{count}} tajni",
-        "migrations_one": "{{count}} migracija primijenjena",
-        "migrations_few": "{{count}} migracije primijenjene",
-        "migrations_other": "{{count}} migracija primijenjeno",
-        "grants_one": "{{count}} mogućnost dodijeljena",
-        "grants_few": "{{count}} mogućnosti dodijeljene",
-        "grants_other": "{{count}} mogućnosti dodijeljeno"
+        "secrets_other": "{{count}} tajni"
       },
       "install": "Instaliraj",
       "uninstall": "Deinstaliraj",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "Isključuje ga samo na ovom računalu. Vaš poslužitelj ga i dalje drži uključenim.",
       "offOnThisDevice": "Isključeno na ovom računalu. Vaš poslužitelj ga i dalje pokreće.",
       "restart": "Ponovno pokreni",
-      "update": "Ažuriraj",
       "updateAll": "Ažuriraj sve",
       "updateTo": "Ažuriraj na {{version}}",
-      "review": "Pregled",
       "reviewUpdate": "Pregledaj ažuriranje",
       "updates": "Ažuriranja",
-      "auto": "Automatski",
       "autoUpdate": "Ažuriraj samostalno",
       "autoUpdateHint": "Nikada kada ažuriranje zahtijeva nova dopuštenja.",
       "pin": "Zadrži ovu verziju",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "Što može učiniti",
       "addsToTermix": "Dodaje u Termix",
       "addsToTermixHint": "Deinstalacijom se uklanjaju sve ove značajke.",
-      "noServerAccess": "Nema pristupa vašim poslužiteljima",
       "recoveryBadge": {
         "back": "Vraćeno nadogradnjom",
         "off": "Isključeno nadogradnjom",
@@ -2259,15 +2238,9 @@
         "waiting": "Čeka se vraćanje",
         "retired": "Prestalo s radom nadogradnjom"
       },
-      "searchInstalled": "Pretraži instalirane",
-      "searchPlugins": "Pretraži dodatke",
       "nothingMatches": "Ništa se ne podudara s tim.",
       "noneInstalled": "Još nema instaliranih dodataka. Pregledajte ih kako biste dodali neke.",
       "nothingHere": "Ovdje nema ništa.",
-      "nothingHereHint": "Pokušajte s drugom kategorijom ili pretragom.",
-      "showInstalled": "Prikaži instalirane",
-      "allInstalled": "Sve ovdje je već instalirano.",
-      "allInstalledHint": "Uključite Prikaži instalirane da ih vidite.",
       "communitySubmit": "Kako predložiti",
       "registries": {
         "hostYourOwn": "Hostajte vlastiti registar",
@@ -2305,15 +2278,7 @@
         "allRegistries": "Svi registri",
         "browseHint": "Uključite zajedničke dodatke ili dodajte vlastiti registar na kartici Registri."
       },
-      "upToDate": "Sve je ažurirano.",
       "lastChecked": "Zadnja provjera {{time}}",
-      "updatesReady_one": "{{count}} ažuriranje spremno.",
-      "updatesReady_few": "{{count}} ažuriranja spremna.",
-      "updatesReady_other": "{{count}} ažuriranja spremna.",
-      "updatesNeedReview_one": "Još {{count}} zahtijeva vaš pregled.",
-      "updatesNeedReview_few": "Još {{count}} zahtijevaju vaš pregled.",
-      "updatesNeedReview_other": "Još {{count}} zahtijeva vaš pregled.",
-      "updateAsksMore": "Ovo ažuriranje zahtijeva veći pristup, pa čeka na vas.",
       "checkRegistry": "Provjeri dodatke i ažuriranja",
       "registryUnreachable": "Nije moguće doseći registar dodataka ({{error}}). Instalirani dodaci i dalje rade.",
       "managedByServer": "Ova radna površina povezana je s poslužiteljem koji određuje njezine dodatke. Promjene se vrše na poslužitelju.",
@@ -2359,47 +2324,15 @@
       "envVars": "Okolišne varijable",
       "envRequired": "Obavezno",
       "envDefault": "Zadano: {{value}}",
-      "kinds": {
-        "layouts": "Rasporedi",
-        "themes": "Teme",
-        "tabs": "Kartice",
-        "panels": "Paneli bočne trake",
-        "dashboardCards": "Kartice nadzorne ploče",
-        "protocols": "Vrste veza",
-        "auth": "Metode prijave",
-        "actions": "Radnje",
-        "hostCapability": "Postavke domaćina"
-      },
       "filters": {
-        "type": "Vrsta",
-        "allTypes": "Sve vrste",
-        "category": "Kategorija",
-        "allCategories": "Sve kategorije",
-        "results_one": "{{count}} dodatak",
-        "results_few": "{{count}} dodatka",
-        "results_other": "{{count}} dodataka",
-        "remove": "Ukloni filter {{name}}",
-        "clear": "Obriši filtere",
-        "button": "Filteri",
-        "buttonCount": "Filteri ({{count}})"
+        "button": "Filteri"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} od {{total}}",
-        "page": "Stranica {{page}} od {{pages}}",
-        "previous": "Prethodna stranica",
-        "next": "Sljedeća stranica",
-        "perPage": "{{count}} po stranici",
-        "perPageLabel": "Dodaci po stranici"
-      },
-      "showUnsupportedHint": "Ovi su navedeni, ali još nema izdanja koje radi na ovoj verziji. Ažurirajte Termix da biste ih instalirali.",
       "unsupported": "Zahtijeva noviji Termix",
       "unsupportedHint": "Nijedno izdanje ovog dodatka ne radi na ovoj verziji Termixa. Ažurirajte Termix da biste ga instalirali.",
       "needsTermix": "Zahtijeva Termix {{range}}",
-      "showUnsupported": "Prikaži nepodržane ({{count}})",
       "memory": {
         "summary": "Memorija: {{total}} od {{limit}} | dodaci {{plugins}} | {{running}} pokrenuto",
         "summaryContainer": "Memorija: {{total}} od {{limit}} | RSS dodataka {{plugins}}, zajednička memorija uračunata u svaki | {{running}} pokrenuto",
-        "lowTitle": "Ovaj poslužitelj ima malo memorije",
         "lowBody": "Termix i njegovi dodaci koriste {{total}} od {{limit}}. Dajte poslužitelju više memorije ili isključite dodatke koje ne koristite.",
         "idle": "Neaktivan",
         "idleHint": "Trenutno ne radi. Pokreće se kada nešto njega treba.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "Tim Termixa više ne radi na ovim dodacima. I dalje se instaliraju i pokreću, ali ne dobivaju nove značajke. Netko iz zajednice može preuzeti jedan.",
-        "label": "Više se ne održava",
         "newMaintainer": "Novi održavatelj: {{developer}}",
         "switch": "Prebaci",
         "switchBack": "Vrati natrag",
@@ -3032,13 +2964,7 @@
     "gridView": "Mreža",
     "listView": "Popis",
     "compactRows": "Kompaktni redovi",
-    "comfortableRows": "Prostrani redovi",
-    "columns": {
-      "title": "Stupci",
-      "auto": "Automatski",
-      "count": "Širina: {{count}}"
-    },
-    "view": "Prikaz"
+    "comfortableRows": "Prostrani redovi"
   },
   "fields": {
     "secretSaved": "Spremljeno. Upišite za zamjenu."

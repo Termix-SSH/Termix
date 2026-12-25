@@ -2018,7 +2018,6 @@
       "tabs": {
         "installed": "Instalēti",
         "browse": "Pārlūkot",
-        "updates": "Atjauninājumi",
         "registries": "Reģistri"
       },
       "status": {
@@ -2031,24 +2030,14 @@
         "safeMode": "Izslēgts drošajā režīmā"
       },
       "groups": {
-        "running": "Darbojas",
         "notRunning": "Nedarbojas",
-        "onServer": "Jūsu serverī",
         "unmaintained": "Vairs netiek uzturēts"
       },
       "runsOnServerHint": "Šis spraudnis darbojas tikai jūsu serverī, tāpēc darbvirsmas lietotnē tas ir izslēgts. Tur tas joprojām darbojas.",
-      "sortLabel": "Kārtot pēc {{value}}",
-      "sort": {
-        "popular": "Populārākie",
-        "name": "Nosaukums",
-        "updated": "Nesen atjaunināti",
-        "category": "Kategorija"
-      },
       "table": {
         "name": "Nosaukums",
         "version": "Versija",
         "status": "Statuss",
-        "category": "Kategorija",
         "downloads": "Lejupielādes",
         "memory": "Atmiņa"
       },
@@ -2174,13 +2163,7 @@
         "rows_other": "{{count}} rindas",
         "secrets_zero": "0 noslēpumi",
         "secrets_one": "{{count}} noslēpums",
-        "secrets_other": "{{count}} noslēpumi",
-        "migrations_zero": "0 migrācijas piemērotas",
-        "migrations_one": "{{count}} migrācija piemērota",
-        "migrations_other": "{{count}} migrācijas piemērotas",
-        "grants_zero": "0 iespējas piešķirtas",
-        "grants_one": "{{count}} iespēja piešķirta",
-        "grants_other": "{{count}} iespējas piešķirtas"
+        "secrets_other": "{{count}} noslēpumi"
       },
       "install": "Instalēt",
       "uninstall": "Atinstalēt",
@@ -2190,13 +2173,10 @@
       "deviceToggleHint": "Izslēdz to tikai šajā datorā. Jūsu serveris to turpina palaist.",
       "offOnThisDevice": "Izslēgts šajā datorā. Jūsu serveris to turpina palaist.",
       "restart": "Restartēt",
-      "update": "Atjaunināt",
       "updateAll": "Atjaunināt visus",
       "updateTo": "Atjaunināt uz {{version}}",
-      "review": "Apskatīt",
       "reviewUpdate": "Apskatīt atjauninājumu",
       "updates": "Atjauninājumi",
-      "auto": "Automātiski",
       "autoUpdate": "Atjaunināt automātiski",
       "autoUpdateHint": "Nekad, ja atjauninājumam ir nepieciešamas jaunas atļaujas.",
       "pin": "Fiksēt šo versiju",
@@ -2251,7 +2231,6 @@
       "whatItCanDo": "Ko tas spēj",
       "addsToTermix": "Pievieno Termix",
       "addsToTermixHint": "Ja noņem uzstādījumu, visas šīs funkcijas pazudīs.",
-      "noServerAccess": "Nav piekļuves jūsu serveriem",
       "recoveryBadge": {
         "back": "Atjaunots pēc atjauninājuma",
         "off": "Atstāts izslēgts pēc atjauninājuma",
@@ -2259,15 +2238,9 @@
         "waiting": "Gaida atjaunošanu",
         "retired": "Atkāpās pēc atjauninājuma"
       },
-      "searchInstalled": "Meklēt uzstādītos",
-      "searchPlugins": "Meklēt spraudņus",
       "nothingMatches": "Nekas neatbilst.",
       "noneInstalled": "Vēl nav uzstādīti spraudņi. Pārlūkojiet, lai pievienotu.",
       "nothingHere": "Šeit nekas nav.",
-      "nothingHereHint": "Mēģiniet citu kategoriju vai meklējiet.",
-      "showInstalled": "Rādīt instalētos",
-      "allInstalled": "Šeit viss jau ir instalēts.",
-      "allInstalledHint": "Ieslēdziet Rādīt instalētos, lai tos redzētu.",
       "communitySubmit": "Kā iesniegt",
       "registries": {
         "hostYourOwn": "Izvietojiet savu reģistru",
@@ -2305,15 +2278,7 @@
         "allRegistries": "Visi reģistri",
         "browseHint": "Ieslēdziet kopienas spraudņus vai pievienojiet savu reģistru cilnē „Reģistri”."
       },
-      "upToDate": "Viss ir jaunākajā versijā.",
       "lastChecked": "Pēdējo reizi pārbaudīts {{time}}",
-      "updatesReady_zero": "Nav gatavu atjauninājumu.",
-      "updatesReady_one": "{{count}} atjauninājums gatavs.",
-      "updatesReady_other": "{{count}} atjauninājumi gatavi.",
-      "updatesNeedReview_zero": "Nav atjauninājumu, kas prasa pārskatīšanu.",
-      "updatesNeedReview_one": "Vēl {{count}} atjauninājumam vispirms ir nepieciešama jūsu pārskatīšana.",
-      "updatesNeedReview_other": "Vēl {{count}} atjauninājumiem vispirms ir nepieciešama jūsu pārskatīšana.",
-      "updateAsksMore": "Šis atjauninājums pieprasa vairāk piekļuves, tāpēc tas gaida jūsu apstiprinājumu.",
       "checkRegistry": "Pārbaudīt spraudņus un atjauninājumus",
       "registryUnreachable": "Nevarēja sasniegt spraudņu reģistru ({{error}}). Uzstādītie spraudņi joprojām strādā.",
       "managedByServer": "Šis darbvirsma ir saistīta ar serveri, kas nosaka tās spraudņus. Izmaiņas tiek veiktas uz servera.",
@@ -2359,47 +2324,15 @@
       "envVars": "Vides mainīgie",
       "envRequired": "Nepieciešams",
       "envDefault": "Noklusējums: {{value}}",
-      "kinds": {
-        "layouts": "Izkārtojumi",
-        "themes": "Tēmas",
-        "tabs": "Cilnes",
-        "panels": "Sānjoslas paneļi",
-        "dashboardCards": "Panela kartītes",
-        "protocols": "Savienojuma veidi",
-        "auth": "Pieteikšanās metodes",
-        "actions": "Darbības",
-        "hostCapability": "Resursdatora iestatījumi"
-      },
       "filters": {
-        "type": "Tips",
-        "allTypes": "Visi tipi",
-        "category": "Kategorija",
-        "allCategories": "Visas kategorijas",
-        "results_zero": "0 spraudņi",
-        "results_one": "{{count}} spraudnis",
-        "results_other": "{{count}} spraudņi",
-        "remove": "Noņemt filtru {{name}}",
-        "clear": "Notīrīt filtrus",
-        "button": "Filtri",
-        "buttonCount": "Filtri ({{count}})"
+        "button": "Filtri"
       },
-      "pager": {
-        "range": "{{from}}–{{to}} no {{total}}",
-        "page": "Lapa {{page}} no {{pages}}",
-        "previous": "Iepriekšējā lapa",
-        "next": "Nākamā lapa",
-        "perPage": "{{count}} lapā",
-        "perPageLabel": "Spraudņi lapā"
-      },
-      "showUnsupportedHint": "Šie ir uzskaitīti, bet šajā versijā vēl nav pieejams neviens izlaidums. Atjauniniet Termix, lai tos instalētu.",
       "unsupported": "Nepieciešams jaunāks Termix",
       "unsupportedHint": "Šī spraudņa izlaidums nestrādā šajā Termix versijā. Atjauniniet Termix, lai to instalētu.",
       "needsTermix": "Nepieciešams Termix {{range}}",
-      "showUnsupported": "Rādīt neatbalstītos ({{count}})",
       "memory": {
         "summary": "Atmiņa: {{total}} no {{limit}} | spraudņi {{plugins}} | {{running}} darbojas",
         "summaryContainer": "Atmiņa: {{total}} no {{limit}} | spraudņa RSS {{plugins}}, kopīgo atmiņu ieskaita katrā | {{running}} darbojas",
-        "lowTitle": "Šim serverim ir maz atmiņas",
         "lowBody": "Termix un tā spraudņi izmanto {{total}} no {{limit}}. Piešķiriet serverim vairāk atmiņas vai izslēdziet spraudņus, kurus neizmantojat.",
         "idle": "Dīkstāvē",
         "idleHint": "Pašlaik nedarbojas. Tas sākas, kad kaut kas to nepieciešams.",
@@ -2439,7 +2372,6 @@
       },
       "unmaintained": {
         "explain": "Termix komanda vairs nestrādā pie šiem spraudņiem. Tie joprojām tiek instalēti un darbojas, taču nesaņem jaunās funkcijas. Kāds no kopienas varētu tos pārņemt.",
-        "label": "Vairs netiek uzturēts",
         "newMaintainer": "Jauns uzturētājs: {{developer}}",
         "switch": "Pārslēgt",
         "switchBack": "Pārslēgt atpakaļ",
@@ -3032,13 +2964,7 @@
     "gridView": "Režģis",
     "listView": "Saraksts",
     "compactRows": "Kompaktas rindas",
-    "comfortableRows": "Plašas rindas",
-    "columns": {
-      "title": "Kolonnas",
-      "auto": "Automātiski",
-      "count": "{{count}} kolonnu platums"
-    },
-    "view": "Skats"
+    "comfortableRows": "Plašas rindas"
   },
   "fields": {
     "secretSaved": "Saglabāts. Ierakstiet, lai to aizvietotu."

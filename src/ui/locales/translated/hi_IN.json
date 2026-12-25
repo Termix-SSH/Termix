@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "इंस्टॉल किया गया",
         "browse": "ब्राउज़ करें",
-        "updates": "अपडेट",
         "registries": "रेजिस्ट्री"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "सुरक्षित मोड में बंद"
       },
       "groups": {
-        "running": "चल रहे",
         "notRunning": "न चल रहे",
-        "onServer": "आपके सर्वर पर",
         "unmaintained": "अब और बनाए नहीं जा रहे"
       },
       "runsOnServerHint": "यह प्लगइन केवल आपके सर्वर पर चलता है, इसलिए यह डेस्कटॉप ऐप में बंद रहता है। यह वहां अभी भी काम करता है।",
-      "sortLabel": "{{value}} के अनुसार क्रमबद्ध करें",
-      "sort": {
-        "popular": "सबसे लोकप्रिय",
-        "name": "नाम",
-        "updated": "हाल ही में अपडेट किया गया",
-        "category": "श्रेणी"
-      },
       "table": {
         "name": "नाम",
         "version": "संस्करण",
         "status": "स्थिति",
-        "category": "श्रेणी",
         "downloads": "डाउनलोड",
         "memory": "मेमोरी"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} पंक्ति",
         "rows_other": "{{count}} पंक्तियाँ",
         "secrets_one": "{{count}} सीक्रेट",
-        "secrets_other": "{{count}} सीक्रेट्स",
-        "migrations_one": "{{count}} माइग्रेशन लागू किया गया",
-        "migrations_other": "{{count}} माइग्रेशन लागू किए गए",
-        "grants_one": "{{count}} क्षमता प्रदान की गई",
-        "grants_other": "{{count}} क्षमताएँ प्रदान की गईं"
+        "secrets_other": "{{count}} सीक्रेट्स"
       },
       "install": "इंस्टॉल करें",
       "uninstall": "अनइंस्टॉल करें",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "यह केवल इस डेस्कटॉप पर इसे बंद कर देता है। आपका सर्वर इसे चालू रखता है।",
       "offOnThisDevice": "इस डेस्कटॉप पर बंद। आपका सर्वर इसे अभी भी चला रहा है।",
       "restart": "रीस्टार्ट करें",
-      "update": "अपडेट करें",
       "updateAll": "सभी अपडेट करें",
       "updateTo": "{{version}} पर अपडेट करें",
-      "review": "समीक्षा करें",
       "reviewUpdate": "अपडेट की समीक्षा करें",
       "updates": "अपडेट",
-      "auto": "स्वचालित",
       "autoUpdate": "स्वतः अपडेट करें",
       "autoUpdateHint": "जब अपडेट नई अनुमति मांगता है, तो कभी नहीं।",
       "pin": "इस संस्करण पर ही रहें",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "यह क्या कर सकता है",
       "addsToTermix": "Termix में जोड़ता है",
       "addsToTermixHint": "अनइंस्टॉल करने पर ये सभी हट जाएंगे।",
-      "noServerAccess": "आपके सर्वर तक कोई पहुंच नहीं",
       "recoveryBadge": {
         "back": "अपग्रेड पर पुनर्स्थापित",
         "off": "अपग्रेड पर बंद छोड़ा गया",
@@ -2208,15 +2189,9 @@
         "waiting": "पुनर्स्थापना की प्रतीक्षा",
         "retired": "अपग्रेड पर सेवानिवृत्त"
       },
-      "searchInstalled": "इंस्टॉल किए गए में खोजें",
-      "searchPlugins": "प्लगइन खोजें",
       "nothingMatches": "कुछ भी मेल नहीं खाता।",
       "noneInstalled": "अभी तक कोई प्लगइन इंस्टॉल नहीं है। कुछ जोड़ने के लिए ब्राउज़ करें।",
       "nothingHere": "यहाँ कुछ नहीं है।",
-      "nothingHereHint": "कोई और श्रेणी या खोज आज़माएं।",
-      "showInstalled": "इंस्टॉल किए गए दिखाएं",
-      "allInstalled": "यहां सब कुछ पहले से ही इंस्टॉल है।",
-      "allInstalledHint": "इन्हें देखने के लिए 'इंस्टॉल किए गए दिखाएं' को चालू करें।",
       "communitySubmit": "जमा कैसे करें",
       "registries": {
         "hostYourOwn": "अपनी रेजिस्ट्री होस्ट करें",
@@ -2253,13 +2228,7 @@
         "allRegistries": "सभी रेजिस्ट्रियां",
         "browseHint": "कम्युनिटी प्लगइन्स चालू करें या रेजिस्ट्रियां टैब में अपनी रेजिस्ट्री जोड़ें।"
       },
-      "upToDate": "सब कुछ अपडेटेड है।",
       "lastChecked": "आखिरी बार {{time}} को जाँचा गया",
-      "updatesReady_one": "{{count}} अपडेट तैयार है।",
-      "updatesReady_other": "{{count}} अपडेट तैयार हैं।",
-      "updatesNeedReview_one": "{{count}} और को पहले आपकी समीक्षा की आवश्यकता है।",
-      "updatesNeedReview_other": "{{count}} और को पहले आपकी समीक्षा की आवश्यकता है।",
-      "updateAsksMore": "यह अपडेट अधिक पहुंच मांगता है, इसलिए यह आपका इंतज़ार कर रहा है।",
       "checkRegistry": "प्लगइन और अपडेट के लिए जाँचें",
       "registryUnreachable": "प्लगइन रजिस्ट्री तक नहीं पहुँच सके ({{error}})। इंस्टॉल किए गए प्लगइन अभी भी काम करते हैं।",
       "managedByServer": "यह डेस्कटॉप एक सर्वर से लिंक है, जो इसके प्लगइन तय करता है। परिवर्तन सर्वर पर किए जाते हैं।",
@@ -2304,46 +2273,15 @@
       "envVars": "पर्यावरण चर",
       "envRequired": "आवश्यक",
       "envDefault": "डिफ़ॉल्ट: {{value}}",
-      "kinds": {
-        "layouts": "लेआउट",
-        "themes": "थीम",
-        "tabs": "टैब",
-        "panels": "साइडबार पैनल",
-        "dashboardCards": "डैशबोर्ड कार्ड",
-        "protocols": "कनेक्शन प्रकार",
-        "auth": "साइन इन विधियाँ",
-        "actions": "कार्रवाई",
-        "hostCapability": "होस्ट सेटिंग्स"
-      },
       "filters": {
-        "type": "प्रकार",
-        "allTypes": "सभी प्रकार",
-        "category": "श्रेणी",
-        "allCategories": "सभी श्रेणियाँ",
-        "results_one": "{{count}} प्लगइन",
-        "results_other": "{{count}} प्लगइन",
-        "remove": "फ़िल्टर {{name}} हटाएँ",
-        "clear": "फ़िल्टर साफ़ करें",
-        "button": "फ़िल्टर",
-        "buttonCount": "फ़िल्टर ({{count}})"
+        "button": "फ़िल्टर"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} of {{total}}",
-        "page": "{{pages}} में से पृष्ठ {{page}}",
-        "previous": "पिछला पृष्ठ",
-        "next": "अगला पृष्ठ",
-        "perPage": "प्रति पृष्ठ {{count}}",
-        "perPageLabel": "प्रति पृष्ठ प्लगइन"
-      },
-      "showUnsupportedHint": "ये सूचीबद्ध हैं लेकिन इस संस्करण पर अभी तक कोई रिलीज़ नहीं चलती। इन्हें इंस्टॉल करने के लिए Termix अपडेट करें।",
       "unsupported": "नए Termix की आवश्यकता है",
       "unsupportedHint": "इस प्लगइन की कोई रिलीज़ इस Termix संस्करण पर नहीं चलती। इसे इंस्टॉल करने के लिए Termix अपडेट करें।",
       "needsTermix": "Termix {{range}} की आवश्यकता है",
-      "showUnsupported": "असमर्थित दिखाएँ ({{count}})",
       "memory": {
         "summary": "मेमोरी: {{total}} of {{limit}} | प्लगइन {{plugins}} | {{running}} चल रहे हैं",
         "summaryContainer": "मेमोरी: {{limit}} में से {{total}} | प्लगइन RSS {{plugins}}, प्रत्येक में साझा मेमोरी गिनी गई | {{running}} चल रहे हैं",
-        "lowTitle": "इस सर्वर पर मेमोरी कम है",
         "lowBody": "Termix और इसके प्लगइन {{limit}} में से {{total}} का उपयोग करते हैं। सर्वर को अधिक मेमोरी दें या उन प्लगइन को बंद कर दें जिनका आप उपयोग नहीं करते।",
         "idle": "निष्क्रिय",
         "idleHint": "अभी चल नहीं रहा है। यह तब शुरू होता है जब किसी को इसकी आवश्यकता होती है।",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Termix टीम अब इन प्लगइन्स पर काम नहीं कर रही है। ये अभी भी इंस्टॉल और चलते हैं, लेकिन इनमें कोई नई सुविधाएं नहीं मिलेंगी। कम्युनिटी का कोई सदस्य इनमें से एक को संभाल सकता है।",
-        "label": "अब और बनाए नहीं जा रहे",
         "newMaintainer": "नया मेन्टेनर: {{developer}}",
         "switch": "स्विच करें",
         "switchBack": "वापस स्विच करें",
@@ -2967,13 +2904,7 @@
     "gridView": "ग्रिड",
     "listView": "सूची",
     "compactRows": "संक्षिप्त पंक्तियाँ",
-    "comfortableRows": "आरामदायक पंक्तियाँ",
-    "columns": {
-      "title": "कॉलम",
-      "auto": "स्वचालित",
-      "count": "{{count}} चौड़ा"
-    },
-    "view": "दृश्य"
+    "comfortableRows": "आरामदायक पंक्तियाँ"
   },
   "fields": {
     "secretSaved": "सहेजा गया। इसे बदलने के लिए टाइप करें।"

@@ -1987,7 +1987,6 @@
       "tabs": {
         "installed": "Installeret",
         "browse": "Gennemse",
-        "updates": "Opdateringer",
         "registries": "Registre"
       },
       "status": {
@@ -2000,24 +1999,14 @@
         "safeMode": "Deaktiveret i sikker tilstand"
       },
       "groups": {
-        "running": "Kører",
         "notRunning": "Kører ikke",
-        "onServer": "På din server",
         "unmaintained": "Ikke længere vedligeholdt"
       },
       "runsOnServerHint": "Denne plugin kører kun på din server, så den er slukket i skrivebordsappen. Den fungerer stadig der.",
-      "sortLabel": "Sorter efter {{value}}",
-      "sort": {
-        "popular": "Mest populære",
-        "name": "Navn",
-        "updated": "Nyligt opdateret",
-        "category": "Kategori"
-      },
       "table": {
         "name": "Navn",
         "version": "Version",
         "status": "Status",
-        "category": "Kategori",
         "downloads": "Downloads",
         "memory": "Hukommelse"
       },
@@ -2128,11 +2117,7 @@
         "rows_one": "{{count}} række",
         "rows_other": "{{count}} rækker",
         "secrets_one": "{{count}} hemmelighed",
-        "secrets_other": "{{count}} hemmeligheder",
-        "migrations_one": "{{count}} migration anvendt",
-        "migrations_other": "{{count}} migrations anvendt",
-        "grants_one": "{{count}} evne tildelt",
-        "grants_other": "{{count}} evner tildelt"
+        "secrets_other": "{{count}} hemmeligheder"
       },
       "install": "Installer",
       "uninstall": "Afinstaller",
@@ -2142,13 +2127,10 @@
       "deviceToggleHint": "Slår det fra på denne desktop alene. Din server holder det tændt.",
       "offOnThisDevice": "Fra på denne desktop. Din server kører det stadig.",
       "restart": "Genstart",
-      "update": "Opdater",
       "updateAll": "Opdater alle",
       "updateTo": "Opdater til {{version}}",
-      "review": "Gennemse",
       "reviewUpdate": "Gennemse opdatering",
       "updates": "Opdateringer",
-      "auto": "Automatisk",
       "autoUpdate": "Opdater automatisk",
       "autoUpdateHint": "Aldrig, hvis opdateringen kræver nye tilladelser.",
       "pin": "Fasthold denne version",
@@ -2200,7 +2182,6 @@
       "whatItCanDo": "Hvad det kan",
       "addsToTermix": "Tilføjer til Termix",
       "addsToTermixHint": "Afinstaller, og alle disse forsvinder.",
-      "noServerAccess": "Ingen adgang til dine servere",
       "recoveryBadge": {
         "back": "Gendannet ved opgradering",
         "off": "Slukket ved opgradering",
@@ -2208,15 +2189,9 @@
         "waiting": "Venter på gendannelse",
         "retired": "Udfaset ved opgradering"
       },
-      "searchInstalled": "Søg i installerede",
-      "searchPlugins": "Søg i plugins",
       "nothingMatches": "Intet matcher dette.",
       "noneInstalled": "Ingen plugins er installeret endnu. Gennemse for at tilføje nogle.",
       "nothingHere": "Intet her.",
-      "nothingHereHint": "Prøv en anden kategori eller søg.",
-      "showInstalled": "Vis installeret",
-      "allInstalled": "Alt her er allerede installeret.",
-      "allInstalledHint": "Slå Vis installeret til for at se dem.",
       "communitySubmit": "Sådan indsender du",
       "registries": {
         "hostYourOwn": "Vært for dit eget register",
@@ -2253,13 +2228,7 @@
         "allRegistries": "Alle registre",
         "browseHint": "Aktiver fællesskabsplugins eller tilføj dit eget register i fanen Register."
       },
-      "upToDate": "Alt er opdateret.",
       "lastChecked": "Sidst tjekket {{time}}",
-      "updatesReady_one": "{{count}} opdatering klar.",
-      "updatesReady_other": "{{count}} opdateringer klar.",
-      "updatesNeedReview_one": "{{count}} mere skal gennemses først.",
-      "updatesNeedReview_other": "{{count}} mere skal gennemses først.",
-      "updateAsksMore": "Denne opdatering kræver flere tilladelser, så den venter på dig.",
       "checkRegistry": "Tjek efter plugins og opdateringer",
       "registryUnreachable": "Kunne ikke nå plugin-registret ({{error}}). Installeret plugins fungerer stadig.",
       "managedByServer": "Denne desktop er knyttet til en server, som bestemmer dens plugins. Ændringer foretages på serveren.",
@@ -2304,46 +2273,15 @@
       "envVars": "Miljøvariabler",
       "envRequired": "Påkrævet",
       "envDefault": "Standard: {{value}}",
-      "kinds": {
-        "layouts": "Layouts",
-        "themes": "Temaer",
-        "tabs": "Faner",
-        "panels": "Sidepaneler",
-        "dashboardCards": "Dashboard-kort",
-        "protocols": "Forbindelsestyper",
-        "auth": "Login-metoder",
-        "actions": "Handlinger",
-        "hostCapability": "Værtsindstillinger"
-      },
       "filters": {
-        "type": "Type",
-        "allTypes": "Alle typer",
-        "category": "Kategori",
-        "allCategories": "Alle kategorier",
-        "results_one": "{{count}} plugin",
-        "results_other": "{{count}} plugins",
-        "remove": "Fjern filter {{name}}",
-        "clear": "Ryd filtre",
-        "button": "Filtre",
-        "buttonCount": "Filtre ({{count}})"
+        "button": "Filtre"
       },
-      "pager": {
-        "range": "{{from}}-{{to}} af {{total}}",
-        "page": "Side {{page}} af {{pages}}",
-        "previous": "Forrige side",
-        "next": "Næste side",
-        "perPage": "{{count}} pr. side",
-        "perPageLabel": "Plugins pr. side"
-      },
-      "showUnsupportedHint": "Disse er opført, men der er endnu ingen udgivelse, der kører på denne version. Opdater Termix for at installere dem.",
       "unsupported": "Kræver en nyere Termix",
       "unsupportedHint": "Der er ingen udgivelse af dette plugin, der kører på denne version af Termix. Opdater Termix for at installere det.",
       "needsTermix": "Kræver Termix {{range}}",
-      "showUnsupported": "Vis understøttet ({{count}})",
       "memory": {
         "summary": "Hukommelse: {{total}} af {{limit}} | plugins {{plugins}} | {{running}} kører",
         "summaryContainer": "Hukommelse: {{total}} af {{limit}} | plugin RSS {{plugins}}, delt hukommelse tælles i hver | {{running}} kører",
-        "lowTitle": "Denne server har lidt hukommelse tilbage",
         "lowBody": "Termix og dens plugins bruger {{total}} af {{limit}}. Giv serveren mere hukommelse, eller sluk for plugins, du ikke bruger.",
         "idle": "Inaktiv",
         "idleHint": "Kører ikke lige nu. Den starter, når noget har brug for den.",
@@ -2382,7 +2320,6 @@
       },
       "unmaintained": {
         "explain": "Termix-teamet arbejder ikke længere på disse plugins. De kan stadig installeres og køre, men får ingen nye funktioner. Nogen fra communityet kan overtage et af dem.",
-        "label": "Ikke længere vedligeholdt",
         "newMaintainer": "Ny vedligeholder: {{developer}}",
         "switch": "Skift",
         "switchBack": "Skift tilbage",
@@ -2967,13 +2904,7 @@
     "gridView": "Gitter",
     "listView": "Liste",
     "compactRows": "Kompakte rækker",
-    "comfortableRows": "Komfortable rækker",
-    "columns": {
-      "title": "Søjler",
-      "auto": "Automatisk",
-      "count": "{{count}} bred"
-    },
-    "view": "Vis"
+    "comfortableRows": "Komfortable rækker"
   },
   "fields": {
     "secretSaved": "Gemt. Skriv for at erstatte det."

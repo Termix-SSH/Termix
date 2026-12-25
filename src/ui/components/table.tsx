@@ -22,9 +22,11 @@ export interface TableColumn<T> {
   cell: (row: T) => React.ReactNode;
   /** The value to sort by. Without it the column can't be sorted. */
   sortValue?: (row: T) => string | number | null | undefined;
-  /** Starting width in pixels. The last column fills what is left. */
+  /** Starting width in pixels. The last column fills what is left, or the one marked `fill`. */
   width?: number;
   minWidth?: number;
+  /** Takes the space that is left, in place of the last column. */
+  fill?: boolean;
   align?: "start" | "end";
   /** Paths, ids and numbers use the mono font. */
   mono?: boolean;
@@ -75,6 +77,8 @@ export function Table<T>({
   rowActions,
   onRowMenu,
   groupBy,
+  groupOrder,
+  groupHint,
   onVisibleRowsChange,
   onRowOpen,
   openOnClick = false,
@@ -95,6 +99,10 @@ export function Table<T>({
   onRowMenu?: (row: T, position: { x: number; y: number }) => void;
   rowActions?: (row: T) => RowAction[];
   groupBy?: (row: T) => string;
+  /** Groups in this order; any other group follows by name. */
+  groupOrder?: readonly string[];
+  /** Dim text after a group's name. */
+  groupHint?: (group: string) => string | undefined;
   onVisibleRowsChange?: (rows: T[]) => void;
   /** Double click or Enter. */
   openOnClick?: boolean;
@@ -136,10 +144,16 @@ export function Table<T>({
       if (group) group.push(row);
       else groups.set(key, [row]);
     }
+    const place = (key: string) => {
+      const index = groupOrder?.indexOf(key) ?? -1;
+      return index < 0 ? Infinity : index;
+    };
     return [...groups.keys()]
-      .sort((a, b) => compare(a, b))
+      .sort((a, b) =>
+        place(a) === place(b) ? compare(a, b) : place(a) - place(b),
+      )
       .flatMap((key) => groups.get(key)!);
-  }, [rows, columns, sort, groupBy, presorted]);
+  }, [rows, columns, sort, groupBy, groupOrder, presorted]);
 
   const virtual = sorted.length > VIRTUAL_FROM;
   // Read once per render: reading styles per row cost 2 style reads x 500 rows.
@@ -385,8 +399,10 @@ export function Table<T>({
             : undefined));
   };
 
+  const marked = columns.findIndex((column) => column.fill);
+  const fillIndex = marked < 0 ? columns.length - 1 : marked;
   const widthOf = (column: TableColumn<T>, index: number) =>
-    index === columns.length - 1 && widths[column.id] === undefined
+    index === fillIndex && widths[column.id] === undefined
       ? undefined
       : (widths[column.id] ?? column.width ?? DEFAULT_WIDTH);
   const minTableWidth = columns.reduce(
@@ -602,10 +618,18 @@ export function Table<T>({
                     )}
                   >
                     <div className="flex h-row min-w-0 items-center gap-2">
-                      <span className="truncate">{groupName}</span>
+                      <span className="shrink-0 truncate">{groupName}</span>
                       <span className="shrink-0 font-normal text-fg-dim tabular-nums">
                         {members.length}
                       </span>
+                      {groupHint?.(groupName) && (
+                        <span
+                          className="min-w-0 truncate text-small font-normal text-fg-dim"
+                          title={groupHint(groupName)}
+                        >
+                          {groupHint(groupName)}
+                        </span>
+                      )}
                     </div>
                   </th>
                 </tr>
