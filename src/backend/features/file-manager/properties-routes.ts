@@ -9,10 +9,22 @@ const MAX_PATHS = 50;
 // shortcut: one wall-clock cap per batch, partial results kept; upgrade to a cancellable job if huge trees matter.
 const DU_TIMEOUT_MS = 60_000;
 
+// Closing the channel does not stop du, so the host ends it when it can.
+const LIMITED = `command -v timeout >/dev/null 2>&1 && exec timeout ${DU_TIMEOUT_MS / 1000} sh -c "$0" sh "$@"; exec sh -c "$0" sh "$@"`;
+
+function duCommand(flag: string, paths: string[], listing: boolean): string {
+  // A listing asks by itself, so it leaves other mounted disks alone.
+  const script = listing
+    ? `for p; do [ "$(stat -c %d -- "$p" 2>/dev/null)" = "$(stat -c %d -- "$p/.." 2>/dev/null)" ] && du -x ${flag} -- "$p"; done`
+    : `du ${flag} -- "$@"`;
+  return `sh -c ${[LIMITED, script, ...paths].map(shellQuote).join(" ")} 2>/dev/null`;
+}
+
 /** Sizes in bytes. GNU du first (apparent size), then POSIX -k (disk blocks). */
 async function folderSizes(
   session: SSHSession,
   paths: string[],
+  listing: boolean,
 ): Promise<Record<string, number>> {
   const sizes: Record<string, number> = {};
   const deadline = Date.now() + DU_TIMEOUT_MS;
@@ -24,11 +36,7 @@ async function folderSizes(
     const left = deadline - Date.now();
     if (todo.length === 0 || left <= 0) break;
     const result = await Promise.race([
-      execBuffer(
-        session,
-        `du ${flag} -- ${todo.map(shellQuote).join(" ")} 2>/dev/null`,
-        1 << 20,
-      ),
+      execBuffer(session, duCommand(flag, todo, listing), 1 << 20),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), left)),
     ]);
     if (!result) break;
@@ -67,6 +75,9 @@ export function registerPropertiesRoutes(
    *                 type: array
    *                 items:
    *                   type: string
+   *               listing:
+   *                 type: boolean
+   *                 description: Skip folders on other mounted disks.
    *     responses:
    *       200:
    *         description: Map of folder path to size in bytes.
@@ -74,7 +85,7 @@ export function registerPropertiesRoutes(
    *         description: Missing parameters or SSH connection not established.
    */
   app.post("/dirSizes", async (req, res) => {
-    const { sessionId, paths } = req.body ?? {};
+    const { sessionId, paths, listing } = req.body ?? {};
     const session = openSession(deps, sessionId, res);
     if (!session) return;
     if (
@@ -86,7 +97,7 @@ export function registerPropertiesRoutes(
       return res.status(400).json({ error: "paths must be 1-50 strings" });
     }
     try {
-      res.json({ sizes: await folderSizes(session, paths) });
+      res.json({ sizes: await folderSizes(session, paths, listing === true) });
     } catch (error) {
       ctx.log.error("dirSizes failed", error);
       res.status(500).json({ error: "Failed to measure folders" });

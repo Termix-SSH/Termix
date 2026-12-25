@@ -128,16 +128,20 @@ export function useFilesDirectory(
   useEffect(() => {
     setDirSizes({});
     if (!sshSessionId || isFtp) return;
-    const dirs = files.filter((f) => f.type === "directory").map((f) => f.path);
+    const dirs = files
+      .filter((f) => f.type === "directory")
+      .map((f) => f.path)
+      // Sizes in the root folder would read the whole system.
+      .filter((p) => p.lastIndexOf("/") > 0);
     if (dirs.length === 0) return;
     let cancelled = false;
     const chunks: string[][] = [];
     for (let i = 0; i < dirs.length; i += 10)
       chunks.push(dirs.slice(i, i + 10));
     void runWithConcurrency(chunks, 2, async (chunk) => {
-      const sizes = await getDirectorySizes(sshSessionId, chunk).catch(
-        () => ({}) as Record<string, number>,
-      );
+      const sizes = await getDirectorySizes(sshSessionId, chunk, {
+        listing: true,
+      }).catch(() => ({}) as Record<string, number>);
       const settled = Object.fromEntries(
         chunk.map((p) => [p, sizes[p] ?? null]),
       );

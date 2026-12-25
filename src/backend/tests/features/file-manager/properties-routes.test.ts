@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import type { Express, Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
@@ -67,4 +71,27 @@ describe("dirSizes", () => {
     const r = await setup()({ sessionId: "s", paths: ["/a", "/b"] });
     expect(r.body.sizes).toEqual({ "/a": 42, "/b": 3072 });
   });
+
+  it.skipIf(process.platform !== "linux")(
+    "leaves other mounted disks alone when a listing asks",
+    async () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "termix-du-"));
+      const folder = path.join(root, "it's a folder");
+      fs.mkdirSync(folder);
+      fs.writeFileSync(path.join(folder, "file"), Buffer.alloc(5000));
+      execBuffer.mockImplementation(async (_session, command: string) =>
+        out(execFileSync("sh", ["-c", `${command} || true`]).toString()),
+      );
+      try {
+        const paths = [folder, "/proc"];
+        const listed = await setup()({ sessionId: "s", paths, listing: true });
+        expect(Object.keys(listed.body.sizes as object)).toEqual([folder]);
+        const asked = await setup()({ sessionId: "s", paths: [folder] });
+        expect(asked.body.sizes).toEqual(listed.body.sizes);
+      } finally {
+        execBuffer.mockReset();
+        fs.rmSync(root, { recursive: true });
+      }
+    },
+  );
 });

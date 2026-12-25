@@ -34,10 +34,12 @@ export async function getFileProperties(
 export async function getDirectorySizes(
   sessionId: string,
   paths: string[],
+  /** Set when a listing asks by itself: other mounted disks are left alone. */
+  { listing = false } = {},
 ): Promise<Record<string, number>> {
   const res = await getFileManagerApiForSession(sessionId).post(
     "/dirSizes",
-    { sessionId, paths },
+    { sessionId, paths, listing },
     { timeout: 70000 },
   );
   return (res.data as { sizes: Record<string, number> }).sizes ?? {};
