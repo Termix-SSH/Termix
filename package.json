@@ -66,7 +66,7 @@
     "@tanstack/react-virtual": "^3.14.28",
     "@types/compression": "^1.8.1",
     "@types/semver": "^7.8.0",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "body-parser": "^2.4.0",
