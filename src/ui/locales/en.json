@@ -6736,6 +6736,7 @@
       "noSnippetsInFolder": "No snippets in this folder",
       "noTerminalTabsOpen": "No terminal tab is open",
       "run": "Run",
+      "runInAll": "Run in all sessions",
       "pasteToTerminal": "Paste to terminal",
       "copySuccess": "Copied to clipboard",
       "importFailed": "Failed to import snippets",

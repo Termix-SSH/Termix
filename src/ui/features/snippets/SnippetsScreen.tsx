@@ -14,6 +14,7 @@ import {
   NoteIcon,
   PencilIcon,
   PlayIcon,
+  StackIcon,
   PlusIcon,
   ShareAndroidIcon,
   TrashIcon,
@@ -178,6 +179,23 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         onSelect: () => runInTerminal(snippet),
       },
     ];
+    if (!snippet.isNote) {
+      list.push({
+        id: "run-all",
+        label: t("runInAll"),
+        icon: <StackIcon />,
+        disabled: terminals.length === 0,
+        onSelect: () =>
+          runner.runSnippet(
+            snippet,
+            toRunTargets(
+              terminals,
+              new Set(terminals.map((terminal) => terminal.id)),
+              hosts,
+            ),
+          ),
+      });
+    }
     if (canEdit && owned) {
       list.push({
         id: "edit",

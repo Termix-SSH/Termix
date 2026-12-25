@@ -14,6 +14,8 @@ const locales = featureStringsJson.features["snippets"];
 
 const send = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => true));
 
+const sessions = vi.hoisted(() => [] as Record<string, unknown>[]);
+
 vi.mock("@/app-api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/app-api")>();
   return {
@@ -21,7 +23,9 @@ vi.mock("@/app-api", async (importOriginal) => {
     invokeAction: (id: string, ...args: unknown[]) =>
       id === "terminal.sendToSession"
         ? send(...args)
-        : actual.invokeAction(id, ...args),
+        : id === "terminal.listSessions" && sessions.length
+          ? Promise.resolve(sessions)
+          : actual.invokeAction(id, ...args),
   };
 });
 
@@ -121,6 +125,39 @@ describe("snippets panel beside a terminal", () => {
         reveal: true,
       }),
     );
+  });
+});
+
+describe("running in every open terminal", () => {
+  it("sends the snippet to all sessions, each with its own host", async () => {
+    sessions.push(
+      { id: "tab-1", label: "web", hostName: "web", ip: "10.0.0.7" },
+      { id: "tab-2", label: "db", hostName: "db", ip: "10.0.0.8" },
+    );
+    const api = { get: vi.fn(async () => ({ data: [deploy] })) };
+    rendered = await renderWithApp(withCompanion, {
+      manifest,
+      locales,
+      api: api as never,
+      permissions: ["snippets.view"],
+    });
+    rendered.renderSlot("test.companion");
+    fireEvent.contextMenu(await screen.findByText("Deploy"));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Run in all sessions" }),
+    );
+    await waitFor(() => {
+      for (const [id, ip] of [
+        ["tab-1", "10.0.0.7"],
+        ["tab-2", "10.0.0.8"],
+      ])
+        expect(send).toHaveBeenCalledWith(
+          id,
+          `deploy ${ip}`,
+          expect.anything(),
+        );
+    });
+    sessions.length = 0;
   });
 });
 

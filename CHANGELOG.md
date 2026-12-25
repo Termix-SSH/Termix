@@ -212,6 +212,7 @@
 - A plugin can ask you to change a plugin's settings, also another plugin's. Termix shows each value now and the new one, and saves them as you only after you press Apply
 - Turn off the SSH login check for one host, for accounts that start something other than a normal shell
 - RustDesk hosts can set the name shown on the remote device
+- Run a snippet in all open terminal sessions from its menu
 
 ### Changed
 

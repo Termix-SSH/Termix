@@ -15,6 +15,7 @@ import {
   NoteIcon,
   PencilIcon,
   PlayIcon,
+  StackIcon,
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -32,6 +33,11 @@ import type { Snippet } from "./types";
 import { SnippetList } from "./SnippetList";
 import { useSnippetLibrary } from "./use-snippet-library";
 import { useSnippetRunner } from "./use-snippet-runner";
+
+async function listOpenTerminals(): Promise<OpenTerminal[]> {
+  const open = await invokeAction("terminal.listSessions").catch(() => []);
+  return Array.isArray(open) ? (open as OpenTerminal[]) : [];
+}
 
 /** Lists open terminals while the picker is open, so picking one is live. */
 function TerminalPicker({
@@ -91,13 +97,22 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
       ]);
       return;
     }
-    const open = await invokeAction("terminal.listSessions").catch(() => []);
-    const terminals = Array.isArray(open) ? (open as OpenTerminal[]) : [];
+    const terminals = await listOpenTerminals();
     const targets = toRunTargets(terminals, picked, hosts);
     runner.runSnippet(
       snippet,
       targets.length ? targets : [{ sessionId: String(tab.id), host: context }],
     );
+  }
+
+  async function runInAll(snippet: Snippet) {
+    const terminals = await listOpenTerminals();
+    const targets = toRunTargets(
+      terminals,
+      new Set(terminals.map((terminal) => terminal.id)),
+      hosts,
+    );
+    if (targets.length) runner.runSnippet(snippet, targets);
   }
 
   const actionsFor = (snippet: Snippet): RowAction[] => {
@@ -109,6 +124,16 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
         icon: snippet.isNote ? <NoteIcon /> : <PlayIcon />,
         onSelect: () => void run(snippet),
       },
+      ...(snippet.isNote
+        ? []
+        : [
+            {
+              id: "run-all",
+              label: t("runInAll"),
+              icon: <StackIcon />,
+              onSelect: () => void runInAll(snippet),
+            },
+          ]),
       {
         id: "copy",
         label: t("copyToClipboard"),
