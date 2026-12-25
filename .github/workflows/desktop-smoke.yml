@@ -156,7 +156,13 @@ jobs:
           }
           # Without this the exit code reads empty.
           $null = $removal.Handle
-          if (-not $removal.WaitForExit(300000)) { throw "The uninstaller hangs" }
+          if (-not $removal.WaitForExit(180000)) {
+            Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'msiexec|termix|rundll32|cmd|reg|taskkill' } | Format-Table ProcessId, ParentProcessId, Name, CommandLine -Wrap | Out-String -Width 300
+            if ($log -and (Test-Path $log)) { Get-Content $log -Tail 60 }
+            # Left running, it holds the output open and the job never ends.
+            taskkill /f /t /pid $removal.Id
+            throw "The uninstaller hangs"
+          }
           if ($removal.ExitCode) { throw "Uninstaller exit $($removal.ExitCode)" }
           node scripts/desktop-smoke/registered.mjs
       - name: Uninstall Linux package
