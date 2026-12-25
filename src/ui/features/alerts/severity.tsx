@@ -33,6 +33,7 @@ export function SeverityIcon({
   return (
     <Glyph
       aria-hidden
+      data-status-colors="level"
       className={cn("size-icon shrink-0", COLOR[severity], className)}
     />
   );

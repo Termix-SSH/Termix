@@ -32,7 +32,7 @@ const BADGE: Record<DataTone, string> = {
   default: "border-line text-fg",
   good: "border-line text-ok",
   warn: "border-line text-warn",
-  bad: "border-error text-error",
+  bad: "border-line text-error",
   muted: "border-line text-fg-dim",
 };
 
