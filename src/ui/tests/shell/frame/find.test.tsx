@@ -81,7 +81,7 @@ vi.mock("@/api/ui-preferences-api", () => ({
 }));
 
 import { FindOverlay } from "@/shell/frame/FindOverlay";
-import { hostMatches } from "@/shell/frame/find";
+import { exactFirst, hostMatches } from "@/shell/frame/find";
 
 function host(id: string, name: string, extra: Partial<Host> = {}): Host {
   return { id, name, ip: `192.0.2.${id}`, username: "u", ...extra } as Host;
@@ -182,5 +182,25 @@ describe("Find anything", () => {
     unmount();
     expect(document.activeElement).toBe(outside);
     outside.remove();
+  });
+});
+
+describe("exactFirst", () => {
+  const item = (label: string) => ({ id: label, label, run: () => {} });
+  const list = (sections: { id: string; items: { label: string }[] }[]) =>
+    sections.map((s) => [s.id, ...s.items.map((i) => i.label)]);
+
+  it("puts what is called just like that first, but not docs", () => {
+    const sections = [
+      { id: "settings", label: "", items: [item("Alert popups")] },
+      { id: "commands", label: "", items: [item("My alerts"), item("Alerts")] },
+      { id: "docs", label: "", items: [item("Alerts")] },
+    ];
+    expect(list(exactFirst(sections, "alerts"))).toEqual([
+      ["commands", "Alerts", "My alerts"],
+      ["settings", "Alert popups"],
+      ["docs", "Alerts"],
+    ]);
+    expect(list(exactFirst(sections, "alert"))).toEqual(list(sections));
   });
 });
