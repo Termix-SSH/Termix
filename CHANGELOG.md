@@ -544,6 +544,7 @@
 - Two hosts with the same address and username behind different jump hosts each use their own connection. Stats and tools could reach the wrong one
 - Linking the desktop app to a server by its name no longer shows an empty sign in panel, also behind a proxy that sets its own frame rules
 - Hosts saved with the username $ask log in as the name you type, in terminals and in Files
+- Plugins that open SSH connections also log in as the typed name on hosts saved with the username $ask
 - Uploading a file from this computer works in Files when the desktop app is linked to a server
 - Plugin migrations and queries are checked more closely against the plugin's own tables
 - A folder that only holds hosts other people shared with you no longer offers Edit, Delete, Share or Defaults, which did nothing there

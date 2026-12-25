@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   policyError: null as Error | null,
   logins: [] as Array<{ hostId: number; outcome: unknown }>,
   connectError: null as Error | null,
+  storedUsername: "root",
 }));
 
 vi.mock("../../logging/logger.js", () => {
@@ -106,7 +107,7 @@ vi.mock("../../hosts/host-resolver.js", () => ({
     userId,
     ip: "10.0.0.5",
     port: 22,
-    username: "root",
+    username: h.storedUsername,
     authType: "password",
     password: "stored-secret",
   }),
@@ -179,6 +180,7 @@ beforeEach(() => {
   h.pooled = [];
   h.logins = [];
   h.connectError = null;
+  h.storedUsername = "root";
 });
 
 describe("ctx.ssh", () => {
@@ -298,6 +300,45 @@ describe("ctx.ssh", () => {
     expect(h.connects[1].target).toMatchObject({ password: "typed" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(h.logins.map((login) => login.hostId)).toEqual([5, 5]);
+  });
+
+  it("logs in as the typed name when the host is saved as $ask", async () => {
+    h.granted = new Set(["ssh:connect", "credentials:use"]);
+    h.storedUsername = " $ask ";
+    const ssh = createPluginSsh({
+      manifest: manifest(["ssh:connect", "credentials:use"]),
+      bag: new DisposableBag("fixture"),
+      audit: vi.fn(async () => {}),
+    });
+    const host = (await ssh.resolveHost(5))!;
+
+    await ssh.connect({ ...host, username: "site1" });
+    expect(h.connects[0].target).toMatchObject({
+      username: "site1",
+      password: "stored-secret",
+    });
+
+    await ssh.connect({ ...host, username: "site1", password: "typed" });
+    expect(h.connects[1].target).toMatchObject({
+      username: "site1",
+      password: "typed",
+    });
+  });
+
+  it("keeps the stored username of a host that does not ask", async () => {
+    h.granted = new Set(["ssh:connect", "credentials:use"]);
+    const ssh = createPluginSsh({
+      manifest: manifest(["ssh:connect", "credentials:use"]),
+      bag: new DisposableBag("fixture"),
+      audit: vi.fn(async () => {}),
+    });
+    const host = (await ssh.resolveHost(5))!;
+
+    await ssh.connect({ ...host, username: "other", password: "typed" });
+    expect(h.connects[0].target).toMatchObject({
+      username: "root",
+      password: "typed",
+    });
   });
 
   it("connects a host that came back from a plugin process as plain data", async () => {
