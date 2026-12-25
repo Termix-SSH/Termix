@@ -2,7 +2,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
-import { WebLinksAddon } from "@xterm/addon-web-links";
+import { MultiLineWebLinksAddon } from "../terminal-links";
 import type { TerminalSession } from "./terminal-session";
 import { initialOptions, loadFonts } from "./terminal-options";
 import { createKeyHandler } from "./key-handler";
@@ -76,7 +76,9 @@ export function openTerminal(
   term.loadAddon(fit);
   term.loadAddon(new ClipboardAddon(undefined, clipboardProvider));
   term.loadAddon(new Unicode11Addon());
-  term.loadAddon(new WebLinksAddon((event, uri) => onLinkClick(s, event, uri)));
+  term.loadAddon(
+    new MultiLineWebLinksAddon((event, uri) => onLinkClick(s, event, uri)),
+  );
   term.unicode.activeVersion = "11";
 
   element.setAttribute("translate", "no");
