@@ -22,6 +22,20 @@ describe("sizes", () => {
     );
     expect(formatRate(2.5 * 1024 ** 2)).toBe("2.5 MB/s");
   });
+
+  it("moves to the next unit when the number rounds up to 1024", () => {
+    expect(formatBytes(1024 ** 2 - 1)).toBe("1.0 MB");
+    expect(formatBytes(1024 ** 3 - 1, { digits: 2 })).toBe("1.00 GB");
+    expect(formatRate(1024 ** 2 - 1)).toBe("1.0 MB/s");
+    expect(formatBytes(1023.6)).toBe("1.0 KB");
+    expect(formatBytes(1023)).toBe("1023 B");
+    expect(formatBytes(1023 * 1024)).toBe("1023 KB");
+  });
+
+  it("drops the decimal when a size rounds up to ten", () => {
+    expect(formatBytes(10 * 1024 - 1)).toBe("10 KB");
+    expect(formatBytes(9.9 * 1024)).toBe("9.9 KB");
+  });
 });
 
 it("splits seconds into days, hours, minutes and seconds", () => {
