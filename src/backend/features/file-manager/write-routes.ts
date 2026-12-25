@@ -126,6 +126,8 @@ export function registerFileWriteRoutes(app: Express, deps: SessionDeps): void {
           return res
             .status(403)
             .json({ error: "Permission denied", needsSudo: true });
+        // Root wrote into the same file, so its mode is unchanged.
+        mode = undefined;
       }
       if (mode !== undefined) {
         const chmod = `chmod -- ${mode.toString(8)} ${shellQuote(filePath)}`;

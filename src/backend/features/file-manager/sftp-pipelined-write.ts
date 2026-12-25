@@ -23,6 +23,8 @@ export function pipelineWriteToSftp(
     closeAckMs = CLOSE_ACK_MS,
     flags = "w" as OpenMode,
     start = 0,
+    /** Leaves the source unread when the file can't be opened. */
+    keepSource = false,
   } = {},
 ): {
   done: Promise<number>;
@@ -89,7 +91,7 @@ export function pipelineWriteToSftp(
       queue.length = 0;
       source.removeListener("data", onData);
       // Drain the rest of the body so the HTTP request can finish cleanly.
-      source.resume();
+      if (!keepSource || openedSuccessfully) source.resume();
       closeHandle(() => reject(err));
     };
     const maybeFinish = () => {

@@ -13,6 +13,7 @@ import {
 } from "./upload-guard.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { speedLimits, transferIdOf } from "./speed-limit.js";
+import { canRetryWithSudo, sudoReceive } from "./sudo-write-stream.js";
 import {
   createPart,
   NameTakenError,
@@ -20,7 +21,7 @@ import {
   placePart,
   setModified,
 } from "./upload-parts.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import { escapeSingleQuoted, shellQuote } from "../../../types/shell-quote.js";
 import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 
 const queryText = (value: unknown): string | undefined => {
@@ -234,6 +235,29 @@ export function registerFileStreamUploadRoutes(
           );
         };
 
+        // Not for part files: their rename and time need the login's rights.
+        const sudoHelps = (error: unknown) =>
+          !wantsPart &&
+          !requestAborted &&
+          !resolved &&
+          canRetryWithSudo(sshConn, error);
+        const uploadWithSudo = () =>
+          sudoReceive(
+            sshConn,
+            `${uploadRoot ? buildLinkGuardCommand(uploadRoot, fullPath, "file") : ""}${overwrite ? "" : "set -C; "}cat > ${shellQuote(fullPath)}`,
+            body,
+            (stream) => {
+              destroyUpload = () => stream.destroy();
+              if (requestAborted) stream.destroy();
+            },
+          ).then(uploaded, (error: Error) => {
+            body.destroy();
+            if (resolved || requestAborted) return;
+            resolved = true;
+            ctx.log.error("Upload with sudo failed:", error);
+            sendRemoteFailure(res, "Upload failed", error);
+          });
+
         if (sshConn.scpLegacy) {
           uploadWithCat();
           return;
@@ -274,6 +298,7 @@ export function registerFileStreamUploadRoutes(
             }
             const upload = pipelineWriteToSftp(sftp, written, body, {
               flags: overwrite || place ? "w" : "wx",
+              keepSource: !place,
             });
             destroyUpload = () => {
               upload.abort();
@@ -293,6 +318,8 @@ export function registerFileStreamUploadRoutes(
                 uploaded();
               })
               .catch((err: Error) => {
+                if (!upload.hasOpened() && sudoHelps(err))
+                  return uploadWithSudo();
                 body.destroy();
                 if (place && !requestAborted) unlink();
                 if (resolved || requestAborted) return;
@@ -321,6 +348,10 @@ export function registerFileStreamUploadRoutes(
                     .json({ error: "A file with this name exists" });
                 else res.status(400).json({ error: err.message });
               }
+              return;
+            }
+            if (sudoHelps(err)) {
+              void uploadWithSudo();
               return;
             }
             if (
@@ -449,7 +480,32 @@ export function registerFileStreamUploadRoutes(
           res.status(status).json({ error });
         };
 
+        let withSudo = false;
         writeStream.on("error", (err) => {
+          const chunk: unknown = req.body;
+          if (
+            !opened &&
+            !resolved &&
+            Buffer.isBuffer(chunk) &&
+            canRetryWithSudo(sshConn, err)
+          ) {
+            withSudo = true;
+            const target = shellQuote(fullPath);
+            const guard = uploadRoot
+              ? buildLinkGuardCommand(uploadRoot, fullPath, "file")
+              : "";
+            const write =
+              offset === 0
+                ? `${req.query.overwrite === "false" ? "set -C; " : ""}cat > ${target}`
+                : `[ "$(wc -c < ${target})" -eq ${offset} ] && cat >> ${target}`;
+            sudoReceive(sshConn, guard + write, chunk, (stream) => {
+              destroyUpload = () => stream.destroy();
+            }).then(completeChunk, (error: Error) => {
+              ctx.log.error("Chunk upload with sudo failed:", error);
+              fail(500, `Upload failed: ${error.message}`);
+            });
+            return;
+          }
           ctx.log.error("SFTP write stream error during chunk upload:", err);
           fail(500, `Upload failed: ${err.message}`);
         });
@@ -475,7 +531,7 @@ export function registerFileStreamUploadRoutes(
         // See uploadFileStream: ssh2's WriteStream does not emit 'finish'
         // on current Node; 'close' after the body ended is completion.
         writeStream.on("close", () => {
-          if (sourceEnded) completeChunk();
+          if (sourceEnded && !withSudo) completeChunk();
         });
 
         req.on("error", (err) => {

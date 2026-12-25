@@ -4,6 +4,7 @@ import { getSessionSftp, isSftpUnavailable } from "./session.js";
 import { answerWithCommand, runCommand } from "./exec-collected.js";
 import { isEntryName, openSession, type SessionDeps } from "./open-session.js";
 import { buildTransferCommand } from "./operation-commands.js";
+import { canRetryWithSudo } from "./sudo-write-stream.js";
 import { trimEnd } from "./trim.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { shellQuote } from "../../../types/shell-quote.js";
@@ -263,7 +264,10 @@ export function registerFileActionRoutes(
       await promisifySftpChmod(sftp, path, Number.parseInt(octalPerms, 8));
       return res.json(success);
     } catch (error) {
-      if (sftpOpened || session.usedSftp || !isSftpUnavailable(error)) {
+      if (
+        !canRetryWithSudo(session, error) &&
+        (sftpOpened || session.usedSftp || !isSftpUnavailable(error))
+      ) {
         const denied = (error as { code?: number })?.code === 3;
         return res
           .status(denied ? 403 : 409)

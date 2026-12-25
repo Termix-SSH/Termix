@@ -19,7 +19,12 @@ import {
   SFTP_OPEN_CREATE,
 } from "./sftp-promisify.js";
 import { ensureDirectoryTreeSftp } from "./transfer-sftp-dir.js";
-import { assertNoLinksBelow, UploadGuardError } from "./upload-guard.js";
+import {
+  assertNoLinksBelow,
+  buildLinkGuardCommand,
+  UploadGuardError,
+} from "./upload-guard.js";
+import { canRetryWithSudo } from "./sudo-write-stream.js";
 import { buildTransferCommand } from "./operation-commands.js";
 
 import { sendRemoteFailure } from "./error-message.js";
@@ -40,7 +45,8 @@ export function registerFileEntryRoutes(
 
   /**
    * Answers with what `run` returns, or with why it failed. True, and no
-   * answer, when the host has no SFTP and a shell command has to do it.
+   * answer, when a shell command has to do it: the host has no SFTP, or the
+   * login was refused and there is a sudo password.
    */
   async function trySftp(
     session: SSHSession,
@@ -56,6 +62,7 @@ export function registerFileEntryRoutes(
     } catch (error) {
       if (answerIfSessionLost(session, error, res)) return false;
       if (!opened && !session.usedSftp && isSftpUnavailable(error)) return true;
+      if (canRetryWithSudo(session, error)) return true;
       const denied = (error as { code?: number })?.code === 3;
       res
         .status(denied ? 403 : 409)
@@ -180,20 +187,38 @@ export function registerFileEntryRoutes(
 
     const fullPath = joinPath(folderPath, folderName);
     ctx.log.info(`Creating directory: ${sessionId} (${fullPath})`);
+    const success = {
+      message: "Folder created successfully",
+      path: fullPath,
+      toast: { type: "success", message: `Folder created: ${fullPath}` },
+    };
     try {
       const sftp = await getSessionSftp(session);
       if (typeof uploadRoot === "string" && uploadRoot) {
         await assertNoLinksBelow(sftp, uploadRoot, fullPath, "directory");
       }
       await ensureDirectoryTreeSftp(sftp, fullPath);
-      res.json({
-        message: "Folder created successfully",
-        path: fullPath,
-        toast: { type: "success", message: `Folder created: ${fullPath}` },
-      });
+      res.json(success);
     } catch (error) {
       if (error instanceof UploadGuardError) {
         return res.status(400).json({ error: error.message });
+      }
+      if (canRetryWithSudo(session, error)) {
+        const guard = uploadRoot
+          ? buildLinkGuardCommand(uploadRoot, fullPath, "directory")
+          : "";
+        return answerWithCommand(
+          ctx,
+          res,
+          session,
+          `${guard}mkdir -p -- ${shellQuote(fullPath)} && echo "SUCCESS"`,
+          {
+            label: "Failed to create folder",
+            failed: "Folder creation failed",
+            denied: `Cannot create folder ${fullPath}.`,
+            success,
+          },
+        );
       }
       ctx.log.error("SFTP createFolder failed", error as Error);
       sendRemoteFailure(res, "Failed to create folder", error);
@@ -264,7 +289,7 @@ export function registerFileEntryRoutes(
       ctx,
       res,
       session,
-      `mv -- ${shellQuote(oldPath)} ${shellQuote(newPath)} && echo "SUCCESS"`,
+      `if [ -e ${shellQuote(newPath)} ] || [ -L ${shellQuote(newPath)} ]; then echo 'Destination already exists' >&2; exit 1; fi; mv -- ${shellQuote(oldPath)} ${shellQuote(newPath)} && echo "SUCCESS"`,
       {
         label,
         failed: "Rename failed",

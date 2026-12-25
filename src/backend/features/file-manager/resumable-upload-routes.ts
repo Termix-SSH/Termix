@@ -11,6 +11,7 @@ import { sendRemoteFailure } from "./error-message.js";
 import { pipelineWriteToSftp } from "./sftp-pipelined-write.js";
 import { promisifySftpUnlink } from "./sftp-promisify.js";
 import { speedLimits, transferIdOf } from "./speed-limit.js";
+import { canRetryWithSudo } from "./sudo-write-stream.js";
 import type { UploadRow } from "./tables.js";
 import { UploadGuardError } from "./upload-guard.js";
 import {
@@ -273,7 +274,11 @@ export function registerResumableUploadRoutes(
         });
       });
     } catch (error) {
-      if (error instanceof NoPartError || isSftpUnavailable(error)) {
+      if (
+        error instanceof NoPartError ||
+        isSftpUnavailable(error) ||
+        canRetryWithSudo(session, error)
+      ) {
         if (!res.headersSent) whole();
         return;
       }

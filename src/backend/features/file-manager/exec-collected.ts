@@ -1,7 +1,8 @@
 import type { Response } from "express";
 import type { FeatureContext } from "../types.js";
 import { sendRemoteFailure } from "./error-message.js";
-import { execChannel, type SSHSession } from "./session.js";
+import { shellQuote } from "../../../types/shell-quote.js";
+import { execChannel, execWithSudo, type SSHSession } from "./session.js";
 
 const MAX_COLLECTED_BYTES = 64 * 1024 * 1024;
 
@@ -63,6 +64,26 @@ export function runCommand(
   });
 }
 
+const DENIED = /permission denied|operation not permitted/i;
+
+/** Runs a command, and once more with the saved sudo password when refused. */
+async function runMaybeSudo(
+  session: SSHSession,
+  command: string,
+): Promise<CommandResult> {
+  const result = await runCommand(session, command);
+  if (!session.sudoPassword || result.code === 0 || !DENIED.test(result.stderr))
+    return result;
+  const { code, stdout } = await execWithSudo(
+    session,
+    `sh -c ${shellQuote(command)}`,
+    session.sudoPassword,
+  );
+  // sudo mixes both outputs, and a refused password is still a denial.
+  if (code === 0) return { code, stdout, stderr: "" };
+  return { code, stdout: "", stderr: `${result.stderr}${stdout}` };
+}
+
 /** Answers a request with how a command that prints SUCCESS went. */
 export async function answerWithCommand(
   ctx: FeatureContext,
@@ -87,7 +108,7 @@ export async function answerWithCommand(
   const timer =
     timeout && setTimeout(() => refuse(408, timeout.error), timeout.ms);
   try {
-    const { code, stdout, stderr } = await runCommand(session, command);
+    const { code, stdout, stderr } = await runMaybeSudo(session, command);
     if (stderr.includes("Permission denied")) {
       refuse(403, `Permission denied: ${answer.denied}`);
     } else if (code === 0 || stdout.includes("SUCCESS")) {

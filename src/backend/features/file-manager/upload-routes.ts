@@ -5,6 +5,7 @@ import { getSessionSftp } from "./session.js";
 import { registerFileStreamUploadRoutes } from "./stream-upload-routes.js";
 import {
   decodeWriteContent,
+  sudoWrite,
   writeOverSftp,
   writeOverShell,
 } from "./write-content.js";
@@ -93,6 +94,12 @@ export function registerFileUploadRoutes(
     try {
       const result = await writeOverShell(session, fullPath, bytes);
       if (result.written) return uploaded();
+      if (
+        session.sudoPassword &&
+        /permission denied/i.test(result.stderr) &&
+        (await sudoWrite(session, bytes, fullPath, session.sudoPassword))
+      )
+        return uploaded();
       ctx.log.error(
         `Shell upload failed with code ${result.code}: ${result.stderr}`,
       );
