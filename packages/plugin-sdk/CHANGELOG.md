@@ -15,6 +15,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - `bridge-contract.json` pins every message a frame and the shell send each other
 - `routed` on a probe target marks a host behind a proxy or port knock; check it with `ctx.ssh.probe`
 - A `ctx.hosts.status.registerPort` resolver can return null so core never connects to that port
+- `app.requestSettingsChange({ plugin, scope, values, reason })` asks the person to change a plugin's admin or user settings, another plugin's included, in a prompt the shell draws with each field's value now and the new value. On Apply the shell saves them as the person through the settings routes and resolves `{ ok, values, errors, error, cancelled }` (`SettingsChangeRequest`, `SettingsChangeResult`). A frame can call it only right after the person used it. Termix 27.1.0; check it exists on older cores
 
 ### Changed
 

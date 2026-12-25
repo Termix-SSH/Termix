@@ -209,6 +209,7 @@
 - The installed web app's icon has shortcuts for Hosts, Quick Connect and Last host
 - When the server can't be reached the web app shows its own page with Retry and tries again by itself, in place of the browser's error
 - A Keep the screen on setting in Settings, This device, for while a session is open
+- A plugin can ask you to change a plugin's settings, also another plugin's. Termix shows each value now and the new one, and saves them as you only after you press Apply
 
 ### Changed
 

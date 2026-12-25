@@ -30,6 +30,8 @@ export type {
   ShellApi,
   ShellTabState,
   ShellController,
+  SettingsChangeRequest,
+  SettingsChangeResult,
 } from "./shell.js";
 export type {
   RailItemContribution,

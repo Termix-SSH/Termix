@@ -16,10 +16,14 @@ import { FrameState } from "@/plugin-host/frames/FrameState";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { useDeviceExtras } from "@/lib/device-extras";
+import { useSettingsRequest } from "@/plugin-host/settings-request";
 
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
 const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
 const DeviceExtras = lazy(() => import("@/shell/DeviceExtras"));
+const SettingsRequestPrompt = lazy(
+  () => import("@/plugin-host/SettingsRequestPrompt"),
+);
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -35,6 +39,7 @@ export function ShellRoot({
   useLayoutEffect(attachAccountJobs, [username]);
   useLayoutEffect(() => loadLayout(username), [username]);
   const deviceExtras = useDeviceExtras();
+  const settingsRequest = useSettingsRequest();
   return (
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>
@@ -47,6 +52,11 @@ export function ShellRoot({
         <StepUpPromptHost />
         <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
+        {settingsRequest && (
+          <Suspense fallback={null}>
+            <SettingsRequestPrompt request={settingsRequest} />
+          </Suspense>
+        )}
         {deviceExtras && (
           <Suspense fallback={null}>
             <DeviceExtras />

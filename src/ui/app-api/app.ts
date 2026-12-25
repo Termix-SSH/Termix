@@ -25,6 +25,8 @@ import type {
   TabsApi,
   ConfirmRequest,
   DeepLinkEvent,
+  SettingsChangeRequest,
+  SettingsChangeResult,
 } from "./shell.js";
 import type { HostProtocolContribution } from "./protocols.js";
 import type {
@@ -312,6 +314,18 @@ export interface TermixApp extends TermixAppInfo {
    * Termix 26.11.2 and plugin API 2.6; check it exists on older cores.
    */
   stepUp?: () => Promise<boolean>;
+  /**
+   * Asks the person to change a plugin's admin or user settings, another
+   * plugin's included. The shell draws its own prompt with each field's value
+   * now and the new one (secrets only as set or not set) and, on Apply, saves
+   * them with the person's session through the same route and checks as the
+   * Plugins settings screen. In a frame it only works right after the person
+   * did something in it. Termix 27.1.0; check it exists on older cores and
+   * keep a fallback.
+   */
+  requestSettingsChange?: (
+    request: SettingsChangeRequest,
+  ) => Promise<SettingsChangeResult>;
   /**
    * termix:// links the desktop app was opened with, like
    * termix://connect?host=web-1 from an asset manager. The listener first

@@ -652,6 +652,10 @@ something are under "What stays stable" there.
 
 - `app.registerTab`: `(type: string, component: ComponentType<TabProps>, options?: TabOptions) => Disposer`
 
+### app.requestSettingsChange
+
+- `app.requestSettingsChange`: `?(request: SettingsChangeRequest) => Promise<SettingsChangeResult>`. Asks the person to change a plugin's admin or user settings, another plugin's included.
+
 ### app.serial
 
 - `app.serial.available`: `boolean`. False when the browser has no Web Serial (Firefox, Safari, mobile).

@@ -11,7 +11,12 @@
 import { createDisposerBag } from "@/plugin-host/disposer-bag";
 import { noteLiveWork } from "./frame-liveness";
 import type { ComponentType } from "react";
-import type { Disposer, PluginManifest, TermixApp } from "@/app-api";
+import type {
+  Disposer,
+  PluginManifest,
+  SettingsChangeResult,
+  TermixApp,
+} from "@/app-api";
 import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import i18n from "@/i18n/i18n";
 import { pluginKey } from "@/lib/plugin-i18n";
@@ -681,6 +686,9 @@ export function createFrameApp(host: FrameAppHost): {
     confirm: (options) => host.call("confirm", options) as Promise<boolean>,
 
     stepUp: () => host.call("stepUp") as Promise<boolean>,
+
+    requestSettingsChange: (request) =>
+      host.call("settings.request", request) as Promise<SettingsChangeResult>,
 
     openDiagnostics: (options) => {
       void host.call("diagnostics.open", options ?? {}).catch(() => {});

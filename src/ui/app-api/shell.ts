@@ -235,3 +235,31 @@ export interface ShellController {
   };
   logout: (options?: { manual?: boolean }) => void;
 }
+
+/** What app.requestSettingsChange asks the person to save. */
+export interface SettingsChangeRequest {
+  /** The plugin whose settings change. It may be this plugin or another one. */
+  plugin: string;
+  /** "admin": install-wide, needs admin.plugins.manage. "user": the person's own. */
+  scope: "admin" | "user";
+  /** Field key to new value, as the settings PUT route takes them. At most 50. */
+  values: Record<string, unknown>;
+  /** Why, in this plugin's words. The prompt shows it as coming from this plugin. */
+  reason?: string;
+}
+
+/**
+ * The answer to app.requestSettingsChange. `ok` is true once core saved
+ * every value; `values` then holds the asked keys as core keeps them, with
+ * secrets as `{ set }`. `cancelled`: the person said no and nothing changed.
+ * `errors`: core's words for each key it refused. `error`: why the whole
+ * request failed, such as no such plugin or no permission to read its
+ * settings.
+ */
+export interface SettingsChangeResult {
+  ok: boolean;
+  cancelled?: boolean;
+  values?: Record<string, unknown>;
+  errors?: Record<string, string>;
+  error?: string;
+}
