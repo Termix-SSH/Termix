@@ -89,6 +89,7 @@ it("lists the guests with the host each one is", async () => {
           hostName: "My web",
         },
       ],
+      node: "pve1",
     },
   });
 });

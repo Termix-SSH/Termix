@@ -10850,6 +10850,11 @@
       },
       "console": "Console",
       "noHost": "Open this from a Proxmox host",
+      "scope": {
+        "label": "Guests to show",
+        "node": "This node",
+        "cluster": "Whole cluster"
+      },
       "searchGuests": "Search guests",
       "refresh": "Refresh",
       "retry": "Try again",

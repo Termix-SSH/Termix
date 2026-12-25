@@ -214,6 +214,7 @@
 - RustDesk hosts can set the name shown on the remote device
 - Run a snippet in all open terminal sessions from its menu
 - Alert webhook templates can use a color and a firing or resolved status
+- The Guests tab of a Proxmox cluster shows this node's guests, or the whole cluster
 
 ### Changed
 

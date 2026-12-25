@@ -109,6 +109,27 @@ it("lists the guests with their state and host", async () => {
   expect(screen.getByText("desk")).toBeTruthy();
 });
 
+it("shows this node's guests in a cluster until asked for all", async () => {
+  localStorage.clear();
+  m.get.mockResolvedValue({ data: { items, node: "pve1" } });
+  render(tab());
+  await screen.findByText("desk");
+  expect(screen.queryByText("web")).toBeNull();
+  fireEvent.click(screen.getByText("scope.cluster"));
+  expect(screen.getByText("web")).toBeTruthy();
+  cleanup();
+  render(tab());
+  expect(await screen.findByText("web")).toBeTruthy();
+  localStorage.clear();
+});
+
+it("has no node choice when every guest is on this node", async () => {
+  m.get.mockResolvedValue({ data: { items: [items[0]], node: "pve1" } });
+  render(tab());
+  await screen.findByText("desk");
+  expect(screen.queryByText("scope.cluster")).toBeNull();
+});
+
 it("shuts down without a question and asks before a stop", async () => {
   render(tab());
   await screen.findByText("web");

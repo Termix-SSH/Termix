@@ -33,11 +33,11 @@ interface GuestRow extends Guest {
 async function readGuests(
   ctx: FeatureContext,
   hostId: number,
-): Promise<GuestRow[]> {
-  const { guests, clusterName } = await withPvesh(ctx, hostId, async (run) => ({
+): Promise<{ items: GuestRow[]; node: string | null }> {
+  const { guests, cluster } = await withPvesh(ctx, hostId, async (run) => ({
     guests: await listGuests(run),
-    clusterName: await pveshGet(run, "/cluster/status").then(
-      (status) => parseCluster(status).name,
+    cluster: await pveshGet(run, "/cluster/status").then(
+      parseCluster,
       () => null,
     ),
   }));
@@ -45,7 +45,7 @@ async function readGuests(
   const place = {
     hostId,
     syncId: owned.find((host) => host.id === hostId)?.syncId ?? null,
-    clusterName,
+    clusterName: cluster?.name ?? null,
   };
   const linked = new Map<string, { id: number; name: string }>();
   for (const host of owned) {
@@ -53,7 +53,7 @@ async function readGuests(
     if (!link || !isFrom(link, place) || linked.has(machineId(link))) continue;
     linked.set(machineId(link), { id: host.id, name: host.name || host.ip });
   }
-  return guests
+  const items = guests
     .map((guest) => {
       const host = linked.get(machineId(guest));
       return {
@@ -64,6 +64,7 @@ async function readGuests(
       };
     })
     .sort((a, b) => a.vmid - b.vmid);
+  return { items, node: cluster?.nodes.find((n) => n.local)?.name ?? null };
 }
 
 /** Waits until the guest list says what the action did, so the table does. */
@@ -179,7 +180,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    *           type: integer
    *     responses:
    *       200:
-   *         description: The guests.
+   *         description: The guests, and the name of the node the host is.
    *       403:
    *         description: No access to the host.
    *       502:
@@ -188,7 +189,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
   router.get(
     "/guests/:hostId/tree",
     route("connect", async (_req, res, hostId) => {
-      res.json({ items: await readGuests(ctx, hostId) });
+      res.json(await readGuests(ctx, hostId));
     }),
   );
 

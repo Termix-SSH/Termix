@@ -26,6 +26,7 @@ import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
+import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppJobs } from "@/jobs";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -41,6 +42,10 @@ import {
 import type { ConsoleTabData } from "./ConsoleTab";
 import { importGuests } from "./import";
 
+type Scope = "node" | "cluster";
+/** Someone with one host for the whole cluster picks this once. */
+const scopeKey = (hostId: number) => `proxmox.guests.scope.${hostId}`;
+
 /** The guests of a Proxmox host: state, linked host, power and consoles. */
 export function GuestsTab({ host, isVisible, shell }: TabProps) {
   const { t } = useTranslation();
@@ -50,6 +55,10 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
   const { hosts } = useHosts();
   const hostId = Number(host?.id);
   const [guests, setGuests] = useState<GuestRow[] | null>(null);
+  const [node, setNode] = useState<string | null>(null);
+  const [scope, setScope] = useState<Scope>(() =>
+    localStorage.getItem(scopeKey(hostId)) === "cluster" ? "cluster" : "node",
+  );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -57,7 +66,9 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setGuests(await getGuests(hostId));
+      const answer = await getGuests(hostId);
+      setGuests(answer.items);
+      setNode(answer.node);
       setError("");
     } catch (failure) {
       setError(errorText(failure));
@@ -285,16 +296,21 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
   ];
 
   const needle = search.trim().toLowerCase();
+  // Only a cluster has guests on another node.
+  const inCluster =
+    node !== null && (guests ?? []).some((guest) => guest.node !== node);
+  const shownNode = inCluster && scope === "node" ? node : null;
   const rows = useMemo(
     () =>
       (guests ?? []).filter(
         (guest) =>
-          !needle ||
-          [guest.name, String(guest.vmid), guest.node, guest.hostName].some(
-            (value) => value?.toLowerCase().includes(needle),
-          ),
+          (!shownNode || guest.node === shownNode) &&
+          (!needle ||
+            [guest.name, String(guest.vmid), guest.node, guest.hostName].some(
+              (value) => value?.toLowerCase().includes(needle),
+            )),
       ),
-    [guests, needle],
+    [guests, needle, shownNode],
   );
 
   return (
@@ -310,6 +326,20 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
       }
       end={
         <>
+          {inCluster && (
+            <ViewTabs
+              label={t("scope.label")}
+              value={scope}
+              onChange={(next) => {
+                localStorage.setItem(scopeKey(hostId), next);
+                setScope(next);
+              }}
+              tabs={[
+                { id: "node", label: t("scope.node") },
+                { id: "cluster", label: t("scope.cluster") },
+              ]}
+            />
+          )}
           <SearchBox
             value={search}
             onChange={setSearch}

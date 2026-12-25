@@ -33,10 +33,15 @@ function running(): ProxmoxApp {
   return app;
 }
 
-export async function getGuests(hostId: number): Promise<GuestRow[]> {
+/** The guests of the whole cluster, and which node this host is. */
+export async function getGuests(
+  hostId: number,
+): Promise<{ items: GuestRow[]; node: string | null }> {
   return (
-    await running().api.get<{ items: GuestRow[] }>(`/guests/${hostId}/tree`)
-  ).data.items;
+    await running().api.get<{ items: GuestRow[]; node: string | null }>(
+      `/guests/${hostId}/tree`,
+    )
+  ).data;
 }
 
 /** Starts the job; the bottom bar follows it. */
