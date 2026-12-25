@@ -141,7 +141,7 @@
         "arch": ["x64", "arm64"]
       }
     ],
-    "icon": "public/icons",
+    "icon": "public/icon.png",
     "category": "Development;Network;System;TerminalEmulator",
     "executableName": "termix",
     "maintainer": "Termix <mail@termix.site>",
