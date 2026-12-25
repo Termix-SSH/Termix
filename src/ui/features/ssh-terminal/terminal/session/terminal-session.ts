@@ -227,6 +227,7 @@ export class TerminalSession {
     if (
       envBefore.config !== env.config ||
       envBefore.appTheme !== env.appTheme ||
+      envBefore.look !== env.look ||
       envBefore.user.screenReaderMode !== env.user.screenReaderMode ||
       before.previewTheme !== props.previewTheme
     ) {
@@ -239,6 +240,7 @@ export class TerminalSession {
       this.updateHighlights();
     } else if (
       envBefore.appTheme !== env.appTheme ||
+      envBefore.look !== env.look ||
       before.previewTheme !== props.previewTheme
     ) {
       this.highlights?.refresh();

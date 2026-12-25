@@ -1,3 +1,4 @@
+import { drawnThemeId } from "@/look/theme-registry";
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { lazy, Suspense, useMemo, useState, useEffect } from "react";
@@ -72,7 +73,7 @@ export function HostTerminalSettings({
   userDefaults?: boolean;
 }) {
   const { t } = useTranslation();
-  const { mode: appTheme } = useTheme();
+  const appTheme = drawnThemeId(useTheme());
   const confirm = useConfirm();
   const [themeName, setThemeName] = useState("");
   const userSettings = useSettings("user");

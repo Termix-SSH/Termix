@@ -1,3 +1,4 @@
+import { drawnThemeId } from "@/look/theme-registry";
 import { toast } from "sonner";
 import { PaintbrushIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
@@ -16,7 +17,7 @@ import { invalidateTerminalClientSettings } from "../terminal-settings";
 export function UserHighlights({ look }: { look: HostTerminalSettings }) {
   const { t } = useTranslation();
   const settings = useSettings("user");
-  const { mode } = useTheme();
+  const appTheme = drawnThemeId(useTheme());
   const rules = readUserSettings(settings.values).highlights;
 
   const save = (highlights: HighlightRule[]) => {
@@ -40,7 +41,7 @@ export function UserHighlights({ look }: { look: HostTerminalSettings }) {
           onChange={save}
           colors={resolveTermixThemeColors(
             look.theme,
-            mode,
+            appTheme,
             look.customThemeColors,
           )}
         />

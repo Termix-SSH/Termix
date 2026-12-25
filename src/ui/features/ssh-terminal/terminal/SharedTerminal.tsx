@@ -1,3 +1,5 @@
+import { drawnThemeId } from "@/look/theme-registry";
+import { useLookState } from "@/look/theme-choice";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
 import { Terminal } from "@xterm/xterm";
@@ -55,8 +57,9 @@ export function SharedTerminal({
 }: SharedViewerProps) {
   const box = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
-  const { mode } = useTheme();
-  const colors = resolveTermixThemeColors("termix", mode, null);
+  const appTheme = drawnThemeId(useTheme());
+  const look = useLookState().response;
+  const colors = resolveTermixThemeColors("termix", appTheme, null);
   const colorsRef = useRef(colors);
   colorsRef.current = colors;
   const callbacks = useRef({ onReady, onClosed, onRecording });
@@ -180,10 +183,10 @@ export function SharedTerminal({
     if (terminalRef.current)
       terminalRef.current.options.theme = resolveTermixThemeColors(
         "termix",
-        mode,
+        appTheme,
         null,
       );
-  }, [mode]);
+  }, [appTheme, look]);
 
   useEffect(() => {
     if (isVisible && control) terminalRef.current?.focus();

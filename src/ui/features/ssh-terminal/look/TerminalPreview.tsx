@@ -1,3 +1,4 @@
+import { drawnThemeId } from "@/look/theme-registry";
 import { resolveTermixThemeColors } from "./terminal-theme";
 import { useTheme as useAppTheme } from "@/components/use-theme";
 import { resolveTerminalFontFamily } from "./terminal-themes";
@@ -29,7 +30,7 @@ export function TerminalPreview({
   lineHeight = 1.0,
   customThemeColors,
 }: TerminalPreviewProps) {
-  const { mode: appTheme } = useAppTheme();
+  const appTheme = drawnThemeId(useAppTheme());
 
   const colors = resolveTermixThemeColors(theme, appTheme, customThemeColors);
   const fontFallback = resolveTerminalFontFamily(fontFamily);

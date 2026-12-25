@@ -1,3 +1,4 @@
+import { drawnThemeId } from "@/look/theme-registry";
 import "@xterm/xterm/css/xterm.css";
 import { getErrorMessage } from "@/lib/error-message";
 import { Button, IconButton } from "@/components/button";
@@ -70,7 +71,7 @@ function ConsoleTerminalInner({
   hostConfig,
 }: ConsoleTerminalProps): React.ReactElement {
   const { t } = useTranslation();
-  const { theme: appTheme } = useTheme();
+  const appTheme = drawnThemeId(useTheme());
   const { instance: terminal, ref: xtermRef } = useXTerm();
   const { addLog, clearLogs } = useConnectionLog();
 

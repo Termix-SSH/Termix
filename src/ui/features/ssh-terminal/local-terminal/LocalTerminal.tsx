@@ -1,3 +1,5 @@
+import { useLookState } from "@/look/theme-choice";
+import { drawnThemeId } from "@/look/theme-registry";
 import "@xterm/xterm/css/xterm.css";
 import {
   useCallback,
@@ -96,7 +98,8 @@ export function LocalTerminal({
   // Kept in a ref so a new callback identity doesn't restart the shell.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const { mode: appTheme } = useTheme();
+  const appTheme = drawnThemeId(useTheme());
+  const look = useLookState().response;
   const api = usePluginApi();
   // The same look as SSH terminals get from the user's host defaults.
   const [appearance, setAppearance] = useState<Awaited<
@@ -268,7 +271,7 @@ export function LocalTerminal({
     terminal.options.minimumContrastRatio = appearance.minimumContrastRatio;
     setLigatures(terminal, !!appearance.fontLigatures);
     fit();
-  }, [appTheme, appearance, fit, terminal]);
+  }, [appTheme, look, appearance, fit, terminal]);
 
   useEffect(() => {
     if (!terminal || !isElectron()) return;

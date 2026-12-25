@@ -1,3 +1,5 @@
+import { useLookState } from "@/look/theme-choice";
+import { drawnThemeId } from "@/look/theme-registry";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TerminalSession } from "../session/terminal-session";
 import { effectiveConfig } from "../session/terminal-options";
@@ -30,7 +32,8 @@ export function useTerminalSession(props: SessionProps): {
   const api = usePluginApi();
   const remoteApi = usePluginApiFor("remote");
   const confirm = useConfirm();
-  const { mode: appTheme } = useTheme();
+  const appTheme = drawnThemeId(useTheme());
+  const look = useLookState().response;
   const { addLog } = useConnectionLog();
   const { hostConfig, host } = props;
   // An embedded terminal (a widget, another plugin's window) gets only a
@@ -58,6 +61,7 @@ export function useTerminalSession(props: SessionProps): {
     settingsHost,
     savedHosts: savedHosts as unknown as SessionEnv["savedHosts"],
     appTheme,
+    look,
     toolButtons,
     dockIds: dock.map((item) => item.actionId),
   };

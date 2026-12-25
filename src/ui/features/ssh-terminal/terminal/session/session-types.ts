@@ -1,3 +1,4 @@
+import type { LookResponse } from "@/api/look-api";
 import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { CSSProperties } from "react";
 import type { PluginApiClient, TranslateFn, SlotContribution } from "@/app-api";
@@ -54,6 +55,8 @@ export interface SessionEnv {
   settingsHost: object;
   savedHosts: Host[];
   appTheme: string;
+  /** Your own and community themes can change under the same id. */
+  look?: LookResponse | null;
   toolButtons: SlotContribution[];
   dockIds: string[];
 }
