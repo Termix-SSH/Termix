@@ -8,7 +8,7 @@ import { globalIgnores } from "eslint/config";
 import a11y from "./scripts/a11y/eslint-names.mjs";
 
 export default tseslint.config([
-  globalIgnores(["**/dist", "release", "Mobile"]),
+  globalIgnores(["**/dist", "release", "Mobile", "coverage"]),
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
     files: ["**/*.{ts,tsx}"],

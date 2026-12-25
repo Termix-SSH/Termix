@@ -31,6 +31,7 @@ import { translatePage } from "./ui-walk/translate.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
 import { STATES } from "./ui-walk/states.mjs";
 import { runAxe } from "./a11y/axe.mjs";
+import { openTwice } from "./a11y/open-twice.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -135,10 +136,13 @@ function helpers(page, phone) {
     host: HOST,
     page,
     async home() {
-      await page.goto(BASE, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector("aside, [data-area=frame]", {
-        timeout: 60_000,
-      });
+      const frame = "aside, [data-area=frame]";
+      // Only the accessibility run: a blank page of a real server is a fault.
+      if (AXE) await openTwice(page, BASE, frame);
+      else {
+        await page.goto(BASE, { waitUntil: "domcontentloaded" });
+        await page.waitForSelector(frame, { timeout: 60_000 });
+      }
       await settle(page, 800);
     },
     /** Opens the phone menu when the sidebar is hidden. */
