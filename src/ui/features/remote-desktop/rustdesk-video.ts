@@ -73,8 +73,7 @@ export function rustdeskVideoPlayer(
     hooks.onUnsupported();
     return null;
   }
-  const canvas = layer.getCanvas();
-  const context = canvas.getContext("2d");
+  const context = layer.getCanvas().getContext("2d");
   let pending: Uint8Array[] = [];
   let needKey = true;
   let timestamp = 0;
@@ -93,8 +92,10 @@ export function rustdeskVideoPlayer(
       output: (frame) => {
         failures = 0;
         drawn++;
-        if (context && canvas.width > 0 && canvas.height > 0) {
-          context.drawImage(frame, 0, 0, canvas.width, canvas.height);
+        // Not the canvas size: Guacamole rounds that up to a multiple of 64
+        // and only shows the layer's part of it.
+        if (layer.width > 0 && layer.height > 0) {
+          context?.drawImage(frame, 0, 0, layer.width, layer.height);
         }
         frame.close();
       },

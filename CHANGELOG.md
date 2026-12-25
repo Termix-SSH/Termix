@@ -419,6 +419,7 @@
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
 - Hosts that hang no longer hold up the stats of every other host
+- RustDesk shows the whole screen when its size is not a multiple of 64. The right and bottom edges were cut off and clicks landed beside the pointer
 - Saving a host no longer clears its proxy password
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
 - Open tabs follow when their host is renamed
