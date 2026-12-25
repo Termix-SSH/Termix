@@ -2787,6 +2787,10 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/shellPath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "DELETE /plugin-api/file-manager/shortcuts": {
       "access": "user",
       "permission": "file-manager.use",

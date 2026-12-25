@@ -401,6 +401,25 @@ function probeShell(
   });
 }
 
+/**
+ * Where the shell has a folder SFTP shows. Synology's SFTP leaves the volume
+ * out of the path and puts the login's home at /home.
+ */
+export async function shellFolder(
+  session: SSHSession,
+  path: string,
+  volumes = "/volume*",
+): Promise<string> {
+  if (!path.startsWith("/") || isWindowsSftpPath(path)) return path;
+  if (await shellPathsMatch(session)) return path;
+  const script = `for d in ${volumes}"$1"; do [ -d "$d" ] && printf %s "$d" && exit; done; case "$1/" in /home/*) d="$HOME\${1#/home}"; [ -d "$d" ] && printf %s "$d" && exit;; esac; printf %s "$1"`;
+  const found = await probeShell(
+    session,
+    `sh -c ${shellQuote(script)} sh ${shellQuote(path)}`,
+  );
+  return found?.startsWith("/") ? found : path;
+}
+
 export function execChannel(
   session: SSHSession,
   command: string,

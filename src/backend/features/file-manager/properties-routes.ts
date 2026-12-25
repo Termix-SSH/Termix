@@ -1,5 +1,10 @@
 import type { Express } from "express";
-import { execBuffer, getLiveSessionSftp, type SSHSession } from "./session.js";
+import {
+  execBuffer,
+  getLiveSessionSftp,
+  shellFolder,
+  type SSHSession,
+} from "./session.js";
 import { modeToPermissions } from "./utils.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { shellQuote } from "../../../types/shell-quote.js";
@@ -102,6 +107,41 @@ export function registerPropertiesRoutes(
       ctx.log.error("dirSizes failed", error);
       res.status(500).json({ error: "Failed to measure folders" });
     }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/shellPath:
+   *   post:
+   *     summary: Where the shell has a folder
+   *     description: The path a terminal needs for a folder shown over SFTP. They differ on hosts like Synology, everywhere else it is the same path.
+   *     tags:
+   *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               path:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: The path for the shell.
+   *       400:
+   *         description: Missing parameters or SSH connection not established.
+   */
+  app.post("/shellPath", async (req, res) => {
+    const { sessionId, path } = req.body ?? {};
+    const session = openSession(deps, sessionId, res);
+    if (!session) return;
+    if (typeof path !== "string" || !path) {
+      return res.status(400).json({ error: "Path is required" });
+    }
+    res.json({ path: await shellFolder(session, path) });
   });
 
   /**

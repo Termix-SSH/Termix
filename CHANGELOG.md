@@ -572,6 +572,7 @@
 - Links that wrap over several lines in tmux and full screen programs open as a whole
 - Opening the root folder in Files no longer measures every folder on the server, and folder sizes leave other mounted disks alone, so sleeping disks stay asleep
 - Files waits longer for slow hosts instead of giving up after 5 to 30 seconds
+- Open in terminal in Files goes to the right folder on Synology, where SFTP and the shell use different paths
 
 ### Removed
 

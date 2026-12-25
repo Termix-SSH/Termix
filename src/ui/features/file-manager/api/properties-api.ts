@@ -44,3 +44,19 @@ export async function getDirectorySizes(
   );
   return (res.data as { sizes: Record<string, number> }).sizes ?? {};
 }
+
+/** The path a terminal needs for a folder; the same one when in doubt. */
+export async function getShellPath(
+  sessionId: string,
+  path: string,
+): Promise<string> {
+  try {
+    const res = await getFileManagerApiForSession(sessionId).post(
+      "/shellPath",
+      { sessionId, path },
+    );
+    return (res.data as { path?: string }).path || path;
+  } catch {
+    return path;
+  }
+}

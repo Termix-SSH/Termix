@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { DiffWindow } from "./components/DiffWindow.tsx";
 import { PropertiesWindow } from "./components/PropertiesWindow.tsx";
 import { TerminalWindow } from "./components/TerminalWindow.tsx";
+import { getShellPath } from "./api/properties-api";
 import type { FileItem } from "./host-types";
 import { getErrorMessage } from "@/lib/error-message";
 import { shortcutKey } from "./lib/shortcut-key";
@@ -50,7 +51,7 @@ export function useFilesWindows(
         // Every mounted tab listens, so only the visible one acts.
         if (!paneVisibleRef.current || isFtp) return;
         event.preventDefault();
-        handleOpenTerminal(currentPath);
+        void handleOpenTerminal(currentPath);
       }
     };
 
@@ -157,11 +158,15 @@ export function useFilesWindows(
     }
   }
 
-  function handleOpenTerminal(path: string) {
+  const shellPath = async (path: string) =>
+    sshSessionId && !isFtp ? getShellPath(sshSessionId, path) : path;
+
+  async function handleOpenTerminal(folder: string) {
     if (!currentHost) {
       toast.error(t("fileManager.noHostSelected"));
       return;
     }
+    const path = await shellPath(folder);
 
     const windowCount = Date.now() % 10;
     const offsetX = 200 + windowCount * 40;
@@ -194,7 +199,7 @@ export function useFilesWindows(
     );
   }
 
-  function handleRunExecutable(file: FileItem) {
+  async function handleRunExecutable(file: FileItem) {
     if (blockedByLock()) return;
     if (!currentHost) {
       toast.error(t("fileManager.noHostSelected"));
@@ -206,7 +211,9 @@ export function useFilesWindows(
       return;
     }
 
-    const fileDir = file.path.substring(0, file.path.lastIndexOf("/"));
+    const fileDir = await shellPath(
+      file.path.substring(0, file.path.lastIndexOf("/")),
+    );
     const fileName = file.name;
     const executeCmd = `./${fileName}`;
 
