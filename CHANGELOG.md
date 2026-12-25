@@ -491,6 +491,7 @@
 - Copying files between hosts signs in with the username you picked when a host asks for one
 - The Homepage activity and feed widgets show times in your language, and new activity no longer reads as just now for hours
 - Audit lines written by built-in tools show the username instead of the user id
+- Changing or removing the S3 hosts backup setup while a backup runs is no longer undone when it finishes
 - Width and height of a VNC host set the screen size on servers that can change it
 - RDP hosts set to 8-bit color connect, in 16-bit
 - RDP servers built on FreeRDP, like freerdp-shadow, no longer show a black screen

@@ -125,6 +125,20 @@ export function createBackups(ctx: FeatureContext) {
     await ctx.kv.set(keyOf(userId), config);
   }
 
+  /** The setup can be changed or removed while a backup runs, so read it again. */
+  async function saveResult(
+    userId: string,
+    result: Pick<BackupConfig, "lastStatus" | "lastError">,
+  ) {
+    const current = await read(userId);
+    if (!current) return;
+    await write(userId, {
+      ...current,
+      ...result,
+      lastRunAt: new Date().toISOString(),
+    });
+  }
+
   async function view(userId: string): Promise<BackupConfigView | null> {
     const config = await read(userId);
     if (!config) return null;
@@ -279,19 +293,12 @@ export function createBackups(ctx: FeatureContext) {
       for (const old of all.slice(config.keep)) {
         await client.remove(old.key).catch(() => {});
       }
-      await write(userId, {
-        ...config,
-        lastRunAt: new Date().toISOString(),
-        lastStatus: "success",
-        lastError: null,
-      });
+      await saveResult(userId, { lastStatus: "success", lastError: null });
       job.done();
       return { key, hosts: exported.hosts.length };
     } catch (error) {
       job.fail();
-      await write(userId, {
-        ...config,
-        lastRunAt: new Date().toISOString(),
+      await saveResult(userId, {
         lastStatus: "failed",
         lastError: messageOf(error).slice(0, 500),
       });

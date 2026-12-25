@@ -495,3 +495,60 @@ describe("scheduled backups", () => {
     expect(rows).toEqual([]);
   });
 });
+
+describe("changing the setup while a backup runs", () => {
+  let s3: Awaited<ReturnType<typeof startFakeS3>>;
+
+  beforeEach(async () => {
+    s3 = await startFakeS3();
+    state.settings.set(
+      "backup_private_endpoint_allowlist",
+      JSON.stringify(["127.0.0.1"]),
+    );
+  });
+  afterEach(() => s3.close());
+
+  async function runWhile(
+    change: (backups: ReturnType<typeof createBackups>) => Promise<unknown>,
+    fails = false,
+  ) {
+    const mock = createMockCtx({
+      pluginId: manifest.id,
+      manifest,
+      capabilities: manifest.capabilities,
+    });
+    const backups = createBackups(await featureContextOf(mock));
+    await backups.save("user-1", {
+      s3: { endpoint: s3.endpoint, bucket: s3.bucket, ...FAKE_KEYS },
+      passphrase: "long enough",
+      keep: 5,
+    });
+    vi.spyOn(mock.ctx.hosts, "exportMany").mockImplementation(async () => {
+      await change(backups);
+      if (fails) throw new Error("export failed");
+      return { hosts: [{ name: "web" }] };
+    });
+    await backups.run("user-1").catch(() => {});
+    return backups.view("user-1");
+  }
+
+  it.each([
+    ["success", false],
+    ["failed", true],
+  ])("keeps the new settings after a %s", async (lastStatus, fails) => {
+    const view = await runWhile(
+      (backups) => backups.save("user-1", { keep: 30, schedule: "daily" }),
+      fails,
+    );
+    expect(view).toMatchObject({ keep: 30, schedule: "daily", lastStatus });
+  });
+
+  it.each([
+    ["success", false],
+    ["failure", true],
+  ])("stays removed after a %s", async (_name, fails) => {
+    expect(
+      await runWhile((backups) => backups.remove("user-1"), fails),
+    ).toBeNull();
+  });
+});
