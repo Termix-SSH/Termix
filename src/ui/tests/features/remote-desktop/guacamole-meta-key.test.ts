@@ -181,6 +181,74 @@ describe("Option on an ARD host", () => {
   });
 });
 
+describe("Ctrl shortcuts on a non-Latin layout over RDP", () => {
+  const CYRILLIC_ES = 0x01000441;
+  const C = 0x63;
+
+  function session() {
+    const target = document.createElement("div");
+    const stop = watchRightAlt(target);
+    const key = (
+      code: string,
+      value: string,
+      init: KeyboardEventInit = {},
+      type = "keydown",
+    ) =>
+      target.dispatchEvent(
+        new KeyboardEvent(type, { code, key: value, bubbles: true, ...init }),
+      );
+    return { key, stop };
+  }
+
+  it("sends the Latin letter on that key, and releases the same key", () => {
+    const { key, stop } = session();
+    key("KeyC", "с", { ctrlKey: true });
+    expect(remoteKeysym("rdp", CYRILLIC_ES, true)).toBe(C);
+    // Ctrl comes up first, the key still releases as what was sent.
+    key("ControlLeft", "Control", {}, "keyup");
+    key("KeyC", "с", {}, "keyup");
+    expect(remoteKeysym("rdp", CYRILLIC_ES, false)).toBe(C);
+    stop();
+  });
+
+  it("covers the Windows key", () => {
+    const { key, stop } = session();
+    key("KeyR", "к", { metaKey: true });
+    expect(remoteKeysym("rdp", 0x0100043a, true)).toBe(0x72);
+    remoteKeysym("rdp", 0x0100043a, false);
+    stop();
+  });
+
+  it("leaves typed text and AltGr characters alone", () => {
+    const { key, stop } = session();
+    key("KeyC", "с");
+    expect(remoteKeysym("rdp", CYRILLIC_ES, true)).toBe(CYRILLIC_ES);
+    expect(remoteKeysym("rdp", CYRILLIC_ES, false)).toBe(CYRILLIC_ES);
+    // Windows browsers report AltGr as Ctrl+Alt.
+    key("KeyU", "ґ", { ctrlKey: true, altKey: true, modifierAltGraph: true });
+    expect(remoteKeysym("rdp", 0x01000491, true)).toBe(0x01000491);
+    stop();
+  });
+
+  it("keeps the letter a Latin layout puts on the key", () => {
+    const { key, stop } = session();
+    // AZERTY has A on the US Q key.
+    key("KeyQ", "a", { ctrlKey: true });
+    expect(remoteKeysym("rdp", 0x61, true)).toBe(0x61);
+    // Polish and Turkish letters are Latin too.
+    key("KeyI", "ı", { ctrlKey: true });
+    expect(remoteKeysym("rdp", 0x01000131, true)).toBe(0x01000131);
+    stop();
+  });
+
+  it("changes nothing on other protocols", () => {
+    const { key, stop } = session();
+    key("KeyC", "с", { ctrlKey: true });
+    expect(remoteKeysym("vnc", CYRILLIC_ES, true)).toBe(CYRILLIC_ES);
+    stop();
+  });
+});
+
 describe("systemKeyLock", () => {
   it("claims the Windows keys once and gives them back once", () => {
     const keyboard = {

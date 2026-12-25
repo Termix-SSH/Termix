@@ -1,4 +1,5 @@
 import Guacamole from "guacamole-common-js";
+import { isNonLatinLetter } from "./guacamole-meta-key.ts";
 import { NOTHING, readTransfer, type LocalPaste } from "./local-paste.ts";
 
 export type { LocalPaste } from "./local-paste.ts";
@@ -19,13 +20,21 @@ export interface GuacamoleClipboardClient {
   sendKeyEvent(pressed: number, keysym: number): void;
 }
 
+/** The V key, also on a layout where it types a Cyrillic or Greek letter. */
+function isVKey(event: { key: string; code?: string }): boolean {
+  return (
+    event.key.toLowerCase() === "v" ||
+    (event.code === "KeyV" && isNonLatinLetter(event.key))
+  );
+}
+
 export function isPasteShortcut(
   event: Pick<KeyboardEvent, "altKey" | "ctrlKey" | "key" | "metaKey"> &
-    Partial<Pick<KeyboardEvent, "shiftKey">>,
+    Partial<Pick<KeyboardEvent, "code" | "shiftKey">>,
 ): boolean {
   return (
     !event.altKey &&
-    (((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v") ||
+    (((event.ctrlKey || event.metaKey) && isVKey(event)) ||
       (!event.ctrlKey &&
         !event.metaKey &&
         event.shiftKey === true &&
