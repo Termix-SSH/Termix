@@ -412,6 +412,7 @@
 - A Docker tab in the background no longer keeps asking the host for lists and stats, and an open stack whose host went away no longer shows an error every few seconds
 - Host stats go on by themselves after the computer slept with their tab open, instead of showing the last numbers
 - Closing a host stats tab while it still connects no longer leaves it asking the server for numbers
+- Coming back to the browser tab of a remote desktop where nothing moves no longer reconnects the session
 - Cancel on the code or passphrase question of host stats closes the tab
 - Opening a link in Files works after the connection dropped, instead of saying it could not reconnect
 - Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
