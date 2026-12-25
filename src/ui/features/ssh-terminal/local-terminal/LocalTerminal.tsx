@@ -69,6 +69,8 @@ import {
   peekTerminalClientSettings,
 } from "../terminal-settings";
 
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { onSelectionRelease } from "../terminal/selection-release";
 import { kit } from "@/components/kit-looks";
 import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
 const INTEGRATION_WAIT_MS = 1_500;
@@ -136,6 +138,10 @@ export function LocalTerminal({
     }
   }, []);
   const sessionReadyRef = useRef(false);
+  // The connection dropped while the shell ran, like after the computer slept.
+  const [lost, setLost] = useState(false);
+  // Counts up to open a new shell in the same tab.
+  const [attempt, setAttempt] = useState(0);
   const sessionListenersRef = useRef(
     new Set<(message: TerminalSessionMessage) => void>(),
   );
@@ -175,6 +181,7 @@ export function LocalTerminal({
           socketRef.current?.readyState === WebSocket.OPEN,
         sendInput: (data) => sendFrame({ type: "input", data }),
         paste: (text) => terminal.paste(text),
+        focus: () => terminal.focus(),
         subscribeOutput: (listener) => {
           outputListeners.current.add(listener);
           return () => {
@@ -363,14 +370,17 @@ export function LocalTerminal({
     );
     const element = xtermRef.current;
     element?.addEventListener("contextmenu", handleContextMenu);
-    const handleSelectionMouseUp = createTerminalSelectionMouseUpHandler(
-      terminal,
-      clipboardActions,
-    );
-    element?.addEventListener("mouseup", handleSelectionMouseUp);
+    const stopSelectionWatch = element
+      ? onSelectionRelease(
+          element,
+          createTerminalSelectionMouseUpHandler(terminal, clipboardActions),
+        )
+      : () => {};
 
     let disposed = false;
+    let ended = false;
     setRecording(null);
+    setLost(false);
     sessionReadyRef.current = false;
     shellRef.current?.restart();
     const input = terminal.onData((data) => {
@@ -397,8 +407,10 @@ export function LocalTerminal({
         const socket = new WebSocket(target.url, target.protocols);
         socketRef.current = socket;
         socket.onclose = socket.onerror = () => {
-          if (!disposed && socketRef.current === socket)
-            sessionReadyRef.current = false;
+          if (disposed || socketRef.current !== socket) return;
+          sessionReadyRef.current = false;
+          setRecording(null);
+          if (!ended) setLost(true);
         };
         socket.onmessage = (event) => {
           if (disposed || socketRef.current !== socket) return;
@@ -417,6 +429,7 @@ export function LocalTerminal({
           } else if (frame.type === "recording") {
             setRecording(readRecording(frame));
           } else if (frame.type === "exit") {
+            ended = true;
             sessionReadyRef.current = false;
             emitSessionMessage({ type: "session_closed" });
             // Close the tab when the shell ends, like SSH sessions do.
@@ -432,6 +445,7 @@ export function LocalTerminal({
 `,
             );
           } else if (frame.type === "error") {
+            ended = true;
             terminal.write(`
 
 [31m${recordingRefusal(frame) ?? String(frame.message)}[0m
@@ -472,7 +486,7 @@ export function LocalTerminal({
       stopDragWatch();
       input.dispose();
       element?.removeEventListener("contextmenu", handleContextMenu);
-      element?.removeEventListener("mouseup", handleSelectionMouseUp);
+      stopSelectionWatch();
       clipboardProvider.dispose();
       const socket = socketRef.current;
       socketRef.current = null;
@@ -483,6 +497,7 @@ export function LocalTerminal({
     };
   }, [
     api,
+    attempt,
     emitSessionMessage,
     fit,
     focusWhenReady,
@@ -519,6 +534,16 @@ export function LocalTerminal({
           when={{ host: undefined }}
           props={overlayProps as unknown as Record<string, unknown>}
         />
+        {lost && (
+          <ConnectionScreen
+            overlay
+            status="disconnected"
+            host={label || t("palette.localTerminal")}
+            disconnectedMessage={t("connection.lost")}
+            onManualRetry={() => setAttempt((count) => count + 1)}
+            onClose={onClose}
+          />
+        )}
         <RecordingMark recording={recording} tabId={sessionId} />
         {mark && shellRef.current && (
           <CommandMarkMenu

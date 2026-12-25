@@ -1,4 +1,11 @@
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   listInputSessions,
@@ -297,4 +304,22 @@ it("shows the recording and says why it was refused", async () => {
   expect(state.terminal.write).toHaveBeenLastCalledWith(
     expect.stringContaining("features.session-recording.live.refused"),
   );
+});
+
+it("offers a new shell when the connection drops, but not after it ended", async () => {
+  render(<LocalTerminal instanceId="i" sessionId="tab" isVisible />);
+  await waitFor(() => expect(Socket.sockets).toHaveLength(1));
+  Socket.sockets[0].frame({ type: "started" });
+  expect(screen.queryByText("connection.lost")).toBeNull();
+  act(() => Socket.sockets[0].onclose?.());
+  expect(screen.getByText("connection.lost")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /retry|reconnect/i }));
+  await waitFor(() => expect(Socket.sockets).toHaveLength(2));
+  expect(screen.queryByText("connection.lost")).toBeNull();
+  const next = Socket.sockets[1];
+  next.frame({ type: "started" });
+  expect(sendToSession("tab", "ls", { run: true })).toBe(true);
+  next.frame({ type: "exit", exitCode: 0 });
+  act(() => next.onclose?.());
+  expect(screen.queryByText("connection.lost")).toBeNull();
 });
