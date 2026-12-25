@@ -86,45 +86,117 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 ## Features
 
-- Hosts in folders and smart folders with tags and your own fields, edited many at once and shared to another device by QR code
+- SSH terminal with tabs, split screen, snippets, macros, history and typing to many hosts at once
+- File manager over SFTP, FTP, WebDAV and SMB, with an editor, search and copies from one server to another
+- Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser
+- Docker and Podman containers, images, volumes, networks and compose stacks
+- SSH tunnels for ports and Unix sockets
+- Live stats, history, processes and online status for Linux, Windows, macOS and FreeBSD hosts
+- Alerts by email, chat, webhook, phone or browser push
+- Sharing with users and roles, sign in with SSO, LDAP, passkeys and two step codes, and an audit log
+- Encrypted passwords and keys, or logins read from a password manager when you connect
+- Desktop apps for Windows, macOS and Linux, phone apps for iOS and Android, and sync between them
+- 41 languages, dark and light looks and your own themes
+
+<details>
+<summary>Show every feature</summary>
+
+### Hosts
+
+- Folders, smart folders that fill themselves, tags, colors, notes and your own fields
+- Edit, move, tag or share many hosts at once, and host defaults for the server, a folder or yourself
+- Jump hosts, SOCKS and HTTP proxies, and port knocking
+- Quick connect to a server without saving it
+- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru, CSV and .rdp files, and export to an SSH config
+- Hosts from Proxmox VE, AWS, Azure, Google Cloud, DigitalOcean, Hetzner, Linode, Vultr, Oracle Cloud, Scaleway, UpCloud, Tailscale and Headscale, kept in sync
+- A network scan that finds SSH, RDP and VNC machines and adds the ones you pick
+- Wake-on-LAN from the menu or before connecting, also through another host
+- Start, stop and open the console of Proxmox VE guests
+- Share a host by QR code or link, without its password
 - A trash for deleted hosts and credentials, and a clear choice when two people edit the same one
-- SSH terminal with split screen, snippets with version history and scheduled runs, macros, history, your own highlights and typing to many hosts at once
-- Marks for each command with its exit code, and a notification when a long one ends
-- Tabs you can reopen, group, color by host and move into their own window
+
+### Terminal
+
+- Marks for each command with its exit code and run time, and a notice when a long one ends
+- Watch rules, your own highlights, autocomplete, links and pictures in the terminal
+- Snippets with folders, variables, version history, runs on many hosts and schedules
+- Command history across all hosts that you can search, pause and clean
+- tmux, Mosh, Zmodem, X11 programs and SSH agent forwarding that asks first
+- Tabs you can reopen, group, color and move into their own window
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own
-- A desktop app lock with a PIN, Touch ID or Windows Hello, and ssh, rdp and vnc links and .rdp files that open in it
-- Desktop notifications for alerts, start at login, pinned and recent hosts in the jump list or Dock menu, and a global terminal shortcut
-- Installs as a web app on a phone or tablet, with icon shortcuts, keep screen on and its own page when the server is down
-- File manager over SFTP, FTP, WebDAV and SMB, with an editor, a hex view, search by name or inside files, log following, links, checksums, folder permissions, resumable uploads, and folder sync in the desktop app
-- Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway, with several monitors and copied pictures and files for RDP
-- Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Serial console to routers, switches and boards plugged into your computer
-- Docker and Podman: containers, images, volumes, networks, stacks also from Git, and the files inside them
-- SSH tunnels for ports and Unix sockets, host stats and online status
-- Alerts by email, chat, webhook, phone or browser push, with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
-- Online history per host, CSV export and charts that compare hosts
-- Wake-on-LAN from a host's menu or before connecting, also through another host
-- Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
-- A password generator, weak key and reused password warnings, and reminders to change secrets
-- A password or key changed on many hosts at once, with the old login kept until the new one works
-- Logins read from 1Password, Bitwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud when you connect
-- Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes, with rules for passwords, idle time and two-step login, password reset by email and a sign in history
-- An audit log you can filter, export and send to a SIEM
-- A list of trusted server keys with known_hosts import and export, and what each open SSH connection uses
-- Session recording for terminals, serial and remote desktops, with a searchable player and export to text, asciicast or video
-- Live session sharing by link or with a user, to watch or to control
-- Proxmox VE guests imported as hosts and kept in sync, with start, stop and console
-- Hosts imported from AWS, Azure, Google Cloud, Hetzner, DigitalOcean and other clouds and kept in sync
-- Tailscale and Headscale devices imported as hosts and kept in sync
-- A network scan that finds SSH, RDP and VNC machines, from the server or through a host, and adds them
-- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru and .rdp files, export to an SSH config, and host backups to S3
-- The whole server backed up to one encrypted file, by hand or on a schedule, copied to S3 and restored from the first screen
-- HTTPS certificates from Let's Encrypt for a domain or IP address, renewed on their own
-- Sync between the desktop app and one or more servers, with an offline copy
-- A dashboard you can arrange, dark, light and community themes, color schemes from other terminals, and about 30 languages (Arabic and Hebrew read right to left)
-- Works with the keyboard alone, screen readers and high contrast
-- SQLite, PostgreSQL or MySQL, and a command to move a server from one to another
-- Low disk warnings and a Prometheus metrics page for the server itself
+- Color schemes from iTerm2, Windows Terminal and Alacritty, fonts and ligatures
+
+### Files
+
+- Search by name or inside files, follow a growing log, and view big and binary files in hex
+- Permissions and owners for whole folders, links, checksums, archives, bookmarks and a trash
+- Uploads and copies that resume, with a speed limit
+- Folder sync between your computer and a host in the desktop app
+
+### Remote desktop and web pages
+
+- RDP with sound, drives, several monitors, copied pictures and files, H.264 and RD Gateway
+- Clipboard, screenshots and an on screen keyboard for special keys
+- Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
+
+### Docker
+
+- Logs, live stats, a console, details and disk use
+- Files inside containers, volumes and images
+- Create containers from a form, update them and go back to the previous image
+- Stacks from a compose file or a Git repo, with older versions kept, and logins for private registries
+
+### Stats and alerts
+
+- CPU, memory, disks, network, GPU, temperature, ports, firewall, logins and waiting updates
+- Health checks, charts that compare hosts, CSV export and online history with outages
+- Alert rules with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
+- Alerts for failed logins, changed host keys and full disks
+
+### Sessions
+
+- Recording for terminals, serial and remote desktops, with a searchable player and export to text, asciicast or video
+- Live sharing by link or with a user, to watch or to control
+- Sessions that keep running in the background and open again later
+
+### Credentials and logins to hosts
+
+- Saved passwords, keys and certificates, a key and password generator, and a test against a host
+- Change a password or key on many hosts at once, with the old login kept until the new one works
+- Warnings for weak keys and reused passwords, and reminders to change them
+- Logins read from 1Password, Bitwarden, Vaultwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud
+- SSH certificates from Vault, OpenBao and step-ca, plus Tailscale SSH, OPKSSH and Warpgate
+- A list of trusted server keys, with known_hosts import and export
+
+### Users and security
+
+- OpenID Connect, SAML, GitHub, Google, LDAP and Active Directory, with roles from groups
+- Passkeys, authenticator codes, backup codes and rules for who needs them
+- Roles, permissions, invites, password rules, idle sign out and password reset by email
+- Sign in history, and an audit log you can filter, export and send to an HTTP collector
+- API keys with an end date and allowed addresses, and address limits for the whole server
+- Risky admin changes that can wait for a set time, with a list to approve or cancel them
+
+### Desktop, web and phone
+
+- A desktop app lock with a PIN, Touch ID or Windows Hello
+- ssh, rdp and vnc links, .rdp files, a global terminal shortcut, start at login and the tray
+- An offline copy of your hosts that syncs with one or more servers
+- Installs as a web app on a phone or tablet, with push alerts
+- A dashboard you can arrange, with widgets for links, notes, weather, feeds and more
+- One search for hosts, pages, settings, snippets and docs
+- Works with the keyboard alone, screen readers and high contrast, and reads right to left in Arabic and Hebrew
+
+### Running the server
+
+- SQLite, PostgreSQL or MySQL, and a command to move from one to another
+- Encrypted full backups by hand or on a schedule, copied to S3 and restored from the first screen
+- HTTPS certificates from Let's Encrypt or your own authority, renewed on their own
+- Prometheus metrics, disk warnings and a diagnostics report
+- An API with docs, and community plugins
+
+</details>
 
 <br />
 
