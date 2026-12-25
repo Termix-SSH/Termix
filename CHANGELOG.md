@@ -210,6 +210,7 @@
 - When the server can't be reached the web app shows its own page with Retry and tries again by itself, in place of the browser's error
 - A Keep the screen on setting in Settings, This device, for while a session is open
 - A plugin can ask you to change a plugin's settings, also another plugin's. Termix shows each value now and the new one, and saves them as you only after you press Apply
+- A plugin can ask to add or remove single items of a list setting, and the settings prompt shows only the items that change, with a Show all toggle for the whole list
 - Turn off the SSH login check for one host, for accounts that start something other than a normal shell
 - RustDesk hosts can set the name shown on the remote device
 - Run a snippet in all open terminal sessions from its menu

@@ -39,11 +39,14 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...api,
 }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) =>
       options && "from" in options
         ? `${key}(${String(options.from)},${String(options.target ?? "")})`
-        : key,
+        : options && "count" in options
+          ? `${key}(${String(options.count)})`
+          : key,
   }),
 }));
 
@@ -77,7 +80,17 @@ function summary(
 
 const vault = summary("openbao-secrets", {
   admin: [
-    { key: "allowedPaths", type: "multiselect", labelKey: "paths" },
+    {
+      key: "allowedPaths",
+      type: "multiselect",
+      labelKey: "paths",
+      options: [
+        { value: "kv/a", labelKey: "kvA" },
+        { value: "kv/b", labelKey: "kvB" },
+      ],
+    },
+    { key: "hosts", type: "list", labelKey: "hosts" },
+    { key: "allowedAppPaths", type: "json", secretKeys: ["password"] },
     { key: "address", type: "string", labelKey: "address" },
     { key: "token", type: "secret", labelKey: "token" },
     { key: "enabled", type: "boolean", labelKey: "enabled" },
@@ -322,5 +335,257 @@ describe("requestSettingsChange", () => {
     const { answer } = await ask();
     unmount();
     await expect(answer).resolves.toEqual({ ok: false, cancelled: true });
+  });
+});
+
+describe("list edits", () => {
+  const field = (key: string) =>
+    document.querySelector(`[data-settings-request-field="${key}"]`)!;
+  const items = (key: string, kind: "added" | "removed") =>
+    Array.from(
+      field(key).querySelectorAll(`[data-settings-request-item="${kind}"]`),
+    ).map((line) => line.lastChild!.textContent);
+
+  beforeEach(() => {
+    api.getPluginAdminSettings.mockResolvedValue({
+      allowedPaths: ["kv/a"],
+      hosts: ["a", "b", "c"],
+      allowedAppPaths: [
+        { app: "x", path: "a/b" },
+        { path: "c/d", app: "y", password: "hunter2" },
+      ],
+      address: "https://old.example:8200",
+      gateway: { host: "gw" },
+    });
+  });
+
+  it("shows only the added and removed items of a list, and saves the merge", async () => {
+    api.updatePluginAdminSettings.mockResolvedValue({
+      hosts: ["a", "b", "d"],
+      address: "https://old.example:8200",
+    });
+    render(<SettingsRequestPromptHost />);
+    const { answer } = await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      edits: { hosts: { add: ["d", "b"], remove: ["c"] } },
+    });
+
+    expect(items("hosts", "added")).toEqual(["d"]);
+    expect(items("hosts", "removed")).toEqual(["c"]);
+    expect(field("hosts").textContent).toContain(
+      "plugins.settingsRequest.othersKept(2)",
+    );
+    expect(field("hosts").textContent).not.toContain(
+      "plugins.settingsRequest.now",
+    );
+
+    const toggle = field("hosts").querySelector(
+      "[data-settings-request-show-all]",
+    ) as HTMLButtonElement;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    act(() => toggle.click());
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(field("hosts").textContent).toContain("plugins.settingsRequest.now");
+    expect(field("hosts").textContent).toContain("plugins.settingsRequest.new");
+
+    await apply();
+    await expect(answer).resolves.toEqual({
+      ok: true,
+      values: { hosts: ["a", "b", "d"] },
+    });
+    expect(api.updatePluginAdminSettings).toHaveBeenCalledWith(
+      "openbao-secrets",
+      { hosts: ["a", "b", "d"] },
+    );
+  });
+
+  it("names multiselect items by their option label", async () => {
+    render(<SettingsRequestPromptHost />);
+    await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      edits: { allowedPaths: { add: ["kv/b"], remove: ["kv/a"] } },
+    });
+    expect(items("allowedPaths", "added")).toEqual(["openbao-secrets:kvB"]);
+    expect(items("allowedPaths", "removed")).toEqual(["openbao-secrets:kvA"]);
+    expect(field("allowedPaths").textContent).not.toContain("othersKept");
+  });
+
+  it("matches JSON items with keys in any order and hides their secret keys", async () => {
+    render(<SettingsRequestPromptHost />);
+    await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      edits: {
+        allowedAppPaths: {
+          add: [{ path: "a/b", app: "x" }],
+          remove: [{ password: "hunter2", app: "y", path: "c/d" }],
+        },
+      },
+    });
+    expect(items("allowedAppPaths", "added")).toEqual([]);
+    expect(items("allowedAppPaths", "removed")).toEqual([
+      '{"path":"c/d","app":"y","password":"••••••"}',
+    ]);
+    expect(field("allowedAppPaths").textContent).toContain(
+      "plugins.settingsRequest.othersKept(1)",
+    );
+    act(() =>
+      (
+        field("allowedAppPaths").querySelector(
+          "[data-settings-request-show-all]",
+        ) as HTMLButtonElement
+      ).click(),
+    );
+    expect(document.body.textContent).not.toContain("hunter2");
+  });
+
+  it("marks an edit that changes nothing", async () => {
+    render(<SettingsRequestPromptHost />);
+    await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      edits: { hosts: { add: ["a"], remove: ["z"] } },
+    });
+    expect(field("hosts").textContent).toContain(
+      "plugins.settingsRequest.noChange",
+    );
+    expect(items("hosts", "added")).toEqual([]);
+    expect(field("hosts").textContent).not.toContain("othersKept");
+  });
+
+  it("shows a whole new list as what changes", async () => {
+    render(<SettingsRequestPromptHost />);
+    await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      values: { hosts: ["a", "b", "e"], address: "https://new.example" },
+    });
+    expect(items("hosts", "added")).toEqual(["e"]);
+    expect(items("hosts", "removed")).toEqual(["c"]);
+    expect(field("hosts").textContent).toContain(
+      "plugins.settingsRequest.othersKept(2)",
+    );
+    expect(field("address").textContent).toContain("https://new.example");
+  });
+
+  it("says when only the order changes, and no change for a textarea list", async () => {
+    api.getPluginAdminSettings.mockResolvedValue({
+      hosts: "a\nb",
+      allowedPaths: ["kv/a", "kv/b"],
+    });
+    render(<SettingsRequestPromptHost />);
+    const { answer } = await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      values: { hosts: ["a", "b"], allowedPaths: ["kv/b", "kv/a"] },
+    });
+    expect(field("hosts").textContent).toContain(
+      "plugins.settingsRequest.noChange",
+    );
+    expect(field("allowedPaths").textContent).toContain(
+      "plugins.settingsRequest.orderChanges",
+    );
+    expect(field("allowedPaths").textContent).not.toContain("othersKept");
+    act(() => screen.getByText("common.cancel").click());
+    await expect(answer).resolves.toEqual({ ok: false, cancelled: true });
+  });
+
+  it("makes the edit again on the value at Apply", async () => {
+    api.getPluginAdminSettings
+      .mockResolvedValueOnce({ hosts: ["a", "c"] })
+      .mockResolvedValueOnce({ hosts: ["a", "c", "z"] });
+    api.updatePluginAdminSettings.mockImplementation(async (_id, values) => ({
+      ...values,
+    }));
+    render(<SettingsRequestPromptHost />);
+    const { answer } = await ask({
+      plugin: "openbao-secrets",
+      scope: "admin",
+      values: { address: "https://new.example" },
+      edits: { hosts: { add: ["d"], remove: ["c"] } },
+    });
+    expect(items("hosts", "added")).toEqual(["d"]);
+    await apply();
+    await expect(answer).resolves.toEqual({
+      ok: true,
+      values: { address: "https://new.example", hosts: ["a", "z", "d"] },
+    });
+    expect(api.getPluginAdminSettings).toHaveBeenCalledTimes(2);
+    expect(api.updatePluginAdminSettings).toHaveBeenCalledWith(
+      "openbao-secrets",
+      { address: "https://new.example", hosts: ["a", "z", "d"] },
+    );
+  });
+
+  it("refuses without a prompt an edit that is not a list edit", async () => {
+    render(<SettingsRequestPromptHost />);
+    const refused = (value: unknown) =>
+      requestSettingsChange("runbooks", {
+        plugin: "openbao-secrets",
+        scope: "admin",
+        ...(value as object),
+      });
+    await expect(
+      refused({ edits: { address: { add: ["x"] } } }),
+    ).resolves.toEqual({
+      ok: false,
+      errors: { address: "Not a list setting" },
+    });
+    expect(api.getPluginAdminSettings).not.toHaveBeenCalled();
+    await expect(
+      refused({ edits: { gateway: { add: ["x"] } } }),
+    ).resolves.toEqual({
+      ok: false,
+      errors: { gateway: "Not a list now" },
+    });
+    await expect(
+      refused({
+        values: { hosts: ["a"] },
+        edits: { hosts: { add: ["b"] } },
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      errors: { hosts: "In both values and edits" },
+    });
+    await expect(
+      refused({ edits: { hosts: { add: [], remove: [] } } }),
+    ).resolves.toEqual({
+      ok: false,
+      errors: { hosts: "An edit needs items to add or remove" },
+    });
+    await expect(refused({ edits: { hosts: { add: "b" } } })).resolves.toEqual({
+      ok: false,
+      errors: { hosts: "add must be a list" },
+    });
+    await expect(refused({})).resolves.toEqual({
+      ok: false,
+      error: "Ask for values or edits",
+    });
+    expect(screen.queryByText("plugins.settingsRequest.title")).toBeNull();
+    expect(api.updatePluginAdminSettings).not.toHaveBeenCalled();
+  });
+
+  it("tells plugins that this core takes list edits", async () => {
+    const { createPluginApp } = await import("@/plugin-host/app");
+    const { createFrameApp } = await import("@/plugin-frame/frame-app");
+    const manifest = { id: "runbooks", name: "Runbooks", contributes: {} };
+    const shell = createPluginApp("runbooks", manifest as never, null);
+    expect(shell.app.settingsChangeFeatures).toEqual({ listEdits: true });
+    shell.dispose();
+    const frame = createFrameApp({
+      pluginId: "runbooks",
+      role: "background",
+      manifest: manifest as never,
+      register: vi.fn(),
+      unregister: vi.fn(),
+      call: vi.fn(async () => null),
+      api: {} as never,
+      fetch: vi.fn() as never,
+      wsUrl: vi.fn() as never,
+    });
+    expect(frame.app.settingsChangeFeatures).toEqual({ listEdits: true });
+    frame.dispose();
   });
 });

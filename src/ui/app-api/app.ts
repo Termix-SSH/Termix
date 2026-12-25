@@ -327,6 +327,17 @@ export interface TermixApp extends TermixAppInfo {
     request: SettingsChangeRequest,
   ) => Promise<SettingsChangeResult>;
   /**
+   * What this core's requestSettingsChange takes beyond `values`. Termix
+   * 27.1.0; missing on older cores.
+   */
+  settingsChangeFeatures?: {
+    /**
+     * True on a core whose requestSettingsChange takes `edits`; an older
+     * core refuses a request without `values`.
+     */
+    listEdits?: boolean;
+  };
+  /**
    * termix:// links the desktop app was opened with, like
    * termix://connect?host=web-1 from an asset manager. The listener first
    * gets the links that came before it listened. Termix never acts on a link

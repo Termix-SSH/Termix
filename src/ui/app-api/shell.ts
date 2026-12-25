@@ -242,8 +242,20 @@ export interface SettingsChangeRequest {
   plugin: string;
   /** "admin": install-wide, needs admin.plugins.manage. "user": the person's own. */
   scope: "admin" | "user";
-  /** Field key to new value, as the settings PUT route takes them. At most 50. */
-  values: Record<string, unknown>;
+  /**
+   * Field key to new value, as the settings PUT route takes them. With
+   * `edits`, at most 50 keys in both together, and a key in only one of them.
+   */
+  values?: Record<string, unknown>;
+  /**
+   * Field key to list edit, for a `list`, `multiselect` or `json` field
+   * whose value is a list: core adds the items that are not there and removes
+   * the ones that are, items compared as JSON. Core reads the value again
+   * just before it saves, so an item someone added meanwhile stays. Check
+   * `app.settingsChangeFeatures?.listEdits` first: an older core refuses a
+   * request without `values`.
+   */
+  edits?: Record<string, { add?: unknown[]; remove?: unknown[] }>;
   /** Why, in this plugin's words. The prompt shows it as coming from this plugin. */
   reason?: string;
 }

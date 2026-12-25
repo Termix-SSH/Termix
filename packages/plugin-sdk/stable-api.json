@@ -455,6 +455,8 @@
     "session": "?object",
     "session.reload": "() => Promise<boolean>",
     "session.signOut": "() => Promise<void>",
+    "settingsChangeFeatures": "?object",
+    "settingsChangeFeatures.listEdits": "?boolean",
     "stepUp": "?() => Promise<boolean>",
     "t": "(key: string, options?: string | Record<string, unknown>) => string",
     "tabs": "object",
