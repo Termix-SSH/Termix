@@ -396,6 +396,7 @@
 - Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
 - Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
 - A page a plugin answers from its own address opens with an origin of its own, apart from Termix. The plugin guide says how to give it data
+- The Vault and OpenBao sign in error names the role and redirect address to check
 
 ### Fixed
 

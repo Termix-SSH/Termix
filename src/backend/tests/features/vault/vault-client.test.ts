@@ -157,6 +157,15 @@ describe("the Vault HTTP flow", () => {
     ).toEqual([]);
   });
 
+  it("says which role and redirect address to check when there is no auth_url", async () => {
+    const { fetch } = fakeFetch(() => ({ body: { data: { auth_url: "" } } }));
+    await expect(
+      startVaultOidc(fetch, profile, "https://termix/cb"),
+    ).rejects.toThrow(
+      /role "developer" exists on "oidc".*allowed_redirect_uris has https:\/\/termix\/cb/,
+    );
+  });
+
   it("startVaultOidc posts auth_url and reads the state", async () => {
     const { fetch, calls } = fakeFetch(() => ({
       body: {

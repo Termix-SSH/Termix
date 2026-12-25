@@ -187,8 +187,11 @@ export async function startVaultOidc(
 
   const authUrl: string | undefined = json?.data?.auth_url;
   if (!authUrl) {
+    // It answers 200 with an empty address when the role or the redirect
+    // address is not allowed, and only its own log says which.
+    const role = profile.oidcRole?.trim();
     throw new Error(
-      `${providerLabel(profile.provider)} did not return an OIDC auth_url`,
+      `${providerLabel(profile.provider)} did not return an OIDC auth_url. Check that ${role ? `the role "${role}"` : "the default role"} exists on "${mount}" and that its allowed_redirect_uris has ${redirectUri}`,
     );
   }
 
