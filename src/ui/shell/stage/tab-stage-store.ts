@@ -30,6 +30,34 @@ export interface TabStageStore {
   version: () => number;
 }
 
+function moveInto(parent: HTMLElement, node: HTMLElement) {
+  const target = parent as HTMLElement & {
+    moveBefore?: (node: Node, child: Node | null) => void;
+  };
+  if (target.moveBefore && parent.isConnected && node.isConnected) {
+    try {
+      target.moveBefore(node, null);
+      return;
+    } catch {
+      // Fall back to a normal move.
+    }
+  }
+  parent.appendChild(node);
+}
+
+function pinSize(node: HTMLElement, width: number, height: number) {
+  if (!width || !height) return;
+  node.style.inset = "0 auto auto 0";
+  node.style.width = `${width}px`;
+  node.style.height = `${height}px`;
+}
+
+function unpinSize(node: HTMLElement) {
+  node.style.inset = "0";
+  node.style.width = "";
+  node.style.height = "";
+}
+
 export function createTabStageStore(): TabStageStore {
   const nodes = new Map<string, HTMLDivElement>();
   const paneEls = new Map<string, HTMLDivElement>();
@@ -83,8 +111,16 @@ export function createTabStageStore(): TabStageStore {
       if (paneEls.get(paneId) === el) return;
       paneEls.set(paneId, el);
     } else {
-      if (!paneEls.has(paneId)) return;
+      const old = paneEls.get(paneId);
+      if (!old) return;
       paneEls.delete(paneId);
+      if (normalView?.isConnected && old.isConnected) {
+        for (const node of nodes.values()) {
+          if (node.parentElement !== old) continue;
+          pinSize(node, old.offsetWidth, old.offsetHeight);
+          moveInto(normalView, node);
+        }
+      }
     }
     bump();
   }
@@ -119,8 +155,10 @@ export function createTabStageStore(): TabStageStore {
       const inPane = !!paneId;
       const activeInline = !inPane && tab.id === activeTabId;
 
+      if ((inPane && paneEl) || activeInline) unpinSize(node);
+
       if (inPane && paneEl) {
-        if (node.parentElement !== paneEl) paneEl.appendChild(node);
+        if (node.parentElement !== paneEl) moveInto(paneEl, node);
         node.style.visibility = "visible";
         node.style.pointerEvents = "auto";
         node.style.display = "";
@@ -130,7 +168,7 @@ export function createTabStageStore(): TabStageStore {
       }
       // With no stage mounted the node stays where it is, still rendered.
       if (normalView && node.parentElement !== normalView) {
-        normalView.appendChild(node);
+        moveInto(normalView, node);
       }
       if (isTerminal) {
         node.style.display = "";

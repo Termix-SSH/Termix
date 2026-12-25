@@ -41,7 +41,10 @@ export function TabStage({ className }: { className?: string }) {
     >
       {activeSplit && (
         <div className="absolute inset-0 flex flex-col">
+          {/* Detach the split as a unit so removing one flex item cannot
+              expand a sibling before its pane ref captures the size. */}
           <SplitView
+            key={activeSplit.id}
             splitTab={activeSplit}
             tabs={shell.tabs.list}
             isMobile={shell.isMobile}
@@ -92,7 +95,11 @@ export function TabStage({ className }: { className?: string }) {
         ref={store.setNormalView}
         data-slot="tab-stage"
         className="absolute inset-0"
-        style={{ display: activeSplit ? "none" : undefined }}
+        style={
+          activeSplit
+            ? { visibility: "hidden", pointerEvents: "none", zIndex: -1 }
+            : undefined
+        }
       />
     </div>
   );
