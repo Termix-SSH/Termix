@@ -73,6 +73,15 @@ it("counts the row menu column in the table's smallest width", () => {
   );
 });
 
+it("counts a narrow last column at its own width", () => {
+  const narrow = [
+    { id: "name", header: "Name", cell: keyOf, width: 200 },
+    { id: "go", header: "", cell: keyOf, width: 72 },
+  ];
+  render(<Table {...props} columns={narrow} />);
+  expect(screen.getByRole("table").style.minWidth).toBe("272px");
+});
+
 it("names an empty header for screen readers", () => {
   const wide = [
     { id: "name", header: "Name", cell: keyOf },

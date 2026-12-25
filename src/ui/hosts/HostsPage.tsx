@@ -292,7 +292,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "name",
       header: t("hostsPage.name"),
-      width: 180,
+      width: 160,
       sortValue: nameOf,
       cell: (h) => (
         <div className="flex min-w-0 items-center gap-2">
@@ -323,21 +323,21 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "folder",
       header: t("hostsPage.folder"),
-      width: 120,
+      width: 96,
       sortValue: folder,
       cell: folder,
     },
     {
       id: "tags",
       header: t("hostsPage.tags"),
-      width: 100,
+      width: 88,
       sortValue: tags,
       cell: tags,
     },
     ...(["cpu", "memory", "disk", "uptime"] as const).map((field) => ({
       id: field,
       header: t("hostsPage." + field),
-      width: { cpu: 80, memory: 104, disk: 80, uptime: 124 }[field],
+      width: { cpu: 72, memory: 88, disk: 72, uptime: 108 }[field],
       sortValue: (host: Host) => statSort(host, field),
       cell: (host: Host) => (
         <StatusStatCell
@@ -355,7 +355,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "stats",
       header: t("hostsPage.stats"),
-      minWidth: 190,
+      minWidth: 96,
       cell: (h) => isVisible && visible.has(h.id) && <RowStatsSlot host={h} />,
     },
   ];

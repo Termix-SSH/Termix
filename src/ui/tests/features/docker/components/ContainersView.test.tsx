@@ -94,6 +94,13 @@ describe("ContainersView", () => {
     await waitFor(() => expect(onRefresh).toHaveBeenCalled());
   });
 
+  it("fits a 1280 wide window, so the row buttons stay on screen", () => {
+    view();
+    // 1030px is left beside the sidebar; the row menu takes 40.
+    const width = screen.getByRole("table").style.minWidth;
+    expect(Number(/(\d+)px/.exec(width)![1])).toBeLessThanOrEqual(990);
+  });
+
   it("opens the logs of a container", () => {
     const onOpen = vi.fn();
     view(onOpen);

@@ -187,6 +187,14 @@ describe("HostsPage", () => {
     );
   });
 
+  it("fits a 1280 wide window, so each row menu stays on screen", () => {
+    m.list = [host(1)];
+    render(<HostsPage />);
+    // 1030px is left beside the sidebar; the select box and row menu take 80.
+    const width = screen.getByRole("table").style.minWidth;
+    expect(Number(/(\d+)px/.exec(width)![1])).toBeLessThanOrEqual(950);
+  });
+
   it("draws 500 hosts and filters them by name, address and folder", () => {
     m.list = Array.from({ length: 500 }, (_, i) => host(i + 1));
     render(<HostsPage />);

@@ -232,7 +232,7 @@ export function ContainersView({
     {
       id: "name",
       header: t("docker.name"),
-      width: 220,
+      width: 190,
       sortValue: (item) => containerName(item),
       cell: (item) => (
         <span className="flex min-w-0 items-center gap-2">
@@ -255,7 +255,7 @@ export function ContainersView({
     {
       id: "image",
       header: t("docker.image"),
-      width: 216,
+      width: 200,
       mono: true,
       dim: true,
       sortValue: (item) => item.image,
@@ -264,7 +264,7 @@ export function ContainersView({
     {
       id: "ports",
       header: t("docker.ports"),
-      width: 180,
+      width: 150,
       mono: true,
       dim: true,
       cell: (item) => (
@@ -276,7 +276,7 @@ export function ContainersView({
     {
       id: "cpu",
       header: t("docker.cpu"),
-      width: 96,
+      width: 88,
       align: "end",
       mono: true,
       sortValue: (item) => percent(statsOf(item)?.cpu),

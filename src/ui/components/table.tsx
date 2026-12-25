@@ -391,7 +391,10 @@ export function Table<T>({
       : (widths[column.id] ?? column.width ?? DEFAULT_WIDTH);
   const minTableWidth = columns.reduce(
     (sum, column, index) =>
-      sum + (widthOf(column, index) ?? column.minWidth ?? DEFAULT_WIDTH),
+      sum +
+      (widthOf(column, index) ??
+        column.minWidth ??
+        Math.min(column.width ?? DEFAULT_WIDTH, DEFAULT_WIDTH)),
     0,
   );
   const extraCols = (selectable ? 1 : 0) + (rowActions || onRowMenu ? 1 : 0);
