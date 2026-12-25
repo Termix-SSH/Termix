@@ -486,6 +486,8 @@ export class MetricsPoller {
 
     try {
       const metrics = await collectMetrics(this.deps, host, settings, needs);
+      // The host was deleted, or nobody watches it any more.
+      if (!this.polled.has(host.id)) return;
       this.metrics.set(host.id, { data: metrics, timestamp: Date.now() });
       this.ctx.hosts.status.reportLogin(host.id, { ok: true });
       this.setCollectionState(host, "collecting");

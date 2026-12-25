@@ -397,6 +397,25 @@ describe("MetricsPoller", () => {
     expect(poller.hasViewers(7)).toBe(false);
   });
 
+  it("saves nothing when the host is deleted during a read", async () => {
+    let finish = (_value: typeof sample) => {};
+    collectMetrics.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { poller, samples } = setup();
+    poller.registerViewer(7, "a", "user-1");
+    await flush();
+    expect(collectMetrics).toHaveBeenCalledOnce();
+    poller.hostDeleted(7);
+    finish(sample);
+    await flush();
+    expect(samples).toEqual([]);
+    expect(poller.getMetrics(7)).toBeUndefined();
+    poller.dispose();
+  });
+
   it("skips a host with metrics turned off", async () => {
     const { fake, poller } = setup();
     await fake.ctx.settings.setHost(7, "metricsEnabled", false);
