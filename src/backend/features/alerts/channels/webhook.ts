@@ -1,6 +1,9 @@
 import type { Channel, OutgoingAlert } from "./types.js";
 import { JSON_HEADERS, isHttp, linkUrl, str, urlOf } from "./values.js";
 
+const COLORS = { info: "#2f81f7", warning: "#d29922", critical: "#da3633" };
+const RESOLVED_COLOR = "#2da44e";
+
 /** What is sent, and what a body template can use as {{name}}. */
 function bodyValues(alert: OutgoingAlert): Record<string, unknown> {
   const context = alert.context ?? {};
@@ -8,6 +11,8 @@ function bodyValues(alert: OutgoingAlert): Record<string, unknown> {
     title: alert.title,
     message: alert.body,
     severity: alert.severity,
+    status: alert.resolved ? "resolved" : "firing",
+    color: alert.resolved ? RESOLVED_COLOR : COLORS[alert.severity],
     category: alert.category,
     source: alert.source,
     link: linkUrl(alert),
@@ -42,6 +47,8 @@ const SAMPLE_VALUES: Record<string, unknown> = {
   title: "Sample",
   message: "Sample",
   severity: "info",
+  status: "firing",
+  color: COLORS.info,
   category: "sample",
   source: "sample",
   link: "https://example.com",

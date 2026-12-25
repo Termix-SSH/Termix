@@ -213,6 +213,7 @@
 - Turn off the SSH login check for one host, for accounts that start something other than a normal shell
 - RustDesk hosts can set the name shown on the remote device
 - Run a snippet in all open terminal sessions from its menu
+- Alert webhook templates can use a color and a firing or resolved status
 
 ### Changed
 

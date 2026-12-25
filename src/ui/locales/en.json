@@ -7528,7 +7528,7 @@
         "savedKeep": "Saved. Leave empty to keep it",
         "savedUrl": "Saved for {{origin}}. Leave empty to keep it",
         "bodyTemplate": "Body template (optional)",
-        "bodyTemplateHint": "Your own JSON body, for services like Mattermost. Put values in quotes: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Empty sends the standard body.",
+        "bodyTemplateHint": "Your own JSON body, for services like Mattermost. Put values in quotes: {{title}}, {{message}}, {{severity}}, {{status}} (firing or resolved), {{color}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Empty sends the standard body.",
         "telegramToken": "Bot token",
         "telegramTokenHint": "Make a bot with BotFather in Telegram and paste the token it gives you.",
         "telegramChat": "Chat ID",

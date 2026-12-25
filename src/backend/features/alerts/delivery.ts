@@ -63,6 +63,7 @@ function outgoing(item: AlertItem): OutgoingAlert {
     title: item.title,
     body: item.body ?? "",
     severity: item.severity,
+    resolved: typeof item.context?.resolvesKey === "string",
     category: item.category,
     source: item.source,
     link: item.link,

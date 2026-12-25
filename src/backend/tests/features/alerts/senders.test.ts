@@ -344,6 +344,32 @@ describe("telegram and webhook templates", () => {
     });
   });
 
+  it.each([
+    ["info", false, "firing", "#2f81f7"],
+    ["critical", false, "firing", "#da3633"],
+    ["critical", true, "resolved", "#2da44e"],
+  ] as const)(
+    "gives a %s alert (over: %s) a status and color",
+    async (severity, resolved, status, color) => {
+      const { deps: d, calls } = deps();
+      await sendToChannel(
+        {
+          type: "webhook",
+          config: {
+            url: "https://chat.example/hooks/x",
+            bodyTemplate: '{"status": "{{status}}", "color": "{{color}}"}',
+          },
+        },
+        { ...ALERT, severity, resolved },
+        d,
+      );
+      expect(JSON.parse(String(calls[0].init?.body))).toEqual({
+        status,
+        color,
+      });
+    },
+  );
+
   it("refuses a template that is not JSON", () => {
     expect(
       validateChannelConfig("webhook", {

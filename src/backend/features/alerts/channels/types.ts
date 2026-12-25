@@ -12,6 +12,8 @@ export interface OutgoingAlert {
   title: string;
   body: string;
   severity: Severity;
+  /** The trouble is over. */
+  resolved?: boolean;
   category: string;
   source: string;
   link?: AlertLink | null;
