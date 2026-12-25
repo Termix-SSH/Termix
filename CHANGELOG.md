@@ -565,6 +565,7 @@
 - Old servers such as OpenSSH 5.3 connect right away instead of taking up to 30 seconds or failing
 - Output of a pasted command is highlighted like output of a typed one
 - The key bar under a terminal on a phone scrolls when you swipe over its keys
+- Copy on select works when you let go of the mouse outside the terminal
 
 ### Removed
 

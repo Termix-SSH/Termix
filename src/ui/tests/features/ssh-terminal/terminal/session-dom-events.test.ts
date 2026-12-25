@@ -416,7 +416,9 @@ describe("installDomEvents", () => {
   it("copies on select and pastes on middle click", async () => {
     const f = setup();
     f.term.selection = "picked";
-    f.element.dispatchEvent(new MouseEvent("mouseup", { button: 0 }));
+    f.element.dispatchEvent(
+      new MouseEvent("mouseup", { button: 0, bubbles: true }),
+    );
     expect(mocks.clipboard.writeTextToClipboard).toHaveBeenCalledWith("picked");
 
     const middle = new MouseEvent("auxclick", { button: 1, cancelable: true });
@@ -435,7 +437,29 @@ describe("installDomEvents", () => {
     mocks.rightClick = "copyPaste";
     mocks.copyOnSelect = false;
     f.element.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
-    f.element.dispatchEvent(new MouseEvent("mouseup", { button: 0 }));
+    f.element.dispatchEvent(
+      new MouseEvent("mouseup", { button: 0, bubbles: true }),
+    );
+    expect(mocks.clipboard.writeTextToClipboard).toHaveBeenCalledTimes(1);
+  });
+
+  it("copies a selection when the button is let go outside the terminal", () => {
+    const f = setup();
+    f.term.selection = "picked";
+    const letGo = () =>
+      document.body.dispatchEvent(
+        new MouseEvent("mouseup", { button: 0, bubbles: true }),
+      );
+    letGo();
+    expect(mocks.clipboard.writeTextToClipboard).not.toHaveBeenCalled();
+    f.element.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
+    letGo();
+    letGo();
+    expect(mocks.clipboard.writeTextToClipboard).toHaveBeenCalledTimes(1);
+    expect(mocks.clipboard.writeTextToClipboard).toHaveBeenCalledWith("picked");
+    f.element.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
+    f.undo();
+    letGo();
     expect(mocks.clipboard.writeTextToClipboard).toHaveBeenCalledTimes(1);
   });
 
@@ -465,7 +489,9 @@ describe("installDomEvents", () => {
     f.element.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
     f.element.dispatchEvent(new MouseEvent("mousemove"));
     f.element.dispatchEvent(new MouseEvent("mousedown", { button: 2 }));
-    f.element.dispatchEvent(new MouseEvent("mouseup", { button: 2 }));
+    f.element.dispatchEvent(
+      new MouseEvent("mouseup", { button: 2, bubbles: true }),
+    );
     expect(mocks.toast.info).toHaveBeenCalledTimes(1);
   });
 

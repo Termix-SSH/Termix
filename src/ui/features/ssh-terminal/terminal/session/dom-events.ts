@@ -12,6 +12,7 @@ import {
 import { selectedTextToCopy } from "../terminal-clipboard-actions";
 import { createTerminalNativePasteHandler } from "../terminal-native-paste";
 import { isWholeAltScreenSelected, textForCopy } from "../tmux-full-copy";
+import { onSelectionRelease } from "../selection-release";
 import { isTabKeyEvent } from "../terminal-key-event";
 import { ALL_KEYS } from "../keyboard/kitty-encode";
 import {
@@ -192,14 +193,16 @@ export function installDomEvents(
     },
     true,
   );
-  on("mouseup", (e) => {
-    const text = selectedTextToCopy({
-      copyOnSelect: getCopyOnSelect(),
-      button: e.button,
-      selection: textForCopy(s.fullCopy, term.getSelection()),
-    });
-    if (text) void clipboard.writeTextToClipboard(text);
-  });
+  undo.push(
+    onSelectionRelease(element, (e) => {
+      const text = selectedTextToCopy({
+        copyOnSelect: getCopyOnSelect(),
+        button: e.button,
+        selection: textForCopy(s.fullCopy, term.getSelection()),
+      });
+      if (text) void clipboard.writeTextToClipboard(text);
+    }),
+  );
   on("auxclick", (e) => {
     if (
       e.button !== 1 ||
