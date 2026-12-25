@@ -251,6 +251,34 @@ export interface ConfirmRequest {
   destructive?: boolean;
 }
 
+/** What app.requestSettingsChange asks the person to save. */
+export interface SettingsChangeRequest {
+  /** The plugin whose settings change. It may be this plugin or another one. */
+  plugin: string;
+  /** "admin": install-wide, needs admin.plugins.manage. "user": the person's own. */
+  scope: "admin" | "user";
+  /** Field key to new value, as the settings PUT route takes them. At most 50. */
+  values: Record<string, unknown>;
+  /** Why, in this plugin's words. The prompt shows it as coming from this plugin. */
+  reason?: string;
+}
+
+/**
+ * The answer to app.requestSettingsChange. `ok` is true once core saved
+ * every value; `values` then holds the asked keys as core keeps them, with
+ * secrets as `{ set }`. `cancelled`: the person said no and nothing changed.
+ * `errors`: core's words for each key it refused. `error`: why the whole
+ * request failed, such as no such plugin or no permission to read its
+ * settings.
+ */
+export interface SettingsChangeResult {
+  ok: boolean;
+  cancelled?: boolean;
+  values?: Record<string, unknown>;
+  errors?: Record<string, string>;
+  error?: string;
+}
+
 export interface TabsApi extends Pick<
   ShellApi,
   "openTab" | "openSingletonTab" | "connectHost" | "closeTab" | "openRailView"
@@ -1656,6 +1684,18 @@ export interface TermixApp extends TermixAppInfo {
    * Termix 26.11.2 and plugin API 2.6; check it exists on older cores.
    */
   stepUp?: () => Promise<boolean>;
+  /**
+   * Asks the person to change a plugin's admin or user settings, another
+   * plugin's included. The shell draws its own prompt with each field's value
+   * now and the new one (secrets only as set or not set) and, on Apply, saves
+   * them with the person's session through the same route and checks as the
+   * Plugins settings screen. In a frame it only works right after the person
+   * did something in it. Termix 27.1.0; check it exists on older cores and
+   * keep a fallback.
+   */
+  requestSettingsChange?: (
+    request: SettingsChangeRequest,
+  ) => Promise<SettingsChangeResult>;
   /**
    * termix:// links the desktop app was opened with, like
    * termix://connect?host=web-1 from an asset manager. The listener first
