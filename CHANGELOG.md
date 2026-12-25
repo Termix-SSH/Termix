@@ -485,6 +485,7 @@
 - rz takes big files without holding all of them in browser memory
 - On a phone, the close button of an open file in Files stays on the screen
 - Big files downloaded from an SMB share could miss the end
+- A deleted link that points to a relative path stays in the trash of the file manager and can be restored, and a failed lookup no longer makes the trash forget an item
 - An empty file could not be uploaded over FTPS to some servers
 - Host metrics keeps updating after the server sat idle for a while instead of failing until a restart (#2213)
 - Docker on hosts that need sudo uses the Sudo Password saved on the host instead of asking for it or failing

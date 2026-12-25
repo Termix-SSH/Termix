@@ -4,6 +4,8 @@ import {
   listTrash,
   moveManyToTrash,
   moveToTrash,
+  permanentlyDeleteTrashItem,
+  restoreTrashItem,
 } from "../../../features/file-manager/trash-service.js";
 
 /** An in-memory SFTP channel that counts every request. */
@@ -152,6 +154,55 @@ describe("trash", () => {
   it("lists what was moved", async () => {
     const { sftp } = fakeSftp();
     const item = await moveToTrash(sftp, "/home/me/a.txt");
+    expect(await listTrash(sftp, 7)).toEqual([item]);
+  });
+
+  describe("a link that points nowhere from the trash", () => {
+    const missing = () => Object.assign(new Error("No such file"), { code: 2 });
+
+    // stat follows a link and fails, lstat finds the link itself.
+    async function trashedLink() {
+      const fake = fakeSftp();
+      const { sftp, files, dirs } = fake;
+      const links = new Set(["/home/me/current"]);
+      files.set("/home/me/current", Buffer.from("releases/5"));
+      const answer =
+        (followed: boolean) =>
+        (target: string, done: (e?: Error, v?: unknown) => void) => {
+          const isLink = links.has(target) || target.includes("/files/");
+          return (files.has(target) && !(followed && isLink)) ||
+            dirs.has(target)
+            ? done(undefined, { isDirectory: () => dirs.has(target), size: 1 })
+            : done(missing());
+        };
+      Object.assign(sftp, { stat: answer(true), lstat: answer(false) });
+      return { ...fake, item: await moveToTrash(sftp, "/home/me/current") };
+    }
+
+    it("is listed and can be restored", async () => {
+      const { sftp, files, item } = await trashedLink();
+      expect(await listTrash(sftp, 7)).toEqual([item]);
+      await restoreTrashItem(sftp, item.id);
+      expect([...files.keys()]).toContain("/home/me/current");
+      expect(await listTrash(sftp, 7)).toEqual([]);
+    });
+
+    it("is removed when it is deleted for good", async () => {
+      const { sftp, files, item } = await trashedLink();
+      await permanentlyDeleteTrashItem(sftp, item.id);
+      expect([...files.keys()]).toEqual(["/home/me/a.txt"]);
+    });
+  });
+
+  it("keeps an item it cannot look up right now", async () => {
+    const { sftp } = fakeSftp();
+    const item = await moveToTrash(sftp, "/home/me/a.txt");
+    const { stat, lstat } = sftp;
+    const fail = (_target: string, done: (e?: Error) => void) =>
+      done(Object.assign(new Error("Failure"), { code: 4 }));
+    Object.assign(sftp, { stat: fail, lstat: fail });
+    expect(await listTrash(sftp, 7)).toEqual([]);
+    Object.assign(sftp, { stat, lstat });
     expect(await listTrash(sftp, 7)).toEqual([item]);
   });
 
