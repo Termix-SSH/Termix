@@ -450,6 +450,7 @@
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
 - The server uses far less memory, and no longer keeps climbing while nothing is open. The built-in tools share one process instead of each running its own
 - Plugin frames can send requests to the linked server on desktop
+- Plugin views on a linked desktop can upload files picked from disk to the linked server
 - Terminals that print many small pieces of output for a long time no longer use more CPU as the scrollback fills
 - A terminal tab reopened after a page reload now shows when the SSH connection drops instead of looking connected
 - Closing a terminal tab frees its scrollback memory while plugin pages are open
