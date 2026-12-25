@@ -83,6 +83,8 @@ export function registerOutboundRoutes(
    *         description: Favicon image.
    *       400:
    *         description: Invalid URL.
+   *       404:
+   *         description: The site has no icon.
    *       500:
    *         description: Failed to fetch favicon.
    */
@@ -110,6 +112,10 @@ export function registerOutboundRoutes(
       const response = await ctx.fetch(faviconUrl, {
         timeoutMs: FETCH_TIMEOUT_MS,
       });
+      if (response.status === 404) {
+        res.setHeader("Cache-Control", "private, max-age=3600");
+        return res.status(404).json({ error: "The site has no icon" });
+      }
       if (!response.ok)
         throw new Error(`Favicon fetch failed: ${response.status}`);
       const data = await readBufferLimited(response, MAX_FAVICON_BYTES);
