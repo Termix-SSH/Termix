@@ -529,6 +529,7 @@
 - Saving a credential as a new one from a host updates the people the host is shared with, and a folder login no longer replaces it
 - Servers on SQLite and the desktop app never got the ready made Viewer, Operator, Auditor and Helpdesk roles
 - Importing a data export pointed jump hosts at the wrong hosts. They now follow the hosts they came with
+- Restoring a hosts backup from S3 with more than 100 hosts no longer stops halfway when a host and its jump host are far apart in the file
 - A data export left out a host's place under another host, its SSH port and whether SSH is on
 - Importing the same data export again made a second copy of saved logins without a username
 - Hosts that were imported, moved in bulk or added by a feature did not get the shares of their folder
