@@ -149,7 +149,9 @@ jobs:
           if ($env:FORMAT -eq 'msi') {
             $msi = (Get-Item package/*.msi).FullName
             $log = Join-Path $PWD "desktop-result/uninstall.log"
-            $removal = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart /l*v! `"$log`"" -PassThru
+            # A silent uninstall closes every program that holds a file, and
+            # GitHub's own runner agent sometimes reads one.
+            $removal = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable /l*v! `"$log`"" -PassThru
           } else {
             # With _?= it runs from its folder, so it can be waited for.
             $removal = Start-Process "$dest\Uninstall Termix.exe" -ArgumentList "/S _?=$dest" -PassThru
