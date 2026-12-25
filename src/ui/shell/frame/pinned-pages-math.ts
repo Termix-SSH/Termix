@@ -2,6 +2,18 @@
 const PINNED_MIN = 30;
 
 /**
+ * The height that shows every row. A max height counts the box's border and
+ * scrollHeight doesn't. The spare pixel covers rounding when zoomed.
+ */
+export function pinnedContentHeight(box: {
+  scrollHeight: number;
+  offsetHeight: number;
+  clientHeight: number;
+}): number {
+  return box.scrollHeight + box.offsetHeight - box.clientHeight + 1;
+}
+
+/**
  * The tallest the pinned area may get before it scrolls: what the user
  * dragged it to, never more than its rows need, never under one row.
  */

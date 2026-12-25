@@ -94,8 +94,11 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
 
 import { PageMenu } from "@/shell/frame/PageMenu";
 import { PinnedPages } from "@/shell/frame/PinnedPages";
-import { movePin } from "@/shell/frame/pinned-pages-math";
-import { clampPinnedHeight } from "@/shell/frame/pinned-pages-math";
+import {
+  clampPinnedHeight,
+  movePin,
+  pinnedContentHeight,
+} from "@/shell/frame/pinned-pages-math";
 import { usePagePins, usePages } from "@/shell/frame/pages";
 import { DEFAULT_PAGE_PINS, moveOldPins } from "@/shell/layout/layout-settings";
 import {
@@ -266,6 +269,12 @@ describe("PinnedPages", () => {
 });
 
 describe("pinned area height", () => {
+  it("leaves room for the border when dragged to the most", () => {
+    const box = { scrollHeight: 96, offsetHeight: 61, clientHeight: 60 };
+    const most = clampPinnedHeight(400, pinnedContentHeight(box), 500);
+    expect(most - 1).toBeGreaterThanOrEqual(box.scrollHeight);
+  });
+
   it("stays between one row and what the rows and the sidebar allow", () => {
     expect(clampPinnedHeight(100, 300, 500)).toBe(100);
     expect(clampPinnedHeight(5, 300, 500)).toBe(30);

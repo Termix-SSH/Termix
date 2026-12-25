@@ -35,7 +35,10 @@ import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
 import { PageMenu } from "./PageMenu";
 import { PinnedPages } from "./PinnedPages";
-import { clampPinnedHeight } from "@/shell/frame/pinned-pages-math";
+import {
+  clampPinnedHeight,
+  pinnedContentHeight,
+} from "@/shell/frame/pinned-pages-math";
 import { FindList } from "./FindList";
 import { useFindKeys } from "@/shell/frame/use-find-keys";
 import { useFindSections } from "./find";
@@ -80,7 +83,7 @@ export function FrameSidebar({
     const room = (aside.current?.clientHeight ?? 0) - 160 * scale;
     const next = clampPinnedHeight(
       box.getBoundingClientRect().height + delta,
-      box.scrollHeight,
+      pinnedContentHeight(box),
       room,
     );
     pendingHeight.current = next / scale;
