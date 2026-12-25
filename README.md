@@ -259,7 +259,7 @@ For a paid sponsor spot, email [mail@termix.site](mailto:mail@termix.site).
 ## Support
 
 - [Docs](https://docs.termix.site/)
-- [Report bugs or ideas](https://github.com/Termix-SSH/Termix/issues/new/choose)
+- [Report bugs or request features](https://github.com/Termix-SSH/Termix/issues/new/choose)
 - [Discord](https://discord.gg/jVQGdvHDrf) for questions and [YouTube](https://www.youtube.com/@TermixSSH/videos) for update videos
 - [Security reports](https://github.com/Termix-SSH/.github/blob/main/SECURITY.md)
 - [Donate](https://donate.termix.site/). Termix has no paid plans, donations pay for servers, domains and dev time

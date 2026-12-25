@@ -5,7 +5,7 @@ contact_links:
     about: Plugins are made by other people. The registry lists each plugin and where to report problems with it.
   - name: Questions and chat
     url: https://discord.gg/jVQGdvHDrf
-    about: Ask on Discord. Bugs and ideas go in issues.
+    about: Ask on Discord. Bugs and feature requests go in issues.
   - name: Business or priority support
     url: https://termix.site/contact
     about: For teams that need a faster response.
