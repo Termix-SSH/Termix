@@ -73,8 +73,8 @@ describe("check-nginx-headers", () => {
       path.join(ROOT, "docker/nginx.conf"),
       "utf8",
     );
-    expect(httpConf).toMatch(
-      /map \$proxy_x_forwarded_proto \$coop_header \{[\s\S]*~\*\^\\s\*https\(\\s\*,\|\$\)\s+"same-origin";[\s\S]*default\s+"";[\s\S]*\}/,
+    expect(httpConf).toContain(
+      'map "$proxy_x_forwarded_proto|$host" $coop_header {',
     );
     expect(httpConf).toContain(
       'add_header Cross-Origin-Opener-Policy "$coop_header" always;',

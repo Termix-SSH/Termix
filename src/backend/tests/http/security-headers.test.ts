@@ -113,9 +113,16 @@ describe("security headers", () => {
     expect(proxied.headers["strict-transport-security"]).toBe(HSTS_VALUE);
   });
 
-  it("sends Cross-Origin-Opener-Policy only over HTTPS", async () => {
-    const plain = await request(app()).get("/users/me");
+  it("sends Cross-Origin-Opener-Policy only over HTTPS or loopback", async () => {
+    const plain = await request(app())
+      .get("/users/me")
+      .set("Host", "termix.lan:8080");
     expect(plain.headers["cross-origin-opener-policy"]).toBeUndefined();
+
+    const loopback = await request(app())
+      .get("/users/me")
+      .set("Host", "localhost:8080");
+    expect(loopback.headers["cross-origin-opener-policy"]).toBe("same-origin");
 
     const proxied = await request(app())
       .get("/users/me")

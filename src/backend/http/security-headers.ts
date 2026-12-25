@@ -196,6 +196,12 @@ export function isSecureRequest(req: Request): boolean {
   return forwarded?.split(",")[0].trim().toLowerCase() === "https";
 }
 
+// Browsers treat loopback as a secure context, so COOP still applies there.
+function isLoopbackHost(hostname: string | undefined): boolean {
+  const host = (hostname ?? "").toLowerCase().replace(/^\[|\]$/g, "");
+  return host === "localhost" || host === "::1" || host.startsWith("127.");
+}
+
 const IMPORT_MAP = /<script type="importmap">([\s\S]*?)<\/script>/;
 
 /** Hash of the inline import map in a frame page, or null if none. */
@@ -224,6 +230,8 @@ export function securityHeadersMiddleware(
     }
     if (isSecureRequest(req)) {
       res.setHeader("Strict-Transport-Security", HSTS_VALUE);
+    }
+    if (isSecureRequest(req) || isLoopbackHost(req.hostname)) {
       res.setHeader("Cross-Origin-Opener-Policy", COOP_VALUE);
     }
     const apiId = pluginApiId(req.path);
