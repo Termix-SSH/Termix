@@ -102,7 +102,7 @@ export function CpuCard({
                       key={i}
                       className="flex items-center gap-1 font-mono text-small text-fg-dim"
                     >
-                      <span className="w-icon shrink-0">
+                      <span className="w-control shrink-0">
                         #{metrics.cpu.coreIds?.[i] ?? i}
                       </span>
                       <div className={`h-2 flex-1 ${kit.hoverFill}`}>
