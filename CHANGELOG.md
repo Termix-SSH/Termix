@@ -631,6 +631,9 @@
 - Hosts saved with the username $ask log in as the name you type, in terminals and in Files
 - Uploading a file from this computer works in Files when the desktop app is linked to a server
 - Plugin migrations and queries are checked more closely against the plugin's own tables
+- A folder that only holds hosts other people shared with you no longer offers Edit, Delete, Share or Defaults, which did nothing there
+- Icons in the dashboard's link cards no longer log a server error for sites that have no icon
+- Deleting a host while its stats are read no longer fills the log with errors
 
 ### Removed
 

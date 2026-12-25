@@ -169,6 +169,8 @@ export type HostFolder = {
   credentialId?: number | null;
   sortOrder?: number | null;
   localOnly?: boolean;
+  /** The user saved this folder, so it is not only a name on a shared host. */
+  saved?: boolean;
   /** Set on a smart folder: its saved filter's id. */
   smartId?: number;
 };

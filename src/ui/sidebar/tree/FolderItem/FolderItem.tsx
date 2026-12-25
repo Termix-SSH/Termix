@@ -139,6 +139,12 @@ export function FolderItem({
           sharedHosts.some((h) => canOverrideHostAuth(h, protocol)),
         )
       : [];
+  // It belongs to whoever shared the hosts, so nothing here can change it.
+  const foreign =
+    !virtual &&
+    !folder.saved &&
+    sharedHosts.length > 0 &&
+    sharedHosts.length === folderHosts.length;
   // A folder whose hosts are all managed by a plugin is managed too.
   const managedBy =
     !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
@@ -149,6 +155,7 @@ export function FolderItem({
     hosts: folderHosts,
     smart: isSmart,
     managed: !!managedBy,
+    foreign,
     onOpenAllSessions,
     onShareFolder,
     onPersonalLogin:
