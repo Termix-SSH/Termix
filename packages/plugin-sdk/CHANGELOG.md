@@ -6,6 +6,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 ### Added
 
+- The `list` settings field stores an array of strings and reads newline-separated values from existing textarea settings
 - Report progress in the bottom bar with `ctx.jobs`
 - `sshOptions.agentAsk` says whether Termix asks before a server uses the forwarded SSH key
 - Hosts carry `customFields` in the UI and from `ctx.hosts.get`

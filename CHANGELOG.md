@@ -14,6 +14,7 @@
 - Find anything lists matching docs pages. The list ships with Termix, so what you type is not sent anywhere
 - Snippets keep the last 50 versions. History compares an older one with the current text and can restore it
 - Run a snippet on a schedule on picked hosts, a folder or a tag. Results show in Runs, and you get an alert when it fails and when it works again. A schedule on someone else's snippet keeps the version you picked until you take the newer one
+- Plugin settings can show editable lists of text values
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
 - The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads
 - Hosts has a searchable table with folder groups, column choices and stats for visible rows

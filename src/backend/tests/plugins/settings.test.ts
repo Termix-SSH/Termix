@@ -248,6 +248,53 @@ describe("setSetting", () => {
     expect(await getSetting(ADMIN, "admin", null, "enabled")).toBe(true);
   });
 
+  it("stores a list without its blank entries, each one trimmed", async () => {
+    const lists = manifest({
+      admin: [{ key: "paths", type: "list", labelKey: "k", maxItems: 3 }],
+    });
+
+    expect(
+      await setSetting(lists, "admin", null, "paths", [" /a ", "", "  ", "/b"]),
+    ).toBeNull();
+    expect(await getSetting(lists, "admin", null, "paths")).toEqual([
+      "/a",
+      "/b",
+    ]);
+  });
+
+  it("reads a textarea's newline text as list entries", async () => {
+    const lists = manifest({
+      admin: [{ key: "paths", type: "list", labelKey: "k" }],
+    });
+
+    expect(
+      await setSetting(lists, "admin", null, "paths", "/a\r\n\n/b\n"),
+    ).toBeNull();
+    expect(await getSetting(lists, "admin", null, "paths")).toEqual([
+      "/a",
+      "/b",
+    ]);
+  });
+
+  it("refuses a list that breaks its declared shape", async () => {
+    const lists = manifest({
+      admin: [{ key: "paths", type: "list", labelKey: "k", maxItems: 2 }],
+    });
+
+    expect(
+      await setSetting(lists, "admin", null, "paths", ["/a", "/b", "/c"]),
+    ).toContain("at most 2 entries");
+    expect(
+      await setSetting(lists, "admin", null, "paths", ["/a", 7]),
+    ).toContain("entry 2 must be a string");
+    expect(
+      await setSetting(lists, "admin", null, "paths", ["/a", "/b\n/c"]),
+    ).toContain("entry 2 must be one line");
+    expect(await setSetting(lists, "admin", null, "paths", { a: 1 })).toContain(
+      "must be a list of strings",
+    );
+  });
+
   it("keeps each scope separate", async () => {
     const scoped = manifest({
       admin: [{ key: "v", type: "string", labelKey: "k" }],

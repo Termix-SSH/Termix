@@ -341,6 +341,7 @@ export const SETTINGS_FIELD_TYPES = [
   "secret",
   "textarea",
   "json",
+  "list",
   "custom",
 ] as const;
 export type PluginSettingsFieldType = (typeof SETTINGS_FIELD_TYPES)[number];
@@ -374,6 +375,13 @@ export interface PluginSettingsField {
   /** number only. */
   min?: number;
   max?: number;
+  /**
+   * list only: the label of the button that adds an entry. Defaults to core's
+   * own "Add". The field's placeholderKey is the placeholder of every entry.
+   */
+  addLabelKey?: string;
+  /** list only: the most entries the list may hold. */
+  maxItems?: number;
   /** Key of a boolean field in the same scope that must be on. */
   requires?: string;
   /**
@@ -895,6 +903,8 @@ const ALLOWED_SETTINGS_FIELD = [
   "options",
   "min",
   "max",
+  "addLabelKey",
+  "maxItems",
   "requires",
   "permission",
   "group",
@@ -2446,6 +2456,29 @@ function validateSettingsFields(
       }
     } else if ("min" in raw || "max" in raw) {
       errors.push(`${at}.min and ${at}.max are only valid for number fields`);
+    }
+
+    if (raw.type === "list") {
+      if ("addLabelKey" in raw) {
+        requireString(raw.addLabelKey, `${at}.addLabelKey`, errors);
+      }
+      if (
+        "maxItems" in raw &&
+        (!Number.isInteger(raw.maxItems) || (raw.maxItems as number) < 1)
+      ) {
+        errors.push(`${at}.maxItems must be a positive integer`);
+      }
+      if (
+        "default" in raw &&
+        (!Array.isArray(raw.default) ||
+          raw.default.some((entry) => typeof entry !== "string"))
+      ) {
+        errors.push(`${at}.default must be an array of strings`);
+      }
+    } else if ("addLabelKey" in raw || "maxItems" in raw) {
+      errors.push(
+        `${at}.addLabelKey and ${at}.maxItems are only valid for list fields`,
+      );
     }
   });
 
