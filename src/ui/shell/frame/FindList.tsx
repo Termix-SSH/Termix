@@ -62,7 +62,7 @@ export function FindList({
                   className={item.actions?.length ? "pe-action-row" : undefined}
                   end={
                     item.detail && (
-                      <span className="truncate text-small text-fg-dim">
+                      <span className="max-w-1/2 shrink-0 truncate text-small text-fg-dim">
                         {item.detail}
                       </span>
                     )

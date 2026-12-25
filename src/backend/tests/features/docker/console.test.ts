@@ -154,6 +154,33 @@ describe("docker console", () => {
     );
   });
 
+  it("holds a size that comes before the shell is up until docker listens", async () => {
+    const { client, shells } = consoleClient();
+    const mock = await activated(client);
+    disposals.push(...mock.disposals);
+    const socket = await openConsole(mock);
+    socket.message({
+      type: "connect",
+      data: { hostConfig: { id: 7, ip: "10.0.0.7" }, containerId: "abc123" },
+    });
+    await until(() => socket.sent.some((m) => m.type === "connected"));
+    const setWindow = vi.fn();
+    Object.assign(shells[0], { setWindow });
+
+    socket.message({ type: "resize", data: { cols: 90, rows: 20 } });
+    socket.message({ type: "resize", data: { cols: 101, rows: 33 } });
+    expect(setWindow).not.toHaveBeenCalled();
+    shells[0].emit("data", Buffer.from("$ "));
+    socket.message({ type: "resize", data: { cols: 102, rows: 34 } });
+    shells[0].emit("data", Buffer.from("ls"));
+    expect(setWindow).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(setWindow).toHaveBeenCalled());
+    expect(setWindow.mock.calls).toEqual([[34, 102, 34, 102]]);
+
+    socket.message({ type: "resize", data: { cols: 80, rows: 24 } });
+    expect(setWindow).toHaveBeenLastCalledWith(24, 80, 24, 80);
+  });
+
   it("runs the console through sudo with the password on stdin", async () => {
     const { client, shells } = consoleClient();
     const mock = await activated(client);

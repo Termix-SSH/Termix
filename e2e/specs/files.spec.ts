@@ -30,6 +30,7 @@ test("files are made, uploaded, edited, renamed, downloaded and deleted", async 
 
   await page.getByRole("button", { name: "New", exact: true }).click();
   await menuItem(page, "New folder").click();
+  await expect(page.locator("input:focus")).toHaveValue("NewFolder");
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("made here");
   await page.keyboard.press("Enter");
@@ -70,6 +71,7 @@ test("files are made, uploaded, edited, renamed, downloaded and deleted", async 
   await item("note.txt").click({ button: "right" });
   await shot(page, "files", "menu", { menu: true });
   await menuItem(page, /^Rename/).click();
+  await expect(page.locator("input:focus")).toHaveValue("note.txt");
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("renamed.txt");
   await page.keyboard.press("Enter");

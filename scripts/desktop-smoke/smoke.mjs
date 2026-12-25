@@ -31,7 +31,8 @@ async function check(name, action) {
     report.checks.push({ name, ok: true });
     return true;
   } catch (e) {
-    const detail = e.message.split("Call log:")[0].slice(0, 1500);
+    // The call log says which element a Playwright step was waiting on.
+    const detail = e.message.slice(0, 1500);
     report.checks.push({ name, ok: false, detail });
     if (
       page &&
@@ -217,7 +218,7 @@ const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
 // A result in the sidebar's Find box.
 async function findResult(text) {
   await page.keyboard.press(findKey);
-  await page.getByRole("textbox", { name: "Find anything" }).fill(text);
+  await page.getByRole("combobox", { name: "Find anything" }).fill(text);
   const option = page.getByRole("option").filter({ hasText: text }).first();
   await option.waitFor();
   return option;

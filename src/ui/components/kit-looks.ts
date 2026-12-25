@@ -62,7 +62,6 @@ export const kit = {
   groupFill: "bg-group",
   selected: "bg-selected",
   accentFill: "bg-accent",
-  lineFill: "bg-line",
   dimFill: "bg-fg-dim",
   okFill: "bg-ok",
   warnFill: "bg-warn",

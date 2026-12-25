@@ -654,10 +654,12 @@ export function TunnelsScreen({
                 options={[
                   { value: ALL, label: t("screen.allHosts") },
                   ...hosts
-                    .filter((host) =>
-                      rows.some(
-                        (row) => String(row.hostId) === String(host.id),
-                      ),
+                    .filter(
+                      (host) =>
+                        String(host.id) === hostFilter ||
+                        rows.some(
+                          (row) => String(row.hostId) === String(host.id),
+                        ),
                     )
                     .map((host) => ({
                       value: String(host.id),

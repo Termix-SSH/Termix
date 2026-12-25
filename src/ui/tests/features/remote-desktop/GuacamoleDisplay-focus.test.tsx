@@ -13,12 +13,14 @@ const mocks = vi.hoisted(() => {
       connect: ReturnType<typeof vi.fn>;
       element: HTMLDivElement;
       onstatechange: ((state: number) => void) | null;
+      onerror: ((error: { message?: string }) => void) | null;
       createArgumentValueStream: ReturnType<typeof vi.fn>;
       onclipboard?: unknown;
     },
     resizeCallback: null as null | (() => void),
     tunnel: null as null | {
       oninstruction: null | ((opcode: string, args: string[]) => void);
+      onstatechange?: ((state: number) => void) | null;
     },
   };
   return state;
@@ -41,6 +43,7 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
     }));
     disconnect = vi.fn();
     onstatechange: ((state: number) => void) | null = null;
+    onerror: ((error: { message?: string }) => void) | null = null;
     element = document.createElement("div");
     constructor() {
       mocks.client = this;
@@ -477,5 +480,38 @@ describe("someone else's session", () => {
     expect(client.sendMouseState).toHaveBeenCalled();
     expect(client.sendSize).not.toHaveBeenCalled();
     expect(client.onclipboard).toBeFalsy();
+  });
+});
+
+describe("GuacamoleDisplay after a lost session", () => {
+  const start = async () => {
+    const onError = vi.fn();
+    const onLost = vi.fn();
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "vnc", token: "test-token" }}
+        isVisible
+        onError={onError}
+        onLost={onLost}
+      />,
+    );
+    await vi.waitFor(() => expect(mocks.client?.connect).toHaveBeenCalled());
+    return { client: mocks.client!, onError, onLost };
+  };
+
+  it("keeps the old connection's error off the next one", async () => {
+    const { client, onError, onLost } = await start();
+    act(() => client.onstatechange?.(3));
+    act(() => mocks.tunnel!.onstatechange?.(2)); // CLOSED
+    act(() => client.onstatechange?.(5));
+    act(() => client.onerror?.({ message: "aborted" }));
+    expect(onLost).toHaveBeenCalledOnce();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("still says why a connection never came up", async () => {
+    const { client, onError } = await start();
+    act(() => client.onerror?.({ message: "refused" }));
+    expect(onError).toHaveBeenCalledExactlyOnceWith("refused");
   });
 });

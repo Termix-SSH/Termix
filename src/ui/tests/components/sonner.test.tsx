@@ -21,6 +21,8 @@ describe("ToastCard", () => {
     }
     expect(boxes).toHaveLength(1);
     expect(card.classList.contains("line-box")).toBe(false);
+    // The title slot around it is bold.
+    expect(card.classList.contains("font-normal")).toBe(true);
   });
 });
 

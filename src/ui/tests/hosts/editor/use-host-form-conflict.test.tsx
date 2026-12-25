@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   update: vi.fn(),
   load: vi.fn(),
+  plugin: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 vi.mock("react-i18next", () => ({
@@ -20,7 +21,7 @@ vi.mock("@/api/admin-user-data-api", () => ({ getHostForEdit: h.load }));
 vi.mock("@/api/host-defaults-api", () => ({
   resolveHostDefaults: vi.fn(async () => ({})),
 }));
-vi.mock("@/api/plugins-api", () => ({ updatePluginHostSettings: vi.fn() }));
+vi.mock("@/api/plugins-api", () => ({ updatePluginHostSettings: h.plugin }));
 vi.mock("@/hooks/use-installed-plugins", () => ({
   useInstalledPlugins: () => [],
 }));
@@ -133,5 +134,31 @@ describe("saving a host two people edit", () => {
     act(() => result.current.setField("name", "mine"));
     await act(async () => void (await result.current.save()));
     expect(h.update.mock.calls[0][1]).toMatchObject({ editVersion: {} });
+  });
+});
+
+describe("the plugin settings of a host", () => {
+  const settings = { incus: { enableIncus: false, protected: "" } };
+  beforeEach(() => {
+    h.load.mockImplementation(async () => ({
+      ...row,
+      pluginSettings: settings,
+      editVersion: "v1",
+    }));
+    h.plugin.mockImplementation(async (_id, _host, values) => values);
+  });
+
+  it("are only sent when they changed, an admin's field stays out", async () => {
+    const hook = await open();
+    act(() => hook.result.current.setField("name", "mine"));
+    await act(async () => void (await hook.result.current.save()));
+    expect(h.plugin).not.toHaveBeenCalled();
+    act(() =>
+      hook.result.current.setField("pluginSettings", {
+        incus: { enableIncus: true, protected: "" },
+      }),
+    );
+    await act(async () => void (await hook.result.current.save()));
+    expect(h.plugin.mock.calls).toEqual([["incus", 1, { enableIncus: true }]]);
   });
 });

@@ -27,7 +27,10 @@ import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const WINDOWS_CHECK_MS = 5000;
 
-/** Whether the host's shell is Windows, judged by `ver`. */
+/**
+ * Whether the host is Windows, judged by `ver`. It goes through cmd because
+ * PowerShell, a common SSH shell there, has no `ver` of its own.
+ */
 function detectWindows(client: Client): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(false), WINDOWS_CHECK_MS);
@@ -35,7 +38,7 @@ function detectWindows(client: Client): Promise<boolean> {
       clearTimeout(timer);
       resolve(value);
     };
-    client.exec("ver", (err, stream) => {
+    client.exec("cmd /c ver", (err, stream) => {
       if (err || !stream) return done(false);
       let output = "";
       stream.on("data", (d: Buffer) => {

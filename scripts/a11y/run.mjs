@@ -20,6 +20,7 @@ import { chromium } from "playwright";
 import { runAxe } from "./axe.mjs";
 import { explain } from "./findings.mjs";
 import { walkKeyboard } from "./keyboard.mjs";
+import { openTwice } from "./open-twice.mjs";
 import { PASS, USER, startApp } from "./server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -107,24 +108,6 @@ const GALLERY_OPENS = [
   "edit",
 ];
 
-/** The first pages of a run on CI now and then stay blank, so try twice. */
-async function openGallery(page, url) {
-  const waiting = new Set();
-  page.on("request", (r) => waiting.add(r.url()));
-  page.on("requestfinished", (r) => waiting.delete(r.url()));
-  const open = async () => {
-    await page.goto(url);
-    await page.locator("[data-gallery-root]").waitFor({ timeout: 30_000 });
-  };
-  await open().catch(async () => {
-    console.log(
-      `blank  ${url}, waiting for ${[...waiting].join(" ") || "nothing"}`,
-    );
-    waiting.clear();
-    await open();
-  });
-}
-
 async function galleryPart(app, browser) {
   const jobs = LOOKS.flatMap((look) =>
     SIZES.flatMap((size) => [
@@ -150,7 +133,11 @@ async function galleryPart(app, browser) {
     results.push(result);
     try {
       const query = new URLSearchParams({ look, state, ...(open && { open }) });
-      await openGallery(page, `${app.url}/?gallery&${query}`);
+      await openTwice(
+        page,
+        `${app.url}/?gallery&${query}`,
+        "[data-gallery-root]",
+      );
       await page.waitForTimeout(800);
       result.findings = await runAxe(page);
     } catch (error) {

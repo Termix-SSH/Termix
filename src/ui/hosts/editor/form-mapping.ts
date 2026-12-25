@@ -278,6 +278,27 @@ export function ownPluginValues(
   return result;
 }
 
+/**
+ * The values that are not as `before` has them. The form holds every field,
+ * also ones this user may not write, and the server refuses a whole plugin for
+ * one of those.
+ */
+export function changedPluginValues(
+  values: PluginValues | undefined,
+  before: PluginValues | undefined,
+): PluginValues {
+  const result: PluginValues = {};
+  for (const [pluginId, fields] of Object.entries(values ?? {})) {
+    const old = before?.[pluginId] ?? {};
+    const changed = Object.entries(fields ?? {}).filter(
+      ([key, value]) =>
+        !(key in old) || JSON.stringify(old[key]) !== JSON.stringify(value),
+    );
+    if (changed.length > 0) result[pluginId] = Object.fromEntries(changed);
+  }
+  return result;
+}
+
 /** A plugin's draft for a new host makes what it filled in the host's own. */
 export function draftOwnKeys(
   draft:

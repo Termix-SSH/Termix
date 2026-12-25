@@ -153,9 +153,7 @@ describe("a page through Termix", () => {
     const back = await button(TEXT.tab.back);
     expect(back).toHaveProperty("disabled", true);
     say({ termixPage: "path", path: "/ui/disks" });
-    expect(
-      screen.getByText("https://nas.elsewhere.test:5001/ui/disks"),
-    ).toBeTruthy();
+    await screen.findByText("https://nas.elsewhere.test:5001/ui/disks");
     fireEvent.click(await button(TEXT.tab.reload));
     expect(frame()!.getAttribute("src")).toBe(`${PAGE.url}/ui/disks`);
     say({ termixPage: "ready", path: "/ui/disks" });

@@ -82,6 +82,8 @@ describe("ShellControllerProvider", () => {
     expect(shell!.tabs.activeId).toBe(id);
     act(() => shell!.tabs.rename(id, "Mine"));
     expect(shell!.tabs.list.find((tab) => tab.id === id)?.label).toBe("Mine");
+    // Tabs like this are never saved, so there is nothing to rename there.
+    expect(api.patchOpenTab).not.toHaveBeenCalled();
     await act(async () => {
       await shell!.tabs.close(id);
     });

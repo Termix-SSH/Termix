@@ -334,7 +334,7 @@ export function useTabs({
     });
     for (const t of tabsRef.current) {
       const fresh = t.host ? byId.get(t.host.id) : undefined;
-      if (!fresh || !t.instanceId) continue;
+      if (!fresh || !t.instanceId || !isPersistentTabType(t.type)) continue;
       const label = renamedLabel(t, fresh);
       if (label !== t.label)
         patchOpenTab(t.instanceId, { label }).catch(() => {});
@@ -1069,7 +1069,7 @@ export function useTabs({
       ),
     );
     const tab = tabs.find((t) => t.id === tabId);
-    if (tab?.instanceId && tab.type !== "split-screen") {
+    if (tab?.instanceId && isPersistentTabType(tab.type)) {
       patchOpenTab(tab.instanceId, { label: newLabel }).catch(() => {});
     }
   }

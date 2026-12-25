@@ -9,6 +9,7 @@ import {
 import { type FeatureLogger } from "../shared/logger.js";
 import { sessionKey, type MetricsSessions } from "./sessions.js";
 import {
+  hostKeyRefusalReason,
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
@@ -229,11 +230,17 @@ export async function startInteractive(
             const message = getErrorMessage(error);
             const [stage, text] = stageForError(message);
             logs.push(connectionLog("error", stage, text));
-            log.error("SSH connection error in metrics/start", {
-              operation: "metrics_start_ssh_error",
-              hostId: host.id,
-              error: message,
-            });
+            const untrusted =
+              isHostKeyRefusal(message) &&
+              hostKeyRefusalReason(message) === "unverified";
+            log[untrusted ? "warn" : "error"](
+              "SSH connection error in metrics/start",
+              {
+                operation: "metrics_start_ssh_error",
+                hostId: host.id,
+                error: message,
+              },
+            );
             reject(error);
           }),
         );

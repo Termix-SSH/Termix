@@ -96,6 +96,19 @@ describe("outbound routes go through ctx.fetch", () => {
   });
 });
 
+describe("favicon", () => {
+  it.each([
+    [404, 404],
+    [502, 500],
+  ])("answers a source %s with %s", async (source, expected) => {
+    server = await startServer({
+      fetch: async () => new Response("no", { status: source }),
+    });
+    const res = await server.request("GET", "/favicon?url=https://example.com");
+    expect(res.status).toBe(expected);
+  });
+});
+
 describe("ping reachability policy", () => {
   it.each([200, 302, 307, 401, 403, 404, 503])(
     "classifies HTTP %s without following redirects",

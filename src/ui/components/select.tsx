@@ -367,7 +367,7 @@ function Select({
                     data-disabled={option.disabled ? "" : undefined}
                     className={cn(
                       menuItemClass,
-                      "w-full pe-6 text-start hover:bg-hover focus-visible:bg-hover focus-visible:outline-none",
+                      "w-full pe-control text-start hover:bg-hover focus-visible:bg-hover focus-visible:outline-none",
                     )}
                     onClick={() => pick(option.value)}
                   >

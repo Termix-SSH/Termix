@@ -485,7 +485,11 @@ export class TerminalSession {
         this.performFit();
         const p = this.props;
         if (!p.splitScreen && !this.state.isConnecting && !p.disableAutoFocus) {
-          requestAnimationFrame(() => term.focus());
+          requestAnimationFrame(() => {
+            // Taking the focus would close a menu opened while connecting.
+            if (!document.activeElement?.closest("[role=menu], [role=dialog]"))
+              term.focus();
+          });
         }
       }
     }, 50);

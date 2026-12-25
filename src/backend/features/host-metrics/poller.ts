@@ -6,6 +6,7 @@ import {
   type CollectDeps,
   type CollectedMetrics,
 } from "./collect.js";
+import { hostKeyRefusalReason } from "../shared/host-key-refusal.js";
 import type { UpdateStatus } from "../../../types/host-metrics/metrics.js";
 import { supportsMetrics, type MetricsHost } from "./helpers.js";
 import { type FeatureLogger } from "../shared/logger.js";
@@ -485,6 +486,8 @@ export class MetricsPoller {
 
     try {
       const metrics = await collectMetrics(this.deps, host, settings, needs);
+      // The host was deleted, or nobody watches it any more.
+      if (!this.polled.has(host.id)) return;
       this.metrics.set(host.id, { data: metrics, timestamp: Date.now() });
       this.ctx.hosts.status.reportLogin(host.id, { ok: true });
       this.setCollectionState(host, "collecting");
@@ -528,10 +531,22 @@ export class MetricsPoller {
 
       if (hostKeyChanged) {
         state.authFailures.recordFailure(host.id, "HOST_KEY", true);
-        log.error("Stats collector host key verification failed", error, {
+        const meta = {
           operation: "stats_host_key_verification_failed",
           hostId: host.id,
-        });
+        };
+        // A key nobody has trusted yet is expected on a new host.
+        if (hostKeyRefusalReason(message) === "unverified")
+          log.warn(
+            "Stats collector waits for the host key to be trusted",
+            meta,
+          );
+        else
+          log.error(
+            "Stats collector host key verification failed",
+            error,
+            meta,
+          );
         return;
       }
 

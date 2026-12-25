@@ -637,7 +637,12 @@ export function useSplit({
         (tab) => !tab.parentSplitTabId && canJoinSplit(tab),
       ),
       newTabOptions: tabTypes
-        .filter((def) => def.multiInstance)
+        // Tabs that open from something else, like a guest or a shared link,
+        // have nothing to show on their own.
+        .filter(
+          (def) =>
+            def.multiInstance && !def.requiresHost && def.persistent !== false,
+        )
         .map((def) => ({
           type: def.id,
           label: def.titleKey ? t(def.titleKey) : def.id,

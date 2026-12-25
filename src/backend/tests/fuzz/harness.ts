@@ -174,7 +174,7 @@ export function fuzz(target: FuzzTarget): void {
     collect();
     const base = held();
 
-    const once = async (input: Buffer) => {
+    const attempt = async (input: Buffer) => {
       // Lets timers and immediates the last input left behind run, or they
       // pile up as they never would in the app.
       await new Promise((resolve) => setImmediate(resolve));
@@ -190,7 +190,6 @@ export function fuzz(target: FuzzTarget): void {
         for (const spy of quiet) spy.mockClear();
       }
       const took = performance.now() - started;
-      // A busy machine can stall one run, so a slow input has to be slow twice.
       if (took > limitMs) throw new TooSlow(`took ${Math.round(took)} ms`);
       if (held() - base > memory) {
         collect();
@@ -199,6 +198,13 @@ export function fuzz(target: FuzzTarget): void {
           throw new TooBig(`kept ${Math.round(grown / 1024 / 1024)} MB`);
       }
     };
+
+    // A busy machine can stall one run, so a slow input has to be slow twice.
+    const once = (input: Buffer) =>
+      attempt(input).catch((error) => {
+        if (!(error instanceof TooSlow)) throw error;
+        return attempt(input);
+      });
 
     try {
       for (const [file, input] of saved(target.name)) {

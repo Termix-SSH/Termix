@@ -293,9 +293,22 @@ html.fs-xl {
   }
 }
 
+:root {
+  --tmx-level-ok: var(--tmx-ok);
+  --tmx-level-warn: var(--tmx-warn);
+  --tmx-level-error: var(--tmx-error);
+}
+
 /* Dashboard cards inherit the user's status colors, including native widgets. */
 [data-status-colors="accent"] {
   --tmx-ok: var(--tmx-link);
   --tmx-warn: var(--tmx-fg-dim);
   --tmx-error: var(--tmx-fg-dim);
+}
+
+/* An alert's level always keeps its own color. */
+[data-status-colors="level"] {
+  --tmx-ok: var(--tmx-level-ok);
+  --tmx-warn: var(--tmx-level-warn);
+  --tmx-error: var(--tmx-level-error);
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { type HostFolder } from "@/types/ui-types";
 import { FolderItem } from "@/sidebar/tree/FolderItem/FolderItem";
@@ -84,6 +84,23 @@ it("leaves a normal folder editable", () => {
   ).toBeNull();
   const titles = [...document.querySelectorAll("button")].map((b) => b.title);
   expect(titles).toContain("hosts.editFolder");
+});
+
+it("offers no edit or delete on a folder that only holds shared hosts", () => {
+  const shared = {
+    ...folder,
+    children: [{ id: "1", name: "a", isShared: true, enableSsh: true }],
+  } as unknown as HostFolder;
+  renderFolder(vi.fn(), shared);
+  const titles = () =>
+    [...document.querySelectorAll("button")].map((b) => b.title);
+  expect(titles()).toContain("hosts.openAllSessions");
+  expect(titles()).not.toContain("hosts.editFolder");
+  expect(titles()).not.toContain("hosts.deleteFolder");
+  expect(titles()).not.toContain("hostDefaults.folderDefaultsAction");
+  cleanup();
+  renderFolder(vi.fn(), { ...shared, saved: true });
+  expect(titles()).toContain("hosts.editFolder");
 });
 
 it("offers a personal login only on folders with shared hosts", () => {

@@ -195,6 +195,24 @@ describe("one recording", () => {
     expect(await read(live.id)).toBe("kept");
   });
 
+  it("says in the log why a recording could not start", async () => {
+    const root = path.join(
+      process.env.DATA_DIR!,
+      "plugin-data",
+      "session-recording",
+    );
+    fs.mkdirSync(root, { recursive: true });
+    // A file where the folder belongs, like a folder of another user.
+    fs.writeFileSync(path.join(root, "session_logs"), "");
+    await expect(recorder.open(SSH, vi.fn())).rejects.toMatchObject({
+      reason: "failed",
+    });
+    expect(log.error).toHaveBeenCalledWith(
+      "Could not start a session recording",
+      expect.objectContaining({ code: expect.any(String) }),
+    );
+  });
+
   it("can't start when nothing runs that could write it", async () => {
     await expect(startRecording(SSH, () => {})).rejects.toMatchObject({
       reason: "failed",

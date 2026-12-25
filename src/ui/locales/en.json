@@ -320,6 +320,7 @@
     "doneTitle": "You are all set",
     "doneText": "Termix is ready to use.",
     "doneHint": "Your first host is in the host list.",
+    "linkedHint": "This device is linked. Hosts from your server show up in the host list.",
     "open": "Open Termix"
   },
   "appLock": {

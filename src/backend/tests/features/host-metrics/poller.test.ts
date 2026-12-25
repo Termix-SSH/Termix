@@ -313,12 +313,14 @@ describe("MetricsPoller", () => {
   it("marks a changed host key", async () => {
     collectMetrics.mockRejectedValue(new Error("Host key changed"));
     const { fake, poller, state } = setup();
+    const logged = vi.spyOn(fake.ctx.log, "error");
 
     poller.registerViewer(7, "viewer-a", "user-1");
     await flush();
 
     expect(fake.statusReports).toEqual([]);
     expect(state.authFailures.shouldSkip(7)).toBe(true);
+    expect(logged).toHaveBeenCalled();
     poller.hostKeyAccepted(7);
     expect(state.authFailures.shouldSkip(7)).toBe(false);
   });
@@ -327,10 +329,13 @@ describe("MetricsPoller", () => {
     collectMetrics.mockRejectedValueOnce(
       new Error("This host's key is not trusted yet"),
     );
-    const { poller } = setup();
+    const { fake, poller } = setup();
+    const logged = vi.spyOn(fake.ctx.log, "error");
     poller.registerViewer(7, "viewer-a", "user-1");
     await flush();
     expect(poller.getMetrics(7)).toBeUndefined();
+    // Waiting for trust is expected, not a server error.
+    expect(logged).not.toHaveBeenCalled();
     collectMetrics.mockResolvedValueOnce(sample);
     poller.hostKeyAccepted(7);
     await flush();
@@ -390,6 +395,25 @@ describe("MetricsPoller", () => {
 
     poller.cleanupInactiveViewers(Date.now() + 121_000);
     expect(poller.hasViewers(7)).toBe(false);
+  });
+
+  it("saves nothing when the host is deleted during a read", async () => {
+    let finish = (_value: typeof sample) => {};
+    collectMetrics.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { poller, samples } = setup();
+    poller.registerViewer(7, "a", "user-1");
+    await flush();
+    expect(collectMetrics).toHaveBeenCalledOnce();
+    poller.hostDeleted(7);
+    finish(sample);
+    await flush();
+    expect(samples).toEqual([]);
+    expect(poller.getMetrics(7)).toBeUndefined();
+    poller.dispose();
   });
 
   it("skips a host with metrics turned off", async () => {

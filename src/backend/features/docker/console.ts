@@ -34,12 +34,21 @@ import type { FeatureContext } from "../types.js";
 
 const SHELLS = ["bash", "sh", "ash", "zsh"];
 const PING_MS = 30_000;
+/**
+ * docker exec misses a size that comes just after it starts. It listens a few
+ * milliseconds after the first output.
+ */
+const LISTENS_MS = 500;
 
 interface ConsoleSession {
   client: Client;
   dispose: () => void;
   stream: ClientChannel | null;
   recorder: TerminalRecorder | null;
+  /** Docker listens for new sizes. */
+  listens: boolean;
+  /** A size that came before that. */
+  size: { cols: number; rows: number } | null;
   hostId: number;
   containerId: string;
   runtime: ContainerRuntime;
@@ -259,6 +268,8 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
           dispose,
           stream: null,
           recorder: null,
+          listens: false,
+          size: null,
           hostId: host.id,
           containerId,
           runtime: settings.runtime,
@@ -315,6 +326,14 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
 
             // Buffers split multi-byte UTF-8 sequences across chunks.
             const decoder = new StringDecoder("utf-8");
+            stream.once("data", () => {
+              setTimeout(() => {
+                current.listens = true;
+                if (!current.size || session !== current) return;
+                const { cols, rows } = current.size;
+                stream.setWindow(rows, cols, rows, cols);
+              }, LISTENS_MS);
+            });
             stream.on("data", (chunk: Buffer) => {
               const text = decoder.write(chunk);
               if (!text) return;
@@ -383,9 +402,13 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
             const size = asObject(data);
             const cols = toTerminalDimension(size.cols);
             const rows = toTerminalDimension(size.rows);
-            if (cols && rows) {
-              session?.stream?.setWindow(rows, cols, rows, cols);
-              session?.recorder?.resize(cols, rows);
+            if (session && cols && rows) {
+              if (session.listens) {
+                session.stream?.setWindow(rows, cols, rows, cols);
+              } else {
+                session.size = { cols, rows };
+              }
+              session.recorder?.resize(cols, rows);
             }
             break;
           }

@@ -1008,6 +1008,7 @@ const GuacamoleAppInner = React.forwardRef<
             )}
             onConnect={() => {
               autoReconnects.current = 0;
+              setConnectionError(null);
               setIsDisplayReady(true);
             }}
             onViewOnlyChange={(on) => {

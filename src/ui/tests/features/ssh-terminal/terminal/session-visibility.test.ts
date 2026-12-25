@@ -157,3 +157,34 @@ describe("showing a terminal again", () => {
     vi.advanceTimersByTime(300);
   });
 });
+
+describe("focus once connected", () => {
+  function connect() {
+    const { s, term } = open(true);
+    s.update({ ...props(true), disableAutoFocus: false }, env);
+    vi.advanceTimersByTime(60);
+    s.set({ isConnecting: true });
+    const focus = vi.spyOn(term, "focus");
+    return { s, focus };
+  }
+
+  it("moves into the terminal", () => {
+    const { s, focus } = connect();
+    s.set({ isConnecting: false });
+    vi.advanceTimersByTime(60);
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it.each(["menu", "dialog"])("leaves an open %s alone", (role) => {
+    const { s, focus } = connect();
+    const box = document.createElement("div");
+    box.setAttribute("role", role);
+    const item = box.appendChild(document.createElement("button"));
+    document.body.append(box);
+    item.focus();
+    s.set({ isConnecting: false });
+    vi.advanceTimersByTime(60);
+    expect(focus).not.toHaveBeenCalled();
+    box.remove();
+  });
+});

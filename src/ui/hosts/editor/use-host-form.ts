@@ -45,6 +45,7 @@ import {
   formValueForKey,
   isOwnDefault,
   ownDefaultKeys,
+  changedPluginValues,
   ownPluginValues,
   withAllNamespaces,
   withOwnKeys,
@@ -419,6 +420,20 @@ export function useHostForm({
     return lockLogin ? omitOwnerSshAuthFromSharedEdit(full) : full;
   };
 
+  const pluginValuesOf = (edit: HostEdit) =>
+    ownPluginValues(
+      withProtocolSettings(edit.form.pluginSettings, edit.protocols),
+      withOverrides(edit).defaultOverrides,
+      defaultKeys,
+    );
+  /** What a save has to write. A new host has nothing stored yet. */
+  const pluginValuesToSave = (edit: HostEdit) => {
+    const values = pluginValuesOf(edit);
+    return host
+      ? changedPluginValues(values, pluginValuesOf(base.current))
+      : values;
+  };
+
   /** Names what a save took over from someone else, for its toast. */
   const mergedText = async (parts: string[]) => {
     if (parts.length === 0) return undefined;
@@ -468,17 +483,9 @@ export function useHostForm({
       }
       // A new host has no id to scope plugin values to until it exists, and
       // a plugin refusing a value does not undo the host save.
-      const pluginValues = withProtocolSettings(
-        edit.form.pluginSettings,
-        edit.protocols,
-      );
       const savedPluginValues = await savePluginValues(
         Number(saved.id),
-        ownPluginValues(
-          pluginValues,
-          withOverrides(edit).defaultOverrides,
-          defaultKeys,
-        ),
+        pluginValuesToSave(edit),
       );
       saved = {
         ...saved,

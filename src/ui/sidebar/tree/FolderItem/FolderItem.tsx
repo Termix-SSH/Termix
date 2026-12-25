@@ -13,7 +13,6 @@ import {
 import { useTranslation } from "@/app-api";
 import { useState } from "react";
 import {
-  CheckIcon,
   ChevronRightIcon,
   FilterIcon,
   GrabberIcon,
@@ -32,6 +31,7 @@ import {
 } from "@/hosts/editor/host-permissions";
 import { lazyPart } from "@/lib/lazy-part";
 import { kit } from "@/components/kit-looks";
+import { CheckboxMark } from "@/components/checkbox";
 import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
 const FolderAuthOverrideModal = lazyPart(() =>
@@ -139,6 +139,12 @@ export function FolderItem({
           sharedHosts.some((h) => canOverrideHostAuth(h, protocol)),
         )
       : [];
+  // It belongs to whoever shared the hosts, so nothing here can change it.
+  const foreign =
+    !virtual &&
+    !folder.saved &&
+    sharedHosts.length > 0 &&
+    sharedHosts.length === folderHosts.length;
   // A folder whose hosts are all managed by a plugin is managed too.
   const managedBy =
     !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
@@ -149,6 +155,7 @@ export function FolderItem({
     hosts: folderHosts,
     smart: isSmart,
     managed: !!managedBy,
+    foreign,
     onOpenAllSessions,
     onShareFolder,
     onPersonalLogin:
@@ -293,11 +300,9 @@ export function FolderItem({
                   e.stopPropagation();
                   onToggleSelectFolder(folder);
                 }}
-                className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${folderSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
+                className="flex shrink-0"
               >
-                {folderSelected && (
-                  <CheckIcon className="size-2 text-accent-fg" />
-                )}
+                <CheckboxMark checked={folderSelected} />
               </div>
             )}
             {isSmart ? (

@@ -490,7 +490,7 @@ export function useFindSections(
         label: t("commandPalette.links"),
         items: links,
       });
-    return sections;
+    return exactFirst(sections, needle);
   }, [
     t,
     searching,
@@ -513,6 +513,33 @@ export function useFindSections(
     closed,
     more,
   ]);
+}
+
+/**
+ * Enter runs the first item, so a page called just what was typed goes above
+ * longer names that only contain it. Docs and links open another site and stay
+ * where they are.
+ */
+export function exactFirst(
+  sections: FindSection[],
+  needle: string,
+): FindSection[] {
+  const exact = (item: FindItem) =>
+    !item.disabled && item.label.toLowerCase() === needle;
+  const up = (section: FindSection) =>
+    section.id !== "docs" &&
+    section.id !== "links" &&
+    section.items.some(exact);
+  return [
+    ...sections.filter(up).map((section) => ({
+      ...section,
+      items: [
+        ...section.items.filter(exact),
+        ...section.items.filter((item) => !exact(item)),
+      ],
+    })),
+    ...sections.filter((section) => !up(section)),
+  ];
 }
 
 /** All items in order, for arrow key moves across sections. */

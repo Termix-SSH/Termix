@@ -16,6 +16,7 @@ export function useFolderActions({
   folder,
   smart,
   managed,
+  foreign,
   onOpenAllSessions,
   onShareFolder,
   onPersonalLogin,
@@ -29,6 +30,8 @@ export function useFolderActions({
   /** A saved filter: only opening, editing and deleting apply. */
   smart?: boolean;
   managed?: boolean;
+  /** Only holds hosts other people shared. */
+  foreign?: boolean;
   onOpenAllSessions: (folder: HostFolder) => void;
   onShareFolder?: (folder: HostFolder) => void;
   /** Set when the folder holds hosts shared with this user. */
@@ -46,7 +49,7 @@ export function useFolderActions({
       onSelect: () => onOpenAllSessions(folder),
     },
   ];
-  if (onShareFolder && !smart)
+  if (onShareFolder && !smart && !foreign)
     actions.push({
       id: "share",
       label: t("hosts.shareFolder"),
@@ -60,7 +63,7 @@ export function useFolderActions({
       icon: <KeyIcon />,
       onSelect: onPersonalLogin,
     });
-  if (!smart)
+  if (!smart && !foreign)
     actions.push({
       id: "defaults",
       label: t("hostDefaults.folderDefaultsAction"),
@@ -84,7 +87,7 @@ export function useFolderActions({
       });
     }
   }
-  if (!managed)
+  if (!managed && !foreign)
     actions.push(
       {
         id: "edit",
