@@ -1,5 +1,6 @@
 import { Component, Suspense, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { hasFeatureFrontend } from "@/features";
 import { pluginName } from "@/lib/plugin-i18n";
 import { getPluginRecord } from "@/plugin-host/plugin-store";
 import { PluginScopeContext } from "@/plugin-host/plugin-scope-context";
@@ -20,7 +21,11 @@ function CrashNotice({
       data-plugin={pluginId}
       className="flex flex-col items-center justify-center gap-2 p-4 text-center text-normal text-fg-dim"
     >
-      <span>{t("plugins.runtime.crashed", { name })}</span>
+      <span>
+        {hasFeatureFrontend(pluginId)
+          ? t("plugins.runtime.crashedBuiltIn")
+          : t("plugins.runtime.crashed", { name })}
+      </span>
       <button
         type="button"
         className="text-small underline underline-offset-2 hover:text-fg"

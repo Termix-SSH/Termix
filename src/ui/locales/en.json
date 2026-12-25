@@ -1976,6 +1976,7 @@
       "failedHint": "An admin can check the server logs for details.",
       "loading": "Loading {{name}}",
       "crashed": "Something went wrong in {{name}}",
+      "crashedBuiltIn": "Something went wrong",
       "retry": "Reload",
       "needsUpdate": "{{name}} needs an update",
       "needsUpdateHint": "It was made for an older Termix. Its page shows if an update is out.",
