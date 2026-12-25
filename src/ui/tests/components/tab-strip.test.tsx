@@ -14,7 +14,6 @@ it("is a button group of tabs and reports the picked one", () => {
       ]}
       activeTab="general"
       onTabChange={onTabChange}
-      trailing={<span>extra</span>}
     />,
   );
   expect(screen.getByRole("tablist").dataset.slot).toBe("button-group");
@@ -23,22 +22,4 @@ it("is a button group of tabs and reports the picked one", () => {
   ).toBe("true");
   fireEvent.click(screen.getByRole("tab", { name: /Metrics/ }));
   expect(onTabChange).toHaveBeenCalledWith("metrics");
-  expect(screen.getByText("extra")).toBeTruthy();
-});
-
-it("marks the tab isActive picks", () => {
-  render(
-    <TabStrip
-      tabs={[
-        { id: "a", label: "A" },
-        { id: "b", label: "B" },
-      ]}
-      activeTab="a"
-      isActive={(id) => id === "b"}
-      onTabChange={() => {}}
-    />,
-  );
-  expect(
-    screen.getByRole("tab", { name: "B" }).getAttribute("aria-selected"),
-  ).toBe("true");
 });

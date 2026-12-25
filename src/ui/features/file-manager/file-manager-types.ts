@@ -52,6 +52,8 @@ type ConnectionLogPayload = Omit<LogEntry, "id" | "timestamp">;
 
 export type SSHConnectionError = Error & {
   connectionLogs?: ConnectionLogPayload[];
+  /** The connect waits for the person's second factor. */
+  asksForFactor?: boolean;
   requires_totp?: boolean;
   requires_browser_sign_in?: boolean;
   sessionId?: string;
@@ -86,6 +88,7 @@ export interface UndoAction {
       originalPath: string;
       targetPath: string;
       targetName: string;
+      isDirectory?: boolean;
     }[];
     deletedFiles?: { path: string; name: string }[];
     targetDirectory?: string;

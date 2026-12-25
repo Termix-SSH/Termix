@@ -1,6 +1,8 @@
+import { formatRate } from "@/lib/format";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { NetworkPerformance } from "./PerformanceDetails";
-import { useCardSettings, chartHeight } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { List, ListRow } from "@/components/list";
 import { cn } from "@/lib/utils";
@@ -16,7 +18,8 @@ import {
 } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
+import { ChartMenu } from "../compare/ChartMenu";
 
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name)) return <BroadcastIcon />;
@@ -59,12 +62,6 @@ function computeNetRates(rows: MetricsHistoryRow[]): {
     txRates.push(txDelta < 0 ? null : txDelta / dtSec);
   }
   return { rxRates, txRates };
-}
-
-function formatBytes(bps: number): string {
-  if (bps >= 1024 * 1024) return `${(bps / 1024 / 1024).toFixed(1)} MB/s`;
-  if (bps >= 1024) return `${(bps / 1024).toFixed(1)} KB/s`;
-  return `${Math.round(bps)} B/s`;
 }
 
 export function NetworkCard({
@@ -111,10 +108,11 @@ export function NetworkCard({
   const rates = (iface: (typeof interfaces)[number]) =>
     iface.rxRateBps == null && iface.txRateBps == null
       ? null
-      : `\u2193 ${iface.rxRateBps == null ? "-" : formatBytes(iface.rxRateBps)}  \u2191 ${iface.txRateBps == null ? "-" : formatBytes(iface.txRateBps)}`;
+      : `\u2193 ${iface.rxRateBps == null ? "-" : formatRate(iface.rxRateBps)}  \u2191 ${iface.txRateBps == null ? "-" : formatRate(iface.txRateBps)}`;
 
   return (
     <Card
+      actions={<ChartMenu hostId={hostId} metric="net_rx" />}
       title={t("hostMetrics.networkInterfaces")}
       icon={<GlobeIcon className="size-icon" />}
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
@@ -181,7 +179,7 @@ export function NetworkCard({
               series={[rxSeries, txSeries]}
               timestamps={timestamps}
               domain={[0, netMax]}
-              yFormatter={formatBytes}
+              yFormatter={formatRate}
               height={chartHeight(settings, 160)}
             />
           )}

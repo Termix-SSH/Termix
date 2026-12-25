@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button } from "@/components/button";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
 import { pluginName } from "@/lib/plugin-i18n";
 import { usePluginStore } from "@/plugin-host/plugin-store";
@@ -13,7 +13,7 @@ import {
 import { useTranslation } from "@/app-api";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { SettingRow } from "../parts";
-import { useInterfaceLocked } from "@/features/classic-layout/InterfaceDefaultsSync";
+import { useInterfaceLocked } from "@/shell/use-interface-locked";
 
 const SELECTABLE_PRESETS: Exclude<UiPreset, "custom">[] = [
   "simple",

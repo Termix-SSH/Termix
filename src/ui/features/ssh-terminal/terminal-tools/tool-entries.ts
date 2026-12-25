@@ -1,5 +1,7 @@
 import { type ComponentType } from "react";
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   BellIcon,
   BroadcastIcon,
   CopyIcon,
@@ -64,6 +66,9 @@ export async function fillPasswordsWithToast(
   }
 }
 
+/** Left out on a serial line, which has no login or shell of its own. */
+const NEEDS_SHELL = new Set(["fillPassword", "resetShell"]);
+
 function currentText(handle: TerminalHandle): string {
   return linesToText(handle.readBufferLines());
 }
@@ -98,6 +103,44 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
       else toast.error(t("terminalTools.output.copyFailed"));
     });
   };
+
+  const jump = (direction: -1 | 1) =>
+    thenFocus((handle) => {
+      if (!handle.jumpToCommand?.(direction)) {
+        toast.info(t("terminalTools.commands.none"));
+      }
+    });
+  // The palette has no terminal yet when it lists these.
+  const commands: ToolEntry[] =
+    ctx.handle() && !ctx.handle()?.hasCommands?.()
+      ? []
+      : [
+          {
+            key: "previousCommand",
+            group: "find",
+            icon: ArrowUpIcon,
+            label: t("terminalTools.commands.previous"),
+            run: jump(-1),
+          },
+          {
+            key: "nextCommand",
+            group: "find",
+            icon: ArrowDownIcon,
+            label: t("terminalTools.commands.next"),
+            run: jump(1),
+          },
+          {
+            key: "copyLastOutput",
+            group: "output",
+            icon: CopyIcon,
+            label: t("terminalTools.commands.copyLast"),
+            run: withHandle((handle) => {
+              const text = handle.lastOutput?.() ?? null;
+              if (text === null) toast.info(t("terminalTools.commands.none"));
+              else copy(text);
+            }),
+          },
+        ];
 
   const session: ToolEntry[] = sessionId
     ? [
@@ -140,9 +183,10 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
       ]
     : [];
 
-  return [
+  const entries: ToolEntry[] = [
     ...(ctx.handle()?.extraTools?.() ?? []),
     ...session,
+    ...commands,
     {
       key: "saveOutput",
       group: "output",
@@ -198,4 +242,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
       run: withHandle((handle) => handle.openTool("sendKey")),
     },
   ];
+  return ctx.handle()?.hasShell?.() === false
+    ? entries.filter(({ key }) => !NEEDS_SHELL.has(key))
+    : entries;
 }

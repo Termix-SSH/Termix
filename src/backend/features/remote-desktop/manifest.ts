@@ -1,16 +1,12 @@
 import type { PluginManifest } from "../../plugins/manifest.js";
 
-/**
- * Same id, version and contributions the Remote Desktop plugin had, less
- * RustDesk and Moonlight. Their tabs, protocols and hidden host fields stay so
- * saved hosts keep that data and open to a plain message.
- */
+/** Same id, version and contributions the Remote Desktop plugin had. */
 export const manifest: PluginManifest = {
   id: "remote-desktop",
   name: "Remote Desktop",
   version: "1.4.5",
   description:
-    "RDP, VNC, Apple Remote Desktop and Telnet sessions in your browser, with clipboard, file transfer, sharing and recording.",
+    "RDP, VNC, Apple Remote Desktop, RustDesk, Moonlight and Telnet sessions in your browser, with clipboard, file transfer, sharing and recording.",
   author: {
     name: "Termix",
   },
@@ -21,6 +17,8 @@ export const manifest: PluginManifest = {
   icon: "Monitor",
   features: [
     "RDP, VNC, Apple Remote Desktop and Telnet from any browser, with nothing else to install",
+    "RustDesk devices by ID through your own or the public RustDesk server, or by direct IP",
+    "Moonlight streaming from Sunshine PCs through your own Moonlight Web server",
     "Tabs and split screen like any other session",
     "Clipboard sync, audio, printing and file transfer through RDP drives",
     "Jump host support",
@@ -29,62 +27,10 @@ export const manifest: PluginManifest = {
   ],
   env: [
     {
-      name: "REMOTE_DESKTOP_ENGINE",
-      description:
-        "builtin runs RDP, VNC and Telnet inside Termix. guacd sends them to an external guacd instead. Overrides the Use external guacd setting.",
-      default: "builtin",
-    },
-    {
       name: "RDP_DRIVE_PATH",
       description:
-        "Folder the built-in engine keeps RDP drive files in. Each user gets a folder under it.",
+        "Folder RDP drive files are kept in. Each user gets a folder under it.",
       default: "/app/data/plugin-data/remote-desktop/rdp-drive",
-    },
-    {
-      name: "GUACD_HOST",
-      description:
-        "Host an external guacd listens on. Only used with Use external guacd. Overrides the guacd URL setting.",
-      default: "localhost",
-    },
-    {
-      name: "GUACD_PORT",
-      description: "Port an external guacd listens on.",
-      default: "4822",
-    },
-    {
-      name: "GUACD_URL",
-      description:
-        "An external guacd as host:port, in place of GUACD_HOST and GUACD_PORT.",
-    },
-    {
-      name: "GUACD_TUNNEL_HOST",
-      description:
-        "Address an external guacd uses to reach Termix for hosts behind jump hosts and VNC without a username. In Compose, the Termix container name. In Kubernetes it defaults to the pod IP.",
-      default: "termix",
-    },
-    {
-      name: "GUACD_RECORDING_PATH",
-      description:
-        "Folder an external guacd writes recordings to, as guacd sees it.",
-    },
-    {
-      name: "GUACD_RECORDING_BACKEND_PATH",
-      description:
-        "Folder Termix keeps remote desktop recordings in. With an external guacd, the same folder as Termix sees it.",
-      default:
-        "/app/data/plugin-data/remote-desktop/session_recordings/guacamole",
-    },
-    {
-      name: "GUACD_DRIVE_PATH",
-      description:
-        "Folder an external guacd keeps RDP drive files in. Each user gets a folder under it.",
-      default: "/drive",
-    },
-    {
-      name: "GUACAMOLE_ENCRYPTION_KEY",
-      description:
-        "Key that encrypts connection tokens, 64 hex characters. Made for you on each start if not set. Set it when you run more than one Termix server.",
-      secret: true,
     },
   ],
   engine: {
@@ -116,19 +62,12 @@ export const manifest: PluginManifest = {
       service: "sessions.live",
       version: "1.1.0",
       permission: "remote-desktop.sessions",
-      names: ["rdp", "vnc", "ard", "telnet"],
+      names: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
     },
     {
       service: "remote-desktop.console",
       version: "1.0.0",
       permission: "remote-desktop.sessions",
-    },
-  ],
-  requires: [
-    {
-      service: "recordings.writer",
-      versionRange: "^1.1.0",
-      optional: true,
     },
   ],
   contributes: {
@@ -231,6 +170,12 @@ export const manifest: PluginManifest = {
         descriptionKey: "permissions.monitor.description",
         defaultRoles: ["admin"],
       },
+      {
+        name: "moonlight",
+        titleKey: "permissions.moonlight.title",
+        descriptionKey: "permissions.moonlight.description",
+        defaultRoles: ["admin"],
+      },
     ],
     settings: {
       admin: [
@@ -242,40 +187,69 @@ export const manifest: PluginManifest = {
           default: true,
         },
         {
-          key: "useGuacd",
-          type: "boolean",
-          labelKey: "settings.admin.useGuacd.label",
-          descriptionKey: "settings.admin.useGuacd.description",
-          requires: "enabled",
-          default: false,
-        },
-        {
-          key: "guacdUrl",
+          key: "rustdeskIdServer",
           type: "string",
-          labelKey: "settings.admin.guacdUrl.label",
-          descriptionKey: "settings.admin.guacdUrl.description",
-          placeholderKey: "settings.admin.guacdUrl.placeholder",
-          requires: "useGuacd",
+          labelKey: "settings.admin.rustdeskIdServer.label",
+          descriptionKey: "settings.admin.rustdeskIdServer.description",
+          placeholderKey: "settings.admin.rustdeskIdServer.placeholder",
+          requires: "enabled",
           default: "",
         },
         {
-          key: "guacdCheck",
-          type: "custom",
-          component: "guacdCheck",
-          requires: "useGuacd",
+          key: "rustdeskRelayServer",
+          type: "string",
+          labelKey: "settings.admin.rustdeskRelayServer.label",
+          descriptionKey: "settings.admin.rustdeskRelayServer.description",
+          placeholderKey: "settings.admin.rustdeskRelayServer.placeholder",
+          requires: "enabled",
+          default: "",
         },
         {
-          key: "hostGuacd",
-          type: "json",
-          labelKey: "settings.admin.hostGuacd.label",
-          default: {},
-          hidden: true,
+          key: "rustdeskKey",
+          type: "string",
+          labelKey: "settings.admin.rustdeskKey.label",
+          descriptionKey: "settings.admin.rustdeskKey.description",
+          requires: "enabled",
+          default: "",
         },
         {
-          key: "hostGuacdMigrated",
+          key: "moonlightUrl",
+          type: "string",
+          labelKey: "settings.admin.moonlightUrl.label",
+          descriptionKey: "settings.admin.moonlightUrl.about",
+          placeholderKey: "settings.admin.moonlightUrl.placeholder",
+          requires: "enabled",
+          default: "",
+        },
+        {
+          key: "moonlightUsername",
+          type: "string",
+          labelKey: "settings.admin.moonlightUsername.label",
+          descriptionKey: "settings.admin.moonlightUsername.description",
+          requires: "enabled",
+          default: "",
+        },
+        {
+          key: "moonlightPassword",
+          type: "secret",
+          labelKey: "settings.admin.moonlightPassword.label",
+          descriptionKey: "settings.admin.moonlightPassword.description",
+          requires: "enabled",
+        },
+        {
+          key: "moonlightIgnoreCert",
           type: "boolean",
-          labelKey: "settings.admin.hostGuacdMigrated.label",
+          labelKey: "settings.admin.moonlightIgnoreCert.label",
+          descriptionKey: "settings.admin.moonlightIgnoreCert.description",
+          requires: "enabled",
           default: false,
+        },
+        // Only the 26.12 desktop app opens this. The page goes through Termix.
+        {
+          key: "moonlightPublicUrl",
+          type: "string",
+          labelKey: "settings.admin.moonlightPublicUrl.label",
+          default: "",
           hidden: true,
         },
       ],
@@ -521,6 +495,15 @@ export const manifest: PluginManifest = {
             hidden: true,
             shareRead: "edit",
             secretKeys: ["gateway-password"],
+            defaultable: false,
+          },
+          {
+            // Set when someone trusts the gateway's certificate.
+            key: "rdpGatewayCertificate",
+            type: "json",
+            labelKey: "settings.host.rdpGatewayCertificate.label",
+            default: {},
+            hidden: true,
             defaultable: false,
           },
           {
@@ -832,7 +815,7 @@ export const manifest: PluginManifest = {
         ],
       },
     },
-    uses: ["session.remoteDisplay", "wakeOnLan.macAddress"],
+    uses: ["session.remoteDisplay"],
     operations: {
       actions: [
         {

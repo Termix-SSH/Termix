@@ -163,7 +163,7 @@ export interface Locks {
 /**
  * Turns the keysyms a Guacamole client sends into RDP scancodes for the
  * server's layout, pressing or lifting Shift and AltGr around a key when the
- * character needs it, like guacd. What the layout can't type is sent as
+ * character needs it, like Guacamole. What the layout can't type is sent as
  * Unicode.
  */
 export class Keyboard {

@@ -1,8 +1,5 @@
 import { authApi, handleApiError } from "@/main-axios";
-
-// ============================================================================
-// UPDATES & RELEASES
-// ============================================================================
+import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 
 export interface ReleaseItem {
   id: number;
@@ -32,8 +29,6 @@ export interface ReleasesRSSResponse {
 export interface VersionInfo {
   status?: "up_to_date" | "requires_update" | "beta" | "unknown";
   channel?: "stable" | "beta";
-  /** Same value as remoteVersion; the endpoint sends both. */
-  version?: string;
   localVersion?: string;
   remoteVersion?: string;
   latest_release?: {
@@ -45,30 +40,24 @@ export interface VersionInfo {
   };
   cached?: boolean;
   cache_age?: number;
-  // Callers reach for fields beyond the ones above -- SystemOverviewWidget
-  // reads `updateAvailable`, which this endpoint does not in fact return --
-  // so keep the index signature the previous `Record<string, unknown>` gave
-  // them. Typing those reads out of existence is a separate change.
-  [key: string]: unknown;
 }
 
-// Where the release page lives inside a version response. Both surfaces that
-// render a version badge read it, and an empty string is what they treat as
-// "no link to offer", so keep the shape in one place rather than repeating the
-// optional chain at each call site.
+/** The release page of a version response, or "" when there is none to link. */
 export function releaseUrlFrom(info: VersionInfo | null | undefined): string {
   return info?.latest_release?.html_url ?? "";
 }
 
-export async function getVersionInfo(checkRemote = true): Promise<VersionInfo> {
-  try {
-    const response = await authApi.get(
-      `/version${checkRemote ? "" : "?checkRemote=false"}`,
-    );
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch version info");
-  }
+// The bottom bar and the dashboard both ask right after sign in.
+const versionCache = createTtlRequestCache<VersionInfo>(60_000);
+
+export function getVersionInfo(): Promise<VersionInfo> {
+  return versionCache.get(async () => {
+    try {
+      return (await authApi.get("/version")).data;
+    } catch (error) {
+      handleApiError(error, "fetch version info");
+    }
+  });
 }
 
 export type UpdateChannel = "stable" | "beta";
@@ -89,6 +78,7 @@ export async function setUpdateChannel(
   channel: UpdateChannel,
 ): Promise<UpdateChannelState> {
   const response = await authApi.put("/version/channel", { channel });
+  versionCache.invalidate();
   return response.data;
 }
 
@@ -111,10 +101,6 @@ export async function getChannelReleases(): Promise<{
   return response.data;
 }
 
-// ============================================================================
-// DATABASE HEALTH
-// ============================================================================
-
 export async function getDatabaseHealth(): Promise<Record<string, unknown>> {
   try {
     const response = await authApi.get("/health");
@@ -123,5 +109,3 @@ export async function getDatabaseHealth(): Promise<Record<string, unknown>> {
     handleApiError(error, "check database health");
   }
 }
-
-// ============================================================================

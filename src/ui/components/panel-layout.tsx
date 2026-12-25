@@ -1,40 +1,19 @@
 import { RefreshIcon } from "@/components/spinner";
-/* eslint-disable react-refresh/only-export-components */
+
 import { Children, Fragment, isValidElement } from "react";
 import type React from "react";
-import {
-  AppsIcon,
-  ArrowLeftIcon,
-  ColumnsIcon,
-  ListUnorderedIcon,
-  RowsIcon,
-} from "@/components/icons";
+import { ArrowLeftIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
-import { useInCard } from "@/components/card";
 import { Select } from "@/components/select";
-import {
-  AddButton,
-  Button,
-  ButtonGroup,
-  IconButton,
-} from "@/components/button";
+import { AddButton, Button, ButtonGroup } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
-
-/** One spacing rhythm for every panel and tab. */
-export const PANEL = {
-  body: "p-3",
-  section: "flex flex-col gap-3 py-3",
-  gap: "gap-2",
-  band: "px-3 py-2",
-  cardHead: "px-3 py-2",
-  header: "h-action-row pointer-coarse:h-touch",
-} as const;
+import { PANEL } from "@/components/panel-sizes";
 
 /** Makes every control in a toolbar row the same 32px height. */
-export const TOOLBAR_FIT =
+const TOOLBAR_FIT =
   "[&_[data-slot=button][data-size=sm]]:h-control [&_[data-slot=button][data-size=xs]]:h-control [&_[data-slot=button][data-size=icon-sm]]:size-control [&_[data-slot=button][data-size=icon-xs]]:size-control [&_[data-slot=input]]:h-control [&_[data-slot=select-trigger]]:h-control";
 
 /** A small unlabelled select for toolbar rows, as tall as the other controls. */
@@ -93,40 +72,6 @@ export function ToolbarBand({
   );
 }
 
-export type PanelViewMode = "grid" | "list";
-export type PanelDensity = "comfortable" | "compact";
-
-/** Cards per row. "auto" fits as many as the pane has room for. */
-export type GridSize = "auto" | "1" | "2" | "3" | "4" | "5" | "6";
-
-export const GRID_SIZES: readonly GridSize[] = [
-  "auto",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-];
-
-// Sized off the pane's own width, not the window. Cards keep a min width,
-// so narrow panes drop columns on their own.
-export function gridSizeStyle(
-  size: GridSize,
-  minCardWidth = 320,
-  gap = "var(--tmx-space-2)",
-): React.CSSProperties {
-  if (size === "auto") {
-    return {
-      gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minCardWidth}px), 1fr))`,
-    };
-  }
-  const n = Number(size);
-  return {
-    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, var(--tmx-list)), calc((100% - ${n - 1} * ${gap}) / ${n} - var(--tmx-line-width) / 2)), 1fr))`,
-  };
-}
-
 /** The header, toolbar band and body every tab and panel draws. */
 export function PanelShell({
   chrome = true,
@@ -167,7 +112,8 @@ export function PanelShell({
   const body = (
     <div
       className={cn(
-        "flex min-h-0 flex-1 flex-col",
+        // Relative, so hidden inputs scroll with it and don't stretch the page.
+        "relative flex min-h-0 flex-1 flex-col",
         scroll && "overflow-y-auto thin-scrollbar",
         className,
       )}
@@ -219,7 +165,7 @@ export function PanelShell({
         className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-line`}
       >
         {leading && (
-          <div className="flex shrink-0 items-center pl-2">{leading}</div>
+          <div className="flex shrink-0 items-center ps-2">{leading}</div>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
           {icon && <span className="shrink-0 text-link">{icon}</span>}
@@ -354,7 +300,7 @@ export function PanelToolbar({
             variant="primary"
             label={addLabel}
             onClick={onAdd}
-            className="mr-1"
+            className="me-1"
           />
         )}
         <SearchBox
@@ -404,90 +350,10 @@ export function Segmented<T extends string>({
   );
 }
 
-/** Grid or list, plus the compact rows toggle and the cards per row picker. */
-export function ViewToggle({
-  view,
-  onView,
-  density,
-  onDensity,
-  columns,
-  onColumns,
-}: {
-  view: PanelViewMode;
-  onView: (next: PanelViewMode) => void;
-  density?: PanelDensity;
-  onDensity?: (next: PanelDensity) => void;
-  /** Cards per row in grid view. Pass with onColumns to show the picker. */
-  columns?: GridSize;
-  onColumns?: (next: GridSize) => void;
-}) {
-  const { t } = useTranslation();
-  const toggle = (
-    <div data-slot="view-toggle" className="flex items-center gap-1">
-      <ButtonGroup
-        value={view}
-        onChange={onView}
-        label={t("panel.view")}
-        items={[
-          {
-            value: "grid",
-            label: t("panel.gridView"),
-            icon: <AppsIcon />,
-            iconOnly: true,
-          },
-          {
-            value: "list",
-            label: t("panel.listView"),
-            icon: <ListUnorderedIcon />,
-            iconOnly: true,
-          },
-        ]}
-      />
-      {density && onDensity && (
-        <IconButton
-          label={
-            density === "compact"
-              ? t("panel.comfortableRows")
-              : t("panel.compactRows")
-          }
-          aria-pressed={density === "compact"}
-          onClick={() =>
-            onDensity(density === "compact" ? "comfortable" : "compact")
-          }
-        >
-          <RowsIcon />
-        </IconButton>
-      )}
-    </div>
-  );
-
-  if (!columns || !onColumns || view !== "grid") return toggle;
-
-  return (
-    <div className="flex items-center gap-2">
-      <Select
-        value={columns}
-        onValueChange={(v) => onColumns(v as GridSize)}
-        title={t("panel.columns.title")}
-        aria-label={t("panel.columns.title")}
-        icon={<ColumnsIcon />}
-        className="w-auto"
-        options={GRID_SIZES.map((size) => ({
-          value: size,
-          label:
-            size === "auto"
-              ? t("panel.columns.auto")
-              : t("panel.columns.count", { count: Number(size) }),
-        }))}
-      />
-      {toggle}
-    </div>
-  );
-}
-
 /**
  * A run of peer facts with a rule between each pair, like "12 online | 40
- * hosts". Never wraps; a fact that does not fit is truncated.
+ * hosts". A fact that does not fit is truncated, or goes to the next line
+ * with wrap.
  */
 /** Children with fragments opened up, so each fact gets its own divider. */
 function flattenFacts(children: React.ReactNode): React.ReactNode[] {
@@ -501,13 +367,33 @@ function flattenFacts(children: React.ReactNode): React.ReactNode[] {
 
 export function Facts({
   className,
+  wrap,
   children,
 }: {
   className?: string;
+  wrap?: boolean;
   children: React.ReactNode;
 }) {
   const items = flattenFacts(children);
   if (items.length === 0) return null;
+
+  // Every fact starts with its divider, and the edge cuts off the one that
+  // starts a line.
+  if (wrap)
+    return (
+      <span className={cn("block min-w-0 overflow-hidden", className)}>
+        <span className="-ms-4 flex flex-wrap">
+          {items.map((child, i) => (
+            <span key={i} className="flex min-w-0 max-w-full">
+              <span aria-hidden className="w-4 shrink-0 text-center">
+                |
+              </span>
+              <span className="min-w-0 truncate">{child}</span>
+            </span>
+          ))}
+        </span>
+      </span>
+    );
 
   return (
     <span className={cn("flex min-w-0 items-center gap-2", className)}>
@@ -522,34 +408,5 @@ export function Facts({
         </Fragment>
       ))}
     </span>
-  );
-}
-
-/** Section label with a rule running to the edge. */
-export function GroupHeading({
-  title,
-  count,
-  action,
-  plain,
-  className,
-}: {
-  title: string;
-  count?: number;
-  action?: React.ReactNode;
-  /** No rule after the title. The default inside a card. */
-  plain?: boolean;
-  className?: string;
-}) {
-  const inCard = useInCard();
-  const noRule = plain ?? inCard;
-  return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <span className="text-small font-strong text-fg-dim">{title}</span>
-      {count !== undefined && (
-        <span className="text-small tabular-nums text-fg-dim">{count}</span>
-      )}
-      {noRule ? <div className="flex-1" /> : <div className="line-t flex-1" />}
-      {action}
-    </div>
   );
 }

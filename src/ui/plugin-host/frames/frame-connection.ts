@@ -6,18 +6,23 @@
  * port; every call it makes is checked here before anything happens.
  */
 
+import { hostsChanged } from "@/lib/change-events";
+import { isHttpUrl } from "@/lib/values";
+import {
+  handleForFrame,
+  hasCapability,
+  recentlyUsed,
+  summaryOf,
+  mayInvokeAction,
+} from "./frame-grants";
+import { logEmptyRead, coreRequest } from "./frame-core-requests";
 import { receiveFrameDiag } from "@/diagnostics/frame-diag";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
-import { addNetwork } from "@/diagnostics/store";
-import { redactUrl } from "@/diagnostics/redact";
 import { toast } from "sonner";
 import { onDeepLink } from "@/lib/deep-links";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
-import { authApi, getBackendUrl } from "@/main-axios";
-import {
-  PLUGIN_SETTINGS_CHANGED_EVENT,
-  type PluginSummary,
-} from "@/api/plugins-api";
+import { getBackendUrl } from "@/main-axios";
+import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
 import i18n from "@/i18n/i18n";
 import {
   isFrameMessage,
@@ -28,11 +33,7 @@ import {
 import { FramePort } from "@/plugin-frame/rpc";
 import { decodeHostIconValue } from "./host-icons";
 import { answersPending } from "./answer-pending";
-import {
-  getPluginStoreState,
-  knownPluginIds,
-  noteMissingCall,
-} from "../plugin-store";
+import { knownPluginIds, noteMissingCall } from "../plugin-store";
 import { shell, shellHost } from "../shell-bridge";
 import { getTabType } from "@/shell/tab-registry";
 import { toggleCompanion } from "@/shell/terminal-side-list";
@@ -41,23 +42,11 @@ import {
   listHostActions,
   runHostAction,
 } from "@/sidebar/host-contributions";
-import {
-  getActionOwner,
-  getSlotContributions,
-  invokeAction,
-  isActionPrivate,
-} from "@/shell/action-registry";
-import { listExtensions } from "../extension-registry";
-import { getPluginComponent } from "../component-registry";
+import { invokeAction, isActionPrivate } from "@/shell/action-registry";
 import { runKeybindingAction } from "@/shell/keybinding-registry";
 import { patchOpenTab } from "@/api/open-tabs-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import type { Tab } from "@/types/ui-types";
-import {
-  checkCoreRequest,
-  frameHeaders,
-  scopeCoreResponse,
-} from "./frame-policy";
 import {
   activateTab,
   frameChangeFor,
@@ -74,12 +63,6 @@ import {
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { remoteServerUrl } from "../desktop";
-import {
-  cachedCoreRead,
-  copyCoreResponse,
-  isCacheableCoreRead,
-  type CachedCoreResponse,
-} from "./core-read-cache";
 import { dataRowsFor, onDataRowsChange } from "./data-rows";
 import {
   addDataWatch,
@@ -89,9 +72,8 @@ import {
 } from "./data-watches";
 import { readFrameStorage, writeFrameStorage } from "./frame-storage";
 import { setUiPreferenceFromFrame } from "./frame-ui-preferences";
-import { requestStepUp } from "@/auth/StepUpPrompt";
-import { requestSettingsChange } from "../SettingsRequestPrompt";
-import { hasUserActivation } from "./user-activation";
+import { requestStepUp } from "@/auth/step-up";
+import { requestSettingsChange } from "../settings-request";
 import {
   mayControlSession,
   reloadShell,
@@ -109,8 +91,6 @@ import {
   requestSerialPort,
   writeSerial,
 } from "./serial-bridge";
-import { manifestUses } from "./foreign-policy";
-import { tabHandleOwner } from "./tab-handle-owners";
 import { isGuestRuntime } from "../guest-runtime";
 import {
   addForeignList,
@@ -124,6 +104,7 @@ import {
   removeForeignList,
   setForeignProps,
 } from "./foreign-views";
+export { mayInvokeAction, handleForFrame, mayCallHandle } from "./frame-grants";
 
 export interface FrameEvents {
   /** A view's current props, sent with its boot data. */
@@ -151,22 +132,6 @@ export interface FrameConnection {
 
 const connections = new Set<FrameConnection>();
 let listening = false;
-
-function summaryOf(pluginId: string): PluginSummary | undefined {
-  return getPluginStoreState().records.get(pluginId)?.summary;
-}
-
-/** Actions a frame may run: its own, and the ones its manifest says it uses. */
-export function mayInvokeAction(pluginId: string, actionId: string): boolean {
-  if (typeof actionId !== "string") return false;
-  if (isActionPrivate(actionId)) {
-    return getActionOwner(actionId) === pluginId;
-  }
-  return (
-    actionId.startsWith(`${pluginId}.`) ||
-    manifestUses(pluginId).includes(actionId)
-  );
-}
 
 /** A tab a plugin may close or patch: one of its own tab types. */
 function ownsTabType(pluginId: string, type: unknown): boolean {
@@ -323,28 +288,6 @@ function createPort(connection: FrameConnection, target: Window): FramePort {
   });
 }
 
-// The frame reports its own pointer and key events, so those alone could be
-// faked; the browser's user activation cannot.
-function recentlyUsed(connection: FrameConnection): boolean {
-  return Date.now() - connection.lastInteraction < 5_000 && hasUserActivation();
-}
-
-function hasCapability(pluginId: string, capability: string): boolean {
-  return (summaryOf(pluginId)?.capabilities ?? []).includes(capability);
-}
-
-/** Other plugins' actions a plugin's backend may run, from its manifest. */
-function invokableBy(pluginId: string): string[] {
-  if (!hasCapability(pluginId, "operations:invoke")) return [];
-  const contributes = summaryOf(pluginId)?.contributes as {
-    operations?: { invokes?: unknown };
-  } | null;
-  const list = contributes?.operations?.invokes;
-  return Array.isArray(list)
-    ? list.filter((entry): entry is string => typeof entry === "string")
-    : [];
-}
-
 const DOWNLOAD_AFTER_USE_MS = 120_000;
 const MAX_TOASTS_PER_MINUTE = 20;
 const toastTimes = new Map<string, number[]>();
@@ -383,181 +326,6 @@ async function readClipboardItems(): Promise<Record<string, Blob>[]> {
     if (Object.keys(data).length > 0) items.push(data);
   }
   return items;
-}
-
-function isHttpUrl(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-async function coreRequest(connection: FrameConnection, request: unknown) {
-  const { pluginId } = connection;
-  const input = (request ?? {}) as {
-    method?: unknown;
-    path?: unknown;
-    headers?: unknown;
-    body?: unknown;
-  };
-  const method = String(input.method ?? "GET").toUpperCase();
-  const capabilities = summaryOf(pluginId)?.capabilities ?? [];
-  const asked = checkCoreRequest(
-    pluginId,
-    method,
-    String(input.path ?? ""),
-    invokableBy(pluginId),
-    capabilities,
-  );
-  // Some writes only follow a click or key in the frame.
-  const check: typeof asked =
-    asked.ok && asked.userAction && !recentlyUsed(connection)
-      ? { ok: false, reason: `${method} ${asked.path} with no user action` }
-      : asked;
-  if (!check.ok) {
-    addNetwork({
-      via: "frame",
-      source: pluginId,
-      method,
-      url: redactUrl(String(input.path ?? "")),
-      status: 403,
-      ms: 0,
-      error: "Refused by the frame policy",
-    });
-    if (import.meta.env.DEV) {
-      console.warn(
-        `[frame-policy] refused ${pluginId}: ${(check as { reason: string }).reason}`,
-      );
-    }
-    return {
-      status: 403,
-      headers: { "content-type": "application/json" },
-      body: new TextEncoder().encode(
-        JSON.stringify({ error: "Not available to plugin views" }),
-      ).buffer,
-    };
-  }
-  const headers = frameHeaders(
-    (input.headers ?? {}) as Record<string, unknown>,
-  );
-  const body =
-    input.body instanceof ArrayBuffer && method !== "GET" && method !== "HEAD"
-      ? input.body
-      : undefined;
-  const url = `${check.path}${check.query}`;
-  const load = async (): Promise<CachedCoreResponse> => {
-    const response = await authApi.request({
-      method,
-      url,
-      headers,
-      data: body,
-      responseType: "arraybuffer",
-      validateStatus: () => true,
-      transformRequest: [(data: unknown) => data],
-    });
-    return {
-      status: response.status,
-      type: String(response.headers["content-type"] ?? ""),
-      body: response.data as ArrayBuffer,
-    };
-  };
-  const response = isCacheableCoreRead(method, check.path)
-    ? copyCoreResponse(await cachedCoreRead(url, load))
-    : await load();
-  let out = response.body;
-  const type = response.type;
-  if (type.includes("json") && out.byteLength > 0 && response.status < 300) {
-    try {
-      const parsed = JSON.parse(new TextDecoder().decode(out)) as unknown;
-      out = new TextEncoder().encode(
-        JSON.stringify(scopeCoreResponse(pluginId, check.path, parsed)),
-      ).buffer as ArrayBuffer;
-    } catch {
-      // Not JSON after all; pass it on as it is.
-    }
-  }
-  return {
-    status: response.status,
-    headers: type ? { "content-type": type } : {},
-    body: out,
-  };
-}
-
-/**
- * Dev builds only: a frame read another plugin's slot, component or
- * extension point, which it can't see. Logs it when someone filled it.
- */
-function logEmptyRead(pluginId: string, kind: unknown, id: unknown) {
-  if (typeof id !== "string") return;
-  let from: string[] = [];
-  if (kind === "slot") {
-    from = getSlotContributions(id)
-      .filter((entry) => entry.kind === "component")
-      .map((entry) => entry.pluginId ?? entry.actionId);
-  } else if (kind === "extension") {
-    from = listExtensions(id).map((entry) => entry.pluginId ?? entry.id);
-  } else if (kind === "component") {
-    from = getPluginComponent(id) ? [id.split(".")[0]] : [];
-  } else {
-    return;
-  }
-  from = [...new Set(from)].filter((owner) => owner !== pluginId);
-  if (from.length === 0) return;
-  console.warn(
-    `[frame-read] ${pluginId} read ${kind} ${id}, empty in its frame, filled by ${from.join(", ")}`,
-  );
-}
-
-/** The handle calls a companion may make, and what each needs. */
-const HANDLE_METHODS: Record<string, "terminal-input" | null> = {
-  focus: null,
-  fit: null,
-  refresh: null,
-  notifyResize: null,
-  reconnect: null,
-  reconnectIfDisconnected: null,
-  isConnected: null,
-  // The shell's folder, for a files panel that follows the terminal.
-  getCwd: null,
-  // Docks a panel the caller registered, like the share panel.
-  openSidePanel: null,
-  sendInput: "terminal-input",
-  paste: "terminal-input",
-};
-
-/**
- * What another plugin's frame sees of a framed tab's handle: the calls a
- * companion may make, plus what sharing the session needs.
- */
-export function handleForFrame(
-  value: object,
-  pluginId: string,
-): object | undefined {
-  const owner = tabHandleOwner(value);
-  if (!owner || owner === pluginId) return undefined;
-  const allowed: Record<string, unknown> = {};
-  for (const [name, fn] of Object.entries(value)) {
-    if (typeof fn !== "function") continue;
-    if (name === "getShareTarget" || mayCallHandle(pluginId, name)) {
-      allowed[name] = fn;
-    }
-  }
-  return allowed;
-}
-
-export function mayCallHandle(pluginId: string, method: unknown): boolean {
-  if (typeof method !== "string" || !Object.hasOwn(HANDLE_METHODS, method)) {
-    return false;
-  }
-  if (HANDLE_METHODS[method] !== "terminal-input") return true;
-  const uses = manifestUses(pluginId);
-  return (
-    uses.includes("terminal.sendToActive") ||
-    uses.includes("terminal.sendToSession")
-  );
 }
 
 async function handleCall(
@@ -954,7 +722,7 @@ async function handleCall(
         (await getSSHHosts()) as unknown as Record<string, unknown>[],
       );
     case "hosts.changed":
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       return;
     case "hostPassword":
       throw new Error("Saved passwords are not available to plugin views");

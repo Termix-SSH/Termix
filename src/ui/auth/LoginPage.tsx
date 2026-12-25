@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import {
   useCallback,
   useEffect,
@@ -32,9 +33,11 @@ import {
   type FinishHandlers,
   type SignedIn,
 } from "./finish-login";
+import { KeepFocus } from "./KeepFocus";
 import { loginErrorText } from "./login-errors";
 import { LoginFrame } from "./LoginFrame";
-import { MethodList, splitMethods, type MethodActions } from "./MethodList";
+import { MethodList, type MethodActions } from "./MethodList";
+import { splitMethods } from "@/auth/split-methods";
 import { PasswordForm } from "./PasswordForm";
 import { RememberRow } from "./login-fields";
 import { RegisterForm } from "./RegisterForm";
@@ -60,12 +63,19 @@ import {
   ServerFailurePanel,
   UpdatedPanel,
 } from "./StatusPanels";
+import { lazyPart } from "@/lib/lazy-part";
 import {
   removeSilentSigninFromSearch,
   shouldTriggerSilentSignin,
 } from "./silent-signin";
 
-type View = "login" | "register" | "reset" | "second-factor" | "external";
+type View =
+  "login" | "register" | "reset" | "second-factor" | "external" | "restore";
+
+// Only a new server shows it.
+const RestoreBackup = lazyPart(() =>
+  import("@/first-run/RestoreBackup").then((m) => m.RestoreBackup),
+);
 
 export interface LoginPageProps {
   onLogin: (username: string, userId?: string, isAdmin?: boolean) => void;
@@ -138,11 +148,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   };
 
   useEffect(() => {
-    try {
-      localStorage.setItem("rememberMe", String(rememberMe));
-    } catch {
-      // The choice only lasts for this page then.
-    }
+    saveLocal("rememberMe", String(rememberMe));
   }, [rememberMe]);
 
   useEffect(() => {
@@ -171,7 +177,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setView((current) => (current === "register" ? "login" : current));
       })
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, the token comes from the link
   }, []);
 
   // A proxy in front (Authelia, Cloudflare Access) may vouch for the person.
@@ -214,7 +220,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setError(t("errors.failedUserInfo")),
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the address once
   }, []);
 
   // The desktop window that holds this page answers a system browser login.
@@ -272,7 +278,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setBusy(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers reach the latest ones through a ref
     [remember, t, showError],
   );
 
@@ -398,8 +404,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   if (handedOff) return <HandedOffPanel />;
   if (newer) return <UpdatedPanel />;
   if (server.state === "checking") return <LoginChecking />;
-  if (server.state !== "ready")
-    return <ServerDownPanel starting={server.state === "starting"} />;
+  if (server.state !== "ready") return <ServerDownPanel state={server.state} />;
 
   const rememberControl = facts.rememberAllowed
     ? { checked: rememberMe, onChange: setRememberMe }
@@ -442,6 +447,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           setNotice(t("messages.passwordResetSuccess"));
         }}
       />
+    );
+  } else if (view === "restore") {
+    return (
+      <LoginFrame title={t("firstRun.restore")}>
+        <RestoreBackup onBack={() => go("register")} />
+      </LoginFrame>
     );
   } else if (view === "register") {
     title = t(
@@ -541,12 +552,18 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         action={t("auth.pluginLogin.signIn")}
         onClick={() => go("login")}
       />
+    ) : view === "register" && firstUser ? (
+      <SwitchLine
+        text={t("auth.firstAdmin.haveBackup")}
+        action={t("auth.firstAdmin.restore")}
+        onClick={() => go("restore")}
+      />
     ) : null;
 
   return (
     <LoginFrame title={title} description={description}>
       <LoginToasts sessionEnded={sessionEnded} notice={notice} error={error} />
-      {body}
+      <KeepFocus busy={busy}>{body}</KeepFocus>
       {switchLine}
     </LoginFrame>
   );

@@ -23,8 +23,7 @@ describe("host_key_verification_response", () => {
       log: log as never,
       sessionManager: { onTakenOver: () => {} } as never,
       getTmux: async () => null,
-      getSharing: async () => null,
-      getGuests: async () => null,
+      admitViewer: async () => null,
     });
     const ws = new FakeSocket();
     await terminal.handleConnection({

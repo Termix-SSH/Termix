@@ -23,22 +23,20 @@ interface ApiKeyListRecord {
   /** JSON list of host ids, or null for every host. */
   hostIds: string | null;
   autoApprove: boolean;
+  /** JSON list of addresses and ranges, or null for anywhere. */
+  allowedAddresses: string | null;
 }
 
 export class ApiKeyRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(apiKey: NewApiKeyRecord): Promise<ApiKeyRecord> {
     const rows = await insertReturning(this.context, apiKeys, apiKey);
-    await this.afterWrite();
     return rows[0];
   }
 
-  /** One user's keys, without their hashes. */
-  async listByUser(userId: string): Promise<ApiKeyListRecord[]> {
+  /** Every key, or one user's keys, without their hashes. */
+  async list(userId?: string): Promise<ApiKeyListRecord[]> {
     return this.context.drizzle
       .select({
         id: apiKeys.id,
@@ -53,11 +51,20 @@ export class ApiKeyRepository {
         scopes: apiKeys.scopes,
         hostIds: apiKeys.hostIds,
         autoApprove: apiKeys.autoApprove,
+        allowedAddresses: apiKeys.allowedAddresses,
       })
       .from(apiKeys)
       .leftJoin(users, eq(apiKeys.userId, users.id))
-      .where(eq(apiKeys.userId, userId))
+      .where(userId ? eq(apiKeys.userId, userId) : undefined)
       .orderBy(apiKeys.createdAt);
+  }
+
+  /** Swaps a key's hash, unless someone changed it in the meantime. */
+  async replaceTokenHash(id: string, from: string, to: string): Promise<void> {
+    await this.context.drizzle
+      .update(apiKeys)
+      .set({ tokenHash: to })
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.tokenHash, from)));
   }
 
   /** Deletes every key, or every key of one user. Returns how many went. */
@@ -70,29 +77,7 @@ export class ApiKeyRepository {
       await this.context.drizzle.delete(apiKeys).where(eq(apiKeys.id, row.id));
       endApiKeySockets(row.id);
     }
-    if (rows.length > 0) await this.afterWrite();
     return rows.length;
-  }
-
-  async listAllWithUsers(): Promise<ApiKeyListRecord[]> {
-    return this.context.drizzle
-      .select({
-        id: apiKeys.id,
-        name: apiKeys.name,
-        userId: apiKeys.userId,
-        username: users.username,
-        tokenPrefix: apiKeys.tokenPrefix,
-        createdAt: apiKeys.createdAt,
-        expiresAt: apiKeys.expiresAt,
-        lastUsedAt: apiKeys.lastUsedAt,
-        isActive: apiKeys.isActive,
-        scopes: apiKeys.scopes,
-        hostIds: apiKeys.hostIds,
-        autoApprove: apiKeys.autoApprove,
-      })
-      .from(apiKeys)
-      .leftJoin(users, eq(apiKeys.userId, users.id))
-      .orderBy(apiKeys.createdAt);
   }
 
   async findById(id: string): Promise<ApiKeyRecord | null> {
@@ -119,7 +104,6 @@ export class ApiKeyRepository {
       .update(apiKeys)
       .set({ lastUsedAt })
       .where(eq(apiKeys.id, id));
-    await this.afterWrite();
   }
 
   async delete(id: string): Promise<ApiKeyRecord | null> {
@@ -130,7 +114,6 @@ export class ApiKeyRepository {
     );
 
     endApiKeySockets(id);
-    await this.afterWrite();
     return rows[0] ?? null;
   }
 
@@ -138,12 +121,6 @@ export class ApiKeyRepository {
     const result = await this.context.drizzle
       .delete(apiKeys)
       .where(eq(apiKeys.userId, userId));
-
-    await this.afterWrite();
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

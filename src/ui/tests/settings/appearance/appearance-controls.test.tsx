@@ -18,7 +18,8 @@ const theme = vi.hoisted(() => ({
   setTheme: vi.fn(),
   setThemePreview: vi.fn(),
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({
     theme: theme.value,
     setTheme: theme.setTheme,

@@ -11,6 +11,7 @@ import type { ProxyNode } from "@/types";
 import type { Host } from "@/types/ui-types";
 import { connectionOriginAppliesTo } from "../host-form-data";
 import type { HostFormState } from "../use-host-form";
+import { WakeFields } from "./WakeFields";
 import {
   Choice,
   DefaultLabel,
@@ -28,12 +29,14 @@ const IP_FAMILY_KEYS: Record<string, string> = {
   ipv6: "manage.ipFamilyIpv6",
 };
 
-/** The way from Termix to the host: proxies, knocks, keepalive. */
+/** The way from Termix to the host: proxies, knocks, keepalive, waking it. */
 export function NetworkSection({
   state,
+  host = null,
   hosts,
 }: {
   state: HostFormState;
+  host?: Host | null;
   hosts: Host[];
 }) {
   const { t } = useTranslation();
@@ -317,6 +320,10 @@ export function NetworkSection({
         </>
       )}
 
+      <HostOnly>
+        <WakeFields state={state} host={host} hosts={hosts} />
+      </HostOnly>
+
       {isElectron() && connectionOriginAppliesTo(protocols) && (
         <HostOnly>
           <FormRow
@@ -369,6 +376,20 @@ export function SshSessionFields({ state }: { state: HostFormState }) {
         checked={form.agentForwarding}
         onChange={(on) => setField("agentForwarding", on)}
       />
+      {form.agentForwarding && (
+        <HostOnly>
+          <SwitchField
+            label={t("hosts.agentAskLabel")}
+            hint={t(
+              form.agentAsk === null
+                ? "hosts.agentAskOffNote"
+                : "hosts.agentAskDesc",
+            )}
+            checked={form.agentAsk ?? false}
+            onChange={(on) => setField("agentAsk", on)}
+          />
+        </HostOnly>
+      )}
       <DefaultsOnly settingKey="core.environmentVariables">
         <FormRow
           label={

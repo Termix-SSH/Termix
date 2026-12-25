@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { WidgetLink } from "./widget-link";
+import { useState } from "react";
 import { ImageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
@@ -22,56 +23,32 @@ function ImageWidget({
   const { imageUrl, fit, alt, linkUrl } = config;
   const [failed, setFailed] = useState(false);
   const src = useRemoteImage(imageUrl, "/plugins/homepage/image");
-  const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
 
   const titleBar = widget.title ? (
     <WidgetTitle title={widget.title} icon={<ImageIcon size={12} />} />
   ) : null;
 
-  const content = (
-    <div className="flex flex-col w-full h-full overflow-hidden">
-      {titleBar}
-      <div className="flex-1 flex items-center justify-center overflow-hidden">
-        {src && !failed ? (
-          <img
-            src={src}
-            alt={alt ?? ""}
-            className={`w-full h-full ${FIT_MAP[fit]}`}
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-1 text-fg-dim">
-            <ImageIcon size={24} />
-            <span className="text-small">{t("homepage.noImage")}</span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  if (isReadOnly || !linkUrl) return content;
-
   return (
-    <a
-      href={linkUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block w-full h-full"
-      onMouseDown={(e) => {
-        mouseDownRef.current = { x: e.clientX, y: e.clientY };
-      }}
-      onClick={(e) => {
-        const s = mouseDownRef.current;
-        if (
-          s &&
-          (Math.abs(e.clientX - s.x) > 4 || Math.abs(e.clientY - s.y) > 4)
-        )
-          e.preventDefault();
-        mouseDownRef.current = null;
-      }}
-    >
-      {content}
-    </a>
+    <WidgetLink url={linkUrl} off={isReadOnly} className="block w-full h-full">
+      <div className="flex flex-col w-full h-full overflow-hidden">
+        {titleBar}
+        <div className="flex-1 flex items-center justify-center overflow-hidden">
+          {src && !failed ? (
+            <img
+              src={src}
+              alt={alt ?? ""}
+              className={`w-full h-full ${FIT_MAP[fit]}`}
+              onError={() => setFailed(true)}
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-1 text-fg-dim">
+              <ImageIcon size={24} />
+              <span className="text-small">{t("homepage.noImage")}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </WidgetLink>
   );
 }
 

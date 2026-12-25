@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   countContainers,
-  mapLimit,
   parseTreeContainers,
 } from "../../../features/docker/summary.js";
 import { startServer, type TestServer } from "./server.js";
@@ -39,20 +38,6 @@ describe("container counts", () => {
       unhealthy: 1,
       total: 3,
     });
-  });
-
-  it("never runs more than the limit at once", async () => {
-    let active = 0;
-    let peak = 0;
-    const out = await mapLimit([1, 2, 3, 4, 5, 6], 2, async (n) => {
-      active++;
-      peak = Math.max(peak, active);
-      await new Promise((resolve) => setTimeout(resolve, 5));
-      active--;
-      return n * 2;
-    });
-    expect(out).toEqual([2, 4, 6, 8, 10, 12]);
-    expect(peak).toBe(2);
   });
 });
 

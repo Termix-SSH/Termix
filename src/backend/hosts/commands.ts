@@ -33,25 +33,39 @@ export function decodeCommandOutput(buf: Buffer): string {
   return buf.toString("utf8");
 }
 
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 /**
  * Runs one non-interactive command over an existing ssh2 client. `stdin` is
- * written to the command and then closed.
+ * written to the command and then closed. With `partial`, a command that runs
+ * out of time gives what it printed so far and no exit code.
  */
 export function execCommand(
   client: Client,
   command: string,
   timeoutMs = 30000,
   stdin?: string,
+  partial = false,
 ): Promise<ExecResult> {
   return new Promise((resolve, reject) => {
     let settled = false;
     let stream: ClientChannel | null = null;
+    // Chunks are buffered and decoded once on close: a multi-byte character
+    // can be split across chunks, and charset detection needs it whole.
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    const result = (code: number | null): ExecResult => ({
+      stdout: decodeCommandOutput(Buffer.concat(stdout)),
+      stderr: decodeCommandOutput(Buffer.concat(stderr)),
+      code,
+    });
 
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
         cleanup();
-        reject(new Error(`Command timeout after ${timeoutMs}ms`));
+        if (partial && stdout.length) resolve(result(null));
+        else reject(new Error(`Command timeout after ${timeoutMs}ms`));
       }
     }, timeoutMs);
 
@@ -70,6 +84,16 @@ export function execCommand(
       }
     };
 
+    let bytes = 0;
+    const tooMuch = (data: Buffer): boolean => {
+      bytes += data.length;
+      if (settled || bytes <= MAX_OUTPUT_BYTES) return settled;
+      settled = true;
+      cleanup();
+      reject(new Error("The command printed too much"));
+      return true;
+    };
+
     client.exec(command, { pty: false }, (err, _stream) => {
       if (err) {
         if (!settled) {
@@ -81,26 +105,16 @@ export function execCommand(
       }
 
       stream = _stream;
-      // Chunks are buffered and decoded once on close: a multi-byte character
-      // can be split across chunks, and charset detection needs it whole.
-      const stdout: Buffer[] = [];
-      const stderr: Buffer[] = [];
-      let exitCode: number | null = null;
-
       stream
         .on("close", (code: number | undefined) => {
           if (!settled) {
             settled = true;
-            exitCode = typeof code === "number" ? code : null;
             cleanup();
-            resolve({
-              stdout: decodeCommandOutput(Buffer.concat(stdout)),
-              stderr: decodeCommandOutput(Buffer.concat(stderr)),
-              code: exitCode,
-            });
+            resolve(result(typeof code === "number" ? code : null));
           }
         })
         .on("data", (data: Buffer) => {
+          if (tooMuch(data)) return;
           stdout.push(data);
         })
         .on("error", (streamErr: Error) => {
@@ -114,6 +128,7 @@ export function execCommand(
       if (stream.stderr) {
         stream.stderr
           .on("data", (data: Buffer) => {
+            if (tooMuch(data)) return;
             stderr.push(data);
           })
           .on("error", (stderrErr: Error) => {
@@ -201,20 +216,36 @@ export type HostPlatform = "darwin" | "linux" | "windows" | "other";
 // PowerShell), so scripts are sent base64-encoded via -EncodedCommand -
 // that avoids every cmd.exe quoting/escaping pitfall entirely, since the
 // argument ends up being plain alphanumeric text with no shell metacharacters.
-function encodePowerShellCommand(script: string): string {
-  return Buffer.from(script, "utf16le").toString("base64");
+export function powerShellCommand(script: string): string {
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`;
 }
 
+/** cmd.exe takes a command line of about 8000 characters. */
+const MAX_COMMAND_LINE = 8000;
+const FROM_STDIN =
+  "$s=[Console]::In.ReadToEnd(); & ([ScriptBlock]::Create($s))";
+
+/**
+ * A script too long for the command line is sent on stdin, and should be
+ * ASCII. With `partial`, one that runs out of time gives what it printed.
+ */
 export function execPowerShell(
   client: Client,
   script: string,
   timeoutMs = 30000,
+  partial = false,
 ): Promise<ExecResult> {
-  const encoded = encodePowerShellCommand(script);
+  const command = powerShellCommand(script);
+  if (command.length <= MAX_COMMAND_LINE) {
+    return execCommand(client, command, timeoutMs, undefined, partial);
+  }
   return execCommand(
     client,
-    `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`,
+    powerShellCommand(FROM_STDIN),
     timeoutMs,
+    script,
+    partial,
   );
 }
 
@@ -226,7 +257,9 @@ export async function detectHostPlatform(
     const kernel = stdout.trim().toLowerCase();
     if (kernel === "darwin") return "darwin";
     if (kernel === "linux") return "linux";
-    if (code === 0 && kernel) return "other";
+    // Git and Cygwin put a uname on Windows servers too.
+    const windows = /^(mingw|msys|cygwin)/.test(kernel);
+    if (code === 0 && kernel && !windows) return "other";
   } catch {
     // expected on hosts with no POSIX shell (e.g. Windows via cmd.exe)
   }

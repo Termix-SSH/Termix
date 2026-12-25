@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BUILTIN_THEMES } from "@/look/theme-registry";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const look = vi.hoisted(() => ({
@@ -45,8 +46,10 @@ describe("DefaultThemeSettings", () => {
     look.choose.mockResolvedValue(undefined);
     const { container } = render(<ServerThemeSettings />);
     const select = container.querySelector("select")!;
-    // System, Dark, Light and the 13 presets.
-    expect(screen.getAllByRole("option", { hidden: true }).length).toBe(16);
+    // System and every built in theme.
+    expect(screen.getAllByRole("option", { hidden: true }).length).toBe(
+      BUILTIN_THEMES.length + 1,
+    );
     fireEvent.change(select, { target: { value: "light" } });
     expect(look.choose).toHaveBeenCalledWith("light");
     await waitFor(() => expect(toast.success).toHaveBeenCalled());

@@ -25,6 +25,8 @@ export function HostGridEditForm({
           {t("homepage.hostGridHosts")}
         </label>
         <div
+          role="group"
+          aria-label={t("homepage.hostGridHosts")}
           className={`flex flex-col gap-1 max-h-form-label overflow-y-auto p-1 ${kit.lineBox}`}
         >
           {hosts.length === 0 && (

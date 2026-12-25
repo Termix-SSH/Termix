@@ -12,9 +12,9 @@ import {
 import {
   type DragState,
   type FileManagerGridProps,
-  LIST_COLUMNS,
   LIST_COLUMNS_STORAGE_KEY,
 } from "./file-grid-parts";
+import { LIST_COLUMNS } from "@/features/file-manager/file-icons.tsx";
 import { useResizableColumns } from "./hooks/useResizableColumns.ts";
 export function useGridLayout(props: FileManagerGridProps) {
   const {
@@ -38,6 +38,7 @@ export function useGridLayout(props: FileManagerGridProps) {
     if (gridRef.current === document.activeElement && selectedDirectory) {
       onFileIntent?.(selectedDirectory);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another folder counts, not a new object for the same one
   }, [selectedDirectory?.path, onFileIntent]);
   const [editingName, setEditingName] = useState("");
   const [gridCols, setGridCols] = useState(4);
@@ -175,6 +176,8 @@ export function useGridLayout(props: FileManagerGridProps) {
     editingFile?.path,
     createIntent,
     gridCols,
+    gridVirtualizer,
+    listVirtualizer,
   ]);
 
   // A hidden tab (display:none) collapses the scroller and the browser resets

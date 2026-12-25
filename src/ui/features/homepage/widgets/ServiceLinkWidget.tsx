@@ -1,3 +1,4 @@
+import { getFaviconUrl } from "./favicon";
 import { useRef, useState, useEffect } from "react";
 import { LinkExternalIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
@@ -9,15 +10,6 @@ import { accentMark } from "./accent-mark";
 import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
   return tokenColor("accent");
-}
-
-function getFaviconUrl(url: string): string {
-  try {
-    const domain = new URL(url).hostname;
-    return `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(domain)}`;
-  } catch {
-    return "";
-  }
 }
 
 function ServiceLinkWidget({
@@ -79,7 +71,7 @@ function ServiceLinkWidget({
       {!isReadOnly && url && (
         <LinkExternalIcon
           size={12}
-          className="absolute top-1 right-1 text-fg-dim group-hover:text-fg"
+          className="absolute top-1 inset-e-1 text-fg-dim group-hover:text-fg"
         />
       )}
     </div>

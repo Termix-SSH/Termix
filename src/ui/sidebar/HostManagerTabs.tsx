@@ -1,6 +1,7 @@
 import { type ComponentType, type ReactNode } from "react";
 import { GearIcon, TerminalIcon } from "@/components/icons";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
+import type { HostSectionForm } from "@/app-api/contributions";
 
 /** Core host editor tabs. Plugins add theirs through registerHostEditorSection. */
 type CoreHostTabId = "general" | "ssh";
@@ -12,9 +13,7 @@ type HostTab = {
 };
 
 export interface HostEditorSectionRenderProps {
-  // The editor form is a plain object. Sections read the fields they own.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  form: any;
+  form: HostSectionForm;
   setField: (key: string, value: unknown) => void;
   /** Applies several fields at once, against the latest form. */
   updateForm: (
@@ -52,6 +51,8 @@ export interface HostEditorSectionDef {
   defaults?: boolean | "only";
   /** Also shown in the simple host editor. */
   simple?: boolean;
+  /** "pluginId.key" of its only setting, a switch the Tools card may show. */
+  switchOnly?: string;
   component: ComponentType<HostEditorSectionRenderProps>;
 }
 

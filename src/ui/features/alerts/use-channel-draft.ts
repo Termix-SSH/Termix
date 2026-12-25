@@ -1,12 +1,25 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
-import type { ChannelType } from "../../../types/alerts/types.js";
+import type {
+  ChannelType,
+  SummarySettings,
+  WeeklyWindow,
+} from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { EMPTY, configFrom, draftFrom, type Draft } from "./channel-config";
 
 export interface ChannelDraftState extends Draft {
   enabled: boolean;
+  quiet: WeeklyWindow | null;
+  summary: SummarySettings | null;
 }
+
+const FRESH: ChannelDraftState = {
+  ...EMPTY,
+  enabled: true,
+  quiet: null,
+  summary: null,
+};
 
 /**
  * The form state of one channel. Saved secrets never come back from the
@@ -14,10 +27,7 @@ export interface ChannelDraftState extends Draft {
  */
 export function useChannelDraft(api: AlertsApi, channelId: number | "new") {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<ChannelDraftState>({
-    ...EMPTY,
-    enabled: true,
-  });
+  const [draft, setDraft] = useState<ChannelDraftState>(FRESH);
   const [initial, setInitial] = useState("");
   const [saved, setSaved] = useState<{ fields: string[]; urlHint: string }>({
     fields: [],
@@ -30,9 +40,8 @@ export function useChannelDraft(api: AlertsApi, channelId: number | "new") {
   useEffect(() => {
     setError(null);
     if (channelId === "new") {
-      const fresh = { ...EMPTY, enabled: true };
-      setDraft(fresh);
-      setInitial(JSON.stringify(fresh));
+      setDraft(FRESH);
+      setInitial(JSON.stringify(FRESH));
       setSaved({ fields: [], urlHint: "" });
       setSavedType(null);
       return;
@@ -42,7 +51,12 @@ export function useChannelDraft(api: AlertsApi, channelId: number | "new") {
       .channel(channelId)
       .then((channel) => {
         if (!live) return;
-        const loaded = { ...draftFrom(channel), enabled: channel.enabled };
+        const loaded = {
+          ...draftFrom(channel),
+          enabled: channel.enabled,
+          quiet: channel.quiet ?? null,
+          summary: channel.summary ?? null,
+        };
         setDraft(loaded);
         setInitial(JSON.stringify(loaded));
         setSaved({
@@ -103,6 +117,8 @@ export function useChannelDraft(api: AlertsApi, channelId: number | "new") {
         type: draft.type,
         config: configFrom(draft),
         enabled: draft.enabled,
+        quiet: draft.quiet,
+        summary: draft.summary,
       };
       const result =
         channelId === "new"

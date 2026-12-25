@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { attachAccountJobs } from "@/jobs";
 import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
@@ -12,9 +12,18 @@ import { SafeModeNotice } from "@/shell/SafeModeNotice";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
-import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
+import { FrameState } from "@/plugin-host/frames/FrameState";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
-import { SettingsRequestPromptHost } from "@/plugin-host/SettingsRequestPrompt";
+import { IdleSignOut } from "@/auth/IdleSignOut";
+import { useDeviceExtras } from "@/lib/device-extras";
+import { useSettingsRequest } from "@/plugin-host/settings-request";
+
+const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
+const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
+const DeviceExtras = lazy(() => import("@/shell/DeviceExtras"));
+const SettingsRequestPrompt = lazy(
+  () => import("@/plugin-host/SettingsRequestPrompt"),
+);
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -29,20 +38,38 @@ export function ShellRoot({
 }) {
   useLayoutEffect(attachAccountJobs, [username]);
   useLayoutEffect(() => loadLayout(username), [username]);
+  const deviceExtras = useDeviceExtras();
+  const settingsRequest = useSettingsRequest();
   return (
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>
-        <FrameStateSync />
+        <FrameState />
         <ShellLayout />
         <TabPortals />
         <ComponentSlot slotId="shell.overlay" />
         <FirstRun />
         <SafeModeNotice />
         <StepUpPromptHost />
+        <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
-        <SettingsRequestPromptHost />
+        {settingsRequest && (
+          <Suspense fallback={null}>
+            <SettingsRequestPrompt request={settingsRequest} />
+          </Suspense>
+        )}
+        {deviceExtras && (
+          <Suspense fallback={null}>
+            <DeviceExtras />
+          </Suspense>
+        )}
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
+        {isElectron() && (
+          <Suspense fallback={null}>
+            <AppLockLook />
+            <DesktopSystem />
+          </Suspense>
+        )}
       </ShellControllerProvider>
     </ServerStatusProvider>
   );

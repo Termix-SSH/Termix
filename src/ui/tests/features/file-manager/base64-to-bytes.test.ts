@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { base64ToBytes } from "@/features/file-manager/file-manager-utils";
+import { base64ToBytes } from "@/lib/base64";
 
 describe("base64ToBytes", () => {
   it.each([0, 1, 2, 3, 4, 100, 3 * 1024 * 1024 + 5])(

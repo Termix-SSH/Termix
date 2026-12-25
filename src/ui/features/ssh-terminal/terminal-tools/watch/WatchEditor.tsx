@@ -15,8 +15,17 @@ import {
   setWatchRule,
   useWatchCount,
 } from "./watch-store";
+import { getSessionHandle } from "../../session-registry";
 
 import { kit } from "@/components/kit-looks";
+import { loadLinearRegex } from "../../lib/linear-regex";
+import {
+  HIGHLIGHT_COLORS,
+  type HighlightColor,
+} from "../../../../../types/ssh-terminal/terminal-settings";
+
+const NO_COLOR = "none";
+
 function readRules(value: unknown): WatchRule[] {
   let parsed = value;
   if (typeof parsed === "string") {
@@ -32,7 +41,7 @@ function readRules(value: unknown): WatchRule[] {
           !!rule &&
           typeof rule.id === "string" &&
           typeof rule.name === "string" &&
-          ["match", "quiet", "activity"].includes(rule.kind),
+          ["match", "quiet", "activity", "command"].includes(rule.kind),
       )
     : [];
 }
@@ -57,8 +66,17 @@ export function WatchEditor({
   const [kind, setKind] = useState<WatchKind>("match");
   const [pattern, setPattern] = useState("");
   const [regex, setRegex] = useState(false);
+  const [color, setColor] = useState<HighlightColor | "">("");
   const [seconds, setSeconds] = useState("30");
   const [error, setError] = useState<string | null>(null);
+  const timed = kind === "quiet" || kind === "command";
+  const unmarked = !getSessionHandle(tabId)?.hasCommands?.();
+
+  const secondsLabel = t(
+    kind === "command"
+      ? "terminalTools.watch.commandSeconds"
+      : "terminalTools.watch.seconds",
+  );
 
   function saveRules(next: WatchRule[]) {
     return settings
@@ -70,14 +88,17 @@ export function WatchEditor({
       });
   }
 
-  function addRule() {
+  async function addRule() {
     const rule: WatchRule = {
       id: newRuleId(),
       name: name.trim(),
       kind,
-      ...(kind === "match" ? { pattern, regex } : {}),
-      ...(kind === "quiet" ? { seconds: Number(seconds) } : {}),
+      ...(kind === "match"
+        ? { pattern, regex, ...(color ? { color } : {}) }
+        : {}),
+      ...(timed ? { seconds: Number(seconds) } : {}),
     };
+    if (rule.regex) await loadLinearRegex().catch(() => {});
     const problem = validateWatchRule(rule);
     setError(problem);
     if (problem) return;
@@ -100,13 +121,18 @@ export function WatchEditor({
         count: rule.seconds ?? 0,
       });
     }
+    if (rule.kind === "command") {
+      return t("terminalTools.watch.describeCommand", {
+        count: rule.seconds ?? 0,
+      });
+    }
     return t("terminalTools.watch.describeActivity");
   }
 
   return (
     <div
       data-area="float"
-      className={`absolute inset-y-0 right-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card p-2 ${kit.float}`}
+      className={`absolute inset-y-0 inset-e-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card p-2 ${kit.float}`}
       onMouseDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();
@@ -129,7 +155,7 @@ export function WatchEditor({
       <p className="text-small text-fg-dim">{t("terminalTools.watch.note")}</p>
 
       {rules.length > 0 && (
-        <div className={`flex flex-col ${kit.lineBox}`}>
+        <div className={`flex flex-col rounded-card ${kit.lineBox}`}>
           {rules.map((rule) => (
             <div
               key={rule.id}
@@ -182,6 +208,7 @@ export function WatchEditor({
               value: "activity",
               label: t("terminalTools.watch.kindActivity"),
             },
+            { value: "command", label: t("terminalTools.watch.kindCommand") },
           ]}
         />
         {kind === "match" && (
@@ -201,21 +228,45 @@ export function WatchEditor({
               />
               {t("terminal.searchRegex")}
             </Label>
+            <Select
+              value={color || NO_COLOR}
+              onValueChange={(value) =>
+                setColor(value === NO_COLOR ? "" : (value as HighlightColor))
+              }
+              aria-label={t("terminalLook.watchColor")}
+              contentClassName="z-[140]"
+              options={[
+                { value: NO_COLOR, label: t("terminalLook.watchNoColor") },
+                ...HIGHLIGHT_COLORS.map((value) => ({
+                  value,
+                  label: t(`terminalLook.highlightColors.${value}`),
+                })),
+              ]}
+            />
           </>
         )}
-        {kind === "quiet" && (
+        {timed && (
           <Input
             value={seconds}
             type="number"
             min={1}
             className="h-control"
-            aria-label={t("terminalTools.watch.seconds")}
-            placeholder={t("terminalTools.watch.seconds")}
+            aria-label={secondsLabel}
+            placeholder={secondsLabel}
             onChange={(e) => setSeconds(e.target.value)}
           />
         )}
+        {kind === "command" && (
+          <p className="text-small text-fg-dim">
+            {t(
+              unmarked
+                ? "terminalTools.watch.commandUnmarked"
+                : "terminalTools.watch.commandNote",
+            )}
+          </p>
+        )}
         {error && <p className="text-small text-error">{t(error)}</p>}
-        <Button size="xs" variant="outline" onClick={addRule}>
+        <Button size="xs" variant="outline" onClick={() => void addRule()}>
           {t("terminalTools.watch.add")}
         </Button>
       </div>

@@ -3,7 +3,8 @@ import { act, render, screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { Toaster, ToastCard } from "@/components/sonner";
 
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ mode: "dark" }),
 }));
 
@@ -20,6 +21,8 @@ describe("ToastCard", () => {
     }
     expect(boxes).toHaveLength(1);
     expect(card.classList.contains("line-box")).toBe(false);
+    // The title slot around it is bold.
+    expect(card.classList.contains("font-normal")).toBe(true);
   });
 });
 

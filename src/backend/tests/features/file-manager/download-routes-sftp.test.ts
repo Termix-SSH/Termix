@@ -22,6 +22,8 @@ it("keeps the session channel responsive while a cancelled download's close is u
     { hostKeys: [utils.generateKeyPairSync("rsa", { bits: 2048 }).private] },
     (client) => {
       client.on("authentication", (ctx) => ctx.accept());
+      // The other end may reset the socket when the test hangs up.
+      client.on("error", () => {});
       client.on("ready", () =>
         client.on("session", (accept) => {
           const session = accept();

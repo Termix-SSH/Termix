@@ -6,6 +6,8 @@
  * plugin only polls for what is shown.
  */
 
+import { createListeners } from "@/lib/listeners";
+
 /** valueKey -> rowKey -> context. */
 type DataRows = Record<string, Record<string, Record<string, unknown>>>;
 
@@ -18,7 +20,7 @@ interface Mount {
 
 const mounts = new Map<number, Mount>();
 const snapshots = new Map<string, DataRows>();
-const listeners = new Set<(pluginId: string) => void>();
+const listeners = createListeners<[pluginId: string]>();
 let nextId = 1;
 
 const MAX_CONTEXT = 4000;
@@ -59,7 +61,7 @@ function rebuild(pluginId: string): void {
   const before = snapshots.get(pluginId);
   if (before && JSON.stringify(before) === JSON.stringify(rows)) return;
   snapshots.set(pluginId, rows);
-  for (const listener of [...listeners]) listener(pluginId);
+  listeners.emit(pluginId);
 }
 
 /** Adds a row on screen. Returns its removal. */
@@ -88,14 +90,7 @@ export function dataRowsFor(pluginId: string): DataRows {
   return snapshots.get(pluginId) ?? EMPTY;
 }
 
-export function onDataRowsChange(
-  listener: (pluginId: string) => void,
-): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const onDataRowsChange = listeners.subscribe;
 
 /** Test seam. */
 export function resetDataRows(): void {

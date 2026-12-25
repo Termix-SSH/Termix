@@ -24,7 +24,7 @@ vi.mock("@/i18n/i18n", async (importOriginal) => ({
   changeAppLanguage: vi.fn(),
   normalizeLanguageCode: (code: string) => code,
 }));
-vi.mock("@/components/theme-provider", async (importOriginal) => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark", setTheme: vi.fn() }),
 }));
@@ -70,6 +70,7 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
+import { ApiError } from "@/api/client";
 import { NewApiKeyForm } from "@/settings/you/NewApiKeyForm";
 
 afterEach(cleanup);
@@ -153,5 +154,36 @@ describe("NewApiKeyForm", () => {
         ["full"],
       );
     });
+  });
+
+  it("sends the addresses the key is limited to", async () => {
+    createApiKeyMock.mockReset();
+    createApiKeyMock.mockRejectedValueOnce(
+      new ApiError("bad", 400, "INVALID_ADDRESS"),
+    );
+    createApiKeyMock.mockResolvedValueOnce({ token: "tmx_limited" });
+    render(<NewApiKeyForm onDone={vi.fn()} userId="user-1" />);
+    fireEvent.change(screen.getByLabelText("settings.account.keyName"), {
+      target: { value: "ci" },
+    });
+    const list = screen.getByLabelText("settings.account.keyAddresses");
+    const create = screen.getByRole("button", {
+      name: "settings.account.createKey",
+    });
+    fireEvent.change(list, { target: { value: "nonsense" } });
+    fireEvent.click(create);
+    expect(await screen.findByText("settings.addressInvalid")).toBeTruthy();
+
+    fireEvent.change(list, { target: { value: "10.0.0.5\n\n2001:db8::/32" } });
+    fireEvent.click(create);
+    await waitFor(() =>
+      expect(createApiKeyMock).toHaveBeenLastCalledWith(
+        "ci",
+        "user-1",
+        undefined,
+        ["read"],
+        { allowedAddresses: ["10.0.0.5", "2001:db8::/32"] },
+      ),
+    );
   });
 });

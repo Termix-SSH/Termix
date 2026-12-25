@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const execSync = vi.hoisted(() => vi.fn());
 vi.mock("child_process", () => ({ execSync }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -49,5 +49,9 @@ describe("AutoSSLSetup with custom paths", () => {
     const env = fs.readFileSync(path.join(dataDir, ".env"), "utf8");
     expect(env).toContain(`SSL_CERT_PATH=${process.env.SSL_CERT_PATH}`);
     expect(env).toContain("SSL_DOMAIN=termix.example.com");
+
+    const before = fs.statSync(path.join(dataDir, ".env")).mtimeMs;
+    await AutoSSLSetup.initialize();
+    expect(fs.statSync(path.join(dataDir, ".env")).mtimeMs).toBe(before);
   });
 });

@@ -2,14 +2,19 @@ import { desc, eq, inArray } from "drizzle-orm";
 import type {
   PluginActivityEntry,
   PluginActivityProvider,
-  PluginDatabase,
   PluginRecordActivityResult,
 } from "../../plugins/sdk/backend.js";
+import { insertId } from "../shared/insert-id.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+export interface ActivityRow {
+  id: number;
+  userId: string;
+  type: string;
+  hostId: number;
+  hostName: string | null;
+  timestamp: string;
+}
 
 const RATE_LIMIT_MS = 1000;
 const KEEP_PER_USER = 100;
@@ -25,11 +30,10 @@ function isActivityType(type: unknown): type is string {
  * before it calls record, so this only validates, rate limits and stores.
  */
 export function createActivityProvider(
-  db: PluginDatabase,
-  table: Table,
+  db: FeatureDatabase,
+  table: FeatureTable<ActivityRow>,
   onError: (message: string, error: unknown) => void,
 ): PluginActivityProvider {
-  const client = () => db.client<Drizzle>();
   const lastLogged = new Map<string, number>();
 
   return {
@@ -50,12 +54,8 @@ export function createActivityProvider(
         }
       }
 
-      const drizzle = await client();
-      const rows = await drizzle
-        .insert(table)
-        .values({ userId, type, hostId, hostName })
-        .returning({ id: table.id });
-      const id = rows[0]?.id as number;
+      const drizzle = db.client();
+      const id = await insertId(db, table, { userId, type, hostId, hostName });
 
       // Best effort: a failed trim must not fail the log itself.
       try {
@@ -64,9 +64,7 @@ export function createActivityProvider(
           .from(table)
           .where(eq(table.userId, userId))
           .orderBy(desc(table.timestamp), desc(table.id));
-        const stale = all
-          .slice(KEEP_PER_USER)
-          .map((row: { id: number }) => row.id);
+        const stale = all.slice(KEEP_PER_USER).map((row) => row.id);
         if (stale.length > 0) {
           await drizzle.delete(table).where(inArray(table.id, stale));
         }
@@ -78,7 +76,7 @@ export function createActivityProvider(
     },
 
     list: async (userId, limit): Promise<PluginActivityEntry[]> => {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select()
         .from(table)
@@ -89,13 +87,13 @@ export function createActivityProvider(
     },
 
     deleteByUserId: async (userId) => {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.delete(table).where(eq(table.userId, userId));
     },
 
     deleteByHostIds: async (hostIds) => {
       if (hostIds.length === 0) return;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.delete(table).where(inArray(table.hostId, hostIds));
     },
   };

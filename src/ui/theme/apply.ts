@@ -1,3 +1,4 @@
+import { saveLocalJson } from "@/lib/local-storage";
 import { cleanTokens, resolveTokens, type ThemeBase } from "./theme-file";
 import {
   TOKENS,
@@ -71,11 +72,7 @@ export function applyLook(
 
 /** Kept so the next load paints the right look before the server answers. */
 export function cacheLook(look: AppliedLook): void {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(look));
-  } catch {
-    // Storage full or blocked: the next load just paints the default first.
-  }
+  saveLocalJson(CACHE_KEY, look);
 }
 
 export function readCachedLook(): AppliedLook | null {

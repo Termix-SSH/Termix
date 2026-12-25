@@ -21,6 +21,7 @@ const ERROR_KEYS: Record<string, string> = {
   user_not_allowed: "messages.userNotAllowed",
   account_disabled: "auth.accountDisabled",
   account_pending: "auth.accountPending",
+  address_not_allowed: "auth.addressNotAllowed",
   second_factor_unavailable: "auth.secondFactorUnavailable",
 };
 

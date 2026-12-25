@@ -28,6 +28,11 @@ const TYPING_PAUSE_MS = 700;
 
 const AT_ONCE = new Set(["boolean", "select", "multiselect"]);
 
+export interface ExtraRows {
+  plain?: React.ReactNode;
+  advanced?: React.ReactNode;
+}
+
 /**
  * A feature's manifest settings as setting rows. Each change saves on its
  * own: switches and choices at once, typed values when typing stops.
@@ -37,12 +42,18 @@ export function FeatureFields({
   scope,
   help,
   advanced = [],
+  only,
+  extra,
   title,
 }: {
   plugin: PluginSummary;
   scope: "user" | "admin";
   help?: DocsPage;
   advanced?: string[];
+  /** Shows and saves only these keys, for a feature split over two blocks. */
+  only?: string[];
+  /** Core's own rows that belong in this block. */
+  extra?: ExtraRows;
   title?: React.ReactNode;
 }) {
   const { t } = useTranslation();
@@ -55,6 +66,8 @@ export function FeatureFields({
   const timer = React.useRef<number>(0);
   const queue = React.useRef(Promise.resolve());
   const latest = React.useRef<Record<string, unknown>>({});
+  const onlyRef = React.useRef(only);
+  onlyRef.current = only;
   const running = plugin.enabled && plugin.state !== "failed";
 
   React.useEffect(() => {
@@ -80,13 +93,20 @@ export function FeatureFields({
   const save = React.useCallback(() => {
     timer.current = 0;
     const snapshot = latest.current;
+    const keys = onlyRef.current;
+    // The other block of this feature saves the rest.
+    const own = keys
+      ? Object.fromEntries(
+          Object.entries(snapshot).filter(([key]) => keys.includes(key)),
+        )
+      : snapshot;
     queue.current = queue.current.then(async () => {
       try {
         const update =
           scope === "admin"
             ? updatePluginAdminSettings
             : updatePluginUserSettings;
-        const saved = await update(plugin.id, snapshot);
+        const saved = await update(plugin.id, own);
         if (latest.current !== snapshot) return;
         latest.current = { ...snapshot, ...saved };
         setValues(latest.current);
@@ -109,8 +129,9 @@ export function FeatureFields({
     [save],
   );
 
-  const fields = (plugin.contributes?.settings?.[scope] ??
-    []) as PluginSettingsField[];
+  const fields = (
+    (plugin.contributes?.settings?.[scope] ?? []) as PluginSettingsField[]
+  ).filter((field) => !only || only.includes(field.key));
   const heading = {
     title: title ?? plugin.name,
     actions: help && <DocsLink core={help} />,
@@ -123,6 +144,8 @@ export function FeatureFields({
         ) : (
           <PlaceLoading />
         )}
+        {extra?.plain}
+        {extra?.advanced && <Advanced>{extra.advanced}</Advanced>}
       </Block>
     );
 
@@ -186,7 +209,7 @@ export function FeatureFields({
   const shown = fields.filter((field) => isFieldShown(field, values));
   const plain = shown.filter((field) => !advanced.includes(field.key));
   const more = shown.filter((field) => advanced.includes(field.key));
-  if (!shown.length) return null;
+  if (!shown.length && !extra) return null;
 
   return (
     <Block {...heading}>
@@ -207,8 +230,19 @@ export function FeatureFields({
           />
         ))}
       {plain.map(row)}
-      {more.length > 0 &&
-        (plain.length ? <Advanced>{more.map(row)}</Advanced> : more.map(row))}
+      {extra?.plain}
+      {(more.length > 0 || extra?.advanced) &&
+        (plain.length || extra?.plain ? (
+          <Advanced>
+            {extra?.advanced}
+            {more.map(row)}
+          </Advanced>
+        ) : (
+          <>
+            {extra?.advanced}
+            {more.map(row)}
+          </>
+        ))}
     </Block>
   );
 }

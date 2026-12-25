@@ -1,3 +1,4 @@
+import { capLines } from "../../../utils/cap-lines.js";
 import { execCommand } from "../../../hosts/commands.js";
 import type { Router } from "express";
 import { managerHandler } from "./route-helpers.js";
@@ -13,12 +14,13 @@ interface MemProcessRow {
   command: string;
 }
 
-const TOP_MEM_CMD =
-  "ps -eo pid,user:20,pmem,rss,comm --sort=-pmem --no-headers 2>/dev/null | head -n 20";
+// The first ps is GNU's. macOS and FreeBSD can't sort, so sort does. In sh,
+// since the login shell of a BSD firewall is csh, which also wants one line.
+export const TOP_MEM_CMD = `sh -c 'o=$(ps -eo pid,user:20,pmem,rss,comm --sort=-pmem --no-headers 2>/dev/null) || o=$(ps -axo pid= -o user= -o pmem= -o rss= -o comm= 2>/dev/null | sort -k3,3 -rn); printf "%s\\n" "$o" | head -n 20'`;
 
 export function parseTopMemory(output: string): MemProcessRow[] {
   const rows: MemProcessRow[] = [];
-  for (const raw of output.split("\n")) {
+  for (const raw of capLines(output).split("\n")) {
     const line = raw.trim();
     if (!line) continue;
     const m = line.match(/^(\d+)\s+(\S+)\s+([\d.]+)\s+(\d+)\s+(.*)$/);
@@ -49,7 +51,7 @@ const DF_CMD = "df -Pk 2>/dev/null | tail -n +2";
 
 export function parseDfMounts(output: string): MountUsage[] {
   const mounts: MountUsage[] = [];
-  for (const raw of output.split("\n")) {
+  for (const raw of capLines(output).split("\n")) {
     const line = raw.trim();
     if (!line) continue;
     const m = line.match(/^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)%\s+(.+)$/);

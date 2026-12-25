@@ -1,41 +1,5 @@
-interface ToolbarButtonLayout {
-  order: string[];
-  hidden: string[];
-}
-
-const stringList = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string")
-    : [];
-
-function readButtonLayout(value: unknown): ToolbarButtonLayout {
-  let parsed = value;
-  if (typeof parsed === "string") {
-    try {
-      parsed = JSON.parse(parsed);
-    } catch {
-      parsed = null;
-    }
-  }
-  if (!parsed || typeof parsed !== "object") return { order: [], hidden: [] };
-  const layout = parsed as Partial<Record<keyof ToolbarButtonLayout, unknown>>;
-  return { order: stringList(layout.order), hidden: stringList(layout.hidden) };
-}
-
-export function arrangeButtons<T extends { id: string }>(
-  available: T[],
-  layout: ToolbarButtonLayout,
-): T[] {
-  const rank = new Map(layout.order.map((id, index) => [id, index]));
-  return available
-    .map((item, index) => ({ item, index }))
-    .sort((a, b) => {
-      const rankA = rank.get(a.item.id) ?? layout.order.length + a.index;
-      const rankB = rank.get(b.item.id) ?? layout.order.length + b.index;
-      return rankA - rankB;
-    })
-    .map(({ item }) => item);
-}
+import { mirrored } from "@/i18n/direction";
+import { readButtonLayout, type ButtonLayout } from "@/lib/button-layout";
 
 type PanelSide = "right" | "left" | "bottom";
 
@@ -43,17 +7,16 @@ type PanelSide = "right" | "left" | "bottom";
 interface PanelSettings {
   enabled: boolean;
   side: PanelSide;
-  buttons: ToolbarButtonLayout;
+  buttons: ButtonLayout;
 }
 
 /** Same as readPanelSettings, from this plugin's own host values. */
-export function readPanelValues(
-  values: Record<string, unknown>,
-): PanelSettings {
+function readPanelValues(values: Record<string, unknown>): PanelSettings {
   const side = values.terminalPanelSide;
   return {
     enabled: values.enableTerminalPanels !== false,
-    side: side === "left" || side === "bottom" ? side : "right",
+    // The setting names a side of the screen.
+    side: mirrored(side === "left" || side === "bottom" ? side : "right"),
     buttons: readButtonLayout(values.terminalPanelButtons),
   };
 }

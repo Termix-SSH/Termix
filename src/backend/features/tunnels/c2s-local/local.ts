@@ -1,7 +1,6 @@
 import os from "node:os";
 import type { Request, Response, Router } from "express";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createAuthBridge, type AuthEvent } from "./auth-bridge.js";
 import { createConfigStore } from "./config-store.js";
 import {
@@ -11,6 +10,8 @@ import {
   type LinkInfo,
 } from "./runtime.js";
 import { failure, type C2STunnel } from "./addresses.js";
+import type { FeatureContext } from "../../types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 /** The relay this plugin serves on the linked server. */
 const C2S_RELAY_PATH = "/plugin-ws/tunnels/c2s/stream";
@@ -33,7 +34,7 @@ function presetDefaultName(): string {
  * one events socket; it never supplies a URL or a login for the server.
  */
 export async function registerC2SLocal(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   router: Router,
 ): Promise<{ runtime: C2SRuntime } | null> {
   if (!(await ctx.desktop.local.available())) return null;
@@ -42,9 +43,7 @@ export async function registerC2SLocal(
   try {
     info = await ctx.desktop.local.info();
   } catch (error) {
-    ctx.log.warn(
-      `Client tunnels are off: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    ctx.log.warn(`Client tunnels are off: ${getErrorMessage(error)}`);
     return null;
   }
   const config = createConfigStore(
@@ -181,6 +180,24 @@ export async function registerC2SLocal(
 
   /**
    * @openapi
+   * /plugin-api/tunnels/c2s-local/web-target:
+   *   post:
+   *     summary: Ask whether a client tunnel serves web pages
+   *     description: Desktop app only. Tells https from http on a running tunnel's port on this computer.
+   *     tags:
+   *       - Tunnels
+   *     responses:
+   *       200:
+   *         description: The scheme, or null.
+   */
+  router.post("/c2s-local/web-target", async (req: Request, res: Response) => {
+    res.json({
+      scheme: await runtime.webScheme(String(req.body?.tunnelName ?? "")),
+    });
+  });
+
+  /**
+   * @openapi
    * /plugin-api/tunnels/c2s-local/preset-default-name:
    *   get:
    *     summary: Suggest a preset name
@@ -286,7 +303,7 @@ export async function registerC2SLocal(
       res.json({
         success: false,
         started: 0,
-        errors: [error instanceof Error ? error.message : String(error)],
+        errors: [getErrorMessage(error)],
       });
     }
   });

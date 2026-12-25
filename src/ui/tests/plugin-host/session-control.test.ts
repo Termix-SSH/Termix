@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: vi.fn() }));
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: vi.fn(),
+}));
 const axios = vi.hoisted(() => ({ logoutUser: vi.fn(async () => ({})) }));
 vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/main-axios")>()),

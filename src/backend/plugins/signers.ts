@@ -5,8 +5,9 @@
  */
 
 import type { LoadedPlugin } from "./loader.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { COMMUNITY_PLUGIN_KEYS, TRUSTED_PLUGIN_KEYS } from "./trust.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const SIGNERS_KEY = "plugin_signers";
 
@@ -112,9 +113,7 @@ export async function noteSignerChanges(
     }
   } catch (error) {
     pluginLogger.warn(
-      `Could not check plugin signing keys: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not check plugin signing keys: ${getErrorMessage(error)}`,
       { operation: "plugin_trust" },
     );
   }

@@ -21,6 +21,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { allocateUid, isPluginId, validateSpawn } from "./policy.js";
 import {
   adoptDataDir,
+  builtInFeatureIds,
   readAdopted,
   repairPluginDataOwnership,
   writeAdopted,
@@ -284,7 +285,12 @@ function main(): void {
     const repaired = repairPluginDataOwnership(
       dataRoot,
       uidFile,
-      coreGid,
+      {
+        ...coreOwner(),
+        builtIn: builtInFeatureIds(
+          fileURLToPath(new URL("../../../features", import.meta.url)),
+        ),
+      },
       fs,
       (pluginId, error) =>
         log(

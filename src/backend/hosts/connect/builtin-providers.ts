@@ -8,7 +8,7 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import {
   isPrivateKeyPassphraseError,
   preparePrivateKeyForSSH2,
-} from "../../utils/ssh-key-utils.js";
+} from "../ssh-key-utils.js";
 import { applyAgentAuth } from "../terminal-auth-helpers.js";
 import { registerSshAuthProvider } from "./auth-provider-registry.js";
 import type {

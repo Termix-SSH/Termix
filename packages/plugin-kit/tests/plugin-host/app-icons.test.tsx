@@ -53,7 +53,7 @@ describe("plugin icons a layout draws", () => {
     const { app, dispose } = createPluginApp(
       "fixture",
       MANIFEST,
-      MANIFEST.contributes ?? null,
+      (MANIFEST.contributes ?? null) as never,
     );
     app.registerRailItem({ id: "no-icon", titleKey: "title" } as never);
     app.registerRailItem({
@@ -82,7 +82,7 @@ describe("plugin icons a layout draws", () => {
     const { app, dispose } = createPluginApp(
       "fixture",
       MANIFEST,
-      MANIFEST.contributes ?? null,
+      (MANIFEST.contributes ?? null) as never,
     );
     app.registerHostAction({
       id: "fixture.open",

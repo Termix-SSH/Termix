@@ -1,10 +1,10 @@
 import { useState } from "react";
 import {
   invokeAction,
+  useHosts,
   usePermission,
   useSettings,
   useTranslation,
-  type CompanionDefaults,
   type CompanionProps,
 } from "@/app-api";
 import { AddButton, Button, IconButton } from "@/components/button";
@@ -25,28 +25,13 @@ import type { RowAction } from "@/components/row-actions";
 import type { SnippetHostContext } from "../../../types/snippets/variables.js";
 import { readSnippetSettings } from "./settings";
 import { SnippetEditor } from "./SnippetEditor";
-import {
-  TargetTerminals,
-  toRunTargets,
-  useOpenTerminals,
-  type OpenTerminal,
-} from "./TargetTerminals";
+import { TargetTerminals, type OpenTerminal } from "./TargetTerminals";
+import { toRunTargets } from "@/features/snippets/open-terminals.js";
+import { useOpenTerminals } from "@/features/snippets/open-terminals.js";
 import type { Snippet } from "./types";
 import { SnippetList } from "./SnippetList";
 import { useSnippetLibrary } from "./use-snippet-library";
 import { useSnippetRunner } from "./use-snippet-runner";
-
-/** Starting state of the panel, from the user's settings. */
-export function useSnippetsCompanionDefaults(): CompanionDefaults {
-  const { values } = useSettings("user");
-  const side = values.companionSide;
-  return {
-    open: values.companionAutoOpen === true,
-    side: side === "left" || side === "bottom" ? side : "right",
-    size: typeof values.companionSize === "number" ? values.companionSize : 320,
-    edgeButton: values.companionEdgeButton !== false,
-  };
-}
 
 /** Lists open terminals while the picker is open, so picking one is live. */
 function TerminalPicker({
@@ -72,6 +57,7 @@ function TerminalPicker({
  */
 export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
   const { t } = useTranslation();
+  const { hosts } = useHosts();
   const canView = usePermission("view");
   const canCreate = usePermission("create");
   const canEdit = usePermission("edit");
@@ -94,6 +80,7 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
         ip: host.ip,
         username: host.username,
         port: host.port,
+        customFields: host.customFields,
       }
     : null;
 
@@ -106,7 +93,7 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
     }
     const open = await invokeAction("terminal.listSessions").catch(() => []);
     const terminals = Array.isArray(open) ? (open as OpenTerminal[]) : [];
-    const targets = toRunTargets(terminals, picked);
+    const targets = toRunTargets(terminals, picked, hosts);
     runner.runSnippet(
       snippet,
       targets.length ? targets : [{ sessionId: String(tab.id), host: context }],
@@ -169,8 +156,8 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
           snippet={editing.snippet}
           folderNames={folderNames}
           onBack={() => setEditing(null)}
-          onSave={async (values) => {
-            const id = await library.saveSnippet(editing.snippet, values);
+          onSave={async (values, ask) => {
+            const id = await library.saveSnippet(editing.snippet, values, ask);
             if (id === null) return false;
             setEditing(null);
             return true;

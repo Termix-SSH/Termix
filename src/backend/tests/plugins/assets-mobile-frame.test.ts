@@ -7,7 +7,6 @@ import {
   MOBILE_FRAME_DIR,
   resolvePluginAsset,
 } from "../../plugins/assets.js";
-import { builtInFeatureDir } from "../../features/list.js";
 
 let root = "";
 let feature: {
@@ -82,16 +81,5 @@ describe("built-in features with a phone frame", () => {
       builtIn: true,
     });
     expect(resolvePluginAsset(plain, "frontend.js")).toBeNull();
-  });
-
-  it.each(["alerts", "homepage"])("ships the %s frame with core", (id) => {
-    const dir = path.join(
-      path.dirname(builtInFeatureDir(id)),
-      id,
-      MOBILE_FRAME_DIR,
-    );
-    expect(fs.existsSync(path.join(dir, "frontend.js"))).toBe(true);
-    expect(fs.existsSync(path.join(dir, "frontend.css"))).toBe(true);
-    expect(fs.existsSync(path.join(dir, "locales", "en.json"))).toBe(true);
   });
 });

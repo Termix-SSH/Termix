@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Black",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#000000",
+    "frame": "#0b0b0b",
+    "field": "#181818",
+    "group": "#121212",
+    "hover": "#202020",
+    "line": "#2c2c2c",
+    "fg": "#f0f0f0",
+    "fg-dim": "#a3a3a3",
+    "selected": "#162a50",
+    "selected-fg": "#ffffff",
+    "primary": "#363636",
+    "primary-fg": "#ffffff",
+    "accent": "#3574f0",
+    "accent-fg": "#ffffff",
+    "link": "#7fa9fb",
+    "ok": "#6fb978",
+    "warn": "#f2c55c",
+    "error": "#f4868b",
+    "focus": "#3574f0",
+    "scrollbar": "#444444"
+  }
+}

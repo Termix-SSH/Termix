@@ -4,8 +4,7 @@ import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
 import { UsernameRow } from "./login-fields";
-
-export const MIN_PASSWORD = 6;
+import { usePasswordRules } from "./password-rules";
 
 /** Makes an account: the first admin, a sign up or an invite. */
 export function RegisterForm({
@@ -22,10 +21,11 @@ export function RegisterForm({
   onSubmit: (password: string) => void;
 }) {
   const { t } = useTranslation();
+  const { minLength } = usePasswordRules();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [tried, setTried] = useState(false);
-  const short = password.length < MIN_PASSWORD;
+  const short = password.length < minLength;
   const mismatch = confirm !== password;
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -46,9 +46,9 @@ export function RegisterForm({
       <FormRow
         label={t("common.password")}
         htmlFor="register-pass"
-        hint={t("auth.minChars", { min: MIN_PASSWORD })}
+        hint={t("auth.minChars", { min: minLength })}
         error={
-          tried && short ? t("errors.minLength", { min: MIN_PASSWORD }) : null
+          tried && short ? t("errors.minLength", { min: minLength }) : null
         }
       >
         <PasswordInput

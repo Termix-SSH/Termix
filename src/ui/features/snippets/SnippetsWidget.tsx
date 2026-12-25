@@ -7,19 +7,16 @@ import { List, ListRow, ListRowAction } from "@/components/list";
 import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
 import { copyToClipboard } from "@/lib/clipboard";
-import {
-  GRID_SIZE,
-  type SnippetsWidgetConfig,
-  type WidgetComponentProps,
-  type WidgetDefinition,
-  type WidgetEditFormProps,
+import type {
+  SnippetsWidgetConfig,
+  WidgetComponentProps,
+  WidgetEditFormProps,
 } from "./homepage";
 import { createSnippetsApi } from "./snippets-api";
 import type { Snippet } from "./types";
+import { DEFAULT_MAX } from "./snippets-widget";
 
-const DEFAULT_MAX = 8;
-
-function SnippetsWidget({
+export function SnippetsWidget({
   widget,
   config,
 }: WidgetComponentProps<SnippetsWidgetConfig>) {
@@ -41,7 +38,11 @@ function SnippetsWidget({
 
   const max = config.maxItems > 0 ? config.maxItems : DEFAULT_MAX;
   const copy = async (snippet: Snippet) => {
-    if (await copyToClipboard(snippet.content))
+    if (
+      await copyToClipboard(snippet.content, {
+        secret: "check",
+      })
+    )
       toast.success(t("widget.copied"));
   };
 
@@ -57,7 +58,7 @@ function SnippetsWidget({
             <p className="p-3 text-small text-fg-dim">{t("widget.empty")}</p>
           }
         >
-          {snippets.slice(0, max).map((snippet, index) => (
+          {snippets.slice(0, max).map((snippet) => (
             <ListRow
               key={snippet.id}
               title={snippet.name}
@@ -77,7 +78,7 @@ function SnippetsWidget({
   );
 }
 
-function SnippetsWidgetEditForm({
+export function SnippetsWidgetEditForm({
   config,
   onChange,
 }: WidgetEditFormProps<SnippetsWidgetConfig>) {
@@ -88,6 +89,7 @@ function SnippetsWidgetEditForm({
         {t("widget.maxItems")}
       </label>
       <Input
+        aria-label={t("widget.maxItems")}
         type="number"
         min={1}
         max={50}
@@ -99,16 +101,3 @@ function SnippetsWidgetEditForm({
     </div>
   );
 }
-
-/** Registered by the plugin while it runs. */
-export const snippetsWidget: WidgetDefinition<SnippetsWidgetConfig> = {
-  id: "snippets_widget",
-  name: "Snippets",
-  description: "Your saved snippets, one click to copy",
-  category: "system",
-  icon: <ZapIcon size={16} />,
-  defaultConfig: { maxItems: DEFAULT_MAX },
-  defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
-  minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 5 },
-  components: { view: SnippetsWidget, editForm: SnippetsWidgetEditForm },
-};

@@ -8,7 +8,7 @@
  */
 
 import type { Dispatcher } from "undici";
-import { resolveProxyUrl } from "../../utils/proxy-agent.js";
+import { resolveProxyUrl } from "../../network/proxy-agent.js";
 import type { BasicAuth, ClientCert, ProxyHeader } from "./link-store.js";
 
 interface RemoteTarget {
@@ -71,7 +71,7 @@ async function dispatcherFor(
 ): Promise<Dispatcher> {
   const { Agent, ProxyAgent } = await import("undici");
   const { createSocksAgent, isSocksProxyUrl } =
-    await import("../../utils/socks-agent.js");
+    await import("../../network/socks-agent.js");
   const insecure = !!target.allowInvalidCertificate;
   const cert = target.clientCert;
   const key = `${insecure}|${proxy ?? ""}|${cert ? `${cert.passphrase}|${cert.pfx}` : ""}`;
@@ -95,7 +95,7 @@ async function dispatcherFor(
 
 /** "https://x.example/termix/" + "/sync/v2/info" keeps the base path. */
 export function remoteUrl(serverUrl: string, pathname: string): string {
-  return `${serverUrl.replace(/\/+$/, "")}${pathname}`;
+  return `${serverUrl.replace(/(?<!\/)\/+$/, "")}${pathname}`;
 }
 
 export function normalizeServerUrl(input: string): string | null {
@@ -115,7 +115,7 @@ export function normalizeServerUrl(input: string): string | null {
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     url.hash = "";
     url.search = "";
-    return url.toString().replace(/\/+$/, "");
+    return url.toString().replace(/(?<!\/)\/+$/, "");
   } catch {
     return null;
   }

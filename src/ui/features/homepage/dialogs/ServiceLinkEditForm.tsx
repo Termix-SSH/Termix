@@ -2,9 +2,9 @@ import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
 
+import { ColorField } from "./ColorField";
 import type { ServiceLinkConfig, WidgetEditFormProps } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
   return tokenColor("accent");
@@ -25,6 +25,7 @@ export function ServiceLinkEditForm({
           {t("homepage.url")}
         </label>
         <Input
+          aria-label={t("homepage.url")}
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://example.com"
@@ -36,6 +37,7 @@ export function ServiceLinkEditForm({
           {t("homepage.description")}
         </label>
         <Input
+          aria-label={t("homepage.description")}
           value={config.description ?? ""}
           onChange={(e) => onChange({ ...config, description: e.target.value })}
           placeholder={t("homepage.serviceNamePlaceholder")}
@@ -47,6 +49,7 @@ export function ServiceLinkEditForm({
           {t("homepage.showImage")}
         </label>
         <Switch
+          aria-label={t("homepage.showImage")}
           checked={showImage}
           onCheckedChange={(v) => onChange({ ...config, showImage: v })}
         />
@@ -57,6 +60,7 @@ export function ServiceLinkEditForm({
             {t("homepage.imageUrl")}
           </label>
           <Input
+            aria-label={t("homepage.imageUrl")}
             value={config.imageUrl ?? ""}
             onChange={(e) =>
               onChange({ ...config, imageUrl: e.target.value || undefined })
@@ -69,29 +73,12 @@ export function ServiceLinkEditForm({
           </span>
         </div>
       )}
-      <div className="flex flex-col gap-1">
-        <label className="text-small font-strong text-fg-dim">
-          {t("homepage.color")}
-        </label>
-        <div className="flex items-center gap-2">
-          <input
-            type="color"
-            value={config.accentColor || accent}
-            onChange={(e) =>
-              onChange({ ...config, accentColor: e.target.value })
-            }
-            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
-          />
-          <Input
-            value={config.accentColor ?? ""}
-            onChange={(e) =>
-              onChange({ ...config, accentColor: e.target.value || undefined })
-            }
-            placeholder={accent}
-            className="h-control text-normal flex-1"
-          />
-        </div>
-      </div>
+      <ColorField
+        label={t("homepage.color")}
+        value={config.accentColor}
+        fallback={accent}
+        onChange={(accentColor) => onChange({ ...config, accentColor })}
+      />
     </div>
   );
 }

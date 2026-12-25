@@ -1,4 +1,9 @@
-import type { FileProtocol, RemoteProtocolId } from "./lib/file-protocol";
+import {
+  isLoginProtocol,
+  REMOTE_PROTOCOLS,
+  type FileProtocol,
+  type RemoteProtocolId,
+} from "./lib/file-protocol";
 
 /** One of this plugin's host settings, from the host payload. */
 function fileManagerHostSetting<T>(
@@ -7,12 +12,7 @@ function fileManagerHostSetting<T>(
     | "enableFileManager"
     | "defaultPath"
     | "scpLegacy"
-    | "enableFtp"
-    | "ftpPort"
-    | "ftpSecure"
-    | "ftpAllowSelfSigned"
-    | "enableWebdav"
-    | "enableSmb",
+    | (typeof REMOTE_PROTOCOLS)[RemoteProtocolId],
   fallback: T,
 ): T {
   const settings = (
@@ -44,17 +44,12 @@ export function canBrowseFiles(host: object | null | undefined): boolean {
   );
 }
 
-const ENABLE_KEY = {
-  ftp: "enableFtp",
-  webdav: "enableWebdav",
-  smb: "enableSmb",
-} as const;
-
 /** The protocols other than SFTP switched on for a host, in a fixed order. */
 function remoteProtocols(host: object | null | undefined): RemoteProtocolId[] {
-  return (Object.keys(ENABLE_KEY) as RemoteProtocolId[]).filter(
+  return (Object.keys(REMOTE_PROTOCOLS) as RemoteProtocolId[]).filter(
     (id) =>
-      fileManagerHostSetting<boolean>(host, ENABLE_KEY[id], false) === true,
+      fileManagerHostSetting<boolean>(host, REMOTE_PROTOCOLS[id], false) ===
+      true,
   );
 }
 
@@ -65,7 +60,7 @@ export function availableProtocols(
   // A Quick Connect host opens only the protocol it was typed for.
   const quick = (host as { quickConnectLogin?: { protocol?: string } } | null)
     ?.quickConnectLogin?.protocol;
-  if (quick && quick in ENABLE_KEY) return [quick as RemoteProtocolId];
+  if (isLoginProtocol(quick)) return [quick];
   return [
     ...(canBrowseFiles(host) ? (["sftp"] as const) : []),
     ...remoteProtocols(host),

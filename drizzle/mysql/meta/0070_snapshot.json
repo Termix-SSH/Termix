@@ -2,7 +2,7 @@
   "version": "5",
   "dialect": "mysql",
   "id": "dd028966-4309-4238-8385-f189bf1e5778",
-  "prevId": "defefebd-f15d-4754-bf1b-0be8dd7be872",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "api_keys": {
       "name": "api_keys",

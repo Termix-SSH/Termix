@@ -2,15 +2,19 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostResolutionRepository,
 } from "../../database/repositories/factory.js";
-import { hostTerminalExport } from "../../database/routes/host-normalizers.js";
-import { loadHostPluginSettings } from "../../database/routes/host-plugin-settings.js";
+import { hostTerminalExport } from "../host-normalizers.js";
+import { loadHostPluginSettings } from "../host-plugin-settings.js";
 import {
-  listProtocolLogins,
+  listProtocolLoginsForHosts,
   toPortableLogins,
 } from "../protocol-auth/protocol-auth.js";
 import { findHostProtocol } from "../protocol-auth/registry.js";
 import { resolveHostCredentials } from "../resolve-host-credentials.js";
-import { canRevealCredential } from "../usable-credential.js";
+import {
+  canRevealCredential,
+  findUsableCredentials,
+} from "../usable-credential.js";
+import { parseCustomFields } from "../../../types/custom-fields.js";
 
 /**
  * A share export leaves out every secret and credential link, the same as
@@ -45,6 +49,7 @@ function shareableLogins(
 }
 
 type Row = Record<string, unknown>;
+type UsableCredentials = Awaited<ReturnType<typeof findUsableCredentials>>;
 
 /** One host as the Termix JSON export carries it. */
 async function exportRow(
@@ -52,15 +57,15 @@ async function exportRow(
   userId: string,
   shareMode: boolean,
   pluginSettings: Awaited<ReturnType<typeof loadHostPluginSettings>>,
+  protocolLogins: Awaited<ReturnType<typeof listProtocolLoginsForHosts>>,
+  credentials: UsableCredentials,
 ): Promise<{ data: Row; isRemoteDesktop: boolean; resolved: Row }> {
-  // A credential shared at use level is exported by reference only.
-  const revealable =
-    !host.credentialId ||
-    (await canRevealCredential(Number(host.credentialId), userId));
-  const resolvedHost =
-    shareMode || !revealable
-      ? host
-      : (await resolveHostCredentials(host, userId)) || host;
+  const unresolvable =
+    shareMode ||
+    (!!host.credentialId && !credentials.has(Number(host.credentialId)));
+  const resolvedHost = unresolvable
+    ? host
+    : (await resolveHostCredentials(host, userId, { credentials })) || host;
   const connectionType = (resolvedHost.connectionType as string) || "ssh";
   const isRemoteDesktop = connectionType !== "ssh";
 
@@ -84,13 +89,14 @@ async function exportRow(
     statusCheckEnabled: resolvedHost.statusCheckEnabled,
     statusCheckInterval: resolvedHost.statusCheckInterval,
     notes: resolvedHost.notes || null,
+    customFields: parseCustomFields(resolvedHost.customFields),
     color: resolvedHost.color || null,
     icon: resolvedHost.icon || null,
     // Every plugin's host settings, secrets redacted, for import to hand back.
     pluginSettings: pluginSettings.get(host.id as number) ?? {},
     // Each plugin protocol's login, secrets included like the SSH ones.
     protocolAuth: shareableLogins(
-      toPortableLogins(await listProtocolLogins(host.id as number, userId)),
+      toPortableLogins(protocolLogins.get(host.id as number) ?? []),
       shareMode,
     ),
   };
@@ -171,9 +177,22 @@ export async function exportAllHosts(
   const allHosts = wanted
     ? owned.filter((host) => wanted.has(host.id as number))
     : owned;
-  const settings = await loadHostPluginSettings(
-    allHosts.map((h) => h.id as number),
-  );
+  const ids = allHosts.map((host) => host.id as number);
+  const settings = await loadHostPluginSettings(ids);
+  const logins =
+    ids.length > 0 ? await listProtocolLoginsForHosts(ids, userId) : new Map();
+
+  const credentials = shareMode
+    ? (new Map() as UsableCredentials)
+    : await findUsableCredentials(
+        allHosts.flatMap((host) => host.credentialId ?? []),
+        userId,
+      );
+  // A credential shared at use level is exported by reference only.
+  for (const [id, credential] of credentials) {
+    if (credential.userId === userId) continue;
+    if (!(await canRevealCredential(id, userId))) credentials.delete(id);
+  }
 
   const hosts: Row[] = [];
   const usedCredentialIds = new Set<number>();
@@ -184,6 +203,8 @@ export async function exportAllHosts(
       userId,
       shareMode,
       settings,
+      logins,
+      credentials,
     );
     if (
       shareMode &&
@@ -198,7 +219,7 @@ export async function exportAllHosts(
 
   if (!shareMode) return { hosts };
 
-  const credentials: Row[] = [];
+  const exported: Row[] = [];
   if (usedCredentialIds.size > 0) {
     const owned =
       await createCurrentCredentialRepository().listDecryptedByUserId(userId);
@@ -214,8 +235,8 @@ export async function exportAllHosts(
 
       host.credentialAlias = credential.name;
 
-      if (!credentials.some((entry) => entry.alias === credential.name)) {
-        credentials.push({
+      if (!exported.some((entry) => entry.alias === credential.name)) {
+        exported.push({
           alias: credential.name,
           name: credential.name,
           description: credential.description || null,
@@ -237,7 +258,7 @@ export async function exportAllHosts(
   return {
     version: "1",
     exportedAt: new Date().toISOString(),
-    credentials,
+    credentials: exported,
     hosts,
   };
 }

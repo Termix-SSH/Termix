@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import { encode, Parser, Status } from "./protocol.js";
+import { recordingInstruction, type DesktopRecorder } from "./recording.js";
+import { REFRESH_ARGUMENT } from "./worker/remote.js";
+import { MEMORY_MESSAGE } from "./worker/memory.js";
+import type { ShareVisit } from "../../session-sharing/visits.js";
 import type {
   EngineConfig,
   FromWorker,
@@ -13,6 +16,8 @@ export interface UserSocket {
   readonly readyState: number;
   send(data: string): void;
   close(code?: number, reason?: string): void;
+  /** Bytes the browser has not taken yet. */
+  readonly bufferedAmount?: number;
   on(event: "message", listener: (data: unknown) => void): unknown;
   on(event: "close", listener: () => void): unknown;
   on(event: "error", listener: (error: Error) => void): unknown;
@@ -30,20 +35,12 @@ export interface EngineWorker {
   terminate(): Promise<number> | void;
 }
 
-export interface RecordingOptions {
-  /** Absolute path of the .guac file. */
-  file: string;
-  excludeOutput: boolean;
-  excludeMouse: boolean;
-  includeKeys: boolean;
-}
-
 interface SessionOptions {
-  /** guacd style connection id; random when not given. */
+  /** Guacamole connection id; random when not given. */
   id?: string;
   config: EngineConfig;
   worker: EngineWorker;
-  recording?: RecordingOptions | null;
+  recorder?: DesktopRecorder | null;
   log: (
     level: LogLevel,
     message: string,
@@ -62,73 +59,40 @@ interface User {
   socket: UserSocket;
   owner: boolean;
   readOnly: boolean;
-  shareId: string | null;
+  /** Set for someone who came in through session sharing. */
+  visit: ShareVisit | null;
   parser: Parser;
   lastSeen: number;
+  /** A viewer too slow for the stream gets nothing until it catches up. */
+  behind: boolean;
 }
 
 const OPEN = 1;
+const KEY_FRAME_MS = 30_000;
 /** The owner's own switch for view only, sent over the tunnel as "1" or "0". */
 const VIEW_ONLY_OPCODE = "termix-view-only";
 /** What a read-only viewer may still send: frame acks and goodbyes. */
 const READ_ONLY_OPCODES = new Set(["sync", "nop", "ack", "disconnect", ""]); // plugin-id-ok: Guacamole sync opcode, not the Sync plugin
-
 /**
- * Tees what the session draws into a .guac file, the format guacd records
- * and the Session Recording player reads.
+ * What a viewer who may control adds to that. The clipboard, files, drives
+ * and the screen size stay with the owner.
  */
-class RecordingTee {
-  private fd: number | null;
-
-  constructor(private readonly options: RecordingOptions) {
-    this.fd = fs.openSync(options.file, "w", 0o600);
-  }
-
-  output(data: string): void {
-    if (!this.options.excludeOutput) this.write(data);
-  }
-
-  input(opcode: string, args: string[]): void {
-    if (opcode === "mouse" && !this.options.excludeMouse) {
-      this.write(encode("mouse", args[0], args[1], args[2], Date.now()));
-    } else if (opcode === "key" && this.options.includeKeys) {
-      this.write(encode("key", args[0], args[1], Date.now()));
-    }
-  }
-
-  close(): void {
-    if (this.fd === null) return;
-    try {
-      fs.closeSync(this.fd);
-    } catch {
-      // Already closed.
-    }
-    this.fd = null;
-  }
-
-  private write(data: string): void {
-    if (this.fd === null) return;
-    try {
-      fs.writeSync(this.fd, data);
-    } catch {
-      this.close();
-    }
-  }
-}
+const CONTROL_OPCODES = new Set(["mouse", "key", "touch"]);
+/** A viewer this far behind skips ahead, so it never piles up in memory. */
+const VIEWER_BEHIND_BYTES = 4 * 1024 * 1024;
+const VIEWER_CAUGHT_UP_BYTES = 256 * 1024;
+const VIEWER_ENDED = "The shared session has ended";
 
 /**
  * One built-in engine connection: the worker that speaks RDP, VNC or Telnet,
- * and every browser watching it. The id is what guacd would call the
- * connection id, so join tokens and session sharing work unchanged.
+ * and every browser watching it. The id is what Guacamole calls the
+ * connection id, which join tokens name.
  */
 export class EngineSession {
   readonly id: string;
   private readonly users = new Map<string, User>();
-  private recording: RecordingTee | null;
-  private pendingRecording: {
-    options: RecordingOptions;
-    done: (started: boolean) => void;
-  } | null = null;
+  private onSnapshot: ((data: string | null) => void) | null = null;
+  private keyFrames: NodeJS.Timeout | undefined;
   private readonly keepalive: NodeJS.Timeout;
   private ended = false;
   private ready = false;
@@ -138,21 +102,26 @@ export class EngineSession {
 
   constructor(private readonly options: SessionOptions) {
     this.id = options.id ?? `$${crypto.randomUUID()}`;
-    this.recording = options.recording
-      ? new RecordingTee(options.recording)
-      : null;
     const { worker } = options;
     worker.on("message", (message) => this.fromWorker(message));
     worker.on("error", (error) => {
       options.log("error", "Remote desktop engine worker crashed", {
         error: error.message,
       });
-      this.fail("The remote desktop engine stopped", Status.SERVER_ERROR);
+      const outOfMemory =
+        (error as { code?: string }).code === "ERR_WORKER_OUT_OF_MEMORY";
+      this.fail(
+        outOfMemory ? MEMORY_MESSAGE : "The remote desktop engine stopped",
+        Status.SERVER_ERROR,
+      );
     });
     worker.on("exit", () => {
       if (!this.ended)
         this.fail("The remote desktop engine stopped", Status.SERVER_ERROR);
     });
+    if (options.recorder?.state.recording) {
+      worker.postMessage({ t: "recording", on: true });
+    }
     worker.postMessage({ t: "start", config: options.config });
     this.ownerViewOnly = options.viewOnly === true;
 
@@ -167,6 +136,7 @@ export class EngineSession {
           this.detach(user.id, "inactive");
           continue;
         }
+        this.catchUp(user);
         this.sendTo(user, encode("nop"));
         try {
           user.socket.ping?.();
@@ -176,6 +146,18 @@ export class EngineSession {
       }
     }, keepaliveMs);
     this.keepalive.unref?.();
+
+    if (options.config.protocol === "rustdesk") {
+      // Its video has no key frames of its own, and a player needs them to seek.
+      this.keyFrames = setInterval(() => {
+        if (options.recorder?.state.recording) {
+          options.worker.postMessage({ t: "refresh" });
+        }
+      }, KEY_FRAME_MS);
+      this.keyFrames.unref?.();
+    } else if (options.recorder) {
+      options.recorder.screen = (done) => this.snapshot(done);
+    }
   }
 
   get isReady(): boolean {
@@ -192,19 +174,21 @@ export class EngineSession {
     {
       owner,
       readOnly,
-      shareId = null,
-    }: { owner: boolean; readOnly: boolean; shareId?: string | null },
+      visit = null,
+    }: { owner: boolean; readOnly: boolean; visit?: ShareVisit | null },
   ): string {
     const user: User = {
       id: `@${crypto.randomUUID()}`,
       socket,
       owner: owner && !this.ownerId,
       readOnly: readOnly && !owner,
-      shareId,
+      visit,
       parser: new Parser(),
       lastSeen: Date.now(),
+      behind: false,
     };
     if (this.ended) {
+      visit?.left();
       socket.close(1011, "Session ended");
       return user.id;
     }
@@ -218,6 +202,9 @@ export class EngineSession {
         encode(VIEW_ONLY_OPCODE, this.ownerViewOnly ? "1" : "0"),
       );
     }
+    if (this.options.recorder) {
+      this.sendTo(user, recordingInstruction(this.options.recorder.state));
+    }
     socket.on("message", (data) => this.fromUser(user, data));
     socket.on("pong", () => {
       user.lastSeen = Date.now();
@@ -230,6 +217,7 @@ export class EngineSession {
       owner: user.owner,
       readOnly: user.readOnly,
     });
+    visit?.entered(() => this.detach(user.id, VIEWER_ENDED));
     return user.id;
   }
 
@@ -247,58 +235,39 @@ export class EngineSession {
     });
   }
 
-  get isRecording(): boolean {
-    return this.recording !== null;
+  /** Tells every browser whether the session is recorded. */
+  showRecording(): void {
+    const { recorder } = this.options;
+    if (!recorder) return;
+    if (!this.ended) {
+      this.options.worker.postMessage({
+        t: "recording",
+        on: recorder.state.recording,
+      });
+    }
+    const data = recordingInstruction(recorder.state);
+    for (const user of [...this.users.values()]) this.sendTo(user, data);
   }
 
   /**
-   * Starts a recording partway through. The file begins with the current
-   * screen, so it plays back on its own. False when one is already running.
+   * Hands over the current screen as instructions, before anything drawn
+   * after it. Null when the session ended first.
    */
-  startRecording(options: RecordingOptions): Promise<boolean> {
-    if (this.ended || this.recording || this.pendingRecording) {
-      return Promise.resolve(false);
+  snapshot(done: (data: string | null) => void): boolean {
+    if (this.ended || this.onSnapshot) return false;
+    this.onSnapshot = done;
+    try {
+      this.options.worker.postMessage({ t: "snapshot" });
+    } catch {
+      this.onSnapshot = null;
+      return false;
     }
-    return new Promise((resolve) => {
-      this.pendingRecording = { options, done: resolve };
-      try {
-        this.options.worker.postMessage({ t: "snapshot" });
-      } catch {
-        this.pendingRecording = null;
-        resolve(false);
-      }
-    });
-  }
-
-  /** Stops the running recording. False when none was running. */
-  stopRecording(): boolean {
-    if (!this.recording) return false;
-    this.recording.close();
-    this.recording = null;
     return true;
   }
 
-  /** Closes every viewer that isn't the owner. */
-  kickViewers(): void {
-    for (const user of [...this.users.values()]) {
-      if (!user.owner) this.detach(user.id, "kicked");
-    }
-  }
-
-  /** Closes the viewers that joined through one share. Returns how many. */
-  kickShare(shareId: string): number {
-    let count = 0;
-    for (const user of [...this.users.values()]) {
-      if (!user.owner && user.shareId === shareId) {
-        this.detach(user.id, "share revoked");
-        count++;
-      }
-    }
-    return count;
-  }
-
-  kick(userId: string): void {
-    this.detach(userId, "kicked");
+  /** Ends the session and tells everyone why. */
+  refuse(message: string): void {
+    this.fail(message, Status.CLIENT_FORBIDDEN);
   }
 
   /** Ends the connection for everyone. */
@@ -306,6 +275,7 @@ export class EngineSession {
     if (this.ended) return;
     this.ended = true;
     clearInterval(this.keepalive);
+    clearInterval(this.keyFrames);
     try {
       this.options.worker.postMessage({ t: "stop" });
     } catch {
@@ -315,16 +285,23 @@ export class EngineSession {
     setTimeout(() => void worker.terminate(), 1000).unref?.();
     for (const user of [...this.users.values()]) {
       this.users.delete(user.id);
-      this.closeSocket(user, 1000, reason);
+      this.closeSocket(user, 1000, user.owner ? reason : VIEWER_ENDED);
+      user.visit?.left();
     }
-    this.recording?.close();
+    this.onSnapshot?.(null);
+    this.onSnapshot = null;
     this.options.onEnd?.(this);
   }
 
   private fail(message: string, status: number): void {
     if (this.ended) return;
     for (const user of this.users.values()) {
-      this.sendTo(user, encode("error", message, status));
+      this.sendTo(
+        user,
+        user.owner
+          ? encode("error", message, status)
+          : encode("error", VIEWER_ENDED, Status.SESSION_CLOSED),
+      );
     }
     this.end(message);
   }
@@ -334,6 +311,7 @@ export class EngineSession {
     if (!user) return;
     this.users.delete(userId);
     this.closeSocket(user, 1000, why);
+    user.visit?.left();
     if (this.ended) return;
     if (user.owner) {
       this.end("The owner left");
@@ -359,8 +337,37 @@ export class EngineSession {
     }
   }
 
+  /** Session output. A viewer who can't keep up misses some of it. */
+  private stream(user: User, data: string): void {
+    if (
+      !user.owner &&
+      (user.socket.bufferedAmount ?? 0) > VIEWER_BEHIND_BYTES
+    ) {
+      user.behind = true;
+    }
+    if (!user.behind) this.sendTo(user, data);
+  }
+
+  /** Joining again sends the whole screen as it is now. */
+  private catchUp(user: User): void {
+    if (
+      !user.behind ||
+      (user.socket.bufferedAmount ?? 0) > VIEWER_CAUGHT_UP_BYTES
+    ) {
+      return;
+    }
+    user.behind = false;
+    this.options.worker.postMessage({
+      t: "join",
+      user: user.id,
+      owner: false,
+      readOnly: user.readOnly,
+    });
+  }
+
   private fromUser(user: User, raw: unknown): void {
-    if (this.ended) return;
+    // A browser that was cut off can still send until its socket closes.
+    if (this.ended || !this.users.has(user.id)) return;
     user.lastSeen = Date.now();
     const text =
       typeof raw === "string"
@@ -383,7 +390,7 @@ export class EngineSession {
     }
     for (const { opcode, args } of instructions) {
       if (opcode === "") {
-        // The tunnel's own ping, answered by the server like guacd's proxy does.
+        // The tunnel's own ping, answered by the server like Guacamole's proxy does.
         if (args[0] === "ping")
           this.sendTo(user, encode("", "ping", args[1] ?? ""));
         continue;
@@ -397,7 +404,17 @@ export class EngineSession {
         if (user.owner) this.setViewOnly(args[0] === "1");
         continue;
       }
-      if (user.readOnly && !READ_ONLY_OPCODES.has(opcode)) continue;
+      if (!user.owner) {
+        // Video can't start without a whole picture, so anyone may ask.
+        if (opcode === "argv" && args[2] === REFRESH_ARGUMENT) {
+          this.options.worker.postMessage({ t: "refresh" });
+          continue;
+        }
+        const allowed =
+          READ_ONLY_OPCODES.has(opcode) ||
+          (!user.readOnly && CONTROL_OPCODES.has(opcode));
+        if (!allowed) continue;
+      }
       if (
         user.owner &&
         this.ownerViewOnly &&
@@ -406,7 +423,7 @@ export class EngineSession {
       ) {
         continue;
       }
-      if (!user.readOnly) this.recording?.input(opcode, args);
+      if (!user.readOnly) this.options.recorder?.input(opcode, args);
       this.options.worker.postMessage({
         t: "input",
         user: user.id,
@@ -421,12 +438,12 @@ export class EngineSession {
       case "out": {
         if (message.to) {
           const user = this.users.get(message.to);
-          if (user) this.sendTo(user, message.data);
+          if (user) this.stream(user, message.data);
           return;
         }
-        if (!message.except) this.recording?.output(message.data);
+        if (!message.except) this.options.recorder?.output(message.data);
         for (const user of this.users.values()) {
-          if (user.id !== message.except) this.sendTo(user, message.data);
+          if (user.id !== message.except) this.stream(user, message.data);
         }
         return;
       }
@@ -434,20 +451,9 @@ export class EngineSession {
         this.ready = true;
         return;
       case "snapshot": {
-        const pending = this.pendingRecording;
-        this.pendingRecording = null;
-        if (!pending || this.ended || this.recording) {
-          pending?.done(false);
-          return;
-        }
-        try {
-          this.recording = new RecordingTee(pending.options);
-        } catch {
-          pending.done(false);
-          return;
-        }
-        this.recording.output(message.data);
-        pending.done(true);
+        const done = this.onSnapshot;
+        this.onSnapshot = null;
+        done?.(message.data);
         return;
       }
       case "error":

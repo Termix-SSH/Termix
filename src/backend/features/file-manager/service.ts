@@ -1,4 +1,3 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   promisifySftpMkdir,
   promisifySftpReaddir,
@@ -6,6 +5,7 @@ import {
   promisifySftpUnlink,
   promisifySftpRmdir,
 } from "./sftp-promisify.js";
+import type { FeatureContext } from "../types.js";
 
 const DEFAULT_DIR_MODE = 0o755;
 
@@ -33,11 +33,11 @@ export interface FilesService {
  * not necessarily one that has an open file-manager tab.
  */
 async function withServiceSftp<T>(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   fn: (sftp: import("ssh2").SFTPWrapper) => Promise<T>,
 ): Promise<T> {
-  return ctx.ssh.withConnection<T, import("ssh2").Client>(
+  return ctx.ssh.withConnection(
     hostId,
     {
       pool: "file-manager-service",
@@ -58,7 +58,7 @@ async function withServiceSftp<T>(
   );
 }
 
-export function createFilesService(ctx: PluginContext): FilesService {
+export function createFilesService(ctx: FeatureContext): FilesService {
   return {
     async list(hostId, path) {
       return withServiceSftp(ctx, hostId, async (sftp) => {

@@ -21,10 +21,8 @@ const toast = vi.hoisted(() =>
 );
 vi.mock("sonner", () => ({ toast }));
 
-import {
-  ShellControllerProvider,
-  useShellController,
-} from "@/shell/controller/ShellControllerProvider";
+import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";
@@ -122,6 +120,19 @@ beforeEach(() => {
     component: () => null,
     hostless: true,
     multiInstance: true,
+  });
+  registerTabType({
+    id: "guest",
+    component: () => null,
+    requiresHost: true,
+    multiInstance: true,
+  });
+  registerTabType({
+    id: "shared",
+    component: () => null,
+    hostless: true,
+    multiInstance: true,
+    persistent: false,
   });
 });
 
@@ -377,6 +388,7 @@ describe("useSplit view actions", () => {
     const empty = panes().find((p) => !p.tabId)!;
     const picker = shell!.split.emptyPane;
     expect(picker.freeTabs.map((t) => t.id)).toEqual([first]);
+    // "guest" needs a host and "shared" opens from a link.
     expect(picker.newTabOptions).toEqual([
       expect.objectContaining({ type: "notes", label: expect.any(String) }),
     ]);

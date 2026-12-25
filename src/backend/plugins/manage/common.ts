@@ -3,12 +3,13 @@
 import { isBuiltInFeatureId } from "../../features/list.js";
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../index.js";
 import type { LoadedPlugin, PluginLoader } from "../loader.js";
 import { getBundledPluginsDir, getPluginsDir } from "../paths.js";
 import { parsePluginChannel } from "../registry-index.js";
 import { loadCustomRegistryKeys } from "../registries.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const UNINSTALLED_KEY = "plugins_uninstalled";
 export const DEVELOPER_MODE_KEY = "plugins_developer_mode";
@@ -65,7 +66,7 @@ export async function forgetFrameRegistrations(
   } catch (error) {
     pluginLogger.warn("Could not clear saved frame registrations", {
       operation: "plugin_frame_registrations_clear",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -114,9 +115,7 @@ export async function applyStoredPluginChoices(
     loader.setPinned(await readPins());
   } catch (error) {
     pluginLogger.warn(
-      `Could not read stored plugin choices: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read stored plugin choices: ${getErrorMessage(error)}`,
       { operation: "plugin_init" },
     );
   }
@@ -164,9 +163,9 @@ export async function removeShippedCopy(pluginId: string): Promise<void> {
     await fs.promises.rm(dir, { recursive: true, force: true });
   } catch (error) {
     pluginLogger.warn(
-      `Could not delete the shipped copy of ${pluginId}, it stays ignored: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not delete the shipped copy of ${pluginId}, it stays ignored: ${getErrorMessage(
+        error,
+      )}`,
       { operation: "plugin_uninstall" },
     );
   }

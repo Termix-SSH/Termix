@@ -1,5 +1,6 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { keepAwake } from "./keep-awake.js";
+import type { FeatureContext } from "../types.js";
+import { TOPIC_PROBLEM_RESOLVED } from "./problems.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface HostProblem {
   /** Stable per problem, so a repeat is not sent twice. */
@@ -10,7 +11,7 @@ interface HostProblem {
 }
 
 interface HostAlertsOptions {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   /** Host setting that turns the alerts on. Off unless the host sets it. */
   setting: string;
   /** Alert category, "<pluginId>.<kind>". */
@@ -41,7 +42,6 @@ export function startHostAlerts(options: HostAlertsOptions): {
     if (values[setting] === true) {
       const actor = ctx.currentActor();
       if (actor) await ctx.kv.set(`${PREFIX}${hostId}`, actor);
-      keepAwake(ctx, "host-alerts", true);
     } else {
       await ctx.kv.delete(`${PREFIX}${hostId}`);
       known.delete(hostId);
@@ -61,9 +61,8 @@ export function startHostAlerts(options: HostAlertsOptions): {
 
     const problems = await probe(hostId);
     const seen = known.get(hostId) ?? new Set<string>();
-    const name =
-      (await ctx.hosts.list()).find((host) => host.id === hostId)?.name ??
-      `#${hostId}`;
+    if (problems.length === 0 && seen.size === 0) return;
+    const name = (await ctx.hosts.get(hostId))?.name ?? `#${hostId}`;
     for (const problem of problems) {
       if (seen.has(problem.key)) continue;
       await ctx.notify.send({
@@ -74,10 +73,21 @@ export function startHostAlerts(options: HostAlertsOptions): {
         audience: { userId: owner },
         link: { tab },
         dedupeKey: `${category}:${hostId}:${problem.key}`,
-        context: { hostId, hostName: name },
+        context: {
+          hostId,
+          hostName: name,
+          problemKey: `${category}:${hostId}:${problem.key}`,
+        },
       });
     }
-    known.set(hostId, new Set(problems.map((problem) => problem.key)));
+    const now = new Set(problems.map((problem) => problem.key));
+    for (const key of seen) {
+      if (now.has(key)) continue;
+      ctx.events.emit(TOPIC_PROBLEM_RESOLVED, {
+        key: `${category}:${hostId}:${key}`,
+      });
+    }
+    known.set(hostId, now);
   };
 
   const tick = async () => {
@@ -87,8 +97,6 @@ export function startHostAlerts(options: HostAlertsOptions): {
       const keys = (await ctx.kv.list()).filter((key) =>
         key.startsWith(PREFIX),
       );
-      // No host has alerts on: nothing keeps the process running.
-      keepAwake(ctx, "host-alerts", keys.length > 0);
       for (const key of keys) {
         const hostId = Number(key.slice(PREFIX.length));
         const owner = await ctx.kv.get(key);
@@ -97,9 +105,7 @@ export function startHostAlerts(options: HostAlertsOptions): {
           await ctx.asUser(owner, () => check(hostId, owner));
         } catch (error) {
           ctx.log.debug(
-            `Alert check failed for host ${hostId}: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
+            `Alert check failed for host ${hostId}: ${getErrorMessage(error)}`,
           );
         }
       }
@@ -108,7 +114,6 @@ export function startHostAlerts(options: HostAlertsOptions): {
     }
   };
 
-  keepAwake(ctx, "host-alerts", true);
   ctx.schedule.every(options.intervalMs ?? DEFAULT_INTERVAL_MS, tick, {
     id: "host-alerts",
     jitterMs: 5_000,

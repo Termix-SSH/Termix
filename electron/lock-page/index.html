@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Termix</title>
+    <link rel="stylesheet" href="/lock.css" />
+    <script src="/lock.js" defer></script>
+  </head>
+  <body>
+    <div class="title-bar"></div>
+    <main id="lock" hidden>
+      <h1 id="title"></h1>
+      <p id="intro" class="muted"></p>
+      <form id="form">
+        <label for="pin" id="pin-label"></label>
+        <input
+          id="pin"
+          type="password"
+          maxlength="64"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="message"
+        />
+        <p id="message" class="danger" role="alert"></p>
+        <button id="unlock" type="submit" class="primary"></button>
+        <button id="biometric" type="button" hidden></button>
+      </form>
+      <button id="forgot" type="button" class="plain"></button>
+    </main>
+    <main id="reset" hidden>
+      <h1 id="reset-title"></h1>
+      <p id="reset-text"></p>
+      <p id="reset-message" class="danger" role="alert"></p>
+      <div class="row">
+        <button id="cancel" type="button"></button>
+        <button id="start-over" type="button" class="destructive"></button>
+      </div>
+    </main>
+  </body>
+</html>

@@ -23,13 +23,13 @@ vi.mock("../../../plugins/sandbox/db-exec.js", () => ({
 import { EventEmitter } from "events";
 import { PassThrough } from "node:stream";
 import { runAsActor } from "../../../plugins/actor.js";
+import { PluginBridge } from "../../../plugins/sandbox/bridge.js";
 import {
-  PluginBridge,
   SOCKET_TOKEN_MS,
   SOCKET_TOUCH_INTERVAL_MS,
-  sandboxLog,
   socketControl,
-} from "../../../plugins/sandbox/bridge.js";
+} from "../../../plugins/sandbox/calls/sockets.js";
+import { dispatchHttp } from "../../../plugins/sandbox/calls/http.js";
 import type { Transport, Wire } from "../../../plugins/sandbox/rpc.js";
 import { SandboxTokenStore } from "../../../plugins/sandbox/tokens.js";
 
@@ -849,6 +849,18 @@ describe("log and fetch", () => {
     expect(Buffer.from(reply.v.body).toString()).toBe("pong");
   });
 
+  it("refuses an answer that says it is bigger than a plugin can take", async () => {
+    const h = harness();
+    (h.ctx.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(
+      new Response("pong", {
+        headers: { "content-length": String(65 * 1024 * 1024) },
+      }),
+    );
+    expect(
+      await h.send("ctx.fetch", ["https://example.test", {}]),
+    ).toMatchObject({ t: "err" });
+  });
+
   it("drops a signal that arrives as plain data", async () => {
     const h = harness();
     await h.send("ctx.fetch", [
@@ -857,14 +869,6 @@ describe("log and fetch", () => {
     ]);
     const init = (h.ctx.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1];
     expect(init).toEqual({ method: "GET" });
-  });
-
-  it("logs a plugin line with its id", () => {
-    const write = vi.spyOn(console, "log").mockImplementation(() => {});
-    const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    sandboxLog("docker", "started");
-    write.mockRestore();
-    info.mockRestore();
   });
 });
 
@@ -952,11 +956,7 @@ describe("closing", () => {
         this.body = b;
       },
     };
-    await (
-      h.bridge as unknown as {
-        dispatchHttp: (a: unknown, b: unknown, c: unknown) => Promise<void>;
-      }
-    ).dispatchHttp({}, res, () => {});
+    await dispatchHttp(h.bridge, {} as never, res as never, () => {});
     expect(res.code).toBe(503);
   });
 

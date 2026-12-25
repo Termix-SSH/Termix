@@ -1,5 +1,4 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { envOverride } from "./config.js";
 import { isEnabled, readSettings } from "./collect.js";
 import { CHECK_INTERVAL_MS, createReporter } from "./reporter.js";
@@ -19,7 +18,7 @@ interface ActivateOptions {
 }
 
 export async function activate(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   options: ActivateOptions = {},
 ) {
   const env = options.env ?? process.env;
@@ -65,6 +64,6 @@ export async function activate(
     }
   });
 
-  registerRoutes(ctx, ctx.http.router<Router>(), reporter, usage, env);
+  registerRoutes(ctx, ctx.http.router(), reporter, usage, env);
   return { reporter, usage };
 }

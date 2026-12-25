@@ -26,6 +26,7 @@ import {
   describeEnvironment,
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
+import { isPrerelease } from "@/lib/prerelease";
 
 export type PluginStatus =
   | "running"
@@ -84,8 +85,6 @@ export interface PluginEntry {
   offOnThisDevice: boolean;
   /** A linked desktop may switch it for itself, though the server manages it. */
   deviceToggle: boolean;
-  /** Contribution keys from the manifest or the registry, like layouts. */
-  kinds: string[];
   /** Listed, but no release runs on this build. */
   unsupported: boolean;
   /** The Termix range the newest release needs, when this build is too old. */
@@ -104,12 +103,6 @@ export interface PluginEntry {
 
 export type PluginSource =
   "bundled" | "official" | "community" | "custom" | "unverified";
-
-export function isPrerelease(version: string | null | undefined): boolean {
-  return Boolean(
-    version && semver.valid(version) && semver.prerelease(version),
-  );
-}
 
 /** A beta newer than what is installed, worth offering with "Try beta". */
 export function betaToTry(
@@ -149,6 +142,28 @@ export function pluginStatus(summary: PluginSummary): PluginStatus {
 function wantsUpdate(summary: PluginSummary): boolean {
   return summary.state === "blocked" || summary.state === "failed";
 }
+
+/** What a plugin that is not installed has in common, listed or uploaded. */
+const NOT_INSTALLED = {
+  env: [] as PluginEnvVar[],
+  installed: false,
+  version: null,
+  channel: "stable",
+  isBeta: false,
+  updateAvailable: false,
+  addedCapabilities: [] as string[],
+  status: null,
+  enabled: false,
+  lastError: null,
+  autoUpdate: false,
+  pinnedVersion: null,
+  contributes: null,
+  managedByServer: false,
+  offOnThisDevice: false,
+  deviceToggle: false,
+  isolation: null,
+  provenance: null,
+} satisfies Partial<PluginEntry>;
 
 export function mergePlugins(
   installed: PluginSummary[],
@@ -211,12 +226,6 @@ export function mergePlugins(
         (summary.offOnThisDevice
           ? true
           : !(summary.capabilities ?? []).includes("sync:provide")),
-      kinds: [
-        ...new Set([
-          ...Object.keys(summary.contributes ?? {}),
-          ...(entry?.contributes ?? []),
-        ]),
-      ],
       unsupported: false,
       needsTermix: null,
       isolation: summary.isolation ?? null,
@@ -232,6 +241,7 @@ export function mergePlugins(
       entry.versions.find((v) => v.version === entry.latestVersion) ??
       entry.versions[0];
     rows.push({
+      ...NOT_INSTALLED,
       id: entry.id,
       name: entry.name,
       description: entry.description,
@@ -242,42 +252,23 @@ export function mergePlugins(
       videoId: entry.videoId,
       features: entry.features ?? [],
       docs: entry.docs,
-      env: [],
-      installed: false,
-      version: null,
       latestVersion: entry.latestVersion,
       latestBeta: entry.latestBeta ?? null,
-      channel: "stable",
-      isBeta: false,
-      updateAvailable: false,
-      addedCapabilities: [],
       versions: entry.versions,
       capabilities: latest?.capabilities ?? [],
-      status: null,
-      enabled: false,
-      lastError: null,
-      autoUpdate: false,
-      pinnedVersion: null,
       bundled: entry.bundled,
       inRegistry: true,
-      contributes: null,
       publishedAt: latestPublished(entry.versions),
       downloads: entry.downloads ?? null,
       source: entry.tier ?? "official",
       unverified: false,
       registryId: entry.registryId ?? "official",
       registryName: entry.registryName ?? null,
-      managedByServer: false,
-      offOnThisDevice: false,
-      deviceToggle: false,
-      kinds: entry.contributes ?? [],
       unsupported: entry.latestVersion === null,
       needsTermix:
         entry.latestVersion === null
           ? (entry.versions.find((v) => v.needsTermix)?.needsTermix ?? null)
           : null,
-      isolation: null,
-      provenance: null,
       maintained: entry.maintained ?? true,
       notice: entry.notice ?? null,
       adoption: entry.adoption ?? null,
@@ -290,45 +281,30 @@ export function mergePlugins(
 /** A row for a file that was uploaded but not installed yet. */
 export function uploadEntry(preview: PluginUploadPreview): PluginEntry {
   return {
+    ...NOT_INSTALLED,
     id: preview.id,
     name: preview.name,
     description: preview.description,
     author: preview.author,
     features: preview.features ?? [],
-    env: [],
     category: "",
     installed: preview.replaces !== null,
     version: preview.replaces,
     latestVersion: preview.version,
     latestBeta: null,
-    channel: "stable",
     isBeta: isPrerelease(preview.replaces),
-    updateAvailable: false,
-    addedCapabilities: [],
     versions: [],
     capabilities: preview.capabilities,
-    status: null,
-    enabled: false,
-    lastError: null,
-    autoUpdate: false,
-    pinnedVersion: null,
     bundled: false,
     inRegistry: false,
-    contributes: null,
     publishedAt: null,
     downloads: null,
     source: "unverified",
     unverified: true,
     registryId: null,
     registryName: null,
-    managedByServer: false,
-    offOnThisDevice: false,
-    deviceToggle: false,
-    kinds: [],
     unsupported: false,
     needsTermix: null,
-    isolation: null,
-    provenance: null,
     maintained: true,
     notice: null,
     adoption: null,
@@ -343,29 +319,12 @@ function latestPublished(versions: RegistryPluginVersion[]): string | null {
   return dates.at(-1) ?? null;
 }
 
-export type SortKey = "popular" | "name" | "updated" | "category";
-
-export function sortPlugins(rows: PluginEntry[], key: SortKey): PluginEntry[] {
-  const sorted = [...rows];
-  if (key === "popular") {
-    sorted.sort(
-      (a, b) =>
-        (b.downloads ?? -1) - (a.downloads ?? -1) ||
-        a.name.localeCompare(b.name),
-    );
-  } else if (key === "updated") {
-    sorted.sort((a, b) =>
-      (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
-    );
-  } else if (key === "category") {
-    sorted.sort(
-      (a, b) =>
-        a.category.localeCompare(b.category) || a.name.localeCompare(b.name),
-    );
-  } else {
-    sorted.sort((a, b) => a.name.localeCompare(b.name));
-  }
-  return sorted;
+/** Most downloaded first, then by name. */
+export function byDownloads(rows: PluginEntry[]): PluginEntry[] {
+  return [...rows].sort(
+    (a, b) =>
+      (b.downloads ?? -1) - (a.downloads ?? -1) || a.name.localeCompare(b.name),
+  );
 }
 
 export function matchesQuery(row: PluginEntry, query: string): boolean {
@@ -381,46 +340,6 @@ export function matchesQuery(row: PluginEntry, query: string): boolean {
 
 export function categoriesOf(rows: PluginEntry[]): string[] {
   return [...new Set(rows.map((row) => row.category).filter(Boolean))].sort();
-}
-
-/** Contribution keys worth filtering by, in the order the filter lists them. */
-export const PLUGIN_KINDS = [
-  "layouts",
-  "themes",
-  "tabs",
-  "panels",
-  "dashboardCards",
-  "protocols",
-  "auth",
-  "actions",
-  "hostCapability",
-] as const;
-
-export type PluginKind = (typeof PLUGIN_KINDS)[number];
-
-/** The filterable kinds present in a set of rows, with how many have each. */
-export function kindsOf(
-  rows: PluginEntry[],
-): Array<{ kind: PluginKind; count: number }> {
-  return PLUGIN_KINDS.map((kind) => ({
-    kind,
-    count: rows.filter((row) => row.kinds.includes(kind)).length,
-  })).filter((entry) => entry.count > 0);
-}
-
-/** One page of rows, with the page clamped to what exists. */
-export function pageOf<T>(
-  rows: T[],
-  page: number,
-  size: number,
-): { items: T[]; page: number; pages: number } {
-  const pages = Math.max(1, Math.ceil(rows.length / size));
-  const current = Math.min(Math.max(1, page), pages);
-  return {
-    items: rows.slice((current - 1) * size, current * size),
-    page: current,
-    pages,
-  };
 }
 
 export function capabilityRisk(capability: string): CapabilityRisk {
@@ -483,18 +402,6 @@ export function describeContributions(
     result.push({ kind, count: 1 });
   }
   return result;
-}
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
 }
 
 /** 1234 reads as 1.2k, so the number stays a rough ranking. */

@@ -4,6 +4,7 @@
  * touches storage.
  */
 
+import { readRoleMap } from "../../../types/role-map.js";
 import crypto from "node:crypto";
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
 import type { OidcConfig } from "./types.js";
@@ -29,7 +30,7 @@ export class OIDCTokenFormatError extends Error {
 export function normalizeIssuer(url: string): string {
   return url
     .trim()
-    .replace(/\/+$/, "")
+    .replace(/(?<!\/)\/+$/, "")
     .replace(/\/\.well-known\/openid-configuration$/, "");
 }
 
@@ -185,17 +186,39 @@ export function parseOidcRoleMap(raw?: string | null): Map<string, string> {
  */
 export function resolveOidcMappedRoles(
   groups: string[],
-  roleMap: Map<string, string>,
+  roleMap: Iterable<[group: string, role: string]>,
 ): { desired: Set<string>; managed: Set<string> } {
-  const managed = new Set(roleMap.values());
+  const held = new Set(groups.map(normalizeGroupName));
+  const managed = new Set<string>();
   const desired = new Set<string>();
 
-  for (const group of groups) {
-    const roleName = roleMap.get(normalizeGroupName(group));
-    if (roleName) desired.add(roleName);
+  for (const [group, role] of roleMap) {
+    managed.add(role);
+    if (held.has(group)) desired.add(role);
   }
 
   return { desired, managed };
+}
+
+/**
+ * The roles to sync at a login, or undefined with no role map. OIDC_ROLE_MAP
+ * wins over the map saved with the provider.
+ */
+export function roleSyncFor(
+  groups: string[],
+  saved: string | undefined,
+): { desired: string[]; managed: string[] } | undefined {
+  const fromEnv = [...parseOidcRoleMap(process.env.OIDC_ROLE_MAP)];
+  const roleMap =
+    fromEnv.length > 0
+      ? fromEnv
+      : readRoleMap(saved).pairs.map(({ group, role }): [string, string] => [
+          normalizeGroupName(group),
+          role,
+        ]);
+  if (roleMap.length === 0) return undefined;
+  const { desired, managed } = resolveOidcMappedRoles(groups, roleMap);
+  return { desired: [...desired], managed: [...managed] };
 }
 
 /**
@@ -266,7 +289,7 @@ export async function verifyOIDCToken(
   }
 
   const fetchOptions = buildFetchOptions(caCert, [issuerUrl]);
-  const configuredIssuerUrl = issuerUrl.trim().replace(/\/+$/, "");
+  const configuredIssuerUrl = issuerUrl.trim().replace(/(?<!\/)\/+$/, "");
   const normalizedIssuerUrl = normalizeIssuer(issuerUrl);
   const possibleIssuers = [
     normalizedIssuerUrl,

@@ -1,9 +1,9 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type {
   TerminalSession,
   TerminalSessionManager,
 } from "./session-manager.js";
 import type { LiveSessionInfo, LiveSessionsV1 } from "./services.js";
+import type { FeatureContext } from "../types.js";
 
 function toInfo(session: TerminalSession): LiveSessionInfo {
   return {
@@ -19,13 +19,13 @@ function toInfo(session: TerminalSession): LiveSessionInfo {
     tmuxSessionName: session.tmuxSessionName,
     cols: session.cols,
     rows: session.rows,
-    recording: session.recording,
+    recording: session.recorder?.state.recording === true,
   };
 }
 
 /** sessions.live as the "ssh" provider. */
 export function createLiveSessions(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   sessionManager: TerminalSessionManager,
   timeoutMinutes: () => number,
 ): LiveSessionsV1 {
@@ -65,12 +65,6 @@ export function createLiveSessions(
       }
       sessionManager.ownerEndSession(sessionId, reason);
     },
-    disconnectParticipants: (sessionId, shareId, options) =>
-      sessionManager.disconnectShareParticipants(sessionId, shareId, options),
-    listGuests: (sessionId, shareId) =>
-      sessionManager.listShareGuests(sessionId, shareId),
-    setRoomShareControl: (sessionId, shareId, controllerUserId) =>
-      sessionManager.setRoomShareControl(sessionId, shareId, controllerUserId),
     subscribe: async (sessionId, onData) => {
       const session = sessionManager.getSession(sessionId);
       if (!session) return () => {};

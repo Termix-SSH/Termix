@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import { remToPx } from "@/theme/length";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -7,13 +8,13 @@ import { IconButton } from "@/components/button";
 import { KebabHorizontalIcon } from "@/components/icons";
 import { Checkbox } from "@/components/checkbox";
 import {
-  insideRow,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
 } from "@/components/row-actions";
+import { insideRow } from "@/components/inside-row";
 import { cn } from "@/lib/utils";
-import { useInCard } from "@/components/card";
+import { useInCard } from "@/components/card-context";
 
 export interface TableColumn<T> {
   id: string;
@@ -21,9 +22,11 @@ export interface TableColumn<T> {
   cell: (row: T) => React.ReactNode;
   /** The value to sort by. Without it the column can't be sorted. */
   sortValue?: (row: T) => string | number | null | undefined;
-  /** Starting width in pixels. The last column fills what is left. */
+  /** Starting width in pixels. The last column fills what is left, or the one marked `fill`. */
   width?: number;
   minWidth?: number;
+  /** Takes the space that is left, in place of the last column. */
+  fill?: boolean;
   align?: "start" | "end";
   /** Paths, ids and numbers use the mono font. */
   mono?: boolean;
@@ -74,6 +77,8 @@ export function Table<T>({
   rowActions,
   onRowMenu,
   groupBy,
+  groupOrder,
+  groupHint,
   onVisibleRowsChange,
   onRowOpen,
   openOnClick = false,
@@ -94,6 +99,10 @@ export function Table<T>({
   onRowMenu?: (row: T, position: { x: number; y: number }) => void;
   rowActions?: (row: T) => RowAction[];
   groupBy?: (row: T) => string;
+  /** Groups in this order; any other group follows by name. */
+  groupOrder?: readonly string[];
+  /** Dim text after a group's name. */
+  groupHint?: (group: string) => string | undefined;
   onVisibleRowsChange?: (rows: T[]) => void;
   /** Double click or Enter. */
   openOnClick?: boolean;
@@ -135,10 +144,16 @@ export function Table<T>({
       if (group) group.push(row);
       else groups.set(key, [row]);
     }
+    const place = (key: string) => {
+      const index = groupOrder?.indexOf(key) ?? -1;
+      return index < 0 ? Infinity : index;
+    };
     return [...groups.keys()]
-      .sort((a, b) => compare(a, b))
+      .sort((a, b) =>
+        place(a) === place(b) ? compare(a, b) : place(a) - place(b),
+      )
       .flatMap((key) => groups.get(key)!);
-  }, [rows, columns, sort, groupBy, presorted]);
+  }, [rows, columns, sort, groupBy, groupOrder, presorted]);
 
   const virtual = sorted.length > VIRTUAL_FROM;
   // Read once per render: reading styles per row cost 2 style reads x 500 rows.
@@ -320,7 +335,7 @@ export function Table<T>({
     const move = (moveEvent: PointerEvent) => {
       const width = Math.max(
         column.minWidth ?? MIN_WIDTH,
-        Math.round(startWidth + moveEvent.clientX - startX),
+        Math.round(startWidth + (moveEvent.clientX - startX) * inlineSign()),
       );
       setWidths((current) => ({ ...current, [column.id]: width }));
     };
@@ -334,13 +349,68 @@ export function Table<T>({
     target.addEventListener("pointercancel", up);
   };
 
+  // The same without dragging: the column head's right click menu.
+  const widthActions = (column: TableColumn<T>): RowAction[] => {
+    const change = (by: number) => {
+      const head = [...(scrollRef.current?.querySelectorAll("th") ?? [])].at(
+        columns.indexOf(column) + (selectable ? 1 : 0),
+      );
+      const now =
+        widths[column.id] ??
+        (head?.getBoundingClientRect().width || column.width || DEFAULT_WIDTH);
+      setWidths((current) => ({
+        ...current,
+        [column.id]: Math.max(
+          column.minWidth ?? MIN_WIDTH,
+          Math.round(now * by),
+        ),
+      }));
+    };
+    return [
+      {
+        id: "wider",
+        label: t("common.columnWider"),
+        onSelect: () => change(1.25),
+      },
+      {
+        id: "narrower",
+        label: t("common.columnNarrower"),
+        onSelect: () => change(0.8),
+      },
+      {
+        id: "reset",
+        label: t("common.columnReset"),
+        disabled: widths[column.id] === undefined,
+        onSelect: () =>
+          setWidths(({ [column.id]: _gone, ...others }) => others),
+      },
+    ];
+  };
+
+  /** What a row is called: the text of its first column. */
+  const nameOf = (row: T) => {
+    const column = columns[0];
+    const content = column?.cell(row);
+    return typeof content === "string" || typeof content === "number"
+      ? String(content)
+      : (column?.title?.(row) ??
+          (column?.sortValue
+            ? String(column.sortValue(row) ?? "")
+            : undefined));
+  };
+
+  const marked = columns.findIndex((column) => column.fill);
+  const fillIndex = marked < 0 ? columns.length - 1 : marked;
   const widthOf = (column: TableColumn<T>, index: number) =>
-    index === columns.length - 1 && widths[column.id] === undefined
+    index === fillIndex && widths[column.id] === undefined
       ? undefined
       : (widths[column.id] ?? column.width ?? DEFAULT_WIDTH);
   const minTableWidth = columns.reduce(
     (sum, column, index) =>
-      sum + (widthOf(column, index) ?? column.minWidth ?? DEFAULT_WIDTH),
+      sum +
+      (widthOf(column, index) ??
+        column.minWidth ??
+        Math.min(column.width ?? DEFAULT_WIDTH, DEFAULT_WIDTH)),
     0,
   );
   const extraCols = (selectable ? 1 : 0) + (rowActions || onRowMenu ? 1 : 0);
@@ -391,7 +461,7 @@ export function Table<T>({
         >
           <tr className="h-table-head">
             {selectable && (
-              <th className="line-b px-3 text-left align-middle">
+              <th className="line-b px-3 text-start align-middle">
                 <Checkbox
                   aria-label={t("common.selectAll", {
                     defaultValue: "Select all",
@@ -408,58 +478,76 @@ export function Table<T>({
             {columns.map((column, index) => {
               const active = sort?.column === column.id ? sort.direction : null;
               return (
-                <th
+                <RowContextMenu
                   key={column.id}
-                  scope="col"
-                  aria-sort={
-                    active === "asc"
-                      ? "ascending"
-                      : active === "desc"
-                        ? "descending"
-                        : undefined
+                  actions={
+                    index < columns.length - 1
+                      ? widthActions(column)
+                      : undefined
                   }
-                  className={cn(
-                    "relative line-b px-3 font-normal text-fg-dim",
-                    column.align === "end" ? "text-right" : "text-left",
-                  )}
                 >
-                  {column.sortValue ? (
-                    <button
-                      type="button"
-                      onClick={() => setSort(column)}
-                      className={cn(
-                        "inline-flex max-w-full items-center gap-1 rounded-control outline-none hover:text-fg focus-visible:text-fg [&_svg]:size-icon",
-                        active && "text-fg",
-                        column.align === "end" && "flex-row-reverse",
-                      )}
-                    >
-                      <span className="truncate">{column.header}</span>
-                      {active === "asc" && <TriangleUpIcon />}
-                      {active === "desc" && <TriangleDownIcon />}
-                    </button>
-                  ) : column.header === "" ? (
-                    <span className="sr-only">{t("common.actions")}</span>
-                  ) : (
-                    <span className="block truncate">{column.header}</span>
-                  )}
-                  {index < columns.length - 1 && (
-                    <span
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label={t("common.resizeColumn", {
-                        defaultValue: "Resize column",
-                      })}
-                      data-motion=""
-                      onPointerDown={(event) => startResize(event, column)}
-                      className="absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
-                    >
-                      <span aria-hidden className="h-full line-l" />
-                    </span>
-                  )}
-                </th>
+                  <th
+                    scope="col"
+                    // The width menu needs the focus; a sort button has it.
+                    tabIndex={
+                      !column.sortValue && index < columns.length - 1
+                        ? 0
+                        : undefined
+                    }
+                    aria-sort={
+                      active === "asc"
+                        ? "ascending"
+                        : active === "desc"
+                          ? "descending"
+                          : undefined
+                    }
+                    className={cn(
+                      "relative line-b px-3 font-normal text-fg-dim",
+                      column.align === "end" ? "text-end" : "text-start",
+                    )}
+                  >
+                    {column.sortValue ? (
+                      <button
+                        type="button"
+                        onClick={() => setSort(column)}
+                        className={cn(
+                          "inline-flex max-w-full items-center gap-1 rounded-control outline-none hover:text-fg focus-visible:text-fg [&_svg]:size-icon",
+                          active && "text-fg",
+                          column.align === "end" && "flex-row-reverse",
+                        )}
+                      >
+                        <span className="truncate">{column.header}</span>
+                        {active === "asc" && <TriangleUpIcon />}
+                        {active === "desc" && <TriangleDownIcon />}
+                      </button>
+                    ) : column.header === "" ? (
+                      <span className="sr-only">{t("common.actions")}</span>
+                    ) : (
+                      <span className="block truncate">{column.header}</span>
+                    )}
+                    {index < columns.length - 1 && (
+                      <span
+                        aria-hidden
+                        data-slot="column-resize"
+                        title={t("common.resizeColumn", {
+                          defaultValue: "Resize column",
+                        })}
+                        data-motion=""
+                        onPointerDown={(event) => startResize(event, column)}
+                        className="absolute inset-y-0 -inset-e-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
+                      >
+                        <span aria-hidden className="h-full line-s" />
+                      </span>
+                    )}
+                  </th>
+                </RowContextMenu>
               );
             })}
-            {(rowActions || onRowMenu) && <th className="line-b" aria-hidden />}
+            {(rowActions || onRowMenu) && (
+              <th scope="col" className="line-b">
+                <span className="sr-only">{t("common.actions")}</span>
+              </th>
+            )}
           </tr>
         </thead>
         {padTop > 0 && (
@@ -474,6 +562,7 @@ export function Table<T>({
           const key = keys[index];
           const isSelected = selectable && selected!.has(key);
           const actions = rowActions?.(row);
+          const name = selectable ? nameOf(row) : undefined;
           const beginsGroup =
             groupBy &&
             (index === 0 || groupBy(row) !== groupBy(sorted[index - 1]));
@@ -525,14 +614,22 @@ export function Table<T>({
                     colSpan={colSpan - (selectable ? 1 : 0)}
                     className={cn(
                       index > 0 && "line-t",
-                      "line-b px-3 text-left font-strong",
+                      "line-b px-3 text-start font-strong",
                     )}
                   >
                     <div className="flex h-row min-w-0 items-center gap-2">
-                      <span className="truncate">{groupName}</span>
+                      <span className="shrink-0 truncate">{groupName}</span>
                       <span className="shrink-0 font-normal text-fg-dim tabular-nums">
                         {members.length}
                       </span>
+                      {groupHint?.(groupName) && (
+                        <span
+                          className="min-w-0 truncate text-small font-normal text-fg-dim"
+                          title={groupHint(groupName)}
+                        >
+                          {groupHint(groupName)}
+                        </span>
+                      )}
                     </div>
                   </th>
                 </tr>
@@ -570,9 +667,13 @@ export function Table<T>({
                     <td className={cn(line, "px-3 align-middle")}>
                       <div className={cn("flex items-center", rowHeight)}>
                         <Checkbox
-                          aria-label={t("common.selectRow", {
-                            defaultValue: "Select row",
-                          })}
+                          aria-label={
+                            name
+                              ? t("common.selectRowNamed", { name })
+                              : t("common.selectRow", {
+                                  defaultValue: "Select row",
+                                })
+                          }
                           checked={isSelected}
                           onClick={(event) => event.stopPropagation()}
                           onCheckedChange={() => toggleOne(index)}
@@ -594,7 +695,7 @@ export function Table<T>({
                         className={cn(
                           line,
                           "overflow-hidden text-ellipsis whitespace-nowrap px-3",
-                          column.align === "end" && "text-right",
+                          column.align === "end" && "text-end",
                           column.mono && "font-mono",
                           column.dim &&
                             "text-fg-dim group-data-selected:text-selected-fg",
@@ -616,10 +717,7 @@ export function Table<T>({
                   })}
                   {(rowActions || onRowMenu) && (
                     <td
-                      className={cn(
-                        line,
-                        "px-1 text-right pointer-coarse:px-0",
-                      )}
+                      className={cn(line, "px-1 text-end pointer-coarse:px-0")}
                     >
                       <div
                         className={cn(

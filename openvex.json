@@ -1,0 +1,27 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Termix-SSH/Termix/blob/main/openvex.json",
+  "author": "Termix maintainers",
+  "timestamp": "2026-12-24T00:00:00Z",
+  "version": 2,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "GHSA-2p57-rm9w-gvfp"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/Termix-SSH/Termix",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/ip@1.1.9"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Only ftp-srv uses it, a test server in development dependencies. It is not in any release."
+    }
+  ]
+}

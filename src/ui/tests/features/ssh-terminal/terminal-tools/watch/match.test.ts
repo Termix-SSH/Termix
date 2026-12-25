@@ -125,3 +125,26 @@ describe("activity rules", () => {
     expect(tracker.feed("x", 2, true)).toBeNull();
   });
 });
+
+describe("a rule about commands", () => {
+  const rule: WatchRule = { id: "c", name: "c", kind: "command", seconds: 30 };
+
+  it("needs a shortest run time", () => {
+    expect(validateWatchRule(rule)).toBeNull();
+    expect(validateWatchRule({ ...rule, seconds: 0 })).toBe(
+      "terminalTools.watch.secondsRequired",
+    );
+  });
+
+  it("fires for a long command while the terminal is not in front", () => {
+    const tracker = createWatchTracker(rule);
+    const long = { exit: 1, ms: 30_000 };
+    expect(tracker.ended(long, true)).toEqual({ command: long });
+    expect(tracker.ended(long, true)).toEqual({ command: long });
+    expect(tracker.ended(long, false)).toBeNull();
+    expect(tracker.ended({ exit: 0, ms: 29_999 }, true)).toBeNull();
+    expect(tracker.feed("x", 0, true)).toBeNull();
+    expect(tracker.tick(1e9, true)).toBeNull();
+    expect(createWatchTracker(match("x")).ended(long, true)).toBeNull();
+  });
+});

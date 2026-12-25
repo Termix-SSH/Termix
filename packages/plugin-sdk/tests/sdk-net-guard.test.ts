@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { LookupAddress } from "dns";
 import {
   isPrivateAddress,
@@ -8,7 +8,7 @@ import {
   resolveTarget,
   TargetRefusedError,
 } from "../src/net-guard.js";
-import { isBlockedAddress } from "../../../src/backend/utils/safe-outbound-fetch.js";
+import { isBlockedAddress } from "../../../src/backend/network/safe-outbound-fetch.js";
 
 function fakeLookup(answers: Record<string, string[][]>) {
   const calls: string[] = [];
@@ -164,6 +164,11 @@ describe("plugin SDK net-guard properties", () => {
       }),
       { numRuns: 3000 },
     );
+  });
+
+  it("blocks old IPv6 forms that lead inside", () => {
+    expect(isPrivateAddress("2002:7f00:1::")).toBe(true);
+    expect(isPrivateAddress("fec0::1")).toBe(true);
   });
 
   it("blocks every address in a private range, in every spelling", () => {

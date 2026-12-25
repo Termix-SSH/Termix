@@ -1,3 +1,5 @@
+import { formatDateTime } from "@/lib/format";
+import { customFieldValue } from "@/types/custom-fields";
 import { cachedHostStats } from "./host-stats";
 import type { Host } from "@/types/ui-types";
 
@@ -8,14 +10,18 @@ export const address = (host: Host) =>
   (host.port && host.port !== 22 ? ":" + host.port : "");
 export const tags = (host: Host) => host.tags?.join(", ") ?? "";
 export const lastSeen = (host: Host) =>
-  host.lastAccess ? new Date(host.lastAccess).toLocaleString() : "-";
+  host.lastAccess ? formatDateTime(host.lastAccess) : "-";
 export function filterHosts(hosts: Host[], query: string) {
   const term = query.trim().toLowerCase();
   return term
     ? hosts.filter((h) =>
-        [nameOf(h), address(h), h.folder, tags(h)].some((v) =>
-          v?.toLowerCase().includes(term),
-        ),
+        [
+          nameOf(h),
+          address(h),
+          h.folder,
+          tags(h),
+          ...(h.customFields ?? []).map((field) => field.value),
+        ].some((v) => v?.toLowerCase().includes(term)),
       )
     : hosts;
 }
@@ -26,4 +32,19 @@ export function statSort(
 ) {
   const stats = cachedHostStats(Number(host.id));
   return field === "uptime" ? stats?.uptime?.seconds : stats?.[field]?.percent;
+}
+
+export const fieldValue = (host: Host, name: string) =>
+  customFieldValue(host.customFields, name) ?? "";
+
+/** Every custom field name in use, one spelling each. */
+export function customFieldNames(hosts: Host[]): string[] {
+  const names = new Map<string, string>();
+  for (const host of hosts) {
+    for (const field of host.customFields ?? []) {
+      const key = field.name.toLowerCase();
+      if (!names.has(key)) names.set(key, field.name);
+    }
+  }
+  return [...names.values()].sort((a, b) => a.localeCompare(b));
 }

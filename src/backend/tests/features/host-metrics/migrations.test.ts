@@ -223,6 +223,7 @@ describe("adopting the host metrics tables", () => {
       "0003_layout_templates",
       "0004_sync_ids",
       "0005_swap_usage",
+      "0006_history_index",
     ]);
     for (const table of LEGACY) {
       expect(tableExists(table)).toBe(false);

@@ -4,12 +4,26 @@
 // in front of it wants, whether its certificate may be self-signed, and the
 // session for requests main makes itself (C2S tunnels).
 
+/**
+ * @typedef {object} LinkedServer
+ * @property {string} origin
+ * @property {string} serverUrl
+ * @property {{ name: string, value: string }[]} headers
+ * @property {{ username: string, password?: string } | null} basicAuth
+ * @property {boolean} allowInvalidCertificate
+ */
+
+/** @type {LinkedServer | null} */
 let linked = null;
 
+/** @type {Record<string, string>} */
 const WEBSOCKET_TO_HTTP = { "ws:": "http:", "wss:": "https:" };
 
-// A WebSocket to the linked server (wss://host/...) counts as the link's
-// https://host origin, so its upgrade carries the proxy headers too.
+/**
+ * A WebSocket to the linked server (wss://host/...) counts as the link's
+ * https://host origin, so its upgrade carries the proxy headers too.
+ * @param {string} url
+ */
 function getOrigin(url) {
   try {
     const parsed = new URL(url);
@@ -23,7 +37,10 @@ function getOrigin(url) {
 
 const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}$/;
 
-// Only http(s) origins, written the way URL writes them.
+/**
+ * Only http(s) origins, written the way URL writes them.
+ * @param {unknown} value
+ */
 function cleanOrigin(value) {
   try {
     const url = new URL(String(value));
@@ -34,6 +51,10 @@ function cleanOrigin(value) {
   }
 }
 
+/**
+ * @param {unknown} headers
+ * @returns {{ name: string, value: string }[]}
+ */
 function cleanHeaders(headers) {
   if (!Array.isArray(headers)) return [];
   return headers
@@ -50,6 +71,7 @@ function cleanHeaders(headers) {
     .map((h) => ({ name: h.name, value: h.value }));
 }
 
+/** @param {any} config what the backend reports, null for no link */
 function setLinkedServer(config) {
   const origin = config && config.origin ? cleanOrigin(config.origin) : null;
   if (!origin) {
@@ -59,13 +81,10 @@ function setLinkedServer(config) {
   linked = {
     origin,
     serverUrl: config.serverUrl || config.origin,
-    token: config.token || null,
     headers: cleanHeaders(config.headers),
     basicAuth:
       config.basicAuth && config.basicAuth.username ? config.basicAuth : null,
     allowInvalidCertificate: !!config.allowInvalidCertificate,
-    clientCert:
-      config.clientCert && config.clientCert.pfx ? config.clientCert : null,
   };
 }
 
@@ -73,31 +92,27 @@ function getLinkedServer() {
   return linked;
 }
 
+/** @param {string} url */
 function isLinkedOrigin(url) {
   return !!linked && getOrigin(url) === linked.origin;
 }
 
-// The PFX of the link's client certificate, for TLS this process makes itself
-// to the linked origin. Null for any other origin.
-function clientCertOptionsFor(url) {
-  if (!isLinkedOrigin(url) || !linked.clientCert) return {};
-  return {
-    pfx: Buffer.from(linked.clientCert.pfx, "base64"),
-    passphrase: linked.clientCert.passphrase || "",
-  };
-}
-
+/** @param {{ username: string, password?: string }} basicAuth */
 function basicAuthValue(basicAuth) {
   return `Basic ${Buffer.from(
     `${basicAuth.username}:${basicAuth.password || ""}`,
   ).toString("base64")}`;
 }
 
-// Adds the link's proxy headers to a request bound for the linked origin.
-// With basic auth in front, Authorization belongs to the proxy, so a Termix
-// bearer token moves into the jwt cookie, which Termix reads first.
+/**
+ * Adds the link's proxy headers to a request bound for the linked origin.
+ * With basic auth in front, Authorization belongs to the proxy, so a Termix
+ * bearer token moves into the jwt cookie, which Termix reads first.
+ * @param {string} url
+ * @param {Record<string, string>} headers
+ */
 function applyLinkHeaders(url, headers) {
-  if (!isLinkedOrigin(url)) return headers;
+  if (!linked || !isLinkedOrigin(url)) return headers;
   const out = { ...headers };
   for (const header of linked.headers) {
     if (!header || !header.name || !header.value) continue;
@@ -140,6 +155,11 @@ function applyLinkHeaders(url, headers) {
 // login of the same one): the token must belong to the session the request
 // names. Only POST <linked server, with its base path>/plugins/frame-tokens
 // and the host id lookup, GET <linked server>/sync/v2/hosts/<sync id>.
+/**
+ * @param {string} method
+ * @param {string} url
+ * @param {Record<string, string>} headers
+ */
 function ownLoginFor(method, url, headers) {
   const verb = String(method).toUpperCase();
   if (!linked || (verb !== "POST" && verb !== "GET")) return null;
@@ -166,15 +186,11 @@ function ownLoginFor(method, url, headers) {
   return bearer ? bearer[1] : null;
 }
 
-// Headers for a request main itself makes to the linked server.
-function linkedRequestHeaders(extra = {}) {
-  if (!linked) return { ...extra };
-  const base = { "X-Electron-App": "true", ...extra };
-  if (linked.token) base.Authorization = `Bearer ${linked.token}`;
-  return applyLinkHeaders(linked.origin, base);
-}
-
-// Answers a basic auth challenge from the linked origin's proxy.
+/**
+ * Answers a basic auth challenge from the linked origin's proxy.
+ * @param {{ isProxy?: boolean } | undefined} authInfo
+ * @param {string} url
+ */
 function answerLogin(authInfo, url) {
   if (!linked || !linked.basicAuth) return null;
   if (authInfo && authInfo.isProxy) return null;
@@ -186,9 +202,7 @@ module.exports = {
   setLinkedServer,
   getLinkedServer,
   isLinkedOrigin,
-  clientCertOptionsFor,
   applyLinkHeaders,
   ownLoginFor,
-  linkedRequestHeaders,
   answerLogin,
 };

@@ -6,7 +6,8 @@
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { PluginSyncProvider } from "../plugins/sdk/backend.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface Entry {
   pluginId: string;
@@ -73,7 +74,7 @@ function fail(
   syncLogger.warn("Sync provider failed", {
     operation: "sync_provider",
     pluginId: entry.pluginId,
-    error: error instanceof Error ? error.message : String(error),
+    error: getErrorMessage(error),
   });
   if (res.headersSent) next(error);
   else res.status(500).json({ error: "Sync is not available right now" });

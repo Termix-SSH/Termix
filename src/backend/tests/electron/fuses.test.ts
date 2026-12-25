@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
+import { electronSources } from "./fake-electron";
 
 const config = JSON.parse(fs.readFileSync("electron-builder.json", "utf8"));
 
@@ -19,9 +20,9 @@ describe("Electron fuses", () => {
   });
 
   it("start the backend without the runAsNode fuse", () => {
-    const main = fs.readFileSync("electron/main.cjs", "utf8");
-    expect(main).toContain("utilityProcess.fork(");
-    expect(main).not.toMatch(/require\("child_process"\)/);
-    expect(main).not.toContain("ELECTRON_RUN_AS_NODE");
+    const services = fs.readFileSync("electron/local-services.cjs", "utf8");
+    expect(services).toContain("utilityProcess.fork(");
+    expect(services).not.toMatch(/require\("child_process"\)/);
+    expect(electronSources()).not.toContain("ELECTRON_RUN_AS_NODE");
   });
 });

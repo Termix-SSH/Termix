@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { Button, ButtonGroup } from "@/components/button";
 import { FormPage } from "@/components/form-page";
@@ -8,19 +8,35 @@ import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Textarea } from "@/components/textarea";
 import { HostPicker } from "@/components/host-picker";
-import { parseHostFilter, type Snippet } from "./types";
+import type { AskConflict } from "@/edit-conflict/save";
+import { useConflict } from "@/edit-conflict/use-conflict";
+import {
+  SNIPPET_LABELS,
+  snippetFormValues,
+  type SnippetFormValues,
+} from "./snippet-form";
+import type { Snippet } from "./types";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
 
-export interface SnippetFormValues {
-  name: string;
-  content: string;
-  description: string;
-  folder: string;
-  isNote: boolean;
-  hostIds: number[];
-}
+const EditConflictView = lazy(() =>
+  import("@/edit-conflict/EditConflictView").then((module) => ({
+    default: module.EditConflictView<SnippetFormValues>,
+  })),
+);
 
 const NO_FOLDER = "__none__";
+
+/** A field as text, for the question about someone else's change. */
+function valueText(
+  value: SnippetFormValues,
+  part: string,
+  t: (key: string) => string,
+): string | null {
+  if (part === "isNote") return t(value.isNote ? "typeNote" : "typeCommand");
+  // Hosts only by their number would say nothing.
+  if (part === "hostIds") return value.hostIds.length > 0 ? null : "";
+  return value[part as "name" | "content" | "description" | "folder"];
+}
 
 /**
  * Add or edit one snippet, in the place it was opened from: the detail side
@@ -39,17 +55,14 @@ export function SnippetEditor({
   /** Every folder name, including ones only set on snippets. */
   folderNames: string[];
   onBack: () => void;
-  onSave: (values: SnippetFormValues) => Promise<boolean>;
+  onSave: (
+    values: SnippetFormValues,
+    ask: AskConflict<SnippetFormValues>,
+  ) => Promise<boolean>;
 }) {
   const { t } = useTranslation();
-  const [initial] = useState<SnippetFormValues>(() => ({
-    name: snippet?.name ?? "",
-    content: snippet?.content ?? "",
-    description: snippet?.description ?? "",
-    folder: snippet?.folder ?? defaultFolder ?? "",
-    isNote: snippet?.isNote ?? false,
-    hostIds: parseHostFilter(snippet?.hostFilter),
-  }));
+  const [initial] = useState(() => snippetFormValues(snippet, defaultFolder));
+  const { ask, question } = useConflict<SnippetFormValues>();
   const [values, setValues] = useState<SnippetFormValues>(initial);
   const [saving, setSaving] = useState(false);
   const [tried, setTried] = useState(false);
@@ -74,7 +87,7 @@ export function SnippetEditor({
     if (errorCount > 0 || saving) return;
     setSaving(true);
     try {
-      await onSave(values);
+      await onSave(values, ask);
     } finally {
       setSaving(false);
     }
@@ -202,6 +215,16 @@ export function SnippetEditor({
           </FormRow>
         </SectionCard>
       </SectionColumns>
+      {question && (
+        <Suspense fallback={null}>
+          <EditConflictView
+            question={question}
+            label={(part) => t(SNIPPET_LABELS[part])}
+            text={(value, part) => valueText(value, part, t)}
+            mono={["content"]}
+          />
+        </Suspense>
+      )}
     </FormPage>
   );
 }

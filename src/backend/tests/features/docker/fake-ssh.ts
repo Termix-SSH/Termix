@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 
 /** An ssh2 exec channel: stdout on "data", stderr on `stderr`, then "close". */
 export class FakeStream extends EventEmitter {
-  stderr = new EventEmitter();
+  stderr = Object.assign(new EventEmitter(), { resume() {} });
   written: string[] = [];
   ended = false;
   window: [number, number] | null = null;
@@ -12,7 +12,8 @@ export class FakeStream extends EventEmitter {
     return true;
   }
 
-  end() {
+  end(data?: string) {
+    if (data) this.written.push(data);
     this.ended = true;
   }
 

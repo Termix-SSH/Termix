@@ -60,7 +60,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   encryptSystemSecret: async (value: string) => `enc(${value})`,
 }));
 

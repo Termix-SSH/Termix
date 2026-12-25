@@ -1,3 +1,4 @@
+import { actorOr401 } from "../shared/requests.js";
 import type { Request, Response, Router } from "express";
 import type { PluginHostSummary } from "../../plugins/sdk/backend.js";
 import {
@@ -113,12 +114,6 @@ function safeJson(text: string): unknown {
 export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
   const { ctx, repository, log } = deps;
 
-  const userOf = (res: Response): string | null => {
-    const userId = ctx.currentActor();
-    if (!userId) res.status(401).json({ error: "Authentication required" });
-    return userId ?? null;
-  };
-
   /**
    * @openapi
    * /plugin-api/host-metrics/export:
@@ -155,7 +150,7 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
    *         description: Invalid date range.
    */
   router.get("/export", async (req: Request, res: Response) => {
-    const userId = userOf(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     try {
       const q = req.query as Record<string, string | undefined>;
@@ -190,12 +185,12 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
       if (withHistory) for (const id of hosts.keys()) ids.add(id);
 
       const out: ExportHost[] = [];
+      const visible = await ctx.hosts.withAccess(ids);
       let budget = MAX_HISTORY_ROWS;
       for (const hostId of [...ids].sort((a, b) => a - b)) {
         const host = hosts.get(hostId);
         if (!host || (only && !only.has(hostId))) continue;
-        if (!(await ctx.hosts.checkAccess(hostId, "connect")).hasAccess)
-          continue;
+        if (!visible.has(hostId)) continue;
         const entry: ExportHost = { match: matchOf(host) };
         const layout = layouts.get(hostId);
         if (layout)
@@ -207,13 +202,15 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
             row.intervalSeconds || DEFAULT_HEALTH_INTERVAL;
         }
         if (withHistory) {
-          const samples = (
-            await repository.listSamples(
-              hostId,
-              sqlTimestamp(from),
-              sqlTimestamp(to),
-            )
-          ).slice(0, Math.max(budget, 0));
+          const samples =
+            budget > 0
+              ? await repository.listSamples(
+                  hostId,
+                  sqlTimestamp(from),
+                  sqlTimestamp(to),
+                  budget,
+                )
+              : [];
           budget -= samples.length;
           const results = (
             await repository.listHealth(userId, hostId, MAX_HEALTH_ROWS)
@@ -295,7 +292,7 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
    *         description: Not a Host Metrics export, or too large.
    */
   router.post("/import", async (req: Request, res: Response) => {
-    const userId = userOf(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const data = body.data as Record<string, unknown> | undefined;
@@ -432,8 +429,8 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
         }
       }
 
-      const existing = new Set(
-        (await repository.listTemplates(userId)).map((t) => t.name),
+      const existing = new Map(
+        (await repository.listTemplates(userId)).map((t) => [t.name, t.id]),
       );
       for (const item of (data.templates ?? []) as Array<{
         name?: unknown;
@@ -445,23 +442,19 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
           fail("Invalid template");
           continue;
         }
-        if (existing.has(name) && !overwrite) {
+        const old = existing.get(name);
+        if (old !== undefined && !overwrite) {
           result.skipped++;
           continue;
         }
-        if (existing.has(name)) {
-          const old = (await repository.listTemplates(userId)).find(
-            (t) => t.name === name,
-          );
-          if (old) await repository.deleteTemplate(userId, old.id);
-        }
+        if (old !== undefined) await repository.deleteTemplate(userId, old);
         const row = await repository.createTemplate(userId, {
           name,
           layout: JSON.stringify(layout),
         });
         if (!row) fail(`Too many templates, skipped ${name}`);
         else {
-          existing.add(name);
+          existing.set(name, row.id);
           result.imported++;
         }
       }

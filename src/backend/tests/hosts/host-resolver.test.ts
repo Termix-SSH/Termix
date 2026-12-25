@@ -45,13 +45,13 @@ vi.mock("../../hosts/usable-credential.js", () => ({
     null,
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (params: Record<string, unknown>) => {
     state.auditCalls.push(params);
   },
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => ({
@@ -62,7 +62,7 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({
       getSecretForUser: async () => state.sharedSecret,
@@ -90,8 +90,8 @@ vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/logger.js", () => ({
-  logger: {
+vi.mock("../../logging/logger.js", () => ({
+  systemLogger: {
     debug: vi.fn(),
     info: vi.fn(),
     warn: vi.fn(),
@@ -222,6 +222,7 @@ describe("resolveHostById", () => {
     expect(host.username).toBe("host-user");
     expect(host.password).toBe("shared-pass");
     expect(host.authType).toBe("password");
+    expect(host.loginLent).toBe(true);
   });
 
   it("denies shared secret-backed auth when the opted-in snapshot is missing and cannot be healed", async () => {
@@ -403,6 +404,7 @@ describe("resolveHostById", () => {
     >;
     expect(host.username).toBe("shared-cred-user");
     expect(host.password).toBe("shared-cred-pass");
+    expect(host.loginLent).toBe(false);
   });
 
   it("uses the host's credential when it is also shared with the recipient", async () => {

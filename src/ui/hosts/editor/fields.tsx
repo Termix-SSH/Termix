@@ -157,6 +157,7 @@ export function RowList<T>({
   make,
   addLabel,
   empty,
+  max,
   children,
 }: {
   items: T[];
@@ -164,6 +165,8 @@ export function RowList<T>({
   make: () => T;
   addLabel: string;
   empty?: string;
+  /** No more rows than this. */
+  max?: number;
   children: (
     item: T,
     update: (patch: Partial<T>) => void,
@@ -198,12 +201,14 @@ export function RowList<T>({
           </IconButton>
         </div>
       ))}
-      <div>
-        <AddButton
-          onClick={() => onChange([...items, make()])}
-          label={addLabel}
-        />
-      </div>
+      {(max === undefined || items.length < max) && (
+        <div>
+          <AddButton
+            onClick={() => onChange([...items, make()])}
+            label={addLabel}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -240,7 +245,7 @@ export function TagEditor({
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {tags.map((tag) => (
-            <Badge key={tag} variant="default" className="pr-0">
+            <Badge key={tag} variant="default" className="pe-0">
               {tag}
               <button
                 type="button"

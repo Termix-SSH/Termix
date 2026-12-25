@@ -1,54 +1,22 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createId } from "@/lib/create-id";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { usePluginScope } from "./scope";
-import { GrantedWebView } from "./frames/granted-web-view";
 import { embeddedViewCoordinator } from "./embedded-view-coordinator";
+import { embeddedViewApi, overlayOpen } from "@/plugin-host/native-view-api";
 
-interface Bounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-interface EmbeddedViewApi {
-  open: (options: {
-    id: string;
-    url?: string;
-    grant?: string;
-    pluginId?: string;
-    bounds: Bounds;
-    visible: boolean;
-  }) => Promise<unknown>;
-  setBounds: (id: string, bounds: Bounds) => Promise<unknown>;
-  setVisible: (id: string, visible: boolean) => Promise<unknown>;
-  close: (id: string) => Promise<unknown>;
-}
-
-export function embeddedViewApi(): EmbeddedViewApi | null {
-  if (typeof window === "undefined") return null;
-  const api = (
-    window as unknown as { electronAPI?: { embeddedView?: unknown } }
-  ).electronAPI?.embeddedView;
-  return (api as EmbeddedViewApi | undefined) ?? null;
-}
-
-const OVERLAY = [
-  '[role="dialog"]',
-  '[role="alertdialog"]',
-  '[role="menu"]',
-  '[role="listbox"]',
-  "[data-radix-popper-content-wrapper]",
-].join(",");
-
-// A native view is drawn above the page, so anything the page opens over it
-// has to hide it first.
-export function overlayOpen(host: HTMLElement): boolean {
-  return Array.from(document.querySelectorAll(OVERLAY)).some(
-    (node) => !host.contains(node),
-  );
-}
+const GrantedWebView = lazy(() =>
+  import("./frames/granted-web-view").then((m) => ({
+    default: m.GrantedWebView,
+  })),
+);
 
 interface NativeViewProps {
   /** A page for a plugin in the shell page. Framed plugins pass `grant`. */
@@ -95,7 +63,9 @@ export function NativeView(props: NativeViewProps) {
     if (!pluginId) return <>{props.fallback ?? null}</>;
     return (
       <div className={className} style={hide}>
-        <GrantedWebView pluginId={pluginId} grant={grant} hidden={hidden} />
+        <Suspense fallback={null}>
+          <GrantedWebView pluginId={pluginId} grant={grant} hidden={hidden} />
+        </Suspense>
       </div>
     );
   }

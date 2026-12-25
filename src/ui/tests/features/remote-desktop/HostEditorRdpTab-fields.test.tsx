@@ -9,9 +9,6 @@ vi.mock("@/app-api", () => ({
   HOST_PROTOCOL_SECRET_KEPT: KEPT,
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/features/remote-desktop/GuacdProxyCard", () => ({
-  GuacdProxyCard: () => null,
-}));
 
 import { HostEditorRdpTab } from "@/features/remote-desktop/HostEditorRdpTab";
 
@@ -36,11 +33,9 @@ let latest: RemoteDesktopForm;
 function Harness({
   advanced = true,
   credentials,
-  host,
 }: {
   advanced?: boolean;
   credentials?: { id: string; name: string; username: string }[];
-  host?: { macAddress?: string | null } | null;
 }) {
   const [form, setForm] = useState<RemoteDesktopForm>(base);
   latest = form;
@@ -48,7 +43,6 @@ function Harness({
     <HostEditorRdpTab
       advanced={advanced}
       form={form}
-      host={host}
       credentials={credentials}
       setField={(key, value) => {
         fields(key, value);
@@ -81,7 +75,7 @@ function touchEverything() {
 
 describe("HostEditorRdpTab fields", () => {
   it("writes every advanced field it shows", () => {
-    render(<Harness host={{ macAddress: "aa:bb:cc:dd:ee:ff" }} />);
+    render(<Harness />);
     touchEverything();
     touchEverything();
     const keys = new Set(guac.mock.calls.map(([key]) => key));
@@ -90,6 +84,7 @@ describe("HostEditorRdpTab fields", () => {
       "kdc-url",
       "color-depth",
       "dpi",
+      "graphics",
       "enable-drive",
       "drive-name",
       "client-name",
@@ -97,14 +92,42 @@ describe("HostEditorRdpTab fields", () => {
       "gateway-hostname",
       "remote-app",
       "normalize-clipboard",
-      "wol-send-packet",
     ])
       expect(keys.has(key), key).toBe(true);
+    expect([...keys].filter((key) => key.startsWith("wol-"))).toEqual([]);
+    for (const gone of ["enable-touch", "enable-gfx", "enable-audio-input"])
+      expect(keys.has(gone), gone).toBe(false);
     expect(latest.rdpPort).toBe(5);
     expect(latest.rdpUser).toBe("x");
     expect(latest.domain).toBe("x");
     expect(fields).toHaveBeenCalledWith("ignoreCert", true);
     expect(fields).toHaveBeenCalledWith("rdpAutoResize", true);
+  });
+
+  it("offers automatic, H.264 and compatible graphics", () => {
+    render(<Harness />);
+    const graphics = [...document.querySelectorAll("select")].find((select) =>
+      [...select.options].some((option) => option.value === "h264"),
+    )!;
+    expect([...graphics.options].map((option) => option.value)).toEqual([
+      "auto",
+      "h264",
+      "compatible",
+    ]);
+    expect(graphics.value).toBe("auto");
+  });
+
+  it("asks for the VM only with VMConnect", () => {
+    render(<Harness />);
+    expect(screen.queryByText("hosts.guac.vmId")).toBeNull();
+    fireEvent.change(
+      screen.getAllByRole("combobox")[0].ownerDocument.querySelector("select")!,
+      {
+        target: { value: "vmconnect" },
+      },
+    );
+    expect(latest.security).toBe("vmconnect");
+    expect(screen.getByText("hosts.guac.vmId")).toBeTruthy();
   });
 
   it("keeps a saved password until a new one is typed", () => {

@@ -61,6 +61,14 @@ describe("a plugin component that fails", () => {
     expect(screen.getByText("shell still here")).toBeTruthy();
   });
 
+  it("does not name a built-in feature", () => {
+    const Scoped = withPluginScope("classic-layout", CrashAtStart);
+    render(<Scoped />);
+    const notice = screen.getByTestId("plugin-crash");
+    expect(notice.textContent).toContain("plugins.runtime.crashedBuiltIn");
+    expect(notice.textContent).not.toContain("classic-layout");
+  });
+
   it("keeps the shell when it crashes later, and Reload brings it back", () => {
     const Scoped = withPluginScope("fixture", CrashLater);
     render(

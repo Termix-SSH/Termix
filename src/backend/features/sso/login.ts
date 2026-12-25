@@ -1,3 +1,4 @@
+import type { IncomingMessage } from "node:http";
 /**
  * The OIDC, GitHub and Google sign-in. start builds the provider's authorize
  * URL; callback turns the provider's answer into a verified identity. Core
@@ -7,10 +8,11 @@
 import crypto from "node:crypto";
 import {
   LoginMethodError,
-  type PluginContext,
   type PluginLoginRequest,
   type PluginVerifiedIdentity,
 } from "../../plugins/sdk/backend.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../../http/request-origin.js";
+import type { FeatureContext } from "../types.js";
 import {
   OIDCTokenFormatError,
   fetchWithOptions,
@@ -19,9 +21,8 @@ import {
   generatePkceCodeVerifier,
   getDesktopCallbackUrl,
   getNestedValue,
-  parseOidcRoleMap,
   providerFetchOptions,
-  resolveOidcMappedRoles,
+  roleSyncFor,
   verifyOIDCToken,
 } from "./oidc-protocol.js";
 import {
@@ -37,6 +38,8 @@ import {
   type SamlUser,
 } from "./saml.js";
 import type { OidcConfig, ResolvedProvider } from "./types.js";
+import { createPendingStore } from "./pending-store.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export const METHOD_ID = "oidc";
 /** Query parameter the app reads after a link finishes. */
@@ -51,6 +54,8 @@ const STATE_PREFIX = "state:";
 /** A posted SAML answer, waiting for the browser's redirect to the callback. */
 const SAML_RESPONSE_PREFIX = "saml-resp:";
 const SAML_RESPONSE_TTL_MS = 2 * 60 * 1000;
+// The key value store takes 256 KB per entry.
+const MAX_SAML_RESPONSE = 240 * 1024;
 /** Ties a web login's state to the browser that started it. */
 const BINDING_COOKIE = "tmxp_sso_binding";
 
@@ -174,19 +179,13 @@ function bindingCookiePath(backendCallback: string): string {
 
 export type SsoLogin = ReturnType<typeof createSsoLogin>;
 
-export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
-  async function saveState(state: string, pending: PendingState) {
-    // Drop anything abandoned so the store does not grow.
-    const now = Date.now();
-    for (const key of await ctx.kv.list()) {
-      if (!key.startsWith(STATE_PREFIX)) continue;
-      const entry = (await ctx.kv.get(key)) as PendingState | undefined;
-      if (!entry || now - entry.createdAt > STATE_TTL_MS) {
-        await ctx.kv.delete(key);
-      }
-    }
-    await ctx.kv.set(`${STATE_PREFIX}${state}`, pending);
-  }
+export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
+  const states = createPendingStore(ctx, STATE_PREFIX, STATE_TTL_MS);
+  const answers = createPendingStore(
+    ctx,
+    SAML_RESPONSE_PREFIX,
+    SAML_RESPONSE_TTL_MS,
+  );
 
   async function takeState(state: string): Promise<PendingState | null> {
     const key = `${STATE_PREFIX}${state}`;
@@ -247,7 +246,9 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
     const provider = await store.resolve(rowId);
     if (!provider) throw new LoginMethodError("OIDC not configured", 404);
 
-    const baseUrl = ctx.http.baseUrl(request);
+    const baseUrl = getRequestBaseUrlWithForceHTTPS(
+      request as unknown as IncomingMessage,
+    );
     const backendCallback = redirectUriFor(baseUrl, provider);
     const { returnTo: frontendOrigin, sameBrowser } = options.returnTo
       ? { returnTo: options.returnTo, sameBrowser: true }
@@ -277,7 +278,7 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
       throw new LoginMethodError("SSO linking needs a browser", 400);
     }
 
-    await saveState(state, {
+    await states.add(state, {
       nonce,
       backendCallback,
       frontendOrigin,
@@ -547,14 +548,7 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
       ? groups.includes(config.admin_group)
       : undefined;
 
-    let roles: { desired: string[]; managed: string[] } | undefined;
-    const roleMap = parseOidcRoleMap(
-      config.role_map ?? process.env.OIDC_ROLE_MAP,
-    );
-    if (roleMap.size > 0) {
-      const { desired, managed } = resolveOidcMappedRoles(groups, roleMap);
-      roles = { desired: [...desired], managed: [...managed] };
-    }
+    const roles = roleSyncFor(groups, config.role_map);
 
     return {
       kind: "external",
@@ -620,9 +614,7 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
         SAMLResponse: samlResponse,
       }));
     } catch (error) {
-      ctx.log.warn(
-        `SAML answer refused: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      ctx.log.warn(`SAML answer refused: ${getErrorMessage(error)}`);
       throw new LoginMethodError("SAML authentication failed", 401);
     }
     if (!profile) throw new LoginMethodError("SAML authentication failed", 401);
@@ -630,22 +622,12 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
     try {
       user = samlUser(profile, config);
     } catch (error) {
-      throw new LoginMethodError(
-        error instanceof Error ? error.message : String(error),
-        400,
-      );
+      throw new LoginMethodError(getErrorMessage(error), 400);
     }
     const isAdmin = config.admin_group
       ? user.groups.includes(config.admin_group)
       : undefined;
-    let roles: { desired: string[]; managed: string[] } | undefined;
-    const roleMap = parseOidcRoleMap(
-      config.role_map ?? process.env.OIDC_ROLE_MAP,
-    );
-    if (roleMap.size > 0) {
-      const { desired, managed } = resolveOidcMappedRoles(user.groups, roleMap);
-      roles = { desired: [...desired], managed: [...managed] };
-    }
+    const roles = roleSyncFor(user.groups, config.role_map);
     return {
       kind: "external",
       provider: providerKey(provider),
@@ -686,14 +668,17 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
     samlResponse: unknown,
   ): Promise<string | null> {
     if (!nonEmpty(relayState) || !nonEmpty(samlResponse)) return null;
-    if (samlResponse.length > 512 * 1024) return null;
+    if (samlResponse.length > MAX_SAML_RESPONSE) return null;
     const pending = (await ctx.kv.get(`${STATE_PREFIX}${relayState}`)) as
       PendingState | undefined;
     if (!pending || Date.now() - pending.createdAt > STATE_TTL_MS) return null;
+    const provider = await store.resolve(pending.providerId);
+    if (provider?.type !== "saml") return null;
     const token = crypto.randomBytes(24).toString("base64url");
-    await ctx.kv.set(`${SAML_RESPONSE_PREFIX}${token}`, {
+    // One per login: a second answer takes the place of the first.
+    await answers.add(relayState, {
       response: samlResponse,
-      state: relayState,
+      token,
       createdAt: Date.now(),
     });
     return token;
@@ -706,20 +691,15 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
   ): Promise<Answer> {
     const { code, saml } = source;
     if (!nonEmpty(saml)) return nonEmpty(code) ? { code } : {};
-    const key = `${SAML_RESPONSE_PREFIX}${saml}`;
+    const key = `${SAML_RESPONSE_PREFIX}${state}`;
     const entry = (await ctx.kv.get(key)) as {
       response: string;
-      state: string;
+      token: string;
       createdAt: number;
     } | null;
-    if (!entry) return {};
+    if (!entry || entry.token !== saml) return {};
     await ctx.kv.delete(key);
-    if (
-      entry.state !== state ||
-      Date.now() - entry.createdAt > SAML_RESPONSE_TTL_MS
-    ) {
-      return {};
-    }
+    if (Date.now() - entry.createdAt > SAML_RESPONSE_TTL_MS) return {};
     return { samlResponse: entry.response };
   }
 
@@ -776,9 +756,7 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
     } catch (error) {
       const refused = (error as { code?: unknown }).code;
       if (typeof refused === "string" && refused) return await back(refused);
-      ctx.log.warn(
-        `Could not link an SSO identity: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      ctx.log.warn(`Could not link an SSO identity: ${getErrorMessage(error)}`);
       return await back("failed");
     }
   }
@@ -809,10 +787,7 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
           error.code,
         );
       }
-      ctx.log.error(
-        "OIDC callback failed",
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      ctx.log.error("OIDC callback failed", error);
       throw new RedirectLoginError(
         "OIDC authentication failed",
         pending.frontendOrigin,

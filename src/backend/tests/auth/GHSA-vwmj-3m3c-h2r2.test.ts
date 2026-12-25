@@ -17,7 +17,19 @@ const h = vi.hoisted(() => ({
     typeof import("./auth-test-helpers.js").fakeAuthManager
   >,
   trustedProxy: false,
+  checks: 0,
 }));
+
+vi.mock("../../auth/passwords.js", async (original) => {
+  const real = await original<typeof import("../../auth/passwords.js")>();
+  return {
+    ...real,
+    verifyPassword: (password: string, stored: string) => {
+      h.checks++;
+      return real.verifyPassword(password, stored);
+    },
+  };
+});
 
 vi.mock("../../database/repositories/factory.js", async () => {
   const helpers = await import("./auth-test-helpers.js");
@@ -35,10 +47,10 @@ vi.mock("../../database/repositories/factory.js", async () => {
     ]),
   );
 });
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => h.manager },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.state.audits.push(entry);
   },
@@ -47,7 +59,7 @@ vi.mock("../../utils/audit-logger.js", () => ({
 vi.mock("../../hosts/internal-events.js", () => ({
   emitInternalEvent: vi.fn(),
 }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -59,27 +71,23 @@ vi.mock("../../utils/logger.js", () => {
     authLogger: log,
     databaseLogger: log,
     sshLogger: log,
-    logger: log,
     systemLogger: log,
   };
 });
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
   },
 }));
-vi.mock("../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => h.trustedProxy,
 }));
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
 }));
-vi.mock("../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
@@ -93,9 +101,9 @@ const express = (await import("express")).default;
 const request = (await import("supertest")).default;
 const { verifyPasswordLogin } =
   await import("../../auth/builtin-login-methods.js");
-const { loginRateLimiter } = await import("../../utils/login-rate-limiter.js");
+const { loginRateLimiter } = await import("../../auth/login-rate-limiter.js");
 const { registerUserPasswordResetRoutes } =
-  await import("../../database/routes/user-password-reset-routes.js");
+  await import("../../users/routes/user-password-reset-routes.js");
 
 const PASSWORD = "correct-horse";
 
@@ -129,18 +137,15 @@ beforeEach(() => {
 });
 
 async function failure(username: string) {
-  const compare = vi.spyOn(bcrypt, "compare");
-  try {
-    const error = await verifyPasswordLogin(
-      fakeRequest({ body: { username, password: "wrong" } }) as never,
-    ).then(
-      () => null,
-      (e: { status: number; message: string }) => e,
-    );
-    return { error, compared: compare.mock.calls.length };
-  } finally {
-    compare.mockRestore();
-  }
+  h.checks = 0;
+  const startedAt = Date.now();
+  const error = await verifyPasswordLogin(
+    fakeRequest({ body: { username, password: "wrong" } }) as never,
+  ).then(
+    () => null,
+    (e: { status: number; message: string }) => e,
+  );
+  return { error, compared: h.checks, took: Date.now() - startedAt };
 }
 
 describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
@@ -153,6 +158,9 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
       message: wrong.error!.message,
     });
     expect(unknown.compared).toBe(1);
+    // An old bcrypt hash is slower to check, so every failure takes as long.
+    expect(unknown.took).toBeGreaterThanOrEqual(490);
+    expect(wrong.took).toBeGreaterThanOrEqual(490);
   });
 
   it("answers an SSO only user like a wrong password", async () => {
@@ -181,7 +189,10 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
     }
     expect(bodies[1]).toEqual(bodies[0]);
     expect(bodies[2]).toEqual(bodies[0]);
-    expect(h.state.settings.has("reset_code_alice")).toBe(true);
+    // The code is made after the answer.
+    await vi.waitFor(() =>
+      expect(h.state.settings.has("reset_code_u1")).toBe(true),
+    );
   });
 
   it("gives the same reset code answer for known and unknown users", async () => {
@@ -193,6 +204,9 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
     await request(app)
       .post("/users/initiate-reset")
       .send({ username: "alice" });
+    await vi.waitFor(() =>
+      expect(h.state.settings.has("reset_code_u1")).toBe(true),
+    );
     const answers = [];
     for (const username of ["alice", "nobody"]) {
       loginRateLimiter.resetResetCodeAttempts(username);
@@ -201,9 +215,10 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
         .send({ username, resetCode: "000000" });
       answers.push({ status: res.status, error: res.body.error });
     }
+    loginRateLimiter.resetResetCodeAttempts("alice");
     h.state.settings.set(
-      "reset_code_alice",
-      JSON.stringify({ code: "123456", expiresAt: new Date(0).toISOString() }),
+      "reset_code_u1",
+      JSON.stringify({ id: "old", hash: "00", expiresAt: 1 }),
     );
     const expired = await request(app)
       .post("/users/verify-reset-code")

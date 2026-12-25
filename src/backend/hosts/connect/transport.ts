@@ -6,16 +6,17 @@
 
 import type { Client } from "ssh2";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { logger } from "../../utils/logger.js";
+import { systemLogger } from "../../logging/logger.js";
 import {
   createSocks5Connection,
   type SOCKS5Config,
-} from "../../utils/socks5-helper.js";
+} from "../../network/socks5-helper.js";
 import type { ProxyNode } from "../../../types/index.js";
 import { createJumpHostChain } from "../jump-host-chain.js";
 import { openProvidedTransport } from "./transport-providers.js";
 import { resolveSshConnectConfigHost } from "../ssh-dns.js";
 import { performPortKnocking } from "../terminal-auth-helpers.js";
+import { noteTransport, proxyTransport } from "./connection-details.js";
 import type {
   MutableConnectConfig,
   SshAuthLog,
@@ -23,7 +24,7 @@ import type {
   SshPromptChannel,
 } from "./types.js";
 
-function getHostSocks5Config(host: SshConnectHost): SOCKS5Config | null {
+export function getHostSocks5Config(host: SshConnectHost): SOCKS5Config | null {
   const chain = Array.isArray(host.socks5ProxyChain)
     ? (host.socks5ProxyChain as ProxyNode[])
     : [];
@@ -84,6 +85,7 @@ function forwardThrough(
           );
           return;
         }
+        noteTransport(stream, { kind: "jump", through: jumpClient });
         resolve(stream);
       },
     );
@@ -105,6 +107,7 @@ export async function openSshTransport(
     localOnly: Boolean(host.localOnly),
   });
   if (provided) {
+    noteTransport(provided, { kind: "provided" });
     config.sock = provided;
     return { jumpClient: null, via: "provided" };
   }
@@ -117,7 +120,7 @@ export async function openSshTransport(
     try {
       await performPortKnocking(host.ip, host.portKnockSequence);
     } catch {
-      logger.warn("Port knocking failed, attempting connection anyway", {
+      systemLogger.warn("Port knocking failed, attempting connection anyway", {
         operation: "port_knock",
         hostId: host.id,
       });
@@ -157,6 +160,7 @@ export async function openSshTransport(
         proxyConfig,
       );
       if (proxySocket) {
+        noteTransport(proxySocket, proxyTransport(proxyConfig));
         config.sock = proxySocket;
         via = "proxy";
       }
@@ -170,13 +174,7 @@ export async function openSshTransport(
   }
 
   if (via === "direct" && options.resolveDns !== false) {
-    await resolveSshConnectConfigHost(
-      config,
-      undefined,
-      undefined,
-      undefined,
-      host.sshOptions?.ipFamily,
-    );
+    await resolveSshConnectConfigHost(config, host.sshOptions?.ipFamily);
   }
 
   return { jumpClient: null, via };

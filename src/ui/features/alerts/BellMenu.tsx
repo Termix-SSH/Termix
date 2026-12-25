@@ -1,4 +1,6 @@
-import { useTabs, useTranslation } from "@/app-api";
+import { timeAgo } from "@/lib/format";
+import { useTranslation } from "@/app-api";
+import { useAlertOpener } from "./open-alert";
 import { Button, IconButton } from "@/components/button";
 import { BellIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
 import { List, ListRow } from "@/components/list";
@@ -8,7 +10,6 @@ import { EmptyState } from "@/components/empty-state";
 import { Card } from "@/components/card";
 import { cn } from "@/lib/utils";
 import type { AlertItem } from "../../../types/alerts/types.js";
-import { timeAgo } from "./format";
 import { SeverityIcon } from "./severity";
 import type { AlertsStore } from "./store";
 import { useAlertItems } from "./use-alert-items";
@@ -33,7 +34,7 @@ export function BellMenu({
   title?: boolean;
 }) {
   const { t, language } = useTranslation();
-  const tabs = useTabs();
+  const opener = useAlertOpener();
   const { items, loading, error, setRead } = useAlertItems(
     store,
     FILTERS,
@@ -43,8 +44,7 @@ export function BellMenu({
 
   const open = (item: AlertItem) => {
     if (!item.readAt) void setRead([item.id], true).catch(() => {});
-    if (item.link?.tab) tabs.openSingletonTab(item.link.tab);
-    else onOpenPage();
+    (opener(item) ?? onOpenPage)();
   };
 
   const list = (
@@ -70,28 +70,31 @@ export function BellMenu({
             key={item.id}
             data-menu-close=""
             tabIndex={-1}
+            className="h-auto min-h-row py-1 pointer-coarse:h-auto pointer-coarse:min-h-touch"
             onSelect={() => open(item)}
             title={
               <button
                 type="button"
                 onClick={() => open(item)}
                 className={cn(
-                  "flex w-full min-w-0 items-center gap-2 rounded-control text-left outline-none",
+                  "flex w-full min-w-0 items-center gap-2 rounded-control text-start outline-none",
                   kit.focusHover,
                   !item.readAt && "font-strong",
                 )}
               >
                 <SeverityIcon severity={item.severity} />
-                <span className="min-w-0 truncate">{item.title}</span>
+                <span className="min-w-0">
+                  <span className="line-clamp-2 whitespace-normal">
+                    {item.title}
+                  </span>
+                  <time
+                    dateTime={item.createdAt}
+                    className="block font-normal text-small text-fg-dim"
+                  >
+                    {timeAgo(item.createdAt, language)}
+                  </time>
+                </span>
               </button>
-            }
-            end={
-              <time
-                dateTime={item.createdAt}
-                className="text-small text-fg-dim"
-              >
-                {timeAgo(item.createdAt, language)}
-              </time>
             }
             menu={[
               {

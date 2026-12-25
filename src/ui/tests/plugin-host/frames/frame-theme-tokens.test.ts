@@ -42,6 +42,19 @@ describe("frame theme tokens", () => {
     }
   });
 
+  it("lets the kit's fields follow core's field color", () => {
+    const css = fs.readFileSync(
+      path.join(ROOT, "packages/plugin-kit/src/ui/index.css"),
+      "utf8",
+    );
+    const fields = css.match(/--field:\s*var\(\s*--[a-z-]+/g) ?? [];
+    expect(fields).toHaveLength(2);
+    for (const field of fields) expect(field).toContain("--tmx-field");
+    expect(
+      frameThemeStyle("", (name) => (name === "tmx-field" ? "#eef0f3" : "")),
+    ).toContain("--tmx-field: #eef0f3;");
+  });
+
   it("sends each color under the kit's name, then the shell's own style", () => {
     const values: Record<string, string> = { "tmx-content": " #111 " };
     const style = frameThemeStyle(

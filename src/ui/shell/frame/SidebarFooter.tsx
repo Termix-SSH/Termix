@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useTranslation } from "@/app-api";
 import { kit } from "@/components/kit-looks";
 import { Button, IconButton } from "@/components/button";
@@ -7,6 +8,7 @@ import {
   ChevronUpIcon,
   CloudIcon,
   GearIcon,
+  LockIcon,
   MegaphoneIcon,
   PaintbrushIcon,
   PersonIcon,
@@ -19,6 +21,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -27,25 +30,26 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { useTheme } from "@/components/theme-provider";
-import { BrandLogo } from "@/components/brand-logo";
-import { APP_VERSION } from "@/lib/app-version";
+import { useTheme } from "@/components/use-theme";
+import { lockApp, useAppLock } from "@/lib/app-lock";
 import { useChooseTheme } from "@/look/use-look-theme";
-import { useThemeOptions } from "@/settings/appearance/appearance-controls";
+import { useThemeGroups } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
 import { JobsIndicator } from "@/jobs/JobsButton";
 import { PageMenu } from "./PageMenu";
+import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
-export function ThemeChoice() {
+function ThemeChoice() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const chooseTheme = useChooseTheme();
-  const options = useThemeOptions();
+  const groups = useThemeGroups();
+  const options = groups.flatMap((group) => group.options);
   if (options.length < 2) return null;
   const current = options.find((option) => option.id === theme);
   return (
@@ -62,24 +66,23 @@ export function ThemeChoice() {
             value={theme}
             onValueChange={(id) => chooseTheme(id)}
           >
-            {options.map((option) => (
-              <DropdownMenuRadioItem key={option.id} value={option.id}>
-                {option.label}
-              </DropdownMenuRadioItem>
+            {groups.map((group) => (
+              <React.Fragment key={group.label ?? ""}>
+                {group.label && (
+                  <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                )}
+                {group.options.map((option) => (
+                  <DropdownMenuRadioItem key={option.id} value={option.id}>
+                    {option.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </React.Fragment>
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
     </>
   );
-}
-
-/** Account, alerts, settings and hide sidebar, at the sidebar foot. */
-const RELEASES = "https://github.com/Termix-SSH/Termix/releases";
-
-/** The release notes of this build, or every release in a dev build. */
-export function whatsNewUrl(version = APP_VERSION): string {
-  return version ? `${RELEASES}/tag/v${version}` : RELEASES;
 }
 
 export function Footer({ compact = false }: { compact?: boolean }) {
@@ -97,6 +100,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
   // Desktop only, and gone when the Sync feature is off.
   const sync = railItems.find((item) => item.id === "sync" && !item.hidden);
+  const lock = useAppLock();
   const layout = useLayout();
   const right = layout.sidebarSide === "right";
   // The arrow points the way the sidebar moves.
@@ -115,10 +119,11 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           {named ? (
             <Button
               variant="ghost"
+              aria-label={t("frame.accountMenu", { name: username })}
               className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
             >
               <PersonIcon />
-              <span className="min-w-0 flex-1 truncate text-left">
+              <span className="min-w-0 flex-1 truncate text-start">
                 {username}
               </span>
               <ChevronUpIcon className="text-fg-dim" />
@@ -166,6 +171,12 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             </DropdownMenuItem>
           )}
           <ComponentSlot slotId="shell.accountSwitcher" />
+          {lock?.on && (
+            <DropdownMenuItem onSelect={lockApp}>
+              <LockIcon />
+              {t("frame.lockApp")}
+            </DropdownMenuItem>
+          )}
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>
               <SignOutIcon />
@@ -195,11 +206,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       )}
     </div>
   );
-}
-
-/** The custom logo, else the Termix mark in the picked accent. */
-export function Logo() {
-  return <BrandLogo />;
 }
 
 export function PhoneHeader({

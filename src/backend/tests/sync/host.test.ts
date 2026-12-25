@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   listChanges: vi.fn(),
   findHostIdBySyncId: vi.fn(),
+  listHostIdsBySyncIds: vi.fn(),
+  reachable: new Set<number>(),
   canAccessHost: vi.fn(),
   findById: vi.fn(),
   getLink: vi.fn(),
@@ -12,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   findStoredIds: vi.fn(),
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware: () => vi.fn(),
@@ -21,7 +23,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   syncLogger: { error: vi.fn(), warn: vi.fn() },
 }));
 vi.mock("../../utils/app-version.js", () => ({
@@ -38,6 +40,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostRepository: () => ({ findById: mocks.findById }),
   createCurrentHostResolutionRepository: () => ({
     findHostIdBySyncId: mocks.findHostIdBySyncId,
+    listHostIdsBySyncIds: mocks.listHostIdsBySyncIds,
   }),
   createCurrentPluginPermissionGrantRepository: vi.fn(),
   createCurrentPluginRepository: vi.fn(),
@@ -46,12 +49,17 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentSettingsRepository: vi.fn(),
   createCurrentUserRepository: vi.fn(),
 }));
-vi.mock("../../database/routes/branding-settings.js", () => ({
+vi.mock("../../preferences/branding-settings.js", () => ({
   resolveBrandingSettings: async () => ({ appName: "Termix" }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
-    getInstance: () => ({ canAccessHost: mocks.canAccessHost }),
+    getInstance: () => ({
+      canAccessHost: mocks.canAccessHost,
+      hostAccessChecker: async () => (id: number) => ({
+        hasAccess: mocks.reachable.has(id),
+      }),
+    }),
   },
 }));
 vi.mock("../../sync/entities.js", () => ({
@@ -229,6 +237,25 @@ describe("host.entities.idsOf", () => {
       await createSyncHost().entities.idsOf!("snippets", "u", ["a", "b"]),
     ).toEqual({ a: 3 });
     expect(mocks.findStoredIds).toHaveBeenCalledWith(entity, "u", ["a", "b"]);
+  });
+
+  it("maps hosts the user can reach, shared ones too, and no others", async () => {
+    mocks.listHostIdsBySyncIds.mockResolvedValue(
+      new Map([
+        ["mine", 1],
+        ["shared", 2],
+        ["private", 3],
+      ]),
+    );
+    mocks.reachable = new Set([1, 2]);
+    expect(
+      await createSyncHost().entities.idsOf!("hosts", "u", [
+        "mine",
+        "shared",
+        "private",
+        "gone",
+      ]),
+    ).toEqual({ mine: 1, shared: 2 });
   });
 
   it("answers nothing for an unknown or built type", async () => {

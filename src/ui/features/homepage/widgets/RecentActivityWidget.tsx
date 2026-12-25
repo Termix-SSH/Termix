@@ -1,3 +1,4 @@
+import { timeAgo } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { PulseIcon } from "@/components/icons";
 import { useTranslation, activityTarget } from "@/app-api";
@@ -18,16 +19,6 @@ import type {
 import { GRID_SIZE } from "../types.js";
 
 import { kit } from "@/components/kit-looks";
-function relativeTime(ts: string): string {
-  const diff = Date.now() - new Date(ts).getTime();
-  const m = Math.floor(diff / 60_000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
-}
-
 function ActivityIcon({ type }: { type: string }) {
   const Icon = activityTarget(type)?.icon ?? PulseIcon;
   return <Icon className="size-3 shrink-0 text-accent" />;
@@ -37,32 +28,34 @@ function RecentActivityWidget({
   widget,
   config,
 }: WidgetComponentProps<RecentActivityConfig>) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { maxItems, filterTypes, showTimestamp } = config;
   const [items, setItems] = useState<RecentActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchData = async () => {
-    try {
-      const data = await getRecentActivity(maxItems * 3);
-      const filtered =
-        filterTypes.length > 0
-          ? data.filter((i) => filterTypes.includes(i.type as ActivityType))
-          : data;
-      setItems(filtered.slice(0, maxItems));
-    } catch {
-      /* ignore */
-    } finally {
-      setLoading(false);
-    }
-  };
+  const typesKey = filterTypes.join(",");
 
   useEffect(() => {
+    const types = typesKey ? typesKey.split(",") : [];
+    const fetchData = async () => {
+      try {
+        const data = await getRecentActivity(maxItems * 3);
+        const filtered =
+          types.length > 0
+            ? data.filter((i) => types.includes(i.type as ActivityType))
+            : data;
+        setItems(filtered.slice(0, maxItems));
+      } catch {
+        /* ignore */
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();
     }, 60_000);
-  }, [maxItems, filterTypes.join(",")]);
+  }, [maxItems, typesKey]);
 
   if (loading) {
     return <LoadingState compact label={t("common.loading")} />;
@@ -99,7 +92,7 @@ function RecentActivityWidget({
             </div>
             {showTimestamp && (
               <span className="text-small text-fg-dim shrink-0">
-                {relativeTime(item.timestamp)}
+                {timeAgo(item.timestamp, language, "narrow")}
               </span>
             )}
           </div>

@@ -3,11 +3,35 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readCommand } from "../../../features/tunnels/x11-apps.js";
 import { startServer, type TestServer } from "./helpers";
 
+/** The terminal's saved settings, which X11 apps read. */
+const terminal = vi.hoisted(() => ({ values: new Map<string, unknown>() }));
+
+vi.mock("../../../plugins/settings.js", async (original) => ({
+  ...(await original<typeof import("../../../plugins/settings.js")>()),
+  getSetting: vi.fn(
+    async (_manifest: unknown, _scope: string, _id: null, key: string) =>
+      terminal.values.get(key),
+  ),
+  setSetting: vi.fn(
+    async (
+      _manifest: unknown,
+      _scope: string,
+      _id: null,
+      key: string,
+      value: unknown,
+    ) => {
+      terminal.values.set(key, value);
+      return null;
+    },
+  ),
+}));
+
 let server: TestServer | null = null;
 
 afterEach(async () => {
   await server?.close();
   server = null;
+  terminal.values.clear();
 });
 
 class FakeChannel extends EventEmitter {
@@ -58,7 +82,7 @@ describe("x11 app routes", () => {
 
   it("starts a program with X11 on, lists it and stops it", async () => {
     server = await startServer();
-    await server.mock.ctx.settings.set("x11Display", "localhost:0.1");
+    terminal.values.set("x11Display", "localhost:0.1");
     const fake = fakeConnection();
     server.mock.ctx.ssh.connect = (async () => ({
       client: fake.client,
@@ -99,7 +123,7 @@ describe("x11 app routes", () => {
 
   it("explains a host that refuses X11", async () => {
     server = await startServer();
-    await server.mock.ctx.settings.set("x11Display", "localhost:0");
+    terminal.values.set("x11Display", "localhost:0");
     const fake = fakeConnection(true);
     server.mock.ctx.ssh.connect = (async () => ({
       client: fake.client,
@@ -115,10 +139,33 @@ describe("x11 app routes", () => {
 
   it("refuses a host the caller can't see", async () => {
     server = await startServer();
-    await server.mock.ctx.settings.set("x11Display", "localhost:0");
+    terminal.values.set("x11Display", "localhost:0");
     const start = await server.request("POST", "/x11/apps", {
       body: { hostId: 99, command: "xclock" },
     });
     expect(start.status).toBe(404);
+  });
+});
+
+describe("the X server setting", () => {
+  it("moves a value saved for X11 apps to the terminal's setting", async () => {
+    server = await startServer();
+    await server.mock.ctx.settings.set("x11Display", "localhost:3");
+    await vi.waitFor(async () => {
+      expect(terminal.values.get("x11Display")).toBe("localhost:3");
+      expect(await server?.mock.ctx.settings.get("x11Display")).toBe("");
+    });
+    const list = await server.request("GET", "/x11/apps");
+    expect(list.body.configured).toBe(true);
+  });
+
+  it("keeps the terminal's value when both are set", async () => {
+    server = await startServer();
+    terminal.values.set("x11Display", "localhost:0");
+    await server.mock.ctx.settings.set("x11Display", "localhost:3");
+    await vi.waitFor(async () =>
+      expect(await server?.mock.ctx.settings.get("x11Display")).toBe(""),
+    );
+    expect(terminal.values.get("x11Display")).toBe("localhost:0");
   });
 });

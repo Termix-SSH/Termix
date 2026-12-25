@@ -97,6 +97,7 @@ function fakeSession(extra: Record<string, unknown> = {}) {
     tracker: { track: vi.fn() },
     cwdWaiters: [] as Array<(path: string) => void>,
     delayWaiters: new Map<number, (ms: number | null) => void>(),
+    detailsWaiters: new Map<number, (details: unknown) => void>(),
     delayId: 0,
     sessionId: "sess-1",
     sessionOrigin: "http://core",
@@ -114,6 +115,7 @@ function fakeSession(extra: Record<string, unknown> = {}) {
     connectTimeoutHolds: 0,
     currentHostConfig: { id: 4 },
     slotApi: null as unknown,
+    handle: { focus: vi.fn() },
     ...extra,
   };
   const s = session as unknown as TerminalSession;
@@ -176,6 +178,24 @@ describe("extraTools", () => {
     expect(extraTools(s)).toEqual([]);
   });
 
+  it.each([
+    [undefined, true],
+    [{ active: true, required: false }, false],
+  ])("records or stops, given %j", (recording, on) => {
+    vi.useFakeTimers();
+    const { session, s } = fakeSession({
+      state: { isConnected: true, isTmuxAttached: false, recording },
+    });
+    const tool = extraTools(s).find(({ key }) => key === "record")!;
+    tool.run();
+    expect(session.send).toHaveBeenCalledWith({
+      type: "set_recording",
+      data: { on },
+    });
+    vi.advanceTimersByTime(100);
+    expect(session.handle.focus).toHaveBeenCalled();
+  });
+
   it("runs each session tool", () => {
     const { session, s } = fakeSession({
       state: { isConnected: true, isTmuxAttached: true },
@@ -184,6 +204,7 @@ describe("extraTools", () => {
     expect(tools.map((tool) => tool.key)).toEqual([
       "zoomIn",
       "zoomOut",
+      "record",
       "sendFile",
       "uploadImage",
       "pasteImage",
@@ -360,7 +381,7 @@ describe("createSessionHandle", () => {
     handle.refresh();
     expect(session.hardRefresh).toHaveBeenCalledTimes(2);
     expect(handle.getApplicationCursorKeysMode()).toBe(true);
-    expect(handle.extraTools!()).toHaveLength(6);
+    expect(handle.extraTools!()).toHaveLength(7);
     expect(handle.getShareTarget!()).toMatchObject({ hostId: 4 });
     handle.openSidePanel!("notes");
     handle.openSidePanel!("notes", { b: 2 });
@@ -534,5 +555,37 @@ describe("createSessionHandle", () => {
     expect(await handle.getCwd!()).toBeNull();
     session.ws = null as never;
     expect(await handle.getCwd!()).toBeNull();
+  });
+});
+
+describe("connectionDetails", () => {
+  it("asks over the socket and gives up without an answer", async () => {
+    vi.useFakeTimers();
+    const { session, s, ws } = fakeSession();
+    const handle = createSessionHandle(s) as unknown as {
+      connectionDetails: () => Promise<unknown>;
+    };
+    const answered = handle.connectionDetails();
+    expect(ws.send).toHaveBeenCalledWith(
+      JSON.stringify({ type: "connection_details", data: { id: 1 } }),
+    );
+    session.detailsWaiters.get(1)!({ id: "abc" });
+    await expect(answered).resolves.toEqual({ id: "abc" });
+
+    const silent = handle.connectionDetails();
+    vi.advanceTimersByTime(6000);
+    await expect(silent).resolves.toBeNull();
+    expect(session.detailsWaiters.has(2)).toBe(false);
+  });
+
+  it("is empty while not connected", async () => {
+    const { s, ws } = fakeSession({
+      state: { isConnected: false, isTmuxAttached: false },
+    });
+    const handle = createSessionHandle(s) as unknown as {
+      connectionDetails: () => Promise<unknown>;
+    };
+    await expect(handle.connectionDetails()).resolves.toBeNull();
+    expect(ws.send).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { usePermission, usePluginApi, useTranslation } from "@/app-api";
 import { cn } from "@/lib/utils";
@@ -33,8 +34,7 @@ export function DockerHostTile({
   useEffect(() => {
     if (!isVisible || !allowed) return;
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [isVisible, allowed, load]);
 
   if (!allowed) return null;

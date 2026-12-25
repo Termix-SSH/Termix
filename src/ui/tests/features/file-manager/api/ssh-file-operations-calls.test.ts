@@ -31,12 +31,12 @@ vi.mock("@/lib/connection-origin", async (importOriginal) => ({
 }));
 vi.mock("@/lib/frontend-logger", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  createFrontendLogger: () => ({
+  fileLogger: {
     info: vi.fn(),
     success: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
-  }),
+  },
 }));
 vi.mock("@/features/file-manager/lib/file-list-request-cache", () => ({
   getCachedFileList: (
@@ -125,6 +125,30 @@ describe("connectSSH", () => {
     api.post.mockResolvedValueOnce({ data: {} });
     await connectSSH("5", config);
     expect(client.setSessionProtocol).toHaveBeenCalledWith("5", null);
+  });
+
+  it("says when the connect waits for the person's second factor", async () => {
+    const refusal = () =>
+      axiosError(
+        {
+          error: "Verify first",
+          code: "access-required",
+          requestTab: "connect-verify",
+          requestKind: "verify",
+          connectionLogs: [],
+        },
+        403,
+      );
+    api.post.mockRejectedValueOnce(refusal());
+    await expect(connectSSH("5", config)).rejects.toMatchObject({
+      message: "Verify first",
+      asksForFactor: true,
+    });
+    api.get.mockResolvedValueOnce({ data: { connected: false } });
+    api.post.mockRejectedValueOnce(refusal());
+    await expect(ensureSSHSessionForHost(host)).resolves.toMatchObject({
+      state: "auth_required",
+    });
   });
 
   it("carries the connection log and the second factor prompt", async () => {

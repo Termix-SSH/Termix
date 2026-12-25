@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { copyToClipboard } from "@/lib/clipboard";
 import { createSnippetsApi } from "./snippets-api";
-import type { SnippetFormValues } from "./SnippetEditor";
 import type { FolderFormValues } from "./SnippetFolderDialog";
-import { errorMessage, type Snippet, type SnippetFolder } from "./types";
+import {
+  type SnippetFormValues,
+  snippetFormValues,
+  SNIPPET_FIELDS,
+  SNIPPET_LABELS,
+} from "./snippet-form";
+import { type Snippet, type SnippetFolder } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
+import { flatShape } from "@/edit-conflict/merge";
+import { saveMerged, type AskConflict } from "@/edit-conflict/save";
+
+const SNIPPET_SHAPE = flatShape<SnippetFormValues>(SNIPPET_FIELDS);
 
 /** Every folder name, from folder rows and from what snippets point at. */
 export function allFolderNames(
@@ -54,7 +64,7 @@ export function useSnippetLibrary(enabled: boolean) {
       setSnippets(Array.isArray(snippetList) ? snippetList : []);
       setFolders(Array.isArray(folderList) ? folderList : []);
     } catch (err) {
-      toast.error(errorMessage(err, t("loadFailed")));
+      toast.error(apiErrorMessage(err, t("loadFailed")));
     } finally {
       setLoading(false);
     }
@@ -69,12 +79,16 @@ export function useSnippetLibrary(enabled: boolean) {
     [folders, snippets],
   );
 
-  /** Saves the form. Returns the saved snippet's id, or null when it failed. */
+  /**
+   * Saves the form. Returns the saved snippet's id, or null when it failed
+   * or the question about someone else's change was cancelled.
+   */
   async function saveSnippet(
     editing: Snippet | null,
-    values: SnippetFormValues,
+    form: SnippetFormValues,
+    ask: AskConflict<SnippetFormValues>,
   ): Promise<number | null> {
-    const body = {
+    const bodyOf = (values: SnippetFormValues) => ({
       name: values.name.trim(),
       content: values.content.trim(),
       description: values.description.trim() || null,
@@ -82,15 +96,37 @@ export function useSnippetLibrary(enabled: boolean) {
       isNote: values.isNote,
       hostFilter:
         !values.isNote && values.hostIds.length > 0 ? values.hostIds : null,
-    };
+    });
     try {
       let id: number;
       if (editing) {
-        await client.update(editing.id, body);
+        const saved = await saveMerged({
+          shape: SNIPPET_SHAPE,
+          base: snippetFormValues(editing),
+          mine: form,
+          version: editing.editVersion,
+          send: (values, editVersion) =>
+            client.update(editing.id, { ...bodyOf(values), editVersion }),
+          read: (current) => ({
+            value: snippetFormValues(current as unknown as Snippet),
+            version: current.editVersion,
+          }),
+          ask,
+        });
+        if (!saved) return null;
         id = editing.id;
-        toast.success(t("updateSuccess"));
+        toast.success(t("updateSuccess"), {
+          description:
+            saved.taken.length > 0
+              ? t("mergedWithOthers", {
+                  fields: saved.taken
+                    .map((part) => t(SNIPPET_LABELS[part]))
+                    .join(", "),
+                })
+              : undefined,
+        });
       } else {
-        const created = (await client.create(body)) as { id?: number };
+        const created = (await client.create(bodyOf(form))) as { id?: number };
         id = Number(created?.id ?? 0);
         toast.success(t("createSuccess"));
       }
@@ -98,7 +134,7 @@ export function useSnippetLibrary(enabled: boolean) {
       return id;
     } catch (err) {
       toast.error(
-        errorMessage(err, t(editing ? "updateFailed" : "createFailed")),
+        apiErrorMessage(err, t(editing ? "updateFailed" : "createFailed")),
       );
       return null;
     }
@@ -117,7 +153,7 @@ export function useSnippetLibrary(enabled: boolean) {
       await load();
       return true;
     } catch (err) {
-      toast.error(errorMessage(err, t("deleteFailed")));
+      toast.error(apiErrorMessage(err, t("deleteFailed")));
       return false;
     }
   }
@@ -127,7 +163,7 @@ export function useSnippetLibrary(enabled: boolean) {
       await client.update(snippet.id, { folder });
       await load();
     } catch (err) {
-      toast.error(errorMessage(err, t("updateFailed")));
+      toast.error(apiErrorMessage(err, t("updateFailed")));
     }
   }
 
@@ -155,7 +191,7 @@ export function useSnippetLibrary(enabled: boolean) {
         })),
       );
     } catch (err) {
-      toast.error(errorMessage(err, t("reorderFailed")));
+      toast.error(apiErrorMessage(err, t("reorderFailed")));
       await load();
     }
   }
@@ -172,7 +208,9 @@ export function useSnippetLibrary(enabled: boolean) {
   }
 
   async function copySnippet(snippet: Snippet) {
-    const ok = await copyToClipboard(snippet.content);
+    const ok = await copyToClipboard(snippet.content, {
+      secret: "check",
+    });
     if (ok) toast.success(t("copySuccess"));
     else toast.error(t("copyFailed"));
   }
@@ -203,7 +241,7 @@ export function useSnippetLibrary(enabled: boolean) {
       return true;
     } catch (err) {
       toast.error(
-        errorMessage(
+        apiErrorMessage(
           err,
           t(editName === null ? "folderCreateFailed" : "folderEditFailed"),
         ),
@@ -225,7 +263,7 @@ export function useSnippetLibrary(enabled: boolean) {
       await load();
       return true;
     } catch (err) {
-      toast.error(errorMessage(err, t("folderDeleteFailed")));
+      toast.error(apiErrorMessage(err, t("folderDeleteFailed")));
       return false;
     }
   }
@@ -246,7 +284,7 @@ export function useSnippetLibrary(enabled: boolean) {
       URL.revokeObjectURL(url);
       toast.success(t("exportSuccess"));
     } catch (err) {
-      toast.error(errorMessage(err, t("exportFailed")));
+      toast.error(apiErrorMessage(err, t("exportFailed")));
     }
   }
 
@@ -285,7 +323,7 @@ export function useSnippetLibrary(enabled: boolean) {
       );
       await load();
     } catch (err) {
-      toast.error(errorMessage(err, t("importFailed")));
+      toast.error(apiErrorMessage(err, t("importFailed")));
     }
   }
 

@@ -6,7 +6,7 @@
 
 import { randomUUID } from "node:crypto";
 import { userEvents, type UserEvents } from "../http/user-events.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { writeJobEnd, writeJobReopen, writeJobStart } from "./history.js";
 import type {
   JobEndOptions,
@@ -18,6 +18,7 @@ import type {
   PublicJob,
   StartJobInput,
 } from "./types.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 export const JOBS_TOPIC = "jobs";
 const FLUSH_MS = 250;
@@ -29,6 +30,8 @@ interface JobEntry {
   ownerId: string;
   persist: boolean;
   setPaused?: StartJobInput["setPaused"];
+  setSpeedLimit?: StartJobInput["setSpeedLimit"];
+  speedLimit?: number | null;
   stop?: () => void | Promise<void>;
   retry?: () => boolean | Promise<boolean>;
   cleanup?: () => Promise<boolean>;
@@ -38,7 +41,7 @@ type AccessCheck = (userId: string, hostId: number) => Promise<boolean>;
 
 const FINISHED: ReadonlySet<JobState> = new Set(["done", "failed", "stopped"]);
 
-export const RESTARTED: JobText = { key: "jobs.detail.restarted" };
+const RESTARTED: JobText = { key: "jobs.detail.restarted" };
 const HIDDEN: JobText = { key: "jobs.title.hidden" };
 
 function nowIso(): string {
@@ -77,19 +80,19 @@ export function createJobs(
   const pending = new Map<string, Set<string>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const lastFlush = new Map<string, number>();
-  const access = new Map<string, { ok: boolean; at: number }>();
+  const access = new ExpiringMap<boolean>(ACCESS_TTL_MS);
 
   async function hasHostAccess(userId: string, hostId: number) {
     const key = `${userId}:${hostId}`;
     const cached = access.get(key);
-    if (cached && Date.now() - cached.at < ACCESS_TTL_MS) return cached.ok;
+    if (cached !== undefined) return cached;
     let ok = false;
     try {
       ok = await canAccessHost(userId, hostId);
     } catch {
       ok = false;
     }
-    access.set(key, { ok, at: Date.now() });
+    access.set(key, ok);
     return ok;
   }
 
@@ -107,6 +110,7 @@ export function createJobs(
         hostIds: [],
         link: null,
         progress: null,
+        speedLimit: undefined,
         can: { stop: false, retry: false, cleanup: false },
       };
     }
@@ -171,6 +175,7 @@ export function createJobs(
     job.state = state;
     delete job.paused;
     delete job.bytesPerSecond;
+    delete job.speedLimit;
     job.endedAt = nowIso();
     if (detail !== undefined) job.detail = detail;
     if (state === "done") job.percent = job.percent === null ? null : 100;
@@ -199,6 +204,10 @@ export function createJobs(
           job.can.resume = patch.canPause && !!job.paused;
           if (!patch.canPause) delete job.paused;
         }
+        if (patch.canLimitSpeed !== undefined && entry.setSpeedLimit) {
+          if (patch.canLimitSpeed) job.speedLimit = entry.speedLimit ?? null;
+          else delete job.speedLimit;
+        }
         if (patch.percent !== undefined) {
           job.percent =
             patch.percent === null
@@ -221,6 +230,15 @@ export function createJobs(
   }
 
   return {
+    /** How many jobs there are in each state, for /metrics. */
+    counts(): Record<string, number> {
+      const out: Record<string, number> = {};
+      for (const { job } of entries.values()) {
+        out[job.state] = (out[job.state] ?? 0) + 1;
+      }
+      return out;
+    },
+
     start(input: StartJobInput): JobHandle {
       const id = input.id ?? randomUUID();
       const existing = entries.get(id);
@@ -248,6 +266,7 @@ export function createJobs(
         ownerId: input.ownerId,
         persist: input.persist ?? false,
         setPaused: input.setPaused,
+        setSpeedLimit: input.setSpeedLimit,
         stop: input.stop,
         retry: input.retry,
         cleanup: input.cleanup,
@@ -319,6 +338,28 @@ export function createJobs(
       entry.job.paused = paused;
       entry.job.can.pause = !paused;
       entry.job.can.resume = paused;
+      changed(ownerId, id);
+      return true;
+    },
+
+    async setSpeedLimit(
+      ownerId: string,
+      id: string,
+      limit: number | null,
+    ): Promise<boolean | null> {
+      const entry = entries.get(id);
+      if (!entry || entry.ownerId !== ownerId) return null;
+      const shown = await visible(entry);
+      if (
+        entries.get(id) !== entry ||
+        !entry.setSpeedLimit ||
+        shown.speedLimit === undefined ||
+        entry.job.speedLimit === undefined
+      )
+        return false;
+      entry.setSpeedLimit(limit);
+      entry.speedLimit = limit;
+      entry.job.speedLimit = limit;
       changed(ownerId, id);
       return true;
     },
@@ -425,8 +466,6 @@ export function createJobs(
     },
   };
 }
-
-export type Jobs = ReturnType<typeof createJobs>;
 
 /** The server's one job list. */
 export const jobs = createJobs();

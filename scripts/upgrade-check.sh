@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Upgrades a 2.9.1 database to this tree on real Postgres and MySQL servers,
-# then runs the dialect-aware backend tests against both.
+# Upgrades the 26.12.2 databases in src/backend/tests/fixtures/upgrade to this
+# tree on real Postgres and MySQL servers, checks a database from before
+# 26.10 is refused, then runs the dialect-aware backend tests against both.
 #
-# Needs Docker and the 2.9.1 tag (git fetch --tags). Run from anywhere:
+# Needs Docker. Run from anywhere:
 #   bash scripts/upgrade-check.sh            # both engines
 #   bash scripts/upgrade-check.sh mysql      # one engine
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TAG="release-2.9.1-tag"
+FIXTURES="$ROOT/src/backend/tests/fixtures/upgrade"
 PG="termix-upgrade-check-pg"
 MY="termix-upgrade-check-mysql"
 if [ "$#" -gt 0 ]; then
@@ -19,11 +20,6 @@ fi
 
 cd "$ROOT"
 
-if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-  echo "Tag $TAG is missing. Run git fetch --tags first." >&2
-  exit 1
-fi
-
 WORK="$(mktemp -d)"
 cleanup() {
   docker rm -f "$PG" "$MY" >/dev/null 2>&1 || true
@@ -31,14 +27,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-git archive "$TAG" drizzle | tar -x -C "$WORK"
-mkdir -p "$WORK/data"
-
 docker rm -f "$PG" "$MY" >/dev/null 2>&1 || true
 docker run -d --name "$PG" -e POSTGRES_USER=termix -e POSTGRES_PASSWORD=termix \
-  -e POSTGRES_DB=termix -p 55433:5432 postgres:16 >/dev/null
+  -e POSTGRES_DB=termix -p 127.0.0.1:55433:5432 postgres:17 >/dev/null
 docker run -d --name "$MY" -e MYSQL_ROOT_PASSWORD=termix -e MYSQL_DATABASE=termix \
-  -p 33307:3306 mysql:8 >/dev/null
+  -p 127.0.0.1:33307:3306 mysql:8.4 >/dev/null
 
 wait_for() {
   for _ in $(seq 1 60); do
@@ -48,10 +41,25 @@ wait_for() {
   echo "Timed out waiting for: $*" >&2
   exit 1
 }
-wait_for docker exec "$PG" pg_isready -U termix -d termix
-wait_for docker exec "$MY" mysql -uroot -ptermix -e "SELECT 1"
-docker exec "$PG" psql -U termix -c "CREATE DATABASE termix_test" >/dev/null
-docker exec "$MY" mysql -uroot -ptermix -e "CREATE DATABASE termix_test" 2>/dev/null
+# Over TCP: both images first start a server for setup that only has a socket.
+pg() { docker exec -i -e PGPASSWORD=termix "$PG" psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U termix "$@"; }
+my() { docker exec -i -e MYSQL_PWD=termix "$MY" mysql -h127.0.0.1 -uroot "$@"; }
+wait_for pg -d termix -c "SELECT 1"
+wait_for my -e "SELECT 1"
+
+# A fresh copy of the 26.12.2 database under the given name.
+restore() {
+  case "$1" in
+    postgres)
+      pg -d postgres -c "DROP DATABASE IF EXISTS $2" -c "CREATE DATABASE $2" 2>/dev/null
+      gunzip -c "$FIXTURES/26.12.2.postgres.sql.gz" | pg -d "$2" >/dev/null
+      ;;
+    mysql)
+      my -e "DROP DATABASE IF EXISTS $2; CREATE DATABASE $2"
+      gunzip -c "$FIXTURES/26.12.2.mysql.sql.gz" | my "$2"
+      ;;
+  esac
+}
 
 TESTS=$(grep -rl "test-support" src/backend/tests --include="*.test.ts")
 
@@ -65,14 +73,22 @@ for dialect in "${DIALECTS[@]}"; do
       exit 2
       ;;
   esac
-  echo
-  echo "== 2.9.1 to this tree on $dialect"
-  if ! DATA_DIR="$WORK/data" npx tsx scripts/upgrade-check.mjs \
-    "$dialect" "$base/termix" "$WORK/drizzle"; then
-    status=1
-  fi
+  for mode in upgrade refuse; do
+    echo
+    echo "== $mode on $dialect"
+    mkdir -p "$WORK/$dialect-$mode"
+    restore "$dialect" "termix_$mode"
+    if ! DATA_DIR="$WORK/$dialect-$mode" npx tsx scripts/upgrade-check.mjs \
+      "$mode" "$dialect" "$base/termix_$mode"; then
+      status=1
+    fi
+  done
   echo
   echo "== dialect tests on $dialect"
+  case "$dialect" in
+    postgres) pg -d postgres -c "CREATE DATABASE termix_test" ;;
+    mysql) my -e "CREATE DATABASE termix_test" ;;
+  esac
   # One file at a time: they share the database and wipe it between tests.
   # shellcheck disable=SC2086
   if ! TEST_DIALECT="$dialect" TEST_DATABASE_URL="$base/termix_test" \

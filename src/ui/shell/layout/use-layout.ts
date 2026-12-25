@@ -1,3 +1,5 @@
+import { saveLocalJson } from "@/lib/local-storage";
+import { createListeners } from "@/lib/listeners";
 import { getBasePath } from "@/lib/base-path";
 import { useSyncExternalStore } from "react";
 import { getUiPreferences, saveUiPreferences } from "@/api/ui-preferences-api";
@@ -76,27 +78,20 @@ function build(layout: unknown, pins?: unknown, oldPins?: unknown): State {
 }
 
 let state: State = build(undefined);
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function publish(next: State) {
   state = next;
   setFirstToolPreference(next.layout.firstTool);
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 function cache() {
-  try {
-    localStorage.setItem(
-      cacheKey,
-      JSON.stringify({
-        layout: state.stored,
-        pins: state.pinnedSet ? state.pinned : undefined,
-        dirty,
-      }),
-    );
-  } catch {
-    // Saving to the server still works in private browsing.
-  }
+  saveLocalJson(cacheKey, {
+    layout: state.stored,
+    pins: state.pinnedSet ? state.pinned : undefined,
+    dirty,
+  });
 }
 
 async function flush() {
@@ -194,16 +189,9 @@ export function loadLayout(username: string) {
   return detach;
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
 export function useLayout(): LayoutSettings {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => state.layout,
     () => state.layout,
   );
@@ -225,7 +213,7 @@ export function resetLayout(): void {
 
 export function usePinnedPages(): string[] {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => state.pinned,
     () => state.pinned,
   );
@@ -234,7 +222,7 @@ export function usePinnedPages(): string[] {
 /** Whether the user saved their own pins yet. */
 export function usePinnedPagesSet(): boolean {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => state.pinnedSet,
     () => state.pinnedSet,
   );

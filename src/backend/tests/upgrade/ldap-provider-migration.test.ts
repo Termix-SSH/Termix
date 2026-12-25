@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ db: null as unknown }));
 
 vi.mock("../../database/db/index.js", () => ({ getDb: () => h.db }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { databaseLogger: log };
 });

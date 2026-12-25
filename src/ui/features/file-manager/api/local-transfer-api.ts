@@ -87,6 +87,10 @@ export async function uploadLocalFileToSession(options: {
   overwrite?: boolean;
   /** Folder the upload was dropped into; nothing below it may be a link. */
   uploadRoot?: string;
+  /** Id of a TransferSpeed. */
+  transfer?: string;
+  /** Write to a temporary name first, and keep this time on the file. */
+  keepTime?: number;
   onProgress?: ProgressListener;
 }): Promise<void> {
   const transferId =
@@ -101,6 +105,11 @@ export async function uploadLocalFileToSession(options: {
     fields.overwrite = String(options.overwrite);
   }
   if (options.uploadRoot) fields.uploadRoot = options.uploadRoot;
+  if (options.transfer) fields.transfer = options.transfer;
+  if (options.keepTime !== undefined) {
+    fields.atomic = "true";
+    fields.modified = String(Math.round(options.keepTime));
+  }
 
   if (options.onProgress) {
     progressListeners.set(transferId, options.onProgress);
@@ -141,6 +150,10 @@ export async function downloadSessionFileToLocal(options: {
   expectedSize?: number;
   overwrite?: boolean;
   transferId?: string;
+  /** Id of a TransferSpeed. */
+  transfer?: string;
+  /** The time the file gets, in milliseconds. */
+  keepTime?: number;
   onProgress?: ProgressListener;
 }): Promise<void> {
   const transferId =
@@ -155,7 +168,12 @@ export async function downloadSessionFileToLocal(options: {
       transferId,
       origin: transferOriginFor(options.sessionId),
       deviceId: getDeviceId() ?? undefined,
-      body: { sessionId: options.sessionId, path: options.remotePath },
+      body: {
+        sessionId: options.sessionId,
+        path: options.remotePath,
+        transfer: options.transfer,
+      },
+      modified: options.keepTime,
       destPath: options.destPath,
       rootPath: options.rootPath,
       expectedSize: options.expectedSize,

@@ -56,6 +56,7 @@ const LAUNCHABLE = new Set([
   "sh",
 ]);
 
+/** @param {string} filePath */
 function isLaunchable(filePath) {
   // Windows drops trailing dots and spaces, so "a.exe. " is a.exe.
   const name = path.basename(String(filePath)).replace(/[. ]+$/, "");
@@ -65,6 +66,13 @@ function isLaunchable(filePath) {
 /**
  * deps: editorPath() gives the saved editor or null, openPath is
  * shell.openPath (resolves to an error text or ""), spawn is for tests.
+ * @param {string} filePath
+ * @param {{
+ *   editorPath: () => string | null,
+ *   openPath: (target: string) => Promise<string>,
+ *   spawn?: typeof import("child_process").spawn,
+ * }} deps
+ * @returns {Promise<import("./types").ActionResult>}
  */
 async function openInEditor(filePath, deps) {
   const spawn = deps.spawn ?? require("child_process").spawn;

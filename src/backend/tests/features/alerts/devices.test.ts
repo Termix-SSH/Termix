@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   EXPO_PUSH_URL,
   pushMessage,
-  validateChannelConfig,
-} from "../../../features/alerts/senders.js";
+} from "../../../features/alerts/channels/mobile.js";
+import { validateChannelConfig } from "../../../features/alerts/senders.js";
 import { addChannel, startServer, type TestServer } from "./helpers";
 
 let server: TestServer | null = null;

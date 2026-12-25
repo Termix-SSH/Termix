@@ -3,21 +3,18 @@ import { cn } from "@/lib/utils";
 
 /**
  * A block that explains why a view has nothing to show yet and what to do,
- * like "Samba is not installed" with an Install button. Unlike EmptyState the
- * action always shows.
+ * like "Samba is not installed".
  */
 export function NoticePanel({
   icon: Icon,
   title,
   children,
-  action,
   tone = "default",
   className,
 }: {
   icon?: ComponentType<{ className?: string }>;
   title: ReactNode;
   children?: ReactNode;
-  action?: ReactNode;
   tone?: "default" | "warning" | "destructive";
   className?: string;
 }) {
@@ -34,7 +31,6 @@ export function NoticePanel({
       )}
       <p className="text-normal font-strong">{title}</p>
       {children && <div className="text-small text-fg-dim">{children}</div>}
-      {action && <div className="mt-1 flex flex-wrap gap-2">{action}</div>}
     </div>
   );
 }

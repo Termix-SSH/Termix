@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { EventEmitter } from "events";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   buildListUpgradableCommand,
   buildPackageActionCommand,
@@ -82,6 +82,15 @@ describe("execCommand", () => {
     });
   });
 
+  it("stops a command that prints without end", async () => {
+    const { client } = fakeClient(() => ({
+      stdout: Buffer.alloc(64 * 1024 * 1024 + 1),
+    }));
+    await expect(execCommand(client, "yes")).rejects.toThrow(
+      "The command printed too much",
+    );
+  });
+
   it("rejects on exec errors, stream errors and timeouts", async () => {
     await expect(
       execCommand(
@@ -153,6 +162,10 @@ describe("platform detection", () => {
     expect(windows.commands[1].command).toMatch(
       /^powershell -NoProfile -NonInteractive -EncodedCommand [A-Za-z0-9+/=]+$/,
     );
+    const withGit = fakeClient((c) => ({
+      stdout: c === "uname -s" ? "MINGW64_NT-10.0-26100\n" : "WIN_OK\r\n",
+    }));
+    expect(await detectHostPlatform(withGit.client)).toBe("windows");
     const nothing = fakeClient(() => ({ error: new Error("down") }));
     expect(await detectHostPlatform(nothing.client)).toBe("other");
   });

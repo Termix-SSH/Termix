@@ -1,10 +1,18 @@
 name: Reproduce Docker image
 
 # Builds the image twice on separate machines from the same commit and fails
-# if the two image digests differ.
+# if the two image digests differ. Given a rebuilt image (from Rebuild image),
+# it builds that one again from the base digests and snapshot time in its
+# labels and compares the layers.
 
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        description: "A rebuilt image to reproduce, like ghcr.io/termix-ssh/termix:27.1.0-r2"
+        required: false
+        default: ""
+        type: string
   pull_request:
     paths:
       - "docker/**"
@@ -13,8 +21,45 @@ on:
 permissions: {}
 
 jobs:
+  rebuilt:
+    name: Reproduce a rebuilt image
+    if: ${{ inputs.image != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      IMAGE: ${{ inputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Find the commit it was built from
+        id: from
+        run: |
+          revision=$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Image}}' \
+            | jq -r '.["linux/amd64"].config.Labels["org.opencontainers.image.revision"]')
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "no source commit on $IMAGE"; exit 1; }
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.from.outputs.revision }}
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build it again and compare
+        run: node scripts/image-rebuild.mjs reproduce source "$IMAGE"
+
   build:
     name: Build ${{ matrix.run }}
+    if: ${{ !inputs.image }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

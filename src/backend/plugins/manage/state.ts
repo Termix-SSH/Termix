@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { mayRunInSafeMode } from "../safe-mode.js";
 import {
   activatePlugin,
@@ -33,6 +33,26 @@ import {
   repos,
   serialized,
 } from "./common.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+
+/** A plugin file is one to three files: itself, its .sig and its provenance. */
+const FILE_PARTS = ["", ".sig", PROVENANCE_SUFFIX];
+
+async function eachPart(
+  from: string,
+  to: string,
+  act: (from: string, to: string) => Promise<void>,
+): Promise<void> {
+  for (const part of FILE_PARTS) {
+    if (fs.existsSync(from + part)) await act(from + part, to + part);
+  }
+}
+
+async function removeFile(file: string): Promise<void> {
+  for (const part of FILE_PARTS) {
+    await fs.promises.rm(file + part, { force: true });
+  }
+}
 
 export async function removeArtifactFiles(
   pluginId: string,
@@ -42,11 +62,7 @@ export async function removeArtifactFiles(
     path.join(getPluginsDir(), `${pluginId}.tmxplug`),
   ]);
   if (extra) candidates.add(extra);
-  for (const file of candidates) {
-    await fs.promises.rm(file, { force: true });
-    await fs.promises.rm(`${file}.sig`, { force: true });
-    await fs.promises.rm(`${file}${PROVENANCE_SUFFIX}`, { force: true });
-  }
+  for (const file of candidates) await removeFile(file);
 }
 
 /**
@@ -141,48 +157,28 @@ export async function swapIn(
   const staged = useBundled
     ? null
     : "release" in source
-      ? await downloadRelease(pluginId, source.release, source.source)
-      : {
-          file: source.upload,
-          signatureFile: `${source.upload}.sig`,
-          provenanceFile: `${source.upload}${PROVENANCE_SUFFIX}`,
-        };
+      ? (await downloadRelease(pluginId, source.release, source.source)).file
+      : source.upload;
 
   if (staged && "check" in source && source.check) {
     try {
-      await source.check(staged.file);
+      await source.check(staged);
     } catch (error) {
-      await fs.promises.rm(staged.file, { force: true });
-      await fs.promises.rm(staged.signatureFile, { force: true });
-      await fs.promises.rm(staged.provenanceFile, { force: true });
+      await removeFile(staged);
       throw error;
     }
   }
 
   const finalFile = path.join(getPluginsDir(), `${pluginId}.tmxplug`);
   const backupDir = path.join(getDownloadsDir(), `${pluginId}.previous`);
+  const backup = path.join(backupDir, "plugin.tmxplug");
   const previousArtifact = previous?.artifact;
 
   await unloadPlugin(pluginId);
 
   if (previousArtifact && fs.existsSync(previousArtifact)) {
     await fs.promises.mkdir(backupDir, { recursive: true });
-    await fs.promises.copyFile(
-      previousArtifact,
-      path.join(backupDir, "plugin.tmxplug"),
-    );
-    if (fs.existsSync(`${previousArtifact}.sig`)) {
-      await fs.promises.copyFile(
-        `${previousArtifact}.sig`,
-        path.join(backupDir, "plugin.tmxplug.sig"),
-      );
-    }
-    if (fs.existsSync(`${previousArtifact}${PROVENANCE_SUFFIX}`)) {
-      await fs.promises.copyFile(
-        `${previousArtifact}${PROVENANCE_SUFFIX}`,
-        path.join(backupDir, `plugin.tmxplug${PROVENANCE_SUFFIX}`),
-      );
-    }
+    await eachPart(previousArtifact, backup, fs.promises.copyFile);
   }
 
   try {
@@ -190,16 +186,7 @@ export async function swapIn(
     let plugin: LoadedPlugin;
     if (staged) {
       await fs.promises.mkdir(getPluginsDir(), { recursive: true });
-      await moveWithRetry(staged.file, finalFile);
-      if (fs.existsSync(staged.signatureFile)) {
-        await moveWithRetry(staged.signatureFile, `${finalFile}.sig`);
-      }
-      if (fs.existsSync(staged.provenanceFile)) {
-        await moveWithRetry(
-          staged.provenanceFile,
-          `${finalFile}${PROVENANCE_SUFFIX}`,
-        );
-      }
+      await eachPart(staged, finalFile, moveWithRetry);
       plugin = await loader.loadArtifact(finalFile, loader.bundledIds());
     } else {
       plugin = await loader.loadBundled(pluginId);
@@ -209,38 +196,24 @@ export async function swapIn(
     return plugin;
   } catch (error) {
     await removeArtifactFiles(pluginId);
-    await restorePrevious(pluginId, previousArtifact, backupDir);
+    await restorePrevious(pluginId, previousArtifact, backup);
     throw error;
   } finally {
     await fs.promises.rm(backupDir, { recursive: true, force: true });
-    if (staged) {
-      await fs.promises.rm(staged.file, { force: true });
-      await fs.promises.rm(staged.signatureFile, { force: true });
-      await fs.promises.rm(staged.provenanceFile, { force: true });
-    }
+    if (staged) await removeFile(staged);
   }
 }
 
 async function restorePrevious(
   pluginId: string,
   previousArtifact: string | undefined,
-  backupDir: string,
+  backup: string,
 ): Promise<void> {
   const { loader } = getPluginRuntime();
   if (loader.get(pluginId)) return;
   try {
-    const backup = path.join(backupDir, "plugin.tmxplug");
     if (previousArtifact && fs.existsSync(backup)) {
-      await fs.promises.copyFile(backup, previousArtifact);
-      if (fs.existsSync(`${backup}.sig`)) {
-        await fs.promises.copyFile(`${backup}.sig`, `${previousArtifact}.sig`);
-      }
-      if (fs.existsSync(`${backup}${PROVENANCE_SUFFIX}`)) {
-        await fs.promises.copyFile(
-          `${backup}${PROVENANCE_SUFFIX}`,
-          `${previousArtifact}${PROVENANCE_SUFFIX}`,
-        );
-      }
+      await eachPart(backup, previousArtifact, fs.promises.copyFile);
       await loader.loadArtifact(previousArtifact, loader.bundledIds());
     } else if (
       loader.bundledVersion(pluginId) !== undefined &&
@@ -251,7 +224,7 @@ async function restorePrevious(
   } catch (error) {
     pluginLogger.error(
       `Could not restore the previous copy of ${pluginId}`,
-      error instanceof Error ? error : new Error(String(error)),
+      error,
       { operation: "plugin_install" },
     );
   }
@@ -279,10 +252,27 @@ export async function startAndRecord(pluginId: string): Promise<string> {
     await retryBlockedDependents(pluginId);
     return "active";
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     await recordState(pluginId, "failed", message);
     return "failed";
   }
+}
+
+/** Starts a new copy and what it needs, or records that something is missing. */
+export async function startWithDependencies(pluginId: string): Promise<string> {
+  const { missing } = dependencyChain(pluginId);
+  if (missing.length > 0) {
+    await recordState(
+      pluginId,
+      "blocked",
+      `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
+    );
+    return "blocked";
+  }
+  for (const id of (await planStateChange(pluginId, true)).enable) {
+    await startAndRecord(id);
+  }
+  return startAndRecord(pluginId);
 }
 
 /**

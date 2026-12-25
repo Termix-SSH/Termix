@@ -36,10 +36,11 @@
  */
 
 import semver from "semver";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { recordConflict } from "./conflicts.js";
 import { runAsActor } from "./actor.js";
 import type { PluginManifest, PluginServiceRequire } from "./manifest.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export interface ServiceRegistration {
   service: string;
@@ -370,6 +371,23 @@ export interface ServiceAuditEntry {
 }
 
 /**
+ * A method the provider itself wrote. Names every object has (valueOf,
+ * __defineGetter__) would hand out the provider's own object or change it.
+ */
+function providedMethod(
+  implementation: Record<string, unknown>,
+  method: string,
+): ((...args: unknown[]) => unknown) | undefined {
+  if (method in Object.prototype && !Object.hasOwn(implementation, method)) {
+    return undefined;
+  }
+  const value = implementation[method];
+  return typeof value === "function"
+    ? (value as (...args: unknown[]) => unknown)
+    : undefined;
+}
+
+/**
  * Wraps a registration in a handle whose every method runs the permission
  * check before delegating.
  *
@@ -421,8 +439,9 @@ export function createServiceHandle<T extends object>(
         };
       }
 
-      const value = registration.implementation[property];
-      if (typeof value !== "function") return undefined;
+      if (!providedMethod(registration.implementation, property)) {
+        return undefined;
+      }
 
       return (...args: unknown[]) =>
         invokeGuarded(
@@ -439,7 +458,7 @@ export function createServiceHandle<T extends object>(
     has(_target, property) {
       const registration = lookup(service, name);
       if (!registration || typeof property !== "string") return false;
-      return typeof registration.implementation[property] === "function";
+      return !!providedMethod(registration.implementation, property);
     },
 
     ownKeys() {
@@ -453,7 +472,7 @@ export function createServiceHandle<T extends object>(
     getOwnPropertyDescriptor(_target, property) {
       const registration = lookup(service, name);
       if (!registration || typeof property !== "string") return undefined;
-      if (typeof registration.implementation[property] !== "function") {
+      if (!providedMethod(registration.implementation, property)) {
         return undefined;
       }
       return { configurable: true, enumerable: true, writable: false };
@@ -502,8 +521,8 @@ async function invokeGuarded(
     throw error;
   }
 
-  const implementation = registration.implementation[method];
-  if (typeof implementation !== "function") {
+  const implementation = providedMethod(registration.implementation, method);
+  if (!implementation) {
     throw new PluginServiceUnavailableError(service, registration.pluginId);
   }
 
@@ -511,10 +530,7 @@ async function invokeGuarded(
     // Runs as the user the permission was checked for, so the provider reads
     // the same user from ctx.currentActor() and cannot be told another one.
     const result = await runAsActor(userId, "service", () =>
-      (implementation as (...callArgs: unknown[]) => unknown).apply(
-        registration.implementation,
-        args,
-      ),
+      implementation.apply(registration.implementation, args),
     );
 
     await context.audit({
@@ -534,7 +550,7 @@ async function invokeGuarded(
       method,
       args,
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     throw error;
   }

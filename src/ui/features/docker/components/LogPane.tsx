@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -17,7 +18,7 @@ import { SearchBox } from "@/components/search-box";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 
 const FOLLOW_MS = 3000;
 
@@ -63,30 +64,33 @@ export function LogPane({
   const [clearedAfter, setClearedAfter] = React.useState<string | null>(null);
   const box = React.useRef<HTMLDivElement>(null);
   const stick = React.useRef(true);
+  const asked = React.useRef(0);
 
   const fetchLogs = React.useCallback(async () => {
+    const ask = ++asked.current;
     setLoading(true);
     try {
       const text = await load({
         tail: tail === "all" ? undefined : Number(tail),
         timestamps,
       });
+      if (ask !== asked.current) return;
       setLines(text.split("\n").filter(Boolean));
     } catch (error) {
+      if (ask !== asked.current) return;
       setLines((current) => current ?? []);
-      toast.error(t(failedKey, { error: getErrorMessage(error) }));
-    } finally {
-      setLoading(false);
+      // One message, however often following fails.
+      toast.error(t(failedKey, { error: getErrorMessage(error) }), {
+        id: failedKey,
+      });
     }
+    setLoading(false);
   }, [load, tail, timestamps, failedKey, t]);
 
   React.useEffect(() => {
     void fetchLogs();
     if (!follow) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void fetchLogs();
-    }, FOLLOW_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void fetchLogs(), FOLLOW_MS);
   }, [fetchLogs, follow]);
 
   const all = lines ?? [];
@@ -241,6 +245,7 @@ export function LogPane({
         ) : (
           <div
             ref={box}
+            dir="ltr"
             role="log"
             aria-label={t("docker.logs")}
             onScroll={(event) => {

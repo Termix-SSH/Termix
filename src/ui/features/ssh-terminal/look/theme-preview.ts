@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -6,24 +7,17 @@ import { useSyncExternalStore } from "react";
  * previewed.
  */
 let preview: string | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function setThemePreview(theme: string | null): void {
   if (theme === preview) return;
   preview = theme;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  listeners.emit();
 }
 
 export function useThemePreview(): string | null {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => preview,
     () => preview,
   );

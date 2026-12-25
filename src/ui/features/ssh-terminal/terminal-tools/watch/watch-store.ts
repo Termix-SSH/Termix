@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import {
   getSessionHandle,
@@ -5,12 +6,15 @@ import {
   listSessions,
   subscribeSessions,
 } from "../../session-registry";
+import { linearRegexReady, loadLinearRegex } from "../../lib/linear-regex";
 import {
   createWatchTracker,
+  type EndedCommand,
   type WatchHit,
   type WatchRule,
   type WatchTracker,
 } from "./match";
+import type { HighlightRule } from "../../../../../types/ssh-terminal/terminal-settings";
 
 interface ActiveRule {
   rule: WatchRule;
@@ -29,7 +33,7 @@ type WatchAlertSender = (
 ) => void;
 
 const tabs = new Map<string, TabWatch>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let version = 0;
 let timer: ReturnType<typeof setInterval> | null = null;
 let stopWatchingSessions: (() => void) | null = null;
@@ -37,14 +41,18 @@ let sendAlert: WatchAlertSender = () => {};
 
 function changed(): void {
   version++;
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
+}
+
+/** The user does not look at Termix now. */
+export function isWindowAway(): boolean {
+  return (
+    typeof document !== "undefined" && (document.hidden || !document.hasFocus())
+  );
 }
 
 function isAway(sessionId: string): boolean {
-  if (typeof document !== "undefined") {
-    if (document.hidden || !document.hasFocus()) return true;
-  }
-  return getSessionInfo(sessionId)?.visible === false;
+  return isWindowAway() || getSessionInfo(sessionId)?.visible === false;
 }
 
 function deliver(sessionId: string, rule: WatchRule, hit: WatchHit | null) {
@@ -92,6 +100,14 @@ export function setWatchAlertSender(sender: WatchAlertSender): void {
   sendAlert = sender;
 }
 
+/** Swaps a regex rule onto RE2 once it has loaded. */
+function adoptLinearRegex(sessionId: string, rule: WatchRule): void {
+  void loadLinearRegex().then(() => {
+    const active = tabs.get(sessionId)?.rules.get(rule.id);
+    if (active?.rule === rule) active.tracker = createWatchTracker(rule);
+  });
+}
+
 /** Turns a saved rule on or off for one terminal. */
 export function setWatchRule(
   sessionId: string,
@@ -121,6 +137,7 @@ export function setWatchRule(
       tabs.set(sessionId, tab);
     }
     tab.rules.set(rule.id, { rule, tracker: createWatchTracker(rule) });
+    if (rule.regex && !linearRegexReady()) adoptLinearRegex(sessionId, rule);
   } else if (tab) {
     tab.rules.delete(rule.id);
     if (tab.rules.size === 0) {
@@ -150,15 +167,42 @@ export function noteWatchInput(sessionId: string): void {
   for (const { tracker } of tab.rules.values()) tracker.noteInput(now);
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+/** A command ended in a terminal whose shell marks its commands. */
+export function noteCommandEnd(sessionId: string, command: EndedCommand): void {
+  const tab = tabs.get(sessionId);
+  if (!tab) return;
+  const away = isAway(sessionId);
+  for (const { rule, tracker } of tab.rules.values()) {
+    deliver(sessionId, rule, tracker.ended(command, away));
+  }
 }
 
 /** How many rules are on for a terminal, kept current. */
 export function useWatchCount(sessionId: string | undefined): number {
-  useSyncExternalStore(subscribe, () => version);
+  useSyncExternalStore(listeners.subscribe, () => version);
   return sessionId ? (tabs.get(sessionId)?.rules.size ?? 0) : 0;
+}
+
+export const subscribeWatch = listeners.subscribe;
+
+/** The text of a terminal's match rules that have a color, while they are on. */
+export function watchHighlights(
+  sessionId: string | undefined,
+): HighlightRule[] {
+  const rules = sessionId ? tabs.get(sessionId)?.rules.values() : undefined;
+  return Array.from(rules ?? []).flatMap(({ rule }) =>
+    rule.kind === "match" && rule.pattern && rule.color
+      ? [
+          {
+            id: rule.id,
+            pattern: rule.pattern,
+            regex: !!rule.regex,
+            matchCase: false,
+            color: rule.color,
+          },
+        ]
+      : [],
+  );
 }
 
 /** Test seam. */

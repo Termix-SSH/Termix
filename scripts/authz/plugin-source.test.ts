@@ -19,15 +19,16 @@ describe("pluginSource", () => {
     );
   });
 
-  it("uses dist/plugins when the seed plugins are built there", () => {
+  it("uses dist/plugins when it is there", () => {
     expect(pluginSource({ coreDir, exists: all })).toEqual({
       dir: path.join(coreDir, "dist/plugins"),
     });
   });
 
-  it("builds the seed plugins when a plain run has none, like the release gate", () => {
+  it("runs without plugins when a plain run has none, like the release gate", () => {
     expect(pluginSource({ coreDir, exists: none })).toEqual({
-      seed: path.join(coreDir, "node_modules/.cache/authz-seed"),
+      local: [],
+      localOne: [],
     });
   });
 });

@@ -2,6 +2,7 @@ import type {
   ChannelDetail,
   ChannelType,
 } from "../../../types/alerts/types.js";
+import { CHANNEL_FORMS } from "./channel-fields";
 
 export interface Draft {
   name: string;
@@ -85,64 +86,23 @@ export function parseHeaders(text: string): Record<string, string> {
   return headers;
 }
 
+/** The config to save. Empty fields are left out, which keeps a saved secret. */
 export function configFrom(draft: Draft): Record<string, unknown> {
-  const privateNetwork = draft.allowPrivateNetwork
-    ? { allowPrivateNetwork: true }
-    : {};
-  switch (draft.type) {
-    case "webhook": {
-      const headers = parseHeaders(draft.headers);
-      return {
-        url: draft.url.trim(),
-        method: draft.method,
-        ...(Object.keys(headers).length ? { headers } : {}),
-        ...(draft.bodyTemplate.trim()
-          ? { bodyTemplate: draft.bodyTemplate.trim() }
-          : {}),
-        ...privateNetwork,
-      };
-    }
-    case "ntfy":
-      return {
-        url: draft.url.trim(),
-        topic: draft.topic.trim(),
-        ...(draft.token.trim() ? { token: draft.token.trim() } : {}),
-        ...privateNetwork,
-      };
-    case "discord":
-      return {
-        url: draft.url.trim(),
-        ...(draft.username.trim() ? { username: draft.username.trim() } : {}),
-        ...(draft.avatarUrl.trim()
-          ? { avatar_url: draft.avatarUrl.trim() }
-          : {}),
-      };
-    case "telegram":
-      return { token: draft.token.trim(), chatId: draft.chatId.trim() };
-    case "slack":
-    case "teams":
-      return { url: draft.url.trim() };
-    case "gotify":
-      return {
-        url: draft.url.trim(),
-        ...(draft.token.trim() ? { token: draft.token.trim() } : {}),
-        ...privateNetwork,
-      };
-    case "pushover":
-      return {
-        ...(draft.token.trim() ? { token: draft.token.trim() } : {}),
-        ...(draft.userKey.trim() ? { userKey: draft.userKey.trim() } : {}),
-      };
-    case "matrix":
-      return {
-        url: draft.url.trim(),
-        roomId: draft.roomId.trim(),
-        ...(draft.token.trim() ? { token: draft.token.trim() } : {}),
-        ...privateNetwork,
-      };
-    case "email":
-      return { to: draft.to.trim() };
-    case "mobile":
-      return { ...draft.mobile };
+  if (draft.type === "mobile") return { ...draft.mobile };
+  const { fields, privateNetwork } = CHANNEL_FORMS[draft.type];
+  const config: Record<string, unknown> = {};
+  for (const { key, configKey } of fields) {
+    const text = draft[key].trim();
+    if (text) config[configKey ?? key] = text;
   }
+  if (draft.type === "webhook") {
+    const headers = parseHeaders(draft.headers);
+    if (Object.keys(headers).length > 0) config.headers = headers;
+    else delete config.headers;
+    config.method = draft.method;
+  }
+  if (privateNetwork && draft.allowPrivateNetwork) {
+    config.allowPrivateNetwork = true;
+  }
+  return config;
 }

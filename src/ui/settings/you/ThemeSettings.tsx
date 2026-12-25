@@ -3,20 +3,28 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { ListRow } from "@/components/list";
-import { AccentPicker, ThemeSwatch } from "@/components/look-controls";
+import {
+  AccentPicker,
+  ThemeSwatch,
+  UiFontPicker,
+} from "@/components/look-controls";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Select, type SelectOption } from "@/components/select";
 import { ThemeEditor } from "@/components/theme-editor";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Input } from "@/components/input";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   DeviceDesktopIcon,
+  LinkIcon,
   PaintbrushIcon,
   PencilIcon,
   PeopleIcon,
   TrashIcon,
   UploadIcon,
 } from "@/components/icons";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
+import { useUiFont } from "@/theme/ui-font";
 import {
   addServerTheme,
   chooseDefaultTheme,
@@ -25,43 +33,36 @@ import {
   useLookState,
 } from "@/look/theme-choice";
 import {
+  COMMUNITY_THEME,
   OWN_THEME,
   SYSTEM_THEME,
   effectiveThemeId,
+  groupThemes,
   resolveTheme,
   themeLabel,
   useThemes,
   type ThemeDef,
 } from "@/look/theme-registry";
-import { chooseAccent, useChooseTheme } from "@/look/use-look-theme";
 import {
-  THEME_FORMAT,
-  parseThemeFile,
-  type ThemeFile,
-} from "@/theme/theme-file";
+  chooseAccent,
+  chooseUiFont,
+  useChooseTheme,
+} from "@/look/use-look-theme";
+import { parseThemeFile, type ThemeFile } from "@/theme/theme-file";
 import { TOKENS_BY_NAME, type Density } from "@/theme/tokens";
+import { fetchThemeFromUrl } from "@/api/look-api";
 import { SettingRow } from "../parts";
 import { useSettings } from "../context";
+import { copyTheme, serverThemeId } from "@/settings/you/theme-copy";
 
-/** server-<slug> from a theme name, as the server wants it. */
-export function serverThemeId(name: string): string {
-  const slug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return `server-${slug || "theme"}`;
-}
-
-/** A new own theme that starts as a copy of another. */
-export function copyTheme(source: ThemeDef, name: string): ThemeFile {
-  return {
-    format: THEME_FORMAT,
-    name,
-    base: source.mode,
-    tokens: { ...source.tokens },
-  };
-}
+const IMPORT_ERRORS = [
+  "too-big",
+  "not-json",
+  "not-object",
+  "bad-format",
+  "newer-format",
+  "bad-url",
+];
 
 /** The theme's own accent, for the default accent swatch. */
 function themeAccent(theme: ThemeDef): string {
@@ -70,28 +71,23 @@ function themeAccent(theme: ThemeDef): string {
   return String(TOKENS_BY_NAME.get("accent")![theme.mode]);
 }
 
-/** Built in, yours, then shared, each with its colors. */
+/** System, then every theme under its heading, each with its colors. */
 function useThemeOptions(themes: ThemeDef[]): SelectOption[] {
   const { t } = useTranslation();
-  const group = (theme: ThemeDef) =>
-    theme.builtin
-      ? t("settings.look.groupBuiltIn")
-      : theme.id === OWN_THEME
-        ? t("settings.look.groupYours")
-        : t("settings.look.groupShared");
   return [
     {
       value: SYSTEM_THEME,
       label: t("settings.look.system"),
-      group: t("settings.look.groupBuiltIn"),
       icon: <DeviceDesktopIcon />,
     },
-    ...themes.map((theme) => ({
-      value: theme.id,
-      label: themeLabel(theme, t),
-      group: group(theme),
-      icon: <ThemeSwatch swatch={theme.swatch} />,
-    })),
+    ...groupThemes(themes, t).flatMap((group) =>
+      group.themes.map((theme) => ({
+        value: theme.id,
+        label: themeLabel(theme, t),
+        group: group.label,
+        icon: <ThemeSwatch swatch={theme.swatch} className="menu-icon" />,
+      })),
+    ),
   ];
 }
 
@@ -106,6 +102,7 @@ export function ThemeSettings() {
   const look = useLookState().response;
   const themes = useThemes();
   const { theme: current, accent } = useTheme();
+  const uiFont = useUiFont();
   const chooseTheme = useChooseTheme();
   const [draft, setDraft] = React.useState<ThemeFile | null>(null);
   const [density, setDensity] = React.useState<Density>(
@@ -113,6 +110,9 @@ export function ThemeSettings() {
   );
   const [importError, setImportError] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
+  /** The address being typed, or null while that field is closed. */
+  const [url, setUrl] = React.useState<string | null>(null);
+  const [fetching, setFetching] = React.useState(false);
   const own = look?.own ?? null;
   const shown = effectiveThemeId(current);
   const options = useThemeOptions(themes);
@@ -150,7 +150,10 @@ export function ThemeSettings() {
     setDraft(
       copyTheme(
         shownTheme,
-        t("settings.look.copyName", { name: themeLabel(shownTheme, t) }),
+        t("settings.look.copyName", {
+          name: themeLabel(shownTheme, t),
+          interpolation: { escapeValue: false },
+        }),
       ),
     );
   };
@@ -161,9 +164,40 @@ export function ThemeSettings() {
       setImportError(t(`themeEditor.importError.${parsed.error}`));
       return;
     }
+    await takeImport(parsed.theme);
+  };
+
+  const takeImport = async (theme: ThemeFile) => {
     setImportError(null);
-    if (await saveOwn(parsed.theme))
-      toast.success(t("settings.look.imported", { name: parsed.theme.name }));
+    if (!(await saveOwn(theme))) return false;
+    toast.success(t("settings.look.imported", { name: theme.name }));
+    return true;
+  };
+
+  const importUrl = async () => {
+    const address = url?.trim();
+    if (!address || fetching) return;
+    setImportError(null);
+    setFetching(true);
+    try {
+      const fetched = await fetchThemeFromUrl(address);
+      // The same reader as a file, whatever the server sent.
+      const parsed = parseThemeFile(fetched);
+      if (parsed.ok === false) {
+        setImportError(t(`themeEditor.importError.${parsed.error}`));
+      } else if (await takeImport(parsed.theme)) {
+        setUrl(null);
+      }
+    } catch (error) {
+      const code = (error as { response?: { data?: { error?: string } } })
+        .response?.data?.error;
+      // Anything else, like a rate limit, reads as not reachable.
+      const known =
+        code && IMPORT_ERRORS.includes(code) ? code : "fetch-failed";
+      setImportError(t(`themeEditor.importError.${known}`));
+    } finally {
+      setFetching(false);
+    }
   };
 
   const remove = async () => {
@@ -218,7 +252,7 @@ export function ThemeSettings() {
             onValueChange={chooseTheme}
             aria-label={t("settings.look.theme")}
             options={options}
-            className="w-auto min-w-0 flex-1"
+            className="w-auto min-w-form-label flex-1"
           />
           <Button onClick={startEditing}>
             <PaintbrushIcon />
@@ -238,6 +272,13 @@ export function ThemeSettings() {
           onChange={chooseAccent}
           themeAccent={themeAccent(shownTheme)}
         />
+      </SettingRow>
+      <SettingRow
+        id="look.uiFont"
+        label={t("uiFont.label")}
+        hint={t("uiFont.hint")}
+      >
+        <UiFontPicker value={uiFont} onChange={chooseUiFont} />
       </SettingRow>
       <SettingRow
         id="look.ownTheme"
@@ -266,6 +307,12 @@ export function ThemeSettings() {
                 icon: <UploadIcon />,
                 onSelect: () => fileRef.current?.click(),
               },
+              {
+                id: "import-url",
+                label: t("themeEditor.importUrl"),
+                icon: <LinkIcon />,
+                onSelect: () => setUrl(""),
+              },
               ...(isAdmin
                 ? [
                     {
@@ -292,7 +339,43 @@ export function ThemeSettings() {
               <UploadIcon />
               {t("themeEditor.import")}
             </Button>
+            <Button onClick={() => setUrl("")}>
+              <LinkIcon />
+              {t("themeEditor.importUrl")}
+            </Button>
           </div>
+        )}
+        {url !== null && (
+          <form
+            className="mt-2 flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void importUrl();
+            }}
+          >
+            <Input
+              type="url"
+              autoFocus
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="https://example.com/theme.json"
+              aria-label={t("themeEditor.importUrlLabel")}
+              className="w-auto min-w-0 flex-1"
+            />
+            <Button type="submit" disabled={fetching || !url.trim()}>
+              {t("themeEditor.importUrlGo")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setUrl(null);
+                setImportError(null);
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+          </form>
         )}
         <input
           ref={fileRef}
@@ -355,7 +438,11 @@ export function ServerThemeSettings() {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const look = useLookState().response;
-  const themes = useThemes().filter((theme) => theme.id !== OWN_THEME);
+  // Only themes everyone on the server has can be the default.
+  const themes = useThemes().filter(
+    (theme) => theme.id !== OWN_THEME && theme.id !== COMMUNITY_THEME,
+  );
+  const options = useThemeOptions(themes);
   if (!look) return null;
   const shared = look.themes ?? [];
 
@@ -374,13 +461,7 @@ export function ServerThemeSettings() {
               .catch(() => toast.error(t("settings.saveFailed")))
           }
           label={t("settings.look.serverDefault")}
-          options={[
-            { value: SYSTEM_THEME, label: t("settings.look.system") },
-            ...themes.map((theme) => ({
-              value: theme.id,
-              label: themeLabel(theme, t),
-            })),
-          ]}
+          options={options}
         />
       </SettingRow>
       <SettingRow

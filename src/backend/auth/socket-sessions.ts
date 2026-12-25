@@ -16,6 +16,8 @@ interface SocketBinding {
   userId: string;
   /** Set when an API key opened the socket through a carrier session. */
   apiKeyId?: string;
+  /** Where the socket came from. */
+  address?: string;
   close(): void;
   /** Bytes read so far, for sockets whose frames core never sees. */
   bytesRead?(): number;
@@ -44,7 +46,7 @@ interface SocketSessionRow {
 
 interface SocketSessionStore {
   findSessions(ids: string[]): Promise<SocketSessionRow[]>;
-  touch(id: string): Promise<unknown>;
+  touch(id: string, minIntervalMs?: number): Promise<unknown>;
   extend(id: string, expiresAt: string): Promise<unknown>;
   revoke(id: string): Promise<unknown>;
   apiKeyUsable(keyId: string, userId: string): Promise<boolean>;
@@ -61,7 +63,7 @@ async function defaultStore(): Promise<SocketSessionStore> {
   const sessions = createCurrentSessionRepository();
   return {
     findSessions: (ids) => sessions.findManyByIds(ids),
-    touch: (id) => sessions.touch(id),
+    touch: (id, minIntervalMs) => sessions.touch(id, undefined, minIntervalMs),
     extend: (id, expiresAt) => sessions.extendExpiry(id, expiresAt),
     revoke: (id) => sessions.revoke(id),
     apiKeyUsable: async (keyId, userId) => {
@@ -150,6 +152,19 @@ export function endUserSocketSessions(
   }
 }
 
+/** Closes every socket the test picks. */
+export function endSocketsWhere(
+  test: (binding: SocketBinding) => boolean,
+): void {
+  const picked = [...bySession.values()]
+    .flatMap((set) => [...set])
+    .filter((entry) => test(entry.binding));
+  for (const entry of picked) {
+    remove(entry);
+    closeEntry(entry);
+  }
+}
+
 /** Closes the sockets an API key opened. */
 export function endApiKeySockets(keyId: string): void {
   for (const [sessionId, set] of [...bySession]) {
@@ -166,6 +181,18 @@ export function idleExpired(session: {
   if (!session.idleTimeout) return false;
   const idleMs = Date.now() - new Date(session.lastActiveAt).getTime();
   return idleMs > session.idleTimeout * 1000;
+}
+
+const IDLE_ACTIVITY_INTERVAL_MS = 5_000;
+
+/**
+ * How often activity is saved. A session with an idle limit is saved more
+ * often, or it would end up to a minute before its time.
+ */
+export function activityIntervalMs(session: {
+  idleTimeout: number | null;
+}): number | undefined {
+  return session.idleTimeout ? IDLE_ACTIVITY_INTERVAL_MS : undefined;
 }
 
 async function sweepOnce(): Promise<void> {
@@ -224,7 +251,7 @@ async function sweepOnce(): Promise<void> {
       continue;
     }
     if (active) {
-      await store.touch(id);
+      await store.touch(id, activityIntervalMs(row));
       continue;
     }
     if (idleExpired(row)) {

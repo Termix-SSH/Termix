@@ -22,6 +22,7 @@ import { assertCapability } from "./permissions.js";
 import { getPluginDataDir } from "./paths.js";
 import type { DisposableBag } from "./disposables.js";
 import { trackChildProcess } from "../utils/shutdown.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type AuditFn = (
   action: string,
@@ -85,7 +86,8 @@ async function guardedDownload(
   url: URL | string,
   init: RequestInit,
 ): Promise<Response> {
-  const { safeOutboundFetch } = await import("../utils/safe-outbound-fetch.js");
+  const { safeOutboundFetch } =
+    await import("../network/safe-outbound-fetch.js");
   let current = new URL(url.toString());
   for (let hop = 0; hop < 5; hop++) {
     const response = await safeOutboundFetch(current.toString(), {
@@ -106,7 +108,7 @@ async function guardedDownload(
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 export function createPluginProcess(deps: Deps): PluginProcess {

@@ -22,6 +22,7 @@ describe("connectionStage", () => {
   it("reads the newest stage it knows, for every tool", () => {
     expect(connectionStage([line("dns")])).toBe("resolving");
     expect(connectionStage([line("dns"), line("tcp")])).toBe("connecting");
+    expect(connectionStage([line("tcp"), line("wake")])).toBe("waking");
     expect(connectionStage([line("tcp"), line("auth")])).toBe("signingIn");
     expect(connectionStage([line("auth"), line("connected")])).toBe("opening");
     expect(connectionStage([line("guac_token")])).toBe("connecting");

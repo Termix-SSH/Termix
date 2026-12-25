@@ -49,15 +49,22 @@ export function lazyPart<P extends object>(load: Loader<P>): LazyPart<P> {
   return Object.assign(Part, { preload });
 }
 
+/** Adds a loader to run in the same idle time as the lazy parts. */
+export function warmLater(load: () => Promise<unknown>): void {
+  parts.push(load);
+}
+
 /** Wait after the first screen before loading parts, so they never race it. */
 const WARM_DELAY_MS = 3000;
 
 /**
  * Loads every lazy part one after another while the page is idle, a little
  * after the first screen shows, so the first click on any of them draws at
- * once.
+ * once. The loaders given here go before them.
  */
-export function warmLazyParts(): void {
+export function warmLazyParts(
+  before: Array<() => Promise<unknown>> = [],
+): void {
   if (warming) return;
   warming = true;
   const connection = (
@@ -68,9 +75,9 @@ export function warmLazyParts(): void {
     typeof window.requestIdleCallback === "function"
       ? window.requestIdleCallback(next, { timeout: 2000 })
       : window.setTimeout(next, 50);
-  let index = 0;
+  const loaders = [...before, ...parts];
   const step = () => {
-    const preload = parts[index++];
+    const preload = loaders.shift();
     if (!preload) return;
     void preload()
       .catch(() => {})

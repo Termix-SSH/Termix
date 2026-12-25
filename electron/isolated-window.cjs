@@ -8,6 +8,18 @@ const PLUGIN_PARTITION = /^plugin-window-[0-9a-f]{64}$/;
 // Kept logins of embedded views (embedded-view.cjs).
 const KEPT_LOGIN_PARTITION_PREFIX = "embedded-login-";
 
+/**
+ * A fingerprint as Node writes it (AB:CD:..) in Electron's sha256/ form.
+ * @param {unknown} value
+ */
+function acceptedCertificate(value) {
+  const hex = typeof value === "string" ? value.replace(/:/g, "") : "";
+  return /^[0-9a-f]{64}$/i.test(hex)
+    ? `sha256/${Buffer.from(hex, "hex").toString("base64")}`
+    : null;
+}
+
+/** @param {string} value */
 function isolatedUrl(value) {
   const url = new URL(value);
   if (
@@ -23,6 +35,20 @@ function isolatedUrl(value) {
 }
 
 /**
+ * Stops a page from moving to an address it may not open.
+ * @param {import("electron").WebContents} contents
+ * @param {(url: string) => boolean} allowed
+ */
+function stayOnPages(contents, allowed) {
+  /** @param {import("electron").Event<{ url: string }>} event */
+  const check = (event) => {
+    if (!allowed(event.url)) event.preventDefault();
+  };
+  contents.on("will-navigate", check);
+  contents.on("will-redirect", check);
+}
+
+/**
  * Opens a BrowserWindow in its own non-persistent session, isolated from the
  * main Termix window's cookies and storage. Used for any URL a plugin wants
  * shown without sharing Termix's own session (a tunnelled or direct host web
@@ -32,15 +58,32 @@ function isolatedUrl(value) {
  * main window's webContents before reaching here) and the embedded backend's
  * fork IPC request (trusted because it is this app's own forked process, not
  * arbitrary web content -- see the "backend-request" handler below).
+ * @param {{
+ *   BrowserWindow: typeof import("electron").BrowserWindow,
+ *   session: Pick<typeof import("electron").session, "fromPartition">,
+ *   getMainWindow: () => import("electron").BrowserWindow | null,
+ * }} deps
  */
 function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
+  /** @type {WeakMap<import("electron").WebContents, { origin: string, any: boolean, certificate: string | null }>} */
   const certificates = new WeakMap();
+
+  /**
+   * @param {{
+   *   url?: string,
+   *   partition?: string,
+   *   title?: string,
+   *   downloads?: boolean,
+   *   ignoreCert?: boolean,
+   *   certificate?: string,
+   * }} [options]
+   */
   async function open(options = {}) {
     const main = getMainWindow();
     if (!main) {
       throw new Error("No window to attach an isolated window to");
     }
-    const url = isolatedUrl(options.url);
+    const url = isolatedUrl(options.url ?? "");
     if (
       options.partition &&
       !PLUGIN_PARTITION.test(String(options.partition))
@@ -55,13 +98,16 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       callback(false),
     );
     isolated.setPermissionCheckHandler(() => false);
-    isolated.on("will-download", (event) => event.preventDefault());
+    if (options.downloads !== true) {
+      isolated.on("will-download", (event) => event.preventDefault());
+    }
     isolated.webRequest.onBeforeRequest((details, callback) => {
       const protocol = new URL(details.url).protocol;
       callback({
         cancel: !["http:", "https:", "ws:", "wss:"].includes(protocol),
       });
     });
+    /** @type {import("electron").WebPreferences} */
     const preferences = {
       session: isolated,
       sandbox: true,
@@ -72,13 +118,20 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       // Middle clicks on links never open windows of their own.
       disableBlinkFeatures: "Auxclick",
     };
+    /** @type {Set<import("electron").BrowserWindow>} */
     const windows = new Set();
-    const allowedCertificateOrigin =
-      options.ignoreCert === true ? url.origin : null;
+    const certificate = acceptedCertificate(options.certificate);
+    const trusted = {
+      origin: url.origin,
+      any: options.ignoreCert === true,
+      certificate,
+    };
+    /** @param {import("electron").BrowserWindow} win */
     const configure = (win) => {
       windows.add(win);
-      certificates.set(win.webContents, allowedCertificateOrigin);
+      certificates.set(win.webContents, trusted);
       win.setMenu(null);
+      /** @param {string} target */
       const canNavigate = (target) => {
         try {
           return target === "about:blank" || !!isolatedUrl(target);
@@ -86,11 +139,7 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
           return false;
         }
       };
-      for (const name of ["will-navigate", "will-redirect"]) {
-        win.webContents.on(name, (event, target) => {
-          if (!canNavigate(target)) event.preventDefault();
-        });
-      }
+      stayOnPages(win.webContents, canNavigate);
       win.webContents.setWindowOpenHandler(({ url: target }) =>
         canNavigate(target)
           ? {
@@ -135,12 +184,24 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
     }
     return { success: true };
   }
-  function handleCertificateError(event, contents, url, callback) {
-    if (!certificates.has(contents)) return false;
+  /**
+   * @param {{ preventDefault: () => void }} event
+   * @param {import("electron").WebContents} contents
+   * @param {string} url
+   * @param {(allowed: boolean) => void} callback
+   * @param {Pick<import("electron").Certificate, "fingerprint">} [shown]
+   */
+  function handleCertificateError(event, contents, url, callback, shown) {
+    const trusted = certificates.get(contents);
+    if (!trusted) return false;
     event.preventDefault();
     let allowed = false;
     try {
-      allowed = certificates.get(contents) === new URL(url).origin;
+      allowed =
+        trusted.origin === new URL(url).origin &&
+        (trusted.any ||
+          (!!trusted.certificate &&
+            trusted.certificate === shown?.fingerprint));
     } catch {
       /* malformed URL is refused */
     }
@@ -150,7 +211,9 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
   return { open, handleCertificateError };
 }
 module.exports = {
+  acceptedCertificate,
   createIsolatedWindows,
   isolatedUrl,
   KEPT_LOGIN_PARTITION_PREFIX,
+  stayOnPages,
 };

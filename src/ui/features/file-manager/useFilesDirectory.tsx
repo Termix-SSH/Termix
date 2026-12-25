@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { invokeAction } from "@/app-api";
 import { runAdaptiveBackgroundTask } from "@/lib/adaptive-resource-budget";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,7 +6,7 @@ import { getDirectorySizes } from "./api/properties-api";
 import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
 import { type HostDiskInfo } from "./disk-info";
 import { filterAndSortFiles } from "./file-list.ts";
-import { runWithConcurrency } from "./file-manager-utils.ts";
+import { runWithConcurrency } from "./local-transfer-utils";
 import { createDirectoryPrefetch } from "./lib/directory-prefetch";
 import {
   invalidateCachedFileList,
@@ -36,7 +35,7 @@ export function useFilesDirectory(
     lastPathChangeRef,
     currentLoadingPathRef,
     setFiles,
-    clearSelection,
+    keepSelection,
     setIsLoading,
     setPrefetchListing,
     setNavHistory,
@@ -61,6 +60,7 @@ export function useFilesDirectory(
     lastRefreshTime,
     setDiskInfo,
     searchQuery,
+    searchScope,
     sortBy,
     sortOrder,
   } = stateActions;
@@ -90,7 +90,7 @@ export function useFilesDirectory(
       scheduler.dispose();
       directoryPrefetchRef.current = null;
     };
-  }, []);
+  }, [directoryPrefetchRef, paneVisibleRef, sshSessionIdRef]);
 
   useEffect(() => {
     directoryPrefetchRef.current?.setForeground(true);
@@ -106,7 +106,22 @@ export function useFilesDirectory(
       prefetchListing.path,
       prefetchListing.files,
     );
-  }, [prefetchListing, sshSessionId, isVisible]);
+  }, [
+    prefetchListing,
+    sshSessionId,
+    isVisible,
+    currentPathRef,
+    directoryPrefetchRef,
+    foregroundDirectoryLoadsRef,
+  ]);
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
+
   const [dirSizes, setDirSizes] = useState<Record<string, number | null>>({});
 
   // Folder sizes arrive in the background; undefined = pending, null = unavailable.
@@ -134,11 +149,7 @@ export function useFilesDirectory(
   }, [files, sshSessionId, isFtp]);
 
   const loadDirectory = useCallback(
-    async (
-      path: string,
-      conflictAttempt = 0,
-      forceRefresh = false,
-    ): Promise<boolean> => {
+    async (path: string, forceRefresh = false): Promise<boolean> => {
       if (!sshSessionId) {
         return false;
       }
@@ -161,7 +172,7 @@ export function useFilesDirectory(
         const cached = peekCachedFileList(sshSessionId, resolvedPath);
         if (cached) {
           setFiles(cached.files);
-          clearSelection();
+          keepSelection(cached.files);
         }
         setIsLoading(!cached);
 
@@ -197,7 +208,7 @@ export function useFilesDirectory(
         }
         lastSuccessfulPathRef.current = listedPath;
         setListError(null);
-        clearSelection();
+        keepSelection(files);
         return true;
       } catch (error: unknown) {
         if (directoryRequestRef.current === requestId) {
@@ -265,10 +276,11 @@ export function useFilesDirectory(
               const delays = [1000, 2000, 3000, 5000, 5000];
               for (let attempt = 0; attempt < delays.length; attempt++) {
                 await new Promise((r) => setTimeout(r, delays[attempt]));
+                if (closed.current) return;
                 try {
                   await ensureSSHConnection();
                   setIsReconnecting(false);
-                  loadDirectory(resolvedPath, 0, forceRefresh);
+                  loadDirectory(resolvedPath, forceRefresh);
                   return;
                 } catch {
                   // keep retrying
@@ -314,7 +326,8 @@ export function useFilesDirectory(
         }
       }
     },
-    [sshSessionId, clearSelection, t, sudoDialogOpen, currentHost],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the rest are refs, setters and ensureSSHConnection, which changes every render
+    [sshSessionId, keepSelection, t, sudoDialogOpen, currentHost],
   );
 
   const debouncedLoadDirectory = useCallback(
@@ -330,7 +343,7 @@ export function useFilesDirectory(
         }
       }, 0);
     },
-    [sshSessionId, loadDirectory],
+    [sshSessionId, loadDirectory, lastPathChangeRef, pathChangeTimerRef],
   );
 
   const navigateTo = useCallback(
@@ -351,13 +364,24 @@ export function useFilesDirectory(
         return next;
       });
     },
-    [navIndex, sshSessionId],
+    [
+      navIndex,
+      sshSessionId,
+      currentPathRef,
+      directoryPrefetchRef,
+      directoryRequestRef,
+      setCurrentPath,
+      setFiles,
+      setIsLoading,
+      setNavHistory,
+      setNavIndex,
+    ],
   );
 
   useEffect(() => {
     if (!externalPath || externalPath.path === currentPathRef.current) return;
     navigateTo(externalPath.path);
-    // only a new external path should move the view
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new external path should move the view
   }, [externalPath]);
 
   const onPathChangeRef = useRef(onPathChange);
@@ -380,7 +404,17 @@ export function useFilesDirectory(
       setNavIndex(newIndex);
       setCurrentPath(path);
     }
-  }, [navIndex, navHistory, sshSessionId]);
+  }, [
+    navIndex,
+    navHistory,
+    sshSessionId,
+    directoryPrefetchRef,
+    directoryRequestRef,
+    setCurrentPath,
+    setFiles,
+    setIsLoading,
+    setNavIndex,
+  ]);
 
   const goForward = useCallback(() => {
     if (navIndex < navHistory.length - 1) {
@@ -396,7 +430,17 @@ export function useFilesDirectory(
       setNavIndex(newIndex);
       setCurrentPath(path);
     }
-  }, [navIndex, navHistory, sshSessionId]);
+  }, [
+    navIndex,
+    navHistory,
+    sshSessionId,
+    directoryPrefetchRef,
+    directoryRequestRef,
+    setCurrentPath,
+    setFiles,
+    setIsLoading,
+    setNavIndex,
+  ]);
 
   useEffect(() => {
     const ownsMouseNavigation = (event: MouseEvent) =>
@@ -426,7 +470,7 @@ export function useFilesDirectory(
         true,
       );
     };
-  }, [goBack, goForward]);
+  }, [goBack, goForward, paneRootRef, paneVisibleRef]);
 
   const goUp = useCallback(() => {
     if (currentPath === "/") return;
@@ -451,7 +495,14 @@ export function useFilesDirectory(
         clearTimeout(pathChangeTimerRef.current);
       }
     };
-  }, [sshSessionId, currentPath, debouncedLoadDirectory]);
+  }, [
+    sshSessionId,
+    currentPath,
+    debouncedLoadDirectory,
+    initialLoadDoneRef,
+    lastPathChangeRef,
+    pathChangeTimerRef,
+  ]);
 
   const refreshTrailingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -475,7 +526,7 @@ export function useFilesDirectory(
       // Force reset loading state to ensure refresh is not blocked
       setIsLoading(false);
       currentLoadingPathRef.current = "";
-      loadDirectory(currentPath, 0, true);
+      loadDirectory(currentPath, true);
     };
 
     if (now - lastRefreshTime < DEBOUNCE_MS) {
@@ -489,7 +540,17 @@ export function useFilesDirectory(
       return;
     }
     run();
-  }, [currentPath, lastRefreshTime, loadDirectory, sshSessionId]);
+  }, [
+    currentPath,
+    lastRefreshTime,
+    loadDirectory,
+    sshSessionId,
+    currentLoadingPathRef,
+    currentPathRef,
+    setIsLoading,
+    setLastRefreshTime,
+    sshSessionIdRef,
+  ]);
 
   useEffect(
     () => () => {
@@ -536,11 +597,19 @@ export function useFilesDirectory(
     return () => {
       cancelled = true;
     };
-  }, [currentHost?.id, lastRefreshTime]);
+  }, [currentHost?.id, lastRefreshTime, setDiskInfo]);
 
   const filteredFiles = useMemo(
-    () => filterAndSortFiles(files, searchQuery, sortBy, sortOrder, dirSizes),
-    [files, searchQuery, sortBy, sortOrder, dirSizes],
+    // A wider search has its own results, so the folder stays whole.
+    () =>
+      filterAndSortFiles(
+        files,
+        searchScope === "folder" ? searchQuery : "",
+        sortBy,
+        sortOrder,
+        dirSizes,
+      ),
+    [files, searchQuery, searchScope, sortBy, sortOrder, dirSizes],
   );
   return {
     handleRefreshDirectory,

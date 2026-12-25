@@ -1,3 +1,4 @@
+import { inlineSign, useEndSide } from "@/i18n/direction";
 import {
   useDeferredValue,
   useEffect,
@@ -19,22 +20,35 @@ import {
   ContextMenuItem,
 } from "@/components/context-menu";
 import { SurfaceScope } from "@/components/surface/surface-scope";
-import { HostsPanel } from "@/features/classic-layout/sidebar/HostsPanel";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { HostsPanel } from "@/sidebar/HostsPanel";
+import { useHostPolicy } from "@/hosts/use-host-policy";
+import { kit } from "@/components/kit-looks";
 import { rem, remScale } from "@/lib/rem";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
+import {
+  clampWidth,
+  DOCK_MAX_WIDTH,
+  DOCK_MIN_WIDTH,
+} from "../controller/use-regions";
 import type { LayoutSettings } from "../layout/layout-settings";
 import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
 import { PageMenu } from "./PageMenu";
-import { clampPinnedHeight, PinnedPages } from "./PinnedPages";
-import { FindList, useFindKeys } from "./FindList";
+import { PinnedPages } from "./PinnedPages";
+import {
+  clampPinnedHeight,
+  pinnedContentHeight,
+} from "@/shell/frame/pinned-pages-math";
+import { FindList } from "./FindList";
+import { useFindKeys } from "@/shell/frame/use-find-keys";
 import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
 import { hasTabCloseGuard } from "../tab-close-guards";
 import { frontTab } from "./open-page";
 import { Footer } from "./SidebarFooter";
-import { OpenSessions, useOpenSessions } from "./OpenSessions";
+import { OpenSessions } from "./OpenSessions";
+import { useOpenSessions } from "@/shell/frame/use-open-sessions";
+import { SIDEBAR_ID } from "./SkipLinks";
 
 export function FrameSidebar({
   layout,
@@ -69,7 +83,7 @@ export function FrameSidebar({
     const room = (aside.current?.clientHeight ?? 0) - 160 * scale;
     const next = clampPinnedHeight(
       box.getBoundingClientRect().height + delta,
-      box.scrollHeight,
+      pinnedContentHeight(box),
       room,
     );
     pendingHeight.current = next / scale;
@@ -166,17 +180,20 @@ export function FrameSidebar({
     ],
   );
   const right = !isMobile && layout.sidebarSide === "right";
+  const endSide = useEndSide();
   const sessions = useOpenSessions(layout.tabBar === "off");
   if (!isMobile && !left.open)
     return (
       <Pane
         as="aside"
+        id={SIDEBAR_ID}
+        tabIndex={-1}
         area="frame"
         aria-label={t("common.sidebar")}
-        edge={right ? "left" : "none"}
+        edge={right ? "start" : "none"}
         className="flex w-touch shrink-0 flex-col items-center gap-1 overflow-y-auto py-2"
       >
-        <PageMenu side="right" />
+        <PageMenu side={endSide} />
         <IconButton label={t("frame.findAnything")} onClick={palette.open}>
           <SearchIcon />
         </IconButton>
@@ -213,9 +230,11 @@ export function FrameSidebar({
     <Pane
       ref={aside}
       as="aside"
+      id={SIDEBAR_ID}
+      tabIndex={-1}
       area="frame"
       aria-label={t("common.sidebar")}
-      edge={right ? "left" : isMobile ? "top" : "none"}
+      edge={right ? "start" : isMobile ? "top" : "none"}
       className="relative flex shrink-0 flex-col overflow-hidden"
       style={isMobile ? { flex: 1 } : { width: rem(left.width) }}
     >
@@ -228,6 +247,7 @@ export function FrameSidebar({
           placeholder={t("frame.findAnything")}
           label={t("frame.findAnything")}
           onKeyDown={keys.onKeyDown}
+          inputProps={query ? keys.inputProps : undefined}
         />
         {policy.manualCreate && (
           <AddButton
@@ -292,6 +312,9 @@ export function FrameSidebar({
                     tabs.connectHost(host, type, options);
                     onNavigate();
                   }}
+                  onCloseSidebar={() => {
+                    if (!isMobile) left.setOpen(false);
+                  }}
                   onEditHost={(host) => {
                     hosts.edit(host);
                     onNavigate();
@@ -328,7 +351,8 @@ export function FrameSidebar({
       </ContextMenu>
       {query && (
         <FindList
-          className="max-h-dialog overflow-y-auto"
+          // Leaves room for the hosts found in the tree, also on a short screen.
+          className="max-h-1/2 shrink-0 overflow-y-auto"
           sections={sections.filter((section) => section.id !== "hosts")}
           activeIndex={
             keys.index -
@@ -354,11 +378,23 @@ export function FrameSidebar({
             role="separator"
             aria-label={t("frame.resizeSidebar")}
             aria-orientation="vertical"
+            aria-valuenow={left.width}
+            aria-valuemin={DOCK_MIN_WIDTH}
+            aria-valuemax={DOCK_MAX_WIDTH}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              const step = { ArrowLeft: -10, ArrowRight: 10 }[event.key];
+              if (!step) return;
+              event.preventDefault();
+              // `right` is the end side, which is the left edge in RTL.
+              const grow = (right ? -step : step) * inlineSign();
+              left.setWidth(clampWidth(left.width + grow));
+            }}
             onMouseDown={left.startResize}
             onDoubleClick={left.resetWidth}
             className={
-              "absolute inset-y-0 w-1 cursor-col-resize " +
-              (right ? "left-0" : "right-0")
+              `absolute inset-y-0 w-1 cursor-col-resize ${kit.focusFillOn} ` +
+              (right ? "inset-s-0" : "inset-e-0")
             }
           />
         </>

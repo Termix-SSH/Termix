@@ -2,10 +2,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   repairSpawnHelpers,
-  resolveLocalShell,
   sanitizeChildEnv,
   skipConsoleListFork,
 } from "../../plugins/desktop-local/local-pty.js";
+import { resolveLocalShell } from "../../plugins/desktop-local/local-shells.js";
 
 describe("resolveLocalShell", () => {
   it("starts the default WSL distribution without PowerShell arguments", () => {

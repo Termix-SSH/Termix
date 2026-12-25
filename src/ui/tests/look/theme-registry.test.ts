@@ -6,12 +6,15 @@ import type { LookResponse } from "@/api/look-api";
 import {
   BUILTIN_THEMES,
   OWN_THEME,
+  drawnThemeId,
   effectiveThemeId,
   getTheme,
+  groupThemes,
   listThemes,
   resolveTheme,
   themeLabel,
 } from "@/look/theme-registry";
+import { THEME_PRESETS } from "@/theme/presets";
 import { applyLook, lookVariables, readCachedLook } from "@/theme/apply";
 import type { ThemeFile } from "@/theme/theme-file";
 
@@ -52,11 +55,11 @@ describe("theme registry", () => {
     localStorage.clear();
   });
 
-  it("builds in Dark, Light and the 13 presets", () => {
+  it("builds in Dark, Light and the presets", () => {
     const ids = BUILTIN_THEMES.map((theme) => theme.id);
     expect(ids.slice(0, 2)).toEqual(["dark", "light"]);
-    expect(ids).toHaveLength(15);
-    expect(listThemes(null)).toHaveLength(15);
+    expect(ids.slice(2)).toEqual(THEME_PRESETS.map((preset) => preset.id));
+    expect(listThemes(null)).toEqual(BUILTIN_THEMES);
   });
 
   it("has an English label for each built in theme", () => {
@@ -80,6 +83,31 @@ describe("theme registry", () => {
     expect(resolveTheme("high-contrast-light", null).mode).toBe("light");
     expect(resolveTheme("colorblind-light", null).mode).toBe("light");
     expect(getTheme("nord", null)!.terminal).toBe("nord");
+  });
+
+  it("puts every theme under one heading", () => {
+    const t = ((key: string) => key.split(".").at(-1)) as never;
+    const groups = groupThemes(listThemes(look), t);
+    expect(groups.map((group) => group.label)).toEqual([
+      "groupDark",
+      "groupLight",
+      "groupAccess",
+      "groupYours",
+      "groupShared",
+    ]);
+    const ids = (at: number) => groups[at].themes.map((theme) => theme.id);
+    expect(ids(0).slice(0, 3)).toEqual(["dark", "midnight", "black"]);
+    expect(ids(1)[0]).toBe("light");
+    expect(ids(2)).toHaveLength(4);
+    expect(ids(3)).toEqual([OWN_THEME]);
+    expect(groups.flatMap((group) => group.themes)).toHaveLength(
+      listThemes(look).length,
+    );
+  });
+
+  it("names the theme on screen, with System settled", () => {
+    expect(drawnThemeId({ theme: "nord", mode: "dark" })).toBe("nord");
+    expect(drawnThemeId({ theme: "system", mode: "light" })).toBe("light");
   });
 
   it("falls back to System when a theme is gone", () => {
@@ -136,5 +164,19 @@ describe("theme registry", () => {
 
   it("ships no theme sheets of its own any more", () => {
     expect(fs.existsSync(path.join(ROOT, "src/ui/look/themes"))).toBe(false);
+  });
+});
+
+describe("the community theme", () => {
+  const look = {
+    themeId: "community",
+    defaults: { theme: null },
+    community: { id: "evergreen", theme: own },
+  } as LookResponse;
+
+  it("is listed from its stored copy and drawn like any theme", () => {
+    expect(effectiveThemeId("community", look)).toBe("community");
+    expect(resolveTheme("community", look).tokens).toEqual(own.tokens);
+    expect(effectiveThemeId("community", null)).toBe("system");
   });
 });

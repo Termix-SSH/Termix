@@ -1,39 +1,8 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SyncIcon } from "@/components/icons";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-
-/** No spinner for things that finish faster than this, so they don't flash. */
-export const BUSY_DELAY_MS = 300;
-
-/** True once `busy` has stayed on for BUSY_DELAY_MS. */
-export function useDelayedBusy(busy: boolean, delay = BUSY_DELAY_MS): boolean {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (!busy) {
-      setShown(false);
-      return;
-    }
-    const timer = setTimeout(() => setShown(true), delay);
-    return () => clearTimeout(timer);
-  }, [busy, delay]);
-  return busy && shown;
-}
-
-function useReducedMotion(): boolean {
-  const query = "(prefers-reduced-motion: reduce)";
-  const [reduced, setReduced] = useState(
-    () => typeof window !== "undefined" && !!window.matchMedia?.(query).matches,
-  );
-  useEffect(() => {
-    const list = window.matchMedia?.(query);
-    if (!list) return;
-    const update = () => setReduced(list.matches);
-    list.addEventListener("change", update);
-    return () => list.removeEventListener("change", update);
-  }, []);
-  return reduced;
-}
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 
 /**
  * The loading spinner, one of the few things allowed to move. With reduced
@@ -53,7 +22,7 @@ export function Spinner({
 }) {
   const { t } = useTranslation();
   const text = label ?? t("common.loading");
-  const reduced = useReducedMotion();
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   if (reduced && decorative) return null;
   if (reduced) {
     return (

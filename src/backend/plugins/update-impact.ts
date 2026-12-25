@@ -61,6 +61,6 @@ export function needsPluginUpdate(
 ): boolean {
   if (retiredLook) return true;
   const api = engine.api ?? "";
-  if (api && (isLegacyPluginApi(api) || !isApiCompatible(api))) return true;
+  if (api && !isApiCompatible(api)) return true;
   return !!engine.termix && !isTermixCompatible(engine.termix, version);
 }

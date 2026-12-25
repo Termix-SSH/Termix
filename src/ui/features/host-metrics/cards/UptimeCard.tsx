@@ -1,4 +1,5 @@
-import { useCardSettings } from "../card-settings";
+import { formatNumber } from "@/lib/format";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ClockIcon } from "@/components/icons";
@@ -20,7 +21,7 @@ export function UptimeCard({ metrics }: { metrics: ServerMetrics | null }) {
         </span>
         {settings.showDetails !== false && uptime?.seconds != null && (
           <span className="font-mono text-small text-fg-dim">
-            {Math.floor(uptime.seconds).toLocaleString()}{" "}
+            {formatNumber(Math.floor(uptime.seconds))}{" "}
             {t("hostMetrics.seconds")}
           </span>
         )}

@@ -1,64 +1,10 @@
-/* eslint-disable react-refresh/only-export-components */
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
-
-const STATE_KEY = "termixSubPage";
-let nextToken = 0;
-// A page that closed this tick; one opening right after reuses its entry
-// (React runs effects twice in development).
-let leaving: { token: number; timer: number } | null = null;
-
-function tokenOf(state: unknown): number {
-  const value = (state as Record<string, unknown> | null)?.[STATE_KEY];
-  return typeof value === "number" ? value : 0;
-}
-
-/**
- * Browser back closes the sub page while it is open: opening one adds a
- * history entry, and leaving it any other way takes that entry back out.
- */
-export function useBrowserBack(open: boolean, onBack: () => void) {
-  const backRef = React.useRef(onBack);
-  backRef.current = onBack;
-  React.useEffect(() => {
-    if (!open) return;
-    const token = ++nextToken;
-    let popped = false;
-    const state = { ...(window.history.state ?? {}), [STATE_KEY]: token };
-    try {
-      if (leaving && tokenOf(window.history.state) === leaving.token) {
-        window.clearTimeout(leaving.timer);
-        window.history.replaceState(state, "");
-      } else window.history.pushState(state, "");
-      leaving = null;
-    } catch {
-      return;
-    }
-    const onPop = (event: PopStateEvent) => {
-      // Back past this page closes it; a newer sub page closing does not.
-      if (tokenOf(event.state) >= token) return;
-      popped = true;
-      backRef.current();
-    };
-    window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      if (popped || tokenOf(window.history.state) !== token) return;
-      if (leaving) window.clearTimeout(leaving.timer);
-      leaving = {
-        token,
-        timer: window.setTimeout(() => {
-          leaving = null;
-          if (tokenOf(window.history.state) === token) window.history.back();
-        }, 0),
-      };
-    };
-  }, [open]);
-}
+import { useSubPage } from "@/components/use-sub-page";
 
 /** The row on top of a sub page: Back, the title, then actions at the right. */
 export function SubPageHeader({
@@ -104,40 +50,13 @@ export function SubPageHeader({
         </span>
       )}
       {status && (
-        <span className="min-w-0 shrink truncate text-small text-fg-dim">
+        <span className="min-w-0 shrink truncate text-small text-fg-dim has-data-[slot=badge]:shrink-0">
           {status}
         </span>
       )}
       {children}
     </ActionRow>
   );
-}
-
-/**
- * Props for the root of a sub page that draws its own header: Escape and
- * the browser back button go back, and focus moves in so Escape works.
- */
-export function useSubPage(
-  onBack: () => void,
-  { history = true }: { history?: boolean } = {},
-) {
-  const rootRef = React.useRef<HTMLDivElement>(null);
-  useBrowserBack(history, onBack);
-  React.useEffect(() => {
-    const root = rootRef.current;
-    if (root && !root.contains(document.activeElement))
-      root.focus({ preventScroll: true });
-  }, []);
-  return {
-    ref: rootRef,
-    tabIndex: -1,
-    "data-slot": "sub-page",
-    onKeyDown: (event: React.KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.stopPropagation();
-      onBack();
-    },
-  };
 }
 
 /**
@@ -192,7 +111,7 @@ export function SubPage({
       {toolbar && (
         <Pane
           edge="top"
-          className="flex h-action-row shrink-0 items-center gap-2 px-3"
+          className="flex min-h-action-row shrink-0 items-center gap-2 px-3 py-1"
         >
           {toolbar}
         </Pane>
@@ -200,7 +119,8 @@ export function SubPage({
       <Pane
         edge="top"
         className={cn(
-          "flex min-h-0 flex-1 flex-col",
+          // Relative, so hidden inputs scroll with it and don't stretch the page.
+          "relative flex min-h-0 flex-1 flex-col",
           scroll && "overflow-y-auto thin-scrollbar",
           className,
         )}

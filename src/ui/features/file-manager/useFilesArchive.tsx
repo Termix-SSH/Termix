@@ -6,7 +6,7 @@ import {
   type ArchiveExtractionStatus,
 } from "./api/ssh-file-operations-api";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import type { useFilesDirectory } from "./useFilesDirectory";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";

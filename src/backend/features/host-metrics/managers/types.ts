@@ -1,11 +1,9 @@
 import type { Client } from "ssh2";
 import type { RequestHandler } from "express";
-import type {
-  PluginHostShareLevel,
-  PluginOperations,
-} from "../../../plugins/sdk/backend.js";
+import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../types.js";
 import type { HostMetricsRepository } from "../repository.js";
-import type { MetricsLogger } from "../log.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 import type { HealthRecorder } from "./health.js";
 
 /** Minimal host shape managers need (includes the decrypted sudo password). */
@@ -42,13 +40,13 @@ export interface ManagerRoutesDeps {
   validateHostId: RequestHandler;
   runOnHost: RunOnHost;
   /** Runs one of this plugin's actions through the gate, for run history. */
-  runAction: PluginOperations["run"];
+  runAction: FeatureContext["operations"]["run"];
   /** Throws unless the acting user has `level` access, without borrowing a connection. */
   assertAccess: (
     hostId: number,
     level: PluginHostShareLevel,
   ) => Promise<unknown>;
-  log: MetricsLogger;
+  log: FeatureLogger;
   repository: HostMetricsRepository;
   recordHealth: HealthRecorder;
   /** Registers a cleanup run when the plugin deactivates. */

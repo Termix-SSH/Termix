@@ -12,48 +12,56 @@ const h = vi.hoisted(() => ({
   hooks: new Map<string, unknown>(),
   manifests: [] as PluginManifest[],
   visible: null as Record<string, Record<string, unknown>> | null,
-  viewerCalls: [] as Array<[Record<string, unknown>, string | undefined]>,
+  shownAs: [] as Array<Record<string, unknown>>,
   pending: new Map<number, Record<string, Record<string, unknown>>>(),
 }));
 
-vi.mock("../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => h.manifests,
-  withHostPluginSettings: async (
+  loadHostPluginSettings: async (ids: number[]) =>
+    new Map(ids.map((id) => [id, h.visible ?? {}])),
+  visibleHostPluginSettings: (
+    settings: Record<string, Record<string, unknown>>,
     host: Record<string, unknown>,
-    viewerId?: string,
   ) => {
-    h.viewerCalls.push([host, viewerId]);
-    return h.visible ? { ...host, pluginSettings: h.visible } : host;
+    h.shownAs.push(host);
+    return settings;
   },
+}));
+vi.mock("../../hosts/defaults/personal.js", () => ({
+  applyPersonalHostValues: async () => {},
 }));
 vi.mock("../../plugins/registry.js", () => ({
   consume: (key: string) => h.hooks.get(key),
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 vi.mock("../../plugins/settings.js", () => ({
   declaredFields: (manifest: PluginManifest) =>
     manifest.contributes!.settings!.host!.fields,
-  getAllSettings: async (
+  getAllHostSettings: async (
     manifest: PluginManifest,
-    _scope: string,
-    id: number,
+    ids: number[],
     options: { storedOnly?: boolean } = {},
   ) =>
-    Object.fromEntries(
-      manifest
-        .contributes!.settings!.host!.fields.filter(
-          (field) =>
-            !options.storedOnly ||
-            h.stored.has(`${manifest.id}:${id}:${field.key}`),
-        )
-        .map((field) => [
-          field.key,
-          h.stored.has(`${manifest.id}:${id}:${field.key}`)
-            ? h.stored.get(`${manifest.id}:${id}:${field.key}`)
-            : field.default,
-        ]),
+    new Map(
+      ids.map((id) => [
+        id,
+        Object.fromEntries(
+          manifest
+            .contributes!.settings!.host!.fields.filter(
+              (field) =>
+                !options.storedOnly ||
+                h.stored.has(`${manifest.id}:${id}:${field.key}`),
+            )
+            .map((field) => [
+              field.key,
+              h.stored.get(`${manifest.id}:${id}:${field.key}`) ??
+                field.default,
+            ]),
+        ),
+      ]),
     ),
   setSetting: async (
     manifest: PluginManifest,
@@ -68,9 +76,8 @@ vi.mock("../../plugins/settings.js", () => ({
   },
 }));
 vi.mock("../../sync/pending-host-settings.js", () => ({
-  getPendingHostSettings: async (hostId: number) => ({
-    ...h.pending.get(hostId),
-  }),
+  getPendingHostSettings: async (hostIds: number[]) =>
+    new Map(hostIds.map((id) => [id, { ...h.pending.get(id) }])),
   setPendingHostSettings: async (
     hostId: number,
     byPlugin: Record<string, Record<string, unknown>>,
@@ -92,11 +99,16 @@ vi.mock("../../sync/pending-host-settings.js", () => ({
 
 const {
   applyPendingHostPluginSettings,
-  exportHostPluginSettings,
-  exportLinkedHostPluginSettings,
+  exportHostPluginSettings: exportForHosts,
+  exportLinkedHostPluginSettings: exportForLinkedHosts,
   importHostPluginSettings,
   importLinkedHostPluginSettings,
 } = await import("../../sync/host-plugin-settings.js");
+
+const exportHostPluginSettings = async (id: number) =>
+  (await exportForHosts([id])).get(id);
+const exportLinkedHostPluginSettings = async (id: number) =>
+  (await exportForLinkedHosts([id])).get(id);
 
 const VAULT = {
   id: "vault",
@@ -151,7 +163,7 @@ beforeEach(() => {
   h.hooks.clear();
   h.manifests = [VAULT];
   h.visible = null;
-  h.viewerCalls.length = 0;
+  h.shownAs.length = 0;
   h.pending.clear();
   h.hooks.set("vault.hostSettingsSync", {
     exportValue: (key: string, value: unknown) =>
@@ -177,16 +189,16 @@ describe("host plugin settings over sync", () => {
       tunnels: { enableTunnel: true, tunnelConnections: [{ sourcePort: 22 }] },
     };
     expect(
-      await exportHostPluginSettings(1, {
-        userId: "viewer",
-        permissionLevel: "connect",
-      }),
+      (
+        await exportForHosts([1], {
+          userId: "viewer",
+          levels: new Map([[1, "connect"]]),
+        })
+      ).get(1),
     ).toEqual({
       tunnels: { enableTunnel: true, tunnelConnections: [{ sourcePort: 22 }] },
     });
-    expect(h.viewerCalls).toEqual([
-      [{ id: 1, isShared: true, permissionLevel: "connect" }, "viewer"],
-    ]);
+    expect(h.shownAs).toEqual([{ isShared: true, permissionLevel: "connect" }]);
   });
 
   it("imports them back to local ids", async () => {

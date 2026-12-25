@@ -1,6 +1,4 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { createLogger } from "./log.js";
+import { createLogger } from "../shared/logger.js";
 import { createHostMetricsRepository } from "./repository.js";
 import { registerLayoutSync } from "./sync.js";
 import { createMetricsState } from "./state.js";
@@ -12,6 +10,9 @@ import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { newSessionId, supportsMetrics } from "./helpers.js";
 import { createHealthRecorder } from "./managers/health.js";
 import { createHealthAlerts, HealthScheduler } from "./health-scheduler.js";
+import { startFailedLoginAlerts } from "./failed-logins.js";
+import { SavedUpdates } from "./widgets/updates.js";
+import type { FeatureContext } from "../types.js";
 
 /** The "host-metrics.viewers" service, version 1. Runs as the caller's user. */
 export interface MetricsViewersV1 {
@@ -24,17 +25,19 @@ export interface MetricsViewersV1 {
 
 const RETIME_DEBOUNCE_MS = 1000;
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   const log = createLogger(ctx.log);
-  const repository = await createHostMetricsRepository(ctx.db);
+  const repository = createHostMetricsRepository(ctx.db);
   registerLayoutSync(ctx, repository.syncTables);
   const state = createMetricsState();
   const sessions = new MetricsSessions(ctx.schedule, log);
   const collectors = new CollectorRegistry(ctx.services, log);
+  const updates = new SavedUpdates(ctx.kv);
   const poller = new MetricsPoller({
     ctx,
     log,
     repository,
+    updates,
     ssh: ctx.ssh,
     state,
     sessions,
@@ -60,24 +63,27 @@ export async function activate(ctx: PluginContext) {
   healthScheduler.start();
   ctx.disposables.add(() => healthScheduler.dispose());
 
-  registerRoutes(ctx.http.router<Router>(), {
+  registerRoutes(ctx.http.router(), {
     ctx,
     log,
     poller,
     sessions,
     repository,
+    updates,
     recordHealth,
   });
+
+  startFailedLoginAlerts(ctx, poller);
 
   ctx.schedule.every(60_000, () => poller.cleanupInactiveViewers(), {
     id: "viewer-cleanup",
   });
-  // Shorter than the idle time, so it never wakes a stopped process.
   ctx.schedule.every(
     5 * 60_000,
-    () => {
+    async () => {
       state.authFailures.cleanup();
       state.backoff.cleanup();
+      await updates.save();
     },
     { id: "failure-cleanup" },
   );
@@ -112,7 +118,7 @@ export async function activate(ctx: PluginContext) {
     if (retime) clearTimeout(retime);
   });
 
-  ctx.services.provide<MetricsViewersV1>("host-metrics.viewers", {
+  ctx.services.provide("host-metrics.viewers", {
     register: async (hostId) => {
       const userId = ctx.currentActor();
       if (!userId) return { skipped: true, reason: "no_user" };
@@ -132,7 +138,7 @@ export async function activate(ctx: PluginContext) {
       poller.updateHeartbeat(viewerSessionId, ctx.currentActor()),
     unregister: (hostId, viewerSessionId) =>
       poller.unregisterViewer(hostId, viewerSessionId, ctx.currentActor()),
-  });
+  } satisfies MetricsViewersV1);
 
   ctx.registry.provide(
     "host-metrics.hostImportNormalizer",

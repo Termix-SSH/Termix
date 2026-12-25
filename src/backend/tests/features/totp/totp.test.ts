@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import speakeasy from "speakeasy";
 
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 vi.mock("../../../database/repositories/factory.js", () =>
@@ -12,12 +11,12 @@ vi.mock("../../../database/repositories/factory.js", () =>
 vi.mock("../../../auth/core-auth.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockCoreAuth),
 );
-vi.mock("../../../utils/login-rate-limiter.js", () =>
+vi.mock("../../../auth/login-rate-limiter.js", () =>
   import("../../fixtures/feature-harness.js").then(
     (m) => m.mockLoginRateLimiter,
   ),
 );
-vi.mock("../../../utils/audit-logger.js", () =>
+vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
@@ -30,6 +29,7 @@ import {
 import { getSecondFactor } from "../../../auth/registry.js";
 import { manifest } from "../../../features/totp/manifest.js";
 import { migrations } from "../../../features/totp/migrations.js";
+import { base32Decode, hotp } from "../../../auth/totp.js";
 import {
   generateBackupCode,
   normalizeCode,
@@ -61,11 +61,7 @@ afterEach(async () => {
 
 // Each step is accepted once, so tests that need several codes take later ones.
 const codeFor = (secret: string, step = 0) =>
-  speakeasy.totp({
-    secret,
-    encoding: "base32",
-    time: Math.floor(Date.now() / 1000) + step * 30,
-  });
+  hotp(base32Decode(secret), Math.floor(Date.now() / 30_000) + step);
 
 async function enrol(target: TestServer, user = "user-1") {
   const setup = await target.request("POST", "/setup", { user, body: {} });

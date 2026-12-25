@@ -10,8 +10,10 @@ import { getLookState, useLookState } from "./theme-choice";
 export const SYSTEM_THEME = "system";
 /** The user's own theme, made in the theme editor or imported. */
 export const OWN_THEME = "own";
+/** The community theme last applied from the registry. */
+export const COMMUNITY_THEME = "community";
 
-export interface ThemeSwatch {
+interface ThemeSwatch {
   background: string;
   panel: string;
   text: string;
@@ -62,8 +64,8 @@ function builtin(id: ThemeBase): ThemeDef {
 }
 
 /**
- * Dark and Light (the token defaults), then the presets. The preset ids are
- * the 26.12 theme ids, so someone who used Dracula gets Dracula back.
+ * Dark and Light (the token defaults), then the presets. The 26.12 themes
+ * kept their ids, so someone who used Dracula gets Dracula back.
  */
 export const BUILTIN_THEMES: readonly ThemeDef[] = [
   builtin("dark"),
@@ -90,10 +92,12 @@ function fromFile(id: string, theme: ThemeFile): ThemeDef {
   };
 }
 
-/** Built in themes, then the user's own, then the ones an admin added. */
+/** Built in themes, then the user's own and community, then shared ones. */
 export function listThemes(look: LookResponse | null): ThemeDef[] {
   const out = [...BUILTIN_THEMES];
   if (look?.own) out.push(fromFile(OWN_THEME, look.own));
+  if (look?.community)
+    out.push(fromFile(COMMUNITY_THEME, look.community.theme));
   for (const entry of look?.themes ?? [])
     out.push(fromFile(entry.id, entry.theme));
   return out;
@@ -127,6 +131,17 @@ export function effectiveThemeId(
   return getTheme(id, look) ? id : SYSTEM_THEME;
 }
 
+/**
+ * The theme on screen by id, for parts that draw their own colors, like a
+ * terminal. System is settled, so it changes when the OS switches.
+ */
+export function drawnThemeId(shown: {
+  theme: string;
+  mode: ThemeBase;
+}): string {
+  return shown.theme === SYSTEM_THEME ? shown.mode : shown.theme;
+}
+
 /** The theme drawn for an id, with System settled by the OS. */
 export function resolveTheme(
   id: string,
@@ -135,6 +150,37 @@ export function resolveTheme(
   const shown = effectiveThemeId(id, look);
   const theme = shown === SYSTEM_THEME ? undefined : getTheme(shown, look);
   return theme ?? builtin(systemMode());
+}
+
+const ACCESS_THEMES = /^(high-contrast|colorblind)-/;
+
+/** The headings of the theme lists, in order. */
+const THEME_GROUPS = [
+  "groupDark",
+  "groupLight",
+  "groupAccess",
+  "groupYours",
+  "groupCommunity",
+  "groupShared",
+] as const;
+
+function groupOf(theme: ThemeDef): (typeof THEME_GROUPS)[number] {
+  if (theme.id === OWN_THEME) return "groupYours";
+  if (theme.id === COMMUNITY_THEME) return "groupCommunity";
+  if (!theme.builtin) return "groupShared";
+  if (ACCESS_THEMES.test(theme.id)) return "groupAccess";
+  return theme.mode === "dark" ? "groupDark" : "groupLight";
+}
+
+/** The themes under their headings, for every list to pick one from. */
+export function groupThemes(
+  themes: readonly ThemeDef[],
+  t: TFunction,
+): { label: string; themes: ThemeDef[] }[] {
+  return THEME_GROUPS.map((group) => ({
+    label: t(`settings.look.${group}`),
+    themes: themes.filter((theme) => groupOf(theme) === group),
+  })).filter((group) => group.themes.length > 0);
 }
 
 export function themeLabel(theme: ThemeDef, t: TFunction): string {

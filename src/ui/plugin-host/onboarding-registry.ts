@@ -13,9 +13,7 @@ import { createRegistry } from "@/lib/registry";
  * Termix 27.1.0.
  */
 
-export type { OnboardingMode, OnboardingStepProps };
-
-export interface OnboardingCtx {
+interface OnboardingCtx {
   mode: OnboardingMode;
   isAdmin: boolean;
   isDesktop: boolean;

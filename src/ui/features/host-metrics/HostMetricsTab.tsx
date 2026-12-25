@@ -1,15 +1,12 @@
-import { CardSettingsContext } from "./card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import { Button } from "@/components/button";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { ActionRow } from "@/components/pane";
 import { SyncIcon } from "@/components/icons";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
-import { useTabsSafe } from "@/shell/TabContext";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.js";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { connectionTarget } from "@/components/connection/connection-status";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";
@@ -19,7 +16,6 @@ import {
   type HostMetricsLayout,
 } from "../../../types/host-metrics/host-metrics.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
-/* eslint-disable react-hooks/exhaustive-deps */
 import React from "react";
 import { useHostMetricsApi } from "./host-metrics-api";
 
@@ -44,10 +40,12 @@ import {
   handleLayoutHistoryKeyDown,
   type GridCardCatalogEntry,
 } from "@/components/card-grid";
+import { LayoutEditButtons } from "@/components/card-grid/LayoutEditButtons";
 import {
   CARD_DEFINITIONS,
   IMPLEMENTED_CARD_IDS,
   getCardDefinition,
+  cardWorksOn,
   definitionsFromSlot,
   defaultColSpanFor,
   defaultHeightFor,
@@ -63,6 +61,9 @@ import {
 } from "./live-metrics";
 
 const HISTORY_LEN = 30;
+/** About how long the host takes to answer for a card that was just added. */
+const NEW_CARD_READ_MS = 3000;
+const HEARTBEAT_MS = 30_000;
 /** How long a live GPU reading keeps the slow poll out of the GPU sparklines. */
 const LIVE_GPU_FRESH_MS = 10_000;
 
@@ -91,17 +92,21 @@ interface HostMetricsProps {
   isVisible?: boolean;
   /** Opens the host editor from the connection screen. */
   onEditHost?: () => void;
+  onOpenTerminal?: () => void;
+  /** Closes the tab, when the person will not answer the sign in question. */
+  onClose?: () => void;
 }
 
 function HostMetricsInner({
   hostConfig,
   isVisible = true,
   onEditHost,
+  onOpenTerminal,
+  onClose,
 }: HostMetricsProps): React.ReactElement {
   const { t } = useTranslation();
   const metricsApi = useHostMetricsApi();
   const { addLog, clearLogs } = useConnectionLog();
-  const { currentTab, removeTab } = useTabsSafe();
 
   const [serverStatus, setServerStatus] = React.useState<"online" | "offline">(
     "offline",
@@ -180,13 +185,23 @@ function HostMetricsInner({
   );
 
   // Only render/keep cards that are implemented (metric cards in Phase A).
+  const platform = metrics?.system?.platform;
   const visibleSlots = React.useMemo(
     () =>
-      effectiveLayout.slots.filter((s) =>
-        getCardDefinition(s.id, pluginManagerDefs),
+      effectiveLayout.slots.filter(
+        (s) =>
+          getCardDefinition(s.id, pluginManagerDefs) &&
+          cardWorksOn(s.id, platform),
       ),
-    [effectiveLayout.slots, pluginManagerDefs],
+    [effectiveLayout.slots, pluginManagerDefs, platform],
   );
+  // Only what the cards show is read from the host.
+  const needsKey = visibleSlots
+    .map((slot) => slot.id)
+    .sort()
+    .join(",");
+  const needsRef = React.useRef<string[]>([]);
+  needsRef.current = needsKey ? needsKey.split(",") : [];
   // A stable object, so a metrics poll does not cancel a drag in progress.
   const gridLayout = React.useMemo(
     () => ({ ...effectiveLayout, slots: visibleSlots }),
@@ -195,12 +210,14 @@ function HostMetricsInner({
 
   const cardCatalog: GridCardCatalogEntry[] = React.useMemo(
     () => [
-      ...IMPLEMENTED_CARD_IDS.map((id) => ({
-        id,
-        label: t(CARD_DEFINITIONS[id].labelKey),
-        defaultColSpan: defaultColSpanFor(id),
-        defaultHeight: defaultHeightFor(id),
-      })),
+      ...IMPLEMENTED_CARD_IDS.filter((id) => cardWorksOn(id, platform)).map(
+        (id) => ({
+          id,
+          label: t(CARD_DEFINITIONS[id].labelKey),
+          defaultColSpan: defaultColSpanFor(id),
+          defaultHeight: defaultHeightFor(id),
+        }),
+      ),
       ...Object.values(pluginManagerDefs).map((def) => ({
         id: def.id,
         label: t(def.labelKey),
@@ -208,7 +225,7 @@ function HostMetricsInner({
         defaultHeight: defaultHeightFor(def.id),
       })),
     ],
-    [t, pluginManagerDefs],
+    [t, pluginManagerDefs, platform],
   );
 
   const cardLabel = React.useCallback(
@@ -221,7 +238,12 @@ function HostMetricsInner({
 
   const live = useLiveMetrics(
     hostId,
-    isVisible && isPageVisible && serverStatus === "online" && !!metrics,
+    // The live readings come from /proc, so other systems only have the poll.
+    isVisible &&
+      isPageVisible &&
+      serverStatus === "online" &&
+      !!metrics &&
+      !["windows", "darwin", "freebsd"].includes(platform ?? ""),
     liveIntervalMs(useSettings("user").values.liveInterval),
   );
   const liveMetrics = React.useMemo(
@@ -244,6 +266,7 @@ function HostMetricsInner({
       ...prev,
       gpu: appendGpuHistories(prev.gpu, liveGpu.gpus, HISTORY_LEN),
     }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one history point per GPU sample
   }, [liveGpuAt]);
 
   const renderCard = React.useCallback(
@@ -285,12 +308,36 @@ function HostMetricsInner({
   const isActuallyVisible = isVisible && isPageVisible;
 
   React.useEffect(() => {
-    if (!viewerSessionId || !isActuallyVisible) return;
+    if (!viewerSessionId || !isActuallyVisible || !hostId) return;
     const interval = setInterval(() => {
-      metricsApi.heartbeat(viewerSessionId).catch(() => {});
-    }, 30000);
+      void (async () => {
+        if (await metricsApi.heartbeat(viewerSessionId, needsRef.current))
+          return;
+        // The server drops viewers of a computer that slept.
+        const again = await metricsApi.registerViewer(hostId, needsRef.current);
+        if (again.viewerSessionId) setViewerSessionId(again.viewerSessionId);
+      })().catch(() => {});
+    }, HEARTBEAT_MS);
     return () => clearInterval(interval);
-  }, [viewerSessionId, isActuallyVisible]);
+  }, [viewerSessionId, isActuallyVisible, hostId, metricsApi]);
+
+  // A card was added: ask the host for it now, not at the next poll.
+  const sentNeedsRef = React.useRef(needsKey);
+  React.useEffect(() => {
+    if (!viewerSessionId || !hostId || sentNeedsRef.current === needsKey)
+      return;
+    sentNeedsRef.current = needsKey;
+    metricsApi.heartbeat(viewerSessionId, needsRef.current).catch(() => {});
+    const timer = setTimeout(() => {
+      metricsApi
+        .getMetrics(hostId)
+        .then((data) => {
+          if (data) setMetrics(data);
+        })
+        .catch(() => {});
+    }, NEW_CARD_READ_MS);
+    return () => clearTimeout(timer);
+  }, [viewerSessionId, hostId, needsKey, metricsApi]);
 
   React.useEffect(() => {
     if (hostConfig?.id !== currentHostConfig?.id) {
@@ -299,6 +346,7 @@ function HostMetricsInner({
       setHistories(emptyHistories());
     }
     setCurrentHostConfig(hostConfig);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another host resets the view
   }, [hostConfig?.id]);
 
   const logServerActivity = async () => {
@@ -349,7 +397,11 @@ function HostMetricsInner({
   const handleTOTPSubmit = async (totpCode: string) => {
     if (!totpSessionId || !currentHostConfig) return;
     try {
-      const result = await metricsApi.submitTotp(totpSessionId, totpCode);
+      const result = await metricsApi.submitTotp(
+        totpSessionId,
+        totpCode,
+        needsRef.current,
+      );
       if (result.success) {
         setTotpRequired(false);
         setTotpSessionId(null);
@@ -372,7 +424,7 @@ function HostMetricsInner({
 
   const handlePassphraseCancel = () => {
     setPassphraseRequired(false);
-    if (currentTab !== null) removeTab(currentTab);
+    onClose?.();
   };
 
   const handleTOTPCancel = async () => {
@@ -380,7 +432,7 @@ function HostMetricsInner({
     if (currentHostConfig?.id) {
       await metricsApi.stopMetrics(currentHostConfig.id).catch(() => {});
     }
-    if (currentTab !== null) removeTab(currentTab);
+    onClose?.();
   };
 
   // The shell keeps the host list current, including plugin settings.
@@ -396,23 +448,31 @@ function HostMetricsInner({
 
   // Core's status check, the same one behind the host list's dot.
   const hostStatus = useHostStatus(hostId ?? undefined);
+  const polledStatus = hostStatus?.status;
   React.useEffect(() => {
     if (!statusCheckEnabled) {
       setServerStatus("offline");
       return;
     }
-    if (hostStatus) {
-      setServerStatus(hostStatus.status === "online" ? "online" : "offline");
+    if (polledStatus) {
+      setServerStatus(polledStatus === "online" ? "online" : "offline");
     }
-  }, [hostStatus?.status, statusCheckEnabled]);
+  }, [polledStatus, statusCheckEnabled]);
 
   const stopMetricsPollingRef = React.useRef<(() => void) | null>(null);
+  // Counts up when the tab closes, the page hides or the host changes, so a
+  // connect that ends later does not start polling again.
+  const runRef = React.useRef(0);
+  const endRun = () => {
+    runRef.current++;
+  };
 
   /** Resolves false when it stopped to ask the person for something. */
   const fetchMetrics = React.useCallback(async (): Promise<boolean> => {
     // The server decides if metrics can run: a shared host's own auth type
     // says nothing about the login this person's folder credentials give it.
     if (!currentHostConfig?.id) return false;
+    const run = runRef.current;
 
     if (!totpVerified) {
       addLog({
@@ -420,10 +480,17 @@ function HostMetricsInner({
         stage: "stats_connecting",
         message: `Connecting to ${currentHostConfig.username}@${currentHostConfig.ip}:${currentHostConfig.port}`,
       });
-      const result = await metricsApi.startMetrics(
-        currentHostConfig.id,
-        keyPasswordRef.current,
-      );
+      sentNeedsRef.current = needsRef.current.join(",");
+      const result = await metricsApi.startMetrics(currentHostConfig.id, {
+        keyPassword: keyPasswordRef.current,
+        needs: needsRef.current,
+      });
+      if (run !== runRef.current) {
+        void metricsApi
+          .stopMetrics(currentHostConfig.id, result.viewerSessionId)
+          .catch(() => {});
+        return false;
+      }
       result?.connectionLogs?.forEach((log) =>
         addLog(log as ConnectionLogPayload),
       );
@@ -452,8 +519,10 @@ function HostMetricsInner({
     let data = await metricsApi.getMetrics(currentHostConfig.id);
     for (let i = 0; !data && i < 5; i++) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (run !== runRef.current) return false;
       data = await metricsApi.getMetrics(currentHostConfig.id);
     }
+    if (run !== runRef.current) return false;
     if (!data) {
       throw new Error(t("hostMetrics.connectionFailed"));
     }
@@ -496,14 +565,13 @@ function HostMetricsInner({
       { runImmediately: false },
     );
     return true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- logServerActivity only reads the host, listed here
   }, [
     currentHostConfig,
     totpVerified,
     statsConfig.metricsInterval,
     addLog,
     t,
-    currentTab,
-    removeTab,
     pushHistory,
     metricsApi,
   ]);
@@ -579,6 +647,7 @@ function HostMetricsInner({
 
     return () => {
       cancelled = true;
+      endRun();
       clearTimeout(debounce);
       stopMetricsPollingRef.current?.();
       stopMetricsPollingRef.current = null;
@@ -586,6 +655,7 @@ function HostMetricsInner({
         metricsApi.stopMetrics(currentHostConfig.id).catch(() => {});
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reconnects only for another host, page visibility or the toggle
   }, [currentHostConfig?.id, isPageVisible, metricsEnabled]);
 
   // After a successful TOTP submit, resume the connect flow immediately.
@@ -682,23 +752,12 @@ function HostMetricsInner({
                 >
                   {editMode ? (
                     <>
-                      <Button variant="primary" onClick={finishEditing}>
-                        {t("tileGrid.done")}
-                      </Button>
-                      <Button
-                        aria-keyshortcuts="Control+Z Meta+Z"
-                        disabled={!canUndo}
-                        onClick={undo}
-                      >
-                        {t("hostMetrics.undoLayout")}
-                      </Button>
-                      <Button
-                        aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-                        disabled={!canRedo}
-                        onClick={redo}
-                      >
-                        {t("hostMetrics.redoLayout")}
-                      </Button>
+                      <LayoutEditButtons
+                        onDone={finishEditing}
+                        canUndo={canUndo}
+                        canRedo={canRedo}
+                        onStep={(way) => (way === "undo" ? undo() : redo())}
+                      />
                       <Button
                         variant="ghost"
                         onClick={() => setTemplatesOpen(true)}
@@ -766,6 +825,8 @@ function HostMetricsInner({
               nextRetryInMs={metricsRetry.nextRetryInMs}
               onManualRetry={metricsRetry.retryNow}
               onEditHost={onEditHost}
+              onOpenTerminal={onOpenTerminal}
+              hostId={currentHostConfig?.id}
             />
           )}
         </div>

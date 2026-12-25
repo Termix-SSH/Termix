@@ -1,13 +1,13 @@
 import type { NextFunction, Request, Response } from "express";
-import { apiLogger } from "../utils/logger.js";
+import { apiLogger } from "../logging/logger.js";
+
+const BAD_BODY =
+  /^(Malformed part header|Unexpected end of form|Multipart: Boundary not found|Malformed urlencoded form)$/;
 
 /**
  * Status of an error that is the caller's fault (bad JSON, body too large,
  * upload too big), or null. Upload errors from multer carry a code instead.
  */
-const BAD_BODY =
-  /^(Malformed part header|Unexpected end of form|Multipart: Boundary not found|Malformed urlencoded form)$/;
-
 function clientErrorStatus(error: unknown): number | null {
   const value = error as {
     status?: unknown;
@@ -57,7 +57,8 @@ export function finalErrorHandler(
     });
   }
   if (res.headersSent) {
-    res.end();
+    // Cut off, so the client sees a failure and not a short answer.
+    if (!res.writableEnded) res.destroy();
     return;
   }
   if (status !== null) {

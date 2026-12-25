@@ -24,7 +24,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     username: "ada",
     isElectron: m.isElectron,
@@ -51,23 +52,28 @@ vi.mock("@/sidebar/rail-items", () => ({
   ],
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "system" }),
 }));
 vi.mock("@/look/use-look-theme", () => ({
   useChooseTheme: () => m.chooseTheme,
 }));
 vi.mock("@/settings/appearance/appearance-controls", () => ({
-  useThemeOptions: () => m.themes,
+  useThemeGroups: () => [{ options: m.themes }],
 }));
 
-import { Footer, whatsNewUrl } from "@/shell/frame/SidebarFooter";
+import { Footer } from "@/shell/frame/SidebarFooter";
+import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 function openAccount() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "ada" }), {
-    button: 0,
-    ctrlKey: false,
-  });
+  fireEvent.pointerDown(
+    screen.getByRole("button", { name: "frame.accountMenu" }),
+    {
+      button: 0,
+      ctrlKey: false,
+    },
+  );
 }
 
 beforeEach(() => {

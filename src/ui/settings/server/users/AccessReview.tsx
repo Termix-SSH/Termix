@@ -8,14 +8,16 @@ import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { getUserList, type Role } from "@/main-axios";
 import { roleLabel } from "@/lib/role-label";
 import {
-  hasUserAdminApi,
-  requireUserAdminApi,
+  downloadAccessReviewCsv,
+  getAccessReview,
   type AccessKind,
   type AccessReviewFilter,
   type AccessReviewRow,
-} from "../../user-admin-api";
+} from "@/api/user-lifecycle-api";
 import { Muted, PlaceLoading, SettingRow } from "../../parts";
-import { Pager, saveBlob, shortDate } from "./shared";
+import { shortDate } from "@/lib/format";
+import { Pager } from "./shared";
+import { saveBlob } from "@/settings/server/users/admin-user";
 
 const PAGE_SIZE = 50;
 const ANY = "any";
@@ -32,10 +34,6 @@ export function AccessReview({
   userId?: string;
 }) {
   const { t } = useTranslation();
-  const supported = hasUserAdminApi(
-    "getAccessReview",
-    "downloadAccessReviewCsv",
-  );
   const [kind, setKind] = React.useState<string>(ANY);
   const [userId, setUserId] = React.useState(fixedUser ?? ANY);
   const [roleId, setRoleId] = React.useState(ANY);
@@ -47,7 +45,7 @@ export function AccessReview({
   const request = React.useRef(0);
 
   React.useEffect(() => {
-    if (!supported || fixedUser) return;
+    if (fixedUser) return;
     getUserList({ limit: 200 })
       .then(({ users: list }) =>
         setUsers(
@@ -60,7 +58,7 @@ export function AccessReview({
         ),
       )
       .catch(() => {});
-  }, [supported, fixedUser]);
+  }, [fixedUser]);
 
   const filter: AccessReviewFilter = React.useMemo(
     () => ({
@@ -73,15 +71,13 @@ export function AccessReview({
 
   const load = React.useCallback(
     (at: number) => {
-      if (!supported) return;
       const mine = ++request.current;
       setLoading(true);
-      requireUserAdminApi()
-        .getAccessReview({
-          ...filter,
-          limit: PAGE_SIZE,
-          offset: at * PAGE_SIZE,
-        })
+      getAccessReview({
+        ...filter,
+        limit: PAGE_SIZE,
+        offset: at * PAGE_SIZE,
+      })
         .then((answer) => {
           if (mine !== request.current) return;
           setRows(answer.shares);
@@ -93,16 +89,14 @@ export function AccessReview({
           if (mine === request.current) setLoading(false);
         });
     },
-    [filter, supported],
+    [filter],
   );
   React.useEffect(() => load(0), [load]);
-
-  if (!supported) return null;
 
   const exportCsv = async () => {
     try {
       saveBlob(
-        await requireUserAdminApi().downloadAccessReviewCsv(filter),
+        await downloadAccessReviewCsv(filter),
         "termix-access-review.csv",
       );
     } catch {

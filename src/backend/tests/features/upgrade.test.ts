@@ -5,10 +5,10 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import speakeasy from "speakeasy";
+import { base32Decode, hotp } from "../../auth/totp.js";
 import { splitStatements } from "../../plugins/sdk/ddl.js";
 
-vi.mock("../../utils/system-crypto.js", () =>
+vi.mock("../../crypto/system-crypto.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 vi.mock("../../database/repositories/factory.js", () =>
@@ -17,13 +17,15 @@ vi.mock("../../database/repositories/factory.js", () =>
 vi.mock("../../auth/core-auth.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockCoreAuth),
 );
-vi.mock("../../utils/login-rate-limiter.js", () =>
+vi.mock("../../auth/login-rate-limiter.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockLoginRateLimiter),
 );
-vi.mock("../../utils/audit-logger.js", () =>
+vi.mock("../../audit/audit-logger.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
+const certs = vi.hoisted(() => ({ applyCertificateAuth: vi.fn() }));
+vi.mock("../../hosts/ssh-certs.js", () => certs);
 
 import {
   startFeature,
@@ -49,6 +51,12 @@ import { manifest as webauthnManifest } from "../../features/webauthn/manifest.j
 import { migrations as webauthnMigrations } from "../../features/webauthn/migrations.js";
 import { manifest as homepageManifest } from "../../features/homepage/manifest.js";
 import { migrations as homepageMigrations } from "../../features/homepage/migrations.js";
+import { manifest as opksshManifest } from "../../features/opkssh/manifest.js";
+import { migrations as opksshMigrations } from "../../features/opkssh/migrations.js";
+import {
+  getSshAuthProvider,
+  resetSshAuthRegistryForTests,
+} from "../../hosts/connect/auth-provider-registry.js";
 
 type Dialect = "sqlite" | "postgres" | "mysql";
 const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
@@ -107,6 +115,34 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "1001b127681212efc99ac73ffbac5876c3c640d489b6d233371592715d8bc9a8",
     },
   },
+  ldap: {
+    sqlite: {
+      "0001_create_providers":
+        "70e912fdf7c9dea27505c98331ee2bfe48700174d2f91ac2d517ba3db042c035",
+    },
+    postgres: {
+      "0001_create_providers":
+        "b0bec959cb272f44b608d5f3d6d1e92780d76bb116c57fd500b7ad384050e895",
+    },
+    mysql: {
+      "0001_create_providers":
+        "670f18b00d40e74fdbc65d8f867d1034105f615480e13205f90720b6965d3812",
+    },
+  },
+  opkssh: {
+    sqlite: {
+      "0001_adopt_opkssh_tokens":
+        "14fd9ab840daac87fd7b7efda7b0ae3962d260ad406a14109c54810dc3f58ea1",
+    },
+    postgres: {
+      "0001_adopt_opkssh_tokens":
+        "953c78bdf9703b4642ff92c60fd7fa3cb96b8bd9be0f5a00dc4cb8181863541a",
+    },
+    mysql: {
+      "0001_adopt_opkssh_tokens":
+        "f4f279b010e4a15da43d61047c510693d8fcf4f7c2ca6d4c8643d8c7f926bf54",
+    },
+  },
   homepage: {
     sqlite: {
       "0001_adopt_homepage_tables":
@@ -145,6 +181,40 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
     mysql: {
       "0001_adopt_file_manager_tables":
         "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
+    },
+  },
+  "cloud-providers": {
+    sqlite: {
+      "0001_create_cloud_providers":
+        "8ab4ac841b98642f6998c903e39b5ccd50282c31f60ccb5d2e8c2a3541774a84",
+    },
+    postgres: {
+      "0001_create_cloud_providers":
+        "6b343faa57172a55ab8bc60f9c51e1ce02c24856ca7b0e98cff249cd0d120666",
+    },
+    mysql: {
+      "0001_create_cloud_providers":
+        "27a4421de0021b6f478f0553329807e4fd6734432c053fc6676e553c3c05fe95",
+    },
+  },
+  proxmox: {
+    sqlite: {
+      "0001_adopt_proxmox_stats":
+        "4de904372841fb8d4570e0c91e515e59be3b2d7d9b49f34e7b2fec1516b54077",
+      "0002_mysql_indexes":
+        "a39985cc16dd124935a0fa2d3f87b74113b05b74f5b1fb89147ac6e75735d263",
+    },
+    postgres: {
+      "0001_adopt_proxmox_stats":
+        "3b73ff0d140333b81eac3b0edd9c446acabf77fd2c18af10f6ed04c6d86b9ddb",
+      "0002_mysql_indexes":
+        "a39985cc16dd124935a0fa2d3f87b74113b05b74f5b1fb89147ac6e75735d263",
+    },
+    mysql: {
+      "0001_adopt_proxmox_stats":
+        "64396da1486ac1288c8addca305ad223408be90ebc8ce9dc2bd0f8322f1f214c",
+      "0002_mysql_indexes":
+        "601d5fe544e8ef6e4c6813a52d22987526dc3778c6fe731bd428d02b6d8ce276",
     },
   },
   sso: {
@@ -225,6 +295,54 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "facef9707ee17c961b862a8836ed98896559ffb4d604ca77ba87ce0c908d8c34",
     },
   },
+  "secret-sources": {
+    sqlite: {
+      "0001_adopt_secret_sources":
+        "2472c21dff6646a0df878ff6b658e313dc63861cae1ef6696a7522e46d75b5c4",
+    },
+    postgres: {
+      "0001_adopt_secret_sources":
+        "c56146a41d96a8b886b5491f2c943af5d2d4d04447004ba13fd034019f6de72f",
+    },
+    mysql: {
+      "0001_adopt_secret_sources":
+        "66a0619d5bfe61f65d26bd176599573d645c0bde97ca3466674b89ea3a75fff7",
+    },
+  },
+  "session-recording": {
+    sqlite: {
+      "0001_adopt_session_recordings":
+        "1662f4ca63d60b8bc5a08bc2f3f1b672c3fa7cfe2430c6b5067a35e93db2d4d9",
+      "0002_pam":
+        "fa2d77df600001704501a1f83172ca4c21984fcdf5c306a6bacc812b8e3015e6",
+    },
+    postgres: {
+      "0001_adopt_session_recordings":
+        "6ce6a9fdad5ed73cb011a094391591c2482af06e6c6f1c4afd46d48b90362dc5",
+      "0002_pam":
+        "147ac41b43b296bbfbe2758f20e291fad311852841cee8dba5d6bedcb85faa5f",
+    },
+    mysql: {
+      "0001_adopt_session_recordings":
+        "b262cf5e674102c5d5e791579472cd4e9fe0b40999225cd8201f6669cdb94917",
+      "0002_pam":
+        "f85e92f91aef855d02e74e999023b636122378c43507acf9f4a4c4082c81d862",
+    },
+  },
+  "session-sharing": {
+    sqlite: {
+      "0001_adopt_session_sharing":
+        "67f3d40201b0787219d3847518b919bb946b6da4473c1df49b2440f9bb41c354",
+    },
+    postgres: {
+      "0001_adopt_session_sharing":
+        "aba839727ffb268a0769427f388b3b255bdd58cb9ccdf577270dd163701fc064",
+    },
+    mysql: {
+      "0001_adopt_session_sharing":
+        "7772fce7fdf43dbc2366e96f349350d573944c8cdda2a1679bd78cbfc18616c6",
+    },
+  },
   snippets: {
     sqlite: {
       "0001_adopt_snippets_tables":
@@ -279,6 +397,40 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0c3b023f7ceeb81e728e6f91005a5dce0672591e1ed9fcda2ab1ee7c4181911e",
     },
   },
+  "step-ca": {
+    sqlite: {
+      "0001_create_certs":
+        "3838be9a33617ab10246db13b02ccb22f9fc4bb0d56c38623903f2e2c39fd1f5",
+    },
+    postgres: {
+      "0001_create_certs":
+        "c89eb0f739ffce7b06c255fa7d08795f2c582033cd8d666e5cf067723787b6c4",
+    },
+    mysql: {
+      "0001_create_certs":
+        "e263d0f9ea1e22676613a7169d95dfb25910f11eb72916c04a2076abb48fcf56",
+    },
+  },
+  vault: {
+    sqlite: {
+      "0001_adopt_vault_tables":
+        "29b4bc7afa03193695056295e92a64e6776c622ae59744987804aacbbb2dd83e",
+      "0002_signer_provider":
+        "8e01323847bdd7bd6f457fd51df7e2524e1d7ac8fb4f158198e719f52882a2fe",
+    },
+    postgres: {
+      "0001_adopt_vault_tables":
+        "e8ded7179a5af606fdcf00b4f688561e5d8c81ae4a92dc94dedc1d79856b4ee6",
+      "0002_signer_provider":
+        "54fd41c795597673bfe663e3fed342b70c43f0659aac90db60747e0ea5502d11",
+    },
+    mysql: {
+      "0001_adopt_vault_tables":
+        "b4e7027c39102a4083d9f8dad59f8b3f7e66e92ba39764222ab7406a839b4026",
+      "0002_signer_provider":
+        "fc6dc9b76deda20e7c1fc882dee3b7f91e3d51a883308ae457ec1b60c891e359",
+    },
+  },
   webauthn: {
     sqlite: {
       "0001_adopt_webauthn_credentials":
@@ -299,6 +451,43 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "250aaf6d258b211d1c5efa98b9c1e52bda7b7e4b7b4b84f6eaabe92bea6cb450",
     },
   },
+  "wake-on-lan": {
+    sqlite: {
+      "0001_update":
+        "1c54d4ca73b39e57874a7051a1e197e7a65a054e26f2bd02247b6d315c088b86",
+      "0002_update":
+        "98103a1c84939a34da02e4a25e1f11504afb19e49f063ff414e0aa48d95d3f4c",
+    },
+    postgres: {
+      "0001_update":
+        "f0a142b1ba8ca8c9e0b0191ec89772bd135c473ac7f1c8d92a788ee1a84e3f63",
+      "0002_update":
+        "8e1c144e08b0389a1c43be4861d4544914eeaab295218e453de02933915a6418",
+    },
+    mysql: {
+      "0001_update":
+        "05e1ee86e951ba4d853b75c3b4e385da3f8a184d908ab49ff3b573223fa8aaca",
+      "0002_update":
+        "724eb38c19e7a8f8113143908a314375831cad4fec006119388290939f47ce96",
+    },
+  },
+  // Had no tables as a plugin.
+  "host-status": { sqlite: {}, postgres: {}, mysql: {} },
+  docker: { sqlite: {}, postgres: {}, mysql: {} },
+};
+
+/** Migrations core added after the plugin's last release, run once on upgrade. */
+const ADDED_IN_CORE: Record<string, string[]> = {
+  alerts: ["0002_quiet_hours_maintenance_repeats"],
+  docker: ["0001_update", "0002_update"],
+  "file-manager": ["0002_uploads"],
+  "host-metrics": ["0006_history_index"],
+  "host-status": ["0001_status_changes"],
+  "session-recording": ["0003_keep_without_host"],
+  "session-sharing": ["0002_link_password"],
+  snippets: ["0004_history_schedules"],
+  "ssh-terminal": ["0002_history_newest_first"],
+  vault: ["0003_certificate_authorities"],
 };
 
 const withMigrations = BUILT_IN_FEATURES.filter((f) => f.migrations);
@@ -334,14 +523,18 @@ describe("migration records", () => {
   for (const feature of withMigrations) {
     const id = feature.manifest.id;
     for (const dialect of DIALECTS) {
+      const added = ADDED_IN_CORE[id] ?? [];
+
       it(`${id} on ${dialect} matches what the plugin recorded`, () => {
         const sums = Object.fromEntries(
-          feature.migrations![dialect].map((m) => [m.id, checksum(m.sql)]),
+          feature
+            .migrations![dialect].filter((m) => !added.includes(m.id))
+            .map((m) => [m.id, checksum(m.sql)]),
         );
         expect(sums).toEqual(RELEASED[id][dialect]);
       });
 
-      it(`${id} on ${dialect} runs nothing again on an upgraded server`, async () => {
+      it(`${id} on ${dialect} runs only core's new migrations on an upgraded server`, async () => {
         const runner = recordingRunner(dialect, RELEASED[id][dialect]);
         const applied = await applyMigrationList(
           id,
@@ -349,8 +542,8 @@ describe("migration records", () => {
           runner,
           { bundled: true },
         );
-        expect(applied).toEqual([]);
-        expect(runner.executed).toEqual([]);
+        expect(applied).toEqual(added);
+        expect(runner.executed.length).toBe(added.length);
       });
 
       it(`${id} on ${dialect} creates its tables on a fresh install`, async () => {
@@ -361,7 +554,10 @@ describe("migration records", () => {
           runner,
           { bundled: true },
         );
-        expect(applied).toEqual(Object.keys(RELEASED[id][dialect]));
+        expect(applied).toEqual([
+          ...Object.keys(RELEASED[id][dialect]),
+          ...added,
+        ]);
         expect(runner.executed.flat().join("\n")).toContain(
           `p_${id.replaceAll("-", "_")}_`,
         );
@@ -411,11 +607,13 @@ let server: FeatureServer | null = null;
 afterEach(async () => {
   await server?.close();
   server = null;
+  resetSshAuthRegistryForTests();
 });
 
 describe("data the plugins wrote", () => {
   it("signs in with a TOTP code set up under the plugin", async () => {
-    const secret = speakeasy.generateSecret({ length: 20 }).base32;
+    // A secret speakeasy made, which the plugin used.
+    const secret = "NNEFCKTPFFWD4UDOM4WHIRB2JM6EKYTUGU5FEVTMOQ3W6M2MIVXA";
     const sealed = await sealForPlugin("totp", secret);
     server = await startFeature({
       manifest: totpManifest,
@@ -433,7 +631,7 @@ describe("data the plugins wrote", () => {
     expect(server.applied).toEqual([]);
     const factor = getSecondFactor("totp", "totp")!;
     expect(await factor.isEnrolled("user-1")).toBe(true);
-    const code = speakeasy.totp({ secret, encoding: "base32" });
+    const code = hotp(base32Decode(secret), Math.floor(Date.now() / 30_000));
     expect(await factor.verify("user-1", { totp_code: code })).toBe(true);
     expect((await server.request("GET", "/status")).body).toEqual({
       enabled: true,
@@ -471,9 +669,10 @@ describe("data the plugins wrote", () => {
     server = await startFeature({
       manifest: homepageManifest,
       migrations: homepageMigrations,
+      coreServices: true,
       load: () => import("../../features/homepage/index.js"),
       before: (sqlite) => {
-        // The plugin ctx reads core's database for the feature's tables.
+        // Core's services read core's database for the feature's tables.
         vi.mocked(getDb).mockReturnValue(drizzle(sqlite) as never);
         asThePluginLeftIt(sqlite, "homepage", homepageMigrations);
         sqlite
@@ -506,5 +705,63 @@ describe("data the plugins wrote", () => {
         .prepare("SELECT layout FROM p_homepage_homepage_layouts")
         .get(),
     ).toEqual({ layout });
+  });
+
+  it("connects with an OPKSSH certificate cached under the plugin", async () => {
+    const sshCert = await sealForPlugin(
+      "opkssh",
+      "ssh-ed25519-cert-v01@openssh.com AAAA",
+    );
+    const privateKey = await sealForPlugin(
+      "opkssh",
+      "-----BEGIN OPENSSH PRIVATE KEY-----",
+    );
+    server = await startFeature({
+      manifest: opksshManifest,
+      migrations: opksshMigrations,
+      load: () => import("../../features/opkssh/index.js"),
+      before: (sqlite) => {
+        asThePluginLeftIt(sqlite, "opkssh", opksshMigrations);
+        sqlite.exec("INSERT INTO ssh_data (id) VALUES (7)");
+        sqlite
+          .prepare(
+            "INSERT INTO p_opkssh_tokens (user_id, host_id, ssh_cert, private_key, email, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+          )
+          .run(
+            "user-1",
+            7,
+            sshCert,
+            privateKey,
+            "me@example.com",
+            "2099-01-01T00:00:00.000Z",
+          );
+      },
+    });
+    expect(server.applied).toEqual([]);
+    const provider = getSshAuthProvider("opkssh")!;
+    expect(provider.pluginId).toBe("opkssh");
+    const config: Record<string, unknown> = {};
+    const outcome = await provider.prepare(
+      config as never,
+      { id: 7, ip: "10.0.0.7", port: 22, username: "root", authType: "opkssh" },
+      {
+        client: { on: () => undefined },
+        userId: "user-1",
+        hostId: 7,
+        purpose: "terminal",
+        interactive: true,
+        log: () => {},
+      } as never,
+    );
+    expect(outcome).toEqual({ status: "ready" });
+    expect(certs.applyCertificateAuth).toHaveBeenCalledWith(
+      config,
+      expect.anything(),
+      {
+        privateKey: "-----BEGIN OPENSSH PRIVATE KEY-----",
+        certificate: "ssh-ed25519-cert-v01@openssh.com AAAA",
+      },
+      "root",
+    );
   });
 });

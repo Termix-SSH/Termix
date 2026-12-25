@@ -14,6 +14,7 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
     if [ "$PUID" = "0" ]; then
         echo "Running as root (PUID=0, PGID=$PGID)"
         chown_data root:root /app/data
+        [ -n "$TERMIX_BACKUP_DIR" ] && { mkdir -p "$TERMIX_BACKUP_DIR" 2>/dev/null || true; }
         chown -R root:root /app/uploads /tmp/nginx 2>/dev/null || true
     else
         echo "Setting up user permissions (PUID: $PUID, PGID: $PGID)..."
@@ -24,6 +25,10 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
         [ "$PUID" != "$CUR_UID" ] && { usermod -o -u "$PUID" node 2>/dev/null || true; }
 
         chown_data node:node /app/data
+        # Only the folder itself, since it may be a share with other things in it.
+        if [ -n "$TERMIX_BACKUP_DIR" ]; then
+            mkdir -p "$TERMIX_BACKUP_DIR" 2>/dev/null && chown node:node "$TERMIX_BACKUP_DIR" 2>/dev/null || true
+        fi
         find /app/uploads /tmp/nginx \( ! -user node -o ! -group node \) -exec chown -h node:node {} + 2>/dev/null || true
         # /app/html is patched in place below, unless it is read-only.
         if [ -w /app/html ]; then
@@ -46,6 +51,11 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
 fi
 
 DATA_DIR=${DATA_DIR:-/app/data}
+
+# Data restored from a backup goes in place before its settings are read.
+if [ -f "$DATA_DIR/.restore/state.json" ]; then
+    DATA_DIR="$DATA_DIR" node /app/dist/backend/backend/server-backup/swap-cli.js || true
+fi
 
 RUNTIME_ENABLE_SSL_SET=${ENABLE_SSL+x}
 RUNTIME_ENABLE_SSL=${ENABLE_SSL-}
@@ -291,7 +301,12 @@ else
 fi
 
 echo "Starting nginx..."
-nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf
+# With PUID=0 the workers stay root too, or they could not use the same files.
+if [ "$(id -u)" = "0" ]; then
+    nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf -g "user root;"
+else
+    nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf
+fi
 
 echo "Starting backend services..."
 cd /app

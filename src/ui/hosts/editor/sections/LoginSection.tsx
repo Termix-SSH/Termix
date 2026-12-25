@@ -1,3 +1,5 @@
+import { credentialsChanged } from "@/lib/change-events";
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -15,10 +17,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { HostOnly } from "@/lib/host-defaults-context";
-import { PluginComponent } from "@/plugin-host/component-registry";
+import {
+  PluginComponent,
+  usePluginComponent,
+} from "@/plugin-host/component-registry";
+import { isSecretManagerReference } from "@/lib/secret-reference";
 import { useSshAuthEditors } from "@/plugin-host/auth-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
-import { SshAuthProviderFields } from "@/features/classic-layout/sidebar/SshAuthProviderFields";
+import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
+import { SshAuthProviderFields } from "@/hosts/SshAuthProviderFields";
 import {
   adminCreateUserCredential,
   adminGetHostPassword,
@@ -30,13 +37,18 @@ import type { Host } from "@/types/ui-types";
 import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
 import type { HostAuthType } from "../host-form-data";
 import type { HostFormState } from "../use-host-form";
+import { ConnectFactorSwitch } from "../connect-factor";
 import { Choice, Field, SwitchField } from "../fields";
 import {
   toCredentialOption,
   type CredentialOption,
 } from "../quick-created-credential";
 
-const CORE_METHODS = ["password", "key", "credential", "agent", "none"];
+// The ones most people pick. The rest are one click away in Other methods.
+const CORE_METHODS = ["password", "key", "credential"];
+
+/** The built-in feature that keeps the Warpgate switch in its host settings. */
+const WARPGATE = "warpgate";
 
 const KEY_TYPES = [
   "auto",
@@ -60,6 +72,10 @@ const KEY_TYPE_NAMES: Record<string, string> = {
   "ssh-rsa-sha2-512": "RSA SHA2-512",
 };
 
+/** What a reference box shows: a saved secret is not a reference. */
+const secretValue = (value: string, saved: string) =>
+  value === saved ? "" : value;
+
 /** A saved secret shows as an empty box that says it is saved. */
 function SecretInput({
   id,
@@ -82,6 +98,7 @@ function SecretInput({
       placeholder={value === saved ? savedLabel : placeholder}
       value={value === saved ? "" : value}
       onChange={(event) => onChange(event.target.value)}
+      onGenerate={onChange}
     />
   );
 }
@@ -108,10 +125,25 @@ export function LoginSection({
   const { t } = useTranslation();
   const { form, setField, setForm, setDirty, defaultsMode, lockLogin } = state;
   const ids = useId();
+  const warpgateShown = useInstalledPlugins().some(
+    (plugin) => plugin.id === WARPGATE && plugin.enabled,
+  );
+  const warpgateOn = featureSettings(form, WARPGATE).useWarpgate === true;
+  const setWarpgate = (on: boolean) =>
+    state.updateForm(patchFeatureSettings(WARPGATE, { useWarpgate: on }));
   const editors = useSshAuthEditors();
   const providers = useSshAuthProviders();
   const [externalUser, setExternalUser] = useState(false);
-  const [showSecretSources, setShowSecretSources] = useState(false);
+  const secretManagerReady = !!usePluginComponent("credentials.secretManager");
+  // A choice of the form, not an auth type: the host still saves password or
+  // key, holding a reference. Read once, so typing a reference by hand into a
+  // password box never swaps the fields under the cursor.
+  const [secretPicked, setSecretPicked] = useState(
+    () =>
+      (form.authType === "password" &&
+        isSecretManagerReference(form.password)) ||
+      (form.authType === "key" && isSecretManagerReference(form.key)),
+  );
   const [quickName, setQuickName] = useState<string | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
   const [quickCreated, setQuickCreated] = useState<CredentialOption | null>(
@@ -124,10 +156,11 @@ export function LoginSection({
       .catch(() => {});
   }, []);
 
-  const method = form.authType;
+  const current = providers.find(form.authType);
+  // A host saved with an old alias shows as the type that replaced it.
+  const method: string = current?.type ?? form.authType;
   const activeEditor = editors.find((editor) => editor.id === method);
   const ActiveEditor = activeEditor?.component;
-  const current = providers.find(method);
   const methodLabel = (type: string) => {
     const option = providers.find(type);
     if (option?.editorTitleKey) return t(option.editorTitleKey);
@@ -150,6 +183,12 @@ export function LoginSection({
   const otherMethods = selectable.filter(
     (type) => !CORE_METHODS.includes(type),
   );
+  // A host default never carries a login.
+  const secretOffered = secretManagerReady && selectable.includes("password");
+  const secret =
+    secretOffered &&
+    secretPicked &&
+    (method === "password" || method === "key");
   const missingNotice =
     providers.loaded && method && !current?.available
       ? current?.missingPlugin
@@ -235,7 +274,7 @@ export function LoginSection({
       }));
       toast.success(t("hosts.credentialCreated"));
       if (!adminTargetUserId) {
-        window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+        credentialsChanged.notify();
       }
       setQuickName(null);
     } catch (err) {
@@ -263,9 +302,12 @@ export function LoginSection({
     <Button
       key={type}
       role="radio"
-      aria-checked={method === type}
+      aria-checked={method === type && !secret}
       disabled={lockLogin}
-      onClick={() => setField("authType", type as HostAuthType)}
+      onClick={() => {
+        setSecretPicked(false);
+        setField("authType", type as HostAuthType);
+      }}
     >
       {methodLabel(type)}
     </Button>
@@ -320,10 +362,28 @@ export function LoginSection({
           aria-label={t("hostEditor.signInWith")}
           className="flex flex-wrap items-center gap-2"
         >
-          <ButtonGroup>
-            {coreMethods.map(methodButton)}
-            {otherMethods.includes(method) && methodButton(method)}
-          </ButtonGroup>
+          <ButtonGroup>{coreMethods.map(methodButton)}</ButtonGroup>
+          {secretOffered && (
+            <ButtonGroup>
+              <Button
+                role="radio"
+                aria-checked={secret}
+                disabled={lockLogin}
+                onClick={() => {
+                  setSecretPicked(true);
+                  if (method !== "password" && method !== "key") {
+                    setField("authType", "password");
+                  }
+                }}
+              >
+                {t("hostEditor.secretManager")}
+              </Button>
+            </ButtonGroup>
+          )}
+          {/* Its own group, so it wraps instead of scrolling out of sight. */}
+          {otherMethods.includes(method) && (
+            <ButtonGroup>{methodButton(method)}</ButtonGroup>
+          )}
           {otherMethods.filter((type) => type !== method).length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -359,7 +419,9 @@ export function LoginSection({
             ? t("hosts.externalUsernameHint")
             : activeEditor?.hintKey
               ? t(activeEditor.hintKey)
-              : undefined
+              : current?.pluginId !== "core" && current?.descriptionKey
+                ? t(current.descriptionKey)
+                : undefined
         }
       >
         <Input
@@ -372,7 +434,25 @@ export function LoginSection({
         />
       </Field>
 
-      {method === "password" && (
+      {secret && (
+        <PluginComponent
+          id="credentials.secretManager"
+          use={method}
+          onUse={(use: string) => setField("authType", use as HostAuthType)}
+          password={secretValue(form.password, "existing_password")}
+          passwordSaved={form.password === "existing_password"}
+          onPassword={(value: string) => setField("password", value)}
+          privateKey={secretValue(form.key, "existing_key")}
+          privateKeySaved={form.key === "existing_key"}
+          onPrivateKey={(value: string) => setField("key", value)}
+          passphrase={secretValue(form.keyPassword, "existing_key_password")}
+          passphraseSaved={form.keyPassword === "existing_key_password"}
+          onPassphrase={(value: string) => setField("keyPassword", value)}
+          onUsername={(value: string) => setField("username", value)}
+        />
+      )}
+
+      {method === "password" && !secret && (
         <FormRow label={t("hosts.password")} htmlFor={`${ids}-password`}>
           <SecretInput
             id={`${ids}-password`}
@@ -381,25 +461,10 @@ export function LoginSection({
             savedLabel={t("hosts.passwordSaved")}
             onChange={(value) => setField("password", value)}
           />
-          <PluginComponent
-            id="credentials.secretHint"
-            onManage={() => setShowSecretSources((open) => !open)}
-            onFill={(refs: { username?: string; password?: string }) => {
-              if (refs.username) setField("username", refs.username);
-              if (refs.password) setField("password", refs.password);
-            }}
-          />
         </FormRow>
       )}
 
-      {(method === "password" || method === "key") && showSecretSources && (
-        <PluginComponent
-          id="credentials.secretManager"
-          onClose={() => setShowSecretSources(false)}
-        />
-      )}
-
-      {method === "key" && (
+      {method === "key" && !secret && (
         <>
           <FormRow
             label={t("hosts.sshPrivateKey")}
@@ -639,6 +704,17 @@ export function LoginSection({
             checked={form.forceKeyboardInteractive}
             onChange={(on) => setField("forceKeyboardInteractive", on)}
           />
+          {warpgateShown && (
+            <HostOnly>
+              <SwitchField
+                label={t("hostEditor.warpgate")}
+                hint={t("hostEditor.warpgateHint")}
+                checked={warpgateOn}
+                onChange={setWarpgate}
+              />
+            </HostOnly>
+          )}
+          <ConnectFactorSwitch state={state} />
           <HostOnly>
             <FormRow
               label={t("hosts.sudoPasswordLabel")}

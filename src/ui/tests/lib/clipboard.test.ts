@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { copyToClipboard, readFromClipboard } from "../../lib/clipboard";
+import {
+  copyToClipboard,
+  readFromClipboard,
+  readImageFromClipboard,
+} from "../../lib/clipboard";
 
 describe("copyToClipboard", () => {
   const originalClipboard = navigator.clipboard;
@@ -215,5 +219,30 @@ describe("readFromClipboard", () => {
     const text = await readFromClipboard();
 
     expect(text).toBe("");
+  });
+});
+
+describe("readImageFromClipboard", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("finds the picture among what was copied", async () => {
+    const png = new Blob(["png"], { type: "image/png" });
+    const items = [
+      { types: ["text/html"], getType: vi.fn() },
+      { types: ["text/html", "image/png"], getType: async () => png },
+    ];
+    vi.stubGlobal("navigator", { clipboard: { read: async () => items } });
+    expect(await readImageFromClipboard()).toBe(png);
+    vi.stubGlobal("navigator", {
+      clipboard: { read: async () => items.slice(0, 1) },
+    });
+    expect(await readImageFromClipboard()).toBeNull();
+  });
+
+  it("is nothing where the browser doesn't allow it", async () => {
+    vi.stubGlobal("navigator", {});
+    expect(await readImageFromClipboard()).toBeNull();
   });
 });

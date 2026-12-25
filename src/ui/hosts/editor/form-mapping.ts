@@ -278,11 +278,43 @@ export function ownPluginValues(
   return result;
 }
 
+/**
+ * The values that are not as `before` has them. The form holds every field,
+ * also ones this user may not write, and the server refuses a whole plugin for
+ * one of those.
+ */
+export function changedPluginValues(
+  values: PluginValues | undefined,
+  before: PluginValues | undefined,
+): PluginValues {
+  const result: PluginValues = {};
+  for (const [pluginId, fields] of Object.entries(values ?? {})) {
+    const old = before?.[pluginId] ?? {};
+    const changed = Object.entries(fields ?? {}).filter(
+      ([key, value]) =>
+        !(key in old) || JSON.stringify(old[key]) !== JSON.stringify(value),
+    );
+    if (changed.length > 0) result[pluginId] = Object.fromEntries(changed);
+  }
+  return result;
+}
+
 /** A plugin's draft for a new host makes what it filled in the host's own. */
 export function draftOwnKeys(
-  draft: { port?: unknown; username?: unknown; authType?: unknown } | undefined,
+  draft:
+    | {
+        port?: unknown;
+        username?: unknown;
+        authType?: unknown;
+        protocol?: string;
+      }
+    | undefined,
 ): DefaultOverrides {
   const own: string[] = [];
+  // Another protocol's port and user are not SSH defaults.
+  if (draft?.protocol && draft.protocol !== "ssh") {
+    return { [CORE_NAMESPACE]: own };
+  }
   if (draft?.port !== undefined) own.push("sshPort");
   if (draft?.username !== undefined) own.push("username");
   if (draft?.authType !== undefined) own.push("auth");

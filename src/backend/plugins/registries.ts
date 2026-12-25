@@ -9,7 +9,7 @@
  * Stored as one JSON value in the settings table.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   OFFICIAL_REGISTRY_ID,
   COMMUNITY_REGISTRY_ID,
@@ -23,10 +23,11 @@ import {
   TRUSTED_PLUGIN_KEYS,
   getCustomPluginKeys,
   isPluginPublicKey,
-  pluginKeyId,
   setCustomPluginKeys,
   type TrustedPluginKey,
 } from "./trust.js";
+import { pluginKeyId } from "./trust-chain.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const CONFIG_KEY = "plugin_registries";
 /** Keys a linked desktop copied from its server, so mirrored plugins load. */
@@ -172,9 +173,7 @@ export async function loadCustomRegistryKeys(): Promise<void> {
     await applyCustomKeys(await readRegistriesConfig());
   } catch (error) {
     pluginLogger.warn(
-      `Could not read plugin registries: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read plugin registries: ${getErrorMessage(error)}`,
       { operation: "plugin_init" },
     );
   }
@@ -252,7 +251,7 @@ function baseId(raw: string): string {
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+|(?<!-)-+$/g, "")
     .slice(0, MAX_ID_LENGTH);
   return ID_PATTERN.test(cleaned) ? cleaned : "custom";
 }
@@ -292,9 +291,7 @@ async function inspect(
     index = await fetchIndexAt(url);
   } catch (error) {
     throw new RegistryError(
-      `Could not read the registry: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read the registry: ${getErrorMessage(error)}`,
       502,
       "REGISTRY_UNREACHABLE",
     );

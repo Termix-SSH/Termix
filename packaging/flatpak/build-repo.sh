@@ -18,7 +18,7 @@ mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 
 cd "$WORK"
-cp "$ROOT"/packaging/flatpak/$APP_ID.{yml,desktop,metainfo.xml} .
+cp "$ROOT"/packaging/flatpak/$APP_ID.{yml,desktop,metainfo.xml,mime.xml} .
 cp "$ROOT/public/icon.svg" "$APP_ID.svg"
 convert "$ROOT/public/icon.png" -resize 256x256 icon-256.png
 convert "$ROOT/public/icon.png" -resize 128x128 icon-128.png

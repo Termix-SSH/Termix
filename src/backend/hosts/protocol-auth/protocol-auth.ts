@@ -19,12 +19,13 @@ import {
   type HostProtocolAuthRecord,
   type HostProtocolLogin,
 } from "../../database/repositories/host-protocol-auth-repository.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 import { findUsableCredential } from "../usable-credential.js";
 import {
   isSecretReference,
   resolveSecretReference,
 } from "../external-secrets.js";
+import { addsSecretReference, OWNER_REFERENCE_ERROR } from "../shared-edit.js";
 import {
   findHostProtocol,
   listHostProtocols,
@@ -312,6 +313,21 @@ export async function planProtocolAuthWrite(
         403,
       );
     }
+    if (
+      !options.isOwner &&
+      next &&
+      (addsSecretReference({ ...next }, { ...current }, [
+        "username",
+        "password",
+      ]) ||
+        addsSecretReference(
+          next.secretFields,
+          current?.secretFields,
+          Object.keys(next.secretFields),
+        ))
+    ) {
+      throw new ProtocolAuthWriteError(OWNER_REFERENCE_ERROR, 403);
+    }
     planned.push([protocolId, next && isEmptyLogin(next) ? null : next]);
   }
   return planned;
@@ -406,6 +422,23 @@ export async function listProtocolLogins(
 ): Promise<HostProtocolLogin[]> {
   const dek = ownerKey(ownerId);
   return createCurrentHostProtocolAuthRepository().listForHost(hostId, dek);
+}
+
+/** listProtocolLogins for many hosts of one owner, in one query. */
+export async function listProtocolLoginsForHosts(
+  hostIds: number[],
+  ownerId: string,
+): Promise<Map<number, HostProtocolLogin[]>> {
+  const dek = ownerKey(ownerId);
+  const result = new Map<number, HostProtocolLogin[]>();
+  for (const row of await createCurrentHostProtocolAuthRepository().listRowsForHosts(
+    hostIds,
+  )) {
+    const logins = result.get(row.hostId) ?? [];
+    logins.push(decryptProtocolLogin(row, dek));
+    result.set(row.hostId, logins);
+  }
+  return result;
 }
 
 function summarize(
@@ -607,7 +640,7 @@ export async function resolveRecipientProtocolLogin(
 ): Promise<ResolvedProtocolLogin> {
   const hostId = Number(host.id);
   const { resolveRecipientSharedHostAuthentication } =
-    await import("../../utils/shared-host-auth-resolver.js");
+    await import("../../rbac/shared-host-auth-resolver.js");
   const row = await createCurrentHostProtocolAuthRepository().findRow(
     hostId,
     declared.id,

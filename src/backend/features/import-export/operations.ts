@@ -1,10 +1,10 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * Export always runs in share mode so the assistant and MCP never see
  * passwords or keys.
  */
-export function registerOperations(ctx: PluginContext): void {
+export function registerOperations(ctx: FeatureContext): void {
   if (typeof ctx.operations?.register !== "function") return;
 
   ctx.operations.register("import-export.export", {

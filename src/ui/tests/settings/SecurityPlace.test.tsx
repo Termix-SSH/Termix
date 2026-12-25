@@ -18,8 +18,15 @@ import SecurityPlace from "@/settings/server/SecurityPlace";
 vi.mock("@/settings/context", () => ({
   useSettings: () => ({ isAdmin: true, viewer: { isAdmin: true } }),
 }));
-vi.mock("@/settings/server/AuditLog", () => ({ AuditLog: () => null }));
-vi.mock("@/settings/server/Sessions", () => ({ Sessions: () => null }));
+vi.mock("@/settings/server/AuditForwarding", () => ({
+  AuditForwarding: () => null,
+}));
+vi.mock("@/settings/server/AuditLog", () => ({
+  AuditLog: () => <div>audit log</div>,
+}));
+vi.mock("@/settings/server/Sessions", () => ({
+  Sessions: () => <div>sessions</div>,
+}));
 vi.mock("@/settings/server/Tls", () => ({ Tls: () => null }));
 
 afterEach(() => {
@@ -28,6 +35,17 @@ afterEach(() => {
 });
 
 describe("AdminHostKeySetting", () => {
+  it("puts the settings above the long lists", async () => {
+    api.getHostKeyPolicy.mockResolvedValue({ trustOnFirstUse: false });
+    const { container } = render(<SecurityPlace />);
+    await screen.findByText("admin.hostKeyTrust");
+    const text = container.textContent ?? "";
+    expect(text.indexOf("admin.hostKeyTrust")).toBeLessThan(
+      text.indexOf("sessions"),
+    );
+    expect(text.indexOf("sessions")).toBeLessThan(text.indexOf("audit log"));
+  });
+
   it("turns trust on first use on", async () => {
     api.getHostKeyPolicy.mockResolvedValue({ trustOnFirstUse: false });
     api.updateHostKeyPolicy.mockResolvedValue({ trustOnFirstUse: true });

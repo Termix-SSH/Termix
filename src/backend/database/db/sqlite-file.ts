@@ -4,12 +4,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { SystemCrypto } from "../../utils/system-crypto.js";
-import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js";
-import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../../utils/data-dir-guard.js";
-import { DatabaseMigration } from "../../utils/database-migration.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { SystemCrypto } from "../../crypto/system-crypto.js";
+import { DatabaseFileEncryption } from "../database-file-encryption.js";
+import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../data-dir-guard.js";
+import { DatabaseMigration } from "../database-migration.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { onDisk } from "../../utils/on-disk.js";
 import { copyNameFor, LAST_VERSION_KEY } from "../../upgrade/before-upgrade.js";
+import { assertDatabaseNotTooOld, sqliteVersionProbe } from "./upgrade-guard.js";
 
 const require = createRequire(import.meta.url);
 const localLinuxFilesystems = new Set([
@@ -108,7 +110,7 @@ function writeDatabase(file: string, key: Buffer, legacy?: Buffer) {
         throw new Error("Not enough space to convert the encrypted database.");
       const node = process.versions.electron ? process.env.TERMIX_CONVERSION_NODE : process.execPath;
       if (!node) throw new Error("The desktop database converter needs the bundled Node runtime.");
-      const result = spawnSync(node, ["-e", convert, require.resolve("better-sqlite3"), temp], {
+      const result = spawnSync(node, ["-e", convert, onDisk(require.resolve("better-sqlite3")), temp], {
         env: { ...process.env, SQLITE_USE_URI: "1" },
         input: Buffer.concat([key, legacy]), stdio: ["pipe", "ignore", "ignore"],
       });
@@ -235,6 +237,16 @@ async function setPagesAside(dir: string, file: string, key: Buffer): Promise<st
   return name;
 }
 
+/** Refuses a file from before 26.10 while nothing has been written yet. */
+async function assertNotTooOld(source: string | Buffer): Promise<void> {
+  const db = new Database(source);
+  try {
+    await assertDatabaseNotTooOld(sqliteVersionProbe(db));
+  } finally {
+    db.close();
+  }
+}
+
 export async function openSqliteFile(dir: string, encrypted: boolean) {
   assertDataDirWritable(dir);
   const key = await SystemCrypto.getInstance().getDatabaseKey();
@@ -242,7 +254,17 @@ export async function openSqliteFile(dir: string, encrypted: boolean) {
   const snapshot = plain + ".encrypted";
   const file = encrypted ? plain + ".pages" : plain;
   let existed = fs.existsSync(file);
-  if (existed && encrypted && snapshotChanged(file, snapshot)) {
+  const changed = existed && encrypted && snapshotChanged(file, snapshot);
+  let legacy: Buffer | undefined;
+  if (encrypted && (changed || !existed)) {
+    if (fs.existsSync(snapshot)) {
+      legacy = await DatabaseFileEncryption.decryptDatabaseToBuffer(snapshot);
+      await assertNotTooOld(legacy);
+    } else if (fs.existsSync(plain)) {
+      await assertNotTooOld(plain);
+    }
+  }
+  if (changed) {
     // Someone went back to 26.12 and used it. Its file is newer, so convert it
     // again rather than hide what was done there, and keep these pages.
     const aside = await setPagesAside(dir, file, key);
@@ -257,10 +279,11 @@ export async function openSqliteFile(dir: string, encrypted: boolean) {
     if (!fs.existsSync(snapshot) && fs.existsSync(plain)) {
       const result = await new DatabaseMigration(dir).migrateDatabase();
       if (!result.success) throw new Error("Could not migrate the existing SQLite database.");
+      if (fs.existsSync(snapshot)) legacy = await DatabaseFileEncryption.decryptDatabaseToBuffer(snapshot);
     }
-    converted = fs.existsSync(snapshot);
+    converted = legacy !== undefined;
     if (!converted) assertDataDirIsNotMisconfigured(dir);
-    publishDatabase(file, key, converted ? await DatabaseFileEncryption.decryptDatabaseToBuffer(snapshot) : undefined);
+    publishDatabase(file, key, legacy);
     if (converted) markSource(file, snapshot);
     if (converted) databaseLogger.info(
       "Converted the SQLite database. db.sqlite.encrypted is left as it was, so 26.12 can still start on it with the data from before conversion.",

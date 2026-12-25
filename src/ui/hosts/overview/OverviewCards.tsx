@@ -1,26 +1,44 @@
-import { useEffect, useState } from "react";
+import { formatDateTime } from "@/lib/format";
+import { updateText } from "../update-text";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
+import { ForeignSlot } from "@/components/foreign/ForeignSlot";
+import { useActionSlot } from "@/hooks/use-action-slot";
+import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/button";
 import { Textarea } from "@/components/textarea";
 import { Facts, StatStrip, type Fact } from "@/components/facts";
 import { StatusBadge, StatusDot, type StatusTone } from "@/components/status";
 import { List, ListRow } from "@/components/list";
 import { ServerIcon, PencilIcon } from "@/components/icons";
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
   runHostAction,
   type HostActionDef,
 } from "@/sidebar/host-contributions";
+import { flatShape } from "@/edit-conflict/merge";
+import { saveMerged } from "@/edit-conflict/save";
+import { useConflict } from "@/edit-conflict/use-conflict";
 import { canEditHost } from "@/hosts/editor/host-permissions";
+import { CustomFieldValue } from "@/hosts/CustomFieldValue";
 import { createPluginApi } from "@/lib/plugin-transport";
 import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
 import { sshHostApi } from "@/main-axios";
+import type { TabHandle } from "@/app-api";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics";
+import type { HostSourceLink } from "@/types/host-sources";
 import type { Host } from "@/types/ui-types";
 import type { OverviewEvent } from "./use-overview-data";
+
+const ConnectionDetailsCard = lazy(() =>
+  import("@/hosts/connection/ConnectionDetailsCard").then((module) => ({
+    default: module.ConnectionDetailsCard,
+  })),
+);
 
 const STATUS_TONES: Record<string, StatusTone> = {
   online: "ok",
@@ -43,6 +61,11 @@ export function StatusCard({
   const tone: StatusTone = keyChanged
     ? "warn"
     : (STATUS_TONES[status ?? ""] ?? "idle");
+  const updates = updateText(t, sample?.updates);
+  // Lines a feature has about this host, like alerts being muted.
+  const notices = useActionSlot("host-page.notice", {
+    hostId: Number(host.id),
+  });
   const stats = [
     {
       key: "status",
@@ -71,6 +94,11 @@ export function StatusCard({
       label: t("hostsPage.kernel"),
       value: sample.system.kernel,
     },
+    updates && {
+      key: "updates",
+      label: t("hostsPage.updates"),
+      value: updates,
+    },
   ].filter((stat): stat is Exclude<typeof stat, false | null | undefined> =>
     Boolean(stat),
   );
@@ -92,6 +120,22 @@ export function StatusCard({
         </div>
       </div>
       <StatStrip stats={stats} />
+      {notices.map(
+        (notice) =>
+          notice.kind === "component" &&
+          notice.component && (
+            <ForeignSlot
+              key={notice.actionId}
+              of={notice.component}
+              props={{ hostId: Number(host.id) }}
+            />
+          ),
+      )}
+      {status === "offline" && !keyChanged && (
+        <div>
+          <WakeButton hostId={host.id} />
+        </div>
+      )}
       {host.lock && (
         <p className="text-small text-fg-dim">
           {[host.lock.pluginName, host.lock.note].filter(Boolean).join(" | ")}
@@ -107,13 +151,18 @@ export function DetailsCard({
   credential,
   access,
   jumpNames,
+  source,
   onEdit,
+  onSource,
 }: {
   host: Host;
   credential: string;
   access: string[];
   jumpNames: string;
+  /** Where the host is kept in sync from. */
+  source: HostSourceLink | null;
   onEdit?: () => void;
+  onSource: (id: number) => void;
 }) {
   const { t } = useTranslation();
   const facts: Fact[] = [
@@ -135,6 +184,30 @@ export function DetailsCard({
         host.permissionLevel &&
         t("hosts.sharing.levels." + host.permissionLevel + ".label"),
     },
+    {
+      label: t("hostSources.source"),
+      value: source && (
+        <span className="flex min-w-0 items-center gap-2">
+          <Button
+            variant="link"
+            className="min-w-0"
+            onClick={() => onSource(source.sourceId)}
+          >
+            <span className="truncate">{source.name}</span>
+          </Button>
+          {source.gone && (
+            <span className="shrink-0 text-fg-dim">
+              {t("hostSources.goneHost")}
+            </span>
+          )}
+        </span>
+      ),
+    },
+    ...(host.customFields ?? []).map((field) => ({
+      key: `field:${field.name}`,
+      label: field.name,
+      value: field.value && <CustomFieldValue value={field.value} />,
+    })),
   ].filter((fact) => fact.value);
   return (
     <Card
@@ -203,17 +276,20 @@ export function ActivityCard({ events }: { events: OverviewEvent[] | null }) {
       <Facts
         facts={(events ?? []).map((event, index) => ({
           key: String(index),
-          label: (
-            <time dateTime={event.at}>
-              {new Date(event.at).toLocaleString()}
-            </time>
-          ),
+          label: <time dateTime={event.at}>{formatDateTime(event.at)}</time>,
           value: event.title,
         }))}
       />
     </Card>
   );
 }
+
+const EditConflictView = lazy(() =>
+  import("@/edit-conflict/EditConflictView").then((module) => ({
+    default: module.EditConflictView<{ notes: string }>,
+  })),
+);
+const NOTES_SHAPE = flatShape<{ notes: string }>(["notes"]);
 
 export function NotesCard({
   host,
@@ -227,12 +303,35 @@ export function NotesCard({
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
+  const base = useRef("");
+  const { ask, question } = useConflict<{ notes: string }>();
   const [saving, setSaving] = useState(false);
+  const edit = () => {
+    base.current = host.notes || "";
+    setDraft(base.current);
+  };
   const save = async () => {
     if (saving || draft === null) return;
     setSaving(true);
     try {
-      await sshHostApi.patch(`/db/host/${host.id}/notes`, { notes: draft });
+      const saved = await saveMerged({
+        shape: NOTES_SHAPE,
+        base: { notes: base.current },
+        mine: { notes: draft },
+        // The notes the edit started from are their own version.
+        version: base.current,
+        send: ({ notes }, version) =>
+          sshHostApi.patch(`/db/host/${host.id}/notes`, {
+            notes,
+            base: version,
+          }),
+        read: (current) => {
+          const notes = String(current.notes ?? "");
+          return { value: { notes }, version: notes };
+        },
+        ask,
+      });
+      if (!saved) return;
       invalidateHostsAndStatusCaches();
       await reload();
       setDraft(null);
@@ -248,7 +347,7 @@ export function NotesCard({
       title={t("hostsPage.notes")}
       actions={
         !editing && draft === null && !host.sharedCopy && canEditHost(host) ? (
-          <Button variant="ghost" onClick={() => setDraft(host.notes || "")}>
+          <Button variant="ghost" onClick={edit}>
             <PencilIcon />
             {t("common.edit")}
           </Button>
@@ -277,6 +376,15 @@ export function NotesCard({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
+      )}
+      {question && (
+        <Suspense fallback={null}>
+          <EditConflictView
+            question={question}
+            label={() => t("hostsPage.notes")}
+            text={({ notes }) => notes}
+          />
+        </Suspense>
       )}
     </Card>
   );
@@ -339,6 +447,29 @@ export function ContainersCard({
           />
         ))}
       </List>
+    </Card>
+  );
+}
+
+/** What the open SSH connections to the host agreed on. */
+export function OpenConnectionsCard({
+  hostId,
+  handles,
+  isVisible,
+}: {
+  hostId: number;
+  handles: Array<TabHandle | null>;
+  isVisible: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card className="h-full" flush title={t("hostsPage.openConnections")}>
+      {/* Read again each time the page is shown. */}
+      {isVisible && (
+        <Suspense fallback={<LoadingState compact />}>
+          <ConnectionDetailsCard hostId={hostId} handles={handles} />
+        </Suspense>
+      )}
     </Card>
   );
 }

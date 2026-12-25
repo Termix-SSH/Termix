@@ -4,16 +4,18 @@
  * they all behave the same way.
  */
 
+import { sessionTimeoutHours } from "./session-tokens.js";
 import { isExternalAccount } from "./external-account.js";
 import type { Request, Response } from "express";
-import { AuthManager } from "../utils/auth-manager.js";
-import { authLogger } from "../utils/logger.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { logAudit, getRequestMeta } from "../utils/audit-logger.js";
-import { parseUserAgent } from "../utils/user-agent-parser.js";
+import { AuthManager } from "./auth-manager.js";
+import { authLogger } from "../logging/logger.js";
+import { loginRateLimiter } from "./login-rate-limiter.js";
+import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
+import { parseUserAgent } from "./user-agent-parser.js";
+import { recordLogin } from "./login-history.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
 import {
-  createCurrentSettingsRepository,
+  createCurrentRoleRepository,
   createCurrentUserAuthRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
@@ -34,26 +36,42 @@ export function isNativeAppRequest(req: Request): boolean {
 /** Cookie lifetime: 30 days when remembered, else session_timeout_hours. */
 async function sessionCookieMaxAge(rememberMe: boolean): Promise<number> {
   if (rememberMe) return THIRTY_DAYS_MS;
-  const value = await createCurrentSettingsRepository().get(
-    "session_timeout_hours",
-  );
-  const hours = value ? parseInt(value, 10) || 24 : 24;
-  return hours * 60 * 60 * 1000;
+  return (await sessionTimeoutHours()) * 60 * 60 * 1000;
 }
 
+/** Per user, the roles whose shared logins were copied since the start. */
+const copiedRoles = new Map<string, string>();
+
+/**
+ * Fills in what was shared with a role while this user's or the owner's key
+ * could not be opened. Edits and new shares copy by themselves, so one full
+ * pass is enough until the user's roles change.
+ */
 export async function syncSharedCredentialsForUserRoles(
   userId: string,
   operation: string,
 ): Promise<void> {
   try {
+    const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
+    const roles = [...roleIds].sort((a, b) => a - b).join(",");
+    if (copiedRoles.get(userId) === roles) return;
+    copiedRoles.delete(userId);
+
     const { SharedHostSecretsManager } =
-      await import("../utils/shared-host-secrets-manager.js");
-    await SharedHostSecretsManager.getInstance().snapshotForUserRoles(userId);
+      await import("../rbac/shared-host-secrets-manager.js");
     const { SharedCredentialSecretsManager } =
-      await import("../utils/shared-credential-secrets-manager.js");
-    await SharedCredentialSecretsManager.getInstance().snapshotForUserRoles(
-      userId,
-    );
+      await import("../rbac/shared-credential-secrets-manager.js");
+    const hosts = SharedHostSecretsManager.getInstance();
+    const credentials = SharedCredentialSecretsManager.getInstance();
+    let complete = true;
+    for (const roleId of roleIds) {
+      const done = [
+        await hosts.snapshotForRoleMember(roleId, userId),
+        await credentials.snapshotForRoleMember(roleId, userId),
+      ];
+      if (done.includes(false)) complete = false;
+    }
+    if (complete) copiedRoles.set(userId, roles);
   } catch (error) {
     authLogger.warn("Failed to sync role shared host secrets", {
       operation,
@@ -132,6 +150,10 @@ export async function issueSession(
     details: JSON.stringify({ method: options.methodId }),
     ipAddress,
     userAgent,
+    success: true,
+  });
+  await recordLogin(req, user.id, {
+    methodId: options.methodId,
     success: true,
   });
   emitInternalEvent("user_login", user.id, undefined, {

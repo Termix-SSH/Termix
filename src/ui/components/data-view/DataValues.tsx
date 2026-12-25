@@ -1,6 +1,7 @@
 import { pluginColorStyle } from "@/theme/plugin-color";
 import type { CSSProperties, ReactNode } from "react";
-import { hasPluginIcon, PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
+import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 import { cn } from "@/lib/utils";
 import type { DataBar, DataStat, DataTone, DataValue } from "./data-value";
 
@@ -31,7 +32,7 @@ const BADGE: Record<DataTone, string> = {
   default: "border-line text-fg",
   good: "border-line text-ok",
   warn: "border-line text-warn",
-  bad: "border-error text-error",
+  bad: "border-line text-error",
   muted: "border-line text-fg-dim",
 };
 
@@ -157,7 +158,7 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
         </div>
         {/* Left aligned so the value stays by its own bar, not the next label. */}
         <span
-          className="w-control shrink-0 text-left text-small tabular-nums text-fg-dim"
+          className="w-control shrink-0 text-start text-small tabular-nums text-fg-dim"
           data-data-bar-value
         >
           {item.value === null ? "--" : percent(item.value)}
@@ -170,10 +171,10 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
       <div className="flex flex-col gap-1" data-data-bar>
         <div className="flex justify-between gap-2 text-small text-fg-dim">
           <span className="truncate">{item.label}</span>
-          <span className="shrink-0 text-right">
+          <span className="shrink-0 text-end">
             {item.value === null ? "N/A" : percent(item.value)}
             {item.detail && (
-              <span className="ml-1 opacity-60">{item.detail}</span>
+              <span className="ms-1 opacity-60">{item.detail}</span>
             )}
           </span>
         </div>
@@ -217,9 +218,7 @@ function Stat({ item, layout }: { item: DataStat; layout: DataLayout }) {
         data-data-stat
       >
         <span className="shrink-0 text-fg-dim">{item.label}</span>
-        <span className={cn("truncate text-right", tone)}>
-          {statText(item)}
-        </span>
+        <span className={cn("truncate text-end", tone)}>{statText(item)}</span>
       </div>
     );
   }

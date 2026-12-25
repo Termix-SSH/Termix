@@ -1,6 +1,8 @@
 import { provideHostStatus } from "../../plugins/host-status-provider.js";
 import type { FeatureContext } from "../types.js";
 import { createStatusDeps } from "./deps.js";
+import { StatusHistory } from "./history.js";
+import { registerHistoryRoutes } from "./history-routes.js";
 import { registerOperations } from "./operations.js";
 import { registerRoutes } from "./routes.js";
 import { HostStatusService, normalizeInterval } from "./status-service.js";
@@ -9,7 +11,12 @@ export async function start(ctx: FeatureContext): Promise<void> {
   const { deps, setInterval } = createStatusDeps(ctx);
   setInterval(normalizeInterval(await ctx.settings.get("intervalSeconds")));
 
-  const service = new HostStatusService(deps);
+  const history = new StatusHistory(ctx);
+  const service = new HostStatusService({
+    ...deps,
+    record: (hostId, state) => history.record(hostId, state),
+    remember: (userId, hostIds) => history.remember(userId, hostIds),
+  });
   const remove = provideHostStatus(ctx.id, {
     start: () => service.start(),
     stop: () => service.stop(),
@@ -32,5 +39,12 @@ export async function start(ctx: FeatureContext): Promise<void> {
     service.retimeAll();
   });
 
-  registerRoutes(ctx.http.router(), ctx, service);
+  ctx.events.on("host.deleted", (payload) => {
+    const { hostId } = payload as { hostId?: number };
+    if (hostId) history.forget(hostId);
+  });
+  const router = ctx.http.router();
+  registerRoutes(router, ctx, service);
+  registerHistoryRoutes(router, ctx, history);
+  await history.start((users) => service.resume(users));
 }

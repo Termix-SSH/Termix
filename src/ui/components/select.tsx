@@ -287,7 +287,7 @@ function Select({
           )}
           <span
             className={cn(
-              "min-w-0 flex-1 truncate text-left",
+              "min-w-0 flex-1 truncate text-start",
               !selected && "text-fg-dim",
             )}
           >
@@ -367,7 +367,7 @@ function Select({
                     data-disabled={option.disabled ? "" : undefined}
                     className={cn(
                       menuItemClass,
-                      "w-full pr-6 text-left hover:bg-hover focus-visible:bg-hover focus-visible:outline-none",
+                      "w-full pe-control text-start hover:bg-hover focus-visible:bg-hover focus-visible:outline-none",
                     )}
                     onClick={() => pick(option.value)}
                   >
@@ -376,7 +376,7 @@ function Select({
                       {option.label}
                     </span>
                     {isSelected && (
-                      <span className="pointer-events-none absolute right-2 flex items-center">
+                      <span className="pointer-events-none absolute inset-e-2 flex items-center">
                         <CheckIcon />
                       </span>
                     )}

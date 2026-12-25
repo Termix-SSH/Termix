@@ -41,6 +41,8 @@ const FILE_OVERWRITTEN = 3;
 const DOWNLOAD_FOLDER = "Download";
 /** Bigger files stay on the drive, for the file browser to fetch instead. */
 const MAX_AUTO_DOWNLOAD = 512 * 1024 * 1024;
+/** Each open file is a descriptor of the whole Termix process. */
+const MAX_HANDLES = 512;
 
 interface Handle {
   /** Drive-relative path, with forward slashes. */
@@ -112,7 +114,8 @@ export class DriveCallbacks {
 
   constructor(
     private readonly drive: DriveFolder,
-    private readonly onDownload: (name: string, bytes: Buffer) => void,
+    /** Null when downloads are off: files then stay on the drive. */
+    private readonly onDownload: ((name: string, bytes: Buffer) => void) | null,
   ) {
     try {
       fs.mkdirSync(path.join(drive.root, DOWNLOAD_FOLDER), { recursive: true });
@@ -150,6 +153,7 @@ export class DriveCallbacks {
     options: number,
     access: number,
   ): { status: number; handle?: number; information?: number } {
+    if (this.handles.size >= MAX_HANDLES) return { status: NT.UNSUCCESSFUL };
     const client = toClient(rdpPath);
     const full = this.drive.resolve(client);
     if (!full) return { status: NT.ACCESS_DENIED };
@@ -274,7 +278,12 @@ export class DriveCallbacks {
       this.remove(handle);
       return;
     }
-    if (handle.written && !handle.dir && this.inDownloads(handle.client)) {
+    if (
+      this.onDownload &&
+      handle.written &&
+      !handle.dir &&
+      this.inDownloads(handle.client)
+    ) {
       this.download(handle);
     }
   }
@@ -284,12 +293,12 @@ export class DriveCallbacks {
     return parts.length === 2 && parts[0] === DOWNLOAD_FOLDER;
   }
 
-  /** guacd's Download folder: send the file, then take it off the drive. */
+  /** Guacamole's Download folder: send the file, then take it off the drive. */
   private download(handle: Handle): void {
     try {
       if (fs.statSync(handle.full).size > MAX_AUTO_DOWNLOAD) return;
       const bytes = fs.readFileSync(handle.full);
-      this.onDownload(path.basename(handle.full), bytes);
+      this.onDownload?.(path.basename(handle.full), bytes);
       fs.rmSync(handle.full, { force: true });
     } catch {
       // Leave it on the drive if it can't be read.
@@ -333,10 +342,9 @@ export class DriveCallbacks {
     } catch {
       return null;
     }
-    const matcher = globToRegex(mask);
     const out: DriveFile[] = [];
     for (const name of names) {
-      if (!matcher.test(name)) continue;
+      if (!matchesMask(mask, name)) continue;
       try {
         out.push(fileInfo(name, fs.lstatSync(path.join(dir, name))));
       } catch {
@@ -403,18 +411,32 @@ export class DriveCallbacks {
   }
 }
 
-/** A Windows file mask like "*" or "*.txt" as a case-insensitive regex. */
-export function globToRegex(mask: string): RegExp {
-  if (mask === "" || mask === "*" || mask === "*.*") return /^/;
-  const source = mask
-    .split("")
-    .map((c) =>
-      c === "*"
-        ? ".*"
-        : c === "?"
-          ? "."
-          : c.replace(/[.+^${}()|[\]\\]/g, "\\$&"),
-    )
-    .join("");
-  return new RegExp(`^${source}$`, "i");
+/**
+ * A Windows file mask like "*" or "*.txt", case-insensitive. The server picks
+ * the mask, so this never backtracks further than the last "*".
+ */
+export function matchesMask(mask: string, name: string): boolean {
+  if (mask === "" || mask === "*" || mask === "*.*") return true;
+  const m = mask.toLowerCase();
+  const n = name.toLowerCase();
+  let at = 0;
+  let star = -1;
+  let resume = 0;
+  let i = 0;
+  while (i < n.length) {
+    if (m[at] === "*") {
+      star = at++;
+      resume = i;
+    } else if (m[at] === "?" || m[at] === n[i]) {
+      at++;
+      i++;
+    } else if (star >= 0) {
+      at = star + 1;
+      i = ++resume;
+    } else {
+      return false;
+    }
+  }
+  while (m[at] === "*") at++;
+  return at === m.length;
 }

@@ -1,19 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { LibraryIcon, TrashIcon } from "@/components/icons";
-import { Input } from "@/components/input";
-import {
-  AdvancedBlock,
-  SectionCard,
-  FakeSwitch,
-} from "@/components/section-card";
-import { PANEL } from "@/components/panel-layout";
-import { AddButton } from "@/components/button";
-import { ListBadge, ListRow, ListRowAction } from "@/components/list";
-import { FormFooter } from "@/components/form-row";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { DocsLink } from "@/components/docs-link";
 import {
   addRegistry,
   getRegistries,
@@ -21,13 +8,37 @@ import {
   removeRegistry,
   setRegistryEnabled,
   type RegistriesState,
-  type RegistryListingSource,
   type RegistryPreview,
 } from "@/api/plugins-api";
-import type { PluginsManager } from "./use-plugins-manager";
+import { Badge } from "@/components/badge";
+import { AddButton } from "@/components/button";
+import { Card } from "@/components/card";
+import { DocsLink } from "@/components/docs-link";
+import { Facts } from "@/components/facts";
+import { FormFooter } from "@/components/form-row";
+import { LibraryIcon, TrashIcon } from "@/components/icons";
+import { Input } from "@/components/input";
+import { TableLayout } from "@/components/layouts/layouts";
+import { LoadingState } from "@/components/loading-state";
+import { AdvancedBlock } from "@/components/section-card";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Switch } from "@/components/switch";
+import { Table, type TableColumn } from "@/components/table";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useCommunityConsent } from "./use-plugin-switch";
+import type { PluginsManager } from "./use-plugins-manager";
 
-import { kit } from "@/components/kit-looks";
+interface RegistryRow {
+  id: string;
+  name: string;
+  url: string;
+  enabled: boolean;
+  keyId?: string;
+  /** Added by an admin, so it can be removed. */
+  custom: boolean;
+}
+
 function errorOf(error: unknown): {
   message: string;
   code?: string;
@@ -47,14 +58,22 @@ function errorOf(error: unknown): {
   };
 }
 
+/** Where plugins come from: Community, then the ones an admin added. */
 export function RegistriesSection({
+  views,
+  tools,
+  notices,
   manager,
   advanced,
 }: {
+  views?: React.ReactNode;
+  tools?: React.ReactNode;
+  notices?: React.ReactNode;
   manager: PluginsManager;
   advanced?: React.ReactNode;
 }) {
   const { t } = useTranslation();
+  const mobile = useIsMobile();
   const confirm = useConfirm();
   const askCommunity = useCommunityConsent();
   const [state, setState] = useState<RegistriesState | null>(null);
@@ -75,9 +94,6 @@ export function RegistriesSection({
   useEffect(() => {
     void load();
   }, [load]);
-
-  const statusOf = (id: string): RegistryListingSource | undefined =>
-    manager.registries.find((entry) => entry.id === id);
 
   const toggle = async (id: string, enabled: boolean) => {
     if (enabled && id === "community" && !(await askCommunity())) return;
@@ -129,116 +145,175 @@ export function RegistriesSection({
 
   const readOnly = manager.managedByServer || state?.managedByServer;
 
-  const meta = (id: string, url: string, extra?: string) => {
-    const status = statusOf(id);
-    const parts = [url];
-    if (status && !status.error) {
-      parts.push(
-        t("plugins.manager.registries.pluginCount", { count: status.plugins }),
-      );
-    }
-    if (extra) parts.push(extra);
-    return parts.join(" | ");
+  const rows: RegistryRow[] = state
+    ? [
+        {
+          ...state.community,
+          name: t("plugins.manager.registries.communityName"),
+          custom: false,
+        },
+        ...state.custom.map((entry) => ({ ...entry, custom: true })),
+      ]
+    : [];
+
+  /** How many plugins it lists, or why it could not be read. */
+  const listing = (row: RegistryRow) => {
+    const status = manager.registries.find((entry) => entry.id === row.id);
+    if (!row.enabled || !status) return { text: "-" };
+    return status.error
+      ? {
+          text: t("plugins.manager.registries.unreachable", {
+            error: status.error,
+          }),
+          bad: true,
+        }
+      : {
+          text: t("plugins.manager.registries.pluginCount", {
+            count: status.plugins,
+          }),
+        };
   };
 
-  const errorLine = (id: string) => {
-    const error = statusOf(id)?.error;
-    return error ? (
-      <span className="text-small text-error">
-        {t("plugins.manager.registries.unreachable", { error })}
-      </span>
-    ) : null;
-  };
+  const onSwitch = (row: RegistryRow) => (
+    <span className="shrink-0" onClick={(event) => event.stopPropagation()}>
+      <Switch
+        aria-label={row.name}
+        checked={row.enabled}
+        disabled={readOnly || busy === row.id}
+        onCheckedChange={(next) => void toggle(row.id, next)}
+      />
+    </span>
+  );
+
+  const columns: TableColumn<RegistryRow>[] = [
+    {
+      id: "name",
+      header: t("plugins.manager.table.name"),
+      width: 200,
+      title: (row) => row.name,
+      cell: (row) => (
+        <div className="flex min-w-0 items-center gap-2">
+          <LibraryIcon className="size-icon shrink-0 text-fg-dim" />
+          <div className={mobile ? "min-w-0 flex-1" : "min-w-0"}>
+            <div className="truncate">{row.name}</div>
+            {mobile && (
+              <div className="truncate text-small text-fg-dim">
+                {row.enabled ? listing(row).text : row.url}
+              </div>
+            )}
+          </div>
+          {row.custom && (
+            <Badge variant="warn">
+              {t("plugins.manager.registries.customBadge")}
+            </Badge>
+          )}
+          {mobile && onSwitch(row)}
+        </div>
+      ),
+    },
+    {
+      id: "address",
+      header: t("plugins.manager.registries.address"),
+      fill: true,
+      minWidth: 160,
+      dim: true,
+      mono: true,
+      cell: (row) => row.url,
+    },
+    {
+      id: "key",
+      header: t("plugins.manager.registries.key"),
+      width: 156,
+      dim: true,
+      mono: true,
+      cell: (row) => row.keyId ?? "-",
+    },
+    {
+      id: "plugins",
+      header: t("nav.plugins"),
+      width: 128,
+      title: (row) => listing(row).text,
+      cell: (row) => {
+        const { text, bad } = listing(row);
+        return (
+          <span className={bad ? "text-error" : "text-fg-dim"}>{text}</span>
+        );
+      },
+    },
+    {
+      id: "on",
+      header: t("plugins.manager.table.on"),
+      width: 56,
+      cell: onSwitch,
+    },
+  ];
 
   return (
-    <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
-      {state && (
-        <>
-          <SectionCard
-            title={t("plugins.manager.tabs.registries")}
-            icon={<LibraryIcon />}
-          >
-            <ListRow
-              icon={<LibraryIcon />}
-              tone={state.community.enabled ? "brand" : "muted"}
-              dimmed={!state.community.enabled}
-              title={t("plugins.manager.registries.communityName")}
-              meta={meta("community", state.community.url)}
-              trailing={
-                <FakeSwitch
-                  aria-label={t("plugins.manager.registries.communityName")}
-                  checked={state.community.enabled}
-                  disabled={readOnly || busy === "community"}
-                  onChange={(next) => void toggle("community", next)}
-                />
-              }
-            ></ListRow>
+    <>
+      <TableLayout
+        actions={
+          <>
+            {views}
+            {!readOnly && (
+              <AddButton
+                label={t("plugins.manager.registries.add")}
+                onClick={() => setAdding(true)}
+              />
+            )}
+          </>
+        }
+        end={
+          <>
+            <DocsLink core="hostRegistry">
+              {t("plugins.manager.registries.hostYourOwn")}
+            </DocsLink>
+            {tools}
+          </>
+        }
+      >
+        {notices}
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
+          <Table
+            className="flex-none"
+            columns={
+              mobile
+                ? columns.slice(0, 1)
+                : columns.filter(
+                    (column) =>
+                      column.id !== "key" || rows.some((row) => row.keyId),
+                  )
+            }
+            rows={rows}
+            rowKey={(row) => row.id}
+            label={t("plugins.manager.tabs.registries")}
+            tall={mobile}
+            rowActions={
+              !readOnly && rows.some((row) => row.custom)
+                ? (row) =>
+                    row.custom
+                      ? [
+                          {
+                            id: "remove",
+                            label: t("plugins.manager.registries.remove"),
+                            icon: <TrashIcon />,
+                            danger: true,
+                            disabled: busy === row.id,
+                            onSelect: () => void remove(row.id, row.name),
+                          },
+                        ]
+                      : []
+                : undefined
+            }
+            state={<LoadingState />}
+          />
+          <div className="flex flex-col gap-3 p-3">
             <p className="text-small text-fg-dim">
               {t("plugins.manager.registries.communityHint")}
             </p>
-            <DocsLink core="communityRegistry" className="self-start" />
-            {state.community.enabled && errorLine("community")}
-          </SectionCard>
-          <AdvancedBlock>
-            {advanced}
-            <div className="flex flex-wrap items-center gap-2">
-              <DocsLink core="hostRegistry">
-                {t("plugins.manager.registries.hostYourOwn")}
-              </DocsLink>
-              {!readOnly && (
-                <AddButton
-                  label={t("plugins.manager.registries.add")}
-                  onClick={() => setAdding(true)}
-                />
-              )}
-            </div>
-            {state.custom.map((entry) => (
-              <ListRow
-                boxed
-                key={entry.id}
-                icon={<LibraryIcon />}
-                tone={entry.enabled ? "warning" : "muted"}
-                dimmed={!entry.enabled}
-                title={entry.name}
-                badges={
-                  <ListBadge tone="warning">
-                    {t("plugins.manager.registries.customBadge")}
-                  </ListBadge>
-                }
-                meta={meta(
-                  entry.id,
-                  entry.url,
-                  t("plugins.manager.registries.keyFingerprint", {
-                    keyId: entry.keyId,
-                  }),
-                )}
-                trailing={
-                  <FakeSwitch
-                    aria-label={entry.name}
-                    checked={entry.enabled}
-                    disabled={readOnly || busy === entry.id}
-                    onChange={(next) => void toggle(entry.id, next)}
-                  />
-                }
-                actions={
-                  readOnly ? undefined : (
-                    <ListRowAction
-                      label={t("plugins.manager.registries.remove")}
-                      tone="destructive"
-                      disabled={busy === entry.id}
-                      onClick={() => void remove(entry.id, entry.name)}
-                    >
-                      <TrashIcon />
-                    </ListRowAction>
-                  )
-                }
-              >
-                {entry.enabled && errorLine(entry.id)}
-              </ListRow>
-            ))}
-          </AdvancedBlock>
-        </>
-      )}
+            {advanced && <AdvancedBlock>{advanced}</AdvancedBlock>}
+          </div>
+        </div>
+      </TableLayout>
 
       <AddRegistryView
         open={adding}
@@ -249,7 +324,7 @@ export function RegistriesSection({
           await manager.refresh();
         }}
       />
-    </div>
+    </>
   );
 }
 
@@ -327,8 +402,9 @@ function AddRegistryView({
           disabled={!url.trim()}
         />
       }
+      className="max-w-dialog"
     >
-      <div className="flex flex-col gap-3 p-3">
+      <>
         <p className="text-small text-fg-dim">
           {t("plugins.manager.registries.addHint")}
         </p>
@@ -346,30 +422,35 @@ function AddRegistryView({
             }
           }}
           placeholder="https://example.com/termix/index.json"
-          className="h-control text-small"
           aria-label={t("plugins.manager.registries.urlLabel")}
           autoFocus
         />
         {error && <p className="text-small text-error">{error}</p>}
         {preview && (
-          <div className={`flex flex-col gap-1 p-3 ${kit.lineBox}`}>
-            <span className="text-normal font-strong">{preview.name}</span>
-            <span className="text-small text-fg-dim">
-              {t("plugins.manager.registries.pluginCount", {
-                count: preview.plugins,
-              })}
-            </span>
-            <span className="text-small text-fg-dim">
-              {t("plugins.manager.registries.keyFingerprint", {
-                keyId: preview.keyId,
-              })}
-            </span>
+          <>
+            <Card title={preview.name} icon={<LibraryIcon />} flush>
+              <Facts
+                facts={[
+                  {
+                    label: t("nav.plugins"),
+                    value: t("plugins.manager.registries.pluginCount", {
+                      count: preview.plugins,
+                    }),
+                  },
+                  {
+                    label: t("plugins.manager.registries.key"),
+                    value: preview.keyId,
+                    mono: true,
+                  },
+                ]}
+              />
+            </Card>
             <p className="text-small text-fg-dim">
               {t("plugins.manager.registries.customWarning")}
             </p>
-          </div>
+          </>
         )}
-      </div>
+      </>
     </InlineView>
   );
 }

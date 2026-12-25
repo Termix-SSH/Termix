@@ -1,4 +1,4 @@
-import { base64ToBytes } from "../file-manager-utils";
+import { base64ToBytes } from "@/lib/base64";
 export type EditorEncoding = "UTF-8" | "UTF-16LE" | "UTF-16BE" | "ISO-8859-1";
 export const editorEncodings: EditorEncoding[] = [
   "UTF-8",
@@ -48,4 +48,13 @@ export function encodeEditorText(text: string, encoding: EditorEncoding) {
   for (let index = 0; index < text.length; index++)
     view.setUint16(index * 2, text.charCodeAt(index), encoding === "UTF-16LE");
   return { content: btoa(binaryString(bytes)), encoding: "base64" as const };
+}
+
+/**
+ * The editor hands text back with plain line ends. A file that had Windows
+ * ones all through keeps them.
+ */
+export function keepLineEnds(text: string, original: string) {
+  const windows = original.includes("\r\n") && !/(^|[^\r])\n/.test(original);
+  return windows ? text.replace(/\r?\n/g, "\r\n") : text;
 }

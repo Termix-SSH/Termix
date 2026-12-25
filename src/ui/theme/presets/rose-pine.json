@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Rosé Pine",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#191724",
+    "frame": "#1f1d2e",
+    "field": "#13111c",
+    "group": "#26233a",
+    "hover": "#2d2a42",
+    "line": "#403d52",
+    "fg": "#e0def4",
+    "fg-dim": "#a5a1bd",
+    "selected": "#3b3263",
+    "selected-fg": "#ffffff",
+    "primary": "#524f67",
+    "primary-fg": "#ffffff",
+    "accent": "#c4a7e7",
+    "accent-fg": "#000000",
+    "link": "#c4a7e7",
+    "ok": "#9ccfd8",
+    "warn": "#f6c177",
+    "error": "#eb6f92",
+    "focus": "#c4a7e7",
+    "scrollbar": "#524f67"
+  }
+}

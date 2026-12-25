@@ -1,3 +1,4 @@
+import { validateHostForm } from "../../../hosts/editor/host-validation";
 import { describe, it, expect } from "vitest";
 import { registerHostProtocol } from "@/plugin-host/testing-host";
 import {
@@ -492,6 +493,25 @@ describe("terminal fields", () => {
     });
   });
 
+  it("asks before a forwarded key is used, unless the host is older", () => {
+    const saved = (sshOptions: object) => {
+      const form = createHostEditorForm({ sshOptions } as unknown as Host);
+      const { sshOptions: sent } = buildHostEditorPayload(form, sshOnly);
+      return [form.agentAsk, sent?.agentAsk];
+    };
+    expect(createHostEditorForm(null).agentAsk).toBe(true);
+    expect(saved({})).toEqual([true, undefined]);
+    expect(saved({ agentForwarding: true })).toEqual([null, undefined]);
+    expect(saved({ agentForwarding: true, agentAsk: true })).toEqual([
+      true,
+      true,
+    ]);
+    expect(saved({ agentForwarding: true, agentAsk: false })).toEqual([
+      false,
+      false,
+    ]);
+  });
+
   it("reads a host's SSH options back into the form", () => {
     const host = {
       sshOptions: { keepaliveInterval: 15, allowLegacyAlgorithms: false },
@@ -556,8 +576,72 @@ describe("applyHostDraft", () => {
     });
   });
 
+  it("keeps the domain and gateway of an opened .rdp file", () => {
+    const remove = registerHostProtocol({
+      id: "rdp",
+      pluginId: "remote-desktop",
+      settingKey: "enableRdp",
+      portKey: "rdpPort",
+      defaultPort: 3389,
+      titleKey: "rdp",
+      icon: () => null,
+    });
+    const guacamoleConfig = { "gateway-hostname": "gw.lan" };
+    const form = applyHostDraft(createHostEditorForm(null), {
+      ip: "pc.lan",
+      port: 3390,
+      username: "jane",
+      protocol: "rdp",
+      loginFields: { domain: "CORP" },
+      protocolSettings: { guacamoleConfig },
+    });
+    expect(form.pluginSettings["remote-desktop"]).toMatchObject({
+      enableRdp: true,
+      rdpPort: 3390,
+      guacamoleConfig,
+    });
+    expect(form.protocolAuth.rdp).toMatchObject({
+      username: "jane",
+      fields: { domain: "CORP" },
+    });
+    remove();
+  });
+
   it("leaves the form alone without a draft", () => {
     const form = createHostEditorForm(null);
     expect(applyHostDraft(form, undefined)).toBe(form);
+  });
+});
+
+describe("custom fields", () => {
+  const fields = [
+    { name: "rack", value: "A2" },
+    { name: "", value: "" },
+  ];
+
+  it("saves the filled rows and drops empty ones", () => {
+    const form = { ...createHostEditorForm(null), customFields: fields };
+    expect(buildHostEditorPayload(form, sshOnly).customFields).toEqual([
+      { name: "rack", value: "A2" },
+    ]);
+  });
+
+  it("says what is wrong with them", () => {
+    const form = { ...createHostEditorForm(null), ip: "10.0.0.1" };
+    expect(
+      validateHostForm({ ...form, customFields: fields }, sshOnly),
+    ).toEqual({});
+    expect(
+      validateHostForm(
+        {
+          ...form,
+          customFields: [
+            { name: "Rack", value: "1" },
+            { name: "rack", value: "2" },
+          ],
+        },
+        sshOnly,
+      ).customFields,
+    ).toBe("hostEditor.customFieldsProblem.duplicate");
   });
 });

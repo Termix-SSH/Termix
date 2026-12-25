@@ -35,9 +35,9 @@ export const TerminalPreview = lazy(() =>
   })),
 );
 const TerminalApp = lazy(() => import("./terminal/TerminalApp"));
-export const GuestShareTerminal = lazy(() =>
-  import("./terminal/GuestShareTerminal").then((m) => ({
-    default: m.GuestShareTerminal,
+export const SharedTerminal = lazy(() =>
+  import("./terminal/SharedTerminal").then((m) => ({
+    default: m.SharedTerminal,
   })),
 );
 
@@ -49,9 +49,16 @@ const LocalTerminal = lazy(() =>
 
 /** `?view=terminal` full-screen links. */
 export function TerminalStandalone({ hostId, params }: StandaloneViewProps) {
+  const sessionId = params.get("sessionId");
+  const instanceId = params.get("instanceId");
   return (
     <TerminalApp
       hostId={hostId}
+      moved={
+        params.get("popout") === "1" && sessionId && instanceId
+          ? { sessionId, instanceId }
+          : undefined
+      }
       tmuxSession={params.get("tmuxSession") ?? undefined}
     />
   );

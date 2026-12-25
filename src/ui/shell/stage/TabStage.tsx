@@ -1,14 +1,19 @@
+import { CONTENT_ID } from "../frame/SkipLinks";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SplitView } from "@/shell/split/SplitView";
 import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
-import { EmptyPanePicker } from "@/shell/split/EmptyPanePicker";
+import { lazyPart } from "@/lib/lazy-part";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
 import { PaneTools } from "@/shell/split/PaneTools";
 import {
   useShellController,
   useTabStageStore,
-} from "@/shell/controller/ShellControllerProvider";
+} from "@/shell/controller/shell-context";
+
+const EmptyPanePicker = lazyPart(() =>
+  import("@/shell/split/EmptyPanePicker").then((m) => m.EmptyPanePicker),
+);
 
 /**
  * The area tabs show in: the active tab, or the active split's panes, plus
@@ -27,14 +32,19 @@ export function TabStage({ className }: { className?: string }) {
   return (
     <div
       ref={mainAreaRef}
+      id={CONTENT_ID}
+      tabIndex={-1}
       className={cn(
-        "relative flex flex-col flex-1 min-h-0 overflow-hidden",
+        "relative flex flex-col flex-1 min-h-0 overflow-hidden outline-none",
         className,
       )}
     >
       {activeSplit && (
         <div className="absolute inset-0 flex flex-col">
+          {/* Detach the split as a unit so removing one flex item cannot
+              expand a sibling before its pane ref captures the size. */}
           <SplitView
+            key={activeSplit.id}
             splitTab={activeSplit}
             tabs={shell.tabs.list}
             isMobile={shell.isMobile}
@@ -85,7 +95,11 @@ export function TabStage({ className }: { className?: string }) {
         ref={store.setNormalView}
         data-slot="tab-stage"
         className="absolute inset-0"
-        style={{ display: activeSplit ? "none" : undefined }}
+        style={
+          activeSplit
+            ? { visibility: "hidden", pointerEvents: "none", zIndex: -1 }
+            : undefined
+        }
       />
     </div>
   );

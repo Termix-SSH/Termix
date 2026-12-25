@@ -10,14 +10,9 @@ import type {
   PluginAuth,
   PluginVerifiedIdentity,
   PluginSsh,
-  PluginSshConnectOptions,
   PluginSshHost,
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import {
-  LoginMethodError,
-  PluginSshInteractionError,
-} from "@termix-ssh/plugin-sdk/backend";
 import {
   assertCapability,
   capabilityRefused,
@@ -26,31 +21,30 @@ import {
   warmPluginGrants,
 } from "./permissions.js";
 import { randomBytes } from "node:crypto";
-import { getActor } from "./actor.js";
+import { actingUser, getActor } from "./actor.js";
 import {
   ownedRateLimitKey,
   recordFactorEnrollment,
   removeFactorEnrollment,
 } from "../auth/factor-enrollment.js";
+import { isAskUsername } from "../features/shared/ask-username.js";
 import type { DisposableBag } from "./disposables.js";
 import { redactHostSecrets } from "./ctx-hosts.js";
 import { issueUserToken } from "./ctx-users.js";
-import { hostStatus } from "./host-status-provider.js";
 import { probeHost } from "./ctx-probe.js";
-import { hostIdOf, recordExec } from "./exec-capture.js";
+import type { AuditCall } from "./audit-calls.js";
 import {
-  getSshAuthProvider,
-  listSshAuthProviders,
+  createHostConnections,
+  poolKeyFor,
+  sshAuthTypes,
+  type HostTarget,
+} from "../hosts/connect/connections.js";
+import {
   registerKeyboardInteractiveInterceptor,
   registerSshAuthProvider,
 } from "../hosts/connect/auth-provider-registry.js";
-import {
-  classifyKeyboardInteractive,
-  classifyKeyboardInteractiveNow,
-} from "../hosts/connect/keyboard-interactive.js";
 import { ensureCoreSshAuthProviders } from "../hosts/connect/core-providers.js";
 import {
-  getLoginMethod,
   listSecondFactors,
   registerLoginMethod,
   registerSecondFactor,
@@ -60,6 +54,7 @@ import {
   checkLoginFields,
   checkSecondFactorPrompt,
 } from "../auth/login-descriptors.js";
+import { createExternalAccounts } from "../auth/external-accounts.js";
 import { provideAuthPolicy } from "../auth/policy.js";
 import { provideSshTransport } from "../hosts/connect/transport-providers.js";
 import type { VerifiedIdentity } from "../auth/types.js";
@@ -68,43 +63,18 @@ import type {
   MutableConnectConfig,
   SshAuthProvider,
   SshConnectHost,
-  SshConnectProfile,
-  SshConnectPurpose,
 } from "../hosts/connect/types.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Set by core's plugin process bridge on hooks that answer with Promises. */
 function isRemote(hooks: object): boolean {
   return (hooks as { remote?: unknown }).remote === true;
 }
 
-type AuditFn = (
-  action: string,
-  details: string,
-  outcome: { success: boolean; errorMessage?: string },
-) => Promise<void>;
-
 interface Deps {
   manifest: PluginManifest;
   bag: DisposableBag;
-  audit: AuditFn;
-}
-
-const PLUGIN_PROFILES = new Set<SshConnectProfile>([
-  "terminal",
-  "session",
-  "stream",
-  "forward",
-  "background",
-]);
-
-function purposeOf(options?: { purpose?: string }): SshConnectPurpose {
-  return options?.purpose || "plugin";
-}
-
-// "jump" belongs to core's own jump chain; a plugin gets background.
-function profileOf(options?: { profile?: string }): SshConnectProfile {
-  const profile = options?.profile as SshConnectProfile | undefined;
-  return profile && PLUGIN_PROFILES.has(profile) ? profile : "background";
+  audit: AuditCall;
 }
 
 /**
@@ -113,12 +83,8 @@ function profileOf(options?: { profile?: string }): SshConnectProfile {
  * data and is never believed, or a plugin could borrow another user's jump
  * hosts and stored credentials by naming them.
  */
-function actingUser(resolvedFor?: string): string {
-  const actor = getActor() ?? resolvedFor;
-  if (actor) return actor;
-  throw new Error(
-    "ctx.ssh needs an acting user: call it inside a request or ctx.asUser",
-  );
+function sshUser(resolvedFor?: string): string {
+  return actingUser("ctx.ssh", resolvedFor);
 }
 
 /**
@@ -142,44 +108,34 @@ const OVERRIDE_FIELDS = [
 
 /**
  * A secret the plugin set on its copy (a password the user just typed) wins
- * over the stored one; everything else comes from what core resolved.
+ * over the stored one, and so does the name typed for a host saved as "$ask".
+ * Everything else comes from what core resolved.
  */
-function withOverrides(
+function withTypedSecrets(
   resolved: SshConnectHost,
-  given: PluginSshHost,
+  copy: Record<string, unknown>,
 ): SshConnectHost {
-  if (given === (resolved as unknown)) return resolved;
-  const source = given as unknown as Record<string, unknown>;
+  if (copy === resolved) return resolved;
+  const base =
+    isAskUsername(resolved.username) &&
+    typeof copy.username === "string" &&
+    copy.username.trim() !== ""
+      ? { ...resolved, username: copy.username }
+      : resolved;
   const set = OVERRIDE_FIELDS.filter(
-    (field) => typeof source[field] === "string" && source[field] !== "",
+    (field) => typeof copy[field] === "string" && copy[field] !== "",
   );
-  if (set.length === 0) return resolved;
-  const merged = { ...resolved } as unknown as Record<string, unknown>;
-  for (const field of set) merged[field] = source[field];
-  if (typeof source.authType === "string") merged.authType = source.authType;
-  return merged as unknown as SshConnectHost;
+  if (set.length === 0) return base;
+  const merged: SshConnectHost = { ...base };
+  for (const field of set) merged[field] = copy[field] as string;
+  if (typeof copy.authType === "string") merged.authType = copy.authType;
+  return merged;
 }
 
 export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
   const pluginId = manifest.id;
   const declared = manifest.capabilities;
-  const open = new Set<() => void>();
-  // Pool key -> host id, so dropPooled can find a host's keys after its
-  // address changed.
-  const poolKeys = new Map<string, number>();
-
-  bag.add(async () => {
-    for (const dispose of [...open]) dispose();
-    open.clear();
-    if (poolKeys.size > 0) {
-      const { connectionPool } =
-        await import("../hosts/ssh-connection-pool.js");
-      for (const key of poolKeys.keys()) {
-        connectionPool.clearKeyConnections(key);
-      }
-      poolKeys.clear();
-    }
-  }, "SSH connections");
+  const connections = createHostConnections({ owner: pluginId, bag, audit });
 
   const checkSsh = async (withCredentials: boolean) => {
     await assertCapability(pluginId, "ssh:connect", declared);
@@ -256,7 +212,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
 
   /** The acting user for a call about this host. */
   const userFor = (host: number | PluginSshHost | undefined): string =>
-    actingUser(
+    sshUser(
       host && typeof host === "object" ? lookup(host)?.userId : undefined,
     );
 
@@ -265,126 +221,33 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
    * access check). An object core handed out maps back to what core resolved;
    * any other object is the plugin's own, so it runs as the actor.
    */
-  const toConnectHost = (
-    host: number | PluginSshHost,
-    userId: string,
-  ): number | SshConnectHost => {
-    if (typeof host === "number") return host;
+  const targetOf = (host: number | PluginSshHost): HostTarget => {
+    const userId = userFor(host);
+    if (typeof host === "number") return { host, userId };
     const known = lookup(host);
-    if (known) return withOverrides(known.host, host);
-    return { ...(host as unknown as SshConnectHost), userId };
+    return known
+      ? {
+          host: withTypedSecrets(known.host, host),
+          userId,
+          savedId: known.host.id,
+        }
+      : { host: { ...(host as unknown as SshConnectHost), userId }, userId };
   };
 
-  /**
-   * A host object the plugin built itself has no syncId or connection
-   * origin, so a relay through the linked server could not claim it and it
-   * would connect straight from here. Those fields come from the saved host.
-   */
-  const withOrigin = async (
-    target: number | SshConnectHost,
-    userId: string,
-  ): Promise<number | SshConnectHost> => {
-    if (typeof target === "number") return target;
-    if (target.syncId !== undefined && target.connectionOrigin !== undefined)
-      return target;
-    const id = target.id;
-    if (!Number.isSafeInteger(id) || id <= 0) return target;
-    const { resolveHostOrigin } = await import("../hosts/host-resolver.js");
-    const origin = await resolveHostOrigin(id, userId).catch(() => null);
-    if (!origin) return target;
-    return {
-      ...target,
-      syncId: origin.syncId,
-      connectionOrigin: origin.connectionOrigin,
-      localOnly: origin.localOnly,
-      userId: target.userId ?? origin.userId,
-    };
-  };
-
-  /** A working login to a saved host core resolved marks it online. */
-  const reportLogin = (host: number | PluginSshHost) => {
-    const hostId = typeof host === "number" ? host : lookup(host)?.host.id;
-    if (!Number.isInteger(hostId) || hostId <= 0) return;
-    hostStatus.reportLogin(hostId, { ok: true });
-  };
-
-  /** Checks, connects and audits one new connection. */
-  const connectOnce = async (
+  /** The check and the target for one new connection, refusals audited. */
+  const allowedTarget = async (
     host: number | PluginSshHost,
-    options?: PluginSshConnectOptions,
-  ) => {
+  ): Promise<HostTarget> => {
     try {
       await checkSsh(true);
+      return targetOf(host);
     } catch (error) {
       await audit("ssh_connect", describeHost(host), {
         success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }
-
-    let userId: string;
-    try {
-      userId = userFor(host);
-    } catch (error) {
-      await audit("ssh_connect", describeHost(host), {
-        success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
-      });
-      throw error;
-    }
-    const { connectHost } = await import("../hosts/connect/connect-host.js");
-    try {
-      const connection = await connectHost(
-        await withOrigin(toConnectHost(host, userId), userId),
-        {
-          userId,
-          purpose: purposeOf(options),
-          profile: profileOf(options),
-          origin: pluginId,
-          timeoutMs: options?.timeoutMs,
-          prompt: options?.prompt,
-          overrides: options?.overrides as Partial<MutableConnectConfig>,
-          sock: options?.sock as MutableConnectConfig["sock"],
-        },
-      );
-      await audit("ssh_connect", describeHost(host), { success: true });
-      reportLogin(host);
-
-      const dispose = () => {
-        open.delete(dispose);
-        connection.dispose();
-      };
-      open.add(dispose);
-      connection.client.once("close", () => open.delete(dispose));
-      return {
-        ...connection,
-        host: handOut(connection.host as SshConnectHost, userId),
-        dispose,
-      };
-    } catch (error) {
-      await audit("ssh_connect", describeHost(host), {
-        success: false,
-        errorMessage: error instanceof Error ? error.message : String(error),
-      });
-      throw error;
-    }
-  };
-
-  // Per plugin and acting user: a pooled connection skips auth, so a shared
-  // host's recipient must never reuse the owner's or another user's.
-  const keyFor = (pool: string, host: PluginSshHost, actor: string) =>
-    `${pool}:${pluginId}:${actor}:${host.userId}:${host.ip}:${host.port}:${host.username}${
-      host.useSocks5 ? `:socks5:${host.socks5Host}:${host.socks5Port}` : ""
-    }`;
-  const poolKey = (pool: string, host: PluginSshHost) => {
-    let actor = "";
-    try {
-      actor = userFor(host);
-    } catch {
-      // no acting user, the key still names the plugin and host
-    }
-    return keyFor(pool, host, actor);
   };
 
   return {
@@ -414,138 +277,33 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
       return probeHost(hostId, probeOptions);
     },
     connect: async (host, options) => {
-      const connection = await connectOnce(host, options);
+      const target = await allowedTarget(host);
+      const connection = await connections.connect(target, options);
       return {
         client: connection.client as never,
         jumpClient: connection.jumpClient as never,
-        host: connection.host,
+        host: handOut(connection.host, target.userId),
         dispose: connection.dispose,
       };
     },
 
-    exec: async (host, command, execOptions) => {
-      const connection = await connectOnce(host, {
-        ...execOptions,
-        purpose: execOptions?.purpose ?? "exec",
-        timeoutMs: undefined,
-      });
-      const details = `${describeHost(host)}: command run`;
-      const started = Date.now();
-      try {
-        const { runExec } = await import("./ctx-ssh-exec.js");
-        const result = await runExec(
-          connection.client as never,
-          command,
-          execOptions,
-        );
-        await audit("ssh_exec", details, { success: true });
-        recordExec({
-          plugin: pluginId,
-          hostId: hostIdOf(host),
-          command,
-          code: result.code,
-          stderr: result.stderr,
-          ms: Date.now() - started,
-          via: "exec",
-        });
-        return result;
-      } catch (error) {
-        await audit("ssh_exec", details, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        recordExec({
-          plugin: pluginId,
-          hostId: hostIdOf(host),
-          command: String(command),
-          code: null,
-          stderr: error instanceof Error ? error.message : String(error),
-          ms: Date.now() - started,
-          via: "exec",
-        });
-        throw error;
-      } finally {
-        connection.dispose();
-      }
-    },
+    exec: async (host, command, execOptions) =>
+      connections.exec(await allowedTarget(host), command, execOptions),
 
     withConnection: async (host, options, fn) => {
       await checkSsh(true);
-      const { resolveConnectHost } =
-        await import("../hosts/connect/connect-host.js");
-      const userId = userFor(host);
-      const resolved = await resolveConnectHost(
-        await withOrigin(toConnectHost(host, userId), userId),
-        userId,
-      );
-      remember(resolved, resolved, userId);
-      // A reused connection skips the connect pipeline, so ask the connect
-      // policy on every use or an expired grant would keep working.
-      const { assertConnectAllowed, ConnectPolicyError } =
-        await import("../hosts/connect-policy.js");
-      try {
-        await assertConnectAllowed({
-          userId,
-          hostId: resolved.id,
-          protocol: "ssh",
-          purpose: String(purposeOf(options)),
-          profile: profileOf(options),
-          interactive: false,
-          origin: pluginId,
-        });
-      } catch (error) {
-        if (!(error instanceof ConnectPolicyError)) throw error;
-        const { SshConnectError } =
-          await import("../hosts/connect/connect-host.js");
-        throw new SshConnectError({
-          status: "error",
-          code: error.code,
-          message: error.message,
-          ...(error.result.requestTab
-            ? { requestTab: error.result.requestTab }
-            : {}),
-          ...(error.result.requestKind
-            ? { requestKind: error.result.requestKind }
-            : {}),
-        });
-      }
-      const key = keyFor(options.pool, resolved as PluginSshHost, userId);
-      poolKeys.set(key, resolved.id);
-      const { withConnection } =
-        await import("../hosts/ssh-connection-pool.js");
-      return withConnection(
-        key,
-        async () =>
-          (await connectOnce(resolved as PluginSshHost, options)).client,
-        (client) => fn(client as never),
+      return connections.withConnection(targetOf(host), options, (client) =>
+        fn(client as never),
       );
     },
 
     jumpChain: async (jumpHosts, chainOptions) => {
       await checkSsh(true);
-      const userId = userFor(chainOptions?.forHost);
-      const { createJumpHostChain } =
-        await import("../hosts/jump-host-chain.js");
-      const client = await createJumpHostChain(
+      const { client, dispose } = await connections.jumpChain(
         jumpHosts,
-        userId,
-        chainOptions?.prompt as Parameters<typeof createJumpHostChain>[2],
+        userFor(chainOptions?.forHost),
+        chainOptions?.prompt,
       );
-      const details = `jump chain of ${jumpHosts.length} hop(s)`;
-      if (!client) {
-        await audit("ssh_jump_chain", details, {
-          success: false,
-          errorMessage: "Jump host chain could not be established",
-        });
-        throw new Error("Jump host chain could not be established");
-      }
-      await audit("ssh_jump_chain", details, { success: true });
-      const dispose = () => {
-        open.delete(dispose);
-        client.end();
-      };
-      open.add(dispose);
-      client.once("close", () => open.delete(dispose));
       // A jump chain ends at a forwarding client, not a single resolved SSH
       // host: report the caller's own host if it gave one, else the last hop.
       const host: PluginSshHost = chainOptions?.forHost
@@ -561,50 +319,33 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
       return { client: client as never, jumpClient: null, host, dispose };
     },
 
-    poolKey: poolKey as unknown as PluginSsh["poolKey"],
+    poolKey: ((pool: string, host: PluginSshHost) => {
+      let actor = "";
+      try {
+        actor = userFor(host);
+      } catch {
+        // no acting user, the key still names the plugin and host
+      }
+      return poolKeyFor(pluginId, pool, host as SshConnectHost, actor);
+    }) as unknown as PluginSsh["poolKey"],
 
-    dropPooled: (pool, hostId) => {
-      const keys = [...poolKeys.entries()]
-        .filter(([key, id]) => id === hostId && key.startsWith(`${pool}:`))
-        .map(([key]) => key);
-      if (keys.length === 0) return;
-      for (const key of keys) poolKeys.delete(key);
-      void import("../hosts/ssh-connection-pool.js").then(
-        ({ connectionPool }) => {
-          for (const key of keys) connectionPool.clearKeyConnections(key);
-        },
-      );
-    },
+    dropPooled: connections.dropPooled,
 
     resolveHost: async (hostId, options) => {
       await checkSsh(true);
-      const userId = actingUser();
-      const { resolveHostById, resolveHostBySyncId } =
-        await import("../hosts/host-resolver.js");
-      // Not in the SDK types yet; plugins pass it through a cast.
-      const allowMissingLogin =
-        (options as { allowMissingLogin?: unknown } | undefined)
-          ?.allowMissingLogin === true;
-      const resolved = options?.syncId
-        ? await resolveHostBySyncId(options.syncId, userId, {
-            allowMissingLogin,
-          })
-        : await resolveHostById(hostId, userId, { allowMissingLogin });
-      await audit("ssh_resolve_host", describeHost(hostId), {
-        success: !!resolved,
-        errorMessage: resolved ? undefined : "Host not found",
-      });
+      const userId = sshUser();
+      // allowMissingLogin is not in the SDK types yet; plugins cast it.
+      const resolved = await connections.resolveHost(hostId, userId, options);
       if (!resolved) return null;
       // The secrets only go to a plugin that declared it reads them.
       if (await hasCapability(pluginId, "credentials:read", declared)) {
         await audit("credentials_read", describeHost(hostId), {
           success: true,
         });
-        const full = resolved as unknown as SshConnectHost;
-        remember(full, full, userId);
-        return full as unknown as PluginSshHost;
+        remember(resolved, resolved, userId);
+        return resolved as unknown as PluginSshHost;
       }
-      return handOut(resolved as unknown as SshConnectHost, userId);
+      return handOut(resolved, userId);
     },
 
     // The config it returns carries the password and private key, so it
@@ -612,175 +353,35 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
     prepare: async (host, options) => {
       await checkSsh(true);
       await assertCapability(pluginId, "credentials:read", declared);
-      const userId = userFor(host);
-      const target = toConnectHost(host, userId) as SshConnectHost;
-      const { buildConnectConfig } =
-        await import("../hosts/connect/build-connect-config.js");
-      const built = await buildConnectConfig(target, {
-        userId,
-        purpose: purposeOf(options),
-        profile: profileOf(options),
-        client: options.client as never,
-        serverHostId: options.serverHostId,
-        log: options.log,
-        interactive: options.interactive,
-        origin: pluginId,
-        hostKeySocket: (options.hostKeySocket ?? null) as never,
-      });
-      await audit("ssh_prepare", describeHost(host), {
-        success: built.outcome.status === "ready",
-        errorMessage:
-          built.outcome.status === "ready" ? undefined : built.outcome.message,
-      });
-      const provider = built.provider;
-      return {
-        config: built.config,
-        outcome: built.outcome,
-        authType: provider?.type ?? null,
-        onBanner: provider?.onBanner
-          ? (banner: string) =>
-              provider.onBanner!(banner, target, built.env) as never
-          : undefined,
-        onAuthFailed: provider?.onAuthFailed
-          ? (context) => provider.onAuthFailed!(target, built.env, context)
-          : undefined,
-      };
+      return connections.prepare(targetOf(host), options) as never;
     },
 
     openTransport: async (host, config, transportOptions) => {
       await checkSsh(true);
-      const userId = userFor(host);
-      const target = (await withOrigin(
-        toConnectHost(host, userId),
-        userId,
-      )) as SshConnectHost;
-      const { openSshTransport } =
-        await import("../hosts/connect/transport.js");
-      let opened: Awaited<ReturnType<typeof openSshTransport>>;
-      try {
-        opened = await openSshTransport(
-          target,
-          config as MutableConnectConfig,
-          transportOptions,
-        );
-      } catch (error) {
-        await audit("ssh_open_transport", describeHost(host), {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-      await audit("ssh_open_transport", describeHost(host), { success: true });
-      if (opened.jumpClient) {
-        const jumpClient = opened.jumpClient;
-        const dispose = () => {
-          open.delete(dispose);
-          jumpClient.end();
-        };
-        open.add(dispose);
-        jumpClient.once("close", () => open.delete(dispose));
-      }
-      return opened;
+      return connections.openTransport(
+        targetOf(host),
+        config as MutableConnectConfig,
+        transportOptions,
+      );
     },
 
     startInteraction: async (interaction, request) => {
       await checkSsh(true);
-      const userId = actingUser();
-      ensureCoreSshAuthProviders();
-      const { PermissionManager } =
-        await import("../utils/permission-manager.js");
-      const access = await PermissionManager.getInstance().canAccessHost(
-        userId,
-        request.hostId,
-        "connect",
-      );
-      if (!access.hasAccess) {
-        await audit("ssh_start_interaction", describeHost(request.hostId), {
-          success: false,
-          errorMessage: "Host not found",
-        });
-        throw new PluginSshInteractionError("Host not found");
-      }
-      const { createCurrentHostResolutionRepository } =
-        await import("../database/repositories/factory.js");
-      const host = await createCurrentHostResolutionRepository().findHostById(
-        request.hostId,
-        userId,
-      );
-      if (!host) throw new PluginSshInteractionError("Host not found");
-
-      const own = getSshAuthProvider(host.authType as string);
-      const provider =
-        own?.interaction === interaction && own.startInteraction
-          ? own
-          : listSshAuthProviders().find(
-              (candidate) =>
-                candidate.interaction === interaction &&
-                candidate.startInteraction,
-            );
-      if (!provider?.startInteraction) {
-        throw new PluginSshInteractionError(
-          `No enabled provider handles ${interaction} sign-in`,
-        );
-      }
-      await audit("ssh_start_interaction", describeHost(request.hostId), {
-        success: true,
-      });
-      await provider.startInteraction({
-        userId,
-        hostId: request.hostId,
-        host: {
-          name: host.name as string | null,
-          ip: host.ip as string,
-          username: host.username as string,
-        },
-        socket: request.socket as never,
-        requestOrigin: request.requestOrigin,
-        payload: request.payload ?? {},
-      });
+      return connections.startInteraction(interaction, request, sshUser());
     },
 
     cancelInteraction: async (interaction, request) => {
       await checkSsh(false);
-      const userId = actingUser();
-      ensureCoreSshAuthProviders();
-      for (const provider of listSshAuthProviders()) {
-        if (provider.interaction !== interaction) continue;
-        if (!provider.cancelInteraction) continue;
-        await provider.cancelInteraction({ userId, ...request });
-      }
+      return connections.cancelInteraction(interaction, request, sshUser());
     },
 
-    classifyKeyboardInteractive: ((
-      round: Parameters<typeof classifyKeyboardInteractive>[0],
-      host: unknown,
-    ) => {
-      ensureCoreSshAuthProviders();
-      const result = classifyKeyboardInteractive(round, host as SshConnectHost);
-      if (!(result instanceof Promise)) return result;
-      // API 1 callers read the answer without awaiting it: they get the
-      // answer without plugin processes, awaiting gives the full one.
-      return Object.assign(
-        result,
-        classifyKeyboardInteractiveNow(round, host as SshConnectHost),
-      );
-    }) as unknown as PluginSsh["classifyKeyboardInteractive"],
-
-    autoResponses: (prompts, password) =>
-      prompts.map((p) =>
-        /password/i.test(p.prompt) && password ? password : "",
-      ),
-
-    requiresSecret: ((authType: string) => {
-      ensureCoreSshAuthProviders();
-      return !!getSshAuthProvider(authType)?.requiresSecret;
-    }) as unknown as PluginSsh["requiresSecret"],
-
-    supportsBackground: ((authType: string) => {
-      ensureCoreSshAuthProviders();
-      const provider = getSshAuthProvider(authType);
-      return !!provider && provider.supportsBackground !== false;
-    }) as unknown as PluginSsh["supportsBackground"],
+    classifyKeyboardInteractive:
+      sshAuthTypes.classifyKeyboardInteractive as unknown as PluginSsh["classifyKeyboardInteractive"],
+    autoResponses: sshAuthTypes.autoResponses,
+    requiresSecret:
+      sshAuthTypes.requiresSecret as unknown as PluginSsh["requiresSecret"],
+    supportsBackground:
+      sshAuthTypes.supportsBackground as unknown as PluginSsh["supportsBackground"],
   };
 }
 
@@ -878,6 +479,8 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
   // cache and do nothing until the grant is confirmed.
   const grantedNow = () =>
     hasCachedCapability(pluginId, "auth:provide", declared);
+
+  const accounts = createExternalAccounts({ id: pluginId, audit });
 
   const record = (action: string, id: string) =>
     void audit(action, `${pluginId} registered ${id}`, { success: true });
@@ -1001,67 +604,63 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
           `Plugin ${pluginId} login method "${method.id}" needs options and verify`,
         );
       }
-      {
-        const dispose = registerLoginMethod({
-          ...method,
-          pluginId,
-          fields: checkLoginFields(method.fields),
-          options: method.options
-            ? async (...args) => {
-                await granted();
-                return method.options!(...args);
-              }
-            : undefined,
-          start: method.start
-            ? async (...args) => {
-                await granted();
-                return method.start!(...args);
-              }
-            : undefined,
-          callback: method.callback
-            ? async (...args) => {
-                await granted();
-                return withMethod(
-                  toCoreIdentity(pluginId, await method.callback!(...args)),
-                  method.id,
-                );
-              }
-            : undefined,
-          verify: method.verify
-            ? async (...args) => {
-                await granted();
-                return withMethod(
-                  toCoreIdentity(pluginId, await method.verify!(...args)),
-                  method.id,
-                );
-              }
-            : undefined,
-          logoutRedirect: method.logoutRedirect
-            ? async (session) => {
-                await granted();
-                return safeRedirect(await method.logoutRedirect!(session));
-              }
-            : undefined,
-        });
-        bag.add(dispose, `login method "${method.id}"`);
-      }
+      const dispose = registerLoginMethod({
+        ...method,
+        pluginId,
+        fields: checkLoginFields(method.fields),
+        options: method.options
+          ? async (...args) => {
+              await granted();
+              return method.options!(...args);
+            }
+          : undefined,
+        start: method.start
+          ? async (...args) => {
+              await granted();
+              return method.start!(...args);
+            }
+          : undefined,
+        callback: method.callback
+          ? async (...args) => {
+              await granted();
+              return withMethod(
+                toCoreIdentity(pluginId, await method.callback!(...args)),
+                method.id,
+              );
+            }
+          : undefined,
+        verify: method.verify
+          ? async (...args) => {
+              await granted();
+              return withMethod(
+                toCoreIdentity(pluginId, await method.verify!(...args)),
+                method.id,
+              );
+            }
+          : undefined,
+        logoutRedirect: method.logoutRedirect
+          ? async (session) => {
+              await granted();
+              return safeRedirect(await method.logoutRedirect!(session));
+            }
+          : undefined,
+      });
+      bag.add(dispose, `login method "${method.id}"`);
       record("auth_register_login", method.id);
     },
 
     registerSecondFactor: (factor) => {
       requireDeclared(contributes.secondFactors, factor.id, "secondFactors");
-      {
-        const dispose = registerSecondFactor({
-          ...factor,
-          pluginId,
-          prompt: checkSecondFactorPrompt(factor.prompt),
-          verify: async (userId, body) => {
-            await granted();
-            return factor.verify(userId, body);
-          },
-        });
-        bag.add(dispose, `second factor "${factor.id}"`);
-      }
+      const dispose = registerSecondFactor({
+        ...factor,
+        pluginId,
+        prompt: checkSecondFactorPrompt(factor.prompt),
+        verify: async (userId, body) => {
+          await granted();
+          return factor.verify(userId, body);
+        },
+      });
+      bag.add(dispose, `second factor "${factor.id}"`);
       record("auth_register_factor", factor.id);
     },
 
@@ -1118,46 +717,25 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
     completeRedirectLogin: async (methodId, req, res) => {
       requireDeclared(contributes.loginMethods, methodId, "loginMethods");
       await granted();
-      const method = getLoginMethod(methodId);
-      if (!method || method.pluginId !== pluginId) {
-        throw new Error(
-          `Plugin ${pluginId} has no registered login method "${methodId}"`,
-        );
-      }
-      const { handleRedirectCallback } =
-        await import("../database/routes/auth-routes.js");
-      await handleRedirectCallback(method, req as never, res as never);
+      return accounts.completeRedirectLogin(methodId, req, res);
     },
 
     revokeSessions: async (match) => {
       await granted();
-      if (!match.sub && !match.sid) return 0;
-      const { AuthManager } = await import("../utils/auth-manager.js");
-      const revoked =
-        await AuthManager.getInstance().revokeSessionsByExternalSession({
-          providerId: match.providerId ?? null,
-          sub: match.sub ?? null,
-          sid: match.sid ?? null,
-        });
-      await audit(
-        "auth_sessions_revoked",
-        `${revoked} session(s) for provider ${match.providerId ?? "none"}`,
-        { success: true },
-      );
-      return revoked;
+      return accounts.revokeSessions(match);
     },
 
     loginRateLimit: {
       isLocked: async (ip, key) => {
         await granted();
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         return loginRateLimiter.isLocked(ip, rateLimitKeyFor(pluginId, key));
       },
       recordFailure: async (ip, key) => {
         await granted();
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         loginRateLimiter.recordFailedAttempt(
           ip,
           rateLimitKeyFor(pluginId, key),
@@ -1167,84 +745,20 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
 
     countLinkedUsers: async (provider) => {
       await granted();
-      const { createCurrentUserAuthRepository } =
-        await import("../database/repositories/factory.js");
-      return createCurrentUserAuthRepository().countUsersForProvider(provider);
+      return accounts.countLinkedUsers(provider);
     },
     identities: {
       list: async (userId) => {
         await granted();
-        const { createCurrentUserAuthRepository } =
-          await import("../database/repositories/factory.js");
-        const rows =
-          await createCurrentUserAuthRepository().listIdentitiesForUser(userId);
-        return rows.map((row) => ({
-          provider: row.providerId,
-          subject: row.subject,
-          email: row.email,
-        }));
+        return accounts.identities.list(userId);
       },
       link: async (userId, identity) => {
         await granted();
-        const { createCurrentUserAuthRepository } =
-          await import("../database/repositories/factory.js");
-        const repository = createCurrentUserAuthRepository();
-        const held = await repository.findIdentity(
-          identity.provider,
-          identity.subject,
-        );
-        if (held?.userId === userId) return;
-        if (held) {
-          throw new LoginMethodError(
-            "This sign in is linked to another account",
-            409,
-            "identity_in_use",
-          );
-        }
-        const own = await repository.listIdentitiesForUser(userId);
-        if (own.some((row) => row.providerId === identity.provider)) {
-          throw new LoginMethodError(
-            "This account is already linked to this provider",
-            409,
-            "provider_linked",
-          );
-        }
-        await repository.linkIdentity({
-          userId,
-          providerId: identity.provider,
-          subject: identity.subject,
-          email: identity.email ?? null,
-        });
-        void audit(
-          "auth_identity_linked",
-          `${identity.provider} for ${userId}`,
-          {
-            success: true,
-          },
-        );
+        return accounts.identities.link(userId, identity);
       },
       unlink: async (userId, provider) => {
         await granted();
-        const { createCurrentUserAuthRepository, createCurrentUserRepository } =
-          await import("../database/repositories/factory.js");
-        const repository = createCurrentUserAuthRepository();
-        const own = await repository.listIdentitiesForUser(userId);
-        const user = await createCurrentUserRepository().findById(userId);
-        if (
-          !user?.passwordHash &&
-          !own.some((row) => row.providerId !== provider)
-        ) {
-          throw new LoginMethodError(
-            "Set a password before unlinking your only sign in",
-            409,
-            "last_login",
-          );
-        }
-        if ((await repository.unlinkProviderForUser(userId, provider)) > 0) {
-          void audit("auth_identity_unlinked", `${provider} for ${userId}`, {
-            success: true,
-          });
-        }
+        return accounts.identities.unlink(userId, provider);
       },
     },
     issueUserToken: (userId, options) =>

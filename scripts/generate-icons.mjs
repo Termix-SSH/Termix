@@ -44,18 +44,50 @@ const png = Object.fromEntries(
   await Promise.all(pngSizes.map(async (s) => [s, await render(s)])),
 );
 
+// Desktop systems show an icon as drawn, so theirs are rounded. Phones cut
+// their own shape, so the big web app icons stay square.
+const rounded = Object.fromEntries(
+  await Promise.all(
+    pngSizes.map(async (s) => [s, await render(s, roundBuffer)]),
+  ),
+);
 for (const size of pngSizes) {
-  writeFileSync(join(iconsDir, `${size}x${size}.png`), png[size]);
+  const file = size < 512 ? rounded[size] : png[size];
+  writeFileSync(join(iconsDir, `${size}x${size}.png`), file);
 }
-writeFileSync(join(publicDir, "icon.png"), png[1024]);
+writeFileSync(join(publicDir, "icon.png"), rounded[1024]);
+
+// macOS also expects a margin: the shape is 824 of 1024.
+const macSizes = [16, 32, 64, 128, 256, 512, 1024];
+const mac = Object.fromEntries(
+  await Promise.all(
+    macSizes.map(async (size) => {
+      const inner = Math.round((size * 824) / 1024);
+      const before = Math.floor((size - inner) / 2);
+      const after = size - inner - before;
+      return [
+        size,
+        await sharp(await render(inner, roundBuffer))
+          .extend({
+            top: before,
+            left: before,
+            bottom: after,
+            right: after,
+            background: { r: 0, g: 0, b: 0, alpha: 0 },
+          })
+          .png({ compressionLevel: 9 })
+          .toBuffer(),
+      ];
+    }),
+  ),
+);
 writeFileSync(join(publicDir, "full-icon.png"), png[1024]);
 
-// The browser tab icon is rounded like icon.svg; app icons stay square.
 const faviconSizes = [16, 32, 48];
 writeFileSync(
   join(publicDir, "favicon.ico"),
   buildIco(
-    await Promise.all(faviconSizes.map((s) => render(s, roundBuffer))),
+    faviconSizes.map((s) => rounded[s]),
     faviconSizes,
   ),
 );
@@ -63,24 +95,24 @@ const winSizes = [16, 24, 32, 48, 64, 128, 256];
 writeFileSync(
   join(publicDir, "icon.ico"),
   buildIco(
-    winSizes.map((s) => png[s]),
+    winSizes.map((s) => rounded[s]),
     winSizes,
   ),
 );
 writeFileSync(
   join(publicDir, "icon.icns"),
   buildIcns([
-    ["icp4", png[16]],
-    ["icp5", png[32]],
-    ["icp6", png[64]],
-    ["ic07", png[128]],
-    ["ic08", png[256]],
-    ["ic09", png[512]],
-    ["ic10", png[1024]],
-    ["ic11", png[32]],
-    ["ic12", png[64]],
-    ["ic13", png[256]],
-    ["ic14", png[512]],
+    ["icp4", mac[16]],
+    ["icp5", mac[32]],
+    ["icp6", mac[64]],
+    ["ic07", mac[128]],
+    ["ic08", mac[256]],
+    ["ic09", mac[512]],
+    ["ic10", mac[1024]],
+    ["ic11", mac[32]],
+    ["ic12", mac[64]],
+    ["ic13", mac[256]],
+    ["ic14", mac[512]],
   ]),
 );
 

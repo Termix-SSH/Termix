@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import type {
   LiveSample,
   ServerMetrics,
@@ -12,6 +13,10 @@ type FeedState = "loading" | "ok" | "totp" | "failed";
 
 interface Feed {
   users: number;
+  /** The card of each tile. The host is only asked for these. */
+  cards: string[];
+  /** A tile was added, which may need more than is read now. */
+  cardsChanged: () => void;
   full: ServerMetrics | null;
   live: LiveSample | null;
   metrics: ServerMetrics | null;
@@ -23,6 +28,8 @@ interface Feed {
 
 const feeds = new Map<number, Feed>();
 const LIVE_RETRY_MS = 30_000;
+/** About how long the host takes to answer for a card that was just added. */
+const NEW_CARD_READ_MS = 3000;
 
 function notify(feed: Feed) {
   for (const listener of feed.listeners) listener();
@@ -36,6 +43,8 @@ function start(
 ): Feed {
   const feed: Feed = {
     users: 0,
+    cards: [],
+    cardsChanged: () => {},
     full: null,
     live: null,
     metrics: null,
@@ -45,10 +54,29 @@ function start(
     stop: () => {},
   };
   let cancelled = false;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  let beat: ReturnType<typeof setInterval> | undefined;
+  let stopRefresh: (() => void) | undefined;
+  let stopBeat: (() => void) | undefined;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
   let viewer: string | undefined;
+  let changeTimer: ReturnType<typeof setTimeout> | undefined;
+  let sent: string[] = [];
+
+  const needs = () => [...new Set(feed.cards)];
+  const sendBeat = async () => {
+    if (!viewer) return;
+    sent = needs();
+    // The server drops viewers of a computer that slept.
+    if (!(await api.heartbeat(viewer, sent)) && !cancelled)
+      viewer = (await api.registerViewer(hostId, sent)).viewerSessionId;
+  };
+  feed.cardsChanged = () => {
+    if (!viewer || needs().every((id) => sent.includes(id))) return;
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(() => {
+      sendBeat().catch(() => {});
+      changeTimer = setTimeout(() => void refresh(), NEW_CARD_READ_MS);
+    }, 0);
+  };
 
   // The same reading the Host Metrics tab shows: the slow full sample with
   // the fast live one laid over it. CPU % only comes from the live one.
@@ -96,10 +124,17 @@ function start(
 
   void (async () => {
     try {
-      const started = await api.startMetrics(hostId);
-      if (cancelled) return;
+      // The other tiles of the page add their cards first.
+      await Promise.resolve();
+      sent = needs();
+      const started = await api.startMetrics(hostId, { needs: sent });
+      if (cancelled) {
+        await api.stopMetrics(hostId, started.viewerSessionId);
+        return;
+      }
       if (started.requires_totp) return publish("totp");
       viewer = started.viewerSessionId;
+      feed.cardsChanged();
       for (let i = 0; i < 6 && !cancelled; i++) {
         const data = await api.getMetrics(hostId);
         if (data) {
@@ -110,9 +145,10 @@ function start(
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
       if (cancelled) return;
-      timer = setInterval(() => void refresh(), intervalMs);
-      beat = setInterval(() => {
-        if (viewer) api.heartbeat(viewer).catch(() => {});
+      stopRefresh = runVisibleInterval(() => void refresh(), intervalMs);
+      // Without it the server stops asking the host, so a hidden page is free.
+      stopBeat = runVisibleInterval(() => {
+        sendBeat().catch(() => {});
       }, 30000);
       void tickLive();
     } catch {
@@ -121,9 +157,10 @@ function start(
   })();
   feed.stop = () => {
     cancelled = true;
-    if (timer) clearInterval(timer);
-    if (beat) clearInterval(beat);
+    stopRefresh?.();
+    stopBeat?.();
     if (liveTimer) clearTimeout(liveTimer);
+    clearTimeout(changeTimer);
     api.stopMetrics(hostId, viewer).catch(() => {});
   };
   return feed;
@@ -138,7 +175,8 @@ export function useMetricsFeed(
   hostId: number | null,
   active: boolean,
   intervalMs: number,
-  liveMs: number | null = null,
+  liveMs: number | null,
+  card: string,
 ): {
   metrics: ServerMetrics | null;
   histories: MetricCardHistories;
@@ -155,6 +193,8 @@ export function useMetricsFeed(
       feeds.set(hostId, current);
     }
     current.users++;
+    current.cards.push(card);
+    current.cardsChanged();
     const listener = () => setTick((n) => n + 1);
     current.listeners.add(listener);
     setTick((n) => n + 1);
@@ -162,12 +202,13 @@ export function useMetricsFeed(
     return () => {
       held.listeners.delete(listener);
       held.users--;
+      held.cards.splice(held.cards.indexOf(card), 1);
       if (held.users <= 0) {
         held.stop();
         if (feeds.get(hostId) === held) feeds.delete(hostId);
       }
     };
-  }, [api, hostId, active, intervalMs, liveMs]);
+  }, [api, hostId, active, intervalMs, liveMs, card]);
 
   return {
     metrics: feed?.metrics ?? null,

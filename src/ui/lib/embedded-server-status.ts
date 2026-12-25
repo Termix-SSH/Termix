@@ -1,6 +1,7 @@
 import { isElectron } from "@/lib/electron";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
-export type EmbeddedServerFailureReason =
+type EmbeddedServerFailureReason =
   "port-in-use" | "old-database" | "native-module" | "crashed";
 
 export interface EmbeddedServerFailure {
@@ -9,22 +10,6 @@ export interface EmbeddedServerFailure {
   /** The last lines the local server wrote, secrets taken out. */
   lines: string[];
 }
-
-type EmbeddedServerStatusWindow = Window &
-  typeof globalThis & {
-    electronAPI?: {
-      getEmbeddedServerStatus?: () => Promise<{
-        running?: boolean;
-        pluginsListed?: boolean | null;
-        failure?: {
-          reason?: string;
-          port?: number | null;
-          lines?: unknown;
-        } | null;
-      }>;
-      openLogFolder?: () => Promise<unknown>;
-    };
-  };
 
 /**
  * Asks the Electron main process whether the embedded backend has failed for
@@ -38,8 +23,7 @@ type EmbeddedServerStatusWindow = Window &
 export async function getEmbeddedServerFailure(): Promise<EmbeddedServerFailure | null> {
   if (!isElectron()) return null;
 
-  const getStatus = (window as EmbeddedServerStatusWindow).electronAPI
-    ?.getEmbeddedServerStatus;
+  const getStatus = desktopBridge()?.getEmbeddedServerStatus;
   if (typeof getStatus !== "function") return null;
 
   try {
@@ -99,8 +83,7 @@ export async function waitForEmbeddedPlugins(
   seenPending = false,
 ): Promise<EmbeddedPluginsState> {
   if (!isElectron()) return "listed";
-  const getStatus = (window as EmbeddedServerStatusWindow).electronAPI
-    ?.getEmbeddedServerStatus;
+  const getStatus = desktopBridge()?.getEmbeddedServerStatus;
   if (typeof getStatus !== "function") return "listed";
 
   // One timer for the whole wait, so a status call that never answers
@@ -142,12 +125,9 @@ export async function waitForEmbeddedPlugins(
 
 /** Opens the folder with the desktop app's log. False when it can't. */
 export function canOpenLogFolder(): boolean {
-  return (
-    typeof (window as EmbeddedServerStatusWindow).electronAPI?.openLogFolder ===
-    "function"
-  );
+  return typeof desktopBridge()?.openLogFolder === "function";
 }
 
 export async function openLogFolder(): Promise<void> {
-  await (window as EmbeddedServerStatusWindow).electronAPI?.openLogFolder?.();
+  await desktopBridge()?.openLogFolder?.();
 }

@@ -2,27 +2,34 @@ import { useMemo, type ComponentType } from "react";
 import {
   ArrowUpIcon,
   CommandPaletteIcon,
+  DeviceCameraIcon,
+  DeviceDesktopIcon,
   DeviceMobileIcon,
   DotFillIcon,
+  DownloadIcon,
   EyeIcon,
   FileDirectoryIcon,
   LockIcon,
   PasteIcon,
   SearchIcon,
+  ShareAndroidIcon,
   SignOutIcon,
   StopIcon,
   TypographyIcon,
   ZoomInIcon,
 } from "@/components/icons";
 import { useSlotContributions, type SlotContribution } from "@/app-api";
+import type { Protocol } from "./host-remote";
 
+/** The id the button had while a plugin added it, so saved bars keep it. */
+export const SHARE_ITEM = "session-sharing.share";
 export const REMOTE_DESKTOP_TOOLBAR_SLOT = "remote-desktop.toolbar";
 /** Panels other plugins dock beside the display, opened by a toolbar action. */
 export const REMOTE_DESKTOP_SIDE_PANEL_SLOT = "remote-desktop.sidePanel";
 
 type Icon = ComponentType<{ className?: string }>;
 
-export type ToolbarProtocol = "rdp" | "vnc" | "ard" | "telnet";
+export type ToolbarProtocol = Protocol;
 
 /** Keys a single press sends: pressed in order, released in reverse. */
 interface KeyButton {
@@ -96,7 +103,7 @@ export const FUNCTION_KEYS = Array.from({ length: 12 }, (_, i) => ({
   key: 0xffbe + i,
 }));
 
-export type ToolbarItemSource =
+type ToolbarItemSource =
   { kind: "builtin" } | { kind: "action"; contribution: SlotContribution };
 
 export interface ToolbarItemInfo {
@@ -110,9 +117,9 @@ export interface ToolbarItemInfo {
   source: ToolbarItemSource;
 }
 
-const DESKTOP: ToolbarProtocol[] = ["rdp", "vnc", "ard"];
+const DESKTOP: ToolbarProtocol[] = ["rdp", "vnc", "ard", "rustdesk"];
 /** A Mac has its own system shortcuts instead of Ctrl+Alt+Del and Win+L. */
-const NOT_MAC: ToolbarProtocol[] = ["rdp", "vnc"];
+const NOT_MAC: ToolbarProtocol[] = ["rdp", "vnc", "rustdesk"];
 
 /**
  * Key buttons new hosts keep in the Keys menu instead of on the bar. A host
@@ -145,10 +152,34 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     source: { kind: "builtin" },
   },
   {
+    id: "copiedFiles",
+    titleKey: "remoteDesktop.toolbar.items.copiedFiles",
+    icon: DownloadIcon,
+    hintKey: "remoteDesktop.toolbar.hints.copiedFiles",
+    protocols: ["rdp"],
+    source: { kind: "builtin" },
+  },
+  {
+    id: "monitors",
+    titleKey: "remoteDesktop.toolbar.items.monitors",
+    icon: DeviceDesktopIcon,
+    hintKey: "remoteDesktop.toolbar.hints.monitors",
+    protocols: ["rdp", "rustdesk"],
+    source: { kind: "builtin" },
+  },
+  {
     id: "paste",
     titleKey: "remoteDesktop.toolbar.items.paste",
     icon: PasteIcon,
     protocols: DESKTOP,
+    source: { kind: "builtin" },
+  },
+  {
+    id: "screenshot",
+    titleKey: "remoteDesktop.toolbar.items.screenshot",
+    icon: DeviceCameraIcon,
+    hintKey: "remoteDesktop.toolbar.hints.screenshot",
+    protocols: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
     source: { kind: "builtin" },
   },
   {
@@ -206,7 +237,15 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     titleKey: "remoteDesktop.toolbar.items.record",
     icon: DotFillIcon,
     hintKey: "remoteDesktop.toolbar.hints.record",
-    protocols: DESKTOP,
+    protocols: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
+    source: { kind: "builtin" },
+  },
+  {
+    id: SHARE_ITEM,
+    titleKey: "remoteDesktop.toolbar.items.share",
+    icon: ShareAndroidIcon,
+    hintKey: "remoteDesktop.toolbar.hints.share",
+    protocols: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
     source: { kind: "builtin" },
   },
   {
@@ -262,8 +301,8 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
 ];
 
 /**
- * Every button the toolbar can show: its own, then what other plugins add
- * (the share button). The host editor lists the same set.
+ * Every button the toolbar can show: its own, then what other plugins add.
+ * The host editor lists the same set.
  */
 export function useToolbarItems(
   when?: Record<string, unknown>,

@@ -9,6 +9,7 @@ import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 
 export const HSTS_VALUE = "max-age=31536000";
+/** @public read by scripts/check-nginx-headers.cjs */
 export const COOP_VALUE = "same-origin";
 
 export const COMMON_HEADERS: Readonly<Record<string, string>> = {
@@ -34,7 +35,7 @@ function appDirectives(extra: string[] = []): [string, string[]][] {
   return [
     ["default-src", ["'self'", ...extra]],
     ["script-src", ["'self'", "'wasm-unsafe-eval'", ...extra]],
-    ["style-src", ["'self'", "'unsafe-inline'", ...extra]],
+    ["style-src", ["'self'", ...extra]],
     ["img-src", ["'self'", "data:", "blob:", "http:", "https:"]],
     ["font-src", ["'self'", "data:", ...extra]],
     ["connect-src", ["'self'", "http:", "https:", "ws:", "wss:"]],
@@ -47,6 +48,15 @@ function appDirectives(extra: string[] = []): [string, string[]][] {
   ];
 }
 
+/**
+ * Reported, not enforced: script sinks that got a plain string. The one policy
+ * is in src/ui/lib/strict-csp.ts. Reports land in the page's own diagnostics
+ * through the securitypolicyviolation event, so no route takes them. A meta
+ * tag can't carry this, so the desktop sends it in electron/app-protocol.cjs.
+ */
+export const APP_REPORT_ONLY_CSP =
+  "require-trusted-types-for 'script'; trusted-types default";
+
 /** CSP for the app shell (index.html). */
 export function appCsp(): string {
   return joinPolicy([...appDirectives(), ["frame-ancestors", ["'none'"]]]);
@@ -56,6 +66,7 @@ export function appCsp(): string {
  * The desktop loads index.html from file://, where only a meta tag works, and
  * pulls plugin bundles from its local backend. frame-ancestors is ignored in
  * a meta tag, so it is left out. On the web the stricter header also applies.
+ * vite.config.ts writes the tag.
  */
 export function desktopMetaCsp(): string {
   return joinPolicy(appDirectives(DESKTOP_LOCAL));
@@ -93,7 +104,7 @@ interface PluginFrameCspInput {
  * runtime, and requests go only to its own routes and sockets.
  */
 export function pluginFrameCsp(input: PluginFrameCspInput): string {
-  const base = input.baseUrl.replace(/\/+$/, "");
+  const base = input.baseUrl.replace(/(?<!\/)\/+$/, "");
   const id = encodeURIComponent(input.pluginId);
   const assets = `${base}/plugin-assets/${id}/`;
   // Core's shared frame runtime, the same build for every plugin.
@@ -185,6 +196,12 @@ export function isSecureRequest(req: Request): boolean {
   return forwarded?.split(",")[0].trim().toLowerCase() === "https";
 }
 
+// Browsers treat loopback as a secure context, so COOP still applies there.
+function isLoopbackHost(hostname: string | undefined): boolean {
+  const host = (hostname ?? "").toLowerCase().replace(/^\[|\]$/g, "");
+  return host === "localhost" || host === "::1" || host.startsWith("127.");
+}
+
 const IMPORT_MAP = /<script type="importmap">([\s\S]*?)<\/script>/;
 
 /** Hash of the inline import map in a frame page, or null if none. */
@@ -213,6 +230,8 @@ export function securityHeadersMiddleware(
     }
     if (isSecureRequest(req)) {
       res.setHeader("Strict-Transport-Security", HSTS_VALUE);
+    }
+    if (isSecureRequest(req) || isLoopbackHost(req.hostname)) {
       res.setHeader("Cross-Origin-Opener-Policy", COOP_VALUE);
     }
     const apiId = pluginApiId(req.path);
@@ -228,5 +247,6 @@ export function securityHeadersMiddleware(
 
 export function setAppShellHeaders(res: Response): void {
   res.setHeader("Content-Security-Policy", appCsp());
+  res.setHeader("Content-Security-Policy-Report-Only", APP_REPORT_ONLY_CSP);
   res.setHeader("X-Frame-Options", "DENY");
 }

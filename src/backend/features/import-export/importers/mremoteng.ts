@@ -15,6 +15,7 @@ import {
   type ImportFile,
   type ParseOutput,
 } from "./types.js";
+import { gatewaySettings } from "./rdp.js";
 import { childElements, parseXml } from "./xml.js";
 
 const DEFAULT_MASTER_PASSWORD = "mR3m";
@@ -118,6 +119,34 @@ function masterPassword(
       );
 }
 
+/** The RD Gateway of an RDP connection. "Yes" uses the host's own login. */
+function gatewayOf(
+  node: Element,
+  decrypt: (value: string) => string | null,
+): { settings: Record<string, string>; unreadable: boolean } {
+  const read = (key: string) =>
+    (node.getAttribute(`RDGateway${key}`) ?? "").trim();
+  if (!["always", "detect"].includes(read("UsageMethod").toLowerCase())) {
+    return { settings: {}, unreadable: false };
+  }
+  const own = read("UseConnectionCredentials").toLowerCase() === "no";
+  const sealed = own ? read("Password") : "";
+  const password = sealed ? decrypt(sealed) : "";
+  return {
+    settings: gatewaySettings({
+      host: read("Hostname"),
+      ...(own
+        ? {
+            username: read("Username"),
+            password: password ?? "",
+            domain: read("Domain"),
+          }
+        : {}),
+    }),
+    unreadable: password === null,
+  };
+}
+
 function walk(
   parent: Element,
   folder: string[],
@@ -143,7 +172,8 @@ function walk(
     }
     const sealed = node.getAttribute("Password") ?? "";
     const password = sealed ? decrypt(sealed) : "";
-    if (password === null) {
+    const gateway = type === "rdp" ? gatewayOf(node, decrypt) : null;
+    if (password === null || gateway?.unreadable) {
       out.skipped.push({ name, code: "password" });
     }
     const domain = (node.getAttribute("Domain") ?? "").trim();
@@ -156,12 +186,16 @@ function walk(
       tags: [],
       notes: [
         (node.getAttribute("Descr") ?? "").trim(),
-        domain ? `Domain: ${domain}` : "",
+        domain && type !== "rdp" ? `Domain: ${domain}` : "",
       ]
         .filter(Boolean)
         .join("\n"),
       connectionType: type,
       ...(password ? { password } : {}),
+      ...(domain && type === "rdp" ? { domain } : {}),
+      ...(gateway?.settings["gateway-hostname"]
+        ? { guacamoleConfig: gateway.settings }
+        : {}),
     });
   }
 }

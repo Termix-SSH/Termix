@@ -1,29 +1,17 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { saveLocal } from "@/lib/local-storage";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "@/app-api";
 import { ButtonGroup } from "@/components/button";
 import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
-
-export type HistoryTab = "live" | "1h" | "6h" | "24h" | "7d";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range";
+import {
+  HistoryRangeContext,
+  type HistoryTab,
+} from "@/features/host-metrics/cards/use-history-range";
 
 const TABS: HistoryTab[] = ["live", "1h", "6h", "24h", "7d"];
 const STORE_KEY = "hostMetrics.range";
-
-interface HistoryRange {
-  range: HistoryTab;
-  setRange: (range: HistoryTab) => void;
-  rows: MetricsHistoryRow[] | null;
-  loading: boolean;
-  failed: boolean;
-}
-
-const HistoryRangeContext = createContext<HistoryRange>({
-  range: "live",
-  setRange: () => {},
-  rows: null,
-  loading: false,
-  failed: false,
-});
 
 function readRange(): HistoryTab {
   try {
@@ -68,17 +56,13 @@ export function HistoryRangeProvider({
       cancelled = true;
     };
     // key covers hostId and range.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key covers hostId and range
   }, [key, getMetricsHistory]);
 
   const current = result?.key === key ? result : null;
   const setRange = (next: HistoryTab) => {
     setRangeState(next);
-    try {
-      localStorage.setItem(STORE_KEY, next);
-    } catch {
-      /* ignore */
-    }
+    saveLocal(STORE_KEY, next);
   };
   return (
     <HistoryRangeContext.Provider
@@ -95,10 +79,6 @@ export function HistoryRangeProvider({
   );
 }
 
-export function useHistoryRange(): HistoryRange {
-  return useContext(HistoryRangeContext);
-}
-
 /** The range buttons, for the page's action row. */
 export function HistoryRangeTabs() {
   const { t } = useTranslation();
@@ -106,6 +86,7 @@ export function HistoryRangeTabs() {
   return (
     <ButtonGroup
       label={t("hostMetrics.timeRange")}
+      className="max-sm:[&>*]:px-2"
       value={range}
       onChange={setRange}
       items={TABS.map((tab) => ({

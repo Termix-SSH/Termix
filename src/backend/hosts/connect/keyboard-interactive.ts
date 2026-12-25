@@ -33,6 +33,11 @@ const PUSH_PROMPT_PATTERN =
 const TOTP_PATTERN =
   /verification code|verification_code|token|otp|2fa|authenticator|google.*auth/i;
 
+/** The start of a prompt. The server picks its length, the patterns don't. */
+function promptText(prompt: KeyboardInteractivePrompt): string {
+  return prompt.prompt.slice(0, 500);
+}
+
 interface KeyboardInteractiveRound {
   name: string;
   instructions: string;
@@ -50,7 +55,7 @@ function autoResponses(
 }
 
 /** Puts the user's answer at one index and auto-fills the rest. */
-function responsesWithAnswer(
+export function responsesWithAnswer(
   prompts: KeyboardInteractivePrompt[],
   answerIndex: number,
   answer: string,
@@ -111,14 +116,16 @@ function builtinDecision(
   syncOnly: boolean,
 ): MaybePromise<KeyboardInteractiveDecision> {
   const { prompts } = round;
-  const texts = prompts.map((p) => p.prompt);
+  const texts = prompts.map(promptText);
   const isFortiToken = texts.some((p) => FORTI_TOKEN_PATTERN.test(p));
   const isPushFlow =
     !isFortiToken &&
     texts.some((p) => PUSH_MENU_PATTERN.test(p) || PUSH_PROMPT_PATTERN.test(p));
 
   if (!isPushFlow) {
-    const totpIndex = prompts.findIndex((p) => TOTP_PATTERN.test(p.prompt));
+    const totpIndex = prompts.findIndex((p) =>
+      TOTP_PATTERN.test(promptText(p)),
+    );
     if (totpIndex !== -1) return { kind: "totp", promptIndex: totpIndex };
   }
 
@@ -157,7 +164,7 @@ function passwordDecision(
   return {
     kind: "input",
     promptIndex,
-    isPush: PUSH_PROMPT_PATTERN.test(prompts[promptIndex].prompt),
+    isPush: PUSH_PROMPT_PATTERN.test(promptText(prompts[promptIndex])),
   };
 }
 

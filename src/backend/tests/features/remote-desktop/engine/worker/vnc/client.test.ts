@@ -206,6 +206,45 @@ describe("VncClient", () => {
     expect(raw.closed).toHaveBeenCalled();
   });
 
+  it("asks for the host's own size once the server can resize", async () => {
+    const received: number[] = [];
+    const server = await fakeServer(async (socket, r) => {
+      socket.write("RFB 003.008\n");
+      await r.bytes(12);
+      socket.write(Buffer.from([1, 1]));
+      await r.u8();
+      socket.write(Buffer.alloc(4));
+      await r.u8();
+      const init = Buffer.alloc(24);
+      init.writeUInt16BE(4, 0);
+      init.writeUInt16BE(2, 2);
+      socket.write(init);
+      // One ExtendedDesktopSize, which says the server can resize.
+      const update = Buffer.alloc(4 + 12 + 4 + 16);
+      update.writeUInt16BE(1, 2);
+      update.writeUInt16BE(4, 8);
+      update.writeUInt16BE(2, 10);
+      update.writeInt32BE(-308, 12);
+      update[16] = 1;
+      update.writeUInt32BE(42, 20);
+      update.writeUInt16BE(4, 28);
+      update.writeUInt16BE(2, 30);
+      socket.write(update);
+      for (;;) received.push(await r.u8());
+    });
+    servers.push(server);
+    const port = (server.address() as AddressInfo).port;
+    const { h, ready } = host(port, { "fixed-size": "1600x900" });
+    const client = new VncClient(h);
+    clients.push(client);
+    client.start();
+    await ready;
+    // SetDesktopSize, padding, 1600 and 900.
+    await until(() =>
+      Buffer.from(received).includes(Buffer.from([251, 0, 6, 64, 3, 132])),
+    );
+  });
+
   it("reports a refused login as unauthorized", async () => {
     const server = await fakeServer(async (socket, r) => {
       socket.write("RFB 003.008\n");

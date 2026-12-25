@@ -2,7 +2,8 @@
  * The two-admin wait: on a server with two or more admins that turned it on,
  * changes a taken over admin account could use to take the whole server
  * (a new admin, a sign-in method off, a plugin with dangerous access) wait a
- * while before they apply. The other admins get an alert and can cancel.
+ * while before they apply. The other admins get an alert and can approve or
+ * cancel.
  *
  * Off by default. Turning it on is instant; turning it off or shortening the
  * wait is itself held. TERMIX_ADMIN_HOLD_MINUTES forces it from the server.
@@ -20,10 +21,12 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../utils/audit-logger.js";
-import { isEmbeddedBackend } from "../utils/embedded-host.js";
-import { isActiveAdmin } from "../utils/permission-manager.js";
-import { authLogger } from "../utils/logger.js";
+} from "../audit/audit-logger.js";
+import { isEmbeddedBackend } from "../http/embedded-host.js";
+import { isActiveAdmin } from "../rbac/permission-manager.js";
+import { authLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
 export const ADMIN_HOLD_ENV = "TERMIX_ADMIN_HOLD_MINUTES";
@@ -63,7 +66,6 @@ interface HoldApplier {
 }
 
 const appliers = new Map<HoldKind, HoldApplier>();
-let timer: ReturnType<typeof setInterval> | null = null;
 
 /** Route modules register how each kind is applied once its wait is over. */
 export function registerHoldKind(kind: HoldKind, applier: HoldApplier): void {
@@ -87,11 +89,6 @@ interface HoldSettings {
   active: boolean;
 }
 
-async function adminCount(): Promise<number> {
-  const users = await createCurrentUserRepository().listAll();
-  return users.filter((user) => isActiveAdmin(user)).length;
-}
-
 export async function getHoldSettings(): Promise<HoldSettings> {
   const forced = envMinutes();
   const stored = Number(
@@ -99,7 +96,7 @@ export async function getHoldSettings(): Promise<HoldSettings> {
   );
   const minutes =
     forced ?? (Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0);
-  const count = await adminCount();
+  const count = await createCurrentUserRepository().countAdmins();
   return {
     minutes,
     forcedByEnv: forced !== null,
@@ -153,7 +150,8 @@ export async function createHold(input: {
   });
   await alertOtherAdmins(input.requesterId, {
     title: "An admin change is waiting",
-    body: `${requesterName} asked to ${input.summary}. It applies at ${runsAt} unless another admin cancels it.`,
+    body: (time) =>
+      `${requesterName} asked to ${input.summary}. It applies at ${time(new Date(runsAt))} unless another admin cancels it.`,
     dedupeKey: `admin-hold:${id}`,
   });
   return { held: true, holdId: id, runsAt, minutes: input.minutes };
@@ -185,7 +183,11 @@ export async function holdIfNeeded(
 
 async function alertOtherAdmins(
   exceptUserId: string | null,
-  alert: { title: string; body: string; dedupeKey: string },
+  alert: {
+    title: string;
+    body: string | ((time: (at: Date) => string) => string);
+    dedupeKey: string;
+  },
 ): Promise<void> {
   try {
     const { sendCoreAlert } = await import("../notify/core-notify.js");
@@ -202,7 +204,7 @@ async function alertOtherAdmins(
   } catch (error) {
     authLogger.warn("Could not alert admins about a held change", {
       operation: "admin_hold_alert",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -274,6 +276,47 @@ export async function cancelHold(
   return "cancelled";
 }
 
+/** Applies a hold already moved to "applying". False when it failed. */
+async function applyHold(hold: AdminHoldRecord): Promise<boolean> {
+  const repository = createCurrentAdminHoldRepository();
+  const decidedAt = new Date().toISOString();
+  const fail = async (error: string) => {
+    await repository.transition(hold.id, "applying", "failed", {
+      decidedAt,
+      error,
+    });
+    await logAudit({
+      userId: hold.requestedBy ?? null,
+      username: hold.requestedByName,
+      action: "admin_hold_failed",
+      resourceType: "admin_hold",
+      resourceId: hold.id,
+      resourceName: hold.kind,
+      details: JSON.stringify({ summary: hold.summary }),
+      success: false,
+      errorMessage: error,
+    });
+    return false;
+  };
+  const applier = appliers.get(hold.kind as HoldKind);
+  if (!applier) return fail("Unknown change");
+  const requester = hold.requestedBy
+    ? await createCurrentUserRepository().findById(hold.requestedBy)
+    : null;
+  // The wait is for the other admins: a requester who lost admin since
+  // doesn't get the change.
+  if (!isActiveAdmin(requester)) {
+    return fail("The admin who asked is no longer an admin");
+  }
+  try {
+    await applier.apply(JSON.parse(hold.payload), requester.id);
+    await repository.transition(hold.id, "applying", "applied", { decidedAt });
+    return true;
+  } catch (error) {
+    return fail(getErrorMessage(error));
+  }
+}
+
 /** Applies every hold whose wait is over. */
 export async function runDueHolds(now = new Date()): Promise<number> {
   const repository = createCurrentAdminHoldRepository();
@@ -281,49 +324,49 @@ export async function runDueHolds(now = new Date()): Promise<number> {
   for (const hold of await repository.listDue(now.toISOString())) {
     if (!(await repository.transition(hold.id, "pending", "applying")))
       continue;
-    const decidedAt = new Date().toISOString();
-    const fail = async (error: string) => {
-      await repository.transition(hold.id, "applying", "failed", {
-        decidedAt,
-        error,
-      });
-      await logAudit({
-        userId: hold.requestedBy ?? null,
-        username: hold.requestedByName,
-        action: "admin_hold_failed",
-        resourceType: "admin_hold",
-        resourceId: hold.id,
-        resourceName: hold.kind,
-        details: JSON.stringify({ summary: hold.summary }),
-        success: false,
-        errorMessage: error,
-      });
-    };
-    const applier = appliers.get(hold.kind as HoldKind);
-    if (!applier) {
-      await fail("Unknown change");
-      continue;
-    }
-    const requester = hold.requestedBy
-      ? await createCurrentUserRepository().findById(hold.requestedBy)
-      : null;
-    // The wait is for the other admins: a requester who lost admin since
-    // doesn't get the change.
-    if (!isActiveAdmin(requester)) {
-      await fail("The admin who asked is no longer an admin");
-      continue;
-    }
-    try {
-      await applier.apply(JSON.parse(hold.payload), requester.id);
-      await repository.transition(hold.id, "applying", "applied", {
-        decidedAt,
-      });
-      applied += 1;
-    } catch (error) {
-      await fail(error instanceof Error ? error.message : String(error));
-    }
+    if (await applyHold(hold)) applied += 1;
   }
   return applied;
+}
+
+/**
+ * Applies a waiting change right away. Never for the admin who asked: the
+ * wait exists so that one taken over account can't do it alone.
+ */
+export async function approveHold(
+  id: string,
+  adminId: string,
+  req?: Request,
+): Promise<"applied" | "failed" | "own" | "not_found" | "not_pending"> {
+  const repository = createCurrentAdminHoldRepository();
+  const hold = await repository.findById(id);
+  if (!hold) return "not_found";
+  if (hold.requestedBy === adminId) return "own";
+  const taken = await repository.transition(id, "pending", "applying", {
+    decidedBy: adminId,
+  });
+  if (!taken) return "not_pending";
+  const name = await getAuditUsername(adminId);
+  await logAudit({
+    userId: adminId,
+    username: name,
+    action: "admin_hold_approved",
+    resourceType: "admin_hold",
+    resourceId: id,
+    resourceName: hold.kind,
+    details: JSON.stringify({ summary: hold.summary }),
+    ...(req ? getRequestMeta(req) : {}),
+    success: true,
+  });
+  const applied = await applyHold(hold);
+  if (applied) {
+    await alertOtherAdmins(adminId, {
+      title: "A waiting admin change was approved",
+      body: `${name} approved: ${hold.summary}.`,
+      dedupeKey: `admin-hold-approve:${id}`,
+    });
+  }
+  return applied ? "applied" : "failed";
 }
 
 /** Saves the wait setting, holding it when it would weaken the wait. */
@@ -388,16 +431,9 @@ registerHoldKind("hold_minutes", {
 });
 
 export function startAdminHolds(): void {
-  if (timer) return;
-  timer = setInterval(() => {
-    void runDueHolds().catch((error) => {
-      authLogger.warn("Waiting admin changes could not run", {
-        operation: "admin_hold_run",
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
-  }, RUN_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(RUN_EVERY_MS, () => runDueHolds(), {
+    id: "admin_hold_run",
+  });
 }
 
 /** Whether a plugin asks for access that makes changes to it wait. */

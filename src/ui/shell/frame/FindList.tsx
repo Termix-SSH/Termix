@@ -8,39 +8,9 @@ import {
   DropdownMenuItem,
 } from "@/components/dropdown-menu";
 import { NavRow } from "@/components/frame-kit";
-import { useEffect, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
-import { flattenSections, type FindItem, type FindSection } from "./find";
-
-/** Arrow keys and Enter for a search box over a find list. */
-export function useFindKeys(
-  sections: FindSection[],
-  onDone?: () => void,
-  resetOn?: unknown,
-) {
-  const items = flattenSections(sections);
-  const [index, setIndex] = useState(0);
-  useEffect(() => setIndex(0), [resetOn]);
-  const run = (item: FindItem | undefined) => {
-    if (!item || item.disabled) return;
-    item.run();
-    onDone?.();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (!items.length) return;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setIndex((at) => (at + 1) % items.length);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setIndex((at) => (at - 1 + items.length) % items.length);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      run(items[Math.min(index, items.length - 1)]);
-    }
-  };
-  return { index, setIndex, onKeyDown, run, items };
-}
+import { type FindItem, type FindSection } from "./find";
+import { LIST_ID, optionId } from "./use-find-keys";
 
 /** The results of "Find anything", one heading per section. */
 export function FindList({
@@ -60,6 +30,7 @@ export function FindList({
   let at = -1;
   return (
     <div
+      id={LIST_ID}
       role="listbox"
       aria-label={t("frame.find.title")}
       className={cn("flex flex-col", className)}
@@ -74,51 +45,59 @@ export function FindList({
             const index = at;
             const Icon = item.icon;
             return (
-              <NavRow
-                key={item.id}
-                role="option"
-                aria-selected={index === activeIndex}
-                aria-disabled={item.disabled || undefined}
-                selected={index === activeIndex}
-                data-find-item={item.id}
-                onMouseEnter={() => onHover?.(index)}
-                onClick={() => onRun(item)}
-                icon={Icon && <Icon />}
-                label={item.label}
-                end={
-                  <>
-                    {item.detail && (
-                      <span className="truncate text-small text-fg-dim">
+              <div key={item.id} className="relative flex items-center">
+                <NavRow
+                  id={optionId(item)}
+                  role="option"
+                  aria-labelledby={undefined}
+                  tabIndex={-1}
+                  aria-selected={index === activeIndex}
+                  aria-disabled={item.disabled || undefined}
+                  selected={index === activeIndex}
+                  data-find-item={item.id}
+                  onMouseEnter={() => onHover?.(index)}
+                  onClick={() => onRun(item)}
+                  icon={Icon && <Icon />}
+                  label={item.label}
+                  className={item.actions?.length ? "pe-action-row" : undefined}
+                  end={
+                    item.detail && (
+                      <span className="max-w-1/2 shrink-0 truncate text-small text-fg-dim">
                         {item.detail}
                       </span>
-                    )}
-                    {!!item.actions?.length && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <IconButton
-                            label={t("frame.moreTools")}
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <KebabHorizontalIcon />
-                          </IconButton>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
+                    )
+                  }
+                />
+                {/* An option may not hold a button. The host's own menu has
+                  these for the keyboard. */}
+                {!!item.actions?.length && (
+                  <span aria-hidden className="absolute inset-e-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <IconButton
+                          label={t("frame.moreTools")}
+                          tabIndex={-1}
                           onClick={(event) => event.stopPropagation()}
                         >
-                          {item.actions.map((action) => (
-                            <DropdownMenuItem
-                              key={action.id}
-                              onSelect={() => onRun(action)}
-                            >
-                              {action.label}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                  </>
-                }
-              />
+                          <KebabHorizontalIcon />
+                        </IconButton>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        {item.actions.map((action) => (
+                          <DropdownMenuItem
+                            key={action.id}
+                            onSelect={() => onRun(action)}
+                          >
+                            {action.label}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </span>
+                )}
+              </div>
             );
           })}
         </div>

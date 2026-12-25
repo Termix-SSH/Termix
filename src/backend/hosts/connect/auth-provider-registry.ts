@@ -103,6 +103,11 @@ export function listSshAuthProviders(): SshAuthProvider[] {
   return [...providers.values()];
 }
 
+/** The type an alias stands for, or the type itself. */
+export function canonicalSshAuthType(type: string): string {
+  return providers.get(type)?.aliasOf ?? type;
+}
+
 /** Whether a registered provider works for a host that is never saved. */
 export function isQuickConnectAuthType(type: string): boolean {
   return providers.get(type)?.quickConnect === true;

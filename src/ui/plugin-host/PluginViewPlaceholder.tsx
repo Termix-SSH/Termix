@@ -1,6 +1,6 @@
-import { CircleSlash } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
+import { CircleSlashIcon } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { usePermissions } from "@/hooks/use-permissions";
 import { pluginName } from "@/lib/plugin-i18n";
@@ -71,7 +71,7 @@ export function PluginViewPlaceholder({
       data-plugin={owner?.summary.id}
       className={`flex h-full w-full flex-col items-center justify-center gap-2 text-center ${compact ? "p-3" : "p-6"}`}
     >
-      <CircleSlash className="size-6 text-fg-dim" />
+      <CircleSlashIcon className="size-6 text-fg-dim" />
       <span className="text-normal font-strong text-fg-dim">{title}</span>
       <span className="text-small text-fg-dim">{hint}</span>
       {showPage ? (

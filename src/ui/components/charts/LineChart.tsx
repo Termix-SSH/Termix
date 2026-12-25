@@ -1,7 +1,16 @@
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { parseServerTime } from "@/lib/server-time";
+import { trendText } from "./chart-text";
 import { formatTimestamp, pickXTicks } from "./x-ticks";
+import {
+  buildLinePath,
+  gapStarts,
+  placeEndLabels,
+  pointPositions,
+} from "@/components/charts/line-geometry";
+import { TOP_PAD, valToY } from "@/components/charts/line-geometry";
 
 export interface LineChartSeries {
   key: string;
@@ -9,6 +18,8 @@ export interface LineChartSeries {
   /** CSS color string or var(--...) */
   color: string;
   data: Array<number | null>;
+  /** SVG dash pattern, to tell lines apart without color. */
+  dash?: string;
 }
 
 interface LineChartProps {
@@ -16,87 +27,23 @@ interface LineChartProps {
   timestamps: string[];
   domain: [number, number];
   yFormatter?: (v: number) => string;
-  timeLocale?: string;
-  hourCycle?: "h12" | "h23";
   height?: number;
   className?: string;
+  /** Writes each series' label where its line ends, if there is room. */
+  endLabels?: boolean;
 }
 
 const Y_LABEL_MIN = 44;
 const X_LABEL_H = 20;
-const TOP_PAD = 6;
 const TICK_COUNT = 5;
+const END_LABEL_CHARS = 14;
+// Narrower than this and the names would take over the plot; the legend stays.
+const END_LABELS_MIN_WIDTH = 480;
 
-function valToY(v: number, drawH: number, domain: [number, number]): number {
-  const [lo, hi] = domain;
-  const range = hi === lo ? 1 : hi - lo;
-  return (
-    TOP_PAD + drawH - ((Math.min(hi, Math.max(lo, v)) - lo) / range) * drawH
-  );
-}
-
-/**
- * Where each point sits across the chart, 0 to 1, by its time. Points
- * without a usable time fall back to even spacing.
- */
-export function pointPositions(timestamps: string[], count: number): number[] {
-  const even = () =>
-    Array.from({ length: count }, (_, i) => i / Math.max(1, count - 1));
-  if (timestamps.length !== count || count < 2) return even();
-  const times = timestamps.map((ts) => parseServerTime(ts).getTime());
-  const first = times[0];
-  const span = times[count - 1] - first;
-  if (!(span > 0) || times.some((time) => !Number.isFinite(time)))
-    return even();
-  return times.map((time) => (time - first) / span);
-}
-
-/**
- * Indexes where a new line starts because samples stopped for a while:
- * a step over three times the usual one shows as a gap, not a straight line.
- */
-export function gapStarts(positions: number[]): Set<number> {
-  const steps = positions
-    .slice(1)
-    .map((x, i) => x - positions[i])
-    .filter((step) => step > 0)
-    .sort((a, b) => a - b);
-  const gaps = new Set<number>();
-  if (steps.length < 3) return gaps;
-  const usual = steps[Math.floor(steps.length / 2)];
-  for (let i = 1; i < positions.length; i++)
-    if (positions[i] - positions[i - 1] > usual * 3) gaps.add(i);
-  return gaps;
-}
-
-export function buildLinePath(
-  data: Array<number | null>,
-  w: number,
-  drawH: number,
-  domain: [number, number],
-  positions = pointPositions([], data.length),
-  gaps: Set<number> = new Set(),
-): string {
-  const parts: string[] = [];
-  let inSeg = false;
-  for (let i = 0; i < data.length; i++) {
-    const v = data[i];
-    if (v == null) {
-      inSeg = false;
-      continue;
-    }
-    if (gaps.has(i)) inSeg = false;
-    const x = (positions[i] ?? 0) * w;
-    const y = valToY(v, drawH, domain);
-    parts.push(
-      inSeg
-        ? `L${x.toFixed(1)},${y.toFixed(1)}`
-        : `M${x.toFixed(1)},${y.toFixed(1)}`,
-    );
-    inSeg = true;
-  }
-  return parts.join(" ");
-}
+const shortLabel = (label: string) =>
+  label.length > END_LABEL_CHARS
+    ? `${label.slice(0, END_LABEL_CHARS - 1)}\u2026`
+    : label;
 
 /** The point nearest to a spot across the chart, 0 to 1. */
 function nearestIndex(positions: number[], at: number): number {
@@ -111,11 +58,11 @@ export function LineChart({
   timestamps,
   domain,
   yFormatter = (v) => String(v),
-  timeLocale,
-  hourCycle,
   height = 160,
   className,
+  endLabels = false,
 }: LineChartProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [tooltip, setTooltip] = useState<{ x: number; index: number } | null>(
@@ -144,7 +91,11 @@ export function LineChart({
     Y_LABEL_MIN,
     Math.max(...yTicks.map((tick) => yFormatter(tick).length)) * 6 + 12,
   );
-  const chartW = Math.max(0, width - yLabelW);
+  const showEndLabels = endLabels && width >= END_LABELS_MIN_WIDTH;
+  const endLabelW = showEndLabels
+    ? Math.max(...series.map((s) => shortLabel(s.label).length), 0) * 7 + 12
+    : 0;
+  const chartW = Math.max(0, width - yLabelW - endLabelW);
   const drawH = height - TOP_PAD;
   const svgH = height + X_LABEL_H;
 
@@ -155,7 +106,7 @@ export function LineChart({
       : 0;
 
   const formatTime = (timestamp: string, range: number) =>
-    formatTimestamp(timestamp, range, timeLocale, hourCycle);
+    formatTimestamp(timestamp, range);
   const pointCount = Math.max(
     timestamps.length,
     ...series.map((s) => s.data.length),
@@ -170,6 +121,16 @@ export function LineChart({
     positions,
   );
   const xAt = (index: number) => yLabelW + (positions[index] ?? 0) * chartW;
+  const ends = showEndLabels
+    ? series.flatMap((s) => {
+        for (let i = s.data.length - 1; i >= 0; i--) {
+          const v = s.data[i];
+          if (v != null) return [{ s, x: xAt(i), y: valToY(v, drawH, domain) }];
+        }
+        return [];
+      })
+    : [];
+  const endY = placeEndLabels(ends, endLabelW, TOP_PAD + drawH);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<SVGElement>) => {
@@ -185,13 +146,68 @@ export function LineChart({
     [timestamps.length, chartW, yLabelW, positions],
   );
 
+  const valueAt = (s: LineChartSeries, index: number) => {
+    const v = s.data[index];
+    return v != null ? yFormatter(v) : "--";
+  };
+  // The chart in words: the point the keys are on, else each line's trend.
+  const words = (
+    tooltip && timestamps[tooltip.index]
+      ? [
+          formatTime(timestamps[tooltip.index], rangeMs),
+          ...series.map((s) => `${s.label} ${valueAt(s, tooltip.index)}`),
+        ]
+      : series.map((s) => `${s.label}: ${trendText(t, s.data, yFormatter)}`)
+  ).join(", ");
+  const lastIndex = Math.max(0, timestamps.length - 1);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && tooltip) {
+      e.stopPropagation();
+      setTooltip(null);
+      return;
+    }
+    if (timestamps.length < 2 || chartW <= 0) return;
+    const at = tooltip?.index ?? timestamps.length;
+    const page = Math.max(1, Math.round(timestamps.length / 10));
+    const next = {
+      ArrowLeft: at - 1,
+      ArrowRight: at + 1,
+      PageDown: at - page,
+      PageUp: at + page,
+      Home: 0,
+      End: lastIndex,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const index = Math.min(lastIndex, Math.max(0, next));
+    setTooltip({ x: xAt(index), index });
+  };
+
   return (
     <div
       ref={containerRef}
-      className={cn("relative select-none w-full", className)}
+      // Arrow keys walk the points and each one is read out.
+      role="slider"
+      tabIndex={0}
+      aria-label={t("common.chartOf", {
+        names: series.map((s) => s.label).join(", "),
+      })}
+      aria-valuemin={0}
+      aria-valuemax={lastIndex}
+      aria-valuenow={Math.min(tooltip?.index ?? lastIndex, lastIndex)}
+      aria-valuetext={words}
+      aria-readonly
+      onKeyDown={handleKeyDown}
+      onBlur={() => setTooltip(null)}
+      // Time runs left to right in every language.
+      dir="ltr"
+      className={cn("relative w-full select-none rounded-control", className)}
     >
       {width > 0 && (
         <svg
+          data-slot="chart"
           width={width}
           height={svgH}
           style={{ display: "block" }}
@@ -206,7 +222,7 @@ export function LineChart({
                 <line
                   x1={yLabelW}
                   y1={y}
-                  x2={width}
+                  x2={yLabelW + chartW}
                   y2={y}
                   stroke="var(--tmx-line)"
                   strokeWidth={1}
@@ -236,7 +252,7 @@ export function LineChart({
           <line
             x1={yLabelW}
             y1={TOP_PAD + drawH}
-            x2={width}
+            x2={yLabelW + chartW}
             y2={TOP_PAD + drawH}
             stroke="var(--tmx-line)"
             strokeWidth={1}
@@ -263,10 +279,39 @@ export function LineChart({
                   strokeWidth={2}
                   strokeLinejoin="round"
                   strokeLinecap="round"
+                  strokeDasharray={s.dash}
                   transform={`translate(${yLabelW},0)`}
                 />
               );
             })}
+
+          {/* The name sits where its line ends, with a short tail at the right. */}
+          {ends.map(({ s, x, y }, i) => {
+            const atRight = x > yLabelW + chartW - 8;
+            const textX = atRight ? yLabelW + chartW + 8 : x + 8;
+            return (
+              <g key={s.key}>
+                {atRight && (
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={textX - 2}
+                    y2={endY[i]}
+                    stroke={s.color}
+                    strokeWidth={1}
+                  />
+                )}
+                <text
+                  x={textX}
+                  y={endY[i] + 4}
+                  fontSize="var(--tmx-font-small)"
+                  fill="var(--tmx-fg)"
+                >
+                  {shortLabel(s.label)}
+                </text>
+              </g>
+            );
+          })}
 
           {/* Crosshair */}
           {tooltip !== null && timestamps.length > 1 && chartW > 0 && (
@@ -316,7 +361,6 @@ export function LineChart({
             {formatTime(timestamps[tooltip.index], rangeMs)}
           </div>
           {series.map((s) => {
-            const v = s.data[tooltip.index];
             return (
               <div key={s.key} className="flex items-center gap-1">
                 <span
@@ -324,9 +368,7 @@ export function LineChart({
                   style={{ background: s.color }}
                 />
                 <span className="text-fg-dim">{s.label}</span>
-                <span className="font-strong">
-                  {v != null ? yFormatter(v) : "--"}
-                </span>
+                <span className="font-strong">{valueAt(s, tooltip.index)}</span>
               </div>
             );
           })}

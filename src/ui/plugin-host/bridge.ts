@@ -1,3 +1,5 @@
+import { hostsChanged } from "@/lib/change-events";
+import { readLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
@@ -21,7 +23,7 @@ import {
   type SettingsState,
 } from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { createPluginApi, pluginApiFor } from "@/lib/plugin-transport";
 import {
   getPluginAdminSettings,
@@ -43,9 +45,9 @@ import {
 } from "@/api/open-tabs-api";
 import { runKeybindingAction } from "@/shell/keybinding-registry";
 import { usePluginScope } from "./scope";
-import { usePluginDocsUrl } from "@/components/docs-link";
+import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 import { knownPluginIds, usePluginStore } from "./plugin-store";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { tabsApi, useShellHosts } from "./shell-bridge";
 import { invokeAction } from "@/shell/action-registry";
@@ -53,10 +55,8 @@ import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { usePluginComponent } from "./component-registry";
 import { usePluginShell } from "@/shell/controller/plugin-shell";
-import {
-  getLiveHostStatus,
-  useOptionalHostStatusEntry,
-} from "@/lib/ServerStatusContext";
+import { useOptionalHostStatusEntry } from "@/lib/server-status";
+import { getLiveHostStatus } from "@/lib/server-status";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 
 /**
@@ -189,6 +189,7 @@ export function toHostRecord(host: ShellHost): PluginHostRecord {
     tags: host.tags,
     pin: host.pin,
     notes: host.notes,
+    customFields: host.customFields,
     syncId: host.syncId,
     parentHostId: host.parentHostId == null ? null : String(host.parentHostId),
     authType: host.authType,
@@ -540,16 +541,12 @@ export const pluginHostBridge: PluginHostBridge = {
         );
       }),
     notifyHostsChanged: () => {
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
     },
     getHostStatusColorScheme: () => readStatusColorScheme(),
     getLocalAuthToken: () => {
       if (!isElectron()) return null;
-      try {
-        return localStorage.getItem("jwt");
-      } catch {
-        return null;
-      }
+      return readLocal("jwt");
     },
     listCredentials: async () => {
       const raw = await getCredentials();

@@ -1,3 +1,5 @@
+import type { Protocol } from "./host-remote";
+
 export type MetaKeyFamily = "win" | "super" | "cmd";
 
 interface MetaKeyLabels {
@@ -15,7 +17,7 @@ interface MetaKeyLabels {
  * Windows key is wrong, and the local device is the only OS we can see.
  */
 export function detectMetaKeyFamily(
-  protocol: "rdp" | "vnc" | "ard" | "telnet",
+  protocol: Protocol,
   env: {
     platform?: string;
     userAgent?: string;
@@ -36,9 +38,7 @@ export function detectMetaKeyFamily(
   return "super";
 }
 
-export function detectRuntimeMetaKeyFamily(
-  protocol: "rdp" | "vnc" | "ard" | "telnet",
-): MetaKeyFamily {
+export function detectRuntimeMetaKeyFamily(protocol: Protocol): MetaKeyFamily {
   if (typeof navigator === "undefined") {
     return detectMetaKeyFamily(protocol);
   }
@@ -122,9 +122,15 @@ function isCharacterKeysym(keysym: number): boolean {
   return (keysym >= 0x20 && keysym <= 0xff) || keysym >= 0x01000000;
 }
 
+/** A letter of a script a shortcut can't use, like Cyrillic or Greek. */
+export function isNonLatinLetter(key: string): boolean {
+  return /^(?!\p{Script=Latin})\p{L}$/u.test(key);
+}
+
 const optionsDown = new Set<number>();
-const optionKeysSent = new Map<number, number>();
+const physicalKeysSent = new Map<number, number>();
 let lastKeyCode = "";
+let shortcutHeld = false;
 
 // guacamole-common-js reports every right Alt as AltGr. A layout without
 // AltGr (Korean, where it is the Han/Eng key) needs a real Alt_R instead.
@@ -151,7 +157,11 @@ export function watchRightAlt(
   let lastToggleDown = -Infinity;
   const onKey = (event: KeyboardEvent) => {
     if (event.code === "AltRight") rightAltIsPlain = event.key === "Alt";
-    if (event.type !== "keyup") lastKeyCode = event.code;
+    if (event.type !== "keyup") {
+      lastKeyCode = event.code;
+      shortcutHeld =
+        (event.ctrlKey || event.metaKey) && !event.getModifierState("AltGraph");
+    }
     const toggle = TOGGLE_KEYS[event.key];
     if (toggle === undefined) return;
     // Some Korean drivers never send a matching keyup. Keep these keys out
@@ -175,14 +185,26 @@ export function watchRightAlt(
     rightAltIsPlain = false;
     rightAltSentAs = null;
     optionsDown.clear();
-    optionKeysSent.clear();
+    physicalKeysSent.clear();
     lastKeyCode = "";
+    shortcutHeld = false;
   };
 }
 
 /** Toggle keys are sent as a single down/up pulse, never held remotely. */
 export function isToggleKey(keysym: number): boolean {
   return toggleKeysyms.has(keysym);
+}
+
+/** Whether the character has to go out as the physical key it was typed with. */
+function needsPhysicalKey(protocol: Protocol, keysym: number): boolean {
+  if (!isCharacterKeysym(keysym)) return false;
+  if (protocol === "ard") return optionsDown.size > 0;
+  return (
+    shortcutHeld &&
+    keysym >= 0x01000000 &&
+    isNonLatinLetter(String.fromCodePoint(keysym - 0x01000000))
+  );
 }
 
 /**
@@ -194,9 +216,12 @@ export function isToggleKey(keysym: number): boolean {
  * With Option held the browser has already applied the local layout (Option+2
  * is @ on a Spanish Mac). An ARD session sends Option plus the physical key
  * instead, so the Mac types the character through its own layout.
+ *
+ * Windows has no shortcut for Ctrl plus a Cyrillic or Greek letter, so an RDP
+ * session sends the Latin letter on that key.
  */
 export function remoteKeysym(
-  protocol: "rdp" | "vnc" | "ard" | "telnet" | undefined,
+  protocol: Protocol | undefined,
   keysym: number,
   down = true,
 ): number {
@@ -206,32 +231,33 @@ export function remoteKeysym(
     if (!down) rightAltSentAs = null;
     return sent;
   }
-  if (protocol !== "ard") return keysym;
-  if (keysym === META_LEFT) return SUPER_LEFT;
-  if (keysym === META_RIGHT) return SUPER_RIGHT;
-  // Right Option arrives as AltGr, which a Mac does not know.
-  const option = keysym === ALT_GRAPH && rightAltIsPlain ? ALT_RIGHT : keysym;
-  if (option === ALT_LEFT || option === ALT_RIGHT) {
-    if (down) optionsDown.add(option);
-    else optionsDown.delete(option);
-    return option;
+  if (protocol !== "ard" && protocol !== "rdp") return keysym;
+  if (protocol === "ard") {
+    if (keysym === META_LEFT) return SUPER_LEFT;
+    if (keysym === META_RIGHT) return SUPER_RIGHT;
+    // Right Option arrives as AltGr, which a Mac does not know.
+    const option = keysym === ALT_GRAPH && rightAltIsPlain ? ALT_RIGHT : keysym;
+    if (option === ALT_LEFT || option === ALT_RIGHT) {
+      if (down) optionsDown.add(option);
+      else optionsDown.delete(option);
+      return option;
+    }
   }
   if (down) {
-    const physical =
-      optionsDown.size > 0 && isCharacterKeysym(keysym)
-        ? usKeysymForCode(lastKeyCode)
-        : null;
+    const physical = needsPhysicalKey(protocol, keysym)
+      ? usKeysymForCode(lastKeyCode)
+      : null;
     if (physical === null) return keysym;
-    optionKeysSent.set(keysym, physical);
+    physicalKeysSent.set(keysym, physical);
     return physical;
   }
-  const sent = optionKeysSent.get(keysym);
+  const sent = physicalKeysSent.get(keysym);
   if (sent === undefined) return keysym;
-  optionKeysSent.delete(keysym);
+  physicalKeysSent.delete(keysym);
   return sent;
 }
 
-type KeyboardLock = {
+export type KeyboardLock = {
   lock?: (codes: string[]) => Promise<void>;
   unlock?: () => void;
 };

@@ -22,7 +22,6 @@ describe("useRegions", () => {
       view: "credentials",
       open: true,
     });
-    expect(result.current.previousView()).toBe("hosts");
   });
 
   it("moves a panel between docks instead of copying it", () => {
@@ -71,16 +70,5 @@ describe("useRegions", () => {
     expect(result.current.left.open).toBe(false);
     rerender({ mobile: false });
     expect(result.current.left.open).toBe(true);
-  });
-
-  it("widens for the widest editing panel or inline view", () => {
-    const { result } = renderHook(() => useRegions(false));
-    act(() => result.current.panelEditingSetter("hosts")(true));
-    expect(result.current.left.editing).toBe(true);
-    act(() => result.current.scopeEditingSetter("hosts")("wide"));
-    expect(result.current.left.editing).toBe("wide");
-    expect(result.current.panelEditingSetter("hosts")).toBe(
-      result.current.panelEditingSetter("hosts"),
-    );
   });
 });

@@ -1,9 +1,10 @@
+import { logAndFail } from "../shared/responses.js";
 import type { Request, Response, Router } from "express";
 import { eq } from "drizzle-orm";
-import speakeasy from "speakeasy";
 import { LoginMethodError } from "../../auth/types.js";
 import { users } from "../../database/db/schema.js";
 import { getActor } from "../../plugins/actor.js";
+import { otpauthUrl } from "../../auth/totp.js";
 import type { FeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import { FACTOR_ID, normalizeCode, type TotpService } from "./totp.js";
@@ -56,14 +57,6 @@ export function registerTotpRoutes(
     return ok;
   }
 
-  const fail = (res: Response, message: string, error: unknown) => {
-    ctx.log.error(
-      message,
-      error instanceof Error ? error : new Error(String(error)),
-    );
-    res.status(500).json({ error: message });
-  };
-
   /**
    * @openapi
    * /plugin-api/totp/status:
@@ -79,7 +72,7 @@ export function registerTotpRoutes(
     try {
       res.json({ enabled: await totp.isEnrolled(actor()) });
     } catch (error) {
-      fail(res, "Failed to read TOTP status", error);
+      logAndFail(ctx, res, "Failed to read TOTP status", error);
     }
   });
 
@@ -126,22 +119,20 @@ export function registerTotpRoutes(
         if (!secret) {
           return res.status(409).json({ error: "TOTP secret is unavailable" });
         }
-        const url = speakeasy.otpauthURL({
-          secret,
-          label,
-          encoding: "base32",
-        });
         return res.json({
           secret,
-          qr_code: await QRCode.toDataURL(url),
+          qr_code: await QRCode.toDataURL(otpauthUrl(secret, label)),
           additional: true,
         });
       }
 
-      const { secret, otpauthUrl } = await totp.startSetup(userId, label);
-      res.json({ secret, qr_code: await QRCode.toDataURL(otpauthUrl) });
+      const setup = await totp.startSetup(userId, label);
+      res.json({
+        secret: setup.secret,
+        qr_code: await QRCode.toDataURL(setup.otpauthUrl),
+      });
     } catch (error) {
-      fail(res, "Failed to setup TOTP", error);
+      logAndFail(ctx, res, "Failed to setup TOTP", error);
     }
   });
 
@@ -198,7 +189,7 @@ export function registerTotpRoutes(
       if (error instanceof LoginMethodError) {
         return res.status(error.status).json({ error: error.message });
       }
-      fail(res, "Failed to enable TOTP", error);
+      logAndFail(ctx, res, "Failed to enable TOTP", error);
     }
   });
 
@@ -246,7 +237,7 @@ export function registerTotpRoutes(
       ctx.log.info(`Two-factor authentication disabled for ${userId}`);
       res.json({ message: "TOTP disabled successfully" });
     } catch (error) {
-      fail(res, "Failed to disable TOTP", error);
+      logAndFail(ctx, res, "Failed to disable TOTP", error);
     }
   });
 
@@ -291,7 +282,7 @@ export function registerTotpRoutes(
       if (!ok) return res.status(401).json({ error: "Invalid TOTP code" });
       res.json({ backup_codes: await totp.replaceBackupCodes(userId) });
     } catch (error) {
-      fail(res, "Failed to generate backup codes", error);
+      logAndFail(ctx, res, "Failed to generate backup codes", error);
     }
   });
 }

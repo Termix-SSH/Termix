@@ -58,13 +58,14 @@ const tabTypes = (host: ReturnType<typeof quickHost>) =>
   quickConnectTargets(listHostActions(), host).map((action) => action.tabType);
 
 describe("Quick Connect protocols", () => {
-  it("offers every protocol a saved host can switch on", () => {
+  it("offers every protocol that works without a saved host", () => {
     const ids = listHostProtocols().map((entry) => entry.id);
     expect(ids).toEqual(
       expect.arrayContaining([
         "rdp",
         "vnc",
         "ard",
+        "rustdesk",
         "telnet",
         "ftp",
         "webdav",
@@ -74,7 +75,8 @@ describe("Quick Connect protocols", () => {
     const missing = listHostProtocols()
       .filter((entry) => !entry.quickConnect)
       .map((entry) => entry.id);
-    expect(missing).toEqual([]);
+    // Moonlight needs a PC picked and paired on a saved host first.
+    expect(missing).toEqual(["moonlight"]);
   });
 
   it("opens a terminal and files for SSH", () => {
@@ -88,6 +90,7 @@ describe("Quick Connect protocols", () => {
     ["rdp", "rdp"],
     ["vnc", "vnc"],
     ["ard", "ard"],
+    ["rustdesk", "rustdesk"],
     ["telnet", "telnet"],
     ["ftp", "files"],
     ["webdav", "files"],
@@ -98,12 +101,14 @@ describe("Quick Connect protocols", () => {
     expect(types).not.toContain("terminal");
   });
 
-  it("asks for the SMB share and keeps typed fields in the login", () => {
+  it("offers the SMB share and keeps typed fields in the login", () => {
     const smb = listHostProtocols().find((entry) => entry.id === "smb");
     expect(smb?.quickConnect?.showDomain).toBe(true);
     expect(smb?.quickConnect?.fields).toEqual([
-      expect.objectContaining({ key: "share", required: true }),
+      expect.objectContaining({ key: "share" }),
     ]);
+    // Left empty, the files tab lists the shares.
+    expect(smb?.quickConnect?.fields?.[0].required).toBeFalsy();
     const host = quickHost("smb", { share: "termixrw" });
     expect(host.quickConnectLogin?.fields).toEqual({ share: "termixrw" });
   });
@@ -124,6 +129,25 @@ describe("Quick Connect protocols", () => {
       key: "https",
       labelKey: "file-manager:webdav.https",
       defaultValue: "true",
+    });
+  });
+
+  it("asks RustDesk for an ID and password, its own server is optional", () => {
+    const { quickConnect } = listHostProtocols().find(
+      (entry) => entry.id === "rustdesk",
+    )!;
+    expect(quickConnect).toMatchObject({
+      noPort: true,
+      noUsername: true,
+      addressLabelKey: "remote-desktop:hosts.rustdesk.quickAddress",
+      addressHintKey: "remote-desktop:hosts.rustdesk.quickAddressHint",
+    });
+    expect(quickConnect!.fields!.length).toBeGreaterThan(0);
+    expect(quickConnect!.fields!.every((field) => field.advanced)).toBe(true);
+    const host = quickHost("rustdesk", { rustdeskIdServer: "10.0.0.9" });
+    expect(quickConnectGuacHost(host as never, "rustdesk")).toMatchObject({
+      connectionType: "rustdesk",
+      rustdeskFields: { rustdeskIdServer: "10.0.0.9" },
     });
   });
 

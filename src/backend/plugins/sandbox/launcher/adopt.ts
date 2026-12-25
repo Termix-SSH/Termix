@@ -75,16 +75,44 @@ function repairOwnershipTree(
 }
 
 /**
+ * Ids of the features built into core: the folders under features/ with a
+ * manifest. Read from disk, so the root launcher loads none of their code.
+ */
+export function builtInFeatureIds(
+  featuresDir: string,
+  io: Pick<typeof fs, "readdirSync" | "existsSync"> = fs,
+): ReadonlySet<string> {
+  try {
+    return new Set(
+      io
+        .readdirSync(featuresDir)
+        .filter((id) =>
+          io.existsSync(path.join(featuresDir, id, "manifest.js")),
+        ),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+export interface CoreOwner {
+  uid: number;
+  gid: number;
+  builtIn: ReadonlySet<string>;
+}
+
+/**
  * Gives every allocated plugin its data folder back, with core's group. Older
  * images reset it to core's user on each start, and a new PGID leaves the old
- * group. Run as root before core starts. Like adoption, symlinks and files
+ * group. A feature that was a plugin before runs as core now, so its folder
+ * goes to core's user. Run as root before core starts. Like adoption, symlinks and files
  * with other hard links are left alone. One tree that fails never keeps the
  * rest, or core, down.
  */
 export function repairPluginDataOwnership(
   dataRoot: string,
   uidFile: string,
-  coreGid: number,
+  core: CoreOwner,
   io: OwnershipRepairFs = fs,
   onError: (pluginId: string, error: unknown) => void = () => {},
 ): number {
@@ -119,6 +147,7 @@ export function repairPluginDataOwnership(
     ) {
       continue;
     }
+    const owner = core.builtIn.has(pluginId) ? core.uid : uid;
     const dataDir = path.join(pluginData, pluginId);
     let stat: fs.Stats;
     try {
@@ -132,11 +161,11 @@ export function repairPluginDataOwnership(
     if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
 
     try {
-      if (stat.uid !== uid || stat.gid !== coreGid) {
-        io.lchownSync(dataDir, uid, coreGid);
+      if (stat.uid !== owner || stat.gid !== core.gid) {
+        io.lchownSync(dataDir, owner, core.gid);
         changed++;
       }
-      changed += repairOwnershipTree(dataDir, uid, coreGid, io);
+      changed += repairOwnershipTree(dataDir, owner, core.gid, io);
     } catch (error) {
       onError(pluginId, error);
       // Storage that refuses owners refuses them for every plugin.

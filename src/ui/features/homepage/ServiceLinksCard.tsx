@@ -1,4 +1,6 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   usePluginApi,
   useTranslation,
@@ -9,7 +11,7 @@ import { Card } from "@/components/card";
 import { Input } from "@/components/input";
 import { StatusDot } from "@/components/status";
 import { LinkIcon, TrashIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { createPluginApi } from "@/lib/plugin-transport";
 import type { ServiceLinkRecord } from "./types.js";
 import {
@@ -89,14 +91,13 @@ function useLinkChecks(links: ServiceLinkRecord[], isVisible: boolean) {
       await Promise.all(Array.from({ length: CHECKS_AT_ONCE }, worker));
     };
     void run();
-    const timer = setInterval(() => void run(), CHECK_EVERY);
+    const stopPolling = runVisibleInterval(() => void run(), CHECK_EVERY);
     return () => {
       stop = true;
-      clearInterval(timer);
+      stopPolling();
     };
-    // key stands in for the links, whose identity changes on each load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, isVisible]);
+    // key stands in for the links, whose identity changes on each load
+  }, [api, key, isVisible]);
   return checks;
 }
 
@@ -128,9 +129,7 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
     return () => {
       current = false;
     };
-    // The api client is stable for the card's life.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVisible]);
+  }, [api, isVisible]);
 
   const handleAdd = async () => {
     const normalized = normalizeServiceLinkUrl(url);
@@ -162,7 +161,12 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
       confirmLabel: t("common.delete"),
     });
     if (!ok) return;
-    await api.delete(`/service-links/${link.id}`);
+    try {
+      await api.delete(`/service-links/${link.id}`);
+    } catch {
+      toast.error(t("dashboardTab.serviceLinksDeleteFailed"));
+      return;
+    }
     setLinks((prev) => prev.filter((entry) => entry.id !== link.id));
   };
 

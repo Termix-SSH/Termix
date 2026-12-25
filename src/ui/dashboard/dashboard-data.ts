@@ -1,8 +1,9 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
 import { appendTile } from "@/components/card-grid/layout";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
-import { getSSHHosts, releaseUrlFrom, getUserInfo } from "@/main-axios";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
+import { releaseUrlFrom, getUserInfo } from "@/main-axios";
 import {
   getUptime,
   getRecentActivity,
@@ -11,10 +12,9 @@ import {
 import { getVersionInfo, getDatabaseHealth } from "@/api/system-status-api";
 import { getCredentials } from "@/api/credentials-api";
 import { isElectron } from "@/lib/electron";
-import { useServerStatus } from "@/lib/ServerStatusContext";
-import { sshHostToHost } from "@/sidebar/HostManagerData";
-import { withLiveHostStatus } from "@/features/classic-layout/sidebar/live-host-status";
-import { type Host } from "@/types/ui-types";
+import { useServerStatus } from "@/lib/server-status";
+import { useShellHosts } from "@/plugin-host/shell-bridge";
+import { withLiveHostStatus } from "@/sidebar/live-host-status";
 import type { ServerFacts } from "./core-cards";
 import type { GridCard } from "./dashboard-layout";
 
@@ -63,15 +63,14 @@ export function useDashboardPrefs() {
   };
 }
 
-/** What the core cards show, read once and kept fresh while visible. */
+/** What the core cards show, read each time the page comes into view. */
 export function useDashboardData(isVisible: boolean) {
-  const [configHosts, setHosts] = useState<Host[]>([]);
+  const { hosts: savedHosts, loaded: hostsLoaded } = useShellHosts();
   const { statuses, getStatus } = useServerStatus();
   const hosts = useMemo(
-    () => withLiveHostStatus(configHosts, getStatus),
-    // statuses changes identity whenever a host's status changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [configHosts, statuses, getStatus],
+    () => withLiveHostStatus(savedHosts, getStatus),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- statuses changes when a host status changes
+    [savedHosts, statuses, getStatus],
   );
   const [isAdmin, setIsAdmin] = useState(false);
   const [server, setServer] = useState<ServerFacts>({
@@ -85,33 +84,23 @@ export function useDashboardData(isVisible: boolean) {
   const [activity, setActivity] = useState<RecentActivityItem[]>([]);
   // Cards show a loading state until their first answer, ok or not.
   const [loaded, setLoaded] = useState({
-    hosts: false,
     activity: false,
     fleet: false,
   });
-  const markLoaded = (key: "hosts" | "activity" | "fleet") =>
+  const markLoaded = (key: "activity" | "fleet") =>
     setLoaded((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
 
   useEffect(() => {
+    if (!isVisible) return;
     let mounted = true;
     const patch = (next: Partial<ServerFacts>) => {
       if (mounted) setServer((prev) => ({ ...prev, ...next }));
     };
-    const loadHosts = () =>
-      getSSHHosts()
-        .catch(() => [])
-        .then((raw) => {
-          if (!mounted) return;
-          setHosts(raw.map(sshHostToHost));
-          markLoaded("hosts");
-        });
-    const refresh = () => {
-      void loadHosts();
-      return getActiveSessions()
+    const loadTerminals = () =>
+      getActiveSessions()
         .then((sessions) => patch({ activeTerminals: sessions.length }))
         .catch(() => {});
-    };
-    const terminals = refresh();
+    const terminals = loadTerminals();
     getUserInfo()
       .then((info) => {
         // A desktop on its own has one implicit user and nothing to
@@ -167,16 +156,10 @@ export function useDashboardData(isVisible: boolean) {
         if (mounted) markLoaded("fleet");
       },
     );
-    if (!isVisible)
-      return () => {
-        mounted = false;
-      };
-    const timer = setInterval(() => {
-      if (document.visibilityState !== "hidden") refresh();
-    }, 30000);
+    const stopPolling = runVisibleInterval(() => void loadTerminals(), 30_000);
     return () => {
       mounted = false;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [isVisible]);
 
@@ -187,6 +170,6 @@ export function useDashboardData(isVisible: boolean) {
     credentialCount,
     activity,
     setActivity,
-    loaded,
+    loaded: { ...loaded, hosts: hostsLoaded },
   };
 }

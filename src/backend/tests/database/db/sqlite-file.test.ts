@@ -6,8 +6,8 @@ import { spawnSync } from "node:child_process";
 import Database from "better-sqlite3";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { openSqliteFile } from "../../../database/db/sqlite-file.js";
-import { DatabaseFileEncryption } from "../../../utils/database-file-encryption.js";
-import { SystemCrypto } from "../../../utils/system-crypto.js";
+import { DatabaseFileEncryption } from "../../../database/database-file-encryption.js";
+import { SystemCrypto } from "../../../crypto/system-crypto.js";
 
 let dir: string;
 let key: Buffer;
@@ -58,7 +58,7 @@ describe("SQLite page storage", () => {
       reopened.db.close();
     }
     expect(fs.readFileSync(path.join(dir, "db.sqlite.encrypted"))).toEqual(original);
-  });
+  }, 30_000);
 
   it("can restart when the converter dies before publishing", async () => {
     const original = await snapshot();

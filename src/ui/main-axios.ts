@@ -13,7 +13,6 @@ export type {
 } from "@/api/types";
 export {
   TRUST_TOKEN_KEY,
-  appReadyPromise,
   authApi,
   createRemoteOriginApiInstance,
   getBackendUrl,
@@ -33,6 +32,7 @@ export {
   completePasswordReset,
   getCurrentToken,
   getPasswordLoginAllowed,
+  getPasswordRules,
   getRegistrationAllowed,
   getSetupRequired,
   getUserInfo,
@@ -103,6 +103,7 @@ export {
   updatePasswordLoginAllowed,
   getPasswordResetAllowed,
   updatePasswordResetAllowed,
+  updatePasswordRules,
   adminResetUserPassword,
   adminExportUserData,
   type ApiKey,
@@ -156,6 +157,8 @@ export {
   revokeHostAccess,
   getHostAuthOverride,
   setHostAuthOverride,
+  getFolderAuthOverride,
+  setFolderAuthOverride,
   getPermissionsCatalog,
 } from "@/api/rbac-api";
 export type { PermissionCatalogEntry } from "@/api/rbac-api";

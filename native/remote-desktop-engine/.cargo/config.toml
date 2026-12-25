@@ -1,5 +1,6 @@
 [build]
 target = "wasm32-unknown-unknown"
 
+# 512 MiB for one session, also in ENGINE_MEMORY_BYTES (engine/worker/memory.ts).
 [target.wasm32-unknown-unknown]
-rustflags = ["--cfg", "getrandom_backend=\"wasm_js\"", "-C", "target-feature=+simd128,+bulk-memory"]
+rustflags = ["--cfg", "getrandom_backend=\"wasm_js\"", "-C", "target-feature=+simd128,+bulk-memory", "-C", "link-arg=--max-memory=536870912"]

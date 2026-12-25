@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
 import { HostRepository } from "../../../database/repositories/host-repository.js";
-import { DataCrypto } from "../../../utils/data-crypto.js";
+import { DataCrypto } from "../../../crypto/data-crypto.js";
 
 describe("HostRepository.reorderForUser", () => {
   let adapter: TestSqliteDatabase | null = null;
@@ -14,9 +14,7 @@ describe("HostRepository.reorderForUser", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<HostRepository> {
+  async function createRepository(): Promise<HostRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -29,21 +27,17 @@ describe("HostRepository.reorderForUser", () => {
         (3, 'user-2', 'other', '10.0.0.3', 22, 'root', 'password');
     `);
 
-    return new HostRepository(context, onWrite);
+    return new HostRepository(context);
   }
 
   it("sets a distinct sortOrder per host", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const updated = await repo.reorderForUser("user-1", [
       { id: 1, sortOrder: 2000 },
       { id: 2, sortOrder: 1000 },
     ]);
     expect(updated).toBe(2);
-    expect(writeCount).toBe(1);
 
     expect(
       await adapter!.query(

@@ -1,3 +1,4 @@
+import { REMINDER_DAYS } from "@/types/credential-health";
 import type { Credential } from "@/types/ui-types";
 
 /** What the credential form holds. Saved secrets stay on the server. */
@@ -18,6 +19,9 @@ export interface CredentialForm {
   publicKey: string;
   certPublicKey: string;
   localOnly: boolean;
+  /** "none", a number of days, or "date" with the day in reminderDate. */
+  reminder: string;
+  reminderDate: string;
 }
 
 /** What is already stored for a saved credential. */
@@ -25,6 +29,8 @@ export interface StoredSecrets {
   hasPassword: boolean;
   hasKey: boolean;
   hasKeyPassword: boolean;
+  /** The saved key, when it is a secret manager reference. */
+  keyReference?: string;
 }
 
 export const NO_SECRETS: StoredSecrets = {
@@ -49,7 +55,16 @@ export function emptyCredentialForm(): CredentialForm {
     publicKey: "",
     certPublicKey: "",
     localOnly: false,
+    reminder: "none",
+    reminderDate: "",
   };
+}
+
+function reminderFields(value: string | null | undefined) {
+  if (!value) return { reminder: "none", reminderDate: "" };
+  return (REMINDER_DAYS as readonly string[]).includes(value)
+    ? { reminder: value, reminderDate: "" }
+    : { reminder: "date", reminderDate: value };
 }
 
 export function credentialToForm(
@@ -58,6 +73,9 @@ export function credentialToForm(
   if (!credential) return emptyCredentialForm();
   return {
     ...emptyCredentialForm(),
+    password: credential.secretRefs?.password ?? "",
+    key: credential.secretRefs?.key ?? "",
+    passphrase: credential.secretRefs?.keyPassword ?? "",
     name: credential.name ?? "",
     username: credential.username ?? "",
     folder: credential.folder ?? "",
@@ -65,6 +83,7 @@ export function credentialToForm(
     tags: credential.tags ?? [],
     publicKey: credential.publicKey ?? "",
     certPublicKey: credential.certPublicKey ?? "",
+    ...reminderFields(credential.secretReminder),
   };
 }
 
@@ -92,7 +111,9 @@ export function credentialPayload(
   stored: StoredSecrets,
   isNew: boolean,
 ): Record<string, unknown> {
-  const newKey = form.key.trim();
+  // A saved reference left as it was counts as an untouched key.
+  const typed = form.key.trim();
+  const newKey = typed === stored.keyReference ? "" : typed;
   const hasKey = !!newKey || stored.hasKey;
   const data: Record<string, unknown> = {
     name: form.name.trim(),
@@ -103,6 +124,12 @@ export function credentialPayload(
     authType: hasKey ? "key" : "password",
     publicKey: hasKey ? form.publicKey.trim() || null : null,
     certPublicKey: hasKey ? form.certPublicKey.trim() || null : null,
+    secretReminder:
+      form.reminder === "date"
+        ? form.reminderDate || null
+        : form.reminder === "none"
+          ? null
+          : form.reminder,
   };
   if (form.passwordChanged || isNew) data.password = form.password || null;
   if (newKey) data.key = newKey;

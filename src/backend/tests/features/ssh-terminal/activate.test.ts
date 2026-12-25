@@ -1,25 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
-import express from "express";
-import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
-import { activate } from "../../../features/ssh-terminal/activate.js";
 import { hostImportNormalizer } from "../../../features/ssh-terminal/host-import.js";
 import type {
   LiveSessionsV1,
   TerminalHistoryV1,
 } from "../../../features/ssh-terminal/services.js";
-import {
-  manifest,
-  createHistoryDb,
-  startServer,
-  type TestServer,
-} from "./helpers";
+import { startServer, type TestServer } from "./helpers";
 
-let db: TestDb | null = null;
 let server: TestServer | null = null;
 
 afterEach(async () => {
-  db?.close();
-  db = null;
   await server?.close();
   server = null;
 });
@@ -94,25 +83,6 @@ describe("ssh-terminal activate", () => {
       ),
     ).toBe(hostImportNormalizer);
   });
-
-  it.each(["db:own", "network:serve"])(
-    "fails closed without %s",
-    async (capability) => {
-      db = await createHistoryDb();
-      const mock = createMockCtx({
-        pluginId: manifest.id,
-        manifest,
-        capabilities: manifest.capabilities.filter((c) => c !== capability),
-        db: db.database,
-        router: () => express.Router(),
-      });
-      await expect(activate(mock.ctx)).rejects.toMatchObject({
-        name: "PluginCapabilityError",
-        capability,
-      });
-      for (const dispose of [...mock.disposals].reverse()) await dispose();
-    },
-  );
 });
 
 describe("host import", () => {

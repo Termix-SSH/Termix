@@ -11,6 +11,8 @@ import type {
   LocalTrashResult,
   LocalWalkResult,
 } from "../local-types";
+import type { SyncTree } from "../../../../types/folder-sync.js";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export function isLocalFileBrowserAvailable(): boolean {
   return isElectron();
@@ -18,7 +20,7 @@ export function isLocalFileBrowserAvailable(): boolean {
 
 /**
  * Opening in a desktop editor goes through this plugin's backend, so it works
- * in a sandboxed frame too, where window.electronAPI is missing.
+ * in a sandboxed frame too, where the bridge is missing.
  */
 export function canOpenInExternalEditor(): boolean {
   return isElectron();
@@ -26,7 +28,7 @@ export function canOpenInExternalEditor(): boolean {
 
 /** Picking the editor needs the app's file dialog, only on the main window. */
 export function canChooseExternalEditor(): boolean {
-  return typeof window !== "undefined" && !!window.electronAPI?.showOpenDialog;
+  return !!desktopBridge()?.showOpenDialog;
 }
 
 function unwrap<T>(result: LocalFsResult<T>): T {
@@ -45,13 +47,14 @@ function unwrap<T>(result: LocalFsResult<T>): T {
 async function call<T>(
   route: string,
   body?: Record<string, unknown>,
+  config?: { timeout?: number; signal?: AbortSignal },
 ): Promise<T> {
   if (!isLocalFileBrowserAvailable()) {
     throw new Error("Local file access is only available in the desktop app");
   }
   const api = fileManagerApi();
   const response = body
-    ? await api.post<LocalFsResult<T>>(`/local/${route}`, body)
+    ? await api.post<LocalFsResult<T>>(`/local/${route}`, body, config)
     : await api.get<LocalFsResult<T>>(`/local/${route}`);
   return unwrap(response.data);
 }
@@ -122,6 +125,27 @@ export async function walkLocalPaths(
   paths: string[],
 ): Promise<LocalWalkResult> {
   return call("walk", { paths });
+}
+
+export async function localSyncTree(
+  path: string,
+  ignore: string[],
+  signal: AbortSignal,
+): Promise<SyncTree> {
+  return call("tree", { path, ignore }, { timeout: 0, signal });
+}
+
+export async function localFileHashes(
+  paths: string[],
+  signal: AbortSignal,
+): Promise<Array<string | null>> {
+  return (
+    await call<{ hashes: Array<string | null> }>(
+      "hashes",
+      { paths },
+      { timeout: 0, signal },
+    )
+  ).hashes;
 }
 
 export async function revealLocalPath(targetPath: string): Promise<void> {

@@ -50,12 +50,27 @@ describe("watchTunnel", () => {
     expect(onLost).toHaveBeenCalledWith("stale");
   });
 
+  it("keeps an unstable tunnel, and still reports it when it closes", () => {
+    vi.useFakeTimers();
+    const t = tunnel();
+    const onLost = vi.fn();
+    const watch = watchTunnel(t, onLost, { checkMs: 8000 });
+    // What Guacamole sets after 1.5 seconds without a message.
+    t.state = 3;
+    watch.checkAlive();
+    vi.advanceTimersByTime(8000);
+    expect(onLost).not.toHaveBeenCalled();
+
+    t.onstatechange?.(2);
+    expect(onLost).toHaveBeenCalledWith("closed");
+  });
+
   it("a tunnel that is not open is stale at once; stop ends the watch", () => {
     vi.useFakeTimers();
     const t = tunnel();
     const onLost = vi.fn();
     const watch = watchTunnel(t, onLost);
-    t.state = 3;
+    t.state = 0;
     watch.checkAlive();
     expect(onLost).toHaveBeenCalledWith("stale");
 

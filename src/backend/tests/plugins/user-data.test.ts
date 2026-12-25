@@ -23,7 +23,7 @@ let sqlite: Database.Database;
 vi.mock("../../database/db/index.js", () => ({
   getDb: () => drizzle(sqlite),
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -100,7 +100,7 @@ describe("plugin user data", () => {
   });
 
   it("round-trips through an export file into another user", async () => {
-    // The export file has the user row, as database.ts writes it first.
+    // The export file has the user row, as the export route writes it first.
     const file = new Database(":memory:");
     file.exec("CREATE TABLE users (id TEXT PRIMARY KEY)");
     file.exec("CREATE TABLE ssh_data (id INTEGER PRIMARY KEY)");

@@ -8,6 +8,7 @@ import {
   endSocketSession,
   endUserSocketSessions,
 } from "../../auth/socket-sessions.js";
+import { sessionsEnded } from "../../auth/session-ended.js";
 
 type SessionRecord = typeof sessions.$inferSelect;
 type NewSessionRecord = typeof sessions.$inferInsert;
@@ -27,19 +28,13 @@ export function hashSessionToken(token: string): string {
 }
 
 export class SessionRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-    private readonly onActivity:
-      (() => void | Promise<void>) | undefined = onWrite,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(session: NewSessionRecord): Promise<SessionRecord> {
     const rows = await insertReturning(this.context, sessions, {
       ...session,
       jwtToken: hashSessionToken(session.jwtToken),
     });
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -72,13 +67,6 @@ export class SessionRepository {
       .where(eq(sessions.userId, userId));
   }
 
-  async listExpired(now = new Date()): Promise<SessionRecord[]> {
-    return this.context.drizzle
-      .select()
-      .from(sessions)
-      .where(lte(sessions.expiresAt, now.toISOString()));
-  }
-
   async touch(
     id: string,
     lastActiveAt = new Date().toISOString(),
@@ -93,7 +81,6 @@ export class SessionRepository {
       .where(and(eq(sessions.id, id), lte(sessions.lastActiveAt, cutoff)));
 
     if (rowsAffected(result) === 0) return false;
-    await this.onActivity?.();
     return true;
   }
 
@@ -102,7 +89,6 @@ export class SessionRepository {
       .update(sessions)
       .set({ restriction: null })
       .where(eq(sessions.userId, userId));
-    await this.afterWrite();
   }
 
   async updateToken(
@@ -114,7 +100,6 @@ export class SessionRepository {
       .update(sessions)
       .set({ jwtToken: hashSessionToken(jwtToken), lastActiveAt })
       .where(eq(sessions.id, id));
-    await this.afterWrite();
   }
 
   /** Moves a session's expiry, for an API key carrier while its socket is open. */
@@ -123,7 +108,6 @@ export class SessionRepository {
       .update(sessions)
       .set({ expiresAt })
       .where(eq(sessions.id, id));
-    await this.onActivity?.();
   }
 
   /** Replaces tokens saved before only hashes were kept. Returns how many. */
@@ -138,17 +122,20 @@ export class SessionRepository {
         .set({ jwtToken: hashSessionToken(row.jwtToken) })
         .where(eq(sessions.id, row.id));
     }
-    if (rows.length > 0) await this.afterWrite();
     return rows.length;
   }
 
   async revoke(id: string): Promise<boolean> {
+    const session = await this.findById(id);
     const result = await this.context.drizzle
       .delete(sessions)
       .where(eq(sessions.id, id));
 
     endSocketSession(id);
-    await this.afterWrite();
+    // One already past its time only ran out.
+    if (session && new Date(session.expiresAt).getTime() > Date.now()) {
+      sessionsEnded({ userId: session.userId, sessionId: id });
+    }
     return rowsAffected(result) > 0;
   }
 
@@ -163,7 +150,7 @@ export class SessionRepository {
     const result = await this.context.drizzle.delete(sessions).where(where);
 
     endUserSocketSessions(userId, exceptSessionId);
-    await this.afterWrite();
+    sessionsEnded({ userId, except: exceptSessionId });
     return rowsAffected(result);
   }
 
@@ -180,7 +167,7 @@ export class SessionRepository {
         .where(inArray(sessions.id, ids.slice(at, at + 500)));
     }
     for (const id of ids) endSocketSession(id);
-    if (ids.length > 0) await this.afterWrite();
+    sessionsEnded({ except: exceptSessionId });
     return ids.length;
   }
 
@@ -188,12 +175,6 @@ export class SessionRepository {
     const result = await this.context.drizzle
       .delete(sessions)
       .where(lte(sessions.expiresAt, now.toISOString()));
-
-    await this.afterWrite();
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

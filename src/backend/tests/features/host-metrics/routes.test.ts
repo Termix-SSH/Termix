@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { startServer, type TestServer } from "./server";
+import { featureDbOf } from "../../fixtures/feature-context.js";
 
 let server: TestServer | null = null;
 
@@ -11,6 +12,7 @@ afterEach(async () => {
 const ROUTES: Array<[string, string, unknown?]> = [
   ["GET", "/defaults"],
   ["GET", "/metrics/summary"],
+  ["GET", "/updates/summary"],
   ["GET", "/metrics/7"],
   ["POST", "/metrics/start/7"],
   ["POST", "/metrics/stop/7", {}],
@@ -62,6 +64,22 @@ describe("metrics", () => {
   it("rejects a bad host id", async () => {
     server = await startServer();
     expect((await server.request("GET", "/metrics/abc")).status).toBe(400);
+  });
+});
+
+describe("updates", () => {
+  it("lists the last check of hosts the caller can reach", async () => {
+    server = await startServer();
+    const status = {
+      pending: 3,
+      security: 1,
+      rebootNeeded: true,
+      checkedAt: "2026-12-23T10:00:00.000Z",
+    };
+    await server.mock.ctx.kv.set("updates", { 7: status, 99: status });
+    const response = await server.request("GET", "/updates/summary");
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([{ hostId: 7, ...status }]);
   });
 });
 
@@ -349,8 +367,8 @@ describe("health checks", () => {
     });
     const { createHostMetricsRepository } =
       await import("../../../features/host-metrics/repository.js");
-    const repository = await createHostMetricsRepository(
-      server.mock.ctx.db as never,
+    const repository = createHostMetricsRepository(
+      await featureDbOf("host-metrics", server.mock.ctx.db),
     );
     // Below the minimum, so the default is stored.
     expect(await repository.listAllChecks()).toEqual([

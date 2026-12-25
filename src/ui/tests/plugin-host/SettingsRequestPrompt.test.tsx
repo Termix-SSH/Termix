@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SettingsChangeResult } from "@/app-api";
@@ -46,11 +47,19 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-const { requestSettingsChange, SettingsRequestPromptHost } =
+const { requestSettingsChange, useSettingsRequest } =
+  await import("@/plugin-host/settings-request");
+const { default: SettingsRequestPrompt } =
   await import("@/plugin-host/SettingsRequestPrompt");
 const { PluginSettingsValidationError } = await import("@/api/plugins-api");
 const { resetPluginStore, setPluginSummaries } =
   await import("@/plugin-host/plugin-store");
+
+/** As the shell mounts it. */
+function SettingsRequestPromptHost() {
+  const open = useSettingsRequest();
+  return open ? <SettingsRequestPrompt request={open} /> : null;
+}
 
 function summary(
   id: string,
@@ -102,6 +111,14 @@ async function ask(
   });
   await screen.findByText("plugins.settingsRequest.title");
   return { answer };
+}
+
+const applyButton = () =>
+  screen.getByText("plugins.settingsRequest.apply") as HTMLButtonElement;
+
+async function apply() {
+  await waitFor(() => expect(applyButton().disabled).toBe(false));
+  act(() => applyButton().click());
 }
 
 beforeEach(() => {
@@ -168,6 +185,14 @@ describe("requestSettingsChange", () => {
     expect(api.updatePluginAdminSettings).not.toHaveBeenCalled();
   });
 
+  it("takes no Apply in the moment it opens", async () => {
+    render(<SettingsRequestPromptHost />);
+    await ask();
+    act(() => applyButton().click());
+    expect(api.updatePluginAdminSettings).not.toHaveBeenCalled();
+    await waitFor(() => expect(applyButton().disabled).toBe(false));
+  });
+
   it("saves on Apply and hands back only the asked keys", async () => {
     api.updatePluginAdminSettings.mockResolvedValue({
       allowedPaths: ["secret/other"],
@@ -179,7 +204,7 @@ describe("requestSettingsChange", () => {
     render(<SettingsRequestPromptHost />);
     const { answer } = await ask();
 
-    act(() => screen.getByText("plugins.settingsRequest.apply").click());
+    await apply();
     await expect(answer).resolves.toEqual({
       ok: true,
       values: {
@@ -204,7 +229,7 @@ describe("requestSettingsChange", () => {
       values: { theme: "light" },
     });
     expect(screen.getByText("plugins.settingsRequest.scope.user")).toBeTruthy();
-    act(() => screen.getByText("plugins.settingsRequest.apply").click());
+    await apply();
     await expect(answer).resolves.toEqual({
       ok: true,
       values: { theme: "light" },
@@ -222,7 +247,7 @@ describe("requestSettingsChange", () => {
     );
     render(<SettingsRequestPromptHost />);
     const { answer } = await ask();
-    act(() => screen.getByText("plugins.settingsRequest.apply").click());
+    await apply();
     await expect(answer).resolves.toEqual({
       ok: false,
       errors: { address: "Must be an https URL" },

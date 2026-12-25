@@ -46,7 +46,7 @@ vi.mock("@/lib/hosts-request-cache", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   invalidateServerStatusCache: vi.fn(),
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));

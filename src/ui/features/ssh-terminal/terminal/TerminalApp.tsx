@@ -3,44 +3,28 @@ import { Terminal } from "./Terminal";
 import { tmuxAttachCommand } from "./tmux-attach-command";
 import { CommandHistoryProvider } from "./command-history/CommandHistoryContext";
 import { StandaloneWindow } from "@/components/standalone-window";
-import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
-import { useTranslation } from "@/app-api";
+import { PopoutTerminal } from "./PopoutTerminal";
 
 interface TerminalAppProps {
   hostId?: string;
   /** tmux session to attach to once the shell is ready (tmux monitor "Attach"). */
   tmuxSession?: string;
+  /** Set for a tab moved into this window: the session it takes over. */
+  moved?: { sessionId: string; instanceId: string };
 }
 
-const TerminalApp: React.FC<TerminalAppProps> = ({ hostId, tmuxSession }) => {
-  const { t } = useTranslation();
+const TerminalApp: React.FC<TerminalAppProps> = ({
+  hostId,
+  tmuxSession,
+  moved,
+}) => {
   return (
     <StandaloneWindow hostId={hostId}>
-      {(hostConfig, phase) => {
-        if (phase === "loading") {
-          return (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status="connecting"
-                message={t("hosts.loadingHost")}
-              />
-            </div>
-          );
-        }
-
-        if (!hostConfig) {
-          return (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status="error"
-                unavailable={{ title: t("hosts.hostNotFound") }}
-              />
-            </div>
-          );
-        }
-
-        return (
-          <CommandHistoryProvider>
+      {(hostConfig) => (
+        <CommandHistoryProvider>
+          {moved ? (
+            <PopoutTerminal host={hostConfig} {...moved} />
+          ) : (
             <Terminal
               hostConfig={hostConfig}
               isVisible={true}
@@ -58,9 +42,9 @@ const TerminalApp: React.FC<TerminalAppProps> = ({ hostId, tmuxSession }) => {
               tmuxAttachSession={tmuxSession || undefined}
               tmuxSession={tmuxSession || undefined}
             />
-          </CommandHistoryProvider>
-        );
-      }}
+          )}
+        </CommandHistoryProvider>
+      )}
     </StandaloneWindow>
   );
 };

@@ -1,11 +1,5 @@
 import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
-import {
-  hostAccess,
-  hosts,
-  roles,
-  sharedHostSecrets,
-  users,
-} from "../db/schema.js";
+import { hostAccess, hosts, roles, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
@@ -67,6 +61,30 @@ type UpsertHostAccessInput = RbacAccessTarget & {
 
 type RawAccessListItem = Omit<RbacAccessListItem, "targetType">;
 
+const LEVEL_RANK: Record<string, number> = {
+  connect: 1,
+  view: 2,
+  edit: 3,
+  manage: 4,
+};
+
+/**
+ * A user can reach a host through their own grant and through roles. The
+ * higher level counts, then the one that lasts longer.
+ */
+export function strongerGrant<
+  T extends { permissionLevel: string; expiresAt: string | null },
+>(current: T, candidate: T): T {
+  const currentRank = LEVEL_RANK[current.permissionLevel] ?? 0;
+  const candidateRank = LEVEL_RANK[candidate.permissionLevel] ?? 0;
+  if (candidateRank !== currentRank) {
+    return candidateRank > currentRank ? candidate : current;
+  }
+  if (current.expiresAt === null) return current;
+  if (candidate.expiresAt === null) return candidate;
+  return candidate.expiresAt > current.expiresAt ? candidate : current;
+}
+
 function toAccessListItem(access: RawAccessListItem): RbacAccessListItem {
   return {
     ...access,
@@ -75,10 +93,7 @@ function toAccessListItem(access: RawAccessListItem): RbacAccessListItem {
 }
 
 export class RbacAccessRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listHostAccess(hostId: number): Promise<RbacAccessListItem[]> {
     const rows = await this.context.drizzle
@@ -120,8 +135,6 @@ export class RbacAccessRepository {
           expiresAt: input.expiresAt,
         })
         .where(eq(hostAccess.id, existing.id));
-
-      await this.afterWrite();
       return { id: existing.id, created: false };
     }
 
@@ -133,8 +146,6 @@ export class RbacAccessRepository {
       permissionLevel: input.permissionLevel,
       expiresAt: input.expiresAt,
     });
-
-    await this.afterWrite();
     return { id: created.id, created: true };
   }
 
@@ -142,17 +153,12 @@ export class RbacAccessRepository {
     await this.context.drizzle
       .delete(hostAccess)
       .where(and(eq(hostAccess.id, accessId), eq(hostAccess.hostId, hostId)));
-    await this.afterWrite();
   }
 
   async deleteHostAccessForHost(hostId: number): Promise<number> {
     const result = await this.context.drizzle
       .delete(hostAccess)
       .where(eq(hostAccess.hostId, hostId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -166,10 +172,6 @@ export class RbacAccessRepository {
       .delete(hostAccess)
       .where(inArray(hostAccess.hostId, hostIds));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -182,18 +184,6 @@ export class RbacAccessRepository {
     return rows.map((row) => row.hostId);
   }
 
-  /** Grants the departing user handed out now count as the successor's. */
-  async reassignHostAccessGrantedBy(
-    fromUserId: string,
-    toUserId: string,
-  ): Promise<void> {
-    await this.context.drizzle
-      .update(hostAccess)
-      .set({ grantedBy: toUserId })
-      .where(eq(hostAccess.grantedBy, fromUserId));
-    await this.afterWrite();
-  }
-
   async deleteHostAccessForUserReferences(userId: string): Promise<number> {
     const directResult = await this.context.drizzle
       .delete(hostAccess)
@@ -204,24 +194,8 @@ export class RbacAccessRepository {
       .where(eq(hostAccess.grantedBy, userId));
 
     const deletedCount = rowsAffected(directResult) + rowsAffected(result);
-    if (deletedCount > 0) {
-      await this.afterWrite();
-    }
 
     return deletedCount;
-  }
-
-  async findDirectHostAccess(
-    hostId: number,
-    userId: string,
-  ): Promise<typeof hostAccess.$inferSelect | null> {
-    const rows = await this.context.drizzle
-      .select()
-      .from(hostAccess)
-      .where(and(eq(hostAccess.hostId, hostId), eq(hostAccess.userId, userId)))
-      .limit(1);
-
-    return rows[0] ?? null;
   }
 
   async listSharedHosts(
@@ -288,10 +262,6 @@ export class RbacAccessRepository {
         ),
       );
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -310,10 +280,9 @@ export class RbacAccessRepository {
           this.userOrRoleHostAccessFilter(userId, roleIds),
           or(isNull(hostAccess.expiresAt), gte(hostAccess.expiresAt, now)),
         ),
-      )
-      .limit(1);
+      );
 
-    return rows[0] ?? null;
+    return rows.length > 0 ? rows.reduce(strongerGrant) : null;
   }
 
   async touchHostAccess(
@@ -324,7 +293,6 @@ export class RbacAccessRepository {
       .update(hostAccess)
       .set({ lastAccessedAt })
       .where(eq(hostAccess.id, accessId));
-    await this.afterWrite();
   }
 
   async listRoleHostAccessCredentialSources(
@@ -340,29 +308,6 @@ export class RbacAccessRepository {
       .from(hostAccess)
       .innerJoin(hosts, eq(hostAccess.hostId, hosts.id))
       .where(eq(hostAccess.roleId, roleId));
-  }
-
-  async findSharedSecretForHostUserProtocol(
-    hostId: number,
-    userId: string,
-    protocol: string,
-  ): Promise<typeof sharedHostSecrets.$inferSelect | null> {
-    const rows = await this.context.drizzle
-      .select({
-        secret: sharedHostSecrets,
-      })
-      .from(sharedHostSecrets)
-      .innerJoin(hostAccess, eq(sharedHostSecrets.hostAccessId, hostAccess.id))
-      .where(
-        and(
-          eq(hostAccess.hostId, hostId),
-          eq(sharedHostSecrets.targetUserId, userId),
-          eq(sharedHostSecrets.protocol, protocol),
-        ),
-      )
-      .limit(1);
-
-    return rows[0]?.secret ?? null;
   }
 
   async listActiveHostAccessGrants(
@@ -403,22 +348,7 @@ export class RbacAccessRepository {
       .set(update)
       .where(and(eq(hostAccess.id, accessId), eq(hostAccess.hostId, hostId)));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result) > 0;
-  }
-
-  async findHostAccessOwnerId(hostAccessId: number): Promise<string | null> {
-    const rows = await this.context.drizzle
-      .select({ ownerId: hosts.userId })
-      .from(hostAccess)
-      .innerJoin(hosts, eq(hostAccess.hostId, hosts.id))
-      .where(eq(hostAccess.id, hostAccessId))
-      .limit(1);
-
-    return rows[0]?.ownerId ?? null;
   }
 
   private userOrRoleHostAccessFilter(userId: string, roleIds: number[]) {
@@ -447,9 +377,5 @@ export class RbacAccessRepository {
       .limit(1);
 
     return rows[0] ?? null;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

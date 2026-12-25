@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import {
   sanitizeLayout,
   type HostMetricsLayout,
@@ -13,22 +14,8 @@ function lsKey(hostId: number) {
 }
 
 function readCache(hostId: number): HostMetricsLayout | null {
-  try {
-    const raw = localStorage.getItem(lsKey(hostId));
-    if (!raw) return null;
-    return sanitizeLayout(JSON.parse(raw));
-  } catch {
-    /* ignore */
-  }
-  return null;
-}
-
-function writeCache(hostId: number, layout: HostMetricsLayout) {
-  try {
-    localStorage.setItem(lsKey(hostId), JSON.stringify(layout));
-  } catch {
-    /* ignore */
-  }
+  const saved = readLocalJson(lsKey(hostId));
+  return saved ? sanitizeLayout(saved) : null;
 }
 
 /**
@@ -102,7 +89,7 @@ export function useHostMetricsPreferences(
   useEffect(() => {
     if (replacing.current) return;
     if (hostId == null || state.hostId !== hostId || !state.layout) return;
-    writeCache(hostId, state.layout);
+    saveLocalJson(lsKey(hostId), state.layout);
     if (!state.edited) return;
     const next = state.layout;
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -174,7 +161,7 @@ export function useHostMetricsPreferences(
             .map((result) => result.hostId),
         );
         for (const id of applied) {
-          writeCache(id, template.layout);
+          saveLocalJson(lsKey(id), template.layout);
           hydrationVersions.current.set(
             id,
             (hydrationVersions.current.get(id) ?? 0) + 1,

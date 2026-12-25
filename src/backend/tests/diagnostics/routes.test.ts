@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
   audits: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAdminMiddleware:
@@ -25,7 +25,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     state.audits.push(entry);
   },
@@ -44,7 +44,7 @@ const { default: routes } = await import("../../diagnostics/routes.js");
 const { provideDiagnosticsSection, resetDiagnosticsSections } =
   await import("../../diagnostics/sections.js");
 const { recordLogLine, resetLogBuffer } =
-  await import("../../utils/log-buffer.js");
+  await import("../../logging/log-buffer.js");
 
 let server: http.Server;
 let baseUrl: string;

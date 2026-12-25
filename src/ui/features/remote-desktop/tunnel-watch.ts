@@ -1,6 +1,9 @@
 // Guacamole.Tunnel.State values.
 const OPEN = 1;
 const CLOSED = 2;
+// Still connected, but nothing came in for 1.5 seconds: normal on a quiet
+// desktop. The tunnel closes itself when the silence lasts.
+const UNSTABLE = 3;
 
 /** How long after a page comes back before the tunnel state is checked again. */
 const ALIVE_CHECK_MS = 8000;
@@ -35,6 +38,11 @@ export function watchTunnel(
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
+  const isDead = () =>
+    typeof tunnel.state === "number" &&
+    tunnel.state !== OPEN &&
+    tunnel.state !== UNSTABLE;
+
   const lost = (reason: "closed" | "stale") => {
     if (stopped) return;
     stopped = true;
@@ -55,7 +63,7 @@ export function watchTunnel(
   return {
     checkAlive() {
       if (stopped) return;
-      if (typeof tunnel.state === "number" && tunnel.state !== OPEN) {
+      if (isDead()) {
         lost("stale");
         return;
       }
@@ -63,8 +71,7 @@ export function watchTunnel(
       // The tunnel's own ping closes it when the socket is really gone.
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        if (typeof tunnel.state === "number" && tunnel.state !== OPEN)
-          lost("stale");
+        if (isDead()) lost("stale");
       }, checkMs);
     },
     stop() {

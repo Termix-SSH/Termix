@@ -1,5 +1,6 @@
 import { awaitSecretResolver } from "./connect/secret-resolver-registry.js";
 import { ConnectPolicyError } from "./connect-policy.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 /**
  * Expands "<scheme>://..." references ("op://vault/item/field" for 1Password
@@ -28,7 +29,7 @@ const REFERENCE_FIELDS = [
 const REFERENCE_PATTERN = /^([a-z][a-z0-9+.-]*):\/\//i;
 
 const CACHE_TTL_MS = 60_000;
-const cache = new Map<string, { value: string; expiresAt: number }>();
+const cache = new ExpiringMap<string>(CACHE_TTL_MS);
 
 /** Test seam. */
 export function clearExternalSecretCache(): void {
@@ -82,11 +83,11 @@ export async function resolveSecretReference(
 ): Promise<string> {
   const now = deps.now ?? Date.now;
   const cacheKey = `${userId}:${reference.trim()}`;
-  const cached = cache.get(cacheKey);
-  if (cached && cached.expiresAt > now()) return cached.value;
+  const cached = cache.get(cacheKey, now());
+  if (cached !== undefined) return cached;
 
   const value = await (deps.resolver ?? defaultResolver)(userId, reference);
-  cache.set(cacheKey, { value, expiresAt: now() + CACHE_TTL_MS });
+  cache.set(cacheKey, value, { now: now() });
   return value;
 }
 

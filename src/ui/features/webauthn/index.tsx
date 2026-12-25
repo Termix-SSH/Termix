@@ -1,6 +1,6 @@
 import { lazyPart } from "@/lib/lazy-part";
 import type { TermixApp } from "@/app-api";
-import { setKeySteps, type KeySteps } from "./webauthn-api";
+import { setKeySteps } from "./webauthn-api";
 
 // Screens load when first drawn.
 const PasskeyEnrollment = lazyPart(() =>
@@ -13,7 +13,7 @@ const SecurityKeyEnrollment = lazyPart(() =>
 // Termix draws the sign in button and the security key step itself and runs
 // the browser prompts; these screens only manage the person's keys.
 export function activate(app: TermixApp): void {
-  setKeySteps((app as { auth?: KeySteps }).auth ?? null);
+  setKeySteps(app.auth ?? null);
   app.onDispose(() => setKeySteps(null));
   app.registerLoginMethod({
     id: "passkey",

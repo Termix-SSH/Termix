@@ -37,6 +37,11 @@ export function jobsStore(): JobsStore {
         act: async (id, action) => {
           await authApi.post(`/jobs/${encodeURIComponent(id)}/${action}`);
         },
+        setSpeed: async (id, limit) => {
+          await authApi.post(`/jobs/${encodeURIComponent(id)}/speed`, {
+            limit,
+          });
+        },
       },
     });
     installCloseGuard();

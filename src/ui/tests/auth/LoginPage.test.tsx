@@ -26,6 +26,7 @@ const authApi = vi.hoisted(() => ({
   getRegistrationAllowed: vi.fn(),
   getPasswordLoginAllowed: vi.fn(),
   getPasswordResetAllowed: vi.fn(),
+  getPasswordRules: vi.fn(),
   getSetupRequired: vi.fn(),
   initiatePasswordReset: vi.fn(),
   verifyPasswordResetCode: vi.fn(),
@@ -101,6 +102,11 @@ const toastMock = vi.hoisted(() => ({
   info: vi.fn(),
   dismiss: vi.fn(),
 }));
+vi.mock("@/first-run/RestoreBackup", () => ({
+  RestoreBackup: ({ onBack }: { onBack: () => void }) => (
+    <button onClick={onBack}>restore form</button>
+  ),
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 vi.mock("@/components/sonner", () => ({ Toaster: () => null }));
 
@@ -115,6 +121,7 @@ function toasted(text: string) {
   );
 }
 
+import { ApiError } from "@/api/client";
 import { LoginPage } from "../../auth/LoginPage";
 import {
   isFirstRunMarked,
@@ -217,6 +224,10 @@ beforeEach(() => {
   authApi.getRegistrationAllowed.mockResolvedValue({ allowed: true });
   authApi.getPasswordLoginAllowed.mockResolvedValue({ allowed: true });
   authApi.getPasswordResetAllowed.mockResolvedValue(true);
+  authApi.getPasswordRules.mockResolvedValue({
+    minLength: 10,
+    checkBreached: false,
+  });
   authApi.getSetupRequired.mockResolvedValue({ setup_required: false });
   authApi.requestDesktopAutoSession.mockResolvedValue({ kind: "declined" });
   authApi.requestTrustedProxyLogin.mockResolvedValue({ enabled: false });
@@ -396,6 +407,15 @@ describe("password sign in", () => {
 });
 
 describe("server state", () => {
+  it("says so when the server refuses this address, and stops asking", async () => {
+    authApi.getSetupRequired.mockRejectedValue(
+      new ApiError("no", 403, "ADDRESS_NOT_ALLOWED"),
+    );
+    renderLogin();
+    expect(await screen.findByText("auth.server.refused")).toBeTruthy();
+    expect(authApi.getSetupRequired).toHaveBeenCalledOnce();
+  });
+
   it("waits while the server starts, then says it cannot reach it, then recovers", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -432,15 +452,29 @@ describe("making accounts", () => {
       target: { value: "root" },
     });
     fireEvent.change(screen.getByLabelText("common.password"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.change(screen.getByLabelText("common.confirmPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.click(screen.getByText("auth.firstAdmin.create"));
     await waitFor(() => expect(onLogin).toHaveBeenCalled());
-    expect(authApi.registerUser).toHaveBeenCalledWith("root", "secret1");
+    expect(authApi.registerUser).toHaveBeenCalledWith("root", "secret-one");
     expect(isFirstRunMarked()).toBe(true);
+  });
+
+  it("offers a restore only on a server without accounts", async () => {
+    authApi.getSetupRequired.mockResolvedValue({ setup_required: true });
+    renderLogin();
+    fireEvent.click(await screen.findByText("auth.firstAdmin.restore"));
+    fireEvent.click(await screen.findByText("restore form"));
+    expect(await screen.findByText("auth.firstAdmin.title")).toBeTruthy();
+    cleanup();
+    authApi.getSetupRequired.mockResolvedValue({ setup_required: false });
+    renderLogin();
+    fireEvent.click(await screen.findByText("auth.signUp"));
+    expect(await screen.findByText("auth.registerTitle")).toBeTruthy();
+    expect(screen.queryByText("auth.firstAdmin.restore")).toBeNull();
   });
 
   it("checks the password before sending", async () => {
@@ -477,17 +511,17 @@ describe("making accounts", () => {
       target: { value: "bob" },
     });
     fireEvent.change(screen.getByLabelText("common.password"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.change(screen.getByLabelText("common.confirmPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.click(screen.getByRole("button", { name: "auth.signUp" }));
     await waitFor(() => expect(onLogin).toHaveBeenCalled());
     expect(lifecycle.acceptUserInvite).toHaveBeenCalledWith(
       "inv-1",
       "bob",
-      "secret1",
+      "secret-one",
     );
     expect(authApi.registerUser).not.toHaveBeenCalled();
   });
@@ -518,17 +552,54 @@ describe("forgot password", () => {
     });
     fireEvent.click(screen.getByText("auth.verifyCodeButton"));
     fireEvent.change(await screen.findByLabelText("auth.newPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.change(screen.getByLabelText("auth.confirmNewPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.click(screen.getByText("auth.resetPasswordButton"));
     await toasted("messages.passwordResetSuccess");
     expect(authApi.completePasswordReset).toHaveBeenCalledWith(
       "alice",
       "tmp",
-      "secret1",
+      "secret-one",
+      false,
+    );
+  });
+
+  it("says when the code was mailed and when the reset deletes data", async () => {
+    authApi.initiatePasswordReset.mockResolvedValue({ byEmail: true });
+    authApi.verifyPasswordResetCode.mockResolvedValue({
+      tempToken: "tmp",
+      deletesData: true,
+    });
+    authApi.completePasswordReset.mockResolvedValue({});
+    renderLogin();
+    fireEvent.click(await screen.findByText("auth.forgotPassword"));
+    fireEvent.change(await screen.findByLabelText("common.username"), {
+      target: { value: "alice" },
+    });
+    fireEvent.click(screen.getByText("auth.sendResetCode"));
+    expect(await screen.findByText("auth.resetCodeMailed")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("auth.resetCode"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByText("auth.verifyCodeButton"));
+    expect(await screen.findByText("auth.resetDeletesData")).toBeTruthy();
+    expect(screen.queryByText("auth.resetKeepsData")).toBeNull();
+    for (const label of ["auth.newPassword", "auth.confirmNewPassword"])
+      fireEvent.change(screen.getByLabelText(label), {
+        target: { value: "secret-one" },
+      });
+    expect(authApi.completePasswordReset).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("auth.resetAndDelete"));
+    await waitFor(() =>
+      expect(authApi.completePasswordReset).toHaveBeenCalledWith(
+        "alice",
+        "tmp",
+        "secret-one",
+        true,
+      ),
     );
   });
 

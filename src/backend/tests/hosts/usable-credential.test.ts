@@ -23,10 +23,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/shared-credential-secrets-manager.js", async () => {
+vi.mock("../../rbac/shared-credential-secrets-manager.js", async () => {
   const actual = await vi.importActual<
-    typeof import("../../utils/shared-credential-secrets-manager.js")
-  >("../../utils/shared-credential-secrets-manager.js");
+    typeof import("../../rbac/shared-credential-secrets-manager.js")
+  >("../../rbac/shared-credential-secrets-manager.js");
   return {
     ...actual,
     SharedCredentialSecretsManager: {

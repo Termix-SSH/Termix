@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: async () => {} }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: async () => {} }));
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import {

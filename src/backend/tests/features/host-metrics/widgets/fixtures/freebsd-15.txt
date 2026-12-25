@@ -1,0 +1,246 @@
+
+@@OS
+FreeBSD
+
+@@HOSTNAME
+freebsd-test
+
+@@KERNEL
+15.2-RELEASE
+
+@@ARCH
+amd64
+
+@@NOW
+1798072118
+
+@@BOOT
+{ sec = 1798071927, usec = 602318 } Thu Dec 24 00:25:27 2026
+
+@@LOAD
+{ 0.76 0.42 0.18 }
+
+@@CORES
+2
+
+@@IFCONFIG
+vtnet0: flags=1008843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+	options=880028<VLAN_MTU,JUMBO_MTU,LINKSTATE,HWSTATS>
+	ether 02:00:00:00:00:01
+	inet 10.0.2.15 netmask 0xffffff00 broadcast 10.0.2.255
+	inet6 fe80::5054:ff:fe12:3456%vtnet0 prefixlen 64 scopeid 0x1
+	inet6 fec0::5054:ff:fe12:3456 prefixlen 64 autoconf pltime 14400 vltime 86400
+	media: Ethernet autoselect (10Gbase-T <full-duplex>)
+	status: active
+	nd6 options=23<PERFORMNUD,ACCEPT_RTADV,AUTO_LINKLOCAL>
+lo0: flags=1008049<UP,LOOPBACK,RUNNING,MULTICAST,LOWER_UP> metric 0 mtu 16384
+	options=680003<RXCSUM,TXCSUM,LINKSTATE,RXCSUM_IPV6,TXCSUM_IPV6>
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x2
+	groups: lo
+	nd6 options=21<PERFORMNUD,AUTO_LINKLOCAL>
+
+@@NETSTAT
+Name     Mtu Network           Address                           Ipkts Ierrs Idrop     Ibytes    Opkts Oerrs     Obytes  Coll
+vtnet0  1500 <Link#1>          02:00:00:00:00:01                 43192     0     0   59953499    22144     0    1399754     0
+vtnet0     - fe80::%vtnet0/64  fe80::5054:ff:fe12:3456%vtnet0        0     -     -          0        2     -        128     -
+vtnet0     - fec0::/64         fec0::5054:ff:fe12:3456               0     -     -          0        0     -          0     -
+vtnet0     - 10.0.2.0/24       10.0.2.15                         43187     -     -   59342639    22134     -    1089442     -
+lo0    16384 <Link#2>          lo0                                  23     0     0       7669       23     0       7669     0
+lo0        - ::1/128           ::1                                   0     -     -          0        0     -          0     -
+lo0        - fe80::%lo0/64     fe80::1%lo0                           0     -     -          0        0     -          0     -
+lo0        - 127.0.0.0/8       127.0.0.1                            23     -     -       7669       23     -       7669     -
+
+@@ROUTE
+   route to: 0.0.0.0
+destination: 0.0.0.0
+       mask: 0.0.0.0
+    gateway: 10.0.2.2
+        fib: 0
+  interface: vtnet0
+      flags: <UP,GATEWAY,DONE,STATIC>
+ recvpipe  sendpipe  ssthresh  rtt,msec    mtu        weight    expire
+       0         0         0         0      1500         1         0 
+
+@@MOUNT
+/dev/gpt/rootfs on / (ufs, local, noatime, soft-updates)
+devfs on /dev (devfs)
+/dev/gpt/efiboot0 on /boot/efi (msdosfs, local)
+
+@@OSNAME
+FreeBSD 15.2-RELEASE
+
+@@SYS
+hw.model: AMD Ryzen 9 9955HX 16-Core Processor           
+hw.pagesize: 4096
+hw.realmem: 1610612736
+vm.stats.vm.v_page_count: 375095
+vm.stats.vm.v_free_count: 291601
+vm.stats.vm.v_inactive_count: 32880
+vm.stats.vm.v_wire_count: 47132
+
+@@CPTIME
+8721 0 1631 106 37856
+
+@@CPTIMES
+1903 0 634 58 21563 6820 0 997 48 16293
+
+@@SWAP
+Device          1K-blocks     Used    Avail Capacity
+/dev/gpt/swapfs   1048576        0  1048576     0%
+
+@@THREADS
+     100
+
+@@PS
+   0    0 root    0.0 0.0 DLs [kernel]
+   1    0 root    0.0 0.1 SLs /sbin/init
+   2    0 root    0.0 0.0 WL  [clock]
+   3    0 root    0.0 0.0 DL  [crypto]
+   4    0 root    0.0 0.0 DL  [cam]
+   5    0 root    0.0 0.0 DL  [busdma]
+   6    0 root    0.7 0.0 DL  [rand_harvestq]
+   7    0 root    0.0 0.0 DL  [pagedaemon]
+   8    0 root    0.0 0.0 DL  [vmdaemon]
+   9    0 root    0.0 0.0 DL  [bufdaemon]
+  10    0 root    0.0 0.0 DL  [audit]
+  11    0 root  180.3 0.0 RNL [idle]
+  12    0 root    0.0 0.0 WL  [intr]
+  13    0 root    0.0 0.0 DL  [geom]
+  14    0 root    0.0 0.0 DL  [vnlru]
+  15    0 root    0.0 0.0 DL  [syncer]
+ 488    1 root    0.0 0.2 Is  dhclient: system.syslog (dhclient)
+ 491    1 root    0.0 0.2 Is  dhclient: vtnet0 [priv] (dhclient)
+ 608    1 _dhcp   0.0 0.2 ICs dhclient: vtnet0 (dhclient)
+ 994    1 root    0.0 0.3 Is  /sbin/devd
+1297    1 root    0.0 0.2 SCs /usr/sbin/syslogd -s
+1300    1 root    0.0 0.2 I   syslogd: syslogd.casper (syslogd)
+1301    1 root    0.0 0.2 Is  syslogd: system.net (syslogd)
+1607    1 root    0.0 0.2 Is  /usr/sbin/cron -s
+1647    1 root    0.0 0.8 Ss  sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups (sshd)
+1929    0 root    0.0 0.0 DL  [pf purge]
+2482 1647 root    0.0 0.8 Ss  sshd-session: root [postauth] (sshd-session)
+2484 2482 root    0.1 0.9 S   sshd-session: root@notty (sshd-session)
+2594 2484 root    0.0 0.2 Ss  sh -c export PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"; export SYSTEMD_COLORS=0 SYSTEMD_PAGER=cat LC_ALL=C TZ=UTC; IFS= read -r TERMIX_PW; TERMIX_S=$(cat); eval "$TERMIX_S"
+2616 2594 root    0.0 0.2 R   ps -axww -o pid= -o ppid= -o user= -o pcpu= -o pmem= -o state= -o command=
+2617 2594 root    0.0 0.2 R   sed s/^@@/ @@/
+1705    1 root    0.0 0.2 Is+ /usr/libexec/getty 3wire ttyu0
+1697    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv0
+1698    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv1
+1699    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv2
+1700    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv3
+1701    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv4
+1702    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv5
+1703    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv6
+1704    1 root    0.0 0.2 Is+ /usr/libexec/getty Pc ttyv7
+
+@@THERMAL
+
+@@SOCKSTAT
+USER COMMAND     PID FD PROTO LOCAL ADDRESS         FOREIGN ADDRESS      
+root sshd       1647  6 tcp6  *:22                  *:*                  
+root sshd       1647  7 tcp4  *:22                  *:*                  
+root syslogd    1297  6 udp6  *:514                 *:*                  
+root syslogd    1297  7 udp4  *:514                 *:*                  
+
+@@LAST
+alex       pts/0    10.0.2.2               Thu Dec 24 2026 00:28 - 00:28  (00:00)
+alex       pts/0    10.0.2.2               Thu Dec 24 2026 00:28 - 00:28  (00:00)
+boot time                                  Thu Dec 24 2026 00:25
+
+utx.log begins Thu Dec 24 00:25:36 UTC 2026
+
+@@ZONE
++0000
+
+@@FAILED
+Dec 24 00:28:17 freebsd-test sshd-session[2480]: Failed password for nobody from 10.0.2.2 port 54030 ssh2
+
+@@LOADED
+pf
+ipfw 
+
+@@PF
+Status: Enabled for 0 days 00:01:04           Debug: Urgent
+rules 4
+
+@@IPFW
+0
+
+@@PCI
+hostb0@pci0:0:0:0:	class=0x060000 rev=0x02 hdr=0x00 vendor=0x8086 device=0x1237 subvendor=0x1af4 subdevice=0x1100
+    vendor     = 'Intel Corporation'
+    device     = '440FX - 82441FX PMC [Natoma]'
+    class      = bridge
+    subclass   = HOST-PCI
+isab0@pci0:0:1:0:	class=0x060100 rev=0x00 hdr=0x00 vendor=0x8086 device=0x7000 subvendor=0x1af4 subdevice=0x1100
+    vendor     = 'Intel Corporation'
+    device     = '82371SB PIIX3 ISA [Natoma/Triton II]'
+    class      = bridge
+    subclass   = PCI-ISA
+atapci0@pci0:0:1:1:	class=0x010180 rev=0x00 hdr=0x00 vendor=0x8086 device=0x7010 subvendor=0x1af4 subdevice=0x1100
+    vendor     = 'Intel Corporation'
+    device     = '82371SB PIIX3 IDE [Natoma/Triton II]'
+    class      = mass storage
+    subclass   = ATA
+intsmb0@pci0:0:1:3:	class=0x068000 rev=0x03 hdr=0x00 vendor=0x8086 device=0x7113 subvendor=0x1af4 subdevice=0x1100
+    vendor     = 'Intel Corporation'
+    device     = '82371AB/EB/MB PIIX4 ACPI'
+    class      = bridge
+vgapci0@pci0:0:2:0:	class=0x030000 rev=0x02 hdr=0x00 vendor=0x1234 device=0x1111 subvendor=0x1af4 subdevice=0x1100
+    class      = display
+    subclass   = VGA
+virtio_pci0@pci0:0:3:0:	class=0x020000 rev=0x00 hdr=0x00 vendor=0x1af4 device=0x1000 subvendor=0x1af4 subdevice=0x0001
+    vendor     = 'Red Hat, Inc.'
+    device     = 'Virtio network device'
+    class      = network
+    subclass   = ethernet
+virtio_pci1@pci0:0:4:0:	class=0x010000 rev=0x00 hdr=0x00 vendor=0x1af4 device=0x1001 subvendor=0x1af4 subdevice=0x0002
+    vendor     = 'Red Hat, Inc.'
+    device     = 'Virtio block device'
+    class      = mass storage
+    subclass   = SCSI
+
+@@DF
+Filesystem        1024-blocks    Used   Avail Capacity iused   ifree %iused  Mounted on
+/dev/gpt/rootfs      11137516 2750528 7495988    27%   31947 1412659    2%   /
+devfs                       1       0       1     0%       0       0     -   /dev
+/dev/gpt/efiboot0       32764     651   32113     2%       0       0     -   /boot/efi
+
+@@DF:0
+Filesystem      1024-blocks    Used   Avail Capacity iused   ifree %iused  Mounted on
+/dev/gpt/rootfs    11137516 2750528 7495988    27%   31947 1412659    2%   /
+
+@@GEOM
+Geom name: vtbd0
+Providers:
+1. Name: vtbd0
+   Mediasize: 12884901888 (12G)
+   Sectorsize: 512
+   Mode: r3w3e8
+   descr: 
+   ident: 
+   rotationrate: unknown
+   fwsectors: 63
+   fwheads: 16
+
+Geom name: cd0
+Providers:
+1. Name: cd0
+   Mediasize: 374784 (366K)
+   Sectorsize: 2048
+   Mode: r0w0e0
+   descr: QEMU QEMU DVD-ROM
+   ident: 
+   rotationrate: unknown
+   fwsectors: 0
+   fwheads: 0
+
+
+@@UPDATES
+installed=15.2-RELEASE
+pending=0
+security=0
+
+@@END

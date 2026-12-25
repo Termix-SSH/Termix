@@ -1,20 +1,6 @@
 type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+import { formatBytes } from "@/lib/format";
 import type { ClientJob } from "./store";
-
-const UNITS = ["B", "KB", "MB", "GB", "TB"];
-
-export function formatJobBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-  let size = bytes;
-  let unit = 0;
-  while (size >= 1024 && unit < UNITS.length - 1) {
-    size /= 1024;
-    unit++;
-  }
-  const text =
-    size < 10 && unit > 0 ? size.toFixed(1) : String(Math.round(size));
-  return `${text} ${UNITS[unit]}`;
-}
 
 function formatLeft(t: TranslateFn, seconds: number): string {
   if (seconds < 60)
@@ -37,15 +23,15 @@ export function jobDetail(t: TranslateFn, job: ClientJob): string | null {
   let amount =
     progress.unit === "bytes"
       ? t("jobs.detail.bytes", {
-          done: formatJobBytes(progress.done),
-          total: formatJobBytes(progress.total),
+          done: formatBytes(progress.done),
+          total: formatBytes(progress.total),
         })
       : t("jobs.detail.items", { done: progress.done, total: progress.total });
   if (job.paused) return amount;
   if (job.bytesPerSecond && progress.unit === "bytes")
     amount = t("jobs.detail.withSpeed", {
       amount,
-      speed: formatJobBytes(job.bytesPerSecond),
+      speed: formatBytes(job.bytesPerSecond),
     });
   if (job.etaSeconds === null || job.etaSeconds === undefined) return amount;
   return t("jobs.detail.withLeft", {

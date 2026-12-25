@@ -1,0 +1,62 @@
+name: Service worker
+
+# The installed web app on a production build in Chromium: server down,
+# offline, an update to a new build, push and the icon shortcuts.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["dev-*"]
+    paths:
+      - "public/sw.js"
+      - "public/manifest.json"
+      - "index.html"
+      - "src/backend/server/frontend.ts"
+      - "src/ui/hooks/use-service-worker.ts"
+      - "src/ui/lib/client-cache-version.ts"
+      - "src/ui/lib/open-link.ts"
+      - "src/ui/lib/sw-words.ts"
+      - "src/ui/shell/DeviceExtras.tsx"
+      - "scripts/stamp-sw-build-info.cjs"
+      - "scripts/service-worker/**"
+      - ".github/workflows/service-worker.yml"
+
+permissions: {}
+
+concurrency:
+  group: service-worker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  service-worker:
+    name: Service worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      NODE_OPTIONS: "--max-old-space-size=4096"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm run ci:install
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the checks
+        run: npm run test:sw

@@ -1,19 +1,97 @@
 import React from "react";
-import { PauseIcon, PlayIcon, SyncIcon, TrashIcon } from "@/components/icons";
-import { useTranslation } from "@/app-api";
+import { toast } from "sonner";
+import {
+  ContainerIcon,
+  PauseIcon,
+  PlayIcon,
+  SyncIcon,
+  TrashIcon,
+} from "@/components/icons";
+import { useTranslation, usePluginComponent } from "@/app-api";
 import { Button } from "@/components/button";
 import { SubPage } from "@/components/sub-page";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton } from "@/components/row-actions";
 import { ViewTabs } from "@/components/view-tabs";
+import { Pane } from "@/components/pane";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getErrorMessage } from "@/lib/error-message";
+import { RESTART_POLICIES, type RestartPolicy } from "@/types/docker-create";
 import type { DockerContainer, DockerHost } from "../types";
+import { useDockerApi } from "../docker-api";
+import { RollbackBand } from "../rollback";
+import { type Rollbacks } from "@/features/docker/use-rollbacks";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
+import {
+  CONTAINER_FILES,
+  ContainerFilesView,
+} from "../files/ContainerFilesView";
 import { ContainerStats } from "../components/ContainerStats";
 import { LogViewer } from "../components/LogViewer";
 import type { ContainerPageTab } from "./ContainersView";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
+
+const ContainerDetailsView = React.lazy(() =>
+  import("./ContainerDetailsView").then((m) => ({
+    default: m.ContainerDetailsView,
+  })),
+);
+
+/** The restart policy of a container, changed as soon as it is picked. */
+function RestartSelect({
+  sessionId,
+  containerId,
+}: {
+  sessionId: string;
+  containerId: string;
+}) {
+  const { t } = useTranslation();
+  const docker = useDockerApi();
+  const [policy, setPolicy] = React.useState<RestartPolicy | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    setPolicy(null);
+    docker
+      .containerDetails(sessionId, containerId)
+      .then((details) => {
+        const name = details.HostConfig?.RestartPolicy?.Name;
+        if (!cancelled) {
+          setPolicy(RESTART_POLICIES.find((value) => value === name) ?? "no");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [docker, sessionId, containerId]);
+
+  const change = async (next: RestartPolicy) => {
+    const before = policy;
+    setPolicy(next);
+    try {
+      await docker.setRestartPolicy(sessionId, containerId, next);
+      toast.success(t("docker.restartPolicy.changed"));
+    } catch (error) {
+      setPolicy(before);
+      toast.error(getErrorMessage(error, t("docker.restartPolicy.failed")));
+    }
+  };
+
+  if (!policy) return null;
+  return (
+    <ToolbarSelect
+      label={t("docker.restartPolicy.label")}
+      value={policy}
+      onChange={(next) => void change(next as RestartPolicy)}
+      options={RESTART_POLICIES.map((value) => ({
+        value,
+        label: t(`docker.restartPolicy.${value}`),
+      }))}
+    />
+  );
+}
 
 /** One container: its logs, stats and shell, with the actions on top. */
 export function ContainerPage({
@@ -24,7 +102,18 @@ export function ContainerPage({
   onTab,
   onBack,
   onRefresh,
+  onDuplicate,
+  rollbacks,
+  canRestartPolicy,
+  canBrowse,
+  isVisible,
 }: {
+  /** False on hosts whose containers can't be browsed, like Windows. */
+  canBrowse: boolean;
+  isVisible: boolean;
+  rollbacks: Rollbacks;
+  /** False where the runtime can't change it, like an old Podman. */
+  canRestartPolicy: boolean;
   sessionId: string;
   container: DockerContainer | undefined;
   host: DockerHost;
@@ -32,10 +121,13 @@ export function ContainerPage({
   onTab: (tab: ContainerPageTab) => void;
   onBack: () => void;
   onRefresh: () => void;
+  /** Missing where the host can't make containers. */
+  onDuplicate?: (container: DockerContainer) => void;
 }) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { run, busy } = useContainerActions(sessionId, onRefresh);
+  const files = usePluginComponent(CONTAINER_FILES);
 
   if (!container) {
     return (
@@ -53,6 +145,10 @@ export function ContainerPage({
     { id: "logs", label: t("docker.logs") },
     { id: "stats", label: t("docker.stats") },
     { id: "console", label: t("docker.consoleTab") },
+    ...(files && canBrowse
+      ? [{ id: "files" as const, label: t("docker.files.tab") }]
+      : []),
+    { id: "details", label: t("docker.resources.inspect") },
   ];
 
   return (
@@ -100,6 +196,16 @@ export function ContainerPage({
                 onSelect: () =>
                   void run(container, paused ? "unpause" : "pause"),
               },
+              ...(onDuplicate
+                ? [
+                    {
+                      id: "duplicate",
+                      label: t("docker.duplicate"),
+                      icon: <ContainerIcon />,
+                      onSelect: () => onDuplicate(container),
+                    },
+                  ]
+                : []),
               {
                 id: "remove",
                 label: t("docker.remove"),
@@ -115,44 +221,78 @@ export function ContainerPage({
         </>
       }
       toolbar={
-        isMobile ? (
-          <ToolbarSelect
-            label={t("docker.view")}
-            value={tab}
-            onChange={onTab}
-            options={pages.map((page) => ({
-              value: page.id,
-              label: page.label,
-            }))}
-          />
-        ) : (
-          <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
-        )
+        <>
+          {isMobile ? (
+            <ToolbarSelect
+              label={t("docker.view")}
+              value={tab}
+              onChange={onTab}
+              options={pages.map((page) => ({
+                value: page.id,
+                label: page.label,
+              }))}
+            />
+          ) : (
+            <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
+          )}
+          {canRestartPolicy && (
+            <span className="ms-auto">
+              <RestartSelect sessionId={sessionId} containerId={container.id} />
+            </span>
+          )}
+        </>
       }
     >
-      {tab === "logs" && (
-        <LogViewer
-          sessionId={sessionId}
-          containerId={container.id}
-          containerName={name}
-        />
-      )}
-      {tab === "stats" && (
-        <ContainerStats
-          sessionId={sessionId}
-          containerId={container.id}
-          containerName={name}
-          containerState={container.state}
-        />
-      )}
-      {tab === "console" && (
-        <ConsoleTerminal
-          containerId={container.id}
-          containerName={name}
-          containerState={container.state}
-          hostConfig={host}
-        />
-      )}
+      <RollbackBand name={name} rollbacks={rollbacks} />
+      <Pane
+        // Under the band the content needs its own line.
+        edge={rollbacks.of(name) ? "top" : "none"}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        {tab === "logs" && (
+          <LogViewer
+            sessionId={sessionId}
+            containerId={container.id}
+            containerName={name}
+          />
+        )}
+        {tab === "stats" && (
+          <ContainerStats
+            sessionId={sessionId}
+            containerId={container.id}
+            containerName={name}
+            containerState={container.state}
+          />
+        )}
+        {tab === "console" && (
+          <ConsoleTerminal
+            containerId={container.id}
+            containerName={name}
+            containerState={container.state}
+            hostConfig={host}
+          />
+        )}
+        {tab === "files" && (
+          <ContainerFilesView
+            key={container.id}
+            dockerSessionId={sessionId}
+            kind="container"
+            target={container.id}
+            name={name}
+            hostAddress={host.ip}
+            isVisible={isVisible}
+          />
+        )}
+        {tab === "details" && (
+          <React.Suspense fallback={null}>
+            <ContainerDetailsView
+              sessionId={sessionId}
+              containerId={container.id}
+              containerState={container.state}
+            />
+          </React.Suspense>
+        )}
+      </Pane>
     </SubPage>
   );
 }

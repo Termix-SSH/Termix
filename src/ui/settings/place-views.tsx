@@ -1,11 +1,6 @@
-/* eslint-disable react-refresh/only-export-components */
 import * as React from "react";
-import { useTranslation } from "react-i18next";
-import type { PluginSummary } from "@/api/plugins-api";
-import { FeatureFields } from "./FeatureFields";
 import { PlaceFields } from "./PlaceFields";
-import { Muted, PlaceBody } from "./parts";
-import { useSettings } from "./context";
+import { PlaceBody } from "./parts";
 
 /** A place that only shows built-in feature settings. */
 function fieldsPlace(place: string): React.ComponentType {
@@ -67,32 +62,4 @@ export function warmPlace(id: string) {
 
 export function viewFor(id: string) {
   return modules[id]?.View ?? fieldViews[id];
-}
-
-/** One installed plugin's own settings, as its own page. */
-export function PluginPlace({ plugin }: { plugin: PluginSummary }) {
-  const { t } = useTranslation();
-  const { isAdmin } = useSettings();
-  const settings = plugin.contributes?.settings;
-  const user = settings?.user?.length ? settings.user : null;
-  const admin = isAdmin && settings?.admin?.length ? settings.admin : null;
-  return (
-    <PlaceBody>
-      {user && (
-        <FeatureFields
-          plugin={plugin}
-          scope="user"
-          title={admin ? t("settings.plugin.forYou") : undefined}
-        />
-      )}
-      {admin && (
-        <FeatureFields
-          plugin={plugin}
-          scope="admin"
-          title={t("settings.plugin.forEveryone")}
-        />
-      )}
-      {!user && !admin && <Muted>{t("settings.nothingHere")}</Muted>}
-    </PlaceBody>
-  );
 }

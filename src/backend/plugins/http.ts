@@ -26,8 +26,10 @@ import type {
   PluginRouterOptions,
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { pluginLogger } from "../utils/logger.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { pluginLogger } from "../logging/logger.js";
+import { AuthManager } from "../auth/auth-manager.js";
+import { clientNetwork } from "../http/address-list.js";
+import { hit } from "../http/rate-limit.js";
 import { PLUGIN_CSP, PLUGIN_FRAME_CSP } from "../http/security-headers.js";
 import { runAsActor } from "./actor.js";
 import type { ApiKeyGrant } from "../operations/key-scopes.js";
@@ -56,7 +58,6 @@ function publicRateLimit(pluginLimit?: number): number {
   return 120;
 }
 const PUBLIC_RATE_WINDOW_MS = 60_000;
-const publicHits = new Map<string, { count: number; resetAt: number }>();
 
 /** True when this request is over the public route limit. */
 export function overPublicRateLimit(
@@ -65,24 +66,11 @@ export function overPublicRateLimit(
   now = Date.now(),
   pluginLimit?: number,
 ): boolean {
-  if (publicHits.size > 10_000) {
-    for (const [hitKey, entry] of publicHits) {
-      if (entry.resetAt <= now) publicHits.delete(hitKey);
-    }
-  }
-  const hitKey = `${pluginId}|${ip}`;
-  const entry = publicHits.get(hitKey);
-  if (!entry || entry.resetAt <= now) {
-    publicHits.set(hitKey, { count: 1, resetAt: now + PUBLIC_RATE_WINDOW_MS });
-    return false;
-  }
-  entry.count++;
-  return entry.count > publicRateLimit(pluginLimit);
-}
-
-/** Test seam. */
-export function resetPublicRateLimits(): void {
-  publicHits.clear();
+  const limit = {
+    max: publicRateLimit(pluginLimit),
+    windowMs: PUBLIC_RATE_WINDOW_MS,
+  };
+  return hit(`public:${pluginId}|${clientNetwork(ip)}`, limit, now) > 0;
 }
 
 /** Declared public paths by plugin id, for the admin plugin details. */
@@ -234,7 +222,7 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
 }
 
 /**
- * Whether the request is for a declared public path.
+ * The declared public route a request falls under, or null.
  *
  * Full-path match only, and only for the route that will actually answer:
  * the first route in the plugin's router that matches the path and method
@@ -243,7 +231,6 @@ function declaredCoversRoute(declared: string, routePath: string): boolean {
  * route registered next to it. A trailing "/*" may also be served by
  * router.use(), which has no route to compare against.
  */
-/** The declared public route a request falls under, or null. */
 function publicRouteOf(
   req: Request,
   publicPaths: PublicPath[],
@@ -384,6 +371,10 @@ export function createPluginRouter({
       );
       (req as Request & { termixPublicRoute?: boolean }).termixPublicRoute =
         true;
+      // A page a feature proxies: its requests go on as they came.
+      if (builtIn && publicRoute.endsWith("/*")) {
+        (req as Request & { termixRawBody?: boolean }).termixRawBody = true;
+      }
       next();
       return;
     }
@@ -395,8 +386,17 @@ export function createPluginRouter({
     // Both parsers ignore a body they do not claim, so multipart still reaches
     // multer untouched. database.ts skips its own global parser for
     // /plugin-api so this limit is the one that actually applies.
-    outer.use(express.json({ limit }));
-    outer.use(express.urlencoded({ limit, extended: true }));
+    const parsers = [
+      express.json({ limit }),
+      express.urlencoded({ limit, extended: true }),
+    ];
+    for (const parse of parsers) {
+      outer.use((req: Request, res: Response, next: NextFunction) => {
+        if ((req as Request & { termixRawBody?: boolean }).termixRawBody)
+          next();
+        else parse(req, res, next);
+      });
+    }
     // No body leaves req.body undefined in Express 5; give handlers {}.
     outer.use((req: Request, _res: Response, next: NextFunction) => {
       req.body ??= {};
@@ -463,7 +463,7 @@ export function createPluginRouter({
       }
       pluginLogger.error(
         `Plugin ${pluginId} route ${req.method} ${req.path} failed`,
-        error instanceof Error ? error : new Error(String(error)),
+        error,
         { operation: "plugin_http_error" },
       );
       if (res.headersSent) {
@@ -499,7 +499,7 @@ async function writePublicRouteAudit(
   authorization = false,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: null,
       username: `plugin:${manifest.id}`,
@@ -551,7 +551,7 @@ export function createRbacMiddleware(
 
       try {
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const allowed = await PermissionManager.getInstance().hasPermission(
           userId,
           required,

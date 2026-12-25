@@ -1,4 +1,8 @@
 import Guacamole from "guacamole-common-js";
+import { isNonLatinLetter } from "./guacamole-meta-key.ts";
+import { NOTHING, readTransfer, type LocalPaste } from "./local-paste.ts";
+
+export type { LocalPaste } from "./local-paste.ts";
 
 const CONTROL_LEFT_KEYSYM = 0xffe3;
 const SUPER_LEFT_KEYSYM = 0xffeb;
@@ -16,13 +20,21 @@ export interface GuacamoleClipboardClient {
   sendKeyEvent(pressed: number, keysym: number): void;
 }
 
+/** The V key, also on a layout where it types a Cyrillic or Greek letter. */
+function isVKey(event: { key: string; code?: string }): boolean {
+  return (
+    event.key.toLowerCase() === "v" ||
+    (event.code === "KeyV" && isNonLatinLetter(event.key))
+  );
+}
+
 export function isPasteShortcut(
   event: Pick<KeyboardEvent, "altKey" | "ctrlKey" | "key" | "metaKey"> &
-    Partial<Pick<KeyboardEvent, "shiftKey">>,
+    Partial<Pick<KeyboardEvent, "code" | "shiftKey">>,
 ): boolean {
   return (
     !event.altKey &&
-    (((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v") ||
+    (((event.ctrlKey || event.metaKey) && isVKey(event)) ||
       (!event.ctrlKey &&
         !event.metaKey &&
         event.shiftKey === true &&
@@ -81,18 +93,19 @@ export function sendPasteKeys(
  */
 export function createPasteCatcher(
   displayElement: HTMLElement,
-  onText: (text: string, useInsert?: boolean) => void,
+  onPaste: (paste: LocalPaste, useInsert?: boolean) => void,
 ): { element: HTMLTextAreaElement; capture: (useInsert?: boolean) => void } {
-  const element = document.createElement("textarea");
+  const { ownerDocument } = displayElement;
+  const element = ownerDocument.createElement("textarea");
   element.setAttribute("aria-hidden", "true");
   element.tabIndex = -1;
   // Off screen, fixed so focusing it never scrolls the page.
   element.className =
-    "pointer-events-none fixed top-0 -left-full size-icon opacity-0";
+    "pointer-events-none fixed top-0 -inset-s-full size-icon opacity-0";
 
   const restore = () => {
     element.value = "";
-    if (document.activeElement === element) {
+    if (ownerDocument.activeElement === element) {
       displayElement.focus({ preventScroll: true });
     }
   };
@@ -100,18 +113,18 @@ export function createPasteCatcher(
   let waiting = false;
   let useInsert: boolean | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const finish = (text: string) => {
+  const finish = (paste: LocalPaste) => {
     if (!waiting) return;
     waiting = false;
     clearTimeout(timer);
     restore();
-    if (useInsert) onText(text, true);
-    else onText(text);
+    if (useInsert) onPaste(paste, true);
+    else onPaste(paste);
   };
 
   element.addEventListener("paste", (event) => {
     event.preventDefault();
-    finish(event.clipboardData?.getData("text/plain") ?? "");
+    finish(readTransfer(event.clipboardData));
   });
 
   return {
@@ -123,7 +136,7 @@ export function createPasteCatcher(
       element.focus({ preventScroll: true });
       // No paste event follows when the clipboard has nothing the page may read.
       clearTimeout(timer);
-      timer = setTimeout(() => finish(""), 200);
+      timer = setTimeout(() => finish(NOTHING), 200);
     },
   };
 }
@@ -152,16 +165,16 @@ export function createClipboardSync() {
 /**
  * Catches Ctrl+V (and Shift+Insert) on the display and sends this computer's
  * clipboard first. Reading navigator.clipboard outside a user gesture is
- * often denied, but the paste event carries the text under the browser's
+ * often denied, but the paste event carries it under the browser's
  * normal rules, so it is used on every browser.
  */
 export function bindPasteCapture(
   displayElement: HTMLElement,
   isCurrent: () => boolean,
-  paste: (text: string, useInsert?: boolean) => void,
+  onPaste: (paste: LocalPaste, useInsert?: boolean) => void,
 ): ReturnType<typeof createPasteCatcher> {
-  const catcher = createPasteCatcher(displayElement, (text, useInsert) => {
-    if (isCurrent()) paste(text, useInsert);
+  const catcher = createPasteCatcher(displayElement, (paste, useInsert) => {
+    if (isCurrent()) onPaste(paste, useInsert);
   });
   displayElement.addEventListener(
     "keydown",
@@ -177,11 +190,11 @@ export function bindPasteCapture(
     "paste",
     (event) => {
       if (!isCurrent()) return;
-      const text = event.clipboardData?.getData("text/plain");
-      if (!text) return;
+      const paste = readTransfer(event.clipboardData);
+      if (!paste.text && !paste.picture && !paste.files) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      paste(text);
+      onPaste(paste);
     },
     true,
   );

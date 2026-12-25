@@ -42,6 +42,43 @@ describe("quickConnectGuacHost", () => {
     });
   });
 
+  it("carries the RD Gateway only when one was typed", () => {
+    const withFields = (fields: Record<string, string>) =>
+      quickConnectGuacHost(
+        quickHost("rdp", { quickConnectLogin: { protocol: "rdp", fields } }),
+      ).rdpFields;
+    expect(
+      withFields({
+        domain: "CORP",
+        "gateway-hostname": "gw.test",
+        "gateway-port": "443",
+        "gateway-username": "",
+      }),
+    ).toEqual({ "gateway-hostname": "gw.test", "gateway-port": "443" });
+    expect(withFields({ "gateway-port": "443" })).toEqual({});
+  });
+
+  it("passes on what an opened .rdp file set, and nothing it does not know", () => {
+    const fields = {
+      "disable-copy": "true",
+      "disable-paste": "true",
+      "enable-drive": "false",
+      "enable-printing": "false",
+      "load-balance-info": "tsv://farm",
+      "remote-app": "||word",
+    };
+    expect(
+      quickConnectGuacHost(
+        quickHost("rdp", {
+          quickConnectLogin: {
+            protocol: "rdp",
+            fields: { ...fields, "drive-path": "/etc", "kdc-url": "x" },
+          },
+        }),
+      ).rdpFields,
+    ).toEqual(fields);
+  });
+
   it("takes a VNC quick connect's login from the VNC fields", () => {
     expect(
       quickConnectGuacHost(
@@ -68,5 +105,32 @@ describe("quickConnectGuacHost credential", () => {
     } as never);
     expect(host).toMatchObject({ credentialId: 4 });
     expect(host.password).toBeUndefined();
+  });
+});
+
+describe("quickConnectGuacHost RustDesk", () => {
+  it("carries the ID, password and own server", () => {
+    expect(
+      quickConnectGuacHost({
+        id: "quick-connect-1",
+        name: "422251264",
+        ip: "422251264",
+        pluginSettings: {
+          "remote-desktop": { enableRustdesk: true, rustdeskPort: 21118 },
+        },
+        quickConnectLogin: {
+          protocol: "rustdesk",
+          username: "",
+          password: "pw",
+          fields: { rustdeskIdServer: "10.0.0.9" },
+        },
+      }),
+    ).toMatchObject({
+      ip: "422251264",
+      connectionType: "rustdesk",
+      port: 21118,
+      password: "pw",
+      rustdeskFields: { rustdeskIdServer: "10.0.0.9" },
+    });
   });
 });

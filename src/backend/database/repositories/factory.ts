@@ -1,6 +1,6 @@
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { coreTimers } from "../../schedule/timers.js";
 import { getDb, getSqlite } from "../db/index.js";
-import { needsExplicitPersist, resolveDatabaseDialect } from "../db/dialect.js";
+import { resolveDatabaseDialect } from "../db/dialect.js";
 import { primeSettingsCache, readCachedSetting } from "./settings-cache.js";
 import type { DatabaseContext } from "./database-context.js";
 import { AdminHoldRepository } from "./admin-hold-repository.js";
@@ -22,6 +22,12 @@ import { PluginRepository } from "./plugin-repository.js";
 import { PluginStorageRepository } from "./plugin-storage-repository.js";
 import { PluginSettingsRepository } from "./plugin-settings-repository.js";
 import { HostDefaultsRepository } from "./host-defaults-repository.js";
+import { CredentialChangeRepository } from "./credential-change-repository.js";
+import { HostSourceRepository } from "./host-source-repository.js";
+import { HostUsageRepository } from "./host-usage-repository.js";
+import { SmartFolderRepository } from "./smart-folder-repository.js";
+import { TrashRepository } from "./trash-repository.js";
+import { SavedScheduleRepository } from "./saved-schedule-repository.js";
 import { PluginMigrationRepository } from "./plugin-migration-repository.js";
 import { PluginInstallCountRepository } from "./plugin-install-count-repository.js";
 import { PluginPermissionGrantRepository } from "./plugin-permission-grant-repository.js";
@@ -40,6 +46,7 @@ import { SharedHostAuthOverrideRepository } from "./shared-host-auth-override-re
 import { SharedFolderAuthOverrideRepository } from "./shared-folder-auth-override-repository.js";
 import { SharedHostSecretsRepository } from "./shared-host-secrets-repository.js";
 import { SshCredentialUsageRepository } from "./ssh-credential-usage-repository.js";
+import { LoginHistoryRepository } from "./login-history-repository.js";
 import { TrustedDeviceRepository } from "./trusted-device-repository.js";
 import { UserDataExportRepository } from "./user-data-export-repository.js";
 import { UserPreferenceRepository } from "./user-preference-repository.js";
@@ -65,38 +72,6 @@ export function createCurrentRepositoryContext(): DatabaseContext {
 }
 
 /**
- * Post-write hook handed to every repository.
- *
- * Only meaningful for SQLite, where the database lives in memory and has to be
- * serialised back to its encrypted file. On Postgres and MySQL the write is
- * already durable, so no hook is installed at all rather than one that does
- * nothing, repositories call it as `this.onWrite?.()`.
- */
-export function createCurrentRepositoryWriteHook(
-  reason: string,
-): (() => Promise<void>) | undefined {
-  if (!needsExplicitPersist(resolveDatabaseDialect())) return undefined;
-  return () => DatabaseSaveTrigger.forceSave(reason);
-}
-
-/**
- * Post-write hook for high-frequency, non-critical writes (telemetry
- * inserts/cleanup, informational timestamp touches).
- *
- * Marks the in-memory database dirty and lets DatabaseSaveTrigger's existing
- * debounce coalesce the actual serialize+encrypt, instead of forcing one on
- * every single sample. Losing up to 30 seconds of these on a crash is
- * acceptable; blocking the event loop that serves SSH traffic on every metric
- * sample is not.
- */
-export function createCurrentRepositoryLazyWriteHook(
-  reason: string,
-): (() => Promise<void>) | undefined {
-  if (!needsExplicitPersist(resolveDatabaseDialect())) return undefined;
-  return () => DatabaseSaveTrigger.triggerSave(reason);
-}
-
-/**
  * Raw driver handle for the few synchronous call sites that cannot await,
  * getCurrentSettingValue below, and settings reads during startup. Repositories
  * must not use this: they take a DatabaseContext, which is drizzle-only.
@@ -114,7 +89,7 @@ export function getCurrentRepositorySqlite() {
  * from the cache primed at startup and kept current by SettingsRepository.
  */
 export function getCurrentSettingValue(key: string): string | null {
-  if (!needsExplicitPersist(resolveDatabaseDialect())) {
+  if (resolveDatabaseDialect() !== "sqlite") {
     return readCachedSetting(key);
   }
 
@@ -126,270 +101,176 @@ export function getCurrentSettingValue(key: string): string | null {
 }
 
 export function createCurrentAdminHoldRepository(): AdminHoldRepository {
-  return new AdminHoldRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("admin_hold_repository_write"),
-  );
+  return new AdminHoldRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentAccessReviewRepository(): AccessReviewRepository {
-  return new AccessReviewRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("access_review_repository_write"),
-  );
+  return new AccessReviewRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentUserInviteRepository(): UserInviteRepository {
-  return new UserInviteRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("user_invite_repository_write"),
-  );
+  return new UserInviteRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentApiKeyRepository(): ApiKeyRepository {
-  return new ApiKeyRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("api_key_repository_write"),
-  );
+  return new ApiKeyRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentAuditLogRepository(): AuditLogRepository {
-  return new AuditLogRepository(
-    createCurrentRepositoryContext(),
-    // Rows land on every audited call; the audited action saves on its own.
-    createCurrentRepositoryLazyWriteHook("audit_log_repository_write"),
-  );
+  return new AuditLogRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentOperationRepository(): OperationRepository {
-  return new OperationRepository(
-    createCurrentRepositoryContext(),
-    // Rows land on every run. A rollout saves once on its own when it starts.
-    createCurrentRepositoryLazyWriteHook("operation_repository_write"),
-  );
+  return new OperationRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentCredentialRepository(): CredentialRepository {
-  return new CredentialRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("credential_repository_write"),
-  );
+  return new CredentialRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentHostFolderRepository(): HostFolderRepository {
-  return new HostFolderRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("host_folder_repository_write"),
-  );
+  return new HostFolderRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentHostRepository(): HostRepository {
-  return new HostRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("host_repository_write"),
-  );
+  return new HostRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentHostResolutionRepository(): HostResolutionRepository {
-  return new HostResolutionRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("host_resolution_repository_write"),
-    createCurrentRepositoryLazyWriteHook(
-      "host_resolution_repository_lazy_write",
-    ),
-  );
+  return new HostResolutionRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentSmartFolderRepository(): SmartFolderRepository {
+  return new SmartFolderRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentHostUsageRepository(): HostUsageRepository {
+  return new HostUsageRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentHostSidebarPreferenceRepository(): HostSidebarPreferenceRepository {
-  return new HostSidebarPreferenceRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook(
-      "host_sidebar_preference_repository_write",
-    ),
-  );
+  return new HostSidebarPreferenceRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentCredentialSidebarPreferenceRepository(): CredentialSidebarPreferenceRepository {
   return new CredentialSidebarPreferenceRepository(
     createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook(
-      "credential_sidebar_preference_repository_write",
-    ),
   );
 }
 
 export function createCurrentUiPreferenceRepository(): UiPreferenceRepository {
-  return new UiPreferenceRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("ui_preference_repository_write"),
-  );
+  return new UiPreferenceRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentFrameRegistrationRepository(): FrameRegistrationRepository {
-  return new FrameRegistrationRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryLazyWriteHook("frame_registration_repository_write"),
-  );
+  return new FrameRegistrationRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentOpenTabRepository(): OpenTabRepository {
-  return new OpenTabRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("open_tab_repository_write"),
-  );
+  return new OpenTabRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentPluginRepository(): PluginRepository {
-  return new PluginRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("plugin_repository_write"),
-  );
+  return new PluginRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentUserAuthRepository(): UserAuthRepository {
-  return new UserAuthRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("user_auth_repository_write"),
-  );
+  return new UserAuthRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentPluginPermissionGrantRepository(): PluginPermissionGrantRepository {
-  return new PluginPermissionGrantRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook(
-      "plugin_permission_grant_repository_write",
-    ),
-  );
+  return new PluginPermissionGrantRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentPluginStorageRepository(): PluginStorageRepository {
-  return new PluginStorageRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("plugin_storage_repository_write"),
-  );
+  return new PluginStorageRepository(createCurrentRepositoryContext());
+}
+
+/** For a value written all the time, like how far a job got. */
+export function createCurrentLazyPluginStorageRepository(): PluginStorageRepository {
+  return new PluginStorageRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentHostDefaultsRepository(): HostDefaultsRepository {
-  return new HostDefaultsRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("host_defaults_repository_write"),
-  );
+  return new HostDefaultsRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentSavedScheduleRepository(): SavedScheduleRepository {
+  return new SavedScheduleRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentCredentialChangeRepository(): CredentialChangeRepository {
+  return new CredentialChangeRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentHostSourceRepository(): HostSourceRepository {
+  return new HostSourceRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentPluginSettingsRepository(): PluginSettingsRepository {
-  return new PluginSettingsRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("plugin_settings_repository_write"),
-  );
+  return new PluginSettingsRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentPluginInstallCountRepository(): PluginInstallCountRepository {
-  return new PluginInstallCountRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("plugin_install_count_repository_write"),
-  );
+  return new PluginInstallCountRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentPluginMigrationRepository(): PluginMigrationRepository {
-  return new PluginMigrationRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("plugin_migration_repository_write"),
-  );
+  return new PluginMigrationRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentRbacPermissionRepository(): RbacPermissionRepository {
-  return new RbacPermissionRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("rbac_permission_repository_write"),
-  );
+  return new RbacPermissionRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentRbacAccessRepository(): RbacAccessRepository {
-  return new RbacAccessRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("rbac_access_repository_write"),
-  );
+  return new RbacAccessRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentRoleRepository(): RoleRepository {
-  return new RoleRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("role_repository_write"),
-  );
+  return new RoleRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSessionRepository(): SessionRepository {
-  return new SessionRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("session_repository_write"),
-    // Activity timestamps are informational; the periodic flush persists them.
-    needsExplicitPersist(resolveDatabaseDialect())
-      ? () => DatabaseSaveTrigger.markDirty()
-      : undefined,
-  );
+  return new SessionRepository(createCurrentRepositoryContext());
 }
 
-/** Writes are many and small, so they only mark the database dirty. */
 export function createCurrentFieldResealRepository(): FieldResealRepository {
-  return new FieldResealRepository(
-    createCurrentRepositoryContext(),
-    needsExplicitPersist(resolveDatabaseDialect())
-      ? () => DatabaseSaveTrigger.markDirty()
-      : undefined,
-  );
+  return new FieldResealRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSettingsRepository(): SettingsRepository {
-  return new SettingsRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("settings_repository_write"),
-  );
+  return new SettingsRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSharedHostSecretsRepository(): SharedHostSecretsRepository {
-  return new SharedHostSecretsRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("shared_host_secrets_repository_write"),
-  );
+  return new SharedHostSecretsRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentHostProtocolAuthRepository(): HostProtocolAuthRepository {
-  return new HostProtocolAuthRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("host_protocol_auth_repository_write"),
-  );
+  return new HostProtocolAuthRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSharedHostAuthOverrideRepository(): SharedHostAuthOverrideRepository {
-  return new SharedHostAuthOverrideRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook(
-      "shared_host_auth_override_repository_write",
-    ),
-  );
+  return new SharedHostAuthOverrideRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSharedFolderAuthOverrideRepository(): SharedFolderAuthOverrideRepository {
   return new SharedFolderAuthOverrideRepository(
     createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook(
-      "shared_folder_auth_override_repository_write",
-    ),
   );
 }
 
 export function createCurrentSshCredentialUsageRepository(): SshCredentialUsageRepository {
-  return new SshCredentialUsageRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("ssh_credential_usage_repository_write"),
-  );
+  return new SshCredentialUsageRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentLoginHistoryRepository(): LoginHistoryRepository {
+  return new LoginHistoryRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentTrustedDeviceRepository(): TrustedDeviceRepository {
-  return new TrustedDeviceRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("trusted_device_repository_write"),
-  );
+  return new TrustedDeviceRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentUserDataExportRepository(): UserDataExportRepository {
@@ -397,39 +278,24 @@ export function createCurrentUserDataExportRepository(): UserDataExportRepositor
 }
 
 export function createCurrentUserPreferenceRepository(): UserPreferenceRepository {
-  return new UserPreferenceRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("user_preference_repository_write"),
-  );
+  return new UserPreferenceRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentUserRepository(): UserRepository {
-  return new UserRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("user_repository_write"),
-  );
+  return new UserRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentFolderAccessRepository(): FolderAccessRepository {
-  return new FolderAccessRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("folder_access_repository_write"),
-  );
+  return new FolderAccessRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentCredentialAccessRepository(): CredentialAccessRepository {
-  return new CredentialAccessRepository(
-    createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook("credential_access_repository_write"),
-  );
+  return new CredentialAccessRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSharedCredentialSecretsRepository(): SharedCredentialSecretsRepository {
   return new SharedCredentialSecretsRepository(
     createCurrentRepositoryContext(),
-    createCurrentRepositoryWriteHook(
-      "shared_credential_secrets_repository_write",
-    ),
   );
 }
 
@@ -450,7 +316,7 @@ export async function primeCurrentSettingsCache(): Promise<void> {
 const REFRESH_SECONDS_ENV = "SETTINGS_CACHE_REFRESH_SECONDS";
 const DEFAULT_REFRESH_SECONDS = 30;
 
-let refreshTimer: NodeJS.Timeout | null = null;
+let stopRefresh: (() => void) | null = null;
 
 /**
  * Keeps the settings cache from drifting on a multi-replica deployment.
@@ -469,21 +335,19 @@ export function startSettingsCacheRefresh(
   env = process.env,
   refresh: () => Promise<void> = primeCurrentSettingsCache,
 ): void {
-  if (refreshTimer) return;
+  if (stopRefresh) return;
 
   const seconds = refreshIntervalSeconds(env);
   if (seconds === null) return;
 
-  refreshTimer = setInterval(() => {
-    void refresh().catch(() => {
+  stopRefresh = coreTimers.every(seconds * 1000, () =>
+    refresh().catch(() => {
       // A failed refresh leaves the previous values in place, which is the
       // right outcome: a transient database blip should not blank the cache.
       // Every caller reads a missing setting as "use the default", so an empty
       // cache would silently revert configuration across the deployment.
-    });
-  }, seconds * 1000);
-
-  refreshTimer.unref();
+    }),
+  );
 }
 
 /** The configured interval, or null when refreshing is switched off. */
@@ -494,7 +358,10 @@ export function refreshIntervalSeconds(env = process.env): number | null {
 
 /** Test seam. */
 export function stopSettingsCacheRefresh(): void {
-  if (!refreshTimer) return;
-  clearInterval(refreshTimer);
-  refreshTimer = null;
+  stopRefresh?.();
+  stopRefresh = null;
+}
+
+export function createCurrentTrashRepository(): TrashRepository {
+  return new TrashRepository(createCurrentRepositoryContext());
 }

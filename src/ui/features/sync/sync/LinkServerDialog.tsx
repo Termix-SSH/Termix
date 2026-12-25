@@ -4,7 +4,9 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "@/components/icons";
 import { ErrorLine, FormRow } from "@/components/form-row";
+import { ShortFormLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
+import { Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/button";
@@ -29,6 +31,11 @@ import {
   getSavedServerUrls,
   rememberServerUrl,
 } from "./saved-servers";
+import { desktopBridge } from "@/lib/desktop-bridge";
+import {
+  getLastLinkTarget,
+  setLastLinkTarget,
+} from "@/features/sync/sync/last-link-target";
 
 type Step = "server" | "signin" | "choose" | "finishing";
 
@@ -38,6 +45,8 @@ interface LinkServerDialogProps {
   onLinked: (status: SyncStatus) => void;
   /** Sign back in to the server this desktop is already linked to. */
   relogin?: { serverUrl: string };
+  /** Fills the window by itself, with no page around it, like the first run. */
+  standalone?: boolean;
 }
 
 function problemText(
@@ -71,40 +80,30 @@ function problemText(
   }
 }
 
-// What was last typed for a server, kept in memory for this run of the app,
-// so trying again (or the dialog opening anew) still sends the proxy headers
-// a login proxy needs. Never written to disk.
-let lastTarget: ServerTarget | null = null;
-
-/** Test seam. */
-export function forgetLastLinkTarget(): void {
-  lastTarget = null;
-}
-
 export function LinkServerDialog({
   open,
   onOpenChange,
   onLinked,
   relogin,
+  standalone,
 }: LinkServerDialogProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(relogin ? "signin" : "server");
   const [savedUrls, setSavedUrls] = useState<string[]>(getSavedServerUrls);
-  const [target, setTargetState] = useState<ServerTarget>(() =>
-    !relogin && lastTarget
-      ? lastTarget
-      : {
-          serverUrl: relogin?.serverUrl ?? "",
-          customHeaders: [],
-          basicAuth: null,
-          clientCert: null,
-          allowInvalidCertificate: false,
-        },
+  const [target, setTargetState] = useState<ServerTarget>(
+    () =>
+      (!relogin && getLastLinkTarget()) || {
+        serverUrl: relogin?.serverUrl ?? "",
+        customHeaders: [],
+        basicAuth: null,
+        clientCert: null,
+        allowInvalidCertificate: false,
+      },
   );
   const setTarget: typeof setTargetState = (next) =>
     setTargetState((current) => {
       const value = typeof next === "function" ? next(current) : next;
-      if (!relogin) lastTarget = value;
+      if (!relogin) setLastLinkTarget(value);
       return value;
     });
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -130,10 +129,10 @@ export function LinkServerDialog({
       return;
     }
     // An older version of the app may have saved a server address.
-    window.electronAPI
+    desktopBridge()
       ?.invoke?.("get-previous-server-url")
       .then((result) => {
-        const url = (result as { serverUrl?: string | null } | null)?.serverUrl;
+        const url = result?.serverUrl;
         if (url) {
           setTarget((current) =>
             current.serverUrl ? current : { ...current, serverUrl: url },
@@ -141,6 +140,7 @@ export function LinkServerDialog({
         }
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setTarget is a wrapper that changes every render
   }, [open, relogin]);
 
   const handleCheck = async (override?: ServerTarget) => {
@@ -436,21 +436,44 @@ export function LinkServerDialog({
     </>
   );
 
-  // The wizard takes over the panel, tab or onboarding step it opens from.
+  const text = (
+    <p className="text-small text-fg-dim">
+      {description}{" "}
+      {step === "server" && <DocsLink core="desktopSync" variant="text" />}
+    </p>
+  );
+
+  if (standalone) {
+    if (!open) return null;
+    return (
+      <Pane className="absolute inset-0 flex flex-col">
+        {wide ? (
+          content
+        ) : (
+          <ShortFormLayout
+            header={
+              <header className="flex flex-col gap-1">
+                <h1 className="text-title font-strong">{title}</h1>
+                {text}
+              </header>
+            }
+          >
+            {content}
+          </ShortFormLayout>
+        )}
+      </Pane>
+    );
+  }
+
+  // The wizard takes over the panel or tab it opens from.
   return (
     <InlineView
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      width="wide"
       scroll={!wide}
     >
-      {!wide && (
-        <p className="text-small text-fg-dim">
-          {description}{" "}
-          {step === "server" && <DocsLink core="desktopSync" variant="text" />}
-        </p>
-      )}
+      {!wide && text}
       {content}
     </InlineView>
   );

@@ -4,17 +4,18 @@ import type {
   HostSshOptions,
 } from "../ui/app-api/index.js";
 import type { Request } from "express";
-import type { RefObject } from "react";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
 /**
  * Core's own SSH auth types, plus whatever a plugin registers through
  * ctx.auth (the owning plugin decides the name).
  */
+import type { CustomField } from "./custom-fields.js";
+
 export type SSHAuthType =
   "password" | "key" | "credential" | "none" | "agent" | (string & {});
 
-export type { HostProtocolAuthSummary, HostProtocolAuthType };
+export type { HostProtocolAuthSummary };
 
 /** One plugin protocol's login in a host write. */
 export interface HostProtocolAuthInput {
@@ -38,6 +39,7 @@ export interface HostLock {
   note: string | null;
 }
 
+/** @public imported by the demo repo, which knip does not see */
 export type Host = {
   id: number;
   name: string;
@@ -66,6 +68,8 @@ export type Host = {
   terminalConfig?: HostTerminalConfig;
   sshOptions?: HostSshOptions;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: CustomField[];
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */
@@ -113,6 +117,13 @@ export type Host = {
   // tell a stored secret from an empty one without receiving it.
   hasPassword?: boolean;
   hasSudoPassword?: boolean;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+    sudoPassword?: string;
+  };
 
   isShared?: boolean;
   authOverrides?: HostAuthOverrides;
@@ -148,7 +159,9 @@ export interface ProxyNode {
   password?: string;
 }
 
-export interface HostData {
+interface HostData {
+  /** The version the edit started from. A stale one gets a 409. */
+  editVersion?: unknown;
   /** Host default keys the host sets itself, per namespace. Every other key follows its defaults. */
   defaultOverrides?: DefaultOverrides | null;
   name?: string;
@@ -178,6 +191,8 @@ export interface HostData {
   terminalConfig?: HostTerminalConfig;
   sshOptions?: HostSshOptions;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: CustomField[];
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */
@@ -244,34 +259,6 @@ export type HostTerminalConfig = Record<string, unknown>;
 export type { HostSshOptions } from "../ui/app-api/index.js";
 
 // ============================================================================
-// TAB TYPES
-// ============================================================================
-
-export interface TabContextTab {
-  id: number;
-  instanceId?: string;
-  /** A core tab type or one a plugin registered. */
-  type: string;
-  title: string;
-  hostConfig?: SSHHost;
-  terminalRef?: RefObject<TerminalRefHandle | null>;
-  initialTab?: string;
-  _updateTimestamp?: number;
-  connectionConfig?: Record<string, unknown>;
-}
-
-export interface TerminalRefHandle {
-  disconnect?: () => void;
-  reconnect?: () => void;
-  isConnected?: () => boolean;
-  fit?: () => void;
-  sendInput?: (data: string) => void;
-  subscribeOutput?: (listener: (data: string) => void) => () => void;
-  notifyResize?: () => void;
-  refresh?: () => void;
-}
-
-// ============================================================================
 // EXPRESS REQUEST TYPES
 // ============================================================================
 
@@ -293,7 +280,7 @@ export interface AuthenticatedRequest extends Request {
 // GITHUB API TYPES
 // ============================================================================
 
-export interface GitHubAsset {
+interface GitHubAsset {
   id: number;
   name: string;
   size: number;
@@ -318,14 +305,4 @@ export interface GitHubAPIResponse<T> {
   cached: boolean;
   cache_age?: number;
   timestamp?: number;
-}
-
-// ============================================================================
-// CACHE TYPES
-// ============================================================================
-
-export interface CacheEntry<T = unknown> {
-  data: T;
-  timestamp: number;
-  expiresAt: number;
 }

@@ -70,6 +70,19 @@ describe("metrics summary store", () => {
     store.dispose();
   });
 
+  it("asks for what any watcher shows, and at once for something new", async () => {
+    const api = fakeApi();
+    const store = createMetricsSummaryStore(api as unknown as HostMetricsApi);
+    store.watch(7, vi.fn());
+    await flush();
+    expect(api.registerViewer).toHaveBeenCalledWith(7, []);
+    const stop = store.watch(7, vi.fn(), ["updates"]);
+    await flush();
+    expect(api.heartbeat).toHaveBeenLastCalledWith("v1", ["updates"]);
+    stop();
+    store.dispose();
+  });
+
   it("backs off while rows stay the same and keeps few requests open", async () => {
     vi.useFakeTimers();
     const api = fakeApi();

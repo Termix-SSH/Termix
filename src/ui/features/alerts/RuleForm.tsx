@@ -18,19 +18,17 @@ import {
   type Severity,
 } from "../../../types/alerts/types.js";
 import type { RuleInput } from "./api";
-import { sourceLabel } from "./format";
+import { useSourceLabel } from "./format";
+import { matchOptions } from "@/features/alerts/rule-match.js";
 
 const CUSTOM = "__custom";
+const EVERY = [0, 5, 15, 30, 60, 240];
+const TIMES = [1, 2, 3, 5, 10, 20];
+const NOWHERE = "0";
 
-/** The choices for "about": everything, each source, each kind seen. */
-export function matchOptions(categories: string[]): string[] {
-  const sources = new Set<string>();
-  for (const category of categories) {
-    const dot = category.indexOf(".");
-    if (dot > 0) sources.add(`${category.slice(0, dot)}.*`);
-  }
-  return [...new Set(["*", ...[...sources].sort(), ...[...categories].sort()])];
-}
+/** The list, with a saved value another client set. */
+const including = (list: number[], value: number) =>
+  list.includes(value) ? list : [...list, value].sort((a, b) => a - b);
 
 /**
  * A delivery rule as one sentence: send alerts of at least this severity,
@@ -55,6 +53,7 @@ export function RuleForm({
   error?: string | null;
 }) {
   const { t } = useTranslation();
+  const sourceLabel = useSourceLabel();
   const id = useId();
   const set = <K extends keyof RuleInput>(key: K, value: RuleInput[K]) =>
     onChange({ ...draft, [key]: value });
@@ -63,7 +62,7 @@ export function RuleForm({
   const matchLabel = (value: string) => {
     if (value === "*") return t("rules.everything");
     if (value.endsWith(".*"))
-      return t("rules.allFrom", { source: sourceLabel(value.slice(0, -2), t) });
+      return t("rules.allFrom", { source: sourceLabel(value.slice(0, -2)) });
     return value;
   };
   const picked = channels.filter((channel) =>
@@ -132,7 +131,7 @@ export function RuleForm({
                 }
               >
                 {channel.name}
-                <span className="ml-auto pl-3 text-fg-dim">
+                <span className="ms-auto ps-3 text-fg-dim">
                   {t(`channels.types.${channel.type}`)}
                 </span>
               </DropdownMenuCheckboxItem>
@@ -163,6 +162,64 @@ export function RuleForm({
           onChange={(event) => set("name", event.target.value)}
         />
       </FormRow>
+      <FormRow label={t("rules.repeat")} hint={t("rules.repeatHint")}>
+        <ToolbarSelect
+          label={t("rules.repeat")}
+          value={String(draft.repeatMinutes)}
+          onChange={(value) => {
+            const minutes = Number(value);
+            onChange({
+              ...draft,
+              repeatMinutes: minutes,
+              repeatCount: minutes ? draft.repeatCount || 3 : 0,
+              escalateChannelId: minutes ? draft.escalateChannelId : null,
+            });
+          }}
+          options={including(EVERY, draft.repeatMinutes).map((minutes) => ({
+            value: String(minutes),
+            label: minutes
+              ? t("rules.everyMinutes", { count: minutes })
+              : t("rules.repeatOff"),
+          }))}
+          className="self-start"
+        />
+      </FormRow>
+      {draft.repeatMinutes > 0 && (
+        <>
+          <FormRow label={t("rules.repeatCount")}>
+            <ToolbarSelect
+              label={t("rules.repeatCount")}
+              value={String(draft.repeatCount)}
+              onChange={(value) => set("repeatCount", Number(value))}
+              options={including(TIMES, draft.repeatCount).map((count) => ({
+                value: String(count),
+                label: t("rules.times", { count }),
+              }))}
+              className="self-start"
+            />
+          </FormRow>
+          <FormRow label={t("rules.escalate")} hint={t("rules.escalateHint")}>
+            <ToolbarSelect
+              label={t("rules.escalate")}
+              value={String(draft.escalateChannelId ?? NOWHERE)}
+              onChange={(value) =>
+                set(
+                  "escalateChannelId",
+                  value === NOWHERE ? null : Number(value),
+                )
+              }
+              options={[
+                { value: NOWHERE, label: t("rules.escalateNone") },
+                ...channels.map((channel) => ({
+                  value: String(channel.id),
+                  label: channel.name,
+                })),
+              ]}
+              className="self-start"
+            />
+          </FormRow>
+        </>
+      )}
       <FormRow label={t("rules.enabled")}>
         <span className="flex min-h-control items-center">
           <Switch

@@ -38,6 +38,8 @@ export interface PublicJob {
   etaSeconds: number | null;
   bytesPerSecond?: number;
   paused?: boolean;
+  /** Bytes per second, 0 for no limit, null for the owner's default. Missing when it can't be set. */
+  speedLimit?: number | null;
   state: JobState;
   startedAt: string;
   endedAt: string | null;

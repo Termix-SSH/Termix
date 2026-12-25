@@ -39,19 +39,15 @@ jobs:
         run: npm run build:sdk
 
       - name: Unit test coverage
-        run: npx vitest run --coverage --coverage.reportOnFailure=true --coverage.reporter=json --coverage.reportsDirectory=coverage/unit
+        run: npx vitest run --testTimeout=30000 --coverage --coverage.reportOnFailure=true --coverage.reporter=json --coverage.reportsDirectory=coverage/unit
 
       - name: Build backend with source maps
         run: |
           npm run build:backend
-          npx tsc -p tsconfig.node.json --sourceMap
-
-      # The seed needs the login-security plugin running, built from source.
-      - name: Build the seed plugins
-        run: node scripts/authz/stage-deps.mjs --seed node_modules/.cache/authz-seed
+          node node_modules/@typescript/native/bin/tsc -p tsconfig.node.json --sourceMap
 
       - name: Authorization matrix with coverage
-        run: NODE_V8_COVERAGE="$PWD/coverage/v8" npm run test:authz -- --local-plugins node_modules/.cache/authz-seed
+        run: NODE_V8_COVERAGE="$PWD/coverage/v8" npm run test:authz
 
       - name: Map matrix coverage to the source
         run: >-

@@ -1,21 +1,9 @@
 import path from "node:path";
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { GuacamoleTokenService } from "./token-service.js";
 import { RemoteSessions } from "./sessions.js";
-import {
-  createGuacamoleServer,
-  persistRecording,
-  recordingsDir,
-  type RecordingsWriter,
-} from "./guacamole-server.js";
-import {
-  BuiltinEngine,
-  resolveEngineMode,
-  setDriveRoot,
-} from "./engine/index.js";
+import { BuiltinEngine, setDriveRoot } from "./engine/index.js";
 import { createDisplayGateway } from "./display-gateway.js";
-import { resolveGuacdOptions } from "./guacd-config.js";
+import { admitViewer } from "../session-sharing/visits.js";
 import { registerRoutes } from "./routes.js";
 import { createLiveSessions } from "./live-sessions.js";
 import {
@@ -25,132 +13,66 @@ import {
   readHostSettings,
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
-import { createLogger } from "./log.js";
-import { migrateGuacdHosts } from "./guacd-host.js";
+import { createLogger } from "../shared/logger.js";
+import { PAGE_PATH } from "./moonlight/stream-page.js";
 import { registerOperations } from "./operations.js";
-import { createConsoleService } from "./console-service.js";
+import {
+  createConsoleService,
+  setRunningConsoleService,
+} from "./console-service.js";
+import type { FeatureContext } from "../types.js";
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   const log = createLogger(ctx.log);
   // Drive folders stay where the plugin kept them.
-  setDriveRoot(path.join(await ctx.files.dataDir(), "rdp-drive"));
+  const dataDir = await ctx.files.dataDir();
+  setDriveRoot(path.join(dataDir, "rdp-drive"));
   const tokens = new GuacamoleTokenService(log);
   const sessions = new RemoteSessions();
   ctx.disposables.add(() => sessions.clear());
   registerOperations(ctx, sessions);
 
-  // The admin setting, unless GUACD_URL / GUACD_HOST / GUACD_PORT override it.
-  let guacdUrl = (await ctx.settings.get<string>("guacdUrl")) ?? "";
-  const guacd = () => resolveGuacdOptions(guacdUrl || undefined);
   const enabled = async () =>
     (await ctx.settings.get<boolean>("enabled")) !== false;
-  // Built in unless the admin setting or REMOTE_DESKTOP_ENGINE says guacd.
-  let useGuacd = await ctx.settings.get<boolean>("useGuacd");
-  const engineMode = () => resolveEngineMode(useGuacd);
-  ctx.settings.onChange("useGuacd", (value) => {
-    useGuacd = value === true;
-  });
-
-  // Optional: without session-recording nothing is recorded.
-  const recordings = async (): Promise<RecordingsWriter | null> => {
-    // A handle to a disabled provider still has its methods, but they throw.
-    if (!(await ctx.services.providers("recordings.writer")).includes("")) {
-      return null;
-    }
-    const service =
-      await ctx.services.get<Partial<RecordingsWriter>>("recordings.writer");
-    return typeof service.createFinished === "function" &&
-      typeof service.enabledFor === "function"
-      ? (service as RecordingsWriter)
-      : null;
-  };
-
-  // guacamole-lite prints every new connection to stdout.
-  const consoleLog = console.log;
-  console.log = (...args: unknown[]) => {
-    if (
-      typeof args[0] === "string" &&
-      args[0].startsWith("New client connection")
-    )
-      return;
-    consoleLog(...args);
-  };
-  ctx.disposables.add(() => {
-    console.log = consoleLog;
-  });
-
-  const asUser = <T>(userId: string, fn: () => Promise<T>) =>
-    ctx.asUser(userId, fn);
   const engine = new BuiltinEngine({
     log,
     sessions,
-    recordingsDir: () => recordingsDir(),
-    onRecording: ({ recording }) =>
-      persistRecording({ log, recordings, asUser }, recording),
     onOpen: (hostId) => ctx.hosts.trackSession(hostId),
   });
   ctx.disposables.add(() => engine.close());
 
-  const server = createGuacamoleServer({
-    log,
-    tokens,
-    sessions,
-    guacd,
-    recordings,
-    asUser,
-    onOpen: (hostId) => ctx.hosts.trackSession(hostId),
+  const router = ctx.http.router({
+    // The stream page has no login of its own, only its launch ticket.
+    public: [`${PAGE_PATH}/*`],
+    // It loads a few dozen files, then sends its ICE candidates one by one.
+    publicRateLimit: 600,
   });
-  ctx.disposables.add(() => server.close());
-  const endSession = (id: string) =>
-    engine.endSession(id) || server.endSession(id);
-  const disconnectShare = (id: string, shareId: string) =>
-    engine.disconnectShare(id, shareId) + server.disconnectShare(id, shareId);
-
-  ctx.settings.onChange("guacdUrl", (value) => {
-    guacdUrl = typeof value === "string" ? value : "";
-    server.restart();
-  });
-
-  await migrateGuacdHosts(ctx).catch((error) =>
-    log.warn("Failed to move host guacd addresses", {
-      operation: "guacd_host_migrate_error",
-      error: error instanceof Error ? error.message : String(error),
-    }),
-  );
-
-  const router = ctx.http.router<Router>();
   registerRoutes(router, {
     ctx,
     log,
     tokens,
     sessions,
-    guacd,
     enabled,
-    recordings,
-    engineMode,
     recordingControl: engine,
-    guacdConfigured: () =>
-      !!(
-        process.env.GUACD_URL ||
-        process.env.GUACD_HOST ||
-        process.env.GUACD_PORT ||
-        guacdUrl
-      ),
   });
 
-  ctx.services.provide(
-    "remote-desktop.console",
-    createConsoleService({ ctx, log, tokens, sessions, guacd, engineMode }),
-  );
+  const displays = createConsoleService({
+    ctx,
+    log,
+    tokens,
+    sessions,
+  });
+  ctx.services.provide("remote-desktop.console", { open: displays.open });
+  setRunningConsoleService(displays);
+  ctx.disposables.add(() => setRunningConsoleService(null));
 
-  // Both engines own their WebSocketServer, so they take the raw upgrade.
+  // The engine owns its WebSocketServer, so it takes the raw upgrade.
   // Public because a display authenticates with the encrypted, single-use
   // token minted by an authenticated route, not with a session JWT.
   const gateway = createDisplayGateway({
     tokens,
-    mode: engineMode,
-    builtin: engine,
-    guacd: server,
+    engine,
+    admitViewer,
   });
   ctx.ws.upgrade(
     "/display",
@@ -171,8 +93,7 @@ export async function activate(ctx: PluginContext) {
         sessions,
         isRecording: (id) => engine.isRecordingSession(id),
         tokens,
-        endSession,
-        disconnectShare,
+        endSession: (id) => engine.endSession(id),
       }),
       { name: protocol },
     );
@@ -188,7 +109,16 @@ export async function activate(ctx: PluginContext) {
   for (const protocol of REMOTE_PROTOCOLS) {
     ctx.hosts.status.registerPort(protocol, async (hostId) => {
       const settings = await readHostSettings(ctx, hostId);
+      // A device reached by its RustDesk ID has no port to ping.
+      if (protocol === "rustdesk" && !settings.rustdeskDirect) return undefined;
+      // TigerVNC and others block an address after a few connections that
+      // never log in, so a ping would lock the user out.
+      if (protocol === "vnc") return null;
       return settings[PORT_KEY[protocol]] as number;
     });
   }
+  ctx.hosts.status.registerPort("moonlight", async (hostId) => {
+    const settings = await readHostSettings(ctx, hostId);
+    return settings.moonlightPort;
+  });
 }

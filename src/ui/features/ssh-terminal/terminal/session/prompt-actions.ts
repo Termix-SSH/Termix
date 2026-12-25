@@ -1,5 +1,11 @@
+import type { AgentSignAnswer } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { TerminalSession } from "./terminal-session";
-import { clearBrowserSignIn, dismissMfaPrompt } from "./socket-messages";
+import {
+  clearBrowserCheck,
+  clearBrowserSignIn,
+  closeAgentQuestion,
+  dismissMfaPrompt,
+} from "./socket-messages";
 import { safeSignInUrl } from "../terminal-helpers";
 
 /** What the sign in prompts send back. Same messages as before. */
@@ -42,6 +48,22 @@ export function cancelBrowserSignIn(s: TerminalSession): void {
 export function openBrowserSignIn(s: TerminalSession): void {
   const url = safeSignInUrl(s.state.browserSignIn?.url);
   if (url) window.open(url, "_blank", "noopener,noreferrer");
+}
+
+export function openBrowserCheck(s: TerminalSession): void {
+  const check = s.state.browserCheck;
+  const url = safeSignInUrl(check?.url);
+  if (!check || !url) return;
+  window.open(url, "_blank", "noopener,noreferrer");
+  s.set({ browserCheck: { ...check, waiting: true } });
+}
+
+/** Gives up on the check: the server is still holding the connection. */
+export function cancelBrowserCheck(s: TerminalSession): void {
+  clearBrowserCheck(s);
+  s.shouldNotReconnect = true;
+  s.ws?.close();
+  s.props.onClose?.();
 }
 
 function reconnectWithCredentials(
@@ -109,6 +131,15 @@ export function answerHostKey(s: TerminalSession, accept: boolean): void {
     s.set({ isConnecting: false });
     s.setError(s.t("terminal.hostKeyRejected"));
   }
+}
+
+export function answerAgentQuestion(
+  s: TerminalSession,
+  id: string,
+  answer: AgentSignAnswer,
+): void {
+  s.send({ type: "agent_sign_answer", data: { id, answer } });
+  closeAgentQuestion(s, id);
 }
 
 export function pickTmuxSession(s: TerminalSession, name: string): void {

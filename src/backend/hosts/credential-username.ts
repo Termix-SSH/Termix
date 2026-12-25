@@ -1,3 +1,4 @@
+import { isNonEmptyString } from "../utils/values.js";
 /**
  * Decides which username to use when a host is backed by a saved credential.
  *
@@ -63,8 +64,4 @@ export async function expandExternalUsername(
   } catch {
     return username;
   }
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim() !== "";
 }

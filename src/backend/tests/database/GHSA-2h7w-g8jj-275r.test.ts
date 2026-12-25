@@ -53,7 +53,7 @@ describe("GHSA-2h7w-g8jj-275r database export file", () => {
 
   it("never builds the export path from the username", () => {
     const source = fs.readFileSync(
-      new URL("../../database/database.ts", import.meta.url),
+      new URL("../../database/export-routes.ts", import.meta.url),
       "utf8",
     );
     expect(source).not.toMatch(/termix-export-\$\{user\.username\}/);
@@ -63,7 +63,7 @@ describe("GHSA-2h7w-g8jj-275r database export file", () => {
 
   it("does not name uploads after the client's file name", () => {
     const source = fs.readFileSync(
-      new URL("../../database/database.ts", import.meta.url),
+      new URL("../../database/import-routes.ts", import.meta.url),
       "utf8",
     );
     expect(source).not.toMatch(/\$\{timestamp\}-\$\{file\.originalname\}/);

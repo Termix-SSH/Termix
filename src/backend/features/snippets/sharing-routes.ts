@@ -1,12 +1,14 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import { actor, logError, paramId, isNonEmptyString } from "./route-helpers.js";
+import { paramId } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerSharingRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   // Sharing (moved from core's /rbac/snippet* routes)
 
@@ -114,9 +116,7 @@ export function registerSharingRoutes(
     ctx.rbac.require("share") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const snippetId = parseInt(id, 10);
       if (isNaN(snippetId))
         return res.status(400).json({ error: "Invalid snippet ID" });

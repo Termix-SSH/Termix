@@ -1,42 +1,50 @@
+import { GraphIcon } from "@/components/icons";
+import { trendText } from "@/components/charts/chart-text";
 import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { useEffect, useState, useRef } from "react";
-import { GraphIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
-import { MetricsChartEditForm } from "./MetricsChartEditForm";
 import {
-  GRID_SIZE,
   type MetricsChartConfig,
   type MetricsChartMetric,
   type WidgetComponentProps,
-  type WidgetDefinition,
 } from "../../../types/host-metrics/homepage.js";
 import { type MetricsHistoryRow, useHostMetricsApi } from "./host-metrics-api";
 import { tokenColor } from "@/theme/token-color";
+import { netRate } from "../../../types/host-metrics/net-rate.js";
 
 function getAccentColor(): string {
   return tokenColor("accent");
 }
 
-function getMetricValue(
-  row: MetricsHistoryRow,
+/** The values to draw. Network samples are counters, so they become MB/s. */
+export function metricValues(
+  rows: MetricsHistoryRow[],
   metric: MetricsChartMetric,
-): number | null {
-  switch (metric) {
-    case "cpu":
-      return row.cpu_percent;
-    case "memory":
-      return row.mem_percent;
-    case "swap":
-      return row.swap_percent ?? null;
-    case "disk":
-      return row.disk_percent;
-    case "net_rx":
-      return row.net_rx_bytes != null ? row.net_rx_bytes / 1_000_000 : null;
-    case "net_tx":
-      return row.net_tx_bytes != null ? row.net_tx_bytes / 1_000_000 : null;
-  }
+): number[] {
+  const value = (row: MetricsHistoryRow, i: number): number | null => {
+    switch (metric) {
+      case "cpu":
+        return row.cpu_percent;
+      case "memory":
+        return row.mem_percent;
+      case "swap":
+        return row.swap_percent ?? null;
+      case "disk":
+        return row.disk_percent;
+      case "net_rx":
+      case "net_tx": {
+        if (i === 0) return null;
+        const column = metric === "net_rx" ? "net_rx_bytes" : "net_tx_bytes";
+        const seconds =
+          (Date.parse(row.ts) - Date.parse(rows[i - 1].ts)) / 1000;
+        const rate = netRate(rows[i - 1][column], row[column], seconds);
+        return rate === null ? null : rate / 1_000_000;
+      }
+    }
+  };
+  return rows.map(value).filter((v): v is number => v != null);
 }
 
 function getMetricLabel(
@@ -69,11 +77,22 @@ interface SparklineProps {
   width: number;
   height: number;
   color: string;
+  /** The lowest top of the scale, so noise does not fill the chart. */
+  floor: number;
+  /** The chart in words. */
+  label: string;
 }
 
-function Sparkline({ values, width, height, color }: SparklineProps) {
+function Sparkline({
+  values,
+  width,
+  height,
+  color,
+  floor,
+  label,
+}: SparklineProps) {
   if (values.length < 2) return null;
-  const max = Math.max(...values, 1);
+  const max = Math.max(...values, floor);
   const min = 0;
   const range = max - min;
   const pts = values.map((v, i) => {
@@ -89,6 +108,8 @@ function Sparkline({ values, width, height, color }: SparklineProps) {
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
       className="overflow-visible"
     >
       <defs>
@@ -116,7 +137,7 @@ function Sparkline({ values, width, height, color }: SparklineProps) {
   );
 }
 
-function MetricsChartWidget({
+export function MetricsChartWidget({
   widget,
   config,
 }: WidgetComponentProps<MetricsChartConfig>) {
@@ -139,30 +160,28 @@ function MetricsChartWidget({
     return () => obs.disconnect();
   }, []);
 
-  const fetchData = () => {
-    if (!hostId) return;
-    getMetricsHistory(hostId, { range })
-      .then((res) => {
-        const vals = res.rows
-          .map((r) => getMetricValue(r, metric))
-          .filter((v): v is number => v != null);
-        setValues(vals);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  };
-
   useEffect(() => {
+    const fetchData = () => {
+      if (!hostId) return;
+      getMetricsHistory(hostId, { range })
+        .then((res) => {
+          setValues(metricValues(res.rows, metric));
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();
     }, 60_000);
-  }, [hostId, metric, range]);
+  }, [hostId, metric, range, getMetricsHistory]);
 
   const accent = getAccentColor();
   const current = values.length > 0 ? values[values.length - 1] : null;
   const unit = getMetricUnit(metric);
   const label = getMetricLabel(metric, t);
+  const written = (value: number) =>
+    `${metric.startsWith("net_") ? value.toFixed(2) : Math.round(value)}${unit}`;
 
   if (!hostId) {
     return (
@@ -191,15 +210,12 @@ function MetricsChartWidget({
               className="text-normal font-strong tabular-nums shrink-0"
               style={{ color: accent }}
             >
-              {metric === "net_rx" || metric === "net_tx"
-                ? current.toFixed(2)
-                : Math.round(current)}
-              {unit}
+              {written(current)}
             </span>
           )}
         </div>
 
-        <div ref={containerRef} className="flex-1 min-h-0 relative">
+        <div ref={containerRef} dir="ltr" className="flex-1 min-h-0 relative">
           {loading ? (
             <LoadingState compact label={t("homeWidgets.loading")} />
           ) : values.length < 2 ? (
@@ -214,6 +230,8 @@ function MetricsChartWidget({
                 width={dims.w}
                 height={dims.h}
                 color={accent}
+                floor={metric.startsWith("net_") ? 0.01 : 1}
+                label={trendText(t, values, written)}
               />
             )
           )}
@@ -222,21 +240,3 @@ function MetricsChartWidget({
     </div>
   );
 }
-
-/** Registered by the plugin while it runs. */
-export const metricsChartWidget: WidgetDefinition<MetricsChartConfig> = {
-  id: "metrics_chart",
-  name: "Metrics Chart",
-  description: "Historical CPU, memory, disk, or network chart for a host",
-  category: "monitoring",
-  icon: <GraphIcon size={16} />,
-  defaultConfig: {
-    hostId: 0,
-    metric: "cpu",
-    range: "1h",
-    showCurrentValue: true,
-  },
-  defaultSize: { w: GRID_SIZE * 12, h: GRID_SIZE * 6 },
-  minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 4 },
-  components: { view: MetricsChartWidget, editForm: MetricsChartEditForm },
-};

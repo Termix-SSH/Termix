@@ -8,21 +8,30 @@
  *     --api http://localhost:30001 --out /tmp/walk [--looks dark,light,stress] \
  *     [--sizes 1440x900,1024x700,390x844] [--only dashboard,settings] \
  *     [--host Testing] [--user test --pass test123] [--plugins] \
- *     [--axe node_modules/axe-core/axe.min.js]
+ *     [--axe node_modules/axe-core/axe.min.js] [--browser firefox] \
+ *     [--jobs 4] [--lang ar] [--states] [--forced-colors]
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
  * every page under the Pages menu > Plugin pages. --axe runs that axe-core file
- * on each screen. Text drawn over other text is an "overlap" fault. Writes report.json and
+ * on each screen, --states adds the dialogs and menus of ui-walk/states.mjs. --jobs opens that many screens at once. --browser picks chromium, firefox or webkit. --lang walks in that
+ * language code (locales/languages.json); screen steps stay written in English. --forced-colors walks with the
+ * system's forced colors on. Anything the page
+ * policy blocks or reports is a fault too: walk a built app to check that, the
+ * dev server sends no policy. Text drawn over other text is an "overlap" fault. Writes report.json and
  * report.md to --out. Exit 1 when any screen has a fault or a page error.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import playwright from "playwright";
 import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
 import { findOverlaps, textBoxesScript } from "./lib/overlap-core.mjs";
+import { translatePage } from "./ui-walk/translate.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
+import { STATES } from "./ui-walk/states.mjs";
+import { runAxe } from "./a11y/axe.mjs";
+import { openTwice } from "./a11y/open-twice.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -42,6 +51,12 @@ const HOST = arg("--host", "Testing");
 const USER = arg("--user", "test");
 const PASS = arg("--pass", "test123");
 const AXE = arg("--axe", "");
+const JOBS = Number(arg("--jobs", "1"));
+const BROWSER = arg("--browser", "chromium");
+// Holds the date still, so two walks of the same data can be compared.
+const CLOCK = arg("--clock", "");
+const LANG = arg("--lang", "");
+const FORCED = flag("--forced-colors") ? { forcedColors: "active" } : {};
 const KEY = process.env.TERMIX_API_KEY;
 
 async function api(method, route, body) {
@@ -83,6 +98,14 @@ async function settle(page, ms = 300) {
   if (ms) await page.waitForTimeout(ms);
 }
 
+async function setLanguage(context) {
+  if (LANG)
+    await context.addInitScript(
+      (lang) => localStorage.setItem("i18nextLng", lang),
+      LANG,
+    );
+}
+
 async function login(browser, size) {
   const context = await browser.newContext({ viewport: size });
   const page = await context.newPage();
@@ -113,10 +136,13 @@ function helpers(page, phone) {
     host: HOST,
     page,
     async home() {
-      await page.goto(BASE, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector("aside, [data-area=frame]", {
-        timeout: 60_000,
-      });
+      const frame = "aside, [data-area=frame]";
+      // Only the accessibility run: a blank page of a real server is a fault.
+      if (AXE) await openTwice(page, BASE, frame);
+      else {
+        await page.goto(BASE, { waitUntil: "domcontentloaded" });
+        await page.waitForSelector(frame, { timeout: 60_000 });
+      }
       await settle(page, 800);
     },
     /** Opens the phone menu when the sidebar is hidden. */
@@ -218,13 +244,29 @@ async function walkOne(browser, state, look, sizeText, screen) {
     storageState: state,
     viewport: size,
     hasTouch: phone,
-    isMobile: phone,
-    colorScheme: look === "light" ? "light" : "dark",
+    // Firefox has no mobile mode.
+    isMobile: phone && BROWSER !== "firefox",
+    colorScheme: look.endsWith("light") ? "light" : "dark",
+    ...FORCED,
     bypassCSP: Boolean(AXE),
   });
-  const page = await context.newPage();
+  await setLanguage(context);
+  let page = await context.newPage();
+  if (LANG) page = translatePage(page, LANG);
+  if (CLOCK) await page.clock.setFixedTime(new Date(CLOCK));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
+  const csp = new Set();
+  await page.exposeBinding("reportPolicyFault", (_source, text) =>
+    csp.add(text),
+  );
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (e) =>
+      window.reportPolicyFault(
+        `${e.disposition} ${e.effectiveDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber} ${e.sample}`,
+      ),
+    );
+  });
   const h = helpers(page, phone);
   let stepError = null;
   try {
@@ -232,15 +274,16 @@ async function walkOne(browser, state, look, sizeText, screen) {
     if (screen.run) await screen.run(h);
     await settle(page, screen.wait ?? 300);
     await page.waitForFunction(
-      ({ look, content }) => {
+      ({ look, content, lang }) => {
         const root = document.documentElement;
         return (
-          root.classList.contains(look === "light" ? "light" : "dark") &&
+          (!lang || root.lang === lang) &&
+          root.classList.contains(look.endsWith("light") ? "light" : "dark") &&
           (look !== "stress" ||
             root.style.getPropertyValue("--tmx-content").trim() === content)
         );
       },
-      { look, content: stress.tokens.content },
+      { look, content: stress.tokens.content, lang: LANG },
       { timeout: 10000 },
     );
   } catch (e) {
@@ -249,6 +292,8 @@ async function walkOne(browser, state, look, sizeText, screen) {
       .slice(0, 300);
   }
   const shot = path.join(OUT, `${look}-${sizeText}-${screen.id}.png`);
+  // Playwright adds a style tag for a picture, which WebKit reports too.
+  const policyFaults = [...csp];
   await page.screenshot({ path: shot });
   let faults = [];
   try {
@@ -260,35 +305,14 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let a11y;
   if (AXE) {
     try {
-      await page.addScriptTag({ path: AXE });
-      a11y = await page.evaluate(async () =>
-        // Terminal surfaces draw the user's terminal theme, not ours.
-        (
-          await window.axe.run(
-            { exclude: [["[data-check-bg=skip]"]] },
-            { resultTypes: ["violations"] },
-          )
-        ).violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          help: v.help,
-          nodes: v.nodes.length,
-          targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
-          why: v.nodes[0]?.failureSummary?.slice(0, 300),
-          html: v.nodes[0]?.html?.slice(0, 300),
-        })),
-      );
+      a11y = await runAxe(page, AXE);
     } catch (e) {
       a11y = [
-        {
-          id: "axe-failed",
-          impact: "minor",
-          help: String(e.message || e).slice(0, 200),
-          nodes: 0,
-        },
+        { id: "axe-failed", impact: "serious", help: String(e.message || e) },
       ];
     }
   }
+  for (const message of policyFaults) faults.push({ kind: "csp", message });
   const seen = new Set();
   faults = faults.filter((f) => {
     const k = `${f.kind}|${f.message}`;
@@ -313,8 +337,11 @@ async function pluginScreens(browser, state) {
   const context = await browser.newContext({
     storageState: state,
     viewport: { width: 1440, height: 900 },
+    ...FORCED,
   });
-  const page = await context.newPage();
+  await setLanguage(context);
+  let page = await context.newPage();
+  if (LANG) page = translatePage(page, LANG);
   const h = helpers(page, false);
   await h.home();
   await h.moreMenu();
@@ -340,11 +367,11 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const before = await api("GET", "/user-preferences/look");
   // The Lab maps its test host names through AUDIT_BROWSER_ARGS.
-  const browser = await chromium.launch({
+  const browser = await playwright[BROWSER].launch({
     args: JSON.parse(process.env.AUDIT_BROWSER_ARGS ?? "[]"),
   });
   let state;
-  let screens = SCREENS;
+  let screens = flag("--states") ? [...SCREENS, ...STATES] : SCREENS;
   try {
     state = await login(browser, parseSize("1440x900"));
     if (flag("--plugins"))
@@ -363,8 +390,12 @@ async function main() {
     for (const look of LOOKS) {
       await setLook(look);
       for (const size of SIZES) {
-        for (const screen of screens) {
-          if (screen.sizes && !screen.sizes.includes(size)) continue;
+        const waiting = screens.filter(
+          (s) => !s.sizes || s.sizes.includes(size),
+        );
+        const walkNext = async () => {
+          const screen = waiting.shift();
+          if (!screen) return;
           const r = await walkOne(browser, state, look, size, screen);
           results.push(r);
           fs.appendFileSync(
@@ -379,7 +410,9 @@ async function main() {
               r.errors.length ? `  ${r.errors.length} page errors` : ""
             }`,
           );
-        }
+          await walkNext();
+        };
+        await Promise.all(Array.from({ length: JOBS }, walkNext));
       }
     }
   } finally {
@@ -406,7 +439,7 @@ async function main() {
     for (const f of r.faults.slice(0, 30))
       lines.push(`- ${f.kind}: ${f.message}`);
     for (const v of r.a11y ?? [])
-      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes})`);
+      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes?.length ?? 1})`);
     lines.push("");
   }
   const failed = results.filter(

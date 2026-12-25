@@ -9,11 +9,12 @@ import { FormFooter } from "@/components/form-row";
 import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { AlertRule, ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi, RuleInput } from "./api";
 import { RuleForm } from "./RuleForm";
+import { getErrorMessage } from "@/lib/error-message";
 
 const EMPTY: RuleInput = {
   name: "",
@@ -21,6 +22,9 @@ const EMPTY: RuleInput = {
   minSeverity: "warning",
   channelIds: [],
   enabled: true,
+  repeatMinutes: 0,
+  repeatCount: 0,
+  escalateChannelId: null,
 };
 
 function inputOf(rule: AlertRule): RuleInput {
@@ -30,11 +34,10 @@ function inputOf(rule: AlertRule): RuleInput {
     minSeverity: rule.minSeverity,
     channelIds: rule.channelIds,
     enabled: rule.enabled,
+    repeatMinutes: rule.repeatMinutes,
+    repeatCount: rule.repeatCount,
+    escalateChannelId: rule.escalateChannelId,
   };
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /** Delivery rules: a list at the left, the chosen rule as a sentence. */
@@ -72,7 +75,7 @@ export function RulesView({
       setCategories([...new Set(categoryList.map((entry) => entry.category))]);
       return ruleList;
     } catch (failure) {
-      toast.error(errorText(failure));
+      toast.error(getErrorMessage(failure));
       return [];
     } finally {
       setLoading(false);
@@ -118,7 +121,7 @@ export function RulesView({
       const list = await load();
       pick(list.find((rule) => rule.id === saved.id) ?? null);
     } catch (failure) {
-      setError(errorText(failure));
+      setError(getErrorMessage(failure));
     } finally {
       setSaving(false);
     }
@@ -135,7 +138,7 @@ export function RulesView({
     try {
       await api.updateRule(rule.id, { ...inputOf(rule), enabled });
     } catch (failure) {
-      toast.error(errorText(failure));
+      toast.error(getErrorMessage(failure));
       void load();
     }
   };
@@ -152,7 +155,7 @@ export function RulesView({
       const list = await load();
       pick(isMobile ? null : (list[0] ?? null));
     } catch (failure) {
-      toast.error(errorText(failure));
+      toast.error(getErrorMessage(failure));
     }
   };
 

@@ -1,6 +1,7 @@
 import type { ResizeData } from "./terminal-connection.js";
 import { collectExec } from "../shared/exec.js";
-import { toTerminalDimension, asObject, asString } from "./helpers.js";
+import { toTerminalDimension } from "../shared/socket-messages.js";
+import { asObject, asString } from "../../utils/values.js";
 import { decodeZmodemInput } from "./zmodem.js";
 import { WebSocket } from "ws";
 
@@ -16,8 +17,9 @@ export function onInput(c: TerminalConnection, data: unknown) {
   if (c.currentSessionId) {
     c.sessionManager.bufferInput(c.currentSessionId, inputData);
   }
-  const inputStream =
-    c.sessionManager.getSession(c.currentSessionId)?.sshStream ?? c.sshStream;
+  const session = c.sessionManager.getSession(c.currentSessionId);
+  if (session?.shellSetup?.input(inputData)) return;
+  const inputStream = session?.sshStream ?? c.sshStream;
   if (inputStream) {
     if (inputData === "\t") {
       inputStream.write(inputData);

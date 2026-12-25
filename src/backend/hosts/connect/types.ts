@@ -33,6 +33,8 @@ export interface SshConnectHost {
   keyPassword?: string | null;
   keyType?: string | null;
   certPublicKey?: string | null;
+  /** The login is the owner's, lent to connect with. Never type it anywhere. */
+  loginLent?: boolean;
   /**
    * Host-scope plugin settings by plugin id, filled in by the resolver so
    * synchronous hooks (keyboard-interactive handlers) can read them.
@@ -135,7 +137,7 @@ export interface SshInteractionRequest {
   payload: Record<string, unknown>;
 }
 
-export interface SshAuthField {
+interface SshAuthField {
   key: string;
   type:
     | "boolean"
@@ -164,6 +166,11 @@ export interface SshAuthProvider {
   fields?: SshAuthField[];
   /** Also offered as a stored credential type. */
   credentialType?: boolean;
+  /**
+   * An older name for another type, kept so hosts and clients that still
+   * send it connect. Never offered in pickers; imports store the target.
+   */
+  aliasOf?: string;
   /** Needs a browser sign-in or a person at the keyboard. */
   needsUserInteraction?: boolean;
   /** Carries a secret, so a shared host needs one resolved for the recipient. */
@@ -227,7 +234,7 @@ export interface SshAuthProvider {
   ) => SshBannerDecision | undefined | Promise<SshBannerDecision | undefined>;
 }
 
-export type SshBannerDecision =
+type SshBannerDecision =
   | {
       /** Hold the connect timeout open and wait for the out-of-band step. */
       action: "hold";
@@ -305,7 +312,7 @@ export interface SshPromptChannel {
   hostKeySocket?: WebSocket | null;
 }
 
-export type SshPromptRequest =
+type SshPromptRequest =
   | { kind: "totp"; prompt: string; retry: boolean }
   | { kind: "input"; prompt: string; echo: boolean; isPush: boolean }
   | BrowserSignInRound;

@@ -2,6 +2,7 @@
  * What the shell pushed to this frame, for hooks that read it during render.
  */
 
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { FrameState } from "./protocol";
 
@@ -28,7 +29,7 @@ const EMPTY: FrameState = {
 };
 
 let state: FrameState = EMPTY;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function getFrameState(): FrameState {
   return state;
@@ -36,15 +37,10 @@ export function getFrameState(): FrameState {
 
 export function setFrameState(next: Partial<FrameState>): void {
   state = { ...state, ...next };
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
-export function subscribeFrameState(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
+export const subscribeFrameState = listeners.subscribe;
 
 export function useFrameState<T>(select: (state: FrameState) => T): T {
   return useSyncExternalStore(

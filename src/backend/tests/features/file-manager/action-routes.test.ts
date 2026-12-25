@@ -124,7 +124,7 @@ describe("copyItem", () => {
       sourcePath: "/missing",
       targetDir: "/home/a",
     });
-    expect(result.status).toBe(500);
+    expect(result.status).toBe(422);
     expect(result.body.error).toContain("cannot stat");
   });
 });
@@ -171,13 +171,13 @@ describe("copyItem disconnects", () => {
     expect(session.activeOperations).toBe(1);
     res.emit("close");
     expect(stream!.close).toHaveBeenCalled();
-    expect(session.activeOperations).toBe(0);
+    await vi.waitFor(() => expect(session.activeOperations).toBe(0));
   });
 });
 
 describe("executeFile", () => {
   it("refuses a file that is not executable", async () => {
-    const { call, commands } = setup([{ stdout: "NOT_EXECUTABLE\n", code: 0 }]);
+    const { call, commands } = setup([{ code: 1 }]);
     const result = await call("/executeFile", {
       sessionId: "s",
       filePath: "/home/a/notes.txt",
@@ -188,7 +188,7 @@ describe("executeFile", () => {
 
   it("runs an executable file", async () => {
     const { call } = setup([
-      { stdout: "EXECUTABLE\n", code: 0 },
+      { code: 0 },
       { stdout: "hi\nEXIT_CODE:0", code: 0 },
     ]);
     const result = await call("/executeFile", {

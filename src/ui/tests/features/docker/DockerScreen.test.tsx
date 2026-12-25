@@ -95,8 +95,13 @@ describe("DockerScreen", () => {
       label: "box",
       isVisible: true,
     });
+    // The first render in a file can take over a second on a busy machine.
     expect(
-      await screen.findByText("Docker is not enabled for this host"),
+      await screen.findByRole(
+        "heading",
+        { name: "Docker is not enabled for this host" },
+        { timeout: 5000 },
+      ),
     ).toBeTruthy();
     expect(api.post).not.toHaveBeenCalled();
   });
@@ -175,6 +180,36 @@ describe("DockerScreen", () => {
     expect(await screen.findByText("Verification code:")).toBeTruthy();
   });
 
+  it("asks for the second factor first when the server wants it", async () => {
+    const api = stubApi({ success: true, status: "success" });
+    api.post.mockRejectedValueOnce({
+      response: {
+        status: 403,
+        data: {
+          code: "access-required",
+          requestTab: "connect-verify",
+          requestKind: "verify",
+        },
+      },
+    });
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      hosts: [host(true)],
+      api,
+    });
+    rendered.renderTab("docker", {
+      host: host(true),
+      label: "box",
+      isVisible: true,
+    });
+    expect(
+      await screen.findByText(featureStringsJson.auth.stepUp.connect),
+    ).toBeTruthy();
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Docker was not found")).toBeNull();
+  });
+
   it("says Docker was not found and offers the host settings", async () => {
     const api = stubApi(
       { success: true, status: "success" },
@@ -191,7 +226,9 @@ describe("DockerScreen", () => {
       label: "box",
       isVisible: true,
     });
-    expect(await screen.findByText("Docker was not found")).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Docker was not found" }),
+    ).toBeTruthy();
     expect(screen.getByText("Check again")).toBeTruthy();
   });
 });

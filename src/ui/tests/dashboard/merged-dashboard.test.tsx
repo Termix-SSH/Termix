@@ -45,7 +45,6 @@ vi.mock("@/app-api", async (importOriginal) => ({
 
 vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getSSHHosts: async () => [],
   getUserInfo: async () => ({ is_admin: true }),
 }));
 vi.mock("@/api/dashboard-api", async (importOriginal) => ({
@@ -68,7 +67,7 @@ vi.mock("@/api/credentials-api", async (importOriginal) => ({
 }));
 // Like the real context, a saved change draws the page again.
 const prefsListeners = vi.hoisted(() => new Set<() => void>());
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => {
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => {
   const { useSyncExternalStore } = await import("react");
   const subscribe = (listener: () => void) => {
     prefsListeners.add(listener);
@@ -87,7 +86,7 @@ vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => {
     },
   };
 });
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useServerStatus: () => ({ statuses: {}, getStatus: () => undefined }),
   useServerStatusMeta: () => ({ initialLoadComplete: true }),

@@ -10,7 +10,17 @@ vi.mock("@/features/docker/docker-api", () => ({
 }));
 
 import { ContainersView } from "@/features/docker/containers/ContainersView";
+import { DockerVisibleContext } from "@/features/docker/use-docker-polling";
 import type { DockerContainer } from "@/features/docker/types";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
+
+const rollbacks: Rollbacks = {
+  of: () => undefined,
+  busy: null,
+  reload: () => {},
+  restore: vi.fn(async () => {}),
+  forget: async () => {},
+};
 
 const make = (name: string, state: string) =>
   ({
@@ -34,11 +44,35 @@ function view(onOpen = vi.fn(), onRefresh = vi.fn()) {
       loaded
       onRefresh={onRefresh}
       onOpen={onOpen}
+      rollbacks={rollbacks}
     />,
   );
 }
 
 describe("ContainersView", () => {
+  it("asks the host for numbers only while its tab is in front", async () => {
+    api.allStats.mockClear();
+    const page = (front: boolean) => (
+      <DockerVisibleContext.Provider value={front}>
+        <ContainersView
+          nav={null}
+          sessionId="s1"
+          containers={containers}
+          loaded
+          onRefresh={vi.fn()}
+          onOpen={vi.fn()}
+          rollbacks={rollbacks}
+        />
+      </DockerVisibleContext.Provider>
+    );
+    const { rerender, unmount } = render(page(false));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(api.allStats).not.toHaveBeenCalled();
+    rerender(page(true));
+    await waitFor(() => expect(api.allStats).toHaveBeenCalledTimes(1));
+    unmount();
+  });
+
   it("shows one row per container and filters by search", () => {
     view();
     expect(screen.getByText("web")).toBeTruthy();
@@ -60,6 +94,13 @@ describe("ContainersView", () => {
     await waitFor(() => expect(onRefresh).toHaveBeenCalled());
   });
 
+  it("fits a 1280 wide window, so the row buttons stay on screen", () => {
+    view();
+    // 1030px is left beside the sidebar; the row menu takes 40.
+    const width = screen.getByRole("table").style.minWidth;
+    expect(Number(/(\d+)px/.exec(width)![1])).toBeLessThanOrEqual(990);
+  });
+
   it("opens the logs of a container", () => {
     const onOpen = vi.fn();
     view(onOpen);
@@ -68,5 +109,27 @@ describe("ContainersView", () => {
       expect.objectContaining({ id: "web-id" }),
       "logs",
     );
+  });
+});
+
+describe("the New container button", () => {
+  it("asks for an empty form, not one named after the click", () => {
+    const onCreate = vi.fn();
+    render(
+      <ContainersView
+        nav={null}
+        sessionId="s1"
+        containers={containers}
+        loaded
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        onCreate={onCreate}
+        rollbacks={rollbacks}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "docker.create.title" }),
+    );
+    expect(onCreate).toHaveBeenCalledWith();
   });
 });

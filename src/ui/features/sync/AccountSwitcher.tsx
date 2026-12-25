@@ -18,7 +18,8 @@ import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
 import { useCurrentUser, usePluginApi, useTranslation } from "@/app-api";
 import { isDesktop, reloadApp, type DesktopAccount } from "./follow-active";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { anyErrorMessage } from "@/lib/error-message";
 
 interface WebAccount {
   userId: string;
@@ -33,13 +34,6 @@ interface Row {
   active: boolean;
   /** Colour of the small status dot, if the row has one. */
   state?: "ok" | "busy" | "bad";
-}
-
-function errorMessage(error: unknown): string {
-  const data = (error as { response?: { data?: { error?: string } } })?.response
-    ?.data;
-  if (data?.error) return data.error;
-  return error instanceof Error ? error.message : String(error);
 }
 
 const TONE = { ok: "ok", busy: "warn", bad: "bad" } as const;
@@ -148,7 +142,7 @@ function DesktopSwitcher() {
       });
       reloadApp(data.token);
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 
@@ -157,7 +151,7 @@ function DesktopSwitcher() {
       const { data } = await api.post<{ id: string }>("/accounts");
       await switchTo(data.id);
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 
@@ -183,7 +177,7 @@ function DesktopSwitcher() {
       await api.delete(`/accounts/${row.id}`);
       await load();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 
@@ -235,7 +229,7 @@ function WebSwitcher() {
       await api.post("/web/accounts/switch", { userId });
       reloadApp();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
       await load();
     }
   }
@@ -245,7 +239,7 @@ function WebSwitcher() {
       await api.post("/web/accounts/begin");
       reloadApp();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 
@@ -254,7 +248,7 @@ function WebSwitcher() {
       await api.delete(`/web/accounts/${row.id}`);
       await load();
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(anyErrorMessage(error));
     }
   }
 

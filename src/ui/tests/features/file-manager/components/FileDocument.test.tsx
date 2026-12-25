@@ -110,6 +110,28 @@ describe("FileDocument", () => {
     expect(viewer!.content).toBe("hello");
   });
 
+  it("saves a Windows file with its own line ends", async () => {
+    api.readSSHFile.mockResolvedValue({
+      content: "a\r\nb\r\n",
+      encoding: "utf8",
+    });
+    render(
+      <FileDocument
+        onClose={() => {}}
+        file={{ ...file }}
+        sshSessionId="s"
+        sshHost={host}
+      />,
+    );
+    await waitFor(() => expect(viewer?.savedContent).toBe("a\r\nb\r\n"));
+    vi.useFakeTimers();
+    act(() => viewer!.onContentChange("a\nc\n"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(api.writeSSHFile.mock.calls[0][2]).toBe("a\r\nc\r\n");
+  });
+
   it("does not report an auto save that failed", async () => {
     await open();
     vi.useFakeTimers();
@@ -136,6 +158,32 @@ describe("FileDocument in a desktop frame", () => {
     expect(typeof props.onOpenExternal).toBe("function");
     // Picking an editor needs the app's dialog, which a frame lacks.
     expect(props.onChooseExternalEditor).toBeUndefined();
+  });
+
+  it("says when the app would not save the picked editor", async () => {
+    const setSetting = vi.fn(async () => ({
+      success: false,
+      error: "not picked",
+    }));
+    vi.stubGlobal("electronAPI", {
+      showOpenDialog: async () => ({
+        canceled: false,
+        filePaths: ["/usr/bin/editor"],
+      }),
+      setSetting,
+    });
+    await open();
+    const props = viewer as unknown as Record<string, () => Promise<void>>;
+    await act(() => props.onChooseExternalEditor());
+    expect(setSetting).toHaveBeenCalledWith(
+      "fileManager.externalEditorPath",
+      "/usr/bin/editor",
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringContaining("not picked"),
+    );
+    vi.unstubAllGlobals();
   });
 
   it("hides it in a browser", async () => {

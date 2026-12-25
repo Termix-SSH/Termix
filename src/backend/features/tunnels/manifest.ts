@@ -27,6 +27,7 @@ export const manifest: PluginManifest = {
     api: "^2.0.0",
   },
   capabilities: [
+    "events:core",
     "hosts:read",
     "credentials:use",
     "ssh:connect",
@@ -104,12 +105,12 @@ export const manifest: PluginManifest = {
         ],
       },
       admin: [
+        // Moved to the terminal's setting of the same name, see x-server.ts.
         {
           key: "x11Display",
           type: "string",
           labelKey: "settings.admin.x11Display.label",
-          descriptionKey: "settings.admin.x11Display.description",
-          placeholderKey: "settings.admin.x11Display.placeholder",
+          hidden: true,
         },
       ],
     },

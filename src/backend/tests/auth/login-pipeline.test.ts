@@ -32,10 +32,10 @@ vi.mock("../../database/repositories/factory.js", async () => {
     ]),
   );
 });
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => h.manager },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.state.audits.push(entry);
   },
@@ -44,7 +44,7 @@ vi.mock("../../utils/audit-logger.js", () => ({
 vi.mock("../../hosts/internal-events.js", () => ({
   emitInternalEvent: vi.fn(),
 }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -56,27 +56,23 @@ vi.mock("../../utils/logger.js", () => {
     authLogger: log,
     databaseLogger: log,
     sshLogger: log,
-    logger: log,
     systemLogger: log,
   };
 });
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
   },
 }));
-vi.mock("../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => h.trustedProxy,
 }));
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
 }));
-vi.mock("../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
@@ -96,9 +92,12 @@ const { verifyPasswordLogin } =
 const { getPasswordLoginStatus } = await import("../../auth/core-auth.js");
 const { registerLoginMethod, registerSecondFactor } =
   await import("../../auth/registry.js");
-const { loginRateLimiter } = await import("../../utils/login-rate-limiter.js");
+const { loginRateLimiter } = await import("../../auth/login-rate-limiter.js");
 const { provideAuthPolicy, clearAuthPolicies, SECOND_FACTOR_SETUP } =
   await import("../../auth/policy.js");
+
+const { setAllowedAddressesForTests } =
+  await import("../../http/allowed-addresses.js");
 
 const PASSWORD = "correct-horse";
 // Stands in for the totp plugin's factor: core only sees the registration.
@@ -158,11 +157,7 @@ describe("password login through the pipeline", () => {
     addUser({ isAdmin: true });
     const res = await passwordLogin({ username: "alice", password: PASSWORD });
 
-    expect(h.manager.authenticateUser).toHaveBeenCalledWith(
-      "u1",
-      PASSWORD,
-      "web",
-    );
+    expect(h.manager.authenticateUser).toHaveBeenCalledWith("u1", PASSWORD);
     expect(h.manager.generateJWTToken).toHaveBeenCalledWith(
       "u1",
       expect.objectContaining({
@@ -194,6 +189,41 @@ describe("password login through the pipeline", () => {
         success: true,
       }),
     ]);
+  });
+
+  it("refuses an admin outside the allowed addresses, not other users", async () => {
+    setAllowedAddressesForTests({ scope: "admins", addresses: ["192.0.2.1"] });
+    try {
+      addUser({ isAdmin: true });
+      addUser({ id: "u2", username: "bob" });
+      await expect(
+        passwordLogin({ username: "alice", password: PASSWORD }),
+      ).rejects.toMatchObject({ status: 403, code: "address_not_allowed" });
+      expect(h.manager.generateJWTToken).not.toHaveBeenCalled();
+      const res = await passwordLogin({ username: "bob", password: PASSWORD });
+      expect(res.body).toMatchObject({ success: true });
+    } finally {
+      setAllowedAddressesForTests();
+    }
+  });
+
+  it("signs in a 26.12 user and moves the hash to argon2id", async () => {
+    // Written by bcryptjs 3 with cost 10, the way 26.12 did.
+    const old = await bcrypt.hash(PASSWORD, 10);
+    addUser({ passwordHash: old });
+
+    await expect(
+      passwordLogin({ username: "alice", password: "wrong" }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(h.state.users.get("u1")!.passwordHash).toBe(old);
+
+    await passwordLogin({ username: "alice", password: PASSWORD });
+    const upgraded = h.state.users.get("u1")!.passwordHash;
+    expect(upgraded).toMatch(/^\$argon2id\$/);
+
+    const res = await passwordLogin({ username: "alice", password: PASSWORD });
+    expect(res.body).toMatchObject({ success: true });
+    expect(h.state.users.get("u1")!.passwordHash).toBe(upgraded);
   });
 
   it("tells listeners which device and method signed in", async () => {
@@ -1277,5 +1307,129 @@ describe("login policy", () => {
       ),
     ).rejects.toMatchObject({ status: 503, code: "auth_policy_unavailable" });
     expect(h.state.audits).toEqual([]);
+  });
+});
+
+describe("login history", () => {
+  it("notes a wrong password and the login after it", async () => {
+    addUser();
+    await expect(
+      passwordLogin(
+        { username: "alice", password: "wrong" },
+        // Only express decides who the client is, never this header.
+        { "x-forwarded-for": "203.0.113.9" },
+      ),
+    ).rejects.toMatchObject({ status: 401 });
+    await passwordLogin({ username: "alice", password: PASSWORD });
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({
+        userId: "u1",
+        success: false,
+        method: "password",
+        reason: "wrong_password",
+        ipAddress: "10.0.0.1",
+        device: expect.stringContaining("Firefox"),
+      }),
+      expect.objectContaining({ userId: "u1", success: true, reason: null }),
+    ]);
+  });
+
+  it("stores nothing for a name nobody has", async () => {
+    await expect(
+      passwordLogin({ username: "nobody", password: "wrong" }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(h.state.logins).toEqual([]);
+  });
+
+  it("answers in the same time for a known and an unknown name", async () => {
+    addUser();
+    const { hashPassword } = await import("../../auth/passwords.js");
+    h.state.users.get("u1")!.passwordHash = await hashPassword(PASSWORD);
+    const time = async (username: string) => {
+      const start = Date.now();
+      await passwordLogin({ username, password: "wrong" }).catch(() => {});
+      return Date.now() - start;
+    };
+    expect(await time("alice")).toBeGreaterThanOrEqual(495);
+    expect(await time("nobody")).toBeGreaterThanOrEqual(495);
+  });
+
+  it("notes a wrong code, and a login only once the code is right", async () => {
+    addUser();
+    h.state.factors.push({ userId: "u1", pluginId: "totp", factorId: "totp" });
+    const first = await passwordLogin({
+      username: "alice",
+      password: PASSWORD,
+    });
+    expect(h.state.logins).toEqual([]);
+    const temp_token = (first.body as { temp_token: string }).temp_token;
+    for (const totp_code of ["000000", TOTP_CODE]) {
+      await verifySecondFactorAndRespond(
+        fakeRequest({ body: { temp_token, totp_code } }) as never,
+        fakeResponse() as never,
+      );
+    }
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({ success: false, reason: "wrong_code" }),
+      expect.objectContaining({ success: true, method: "password" }),
+    ]);
+  });
+
+  it("notes a right password on an account that is turned off", async () => {
+    addUser({
+      disabledAt: "2026-12-01T00:00:00.000Z",
+      disabledReason: "admin",
+    } as never);
+    await expect(
+      passwordLogin({ username: "alice", password: PASSWORD }),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({ success: false, reason: "account_disabled" }),
+    ]);
+  });
+
+  it("notes a refused directory login only for that directory's user", async () => {
+    const { verifyFormLogin } =
+      await import("../../auth/routes/auth-routes.js");
+    const { LoginMethodError } = await import("../../auth/types.js");
+    const off = registerLoginMethod({
+      id: "ldap",
+      pluginId: "ldap",
+      labelKey: "ldap",
+      kind: "form",
+      external: true,
+      describe: async () => [],
+      verify: async () => {
+        throw new LoginMethodError("Invalid username or password", 401);
+      },
+    });
+    addUser();
+    addUser({ id: "u2", username: "bob", passwordHash: "" });
+    h.state.identities.push({
+      id: 1,
+      userId: "u2",
+      providerId: "ldap:1",
+      subject: "bob",
+      email: null,
+    });
+    for (const username of ["alice", "bob", "nobody"]) {
+      const res = fakeResponse();
+      await verifyFormLogin(
+        fakeRequest({ body: { username, password: "wrong" } }) as never,
+        res as never,
+        "ldap",
+        "1",
+      );
+      expect(res.statusCode).toBe(401);
+    }
+    off();
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({
+        userId: "u2",
+        method: "ldap",
+        success: false,
+        reason: "wrong_password",
+      }),
+    ]);
   });
 });

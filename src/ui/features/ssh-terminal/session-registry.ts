@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import type { TerminalHandle } from "./terminal/terminal-types";
 export interface TerminalSessionInfo {
   id: string;
@@ -30,14 +31,14 @@ interface InputSession extends TerminalSessionInfo {
 const sessions = new Map<string, Session>();
 const localSessions = new Map<string, InputSession>();
 let activeId: string | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let inputSnapshot: TerminalSessionInfo[] = [];
 let snapshot: TerminalSessionInfo[] = [];
 
 function notify(): void {
   snapshot = listSessions();
   inputSnapshot = listInputSessions();
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
 /** The open sessions, the same array until one changes. */
@@ -93,10 +94,7 @@ export function updateSession(
 }
 
 /** Called whenever a session opens, closes or changes. Returns the unsubscribe. */
-export function subscribeSessions(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const subscribeSessions = listeners.subscribe;
 
 /** The live terminal of a session, for tools that type into several at once. */
 export function getSessionHandle(sessionId: string): TerminalHandle | null {
@@ -167,8 +165,6 @@ export function sendToSession(
   if (opts?.reveal) revealTab(session.id);
   return true;
 }
-
-export const subscribeInputSessions = subscribeSessions;
 
 export function inputSessionsSnapshot(): TerminalSessionInfo[] {
   return inputSnapshot;

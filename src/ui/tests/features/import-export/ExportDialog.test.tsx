@@ -10,6 +10,7 @@ import { type SSHHostWithStatus } from "@/main-axios";
 
 const api = vi.hoisted(() => ({
   get: vi.fn(),
+  post: vi.fn(),
 }));
 
 vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
@@ -293,5 +294,100 @@ describe("ExportDialog - credential handling", () => {
         "gateway-password"
       ],
     ).toBeNull();
+  });
+});
+
+describe("ExportDialog - SSH config", () => {
+  const created: Blob[] = [];
+
+  beforeEach(() => {
+    created.length = 0;
+    api.post.mockReset();
+    api.post.mockImplementation(
+      async (_path: string, body: { includeKeys?: boolean }) => ({
+        data: {
+          config: "Host web\n    HostName 10.0.0.1\n",
+          keys: body.includeKeys
+            ? [{ path: "termix/web", content: "KEY" }]
+            : [],
+          count: 1,
+        },
+      }),
+    );
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      created.push(blob);
+      return "blob:x";
+    }) as never;
+    URL.revokeObjectURL = vi.fn();
+    HTMLAnchorElement.prototype.click = vi.fn();
+  });
+
+  function open(preselected?: Set<string>) {
+    const onClose = vi.fn();
+    render(
+      <ExportDialog
+        open
+        onClose={onClose}
+        hosts={[sshHost()]}
+        preselectedHostIds={preselected}
+        api={api as never}
+      />,
+    );
+    fireEvent.click(screen.getByText("hosts.export.formatSshConfig"));
+    return onClose;
+  }
+
+  const save = () => fireEvent.click(screen.getByText("hosts.export.confirm"));
+
+  it("previews the config and saves it without asking for keys", async () => {
+    const onClose = open();
+    await waitFor(() =>
+      expect(document.body.textContent).toContain("HostName 10.0.0.1"),
+    );
+    expect(api.post).toHaveBeenCalledWith("/ssh-config-export", {
+      hostIds: undefined,
+    });
+    save();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(created.at(-1)!.type).toBe("application/octet-stream");
+  });
+
+  it("fetches key files only on save and zips them", async () => {
+    const onClose = open(new Set(["1"]));
+    await waitFor(() =>
+      expect(document.body.textContent).toContain("HostName 10.0.0.1"),
+    );
+    expect(api.post).toHaveBeenLastCalledWith("/ssh-config-export", {
+      hostIds: [1],
+    });
+    fireEvent.click(checkboxFor("hosts.export.includeKeys"));
+    expect(api.post).toHaveBeenCalledTimes(1);
+    save();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.post).toHaveBeenLastCalledWith("/ssh-config-export", {
+      hostIds: [1],
+      includeKeys: true,
+    });
+    expect(created.at(-1)!.type).toBe("application/zip");
+  });
+});
+
+describe("ExportDialog - preselected hosts", () => {
+  it("keeps the selection when the host list arrives after opening", async () => {
+    const preselected = new Set(["1"]);
+    const props = {
+      open: true,
+      onClose: () => {},
+      preselectedHostIds: preselected,
+      api: api as never,
+    };
+    const { rerender } = render(<ExportDialog {...props} hosts={[]} />);
+    rerender(<ExportDialog {...props} hosts={[sshHost()]} />);
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'hosts.export.summary:{"selected":1,"total":1}',
+      ),
+    );
   });
 });

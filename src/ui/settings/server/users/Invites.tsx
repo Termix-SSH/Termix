@@ -7,17 +7,19 @@ import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { Switch } from "@/components/switch";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { copyToClipboard } from "@/lib/clipboard";
 import { roleLabel } from "@/lib/role-label";
 import type { Role } from "@/main-axios";
 import {
-  hasUserAdminApi,
-  requireUserAdminApi,
+  createUserInvite,
+  inviteLink,
+  listUserInvites,
+  revokeUserInvite,
   type UserInvite,
-} from "../../user-admin-api";
+} from "@/api/user-lifecycle-api";
 import { Muted, SettingRow } from "../../parts";
-import { apiErrorMessage } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const EXPIRY_HOURS = ["24", "72", "168", "720"];
 const NO_ROLE = "none";
@@ -44,15 +46,14 @@ function NewInvite({
   const create = async () => {
     setSaving(true);
     try {
-      const api = requireUserAdminApi();
-      const created = await api.createUserInvite({
+      const created = await createUserInvite({
         note: note.trim() || undefined,
         roleIds: roleId !== NO_ROLE ? [Number(roleId)] : [],
         makeAdmin,
         maxUses: Math.max(1, Number(maxUses) || 1),
         expiresInHours: Number(hours),
       });
-      onCreated(api.inviteLink(created.token));
+      onCreated(inviteLink(created.token));
     } catch (error) {
       toast.error(apiErrorMessage(error, t("admin.inviteCreateFailed")));
     } finally {
@@ -140,26 +141,16 @@ export function Invites({
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const supported = hasUserAdminApi(
-    "listUserInvites",
-    "createUserInvite",
-    "revokeUserInvite",
-    "inviteLink",
-  );
   const [invites, setInvites] = React.useState<UserInvite[]>([]);
   const [creating, setCreating] = React.useState(false);
   const [link, setLink] = React.useState<string | null>(null);
 
   const load = React.useCallback(() => {
-    if (!supported) return;
-    requireUserAdminApi()
-      .listUserInvites()
+    listUserInvites()
       .then(setInvites)
       .catch(() => {});
-  }, [supported]);
+  }, []);
   React.useEffect(load, [load]);
-
-  if (!supported) return null;
 
   const revoke = async (invite: UserInvite) => {
     const ok = await confirm({
@@ -168,7 +159,7 @@ export function Invites({
     });
     if (!ok) return;
     try {
-      await requireUserAdminApi().revokeUserInvite(invite.id);
+      await revokeUserInvite(invite.id);
       load();
     } catch (error) {
       toast.error(apiErrorMessage(error, t("admin.inviteRevokeFailed")));

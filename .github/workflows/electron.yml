@@ -380,7 +380,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross g++-aarch64-linux-gnu
+          sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross g++-aarch64-linux-gnu rpm
 
       - name: Install dependencies
         run: |
@@ -405,7 +405,7 @@ jobs:
           DEBUG: electron-builder
         # Naming the targets makes --x64 count; otherwise the config's arch
         # lists build both arches here.
-        run: npm run build && npx electron-builder --linux AppImage deb tar.gz --x64 --publish never
+        run: npm run build && npx electron-builder --linux AppImage deb rpm tar.gz --x64 --publish never
 
       - name: Check the plugin fence on the packaged runtime
         env:
@@ -422,7 +422,7 @@ jobs:
         run: |
           rm -rf node_modules/@serialport/bindings-cpp/build
           CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ npx electron-rebuild -f -a arm64 -o node-pty
-          npx electron-builder --linux AppImage deb tar.gz --arm64 --publish never -c.npmRebuild=false
+          npx electron-builder --linux AppImage deb rpm tar.gz --arm64 --publish never -c.npmRebuild=false
 
       - name: Rename Linux artifacts for consistency
         run: |
@@ -436,10 +436,20 @@ jobs:
             mv "termix_linux_x86_64_appimage.AppImage" "termix_linux_x64_appimage.AppImage"
           fi
 
+          if [ -f "termix_linux_x86_64_rpm.rpm" ]; then
+            mv "termix_linux_x86_64_rpm.rpm" "termix_linux_x64_rpm.rpm"
+          fi
+
+          if [ -f "termix_linux_aarch64_rpm.rpm" ]; then
+            mv "termix_linux_aarch64_rpm.rpm" "termix_linux_arm64_rpm.rpm"
+          fi
+
           cd ..
 
           node scripts/fix-update-info.cjs \
             --rename termix_linux_amd64_deb.deb=termix_linux_x64_deb.deb \
+            --rename termix_linux_x86_64_rpm.rpm=termix_linux_x64_rpm.rpm \
+            --rename termix_linux_aarch64_rpm.rpm=termix_linux_arm64_rpm.rpm \
             --rename termix_linux_x86_64_appimage.AppImage=termix_linux_x64_appimage.AppImage \
             release/*-linux*.yml
 
@@ -447,7 +457,8 @@ jobs:
       # It goes up with the installers.
       - name: SBOM
         run: |
-          npm run sbom
+          # Everything it is built from: the web UI and Electron are dev dependencies.
+          npm run sbom:release
           mv sbom.cdx.json release/termix_sbom.cdx.json
 
       - name: Upload SBOM
@@ -512,6 +523,22 @@ jobs:
         with:
           name: termix_linux_arm64_deb
           path: release/termix_linux_arm64_deb.deb
+          retention-days: 30
+
+      - name: Upload Linux x64 RPM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('release/termix_linux_x64_rpm.rpm') != '' && inputs.artifact_destination != 'none'
+        with:
+          name: termix_linux_x64_rpm
+          path: release/termix_linux_x64_rpm.rpm
+          retention-days: 30
+
+      - name: Upload Linux arm64 RPM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('release/termix_linux_arm64_rpm.rpm') != '' && inputs.artifact_destination != 'none'
+        with:
+          name: termix_linux_arm64_rpm
+          path: release/termix_linux_arm64_rpm.rpm
           retention-days: 30
 
       - name: Upload Linux x64 tar.gz

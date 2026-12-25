@@ -14,6 +14,7 @@ vi.mock("@/app-api", () => ({
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: () => {} },
 }));
 
 import { TerminalConnection } from "../../../../features/ssh-terminal/terminal/view/TerminalConnection";
@@ -39,19 +40,22 @@ function mount(host = {}) {
   return { ...f, edit, close };
 }
 
+const card = () =>
+  document.querySelector<HTMLElement>("[data-slot=connection-screen]");
+
 describe("TerminalConnection", () => {
   it("shows nothing while idle or connected", () => {
     const { session } = mount();
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(card()).toBeNull();
     act(() => session.set({ isConnected: true }));
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(card()).toBeNull();
   });
 
   it("covers the terminal while connecting, after a short wait", () => {
     vi.useFakeTimers();
     const { session } = mount();
     act(() => session.set({ isConnecting: true }));
-    const layer = screen.getByRole("status");
+    const layer = card()!;
     expect(layer.getAttribute("data-status")).toBe("connecting");
     expect(layer.className).toContain("pointer-events-none");
     act(() => vi.advanceTimersByTime(400));
@@ -111,6 +115,16 @@ describe("TerminalConnection", () => {
         passphrase: true,
       }),
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(card()).toBeNull();
+  });
+
+  it("shows a link's line and why it dropped, with Reconnect", () => {
+    const { session } = mount({ id: undefined, name: "COM3" });
+    session.props.link = { detail: "COM3 | 9600 8N1", open: vi.fn() };
+    const reconnect = vi.spyOn(session, "reconnect").mockReturnValue();
+    act(() => session.set({ showDisconnected: true }));
+    expect(screen.getByText("COM3 | 9600 8N1")).toBeTruthy();
+    fireEvent.click(screen.getByText("connection.reconnect"));
+    expect(reconnect).toHaveBeenCalled();
   });
 });

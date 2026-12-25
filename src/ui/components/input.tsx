@@ -13,7 +13,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       className={cn(
         fieldClass,
         fieldHeightClass,
-        "file:mr-2 file:h-full file:bg-hover file:text-fg",
+        "file:me-2 file:h-full file:bg-hover file:text-fg",
         type === "number" && "number-plain",
         className,
       )}

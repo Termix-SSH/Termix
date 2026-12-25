@@ -12,6 +12,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { pluginSettings, users } from "../db/schema.js";
+import { isRestoring } from "../../server-backup/restoring.js";
 import type { DatabaseContext } from "./database-context.js";
 import {
   countValue,
@@ -93,10 +94,7 @@ export function matchesUserStatus(
 }
 
 export class UserRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listAll(): Promise<UserRecord[]> {
     return this.context.drizzle.select(userColumns).from(users);
@@ -190,10 +188,21 @@ export class UserRepository {
 
   async create(user: NewUserRecord): Promise<UserRecord> {
     const rows = await insertReturning(this.context, users, user);
-    await this.afterWrite();
     return (
       (await this.findById(rows[0].id)) ?? { ...rows[0], isExternal: false }
     );
+  }
+
+  /** Swaps a password hash, unless the password changed in the meantime. */
+  async replacePasswordHash(
+    id: string,
+    from: string,
+    to: string,
+  ): Promise<void> {
+    await this.context.drizzle
+      .update(users)
+      .set({ passwordHash: to })
+      .where(and(eq(users.id, id), eq(users.passwordHash, from)));
   }
 
   async createFirstLocalUser(
@@ -203,8 +212,6 @@ export class UserRepository {
       ...user,
       isAdmin: isFirstUser,
     }));
-
-    await this.afterWrite();
     return { ...result, user: { ...result.user, isExternal: false } };
   }
 
@@ -215,8 +222,6 @@ export class UserRepository {
       ...user,
       isAdmin: isFirstUser || Boolean(user.isAdmin),
     }));
-
-    await this.afterWrite();
     return { ...result, user: { ...result.user, isExternal: true } };
   }
 
@@ -234,6 +239,7 @@ export class UserRepository {
   private async createCheckingIfFirst(
     build: (isFirstUser: boolean) => NewUserRecord,
   ): Promise<{ user: typeof users.$inferSelect; isFirstUser: boolean }> {
+    if (isRestoring()) throw new Error("A backup is being restored");
     if (this.context.dialect === "sqlite") {
       /* eslint-disable no-restricted-syntax -- sqlite-only branch: the dialect
          is checked directly above, and better-sqlite3 rejects an async
@@ -280,8 +286,6 @@ export class UserRepository {
       update,
       eq(users.id, id),
     );
-
-    await this.afterWrite();
     return rows[0] ? this.findById(rows[0].id) : null;
   }
 
@@ -301,29 +305,23 @@ export class UserRepository {
     const result = await this.context.drizzle
       .delete(users)
       .where(eq(users.id, id));
-
-    await this.afterWrite();
     return rowsAffected(result) > 0;
   }
 
   async countAdmins(): Promise<number> {
     const rows = await this.context.drizzle
-      .select({ id: users.id })
+      .select({ count: sql<number>`COUNT(*)` })
       .from(users)
       .where(and(eq(users.isAdmin, true), isNull(users.disabledAt)));
 
-    return rows.length;
+    return countValue(rows[0]?.count);
   }
 
   async countAll(): Promise<number> {
     const rows = await this.context.drizzle
-      .select({ id: users.id })
+      .select({ count: sql<number>`COUNT(*)` })
       .from(users);
 
-    return rows.length;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
+    return countValue(rows[0]?.count);
   }
 }

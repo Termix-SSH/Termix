@@ -50,6 +50,7 @@ export const manifest: PluginManifest = {
     "db:core-refs",
     "secrets:own",
     "operations:provide",
+    "notify:send",
   ],
   sandbox: {
     events: ["user.data_wiped"],

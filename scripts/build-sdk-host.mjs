@@ -96,7 +96,7 @@ const typesDir = path.join(outDir, "types");
 const tsc = spawnSync(
   process.execPath,
   [
-    path.join(root, "node_modules", "typescript", "bin", "tsc"),
+    path.join(root, "node_modules", "@typescript", "native", "bin", "tsc"),
     "-p",
     path.join(kit, "tsconfig.sdk-ui.json"),
     "--outDir",
@@ -138,6 +138,11 @@ function rewrite(dir) {
   }
 }
 rewrite(srcTypes);
+// docs.d.ts imports its page list, which tsc does not copy.
+fs.copyFileSync(
+  path.join(kit, "src/ui/lib/docs-pages.json"),
+  path.join(srcTypes, "ui/lib/docs-pages.json"),
+);
 fs.writeFileSync(
   path.join(outDir, "ui.d.ts"),
   'export * from "./types/src/ui/plugin-host/sdk-ui.js";\n',

@@ -13,11 +13,11 @@
  * registered in core is undone, and it is started again after a backoff. Too
  * many crashes in a row and the plugin is marked failed.
  */
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { resolveDatabaseDialect } from "../../database/db/dialect.js";
 import type { PluginHandle } from "../ctx.js";
 import { getPluginDataDir } from "../paths.js";
@@ -35,8 +35,11 @@ import { unregisterPluginHttp } from "../http.js";
 import type { SqlDialect } from "./sql-guard.js";
 import { explainStartError } from "./unreadable.js";
 import { runWithoutActor } from "../actor.js";
+import { onDisk } from "../../utils/on-disk.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// Plugin processes run on plain Node and read these files themselves.
+const here = onDisk(path.dirname(fileURLToPath(import.meta.url)));
 
 const ACTIVATE_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 1500;
@@ -93,18 +96,18 @@ const CRASH_WINDOW_MS = 10 * 60_000;
 const CRASH_LIMIT = 5;
 const LOG_LINES_PER_MINUTE = 200;
 
-/**
- * Capabilities that put a provider into core's own request paths (logins,
- * connects, sync, host status and locks, the alert hub, approvals, TLS) or
- * the page's look. Waking a process there would slow every login or connect,
- * so these plugins stay up.
- */
 /** Room a starting plugin needs under the container's memory limit. */
 const START_HEADROOM_MB = 120;
 /** A plugin used more recently than this is never stopped to make room. */
 const MAKE_ROOM_QUIET_MS = 5_000;
 const MAKE_ROOM_PING_MS = 1_000;
 
+/**
+ * Capabilities that put a provider into core's own request paths (logins,
+ * connects, sync, host status and locks, the alert hub, approvals, TLS).
+ * Waking a process there would slow every login or connect, so these plugins
+ * stay up.
+ */
 const KEEP_ON_CAPABILITIES = new Set([
   "auth:provide",
   "auth:policy",
@@ -118,7 +121,7 @@ const KEEP_ON_CAPABILITIES = new Set([
   "system:tls",
 ]);
 
-export type ProcessState =
+type ProcessState =
   "stopped" | "starting" | "ready" | "stopping" | "waiting" | "failed";
 
 export interface SandboxConfig {
@@ -206,6 +209,8 @@ function runtimeReadPaths(pluginDir: string): string[] {
     here,
     // Core's table definitions, for db.refs(). Plain Drizzle objects, no data.
     path.resolve(here, "../../database/db/schema.js"),
+    path.resolve(here, "../../database/db/schema-users.js"),
+    path.resolve(here, "../../database/db/schema-plugins.js"),
     path.join(appRoot, "node_modules"),
     // Workspace packages (the SDK in a source checkout) are links to folders
     // outside node_modules, so name them too.
@@ -531,7 +536,8 @@ class PluginProcess {
     });
     this.bridge = bridge;
 
-    const entryUrl = pathToFileURL(this.spec.entryPath).href;
+    // Node may not read a link on the way, only the folder it leads to.
+    const entryUrl = pathToFileURL(realpathSync(this.spec.entryPath)).href;
     await withTimeout(
       (async () => {
         await bridge.endpoint.call("init", [bridge.initConfig(entryUrl)]);
@@ -990,20 +996,6 @@ export class SandboxSupervisor {
     }, 60_000);
     this.sweepTimer.unref?.();
   }
-}
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-): Promise<T> {
-  let timer: NodeJS.Timeout;
-  return Promise.race([
-    promise.finally(() => clearTimeout(timer)),
-    new Promise<T>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(message)), ms);
-    }),
-  ]);
 }
 
 let supervisor: SandboxSupervisor | null = null;

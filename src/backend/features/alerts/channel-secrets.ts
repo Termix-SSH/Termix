@@ -1,19 +1,5 @@
 import type { ChannelType } from "../../../types/alerts/types.js";
-
-/** Config fields that hold a secret. They never go back to the browser. */
-const SECRET_FIELDS: Record<ChannelType, readonly string[]> = {
-  webhook: ["url"],
-  discord: ["url"],
-  telegram: ["token"],
-  ntfy: ["token"],
-  slack: ["url"],
-  teams: ["url"],
-  gotify: ["token"],
-  pushover: ["token", "userKey"],
-  matrix: ["token"],
-  email: [],
-  mobile: ["token"],
-};
+import { CHANNELS } from "./channels/index.js";
 
 function present(value: unknown): boolean {
   return typeof value === "string" && value.length > 0;
@@ -43,7 +29,7 @@ export function maskConfig(
   const out: Record<string, unknown> = { ...config };
   const saved: string[] = [];
   const hints: Record<string, string> = {};
-  for (const field of SECRET_FIELDS[type] ?? []) {
+  for (const field of CHANNELS[type].secrets) {
     if (present(config[field])) {
       saved.push(field);
       if (field === "url") hints.url = origin(config[field]);
@@ -73,7 +59,7 @@ export function mergeConfig(
 ): Record<string, unknown> {
   if (type !== savedType) return incoming;
   const out: Record<string, unknown> = { ...incoming };
-  for (const field of SECRET_FIELDS[type] ?? []) {
+  for (const field of CHANNELS[type].secrets) {
     if (!present(out[field]) && present(saved[field]))
       out[field] = saved[field];
   }

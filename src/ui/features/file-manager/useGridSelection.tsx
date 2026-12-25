@@ -217,6 +217,13 @@ export function useGridSelection(
       createIntent,
       gridCols,
       gridRowCount,
+      CONTENT_PAD,
+      GRID_ROW_H,
+      LIST_HEADER_H,
+      LIST_ROW_H,
+      gridRef,
+      props.onNavigateUp,
+      props.parentPath,
     ],
   );
 
@@ -246,7 +253,7 @@ export function useGridSelection(
         }
       }
     },
-    [isSelecting, selectionStart, finishSelecting],
+    [isSelecting, selectionStart, finishSelecting, gridRef],
   );
 
   useEffect(() => {
@@ -284,7 +291,7 @@ export function useGridSelection(
         document.removeEventListener("mousemove", handleGlobalMouseMove);
       };
     }
-  }, [isSelecting, selectionStart, finishSelecting]);
+  }, [isSelecting, selectionStart, finishSelecting, gridRef]);
 
   const held = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -1,10 +1,10 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   createCloudflareTunnelStream,
   normalizeCloudflareEndpoint,
   resolveTunnelSettings,
 } from "./cloudflare-tunnel.js";
 import { HOST_KEYS } from "./settings.js";
+import type { FeatureContext } from "../types.js";
 
 const REFRESH_MS = 60_000;
 
@@ -13,7 +13,7 @@ const REFRESH_MS = 60_000;
  * connection, not only this plugin's terminal: core asks transports first, so
  * the file manager, snippets and the rest use it too.
  */
-export function registerCloudflareTransport(ctx: PluginContext) {
+export function registerCloudflareTransport(ctx: FeatureContext) {
   const enabled = new Set<number>();
 
   const refresh = async () => {

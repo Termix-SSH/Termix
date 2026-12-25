@@ -8,6 +8,7 @@
  * sending their values.
  */
 
+import { createDisposerBag } from "@/plugin-host/disposer-bag";
 import { noteLiveWork } from "./frame-liveness";
 import type { ComponentType } from "react";
 import type {
@@ -25,7 +26,8 @@ import { resolvePluginPermission } from "@/plugin-host/bridge";
 import { hasPermission } from "@/hooks/use-permissions";
 import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
-import { addHook, removeHook, type HookSpec } from "./frame-hooks";
+import { type HookSpec } from "./frame-hooks";
+import { addHook, removeHook } from "@/plugin-frame/hook-registry";
 import { getFrameState, subscribeFrameState } from "./frame-store";
 import { isElectron } from "@/lib/electron";
 
@@ -81,26 +83,8 @@ export function createFrameApp(host: FrameAppHost): {
 } {
   const { pluginId, manifest } = host;
   const background = host.role === "background";
-  const bag: Disposer[] = [];
-  let disposed = false;
+  const { track, onDispose, dispose } = createDisposerBag(pluginId);
   let counter = 0;
-
-  const track = (disposer: Disposer): Disposer => {
-    if (disposed) {
-      try {
-        disposer();
-      } catch {
-        // Never thrown into activate.
-      }
-      return () => {};
-    }
-    bag.push(disposer);
-    return () => {
-      const index = bag.indexOf(disposer);
-      if (index >= 0) bag.splice(index, 1);
-      disposer();
-    };
-  };
 
   const scoped = (component: unknown, componentKey: string): WireComponent => {
     if (typeof component !== "function" && typeof component !== "object") {
@@ -806,13 +790,7 @@ export function createFrameApp(host: FrameAppHost): {
       );
     },
 
-    onDispose(dispose) {
-      if (disposed) {
-        dispose();
-        return;
-      }
-      bag.push(dispose);
-    },
+    onDispose,
   };
 
   (app as unknown as { frame: unknown }).frame = {
@@ -820,18 +798,5 @@ export function createFrameApp(host: FrameAppHost): {
     available: true,
   };
 
-  return {
-    app,
-    dispose() {
-      disposed = true;
-      while (bag.length > 0) {
-        const disposer = bag.pop()!;
-        try {
-          disposer();
-        } catch (error) {
-          console.error(`[plugins] ${pluginId}: a disposer threw`, error);
-        }
-      }
-    },
-  };
+  return { app, dispose };
 }

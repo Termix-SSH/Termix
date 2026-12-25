@@ -1,3 +1,5 @@
+import { formatDateTime } from "@/lib/format";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { TerminalIcon } from "@/components/icons";
 import {
@@ -44,8 +46,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
   useEffect(() => {
     if (!isVisible || !allowed) return;
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [isVisible, allowed, load]);
 
   if (!allowed) return null;
@@ -58,7 +59,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
       fill
       empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
-      {rows.map((row, index) => {
+      {rows.map((row) => {
         const host = hosts.find((h) => Number(h.id) === row.hostId);
         return (
           <ListRow
@@ -79,7 +80,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
             meta={
               row.tmuxSessionName
                 ? t("card.tmux", { name: row.tmuxSessionName })
-                : new Date(row.createdAt).toLocaleString()
+                : formatDateTime(row.createdAt)
             }
             onClick={() =>
               host &&

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
+import { kit } from "@/components/kit-looks";
 import { SectionCard } from "@/components/section-card";
 import { getPluginChangelog } from "@/api/plugins-api";
+import { formatDate } from "@/lib/format";
 import type { ChangelogRelease } from "../../backend/plugins/sdk/changelog";
 import {
   groupChanges,
@@ -13,14 +16,13 @@ import {
   type ReleaseRow,
 } from "./plugin-model";
 
-import { kit } from "@/components/kit-looks";
 /** A long release shows this many changes until it is opened up. */
 const MAX_CHANGES = 8;
 
-function formatDate(value: string | null): string {
+function releaseDate(value: string | null): string {
   if (!value) return "";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+  return Number.isNaN(date.getTime()) ? value : formatDate(date);
 }
 
 /** Backticks become code, everything else stays plain text. */
@@ -30,6 +32,7 @@ function InlineText({ text }: { text: string }) {
       {text.split(/(`[^`]+`)/).map((part, i) =>
         part.length > 2 && part.startsWith("`") && part.endsWith("`") ? (
           <code
+            translate="no"
             key={i}
             className={`px-1 py-0 font-mono text-small text-fg ${kit.hoverFill}`}
           >
@@ -68,21 +71,13 @@ function Release({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-small font-strong">{row.version}</span>
         {row.version === installedVersion && (
-          <span
-            className={`px-1 py-0 text-small font-strong text-link ${kit.selected} ${kit.pickedBox}`}
-          >
-            {t("plugins.manager.installedBadge")}
-          </span>
+          <Badge variant="accent">{t("plugins.manager.installedBadge")}</Badge>
         )}
         {!row.compatible && (
-          <span
-            className={`rounded-pill px-2 text-small font-strong text-warn ${kit.lineBox}`}
-          >
-            {t("plugins.manager.incompatible")}
-          </span>
+          <Badge variant="warn">{t("plugins.manager.incompatible")}</Badge>
         )}
-        <span className="ml-auto text-small text-fg-dim">
-          {formatDate(row.date)}
+        <span className="ms-auto text-small text-fg-dim">
+          {releaseDate(row.date)}
         </span>
       </div>
       {row.summary && (
@@ -97,7 +92,7 @@ function Release({
           <span className="text-small font-strong text-fg-dim">
             {t(`plugins.manager.changeTypes.${group.type}`)}
           </span>
-          <ul className="flex list-disc flex-col gap-1 pl-4 text-small">
+          <ul className="flex list-disc flex-col gap-1 ps-4 text-small">
             {group.items.map((item, i) => (
               <li key={i} className="whitespace-pre-line">
                 <InlineText text={item} />
@@ -172,15 +167,10 @@ export function PluginReleaseNotes({ plugin }: { plugin: PluginEntry }) {
   return (
     <SectionCard
       title={t("plugins.manager.releaseNotes")}
-      icon={null}
-      action={
+      bodyClassName="p-0 gap-0"
+      actions={
         older.length > 0 ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            className="text-fg-dim"
-            onClick={() => setShowOlder((v) => !v)}
-          >
+          <Button variant="ghost" onClick={() => setShowOlder((v) => !v)}>
             {showOlder
               ? t("plugins.manager.hideOlderReleases")
               : t("plugins.manager.showOlderReleases", {
@@ -190,7 +180,7 @@ export function PluginReleaseNotes({ plugin }: { plugin: PluginEntry }) {
         ) : undefined
       }
     >
-      <div className="-mx-3 -my-1">
+      <>
         <Release row={latest} installedVersion={plugin.version} />
         {showOlder && older.length > 0 && (
           <div
@@ -205,7 +195,7 @@ export function PluginReleaseNotes({ plugin }: { plugin: PluginEntry }) {
             ))}
           </div>
         )}
-      </div>
+      </>
     </SectionCard>
   );
 }
@@ -223,7 +213,9 @@ export function PluginVideo({
   if (!src) return null;
 
   return (
-    <div className={`aspect-video w-full ${kit.overlay}`}>
+    <div
+      className={`aspect-video w-full overflow-hidden rounded-card ${kit.lineBox}`}
+    >
       <iframe
         src={src}
         title={t("plugins.manager.videoTitle", { name })}

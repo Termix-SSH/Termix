@@ -15,7 +15,7 @@ import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { cn } from "@/lib/utils";
 import { lowContrastPairs } from "@/theme/contrast";
 import {
@@ -23,7 +23,6 @@ import {
   parseThemeFile,
   resolveTokens,
   serializeThemeFile,
-  THEME_FORMAT,
   type ThemeBase,
   type ThemeFile,
 } from "@/theme/theme-file";
@@ -35,13 +34,6 @@ import {
   type TokenDef,
   type TokenValue,
 } from "@/theme/tokens";
-
-export const EMPTY_THEME: ThemeFile = {
-  format: THEME_FORMAT,
-  name: "",
-  base: "dark",
-  tokens: {},
-};
 
 type Warning = { fg: string; bg: string; ratio: number };
 
@@ -184,7 +176,7 @@ function TokenRow({
 }
 
 /** A few parts drawn in the theme being edited. */
-export function ThemePreview() {
+function ThemePreview() {
   const { t } = useTranslation();
   return (
     <SectionCard title={t("themeEditor.preview")}>

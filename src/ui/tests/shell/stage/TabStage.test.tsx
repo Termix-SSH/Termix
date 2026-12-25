@@ -18,10 +18,8 @@ vi.mock("@/main-axios", () => ({
 
 import type { TabRenderProps } from "@/shell/tab-registry";
 import { registerTabType } from "@/shell/tab-registry";
-import {
-  ShellControllerProvider,
-  useShellController,
-} from "@/shell/controller/ShellControllerProvider";
+import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { TabStage } from "@/shell/stage/TabStage";
@@ -115,6 +113,46 @@ describe("TabStage", () => {
 
     expect(screen.getByTestId(`probe-${tabId}`)).toBe(element);
     expect(mounts.count).toBe(1);
+  });
+
+  it("measures the last outgoing pane before the first pane leaves the flex row", async () => {
+    render(<Harness stage />);
+    await waitFor(() => expect(shell).not.toBeNull());
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      act(() => {
+        ids.push(shell!.tabs.openMultiInstance("probe"));
+      });
+    }
+    const split = (tabId: string) =>
+      act(() =>
+        shell!.split.handleAction({ kind: "split", tabId, edge: "right" }),
+      );
+    split(ids[0]);
+    const splitId = shell!.split.active!.id;
+    const [left, right] = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-split-pane-id]"),
+    );
+    act(() =>
+      shell!.split.emptyPane.pickTab(
+        splitId,
+        right.dataset.splitPaneId!,
+        ids[1],
+      ),
+    );
+    const child = await screen.findByTestId(`probe-${ids[1]}`);
+    const node = child.closest<HTMLElement>("div[style]")!;
+    expect(right.contains(node)).toBe(true);
+    // jsdom has no layout. Model a flex item expanding when its sibling leaves.
+    Object.defineProperties(node.parentElement!, {
+      offsetWidth: { get: () => (left.isConnected ? 400 : 800) },
+      offsetHeight: { value: 300 },
+    });
+    split(ids[2]);
+    expect(shell!.split.active!.id).not.toBe(splitId);
+    expect(node.isConnected).toBe(true);
+    expect(node.style.width).toBe("400px");
+    expect(node.style.height).toBe("300px");
   });
 
   it("shows only the active inline tab", async () => {

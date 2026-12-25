@@ -7,8 +7,8 @@
 export const kit = {
   lineTop: "line-t",
   lineBottom: "line-b",
-  lineLeft: "line-l",
-  lineRight: "line-r",
+  lineStart: "line-s",
+  lineEnd: "line-e",
   lineBox: "line-box",
   /** Only the color, for a box whose sides are set elsewhere. */
   lineColor: "border-line",
@@ -16,9 +16,9 @@ export const kit = {
   linesBetween: "divide-y divide-line",
   /** Lines between rows on a phone and between columns on a wide window. */
   linesBetweenWide: "divide-y divide-line lg:divide-x lg:divide-y-0",
-  lineRightWide: "lg:line-r",
+  lineEndWide: "lg:line-e",
   /** A line after each shown tab bar button. */
-  shownBarLineRight: "[&>[data-bar-shown]]:line-r",
+  shownBarLineEnd: "[&>[data-bar-shown]]:line-e",
   linesBetweenX: "divide-x divide-line",
   noLineLast: "last:border-b-0",
   noLineTop: "border-t-0",
@@ -27,7 +27,7 @@ export const kit = {
   dropBox: "border border-dashed border-line",
   /** The chosen box in a set. */
   pickedBox: "border border-accent",
-  pickedLeft: "border-l border-accent",
+  pickedStart: "border-s border-accent",
   pickedBottom: "tab-mark",
   /** The accent along the top of the one in front, like the active bar tab. */
   pickedTop: "tab-mark-top",
@@ -44,6 +44,12 @@ export const kit = {
   dialogShadow: "shadow-dialog",
   focusRing: "outline-none focus-visible:ring-1 focus-visible:ring-focus",
   focusLine: "focus-visible:border-focus",
+  /** A drag handle that has the focus. */
+  focusFillOn: "focus-visible:bg-focus",
+  handleFocusAccent: "group-focus-visible/handle:bg-accent",
+  /** The current cell of a grid, only while the keyboard is in use. */
+  gridActive:
+    "[[role=grid]:focus-visible_&]:outline-2 [[role=grid]:focus-visible_&]:-outline-offset-2 [[role=grid]:focus-visible_&]:outline-focus",
   /** A ring that stays on, for the item keyboard focus sits on. */
   ringFocus: "ring-1 ring-focus",
   ringPicked: "ring-1 ring-accent",
@@ -56,7 +62,6 @@ export const kit = {
   groupFill: "bg-group",
   selected: "bg-selected",
   accentFill: "bg-accent",
-  lineFill: "bg-line",
   dimFill: "bg-fg-dim",
   okFill: "bg-ok",
   warnFill: "bg-warn",

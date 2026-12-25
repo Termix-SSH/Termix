@@ -1,41 +1,12 @@
-import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabProps } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-scope";
 import { EmptyState } from "@/components/empty-state";
 import { ServerIcon } from "@/components/icons";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { registerTabCloseGuard } from "@/shell/tab-close-guards";
+import { useShellController } from "@/shell/controller/shell-context";
 import { requestManage } from "@/manage/manage-requests";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { HostEditView } from "./HostEditView";
-
-/** Asks before unsaved changes go away with the tab. */
-export function useUnsavedGuard(tabId: string) {
-  const { t } = useTranslation();
-  const confirm = useConfirm();
-  const dirty = useRef(false);
-  const ask = useCallback(
-    async (showConfirm = confirm) => {
-      if (!dirty.current) return true;
-      return showConfirm({
-        title: t("common.unsavedChanges"),
-        description: t("hosts.unsavedChangesDescription"),
-        confirmLabel: t("hosts.discardChanges"),
-        cancelLabel: t("hosts.keepEditing"),
-      });
-    },
-    [confirm, t],
-  );
-  useEffect(
-    () => registerTabCloseGuard(tabId, ask, () => dirty.current),
-    [tabId, ask],
-  );
-  const setDirty = useCallback((value: boolean) => {
-    dirty.current = value;
-  }, []);
-  return { setDirty, ask };
-}
+import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 
 /** Edit host, in the host's own tab. */
 export function HostEditPage({ tab, host: tabHost }: TabProps) {

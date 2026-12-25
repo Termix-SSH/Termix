@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
   dns: 0,
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { pluginLogger: log, sshLogger: log, logger: log, authLogger: log };
 });
@@ -16,8 +16,8 @@ vi.mock("../../plugins/permissions.js", () => ({
   hasCachedCapability: () => true,
   warmPluginGrants: () => {},
 }));
-vi.mock("../../plugins/actor.js", () => ({
-  getActor: () => "user-1",
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => "user-1"),
   getActorSessionId: () => undefined,
 }));
 vi.mock("../../hosts/host-resolver.js", () => ({

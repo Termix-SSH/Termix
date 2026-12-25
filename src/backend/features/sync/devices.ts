@@ -1,12 +1,17 @@
 import { and, eq } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 import type { ClientType } from "./protocol.js";
 
-export interface DeviceInfo {
+interface DeviceInfo {
   deviceId: string;
   clientType: string;
   name: string;
   lastSeenAt: string;
+}
+
+export interface DeviceRow extends DeviceInfo {
+  id: number;
+  ownerId: string;
 }
 
 export interface DeviceStore {
@@ -19,28 +24,29 @@ export interface DeviceStore {
   ) => Promise<void>;
 }
 
-export function createDeviceStore(ctx: PluginContext, table: any): DeviceStore {
+export function createDeviceStore(
+  ctx: FeatureContext,
+  table: FeatureTable<DeviceRow>,
+): DeviceStore {
   return {
     list: async (userId) => {
-      const db = await ctx.db.client<any>();
+      const db = ctx.db.client();
       const rows = await db
         .select()
         .from(table)
         .where(eq(table.ownerId, userId));
       return rows
-        .map((row: any) => ({
+        .map((row) => ({
           deviceId: row.deviceId,
           clientType: row.clientType,
           name: row.name,
           lastSeenAt: row.lastSeenAt,
         }))
-        .sort((a: DeviceInfo, b: DeviceInfo) =>
-          b.lastSeenAt.localeCompare(a.lastSeenAt),
-        );
+        .sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
     },
     touch: async (userId, device) => {
       if (!device.deviceId) return;
-      const db = await ctx.db.client<any>();
+      const db = ctx.db.client();
       const where = and(
         eq(table.ownerId, userId),
         eq(table.deviceId, device.deviceId),
@@ -64,7 +70,6 @@ export function createDeviceStore(ctx: PluginContext, table: any): DeviceStore {
           name: device.name,
         });
       }
-      await ctx.db.persist();
     },
   };
 }

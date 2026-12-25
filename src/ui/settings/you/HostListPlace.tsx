@@ -9,12 +9,8 @@ import type {
   HostRowFields,
   HostSidebarPreferences,
 } from "@/types/host-sidebar-preferences";
-import {
-  HOST_PAGE_TAB,
-  hostToolsMode,
-} from "@/features/classic-layout/sidebar/tree/host-bar-actions";
-import { stripedRows } from "@/features/classic-layout/sidebar/striped-rows";
-import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
+import { HOST_PAGE_TAB, hostToolsMode } from "@/sidebar/tree/host-bar-actions";
+import { useHostSidebarPreferences } from "@/sidebar/tree/hooks/useHostSidebarPreferences";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 
 type Display = HostSidebarPreferences["display"];
@@ -61,7 +57,7 @@ export default function HostListPlace() {
   const toggle = (id: string, key: keyof Display, disabled = false) => (
     <SettingRow id={id} label={t(`hosts.${key}`)} hint={t(`hosts.${key}Desc`)}>
       <Switch
-        checked={key === "stripedRows" ? stripedRows(display) : !!display[key]}
+        checked={!!display[key]}
         disabled={disabled}
         onCheckedChange={(on) => set({ [key]: on })}
       />

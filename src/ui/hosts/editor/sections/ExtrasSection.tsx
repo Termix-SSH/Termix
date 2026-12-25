@@ -4,14 +4,18 @@ import { getHostTags } from "@/api/host-tags-api";
 import { AddButton, Button, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { SlidersIcon, XIcon } from "@/components/icons";
-import { HostIconEl, HostIconPicker, isHostIcon } from "@/components/host-icon";
+import { HostIconEl, HostIconPicker } from "@/components/host-icon";
+import { isHostIcon } from "@/components/host-icon-ids";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { SectionCard } from "@/components/section-card";
 import { Textarea } from "@/components/textarea";
 import { DefaultsOnly, HostOnly } from "@/lib/host-defaults-context";
 import { useDesktopLinked } from "@/lib/linked-server";
 import type { Host } from "@/types/ui-types";
+import { MAIN_TYPES } from "@/hosts/editor/sections/main-types";
 import type { HostFormState } from "../use-host-form";
+import { ConnectFactorSwitch } from "../connect-factor";
+import { CustomFieldsRow } from "./CustomFieldsRow";
 import { Choice, DefaultLabel, SwitchField, TagEditor } from "../fields";
 
 function TagsField({ state, hosts }: { state: HostFormState; hosts: Host[] }) {
@@ -147,7 +151,8 @@ function IconField({ state }: { state: HostFormState }) {
       <div>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button aria-label={t("hostEditor.chooseIcon")}>
+            <Button>
+              <span className="sr-only">{t("hostEditor.chooseIcon")}</span>
               {picked && <HostIconEl icon={picked} />}
               {picked || t("hostEditor.iconAutomatic")}
             </Button>
@@ -185,9 +190,14 @@ export function ExtrasSection({
   const { form, setField, protocols } = state;
   const ids = useId();
   const linked = useDesktopLinked();
+  const connects = MAIN_TYPES.some((type) => protocols[type]);
+  // Jump hosts are all a default can hold here, and not every level takes them.
+  if (state.defaultsMode && !state.defaults.isAvailable("core.jumpHosts")) {
+    return null;
+  }
   return (
     <SectionCard title={t("hostEditor.extras")} icon={<SlidersIcon />}>
-      {(protocols.enableSsh || state.defaultsMode) && (
+      {(connects || state.defaultsMode) && (
         <JumpHostsField state={state} hosts={hosts} host={host} />
       )}
       <HostOnly>
@@ -208,6 +218,7 @@ export function ExtrasSection({
           />
         </FormRow>
         <TagsField state={state} hosts={hosts} />
+        <CustomFieldsRow state={state} />
         <IconField state={state} />
         <SwitchField
           label={t("hostEditor.pinToTop")}
@@ -215,6 +226,8 @@ export function ExtrasSection({
           checked={form.pin}
           onChange={(on) => setField("pin", on)}
         />
+        {/* With SSH on it sits with the other sign in options. */}
+        {!protocols.enableSsh && <ConnectFactorSwitch state={state} />}
         {linked && (
           <SwitchField
             label={t("hosts.localOnly")}

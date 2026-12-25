@@ -1,3 +1,4 @@
+import { formatBytes } from "@/lib/format";
 import {
   usePermission,
   useTranslation,
@@ -23,6 +24,8 @@ const MAX_ROW_CHECKS = 3;
 
 /** The widget fields the live sample can refresh; the rest keep the regular value. */
 const LIVE_METRICS = ["cpu", "memory", "network", "processes"];
+
+const PROCESSES = ["processes"];
 
 type MetricKey =
   "cpu" | "memory" | "disk" | "uptime" | "system" | "network" | "processes";
@@ -142,13 +145,6 @@ export function createDashboardBadgeValue(health: HealthSummaryStore) {
   };
 }
 
-function formatBytes(n: number): string {
-  if (n >= 1073741824) return `${(n / 1073741824).toFixed(1)} GB`;
-  if (n >= 1048576) return `${(n / 1048576).toFixed(1)} MB`;
-  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${n} B`;
-}
-
 /** Stats with a value; empty ones are left out. */
 function stats(items: Array<DataStat | false>): DataValue | null {
   const kept = items.filter(
@@ -177,6 +173,7 @@ export function createHomepageValue(store: MetricsSummaryStore) {
       store,
       allowed ? hostId : null,
       online && shown.some((m) => LIVE_METRICS.includes(m)),
+      shown.includes("processes") ? PROCESSES : undefined,
     );
     if (!allowed || shown.length === 0) return null;
     if (!metrics) {
@@ -249,7 +246,7 @@ export function createHomepageValue(store: MetricsSummaryStore) {
         })),
         (totalRx > 0 || totalTx > 0) && {
           label: "RX/TX",
-          value: `${formatBytes(totalRx)} / ${formatBytes(totalTx)}`,
+          value: `${formatBytes(totalRx, { digits: 1 })} / ${formatBytes(totalTx, { digits: 1 })}`,
         },
       ]);
       if (network) {

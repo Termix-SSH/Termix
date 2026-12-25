@@ -50,13 +50,14 @@ export function TerminalConnection({
       overlay
       status={status}
       host={hc.name || hc.ip}
-      detail={connectionTarget(hc)}
+      detail={session.props.link?.detail ?? connectionTarget(hc)}
       errorDetail={st.error}
       disconnectedMessage={t("connection.lost")}
       attempt={status === "connecting" ? st.attempt : 0}
       maxAttempts={MAX_RECONNECT_ATTEMPTS}
       onManualRetry={() => session.reconnect()}
       onEditHost={accessTab ? undefined : onEditHost}
+      hostId={accessTab ? undefined : id}
       onClose={onClose}
       extraActions={
         accessTab ? (

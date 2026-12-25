@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { FormPage } from "@/components/form-page";
@@ -17,17 +17,14 @@ import {
   SlidersIcon,
   TerminalIcon,
 } from "@/components/icons";
-import {
-  CardIconContext,
-  SectionCard,
-  SectionColumns,
-} from "@/components/section-card";
+import { SectionCard, SectionColumns } from "@/components/section-card";
+import { CardIconContext } from "@/components/card-icon-context";
 import { TabStrip } from "@/components/tab-strip";
 import { HostDataItems } from "@/components/data-view/DataSlot";
-import { HostDefaultsContext } from "@/lib/host-defaults-context";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { HostDefaultsContext } from "@/lib/host-defaults";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { HostShareModal } from "@/hosts/HostShareModal";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import {
   hostEditorToolbarItemsFor,
   useHostEditorToolbarItems,
@@ -43,11 +40,13 @@ import type { SSHHost } from "@/types";
 import type { Host } from "@/types/ui-types";
 import { canShareHost } from "./host-permissions";
 import { editorGroups, type EditorGroup } from "./section-groups";
-import { HostTestLine, useHostTest } from "./host-test";
+import { HostTestLine } from "./host-test";
+import { useHostTest } from "@/hosts/editor/use-host-test";
 import { useHostForm, type HostFormState } from "./use-host-form";
 import { useCredentialOptions } from "./use-credential-options";
 import { ToolSwitchesContext } from "./tool-switch-context";
-import { ToolsSection, useToolSwitches } from "./tool-switches";
+import { ToolsSection } from "./tool-switches";
+import { useToolSwitches } from "@/hosts/editor/use-tool-switches";
 import { WhereSection } from "./sections/WhereSection";
 import { ExtrasSection } from "./sections/ExtrasSection";
 import { LoginSection } from "./sections/LoginSection";
@@ -56,6 +55,8 @@ import {
   SshSessionFields,
   StatusCheckFields,
 } from "./sections/NetworkSection";
+
+const HostConflict = lazy(() => import("./HostConflict"));
 
 export interface HostEditViewProps {
   host: Host | null;
@@ -88,7 +89,14 @@ export interface HostEditViewProps {
 }
 
 // Remote desktop sections can leave out the part the main column shows.
-const SPLIT_SECTIONS = new Set(["rdp", "vnc", "ard", "telnet"]);
+const SPLIT_SECTIONS = new Set([
+  "rdp",
+  "vnc",
+  "ard",
+  "rustdesk",
+  "moonlight",
+  "telnet",
+]);
 
 /** Lines above the form: who owns the host and what is locked. */
 function Notices({ host, state }: { host: Host | null; state: HostFormState }) {
@@ -379,7 +387,7 @@ function HostEditBody({
             disabled={readOnly}
             initialGroup={initialGroup}
             render={(group) => {
-              const own = coreFields(group.id, state, hosts);
+              const own = coreFields(group.id, state, host, hosts);
               const list = group.sections.flatMap((section) => {
                 const inMain = mainSections.includes(section);
                 if (inMain && !SPLIT_SECTIONS.has(section.id)) return [];
@@ -388,6 +396,8 @@ function HostEditBody({
                   section.id === "tunnels" &&
                   switches.has("tunnels.enableTunnel")
                 )
+                  return [];
+                if (section.switchOnly && switches.has(section.switchOnly))
                   return [];
                 return [
                   renderSection(section, { advanced: true, rest: inMain }),
@@ -412,6 +422,15 @@ function HostEditBody({
             }}
           />
         </FormPage>
+        {state.conflict && (
+          <Suspense fallback={null}>
+            <HostConflict
+              question={state.conflict}
+              hosts={hosts}
+              credentials={credentials}
+            />
+          </Suspense>
+        )}
         {host && (
           <HostShareModal
             open={shareOpen}
@@ -442,6 +461,7 @@ const GROUP_ICONS: Record<string, React.ComponentType> = {
 function coreFields(
   id: string,
   state: HostFormState,
+  host: Host | null,
   hosts: Host[],
 ): React.ReactNode {
   const ssh = state.defaultsMode || state.protocols.enableSsh;
@@ -451,7 +471,7 @@ function coreFields(
     case "stats":
       return <StatusCheckFields state={state} />;
     case "network":
-      return <NetworkSection state={state} hosts={hosts} />;
+      return <NetworkSection state={state} host={host} hosts={hosts} />;
     default:
       return null;
   }
@@ -482,8 +502,7 @@ function ToolSettings({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (open && open === initialGroup) ref.current?.scrollIntoView();
-    // Only the group opened by the caller scrolls into view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the group the caller opened scrolls into view
   }, []);
   const shown = groups.filter((group) => render(group) !== null);
   if (shown.length === 0) return null;

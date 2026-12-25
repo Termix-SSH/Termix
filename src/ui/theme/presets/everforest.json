@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Everforest",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#2d353b",
+    "frame": "#343f44",
+    "field": "#232a2e",
+    "group": "#39454a",
+    "hover": "#3d484d",
+    "line": "#4f5b62",
+    "fg": "#d3c6aa",
+    "fg-dim": "#acb8af",
+    "selected": "#3c5046",
+    "selected-fg": "#ffffff",
+    "primary": "#5b6a72",
+    "primary-fg": "#ffffff",
+    "accent": "#a7c080",
+    "accent-fg": "#000000",
+    "link": "#8bc8c0",
+    "ok": "#a7c080",
+    "warn": "#dbbc7f",
+    "error": "#fe9899",
+    "focus": "#a7c080",
+    "scrollbar": "#5b6a72"
+  }
+}

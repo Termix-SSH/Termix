@@ -1,7 +1,7 @@
 import { asLocalJob } from "@/jobs";
 import { InlineView } from "@/components/surface/surface-scope";
 import { SearchBox } from "@/components/search-box";
-import { FormFooter } from "@/components/form-row";
+import { FormFooter, FormRow } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { ButtonGroup } from "@/components/button";
@@ -25,6 +25,12 @@ import {
   type ExportPayload,
   type FieldGroup,
 } from "./export-payload";
+import {
+  downloadBlob,
+  downloadSshConfig,
+  SSH_CONFIG_NAME,
+  type SshConfigExport,
+} from "./ssh-config-download";
 
 const GROUPS: { key: FieldGroup; label: string }[] = [
   { key: "connection", label: "groupConnection" },
@@ -71,6 +77,10 @@ export function ExportDialog({
   const [search, setSearch] = useState("");
   const [raw, setRaw] = useState<ExportPayload | null>(null);
   const [loading, setLoading] = useState(false);
+  const [format, setFormat] = useState<"json" | "ssh">("json");
+  const [includeKeys, setIncludeKeys] = useState(false);
+  const [ssh, setSsh] = useState<SshConfigExport | null>(null);
+  const [exporting, setExporting] = useState(false);
   const cache = useRef<Partial<Record<"share" | "full", ExportPayload>>>({});
   const prevOpen = useRef(false);
 
@@ -79,34 +89,40 @@ export function ExportDialog({
     [hosts],
   );
 
+  // Hosts to tick once the list is here; it can arrive after the dialog.
+  const pending = useRef<Set<string> | null>(null);
+
   useEffect(() => {
     const justOpened = open && !prevOpen.current;
     prevOpen.current = open;
-    if (!justOpened) return;
-    cache.current = {};
-    setRaw(null);
-    setSearch("");
-    setWithCredentials(false);
-    setGroups(new Set(DEFAULT_GROUPS));
-
-    const preselected = preselectedHostIds ?? new Set<string>();
-    if (preselected.size > 0) {
-      setScope("selected");
-      setSelectedKeys(
-        new Set(
-          exportableHosts
-            .filter((h) => preselected.has(String(h.id)))
-            .map((h) => hostKey(h as unknown as Record<string, unknown>)),
-        ),
-      );
-    } else {
-      setScope("all");
+    if (justOpened) {
+      cache.current = {};
+      setRaw(null);
+      setSearch("");
+      setWithCredentials(false);
+      setGroups(new Set(DEFAULT_GROUPS));
+      setFormat("json");
+      setIncludeKeys(false);
+      setSsh(null);
+      const preselected = preselectedHostIds ?? new Set<string>();
+      pending.current = preselected.size > 0 ? preselected : null;
+      setScope(pending.current ? "selected" : "all");
       setSelectedKeys(new Set());
     }
+    const wanted = pending.current;
+    if (!wanted || exportableHosts.length === 0) return;
+    pending.current = null;
+    setSelectedKeys(
+      new Set(
+        exportableHosts
+          .filter((h) => wanted.has(String(h.id)))
+          .map((h) => hostKey(h as unknown as Record<string, unknown>)),
+      ),
+    );
   }, [open, preselectedHostIds, exportableHosts]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || format !== "json") return;
     const mode = withCredentials ? "full" : "share";
     const cached = cache.current[mode];
     if (cached) {
@@ -138,7 +154,47 @@ export function ExportDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, withCredentials, t, api]);
+  }, [open, format, withCredentials, t, api]);
+
+  // The hosts an SSH config is asked for, none meaning all of them.
+  const sshHostIds = useMemo(
+    () =>
+      scope === "all"
+        ? undefined
+        : exportableHosts
+            .filter((h) =>
+              selectedKeys.has(
+                hostKey(h as unknown as Record<string, unknown>),
+              ),
+            )
+            .map((h) => Number(h.id)),
+    [scope, exportableHosts, selectedKeys],
+  );
+
+  useEffect(() => {
+    if (!open || format !== "ssh") return;
+    setSsh(null);
+    if (sshHostIds?.length === 0) return;
+    let cancelled = false;
+    setLoading(true);
+    api
+      .post<SshConfigExport>("/ssh-config-export", { hostIds: sshHostIds })
+      .then(({ data }) => {
+        if (!cancelled) setSsh(data);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        const message = getErrorMessage(err, "");
+        toast.error(message || t("hosts.export.fetchFailed"));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      setLoading(false);
+    };
+  }, [open, format, sshHostIds, t, api]);
 
   const { records: pluginRecords } = usePluginStore();
   const pluginSecrets = useMemo(
@@ -198,20 +254,44 @@ export function ExportDialog({
     });
   }
 
+  async function exportSshConfig() {
+    if (!ssh) return;
+    let data = ssh;
+    if (includeKeys) {
+      // Keys are only fetched now, so they are only audited when saved.
+      setExporting(true);
+      try {
+        ({ data } = await asLocalJob("jobs.title.exportHosts", () =>
+          api.post<SshConfigExport>("/ssh-config-export", {
+            hostIds: sshHostIds,
+            includeKeys: true,
+          }),
+        ));
+      } catch (error) {
+        toast.error(getErrorMessage(error, t("hosts.export.fetchFailed")));
+        return;
+      } finally {
+        setExporting(false);
+      }
+      if (!data.keys.length) toast.warning(t("hosts.export.noKeys"));
+    }
+    await downloadSshConfig(data);
+    toast.success(t("hosts.hostsExported"));
+    onClose();
+  }
+
   function handleExport() {
+    if (format === "ssh") {
+      void exportSshConfig();
+      return;
+    }
     if (!payload) return;
-    const data = JSON.stringify(payload, null, 2);
-    const blob = new Blob([data], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = withCredentials
-      ? "termix-hosts.json"
-      : "termix-hosts-share.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      }),
+      withCredentials ? "termix-hosts.json" : "termix-hosts-share.json",
+    );
     toast.success(t("hosts.hostsExported"));
     onClose();
   }
@@ -219,8 +299,19 @@ export function ExportDialog({
   const visibleHosts = exportableHosts.filter((h) =>
     (h.name ?? "").toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const count = payload?.hosts.length ?? 0;
+  const isSsh = format === "ssh";
+  const count = (isSsh ? ssh?.count : payload?.hosts.length) ?? 0;
   const canExport = !loading && count > 0;
+  const status = isSsh
+    ? t("hosts.export.sshStatus", { count })
+    : `${t("hosts.export.summary", {
+        selected: count,
+        total: exportableHosts.length,
+      })} | ${
+        withCredentials
+          ? t("hosts.export.credentialsIncluded")
+          : t("hosts.export.credentialsExcluded")
+      }`;
 
   return (
     <InlineView
@@ -228,26 +319,17 @@ export function ExportDialog({
       onOpenChange={(next) => !next && onClose()}
       title={t("hosts.export.title")}
       icon={<DownloadIcon className="size-icon" />}
-      width="wide"
       footer={
         <FormFooter
           onCancel={onClose}
           cancelLabel={t("hosts.export.cancel")}
           onSave={() => void handleExport()}
           saveLabel={t("hosts.export.confirm")}
+          saving={exporting}
           disabled={!canExport}
           status={
             <span className="text-fg-dim">
-              {count === 0
-                ? t("hosts.export.noneSelected")
-                : `${t("hosts.export.summary", {
-                    selected: count,
-                    total: exportableHosts.length,
-                  })} | ${
-                    withCredentials
-                      ? t("hosts.export.credentialsIncluded")
-                      : t("hosts.export.credentialsExcluded")
-                  }`}
+              {count === 0 ? t("hosts.export.noneSelected") : status}
             </span>
           }
         />
@@ -256,12 +338,16 @@ export function ExportDialog({
       <SectionColumns
         side={
           <SectionCard
-            title={t("hosts.export.preview")}
+            title={isSsh ? SSH_CONFIG_NAME : t("hosts.export.preview")}
             icon={<CodeIcon />}
             bodyClassName="gap-0 p-0"
           >
-            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim">
-              {preview}
+            <pre
+              tabIndex={0}
+              translate="no"
+              className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim"
+            >
+              {isSsh ? (ssh?.config ?? "") : preview}
             </pre>
           </SectionCard>
         }
@@ -271,6 +357,17 @@ export function ExportDialog({
           icon={<ServerIcon />}
           help={{ core: "importExport" }}
         >
+          <FormRow label={t("hosts.export.format")}>
+            <ButtonGroup
+              label={t("hosts.export.format")}
+              value={format}
+              onChange={(next) => setFormat(next as "json" | "ssh")}
+              items={[
+                { value: "json", label: t("hosts.export.formatJson") },
+                { value: "ssh", label: t("hosts.export.formatSshConfig") },
+              ]}
+            />
+          </FormRow>
           <div className="flex flex-wrap items-center gap-2">
             <ButtonGroup
               label={t("hosts.export.scope")}
@@ -310,33 +407,59 @@ export function ExportDialog({
           )}
         </SectionCard>
 
-        <SectionCard title={t("hosts.export.include")} icon={<ChecklistIcon />}>
-          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
-            <label className="flex items-center gap-2 text-normal text-fg-dim">
-              <Checkbox checked disabled />
-              <span>{t("hosts.export.groupConnection")}</span>
-            </label>
+        {isSsh ? (
+          <SectionCard
+            title={t("hosts.export.include")}
+            icon={<ChecklistIcon />}
+          >
+            <p className="text-normal text-fg-dim">
+              {t("hosts.export.sshHint")}
+            </p>
             <label className="flex cursor-pointer items-center gap-2 text-normal text-fg">
               <Checkbox
-                checked={withCredentials}
-                onCheckedChange={(v) => setWithCredentials(v === true)}
+                checked={includeKeys}
+                onCheckedChange={(v) => setIncludeKeys(v === true)}
               />
-              <span>{t("hosts.export.groupCredentials")}</span>
+              <span>{t("hosts.export.includeKeys")}</span>
             </label>
-            {GROUPS.filter((g) => g.key !== "connection").map((group) => (
-              <label
-                key={group.key}
-                className="flex cursor-pointer items-center gap-2 text-normal text-fg"
-              >
-                <Checkbox
-                  checked={groups.has(group.key)}
-                  onCheckedChange={() => toggleGroup(group.key)}
-                />
-                <span>{t(`hosts.export.${group.label}`)}</span>
+            {includeKeys && (
+              <p className="text-small text-fg-dim">
+                {t("hosts.export.includeKeysHint")}
+              </p>
+            )}
+          </SectionCard>
+        ) : (
+          <SectionCard
+            title={t("hosts.export.include")}
+            icon={<ChecklistIcon />}
+          >
+            <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
+              <label className="flex items-center gap-2 text-normal text-fg-dim">
+                <Checkbox checked disabled />
+                <span>{t("hosts.export.groupConnection")}</span>
               </label>
-            ))}
-          </div>
-        </SectionCard>
+              <label className="flex cursor-pointer items-center gap-2 text-normal text-fg">
+                <Checkbox
+                  checked={withCredentials}
+                  onCheckedChange={(v) => setWithCredentials(v === true)}
+                />
+                <span>{t("hosts.export.groupCredentials")}</span>
+              </label>
+              {GROUPS.filter((g) => g.key !== "connection").map((group) => (
+                <label
+                  key={group.key}
+                  className="flex cursor-pointer items-center gap-2 text-normal text-fg"
+                >
+                  <Checkbox
+                    checked={groups.has(group.key)}
+                    onCheckedChange={() => toggleGroup(group.key)}
+                  />
+                  <span>{t(`hosts.export.${group.label}`)}</span>
+                </label>
+              ))}
+            </div>
+          </SectionCard>
+        )}
       </SectionColumns>
     </InlineView>
   );

@@ -54,7 +54,7 @@ describe("RemoteSessions", () => {
     },
   );
 
-  it("releases a tunnel guacd never used", () => {
+  it("releases a tunnel no session used", () => {
     vi.useFakeTimers();
     const sessions = new RemoteSessions(1000);
     const tunnel = vi.fn();
@@ -97,7 +97,6 @@ describe("sessions.live providers", () => {
       sessions,
       tokens,
       endSession: vi.fn(() => true),
-      disconnectShare: vi.fn(() => 0),
       ...extra,
     });
   };
@@ -123,9 +122,8 @@ describe("sessions.live providers", () => {
 
   it("mints a join token for a viewer and refuses an unknown session", async () => {
     const rdp = build("rdp");
-    const token = tokens.decryptToken(await rdp.createViewerToken("g1", true));
+    const token = tokens.verifyToken(await rdp.createViewerToken("g1", true));
     expect(token?.connection).toMatchObject({ join: "g1", readOnly: true });
-    expect(token?.recording).toBeUndefined();
     await expect(rdp.createViewerToken("nope", false)).rejects.toThrow();
   });
 
@@ -164,7 +162,7 @@ describe("sessions.live providers", () => {
       endSession,
     });
     expect((await rdp.listAll()).map((row) => row.id)).toEqual(["g1"]);
-    const token = tokens.decryptToken(
+    const token = tokens.verifyToken(
       await rdp.createViewerToken("g1", false, "s1"),
     );
     expect(token?.connection).toMatchObject({ join: "g1", readOnly: true });
@@ -173,16 +171,11 @@ describe("sessions.live providers", () => {
     expect(endSession).toHaveBeenCalledWith("g1");
   });
 
-  it("carries the share in a join token and closes that share's viewers", async () => {
-    const disconnectShare = vi.fn(() => 2);
-    const rdp = build("rdp", { disconnectShare });
-    const token = tokens.decryptToken(
-      await rdp.createViewerToken("g1", true, "s1"),
+  it("carries a share's one time ticket in the join token", async () => {
+    const token = tokens.verifyToken(
+      await build("rdp").createViewerToken("g1", true, "t1"),
     );
-    expect(token?.connection.settings).toEqual({ "termix-share-id": "s1" });
-    expect(rdp.disconnectParticipants("g1", "s1")).toBe(2);
-    expect(disconnectShare).toHaveBeenCalledWith("g1", "s1");
-    expect(rdp.disconnectParticipants("nope", "s1")).toBe(0);
+    expect(token?.connection.settings).toEqual({ "termix-share-ticket": "t1" });
   });
 });
 

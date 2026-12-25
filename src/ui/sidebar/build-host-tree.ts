@@ -50,6 +50,7 @@ export function buildHostTree(
           credentialId: meta?.credentialId ?? null,
           sortOrder: meta?.sortOrder ?? null,
           localOnly: !!meta?.localOnly,
+          saved: !!meta,
           children: [],
         };
         folderMap.set(accumulated, folder);

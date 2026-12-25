@@ -66,7 +66,7 @@ describe("resolveFromApp", () => {
     expect(() =>
       resolveFromApp("./a.js", {}, relative, next, anchor, resolve),
     ).toThrow(relative);
-    const other = notFound("ERR_ACCESS_DENIED");
+    const other = notFound("ERR_INVALID_PACKAGE_CONFIG");
     expect(() =>
       resolveFromApp("ws", {}, other, next, anchor, resolve),
     ).toThrow(other);
@@ -74,7 +74,9 @@ describe("resolveFromApp", () => {
 });
 
 describe("resolveFromApp in a real process", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "termix-resolve-"));
+  const root = fs.realpathSync(
+    fs.mkdtempSync(path.join(os.tmpdir(), "termix-resolve-")),
+  );
   afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
   it("lets a plugin outside the app require and import host packages", () => {
@@ -114,17 +116,34 @@ describe("resolveFromApp in a real process", () => {
         "  } } });",
       ].join("\n"),
     );
-    const run = spawnSync(
-      process.execPath,
-      [
-        "--experimental-strip-types",
-        "--no-warnings",
-        `--import=${pathToFileURL(hook).href}`,
-        path.join(plugin, "backend.mjs"),
-      ],
-      { encoding: "utf8" },
-    );
+    const start = (...flags: string[]) =>
+      spawnSync(
+        process.execPath,
+        [
+          ...flags,
+          "--experimental-strip-types",
+          "--no-warnings",
+          `--import=${pathToFileURL(hook).href}`,
+          path.join(plugin, "backend.mjs"),
+        ],
+        { encoding: "utf8" },
+      );
+    const run = start();
     expect(run.stderr).toBe("");
     expect(run.stdout.trim()).toBe("host host");
+
+    // Another copy above the plugin, which it may not read.
+    const above = path.join(root, "node_modules", "hostpkg");
+    fs.mkdirSync(above, { recursive: true });
+    fs.writeFileSync(path.join(above, "package.json"), "{}");
+    fs.writeFileSync(path.join(above, "index.js"), 'module.exports = "above";');
+    const caged = start(
+      "--permission",
+      ...[app, plugin, hook, process.cwd()].map(
+        (dir) => `--allow-fs-read=${dir}`,
+      ),
+    );
+    expect(caged.stderr).toBe("");
+    expect(caged.stdout.trim()).toBe("host host");
   });
 });

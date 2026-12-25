@@ -11,6 +11,8 @@ import { LoginMethodError } from "../../auth/types.js";
 import { readCoreSetting } from "../../plugins/settings.js";
 import type { FeatureContext } from "../types.js";
 import type { CredentialRecord, CredentialRepository } from "./repository.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 type UserVerification = "discouraged" | "preferred" | "required";
 
@@ -20,7 +22,6 @@ interface ChallengeRecord {
   rpID: string;
   origin: string;
   userVerification: UserVerification;
-  createdAt: number;
 }
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
@@ -85,36 +86,20 @@ export function createPasskeyService(
   ctx: Pick<FeatureContext, "log">,
   repository: CredentialRepository,
 ) {
-  const registrations = new Map<string, ChallengeRecord>();
-  const authentications = new Map<string, ChallengeRecord>();
+  const challenges = () =>
+    new ExpiringMap<ChallengeRecord>(CHALLENGE_TTL_MS, MAX_PENDING_CHALLENGES);
+  const registrations = challenges();
+  const authentications = challenges();
   // Second factor challenges, one per user: a new one replaces the last.
-  const factorChallenges = new Map<string, ChallengeRecord>();
+  const factorChallenges = challenges();
 
-  const prune = (map: Map<string, ChallengeRecord>) => {
-    const now = Date.now();
-    for (const [id, record] of map) {
-      if (now - record.createdAt > CHALLENGE_TTL_MS) map.delete(id);
-    }
-  };
-  const put = (
-    map: Map<string, ChallengeRecord>,
-    record: Omit<ChallengeRecord, "createdAt">,
-  ) => {
-    prune(map);
-    if (map.size >= MAX_PENDING_CHALLENGES) {
-      map.delete(map.keys().next().value!);
-    }
+  const put = (map: ExpiringMap<ChallengeRecord>, record: ChallengeRecord) => {
     const id = randomUUID();
-    map.set(id, { ...record, createdAt: Date.now() });
+    map.set(id, record);
     return id;
   };
-  const take = (map: Map<string, ChallengeRecord>, id: unknown) => {
-    if (typeof id !== "string") return null;
-    prune(map);
-    const record = map.get(id) ?? null;
-    map.delete(id);
-    return record;
-  };
+  const take = (map: ExpiringMap<ChallengeRecord>, id: unknown) =>
+    typeof id === "string" ? map.take(id) : undefined;
 
   async function rpName(): Promise<string> {
     try {
@@ -256,14 +241,12 @@ export function createPasskeyService(
         userVerification: "discouraged",
       });
       delete (options as { rpId?: string }).rpId;
-      prune(factorChallenges);
       factorChallenges.set(userId, {
         challenge: options.challenge,
         userId,
         rpID: "",
         origin: "",
         userVerification: "discouraged",
-        createdAt: Date.now(),
       });
       return options;
     },
@@ -277,9 +260,7 @@ export function createPasskeyService(
       userId: string,
       body: Record<string, unknown>,
     ): Promise<boolean> {
-      prune(factorChallenges);
-      const challenge = factorChallenges.get(userId);
-      factorChallenges.delete(userId);
+      const challenge = factorChallenges.take(userId);
       const response = body.response as AuthenticationResponseJSON | undefined;
       if (!challenge || !response?.id) return false;
       const credential = await repository.findByCredentialId(response.id);
@@ -318,9 +299,7 @@ export function createPasskeyService(
         return true;
       } catch (error) {
         ctx.log.warn(
-          `Security key check failed for ${userId}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Security key check failed for ${userId}: ${getErrorMessage(error)}`,
         );
         return false;
       }
@@ -366,9 +345,9 @@ export function createPasskeyService(
         });
       } catch (error) {
         ctx.log.warn(
-          `Passkey authentication failed for ${credential.userId}: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Passkey authentication failed for ${credential.userId}: ${getErrorMessage(
+            error,
+          )}`,
         );
         throw new LoginMethodError("Passkey authentication failed", 401);
       }

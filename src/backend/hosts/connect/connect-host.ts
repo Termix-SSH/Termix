@@ -14,7 +14,6 @@ import {
   cutSince,
   trackConnection,
 } from "../open-connections.js";
-import { withConnection } from "../ssh-connection-pool.js";
 import { resolveHostById } from "../host-resolver.js";
 import { ConnectPolicyError } from "../connect-policy.js";
 import { buildConnectConfig } from "./build-connect-config.js";
@@ -33,6 +32,7 @@ import type {
   SshConnectPurpose,
   SshPromptChannel,
 } from "./types.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 export class SshConnectError extends Error {
   readonly code: string;
@@ -47,6 +47,9 @@ export class SshConnectError extends Error {
           : "retry";
   }
 }
+
+export const CHECK_IN_TERMINAL =
+  "This host needs a browser check before it connects. Open a terminal to it, finish the check, then try again.";
 
 export class SshHostNotFoundError extends Error {
   constructor(readonly hostId: number) {
@@ -101,24 +104,14 @@ export async function resolveConnectHost(
     host = await resolveHostById(target, userId);
   } catch (error) {
     if (error instanceof ConnectPolicyError) {
-      throw new SshConnectError({
-        status: "error",
-        code: error.code,
-        message: error.message,
-        ...(error.result.requestTab
-          ? { requestTab: error.result.requestTab }
-          : {}),
-        ...(error.result.requestKind
-          ? { requestKind: error.result.requestKind }
-          : {}),
-      });
+      throw new SshConnectError(error.toOutcome());
     }
     throw error;
   }
   if (!host) {
     // A shared host with no login for this user also resolves to null.
     const { PermissionManager } =
-      await import("../../utils/permission-manager.js");
+      await import("../../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       userId,
       target,
@@ -181,11 +174,7 @@ export async function connectHost(
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    try {
-      client.end();
-    } catch {
-      // already closed
-    }
+    endQuietly(client);
     jumpClient?.end();
   };
 
@@ -227,14 +216,19 @@ export async function connectHost(
       );
       if (authFailed && provider?.onAuthFailed) {
         try {
-          void Promise.resolve(
-            provider.onAuthFailed(host, env, {
-              error,
-              retries: 0,
-              canRetry: false,
-              methodNotAvailable: false,
-            }),
-          ).catch(() => undefined);
+          const answer = provider.onAuthFailed(host, env, {
+            error,
+            retries: 0,
+            canRetry: false,
+            methodNotAvailable: false,
+          });
+          if (answer instanceof Promise) {
+            void answer.catch(() => undefined);
+          } else if (answer?.status === "error") {
+            // The provider knows why, so its message beats ssh2's.
+            reject(new SshConnectError(answer));
+            return;
+          }
         } catch {
           // cleanup hooks never mask the connect error
         }
@@ -244,7 +238,37 @@ export async function connectHost(
 
     client.on("close", () => {
       jumpClient?.end();
+      // A server that hangs up during the login gives no error of its own.
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(new Error("The server closed the connection"));
     });
+
+    // A server holding the handshake for a browser check (Tailscale SSH
+    // check mode) needs a person at a terminal, so fail now instead of
+    // waiting for the timeout.
+    if (provider?.onBanner) {
+      const onBanner = provider.onBanner;
+      client.on("banner", (banner: string) => {
+        void Promise.resolve()
+          .then(() => onBanner(banner, host, env))
+          .catch(() => undefined)
+          .then((decision) => {
+            if (decision?.action !== "hold" || settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            dispose();
+            reject(
+              new SshConnectError({
+                status: "error",
+                code: "failed",
+                message: CHECK_IN_TERMINAL,
+              }),
+            );
+          });
+      });
+    }
 
     client.on("keyboard-interactive", keyboardInteractive);
     try {
@@ -260,33 +284,4 @@ export async function connectHost(
   });
 
   return { client, jumpClient, host, config, dispose };
-}
-
-/** Pool key for a host and purpose, matching the keys the transports used. */
-export function getConnectionPoolKey(
-  prefix: string,
-  host: SshConnectHost,
-): string {
-  const socks5Key = host.useSocks5
-    ? `:socks5:${host.socks5Host}:${host.socks5Port}`
-    : "";
-  return `${prefix}:${host.userId}:${host.ip}:${host.port}:${host.username}${socks5Key}`;
-}
-
-/**
- * Runs fn on a pooled connection. The pool calls the factory only when it
- * has no idle connection for the key.
- */
-export async function withHostConnection<T>(
-  poolKey: string,
-  target: number | SshConnectHost,
-  options: ConnectHostOptions,
-  fn: (client: Client) => Promise<T>,
-): Promise<T> {
-  const host = await resolveConnectHost(target, options.userId);
-  return withConnection(
-    poolKey,
-    async () => (await connectHost(host, options)).client,
-    fn,
-  );
 }

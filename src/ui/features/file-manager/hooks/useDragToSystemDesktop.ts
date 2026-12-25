@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
+import { base64ToBytes } from "@/lib/base64";
 import { useState, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -76,13 +76,7 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
       throw new Error(`Unable to get content for file ${file.name}`);
     }
 
-    const binaryString = atob(response.content);
-    const bytes = new Uint8Array(binaryString.length);
-    for (let i = 0; i < binaryString.length; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
-    }
-
-    return new Blob([bytes]);
+    return new Blob([base64ToBytes(response.content)]);
   };
 
   const createZipBlob = async (files: FileItem[]): Promise<Blob> => {
@@ -239,7 +233,8 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
         return false;
       }
     },
-    [sshSessionId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the blob helpers only read sshSessionId
+    [sshSessionId, t],
   );
 
   const startDragToSystem = useCallback(

@@ -6,7 +6,6 @@
 import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { syncConflicts, syncRecords } from "../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
 
 type SyncRecord = typeof syncRecords.$inferSelect;
 type SyncConflict = typeof syncConflicts.$inferSelect;
@@ -67,13 +66,8 @@ interface RecordValues {
   errorHash?: string | null;
 }
 
-export async function putRecord(
-  userId: string,
-  entityType: string,
-  syncId: string,
-  values: RecordValues,
-): Promise<void> {
-  const set = {
+function recordColumns(values: RecordValues) {
+  return {
     revision: values.revision,
     hash: values.hash,
     deleted: values.deleted,
@@ -82,6 +76,15 @@ export async function putRecord(
     updatedAt: new Date().toISOString(),
     ...(values.seq !== undefined ? { seq: values.seq } : {}),
   };
+}
+
+export async function putRecord(
+  userId: string,
+  entityType: string,
+  syncId: string,
+  values: RecordValues,
+): Promise<void> {
+  const set = recordColumns(values);
   const existing = await getRecord(userId, entityType, syncId);
   if (existing) {
     await db()
@@ -93,7 +96,40 @@ export async function putRecord(
       .insert(syncRecords)
       .values({ userId, entityType, syncId, seq: 0, ...set });
   }
-  DatabaseSaveTrigger.triggerSave("sync_record");
+}
+
+interface RecordChange {
+  entityType: string;
+  syncId: string;
+  /** The record there is now, so it does not have to be looked up. */
+  current: SyncRecord | undefined;
+  values: RecordValues;
+}
+
+const INSERT_BATCH = 200;
+
+/** Many records at once: new ones go in together, others one by one. */
+export async function putRecords(
+  userId: string,
+  changes: RecordChange[],
+): Promise<void> {
+  const added = [];
+  for (const { entityType, syncId, current, values } of changes) {
+    const row = recordColumns(values);
+    if (current) {
+      await db()
+        .update(syncRecords)
+        .set(row)
+        .where(eq(syncRecords.id, current.id));
+    } else {
+      added.push({ userId, entityType, syncId, seq: 0, ...row });
+    }
+  }
+  for (let i = 0; i < added.length; i += INSERT_BATCH) {
+    await db()
+      .insert(syncRecords)
+      .values(added.slice(i, i + INSERT_BATCH));
+  }
 }
 
 export async function setRecordError(
@@ -122,7 +158,6 @@ export async function setRecordError(
       errorHash,
     });
   }
-  DatabaseSaveTrigger.triggerSave("sync_record");
 }
 
 export async function clearRecordErrors(userId: string): Promise<void> {
@@ -168,7 +203,6 @@ export async function listChanges(
 export async function deleteRecordsForUser(userId: string): Promise<void> {
   await db().delete(syncRecords).where(eq(syncRecords.userId, userId));
   await db().delete(syncConflicts).where(eq(syncConflicts.userId, userId));
-  DatabaseSaveTrigger.triggerSave("sync_record");
 }
 
 let nextSeq: number | null = null;
@@ -213,7 +247,6 @@ export async function saveConflict(
       localRow: JSON.stringify(localRow),
       serverRevision,
     });
-  DatabaseSaveTrigger.triggerSave("sync_conflict");
 }
 
 export async function listConflicts(userId: string): Promise<SyncConflict[]> {
@@ -243,5 +276,4 @@ export async function deleteConflict(
   await db()
     .delete(syncConflicts)
     .where(and(eq(syncConflicts.userId, userId), eq(syncConflicts.id, id)));
-  DatabaseSaveTrigger.triggerSave("sync_conflict");
 }

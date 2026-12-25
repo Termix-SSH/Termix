@@ -23,20 +23,14 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-  },
-}));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getAuditUsername: async (id: string) => id,
   getRequestMeta: () => ({}),
 }));
-vi.mock("../../utils/data-crypto.js", async (importOriginal) => {
+vi.mock("../../crypto/data-crypto.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../utils/data-crypto.js")>();
+    await importOriginal<typeof import("../../crypto/data-crypto.js")>();
   const DataCrypto = actual.DataCrypto as unknown as Record<string, unknown>;
   DataCrypto.getUserDataKey = (userId: string) =>
     state.keys.get(userId) ?? null;
@@ -47,7 +41,7 @@ vi.mock("../../utils/data-crypto.js", async (importOriginal) => {
   };
   return actual;
 });
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async (userId: string, _hostId: number) => {
@@ -68,13 +62,13 @@ import {
   readProtocolAuthPayload,
   writeProtocolAuth,
 } from "../../hosts/protocol-auth/protocol-auth.js";
-import { SharedHostSecretsManager } from "../../utils/shared-host-secrets-manager.js";
-import { SharedHostAuthOverrideService } from "../../utils/shared-host-auth-override-service.js";
+import { SharedHostSecretsManager } from "../../rbac/shared-host-secrets-manager.js";
+import { SharedHostAuthOverrideService } from "../../rbac/shared-host-auth-override-service.js";
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { runAsActor } from "../../plugins/actor.js";
-import { sanitizeHostForRecipient } from "../../database/routes/host-normalizers.js";
-import { FieldCrypto } from "../../utils/field-crypto.js";
+import { sanitizeHostForRecipient } from "../../hosts/host-normalizers.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
 import { protocolAuthRecordId } from "../../database/repositories/host-protocol-auth-repository.js";
 
 const HOST_ID = 10;

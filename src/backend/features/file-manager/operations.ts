@@ -1,14 +1,7 @@
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
 import type { FilesService } from "./service.js";
 import { trimEnd } from "./trim.js";
-
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
+import type { FeatureContext } from "../types.js";
+import { requireHost } from "../shared/requests.js";
 
 function cleanPath(value: unknown): string {
   const path = String(value ?? "").trim();
@@ -29,7 +22,7 @@ const MAX_READ_BYTES = 256 * 1024;
 
 /** File actions that need no open session. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   files: FilesService,
 ): void {
   if (typeof ctx.operations?.register !== "function") return;

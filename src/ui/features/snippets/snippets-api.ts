@@ -1,4 +1,9 @@
 import type { PluginApiClient } from "@/app-api";
+import type {
+  ScheduleInput,
+  SnippetSchedule,
+  SnippetVersion,
+} from "../../../types/snippets/schedules.js";
 import type { Snippet, SnippetAccessEntry, SnippetFolder } from "./types";
 
 interface NewSnippetInput {
@@ -19,6 +24,7 @@ interface SnippetUpdateInput {
   order?: number;
   hostFilter?: unknown;
   isNote?: boolean;
+  editVersion?: unknown;
 }
 
 interface SnippetReorderUpdate {
@@ -56,6 +62,10 @@ export interface SnippetRun {
   endedAt: string | null;
   state: "running" | "done" | "stopped";
   hosts: HostRun[];
+  /** Set on a run a schedule started. */
+  scheduleId?: number;
+  /** Why a scheduled run could not start. */
+  error?: string;
 }
 
 export interface SnippetSecret {
@@ -182,6 +192,30 @@ export function createSnippetsApi(api: PluginApiClient) {
     shareTargetRoles: () =>
       data(api.get<{ roles: ShareableRole[] }>("/share-targets/roles")),
     listShared: () => data(api.get<{ sharedSnippets: Snippet[] }>("/shared")),
+
+    listVersions: (id: number) =>
+      data(api.get<{ versions: SnippetVersion[] }>(`/${id}/versions`)),
+    restoreVersion: (id: number, versionId: number, editVersion: unknown) =>
+      data(
+        api.post<Snippet>(`/${id}/versions/${versionId}/restore`, {
+          editVersion,
+        }),
+      ),
+
+    listSchedules: (snippetId: number) =>
+      data(
+        api.get<{ schedules: SnippetSchedule[] }>(
+          `/schedules?snippetId=${snippetId}`,
+        ),
+      ),
+    createSchedule: (body: ScheduleInput) =>
+      data(api.post<SnippetSchedule>("/schedules", body)),
+    updateSchedule: (id: number, body: ScheduleInput) =>
+      data(api.put<SnippetSchedule>(`/schedules/${id}`, body)),
+    useLatestSchedule: (id: number) =>
+      data(api.post<SnippetSchedule>(`/schedules/${id}/use-latest`)),
+    deleteSchedule: (id: number) =>
+      data(api.delete<{ success: boolean }>(`/schedules/${id}`)),
 
     listSecrets: () => data(api.get<SnippetSecret[]>("/secrets")),
     createSecret: (body: {

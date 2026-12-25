@@ -5,7 +5,7 @@
  * core so turning a plugin off can't silence it.
  */
 
-import { onAuditEntry, type AuditHookEntry } from "../utils/audit-hooks.js";
+import { onAuditEntry, type AuditHookEntry } from "../audit/audit-hooks.js";
 import { sendCoreAlert } from "./core-notify.js";
 
 const BATCH_MS = 3000;
@@ -64,6 +64,14 @@ const DESCRIBE: Record<string, Describe> = {
     `${e.username} gave the role ${target(e)} to a user (${detail(e, "targetUserId")})`,
   remove_role: (e) =>
     `${e.username} took the role ${target(e)} from a user (${detail(e, "targetUserId")})`,
+  create_server_backup: (e) =>
+    `${e.username} made a full backup of the server (${target(e)})`,
+  download_server_backup: (e) =>
+    `${e.username} downloaded the server backup ${target(e)}`,
+  delete_server_backup: (e) =>
+    `${e.username} deleted the server backup ${target(e)}`,
+  restore_server_backup: (e) =>
+    `The server was restored from a backup made on ${String(detail(e, "createdAt")).slice(0, 10)}`,
   install_plugin: (e) => `${e.username} installed the plugin ${target(e)}`,
   install_plugin_from_file: (e) =>
     `${e.username} installed the plugin ${target(e)} from a file`,
@@ -87,6 +95,12 @@ const DESCRIBE: Record<string, Describe> = {
     `${e.username} set ${target(e)} to ${detail(e, "value")}`,
   create_api_key: (e) =>
     `${e.username} created the API key ${target(e)} for ${detail(e, "targetUsername") ?? "a user"}`,
+  change_credential_on_hosts: (e) =>
+    `${e.username} is changing the ${detail(e, "kind") === "key" ? "key" : "password"} ${target(e)} on ${detail(e, "hosts") === 1 ? "1 host" : `${detail(e, "hosts")} hosts`}`,
+  update_allowed_addresses: (e) =>
+    `${e.username} changed the addresses this server can be used from`,
+  recovery_allow_all_addresses: () =>
+    "Someone on the server removed the allowed address list",
   revoke_everyone_sessions: (e) => `${e.username} signed everyone out`,
   user_pending_approval: (e) =>
     `${target(e)} signed in for the first time and is waiting for approval`,

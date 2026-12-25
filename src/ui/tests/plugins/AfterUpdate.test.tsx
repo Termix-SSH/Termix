@@ -11,7 +11,8 @@ import {
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/locales/en.json";
-import { AfterUpdateSection, useAfterUpdate } from "@/plugins/AfterUpdate";
+import { AfterUpdateSection } from "@/plugins/AfterUpdate";
+import { useAfterUpdate } from "@/plugins/use-after-update";
 import type {
   AfterUpdateView,
   OldPluginEntry,
@@ -62,7 +63,6 @@ function view(extra: Partial<AfterUpdateView> = {}): AfterUpdateView {
 async function renderSection(
   data: AfterUpdateView | null,
   onChanged = vi.fn(),
-  readOnly = false,
 ) {
   const i18n = i18next.createInstance();
   await i18n.use(initReactI18next).init({
@@ -71,11 +71,7 @@ async function renderSection(
   });
   render(
     <I18nextProvider i18n={i18n}>
-      <AfterUpdateSection
-        view={data}
-        onChanged={onChanged}
-        readOnly={readOnly}
-      />
+      <AfterUpdateSection view={data} onChanged={onChanged} />
     </I18nextProvider>,
   );
   return onChanged;
@@ -97,7 +93,7 @@ describe("AfterUpdateSection", () => {
     expect(screen.getByRole("status")).toBeTruthy();
   });
 
-  it("groups old plugins and marks each as no longer maintained", async () => {
+  it("groups old plugins and shows the full reason in a tooltip", async () => {
     await renderSection(view());
     expect(screen.getByText(/We're retiring official plugins/)).toBeTruthy();
     for (const title of [
@@ -109,12 +105,9 @@ describe("AfterUpdateSection", () => {
       "Built into Termix now",
     ])
       expect(screen.getByText(title)).toBeTruthy();
-    expect(screen.getAllByText("No longer maintained")).toHaveLength(5);
-    expect(
-      screen
-        .getByText("needs Termix 28")
-        .classList.contains("whitespace-normal"),
-    ).toBe(true);
+    expect(screen.getByTitle("needs Termix 28").textContent).toBe(
+      "needs Termix 28",
+    );
     expect(screen.getByText("Version 1.1.1")).toBeTruthy();
     expect(screen.getByText(/Next try at/)).toBeTruthy();
     expect(screen.getByText("Snippets")).toBeTruthy();
@@ -192,11 +185,6 @@ describe("AfterUpdateSection", () => {
     expect(
       screen.getByText("Using termix-old-plugins.tar from the data folder."),
     ).toBeTruthy();
-  });
-
-  it("has no buttons when read only", async () => {
-    await renderSection(view(), vi.fn(), true);
-    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("explains plugin retirement even without an upgrade version", async () => {

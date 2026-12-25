@@ -9,7 +9,7 @@ import { useTranslation, invokeAction, type TabProps } from "@/app-api";
 import type { Host } from "../types";
 import { hostTerminalValues } from "../terminal-settings";
 import { tmuxAttachCommand } from "./tmux-attach-command";
-import { assignRef } from "../lib/assign-ref";
+import { assignRef } from "@/lib/assign-ref";
 import { readHostTerminalSettings } from "../../../../types/ssh-terminal/terminal-settings";
 
 import { kit } from "@/components/kit-looks";
@@ -18,14 +18,10 @@ interface TerminalTabRecord {
   id: string;
   instanceId?: string;
   restoredSessionId?: string | null;
-  joinSharedSessionId?: string | null;
-  joinShareId?: string | null;
   initialFilePath?: string;
   data?: {
     tmuxSession?: string;
     initialPath?: string;
-    joinSharedSessionId?: string | null;
-    joinShareId?: string | null;
     /** A session already open on the server, such as one a model opened. */
     attachSessionId?: string;
   };
@@ -108,11 +104,6 @@ export function TerminalTabContent({
                   instanceId: tab.instanceId ?? tab.id,
                   restoredSessionId:
                     tab.data?.attachSessionId ?? tab.restoredSessionId ?? null,
-                  joinSharedSessionId:
-                    tab.data?.joinSharedSessionId ??
-                    tab.joinSharedSessionId ??
-                    null,
-                  joinShareId: tab.data?.joinShareId ?? tab.joinShareId ?? null,
                 } as unknown as TerminalHostConfig
               }
               isVisible={isVisible}

@@ -37,6 +37,11 @@ on:
         required: false
         default: ""
         type: string
+      beta-ref:
+        description: "Beta only: build from this dev branch or beta-snapshot commit instead of the tip (optional)"
+        required: false
+        default: ""
+        type: string
 
 # Writes go through the Termix CI App, so the job token mostly only reads.
 permissions: {}
@@ -153,11 +158,26 @@ jobs:
         if: ${{ steps.mode.outputs.channel == 'Beta' }}
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          BETA_REF: ${{ inputs.beta-ref }}
         run: |
           DEV_BRANCH="${GITHUB_REF#refs/heads/}"
           BASE=$(node scripts/parse-dev-branch.cjs "$DEV_BRANCH")
 
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/branches/$DEV_BRANCH" -q .commit.sha)
+          if [ -n "$BETA_REF" ]; then
+            PICK=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BETA_REF" -q .sha)
+            # A dev branch commit, or the translated snapshot from an earlier beta run.
+            onto() {
+              local st
+              st=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PICK...$1" -q .status 2>/dev/null || true)
+              [ "$st" = "ahead" ] || [ "$st" = "identical" ]
+            }
+            if ! onto "$SHA" && ! onto beta-snapshot; then
+              echo "$BETA_REF is not on $DEV_BRANCH or beta-snapshot."
+              exit 1
+            fi
+            SHA="$PICK"
+          fi
           TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$BASE-beta." -q '.[].ref' | sed 's#^refs/tags/##')
           LATEST=$(printf '%s\n' "$TAGS" | node scripts/beta-version.cjs "$BASE" --latest)
           VERSION=$(printf '%s\n' "$TAGS" | node scripts/beta-version.cjs "$BASE")
@@ -188,28 +208,17 @@ jobs:
       contents: read
     env:
       MODE: ${{ needs.prep.outputs.mode }}
+      CHANNEL: ${{ needs.prep.outputs.channel }}
       DEV_BRANCH: ${{ needs.prep.outputs.dev_branch }}
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - name: App token
-        id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.CI_APP_CLIENT_ID }}
-          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
-          owner: Termix-SSH
-          repositories: Termix
-          permission-contents: write
-
       - name: Checkout dev branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prep.outputs.sha || needs.prep.outputs.dev_branch }}
           fetch-depth: 1
-          token: ${{ steps.app.outputs.token }}
-          # The commit step pushes with it.
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -224,8 +233,24 @@ jobs:
           languages: src/ui/locales/languages.json
           api-key: ${{ secrets.TERMIX_LLM_API_KEY }}
 
+      # Made after translating: a full run can outlast the one hour app token.
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          owner: Termix-SSH
+          repositories: Termix
+          permission-contents: write
+
+      # The release builds from the translated commit. A beta keeps its snapshot
+      # (on the beta-snapshot branch) so later dev commits stay out. The
+      # translations also go onto the dev branch tip, which may have moved.
       - name: Commit translations
         id: commit
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           git add src/ui/locales
           if git diff --cached --quiet; then
@@ -234,10 +259,40 @@ jobs:
             echo "DRY RUN: would commit these translation changes:"
             git --no-pager diff --cached --stat
           else
+            gh auth setup-git
             git config user.name "LukeGus"
             git config user.email "bugattiguy527@gmail.com"
-            git commit -m "chore: update translations"
-            git push origin HEAD:"$DEV_BRANCH"
+            git commit -q -m "chore: update translations"
+            BUILD=$(git rev-parse HEAD)
+            if [ "$CHANNEL" = "Beta" ]; then
+              git push -f origin "$BUILD:refs/heads/beta-snapshot"
+            fi
+            pushed=""
+            for _ in 1 2 3; do
+              git fetch -q --depth=1 origin "$DEV_BRANCH"
+              git checkout -q --detach FETCH_HEAD
+              if ! git cherry-pick "$BUILD"; then
+                git cherry-pick --abort
+                break
+              fi
+              if git push origin HEAD:"$DEV_BRANCH"; then
+                pushed=$(git rev-parse HEAD)
+                break
+              fi
+            done
+            if [ -z "$pushed" ]; then
+              if [ "$CHANNEL" = "Beta" ]; then
+                echo "::warning::Could not add the translations to $DEV_BRANCH. The beta still has them."
+              else
+                echo "Could not push the translations to $DEV_BRANCH."
+                exit 1
+              fi
+            fi
+            if [ "$CHANNEL" != "Beta" ]; then
+              git checkout -q --detach "$pushed"
+            else
+              git checkout -q --detach "$BUILD"
+            fi
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -298,6 +353,9 @@ jobs:
         strip-ansi-cjs:strip-ansi
         wrap-ansi-cjs:wrap-ansi
         better-sqlite3:better-sqlite3-multiple-ciphers
+        typescript:@typescript/typescript6
+        @typescript/native:typescript
+        @typescript/old:typescript
 
   verify-beta:
     needs: [prep, translate, security-gate]
@@ -602,6 +660,18 @@ jobs:
       GHCR_LUKEGUS_TOKEN: ${{ secrets.GHCR_LUKEGUS_TOKEN }}
       DOCKERHUB_BUGATTIGUY527_TOKEN: ${{ secrets.DOCKERHUB_BUGATTIGUY527_TOKEN }}
       DOCKERHUB_TERMIXSSH_TOKEN: ${{ secrets.DOCKERHUB_TERMIXSSH_TOKEN }}
+
+  # A backup from the new image goes back onto an empty server. A dry run
+  # pushes no image, so it builds one.
+  restore-check:
+    needs: [prep, translate, merge-to-main, docker]
+    if: ${{ always() && needs.prep.result == 'success' && needs.docker.result == 'success' }}
+    uses: ./.github/workflows/restore-check.yml
+    permissions:
+      contents: read
+    with:
+      source_ref: ${{ needs.merge-to-main.outputs.build_ref || needs.translate.outputs.sha || needs.prep.outputs.sha }}
+      image: ${{ needs.docker.outputs.digest && format('ghcr.io/termix-ssh/termix@{0}', needs.docker.outputs.digest) || '' }}
 
   # The release starts as a draft so nobody sees it before every file is up.
   # Its tag is only made when it is published.
@@ -965,8 +1035,9 @@ jobs:
         flatpak,
         checksums,
         sign-sums,
+        restore-check,
       ]
-    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.restore-check.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:

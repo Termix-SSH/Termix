@@ -4,6 +4,8 @@
  * cut down to the receiving plugin's own settings.
  */
 
+import { sameValue } from "@/lib/values";
+import { createListeners } from "@/lib/listeners";
 import type { FrameState } from "@/plugin-frame/protocol";
 import { isElectron } from "@/lib/electron";
 import { toPluginHostRecord } from "../bridge";
@@ -37,7 +39,7 @@ let shared: SharedState = {
 };
 
 type Listener = (changed: Partial<SharedState>) => void;
-const listeners = new Set<Listener>();
+const listeners = createListeners<Parameters<Listener>>();
 
 export function getSharedState(): SharedState {
   return shared;
@@ -54,24 +56,10 @@ export function setSharedState(next: Partial<SharedState>): void {
   }
   if (Object.keys(changed).length === 0) return;
   shared = { ...shared, ...changed };
-  for (const listener of [...listeners]) listener(changed);
+  listeners.emit(changed);
 }
 
-export function onSharedStateChange(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function sameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
-}
+export const onSharedStateChange = listeners.subscribe;
 
 /** The hosts as one plugin sees them, with the status the shell has. */
 export function hostsFor(

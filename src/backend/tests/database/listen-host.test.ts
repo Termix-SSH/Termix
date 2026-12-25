@@ -25,9 +25,11 @@ describe("backend listeners", () => {
       // The sync feed subscribes an existing response to change events.
       if (call.line === "remove = await host.feed.listen(userId, res);")
         continue;
-      // Remote desktop opens wider only for an external guacd, tunnels bind what the user set.
+      // Audit forwarding listens to new log entries, not to a port.
+      if (call.line.includes("forwarder.listen()")) continue;
+      // Tunnels bind what the user set.
       if (/listen-host-ok: \S/.test(call.before)) {
-        expect(call.file).toMatch(/features[\\/](remote-desktop|tunnels)[\\/]/);
+        expect(call.file).toMatch(/features[\\/]tunnels[\\/]/);
         continue;
       }
       expect(call.line, call.file).toMatch(/\.listen\([^,]+,\s*"127\.0\.0\.1"/);

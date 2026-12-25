@@ -6,8 +6,10 @@ import { Input } from "@/components/input";
 import { CopyIcon } from "@/components/icons";
 import { FormActions, FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
+import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
 import { copyToClipboard } from "@/lib/clipboard";
+import { ApiError } from "@/api/client";
 import { createApiKey } from "@/api/user-management-api";
 
 const SCOPES = ["read", "operations:read", "operations:run", "full"] as const;
@@ -39,6 +41,8 @@ export function NewApiKeyForm({
   const [name, setName] = React.useState("");
   const [scope, setScope] = React.useState<(typeof SCOPES)[number]>("read");
   const [expiry, setExpiry] = React.useState("");
+  const [addresses, setAddresses] = React.useState("");
+  const [addressError, setAddressError] = React.useState<string | null>(null);
   const [token, setToken] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -49,6 +53,7 @@ export function NewApiKeyForm({
       return;
     }
     setBusy(true);
+    const allowedAddresses = addresses.split("\n").filter((a) => a.trim());
     try {
       const created = await createApiKey(
         name.trim(),
@@ -56,12 +61,18 @@ export function NewApiKeyForm({
         // Blank keeps the server's 90 days.
         never ? null : expiry ? new Date(expiry).toISOString() : undefined,
         [scope],
+        ...(allowedAddresses.length ? [{ allowedAddresses }] : []),
       );
       setToken(created.token);
       onCreated?.();
       setError(null);
-    } catch {
-      setError(t("settings.account.keyCreateFailed"));
+    } catch (failure) {
+      const code = failure instanceof ApiError ? failure.code : undefined;
+      if (code === "INVALID_ADDRESS") {
+        setAddressError(t("settings.addressInvalid"));
+      } else {
+        setError(t("settings.account.keyCreateFailed"));
+      }
     } finally {
       setBusy(false);
     }
@@ -79,7 +90,7 @@ export function NewApiKeyForm({
             <Button
               aria-label={t("common.copy")}
               onClick={() => {
-                copyToClipboard(token);
+                copyToClipboard(token, { secret: true });
                 toast.info(t("settings.account.copied"));
               }}
             >
@@ -164,6 +175,25 @@ export function NewApiKeyForm({
             {t("settings.account.keyNeverExpires")}
           </label>
         </div>
+      </FormRow>
+      <FormRow
+        label={t("settings.account.keyAddresses")}
+        htmlFor="new-key-addresses"
+        hint={t("settings.account.keyAddressesHint")}
+        error={addressError}
+      >
+        <Textarea
+          id="new-key-addresses"
+          rows={2}
+          value={addresses}
+          spellCheck={false}
+          placeholder="10.0.0.0/8"
+          className="font-mono resize-y"
+          onChange={(event) => {
+            setAddresses(event.target.value);
+            setAddressError(null);
+          }}
+        />
       </FormRow>
       <FormActions>
         <Button variant="primary" disabled={busy} onClick={() => void create()}>

@@ -8,21 +8,15 @@ import {
 } from "@/components/icons";
 import { useMemo, useSyncExternalStore } from "react";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { isElectron } from "@/lib/electron";
 import { createRegistry } from "@/lib/registry";
 import { getPanel } from "@/shell/panel-registry";
 import { getTabType } from "@/shell/tab-registry";
 
 /**
- * The one list of navigation destinations.
- *
- * This used to be duplicated in four places -- AppRail's button array, the
- * visibility toggles in UserProfilePanel, AppShell's sidebar title map, and
- * the mobile bar's own primary/more lists -- which drifted: half the sidebar
- * titles were hardcoded English, the alerts entry had no visibility toggle,
- * and the mobile bar ignored hidden tabs entirely. Everything now derives from
- * here, so adding a destination is a single edit.
+ * The one list of navigation destinations. Everything that shows or names a
+ * destination reads it from here.
  */
 export interface RailItemDef {
   /** Matches RailView, or a TabType for entries that open a tab instead. */
@@ -73,8 +67,7 @@ export interface RailItemDef {
 }
 
 /** Things you keep, things you do, and the instance itself. */
-export type RailGroup = "objects" | "tools" | "system";
-const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
+type RailGroup = "objects" | "tools" | "system";
 
 export const RAIL_ITEMS: RailItemDef[] = [
   {
@@ -117,16 +110,6 @@ export const RAIL_ITEMS: RailItemDef[] = [
     permission: "admin.plugins.manage",
   },
 ];
-
-/** Main rail items split into their bands, in band order, empty bands left out. */
-export function groupRailItems(
-  items: RailItemDef[],
-): { group: RailGroup; items: RailItemDef[] }[] {
-  return RAIL_GROUP_ORDER.map((group) => ({
-    group,
-    items: items.filter((item) => (item.group ?? "tools") === group),
-  })).filter((band) => band.items.length > 0);
-}
 
 /**
  * Rail items registered by plugins at runtime. Reactive, because a plugin can
@@ -289,11 +272,6 @@ export function promotableIds(): string[] {
       (item) => item.promotable && (getTabType(item.id) || getPanel(item.id)),
     )
     .map((item) => item.id);
-}
-
-/** Whether a rail view is one of core's own, rather than a plugin's. */
-export function isCoreRailView(id: string): boolean {
-  return [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS].some((item) => item.id === id);
 }
 
 /** Translated label for any rail destination, including registered ones. */

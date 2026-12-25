@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -9,7 +10,7 @@ import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import {
@@ -21,12 +22,14 @@ import {
   type Role,
 } from "@/main-axios";
 import type { Host } from "@/types/ui-types";
-import { hasUserAdminApi } from "../../user-admin-api";
 import { Block, Muted, PlaceBody } from "../../parts";
+import { LoginHistory } from "../LoginHistory";
+import { sessionDevice } from "../session-device";
 import { AccessReview } from "./AccessReview";
 import { UserAccount } from "./UserAccount";
 import { UserData } from "./UserData";
-import { apiErrorMessage, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Session = Awaited<ReturnType<typeof getSessions>>["sessions"][number];
 
@@ -84,8 +87,10 @@ function UserSessions({ user }: { user: AdminUser }) {
             boxed
             key={session.id}
             icon={<DeviceDesktopIcon />}
-            title={session.deviceInfo}
-            detail={t("admin.sessionActive", { time: session.lastActiveAt })}
+            title={sessionDevice(session.deviceInfo, t)}
+            detail={t("admin.sessionActive", {
+              time: formatDateTime(session.lastActiveAt),
+            })}
             menu={[
               {
                 id: "revoke",
@@ -233,9 +238,7 @@ export function UserPage({
           })),
         ]
       : []),
-    ...(hasUserAdminApi("getAccessReview")
-      ? [{ id: "access", label: t("admin.manageTabAccess") }]
-      : []),
+    { id: "access", label: t("admin.manageTabAccess") },
     ...(canManageSessions
       ? [{ id: "sessions", label: t("admin.manageTabSessions") }]
       : []),
@@ -295,7 +298,15 @@ export function UserPage({
         {PluginView && (unlocked ? <PluginView user={user} /> : locked)}
         {tab === "access" && <AccessReview roles={roles} userId={user.id} />}
         {canManageSessions && tab === "sessions" && (
-          <UserSessions user={user} />
+          <>
+            <UserSessions user={user} />
+            <Block
+              title={t("settings.account.loginHistory")}
+              description={t("settings.account.loginHistoryHint")}
+            >
+              <LoginHistory userId={user.id} />
+            </Block>
+          </>
         )}
         {canManage && tab === "danger" && (
           <DeleteUser user={user} isAdmin={isAdmin} onDeleted={onDeleted} />

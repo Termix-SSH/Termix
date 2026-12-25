@@ -12,27 +12,16 @@ import type {
   PluginOperations,
   PluginOperationInvokeOptions,
 } from "@termix-ssh/plugin-sdk/backend";
-import {
-  invokeAllowed,
-  type OperationAction,
-} from "@termix-ssh/plugin-sdk/operations";
+import { invokeAllowed } from "@termix-ssh/plugin-sdk/operations";
 import type { PluginManifest } from "./manifest.js";
 import { assertCapability, capabilityRefused } from "./permissions.js";
-import { getActor, getActorTrail, type ActorOrigin } from "./actor.js";
+import { getActorTrail, type ActorOrigin } from "./actor.js";
 import type { DisposableBag } from "./disposables.js";
-import {
-  registerAction,
-  revokeAction,
-  type OperationHandler,
-} from "../operations/registry.js";
+import { createOwnActions, operationsUser } from "../operations/own-actions.js";
 import { provideApprovalPolicy } from "../operations/approvals.js";
-import {
-  emitOperationEvent,
-  subscribeOperationEvents,
-} from "../operations/events.js";
+import { subscribeOperationEvents } from "../operations/events.js";
 import {
   decideOperationApproval,
-  drainPlugin,
   OperationError,
   runOperation,
 } from "../operations/gate.js";
@@ -51,17 +40,7 @@ export function createPluginOperations({
   const pluginId = manifest.id;
   const declared = manifest.capabilities;
   const contribution = manifest.contributes?.operations;
-  let drainRegistered = false;
-
-  const declaredAction = (id: string): OperationAction => {
-    const action = contribution?.actions?.find((entry) => entry.id === id);
-    if (!action) {
-      throw new Error(
-        `Plugin ${pluginId} cannot register action "${id}": it is not declared in contributes.operations`,
-      );
-    }
-    return action;
-  };
+  const own = createOwnActions(manifest, bag);
 
   // Core hands in the plugin's live request; a plugin can't pass one. A key
   // could be handed to a script, so these need a person on a session.
@@ -90,58 +69,19 @@ export function createPluginOperations({
     return id;
   };
 
-  const actingUser = (): string => {
-    const userId = getActor();
-    if (!userId) {
-      throw new Error(
-        "ctx.operations needs an acting user: call it inside a request or ctx.asUser",
-      );
-    }
-    return userId;
-  };
-
   return {
     register: (id, handler) => {
       if (!declared.includes("operations:provide")) {
         throw capabilityRefused(pluginId, "operations:provide");
       }
-      const registration = registerAction(
-        pluginId,
-        declaredAction(id),
-        handler as OperationHandler,
-      );
-      bag.add(() => void revokeAction(registration), `action "${id}"`);
-      // Added once and after the actions, so disposal, which runs newest
-      // first, drains before anything the handlers use is torn down.
-      if (!drainRegistered) {
-        drainRegistered = true;
-        bag.add(() => drainPlugin(pluginId), "operations drain");
-      }
+      own.register(id, handler);
     },
 
-    // A plugin's own route running its own action, so a button press lands in
-    // the same history. The caller stays the origin, not this plugin.
-    run: async (actionId, options = {}) => {
+    run: async (actionId, options) => {
       if (!declared.includes("operations:provide")) {
         throw capabilityRefused(pluginId, "operations:provide");
       }
-      declaredAction(actionId);
-      const trail = getActorTrail();
-      return runOperation({
-        actionId,
-        hostId: options.hostId,
-        resourceKey: options.resourceKey,
-        input: options.input,
-        dryRun: options.dryRun,
-        confirmed: options.confirmed,
-        idempotencyKey: options.idempotencyKey,
-        batchId: options.batchId,
-        userId: actingUser(),
-        origin: trail.origin ?? { kind: "plugin", pluginId },
-        apiKeyScopes: trail.apiKeyScopes,
-        apiKeyGrant: trail.apiKeyGrant,
-        depth: trail.depth,
-      });
+      return own.run(actionId, options);
     },
 
     invoke: async (actionId, options = {}) => {
@@ -167,7 +107,7 @@ export function createPluginOperations({
         confirmed: options.confirmed,
         idempotencyKey: options.idempotencyKey,
         batchId: options.batchId,
-        userId: actingUser(),
+        userId: operationsUser(),
         origin,
         apiKeyScopes: trail.apiKeyScopes,
         apiKeyGrant: trail.apiKeyGrant,
@@ -178,7 +118,7 @@ export function createPluginOperations({
     list: async (options) => {
       await assertCapability(pluginId, "operations:invoke", declared);
       return buildCatalog({
-        userId: actingUser(),
+        userId: operationsUser(),
         lang: options?.lang,
         surface: options?.surface,
       });
@@ -188,19 +128,7 @@ export function createPluginOperations({
       if (!declared.includes("operations:provide")) {
         throw capabilityRefused(pluginId, "operations:provide");
       }
-      const event = contribution?.events?.find((entry) => entry.id === eventId);
-      if (!event) {
-        throw new Error(
-          `Plugin ${pluginId} cannot emit "${eventId}": it is not declared in contributes.operations`,
-        );
-      }
-      await emitOperationEvent({
-        eventId,
-        pluginId,
-        hostId: options?.hostId,
-        severity: event.severity,
-        payload,
-      });
+      await own.emit(eventId, payload, options);
     },
 
     onEvent: (subscription) => {

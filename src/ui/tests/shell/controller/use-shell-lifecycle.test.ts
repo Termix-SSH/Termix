@@ -9,7 +9,10 @@ const electron = vi.hoisted(() => ({ isElectron: vi.fn(() => true) }));
 
 vi.mock("@/main-axios", () => api);
 vi.mock("@/lib/electron", () => electron);
-vi.mock("@/components/theme-provider", () => ({ useTheme: () => ({}) }));
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTheme: () => ({}),
+}));
 vi.mock("@/i18n/i18n", () => ({
   changeAppLanguage: vi.fn(),
   consumeLoginLanguage: vi.fn(() => null),
@@ -17,7 +20,10 @@ vi.mock("@/i18n/i18n", () => ({
 vi.mock("@/lib/db-health-monitor", () => ({ dbHealthMonitor: {} }));
 vi.mock("@/hooks/use-permissions", () => ({ resetPermissionsCache: vi.fn() }));
 
-import { resolveStorageMode } from "@/shell/controller/use-shell-lifecycle";
+import {
+  applyCloudPreferences,
+  resolveStorageMode,
+} from "@/shell/controller/use-shell-lifecycle";
 
 const cloud = {
   reopenTabsOnLogin: false,
@@ -60,5 +66,30 @@ describe("resolveStorageMode", () => {
     api.getUserInfo.mockRejectedValue(new Error("offline"));
 
     expect((await resolveStorageMode(cloud)).storageMode).toBe("cloud");
+  });
+});
+
+describe("applyCloudPreferences: interface font", () => {
+  const run = (uiFont: string | null | undefined) =>
+    applyCloudPreferences({ ...cloud, uiFont }, vi.fn(), "en", null);
+
+  it("takes the font from the synced profile", async () => {
+    const { getUiFont, setUiFont } = await import("@/theme/ui-font");
+    setUiFont(null, true);
+    run("custom:Fira Sans");
+    expect(getUiFont()).toBe("custom:Fira Sans");
+    expect(localStorage.getItem("termix-ui-font")).toBe("custom:Fira Sans");
+    run("");
+    expect(getUiFont()).toBeNull();
+    setUiFont(null, true);
+  });
+
+  it("keeps this browser's font when the profile has none", async () => {
+    const { getUiFont, setUiFont } = await import("@/theme/ui-font");
+    setUiFont("inter", true);
+    run(null);
+    run(undefined);
+    expect(getUiFont()).toBe("inter");
+    setUiFont(null, true);
   });
 });

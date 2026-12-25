@@ -9,9 +9,10 @@
 import type { OperationRisk } from "../plugins/sdk/operations.js";
 import { riskRank } from "../plugins/sdk/operations.js";
 import { hasCapability } from "../plugins/permissions.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import type { PluginManifest } from "../plugins/manifest.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface ApprovalPolicyInput {
   actionId: string;
@@ -114,7 +115,7 @@ export async function evaluateApproval(
       pluginLogger.warn("Approval rule failed, refusing the run", {
         operation: "operation_approval",
         pluginId: entry.pluginId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       return {
         decision: "deny",

@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
 import type { KeybindingAction, KeyCombo } from "@/types/keybindings";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
+import { isElectron } from "@/lib/electron";
+import { isMacPlatform } from "@/lib/tab-jump-hotkey";
 
 export interface KeybindingEditorProps {
   action: KeybindingAction;
@@ -89,7 +91,33 @@ const SHELL_ACTIONS: KeybindingActionDef[] = [
     "newUi.sidebar.keybindings.actionToggleSidebar",
     1004,
   ),
+  shellAction(
+    "reopenClosedTab",
+    "newUi.sidebar.keybindings.actionReopenClosedTab",
+    1005,
+  ),
+  // The lock is only in the desktop app.
+  ...(isElectron()
+    ? [shellAction("lockApp", "newUi.sidebar.keybindings.actionLockApp", 1006)]
+    : []),
 ];
+
+/**
+ * Browsers keep Ctrl+Shift+T for their own tabs, so the desktop app gets that
+ * one and a browser gets Ctrl+Alt+Shift+T.
+ */
+function reopenCombo(): KeyCombo {
+  const desktop = isElectron();
+  const mac = desktop && isMacPlatform();
+  return {
+    key: "KeyT",
+    isCode: true,
+    ctrl: !mac,
+    alt: !desktop,
+    shift: true,
+    meta: mac,
+  };
+}
 
 export const SHELL_KEYBINDING_ACTION_IDS = SHELL_ACTIONS.map(
   (action) => action.id,
@@ -115,6 +143,14 @@ function install(): void {
       },
       descriptionKey: "newUi.sidebar.keybindings.actionToggleSidebar",
       order: 1004,
+    });
+  }
+  if (!defaults.get("reopenClosedTab")) {
+    defaults.register({
+      id: "reopenClosedTab",
+      combo: reopenCombo(),
+      descriptionKey: "newUi.sidebar.keybindings.actionReopenClosedTab",
+      order: 1005,
     });
   }
 }

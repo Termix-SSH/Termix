@@ -1,5 +1,4 @@
 import type { UndoAction } from "./file-manager-types";
-/* eslint-disable react-hooks/exhaustive-deps */
 import { copyToClipboard } from "@/lib/clipboard";
 import React, { useEffect } from "react";
 import { toast } from "sonner";
@@ -17,7 +16,7 @@ import {
 import { waitForDeletes } from "./file-manager-utils.ts";
 import { type SidebarItem } from "./FileManagerSidebar.tsx";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { waitForTransfer } from "./lib/file-jobs";
 import type { useFilesConflicts } from "./useFilesConflicts";
 import type { useFilesDirectory } from "./useFilesDirectory";
@@ -50,6 +49,7 @@ export function useFilesClipboard(
     transferMove,
     undoHistory,
     files,
+    confirm,
   } = stateActions;
   const { handleRefreshDirectory } = directoryActions;
   const { ensureSSHConnection } = sessionActions;
@@ -70,7 +70,7 @@ export function useFilesClipboard(
     };
     window.addEventListener("file-manager:clipboard", handler);
     return () => window.removeEventListener("file-manager:clipboard", handler);
-  }, []);
+  }, [setClipboard]);
 
   function handleContextMenu(event: React.MouseEvent, file?: FileItem) {
     event.preventDefault();
@@ -246,6 +246,7 @@ export function useFilesClipboard(
       originalPath: string;
       targetPath: string;
       targetName: string;
+      isDirectory: boolean;
       overwrite: boolean;
     }[] = [];
     if (!plan.length) return [];
@@ -266,6 +267,7 @@ export function useFilesClipboard(
             originalPath: item.path,
             targetPath: base + "/" + name,
             targetName: name,
+            isDirectory: item.type === "directory",
             overwrite,
           });
       });
@@ -299,6 +301,7 @@ export function useFilesClipboard(
             originalPath: file.path,
             targetPath,
             targetName,
+            isDirectory: file.type === "directory",
             overwrite,
           });
         } catch (error) {
@@ -471,26 +474,62 @@ export function useFilesClipboard(
         case "copy":
           if (lastAction.data.copiedFiles) {
             let successCount = 0;
-            for (const copiedFile of lastAction.data.copiedFiles) {
+            const noTrash: {
+              path: string;
+              name: string;
+              isDirectory: boolean;
+            }[] = [];
+            const remove = async (
+              copy: (typeof noTrash)[number],
+              permanent: boolean,
+            ) => {
               try {
-                const isDirectory =
-                  files.find((f) => f.path === copiedFile.targetPath)?.type ===
-                  "directory";
                 await deleteSSHItem(
                   sshSessionId!,
-                  copiedFile.targetPath,
-                  isDirectory,
+                  copy.path,
+                  copy.isDirectory,
                   currentHost?.id,
                   currentHost?.userId?.toString(),
+                  permanent,
                 );
                 successCount++;
               } catch (error: unknown) {
+                const refused = error as {
+                  response?: { data?: { trashUnavailable?: boolean } };
+                };
+                if (!permanent && refused.response?.data?.trashUnavailable) {
+                  noTrash.push(copy);
+                  return;
+                }
                 toast.error(
                   t("fileManager.deleteCopiedFileFailed", {
-                    name: copiedFile.targetName,
+                    name: copy.name,
                     error: getErrorMessage(error, String(error)),
                   }),
                 );
+              }
+            };
+            for (const copiedFile of lastAction.data.copiedFiles) {
+              await remove(
+                {
+                  path: copiedFile.targetPath,
+                  name: copiedFile.targetName,
+                  isDirectory:
+                    copiedFile.isDirectory ??
+                    files.find((f) => f.path === copiedFile.targetPath)
+                      ?.type === "directory",
+                },
+                false,
+              );
+            }
+            if (noTrash.length > 0) {
+              const agreed = await confirm({
+                title: t("fileManager.trashUnavailableConfirm"),
+              });
+              if (agreed) {
+                for (const copy of noTrash) await remove(copy, true);
+              } else if (successCount === 0) {
+                return;
               }
             }
 

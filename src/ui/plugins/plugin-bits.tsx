@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { PluginIcon } from "@/lib/plugin-icon";
+import { Badge } from "@/components/badge";
+import { AlertIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import {
   capabilityRisk,
@@ -7,44 +8,6 @@ import {
   hasSourceBadge,
   isSevere,
 } from "./plugin-model";
-
-import { kit } from "@/components/kit-looks";
-export function PluginIconBox({
-  name,
-  size = "md",
-  muted,
-}: {
-  name?: string;
-  size?: "row" | "sm" | "md" | "lg";
-  muted?: boolean;
-}) {
-  if (size === "row")
-    return (
-      <PluginIcon
-        name={name}
-        className={cn("size-icon shrink-0 text-accent", muted && "opacity-40")}
-      />
-    );
-  const box =
-    size === "lg"
-      ? "size-action-row"
-      : size === "sm"
-        ? "size-control"
-        : "size-control";
-  const glyph =
-    size === "lg" ? "size-icon" : size === "sm" ? "size-icon" : "size-4";
-  return (
-    <div
-      className={cn(
-        box,
-        `flex shrink-0 items-center justify-center rounded-control ${kit.hoverFill} ${kit.lineBox}`,
-        muted && "opacity-40",
-      )}
-    >
-      <PluginIcon name={name} className={cn(glyph, "text-accent")} />
-    </div>
-  );
-}
 
 /** One capability as its consequence, with a mark only on the severe ones. */
 export function CapabilityRow({
@@ -60,18 +23,18 @@ export function CapabilityRow({
   const severe = isSevere(capability);
   return (
     <div className={cn("flex items-start gap-2", className)}>
-      <span className="mt-0 flex size-4 shrink-0 items-center justify-center">
-        {severe && (
-          <span
-            className={`flex size-4 items-center justify-center text-small font-strong text-error ${kit.errorBox}`}
-            title={t(`plugins.manager.risk.${capabilityRisk(capability)}`)}
-          >
-            !
-          </span>
-        )}
+      <span
+        className="size-icon shrink-0"
+        title={
+          severe
+            ? t(`plugins.manager.risk.${capabilityRisk(capability)}`)
+            : undefined
+        }
+      >
+        {severe && <AlertIcon className="size-icon text-error" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-small font-strong">
+        <span>
           {t(`plugins.capabilities.${capability}.title`, {
             defaultValue: capability,
             nsSeparator: false,
@@ -95,12 +58,9 @@ export function CapabilityRow({
 export function UnverifiedBadge() {
   const { t } = useTranslation();
   return (
-    <span
-      className={`inline-block shrink-0 rounded-pill px-2 text-small font-strong text-warn ${kit.lineBox}`}
-      title={t("plugins.manager.unverifiedHint")}
-    >
+    <Badge variant="warn" title={t("plugins.manager.unverifiedHint")}>
       {t("plugins.manager.unverified")}
-    </span>
+    </Badge>
   );
 }
 
@@ -119,26 +79,23 @@ export function SourceBadge({
       ? t("plugins.manager.registries.communityBadge")
       : (registryName ?? t("plugins.manager.registries.customBadge"));
   return (
-    <span
-      className={`inline-block max-w-form-label shrink-0 truncate rounded-pill px-2 align-middle text-small font-strong text-fg-dim ${kit.hoverFill} ${kit.lineBox}`}
+    <Badge
+      variant="neutral"
       title={t(`plugins.manager.registries.${source}BadgeHint`, {
         name: label,
       })}
     >
-      {label}
-    </span>
+      <span className="max-w-form-label truncate">{label}</span>
+    </Badge>
   );
 }
 
 export function BetaBadge() {
   const { t } = useTranslation();
   return (
-    <span
-      className={`inline-block shrink-0 px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox}`}
-      title={t("plugins.manager.beta.badgeHint")}
-    >
+    <Badge variant="accent" title={t("plugins.manager.beta.badgeHint")}>
       {t("plugins.manager.beta.badge")}
-    </span>
+    </Badge>
   );
 }
 

@@ -23,6 +23,15 @@ describe("stripTerminalQueries", () => {
     expect(stripTerminalQueries(drawing)).toBe(drawing);
   });
 
+  it("drops messages from programs, which are not news any more", () => {
+    const keep = `${ESC}]9;4;1;50\x07${ESC}]9;9;C:\\x\x07${ESC}]133;A\x07${ESC}]7;file:///srv\x07`;
+    expect(
+      stripTerminalQueries(
+        `a${ESC}]9;done\x07${ESC}]777;notify;a;b${ESC}\\${ESC}]99;i=1;x\x07${keep}b`,
+      ),
+    ).toBe(`a${keep}b`);
+  });
+
   it("passes empty values through", () => {
     expect(stripTerminalQueries("")).toBe("");
     expect(stripTerminalQueries(null)).toBeNull();

@@ -35,7 +35,7 @@ const h = vi.hoisted(() => ({
   failTables: new Set<string>(),
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log, systemLogger: log, databaseLogger: log };
 });
@@ -66,7 +66,7 @@ vi.mock("../../../plugins/data.js", () => ({
     return (h.tables.get(id) ?? []).map((t) => ({ ...t }));
   },
 }));
-vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../../crypto/migration/raw-rows.js", () => ({
   selectRows: async (query: { queryChunks?: unknown[] }) => {
     const text = JSON.stringify(query);
     return h.rawRows.find((r) => r.match.test(text))?.rows ?? [];
@@ -148,9 +148,9 @@ describe("decideOldPlugins", () => {
       plugin("cron"),
       plugin("git"),
       plugin("dns"),
-      plugin("vault"),
+      plugin("uptime"),
     ];
-    for (const id of ["notes", "cron", "git", "dns", "vault"])
+    for (const id of ["notes", "cron", "git", "dns", "uptime"])
       h.tables.set(id, [{ name: `p_${id}_x`, rows: 1 }]);
     await decideOldPlugins([]);
     const record = (await readRecord())!;
@@ -169,7 +169,7 @@ describe("decideOldPlugins", () => {
     const after = (await readRecord())!.plugins;
     expect(after.notes).toMatchObject({ status: "waiting", attempts: 0 });
     expect(after.notes.error).toBeUndefined();
-    expect(after.vault.status).toBe("waiting");
+    expect(after.uptime.status).toBe("waiting");
     expect(after.cron.status).toBe("back");
     expect(after.git.status).toBe("back");
     expect(after.dns.status).toBe("back");
@@ -255,10 +255,42 @@ describe("decideOldPlugins", () => {
       plugin("snippets"),
       plugin("tunnels", {}, { source: "builtin" }),
       plugin("notes"),
+      plugin("opkssh", { contributes: { auth: { sshAuthTypes: ["opkssh"] } } }),
     ];
     const record = (await decideOldPlugins([]))!;
-    expect(record.builtIn).toEqual(["snippets"]);
+    expect([...record.builtIn].sort()).toEqual(["opkssh", "snippets"]);
     expect(record.plugins.snippets).toBeUndefined();
+    expect(record.plugins.opkssh).toBeUndefined();
+  });
+
+  it("never brings back Vault or Step CA for hosts that still say vault or stepca", async () => {
+    h.plugins = [
+      plugin("vault", { contributes: { auth: { sshAuthTypes: ["vault"] } } }),
+      plugin("step-ca", {
+        contributes: { auth: { sshAuthTypes: ["stepca"] } },
+      }),
+    ];
+    h.rawRows = [
+      {
+        match: /auth_type/,
+        rows: [{ t: "vault" }, { t: "stepca" }],
+      },
+    ];
+    const record = (await decideOldPlugins([]))!;
+    expect([...record.builtIn].sort()).toEqual(["step-ca", "vault"]);
+    expect(record.plugins.vault).toBeUndefined();
+    expect(record.plugins["step-ca"]).toBeUndefined();
+  });
+
+  it("never brings back Secret Sources for hosts with references", async () => {
+    h.plugins = [
+      plugin("secret-sources", {
+        contributes: { auth: { secretSchemes: ["op", "bw", "vault"] } },
+      }),
+    ];
+    const record = (await decideOldPlugins([]))!;
+    expect(record.builtIn).toEqual(["secret-sources"]);
+    expect(record.plugins["secret-sources"]).toBeUndefined();
   });
 
   it("marks retired layouts and never turns them on", async () => {
@@ -298,46 +330,48 @@ describe("decideOldPlugins", () => {
 
   it("puts login plugins in the first group", async () => {
     h.plugins = [
-      plugin("ldap", { contributes: { auth: { loginMethods: ["ldap"] } } }),
+      plugin("radius", { contributes: { auth: { loginMethods: ["radius"] } } }),
     ];
     h.settings.set("x", "y");
-    h.tables.set("ldap", [{ name: "p_ldap_providers", rows: 1 }]);
+    h.tables.set("radius", [{ name: "p_radius_servers", rows: 1 }]);
     const record = (await decideOldPlugins([]))!;
-    expect(record.plugins.ldap.group).toBe(0);
+    expect(record.plugins.radius.group).toBe(0);
   });
 
   it("counts hosts that log in through a plugin and changed defaults", async () => {
     h.plugins = [
-      plugin("opkssh", { contributes: { auth: { sshAuthTypes: ["opkssh"] } } }),
-      plugin("proxmox"),
+      plugin("kerberos", {
+        contributes: { auth: { sshAuthTypes: ["kerberos"] } },
+      }),
+      plugin("ansible"),
     ];
     h.rawRows = [
-      { match: /auth_type/, rows: [{ t: "opkssh" }, { t: null }] },
+      { match: /auth_type/, rows: [{ t: "kerberos" }, { t: null }] },
       {
         match: /default_overrides/,
         rows: [
-          { o: JSON.stringify({ proxmox: ["node"], notes: [] }) },
+          { o: JSON.stringify({ ansible: ["node"], notes: [] }) },
           { o: "not json" },
         ],
       },
     ];
     const record = (await decideOldPlugins([]))!;
-    expect(record.plugins.opkssh.reasons).toEqual([
-      { kind: "hosts", detail: "opkssh" },
+    expect(record.plugins.kerberos.reasons).toEqual([
+      { kind: "hosts", detail: "kerberos" },
     ]);
-    expect(record.plugins.proxmox.reasons).toEqual([
+    expect(record.plugins.ansible.reasons).toEqual([
       { kind: "hosts", detail: "defaults" },
     ]);
   });
 
   it("counts only person rows in tables a plugin fills itself", async () => {
-    h.plugins = [plugin("session-recording")];
-    h.tables.set("session-recording", [
-      { name: "p_session_recording_rules", rows: 8 },
+    h.plugins = [plugin("operations-center")];
+    h.tables.set("operations-center", [
+      { name: "p_operations_center_rules", rows: 2 },
     ]);
-    h.rawRows = [{ match: /created_by/, rows: [{ count: 0 }] }];
+    h.rawRows = [{ match: /updated_by/, rows: [{ count: 0 }] }];
     expect(
-      (await decideOldPlugins([]))!.plugins["session-recording"].status,
+      (await decideOldPlugins([]))!.plugins["operations-center"].status,
     ).toBe("off");
   });
 

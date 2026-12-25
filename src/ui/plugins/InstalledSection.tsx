@@ -1,90 +1,125 @@
-import type { AfterUpdateView } from "@/api/plugins-after-update-api";
-import { StatusBadge } from "@/components/status";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { AfterUpdateView } from "@/api/plugins-after-update-api";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
 import {
+  BookIcon,
   DownloadIcon,
+  GearIcon,
+  PlayIcon,
   PlugIcon,
+  SyncIcon,
   TrashIcon,
   UndoIcon,
   UploadIcon,
+  XIcon,
 } from "@/components/icons";
-import { Button } from "@/components/button";
-import { Card } from "@/components/card";
-import { EmptyState } from "@/components/empty-state";
-import { type DataColumn } from "@/components/data-view";
-import { BetaBadge, SourceBadge, UnverifiedBadge } from "./plugin-bits";
-import { AdoptionLine } from "./adoption-bits";
-import { PluginMemoryCell, PluginMemorySummary } from "./PluginMemory";
+import { TableLayout } from "@/components/layouts/layouts";
+import { LoadingState } from "@/components/loading-state";
+import type { RowAction } from "@/components/row-actions";
+import { SearchBox } from "@/components/search-box";
+import { StatusBadge } from "@/components/status";
+import { Switch } from "@/components/switch";
+import { Table, type TableColumn } from "@/components/table";
+import { useIsCompact } from "@/hooks/use-media-query";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { hasSettingsPage } from "@/settings/settings-fields-util";
+import { openPluginSettings } from "./open-plugins";
+import {
+  PluginMemoryCell,
+  PluginMemoryLow,
+  PluginMemoryTotal,
+} from "./PluginMemory";
 import { usePluginMemory } from "./plugin-memory";
+import { PluginName, PluginSource, RowButton, StatusCell } from "./plugin-list";
 import {
-  describeContributions,
-  hasSourceBadge,
   matchesQuery,
-  sortPlugins,
+  safeExternalUrl,
   type PluginEntry,
-  type SortKey,
 } from "./plugin-model";
-import { type PluginsManager } from "./use-plugins-manager";
-import { DocsLink } from "@/components/docs-link";
-import {
-  ActiveFilters,
-  CardHead,
-  FilterRail,
-  FilteredLayout,
-  Group,
-  NameCell,
-  PluginCollection,
-  SortSelect,
-  StatusCell,
-  Toolbar,
-} from "./plugin-list";
-import {
-  type Layout,
-  stop,
-  type Facets,
-  NO_FACETS,
-  applyFacets,
-  activeFacets,
-} from "./plugin-list-state";
+import { usePluginStatusLabel } from "./use-plugin-status-label";
+import type { PluginsManager } from "./use-plugins-manager";
 
-import { kit } from "@/components/kit-looks";
-import { cn } from "@/lib/utils";
+/** The columns of a narrow window; the row menu has the rest. */
+const KEEP = new Set(["name", "status", "on"]);
 
+/** What is installed: one row each, with its switch and what it needs from you. */
 export function InstalledSection({
+  views,
+  tools,
+  notices,
   afterUpdate,
   plugins,
   manager,
-  query,
-  onQuery,
   onOpen,
-  layout,
-  layoutControls,
+  onBrowse,
 }: {
+  views: React.ReactNode;
+  /** Refresh and docs, at the end of every view's action row. */
+  tools: React.ReactNode;
+  notices: React.ReactNode;
   afterUpdate: AfterUpdateView | null;
   plugins: PluginEntry[];
   manager: PluginsManager;
-  query: string;
-  onQuery: (v: string) => void;
   onOpen: (id: string) => void;
-  layout: Layout;
-  layoutControls: React.ReactNode;
+  onBrowse: () => void;
 }) {
   const { t } = useTranslation();
-  const [sort, setSort] = useState<SortKey>("name");
-  const [facets, setFacets] = useState<Facets>(NO_FACETS);
-  const searched = plugins.filter((p) => matchesQuery(p, query));
-  const rows = sortPlugins(applyFacets(searched, facets), sort);
-  const running = rows.filter((p) => p.status === "running");
-  const onServer = rows.filter((p) => p.status === "server");
-  const stopped = rows.filter(
-    (p) => p.status !== "running" && p.status !== "server",
-  );
-  const pending = plugins.filter((p) => p.updateAvailable && !p.pinnedVersion);
+  const mobile = useIsMobile();
+  const compact = useIsCompact();
+  const statusLabel = usePluginStatusLabel();
+  const [query, setQuery] = useState("");
+  const [onlyUpdates, setOnlyUpdates] = useState(false);
   const memory = usePluginMemory(!manager.managedByServer);
+  const locked = manager.managedByServer;
+
+  const pending = plugins.filter((p) => p.updateAvailable && !p.pinnedVersion);
+  // The last update done turns the filter off, or the list would look empty.
+  const filtered = onlyUpdates && pending.length > 0;
+  const rows = useMemo(
+    () =>
+      plugins
+        .filter(
+          (p) =>
+            matchesQuery(p, query) &&
+            (!filtered || (p.updateAvailable && !p.pinnedVersion)),
+        )
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [plugins, query, filtered],
+  );
+
+  const busy = (plugin: PluginEntry) =>
+    manager.busy.has(plugin.id) || manager.busy.has("*");
+  const failed = (plugin: PluginEntry) =>
+    plugin.status === "failed" || plugin.status === "blocked";
+  const canUpdate = (plugin: PluginEntry) =>
+    plugin.updateAvailable && !plugin.pinnedVersion;
+  const updateLabel = (plugin: PluginEntry) =>
+    plugin.addedCapabilities.length > 0
+      ? t("plugins.manager.reviewUpdate")
+      : t("plugins.manager.updateTo", { version: plugin.latestVersion });
+  const canSwitch = (plugin: PluginEntry) =>
+    !!plugin.adoption &&
+    (plugin.adoption.active || plugin.adoption.version !== null);
+  const switchLabel = (plugin: PluginEntry) =>
+    plugin.adoption?.active
+      ? t("plugins.manager.unmaintained.switchBack")
+      : t("plugins.manager.unmaintained.switch");
+  const maintainer = (plugin: PluginEntry) =>
+    plugin.adoption
+      ? t("plugins.manager.unmaintained.newMaintainer", {
+          developer: plugin.adoption.developer,
+        })
+      : undefined;
 
   const recoveryBadge = (plugin: PluginEntry) => {
-    const entry = afterUpdate?.plugins.find((old) => old.id === plugin.id);
+    // Back or left off shows in its status already.
+    const entry = afterUpdate?.plugins.find(
+      (old) =>
+        old.id === plugin.id &&
+        (old.status === "failed" || old.status === "waiting"),
+    );
     return (
       entry && (
         <StatusBadge tone={entry.status === "failed" ? "bad" : "idle"}>
@@ -93,54 +128,140 @@ export function InstalledSection({
       )
     );
   };
-  const listColumns: DataColumn<PluginEntry>[] = [
+
+  const actionsFor = (plugin: PluginEntry): RowAction[] => {
+    const off = busy(plugin) || locked;
+    const actions: RowAction[] = [];
+    if (canUpdate(plugin))
+      actions.push({
+        id: "update",
+        label: updateLabel(plugin),
+        icon: <DownloadIcon />,
+        disabled: off,
+        onSelect: () => void manager.requestUpdate(plugin),
+      });
+    if (failed(plugin))
+      actions.push({
+        id: "restart",
+        label: t("plugins.manager.restart"),
+        icon: <UndoIcon />,
+        disabled: off,
+        onSelect: () => void manager.retry(plugin),
+      });
+    if (canSwitch(plugin))
+      actions.push({
+        id: "switch",
+        label: switchLabel(plugin),
+        icon: <SyncIcon />,
+        disabled: off,
+        onSelect: () => manager.requestSwitch(plugin),
+      });
+    actions.push({
+      id: "toggle",
+      label: plugin.enabled
+        ? t("plugins.manager.disable")
+        : t("plugins.manager.enable"),
+      icon: plugin.enabled ? <XIcon /> : <PlayIcon />,
+      disabled: busy(plugin) || plugin.managedByServer,
+      onSelect: () => void manager.toggle(plugin),
+    });
+    if (
+      hasSettingsPage(
+        {
+          enabled: plugin.enabled,
+          state: plugin.status === "running" ? "active" : "stopped",
+          contributes: plugin.contributes,
+        },
+        true,
+      )
+    )
+      actions.push({
+        id: "settings",
+        label: t("plugins.manager.openSettings"),
+        icon: <GearIcon />,
+        onSelect: () => openPluginSettings(plugin.id),
+      });
+    const docs = safeExternalUrl(plugin.docs);
+    if (docs)
+      actions.push({
+        id: "docs",
+        label: t("plugins.manager.documentation"),
+        icon: <BookIcon />,
+        onSelect: () => window.open(docs, "_blank", "noopener,noreferrer"),
+      });
+    actions.push({
+      id: "uninstall",
+      label: t("plugins.manager.uninstall"),
+      icon: <TrashIcon />,
+      danger: true,
+      separator: true,
+      disabled: off,
+      onSelect: () => void manager.uninstall(plugin),
+    });
+    return actions;
+  };
+
+  const columns: TableColumn<PluginEntry>[] = [
     {
-      key: "name",
+      id: "name",
       header: t("plugins.manager.table.name"),
-      width: "minmax(0,1fr)",
-      cell: (p) => {
-        const recovery = recoveryBadge(p);
-        return (
-          <NameCell manager={manager} plugin={p} muted={p.status !== "running"}>
-            <div
-              className={cn(
-                "flex flex-wrap items-center gap-1 pt-1",
-                !recovery && "@3xl:hidden",
-              )}
-            >
-              <span className="@3xl:hidden text-fg-dim">v{p.version}</span>
-              <span className="@3xl:hidden">
-                <StatusCell plugin={p} />
-              </span>
-              {recovery}
-            </div>
-          </NameCell>
-        );
-      },
-    },
-    {
-      key: "version",
-      hideBelow: "md",
-      header: t("plugins.manager.table.version"),
-      width: "var(--tmx-short-field)",
+      fill: true,
+      minWidth: 200,
+      sortValue: (p) => p.name.toLocaleLowerCase(),
+      title: (p) => p.description || p.name,
       cell: (p) => (
-        <span className="tabular-nums text-fg-dim">v{p.version}</span>
+        <PluginName
+          plugin={p}
+          muted={p.status !== "running"}
+          details={[
+            `v${p.version}`,
+            statusLabel(p),
+            canUpdate(p) ? updateLabel(p) : maintainer(p),
+          ]
+            .filter(Boolean)
+            .join(" | ")}
+        >
+          <PluginSource plugin={p} />
+          {recoveryBadge(p)}
+          {!mobile && p.adoption && (
+            <span className="min-w-0 truncate text-small text-fg-dim">
+              {maintainer(p)}
+            </span>
+          )}
+        </PluginName>
       ),
     },
     {
-      key: "status",
+      id: "author",
+      header: t("plugins.manager.table.author"),
+      width: 120,
+      dim: true,
+      sortValue: (p) => p.author,
+      cell: (p) => p.author || "-",
+    },
+    {
+      id: "version",
+      header: t("plugins.manager.table.version"),
+      width: 84,
+      dim: true,
+      cell: (p) => p.version ?? "-",
+    },
+    {
+      id: "status",
       header: t("plugins.manager.table.status"),
-      width: "var(--tmx-form-label)",
-      hideBelow: "md",
+      width: 172,
+      sortValue: (p) => statusLabel(p),
       cell: (p) => <StatusCell plugin={p} />,
     },
     ...(memory
       ? [
           {
-            key: "memory",
+            id: "memory",
             header: t("plugins.manager.table.memory"),
-            width: "var(--tmx-short-field)",
-            hideBelow: "md" as const,
+            width: 84,
+            align: "end" as const,
+            sortValue: (p: PluginEntry) =>
+              memory.plugins.find((entry) => entry.pluginId === p.id)?.rssMb,
             cell: (p: PluginEntry) => (
               <PluginMemoryCell report={memory} pluginId={p.id} />
             ),
@@ -148,76 +269,109 @@ export function InstalledSection({
         ]
       : []),
     {
-      key: "actions",
+      id: "on",
+      header: t("plugins.manager.table.on"),
+      width: 56,
+      cell: (p) => (
+        <span
+          onClick={(event) => event.stopPropagation()}
+          onDoubleClick={(event) => event.stopPropagation()}
+        >
+          <Switch
+            aria-label={p.name}
+            checked={p.enabled}
+            disabled={busy(p) || p.managedByServer}
+            onCheckedChange={() => void manager.toggle(p)}
+          />
+        </span>
+      ),
+    },
+    {
+      id: "action",
       header: "",
-      width: "var(--tmx-form-label)",
+      width: 132,
       align: "end",
-      cell: (p) => <InstalledRowActions plugin={p} manager={manager} />,
+      cell: (p) =>
+        canUpdate(p) ? (
+          <RowButton
+            disabled={busy(p) || locked}
+            onClick={() => void manager.requestUpdate(p)}
+          >
+            {updateLabel(p)}
+          </RowButton>
+        ) : failed(p) ? (
+          <RowButton
+            disabled={busy(p) || locked}
+            onClick={() => void manager.retry(p)}
+          >
+            {t("plugins.manager.restart")}
+          </RowButton>
+        ) : canSwitch(p) ? (
+          <RowButton
+            disabled={busy(p) || locked}
+            onClick={() => manager.requestSwitch(p)}
+          >
+            {switchLabel(p)}
+          </RowButton>
+        ) : null,
     },
   ];
-  const collection = (items: PluginEntry[]) => (
-    <PluginCollection
-      plugins={items}
-      layout={layout}
-      renderCard={(p) => (
-        <InstalledCard
-          recovery={recoveryBadge(p)}
-          plugin={p}
-          manager={manager}
-          onOpen={() => onOpen(p.id)}
-        />
-      )}
-      listColumns={listColumns}
-      onOpen={onOpen}
-    />
-  );
 
   return (
-    <FilteredLayout
-      activeCount={activeFacets(facets)}
-      rail={<FilterRail rows={searched} facets={facets} onFacets={setFacets} />}
-    >
-      {(filtersButton) => (
-        <div className="flex flex-col">
-          <Toolbar
-            query={query}
-            onQuery={onQuery}
-            placeholder={t("plugins.manager.searchInstalled")}
-          >
-            {filtersButton}
-            <div className="ml-auto flex flex-wrap items-center gap-2">
-              <SortSelect value={sort} onChange={setSort} />
-              {layoutControls}
-              {manager.developerMode && !manager.signedOnly && (
-                <UploadButton manager={manager} />
-              )}
+    <TableLayout
+      actions={
+        <>
+          {views}
+          {pending.length > 0 && (
+            <>
               <Button
-                variant="outline"
-                className="gap-1"
-                disabled={
-                  pending.length === 0 ||
-                  manager.busy.size > 0 ||
-                  manager.managedByServer
-                }
+                aria-pressed={filtered}
+                onClick={() => setOnlyUpdates(!filtered)}
+              >
+                {t("plugins.manager.updatesCount", { count: pending.length })}
+              </Button>
+              <Button
+                disabled={manager.busy.size > 0 || locked}
                 onClick={() => void manager.updateAll()}
               >
-                <DownloadIcon className="size-icon" />
                 {t("plugins.manager.updateAll")}
               </Button>
-            </div>
-          </Toolbar>
-
-          <PluginMemorySummary report={memory} />
-
-          {activeFacets(facets) > 0 && (
-            <ActiveFilters
-              facets={facets}
-              onFacets={setFacets}
-              shown={rows.length}
-            />
+            </>
           )}
-
-          {rows.length === 0 ? (
+          {manager.developerMode && !manager.signedOnly && (
+            <UploadButton manager={manager} />
+          )}
+        </>
+      }
+      end={
+        <>
+          <PluginMemoryTotal report={memory} />
+          <SearchBox value={query} onChange={setQuery} />
+          {tools}
+        </>
+      }
+    >
+      {notices}
+      <PluginMemoryLow report={memory} />
+      <Table
+        columns={
+          mobile
+            ? columns.slice(0, 1)
+            : compact
+              ? columns.filter((column) => KEEP.has(column.id))
+              : columns
+        }
+        rows={rows}
+        rowKey={(p) => p.id}
+        label={t("nav.plugins")}
+        tall={mobile}
+        openOnClick
+        onRowOpen={(p) => onOpen(p.id)}
+        rowActions={actionsFor}
+        state={
+          manager.loading ? (
+            <LoadingState />
+          ) : (
             <EmptyState
               icon={PlugIcon}
               title={
@@ -225,42 +379,22 @@ export function InstalledSection({
                   ? t("plugins.manager.noneInstalled")
                   : t("plugins.manager.nothingMatches")
               }
+              action={
+                plugins.length === 0 && (
+                  <Button onClick={onBrowse}>
+                    {t("plugins.manager.browsePlugins")}
+                  </Button>
+                )
+              }
             />
-          ) : (
-            <>
-              {running.length > 0 && (
-                <Group
-                  title={t("plugins.manager.groups.running")}
-                  count={running.length}
-                >
-                  {collection(running)}
-                </Group>
-              )}
-              {onServer.length > 0 && (
-                <Group
-                  title={t("plugins.manager.groups.onServer")}
-                  count={onServer.length}
-                >
-                  {collection(onServer)}
-                </Group>
-              )}
-              {stopped.length > 0 && (
-                <Group
-                  title={t("plugins.manager.groups.notRunning")}
-                  count={stopped.length}
-                >
-                  {collection(stopped)}
-                </Group>
-              )}
-            </>
-          )}
-        </div>
-      )}
-    </FilteredLayout>
+          )
+        }
+      />
+    </TableLayout>
   );
 }
 
-export function UploadButton({ manager }: { manager: PluginsManager }) {
+function UploadButton({ manager }: { manager: PluginsManager }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -281,204 +415,12 @@ export function UploadButton({ manager }: { manager: PluginsManager }) {
         }}
       />
       <Button
-        variant="outline"
-        className="gap-1"
         disabled={manager.busy.size > 0 || manager.managedByServer}
         onClick={() => input.current?.click()}
       >
-        <UploadIcon className="size-icon" />
+        <UploadIcon />
         {t("plugins.manager.developer.installFromFile")}
       </Button>
     </>
-  );
-}
-
-export function InstalledCard({
-  recovery,
-  plugin,
-  manager,
-  onOpen,
-}: {
-  plugin: PluginEntry;
-  manager: PluginsManager;
-  recovery?: React.ReactNode;
-  onOpen: () => void;
-}) {
-  const { t } = useTranslation();
-  const running = plugin.status === "running";
-  const failed = plugin.status === "failed" || plugin.status === "blocked";
-  const busy = manager.busy.has(plugin.id) || manager.busy.has("*");
-  const locked = manager.managedByServer;
-  const adds = describeContributions(plugin.contributes)
-    .slice(0, 3)
-    .map((c) => t(`plugins.manager.contributes.${c.kind}`, { count: c.count }));
-
-  return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <CardHead
-        plugin={plugin}
-        muted={!running}
-        onOpen={onOpen}
-        facts={
-          <>
-            {recovery}
-            {plugin.unverified && <UnverifiedBadge />}
-            {hasSourceBadge(plugin.source) && (
-              <SourceBadge
-                source={plugin.source}
-                registryName={plugin.registryName}
-              />
-            )}
-            {plugin.isBeta && <BetaBadge />}
-            {plugin.author && <span>{plugin.author}</span>}
-            <span>v{plugin.version}</span>
-            {adds.length > 0 && <span>{adds.join(", ")}</span>}
-          </>
-        }
-      />
-      <AdoptionLine plugin={plugin} manager={manager} className="px-3 pb-2" />
-
-      <div className="flex items-center gap-1 px-3 pb-2">
-        <StatusCell plugin={plugin} />
-        <div className="flex-1" />
-        {plugin.updateAvailable && !plugin.pinnedVersion && (
-          <Button
-            variant="outline"
-            size="xs"
-            className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
-            disabled={busy || locked}
-            onClick={() => void manager.requestUpdate(plugin)}
-          >
-            <DownloadIcon className="size-3" />
-            {plugin.addedCapabilities.length > 0
-              ? t("plugins.manager.reviewUpdate")
-              : t("plugins.manager.updateTo", {
-                  version: plugin.latestVersion,
-                })}
-          </Button>
-        )}
-        {failed ? (
-          <Button
-            variant="outline"
-            size="xs"
-            className="gap-1"
-            disabled={busy || locked}
-            onClick={() => void manager.retry(plugin)}
-          >
-            <UndoIcon className="size-3" />
-            {t("plugins.manager.restart")}
-          </Button>
-        ) : (
-          <Button
-            variant="outline"
-            size="xs"
-            disabled={busy || plugin.managedByServer}
-            onClick={() => void manager.toggle(plugin)}
-          >
-            {plugin.enabled
-              ? t("plugins.manager.disable")
-              : t("plugins.manager.enable")}
-          </Button>
-        )}
-        <DocsLink href={plugin.docs} variant="icon" className="size-6" />
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          disabled={busy || locked}
-          title={t("plugins.manager.uninstall")}
-          aria-label={t("plugins.manager.uninstall")}
-          className="text-fg-dim hover:text-error"
-          onClick={() => void manager.uninstall(plugin)}
-        >
-          <TrashIcon className="size-3" />
-        </Button>
-      </div>
-    </Card>
-  );
-}
-
-export function InstalledRowActions({
-  plugin,
-  manager,
-}: {
-  plugin: PluginEntry;
-  manager: PluginsManager;
-}) {
-  const { t } = useTranslation();
-  const failed = plugin.status === "failed" || plugin.status === "blocked";
-  const busy = manager.busy.has(plugin.id) || manager.busy.has("*");
-  const locked = manager.managedByServer;
-  const updateLabel =
-    plugin.addedCapabilities.length > 0
-      ? t("plugins.manager.reviewUpdate")
-      : t("plugins.manager.updateTo", { version: plugin.latestVersion });
-
-  return (
-    <div className="flex items-center justify-end gap-1" onClick={stop}>
-      {plugin.updateAvailable && !plugin.pinnedVersion && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          title={updateLabel}
-          aria-label={updateLabel}
-          className={`text-link hover:text-link ${kit.hoverSelected}`}
-          disabled={busy || locked}
-          onClick={() => void manager.requestUpdate(plugin)}
-        >
-          <DownloadIcon className="size-3" />
-        </Button>
-      )}
-      {plugin.adoption &&
-        (plugin.adoption.active || plugin.adoption.version) && (
-          <Button
-            variant="ghost"
-            size="xs"
-            disabled={busy || locked}
-            title={t("plugins.manager.unmaintained.newMaintainer", {
-              developer: plugin.adoption.developer,
-            })}
-            onClick={() => manager.requestSwitch(plugin)}
-          >
-            {plugin.adoption.active
-              ? t("plugins.manager.unmaintained.switchBack")
-              : t("plugins.manager.unmaintained.switch")}
-          </Button>
-        )}
-      {failed ? (
-        <Button
-          variant="ghost"
-          size="xs"
-          className="gap-1"
-          disabled={busy || locked}
-          onClick={() => void manager.retry(plugin)}
-        >
-          <UndoIcon className="size-3" />
-          {t("plugins.manager.restart")}
-        </Button>
-      ) : (
-        <Button
-          variant="ghost"
-          size="xs"
-          disabled={busy || plugin.managedByServer}
-          onClick={() => void manager.toggle(plugin)}
-        >
-          {plugin.enabled
-            ? t("plugins.manager.disable")
-            : t("plugins.manager.enable")}
-        </Button>
-      )}
-      <DocsLink href={plugin.docs} variant="icon" className="size-6" />
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        disabled={busy || locked}
-        title={t("plugins.manager.uninstall")}
-        aria-label={t("plugins.manager.uninstall")}
-        className="text-fg-dim hover:text-error"
-        onClick={() => void manager.uninstall(plugin)}
-      >
-        <TrashIcon className="size-3" />
-      </Button>
-    </div>
   );
 }

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Rosé Pine Dawn",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#faf4ed",
+    "frame": "#f3ebe3",
+    "field": "#fffcf8",
+    "group": "#ede4dc",
+    "hover": "#e6dcd4",
+    "line": "#d6cdc9",
+    "fg": "#575279",
+    "fg-dim": "#625e7b",
+    "selected": "#e0d6ea",
+    "selected-fg": "#000000",
+    "primary": "#dfd5d0",
+    "primary-fg": "#3a355a",
+    "accent": "#907aa9",
+    "accent-fg": "#ffffff",
+    "link": "#256680",
+    "ok": "#2a6a74",
+    "warn": "#885710",
+    "error": "#96485f",
+    "focus": "#907aa9",
+    "scrollbar": "#c5bcbf"
+  }
+}

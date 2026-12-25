@@ -1,6 +1,8 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
+import { asPort, parseObject, asBool } from "../../utils/values.js";
+import { currentSecurity, withoutRetired } from "./retired-options.js";
 
-export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet";
+export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
 
 const PLUGIN_ID = "remote-desktop";
 
@@ -9,12 +11,28 @@ interface RemoteDesktopHostSettings {
   enableVnc: boolean;
   enableArd: boolean;
   enableTelnet: boolean;
+  enableRustdesk: boolean;
   rdpPort: number;
   vncPort: number;
   ardPort: number;
   telnetPort: number;
+  rustdeskPort: number;
+  rustdeskId: string;
+  rustdeskIdServer: string;
+  rustdeskRelayServer: string;
+  rustdeskKey: string;
+  rustdeskDirect: boolean;
+  rustdeskAllowPlain: boolean;
+  enableMoonlight: boolean;
+  moonlightPort: number;
+  moonlightHostId: number;
+  moonlightAppId: number;
+  moonlightBitrate: number;
+  moonlightFps: number;
+  moonlightTransport: string;
   rdpSecurity: string;
   rdpIgnoreCert: boolean;
+  rdpGatewayCertificate: unknown;
   guacamoleConfig: Record<string, unknown>;
   enableToolbar: boolean;
 }
@@ -27,6 +45,7 @@ export const ENABLE_KEY: Record<
   vnc: "enableVnc",
   ard: "enableArd",
   telnet: "enableTelnet",
+  rustdesk: "enableRustdesk",
 };
 
 export const PORT_KEY: Record<RemoteProtocol, keyof RemoteDesktopHostSettings> =
@@ -35,46 +54,32 @@ export const PORT_KEY: Record<RemoteProtocol, keyof RemoteDesktopHostSettings> =
     vnc: "vncPort",
     ard: "ardPort",
     telnet: "telnetPort",
+    rustdesk: "rustdeskPort",
   };
+
+export const DEFAULT_MOONLIGHT_PORT = 47989;
 
 export const DEFAULT_PORT: Record<RemoteProtocol, number> = {
   rdp: 3389,
   vnc: 5900,
   ard: 5900,
   telnet: 23,
+  rustdesk: 21118,
 };
 
-export const REMOTE_PROTOCOLS = ["rdp", "vnc", "ard", "telnet"] as const;
+export const REMOTE_PROTOCOLS = [
+  "rdp",
+  "vnc",
+  "ard",
+  "telnet",
+  "rustdesk",
+] as const;
 
 export function isRemoteProtocol(value: unknown): value is RemoteProtocol {
   return (
     typeof value === "string" &&
     (REMOTE_PROTOCOLS as readonly string[]).includes(value)
   );
-}
-
-function asPort(value: unknown): number | undefined {
-  const port = typeof value === "string" ? Number(value) : value;
-  return typeof port === "number" &&
-    Number.isInteger(port) &&
-    port > 0 &&
-    port <= 65535
-    ? port
-    : undefined;
-}
-
-function asObject(value: unknown): Record<string, unknown> | undefined {
-  let parsed = value;
-  if (typeof value === "string") {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      return undefined;
-    }
-  }
-  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-    ? (parsed as Record<string, unknown>)
-    : undefined;
 }
 
 function asText(value: unknown): string {
@@ -86,15 +91,8 @@ function asCount(value: unknown): number {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
 }
 
-function asBool(value: unknown): boolean | undefined {
-  if (typeof value === "boolean") return value;
-  if (value === 1 || value === "1" || value === "true") return true;
-  if (value === 0 || value === "0" || value === "false") return false;
-  return undefined;
-}
-
 export async function readHostSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<RemoteDesktopHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);
@@ -103,14 +101,30 @@ export async function readHostSettings(
     enableVnc: values.enableVnc === true,
     enableArd: values.enableArd === true,
     enableTelnet: values.enableTelnet === true,
+    enableRustdesk: values.enableRustdesk === true,
     rdpPort: asPort(values.rdpPort) ?? DEFAULT_PORT.rdp,
     vncPort: asPort(values.vncPort) ?? DEFAULT_PORT.vnc,
     ardPort: asPort(values.ardPort) ?? DEFAULT_PORT.ard,
     telnetPort: asPort(values.telnetPort) ?? DEFAULT_PORT.telnet,
+    rustdeskPort: asPort(values.rustdeskPort) ?? DEFAULT_PORT.rustdesk,
+    rustdeskId: asText(values.rustdeskId),
+    rustdeskIdServer: asText(values.rustdeskIdServer),
+    rustdeskRelayServer: asText(values.rustdeskRelayServer),
+    rustdeskKey: asText(values.rustdeskKey),
+    rustdeskDirect: values.rustdeskDirect === true,
+    rustdeskAllowPlain: values.rustdeskAllowPlain === true,
+    enableMoonlight: values.enableMoonlight === true,
+    moonlightPort: asPort(values.moonlightPort) ?? DEFAULT_MOONLIGHT_PORT,
+    moonlightHostId: asCount(values.moonlightHostId),
+    moonlightAppId: asCount(values.moonlightAppId),
+    moonlightBitrate: asCount(values.moonlightBitrate),
+    moonlightFps: asCount(values.moonlightFps),
+    moonlightTransport: asText(values.moonlightTransport) || "auto",
     rdpSecurity:
       typeof values.rdpSecurity === "string" ? values.rdpSecurity : "",
     rdpIgnoreCert: values.rdpIgnoreCert === true,
-    guacamoleConfig: asObject(values.guacamoleConfig) ?? {},
+    rdpGatewayCertificate: values.rdpGatewayCertificate,
+    guacamoleConfig: parseObject(values.guacamoleConfig) ?? {},
     enableToolbar: values.enableToolbar !== false,
   };
 }
@@ -127,7 +141,7 @@ export function normalizeImportedHost(
   raw: Record<string, unknown>,
 ): Record<string, unknown> | null {
   const nested =
-    asObject(asObject(raw.pluginSettings)?.[PLUGIN_ID]) ??
+    parseObject(parseObject(raw.pluginSettings)?.[PLUGIN_ID]) ??
     ({} as Record<string, unknown>);
   const pick = (key: string, legacy?: string) =>
     nested[key] !== undefined
@@ -147,39 +161,29 @@ export function normalizeImportedHost(
     if (port !== undefined) out[PORT_KEY[protocol]] = port;
   }
 
-  // RustDesk is no longer built in, but its saved data still comes along.
-  const rustdesk = asBool(pick("enableRustdesk"));
-  if (rustdesk !== undefined) out.enableRustdesk = rustdesk;
-  const rustdeskPort = asPort(pick("rustdeskPort"));
-  if (rustdeskPort !== undefined) out.rustdeskPort = rustdeskPort;
-
-  const anyFlag =
-    out.enableRustdesk === true ||
-    REMOTE_PROTOCOLS.some((protocol) => out[ENABLE_KEY[protocol]] === true);
+  const anyFlag = REMOTE_PROTOCOLS.some(
+    (protocol) => out[ENABLE_KEY[protocol]] === true,
+  );
   if (!anyFlag && isRemoteProtocol(raw.connectionType)) {
     out[ENABLE_KEY[raw.connectionType]] = true;
     const port = asPort(raw.port);
     if (port !== undefined && out[PORT_KEY[raw.connectionType]] === undefined) {
       out[PORT_KEY[raw.connectionType]] = port;
     }
-  } else if (!anyFlag && raw.connectionType === "rustdesk") {
-    out.enableRustdesk = true;
-    const port = asPort(raw.port);
-    if (port !== undefined && out.rustdeskPort === undefined) {
-      out.rustdeskPort = port;
-    }
   }
 
   const security = pick("rdpSecurity", "security");
-  if (typeof security === "string" && security) out.rdpSecurity = security;
+  if (typeof security === "string" && security) {
+    out.rdpSecurity = currentSecurity(security);
+  }
   const reconnect = asBool(pick("rdpAutoReconnect"));
   if (reconnect !== undefined) out.rdpAutoReconnect = reconnect;
   const autoResize = asBool(pick("rdpAutoResize"));
   if (autoResize !== undefined) out.rdpAutoResize = autoResize;
   const ignoreCert = asBool(pick("rdpIgnoreCert", "ignoreCert"));
   if (ignoreCert !== undefined) out.rdpIgnoreCert = ignoreCert;
-  const config = asObject(pick("guacamoleConfig"));
-  if (config && Object.keys(config).length > 0) out.guacamoleConfig = config;
+  const config = withoutRetired(parseObject(pick("guacamoleConfig")) ?? {});
+  if (Object.keys(config).length > 0) out.guacamoleConfig = config;
   for (const key of [
     "rustdeskId",
     "rustdeskIdServer",
@@ -216,19 +220,20 @@ export function normalizeImportedHost(
 
 /**
  * Registered as "remote-desktop.hostPayloadLegacy": each protocol's login
- * in the flat 2.8 shape (rdpUser, rdpDomain, vncAuthType and so on), for
- * Termix-Mobile until it reads protocolAuth. Built from the payload's own
- * protocolAuth, which core already reduced for a shared recipient.
+ * in the flat 2.8 shape (rdpUser, rdpDomain, vncAuthType and so on), which
+ * every phone app up to 2.2 reads. Goes when they read protocolAuth. Built
+ * from the payload's own protocolAuth, which core already reduced for a
+ * shared recipient.
  */
 export function hostPayloadLegacy(
   _values: Record<string, unknown>,
   host: Record<string, unknown>,
 ): Record<string, unknown> | null {
-  const logins = asObject(host.protocolAuth);
+  const logins = parseObject(host.protocolAuth);
   if (!logins) return null;
   const out: Record<string, unknown> = {};
   for (const protocol of ["rdp", "vnc", "ard", "telnet"] as const) {
-    const login = asObject(logins[protocol]);
+    const login = parseObject(logins[protocol]);
     if (!login) continue;
     out[`${protocol}AuthType`] = login.authType;
     if (login.credentialId !== undefined) {
@@ -241,7 +246,7 @@ export function hostPayloadLegacy(
       const name = protocol.charAt(0).toUpperCase() + protocol.slice(1);
       out[`has${name}Password`] = login.hasPassword;
     }
-    const domain = asObject(login.fields)?.domain;
+    const domain = parseObject(login.fields)?.domain;
     if (protocol === "rdp" && typeof domain === "string" && domain) {
       out.rdpDomain = domain;
       out.domain = domain;
@@ -250,7 +255,7 @@ export function hostPayloadLegacy(
   return Object.keys(out).length > 0 ? out : null;
 }
 
-/** Display field key to the guacd parameter it sets. */
+/** Display field key to the connection setting it sets. */
 const USER_DEFAULT_PARAMS: Record<string, string> = {
   colorDepth: "color-depth",
   resizeMethod: "resize-method",
@@ -266,8 +271,8 @@ const USER_DEFAULT_PARAMS: Record<string, string> = {
 };
 
 /**
- * Display settings as guacd parameters. "inherit" leaves a parameter to the
- * host and guacd; on and off become booleans.
+ * Display settings as connection settings. "inherit" leaves one to the host
+ * and the engine; on and off become booleans.
  */
 export function userDefaultParams(
   values: Record<string, unknown>,
@@ -289,21 +294,13 @@ export function userDefaultParams(
 }
 
 /**
- * The display settings a session runs with, as guacd parameters: the host's
- * as this user sees them (their own defaults while the host follows its
- * defaults), or with no host, this user's defaults.
+ * The display settings a session runs with, as connection settings. With no
+ * host, this user's defaults.
  */
 export async function readDisplayDefaults(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   userId: string,
   hostId?: number,
 ): Promise<Record<string, unknown>> {
-  const values: Record<string, unknown> = {};
-  for (const key of Object.keys(USER_DEFAULT_PARAMS)) {
-    values[key] =
-      hostId === undefined
-        ? await ctx.settings.getHostDefault(userId, key)
-        : await ctx.settings.getHostFor(hostId, userId, key);
-  }
-  return userDefaultParams(values);
+  return userDefaultParams(await ctx.settings.hostValuesFor(userId, hostId));
 }

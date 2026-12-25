@@ -5,10 +5,16 @@ const { app } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
+/** @param {string} filename */
 function dataPath(filename) {
   return path.join(app.getPath("userData"), filename);
 }
 
+/**
+ * @param {string} filePath
+ * @param {unknown} fallback
+ * @returns {any}
+ */
 function readJson(filePath, fallback) {
   try {
     if (!fs.existsSync(filePath)) return fallback;
@@ -18,6 +24,10 @@ function readJson(filePath, fallback) {
   }
 }
 
+/**
+ * @param {string} filePath
+ * @param {unknown} value
+ */
 function writeJson(filePath, value) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const temporaryPath = `${filePath}.${process.pid}-${Date.now()}.tmp`;
@@ -32,6 +42,7 @@ function writeJson(filePath, value) {
   }
 }
 
+/** @type {import("./types").DesktopSettings} */
 const DEFAULTS = {
   defaultConnectionOrigin: "local",
   updateMode: "prompt",
@@ -40,19 +51,35 @@ const DEFAULTS = {
   trayNoticeShown: false,
   hardwareAcceleration: true,
   keepWebLogins: false,
+  openSshLinks: false,
+  openRdpLinks: false,
+  openVncLinks: false,
+  systemNotifications: true,
+  hostShortcuts: true,
+  quickTerminalKeys: "",
+  startInTray: false,
 };
 
 // The settings the app's page may change. The rest are set by the main
 // process itself, so a page can never write anything else to this file.
+/** @type {Record<string, (value: unknown) => boolean>} */
 const RENDERER_SETTINGS = {
   defaultConnectionOrigin: (value) => value === "local" || value === "remote",
   closeToTray: (value) => typeof value === "boolean",
   // Takes effect on the next start.
   hardwareAcceleration: (value) => typeof value === "boolean",
   keepWebLogins: (value) => typeof value === "boolean",
+  openSshLinks: (value) => typeof value === "boolean",
+  openRdpLinks: (value) => typeof value === "boolean",
+  openVncLinks: (value) => typeof value === "boolean",
 };
 
+/**
+ * @param {any} settings
+ * @returns {Partial<import("./types").DesktopSettings>}
+ */
 function rendererSettings(settings) {
+  /** @type {Record<string, unknown>} */
   const picked = {};
   if (!settings || typeof settings !== "object") return picked;
   for (const [key, valid] of Object.entries(RENDERER_SETTINGS)) {
@@ -63,10 +90,12 @@ function rendererSettings(settings) {
   return picked;
 }
 
+/** @returns {import("./types").DesktopSettings} */
 function getDesktopSettings() {
   return { ...DEFAULTS, ...readJson(dataPath("desktop-settings.json"), {}) };
 }
 
+/** @param {Partial<import("./types").DesktopSettings>} settings */
 function saveDesktopSettings(settings) {
   writeJson(dataPath("desktop-settings.json"), {
     ...getDesktopSettings(),
@@ -75,7 +104,10 @@ function saveDesktopSettings(settings) {
   return { success: true };
 }
 
-// The server a 2.8 or older desktop was pointed at, if any.
+/**
+ * The server a 2.8 or older desktop was pointed at, if any.
+ * @returns {string | null}
+ */
 function getPreviousServerUrl() {
   for (const file of ["remote-sync-config.json", "server-config.json"]) {
     const config = readJson(dataPath(file), null);
@@ -102,6 +134,7 @@ function removeOldSyncFiles() {
 }
 
 module.exports = {
+  writeJson,
   rendererSettings,
   getDesktopSettings,
   saveDesktopSettings,

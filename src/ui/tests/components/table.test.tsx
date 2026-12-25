@@ -73,6 +73,15 @@ it("counts the row menu column in the table's smallest width", () => {
   );
 });
 
+it("counts a narrow last column at its own width", () => {
+  const narrow = [
+    { id: "name", header: "Name", cell: keyOf, width: 200 },
+    { id: "go", header: "", cell: keyOf, width: 72 },
+  ];
+  render(<Table {...props} columns={narrow} />);
+  expect(screen.getByRole("table").style.minWidth).toBe("272px");
+});
+
 it("names an empty header for screen readers", () => {
   const wide = [
     { id: "name", header: "Name", cell: keyOf },
@@ -158,8 +167,20 @@ it("shows a visible line between resizable column heads", () => {
     { id: "other", header: "Other", cell: keyOf },
   ];
   render(<Table {...props} columns={two} />);
-  const handle = screen.getByRole("separator", { name: "common.resizeColumn" });
-  expect(handle.querySelector(".line-l")).not.toBeNull();
+  const handle = document.querySelector("[data-slot=column-resize]");
+  expect(handle?.querySelector(".line-s")).not.toBeNull();
+});
+
+it("changes a column width from the head's menu", async () => {
+  const two = [
+    { id: "name", header: "Name", cell: keyOf, width: 200 },
+    { id: "other", header: "Other", cell: keyOf },
+  ];
+  render(<Table {...props} columns={two} />);
+  const head = screen.getByRole("columnheader", { name: "Name" });
+  fireEvent.contextMenu(head);
+  fireEvent.click(await screen.findByText("common.columnWider"));
+  expect(document.querySelector("col")?.style.width).toBe("250px");
 });
 
 it("keeps the given order when presorted and still reports header clicks", () => {
@@ -211,4 +232,32 @@ it("takes the card color and leaves the last line to the card", () => {
   expect(table.className).not.toContain("bg-content");
   const last = screen.getAllByRole("cell").at(-1)!;
   expect(last.className).not.toContain("line-b");
+});
+
+it("puts groups in the order asked for, with a hint after the name", () => {
+  render(
+    <Table
+      {...props}
+      groupBy={(row) => row[0]}
+      groupOrder={["b", "a"]}
+      groupHint={(group) => (group === "b" ? "b hosts" : undefined)}
+    />,
+  );
+  expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+    "b2",
+    "b1",
+    "a1",
+  ]);
+  expect(screen.getByText("b hosts")).toBeTruthy();
+});
+
+it("gives the spare width to the column marked fill", () => {
+  const two = [
+    { id: "name", header: "Name", cell: keyOf, fill: true },
+    { id: "go", header: "Go", cell: keyOf, width: 90 },
+  ];
+  const { container } = render(<Table {...props} columns={two} />);
+  const cols = container.querySelectorAll<HTMLElement>("col");
+  expect(cols[0].style.width).toBe("");
+  expect(cols[1].style.width).not.toBe("");
 });

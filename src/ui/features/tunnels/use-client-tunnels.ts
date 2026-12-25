@@ -7,12 +7,12 @@ import type {
 } from "../../../types/tunnels/types";
 import { clientTunnelName } from "../../../types/tunnels/tunnel-naming";
 import {
-  apiErrorMessage,
   createC2STunnelPreset,
   deleteC2STunnelPreset,
   getC2STunnelPresets,
   updateC2STunnelPreset,
 } from "./api";
+import { apiErrorMessage } from "@/lib/error-message";
 import {
   normalizeClientTunnel,
   stripClientTunnelDiagnostics,
@@ -38,10 +38,7 @@ const EXPIRED_TEXT = new Set([
   "Authentication required",
 ]);
 
-export function isExpiredSession(result: {
-  code?: string;
-  error?: string;
-}): boolean {
+function isExpiredSession(result: { code?: string; error?: string }): boolean {
   return (
     EXPIRED_CODES.has(result.code ?? "") || EXPIRED_TEXT.has(result.error ?? "")
   );

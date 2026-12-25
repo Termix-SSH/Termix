@@ -8,7 +8,7 @@ import {
 const t = (key: string) => `#${key}`;
 
 describe("describeUploadError", () => {
-  it("explains guacd's refusal to open the target file as a drive-folder problem", () => {
+  it("explains the server's refusal to open the target file as a drive-folder problem", () => {
     expect(describeUploadError(new Error("FAIL (CANNOT OPEN)"), t)).toBe(
       "#driveNotWritable",
     );
@@ -40,7 +40,7 @@ describe("listDirectory", () => {
   });
 });
 
-// Like guacd: sends the next blob only after the stream is acknowledged.
+// Like the server: sends the next blob only after the stream is acknowledged.
 function ackedStream(parts: string[]) {
   const left = [...parts];
   const stream = {
@@ -57,7 +57,7 @@ function ackedStream(parts: string[]) {
   return stream;
 }
 
-describe("reading from guacd", () => {
+describe("reading from the server", () => {
   const index = "application/vnd.glyptodon.guacamole.stream-index+json";
 
   it("acknowledges a folder listing so every part arrives", async () => {

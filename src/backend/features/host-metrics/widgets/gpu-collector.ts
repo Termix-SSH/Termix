@@ -1,6 +1,4 @@
-import { execCommand } from "../../../hosts/commands.js";
 import { toFixedNum } from "../util.js";
-import type { Client } from "ssh2";
 import { shellQuote } from "../../../../types/shell-quote.js";
 
 export interface GpuDevice {
@@ -27,7 +25,7 @@ export interface GpuProcess {
 }
 
 export interface GpuMetrics {
-  source: "nvidia-smi" | "amdgpu" | "none";
+  source: "nvidia-smi" | "amdgpu" | "system" | "none";
   gpus: GpuDevice[];
   processes: GpuProcess[];
 }
@@ -50,6 +48,11 @@ const GPU_QUERY_FIELDS = [
   "name",
 ];
 const APPS_QUERY_FIELDS = ["gpu_uuid", "pid", "used_memory", "process_name"];
+/** What nvidia-smi is asked for, on every system. */
+export const NVIDIA_QUERY = {
+  gpus: GPU_QUERY_FIELDS.join(","),
+  processes: APPS_QUERY_FIELDS.join(","),
+};
 
 const NVIDIA_SMI_COMMAND = [
   "command -v nvidia-smi >/dev/null 2>&1 || exit 0;",
@@ -296,7 +299,7 @@ export const LIVE_GPU_PROBE =
  */
 export const LIVE_GPU_COMMAND = `echo '${LIVE_GPU_MARK}'; $t sh -c ${shellQuote(NVIDIA_SMI_COMMAND)}; echo '${LIVE_AMD_MARK}'; ( ${AMDGPU_COMMAND} );`;
 
-/** Parses what `LIVE_GPU_COMMAND` printed after its `LIVE_GPU_MARK` line. */
+/** Parses what the GPU queries printed after their mark. */
 export function parseLiveGpuOutput(stdout: string): GpuMetrics {
   const lines = stdout.split("\n");
   const amd = lines.findIndex((line) => line.trim() === LIVE_AMD_MARK);
@@ -305,19 +308,5 @@ export function parseLiveGpuOutput(stdout: string): GpuMetrics {
   return mergeGpuMetrics(parseNvidiaSmiOutput(nvidia), amdStdout);
 }
 
-export async function collectGpuMetrics(client: Client): Promise<GpuMetrics> {
-  let nvidia = NO_GPU;
-  try {
-    // nvidia-smi can take a few seconds on hosts without persistence mode.
-    const result = await execCommand(client, NVIDIA_SMI_COMMAND, 15000);
-    nvidia = parseNvidiaSmiOutput(result.stdout);
-  } catch {
-    // expected when the host has no NVIDIA driver or the query times out
-  }
-  try {
-    const result = await execCommand(client, AMDGPU_COMMAND, 10000);
-    return mergeGpuMetrics(nvidia, result.stdout);
-  } catch {
-    return nvidia;
-  }
-}
+/** The same queries as a section of the full sample's script. */
+export const GPU_SCRIPT = `mark GPU; $T sh -c ${shellQuote(NVIDIA_SMI_COMMAND)}; echo '${LIVE_AMD_MARK}'; ( ${AMDGPU_COMMAND} )`;

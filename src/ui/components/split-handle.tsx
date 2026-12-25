@@ -1,4 +1,5 @@
 import * as React from "react";
+import { inlineSign, isRtl } from "@/i18n/direction";
 import { cn } from "@/lib/utils";
 import { beginLayoutDrag, endLayoutDrag } from "@/lib/layout-drag";
 
@@ -99,7 +100,7 @@ export function SplitHandle({
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (last.current === null) return;
     const at = vertical ? event.clientX : event.clientY;
-    const delta = at - last.current;
+    const delta = (at - last.current) * (vertical ? inlineSign() : 1);
     if (delta === 0) return;
     last.current = at;
     pending.current += delta;
@@ -113,8 +114,11 @@ export function SplitHandle({
     finish();
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const back = vertical ? "ArrowLeft" : "ArrowUp";
-    const forward = vertical ? "ArrowRight" : "ArrowDown";
+    const [before, after] = isRtl()
+      ? ["ArrowRight", "ArrowLeft"]
+      : ["ArrowLeft", "ArrowRight"];
+    const back = vertical ? before : "ArrowUp";
+    const forward = vertical ? after : "ArrowDown";
     if (event.key !== back && event.key !== forward) return;
     event.preventDefault();
     const step = event.shiftKey ? 40 : 10;
@@ -143,7 +147,7 @@ export function SplitHandle({
       className={cn(
         "group/handle absolute z-10 flex touch-none justify-center outline-none",
         vertical
-          ? "inset-y-0 -left-1 w-2 cursor-col-resize"
+          ? "inset-y-0 -inset-s-1 w-2 cursor-col-resize"
           : "inset-x-0 -top-1 h-2 cursor-row-resize flex-col",
         className,
       )}

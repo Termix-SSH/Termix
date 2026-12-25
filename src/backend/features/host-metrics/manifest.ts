@@ -41,6 +41,7 @@ export const manifest: PluginManifest = {
     "credentials:read",
     "ssh:connect",
     "db:own",
+    "kv:own",
     "network:serve",
     "ui:surface",
     "events:core",
@@ -61,6 +62,10 @@ export const manifest: PluginManifest = {
       {
         id: "failure-cleanup",
         every: 300000,
+      },
+      {
+        id: "host-alerts",
+        every: 120000,
       },
     ],
     events: ["host.updated", "host.deleted", "host.status", "host.key.updated"],
@@ -132,22 +137,6 @@ export const manifest: PluginManifest = {
         },
       ],
       user: [
-        {
-          key: "clockFormat",
-          type: "select",
-          labelKey: "settings.user.clockFormat.label",
-          default: "24",
-          options: [
-            {
-              value: "24",
-              labelKey: "settings.user.clockFormat.h24",
-            },
-            {
-              value: "12",
-              labelKey: "settings.user.clockFormat.h12",
-            },
-          ],
-        },
         {
           key: "temperatureUnit",
           type: "select",
@@ -263,6 +252,31 @@ export const manifest: PluginManifest = {
             key: "defaultMount",
             type: "string",
             labelKey: "settings.host.defaultMount.label",
+            hidden: true,
+          },
+          {
+            key: "failedLoginAlert",
+            type: "boolean",
+            labelKey: "settings.host.failedLoginAlert.label",
+            default: false,
+            hidden: true,
+          },
+          {
+            key: "failedLoginCount",
+            type: "number",
+            labelKey: "settings.host.failedLoginCount.label",
+            min: 1,
+            max: 1000,
+            default: 10,
+            hidden: true,
+          },
+          {
+            key: "failedLoginMinutes",
+            type: "number",
+            labelKey: "settings.host.failedLoginMinutes.label",
+            min: 1,
+            max: 1440,
+            default: 10,
             hidden: true,
           },
         ],

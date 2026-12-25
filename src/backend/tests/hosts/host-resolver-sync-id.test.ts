@@ -16,12 +16,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentUserRepository: () => ({ findById: vi.fn() }),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: { getInstance: () => ({ canAccessHost }) },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: vi.fn() }));
-vi.mock("../../utils/shared-host-auth-resolver.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
+vi.mock("../../rbac/shared-host-auth-resolver.js", () => ({
   resolveRecipientSharedHostAuthentication: vi.fn(),
 }));
 
@@ -107,7 +107,7 @@ describe("shared host with no login for the recipient", () => {
   beforeAll(async () => {
     ({ resolveHostBySyncId } = await import("../../hosts/host-resolver.js"));
     ({ resolveRecipientSharedHostAuthentication } =
-      (await import("../../utils/shared-host-auth-resolver.js")) as unknown as {
+      (await import("../../rbac/shared-host-auth-resolver.js")) as unknown as {
         resolveRecipientSharedHostAuthentication: ReturnType<typeof vi.fn>;
       });
   }, 30_000);

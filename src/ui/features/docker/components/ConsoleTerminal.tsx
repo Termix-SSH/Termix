@@ -1,17 +1,23 @@
+import { drawnThemeId } from "@/look/theme-registry";
 import "@xterm/xterm/css/xterm.css";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { Button, IconButton } from "@/components/button";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { isElectron } from "@/lib/electron";
+import {
+  readRecording,
+  recordControl,
+  recordingRefusal,
+} from "@/features/session-recording/live";
+import { RecordingMark } from "@/features/session-recording/RecordingMark";
+import type { SessionRecording } from "@/types/session-recording/live";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { ToolbarSelect } from "@/components/panel-layout";
 import type { DockerHost } from "../types";
 import { useConsoleLook, type ConsoleLook } from "./console-look";
@@ -65,7 +71,7 @@ function ConsoleTerminalInner({
   hostConfig,
 }: ConsoleTerminalProps): React.ReactElement {
   const { t } = useTranslation();
-  const { theme: appTheme } = useTheme();
+  const appTheme = drawnThemeId(useTheme());
   const { instance: terminal, ref: xtermRef } = useXTerm();
   const { addLog, clearLogs } = useConnectionLog();
 
@@ -80,6 +86,9 @@ function ConsoleTerminalInner({
 
   const [isConnected, setIsConnected] = React.useState(false);
   const [isConnecting, setIsConnecting] = React.useState(false);
+  const [recording, setRecording] = React.useState<SessionRecording | null>(
+    null,
+  );
   const [selectedShell, setSelectedShell] = React.useState<string>("bash");
   const wsRef = React.useRef<WebSocket | null>(null);
   const fitAddonRef = React.useRef<FitAddon | null>(null);
@@ -268,6 +277,7 @@ function ConsoleTerminalInner({
     }
 
     setIsConnecting(true);
+    setRecording(null);
     addLog({
       type: "info",
       stage: "docker_connecting",
@@ -363,6 +373,10 @@ function ConsoleTerminalInner({
               }, 100);
               break;
 
+            case "recording":
+              setRecording(readRecording(msg));
+              break;
+
             case "disconnected":
               setIsConnected(false);
               setIsConnecting(false);
@@ -376,19 +390,20 @@ function ConsoleTerminalInner({
               }
               break;
 
-            case "error":
+            case "error": {
+              const refused = recordingRefusal(msg);
+              const message =
+                refused || msg.message || t("docker.consoleError");
               setIsConnecting(false);
-              toast.error(msg.message || t("docker.consoleError"));
+              toast.error(message);
               terminal.write(
-                `\r\n\x1b[1;31m${t("docker.errorMessage", { message: msg.message })}\x1b[0m\r\n`,
+                `\r\n\x1b[1;31m${t("docker.errorMessage", { message })}\x1b[0m\r\n`,
               );
-              addLog({
-                type: "error",
-                stage: "error",
-                message: msg.message || t("docker.consoleError"),
-              });
-              retryRef.current.markFailed();
+              addLog({ type: "error", stage: "error", message });
+              if (refused) retryRef.current.reset();
+              else retryRef.current.markFailed();
               break;
+            }
           }
         } catch (error) {
           console.error("Failed to parse WebSocket message:", error);
@@ -515,6 +530,13 @@ function ConsoleTerminalInner({
     }
   };
 
+  const record = recordControl(recording, (on) =>
+    wsRef.current?.send(
+      JSON.stringify({ type: "set_recording", data: { on } }),
+    ),
+  );
+  const RecordIcon = record.icon;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ActionRow
@@ -531,6 +553,15 @@ function ConsoleTerminalInner({
                 { value: "ash", label: t("docker.ash") },
               ]}
             />
+            {isConnected && (
+              <IconButton
+                label={record.label}
+                aria-pressed={!!recording?.active}
+                onClick={record.run}
+              >
+                <RecordIcon />
+              </IconButton>
+            )}
             <IconButton
               label={t("docker.copyConsole")}
               onClick={copyBuffer}
@@ -574,12 +605,16 @@ function ConsoleTerminalInner({
       >
         <div
           ref={xtermRef}
+          dir="ltr"
+          translate="no"
           className="h-full w-full"
           style={{
             // Hidden but still laid out, so fit() measures the real size.
             visibility: isConnected ? "visible" : "hidden",
           }}
         />
+
+        {isConnected && <RecordingMark recording={recording} />}
 
         {!isConnected &&
           !isConnecting &&

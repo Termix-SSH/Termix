@@ -1,5 +1,5 @@
+import { WidgetLink } from "./widget-link";
 import { useTranslation } from "@/app-api";
-import { useRef } from "react";
 import { LinkExternalIcon, ListUnorderedIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -20,52 +20,27 @@ function TreeLink({
   compact: boolean;
   isReadOnly?: boolean;
 }) {
-  const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
-
-  const content = (
-    <div
-      className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} pl-2 pr-1 overflow-hidden ${kit.hover}`}
-    >
-      <LinkExternalIcon
-        size={12}
-        className="shrink-0 text-fg-dim group-hover:text-accent"
-      />
-      <div className="flex flex-col min-w-0">
-        <span className="text-small font-strong text-fg truncate">
-          {link.label}
-        </span>
-        {!compact && link.description && (
-          <span className="text-small text-fg-dim truncate">
-            {link.description}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-
-  if (isReadOnly || !link.url) return content;
-
   return (
-    <a
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block no-underline"
-      onMouseDown={(e) => {
-        mouseDownRef.current = { x: e.clientX, y: e.clientY };
-      }}
-      onClick={(e) => {
-        const s = mouseDownRef.current;
-        if (
-          s &&
-          (Math.abs(e.clientX - s.x) > 4 || Math.abs(e.clientY - s.y) > 4)
-        )
-          e.preventDefault();
-        mouseDownRef.current = null;
-      }}
-    >
-      {content}
-    </a>
+    <WidgetLink url={link.url} off={isReadOnly} className="block no-underline">
+      <div
+        className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} ps-2 pe-1 overflow-hidden ${kit.hover}`}
+      >
+        <LinkExternalIcon
+          size={12}
+          className="shrink-0 text-fg-dim group-hover:text-accent"
+        />
+        <div className="flex flex-col min-w-0">
+          <span className="text-small font-strong text-fg truncate">
+            {link.label}
+          </span>
+          {!compact && link.description && (
+            <span className="text-small text-fg-dim truncate">
+              {link.description}
+            </span>
+          )}
+        </div>
+      </div>
+    </WidgetLink>
   );
 }
 

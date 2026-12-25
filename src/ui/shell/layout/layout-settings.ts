@@ -32,7 +32,7 @@ interface NumberOption {
   max: number;
 }
 
-export const LAYOUT_SCHEMA = {
+const LAYOUT_SCHEMA = {
   tabBar: {
     kind: "choice",
     choices: ["off", "top", "bottom"],
@@ -85,7 +85,7 @@ export const LAYOUT_SCHEMA = {
   } as NumberOption,
 };
 
-export type LayoutKey = keyof typeof LAYOUT_SCHEMA;
+type LayoutKey = keyof typeof LAYOUT_SCHEMA;
 
 export interface LayoutSettings {
   tabBar: "off" | "top" | "bottom";
@@ -106,7 +106,7 @@ export interface LayoutSettings {
 /** What is saved: only the keys that differ from the default. */
 export type StoredLayout = Partial<LayoutSettings>;
 
-export const LAYOUT_KEYS = Object.keys(LAYOUT_SCHEMA) as LayoutKey[];
+const LAYOUT_KEYS = Object.keys(LAYOUT_SCHEMA) as LayoutKey[];
 
 const ID = /^[a-z0-9][a-z0-9._:-]{0,63}$/i;
 const TRUE = new Set(["true", "on", "yes", "1", "show", "shown"]);

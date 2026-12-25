@@ -156,6 +156,8 @@ describe("core and the SDK", () => {
       if (file.includes(`${path.sep}mobile-frame${path.sep}`)) continue;
       // Checks core's frame host against the published bridge contract.
       if (file.endsWith("bridge-contract.test.ts")) continue;
+      // Runs the same certificate logins on core's copy and the SDK's.
+      if (file.endsWith("ssh-certs.test.ts")) continue;
       const text = fs.readFileSync(file, "utf8");
       for (const spec of specifiers(file, text)) {
         const reaches = spec.startsWith(".")

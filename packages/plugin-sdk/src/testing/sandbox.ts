@@ -189,7 +189,7 @@ function wrapRouter(router: unknown): unknown {
 }
 
 /** Cookies a plugin process may set and read start with this. */
-export function cookiePrefix(pluginId: string): string {
+function cookiePrefix(pluginId: string): string {
   return `tmxp_${pluginId.replace(/[^A-Za-z0-9]/g, "_")}_`;
 }
 

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Midnight",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#0c0d0b",
+    "frame": "#161715",
+    "field": "#1f201e",
+    "group": "#1b1c1a",
+    "hover": "#272826",
+    "line": "#2f302e",
+    "fg": "#f2f2f1",
+    "fg-dim": "#a6a7a4",
+    "selected": "#1c3057",
+    "selected-fg": "#ffffff",
+    "primary": "#3d3e3b",
+    "primary-fg": "#ffffff",
+    "accent": "#3574f0",
+    "accent-fg": "#ffffff",
+    "link": "#7fa9fb",
+    "ok": "#6fb978",
+    "warn": "#f2c55c",
+    "error": "#f4868b",
+    "focus": "#3574f0",
+    "scrollbar": "#484946"
+  }
+}

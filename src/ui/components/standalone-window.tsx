@@ -1,5 +1,5 @@
+import { retryDelay } from "@/lib/wait";
 import React, { useEffect, useState } from "react";
-import { TabProvider } from "@/shell/TabContext.tsx";
 import {
   getSSHHosts,
   getUserInfo,
@@ -14,14 +14,10 @@ import { getEmbeddedServerFailure } from "@/lib/embedded-server-status.ts";
 import { useTranslation } from "react-i18next";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen.tsx";
 
-type StandaloneWindowPhase = "loading" | "not-found" | "ready";
-
 interface StandaloneWindowProps {
   hostId?: string;
-  children: (
-    hostConfig: SSHHost | null,
-    phase: StandaloneWindowPhase,
-  ) => React.ReactNode;
+  /** Drawn once the host is loaded. */
+  children: (host: SSHHost) => React.ReactNode;
 }
 
 /** Wraps a pop-out window (`?view=`): signs in and loads the host. */
@@ -34,12 +30,10 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
-  const [, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const handleSessionExpired = () => {
       setIsAuthenticated(false);
-      setIsAdmin(false);
       setHostConfig(null);
     };
 
@@ -101,7 +95,7 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
           return;
         }
         if (cancelled) return;
-        const delay = Math.min(1000 * 2 ** attempt, 10000);
+        const delay = retryDelay(attempt, 1000, 10000);
         retryTimer = setTimeout(() => {
           if (!cancelled) checkAuth(attempt + 1);
         }, delay);
@@ -170,36 +164,34 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
 
   if (!isAuthenticated) {
     return (
-      <TabProvider>
-        <>
-          <div
-            className="w-full h-screen overflow-hidden flex items-center justify-center"
-            style={{ backgroundColor: "var(--tmx-content)" }}
-          >
-            <LoginPage onLogin={handleAuthSuccess} />
-            <Toaster position="bottom-right" closeButton duration={5000} />
-          </div>
-        </>
-      </TabProvider>
+      <div
+        className="w-full h-screen overflow-hidden flex items-center justify-center"
+        style={{ backgroundColor: "var(--tmx-content)" }}
+      >
+        <LoginPage onLogin={handleAuthSuccess} />
+        <Toaster position="bottom-right" closeButton duration={5000} />
+      </div>
     );
   }
 
-  const phase: StandaloneWindowPhase = loading
-    ? "loading"
-    : !hostConfig && hostId
-      ? "not-found"
-      : "ready";
-
   return (
-    <TabProvider>
-      <>
-        <div
-          className="w-full h-screen overflow-hidden"
-          style={{ backgroundColor: "var(--tmx-content)" }}
-        >
-          {children(hostConfig, phase)}
+    <div
+      className="w-full h-screen overflow-hidden"
+      style={{ backgroundColor: "var(--tmx-content)" }}
+    >
+      {hostConfig ? (
+        children(hostConfig)
+      ) : (
+        <div className="relative h-full w-full">
+          <ConnectionScreen
+            status={loading ? "connecting" : "error"}
+            message={t("connection.loadingHost")}
+            unavailable={
+              loading ? null : { title: t("connection.hostNotFound") }
+            }
+          />
         </div>
-      </>
-    </TabProvider>
+      )}
+    </div>
   );
 };

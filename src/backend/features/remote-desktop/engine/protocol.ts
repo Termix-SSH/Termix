@@ -109,7 +109,7 @@ export class Parser {
  */
 export const DISPLAY_MAX_PAYLOAD = 4 * 1024 * 1024;
 
-/** Guacamole status codes, as guacd sends them in `error`. */
+/** Guacamole status codes, as Guacamole sends them in `error`. */
 export const Status = {
   SUCCESS: 0x0000,
   UNSUPPORTED: 0x0100,

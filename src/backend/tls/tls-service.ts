@@ -1,13 +1,13 @@
 /**
  * Core's side of HTTPS: where the certificate lives, replacing it, and
- * serving a new one without a restart. Getting a certificate (ACME) is a
- * plugin's job; it reaches this through ctx.system.
+ * serving a new one without a restart. Getting one from a certificate
+ * authority is features/acme-ssl, or a plugin through ctx.system.
  */
 
 import { promises as fs } from "fs";
 import https from "https";
 import path from "path";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import {
   readCertificateInfo,
   validateCertificatePair,
@@ -32,6 +32,8 @@ interface TlsRenewer {
 
 interface TlsStatus {
   enabled: boolean;
+  /** Where HTTPS answers, or will once it is on. */
+  port: number;
   certificate: TlsCertificateInfo | null;
   renewal: TlsRenewer | null;
 }
@@ -109,11 +111,22 @@ export function resetTlsServiceForTests(): void {
   renewers.clear();
 }
 
-const renewers = new Map<string, { renewer: TlsRenewer; count: number }>();
+type StopRenewing = () => Promise<void>;
 
-/** Records that a plugin renews the certificate. Returns the undo. */
-export function registerTlsRenewer(renewer: TlsRenewer): () => void {
-  const entry = renewers.get(renewer.pluginId) ?? { renewer, count: 0 };
+const renewers = new Map<
+  string,
+  { renewer: TlsRenewer; stop?: StopRenewing; count: number }
+>();
+
+/**
+ * Records who renews the certificate. `stop` is called when an admin puts
+ * their own in place. Returns the undo.
+ */
+export function registerTlsRenewer({
+  stop,
+  ...renewer
+}: TlsRenewer & { stop?: StopRenewing }): () => void {
+  const entry = renewers.get(renewer.pluginId) ?? { renewer, stop, count: 0 };
   entry.count++;
   renewers.set(renewer.pluginId, entry);
   let live = true;
@@ -132,6 +145,11 @@ function currentTlsRenewer(): TlsRenewer | null {
   return first.done ? null : first.value.renewer;
 }
 
+/** An uploaded certificate must not be replaced by the next renewal. */
+export async function stopTlsRenewal(): Promise<void> {
+  for (const { stop } of [...renewers.values()]) await stop?.();
+}
+
 export async function getTlsStatus(): Promise<TlsStatus> {
   const config = getTlsConfig();
   let certificate: TlsCertificateInfo | null = null;
@@ -144,6 +162,7 @@ export async function getTlsStatus(): Promise<TlsStatus> {
   }
   return {
     enabled: config.enabled,
+    port: config.port,
     certificate,
     renewal: currentTlsRenewer(),
   };
@@ -165,11 +184,18 @@ export async function writeTlsCertificate(
 
   const certTmp = `${config.certPath}.tmp`;
   const keyTmp = `${config.keyPath}.tmp`;
+  const oldKey = await fs.readFile(config.keyPath).catch(() => null);
   try {
     await fs.writeFile(certTmp, certificatePem, { mode: 0o644 });
     await fs.writeFile(keyTmp, privateKeyPem, { mode: 0o600 });
     await fs.rename(keyTmp, config.keyPath);
-    await fs.rename(certTmp, config.certPath);
+    try {
+      await fs.rename(certTmp, config.certPath);
+    } catch (error) {
+      // A new key beside the old certificate would stop HTTPS.
+      if (oldKey) await fs.writeFile(config.keyPath, oldKey);
+      throw error;
+    }
     await fs.chmod(config.keyPath, 0o600).catch(() => undefined);
     await fs.chmod(config.certPath, 0o644).catch(() => undefined);
   } finally {

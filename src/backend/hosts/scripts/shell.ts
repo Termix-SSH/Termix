@@ -3,6 +3,7 @@
  * the script from stdin (`bash -s`), so names and values in a script are
  * never parsed out of argv.
  */
+import { randomBytes } from "node:crypto";
 import { shellQuote, toBase64 } from "./text.js";
 
 // systemctl and friends often live in sbin, which a normal login skips.
@@ -68,6 +69,48 @@ else P=$TERMIX_PW; unset TERMIX_PW; printf '%s\\n' "$P" | sudo -k -S -p '' env P
 fi
 `;
   return { command: scriptShell("plain"), stdin };
+}
+
+/**
+ * Runs a script in plain `sh`, for hosts with no bash. The first stdin line
+ * is the sudo password or empty, and the script finds it in `$TERMIX_PW`. It
+ * is never exported and never in argv. The rest of stdin is the script.
+ */
+export function posixScript(
+  script: string,
+  password = "",
+): { command: string; stdin: string } {
+  if (/[\r\n\0]/.test(password)) {
+    throw new Error("A sudo password can't contain a line break");
+  }
+  const run = `${SCRIPT_PRELUDE}IFS= read -r TERMIX_PW; TERMIX_S=$(cat); eval "$TERMIX_S"`;
+  return {
+    command: `sh -c ${shellQuote(run)}`,
+    stdin: `${password}\n${script}\n`,
+  };
+}
+
+const SCRIPT_END = "__TERMIX_END_OF_SCRIPT__";
+
+/**
+ * Like `posixScript`, but stdin stays open once the script has arrived, so a
+ * long running script can watch it and stop when it closes. The script ends
+ * at a marker line that is made new for every call.
+ */
+export function posixStreamScript(
+  script: string,
+  password = "",
+): { command: string; stdin: string } {
+  if (/[\r\n\0]/.test(password)) {
+    throw new Error("A sudo password can't contain a line break");
+  }
+  const end = `${SCRIPT_END}${randomBytes(12).toString("hex")}`;
+  const run = `${SCRIPT_PRELUDE}IFS= read -r TERMIX_PW; TERMIX_S=; while IFS= read -r L; do [ "$L" = ${end} ] && break; TERMIX_S="$TERMIX_S$L
+"; done; eval "$TERMIX_S"`;
+  return {
+    command: `sh -c ${shellQuote(run)}`,
+    stdin: `${password}\n${script}\n${end}\n`,
+  };
 }
 
 /** sudo asked for a password or a terminal it did not get. */

@@ -1,34 +1,21 @@
 import crypto from "node:crypto";
 import type { Request, Response, Router } from "express";
-import {
-  LoginMethodError,
-  type PluginContext,
-} from "../../plugins/sdk/backend.js";
-import {
-  applyProviderDefaults,
-  fetchWithOptions,
-  isValidOidcIssuer,
-  validateLogoutToken,
-} from "./oidc-protocol.js";
-import { isSsoType, type ProviderStore } from "./providers.js";
-import {
-  LINK_RESULT_PREFIX,
-  METHOD_ID,
-  redirectUriFor,
-  type SsoLogin,
-} from "./login.js";
+import { LoginMethodError } from "../../plugins/sdk/backend.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../../http/request-origin.js";
+import type { FeatureContext } from "../types.js";
+import { validateLogoutToken } from "./oidc-protocol.js";
+import { type ProviderStore } from "./providers.js";
+import { LINK_RESULT_PREFIX, METHOD_ID, type SsoLogin } from "./login.js";
 
 /** A one time link start, opened in a browser tab that has the login. */
 const LINK_GO_PREFIX = "link-go:";
 const LINK_GO_TTL_MS = 2 * 60 * 1000;
-import type { OidcConfig, ProviderRow, SsoProviderType } from "./types.js";
-import {
-  SAML_METADATA_PATH,
-  parseIdpMetadata,
-  samlEntityId,
-  samlMetadata,
-  splitCerts,
-} from "./saml.js";
+import { samlMetadata } from "./saml.js";
+
+import { logAndFail } from "../shared/responses.js";
+import { createPendingStore } from "./pending-store.js";
+import { registerProviderRoutes } from "./provider-routes.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 export const PUBLIC_PATHS = [
   "/start",
@@ -40,119 +27,15 @@ export const PUBLIC_PATHS = [
 ];
 
 const LOGOUT_JTI_TTL_MS = 5 * 60 * 1000;
-const REQUIRED_OIDC_FIELDS = [
-  "client_id",
-  "client_secret",
-  "issuer_url",
-  "authorization_url",
-  "token_url",
-] as const;
-const URL_FIELDS = [
-  "authorization_url",
-  "token_url",
-  "userinfo_url",
-  "end_session_url",
-] as const;
-
-function isHttpUrl(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}
-
-function fail(
-  ctx: PluginContext,
-  res: Response,
-  message: string,
-  error: unknown,
-) {
-  ctx.log.error(
-    message,
-    error instanceof Error ? error : new Error(String(error)),
-  );
-  res.status(500).json({ error: message });
-}
-
 export function registerSsoRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: ProviderStore,
   login: SsoLogin,
 ): void {
   // Replayed logout tokens are answered but not acted on twice.
-  const seenLogoutJti = new Map<string, number>();
-
-  async function present(req: Request, row: ProviderRow) {
-    const config = await store.parseConfig(row.config);
-    const {
-      client_secret: secret,
-      saml_sp_private_key: spKey,
-      ...rest
-    } = config;
-    const baseUrl = ctx.http.baseUrl(req);
-    return {
-      id: row.id,
-      name: row.name,
-      type: row.type,
-      enabled: !!row.enabled,
-      displayOrder: row.displayOrder,
-      legacyCallback: !!row.legacyCallback,
-      config: rest,
-      hasClientSecret: typeof secret === "string" && secret.length > 0,
-      hasSpPrivateKey: typeof spKey === "string" && spKey.length > 0,
-      redirectUri: redirectUriFor(baseUrl, {
-        legacyCallback: !!row.legacyCallback,
-        type: row.type as SsoProviderType,
-      }),
-      ...(row.type === "saml"
-        ? {
-            samlEntityId: samlEntityId(
-              baseUrl,
-              config as unknown as OidcConfig,
-            ),
-            samlMetadataUrl: `${baseUrl}${SAML_METADATA_PATH}?provider=${row.id}`,
-          }
-        : {}),
-    };
-  }
-
-  /** Checks a full provider config; returns the error to show, if any. */
-  function validate(type: SsoProviderType, config: Partial<OidcConfig>) {
-    if (type === "saml") {
-      if (!isHttpUrl(config.saml_entry_point)) {
-        return "The IdP sign in URL must be an HTTP(S) URL";
-      }
-      if (splitCerts(config.saml_idp_cert).length === 0) {
-        return "The IdP signing certificate is required";
-      }
-      const key = config.saml_sp_private_key?.trim();
-      if (key && !/-----BEGIN (RSA |EC )?PRIVATE KEY-----/.test(key)) {
-        return "The signing key must be a PEM private key";
-      }
-      return null;
-    }
-    if (type === "oidc") {
-      const missing = REQUIRED_OIDC_FIELDS.filter((field) => !config[field]);
-      if (missing.length > 0) {
-        return `Missing required OIDC fields: ${missing.join(", ")}`;
-      }
-    } else if (!config.client_id || !config.client_secret) {
-      return "Client ID and Client Secret are required";
-    }
-    if (config.issuer_url && !isValidOidcIssuer(config.issuer_url)) {
-      return "Issuer URL must be an HTTP(S) issuer and not a userinfo endpoint";
-    }
-    for (const field of URL_FIELDS) {
-      const value = config[field];
-      if (value && !isHttpUrl(value)) {
-        return `${field} must be an HTTP(S) URL`;
-      }
-    }
-    return null;
-  }
+  const linkStarts = createPendingStore(ctx, LINK_GO_PREFIX, LINK_GO_TTL_MS);
+  const seenLogoutJti = new ExpiringMap<true>(LOGOUT_JTI_TTL_MS);
 
   /**
    * @openapi
@@ -184,7 +67,7 @@ export function registerSsoRoutes(
         res.status(error.status).json({ error: error.message });
         return;
       }
-      fail(ctx, res, "Failed to start SSO login", error);
+      logAndFail(ctx, res, "Failed to start SSO login", error);
     }
   });
 
@@ -218,7 +101,7 @@ export function registerSsoRoutes(
           res.status(error.status).json({ error: error.message });
           return;
         }
-        fail(ctx, res, "Failed to link SSO", error);
+        logAndFail(ctx, res, "Failed to link SSO", error);
       }
       return;
     }
@@ -262,12 +145,14 @@ export function registerSsoRoutes(
         res.status(400).json({ error: "No login is waiting for this answer" });
         return;
       }
-      const next = new URL(`${ctx.http.baseUrl(req)}/plugin-api/sso/callback`);
+      const next = new URL(
+        `${getRequestBaseUrlWithForceHTTPS(req)}/plugin-api/sso/callback`,
+      );
       next.searchParams.set("state", String(relayState));
       next.searchParams.set("saml", token);
       res.redirect(303, next.toString());
     } catch (error) {
-      fail(ctx, res, "Failed to take the SAML answer", error);
+      logAndFail(ctx, res, "Failed to take the SAML answer", error);
     }
   });
 
@@ -302,11 +187,11 @@ export function registerSsoRoutes(
       const xml = await samlMetadata(
         ctx,
         provider.config,
-        ctx.http.baseUrl(req),
+        getRequestBaseUrlWithForceHTTPS(req),
       );
       res.type("application/samlmetadata+xml").send(xml);
     } catch (error) {
-      fail(ctx, res, "Failed to build SAML metadata", error);
+      logAndFail(ctx, res, "Failed to build SAML metadata", error);
     }
   });
 
@@ -349,7 +234,7 @@ export function registerSsoRoutes(
         })),
       });
     } catch (error) {
-      fail(ctx, res, "Failed to load SSO links", error);
+      logAndFail(ctx, res, "Failed to load SSO links", error);
     }
   });
 
@@ -391,19 +276,22 @@ export function registerSsoRoutes(
         return res.status(400).json({ error: "Provider is required" });
       }
       const token = crypto.randomBytes(24).toString("base64url");
-      await ctx.kv.set(`${LINK_GO_PREFIX}${token}`, {
+      await linkStarts.add(token, {
         userId,
         provider,
         createdAt: Date.now(),
       });
-      const base = ctx.http.baseUrl(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(
+        /(?<!\/)\/+$/,
+        "",
+      );
       res.json({ redirectUrl: `${base}/plugin-api/sso/links/go/${token}` });
     } catch (error) {
       if (error instanceof LoginMethodError) {
         res.status(error.status).json({ error: error.message });
         return;
       }
-      fail(ctx, res, "Failed to start SSO link", error);
+      logAndFail(ctx, res, "Failed to start SSO link", error);
     }
   });
 
@@ -451,7 +339,10 @@ export function registerSsoRoutes(
       if (!(await selfLinkAllowed())) {
         return res.status(403).json({ error: "Linking is turned off" });
       }
-      const base = ctx.http.baseUrl(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(
+        /(?<!\/)\/+$/,
+        "",
+      );
       const { redirectUrl } = await login.start(req as never, entry.provider, {
         linkUserId: userId,
         returnTo: `${base}/`,
@@ -462,7 +353,7 @@ export function registerSsoRoutes(
         res.status(error.status).json({ error: error.message });
         return;
       }
-      fail(ctx, res, "Failed to start SSO link", error);
+      logAndFail(ctx, res, "Failed to start SSO link", error);
     }
   });
 
@@ -504,7 +395,7 @@ export function registerSsoRoutes(
         });
         return;
       }
-      fail(ctx, res, "Failed to unlink SSO", error);
+      logAndFail(ctx, res, "Failed to unlink SSO", error);
     }
   });
 
@@ -564,11 +455,7 @@ export function registerSsoRoutes(
       }
       const claims = await validateLogoutToken(logoutToken, provider.config);
 
-      const now = Date.now();
-      for (const [key, expiry] of seenLogoutJti) {
-        if (expiry <= now) seenLogoutJti.delete(key);
-      }
-      if (seenLogoutJti.has(claims.jti)) {
+      if (seenLogoutJti.get(claims.jti)) {
         res.status(200).json({ ok: true });
         return;
       }
@@ -580,10 +467,10 @@ export function registerSsoRoutes(
           sid: claims.sid,
         });
       } catch (error) {
-        fail(ctx, res, "logout processing failed", error);
+        logAndFail(ctx, res, "logout processing failed", error);
         return;
       }
-      seenLogoutJti.set(claims.jti, now + LOGOUT_JTI_TTL_MS);
+      seenLogoutJti.set(claims.jti, true);
       res.status(200).json({ ok: true });
     } catch (error) {
       ctx.log.warn(`Back-channel logout failed: ${String(error)}`);
@@ -596,7 +483,7 @@ export function registerSsoRoutes(
    * /plugin-api/sso/config:
    *   get:
    *     summary: Default provider's public configuration
-   *     description: Public, for 2.8 clients. The client id, issuer, authorization URL and scopes of the default provider, or null.
+   *     description: Public, for the phone apps. The client id, issuer, authorization URL and scopes of the default provider, or null.
    *     tags:
    *       - SSO
    *     responses:
@@ -618,355 +505,9 @@ export function registerSsoRoutes(
         scopes: config.scopes,
       });
     } catch (error) {
-      fail(ctx, res, "Failed to get OIDC config", error);
+      logAndFail(ctx, res, "Failed to get OIDC config", error);
     }
   });
 
-  // Everything below manages providers.
-  const manage = ctx.rbac.require("manage") as never;
-
-  /**
-   * @openapi
-   * /plugin-api/sso/providers/{id}/test:
-   *   post:
-   *     summary: Check a saved provider configuration
-   *     description: Checks the stored settings without starting a login. Needs sso.manage.
-   *     tags: [SSO]
-   *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema: { type: integer }
-   *     responses:
-   *       200: { description: Configuration checked. }
-   *       400: { description: Invalid provider configuration. }
-   *       403: { description: Missing permission. }
-   *       404: { description: Unknown provider. }
-   */
-  router.post("/providers/:id/test", manage, async (req, res) => {
-    try {
-      const id = Number(req.params.id);
-      const row = Number.isSafeInteger(id) ? await store.findRow(id) : null;
-      if (!row) return void res.sendStatus(404);
-      const config = applyProviderDefaults(
-        (await store.parseConfig(row.config)) as unknown as OidcConfig,
-        row.type,
-      );
-      if (!isSsoType(row.type) || validate(row.type, config)) {
-        return void res.status(400).json({ ok: false });
-      }
-      if (row.type === "saml")
-        await samlMetadata(ctx, config, ctx.http.baseUrl(req));
-      res.json({ ok: true });
-    } catch {
-      res.status(400).json({ ok: false });
-    }
-  });
-
-  /**
-   * @openapi
-   * /plugin-api/sso/providers:
-   *   get:
-   *     summary: List SSO providers
-   *     description: Every OIDC, GitHub, Google and SAML provider with its redirect URI or ACS URL. Secrets are never sent, only whether one is set. Needs sso.manage.
-   *     tags:
-   *       - SSO
-   *     responses:
-   *       200:
-   *         description: Providers.
-   *       403:
-   *         description: Missing permission.
-   */
-  router.get("/providers", manage, async (req: Request, res: Response) => {
-    try {
-      const rows = await store.listRows();
-      res.json({
-        providers: await Promise.all(rows.map((row) => present(req, row))),
-        newRedirectUri: redirectUriFor(ctx.http.baseUrl(req), {
-          legacyCallback: false,
-        }),
-      });
-    } catch (error) {
-      fail(ctx, res, "Failed to list SSO providers", error);
-    }
-  });
-
-  /**
-   * @openapi
-   * /plugin-api/sso/providers:
-   *   post:
-   *     summary: Add an SSO provider
-   *     description: Adds an OIDC, GitHub, Google or SAML provider. GitHub and Google fill in their own endpoints. Needs sso.manage.
-   *     tags:
-   *       - SSO
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               name:
-   *                 type: string
-   *               type:
-   *                 type: string
-   *                 enum: [oidc, github, google, saml]
-   *               enabled:
-   *                 type: boolean
-   *               config:
-   *                 type: object
-   *     responses:
-   *       201:
-   *         description: Provider added.
-   *       400:
-   *         description: Missing or invalid fields.
-   *       403:
-   *         description: Missing permission.
-   */
-  /**
-   * @openapi
-   * /plugin-api/sso/providers/saml-metadata:
-   *   post:
-   *     summary: Read a SAML identity provider's metadata
-   *     description: Fetches the metadata from a URL, or reads pasted XML, and returns the sign in URL, entity id and signing certificates for the provider form. Saves nothing. Needs sso.manage.
-   *     tags:
-   *       - SSO
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               url:
-   *                 type: string
-   *               xml:
-   *                 type: string
-   *     responses:
-   *       200:
-   *         description: The fields read from the metadata.
-   *       400:
-   *         description: The metadata could not be read.
-   *       403:
-   *         description: Missing permission.
-   */
-  router.post(
-    "/providers/saml-metadata",
-    manage,
-    async (req: Request, res: Response) => {
-      const { url, xml } = req.body ?? {};
-      let text = typeof xml === "string" ? xml : "";
-      try {
-        if (!text) {
-          if (!isHttpUrl(url)) {
-            res
-              .status(400)
-              .json({ error: "A metadata URL or XML is required" });
-            return;
-          }
-          // An admin typed this address, so a private host is fine.
-          const response = await fetchWithOptions(String(url), {
-            allowHosts: [new URL(String(url)).hostname],
-          });
-          if (!response.ok) {
-            res
-              .status(400)
-              .json({ error: `The metadata URL answered ${response.status}` });
-            return;
-          }
-          text = await response.text();
-        }
-        if (text.length > 2 * 1024 * 1024) {
-          res.status(400).json({ error: "The metadata is too large" });
-          return;
-        }
-        res.json(parseIdpMetadata(text));
-      } catch (error) {
-        res.status(400).json({
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    },
-  );
-
-  router.post("/providers", manage, async (req: Request, res: Response) => {
-    try {
-      const {
-        name,
-        type,
-        enabled = true,
-        displayOrder = 0,
-        config = {},
-      } = req.body ?? {};
-      if (typeof name !== "string" || !name.trim()) {
-        res.status(400).json({ error: "Provider name is required" });
-        return;
-      }
-      if (!isSsoType(type)) {
-        res.status(400).json({ error: "Invalid provider type" });
-        return;
-      }
-      const full = applyProviderDefaults(config as OidcConfig, type);
-      const invalid = validate(type, full);
-      if (invalid) {
-        res.status(400).json({ error: invalid });
-        return;
-      }
-      const row = await store.create({
-        name: name.trim(),
-        type,
-        enabled: !!enabled,
-        displayOrder: Number(displayOrder) || 0,
-        config: { ...(config as Record<string, unknown>) },
-      });
-      await ctx.audit.record({
-        action: "sso_provider_create",
-        resourceType: "sso_provider",
-        resourceId: String(row.id),
-        resourceName: row.name,
-        success: true,
-      });
-      res.status(201).json(await present(req, row));
-    } catch (error) {
-      fail(ctx, res, "Failed to create SSO provider", error);
-    }
-  });
-
-  /**
-   * @openapi
-   * /plugin-api/sso/providers/{id}:
-   *   put:
-   *     summary: Update an SSO provider
-   *     description: Changes a provider. Config fields are merged over the stored ones; an empty client secret keeps the stored secret. legacyCallback false moves it to the new redirect URI. Needs sso.manage.
-   *     tags:
-   *       - SSO
-   *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: integer
-   *     responses:
-   *       200:
-   *         description: Provider updated.
-   *       400:
-   *         description: Invalid fields.
-   *       403:
-   *         description: Missing permission.
-   *       404:
-   *         description: Provider not found.
-   */
-  router.put("/providers/:id", manage, async (req: Request, res: Response) => {
-    try {
-      const id = Number.parseInt(String(req.params.id), 10);
-      const row = Number.isInteger(id) ? await store.findRow(id) : null;
-      if (!row) {
-        res.status(404).json({ error: "Provider not found" });
-        return;
-      }
-      const { name, enabled, displayOrder, config, legacyCallback } =
-        req.body ?? {};
-      const values: Parameters<ProviderStore["update"]>[1] = {};
-      if (name !== undefined) {
-        if (typeof name !== "string" || !name.trim()) {
-          res.status(400).json({ error: "Provider name is required" });
-          return;
-        }
-        values.name = name.trim();
-      }
-      if (enabled !== undefined) values.enabled = !!enabled;
-      if (displayOrder !== undefined) {
-        values.displayOrder = Number(displayOrder) || 0;
-      }
-      if (legacyCallback !== undefined) {
-        values.legacyCallback = !!legacyCallback;
-      }
-      if (config && typeof config === "object") {
-        const incoming = { ...(config as Record<string, unknown>) };
-        if (!incoming.client_secret) delete incoming.client_secret;
-        if (!incoming.saml_sp_private_key) delete incoming.saml_sp_private_key;
-        const merged = {
-          ...(await store.parseConfig(row.config)),
-          ...incoming,
-        };
-        const invalid = validate(
-          row.type as SsoProviderType,
-          applyProviderDefaults(merged as unknown as OidcConfig, row.type),
-        );
-        if (invalid) {
-          res.status(400).json({ error: invalid });
-          return;
-        }
-        values.config = merged;
-      }
-      const updated = await store.update(id, values);
-      await ctx.audit.record({
-        action: "sso_provider_update",
-        resourceType: "sso_provider",
-        resourceId: String(id),
-        resourceName: updated?.name ?? row.name,
-        success: true,
-      });
-      res.json(await present(req, updated ?? row));
-    } catch (error) {
-      fail(ctx, res, "Failed to update SSO provider", error);
-    }
-  });
-
-  /**
-   * @openapi
-   * /plugin-api/sso/providers/{id}:
-   *   delete:
-   *     summary: Delete an SSO provider
-   *     description: Refused while users still sign in with it. Needs sso.manage.
-   *     tags:
-   *       - SSO
-   *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: integer
-   *     responses:
-   *       200:
-   *         description: Provider deleted.
-   *       403:
-   *         description: Missing permission.
-   *       404:
-   *         description: Provider not found.
-   *       409:
-   *         description: Users are still linked to it.
-   */
-  router.delete(
-    "/providers/:id",
-    manage,
-    async (req: Request, res: Response) => {
-      try {
-        const id = Number.parseInt(String(req.params.id), 10);
-        const row = Number.isInteger(id) ? await store.findRow(id) : null;
-        if (!row) {
-          res.status(404).json({ error: "Provider not found" });
-          return;
-        }
-        if ((await ctx.auth.countLinkedUsers(String(id))) > 0) {
-          res.status(409).json({
-            error:
-              "Users still sign in with this provider. Disable it instead, or remove those users first.",
-          });
-          return;
-        }
-        await store.remove(id);
-        await ctx.audit.record({
-          action: "sso_provider_delete",
-          resourceType: "sso_provider",
-          resourceId: String(id),
-          resourceName: row.name,
-          success: true,
-        });
-        res.json({ message: "SSO provider deleted" });
-      } catch (error) {
-        fail(ctx, res, "Failed to delete SSO provider", error);
-      }
-    },
-  );
+  registerProviderRoutes(router, ctx, store);
 }

@@ -58,11 +58,12 @@ export function LinkTreeEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pe-1">
         {sections.map((section, si) => (
           <div key={si} className={`flex flex-col gap-1 p-2 ${kit.lineBox}`}>
             <div className="flex items-center gap-1">
               <Input
+                aria-label={t("homepage.sectionHeading")}
                 value={section.heading}
                 onChange={(e) => updateSection(si, { heading: e.target.value })}
                 placeholder={t("homepage.sectionHeading")}
@@ -75,10 +76,11 @@ export function LinkTreeEditForm({
                 <TrashIcon />
               </IconButton>
             </div>
-            <div className="flex flex-col gap-1 pl-2">
+            <div className="flex flex-col gap-1 ps-2">
               {section.links.map((link, li) => (
                 <div key={li} className="flex items-center gap-1">
                   <Input
+                    aria-label={t("homepage.linkLabel")}
                     value={link.label}
                     onChange={(e) =>
                       updateLink(si, li, { label: e.target.value })
@@ -87,6 +89,7 @@ export function LinkTreeEditForm({
                     className="h-control text-small flex-1"
                   />
                   <Input
+                    aria-label={t("homepage.url")}
                     value={link.url}
                     onChange={(e) =>
                       updateLink(si, li, { url: e.target.value })

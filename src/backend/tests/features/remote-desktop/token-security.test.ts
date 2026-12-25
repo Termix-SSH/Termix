@@ -10,20 +10,6 @@ import {
   isServerOwnedSetting,
 } from "../../../features/remote-desktop/token-service.js";
 
-process.env.GUACAMOLE_ENCRYPTION_KEY = "ab".repeat(32);
-
-function decode(token: string) {
-  return JSON.parse(Buffer.from(token, "base64").toString("utf8")) as {
-    iv: string;
-    value: string;
-    mac: string;
-  };
-}
-
-function encode(data: unknown): string {
-  return Buffer.from(JSON.stringify(data)).toString("base64");
-}
-
 describe("verifyToken", () => {
   it("accepts a fresh token it minted", () => {
     const tokens = new GuacamoleTokenService();
@@ -33,27 +19,26 @@ describe("verifyToken", () => {
     );
   });
 
-  it("refuses an edited ciphertext or IV", () => {
+  it("refuses a token with any byte changed or cut off", () => {
     const tokens = new GuacamoleTokenService();
-    const data = decode(tokens.createRdpToken("10.0.0.7", "admin", "secret"));
-    const iv = Buffer.from(data.iv, "base64");
-    iv[0] ^= 0xff;
+    const sealed = Buffer.from(
+      tokens.createRdpToken("10.0.0.7", "admin", "secret"),
+      "base64url",
+    );
+    // The IV, the content and the tag.
+    for (const at of [0, 20, sealed.length - 1]) {
+      const edited = Buffer.from(sealed);
+      edited[at] ^= 0xff;
+      expect(tokens.verifyToken(edited.toString("base64url"))).toBeNull();
+    }
     expect(
-      tokens.verifyToken(encode({ ...data, iv: iv.toString("base64") })),
-    ).toBeNull();
-    const ciphertext = Buffer.from(data.value, "base64");
-    ciphertext[0] ^= 0xff;
-    expect(
-      tokens.verifyToken(
-        encode({ ...data, value: ciphertext.toString("base64") }),
-      ),
+      tokens.verifyToken(sealed.subarray(0, -1).toString("base64url")),
     ).toBeNull();
   });
 
-  it("refuses a token with no MAC, as guacamole-lite alone would accept", () => {
-    const tokens = new GuacamoleTokenService();
-    const { iv, value } = decode(tokens.createRdpToken("h", "u", "p"));
-    expect(tokens.verifyToken(encode({ iv, value }))).toBeNull();
+  it("refuses a token another start of the server made", () => {
+    const token = new GuacamoleTokenService().createRdpToken("h", "u", "p");
+    expect(new GuacamoleTokenService().verifyToken(token)).toBeNull();
   });
 
   it("refuses a token once it is older than the TTL", () => {
@@ -69,7 +54,8 @@ describe("verifyToken", () => {
   it("refuses garbage", () => {
     const tokens = new GuacamoleTokenService();
     expect(tokens.verifyToken("not-a-token")).toBeNull();
-    expect(tokens.verifyToken(encode({ iv: 1 }))).toBeNull();
+    expect(tokens.verifyToken("")).toBeNull();
+    expect(tokens.verifyToken("A".repeat(200))).toBeNull();
   });
 });
 
@@ -79,6 +65,15 @@ describe("consumeToken", () => {
     const token = tokens.createRdpToken("10.0.0.7", "admin", "secret");
     expect(tokens.consumeToken(token)).not.toBeNull();
     expect(tokens.consumeToken(token)).toBeNull();
+  });
+
+  it("counts the same token as one however it is written", () => {
+    const tokens = new GuacamoleTokenService();
+    const token = tokens.createRdpToken("10.0.0.7", "admin", "secret");
+    expect(tokens.consumeToken(token)).not.toBeNull();
+    for (const copy of [`${token}=`, `${token}\n`, ` ${token}`]) {
+      expect(tokens.consumeToken(copy)).toBeNull();
+    }
   });
 
   it("keeps each host token separate", () => {
@@ -108,8 +103,6 @@ describe("consumeToken", () => {
 
 describe("isServerOwnedSetting", () => {
   it.each([
-    "guacdHost",
-    "guacdPort",
     "drive-path",
     "create-drive-path",
     "recording-path",
@@ -117,6 +110,7 @@ describe("isServerOwnedSetting", () => {
     "create-recording-path",
     "typescript-path",
     "sftp-private-key-path",
+    "termix-h264",
   ])("keeps %s for the server", (key) => {
     expect(isServerOwnedSetting(key)).toBe(true);
   });

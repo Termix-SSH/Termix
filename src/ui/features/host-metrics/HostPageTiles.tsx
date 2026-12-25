@@ -6,7 +6,7 @@ import { CARD_DEFINITIONS } from "./cards";
 import type { HostMetricsApi } from "./host-metrics-api";
 import { useMetricsFeed } from "./metrics-feed";
 import { liveIntervalMs } from "./live-metrics";
-import { renderLiveSummary } from "./cards/LiveSummary";
+import { renderLiveSummary } from "@/features/host-metrics/cards/summary-render.js";
 
 interface TileProps {
   hostId: number;
@@ -34,6 +34,7 @@ export function createHostPageTile(
       isVisible && enabled,
       intervalMs,
       liveMs,
+      cardId,
     );
     const def = CARD_DEFINITIONS[cardId];
     if (!enabled || state === "totp" || (state === "failed" && !metrics)) {

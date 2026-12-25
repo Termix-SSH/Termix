@@ -1,19 +1,31 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Spinner } from "@/components/spinner";
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
-import { PencilIcon, SyncIcon } from "@/components/icons";
+import { PencilIcon, SyncIcon, TerminalIcon } from "@/components/icons";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { ConnectionLog } from "@/components/connection/ConnectionLog";
-import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
-import { useSurfaceClose } from "@/components/surface/surface-scope";
+import { useOptionalConnectionLog } from "@/ssh/connection-log/use-connection-log";
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { useSurfaceClose } from "@/components/surface/surface-hooks";
 import {
   connectionReason,
   connectionReasonCode,
   connectionStage,
+  needsKeyCheck,
+  type ConnectionReasonCode,
   type ConnectionStatus,
 } from "@/components/connection/connection-status";
+
+/** Failures only a host that is up gives. */
+const ANSWERED = new Set<ConnectionReasonCode>([
+  "auth",
+  "refused",
+  "reset",
+  "algorithms",
+]);
 
 interface ConnectionUnavailable {
   title: string;
@@ -45,6 +57,10 @@ export interface ConnectionScreenProps {
   nextRetryInMs?: number | null;
   onManualRetry?: () => void;
   onEditHost?: () => void;
+  /** Offered first when the host's key has to be checked in a terminal. */
+  onOpenTerminal?: () => void;
+  /** Offers Wake when the host did not answer and has a MAC address. */
+  hostId?: string | number;
   /** Headline when it was up and dropped, like connection.lost. */
   disconnectedMessage?: string;
   /** Overrides closing the tab this sits in. False hides the button. */
@@ -72,6 +88,8 @@ export function ConnectionScreen({
   nextRetryInMs = null,
   onManualRetry,
   onEditHost,
+  onOpenTerminal,
+  hostId,
   disconnectedMessage,
   onClose,
   extraActions,
@@ -103,6 +121,8 @@ export function ConnectionScreen({
   const reason = code
     ? t(`connection.reason.${code}`)
     : connectionReason(errorDetail || errors[0]);
+  const checkKey =
+    failed && !!onOpenTerminal && needsKeyCheck([errorDetail, ...errors]);
   const stage = connectionStage(logs);
 
   let headline: string;
@@ -122,8 +142,7 @@ export function ConnectionScreen({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      data-slot="connection-screen"
       data-status={unavailable ? "unavailable" : status}
       data-check-bg={overlay ? "skip" : undefined}
       className={cn(
@@ -137,6 +156,14 @@ export function ConnectionScreen({
           : backgroundColor || "var(--tmx-content)",
       }}
     >
+      {/* Read out alone: the log and the countdown would never stop talking. */}
+      <p role="status" className="sr-only">
+        {shown &&
+          !emptyState &&
+          [title, showHeadline && headline, failed && reason]
+            .filter(Boolean)
+            .join(". ")}
+      </p>
       {emptyState ? (
         <div className="m-auto">{emptyState}</div>
       ) : (
@@ -190,8 +217,17 @@ export function ConnectionScreen({
             )}
 
             <div className="flex flex-wrap items-center gap-2">
+              {checkKey && (
+                <Button variant="primary" onClick={onOpenTerminal}>
+                  <TerminalIcon />
+                  {t("connection.openTerminal")}
+                </Button>
+              )}
               {stopped && onManualRetry && (
-                <Button variant="primary" onClick={onManualRetry}>
+                <Button
+                  variant={checkKey ? undefined : "primary"}
+                  onClick={onManualRetry}
+                >
                   <SyncIcon />
                   {retrying
                     ? t("connection.retryNow")
@@ -207,9 +243,12 @@ export function ConnectionScreen({
                   {t("connection.editHost")}
                 </Button>
               )}
+              {failed && !!hostId && !(code && ANSWERED.has(code)) && (
+                <WakeButton hostId={hostId} />
+              )}
               {stopped && extraActions}
               {close && (
-                <Button variant="ghost" className="ml-auto" onClick={close}>
+                <Button variant="ghost" className="ms-auto" onClick={close}>
                   {stopped ? t("connection.close") : t("connection.cancel")}
                 </Button>
               )}

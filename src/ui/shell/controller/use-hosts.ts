@@ -1,9 +1,12 @@
+import { hostsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Host, HostFolder } from "@/types/ui-types";
 import { getSSHFolders, getSSHHosts } from "@/main-axios";
+import { userEventsClient } from "@/lib/user-events";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { buildHostTree } from "@/sidebar/build-host-tree";
 import { setShellHosts } from "@/plugin-host/shell-bridge";
+import { setHostColors } from "@/sidebar/host-colors";
 
 /** The saved hosts and their folder tree, kept fresh on change events. */
 export function useHostList() {
@@ -27,6 +30,7 @@ export function useHostList() {
       if (request !== requestRef.current) return;
       const converted = raw.map(sshHostToHost);
       setList(converted);
+      setHostColors(raw, folders);
       const folderMeta = new Map<
         string,
         {
@@ -65,13 +69,12 @@ export function useHostList() {
     const onHostsChanged = () => {
       void reload();
     };
-    window.addEventListener("termix:hosts-changed", onHostsChanged);
-    window.addEventListener("ssh-hosts:changed", onHostsChanged);
-    window.addEventListener("hosts:refresh", onHostsChanged);
+    const leave = hostsChanged.subscribe(onHostsChanged);
+    // The server changed hosts by itself, like a source that synced.
+    const off = userEventsClient().on("hosts-changed", onHostsChanged);
     return () => {
-      window.removeEventListener("termix:hosts-changed", onHostsChanged);
-      window.removeEventListener("ssh-hosts:changed", onHostsChanged);
-      window.removeEventListener("hosts:refresh", onHostsChanged);
+      off();
+      leave();
     };
   }, [reload]);
 

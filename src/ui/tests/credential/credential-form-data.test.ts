@@ -41,6 +41,35 @@ describe("credentialToForm", () => {
   });
 });
 
+describe("reminder and certificate", () => {
+  it("round trips a reminder in days or as a date", () => {
+    const days = credentialToForm({ ...saved, secretReminder: "90" });
+    expect(days.reminder).toBe("90");
+    expect(credentialPayload(days, NO_SECRETS, false).secretReminder).toBe(
+      "90",
+    );
+
+    const date = credentialToForm({ ...saved, secretReminder: "2027-05-01" });
+    expect(date).toMatchObject({
+      reminder: "date",
+      reminderDate: "2027-05-01",
+    });
+    expect(credentialPayload(date, NO_SECRETS, false).secretReminder).toBe(
+      "2027-05-01",
+    );
+  });
+
+  it("keeps the certificate when a key credential is edited", () => {
+    const form = credentialToForm({ ...saved, certPublicKey: "cert line" });
+    const body = credentialPayload(
+      form,
+      { ...NO_SECRETS, hasKey: true },
+      false,
+    );
+    expect(body.certPublicKey).toBe("cert line");
+  });
+});
+
 describe("credentialFormErrors", () => {
   it("needs a name and a password or key", () => {
     expect(credentialFormErrors(emptyCredentialForm(), NO_SECRETS)).toEqual({
@@ -90,6 +119,7 @@ describe("credentialPayload", () => {
       authType: "password",
       publicKey: null,
       certPublicKey: null,
+      secretReminder: null,
       password: "pw",
       key: null,
       keyPassword: null,

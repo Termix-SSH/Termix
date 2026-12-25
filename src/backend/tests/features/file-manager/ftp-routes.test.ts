@@ -9,17 +9,29 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
+import { TLSSocket } from "node:tls";
 import express from "express";
 import FtpSrv from "ftp-srv";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { generate } from "selfsigned";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import {
-  registerFtpRoutes,
+  ftpProtocol,
   toItem,
-} from "../../../features/file-manager/ftp-routes.js";
+} from "../../../features/file-manager/remote-fs/ftp.js";
+import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
 import { FileInfo } from "basic-ftp";
 import { manifest } from "./helpers.js";
+
+vi.mock(
+  "../../../features/file-manager/remote-fs/start-worker.js",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    startRemoteWorker: (await import("./remote-worker.js")).startBundledWorker,
+  }),
+);
 
 let FTP_PORT = 0;
 let PASV_MIN = 0;
@@ -126,7 +138,7 @@ beforeAll(async () => {
     mock.setActor(actor);
     next();
   });
-  registerFtpRoutes(app, mock.ctx);
+  registerRemoteRoutes(app, mock.ctx, ftpProtocol);
   server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/ftp`;
@@ -240,6 +252,20 @@ describe("ftp routes", () => {
     expect(existsSync(join(root, "up.txt"))).toBe(false);
     expect(existsSync(join(root, "games"))).toBe(false);
 
+    for (const [offset, text] of [
+      [6, "wor"],
+      [0, "hel"],
+    ]) {
+      const part = await call(
+        "GET",
+        `/readRange?sessionId=s1&path=/hello.txt&offset=${offset}&length=3`,
+      );
+      expect(Buffer.from(part.body.data, "base64").toString()).toBe(text);
+    }
+    // Reading a part must not cost the session.
+    const still = await call("GET", "/listFiles?sessionId=s1&path=/");
+    expect(still.status).toBe(200);
+
     await call("POST", "/disconnect", { sessionId: "s1" });
     const after = await call("GET", "/status?sessionId=s1");
     expect(after.body.connected).toBe(false);
@@ -252,6 +278,102 @@ describe("ftp routes", () => {
     expect(res.status).toBe(403);
     actor = "user-1";
     await call("POST", "/disconnect", { sessionId: "s2" });
+  });
+});
+
+describe("FTP over TLS", () => {
+  it("sends files, also an empty one", async () => {
+    const cert = await generate([{ name: "commonName", value: "nas" }], {
+      keySize: 2048,
+      algorithm: "sha256",
+    });
+    const port = await freeBlock(6);
+    const secure = new FtpSrv({
+      url: `ftp://127.0.0.1:${port}`,
+      pasv_url: "127.0.0.1",
+      pasv_min: port + 1,
+      pasv_max: port + 5,
+      tls: { key: cert.private, cert: cert.cert },
+    });
+    secure.on("login", (_login, resolve) => resolve({ root }));
+    await secure.listen();
+    const login = { host: "127.0.0.1", username: "box", password: "secret" };
+    const settings = { port, secure: "explicit" as const };
+    try {
+      await expect(
+        ftpProtocol.open(login, { ...settings, allowSelfSigned: false }),
+      ).rejects.toThrow(/self.signed/);
+      const fs = await ftpProtocol.open(login, {
+        ...settings,
+        allowSelfSigned: true,
+      });
+      await fs.uploadFrom(Readable.from([]), "/empty.txt");
+      await fs.uploadFrom(Readable.from([Buffer.from("text")]), "/full.txt");
+      expect(readFileSync(join(root, "empty.txt"))).toHaveLength(0);
+      expect(readFileSync(join(root, "full.txt"), "utf8")).toBe("text");
+      fs.close();
+    } finally {
+      await secure.close();
+    }
+  });
+
+  // Without the wait this upload never finishes.
+  it("waits for the handshake before it ends an empty file", async () => {
+    const cert = await generate([{ name: "commonName", value: "nas" }], {
+      keySize: 2048,
+      algorithm: "sha256",
+    });
+    const secure = (socket: net.Socket) =>
+      new TLSSocket(socket, {
+        isServer: true,
+        key: cert.private,
+        cert: cert.cert,
+      });
+    const sockets: net.Socket[] = [];
+    // Like vsftpd: says 150 first and starts TLS on the data after that.
+    const data = net.createServer((socket) => sockets.push(socket));
+    const control = net.createServer((plain) => {
+      sockets.push(plain);
+      const answer = (socket: net.Socket) => (chunk: Buffer) => {
+        const command = String(chunk).slice(0, 4).trim();
+        if (command === "AUTH") {
+          plain.removeAllListeners("data");
+          plain.write("234 go\r\n");
+          const tls = secure(plain);
+          tls.on("data", answer(tls));
+        } else if (command === "EPSV") {
+          const { port } = data.address() as AddressInfo;
+          socket.write(`229 ok (|||${port}|)\r\n`);
+        } else if (command === "STOR") {
+          socket.write("150 send it\r\n");
+          setTimeout(() => {
+            const tls = secure(sockets.at(-1)!);
+            tls.on("end", () => socket.write("226 done\r\n")).resume();
+          }, 50);
+        } else socket.write(command === "PASS" ? "230 in\r\n" : "200 ok\r\n");
+      };
+      plain.on("data", answer(plain));
+      plain.write("220 hi\r\n");
+    });
+    for (const server of [data, control]) {
+      await new Promise<void>((go) => server.listen(0, "127.0.0.1", go));
+    }
+    try {
+      const fs = await ftpProtocol.open(
+        { host: "127.0.0.1", username: "box", password: "secret" },
+        {
+          port: (control.address() as AddressInfo).port,
+          secure: "explicit",
+          allowSelfSigned: true,
+        },
+      );
+      await fs.uploadFrom(Readable.from([]), "/empty.txt");
+      fs.close();
+    } finally {
+      for (const socket of sockets) socket.destroy();
+      data.close();
+      control.close();
+    }
   });
 });
 

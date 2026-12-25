@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -5,7 +6,7 @@ import { useSyncExternalStore } from "react";
  * browses, opens, previews and downloads. It is not a permission.
  */
 const KEY_PREFIX = "termix-fm-locked:";
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function key(hostId: number | string | null | undefined): string | null {
   return hostId == null ? null : KEY_PREFIX + hostId;
@@ -33,14 +34,9 @@ export function setEditLocked(
   } catch {
     // Storage blocked, the lock just won't stick.
   }
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  listeners.emit();
 }
 
 export function useEditLocked(hostId: number | string | null | undefined) {
-  return useSyncExternalStore(subscribe, () => isEditLocked(hostId));
+  return useSyncExternalStore(listeners.subscribe, () => isEditLocked(hostId));
 }

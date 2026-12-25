@@ -39,7 +39,29 @@ describe("HostTerminalSettings", () => {
   it("renders the appearance and behavior cards", () => {
     renderSettings();
     expect(screen.getByText("hosts.terminalAppearance")).toBeTruthy();
-    expect(screen.getByText("hosts.behaviorAndAdvanced")).toBeTruthy();
+    expect(screen.getByText("hosts.behavior")).toBeTruthy();
+  });
+
+  it("keeps the less used rows under Advanced", () => {
+    renderSettings();
+    const inAdvanced = (label: string) =>
+      screen.getByText(label).closest("[data-advanced]") !== null;
+    for (const label of [
+      "hosts.colorTheme",
+      "hosts.fontSizeLabel",
+      "hosts.syntaxHighlightingLabel",
+      "hosts.scrollbackBufferLabel",
+      "hosts.autoReconnectLabel",
+    ])
+      expect(inAdvanced(label), label).toBe(false);
+    for (const label of [
+      "hosts.letterSpacingPx",
+      "hosts.syntaxCategoryUrls",
+      "hosts.backgroundImageLabel",
+      "hosts.enableAutoMosh",
+      "hosts.localEchoLabel",
+    ])
+      expect(inAdvanced(label), label).toBe(true);
   });
 
   it("leaves the SSH connection options to the core SSH tab", () => {
@@ -84,5 +106,28 @@ describe("HostTerminalSettings", () => {
     expect(
       (current().pluginSettings as Record<string, Form>)["ssh-terminal"],
     ).toMatchObject({ cursorBlink: false, autoTmux: true });
+  });
+
+  it("keeps shell integration off and program messages on until changed", () => {
+    const { current } = renderSettings();
+    const row = screen
+      .getByText("hosts.shellIntegrationLabel")
+      .closest("[data-slot='form-row']")!;
+    const select = row.querySelector("select")!;
+    expect(select.value).toBe("off");
+    fireEvent.change(select, { target: { value: "auto" } });
+    fireEvent.click(switchFor("hosts.programNotificationsLabel"));
+    expect(
+      (current().pluginSettings as Record<string, Form>)["ssh-terminal"],
+    ).toMatchObject({ shellIntegration: "auto", programNotifications: false });
+  });
+
+  it("says that tmux leaves nothing to set up", () => {
+    renderSettings({
+      pluginSettings: {
+        "ssh-terminal": { autoTmux: true, shellIntegration: "auto" },
+      },
+    });
+    expect(screen.getByText("hosts.shellIntegrationTmux")).toBeTruthy();
   });
 });

@@ -1,3 +1,4 @@
+import { pluginsChanged } from "@/lib/change-events";
 import type { ResourceKey } from "i18next";
 import type { FrontendModule, PluginManifest } from "@/app-api";
 import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
@@ -16,7 +17,6 @@ import {
   setPluginSummaries,
 } from "./plugin-store";
 import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
-import { startFramedPlugin } from "./frames/frame-plugins";
 import { reportFrameFailure } from "./frames/frame-failures";
 import { dropFrameToken } from "./frames/frame-token";
 
@@ -256,7 +256,9 @@ async function activateFramed(summary: PluginSummary): Promise<void> {
   if (preLoginMode) return;
   try {
     const framed = await withTimeout(
-      startFramedPlugin(summary),
+      import("./frames/frame-plugins").then((frames) =>
+        frames.startFramedPlugin(summary),
+      ),
       FRAMED_ACTIVATE_TIMEOUT_MS,
       `activate() did not finish within ${FRAMED_ACTIVATE_TIMEOUT_MS / 1000}s`,
     );
@@ -303,7 +305,7 @@ function manifestFor(summary: PluginSummary): PluginManifest {
     author: { name: "" },
     license: "",
     category: "",
-    engine: { termix: "", api: "1" },
+    engine: { termix: "", api: "2" },
     capabilities: summary.capabilities ?? [],
     dependencies: summary.dependencies,
     optionalDependencies: summary.optionalDependencies,
@@ -504,7 +506,7 @@ export async function pluginsBooted(): Promise<void> {
 }
 
 /** Fired by anything that changes plugin state, e.g. the admin toggle. */
-const PLUGINS_CHANGED_EVENT = "termix:plugins-changed";
+let leavePluginsChanged: (() => void) | null = null;
 
 let lastFocusSync = 0;
 const FOCUS_SYNC_INTERVAL_MS = 30_000;
@@ -632,7 +634,7 @@ export function startPluginRuntime(
   if (!started && typeof window !== "undefined") {
     started = true;
     lastFocusSync = Date.now();
-    window.addEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+    leavePluginsChanged = pluginsChanged.subscribe(onPluginsChanged);
     window.addEventListener("focus", onFocus);
   }
   return syncPlugins();
@@ -646,7 +648,7 @@ export function stopPluginRuntime(): Promise<void> {
   startingTries = 0;
   if (started && typeof window !== "undefined") {
     started = false;
-    window.removeEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+    leavePluginsChanged?.();
     window.removeEventListener("focus", onFocus);
   }
   return enqueue(async () => {

@@ -4,13 +4,16 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import net from "node:net";
 import os from "node:os";
 import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 import { connectTarget, typeInTerminal, hasMarker } from "./frame.mjs";
 import { scan, checkBinary } from "./architecture.mjs";
+import { addPlugin } from "./plugin.mjs";
+import { checkRegistered } from "./registered.mjs";
 
-const { APP, RESOURCES, ARCH, FORMAT, RUNNER_TEMP } = process.env;
+const { APP, RESOURCES, ARCH, FORMAT, RUNNER_TEMP, DESKTOP_FILE } = process.env;
 const requireTool = createRequire(
   path.join(RUNNER_TEMP, "smoke-tools/package.json"),
 );
@@ -20,13 +23,16 @@ const output = path.resolve("desktop-result");
 fs.mkdirSync(output, { recursive: true });
 const report = { os: process.platform, arch: ARCH, format: FORMAT, checks: [] };
 let page;
+// What the page policy blocked or reported, from start to quit.
+const policyFaults = [];
 async function check(name, action) {
   try {
     await action();
     report.checks.push({ name, ok: true });
     return true;
   } catch (e) {
-    const detail = e.message.split("Call log:")[0].slice(0, 1500);
+    // The call log says which element a Playwright step was waiting on.
+    const detail = e.message.slice(0, 1500);
     report.checks.push({ name, ok: false, detail });
     if (
       page &&
@@ -55,22 +61,28 @@ async function until(action, ms = 30000) {
 }
 
 async function trustRoot() {
-  const { extractFile } = await import(
+  const { extractFile, listPackage, statFile } = await import(
     pathToFileURL(requireTool.resolve("@electron/asar")).href
   );
+  const asar = path.join(RESOURCES, "app.asar");
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "termix-trust-"));
-  for (const file of ["update-verify.cjs", "trust-chain.cjs"])
-    fs.writeFileSync(
-      path.join(scratch, file),
-      extractFile(path.join(RESOURCES, "app.asar"), "electron/" + file),
-    );
-  fs.symlinkSync(
+  // The sigstore packages come from the packaged app too.
+  fs.cpSync(
     path.join(RESOURCES, "app.asar.unpacked/node_modules"),
     path.join(scratch, "node_modules"),
-    "junction",
+    { recursive: true },
   );
+  for (const entry of listPackage(asar)) {
+    const file = entry.replaceAll("\\", "/").slice(1);
+    if (!/^(node_modules|electron)\//.test(file)) continue;
+    const stat = statFile(asar, path.normalize(file));
+    if (stat.files || stat.link || stat.unpacked) continue;
+    const copy = path.join(scratch, file);
+    fs.mkdirSync(path.dirname(copy), { recursive: true });
+    fs.writeFileSync(copy, extractFile(asar, path.normalize(file)));
+  }
   const verifier = createRequire(import.meta.url)(
-    path.join(scratch, "update-verify.cjs"),
+    path.join(scratch, "electron/update-verify.cjs"),
   ).sigstoreBundleVerifier({ cachePath: path.join(scratch, "cache") });
   async function asset(name) {
     const response = await fetch(
@@ -86,6 +98,7 @@ async function trustRoot() {
   );
 }
 
+// Each row is id, parent id, name and, on Windows, when it started.
 function processes() {
   return process.platform === "win32"
     ? JSON.parse(
@@ -94,11 +107,11 @@ function processes() {
           [
             "-NoProfile",
             "-Command",
-            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name | ConvertTo-Json -Compress",
+            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,@{n='Started';e={$_.CreationDate.Ticks}} | ConvertTo-Json -Compress",
           ],
           { encoding: "utf8" },
         ),
-      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name])
+      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name, p.Started])
     : execFileSync("ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8" })
         .trim()
         .split("\n")
@@ -110,10 +123,13 @@ function processes() {
 
 function descendants(pid) {
   const rows = processes();
+  const started = new Map(rows.map(([id, , , at]) => [id, at]));
   const ids = new Set([pid]);
   for (let size = 0; size !== ids.size;) {
     size = ids.size;
-    for (const [id, parent] of rows) if (ids.has(parent)) ids.add(id);
+    // Windows reuses ids, so one older than its parent is not its child.
+    for (const [id, parent, , at] of rows)
+      if (ids.has(parent) && !(at && at < started.get(parent))) ids.add(id);
   }
   const names = new Map(rows.map(([id, , name]) => [id, name]));
   return [...ids].map((id) => ({ pid: id, name: names.get(id) ?? "?" }));
@@ -202,7 +218,7 @@ const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
 // A result in the sidebar's Find box.
 async function findResult(text) {
   await page.keyboard.press(findKey);
-  await page.getByRole("textbox", { name: "Find anything" }).fill(text);
+  await page.getByRole("combobox", { name: "Find anything" }).fill(text);
   const option = page.getByRole("option").filter({ hasText: text }).first();
   await option.waitFor();
   return option;
@@ -254,6 +270,31 @@ await check("architecture", () => {
   scan(RESOURCES, ARCH);
 });
 await check("sigstore", trustRoot);
+await check("registered", () =>
+  checkRegistered({
+    app: APP,
+    resources: RESOURCES,
+    format: FORMAT,
+    desktopFile: DESKTOP_FILE,
+  }),
+);
+const smokePlugin = addPlugin(path.join(data, "server-data/plugins"));
+// A shell the user added, as the app saves it after its own file dialog.
+const windows = process.platform === "win32";
+const shellFolder = "shell-" + randomUUID().slice(0, 8);
+fs.mkdirSync(path.join(data, shellFolder));
+fs.writeFileSync(
+  path.join(data, "local-shells.json"),
+  JSON.stringify([
+    {
+      id: "user:smoke",
+      name: "Smoke shell",
+      path: windows ? process.env.ComSpec : "/bin/sh",
+      args: windows ? ["/d"] : ["-i"],
+      cwd: path.join(data, shellFolder),
+    },
+  ]),
+);
 const launchedAt = Date.now();
 const child = spawn(
   APP,
@@ -287,6 +328,10 @@ const ready = await check("local-account", async () => {
       .find((p) => p.url().startsWith("app://termix/")),
   );
   page.setDefaultTimeout(12000);
+  page.on("console", (m) => {
+    if (/content security policy|trusted ?types?/i.test(m.text()))
+      policyFaults.push(m.text().slice(0, 300));
+  });
   startTimes.coldUsableMs = await timeToUsable(page, launchedAt);
   await page.waitForFunction(() =>
     Number.isInteger(window.electronAPI?.backendPort),
@@ -324,6 +369,49 @@ if (ready) {
       [],
     );
     assert(plugins.some((p) => p.source === "builtin"));
+  });
+  // Its process is plain Node, which reads nothing from inside app.asar.
+  await check("sandboxed-plugin", async () => {
+    // Hosted Mac runners can miss the 15 s a plugin gets to start, and the
+    // server then starts it again. Anywhere else the first ask must work.
+    const patience = process.platform === "darwin" ? 60000 : 0;
+    const ask = async ([id, patience]) => {
+      const base = "http://localhost:" + window.electronAPI.backendPort;
+      const jwt = localStorage.getItem("jwt");
+      const call = async (path, init = {}) => {
+        const response = await fetch(base + path, {
+          credentials: "include",
+          ...init,
+          headers: {
+            "Content-Type": "application/json",
+            ...(jwt ? { Authorization: "Bearer " + jwt } : {}),
+          },
+        });
+        const text = await response.text();
+        if (!response.ok)
+          throw Error(path + " " + response.status + " " + text);
+        return JSON.parse(text);
+      };
+      await call("/plugins/" + id + "/state", {
+        method: "PATCH",
+        body: JSON.stringify({ enabled: true }),
+      });
+      await call("/plugins/" + id + "/grants", {
+        method: "POST",
+        body: JSON.stringify({ capability: "network:serve" }),
+      });
+      const deadline = Date.now() + patience;
+      for (;;) {
+        try {
+          return await call("/plugin-api/" + id + "/check");
+        } catch (error) {
+          if (Date.now() >= deadline) throw error;
+          await new Promise((next) => setTimeout(next, 1000));
+        }
+      }
+    };
+    const result = await page.evaluate(ask, [smokePlugin, patience]);
+    assert.deepEqual(result, { electron: false, failed: [] });
   });
   await check("find", async () => {
     try {
@@ -378,7 +466,12 @@ if (ready) {
       }
     });
     if (frame.target)
-      return typeInTerminal(frame.target, page.keyboard, marker);
+      return typeInTerminal(
+        frame.target,
+        page.keyboard,
+        "echo " + marker,
+        (text) => hasMarker(text, marker),
+      );
     await frame.attached.locator(".xterm:visible").first().click();
     await page.keyboard.type("echo " + marker);
     await page.keyboard.press("Enter");
@@ -395,6 +488,47 @@ if (ready) {
       ),
     );
   });
+  // Picked over the local terminal. Each shell writes what only it, in its
+  // start folder, would. Windows places output with cursor moves, so a file is
+  // easier to trust than the screen.
+  const gitAnswer = path.join(data, "gitbash.txt").replaceAll("\\", "/");
+  const shells = [
+    [
+      "Smoke shell",
+      windows ? "cd> answer.txt" : "pwd > answer.txt",
+      path.join(data, shellFolder, "answer.txt"),
+      (answer) => answer.endsWith(shellFolder),
+    ],
+    ...(windows
+      ? [
+          [
+            "Git Bash",
+            `echo $OSTYPE > "${gitAnswer}"`,
+            gitAnswer,
+            // Newer builds of its bash call themselves cygwin.
+            (answer) => /^(msys|cygwin)$/.test(answer),
+          ],
+        ]
+      : []),
+  ];
+  for (const [name, command, file, right] of shells)
+    await check("local-shell/" + name, async () => {
+      await page
+        .getByRole("combobox", { name: "Local terminal shell" })
+        .click();
+      await page.getByRole("option", { name, exact: true }).click();
+      const targets = await fetch(address + "/json/list").then((r) => r.json());
+      const own = targets.find(
+        (t) => t.type === "page" && t.url === page.url(),
+      );
+      await typeInTerminal(
+        own,
+        page.keyboard,
+        command,
+        () =>
+          fs.existsSync(file) && right(fs.readFileSync(file, "utf8").trim()),
+      );
+    });
   const hostTable = () => page.locator("table[aria-label='Hosts']");
   async function openHosts() {
     await page
@@ -444,6 +578,179 @@ if (ready) {
       return response.ok ? (await response.json()).map((h) => h.name) : [];
     });
     assert(saved.includes(name), "Saved hosts: " + saved.join(", "));
+  });
+  // Files copied in a remote desktop session, as another program sees them.
+  await check("files-on-clipboard", async () => {
+    const copied = await page.evaluate(async () => {
+      const made = await window.electronAPI.createTempFolder({
+        folderName: "files",
+        files: ["smoke one.txt", "smoke/two.txt"].map((relativePath) => ({
+          relativePath,
+          content: "smoke",
+        })),
+      });
+      const area = document.createElement("textarea");
+      area.id = "smoke-paste";
+      area.addEventListener("paste", (event) => {
+        window.smokePasted = Array.from(
+          event.clipboardData.files,
+          (file) => file.name,
+        );
+      });
+      document.body.append(area);
+      return window.electronAPI.copyTempFiles(made.tempId);
+    });
+    assert.deepEqual(copied, { success: true });
+    try {
+      await page.locator("#smoke-paste").focus();
+      await page.keyboard.press("ControlOrMeta+v");
+      const names = await until(
+        () => page.evaluate(() => window.smokePasted),
+        8000,
+      );
+      assert.deepEqual(names.sort(), ["smoke", "smoke one.txt"]);
+    } finally {
+      await page.evaluate(() =>
+        document.getElementById("smoke-paste").remove(),
+      );
+    }
+  });
+  await check("monitor-window", async () => {
+    const seen = await page.evaluate(() => {
+      const other = window.open("about:blank", "smoke", "popup");
+      const monitor = window.open(
+        "about:blank",
+        `termix-monitor-${Date.now()}-1`,
+        "popup,left=10,top=10,width=640,height=480",
+      );
+      const canvas = document.createElement("canvas");
+      monitor?.document.body.append(canvas);
+      const result = {
+        other: !!other,
+        draws: canvas.ownerDocument === monitor?.document,
+        bridge: !!monitor?.electronAPI,
+      };
+      monitor?.close();
+      return result;
+    });
+    assert.deepEqual(seen, { other: false, draws: true, bridge: false });
+  });
+  // A link or a file opened while Termix runs, the way the system does it: a
+  // second copy gets it and hands it over. Something listens at the address,
+  // so a connection made without asking shows.
+  let connections = 0;
+  const listener = net.createServer((socket) => {
+    connections += 1;
+    socket.destroy();
+  });
+  await new Promise((done) => listener.listen(0, "127.0.0.1", done));
+  const target = "127.0.0.1:" + listener.address().port;
+  const openWith = (argument) =>
+    spawn(APP, [argument], {
+      env: { ...process.env, TERMIX_DATA_DIR: data },
+      stdio: "ignore",
+    });
+  const question = () => page.getByText("Connect to this address?");
+  async function asksFirst(argument, kind) {
+    openWith(argument);
+    await question().waitFor({ timeout: 40000 });
+    assert.equal(
+      await page.getByRole("textbox", { name: /^IP or hostname/ }).inputValue(),
+      "127.0.0.1",
+    );
+    await delay(2500);
+    assert.equal(connections, 0, "It connected before anybody said so");
+    await page.screenshot({
+      path: path.join(output, `asks-${kind}.png`),
+    });
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await question().waitFor({ state: "detached" });
+    await delay(1000);
+    assert.equal(connections, 0, "It connected after Cancel");
+  }
+  await check("link-off", async () => {
+    openWith("ssh://smoke@" + target);
+    await page
+      .getByText(/links are off/)
+      .first()
+      .waitFor({ timeout: 40000 });
+    assert.equal(await question().count(), 0);
+  });
+  // Left on, so the uninstall afterwards has it to take back.
+  await check("link-asks", async () => {
+    await page.evaluate(() =>
+      window.electronAPI.invoke("save-desktop-settings", {
+        openSshLinks: true,
+      }),
+    );
+    await asksFirst("ssh://smoke:secret@" + target, "ssh");
+  });
+  await check("rdp-file-asks", async () => {
+    const file = path.join(data, "smoke.rdp");
+    fs.writeFileSync(
+      file,
+      `full address:s:${target}\r\nusername:s:smoke\r\nredirectclipboard:i:1\r\n`,
+    );
+    await asksFirst(file, "rdp");
+  });
+  listener.close();
+  await check("app-lock", async () => {
+    const pin = "2580";
+    const lockTarget = () =>
+      fetch(address + "/json/list")
+        .then((r) => r.json())
+        .then((all) => all.find((t) => /lock/.test(new URL(t.url).host)));
+    await page.evaluate(async (pin) => {
+      const { appLock } = window.electronAPI;
+      const made = await appLock.setPin(pin);
+      if (!made.ok) throw Error("No PIN: " + made.reason);
+      await appLock.lock();
+    }, pin);
+    const lockPage = await connectTarget(await until(lockTarget));
+    try {
+      // The app's own page has the right PIN here, and still can't open it.
+      const answers = await page.evaluate(async (pin) => {
+        const { appLock, invoke } = window.electronAPI;
+        return Promise.all(
+          [
+            () => appLock.turnOff(pin),
+            () => appLock.setPin("1111", pin),
+            () => invoke("lock-page:pin", pin),
+            () => invoke("get-desktop-settings"),
+          ].map((ask) =>
+            Promise.resolve()
+              .then(ask)
+              .then(
+                (answer) => JSON.stringify(answer) ?? "nothing",
+                () => "refused",
+              ),
+          ),
+        );
+      }, pin);
+      assert.deepEqual(answers, Array(4).fill("refused"));
+      // Sent after the answer, since the right PIN takes the page away.
+      const enter = (text) =>
+        lockPage.evaluate(
+          `document.getElementById("pin").value = "${text}"; setTimeout(() => document.getElementById("form").requestSubmit()); true`,
+        );
+      await until(() =>
+        lockPage.evaluate("document.getElementById('lock')?.hidden === false"),
+      );
+      await enter("0000");
+      await until(() =>
+        lockPage.evaluate("!!document.getElementById('message').textContent"),
+      );
+      assert(await lockTarget(), "A wrong PIN opened it");
+      await enter(pin);
+      await until(async () => !(await lockTarget()));
+    } finally {
+      lockPage.close();
+    }
+    const off = await page.evaluate(
+      (pin) => window.electronAPI.appLock.turnOff(pin),
+      pin,
+    );
+    assert.equal(off.ok, true);
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -500,6 +807,10 @@ if (ready) {
       assert(!errors.length, errors.join("\n"));
     });
 }
+if (ready)
+  await check("page-policy", () => {
+    assert(!policyFaults.length, policyFaults.join("\n"));
+  });
 await check("quit", async () => {
   assert(page, "No desktop window");
   await page.evaluate(() =>

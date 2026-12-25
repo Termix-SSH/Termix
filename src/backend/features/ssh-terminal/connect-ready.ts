@@ -1,6 +1,10 @@
 import { WebSocket } from "ws";
 import { type ClientChannel, type PseudoTtyOptions } from "ssh2";
-import { getErrorMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import {
+  REQUIRED_CODE,
+  REQUIRED_MESSAGE,
+} from "../session-recording/policy.js";
 import { bridgeX11 } from "../shared/x11.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 
@@ -11,7 +15,12 @@ import type {
   ConnectAttempt,
   TerminalConnection,
 } from "./terminal-connection.js";
-import { onShellOpened } from "./connect-shell.js";
+import { logShellSetup, onShellOpened } from "./connect-shell.js";
+import { powershellArgs, probeShell, type ProbedShell } from "./shell-hooks.js";
+import { learnMacAddress } from "../wake-on-lan/index.js";
+
+/** Late enough to stay out of the way of the shell starting. */
+const LEARN_MAC_MS = 5_000;
 
 export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
   // The tab closed during the handshake: nobody will attach, so
@@ -75,8 +84,6 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
 
   a.hostDisplayName = `${a.username}@${a.ip}:${a.port}`;
   a.tabInstanceId = a.hostConfig.instanceId;
-  // The recordings.writer provider decides per host and user.
-  a.sessionLoggingEnabled = true;
   c.currentSessionId = c.sessionManager.createSession(
     c.userId,
     a.id,
@@ -84,7 +91,13 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
     a.connectData.cols,
     a.connectData.rows,
     a.tabInstanceId,
-    a.sessionLoggingEnabled,
+    {
+      hostId: a.serverHostId ?? null,
+      target:
+        a.resolvedHostData?.userId === c.userId && a.resolvedHostData?.name
+          ? String(a.resolvedHostData.name)
+          : a.hostDisplayName,
+    },
   );
   a.createdSession = c.sessionManager.getSession(c.currentSessionId);
   if (a.createdSession && !a.createdSession.hostSyncId) {
@@ -152,7 +165,7 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
       c.sessionManager.getBuffer(a.existingSession),
     );
     if (buffered) {
-      c.ws.send(JSON.stringify({ type: "data", data: buffered }));
+      c.ws.send(JSON.stringify({ type: "data", data: buffered, replay: true }));
     }
     c.ws.send(
       JSON.stringify({
@@ -288,15 +301,80 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
     a.conn.once("close", stopX11);
   }
 
-  a.conn.shell(
-    {
-      rows: a.connectData.rows,
-      cols: a.connectData.cols,
-      term: "xterm-256color",
-    } as PseudoTtyOptions,
-    a.x11Display ? { x11: { single: false, screen: a.x11Display.screen } } : {},
-    c.bind((err: Error | undefined, stream: ClientChannel) =>
-      onShellOpened(c, a, err, stream),
-    ),
+  if (a.serverHostId != null) {
+    const { conn, serverHostId } = a;
+    const timer = setTimeout(
+      c.bind(() => void learnMacAddress(serverHostId, conn as never)),
+      LEARN_MAC_MS,
+    );
+    timer.unref?.();
+    conn.once("close", () => clearTimeout(timer));
+  }
+
+  const recorder = a.createdSession?.recorder;
+  if (recorder) {
+    void recorder.decided.then(c.bind(() => openShell(c, a)));
+  } else {
+    openShell(c, a);
+  }
+}
+
+/** Runs once it is known that the session is, or need not be, recorded. */
+function openShell(c: TerminalConnection, a: ConnectAttempt): void {
+  if (a.createdSession?.refused) {
+    clearTimeout(a.shellTimeout);
+    c.isShellInitializing = false;
+    c.currentSessionId = null;
+    c.ws.send(
+      JSON.stringify({
+        type: "error",
+        code: REQUIRED_CODE,
+        message: REQUIRED_MESSAGE,
+      }),
+    );
+    a.conn?.end();
+    cleanupAuthState(c, a.connectionTimeout);
+    return;
+  }
+  // tmux swallows the marks, so a shell that ends up in it is left alone.
+  if (
+    a.conn &&
+    a.shellIntegration &&
+    !a.autoTmuxEnabled &&
+    !a.tmuxAttachSession
+  ) {
+    void probeShell(a.conn).then(
+      c.bind((probed: ProbedShell | null) => {
+        a.probedShell = probed;
+        if (!probed) logShellSetup(c, a, "unknown-shell");
+        startShell(c, a);
+      }),
+    );
+    return;
+  }
+  startShell(c, a);
+}
+
+/** Opens the shell, unless the connection closed meanwhile. */
+function startShell(c: TerminalConnection, a: ConnectAttempt): void {
+  if (!a.conn || !c.sshConn) return;
+  const pty = {
+    rows: a.connectData.rows,
+    cols: a.connectData.cols,
+    term: "xterm-256color",
+  } as PseudoTtyOptions;
+  const x11 = a.x11Display
+    ? { x11: { single: false, screen: a.x11Display.screen } }
+    : {};
+  const opened = c.bind((err: Error | undefined, stream: ClientChannel) =>
+    onShellOpened(c, a, err, stream),
   );
+  const program = a.probedShell?.program;
+  if (program) {
+    // PowerShell takes the hook as an argument, so nothing is typed.
+    const command = [program, ...powershellArgs(program)].join(" ");
+    a.conn.exec(command, { pty, ...x11 }, opened);
+    return;
+  }
+  a.conn.shell(pty, x11, opened);
 }

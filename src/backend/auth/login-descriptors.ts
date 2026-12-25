@@ -10,6 +10,7 @@ import type {
   PluginSecondFactorPrompt,
   PluginWebAuthnOptions,
 } from "../plugins/sdk/backend.js";
+import { isPlain } from "../utils/values.js";
 
 const MAX_FIELDS = 6;
 const NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
@@ -17,12 +18,6 @@ const KEY = /^[A-Za-z0-9_.-]{1,128}$/;
 const AUTOCOMPLETE = /^[a-z -]{1,64}$/;
 const FIELD_TYPES = new Set(["text", "password", "code"]);
 const MAX_JSON = 64 * 1024;
-
-function isPlain(value: unknown): value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
 
 /** Fields the login screen can draw, or undefined when there are none. */
 export function checkLoginFields(

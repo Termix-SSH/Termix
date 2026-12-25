@@ -7,12 +7,12 @@
 import express from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCorsMiddleware } from "../../utils/cors-config.js";
+import { createCorsMiddleware } from "../../http/cors-config.js";
 import {
   embeddedHostGuard,
   isEmbeddedHostAllowed,
-} from "../../utils/embedded-host.js";
-import { desktopAutoSessionRefusal } from "../../database/routes/desktop-auto-session.js";
+} from "../../http/embedded-host.js";
+import { desktopAutoSessionRefusal } from "../../auth/desktop-auto-session.js";
 
 const PORT = 30001;
 

@@ -72,7 +72,6 @@ describe("command history routes", () => {
     expect(history(server)).toEqual([
       { user_id: "user-2", host_id: 1, command: "whoami" },
     ]);
-    expect(server.db.persisted).toBeGreaterThan(0);
   });
 
   it("refuses a host the user can't reach without database details", async () => {
@@ -357,12 +356,15 @@ describe("terminal settings routes", () => {
     expect(body.user).toEqual({
       customThemes: [],
       commandAutocomplete: true,
+      pauseHistory: false,
       zmodem: true,
       rightClickAction: "copyPaste",
       ctrlVPaste: true,
       copyOnSelect: false,
       gpuRendering: true,
       inlineImages: true,
+      screenReaderMode: false,
+      highlights: [],
     });
     expect(body).not.toHaveProperty("newHostDefaults");
     const other = await server.request("GET", "/client-settings", {

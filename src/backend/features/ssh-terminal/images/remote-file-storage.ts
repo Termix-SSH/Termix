@@ -1,9 +1,9 @@
+import { withTimeout } from "../../../utils/with-timeout.js";
 import {
   storeViaSftpUnlocked,
   removeRemoteEntry,
   toShellPath,
   withFileStorageLock,
-  withTimeout,
   TerminalImageStorageError,
   type ImageSftpClient,
   type ImageSftpEntry,

@@ -10,6 +10,7 @@ import {
 } from "../../../../features/ssh-terminal/session-registry";
 
 const state = vi.hoisted(() => ({
+  menu: null as null | { record: { run: () => void } },
   ref: { current: null },
   available: true,
   data: undefined as undefined | ((data: string) => void),
@@ -24,6 +25,16 @@ const state = vi.hoisted(() => ({
     onData: vi.fn(),
     paste: vi.fn(),
     hasSelection: () => false,
+    parser: {
+      registerOscHandler: () => ({ dispose() {} }),
+      registerCsiHandler: () => ({ dispose() {} }),
+      registerEscHandler: () => ({ dispose() {} }),
+    },
+    onRender: () => ({ dispose() {} }),
+    onScroll: () => ({ dispose() {} }),
+    onResize: () => ({ dispose() {} }),
+    buffer: { onBufferChange: () => ({ dispose() {} }) },
+    element: undefined,
   },
 }));
 vi.mock("react-xtermjs", () => ({
@@ -43,7 +54,8 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark" }),
 }));
 vi.mock("@/shell/ActionSlot", () => ({
@@ -66,12 +78,16 @@ vi.mock("@/lib/electron", () => ({
     !!window.electronAPI,
 }));
 vi.mock("../../../../features/ssh-terminal/terminal-api", () => ({
-  getDefaultAppearance: () => new Promise(() => {}),
+  getDefaultAppearance: () => Promise.reject(new Error("offline")),
+  getClientSettings: () => Promise.reject(new Error("offline")),
 }));
 vi.mock(
   "../../../../features/ssh-terminal/terminal-tools/TerminalContextMenu",
   () => ({
-    TerminalContextMenu: () => null,
+    TerminalContextMenu: ({ actions }: { actions: typeof state.menu }) => {
+      state.menu = actions;
+      return null;
+    },
   }),
 );
 import { LocalTerminal } from "../../../../features/ssh-terminal/local-terminal/LocalTerminal";
@@ -259,4 +275,26 @@ it("starts in a plugin frame of the desktop app, which has no electronAPI", asyn
   } finally {
     delete (window as { IS_ELECTRON?: boolean }).IS_ELECTRON;
   }
+});
+
+it("shows the recording and says why it was refused", async () => {
+  const view = render(
+    <LocalTerminal instanceId="i" sessionId="rec" label="Local" isVisible />,
+  );
+  await waitFor(() => expect(Socket.sockets).toHaveLength(1));
+  const socket = Socket.sockets[0];
+  const mark = "features.session-recording.live.on";
+  expect(view.queryByText(mark)).toBeNull();
+  socket.frame({ type: "recording", active: true, required: false });
+  expect(view.getByText(mark)).toBeTruthy();
+  state.menu!.record.run();
+  expect(socket.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ type: "set_recording", on: false }),
+  );
+  socket.frame({ type: "recording", active: false, required: false });
+  expect(view.queryByText(mark)).toBeNull();
+  socket.frame({ type: "error", code: "RECORDING_REQUIRED", message: "no" });
+  expect(state.terminal.write).toHaveBeenLastCalledWith(
+    expect.stringContaining("features.session-recording.live.refused"),
+  );
 });

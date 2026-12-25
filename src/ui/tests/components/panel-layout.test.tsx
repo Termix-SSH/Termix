@@ -13,8 +13,6 @@ import {
   Segmented,
   ToolbarBand,
   ToolbarSelect,
-  ViewToggle,
-  gridSizeStyle,
 } from "@/components/panel-layout";
 
 afterEach(cleanup);
@@ -91,50 +89,15 @@ describe("Segmented", () => {
   });
 });
 
-describe("ViewToggle", () => {
-  it("switches view and density", () => {
-    const onView = vi.fn();
-    const onDensity = vi.fn();
+describe("PanelShell", () => {
+  it("holds hidden inputs inside its scroll box", () => {
     render(
-      <ViewToggle
-        view="grid"
-        onView={onView}
-        density="comfortable"
-        onDensity={onDensity}
-      />,
+      <PanelShell chrome={false}>
+        <span>body</span>
+      </PanelShell>,
     );
-    fireEvent.click(screen.getByLabelText("panel.listView"));
-    expect(onView).toHaveBeenCalledWith("list");
-    fireEvent.click(screen.getByLabelText("panel.compactRows"));
-    expect(onDensity).toHaveBeenCalledWith("compact");
-  });
-
-  it("shows the columns picker only in grid view", () => {
-    const props = { onView: vi.fn(), columns: "auto" as const };
-    const { rerender } = render(
-      <ViewToggle view="grid" {...props} onColumns={vi.fn()} />,
-    );
-    expect(screen.getByLabelText("panel.columns.title")).toBeTruthy();
-
-    rerender(<ViewToggle view="list" {...props} onColumns={vi.fn()} />);
-    expect(screen.queryByLabelText("panel.columns.title")).toBeNull();
-
-    rerender(<ViewToggle view="grid" {...props} />);
-    expect(screen.queryByLabelText("panel.columns.title")).toBeNull();
-  });
-});
-
-describe("gridSizeStyle", () => {
-  it("fits auto cards to the pane", () => {
-    expect(gridSizeStyle("auto", 280).gridTemplateColumns).toBe(
-      "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
-    );
-  });
-
-  it("splits the width for a fixed count", () => {
-    expect(gridSizeStyle("4").gridTemplateColumns).toContain(
-      "(100% - 3 * var(--tmx-space-2)) / 4",
-    );
+    // Without it a hidden select far down makes the page around it scroll.
+    expect(screen.getByText("body").parentElement).toHaveClass("relative");
   });
 });
 
@@ -162,6 +125,19 @@ describe("Facts", () => {
       </Facts>,
     );
     expect(container.querySelectorAll("[aria-hidden]")).toHaveLength(2);
+  });
+
+  it("cuts off the rule that starts a line when it wraps", () => {
+    const { container } = render(
+      <Facts wrap className="edge">
+        <span>one</span>
+        <span>two</span>
+      </Facts>,
+    );
+    const edge = container.querySelector(".edge");
+    expect(edge?.className).toContain("overflow-hidden");
+    for (const fact of edge?.firstElementChild?.children ?? [])
+      expect(fact.firstElementChild?.textContent).toBe("|");
   });
 });
 

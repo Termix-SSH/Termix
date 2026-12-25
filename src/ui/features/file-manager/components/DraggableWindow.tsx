@@ -1,4 +1,10 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import { cn } from "@/lib/utils";
 import {
   DashIcon,
@@ -67,6 +73,21 @@ export function DraggableWindow({
 
   const windowRef = useRef<HTMLDivElement>(null);
   const titleBarRef = useRef<HTMLDivElement>(null);
+
+  // A narrow screen has no room for the usual size and place.
+  useLayoutEffect(() => {
+    const container = windowRef.current?.offsetParent as HTMLElement | null;
+    if (!container?.clientWidth || !container.clientHeight) return;
+    const width = Math.min(initialWidth, container.clientWidth);
+    const height = Math.min(initialHeight, container.clientHeight);
+    setSize({ width, height });
+    setPosition({
+      x: Math.max(0, Math.min(initialX, container.clientWidth - width)),
+      y: Math.max(0, Math.min(initialY, container.clientHeight - height)),
+    });
+    // Only where it first appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only where the window first appears
+  }, []);
 
   useEffect(() => {
     if (targetSize && !isMaximized) {
@@ -262,6 +283,35 @@ export function DraggableWindow({
     }
   }, [isDragging, isResizing, handleMouseMove, handleMouseUp]);
 
+  // Arrows move the window, with Shift they size it.
+  const handleTitleKeyDown = (e: React.KeyboardEvent) => {
+    const [dx, dy] = {
+      ArrowLeft: [-20, 0],
+      ArrowRight: [20, 0],
+      ArrowUp: [0, -20],
+      ArrowDown: [0, 20],
+    }[e.key] ?? [0, 0];
+    if (isMaximized || e.target !== e.currentTarget || (!dx && !dy)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const box = windowRef.current?.offsetParent as HTMLElement | null;
+    const maxW = box ? box.clientWidth : window.innerWidth;
+    const maxH = box ? box.clientHeight : window.innerHeight;
+    const within = (value: number, min: number, max: number) =>
+      Math.max(min, Math.min(Math.max(min, max), value));
+    if (e.shiftKey) {
+      setSize({
+        width: within(size.width + dx, minWidth, maxW - position.x),
+        height: within(size.height + dy, minHeight, maxH - position.y),
+      });
+      onResize?.();
+    } else
+      setPosition({
+        x: within(position.x + dx, 0, maxW - size.width),
+        y: within(position.y + dy, 49, maxH - size.height),
+      });
+  };
+
   const handleTitleDoubleClick = useCallback(() => {
     onMaximize?.();
   }, [onMaximize]);
@@ -286,6 +336,11 @@ export function DraggableWindow({
       <div
         ref={titleBarRef}
         className={`flex items-center justify-between px-4 py-2 shrink-0 cursor-grab active:cursor-grabbing ${kit.hoverFill} ${kit.lineBottom}`}
+        role="group"
+        tabIndex={0}
+        aria-label={`${label ?? t("fileManager.editor")}: ${title}`}
+        aria-description={t("fileManager.windowKeys")}
+        onKeyDown={handleTitleKeyDown}
         onMouseDown={handleMouseDown}
         onDoubleClick={handleTitleDoubleClick}
       >

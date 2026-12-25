@@ -7,7 +7,7 @@
  * No DOM here: the server reads it too, to clean theme files.
  */
 
-export type TokenKind = "color" | "length" | "number" | "font" | "shadow";
+type TokenKind = "color" | "length" | "number" | "font" | "shadow";
 
 export type TokenGroup =
   "colors" | "lines" | "corners" | "spacing" | "sizes" | "type" | "shadows";
@@ -38,7 +38,7 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
   "shadows",
 ];
 
-const UI_FONT =
+export const UI_FONT =
   'system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue", "Arial", sans-serif';
 const MONO_FONT =
   '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace';
@@ -125,6 +125,14 @@ export const TOKENS: readonly TokenDef[] = [
   color("ok", "#6fb978", "#1c7633", "Good state: connected, running"),
   color("warn", "#f2c55c", "#8a6100", "Warning state"),
   color("error", "#f4868b", "#bd3237", "Error state, danger buttons"),
+  color("chart-1", "#338ced", "#257de0", "Chart line 1"),
+  color("chart-2", "#e76624", "#f47230", "Chart line 2"),
+  color("chart-3", "#00a888", "#00b894", "Chart line 3"),
+  color("chart-4", "#d28e05", "#f2a600", "Chart line 4"),
+  color("chart-5", "#e24d8b", "#ee7fac", "Chart line 5"),
+  color("chart-6", "#0aac23", "#008a17", "Chart line 6"),
+  color("chart-7", "#9887ef", "#6a4ce2", "Chart line 7"),
+  color("chart-8", "#eb6263", "#ec4647", "Chart line 8"),
   color("focus", "#3574f0", "#3574f0", "Keyboard focus ring"),
   color("overlay", "#00000099", "#0000004d", "Shade behind dialogs"),
   color("scrollbar", "#5a5d63", "#c4c7ce", "Scrollbar thumb"),
@@ -348,7 +356,7 @@ export function tokenVar(name: string): string {
  * size setting scales them like everything else. Lines stay in px so they
  * are always one crisp device line.
  */
-export const REM_BASE = 14;
+const REM_BASE = 14;
 
 const PX_TOKENS = new Set(["line-width"]);
 
@@ -370,7 +378,7 @@ export function tokenCss(def: TokenDef, value: TokenValue): string {
 }
 
 /** "x y blur spread #color" in px, or "none". */
-export function shadowCss(value: string): string {
+function shadowCss(value: string): string {
   if (value === "none") return "none";
   const [x, y, blur, spread, shade] = value.split(" ");
   const px = (part: string) =>

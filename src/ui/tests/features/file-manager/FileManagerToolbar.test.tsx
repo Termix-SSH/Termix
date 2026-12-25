@@ -1,6 +1,12 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { FileManagerToolbar } from "@/features/file-manager/FileManagerToolbar";
 
@@ -205,5 +211,52 @@ describe("compact toolbar", () => {
     const { container } = render(<FileManagerToolbar {...props} />);
     expect(container.children).toHaveLength(1);
     expect(screen.getByText("fileManager.upload")).toBeInTheDocument();
+  });
+});
+
+describe("on a phone", () => {
+  it("keeps the More menu beside the path instead of on a row of its own", () => {
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    try {
+      const { container } = render(<FileManagerToolbar {...props} />);
+      const [tools, path] = Array.from(container.children) as HTMLElement[];
+      const name = { name: "common.moreActions" };
+      expect(within(tools).queryByRole("button", name)).toBeNull();
+      expect(within(path).getByRole("button", name)).toBeInTheDocument();
+      expect(
+        within(path).getByRole("button", { name: "alice" }),
+      ).toBeInTheDocument();
+    } finally {
+      window.innerWidth = width;
+    }
+  });
+});
+
+describe("path", () => {
+  it("keeps the current folder in view when the bar gets narrower", () => {
+    let resized = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    try {
+      render(<FileManagerToolbar {...props} />);
+      const strip = screen.getByRole("button", {
+        name: "alice",
+      }).parentElement!;
+      Object.defineProperty(strip, "scrollWidth", { value: 300 });
+      expect(strip.scrollLeft).toBe(0);
+      resized();
+      expect(strip.scrollLeft).toBe(300);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

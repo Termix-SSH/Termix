@@ -9,27 +9,29 @@ import {
   type CardPickerEntry,
   type TileSlot,
 } from "@/components/card-grid";
+import { LayoutEditButtons } from "@/components/card-grid/LayoutEditButtons";
 import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { PeopleIcon } from "@/components/icons";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { PhoneCardList } from "@/dashboard/PhoneCardList";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { useHostStatus, useServerStatus } from "@/lib/ServerStatusContext";
+import { useShellController } from "@/shell/controller/shell-context";
+import { useHostKeyChanged, useHostStatus } from "@/lib/server-status";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
-import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
+import { HostShareModal } from "@/hosts/HostShareModal";
 import type { Host } from "@/types/ui-types";
 import {
   ActivityCard,
   ContainersCard,
   DetailsCard,
   NotesCard,
+  OpenConnectionsCard,
   StatusCard,
   ToolsCard,
 } from "./overview/OverviewCards";
@@ -37,6 +39,7 @@ import {
   useOverviewData,
   useOverviewSample,
 } from "./overview/use-overview-data";
+import { requestSources } from "./page-requests";
 import { useOverviewLayout } from "./overview/use-overview-layout";
 import { overviewCardSize, tileCardId } from "./overview/overview-layout";
 
@@ -55,8 +58,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   const { hosts, tabs, callbacks } = useShellController();
   const id = Number(host.id);
   const sample = useOverviewSample(id, isVisible);
-  const keyChanged =
-    useServerStatus().statuses.get(id)?.reason === "host_key_changed";
+  const keyChanged = useHostKeyChanged(id);
   const status = useHostStatus(id, host.statusCheckEnabled);
   const actions = hostActionsFor(useHostActions(), host);
   const [share, setShare] = useState(false);
@@ -95,6 +97,11 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
           )
           .join(", ") ?? ""
       }
+      source={data.source}
+      onSource={(sourceId) => {
+        requestSources({ view: "edit", sourceId });
+        tabs.openSingleton("hosts");
+      }}
       onEdit={
         !editMode && canEditHost(host) && callbacks.editHost
           ? () => callbacks.editHost?.(id)
@@ -125,6 +132,18 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
         hostId={id}
         open={() => tabs.open(host, "docker")}
         editing={editMode}
+      />,
+    );
+  if (actions.some((a) => a.tabType === "terminal"))
+    core(
+      "connection",
+      t("hostsPage.openConnections"),
+      <OpenConnectionsCard
+        hostId={id}
+        handles={tabs.list
+          .filter((tab) => tab.type === "terminal" && tab.host?.id === host.id)
+          .map((tab) => tabs.handleFor(tab.id) ?? null)}
+        isVisible={isVisible}
       />,
     );
   for (const tile of tiles) {
@@ -237,27 +256,16 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
       >
         {editMode ? (
           <>
-            <Button variant="primary" onClick={() => setEditMode(false)}>
-              {t("tileGrid.done")}
-            </Button>
-            <Button
-              disabled={!history.canUndo}
-              aria-keyshortcuts="Control+Z Meta+Z"
-              onClick={() => step("undo")}
-            >
-              {t("dashboard.edit.undo")}
-            </Button>
-            <Button
-              disabled={!history.canRedo}
-              aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-              onClick={() => step("redo")}
-            >
-              {t("dashboard.edit.redo")}
-            </Button>
+            <LayoutEditButtons
+              onDone={() => setEditMode(false)}
+              canUndo={history.canUndo}
+              canRedo={history.canRedo}
+              onStep={step}
+            />
             <Button variant="ghost" onClick={() => void reset()}>
               {t("tileGrid.reset")}
             </Button>
-            <label className="flex items-center gap-2 pl-2">
+            <label className="flex items-center gap-2 ps-2">
               <Switch
                 checked={layout.own}
                 onCheckedChange={(on) => void setOwn(on)}

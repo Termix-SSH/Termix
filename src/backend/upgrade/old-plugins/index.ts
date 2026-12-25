@@ -5,14 +5,20 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { systemLogger } from "../../utils/logger.js";
+import { systemLogger } from "../../logging/logger.js";
 import { getPluginsDir, getUnpackedPluginsDir } from "../../plugins/paths.js";
 import { getBuiltInFeature } from "../../features/list.js";
 import { PROVENANCE_SUFFIX } from "../../plugins/registry-index.js";
 import { LAST_VERSION_KEY, startCopyCleanup } from "../before-upgrade.js";
 import { findOfflineFile } from "./offline.js";
-import { readRecord, updateRecord, type OldPluginEntry } from "./record.js";
+import {
+  readRecord,
+  updateRecord,
+  type OldPluginEntry,
+  type OldPluginsRecord,
+} from "./record.js";
 import { dataDir, startOldPluginRestore } from "./restore.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Removes the plugin copies of features built in now. Leaves their data. */
 export function removeBuiltInCopies(ids: string[]): string[] {
@@ -35,6 +41,31 @@ export function removeBuiltInCopies(ids: string[]): string[] {
   return removed;
 }
 
+/**
+ * A plugin brought back by an earlier build that is built in now: the
+ * built-in runs, so its plugin copy goes and it moves to the built-in list.
+ */
+async function builtInSinceRestore(
+  record: OldPluginsRecord,
+): Promise<OldPluginsRecord | null> {
+  const ids = Object.keys(record.plugins).filter((id) => getBuiltInFeature(id));
+  if (ids.length === 0) return null;
+  const removed = removeBuiltInCopies(ids);
+  if (removed.length > 0) {
+    systemLogger.info(
+      `Removed restored plugin copies of features built into Termix now: ${removed.join(", ")}`,
+      { operation: "old_plugins_tidy" },
+    );
+  }
+  return updateRecord((current) => {
+    for (const id of ids) {
+      delete current.plugins[id];
+      if (!current.builtIn.includes(id)) current.builtIn.push(id);
+    }
+    current.builtIn.sort();
+  });
+}
+
 async function sendNotice(entries: OldPluginEntry[]): Promise<void> {
   const back = entries.filter((entry) => entry.used).length;
   const { sendCoreAlert } = await import("../../notify/core-notify.js");
@@ -42,7 +73,7 @@ async function sendNotice(entries: OldPluginEntry[]): Promise<void> {
     title: "Plugins after the update",
     body:
       back > 0
-        ? `Termix is bringing back the ${back} plugin(s) you used. The Plugins page shows what came back and what stays off.`
+        ? `Termix is bringing back the ${back === 1 ? "plugin" : `${back} plugins`} you used. The Plugins page shows what came back and what stays off.`
         : "Plugins you did not use stay off. The Plugins page shows what moved into Termix and what you can turn on.",
     severity: "info",
     category: "termix.plugins_after_update",
@@ -67,8 +98,9 @@ export async function afterGoodStart(): Promise<void> {
     }
     startCopyCleanup(dataDir());
 
-    const record = await readRecord();
+    let record = await readRecord();
     if (!record) return;
+    record = (await builtInSinceRestore(record)) ?? record;
     if (!record.builtInFilesRemoved) {
       const removed = removeBuiltInCopies(record.builtIn);
       if (removed.length > 0) {
@@ -94,7 +126,7 @@ export async function afterGoodStart(): Promise<void> {
   } catch (error) {
     systemLogger.warn("Could not finish the work after the update", {
       operation: "old_plugins_after_start",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

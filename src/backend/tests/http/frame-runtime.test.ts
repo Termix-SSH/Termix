@@ -21,17 +21,13 @@ describe("frame runtime folder", () => {
     );
   });
 
-  it("is unpacked from the asar with its fonts, where the backend can read it", () => {
+  it("ships in the desktop package with its fonts", () => {
     const builder = JSON.parse(
       fs.readFileSync(path.join(root, "electron-builder.json"), "utf8"),
-    ) as { asarUnpack: string[] };
-    expect(builder.asarUnpack).toEqual(
-      expect.arrayContaining([
-        "dist/backend/**/*",
-        "dist/frame/**/*",
-        "dist/fonts/**/*",
-      ]),
-    );
+    ) as { files: unknown[] };
+    expect(builder.files).toContain("dist/**/*");
+    expect(builder.files).not.toContain("!dist/frame/**/*");
+    expect(builder.files).not.toContain("!dist/fonts/**/*");
   });
 });
 

@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
-import { SectionCard } from "@/components/section-card";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
+import { importSummary } from "./app-import";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
 
 const MAX_IMPORT_HOSTS = 100;
@@ -17,37 +18,31 @@ const SHOWN_ERRORS = 3;
 interface ImportResult {
   success?: number;
   updated?: number;
+  skipped?: number;
   failed?: number;
   errors?: string[];
 }
 
 /**
- * Imports a Termix JSON file or an SSH config file. A file picker only
- * opens from a click inside the plugin's own view, so this view holds it.
+ * Imports a Termix JSON file. A file picker only opens from a click inside
+ * the plugin's own view, so this view holds it.
  */
 export function FileImportView({
   api,
-  kind,
-  overwrite,
   onClose,
   onImported,
 }: {
   api: PluginApiClient;
-  kind: "json" | "ssh";
-  overwrite: boolean;
   onClose: () => void;
   onImported: () => void;
 }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [overwrite, setOverwrite] = useState(false);
 
   const done = (data: ImportResult) => {
-    const summary = t("hosts.importSummary", {
-      imported: data.success ?? 0,
-      updated: data.updated ?? 0,
-      failed: data.failed ?? 0,
-    });
+    const summary = importSummary(t, data);
     if (data.failed) {
       // Say why the hosts failed, not only how many.
       const errors = Array.isArray(data.errors) ? data.errors : [];
@@ -103,63 +98,27 @@ export function FileImportView({
     if (!file) return;
     setBusy(true);
     try {
-      const text = await file.text();
-      if (kind === "json") {
-        await importJson(text);
-      } else {
-        const { data } = await asLocalJob("jobs.title.hostImport", () =>
-          api.post<ImportResult>("/ssh-config-import", {
-            content: text,
-            overwrite,
-          }),
-        );
-        done(data);
-      }
+      await importJson(await file.text());
     } catch (error) {
-      toast.error(
-        getErrorMessage(
-          error,
-          t(
-            kind === "json"
-              ? "hosts.importHostsFailed"
-              : "hosts.importConfigFailed",
-          ),
-        ),
-      );
+      toast.error(getErrorMessage(error, t("hosts.importHostsFailed")));
     } finally {
       setBusy(false);
     }
   }
-
-  const title =
-    kind === "ssh"
-      ? t("hosts.importSSHConfig")
-      : overwrite
-        ? t("hosts.importOverwrite")
-        : t("hosts.importSkipExisting");
 
   return (
     <InlineView
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}
-      title={title}
+      title={t("hosts.importTermix")}
     >
       <SectionCard
         title={t("fileImport.file")}
         icon={<UploadIcon />}
         help={{ core: "importExport" }}
       >
-        <FormRow
-          label={t("fileImport.file")}
-          hint={t(
-            kind === "ssh"
-              ? "fileImport.sshHint"
-              : overwrite
-                ? "fileImport.jsonOverwriteHint"
-                : "fileImport.jsonHint",
-          )}
-        >
+        <FormRow label={t("fileImport.file")} hint={t("fileImport.jsonHint")}>
           <div>
             <Button
               variant="primary"
@@ -171,27 +130,31 @@ export function FileImportView({
             </Button>
           </div>
         </FormRow>
-        {kind === "json" && (
-          <FormRow
-            label={t("fileImport.sample")}
-            hint={t("fileImport.sampleHint")}
-          >
-            <div>
-              <Button
-                onClick={() =>
-                  downloadJson("termix-hosts-sample.json", SAMPLE_HOSTS)
-                }
-              >
-                <DownloadIcon />
-                {t("hosts.downloadSample")}
-              </Button>
-            </div>
-          </FormRow>
-        )}
+        <SettingRow
+          label={t("fileImport.replace")}
+          description={t("fileImport.replaceHint")}
+        >
+          <FakeSwitch checked={overwrite} onChange={setOverwrite} />
+        </SettingRow>
+        <FormRow
+          label={t("fileImport.sample")}
+          hint={t("fileImport.sampleHint")}
+        >
+          <div>
+            <Button
+              onClick={() =>
+                downloadJson("termix-hosts-sample.json", SAMPLE_HOSTS)
+              }
+            >
+              <DownloadIcon />
+              {t("hosts.downloadSample")}
+            </Button>
+          </div>
+        </FormRow>
         <input
           ref={input}
           type="file"
-          accept={kind === "json" ? ".json" : ".conf,.config,*"}
+          accept=".json"
           className="hidden"
           onChange={(e) => void pick(e)}
         />

@@ -3,6 +3,7 @@ import express from "express";
 import { EventEmitter } from "node:events";
 import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
 import { manifest, createFeatureDb } from "./helpers.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 let db: TestDb | null = null;
 
@@ -84,7 +85,7 @@ async function startExecuteServer(
   }
 
   const { activate } = await import("../../../features/snippets/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());
@@ -447,6 +448,14 @@ describe("sudo password fill", () => {
     expect(client.calls[0]?.options).toEqual({ pty: true });
     expect(client.written).toEqual(["s3cret\n"]);
     expect(result).toMatchObject({ status: 200, body: { success: true } });
+  });
+
+  it("GHSA-vgv2-3jxp-cvjg never answers with a login the owner lent", async () => {
+    const { client } = await runSudo({
+      fillSudoPassword: true,
+      host: { password: "lent", loginLent: true },
+    });
+    expect(client.written).toEqual([]);
   });
 
   it("leaves sudo alone when the setting is off", async () => {

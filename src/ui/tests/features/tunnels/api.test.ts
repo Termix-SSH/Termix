@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mergeTunnelStatuses,
-  parseServerSentEvents,
   setTunnelsApi,
   subscribeTunnelStatuses,
 } from "@/features/tunnels/api";
+import { parseServerSentEvents } from "@/lib/server-events";
 
 afterEach(() => {
   setTunnelsApi(null);
@@ -121,6 +121,29 @@ describe("subscribeTunnelStatuses", () => {
         t: { connected: true, status: "connected" },
       }),
     );
+    stop();
+  });
+
+  it("does not ask the status route when the stream answers", async () => {
+    setTunnelsApi({
+      defaults: { baseURL: "http://localhost:30001" },
+    } as never);
+    const fetchLocal = vi.fn(async () => ({}));
+    const onStatuses = vi.fn();
+    const event = new TextEncoder().encode("event: statuses\ndata: {}\n\n");
+    const stop = subscribeTunnelStatuses(onStatuses, undefined, {
+      fetchImpl: (async () => ({
+        ok: true,
+        body: new ReadableStream<Uint8Array>({
+          start: (controller) => controller.enqueue(event),
+        }),
+      })) as unknown as typeof fetch,
+      fetchLocal,
+      pollIntervalMs: 20,
+    });
+    await vi.waitFor(() => expect(onStatuses).toHaveBeenCalled());
+    await new Promise((done) => setTimeout(done, 60));
+    expect(fetchLocal).not.toHaveBeenCalled();
     stop();
   });
 });

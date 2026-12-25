@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useState } from "react";
 import { CloudIcon } from "@/components/icons";
 import {
@@ -35,8 +36,7 @@ export function SitesCard({ isVisible }: DashboardCardProps) {
         .then((res) => setOverview(res.data))
         .catch(() => undefined);
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [isVisible, allowed, api]);
 
   if (!allowed) return null;

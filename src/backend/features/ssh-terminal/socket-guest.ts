@@ -1,93 +1,62 @@
 import { WebSocket, type RawData } from "ws";
-import { type PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
-import { parseWsMessage } from "./helpers.js";
+import { parseWsMessage } from "../shared/socket-messages.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 import { isMessageAllowedForParticipant } from "./session-manager.js";
-import type { SessionGuestsV1, SharedSessionRef } from "./services.js";
 import type { TerminalShared } from "./terminal-connection.js";
 
+const GONE = "The shared session has ended";
+
+/**
+ * Someone watching a shared session. This socket never runs anything of a
+ * normal terminal tab: it shows one session, and types into it only when the
+ * share says so.
+ */
 export async function handleGuestConnection(
   s: TerminalShared,
   ws: WebSocket,
-  connection: PluginWebSocketConnection,
-  tokens: { shareToken?: string; roomGuestToken?: string },
+  ticket: string,
 ): Promise<void> {
-  const guests = await s.deps.getGuests();
-  if (!guests) {
-    ws.close(1008, "Session sharing is not available");
+  const visit = await s.deps.admitViewer(ticket);
+  if (!visit) {
+    ws.close(1008, GONE);
     return;
   }
-  const resolved = await guests.resolve({
-    ...tokens,
-    clientIp: connection.clientIp,
-  });
-  if ("reason" in resolved) {
-    ws.close(1008, resolved.reason);
+  const { sessionId } = visit;
+  const session =
+    visit.protocol === "ssh" && ws.readyState === WebSocket.OPEN
+      ? s.sessionManager.joinAsParticipant(
+          sessionId,
+          ws,
+          visit.readOnly ? "read-only" : "read-write",
+        )
+      : null;
+  if (!session) {
+    visit.left();
+    ws.close(1008, GONE);
     return;
   }
-  return attachShareGuest(s, ws, resolved.share, guests);
-}
-
-export async function attachShareGuest(
-  s: TerminalShared,
-  ws: WebSocket,
-  share: SharedSessionRef,
-  guests: SessionGuestsV1,
-): Promise<void> {
-  const session = s.sessionManager.getSession(share.sessionId);
-  if (!session || !session.isConnected) {
-    ws.close(1008, "Session has ended");
-    return;
-  }
-
-  const joined = s.sessionManager.joinAsParticipant(share.sessionId, ws, {
-    userId: null,
-    permissionLevel: share.permissionLevel,
-    guestLabel: "Guest",
-    shareId: share.id,
-  });
-  if (!joined) {
-    ws.close(1008, "Session is no longer active");
-    return;
-  }
-
-  guests.recordJoin(share.id).catch(() => {});
-
-  const buffered = stripTerminalQueries(s.sessionManager.getBuffer(joined));
-  if (buffered) {
-    ws.send(JSON.stringify({ type: "data", data: buffered }));
-  }
-  ws.send(
-    JSON.stringify({ type: "sessionAttached", sessionId: share.sessionId }),
-  );
-  ws.send(JSON.stringify({ type: "connected", message: "Joined session" }));
-
-  const currentSessionId: string = share.sessionId;
 
   let wsAlive = true;
   ws.on("pong", () => {
     wsAlive = true;
   });
   const wsPingInterval = setInterval(() => {
-    if (ws.readyState === WebSocket.OPEN) {
-      if (!wsAlive) {
-        ws.terminate();
-        return;
-      }
-      wsAlive = false;
-      ws.ping();
-    } else {
-      clearInterval(wsPingInterval);
+    if (ws.readyState !== WebSocket.OPEN || !wsAlive) {
+      ws.terminate();
+      return;
     }
+    wsAlive = false;
+    ws.ping();
   }, 30000);
 
   ws.on("close", () => {
     clearInterval(wsPingInterval);
-    s.sessionManager.removeParticipant(currentSessionId, ws);
-    s.sshLogger.info("Guest left shared terminal session", {
+    visit.left();
+    s.sessionManager.removeParticipant(sessionId, ws);
+    s.sshLogger.info("Viewer left a shared terminal session", {
       operation: "terminal_guest_disconnect",
-      sessionId: currentSessionId,
-      shareId: share.id,
+      sessionId,
+      shareId: visit.shareId,
     });
   });
 
@@ -100,43 +69,43 @@ export async function attachShareGuest(
       return;
     }
 
-    if (s.handleFlowMessage(ws, type, data)) return;
-
-    const liveSession = s.sessionManager.getSession(currentSessionId);
-    const participant = liveSession
-      ? s.sessionManager.getParticipantForWs(liveSession, ws)
+    const live = s.sessionManager.getSession(sessionId);
+    const participant = live
+      ? s.sessionManager.getParticipantForWs(live, ws)
       : null;
-    // A guest is only ever a participant. Once it has left (or was never
-    // added) it may send nothing, or a read-only guest could "disconnect"
-    // and then type into the owner's shell as nobody in particular.
+    // Once it has left it may send nothing, or a view only guest could
+    // "disconnect" and then type into the owner's shell as nobody.
     if (!participant || !isMessageAllowedForParticipant(participant, type)) {
       return;
     }
 
     switch (type) {
-      case "input": {
+      case "input":
         if (typeof data !== "string") break;
-        const inputData = data;
-        s.sessionManager.bufferInput(currentSessionId, inputData);
-        const inputStream = liveSession?.sshStream;
-        if (inputStream) {
-          try {
-            inputStream.write(Buffer.from(inputData, "utf8"));
-          } catch {
-            inputStream.write(Buffer.from(inputData, "latin1"));
-          }
-        }
+        s.sessionManager.bufferInput(sessionId, data);
+        if (live?.shellSetup?.input(data)) break;
+        live?.sshStream?.write(Buffer.from(data, "utf8"));
         break;
-      }
       case "ping":
         ws.send(JSON.stringify({ type: "pong" }));
         break;
       case "disconnect":
-        s.sessionManager.removeParticipant(currentSessionId, ws);
+        s.sessionManager.removeParticipant(sessionId, ws);
         ws.close(1000, "Left the session");
         break;
       default:
         break;
     }
+  });
+
+  const buffered = stripTerminalQueries(s.sessionManager.getBuffer(session));
+  if (buffered) {
+    ws.send(JSON.stringify({ type: "data", data: buffered, replay: true }));
+  }
+  ws.send(JSON.stringify({ type: "connected" }));
+
+  visit.entered(() => {
+    s.sessionManager.removeParticipant(sessionId, ws);
+    ws.close(1008, GONE);
   });
 }

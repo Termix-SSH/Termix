@@ -64,7 +64,67 @@ function toTarget(row: HostStatusTargetRow): PluginHostProbeTarget {
     statusCheckEnabled: row.statusCheckEnabled !== false,
     statusCheckInterval: row.statusCheckInterval ?? null,
     ...(mayRelay(row) ? { relayed: true } : {}),
+    ...(needsRoute(row) ? { routed: true } : {}),
   };
+}
+
+function hasKnockSequence(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A host reached through a SOCKS or HTTP proxy, or one that needs a port
+ * knock first. A plain ping from here would say it is offline.
+ */
+function needsRoute(row: HostStatusTargetRow): boolean {
+  return Boolean(row.useSocks5) || hasKnockSequence(row.portKnockSequence);
+}
+
+/** Opens the host's port the way a connection would, then closes it. */
+async function probeRouted(
+  hostId: number,
+  ownerUserId: string,
+  port: number,
+  timeoutMs: number,
+): Promise<boolean> {
+  const { resolveHostById } = await import("../hosts/host-resolver.js");
+  const host = await resolveHostById(hostId, ownerUserId);
+  if (!host) return false;
+  const sequence = host.portKnockSequence;
+  if (Array.isArray(sequence) && sequence.length > 0) {
+    const { performPortKnocking } =
+      await import("../hosts/terminal-auth-helpers.js");
+    await performPortKnocking(host.ip, sequence).catch(() => undefined);
+  }
+  const { getHostSocks5Config } = await import("../hosts/connect/transport.js");
+  const proxy = getHostSocks5Config(host as never);
+  if (!proxy) return tcpPing(host.ip, port, timeoutMs);
+  const { createSocks5Connection } = await import("../network/proxy-helper.js");
+  let timer: NodeJS.Timeout | undefined;
+  const opening = createSocks5Connection(host.ip, port, proxy);
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), timeoutMs);
+  });
+  try {
+    const socket = await Promise.race([opening, timeout]);
+    if (!socket) {
+      // Close a socket that opens after the timeout.
+      void opening.then((late) => late?.destroy()).catch(() => undefined);
+      return false;
+    }
+    socket.destroy();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -155,7 +215,7 @@ export async function loadProbeTargets(
     createCurrentRbacAccessRepository,
     createCurrentRoleRepository,
   } = await import("../database/repositories/factory.js");
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const hosts = createCurrentHostResolutionRepository();
 
   const own = await hosts.listStatusTargets({
@@ -194,8 +254,7 @@ export async function probeHost(
 ): Promise<boolean> {
   const actor = getActor();
   if (actor) {
-    const { PermissionManager } =
-      await import("../utils/permission-manager.js");
+    const { PermissionManager } = await import("../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       actor,
       hostId,
@@ -233,6 +292,9 @@ export async function probeHost(
       timeout,
     );
     if (relayed !== null) return relayed;
+  }
+  if (target.jumpHosts.length === 0 && needsRoute(row)) {
+    return probeRouted(row.id, actor ?? row.userId, port, timeout);
   }
   return target.jumpHosts.length > 0
     ? sharedJumpProbes.ping(

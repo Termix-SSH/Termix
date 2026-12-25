@@ -12,11 +12,11 @@ import {
   MANAGE_REQUEST_EVENT,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { defaultsRows, type DefaultsRow } from "./defaults-rows";
 import { Choice } from "./fields";
 import { HostEditView } from "./HostEditView";
-import { useUnsavedGuard } from "./HostEditPage";
+import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 
 function takeRowKey(): string | null {
   const request = takeManageRequest<"defaults" | "browse">(
@@ -78,7 +78,8 @@ export function HostDefaultsPage({ tab }: TabProps) {
     return () => {
       cancelled = true;
     };
-  }, [row?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another row loads again
+  }, [row?.key]);
 
   if (!row || !target) return <LoadingState />;
   return (

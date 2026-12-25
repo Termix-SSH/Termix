@@ -6,6 +6,7 @@ import {
   hasHostKeyMismatch,
   SSHHostKeyVerifier,
 } from "../../hosts/host-key-verifier.js";
+import { pluginEvents, TOPICS } from "../../plugins/events.js";
 
 const repo = vi.hoisted(() => ({
   updateHostKey: vi.fn(async () => {}),
@@ -16,7 +17,7 @@ const repo = vi.hoisted(() => ({
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => repo,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
@@ -135,9 +136,22 @@ describe("jump host key changes", () => {
   });
 
   it("refuses a changed key and keeps the pin when nobody can be asked", async () => {
+    const heard: unknown[] = [];
+    const off = pluginEvents.on(TOPICS.hostKeyChanged, (payload) => {
+      heard.push(payload);
+    });
     expect(await verifyJumpHop(null, "new-key")).toBe(false);
     expect(hasHostKeyMismatch(7)).toBe(true);
     expect(repo.updateHostKey).not.toHaveBeenCalled();
+    off();
+    // Alerts hear about it, with both fingerprints.
+    expect(heard).toEqual([
+      expect.objectContaining({
+        hostId: 7,
+        oldFingerprint: expect.any(String),
+        newFingerprint: expect.any(String),
+      }),
+    ]);
   });
 
   it("asks the user and only replaces the pin when they accept", async () => {

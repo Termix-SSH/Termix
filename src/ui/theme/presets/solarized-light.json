@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Solarized light",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#fdf6e3",
+    "frame": "#f5eed9",
+    "field": "#fffdf6",
+    "group": "#eee7d1",
+    "hover": "#e7dfc8",
+    "line": "#d6cdb4",
+    "fg": "#3f565e",
+    "fg-dim": "#50666d",
+    "selected": "#cfe3ec",
+    "selected-fg": "#000000",
+    "primary": "#ded6bf",
+    "primary-fg": "#273d45",
+    "accent": "#268bd2",
+    "accent-fg": "#ffffff",
+    "link": "#0f67a0",
+    "ok": "#5b6905",
+    "warn": "#7c5d04",
+    "error": "#c51119",
+    "focus": "#268bd2",
+    "scrollbar": "#c5bda6"
+  }
+}

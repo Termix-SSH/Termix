@@ -165,6 +165,7 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             onValueChange={setVolume}
             max={100}
             valueText={`${volume[0]}%`}
+            marks={[0.25, 0.8]}
           />
         </FormRow>
       </div>

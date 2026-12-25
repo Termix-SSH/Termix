@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   docker: {
     listStacks: vi.fn(),
     createStack: vi.fn(async () => {}),
+    createGitStack: vi.fn(async () => {}),
+    checkGitStacks: vi.fn(async () => {}),
   },
   mobile: false,
   toast: { success: vi.fn(), error: vi.fn() },
@@ -79,6 +81,10 @@ vi.mock("@/features/docker/stacks/ComposeEditor", () => ({
       onChange={(e) => p.onChange(e.target.value)}
     />
   ),
+}));
+
+vi.mock("@/api/credentials-api", () => ({
+  getCredentials: vi.fn(async () => []),
 }));
 
 import { StacksView } from "@/features/docker/stacks/StacksView";
@@ -200,5 +206,60 @@ describe("compose stacks list", () => {
       env: "A=1",
     });
     expect(mocks.toast.success).toHaveBeenCalled();
+  });
+
+  it("creates a stack from a Git repo, named after it", async () => {
+    show();
+    await poll();
+    fireEvent.click(screen.getByRole("button", { name: "docker.stacks.new" }));
+    fireEvent.click(screen.getByText("docker.stacks.git.fromGit"));
+    expect(screen.queryByLabelText("compose")).toBeNull();
+    const url = screen.getByPlaceholderText(
+      "https://github.com/you/app.git",
+    ) as HTMLInputElement;
+    fireEvent.change(url, {
+      target: { value: "https://example.com/me/blog.git" },
+    });
+    const name = screen.getByPlaceholderText("web-app") as HTMLInputElement;
+    expect(name.value).toBe("blog");
+    fireEvent.change(screen.getByPlaceholderText("compose.yaml"), {
+      target: { value: "deploy/compose.yaml" },
+    });
+    const save = screen.getByRole("button", { name: "docker.stacks.create" });
+    mocks.docker.createGitStack.mockRejectedValueOnce(new Error("no branch"));
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(mocks.toast.error).toHaveBeenCalledWith("no branch"),
+    );
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.getByText("detail:blog")).toBeTruthy());
+    expect(mocks.docker.createGitStack).toHaveBeenLastCalledWith("s1", {
+      name: "blog",
+      url: "https://example.com/me/blog.git",
+      branch: undefined,
+      composePath: "deploy/compose.yaml",
+      credentialId: undefined,
+    });
+    expect(mocks.docker.createStack).not.toHaveBeenCalled();
+  });
+
+  it("checks Git stacks once and marks the ones with an update", async () => {
+    const git = (updateAvailable: boolean) => ({
+      stacks: [{ ...stacks[0], git: { updateAvailable, checkDue: true } }],
+      root: "/opt/stacks",
+    });
+    mocks.docker.listStacks.mockResolvedValue(git(false));
+    mocks.docker.listStacks.mockResolvedValueOnce(git(false));
+    mocks.docker.listStacks.mockResolvedValueOnce(git(true));
+    show();
+    await poll();
+    await waitFor(() =>
+      expect(
+        screen.getByText("docker.stacks.git.updateAvailable"),
+      ).toBeTruthy(),
+    );
+    expect(screen.getByText("docker.stacks.git.source")).toBeTruthy();
+    await poll();
+    expect(mocks.docker.checkGitStacks).toHaveBeenCalledTimes(1);
   });
 });

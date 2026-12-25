@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as schema from "../../../database/db/schema.js";
 
 /**
- * SQLite tables are created by hand-written DDL in `db/index.ts`, not generated
+ * SQLite tables are created by hand-written DDL in `db/sqlite-tables.ts`, not generated
  * from the drizzle schema. Adding a table to `schema.ts` alone therefore
  * type-checks, passes the repository tests (which build their fixture straight
  * from the schema), and still fails at runtime with "no such table".

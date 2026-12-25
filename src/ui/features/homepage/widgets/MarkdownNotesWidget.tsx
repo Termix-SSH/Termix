@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { useTranslation } from "@/app-api";
+import { useState, useCallback, type ReactNode } from "react";
 import { FileIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { MarkdownNotesConfig, WidgetComponentProps } from "../types.js";
@@ -6,35 +7,55 @@ import { GRID_SIZE } from "../types.js";
 import { updateHomepageItem } from "../api.js";
 import { WidgetTitle } from "@/lib/widget-title";
 
-function renderMarkdown(src: string): string {
-  return src
-    .split("\n")
-    .map((line) => {
-      if (/^### /.test(line))
-        return `<h3 class="text-small font-strong mt-2 text-fg">${esc(line.slice(4))}</h3>`;
-      if (/^## /.test(line))
-        return `<h2 class="text-normal font-strong mt-2 text-fg">${esc(line.slice(3))}</h2>`;
-      if (/^# /.test(line))
-        return `<h1 class="text-medium font-strong mt-2 text-fg">${esc(line.slice(2))}</h1>`;
-      if (/^- /.test(line))
-        return `<li class="text-small ml-3 list-disc text-fg">${inlineFormat(line.slice(2))}</li>`;
-      if (/^\d+\. /.test(line))
-        return `<li class="text-small ml-3 list-decimal text-fg">${inlineFormat(line.replace(/^\d+\. /, ""))}</li>`;
-      if (line.trim() === "") return "<br/>";
-      return `<p class="text-small text-fg">${inlineFormat(line)}</p>`;
-    })
-    .join("");
+/** Bold, italic and code. The text itself is never read as HTML. */
+function inlineFormat(text: string): ReactNode {
+  const match = /\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`/.exec(text);
+  if (!match) return text;
+  const [whole, bold, italic, code] = match;
+  return (
+    <>
+      {text.slice(0, match.index)}
+      {bold !== undefined ? (
+        <strong>{inlineFormat(bold)}</strong>
+      ) : italic !== undefined ? (
+        <em>{inlineFormat(italic)}</em>
+      ) : (
+        <code translate="no" className="font-mono text-small">
+          {code}
+        </code>
+      )}
+      {inlineFormat(text.slice(match.index + whole.length))}
+    </>
+  );
 }
 
-function esc(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function inlineFormat(s: string): string {
-  return esc(s)
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/`(.+?)`/g, '<code class="font-mono text-small">$1</code>');
+function MarkdownLine({ line }: { line: string }) {
+  if (line.startsWith("### "))
+    return (
+      <h3 className="text-small font-strong mt-2 text-fg">{line.slice(4)}</h3>
+    );
+  if (line.startsWith("## "))
+    return (
+      <h2 className="text-normal font-strong mt-2 text-fg">{line.slice(3)}</h2>
+    );
+  if (line.startsWith("# "))
+    return (
+      <h1 className="text-medium font-strong mt-2 text-fg">{line.slice(2)}</h1>
+    );
+  if (line.startsWith("- "))
+    return (
+      <li className="text-small ms-3 list-disc text-fg">
+        {inlineFormat(line.slice(2))}
+      </li>
+    );
+  if (/^\d+\. /.test(line))
+    return (
+      <li className="text-small ms-3 list-decimal text-fg">
+        {inlineFormat(line.replace(/^\d+\. /, ""))}
+      </li>
+    );
+  if (line.trim() === "") return <br />;
+  return <p className="text-small text-fg">{inlineFormat(line)}</p>;
 }
 
 function MarkdownNotesWidget({
@@ -43,6 +64,7 @@ function MarkdownNotesWidget({
   isReadOnly,
   onConfigUpdate,
 }: WidgetComponentProps<MarkdownNotesConfig>) {
+  const { t } = useTranslation();
   const { content, backgroundColor, renderMarkdown: doRender } = config;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(content);
@@ -75,6 +97,7 @@ function MarkdownNotesWidget({
       <div className="flex-1 overflow-auto p-2 relative">
         {editing ? (
           <textarea
+            aria-label={t("homepage.content")}
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -89,10 +112,14 @@ function MarkdownNotesWidget({
             onDoubleClick={() => {
               if (!isReadOnly) setEditing(true);
             }}
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(content || "") }}
-          />
+          >
+            {(content || "").split("\n").map((line, index) => (
+              <MarkdownLine key={index} line={line} />
+            ))}
+          </div>
         ) : (
           <pre
+            translate="no"
             className="text-small text-fg whitespace-pre-wrap break-words font-ui cursor-text"
             onDoubleClick={() => {
               if (!isReadOnly) setEditing(true);

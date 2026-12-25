@@ -1,12 +1,9 @@
-/* eslint-disable react-refresh/only-export-components */
+import { hostsChanged } from "@/lib/change-events";
 import React, {
-  createContext,
-  useContext,
   useEffect,
   useCallback,
   useRef,
   useMemo,
-  useSyncExternalStore,
   useState,
 } from "react";
 import { getAllServerStatuses, hostStatusChecksOff } from "@/main-axios";
@@ -17,28 +14,11 @@ import {
   type StatusValue,
 } from "./server-status-store";
 import { runAdaptivePolling } from "./adaptive-polling";
-
-interface ServerStatusContextType {
-  statuses: Map<number, ServerStatusEntry>;
-  initialLoadComplete: boolean;
-  /** No host status plugin runs, so no host is ever checked. */
-  statusChecksOff: boolean;
-  refreshStatuses: () => Promise<void>;
-  /** "unknown" until the host has been checked. */
-  getStatus: (hostId: number) => StatusValue;
-}
-
-/** Stable for the provider lifetime. Fine-grained hooks only need this. */
-const StatusStoreContext = createContext<ServerStatusStore | null>(null);
-const ServerStatusContext = createContext<ServerStatusContextType | null>(null);
-
-/** The mounted provider's store, for code outside React (plugin host lists). */
-let activeStore: ServerStatusStore | null = null;
-
-/** A host's live status outside React. "unknown" with no provider mounted. */
-export function getLiveHostStatus(hostId: number): StatusValue {
-  return activeStore?.getStatus(hostId) ?? "unknown";
-}
+import {
+  ServerStatusContext,
+  StatusStoreContext,
+  showStatusStore,
+} from "@/lib/server-status";
 
 /** The backend keeps statuses in memory, so reading them often is cheap. */
 const POLL_INTERVAL = 15_000;
@@ -64,10 +44,7 @@ export function ServerStatusProvider({
   useEffect(() => store.subscribeAll(() => setVersion((v) => v + 1)), [store]);
 
   useEffect(() => {
-    activeStore = store;
-    return () => {
-      if (activeStore === store) activeStore = null;
-    };
+    return showStatusStore(store);
   }, [store]);
 
   const refreshStatuses = useCallback(async () => {
@@ -135,18 +112,10 @@ export function ServerStatusProvider({
   }, [isAuthenticated, refreshStatuses, store]);
 
   useEffect(() => {
-    const handleHostsChanged = () => {
+    return hostsChanged.subscribe(() => {
       invalidateServerStatusCache();
       void refreshStatuses();
-    };
-
-    window.addEventListener("ssh-hosts:changed", handleHostsChanged);
-    window.addEventListener("hosts:refresh", handleHostsChanged);
-
-    return () => {
-      window.removeEventListener("ssh-hosts:changed", handleHostsChanged);
-      window.removeEventListener("hosts:refresh", handleHostsChanged);
-    };
+    });
   }, [refreshStatuses]);
 
   const contextValue = useMemo(
@@ -157,8 +126,7 @@ export function ServerStatusProvider({
       refreshStatuses,
       getStatus,
     }),
-    // version refreshes the statuses/initialLoadComplete snapshots
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version refreshes the snapshots
     [version, refreshStatuses, getStatus],
   );
 
@@ -169,79 +137,4 @@ export function ServerStatusProvider({
       </ServerStatusContext.Provider>
     </StatusStoreContext.Provider>
   );
-}
-
-function useStatusStore(): ServerStatusStore {
-  const store = useContext(StatusStoreContext);
-  if (!store) {
-    throw new Error("Server status store hooks require ServerStatusProvider");
-  }
-  return store;
-}
-
-export function useServerStatus() {
-  const context = useContext(ServerStatusContext);
-  if (!context) {
-    throw new Error(
-      "useServerStatus must be used within a ServerStatusProvider",
-    );
-  }
-  return context;
-}
-
-/**
- * Subscribe to a single host's status. Only re-renders when that host's
- * status changes. Null when status checks are off for the host, or for
- * every host when nothing checks them.
- */
-export function useHostStatus(
-  hostId: number,
-  statusCheckEnabled: boolean = true,
-): StatusValue | null {
-  const store = useStatusStore();
-  const status = useSyncExternalStore(
-    (onChange) => store.subscribeHost(hostId, onChange),
-    () => (store.getChecksOff() ? null : store.getStatus(hostId)),
-    () => (store.getChecksOff() ? null : store.getStatus(hostId)),
-  );
-  return statusCheckEnabled ? status : null;
-}
-
-/** Meta flags without depending on the full status map. */
-export function useServerStatusMeta(): {
-  initialLoadComplete: boolean;
-  /** No host status plugin runs, so no host is ever checked. */
-  statusChecksOff: boolean;
-} {
-  const store = useStatusStore();
-  useSyncExternalStore(
-    (onChange) => store.subscribeMeta(onChange),
-    () => store.getMetaSnapshot(),
-    () => store.getMetaSnapshot(),
-  );
-  return {
-    initialLoadComplete: store.getInitialLoadComplete(),
-    statusChecksOff: store.getChecksOff(),
-  };
-}
-
-const noStatus = (): StatusValue => "unknown";
-
-/**
- * One host's status for plugin views, which can render outside the app shell
- * (a standalone window). Null there, and while the host has not been checked.
- */
-export function useOptionalHostStatusEntry(
-  hostId: number | undefined,
-): { status: "online" | "offline" } | null {
-  const store = useContext(StatusStoreContext);
-  const status = useSyncExternalStore(
-    (onChange) =>
-      store && hostId !== undefined
-        ? store.subscribeHost(hostId, onChange)
-        : () => {},
-    () => (store && hostId !== undefined ? store.getStatus(hostId) : "unknown"),
-    noStatus,
-  );
-  return status === "unknown" ? null : { status };
 }

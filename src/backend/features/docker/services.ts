@@ -1,10 +1,4 @@
-import type { Client } from "ssh2";
-import type {
-  PluginContext,
-  PluginSshHost,
-} from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
-import { keepAwake } from "../shared/keep-awake.js";
 import {
   PS_STATE_FORMAT,
   diffContainerStates,
@@ -16,18 +10,20 @@ import { readDockerCli } from "./host-settings.js";
 import type { DockerCli } from "./docker-cli.js";
 import { execOnClient } from "./sessions.js";
 import { listFormat, parseContainerList } from "./routes.js";
-import {
-  CONTAINER_ID_RE,
-  getErrorMessage,
-  type DockerLogger,
-} from "./helpers.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { mapLimit } from "../../utils/limiter.js";
+import { type FeatureLogger } from "../shared/logger.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const POOL = "docker";
 const TICK_MS = 15_000;
+const PARALLEL_POLLS = 8;
 const POLL_INTERVAL_MS = 60_000;
 const HOST_CACHE_MS = 5 * 60_000;
 
-export interface DockerContainerSummary {
+interface DockerContainerSummary {
   id: string;
   name: string;
   image: string;
@@ -37,7 +33,7 @@ export interface DockerContainerSummary {
   created: string;
 }
 
-export type DockerContainerAction =
+type DockerContainerAction =
   "start" | "stop" | "restart" | "pause" | "unpause" | "remove";
 
 const ACTIONS: DockerContainerAction[] = [
@@ -82,20 +78,23 @@ export interface DockerEventsV1 {
   ) => Promise<() => void>;
 }
 
-function actorOf(ctx: PluginContext): string {
+function actorOf(ctx: FeatureContext): string {
   const userId = ctx.currentActor();
   if (!userId) throw new Error("The docker service needs a calling user");
   return userId;
 }
 
-export function registerServices(ctx: PluginContext, log: DockerLogger): void {
+export function registerServices(
+  ctx: FeatureContext,
+  log: FeatureLogger,
+): void {
   const runOnHost = async <T>(
     hostId: number,
     command: (cli: DockerCli) => string,
     handle: (output: string) => T,
   ): Promise<T> => {
     const cli = await readDockerCli(ctx, hostId);
-    const output = await ctx.ssh.withConnection<string, Client>(
+    const output = await ctx.ssh.withConnection(
       hostId,
       { pool: POOL, purpose: "docker", profile: "session" },
       (client) => execOnClient(client, command(cli), cli),
@@ -103,7 +102,7 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
     return handle(output);
   };
 
-  ctx.services.provide<DockerServiceV1>("docker.containers", {
+  ctx.services.provide("docker.containers", {
     listContainers: async (hostId, options) => {
       actorOf(ctx);
       const all = options?.all !== false;
@@ -138,21 +137,21 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
         () => undefined,
       );
     },
-  });
+  } satisfies DockerServiceV1);
 
   interface Watch {
     userId: string;
     hostId: number;
     listeners: Set<(event: DockerEvent) => void>;
     snapshot?: Map<string, ContainerState>;
-    host?: { value: PluginSshHost; at: number };
+    host?: { value: SshConnectHost; at: number };
     lastPolledAt: number;
     failing: boolean;
   }
   const watches = new Map<string, Watch>();
   ctx.disposables.add(() => watches.clear());
 
-  const hostFor = async (watch: Watch): Promise<PluginSshHost | null> => {
+  const hostFor = async (watch: Watch): Promise<SshConnectHost | null> => {
     if (watch.host && Date.now() - watch.host.at < HOST_CACHE_MS) {
       return watch.host.value;
     }
@@ -168,7 +167,7 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
       const host = await hostFor(watch);
       if (!host) throw new Error("Host not found");
       const cli = await readDockerCli(ctx, watch.hostId, host);
-      const output = await ctx.ssh.withConnection<string, Client>(
+      const output = await ctx.ssh.withConnection(
         host,
         { pool: POOL, purpose: "docker", profile: "session" },
         (client) =>
@@ -216,14 +215,12 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
   ctx.schedule.every(
     TICK_MS,
     async () => {
-      // Subscribers live in this process; with none it may stop.
-      keepAwake(ctx, "watch", watches.size > 0);
       const now = Date.now();
-      for (const watch of [...watches.values()]) {
-        if (now - watch.lastPolledAt < POLL_INTERVAL_MS) continue;
-        watch.lastPolledAt = now;
-        await pollOne(watch);
-      }
+      const due = [...watches.values()].filter(
+        (watch) => now - watch.lastPolledAt >= POLL_INTERVAL_MS,
+      );
+      for (const watch of due) watch.lastPolledAt = now;
+      await mapLimit(due, PARALLEL_POLLS, pollOne);
     },
     { id: "watch" },
   );
@@ -242,10 +239,9 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
     for (const [key, watch] of watches) {
       if (watch.hostId === hostId) watches.delete(key);
     }
-    keepAwake(ctx, "watch", watches.size > 0);
   });
 
-  ctx.services.provide<DockerEventsV1>("docker.events", {
+  ctx.services.provide("docker.events", {
     subscribe: async (hostId, listener) => {
       const userId = actorOf(ctx);
       const key = `${userId}:${hostId}`;
@@ -259,7 +255,6 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
           failing: false,
         };
         watches.set(key, watch);
-        keepAwake(ctx, "watch", true);
       }
       watch.listeners.add(listener);
       const current = watch;
@@ -267,9 +262,8 @@ export function registerServices(ctx: PluginContext, log: DockerLogger): void {
         current.listeners.delete(listener);
         if (current.listeners.size === 0 && watches.get(key) === current) {
           watches.delete(key);
-          keepAwake(ctx, "watch", watches.size > 0);
         }
       };
     },
-  });
+  } satisfies DockerEventsV1);
 }

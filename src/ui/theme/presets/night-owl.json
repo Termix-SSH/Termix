@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Night Owl",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#011627",
+    "frame": "#0b2236",
+    "field": "#000e1a",
+    "group": "#102a40",
+    "hover": "#16334b",
+    "line": "#234561",
+    "fg": "#d6deeb",
+    "fg-dim": "#8fa6bd",
+    "selected": "#234d70",
+    "selected-fg": "#ffffff",
+    "primary": "#2e5777",
+    "primary-fg": "#ffffff",
+    "accent": "#82aaff",
+    "accent-fg": "#000000",
+    "link": "#98bafe",
+    "ok": "#22da6e",
+    "warn": "#ffcb6b",
+    "error": "#fd6863",
+    "focus": "#82aaff",
+    "scrollbar": "#2e5777"
+  }
+}

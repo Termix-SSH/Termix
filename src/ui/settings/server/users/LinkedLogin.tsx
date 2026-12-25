@@ -4,13 +4,15 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   getUserList,
   linkExternalToPasswordAccount,
   unlinkExternalFromPasswordAccount,
 } from "@/main-axios";
-import { apiErrorMessage, toAdminUser, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { toAdminUser } from "@/settings/server/users/admin-user";
+import { apiErrorMessage } from "@/lib/error-message";
 
 /**
  * Joins a single sign-on account and a password account into one, or takes

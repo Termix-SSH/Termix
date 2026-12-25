@@ -77,6 +77,19 @@ describe("warmLazyParts", () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
+  it("takes other loaders too, the given ones first", async () => {
+    const { lazyPart, warmLater, warmLazyParts } = await freshModule();
+    const order: string[] = [];
+    lazyPart(async () => {
+      order.push("part");
+      return Hello;
+    });
+    warmLater(async () => order.push("later"));
+    warmLazyParts([async () => order.push("given")]);
+    await vi.advanceTimersByTimeAsync(3500);
+    expect(order).toEqual(["given", "part", "later"]);
+  });
+
   it("keeps going when one part fails", async () => {
     const { lazyPart, warmLazyParts } = await freshModule();
     lazyPart(vi.fn(() => Promise.reject(new Error("gone"))));

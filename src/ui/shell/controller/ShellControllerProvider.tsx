@@ -1,5 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-/* eslint-disable react-hooks/exhaustive-deps */
+import { NewGroupPrompt } from "../NewGroupPrompt";
 import {
   useCallback,
   useEffect,
@@ -12,10 +11,8 @@ import { useHostLinks } from "./use-host-links";
 import { useAppViewLink } from "./use-app-view-link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
-import {
-  useConfirm,
-  type ConfirmOptions,
-} from "@/components/surface/surface-scope";
+import { type ConfirmOptions } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { Host, TabType } from "@/types/ui-types";
 import { openPageWith, closePageWith } from "@/shell/frame/open-page";
 import { MANAGE_REQUEST_EVENT, requestManage } from "@/manage/manage-requests";
@@ -47,11 +44,6 @@ import {
   ShellControllerContext,
   TabStageContext,
   useOptionalShellController,
-} from "./shell-context";
-export {
-  useShellController,
-  useOptionalShellController,
-  useTabStageStore,
 } from "./shell-context";
 
 /**
@@ -239,15 +231,16 @@ export function ShellControllerProvider({
 
   // Panels close the sidebar on mobile after opening something, the same as
   // the hosts panel does.
+  const setSidebarOpen = regions.left.setOpen;
   const panelCallbacks = useMemo<TabShellCallbacks>(
     () => ({
       ...callbacks,
       openTab: (...args) => {
         callbacks.openTab(...args);
-        if (isMobile) regions.left.setOpen(false);
+        if (isMobile) setSidebarOpen(false);
       },
     }),
-    [callbacks, isMobile],
+    [callbacks, isMobile, setSidebarOpen],
   );
 
   // Resize all terminals in panes + active terminal when split mode or sidebar changes
@@ -277,6 +270,7 @@ export function ShellControllerProvider({
     if (regions.left.dragging || regions.right.dragging) return;
     const id = resizeAllTerminals();
     return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the layout changes, after a drag ends
   }, [
     splitShapeKey,
     regions.left.width,
@@ -290,9 +284,11 @@ export function ShellControllerProvider({
   useWorkspaceLayout(tabsState, regions);
   useHostLinks({
     hostsRef: hosts.listRef,
-    hostsLoaded: hosts.loaded,
+    // Restoring saved tabs picks the tab in front, so links wait for it.
+    ready: hosts.loaded && tabsState.tabsReady,
     connectHost: (host) => tabsState.connectHost(host),
     confirmRef,
+    askToConnect: () => tabsState.openSingletonTab("quick-connect"),
   });
   useAppViewLink({
     tabsReady: tabsState.tabsReady,
@@ -332,6 +328,7 @@ export function ShellControllerProvider({
       background: tabsState.backgroundTabRecords,
       setBackground: tabsState.setBackgroundTabRecords,
       setActive: tabsState.setActiveTabId,
+      setGroup: tabsState.setTabGroup,
       setList: tabsState.setTabs,
       reorder: tabsState.reorderTopLevelTabs,
       open: tabsState.openTab,
@@ -341,6 +338,8 @@ export function ShellControllerProvider({
       close: tabsState.closeTab,
       rename: tabsState.renameTab,
       refresh: tabsState.refreshTab,
+      moveToWindow: tabsState.moveToWindow,
+      reopenClosed: tabsState.reopenClosed,
       reconnectAll: tabsState.reconnectAllDisconnected,
       handleFor: tabsState.handleFor,
     },
@@ -383,6 +382,7 @@ export function ShellControllerProvider({
     <TabStageContext.Provider value={stageStore}>
       <ShellControllerContext.Provider value={controller}>
         {children}
+        <NewGroupPrompt onName={tabsState.setTabGroup} />
       </ShellControllerContext.Provider>
     </TabStageContext.Provider>
   );

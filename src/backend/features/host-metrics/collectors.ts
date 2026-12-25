@@ -1,5 +1,6 @@
-import type { PluginServices } from "../../plugins/sdk/backend.js";
-import type { MetricsLogger } from "./log.js";
+import type { FeatureContext } from "../types.js";
+import { type FeatureLogger } from "../shared/logger.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const COLLECTORS_SERVICE = "host-metrics.collectors";
 
@@ -17,8 +18,11 @@ interface MetricsCollectorV1 {
 
 export class CollectorRegistry {
   constructor(
-    private readonly services: PluginServices,
-    private readonly log: MetricsLogger,
+    private readonly services: Pick<
+      FeatureContext["services"],
+      "get" | "providers"
+    >,
+    private readonly log: FeatureLogger,
   ) {}
 
   async run(
@@ -38,7 +42,7 @@ export class CollectorRegistry {
       } catch (error) {
         this.log.debug(`Metrics collector ${provider} failed`, {
           hostId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

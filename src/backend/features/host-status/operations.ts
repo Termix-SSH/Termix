@@ -1,18 +1,10 @@
-import {
-  registerAction,
-  revokeAction,
-  type OperationRunContext,
-} from "../../operations/registry.js";
+import { registerAction, revokeAction } from "../../operations/registry.js";
 import { drainPlugin } from "../../operations/gate.js";
 import type { FeatureContext } from "../types.js";
 import type { HostStatusService } from "./status-service.js";
+import { requireHost } from "../shared/requests.js";
 
 export const CHECK_ACTION = "host-status.check";
-
-function requireHost(context: OperationRunContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
 
 /** Reachability as an action, so it shows as a tile and rules can use it. */
 export function registerOperations(

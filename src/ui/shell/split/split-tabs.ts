@@ -249,7 +249,7 @@ export function nextSplitNumber(
   return n;
 }
 
-export interface SplitPaneSummary {
+interface SplitPaneSummary {
   id: string;
   /** 1-based, in reading order. */
   index: number;

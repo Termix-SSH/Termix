@@ -1,8 +1,4 @@
 import net from "node:net";
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
 import {
   ENABLE_KEY,
   PORT_KEY,
@@ -10,11 +6,8 @@ import {
   type RemoteProtocol,
 } from "./host-settings.js";
 import type { RemoteSessions } from "./sessions.js";
-
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
+import type { FeatureContext } from "../types.js";
+import { requireHost } from "../shared/requests.js";
 
 export function tcpOpen(
   host: string,
@@ -52,7 +45,7 @@ export function parseListening(output: string): Set<number> {
 }
 
 async function listeningPorts(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<Set<number> | null> {
   try {
@@ -69,7 +62,7 @@ async function listeningPorts(
 
 /** Checks the enabled remote desktop ports with no session. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   sessions?: Pick<RemoteSessions, "listByOwner">,
 ): void {
   if (typeof ctx.operations?.register !== "function") return;
@@ -81,7 +74,10 @@ export function registerOperations(
       if (!target) throw new Error("Host not found");
       const settings = await readHostSettings(ctx, hostId);
       const protocols = (Object.keys(ENABLE_KEY) as RemoteProtocol[]).filter(
-        (protocol) => settings[ENABLE_KEY[protocol]],
+        (protocol) =>
+          settings[ENABLE_KEY[protocol]] &&
+          // A device reached by its RustDesk ID has no port to check.
+          (protocol !== "rustdesk" || settings.rustdeskDirect),
       );
       if (protocols.length === 0) {
         return {

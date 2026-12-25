@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePluginApi, useTranslation } from "@/app-api";
 import {
   createWebAuthnApi,
@@ -13,11 +13,7 @@ import {
 } from "./webauthn-api";
 
 import { kit } from "@/components/kit-looks";
-function apiErrorMessage(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  return typeof data?.error === "string" && data.error ? data.error : fallback;
-}
+import { apiErrorMessage } from "@/lib/error-message";
 
 /** Settings > Security: register and remove passkeys. */
 export function PasskeyEnrollment() {
@@ -78,6 +74,7 @@ export function PasskeyEnrollment() {
 
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Input
+          aria-label={t("namePlaceholder")}
           placeholder={t("namePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -85,6 +82,7 @@ export function PasskeyEnrollment() {
           disabled={loading}
         />
         <Select
+          aria-label={t("userVerification")}
           value={userVerification}
           onChange={(e) =>
             setUserVerification(e.target.value as WebAuthnUserVerification)

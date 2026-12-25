@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import type { PluginSshPromptRequest } from "../../../backend/plugins/sdk/backend";
 import type { TermixApp } from "@/app-api";
 
@@ -30,8 +31,8 @@ type LocalAuthEvent =
 let current: TermixApp | null = null;
 let socket: WebSocket | null = null;
 let reconnect: ReturnType<typeof setTimeout> | null = null;
-const statusListeners = new Set<(statuses: LocalTunnelStatuses) => void>();
-const authListeners = new Set<(event: LocalAuthEvent) => void>();
+const statusListeners = createListeners<[LocalTunnelStatuses]>();
+const authListeners = createListeners<[LocalAuthEvent]>();
 
 export function setLocalC2S(app: TermixApp | null): void {
   current = app;
@@ -70,33 +71,33 @@ async function connect(): Promise<void> {
       return;
     }
     if (event.type === "statuses" && event.statuses) {
-      for (const listener of statusListeners) listener(event.statuses);
+      statusListeners.emit(event.statuses);
     } else if (
       event.type === "auth-prompt" ||
       event.type === "auth-prompt-closed"
     ) {
-      for (const listener of authListeners) listener(event as LocalAuthEvent);
+      authListeners.emit(event as LocalAuthEvent);
     }
   };
   ws.onclose = () => {
     if (socket === ws) socket = null;
-    if (statusListeners.size + authListeners.size > 0 && current) {
+    if (statusListeners.size() + authListeners.size() > 0 && current) {
       reconnect = setTimeout(() => void connect().catch(() => {}), 2000);
     }
   };
 }
 
 function release(): void {
-  if (statusListeners.size + authListeners.size === 0) closeSocket();
+  if (statusListeners.size() + authListeners.size() === 0) closeSocket();
 }
 
 export function onLocalStatuses(
   listener: (statuses: LocalTunnelStatuses) => void,
 ): () => void {
-  statusListeners.add(listener);
+  const leave = statusListeners.subscribe(listener);
   void connect().catch(() => {});
   return () => {
-    statusListeners.delete(listener);
+    leave();
     release();
   };
 }
@@ -104,10 +105,10 @@ export function onLocalStatuses(
 export function onLocalAuthPrompt(
   listener: (event: LocalAuthEvent) => void,
 ): () => void {
-  authListeners.add(listener);
+  const leave = authListeners.subscribe(listener);
   void connect().catch(() => {});
   return () => {
-    authListeners.delete(listener);
+    leave();
     release();
   };
 }
@@ -144,6 +145,16 @@ export async function getLocalPresetDefaultName(): Promise<string> {
     "/c2s-local/preset-default-name",
   );
   return response.data?.name ?? "";
+}
+
+export async function getLocalWebTarget(
+  tunnelName: string,
+): Promise<"http" | "https" | null> {
+  const { data } = await api().post<{ scheme: "http" | "https" | null }>(
+    "/c2s-local/web-target",
+    { tunnelName },
+  );
+  return data?.scheme ?? null;
 }
 
 export async function startLocalTunnel(

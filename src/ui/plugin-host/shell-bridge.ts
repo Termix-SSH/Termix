@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { Host } from "@/types/ui-types";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
@@ -28,9 +29,9 @@ let hostsById: Map<string, Host> | null = null;
 let hostsLoaded = false;
 let ready = false;
 
-const hostListeners = new Set<() => void>();
-const changeListeners = new Set<() => void>();
-const readyListeners = new Set<() => void>();
+const hostListeners = createListeners();
+const changeListeners = createListeners();
+const readyListeners = createListeners();
 
 export function setShellCallbacks(next: TabShellCallbacks | null): void {
   callbacks = next;
@@ -46,38 +47,28 @@ export function setShellHosts(next: Host[], loaded = true): void {
   hostsById = null;
   hostsLoaded = loaded;
   hostSnapshot = { hosts, loaded: hostsLoaded };
-  for (const listener of hostListeners) listener();
+  hostListeners.emit();
 }
 
 let hostSnapshot = { hosts, loaded: hostsLoaded };
 
 export function useShellHosts(): { hosts: Host[]; loaded: boolean } {
   return useSyncExternalStore(
-    (listener) => {
-      hostListeners.add(listener);
-      return () => hostListeners.delete(listener);
-    },
+    hostListeners.subscribe,
     () => hostSnapshot,
     () => hostSnapshot,
   );
 }
 
 export function notifyTabsChanged(): void {
-  for (const listener of changeListeners) listener();
+  changeListeners.emit();
 }
 
 /** Called once the shell has restored its tabs. Late listeners fire at once. */
 export function notifyShellReady(): void {
   if (ready) return;
   ready = true;
-  for (const listener of readyListeners) listener();
-}
-
-function subscribe(set: Set<() => void>, listener: () => void): () => void {
-  set.add(listener);
-  return () => {
-    set.delete(listener);
-  };
+  readyListeners.emit();
 }
 
 const noop = () => {};
@@ -152,13 +143,13 @@ export const tabsApi = {
     layoutProvider
       ? layoutProvider.applyLayout(layout, options)
       : Promise.resolve({ skipped: [] as string[] }),
-  onChange: (listener: () => void) => subscribe(changeListeners, listener),
+  onChange: changeListeners.subscribe,
   onReady: (listener: () => void) => {
     if (ready) {
       listener();
       return noop;
     }
-    return subscribe(readyListeners, listener);
+    return readyListeners.subscribe(listener);
   },
 };
 

@@ -1,24 +1,22 @@
+import { formatBytes } from "@/lib/format";
 import { ArrowSwitchIcon } from "@/components/icons";
 import { Card } from "@/components/card";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { chartHeight, useCardSettings } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
+import { CardNoteLine } from "./CardNoteLine";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { LiveUsage } from "./LiveUsage";
-
-function capacity(bytes: number): string {
-  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(2)} MiB`;
-  if (bytes >= 1024) return `${(bytes / 1024).toFixed(2)} KiB`;
-  return `${bytes} B`;
-}
+import { ChartMenu } from "../compare/ChartMenu";
 
 export function SwapCard({
   metrics,
   history,
   timestamps = [],
+  hostId,
 }: {
   metrics: ServerMetrics | null;
   history: Array<number | null>;
@@ -33,12 +31,15 @@ export function SwapCard({
   const hasHistory = rows?.some((row) => row.swap_percent != null);
   return (
     <Card
+      actions={<ChartMenu hostId={hostId} metric="swap" />}
       title={t("hostMetrics.swapUsage")}
       icon={<ArrowSwitchIcon className="size-icon" />}
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
     >
       {activeTab === "live" ? (
-        swap == null ? (
+        swap == null && metrics?.unavailable?.swap ? (
+          <CardNoteLine note={metrics.unavailable.swap} />
+        ) : swap == null ? (
           <p role="status" className="text-small text-fg-dim">
             {t("hostMetrics.swapUnavailable")}
           </p>
@@ -56,15 +57,24 @@ export function SwapCard({
                 : [
                     {
                       caption: t("hostMetrics.swapUsed"),
-                      value: capacity(swap.usedBytes),
+                      value: formatBytes(swap.usedBytes, {
+                        iec: true,
+                        digits: 2,
+                      }),
                     },
                     {
                       caption: t("hostMetrics.swapTotal"),
-                      value: capacity(swap.totalBytes),
+                      value: formatBytes(swap.totalBytes, {
+                        iec: true,
+                        digits: 2,
+                      }),
                     },
                     {
                       caption: t("hostMetrics.free"),
-                      value: capacity(swap.freeBytes),
+                      value: formatBytes(swap.freeBytes, {
+                        iec: true,
+                        digits: 2,
+                      }),
                     },
                   ]
             }

@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import { plugins } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { rowsAffected } from "./mutation-result.js";
 import {
   deleteReturning,
   insertReturning,
@@ -42,10 +41,7 @@ interface PluginUpdateInput {
 }
 
 export class PluginRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listAll(): Promise<PluginRecord[]> {
     return this.context.drizzle.select().from(plugins);
@@ -81,8 +77,6 @@ export class PluginRepository {
       installedAt: now,
       updatedAt: now,
     });
-
-    await this.afterWrite();
     return created;
   }
 
@@ -121,8 +115,6 @@ export class PluginRepository {
       },
       eq(plugins.id, pluginId),
     );
-
-    await this.afterWrite();
     return updated ?? null;
   }
 
@@ -133,24 +125,12 @@ export class PluginRepository {
       eq(plugins.id, pluginId),
     );
 
-    if (deleted.length > 0) {
-      await this.afterWrite();
-      return true;
-    }
-    return false;
+    return deleted.length > 0;
   }
 
   async deleteAll(): Promise<number> {
     const all = await this.listAll();
-    const result = await this.context.drizzle.delete(plugins);
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
+    await this.context.drizzle.delete(plugins);
     return all.length;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

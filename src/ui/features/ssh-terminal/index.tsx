@@ -31,6 +31,7 @@ import {
   sendToActive,
   sendToSession,
 } from "./session-registry";
+import { LinkTerminal } from "./LinkTerminal";
 import { TerminalView } from "./TerminalView";
 import { resetTouchInputSettingsCache } from "./terminal/touch-input-settings-store";
 import { hostSetting } from "./terminal-api";
@@ -44,6 +45,7 @@ import {
   resetWatchStore,
   setWatchAlertSender,
 } from "./terminal-tools/watch/watch-store";
+import { describeCommand } from "./terminal/shell/describe-command";
 import { TabBarToolsButton } from "./terminal-tools/TabBarToolsButton";
 import {
   TERMINAL_KEYBINDING_DEFAULTS,
@@ -56,20 +58,13 @@ import {
   SendTextEditor,
 } from "./lib/keybinding-editors";
 import { installTerminalGlobalStyles } from "./look/terminal-global-styles";
-import {
-  listTerminalThemes,
-  resolveTerminalLook,
-  type ResolveLookRequest,
-} from "./look/look-actions";
+import type { ResolveLookRequest } from "./look/look-actions";
 import {
   invalidateTerminalClientSettings,
   loadTerminalClientSettings,
   resetTerminalClientSettings,
 } from "./terminal-settings";
-import {
-  moveClipboardPreferences,
-  moveLocalTerminalPreferences,
-} from "./settings/local-preferences-migration";
+import { moveClipboardPreferences } from "./settings/local-preferences-migration";
 
 import {
   TerminalTabWithRegistry,
@@ -80,7 +75,7 @@ import {
   HostTerminalSection,
   MacrosPanel,
   TerminalPreview,
-  GuestShareTerminal,
+  SharedTerminal,
   TerminalStandalone,
   LocalTerminalTab,
 } from "./terminal-views";
@@ -89,8 +84,6 @@ interface TerminalOpenOptions {
   /** Exact tmux session name to attach to in the newly opened tab. */
   tmuxSession?: string;
   path?: string;
-  joinSharedSessionId?: string;
-  joinShareId?: string;
   label?: string;
 }
 
@@ -100,15 +93,11 @@ interface TerminalOpenOptions {
  */
 export function activate(app: TermixApp): void {
   app.onDispose(installTerminalGlobalStyles());
-  // Guest pages only draw shared sessions, through session sharing's slot.
-  app.registerSlotContribution("session.terminalView", {
-    actionId: "ssh-terminal.guestView",
-    titleKey: "nav.terminal",
-    kind: "component",
-    component: GuestShareTerminal as unknown as ComponentType<
-      Record<string, unknown>
-    >,
-  });
+  // Guest pages only draw shared sessions.
+  app.registerComponent(
+    "ssh-terminal.shared",
+    SharedTerminal as unknown as ComponentType<Record<string, unknown>>,
+  );
   if (app.guest) return;
   app.registerTab(
     "terminal",
@@ -129,9 +118,16 @@ export function activate(app: TermixApp): void {
   app.registerAction(
     "terminal.duplicateTab",
     ((_handle: unknown, tab?: PluginTabRecord) => {
-      if (tab?.type === "terminal" && tab.host) {
-        app.tabs.openTab(tab.host, "terminal", { forceNewTab: true });
-      }
+      if (tab?.type !== "terminal" || !tab.host) return;
+      const { host, id } = tab;
+      const open = (path?: string | null) =>
+        app.tabs.openTab(host, "terminal", {
+          forceNewTab: true,
+          ...(path ? { data: { initialPath: path } } : {}),
+        });
+      const moved = getSessionHandle(id)?.movedTo?.();
+      if (moved) void moved.then(open, () => open());
+      else open();
     }) as never,
     { permission: "use" },
   );
@@ -337,6 +333,19 @@ export function activate(app: TermixApp): void {
       if (sessionId) toggleBroadcast(sessionId);
     },
   });
+  for (const id of ["previousCommand", "nextCommand", "copyLastOutput"]) {
+    app.registerKeybindingAction({
+      id,
+      titleKey: `keybindings.${id}`,
+      run: () => {
+        const sessionId = getActiveSessionId();
+        if (!sessionId) return;
+        toolsFor(sessionId)
+          .find((entry) => entry.key === id)
+          ?.run();
+      },
+    });
+  }
   for (const binding of TERMINAL_KEYBINDING_DEFAULTS) {
     app.registerKeybindingDefault(binding);
   }
@@ -362,11 +371,16 @@ export function activate(app: TermixApp): void {
     fit: "overlay",
   });
 
-  // A terminal other code can embed (collab rooms, the homepage widget, the
-  // tmux monitor, the file manager's window) without importing this plugin.
+  // A terminal other code can embed (the homepage widget, the tmux monitor,
+  // the file manager's window) without importing this plugin.
   app.registerComponent(
     "terminal.view",
     TerminalView as unknown as ComponentType<Record<string, unknown>>,
+  );
+  // The same terminal over a line that is not SSH, such as a serial port.
+  app.registerComponent(
+    "terminal.link",
+    LinkTerminal as unknown as ComponentType<Record<string, unknown>>,
   );
 
   // Lets another plugin (snippets) push text into a live terminal session
@@ -381,8 +395,7 @@ export function activate(app: TermixApp): void {
     text: string,
     opts?: { run?: boolean },
   ) => sendToSession(sessionId, text, opts)) as never);
-  // Opens a new terminal tab on a host: at a path (the file manager), or
-  // joining someone else's shared session (the connections panel).
+  // Opens a new terminal tab on a host, at a path (the file manager).
   app.registerAction("terminal.open", ((
     host: Parameters<TermixApp["tabs"]["openTab"]>[0],
     options: TerminalOpenOptions = {},
@@ -393,12 +406,6 @@ export function activate(app: TermixApp): void {
       data: {
         ...(options.path ? { initialPath: options.path } : {}),
         ...(options.tmuxSession ? { tmuxSession: options.tmuxSession } : {}),
-        ...(options.joinSharedSessionId
-          ? {
-              joinSharedSessionId: options.joinSharedSessionId,
-              joinShareId: options.joinShareId ?? null,
-            }
-          : {}),
       },
     })) as never);
 
@@ -420,16 +427,18 @@ export function activate(app: TermixApp): void {
           (entry) => String(entry.id) === String(request.hostId),
         );
     }
+    const { resolveTerminalLook } = await import("./look/look-actions");
     return resolveTerminalLook({ ...request, host });
   }) as never);
-  app.registerAction("terminal.themes", () => listTerminalThemes());
+  app.registerAction("terminal.themes", async () =>
+    (await import("./look/look-actions")).listTerminalThemes(),
+  );
 
   app.registerSettingsComponent("touchInput", TouchInputSettings);
   app.registerSettingsComponent("imageStorageTest", ImageStorageTest);
 
   app.onSettingsChanged(() => invalidateTerminalClientSettings());
   if (!app.guest) {
-    void moveLocalTerminalPreferences(app);
     void moveClipboardPreferences(app);
     // The clipboard settings are read on each click, with no hook to wait in.
     void loadTerminalClientSettings(app.api).catch(() => {});
@@ -438,12 +447,18 @@ export function activate(app: TermixApp): void {
   setWatchAlertSender((sessionId, rule, hit) => {
     const session = getSessionInfo(sessionId);
     const host = session?.hostName || session?.ip || "";
-    toast.info(app.t("terminalTools.watch.fired", { rule: rule.name, host }), {
-      description: hit.line,
+    const { command } = hit;
+    const show = command?.exit ? toast.error : toast.info;
+    show(app.t("terminalTools.watch.fired", { rule: rule.name, host }), {
+      description: command ? describeCommand(app.t, command) : hit.line,
     });
     if (app.guest || !session?.hostId) return;
     void app.api
-      .post("/watch-alert", { hostId: session.hostId, rule: rule.name })
+      .post("/watch-alert", {
+        hostId: session.hostId,
+        rule: rule.name,
+        ...(command ? { command } : {}),
+      })
       .catch(() => {
         // The toast already told the user.
       });

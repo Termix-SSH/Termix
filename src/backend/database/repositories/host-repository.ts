@@ -7,11 +7,12 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { hostAccess, hosts, pluginSettings } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { DataCrypto, splitSecrets } from "../../utils/data-crypto.js";
+import { DataCrypto, splitSecrets } from "../../crypto/data-crypto.js";
 import { rowsAffected } from "./mutation-result.js";
 import {
   deleteReturning,
   insertReturning,
+  insertSealed,
   updateReturning,
 } from "./returning.js";
 
@@ -25,17 +26,13 @@ interface HostBulkUpdateState {
 }
 
 export class HostRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(host: NewHostRecord): Promise<HostRecord> {
     const rows = await insertReturning(this.context, hosts, {
       syncId: randomUUID(),
       ...host,
     });
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -57,43 +54,26 @@ export class HostRepository {
           userDataKey,
         ) as NewHostRecord,
       );
-      await this.afterWrite();
       return DataCrypto.decryptRecord("ssh_data", rows[0], userId, userDataKey);
     }
 
     // Secrets are sealed with the row id, so they go in once the row has one.
     const { plain, secrets } = splitSecrets("ssh_data", record);
-    const [inserted] = await insertReturning(
+    const row = await insertSealed(
       this.context,
       hosts,
       plain as NewHostRecord,
-    );
-    let row = inserted;
-    if (Object.keys(secrets).length) {
-      try {
-        const sealed = DataCrypto.encryptRecord(
+      (id) => {
+        if (Object.keys(secrets).length === 0) return null;
+        const { id: _id, ...sealed } = DataCrypto.encryptRecord(
           "ssh_data",
-          { ...secrets, id: inserted.id },
+          { ...secrets, id },
           userId,
           userDataKey,
-        );
-        delete (sealed as Record<string, unknown>).id;
-        const updated = await updateReturning(
-          this.context,
-          hosts,
-          sealed as HostUpdate,
-          eq(hosts.id, inserted.id),
-        );
-        row = updated[0] ?? inserted;
-      } catch (error) {
-        await this.context.drizzle
-          .delete(hosts)
-          .where(eq(hosts.id, inserted.id));
-        throw error;
-      }
-    }
-
-    await this.afterWrite();
+        ) as Record<string, unknown>;
+        return sealed as HostUpdate;
+      },
+    );
     return DataCrypto.decryptRecord("ssh_data", row, userId, userDataKey);
   }
 
@@ -120,19 +100,6 @@ export class HostRepository {
     return rows[0] ?? null;
   }
 
-  async findDecryptedByIdAs(
-    userId: string,
-    hostId: number,
-  ): Promise<HostRecord | null> {
-    const row = await this.findById(hostId);
-    if (!row) return null;
-
-    const userDataKey = DataCrypto.getUserDataKey(userId);
-    if (!userDataKey) return null;
-
-    return DataCrypto.decryptRecord("ssh_data", row, userId, userDataKey);
-  }
-
   async listByUserId(userId: string): Promise<HostRecord[]> {
     return this.context.drizzle
       .select()
@@ -147,12 +114,12 @@ export class HostRepository {
     return DataCrypto.decryptRecords("ssh_data", rows, userId, userDataKey);
   }
 
-  async existsForImportIdentity(
+  async findIdForImportIdentity(
     userId: string,
     ip: string,
     port: number,
     username: string,
-  ): Promise<boolean> {
+  ): Promise<number | null> {
     const rows = await this.context.drizzle
       .select({ id: hosts.id })
       .from(hosts)
@@ -166,7 +133,7 @@ export class HostRepository {
       )
       .limit(1);
 
-    return rows.length > 0;
+    return rows[0]?.id ?? null;
   }
 
   async updateForUser(
@@ -180,8 +147,6 @@ export class HostRepository {
       { ...update, updatedAt: sql`CURRENT_TIMESTAMP` },
       and(eq(hosts.id, hostId), eq(hosts.userId, userId)),
     );
-
-    await this.afterWrite();
     return rows[0] ?? null;
   }
 
@@ -222,7 +187,6 @@ export class HostRepository {
         .where(eq(hosts.id, row.id));
       moved.push(row.id);
     }
-    if (moved.length) await this.afterWrite();
     return moved;
   }
 
@@ -257,8 +221,6 @@ export class HostRepository {
       { ...encryptedUpdate, updatedAt: sql`CURRENT_TIMESTAMP` },
       and(eq(hosts.id, hostId), eq(hosts.userId, userId)),
     );
-
-    await this.afterWrite();
     return rows[0]
       ? DataCrypto.decryptRecord("ssh_data", rows[0], userId, userDataKey)
       : null;
@@ -296,10 +258,6 @@ export class HostRepository {
       .update(hosts)
       .set({ ...update, updatedAt: sql`CURRENT_TIMESTAMP` })
       .where(and(inArray(hosts.id, hostIds), eq(hosts.userId, userId)));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -343,10 +301,6 @@ export class HostRepository {
       });
     }
 
-    if (affected > 0) {
-      await this.afterWrite();
-    }
-
     return affected;
   }
 
@@ -364,8 +318,6 @@ export class HostRepository {
       hosts,
       and(eq(hosts.id, hostId), eq(hosts.userId, userId)),
     );
-
-    await this.afterWrite();
     return rows[0] ? { syncId: rows[0].syncId } : null;
   }
 
@@ -393,10 +345,6 @@ export class HostRepository {
       .delete(hosts)
       .where(eq(hosts.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -417,14 +365,6 @@ export class HostRepository {
       .delete(hostAccess)
       .where(eq(hostAccess.hostId, hostId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

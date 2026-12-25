@@ -7,7 +7,6 @@ import {
   inArray,
   gt,
   isNotNull,
-  isNull,
   lt,
   lte,
   max,
@@ -15,8 +14,12 @@ import {
 } from "drizzle-orm";
 import { auditLogs, settings } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { formatSqlTimestamp, sqlTimestampDaysAgo } from "./sql-timestamp.js";
-import { databaseLogger } from "../../utils/logger.js";
+import {
+  formatSqlTimestamp,
+  sqlTimestampDaysAgo,
+  toSqlTimestamp,
+} from "./sql-timestamp.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { countValue, insertedId, rowsAffected } from "./mutation-result.js";
 import {
   AUDIT_CHAIN_ANCHOR_KEY,
@@ -25,12 +28,13 @@ import {
   auditRowHash,
   parseChainPoint,
   type AuditChainPoint,
-} from "../../utils/audit-chain-hash.js";
+} from "../../audit/audit-chain-hash.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
 type NewAuditLogRecord = typeof auditLogs.$inferInsert;
 
-type AuditLogFilters = {
+export type AuditLogFilters = {
   userId?: string;
   action?: string;
   resourceType?: string;
@@ -48,17 +52,6 @@ export const AUDIT_RETENTION_DAYS_ENV = "AUDIT_LOG_RETENTION_DAYS";
 export const AUDIT_MAX_ENTRIES_ENV = "AUDIT_LOG_MAX_ENTRIES";
 
 const DEFAULT_MAX_ENTRIES = 10000;
-
-// 2.9.1 logged these on every background plugin query and pushed real
-// entries out of the capped log. They are now audited once per activation.
-const ROUTINE_PLUGIN_AUDIT_ACTIONS = [
-  "plugin_db_client",
-  "plugin_db_refs",
-  "plugin_kv_get",
-  "plugin_kv_list",
-  "plugin_files_data_dir",
-  "plugin_settings_read_core",
-];
 const PRUNE_TARGET_RATIO = 0.9;
 
 function positiveIntEnv(key: string, env: NodeJS.ProcessEnv): number | null {
@@ -98,10 +91,7 @@ export class AuditLogRepository {
     AuditLogRepository.cachedCount = null;
   }
 
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(
     entry: NewAuditLogRecord,
@@ -116,7 +106,6 @@ export class AuditLogRepository {
     AuditLogRepository.writeQueue = run.catch(() => undefined);
     const stored = await run;
     await this.pruneIfDue();
-    await this.afterWrite();
     return stored;
   }
 
@@ -178,7 +167,7 @@ export class AuditLogRepository {
       let id: number | null;
       if (this.context.dialect === "postgres") {
         // Postgres only branch: RETURNING is fine here, MySQL takes the else.
-        // eslint-disable-next-line no-restricted-syntax
+        // eslint-disable-next-line no-restricted-syntax -- Postgres only branch
         const inserted = await tx
           .insert(auditLogs)
           .values(values)
@@ -219,17 +208,27 @@ export class AuditLogRepository {
     };
   }
 
-  /** Rows after an id in id order, for walking the chain. */
+  /** Rows after an id in id order: the chain check, exports, forwarding. */
   async listChainBatch(
     afterId: number,
     limit: number,
+    filters: AuditLogFilters = {},
   ): Promise<AuditLogRecord[]> {
     return this.context.drizzle
       .select()
       .from(auditLogs)
-      .where(gt(auditLogs.id, afterId))
+      .where(and(gt(auditLogs.id, afterId), this.buildWhere(filters)))
       .orderBy(asc(auditLogs.id))
       .limit(limit);
+  }
+
+  /** The newest row's id, or the newest written up to a time. 0 when none. */
+  async lastId(until?: string): Promise<number> {
+    const [row] = await this.context.drizzle
+      .select({ id: max(auditLogs.id) })
+      .from(auditLogs)
+      .where(this.buildWhere({ endDate: until }));
+    return Number(row?.id ?? 0);
   }
 
   async findById(id: number): Promise<AuditLogRecord | null> {
@@ -313,28 +312,6 @@ export class AuditLogRepository {
       .set({ userId: null })
       .where(eq(auditLogs.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
-    return rowsAffected(result);
-  }
-
-  async deleteRoutinePluginNoise(): Promise<number> {
-    AuditLogRepository.cachedCount = null;
-    const result = await this.context.drizzle.delete(auditLogs).where(
-      and(
-        isNull(auditLogs.userId),
-        // Chained rows are never removed from the middle.
-        isNull(auditLogs.hash),
-        inArray(auditLogs.action, ROUTINE_PLUGIN_AUDIT_ACTIONS),
-      ),
-    );
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -350,10 +327,14 @@ export class AuditLogRepository {
       conditions.push(eq(auditLogs.success, filters.success));
     }
     if (filters.startDate) {
-      conditions.push(gte(auditLogs.timestamp, filters.startDate));
+      conditions.push(
+        gte(auditLogs.timestamp, toSqlTimestamp(filters.startDate)),
+      );
     }
     if (filters.endDate) {
-      conditions.push(lte(auditLogs.timestamp, filters.endDate));
+      conditions.push(
+        lte(auditLogs.timestamp, toSqlTimestamp(filters.endDate)),
+      );
     }
 
     return conditions.length > 0 ? and(...conditions) : undefined;
@@ -385,7 +366,7 @@ export class AuditLogRepository {
       // Pruning is maintenance; never fail the write that triggered it.
       databaseLogger.warn("Audit log prune failed", {
         operation: "audit_prune_failed",
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -522,9 +503,5 @@ export class AuditLogRepository {
         .insert(settings)
         .values({ key: AUDIT_CHAIN_ANCHOR_KEY, value });
     }
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

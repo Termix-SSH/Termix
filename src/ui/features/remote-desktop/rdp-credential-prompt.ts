@@ -1,11 +1,11 @@
-import type { RemoteHostLogin } from "./host-remote";
+import type { Protocol, RemoteHostLogin } from "./host-remote";
 
 export function needsRdpCredentialPrompt({
   protocol,
   rdpAuthType,
   authOverrides,
 }: {
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: Protocol;
   rdpAuthType?: string;
   authOverrides?: RemoteHostLogin["authOverrides"];
 }): boolean {

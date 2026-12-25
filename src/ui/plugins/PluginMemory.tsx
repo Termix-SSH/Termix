@@ -1,53 +1,56 @@
 import { useTranslation } from "react-i18next";
-import { CpuIcon } from "@/components/icons";
-import { NoticePanel } from "@/components/notice-panel";
 import type { PluginProcessReport } from "@/api/plugins-api";
+import { CpuIcon } from "@/components/icons";
+import { Notice } from "./plugin-list";
 import { formatMb } from "./plugin-memory";
 
-import { kit } from "@/components/kit-looks";
-/** One line with the total, and a warning when the box is too small. */
-export function PluginMemorySummary({
+function valuesOf(report: PluginProcessReport) {
+  return {
+    total: formatMb(report.totalMb),
+    limit: formatMb(report.limitMb),
+    plugins: formatMb(report.pluginsMb),
+    running: report.running,
+  };
+}
+
+/** The total in the action row, on wide windows. The tooltip has the rest. */
+export function PluginMemoryTotal({
   report,
 }: {
   report: PluginProcessReport | null;
 }) {
   const { t } = useTranslation();
   if (!report) return null;
-  const values = {
-    total: formatMb(report.totalMb),
-    limit: formatMb(report.limitMb),
-    plugins: formatMb(report.pluginsMb),
-    running: report.running,
-  };
+  const values = valuesOf(report);
   return (
-    <>
-      <div
-        className={`flex items-center gap-2 px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}
-        data-testid="plugin-memory"
-      >
-        <CpuIcon className="size-icon" />
-        <span className="tabular-nums">
-          {/* A container's total is its cgroup's use, so the plugin RSS sum
-              (shared pages counted in each) is labeled as separate. */}
-          {t(
-            report.totalSource === "cgroup"
-              ? "plugins.manager.memory.summaryContainer"
-              : "plugins.manager.memory.summary",
-            values,
-          )}
-        </span>
-      </div>
-      {report.low && (
-        <NoticePanel
-          icon={CpuIcon}
-          tone="warning"
-          title={t("plugins.manager.memory.lowTitle")}
-          className={kit.lineBottom}
-        >
-          {t("plugins.manager.memory.lowBody", values)}
-        </NoticePanel>
+    <span
+      data-testid="plugin-memory"
+      className="hidden shrink-0 items-center gap-1 text-small text-fg-dim tabular-nums xl:inline-flex"
+      // A container's total is its cgroup's use, so the plugin RSS sum
+      // (shared pages counted in each) is labeled as separate.
+      title={t(
+        report.totalSource === "cgroup"
+          ? "plugins.manager.memory.summaryContainer"
+          : "plugins.manager.memory.summary",
+        values,
       )}
-    </>
+    >
+      <CpuIcon className="size-icon" />
+      {t("plugins.manager.memory.total", values)}
+    </span>
+  );
+}
+
+/** Warns when the server is too small for what it runs. */
+export function PluginMemoryLow({
+  report,
+}: {
+  report: PluginProcessReport | null;
+}) {
+  const { t } = useTranslation();
+  if (!report?.low) return null;
+  return (
+    <Notice>{t("plugins.manager.memory.lowBody", valuesOf(report))}</Notice>
   );
 }
 

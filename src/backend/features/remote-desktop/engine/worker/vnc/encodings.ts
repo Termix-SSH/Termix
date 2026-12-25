@@ -17,7 +17,7 @@ export const ENC = {
   COMPRESS_0: -256,
 } as const;
 
-/** The guacd names a host's `encodings` setting may list. */
+/** The Guacamole names a host's `encodings` setting may list. */
 export const ENCODING_NAMES: Record<string, number> = {
   raw: ENC.RAW,
   copyrect: ENC.COPYRECT,

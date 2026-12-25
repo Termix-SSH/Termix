@@ -1,10 +1,20 @@
+import { formatDateTime } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { Button, IconButton } from "@/components/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/dropdown-menu";
+import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  DownloadIcon,
+  ShieldCheckIcon,
   SyncIcon,
   XIcon,
 } from "@/components/icons";
@@ -18,9 +28,20 @@ import {
   type AuditLog as AuditEntry,
   type AuditLogFilters,
 } from "@/api/audit-log-api";
+import {
+  AUDIT_EXPORT_PERMISSION,
+  checkAuditLog,
+  compareAuditHash,
+  exportAuditLog,
+  getLastAuditCheck,
+  type AuditCheckResult,
+  type ExportFormat,
+} from "@/api/audit-tools-api";
 import { getUserList } from "@/api/user-management-api";
-import { parseServerTime } from "@/lib/server-time";
+import { saveFile } from "@/lib/save-file";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Muted, SettingRow } from "../parts";
+import { AuditCheckLine } from "./AuditCheckLine";
 
 const RESOURCE_TYPES = [
   "user",
@@ -30,6 +51,8 @@ const RESOURCE_TYPES = [
   "session",
   "api_key",
   "setting",
+  "snippet",
+  "secret_source",
 ];
 
 const ALL = "all";
@@ -52,22 +75,40 @@ const NO_FILTERS: Filters = {
   to: "",
 };
 
+/** What is picked is local time, like the times in the list. */
+function utc(value: string): string {
+  const time = new Date(value);
+  return Number.isNaN(time.getTime()) ? value : time.toISOString();
+}
+
 function toApi(filters: Filters): AuditLogFilters {
   const out: AuditLogFilters = {};
   if (filters.userId !== ALL) out.userId = filters.userId;
   if (filters.action !== ALL) out.action = filters.action;
   if (filters.resourceType !== ALL) out.resourceType = filters.resourceType;
   if (filters.success !== ALL) out.success = filters.success === "true";
-  if (filters.from) out.startDate = filters.from;
-  if (filters.to) out.endDate = filters.to;
+  if (filters.from) out.startDate = utc(filters.from);
+  if (filters.to) out.endDate = utc(filters.to);
   return out;
 }
 
 function when(value: string): string {
   try {
-    return parseServerTime(value).toLocaleString();
+    return formatDateTime(value, { seconds: true });
   } catch {
     return value;
+  }
+}
+
+/** The entry and hash in a file saved by Download newest hash. */
+function readHash(text: string): { id: number; hash: string } | null {
+  try {
+    const { id, hash } = JSON.parse(text);
+    return Number.isInteger(id) && typeof hash === "string"
+      ? { id, hash }
+      : null;
+  } catch {
+    return null;
   }
 }
 
@@ -83,6 +124,11 @@ export function AuditLog() {
   const [open, setOpen] = React.useState<number | null>(null);
   const [actions, setActions] = React.useState<string[]>([]);
   const [users, setUsers] = React.useState<{ id: string; name: string }[]>([]);
+  const [exporting, setExporting] = React.useState(false);
+  const [checking, setChecking] = React.useState(false);
+  const [check, setCheck] = React.useState<AuditCheckResult | null>(null);
+  const mayExport = usePermissions().has(AUDIT_EXPORT_PERMISSION);
+  const hashFile = React.useRef<HTMLInputElement>(null);
   // Only the newest request fills the list, so a slow old one never wins.
   const request = React.useRef(0);
 
@@ -98,6 +144,14 @@ export function AuditLog() {
       )
       .catch(() => {});
   }, []);
+
+  // The server checks every hour. A good result is not worth a line.
+  React.useEffect(() => {
+    if (!mayExport) return;
+    getLastAuditCheck()
+      .then((last) => last && !last.ok && setCheck(last))
+      .catch(() => {});
+  }, [mayExport]);
 
   const load = React.useCallback(async (next: Filters, at: number) => {
     const mine = ++request.current;
@@ -124,6 +178,45 @@ export function AuditLog() {
     const timer = window.setTimeout(() => void load(filters, 1), 300);
     return () => window.clearTimeout(timer);
   }, [filters, load]);
+
+  const exportAs = async (format: ExportFormat) => {
+    setExporting(true);
+    try {
+      const { name, file } = await exportAuditLog(format, toApi(filters));
+      saveFile(name, file);
+    } catch {
+      toast.error(t("features.audit-tools.export.error"));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const runCheck = async () => {
+    setChecking(true);
+    try {
+      setCheck(await checkAuditLog());
+    } catch {
+      toast.error(t("features.audit-tools.check.failed"));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const compare = async (file: File) => {
+    const head = readHash(await file.text());
+    if (!head) {
+      toast.error(t("features.audit-tools.check.notHash"));
+      return;
+    }
+    setChecking(true);
+    try {
+      setCheck(await compareAuditHash(head));
+    } catch {
+      toast.error(t("features.audit-tools.check.failed"));
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const set = (key: keyof Filters) => (value: string) =>
     setFilters((current) => ({ ...current, [key]: value }));
@@ -213,7 +306,52 @@ export function AuditLog() {
         >
           <SyncIcon />
         </IconButton>
+        {mayExport && (
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button disabled={exporting}>
+                  <DownloadIcon />
+                  {t("features.audit-tools.export.title")}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onSelect={() => void exportAs("csv")}>
+                  {t("features.audit-tools.export.csv")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void exportAs("ndjson")}>
+                  {t("features.audit-tools.export.ndjson")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button disabled={checking} onClick={() => void runCheck()}>
+              <ShieldCheckIcon />
+              {t("features.audit-tools.check.run")}
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={checking}
+              title={t("features.audit-tools.check.compareHint")}
+              onClick={() => hashFile.current?.click()}
+            >
+              {t("features.audit-tools.check.compare")}
+            </Button>
+            <input
+              ref={hashFile}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              data-testid="audit-hash-file"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void compare(file);
+                event.target.value = "";
+              }}
+            />
+          </>
+        )}
       </div>
+      {check && <AuditCheckLine result={check} />}
       {logs.length === 0 && !loading && (
         <Muted>{t("admin.auditLogEmpty")}</Muted>
       )}

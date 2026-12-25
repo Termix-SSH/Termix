@@ -4,6 +4,8 @@ import {
   handleApiError,
   markUserAuthenticated,
 } from "./client";
+import { isElectron } from "@/lib/electron";
+import type { LoginResponse } from "./auth-methods-api";
 import type { AuthResponse, UserInfo } from "./types";
 
 export async function registerUser(
@@ -40,7 +42,7 @@ export async function loginUser(
   username: string,
   password: string,
   rememberMe: boolean = false,
-): Promise<AuthResponse> {
+): Promise<LoginResponse> {
   try {
     const response = await authApi.post("/users/login", {
       username,
@@ -56,17 +58,7 @@ export async function loginUser(
       markUserAuthenticated();
     }
 
-    return {
-      success: response.data.success,
-      is_admin: response.data.is_admin,
-      username: response.data.username,
-      requires_totp: response.data.requires_totp,
-      temp_token: response.data.temp_token,
-      rememberMe: response.data.rememberMe,
-      is_external: response.data.is_external,
-      totp_enabled: response.data.totp_enabled,
-      token: response.data.token,
-    };
+    return response.data;
   } catch (error) {
     throw handleApiError(error, "login user");
   }
@@ -130,6 +122,13 @@ export async function getCurrentToken(): Promise<string | null> {
   }
 }
 
+/** In the desktop app WebSockets sign in with the token, not the cookie. */
+export async function keepDesktopToken(): Promise<void> {
+  if (!isElectron()) return;
+  const token = await getCurrentToken();
+  if (token) localStorage.setItem("jwt", token);
+}
+
 export async function getRegistrationAllowed(): Promise<{ allowed: boolean }> {
   try {
     const response = await authApi.get("/users/registration-allowed");
@@ -170,8 +169,7 @@ export async function getSetupRequired(): Promise<{ setup_required: boolean }> {
 // second mint silently invalidates whichever token the app already started
 // using, surfacing as a spurious "session expired/revoked" on the very
 // next request.
-export let desktopAutoSessionRequest: Promise<DesktopAutoSessionOutcome> | null =
-  null;
+let desktopAutoSessionRequest: Promise<DesktopAutoSessionOutcome> | null = null;
 
 // A 403 from the auto-session endpoint means the backend positively
 // evaluated the request and declined (not loopback, or not exactly one
@@ -179,7 +177,7 @@ export let desktopAutoSessionRequest: Promise<DesktopAutoSessionOutcome> | null 
 // (connection refused, timeout, 5xx) most likely means the embedded
 // backend process hasn't finished booting yet, which is routine on a cold
 // first launch, so it's worth retrying rather than treated as final.
-export type DesktopAutoSessionOutcome =
+type DesktopAutoSessionOutcome =
   | { kind: "success"; data: AuthResponse }
   | { kind: "declined" }
   | { kind: "retry" };
@@ -268,6 +266,20 @@ export async function completePasswordReset(
   }
 }
 
+export interface PasswordRules {
+  minLength: number;
+  checkBreached: boolean;
+}
+
+export async function getPasswordRules(): Promise<PasswordRules> {
+  try {
+    const response = await authApi.get("/users/password-rules");
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "get the password rules");
+  }
+}
+
 export async function changePassword(oldPassword: string, newPassword: string) {
   try {
     const response = await authApi.post("/users/change-password", {
@@ -279,10 +291,6 @@ export async function changePassword(oldPassword: string, newPassword: string) {
     handleApiError(error, "change password");
   }
 }
-
-// ADMIN USER DATA MANAGEMENT
-
-// SSH CREDENTIALS MANAGEMENT
 
 export async function getPasswordResetAllowed(): Promise<boolean> {
   try {

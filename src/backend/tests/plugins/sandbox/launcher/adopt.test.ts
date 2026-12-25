@@ -4,11 +4,13 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   adoptDataDir,
+  builtInFeatureIds,
   readAdopted,
   repairPluginDataOwnership,
   writeAdopted,
   type OwnershipRepairFs,
 } from "../../../../plugins/sandbox/launcher/adopt.js";
+import { BUILT_IN_FEATURES } from "../../../../features/list.js";
 
 interface Entry {
   kind: "dir" | "file" | "link";
@@ -132,6 +134,36 @@ describe("repairPluginDataOwnership", () => {
     mode: 0o711,
   };
 
+  const core = (gid: number, builtIn: string[] = []) => ({
+    uid: 1000,
+    gid,
+    builtIn: new Set(builtIn),
+  });
+
+  it("gives a feature that was a plugin before to core", () => {
+    const { io, chown, chmod } = fakeFs(
+      {
+        [pluginData]: pluginDataDir,
+        [root]: { kind: "dir", uid: 61023, gid: 1000, mode: 0o2770 },
+        [at("session_logs")]: {
+          kind: "dir",
+          uid: 61023,
+          gid: 1000,
+          mode: 0o700,
+        },
+        [at("new")]: { kind: "file", uid: 1000, gid: 1000, mode: 0o600 },
+      },
+      { [uidFile]: JSON.stringify({ rec: 61023 }) },
+    );
+    expect(
+      repairPluginDataOwnership(dataRoot, uidFile, core(1000, ["rec"]), io),
+    ).toBe(2);
+    expect(chown).toHaveBeenCalledWith(root, 1000, 1000);
+    expect(chown).toHaveBeenCalledWith(at("session_logs"), 1000, 1000);
+    expect(chown).not.toHaveBeenCalledWith(at("new"), 61023, 1000);
+    expect(chmod).not.toHaveBeenCalled();
+  });
+
   it("restores a plugin tree after the entrypoint resets it to core", () => {
     const { io, chown, chmod } = fakeFs(
       {
@@ -155,9 +187,9 @@ describe("repairPluginDataOwnership", () => {
     );
     const errors = vi.fn();
 
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
-      4,
-    );
+    expect(
+      repairPluginDataOwnership(dataRoot, uidFile, core(1000), io, errors),
+    ).toBe(4);
 
     expect(chown).toHaveBeenCalledWith(root, 61023, 1000);
     expect(chown).toHaveBeenCalledWith(at("config.yml"), 61023, 1000);
@@ -176,7 +208,9 @@ describe("repairPluginDataOwnership", () => {
       },
       { [uidFile]: JSON.stringify({ rec: 61023 }) },
     );
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1001, io)).toBe(2);
+    expect(repairPluginDataOwnership(dataRoot, uidFile, core(1001), io)).toBe(
+      2,
+    );
     expect(chown).toHaveBeenCalledWith(root, 61023, 1001);
     expect(chown).toHaveBeenCalledWith(at("a"), 61023, 1001);
   });
@@ -203,7 +237,9 @@ describe("repairPluginDataOwnership", () => {
       },
       { [uidFile]: JSON.stringify({ rec: 61023 }) },
     );
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io)).toBe(0);
+    expect(repairPluginDataOwnership(dataRoot, uidFile, core(1000), io)).toBe(
+      0,
+    );
     expect(chown).not.toHaveBeenCalled();
   });
 
@@ -216,7 +252,9 @@ describe("repairPluginDataOwnership", () => {
       },
       { [uidFile]: JSON.stringify({ rec: 61023 }) },
     );
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io)).toBe(0);
+    expect(repairPluginDataOwnership(dataRoot, uidFile, core(1000), io)).toBe(
+      0,
+    );
     expect(chown).not.toHaveBeenCalled();
   });
 
@@ -240,9 +278,9 @@ describe("repairPluginDataOwnership", () => {
     );
     const errors = vi.fn();
 
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
-      0,
-    );
+    expect(
+      repairPluginDataOwnership(dataRoot, uidFile, core(1000), io, errors),
+    ).toBe(0);
     expect(chown).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
   });
@@ -263,16 +301,18 @@ describe("repairPluginDataOwnership", () => {
       throw error;
     });
     const errors = vi.fn();
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io, errors)).toBe(
-      0,
-    );
+    expect(
+      repairPluginDataOwnership(dataRoot, uidFile, core(1000), io, errors),
+    ).toBe(0);
     expect(chown).toHaveBeenCalledTimes(1);
     expect(errors).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing without an allocation table", () => {
     const { io, chown } = fakeFs({ [pluginData]: pluginDataDir });
-    expect(repairPluginDataOwnership(dataRoot, uidFile, 1000, io)).toBe(0);
+    expect(repairPluginDataOwnership(dataRoot, uidFile, core(1000), io)).toBe(
+      0,
+    );
     expect(chown).not.toHaveBeenCalled();
   });
 });
@@ -287,5 +327,25 @@ describe("adopted record", () => {
     fs.writeFileSync(file, "not json");
     expect(readAdopted(file)).toEqual({});
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe("builtInFeatureIds", () => {
+  const features = path.resolve("src/backend/features");
+  // The image has compiled files, so look for manifest.js as manifest.ts here.
+  const io = {
+    readdirSync: fs.readdirSync,
+    existsSync: (file: fs.PathLike) =>
+      fs.existsSync(String(file).replace(/\.js$/, ".ts")),
+  };
+
+  it("finds every built-in feature", () => {
+    expect([...builtInFeatureIds(features, io)].sort()).toEqual(
+      BUILT_IN_FEATURES.map((feature) => feature.manifest.id).sort(),
+    );
+  });
+
+  it("is empty without the folder", () => {
+    expect(builtInFeatureIds(path.join(features, "none")).size).toBe(0);
   });
 });

@@ -13,11 +13,13 @@ import { DISABLED_REASON_PENDING } from "./user-access-settings.js";
 import crypto from "crypto";
 import type { PluginSecondFactorPrompt } from "../plugins/sdk/backend.js";
 import type { Request, Response } from "express";
-import { AuthManager } from "../utils/auth-manager.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { authLogger } from "../utils/logger.js";
-import { parseUserAgent } from "../utils/user-agent-parser.js";
-import { logAudit, getRequestMeta } from "../utils/audit-logger.js";
+import { AuthManager } from "./auth-manager.js";
+import { adminAddressRefused } from "../http/allowed-addresses.js";
+import { answerIfBusy } from "./passwords.js";
+import { loginRateLimiter } from "./login-rate-limiter.js";
+import { authLogger } from "../logging/logger.js";
+import { parseUserAgent } from "./user-agent-parser.js";
+import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
 import {
   createCurrentUserAuthRepository,
   createCurrentUserRepository,
@@ -37,11 +39,13 @@ import {
   SECOND_FACTOR_SETUP,
   evaluateAuthPolicy,
   hasAuthPolicies,
+  requireLoginRules,
 } from "./policy.js";
 import {
   getLoginMethod,
   getSecondFactor,
   listSecondFactors,
+  publicSecondFactor,
   type SecondFactor,
 } from "./registry.js";
 import {
@@ -55,23 +59,14 @@ import {
   type PendingLogin,
   type VerifiedIdentity,
 } from "./types.js";
+import { recordLogin } from "./login-history.js";
 import { setAuthCookie, clearAuthCookie } from "./session-cookie.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 const PENDING_TTL_MS = 10 * 60 * 1000;
 const PENDING_LOGIN_COOKIE = "termix_pending_login";
 
-const pendingLogins = new Map<string, PendingLogin>();
-// Tokens that already finished a login, kept until they expire on their own.
-const usedPending = new Map<string, number>();
-
-function prunePending(now = Date.now()): void {
-  for (const [key, pending] of pendingLogins) {
-    if (now - pending.createdAt > PENDING_TTL_MS) pendingLogins.delete(key);
-  }
-  for (const [key, usedAt] of usedPending) {
-    if (now - usedAt > PENDING_TTL_MS) usedPending.delete(key);
-  }
-}
+const pendingLogins = new ExpiringMap<PendingLogin>(PENDING_TTL_MS);
 
 function pendingKey(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -80,7 +75,6 @@ function pendingKey(token: string): string {
 /** Test helper. */
 export function resetPendingLoginsForTests(): void {
   pendingLogins.clear();
-  usedPending.clear();
 }
 
 interface SecondFactorState {
@@ -234,12 +228,19 @@ function assertAccountEnabled(user: {
   );
 }
 
-async function resolveUser(
-  identity: VerifiedIdentity,
-  deviceType: DeviceType,
-): Promise<UserRecord> {
+/** An admin account limited to some addresses can't sign in from others. */
+async function assertAdminAddress(req: Request, userId: string): Promise<void> {
+  if (!(await adminAddressRefused(req, userId))) return;
+  throw new LoginMethodError(
+    "Admin accounts can't sign in from this address",
+    403,
+    "address_not_allowed",
+  );
+}
+
+async function resolveUser(identity: VerifiedIdentity): Promise<UserRecord> {
   if (identity.kind === "external") {
-    return findOrProvisionExternalUser(identity, deviceType);
+    return findOrProvisionExternalUser(identity);
   }
   const user = await createCurrentUserRepository().findById(identity.userId);
   if (!user)
@@ -254,13 +255,12 @@ async function resolveUser(
 async function unlockUser(
   user: UserRecord,
   identity: VerifiedIdentity,
-  deviceType: DeviceType,
 ): Promise<void> {
   const authManager = AuthManager.getInstance();
 
   if (identity.kind === "external" || user.isExternal) {
     try {
-      await authManager.authenticateExternalUser(user.id, deviceType);
+      await authManager.authenticateExternalUser(user.id);
     } catch (error) {
       authLogger.error("Failed to set up external user encryption", error, {
         operation: "external_user_encryption_setup_failed",
@@ -271,8 +271,8 @@ async function unlockUser(
   }
 
   const ok = identity.password
-    ? await authManager.authenticateUser(user.id, identity.password, deviceType)
-    : await authManager.unlockWithSystemKey(user.id, deviceType);
+    ? await authManager.authenticateUser(user.id, identity.password)
+    : await authManager.unlockWithSystemKey(user.id);
   if (!ok) {
     throw new LoginMethodError(
       identity.password
@@ -320,11 +320,33 @@ export async function runLogin(
   context: LoginContext,
 ): Promise<LoginResult> {
   const deviceType = parseUserAgent(req).type;
-  const user = await resolveUser(identity, deviceType);
+  const user = await resolveUser(identity);
+  try {
+    return await loginUser(req, user, deviceType, identity, context);
+  } catch (error) {
+    if (error instanceof LoginMethodError) {
+      await recordLogin(req, user.id, {
+        methodId: context.methodId,
+        success: false,
+        reason: error.code ?? "refused",
+      });
+    }
+    throw error;
+  }
+}
+
+async function loginUser(
+  req: Request,
+  user: UserRecord,
+  deviceType: DeviceType,
+  identity: VerifiedIdentity,
+  context: LoginContext,
+): Promise<LoginResult> {
   assertAccountEnabled(user);
   assertMethodAllowedFor(user, identity, context.methodId);
+  await assertAdminAddress(req, user.id);
 
-  await unlockUser(user, identity, deviceType);
+  await unlockUser(user, identity);
   if ("password" in identity && identity.password) {
     // A 2.8 key still wrapped by the password only opens here, so this is the
     // first chance to move that user's TOTP secret and channel configs.
@@ -342,6 +364,7 @@ export async function runLogin(
     `${context.methodId}_role_shared_credentials`,
   );
 
+  await requireLoginRules();
   // A login policy may want a factor where core would skip it, so it always
   // sees the full picture.
   const runFactors = shouldRunSecondFactors(context.methodId);
@@ -408,7 +431,6 @@ export async function runLogin(
       user.id,
       { pendingTOTP: true, expiresIn: "10m" },
     );
-    prunePending();
     pendingLogins.set(pendingKey(tempToken), {
       userId: user.id,
       methodId: context.methodId,
@@ -417,18 +439,12 @@ export async function runLogin(
       maxSessionSeconds: policy.maxSessionSeconds,
       idleTimeoutSeconds: policy.idleTimeoutSeconds,
       ...ssoClaims,
-      createdAt: Date.now(),
     });
     return {
       kind: "second-factor",
       tempToken,
       rememberMe,
-      factors: factors.required.map((factor) => ({
-        id: factor.id,
-        pluginId: factor.pluginId,
-        labelKey: factor.labelKey,
-        ...(factor.prompt ? { prompt: factor.prompt } : {}),
-      })),
+      factors: factors.required.map(publicSecondFactor),
     };
   }
 
@@ -490,6 +506,7 @@ export function sendLoginError(res: Response, error: unknown): Response {
       ...(remainingTime !== undefined ? { remainingTime } : {}),
     });
   }
+  if (answerIfBusy(res, error)) return res;
   authLogger.error("Login failed", error);
   return res.status(500).json({ error: "Login failed" });
 }
@@ -510,19 +527,14 @@ export async function readPendingLogin(
   if (!token) return null;
   const decoded = await AuthManager.getInstance().verifyJWTToken(token);
   if (!decoded || !decoded.pendingTOTP) return null;
-  prunePending();
-  const key = pendingKey(token);
-  if (usedPending.has(key)) return null;
-  const pending = pendingLogins.get(key);
+  const pending = pendingLogins.get(pendingKey(token));
   if (!pending || pending.userId !== decoded.userId) return null;
   return { userId: decoded.userId, token, pending };
 }
 
+/** False when another request finished this login first. */
 function consumePendingLogin(token: string): boolean {
-  const key = pendingKey(token);
-  const existed = pendingLogins.delete(key);
-  usedPending.set(key, Date.now());
-  return existed;
+  return pendingLogins.delete(pendingKey(token));
 }
 
 /**
@@ -544,6 +556,7 @@ export async function verifySecondFactorAndRespond(
   if (!user) return res.status(404).json({ error: "User not found" });
   try {
     assertAccountEnabled(user);
+    await assertAdminAddress(req, user.id);
   } catch (error) {
     return sendLoginError(res, error);
   }
@@ -603,6 +616,11 @@ export async function verifySecondFactorAndRespond(
       ipAddress,
       userAgent,
       success: false,
+    });
+    await recordLogin(req, user.id, {
+      methodId: lookup.pending.methodId,
+      success: false,
+      reason: "wrong_code",
     });
     return res.status(401).json({
       error: "Invalid TOTP code",

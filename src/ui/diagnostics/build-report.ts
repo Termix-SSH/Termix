@@ -21,6 +21,7 @@ import { describeFrontends, describePage } from "./page-info";
 import { runProbes, type ProbeResult } from "./probes";
 import { findProblems, type Finding } from "./rules";
 import { captureSnapshot, type CaptureSnapshot } from "./store";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export const REPORT_PARTS = [
   "server",
@@ -96,18 +97,14 @@ export interface ReportData {
   desktop?: DesktopPart | null;
 }
 
-export interface DesktopPart {
+interface DesktopPart {
   updater: DesktopUpdateState | null;
   log: string[];
 }
 
-type DesktopLogWindow = Window & {
-  electronAPI?: { getDesktopLog?: () => Promise<string[]> };
-};
-
 async function collectDesktop(): Promise<DesktopPart | null> {
   if (!isElectron()) return null;
-  const bridge = (window as DesktopLogWindow).electronAPI;
+  const bridge = desktopBridge();
   const [updater, log] = await Promise.all([
     desktopUpdates()
       ?.getState()

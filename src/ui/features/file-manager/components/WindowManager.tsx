@@ -1,35 +1,13 @@
-/* eslint-disable react-refresh/only-export-components */
 import React, { useState, useCallback, useRef } from "react";
-
-interface WindowInstance {
-  id: string;
-  title: string;
-  component: React.ReactNode | ((windowId: string) => React.ReactNode);
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  isMaximized: boolean;
-  isMinimized: boolean;
-  zIndex: number;
-}
+import {
+  WindowManagerContext,
+  type WindowInstance,
+  type WindowManagerContextType,
+} from "@/features/file-manager/components/window-context";
 
 interface WindowManagerProps {
   children?: React.ReactNode;
 }
-
-interface WindowManagerContextType {
-  windows: WindowInstance[];
-  openWindow: (window: Omit<WindowInstance, "id" | "zIndex">) => string;
-  closeWindow: (id: string) => void;
-  minimizeWindow: (id: string) => void;
-  maximizeWindow: (id: string) => void;
-  focusWindow: (id: string) => void;
-  updateWindow: (id: string, updates: Partial<WindowInstance>) => void;
-}
-
-const WindowManagerContext =
-  React.createContext<WindowManagerContextType | null>(null);
 
 export function WindowManager({ children }: WindowManagerProps) {
   const [windows, setWindows] = useState<WindowInstance[]>([]);
@@ -133,12 +111,4 @@ export function WindowManager({ children }: WindowManagerProps) {
       </div>
     </WindowManagerContext.Provider>
   );
-}
-
-export function useWindowManager() {
-  const context = React.useContext(WindowManagerContext);
-  if (!context) {
-    throw new Error("useWindowManager must be used within a WindowManager");
-  }
-  return context;
 }

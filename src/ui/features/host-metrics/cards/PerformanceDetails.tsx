@@ -1,100 +1,20 @@
-import { useEffect, useState } from "react";
 import { LineChart, type LineChartSeries } from "@/components/charts/LineChart";
 import { Sparkline } from "@/components/charts";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useMetricsClock } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
-import { chartHeight, useCardSettings } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 
 import { kit } from "@/components/kit-looks";
-type HistoryPoint = {
+import {
+  formatPerformanceValue,
+  usePerformanceHistory,
+} from "@/features/host-metrics/cards/performance-history.js";
+export type HistoryPoint = {
   ts: string;
   values: Record<string, number | null>;
 };
-export function appendPerformanceHistory(
-  history: HistoryPoint[],
-  point: HistoryPoint,
-): HistoryPoint[] {
-  return [...history, point].slice(-60);
-}
-/** Host-keyed from the first render, not just after effect cleanup. Missing samples stay gaps. */
-export function usePerformanceHistory(
-  hostId: number | null,
-  values: Record<string, number | null>,
-  stamp?: string,
-) {
-  const signature = JSON.stringify(values);
-  const [state, setState] = useState<{
-    hostId: number | null;
-    points: HistoryPoint[];
-  }>({ hostId, points: [] });
-  useEffect(() => {
-    if (hostId == null || !stamp) return;
-    const point = {
-      ts: new Date().toISOString(),
-      values: JSON.parse(signature),
-    };
-    setState((previous) => ({
-      hostId,
-      points: appendPerformanceHistory(
-        previous.hostId === hostId ? previous.points : [],
-        point,
-      ),
-    }));
-  }, [hostId, stamp, signature]);
-  return state.hostId === hostId ? state.points : [];
-}
-const byteKeys = new Set([
-  "l1Bytes",
-  "l2Bytes",
-  "l3Bytes",
-  "availableBytes",
-  "compressedBytes",
-  "committedBytes",
-  "commitLimitBytes",
-  "cachedBytes",
-  "pagedPoolBytes",
-  "nonpagedPoolBytes",
-  "reclaimableSlabBytes",
-  "unreclaimableSlabBytes",
-  "wiredBytes",
-  "installedBytes",
-  "hardwareReservedBytes",
-  "capacityBytes",
-  "formattedBytes",
-]);
-export function formatPerformanceValue(
-  key: string,
-  value: unknown,
-  unavailable: string,
-): string {
-  if (value == null || (Array.isArray(value) && !value.length))
-    return unavailable;
-  if (Array.isArray(value)) return value.join(", ");
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) return unavailable;
-    if (byteKeys.has(key)) {
-      if (value >= 1073741824) return `${(value / 1073741824).toFixed(2)} GiB`;
-      if (value >= 1048576) return `${(value / 1048576).toFixed(1)} MiB`;
-      if (value >= 1024) return `${(value / 1024).toFixed(1)} KiB`;
-      return `${value} B`;
-    }
-    if (key.endsWith("GHz")) return `${value.toFixed(2)} GHz`;
-    if (key.endsWith("Bps")) return `${(value / 1024).toFixed(1)} KiB/s`;
-    if (key === "activePercent") return `${value.toFixed(1)}%`;
-    if (key === "latencyMs") return `${value.toFixed(2)} ms`;
-    if (key === "linkMbps") return `${value.toLocaleString()} Mbps`;
-    if (key === "speedMHz") return `${value} MHz`;
-    if (key === "uptimeSeconds") {
-      const days = Math.floor(value / 86400),
-        hours = Math.floor((value % 86400) / 3600),
-        mins = Math.floor((value % 3600) / 60);
-      return `${days}d ${hours}h ${mins}m`;
-    }
-  }
-  return String(value);
-}
 function DetailGrid({
   title,
   data,
@@ -167,7 +87,7 @@ function Section({
 }) {
   return (
     <section className={`flex min-w-0 flex-col gap-2 pt-2 ${kit.lineTop}`}>
-      <h5 className="text-small font-strong text-fg-dim">{title}</h5>
+      <h2 className="text-small font-strong text-fg-dim">{title}</h2>
       {children}
     </section>
   );
@@ -188,7 +108,6 @@ function HistoryGraph({
   height?: number;
 }) {
   const settings = useCardSettings();
-  const clock = useMetricsClock();
   const smooth = keys.map((key) => points.map((p) => p.values[key] ?? null));
   const hasData = points.some((p) => keys.some((k) => p.values[k] != null));
   // Early on, hold the space; later a value the host never reports hides.
@@ -197,7 +116,7 @@ function HistoryGraph({
   if (!hasData) return null;
   if (compact)
     return (
-      <div role="img" aria-label={labels.join(" / ")} className="min-w-0">
+      <div role="group" aria-label={labels.join(" / ")} className="min-w-0">
         <Sparkline
           data={smooth[0] as Array<number | null>}
           domain={[0, 100]}
@@ -215,9 +134,8 @@ function HistoryGraph({
     ? 100
     : Math.max(1024, ...series.flatMap((s) => s.data.map((v) => v ?? 0)));
   return (
-    <div role="img" aria-label={labels.join(" / ")} className="min-w-0">
+    <div role="group" aria-label={labels.join(" / ")} className="min-w-0">
       <LineChart
-        {...clock}
         series={series}
         timestamps={points.map((p) => p.ts)}
         domain={[0, max]}
@@ -373,7 +291,8 @@ export function MemoryPerformance({
             "nonpagedPoolBytes",
             ...(details?.semantics === "linux"
               ? ["reclaimableSlabBytes", "unreclaimableSlabBytes"]
-              : details?.semantics === "darwin"
+              : details?.semantics === "darwin" ||
+                  details?.semantics === "freebsd"
                 ? ["wiredBytes"]
                 : []),
           ]}
@@ -423,9 +342,9 @@ export function DiskPerformance({
       aria-label={t("hostMetrics.performance.physicalDisks")}
       className="flex min-w-0 flex-col gap-3"
     >
-      <h4 className="text-small font-strong">
+      <h2 className="text-small font-strong">
         {t("hostMetrics.performance.physicalDisks")}
-      </h4>
+      </h2>
       <p className="text-small text-fg-dim">
         {t("hostMetrics.performance.diskDistinction")}
       </p>
@@ -434,7 +353,7 @@ export function DiskPerformance({
           key={d.id}
           className={`flex min-w-0 flex-col gap-2 pt-2 ${kit.lineTop}`}
         >
-          <h5 className="break-words font-mono text-small">{d.id}</h5>
+          <h3 className="break-words font-mono text-small">{d.id}</h3>
           {settings.showHardware !== false && (
             <DetailGrid
               data={d}
@@ -506,7 +425,7 @@ export function NetworkPerformance({
           aria-label={`${i.name} ${t("hostMetrics.performance.adapterDetails")}`}
           className="flex min-w-0 flex-col gap-2"
         >
-          <h4 className="break-words font-mono text-small">{i.name}</h4>
+          <h2 className="break-words font-mono text-small">{i.name}</h2>
           {settings.showLink !== false && (
             <DetailGrid
               data={i.details}

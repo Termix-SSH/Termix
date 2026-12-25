@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * Runs a plugin's small hooks (rail badge and status, host dots and values,
  * data slot values, companion defaults) inside the background frame and
@@ -6,8 +5,10 @@
  * of its components.
  */
 
+import { sameValue } from "@/lib/values";
 import { memo, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useFrameState } from "./frame-store";
+import { getHooks, subscribeHooks } from "@/plugin-frame/hook-registry";
 
 export interface HookSpec {
   key: string;
@@ -21,47 +22,11 @@ export interface HookSpec {
   perRow?: boolean;
 }
 
-const specs = new Map<string, HookSpec>();
-const listeners = new Set<() => void>();
-let snapshot: HookSpec[] = [];
-
-function emit() {
-  snapshot = [...specs.values()];
-  for (const listener of [...listeners]) listener();
-}
-
-export function addHook(spec: HookSpec): void {
-  specs.set(spec.key, spec);
-  emit();
-}
-
-export function removeHook(key: string): void {
-  if (specs.delete(key)) emit();
-}
-
 function useSpecs(): HookSpec[] {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    () => snapshot,
-    () => snapshot,
-  );
+  return useSyncExternalStore(subscribeHooks, getHooks, getHooks);
 }
 
 type Send = (key: string, value: unknown) => void;
-
-function sameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
-}
 
 /** Only real changes cross the frame edge. */
 function makeSender(send: Send): Send {

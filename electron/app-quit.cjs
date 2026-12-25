@@ -1,3 +1,7 @@
+/**
+ * @param {Pick<import("electron").App, "quit">} app
+ * @param {Pick<import("electron").BrowserWindow, "destroy"> | null} [window]
+ */
 function quitApp(app, window) {
   window?.destroy();
   app.quit();
@@ -6,6 +10,13 @@ function quitApp(app, window) {
 /**
  * What closing the main window does: "close" lets it go, "hide" keeps the app
  * in the tray, "quit" quits the whole app.
+ * @param {{
+ *   isQuitting: boolean,
+ *   hasTray: boolean,
+ *   platform: string,
+ *   env?: NodeJS.ProcessEnv,
+ *   closeToTray?: boolean,
+ * }} options
  */
 function closeAction({ isQuitting, hasTray, platform, env, closeToTray }) {
   if (isQuitting || !hasTray) return "close";
@@ -22,6 +33,13 @@ function closeAction({ isQuitting, hasTray, platform, env, closeToTray }) {
  * system says it appeared, so one hidden by Do Not Disturb shows next time.
  * Windows uses the tray balloon, which works without a Start menu shortcut,
  * so the portable build shows it too.
+ * @param {{
+ *   platform: string,
+ *   tray: import("electron").Tray | null,
+ *   Notification: typeof import("electron").Notification,
+ *   text: import("./types").TrayNoticeText | null,
+ *   onShown: () => void,
+ * }} options
  */
 function showTrayNotice({ platform, tray, Notification, text, onShown }) {
   if (!text) return false;

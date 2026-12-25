@@ -18,6 +18,7 @@ import type {
   ConnectConfig,
   PublicKeyAuthMethod,
 } from "ssh2";
+import { keyCostError } from "./key-cost.js";
 
 type SignCallback = (
   data: Buffer,
@@ -49,6 +50,12 @@ interface PatchedProtocol {
     };
   };
   _authsQueue: string[];
+  _handlers?: {
+    EXT_INFO?: (
+      protocol: unknown,
+      extensions: Array<{ name: string; algs?: string[] }>,
+    ) => void;
+  };
   _debug?: (message: string) => void;
   _cipher: {
     encrypt: (packet: Buffer) => void;
@@ -57,7 +64,35 @@ interface PatchedProtocol {
 
 type PatchedClient = Client & {
   _protocol?: PatchedProtocol;
+  _remoteVer?: string;
 };
+
+/**
+ * The names an RSA certificate signs under. OpenSSH 8.8 and newer refuse the
+ * SHA-1 ones. OpenSSH 7.2 to 7.7 can check SHA-2 but do not know the SHA-2
+ * certificate names, so they keep the old one.
+ */
+function rsaCertAlgorithms(
+  serverSigAlgs: string[],
+  serverVersion: string,
+): { cert: string; signature: string; hash: string } {
+  if (!/^OpenSSH_7\.[2-7](?!\d)/.test(serverVersion)) {
+    for (const bits of ["512", "256"]) {
+      if (serverSigAlgs.includes(`rsa-sha2-${bits}`)) {
+        return {
+          cert: `rsa-sha2-${bits}-cert-v01@openssh.com`,
+          signature: `rsa-sha2-${bits}`,
+          hash: `sha${bits}`,
+        };
+      }
+    }
+  }
+  return {
+    cert: "ssh-rsa-cert-v01@openssh.com",
+    signature: "ssh-rsa",
+    hash: "sha1",
+  };
+}
 
 type NextAuthHandler = (
   authInfo: AuthenticationType | AnyAuthMethod | false,
@@ -125,6 +160,18 @@ async function applyCertToConnection(
     };
   }
 
+  const isRsa = certType === "ssh-rsa-cert-v01@openssh.com";
+  let serverSigAlgs: string[] = [];
+  const rsaAlgorithms = () =>
+    rsaCertAlgorithms(
+      serverSigAlgs,
+      String((client as PatchedClient)._remoteVer ?? ""),
+    );
+  if (isRsa) {
+    const origSign = privKey.sign.bind(privKey);
+    privKey.sign = (data: Buffer) => origSign(data, rsaAlgorithms().hash);
+  }
+
   // Set up authHandler to bypass ssh2's cert type rejection
   let certAuthAttempted = false;
   const authHandler: AuthHandlerMiddleware = (
@@ -151,13 +198,23 @@ async function applyCertToConnection(
 
   // Monkey-patch Protocol.authPK after connect() to fix the signature
   // wrapper algorithm for cert types.
-  const baseAlgo = certType.replace(/-cert-v\d+@openssh\.com$/, "");
+  const plainAlgo = certType.replace(/-cert-v\d+@openssh\.com$/, "");
   const origConnect = client.connect.bind(client);
   const patchedClient = client as PatchedClient;
   patchedClient.connect = (cfg: ConnectConfig) => {
     const connectedClient = origConnect(cfg);
     const proto = patchedClient._protocol;
     if (!proto) return connectedClient;
+    const handlers = proto._handlers;
+    const origExtInfo = handlers?.EXT_INFO;
+    if (isRsa && handlers && origExtInfo) {
+      handlers.EXT_INFO = (protocol, extensions) => {
+        serverSigAlgs =
+          extensions.find((ext) => ext.name === "server-sig-algs")?.algs ??
+          serverSigAlgs;
+        origExtInfo(protocol, extensions);
+      };
+    }
     const origAuthPK = proto.authPK.bind(proto);
     proto.authPK = (
       user: string,
@@ -165,6 +222,10 @@ async function applyCertToConnection(
       keyAlgo: string | undefined,
       cbSign?: SignCallback,
     ) => {
+      const rsa =
+        isRsa && pubKey?.type === certType ? rsaAlgorithms() : undefined;
+      if (rsa) keyAlgo = rsa.cert;
+      const baseAlgo = rsa?.signature ?? plainAlgo;
       const isCertAuth = !!cbSign && pubKey?.type?.includes("-cert-");
       if (!isCertAuth) {
         return origAuthPK(user, pubKey, keyAlgo, cbSign);
@@ -350,6 +411,8 @@ export async function applyCertificateAuth(
   const keyBuf = Buffer.isBuffer(credentials.privateKey)
     ? credentials.privateKey
     : Buffer.from(credentials.privateKey, "utf8");
+  const tooCostly = keyCostError(keyBuf);
+  if (tooCostly) throw new Error(tooCostly);
   const parsed = credentials.passphrase
     ? parseKey(keyBuf, credentials.passphrase)
     : parseKey(keyBuf);

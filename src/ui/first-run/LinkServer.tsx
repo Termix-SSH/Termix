@@ -17,6 +17,7 @@ export default function LinkServer({
   return (
     <Dialog
       open
+      standalone
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

@@ -136,33 +136,41 @@ describe("settings places", () => {
     const over: string[] = [];
     for (const place of PLACES) {
       // In a You place, admin only rows sit in their own block for everyone.
-      let most = place.entries.filter(
+      // Nobody sees the desktop and the browser rows together.
+      const rows = place.entries.filter(
         (entry) => !entry.advanced && !(place.group === "you" && entry.admin),
-      ).length;
+      );
+      let most = Math.max(
+        rows.filter((entry) => !entry.web).length,
+        rows.filter((entry) => !entry.desktop).length,
+      );
       for (const placed of place.fields ?? [])
         most += shownFields(placed.feature, placed.scope).filter(
-          (field) => !placed.advanced?.includes(field.key),
+          (field) =>
+            !placed.advanced?.includes(field.key) &&
+            (!placed.only || placed.only.includes(field.key)),
         ).length;
       if (most > 9) over.push(`${place.id}: ${most}`);
     }
     expect(over).toEqual([]);
   });
 
-  it("puts every built-in feature setting on a place", () => {
-    const placed = new Set(
-      PLACES.flatMap((place) =>
-        (place.fields ?? []).map((f) => `${f.feature}:${f.scope}`),
-      ),
-    );
-    const homeless: string[] = [];
+  it("puts every built-in feature setting on one place", () => {
+    const placed = PLACES.flatMap((place) => place.fields ?? []);
+    const wrong: string[] = [];
     for (const manifest of manifests)
       for (const scope of ["user", "admin"] as const)
-        if (
-          shownFields(manifest.id, scope).length &&
-          !placed.has(`${manifest.id}:${scope}`)
-        )
-          homeless.push(`${manifest.id}:${scope}`);
-    expect(homeless).toEqual([]);
+        for (const field of shownFields(manifest.id, scope)) {
+          const spots = placed.filter(
+            (spot) =>
+              spot.feature === manifest.id &&
+              spot.scope === scope &&
+              (!spot.only || spot.only.includes(field.key)),
+          );
+          if (spots.length !== 1)
+            wrong.push(`${manifest.id}:${scope}:${field.key}`);
+        }
+    expect(wrong).toEqual([]);
   });
 
   it("names only advanced fields that exist", () => {
@@ -196,7 +204,7 @@ describe("who sees a place", () => {
       const place = PLACES.find((entry) => entry.id === id)!;
       expect(place.group === "you" || id === "about").toBe(true);
     }
-    expect(seen).not.toContain("device");
+    expect(seen).toContain("device");
     expect(seen).not.toContain("users");
   });
 

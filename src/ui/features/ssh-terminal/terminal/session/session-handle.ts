@@ -1,4 +1,8 @@
+import { recordControl } from "@/features/session-recording/live";
+import type { ConnectionDetails } from "@/types/connection-details";
+import { shareAction } from "@/features/session-sharing/sharing-store";
 import type { TerminalSession } from "./terminal-session";
+import { kittyFromLegacy } from "../keyboard/kitty-encode";
 import type { TerminalHandle, TerminalToolView } from "../terminal-types";
 import type { TerminalOverlayProps, TerminalSlotApi } from "../terminal-slots";
 import type { ToolEntry } from "../../terminal-tools/tool-entries";
@@ -41,7 +45,18 @@ function requestCwd(s: TerminalSession): Promise<string | null> {
 
 /** Ctrl+click and the menu: files at the shell's directory. */
 export function openFilesAtCwd(s: TerminalSession): void {
+  const folder = s.shell?.folder();
+  if (folder) {
+    s.props.onOpenFileManager?.(folder);
+    return;
+  }
   if (!s.send({ type: "get_cwd" })) s.props.onOpenFileManager?.("/");
+}
+
+/** Where a copy of this terminal should start. Null for its usual folder. */
+async function movedTo(s: TerminalSession): Promise<string | null> {
+  if (!s.shell?.knowsFolders()) return null;
+  return s.shell.folder() === null ? requestCwd(s) : s.shell.movedTo();
 }
 
 function measureDelay(s: TerminalSession): Promise<number | undefined> {
@@ -63,6 +78,27 @@ function measureDelay(s: TerminalSession): Promise<number | undefined> {
       );
     });
     ws.send(JSON.stringify({ type: "ping", data: { id } }));
+  });
+}
+
+function connectionDetails(
+  s: TerminalSession,
+): Promise<ConnectionDetails | null> {
+  const ws = s.ws;
+  if (!s.state.isConnected || ws?.readyState !== WebSocket.OPEN) {
+    return Promise.resolve(null);
+  }
+  const id = ++s.delayId;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      s.detailsWaiters.delete(id);
+      resolve(null);
+    }, 6000);
+    s.detailsWaiters.set(id, (details) => {
+      clearTimeout(timer);
+      resolve(details);
+    });
+    ws.send(JSON.stringify({ type: "connection_details", data: { id } }));
   });
 }
 
@@ -90,26 +126,54 @@ export function openToolView(s: TerminalSession, view: TerminalToolView): void {
   }
 }
 
-/** Session entries for the tools menu, only while connected to a saved host. */
-export function extraTools(s: TerminalSession): ToolEntry[] {
-  const { isConnected, isTmuxAttached } = s.state;
-  if (!isConnected || !s.props.host) return [];
-  const t = s.t;
-  const tools: ToolEntry[] = [
+function zoomTools(s: TerminalSession): ToolEntry[] {
+  return [
     {
       key: "zoomIn",
       group: "session",
       icon: ZoomInIcon,
-      label: t("terminal.zoomIn"),
+      label: s.t("terminal.zoomIn"),
       run: () => s.changeFontSize(1),
     },
     {
       key: "zoomOut",
       group: "session",
       icon: ZoomOutIcon,
-      label: t("terminal.zoomOut"),
+      label: s.t("terminal.zoomOut"),
       run: () => s.changeFontSize(-1),
     },
+  ];
+}
+
+/** Session entries for the tools menu, only while connected to a host or line. */
+export function extraTools(s: TerminalSession): ToolEntry[] {
+  const { isConnected, isTmuxAttached, recording } = s.state;
+  const { host, link } = s.props;
+  if (!isConnected) return [];
+  const record: ToolEntry = {
+    key: "record",
+    group: "session",
+    ...recordControl(recording, (on) => {
+      void s.send({ type: "set_recording", data: { on } });
+      // The menu hands focus back to its button once it closes.
+      setTimeout(() => s.handle.focus(), 50);
+    }),
+  };
+  if (link) {
+    const own = link.tools?.() ?? [];
+    return [
+      ...own.map((tool): ToolEntry => ({ ...tool, group: "session" })),
+      ...zoomTools(s),
+      record,
+    ];
+  }
+  if (!host) return [];
+  const t = s.t;
+  const share = shareAction(s.slotApi.getShareTarget(), host);
+  const tools: ToolEntry[] = [
+    ...zoomTools(s),
+    record,
+    ...(share ? [{ key: "share", group: "session" as const, ...share }] : []),
     {
       key: "sendFile",
       group: "session",
@@ -175,7 +239,6 @@ export function createSlotApi(s: TerminalSession): TerminalSlotApi {
       const hc = s.props.hostConfig;
       return s.state.isConnected &&
         !s.props.isQuickConnect &&
-        !hc.joinShareId &&
         typeof hc.id === "number" &&
         s.sessionId
         ? {
@@ -271,10 +334,15 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     },
     connectedSince: () => (s.state.isConnected ? s.connectedAt : undefined),
     delay: () => measureDelay(s),
+    connectionDetails: () => connectionDetails(s),
     fit: () => s.performFit(false),
     focus: () => s.term?.focus(),
     sendInput: (data) => void s.send({ type: "input", data }),
     typeInput: (data) => s.sendUserInput(data),
+    typeKey: (data) => {
+      const encoded = kittyFromLegacy(data, s.kitty?.flags() ?? 0);
+      if (s.send({ type: "input", data: encoded })) s.mirrorInput(data);
+    },
     injectInput: (data) => {
       if (s.ws?.readyState !== WebSocket.OPEN) return;
       s.tracker.track(data);
@@ -305,12 +373,24 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     refresh: () => s.hardRefresh(),
     getApplicationCursorKeysMode: () =>
       s.term?.modes?.applicationCursorKeysMode ?? false,
+    hasShell: () => !s.props.link,
     extraTools: () => extraTools(s),
     getShareTarget: () => s.slotApi.getShareTarget(),
     openSidePanel: (panelId, props) =>
       s.set({ dock: { id: panelId, props: props ?? {} } }),
     openFileManager: () => openFilesAtCwd(s),
-    getCwd: () => requestCwd(s),
+    getCwd: () => {
+      const folder = s.shell?.folder();
+      return folder ? Promise.resolve(folder) : requestCwd(s);
+    },
+    shellFolder: () => s.shell?.movedTo() ?? null,
+    movedTo: () => movedTo(s),
+    hasCommands: () => s.shell?.marks.has() ?? false,
+    jumpToCommand: (direction) => s.shell?.marks.jump(direction) ?? false,
+    lastOutput: () => {
+      const mark = s.shell?.marks.last();
+      return mark ? (s.shell?.marks.text(mark) ?? "") : null;
+    },
     getInputModes: () => ({
       applicationCursor: s.term?.modes?.applicationCursorKeysMode ?? false,
       bracketedPaste: s.term?.modes?.bracketedPasteMode ?? false,
@@ -332,6 +412,8 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     },
     resetDisplay: () => {
       s.term?.reset();
+      s.kitty?.reset();
+      s.shell?.marks.clear();
       s.hardRefresh();
     },
     openTool: (view) => openToolView(s, view),

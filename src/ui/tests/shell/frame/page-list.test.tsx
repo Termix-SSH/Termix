@@ -14,7 +14,8 @@ const m = vi.hoisted(() => ({
   prefs: {} as Record<string, unknown>,
 }));
 
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ accent: "#e5484d" }),
 }));
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -24,7 +25,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
     values: { railPins: m.railPins, railPinsSet: m.railPinsSet },
   }),
 }));
-vi.mock("@/features/classic-layout/interface-defaults", () => ({
+vi.mock("@/shell/interface-defaults", () => ({
   useInterfaceDefaults: () => ({ template: m.template }),
 }));
 vi.mock("@/api/ui-preferences-api", () => ({
@@ -60,6 +61,14 @@ vi.mock("@/shell/tab-registry", () => {
       hostless: true,
       pluginId: "wiki",
     },
+    {
+      id: "notes-inventory",
+      titleKey: "Notes",
+      singleton: true,
+      hostless: true,
+      pluginId: "notes",
+    },
+    { id: "vault-unlock", titleKey: "Unlock", singleton: true, hostless: true },
     { id: "terminal", singleton: false, requiresHost: true },
     { id: "homepage", titleKey: "Homepage", singleton: true, hostless: true },
     { id: "settings", titleKey: "Settings", singleton: true, hostless: true },
@@ -69,7 +78,8 @@ vi.mock("@/shell/tab-registry", () => {
     useTabTypes: () => types,
   };
 });
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     callbacks: { openRailView: m.openRailView },
     tabs: {
@@ -83,11 +93,12 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 }));
 
 import { PageMenu } from "@/shell/frame/PageMenu";
+import { PinnedPages } from "@/shell/frame/PinnedPages";
 import {
   clampPinnedHeight,
   movePin,
-  PinnedPages,
-} from "@/shell/frame/PinnedPages";
+  pinnedContentHeight,
+} from "@/shell/frame/pinned-pages-math";
 import { usePagePins, usePages } from "@/shell/frame/pages";
 import { DEFAULT_PAGE_PINS, moveOldPins } from "@/shell/layout/layout-settings";
 import {
@@ -258,6 +269,12 @@ describe("PinnedPages", () => {
 });
 
 describe("pinned area height", () => {
+  it("leaves room for the border when dragged to the most", () => {
+    const box = { scrollHeight: 96, offsetHeight: 61, clientHeight: 60 };
+    const most = clampPinnedHeight(400, pinnedContentHeight(box), 500);
+    expect(most - 1).toBeGreaterThanOrEqual(box.scrollHeight);
+  });
+
   it("stays between one row and what the rows and the sidebar allow", () => {
     expect(clampPinnedHeight(100, 300, 500)).toBe(100);
     expect(clampPinnedHeight(5, 300, 500)).toBe(30);

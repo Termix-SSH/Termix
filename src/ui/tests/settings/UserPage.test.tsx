@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -85,7 +86,10 @@ vi.mock("react-i18next", async (importOriginal) => {
     (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
   > = [
     () => ({
-      useTranslation: () => ({ t: (key: string) => key }),
+      useTranslation: () => ({
+        t: (key: string, values?: { time?: string }) =>
+          values?.time ? `${key} ${values.time}` : key,
+      }),
     }),
   ];
   for (const factory of factories) {
@@ -298,6 +302,21 @@ describe("UserPage", () => {
     await userEvent.click(screen.getByText("admin.disableUser"));
     await userEvent.click(screen.getAllByText("admin.disableUser").at(-1)!);
     await waitFor(() => expect(api.disableUser).toHaveBeenCalledWith("u2"));
+  });
+
+  it("shows session times in the reader's own format", async () => {
+    const at = "2026-12-23T05:28:12.825Z";
+    api.getSessions.mockResolvedValueOnce({
+      sessions: [
+        { id: "s1", userId: "u2", deviceInfo: "Firefox", lastActiveAt: at },
+      ],
+    });
+    renderPanel(makeUser());
+    await userEvent.click(
+      screen.getByRole("tab", { name: "admin.manageTabSessions" }),
+    );
+    const time = formatDateTime(at);
+    expect(await screen.findByText(`admin.sessionActive ${time}`)).toBeTruthy();
   });
 
   it("shows only account tabs to a helpdesk role", async () => {

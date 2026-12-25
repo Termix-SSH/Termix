@@ -1,12 +1,8 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { isSecretName } from "../../../types/snippets/variables.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+import type { FeatureContext, FeatureTable } from "../types.js";
+import { actor } from "../shared/requests.js";
 
 interface SnippetSecretSummary {
   id: number;
@@ -14,6 +10,11 @@ interface SnippetSecretSummary {
   description: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SnippetSecretRow extends SnippetSecretSummary {
+  userId: string;
+  value: string;
 }
 
 export class MissingSecretsError extends Error {
@@ -26,11 +27,12 @@ export class MissingSecretsError extends Error {
  * A user's named secrets for {{NAME}} in snippets. Values are sealed with the
  * installation key and only unsealed for a run.
  */
-export function createSecretStore(ctx: PluginContext, table: Table) {
-  const client = () => ctx.db.client<Drizzle>();
-
+export function createSecretStore(
+  ctx: FeatureContext,
+  table: FeatureTable<SnippetSecretRow>,
+) {
   async function findByName(userId: string, name: string) {
-    const drizzle = await client();
+    const drizzle = ctx.db.client();
     const rows = await drizzle
       .select()
       .from(table)
@@ -41,7 +43,7 @@ export function createSecretStore(ctx: PluginContext, table: Table) {
 
   return {
     async list(userId: string): Promise<SnippetSecretSummary[]> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       return drizzle
         .select({
           id: table.id,
@@ -62,14 +64,13 @@ export function createSecretStore(ctx: PluginContext, table: Table) {
       input: { name: string; value: string; description?: string | null },
     ): Promise<SnippetSecretSummary | null> {
       if (await findByName(userId, input.name)) return null;
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       await drizzle.insert(table).values({
         userId,
         name: input.name,
         value: await ctx.secrets.seal(input.value),
         description: input.description?.trim() || null,
       });
-      await ctx.db.persist();
       const row = await findByName(userId, input.name);
       return row ? summary(row) : null;
     },
@@ -80,7 +81,7 @@ export function createSecretStore(ctx: PluginContext, table: Table) {
       id: number,
       changes: { name?: string; value?: string; description?: string | null },
     ): Promise<SnippetSecretSummary | "conflict" | null> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const where = and(eq(table.id, id), eq(table.userId, userId));
       const [existing] = await drizzle.select().from(table).where(where);
       if (!existing) return null;
@@ -98,25 +99,22 @@ export function createSecretStore(ctx: PluginContext, table: Table) {
         patch.value = await ctx.secrets.seal(changes.value);
       }
       await drizzle.update(table).set(patch).where(where);
-      await ctx.db.persist();
       const [row] = await drizzle.select().from(table).where(where);
       return row ? summary(row) : null;
     },
 
     async remove(userId: string, id: number): Promise<boolean> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const where = and(eq(table.id, id), eq(table.userId, userId));
       const [existing] = await drizzle.select().from(table).where(where);
       if (!existing) return false;
       await drizzle.delete(table).where(where);
-      await ctx.db.persist();
       return true;
     },
 
     async removeAll(userId: string): Promise<void> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       await drizzle.delete(table).where(eq(table.userId, userId));
-      await ctx.db.persist();
     },
 
     /**
@@ -129,8 +127,8 @@ export function createSecretStore(ctx: PluginContext, table: Table) {
     ): Promise<Record<string, string>> {
       const wanted = Array.from(new Set(names.filter(isSecretName)));
       if (wanted.length === 0) return {};
-      const drizzle = await client();
-      const rows: Array<{ name: string; value: string }> = await drizzle
+      const drizzle = ctx.db.client();
+      const rows = await drizzle
         .select({ name: table.name, value: table.value })
         .from(table)
         .where(and(eq(table.userId, userId), inArray(table.name, wanted)));
@@ -158,10 +156,6 @@ function summary(row: SnippetSecretSummary): SnippetSecretSummary {
   };
 }
 
-function actor(ctx: PluginContext): string {
-  return ctx.currentActor() as string;
-}
-
 function paramId(raw: string | string[] | undefined): number {
   const value = Array.isArray(raw) ? raw[0] : raw;
   return value === undefined ? NaN : parseInt(value, 10);
@@ -181,7 +175,7 @@ function validValue(value: unknown): value is string {
 export function registerSecretRoutes(
   router: Router,
   store: SecretStore,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   /**
    * @openapi
@@ -419,7 +413,7 @@ export function registerSecretRoutes(
 }
 
 export async function recordSecretUse(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   request: unknown,
   names: string[],
   snippetId: unknown,

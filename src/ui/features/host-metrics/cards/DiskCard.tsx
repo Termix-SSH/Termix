@@ -1,16 +1,16 @@
-import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { DiskPerformance } from "./PerformanceDetails";
-import { useCardSettings, chartHeight } from "../card-settings";
+import { chartHeight } from "@/features/host-metrics/card-settings-context.js";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
-import { type LineChartSeries } from "@/components/charts/LineChart";
-import { LoadingState } from "@/components/loading-state";
+import { HistoryChart } from "./HistoryChart";
 import { LiveUsage } from "./LiveUsage";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
-import { useHistoryRange } from "./history-range";
+import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
+import { ChartMenu } from "../compare/ChartMenu";
 
 export function DiskCard({
   metrics,
@@ -26,27 +26,19 @@ export function DiskCard({
 }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const { range: activeTab, rows, loading } = useHistoryRange();
+  const { range: activeTab } = useHistoryRange();
 
   const filesystems = useMemo(
     () => metrics?.disk?.filesystems ?? [],
     [metrics?.disk?.filesystems],
   );
   const defaultMount = metrics?.disk?.mount ?? null;
-  const [selectedMount, setSelectedMount] = useState<string | null>(null);
-
-  // Drop a stale selection if the mount disappears between polls, so the card
-  // falls back to the primary filesystem instead of rendering nothing.
-  useEffect(() => {
-    if (
-      selectedMount !== null &&
-      filesystems.length > 0 &&
-      !filesystems.some((fs) => fs.mount === selectedMount)
-    ) {
-      setSelectedMount(null);
-    }
-  }, [filesystems, selectedMount]);
-
+  const [picked, setPicked] = useState<string | null>(null);
+  // Back to the main filesystem when the picked one is gone.
+  const selectedMount =
+    filesystems.length === 0 || filesystems.some((fs) => fs.mount === picked)
+      ? picked
+      : null;
   const activeMount = selectedMount ?? defaultMount;
   const activeFs = filesystems.find((fs) => fs.mount === activeMount) ?? null;
   const isCustomMount = selectedMount !== null && activeFs !== null;
@@ -63,16 +55,9 @@ export function DiskCard({
   const availableHuman = isCustomMount
     ? activeFs.availableHuman
     : (metrics?.disk?.availableHuman ?? null);
-
-  const series: LineChartSeries[] = [
-    {
-      key: "disk",
-      label: t("hostMetrics.diskUsage"),
-      color: "var(--tmx-error)",
-      data: rows?.map((r) => r.disk_percent) ?? [],
-    },
-  ];
-  const timestamps = rows?.map((r) => r.ts) ?? [];
+  const inodesPercent = isCustomMount
+    ? activeFs.inodesPercent
+    : metrics?.disk?.inodesPercent;
 
   return (
     <Card
@@ -85,9 +70,10 @@ export function DiskCard({
             <FilesystemPicker
               filesystems={filesystems}
               value={activeMount}
-              onChange={setSelectedMount}
+              onChange={setPicked}
             />
           )}
+          <ChartMenu hostId={hostId} metric="disk" />
         </div>
       }
     >
@@ -115,6 +101,14 @@ export function DiskCard({
                           },
                         ]
                       : []),
+                    ...(inodesPercent != null
+                      ? [
+                          {
+                            caption: t("hostMetrics.inodes"),
+                            value: `${Math.round(inodesPercent)}%`,
+                          },
+                        ]
+                      : []),
                   ]
                 : []
             }
@@ -129,23 +123,11 @@ export function DiskCard({
           <DiskPerformance metrics={metrics} hostId={hostId} />
         )}
         {activeTab !== "live" && (
-          <>
-            {loading && <LoadingState compact label={t("common.loading")} />}
-            {!loading && rows !== null && rows.length === 0 && (
-              <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
-                {t("metricsHistory.noData")}
-              </div>
-            )}
-            {!loading && rows !== null && rows.length > 0 && (
-              <LineChart
-                series={series}
-                timestamps={timestamps}
-                domain={[0, 100]}
-                yFormatter={(v) => `${v.toFixed(0)}%`}
-                height={chartHeight(settings, 160)}
-              />
-            )}
-          </>
+          <HistoryChart
+            metric="disk_percent"
+            label={t("hostMetrics.diskUsage")}
+            color="var(--tmx-error)"
+          />
         )}
       </div>
     </Card>

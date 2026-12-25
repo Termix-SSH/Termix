@@ -7,6 +7,7 @@ import type {
 } from "./index.js";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
+import type { CustomField } from "./custom-fields.js";
 import type { QuickConnectLogin } from "../ui/app-api/index.js";
 
 export type Host = {
@@ -39,12 +40,22 @@ export type Host = {
   hasPassword?: boolean;
   sudoPassword?: string;
   hasSudoPassword?: boolean;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+    sudoPassword?: string;
+  };
   hasKey?: boolean;
   hasKeyPassword?: boolean;
   key?: string;
   keyPassword?: string;
   keyType?: string;
   notes?: string;
+  customFields?: CustomField[];
+  /** The host's own tag color, a hex. A folder's color is not copied here. */
+  color?: string | null;
   /** An OS logo or glyph name the user picked, drawn before the name. */
   icon?: string | null;
   pin?: boolean;
@@ -130,10 +141,23 @@ export type Credential = {
   pin?: boolean;
   sortOrder?: number | null;
   certPublicKey?: string;
+  createdAt?: string | null;
+  /** When the password or key was last changed. Null when not known. */
+  secretChangedAt?: string | null;
+  /** 90, 180 or 365 days, a date, or null for none. */
+  secretReminder?: string | null;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+  };
   /** Set when someone else owns this credential and shared it with you. */
   isShared?: boolean;
   ownerUsername?: string | null;
   permissionLevel?: "use" | "manage";
+  /** Goes back with an edit, so the server notices someone else's. */
+  editVersion?: unknown;
 };
 
 export type HostFolder = {
@@ -145,6 +169,10 @@ export type HostFolder = {
   credentialId?: number | null;
   sortOrder?: number | null;
   localOnly?: boolean;
+  /** The user saved this folder, so it is not only a name on a shared host. */
+  saved?: boolean;
+  /** Set on a smart folder: its saved filter's id. */
+  smartId?: number;
 };
 
 /** Core's own tab types. Plugins register theirs at runtime. */
@@ -178,6 +206,8 @@ export type Tab = {
   restoredSessionId?: string | null;
   /** Payload owned by the tab's plugin, e.g. which fleet or endpoint it shows. */
   data?: Record<string, unknown>;
+  /** The named group the tab was put in. */
+  group?: string;
   /** Present only on a split-screen container tab. Pane tab ids reference live child tabs. */
   split?: SplitState;
   /** Hides this session from the top-level tab bar while it belongs to a split tab. */
@@ -202,29 +232,6 @@ export type Tab = {
   } | null>;
 };
 
-/** Core cards are named here; plugin cards add their own ids. */
-export type DashboardCardId =
-  "fleet" | "hosts" | "quick_actions" | "recent_activity" | (string & {});
-
-export type DashboardCardConfig = {
-  id: DashboardCardId;
-  label: string;
-  description: string;
-  defaultEnabled: boolean;
-};
-
-export type AdminSection =
-  | "general"
-  | "users"
-  | "sessions"
-  | "roles"
-  | "host-defaults"
-  | "branding"
-  | "database"
-  | "api-keys"
-  | "audit-log"
-  | "ssl"
-  | "access";
 export type ThemeId = string;
 export type FontSizeId = "xs" | "sm" | "md" | "lg" | "xl";
 export type UiFontId =
@@ -233,9 +240,6 @@ export type UiFontId =
   | "fira-code"
   | "source-code-pro"
   | "caskaydia-cove";
-
-/** A tools panel view: a rail panel a plugin registered. */
-export type ToolsTab = string & {};
 
 /** "row" lays children side by side, "column" stacks them. */
 export type SplitDirection = "row" | "column";

@@ -1,7 +1,5 @@
-import { createFrontendLogger } from "@/lib/frontend-logger";
+import { fileLogger } from "@/lib/frontend-logger";
 import { fileManagerApi, handleApiError } from "./client";
-
-const fileLogger = createFrontendLogger("FILE");
 
 // ============================================================================
 // HOST-TO-HOST TRANSFER
@@ -35,13 +33,16 @@ export async function getTransferMethodPreview(
   methodPreference?: TransferMethodPreference,
 ): Promise<TransferMethodPreview> {
   try {
-    const response = await fileManagerApi().post("/transferMethodPreview", {
-      sourceSessionId,
-      sourcePaths,
-      destSessionId,
-      destPath,
-      methodPreference: methodPreference ?? "auto",
-    });
+    const response = await fileManagerApi().post<TransferMethodPreview>(
+      "/transferMethodPreview",
+      {
+        sourceSessionId,
+        sourcePaths,
+        destSessionId,
+        destPath,
+        methodPreference: methodPreference ?? "auto",
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "preview transfer method");
@@ -53,7 +54,7 @@ interface TransferHopMetrics {
   mbPerSec?: number;
 }
 
-export interface TransferTimings {
+interface TransferTimings {
   prepareDestMs?: number;
   compressMs?: number;
   transferMs?: number;
@@ -169,8 +170,7 @@ export interface TransferProgressResponse {
     | "transferring"
     | "benchmarking"
     | "verifying"
-    | "extracting"
-    | "reconnecting";
+    | "extracting";
   bytesTransferred?: number;
   totalBytes?: number;
   itemsCompleted?: number;
@@ -214,15 +214,18 @@ export async function transferToHost(
       parallelSegmentCount,
     });
 
-    const response = await fileManagerApi().post("/transferToHost", {
-      sourceSessionId,
-      sourcePaths,
-      destSessionId,
-      destPath,
-      move,
-      methodPreference: methodPreference ?? "auto",
-      parallelSegmentCount,
-    });
+    const response = await fileManagerApi().post<{ transferId: string }>(
+      "/transferToHost",
+      {
+        sourceSessionId,
+        sourcePaths,
+        destSessionId,
+        destPath,
+        move,
+        methodPreference: methodPreference ?? "auto",
+        parallelSegmentCount,
+      },
+    );
 
     return response.data;
   } catch (error) {
@@ -240,7 +243,7 @@ export async function getTransferStatus(
   transferId: string,
 ): Promise<TransferProgressResponse> {
   try {
-    const response = await fileManagerApi().get(
+    const response = await fileManagerApi().get<TransferProgressResponse>(
       `/transferStatus/${transferId}`,
     );
     return response.data;
@@ -253,7 +256,9 @@ export async function listActiveTransfers(): Promise<{
   transfers: TransferProgressResponse[];
 }> {
   try {
-    const response = await fileManagerApi().get("/activeTransfers");
+    const response = await fileManagerApi().get<{
+      transfers: TransferProgressResponse[];
+    }>("/activeTransfers");
     return response.data;
   } catch (error) {
     handleApiError(error, "list active transfers");
@@ -276,9 +281,10 @@ export async function cleanupCancelledTransfer(
   transferId: string,
 ): Promise<{ removedPaths: string[]; failedPaths: string[] }> {
   try {
-    const response = await fileManagerApi().post(
-      `/transferCleanup/${transferId}`,
-    );
+    const response = await fileManagerApi().post<{
+      removedPaths: string[];
+      failedPaths: string[];
+    }>(`/transferCleanup/${transferId}`);
     return response.data;
   } catch (error) {
     handleApiError(error, "clean up cancelled transfer");
@@ -289,9 +295,10 @@ export async function retryTransferToHost(
   transferId: string,
 ): Promise<{ ok: boolean; transferId: string }> {
   try {
-    const response = await fileManagerApi().post(
-      `/transferRetry/${transferId}`,
-    );
+    const response = await fileManagerApi().post<{
+      ok: boolean;
+      transferId: string;
+    }>(`/transferRetry/${transferId}`);
     return response.data;
   } catch (error) {
     handleApiError(error, "retry transfer");
@@ -347,9 +354,12 @@ export async function getTransferRecent(
   sourceHostId: number,
 ): Promise<TransferDestination[]> {
   try {
-    const response = await fileManagerApi().get("/transfer-recent", {
-      params: { sourceHostId },
-    });
+    const response = await fileManagerApi().get<TransferDestination[]>(
+      "/transfer-recent",
+      {
+        params: { sourceHostId },
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "get transfer recent destinations");
@@ -363,12 +373,15 @@ export async function addTransferRecent(
   destPathLabel?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await fileManagerApi().post("/transfer-recent", {
-      sourceHostId,
-      destHostId,
-      destPath,
-      destPathLabel,
-    });
+    const response = await fileManagerApi().post<Record<string, unknown>>(
+      "/transfer-recent",
+      {
+        sourceHostId,
+        destHostId,
+        destPath,
+        destPathLabel,
+      },
+    );
     return response.data;
   } catch (error) {
     handleApiError(error, "add transfer recent destination");

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -10,15 +11,16 @@ import {
   SyncIcon,
   TrashIcon,
 } from "@/components/icons";
-import { ListRow } from "@/components/list";
-import { Facts } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   getSessions,
   revokeAllUserSessions,
   revokeSession,
 } from "@/api/user-management-api";
-import { Muted, SettingRow } from "../parts";
+import { FactsRow, Muted, SettingRow } from "../parts";
+import { sessionDevice } from "./session-device";
+
+const when = (value: string) => formatDateTime(value);
 
 const PAGE_SIZE = 25;
 
@@ -91,17 +93,16 @@ export function Sessions({ userId }: { userId?: string }) {
       {sessions?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
       <div className="flex flex-col gap-2">
         {shown?.map((session) => (
-          <ListRow
-            boxed
+          <FactsRow
             key={session.id}
             icon={<DeviceDesktopIcon />}
             title={session.username ?? session.userId}
-            detail={
-              <Facts>
-                {session.deviceInfo}
-                {t("admin.sessionActive", { time: session.lastActiveAt })}
-                {t("admin.sessionExpires", { time: session.expiresAt })}
-              </Facts>
+            facts={
+              <>
+                {sessionDevice(session.deviceInfo, t)}
+                {t("admin.sessionActive", { time: when(session.lastActiveAt) })}
+                {t("admin.sessionExpires", { time: when(session.expiresAt) })}
+              </>
             }
             end={
               session.isCurrentSession ? (

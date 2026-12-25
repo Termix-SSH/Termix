@@ -2,10 +2,17 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, PaintbrushIcon } from "@/components/icons";
 import { Input } from "@/components/input";
+import { Select } from "@/components/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { cn } from "@/lib/utils";
 import { ACCENT_SWATCHES, cleanAccent, readableOn } from "@/theme/accent";
 import { cleanColor } from "@/theme/theme-file";
+import {
+  CUSTOM_PREFIX,
+  MAX_FONT_NAME,
+  UI_FONT_PRESETS,
+  cleanUiFont,
+} from "@/theme/ui-font";
 
 /** A theme's colors in a small rounded box, for theme lists. */
 export function ThemeSwatch({
@@ -151,7 +158,7 @@ export function AccentPicker({
           aria-hidden
           value={current ?? themeAccent}
           onChange={(event) => onChange(cleanAccent(event.target.value))}
-          className="sr-only bottom-0 left-0"
+          className="sr-only bottom-0 inset-s-0"
         />
       </span>
     </div>
@@ -204,6 +211,7 @@ export function ColorField({
       <Input
         id={id}
         value={draft}
+        aria-label={id ? undefined : label}
         aria-invalid={invalid || undefined}
         className="font-mono"
         spellCheck={false}
@@ -214,6 +222,75 @@ export function ColorField({
         }}
         onBlur={(event) => commit(event.target.value)}
       />
+    </div>
+  );
+}
+
+const SYSTEM_FONT = "system";
+
+/**
+ * The interface font over any theme: the theme's own, a few common stacks,
+ * or any installed font by name. Null means the theme's own.
+ */
+export function UiFontPicker({
+  value,
+  onChange,
+  className,
+}: {
+  value: string | null;
+  onChange: (next: string | null) => void;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const current = cleanUiFont(value);
+  const isCustom = current?.startsWith(CUSTOM_PREFIX) ?? false;
+  const [custom, setCustom] = React.useState(
+    isCustom ? current!.slice(CUSTOM_PREFIX.length) : "",
+  );
+  const [customOn, setCustomOn] = React.useState(isCustom);
+  const showCustom = customOn || isCustom;
+  const selected = showCustom ? CUSTOM_PREFIX : (current ?? SYSTEM_FONT);
+  const options = [
+    { value: SYSTEM_FONT, label: t("uiFont.themeDefault") },
+    ...UI_FONT_PRESETS.map((preset) => ({
+      value: preset.id,
+      label: preset.id === "monospace" ? t("uiFont.monospace") : preset.label,
+    })),
+    { value: CUSTOM_PREFIX, label: t("uiFont.custom") },
+  ];
+  return (
+    <div
+      data-slot="ui-font-picker"
+      className={cn("flex flex-wrap items-center gap-2", className)}
+    >
+      <Select
+        value={selected}
+        aria-label={t("uiFont.label")}
+        options={options}
+        className="w-auto min-w-0 flex-1"
+        onValueChange={(next) => {
+          if (next === CUSTOM_PREFIX) {
+            setCustomOn(true);
+            onChange(cleanUiFont(CUSTOM_PREFIX + custom));
+            return;
+          }
+          setCustomOn(false);
+          onChange(next === SYSTEM_FONT ? null : cleanUiFont(next));
+        }}
+      />
+      {showCustom && (
+        <Input
+          value={custom}
+          maxLength={MAX_FONT_NAME}
+          aria-label={t("uiFont.customName")}
+          placeholder={t("uiFont.customPlaceholder")}
+          className="w-auto min-w-0 flex-1"
+          onChange={(event) => {
+            setCustom(event.target.value);
+            onChange(cleanUiFont(CUSTOM_PREFIX + event.target.value));
+          }}
+        />
+      )}
     </div>
   );
 }

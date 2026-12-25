@@ -1,4 +1,4 @@
-import { parseSSHKey, type KeyInfo } from "../utils/ssh-key-utils.js";
+import { parseSSHKey, type KeyInfo } from "./ssh-key-utils.js";
 import {
   isSecretReference,
   resolveSecretReference,
@@ -26,6 +26,12 @@ export function parseKeyForStorage(
     ...parseSSHKey(key, passphrase ?? undefined),
     reference: false,
   };
+}
+
+export function unreadableKeyMessage(error?: string): string {
+  return error
+    ? `Invalid SSH key: ${error}`
+    : "Unrecognized SSH key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.";
 }
 
 /** The real key and passphrase behind any references, for key helpers. */

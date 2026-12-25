@@ -1,56 +1,47 @@
-import { RefreshIcon } from "@/components/spinner";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  DownloadIcon,
-  GlobeIcon,
-  LibraryIcon,
-  PlugIcon,
-  HistoryIcon,
-} from "@/components/icons";
-import { Button } from "@/components/button";
-import { EmptyState } from "@/components/empty-state";
-import { TabStrip } from "@/components/tab-strip";
-import {
-  PANEL,
-  PanelShell,
-  GRID_SIZES,
-  type GridSize,
-  type PanelViewMode,
-} from "@/components/panel-layout";
-import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
-import { RegistriesSection } from "./RegistriesSection";
-import { usePermissions } from "@/hooks/use-permissions";
-import { useCommunityWelcome } from "./use-community-welcome";
-import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
-import { usePluginUpdateCheck } from "./plugin-memory";
-import { PluginConsentPrompt } from "./PluginConsentPrompt";
-import { PluginDetail } from "./PluginDetail";
-import { OPEN_PLUGINS_EVENT, takePendingPluginDetail } from "./open-plugins";
-import { usePluginsManager } from "./use-plugins-manager";
-import { docsUrl } from "@/lib/docs";
+import { Button, IconButton } from "@/components/button";
 import { DocsLink } from "@/components/docs-link";
-import { LayoutControls, Notice } from "./plugin-list";
-import { InstalledSection } from "./InstalledSection";
+import { RefreshIcon } from "@/components/spinner";
+import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { usePermissions } from "@/hooks/use-permissions";
+import { formatDateTime } from "@/lib/format";
+import { PluginIcon } from "@/lib/plugin-icon";
+import { AfterUpdateSection } from "./AfterUpdate";
 import { BrowseSection } from "./BrowseSection";
-import { UpdatesSection } from "./UpdatesSection";
-import { type Layout, useStoredChoice } from "./plugin-list-state";
+import { InstalledSection } from "./InstalledSection";
+import { OPEN_PLUGINS_EVENT, takePendingPluginDetail } from "./open-plugins";
+import { PluginConsentPrompt } from "./PluginConsentPrompt";
+import { PluginDetail, PluginDetailActions } from "./PluginDetail";
+import { Notice, PluginViews, type PluginsView } from "./plugin-list";
+import { usePluginUpdateCheck } from "./plugin-memory";
+import type { PluginEntry } from "./plugin-model";
+import { RegistriesSection } from "./RegistriesSection";
+import { useAfterUpdate } from "./use-after-update";
+import { useCommunityWelcome } from "./use-community-welcome";
+import { usePluginsManager, type PluginsManager } from "./use-plugins-manager";
 
-type Section = "installed" | "browse" | "updates" | "registries" | "recovery";
+interface PluginsTabProps {
+  /** Settings few people change, under the registries. */
+  advanced?: React.ReactNode;
+  /** A new number shows them, when a settings search asks for one. */
+  showAdvanced?: number;
+}
 
-export function PluginsTab({ advanced }: { advanced?: React.ReactNode } = {}) {
+export function PluginsTab(props: PluginsTabProps) {
   return (
     <SurfaceScope kind="tab" className="h-full min-h-0">
-      <PluginsTabBody advanced={advanced} />
+      <PluginsTabBody {...props} />
     </SurfaceScope>
   );
 }
 
-function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
+function PluginsTabBody({ advanced, showAdvanced }: PluginsTabProps) {
   const { t } = useTranslation();
+  const mobile = useIsMobile();
   const manager = usePluginsManager();
-  const [section, setSection] = useState<Section>("installed");
-  const [query, setQuery] = useState("");
+  const [view, setView] = useState<PluginsView>("installed");
   const [detailId, setDetailId] = useState<string | null>(
     takePendingPluginDetail,
   );
@@ -59,243 +50,124 @@ function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
       const id = (event as CustomEvent<unknown>).detail;
       if (typeof id !== "string") return;
       takePendingPluginDetail();
-      setSection("installed");
+      setView("installed");
       setDetailId(id);
     };
     window.addEventListener(OPEN_PLUGINS_EVENT, show);
     return () => window.removeEventListener(OPEN_PLUGINS_EVENT, show);
   }, []);
-  const [view, setView] = useStoredChoice<PanelViewMode>(
-    "pluginsTab.view",
-    ["grid", "list"],
-    "list",
-  );
-  const [columns, setColumns] = useStoredChoice<GridSize>(
-    "pluginsTab.columns",
-    GRID_SIZES,
-    "auto",
-  );
-  const layout: Layout = { view, columns };
-  const layoutControls = (
-    <LayoutControls layout={layout} onView={setView} onColumns={setColumns} />
-  );
+  useEffect(() => {
+    if (showAdvanced === undefined) return;
+    setDetailId(null);
+    setView("registries");
+  }, [showAdvanced]);
 
   const { isAdmin } = usePermissions();
   useCommunityWelcome(
     isAdmin && !manager.loading && !manager.managedByServer,
     manager.refresh,
   );
-  const installed = manager.plugins.filter((p) => p.installed);
-  const outdated = installed.filter((p) => p.isolation === "legacy");
-  const outdatedFixable = outdated.filter(
-    (p) => p.updateAvailable && !p.pinnedVersion,
-  );
-  const updateCheck = usePluginUpdateCheck(!manager.managedByServer);
-  // API 1 plugins already show above; this lists what the update adds.
-  const blockedByUpdate = (updateCheck?.blocked ?? []).filter(
-    (plugin) => plugin.reason === "termix",
-  );
-  const available = manager.plugins.filter((p) => p.inRegistry);
-  const updates = installed.filter((p) => p.updateAvailable);
-  const running = installed.filter((p) => p.status === "running").length;
-  const detail = manager.plugins.find((p) => p.id === detailId) ?? null;
   const afterUpdate = useAfterUpdate(!manager.managedByServer);
+  const installed = manager.plugins.filter((p) => p.installed);
+  const detail = manager.plugins.find((p) => p.id === detailId) ?? null;
 
-  const tabs = [
-    {
-      id: "installed",
-      label: t("plugins.manager.tabs.installed"),
-      icon: <PlugIcon className="size-3" />,
-      count: installed.length,
-    },
-    {
-      id: "browse",
-      label: t("plugins.manager.tabs.browse"),
-      icon: <GlobeIcon className="size-3" />,
-    },
-    {
-      id: "updates",
-      label: t("plugins.manager.tabs.updates"),
-      icon: <DownloadIcon className="size-3" />,
-      count: updates.filter((p) => !p.pinnedVersion).length || undefined,
-    },
-    {
-      id: "registries",
-      label: t("plugins.manager.tabs.registries"),
-      icon: <LibraryIcon className="size-3" />,
-    },
-  ];
-
-  if (afterUpdate.view || section === "recovery") {
-    tabs.push({
-      id: "recovery",
-      label: t("plugins.manager.afterUpdate.title"),
-      icon: <HistoryIcon className="size-3" />,
-      count:
-        afterUpdate.view?.plugins.filter((p) => p.status === "failed").length ||
-        undefined,
-    });
-  }
+  const shared = {
+    views: (
+      <PluginViews
+        value={view}
+        onChange={setView}
+        installed={installed.length}
+        recovery={!!afterUpdate.view || view === "recovery"}
+        failed={
+          afterUpdate.view?.plugins.filter((p) => p.status === "failed")
+            .length ?? 0
+        }
+      />
+    ),
+    tools: (
+      <>
+        <IconButton
+          label={
+            manager.lastCheckedAt
+              ? `${t("plugins.manager.checkRegistry")} | ${t(
+                  "plugins.manager.lastChecked",
+                  { time: formatDateTime(manager.lastCheckedAt) },
+                )}`
+              : t("plugins.manager.checkRegistry")
+          }
+          disabled={manager.refreshing}
+          onClick={() => void manager.refresh()}
+        >
+          <RefreshIcon busy={Boolean(manager.refreshing)} />
+        </IconButton>
+        <DocsLink core="plugins" />
+      </>
+    ),
+    notices: <PluginNotices installed={installed} manager={manager} />,
+  };
 
   return (
     <>
-      <PanelShell
-        icon={<PlugIcon className="size-4" />}
-        title={t("nav.plugins")}
-        docs={docsUrl("plugins")}
-        status={t("plugins.manager.status.summary", {
-          installed: installed.length,
-          running,
-        })}
-        scroll={false}
-        actions={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title={t("plugins.manager.checkRegistry")}
-            aria-label={t("plugins.manager.checkRegistry")}
-            disabled={manager.refreshing}
-            onClick={() => void manager.refresh()}
-            className="text-fg-dim"
-          >
-            <RefreshIcon
-              busy={Boolean(manager.refreshing)}
-              className="size-icon"
-            />
-          </Button>
-        }
-        tabs={
-          <TabStrip
-            tabs={tabs}
-            activeTab={section}
-            onTabChange={(id) => setSection(id as Section)}
-          />
-        }
-      >
-        <div className="flex min-h-0 flex-1 flex-col">
-          {manager.managedByServer && (
-            <Notice>{t("plugins.manager.managedByServer")}</Notice>
-          )}
-          {outdated.length > 0 && (
-            <Notice>
-              {t("plugins.manager.legacy.notice", {
-                count: outdated.length,
-                names: outdated.map((plugin) => plugin.name).join(" | "),
-              })}{" "}
-              {t("plugins.manager.legacy.why")}{" "}
-              <DocsLink core="pluginApi2">
-                {t("plugins.manager.legacy.guide")}
-              </DocsLink>
-              {outdatedFixable.length > 0 && !manager.managedByServer && (
-                <>
-                  {" "}
-                  <button
-                    type="button"
-                    className="font-strong text-fg underline underline-offset-2"
-                    onClick={() =>
-                      manager.updateMany(outdatedFixable.map((p) => p.id))
-                    }
-                  >
-                    {t("plugins.manager.legacy.update", {
-                      count: outdatedFixable.length,
-                    })}
-                  </button>
-                </>
-              )}
-            </Notice>
-          )}
-          {updateCheck?.version && blockedByUpdate.length > 0 && (
-            <Notice>
-              {t("plugins.manager.updateCheck.notice", {
-                count: blockedByUpdate.length,
-                version: updateCheck.version,
-                names: blockedByUpdate
-                  .map((plugin) =>
-                    t("plugins.manager.updateCheck.needs", {
-                      name: plugin.name,
-                      range: plugin.needs,
-                    }),
-                  )
-                  .join(" | "),
-              })}
-            </Notice>
-          )}
-          {manager.registryError && (
-            <Notice>
-              {t("plugins.manager.registryUnreachable", {
-                error: manager.registryError,
-              })}
-            </Notice>
-          )}
-          {manager.loading ? (
-            <div className={PANEL.body}>
-              <EmptyState
-                icon={PlugIcon}
-                title={t("plugins.manager.loading")}
-              />
-            </div>
-          ) : section === "installed" ? (
-            <InstalledSection
-              afterUpdate={afterUpdate.view}
-              plugins={installed}
-              manager={manager}
-              query={query}
-              onQuery={setQuery}
-              onOpen={setDetailId}
-              layout={layout}
-              layoutControls={layoutControls}
-            />
-          ) : section === "browse" ? (
-            <BrowseSection
-              plugins={available}
-              manager={manager}
-              query={query}
-              onQuery={setQuery}
-              onOpen={setDetailId}
-              layout={layout}
-              layoutControls={layoutControls}
-            />
-          ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto thin-scrollbar">
-              {section === "updates" ? (
-                <UpdatesSection
-                  plugins={updates}
-                  manager={manager}
-                  onOpen={setDetailId}
-                />
-              ) : section === "recovery" ? (
-                afterUpdate.view ? (
-                  <AfterUpdateSection
-                    view={afterUpdate.view}
-                    onChanged={async () => {
-                      await afterUpdate.reload();
-                      await manager.reload();
-                    }}
-                  />
-                ) : (
-                  <EmptyState title={t("plugins.manager.noneInstalled")} />
-                )
-              ) : (
-                <RegistriesSection manager={manager} advanced={advanced} />
-              )}
-            </div>
-          )}
-        </div>
-      </PanelShell>
+      {view === "installed" ? (
+        <InstalledSection
+          {...shared}
+          afterUpdate={afterUpdate.view}
+          plugins={installed}
+          manager={manager}
+          onOpen={setDetailId}
+          onBrowse={() => setView("browse")}
+        />
+      ) : view === "browse" ? (
+        <BrowseSection
+          {...shared}
+          plugins={manager.plugins.filter((p) => p.inRegistry)}
+          manager={manager}
+          onOpen={setDetailId}
+        />
+      ) : view === "registries" ? (
+        <RegistriesSection {...shared} manager={manager} advanced={advanced} />
+      ) : (
+        <AfterUpdateSection
+          views={shared.views}
+          tools={shared.tools}
+          view={afterUpdate.view}
+          onChanged={async () => {
+            await afterUpdate.reload();
+            await manager.reload();
+          }}
+        />
+      )}
 
       <InlineView
         open={!!detail}
         onOpenChange={(open) => !open && setDetailId(null)}
         title={detail?.name ?? ""}
-        icon={<PlugIcon className="size-4" />}
-        width="wide"
+        icon={<PluginIcon name={detail?.icon} />}
+        actions={
+          detail &&
+          !mobile && (
+            <PluginDetailActions
+              plugin={detail}
+              manager={manager}
+              onUninstalled={() => setDetailId(null)}
+            />
+          )
+        }
         bare
       >
         {detail && (
           <PluginDetail
             plugin={detail}
             manager={manager}
-            onUninstalled={() => setDetailId(null)}
+            actions={
+              mobile && (
+                <PluginDetailActions
+                  plugin={detail}
+                  manager={manager}
+                  onUninstalled={() => setDetailId(null)}
+                />
+              )
+            }
           />
         )}
       </InlineView>
@@ -305,6 +177,77 @@ function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
         onCancel={manager.cancelConsent}
         onConfirm={() => void manager.confirmConsent()}
       />
+    </>
+  );
+}
+
+/** What an admin should know before using the page, one row each. */
+function PluginNotices({
+  installed,
+  manager,
+}: {
+  installed: PluginEntry[];
+  manager: PluginsManager;
+}) {
+  const { t } = useTranslation();
+  const updateCheck = usePluginUpdateCheck(!manager.managedByServer);
+  const outdated = installed.filter((p) => p.isolation === "legacy");
+  const fixable = outdated.filter((p) => p.updateAvailable && !p.pinnedVersion);
+  // API 1 plugins already show on their own; this lists what the update adds.
+  const blocked = (updateCheck?.blocked ?? []).filter(
+    (plugin) => plugin.reason === "termix",
+  );
+  return (
+    <>
+      {manager.managedByServer && (
+        <Notice tone="info">{t("plugins.manager.managedByServer")}</Notice>
+      )}
+      {outdated.length > 0 && (
+        <Notice
+          action={
+            fixable.length > 0 &&
+            !manager.managedByServer && (
+              <Button
+                onClick={() => manager.updateMany(fixable.map((p) => p.id))}
+              >
+                {t("plugins.manager.legacy.update", { count: fixable.length })}
+              </Button>
+            )
+          }
+        >
+          {t("plugins.manager.legacy.notice", {
+            count: outdated.length,
+            names: outdated.map((plugin) => plugin.name).join(" | "),
+          })}{" "}
+          {t("plugins.manager.legacy.why")}{" "}
+          <DocsLink core="pluginApi2">
+            {t("plugins.manager.legacy.guide")}
+          </DocsLink>
+        </Notice>
+      )}
+      {updateCheck?.version && blocked.length > 0 && (
+        <Notice>
+          {t("plugins.manager.updateCheck.notice", {
+            count: blocked.length,
+            version: updateCheck.version,
+            names: blocked
+              .map((plugin) =>
+                t("plugins.manager.updateCheck.needs", {
+                  name: plugin.name,
+                  range: plugin.needs,
+                }),
+              )
+              .join(" | "),
+          })}
+        </Notice>
+      )}
+      {manager.registryError && (
+        <Notice>
+          {t("plugins.manager.registryUnreachable", {
+            error: manager.registryError,
+          })}
+        </Notice>
+      )}
     </>
   );
 }

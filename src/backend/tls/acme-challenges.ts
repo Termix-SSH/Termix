@@ -5,11 +5,12 @@
  */
 
 import type { Request, Response } from "express";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 const MAX_AGE_MS = 60 * 60 * 1000;
 const TOKEN = /^[A-Za-z0-9_-]{1,256}$/;
 
-const challenges = new Map<string, { content: string; expiresAt: number }>();
+const challenges = new ExpiringMap<{ content: string }>(MAX_AGE_MS);
 
 /** Returns the undo. A challenge also expires on its own after an hour. */
 export function publishChallenge(token: string, content: string): () => void {
@@ -19,7 +20,7 @@ export function publishChallenge(token: string, content: string): () => void {
   if (typeof content !== "string" || content.length === 0) {
     throw new Error("ACME challenge content must be a non-empty string");
   }
-  const entry = { content, expiresAt: Date.now() + MAX_AGE_MS };
+  const entry = { content };
   challenges.set(token, entry);
   return () => {
     if (challenges.get(token) === entry) challenges.delete(token);
@@ -27,13 +28,7 @@ export function publishChallenge(token: string, content: string): () => void {
 }
 
 export function lookupChallenge(token: string): string | null {
-  const entry = challenges.get(token);
-  if (!entry) return null;
-  if (entry.expiresAt <= Date.now()) {
-    challenges.delete(token);
-    return null;
-  }
-  return entry.content;
+  return challenges.get(token)?.content ?? null;
 }
 
 export function clearChallengesForTests(): void {

@@ -1,0 +1,355 @@
+import { send, type SignInSocket } from "../shared/sign-in-socket.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { randomBytes } from "node:crypto";
+import type { FeatureContext } from "../types.js";
+import type { CertStore } from "./cert-store.js";
+import type {
+  CallbackQuery,
+  CallbackResult,
+  Runtime,
+} from "./step-ca-runtime.js";
+import {
+  buildAuthorizationUrl,
+  createPkce,
+  decodeJwtClaims,
+  discoverOidcEndpoints,
+  exchangeCodeForIdToken,
+  fetchRootCertificate,
+  findOidcProvisioner,
+  generateSshKeyPair,
+  parseSshCertificate,
+  signSshCertificate,
+  type StepCaTarget,
+} from "./step-ca-client.js";
+
+const CALLBACK_PATH = "/plugin-api/step-ca/callback";
+
+const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
+const REMOTE_CALLBACK_WAIT_MS = 30_000;
+const REMOTE_POLL_MS = 250;
+
+/** A step-ca profile, as far as a sign-in needs it. */
+interface StepCaProfile {
+  caUrl: string;
+  fingerprint: string | null;
+  provisioner: string | null;
+  requireUsernamePrincipal: boolean;
+  /** Private hosts the CA and identity provider calls may reach. */
+  allowedPrivateHosts: string[];
+}
+
+export interface StartRequest {
+  userId: string;
+  hostId: number;
+  username: string;
+  profile: StepCaProfile;
+  socket: SignInSocket;
+  requestOrigin: string;
+}
+
+interface Session {
+  state: string;
+  userId: string;
+  hostId: number;
+  username: string;
+  socket: SignInSocket;
+  target: StepCaTarget;
+  rootPem: string;
+  clientId: string;
+  clientSecret?: string;
+  tokenEndpoint: string;
+  redirectUri: string;
+  codeVerifier: string;
+  nonce: string;
+  keyPair: { publicKeyLine: string; privateKeyPem: string };
+  requireUsernamePrincipal: boolean;
+  timeout: ReturnType<typeof setTimeout>;
+  commandPoll: ReturnType<typeof setInterval> | null;
+  processing: boolean;
+  completed: boolean;
+}
+
+/** Comma or newline separated hosts, lower-cased. */
+export function parseHostList(raw: unknown): string[] {
+  if (typeof raw !== "string") return [];
+  return raw
+    .split(/[\s,]+/)
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export type StepCaSessions = ReturnType<typeof createStepCaSessions>;
+
+/**
+ * Step CA sign-ins in flight: the OIDC authorization-code flow against the
+ * CA's provisioner, then the CA signs a fresh key. Created per activation.
+ */
+export function createStepCaSessions(
+  ctx: Pick<FeatureContext, "fetch" | "log">,
+  deps: { certs: CertStore; runtime: Runtime },
+) {
+  const sessions = new Map<string, Session>();
+
+  function end(session: Session, removeRuntime = true): void {
+    clearTimeout(session.timeout);
+    if (session.commandPoll) clearInterval(session.commandPoll);
+    sessions.delete(session.state);
+    if (removeRuntime) void deps.runtime.remove(session.state);
+  }
+
+  async function finish(
+    session: Session,
+    query: CallbackQuery,
+    removeRuntime = true,
+  ): Promise<CallbackResult> {
+    if (query.error || !query.code) {
+      const message =
+        query.error_description || query.error || "Sign-in failed";
+      send(session.socket, {
+        type: "stepca_error",
+        requestId: session.state,
+        error: `Step CA: ${message}`,
+      });
+      end(session, removeRuntime);
+      return { ok: false, message };
+    }
+
+    try {
+      send(session.socket, {
+        type: "stepca_status",
+        requestId: session.state,
+        stage: "authenticating",
+      });
+      const idToken = await exchangeCodeForIdToken({
+        fetch: ctx.fetch,
+        tokenEndpoint: session.tokenEndpoint,
+        clientId: session.clientId,
+        clientSecret: session.clientSecret,
+        code: query.code,
+        redirectUri: session.redirectUri,
+        codeVerifier: session.codeVerifier,
+        allowedPrivateHosts: session.target.allowedPrivateHosts,
+      });
+      const claims = decodeJwtClaims(idToken);
+      if (claims.nonce !== session.nonce) {
+        throw new Error("The identity token does not match this sign-in");
+      }
+      const email = typeof claims.email === "string" ? claims.email : undefined;
+
+      const certificate = await signSshCertificate(
+        session.target,
+        session.rootPem,
+        {
+          publicKeyLine: session.keyPair.publicKeyLine,
+          ott: idToken,
+          principals: [session.username],
+          keyId: email ?? session.username,
+        },
+      );
+
+      const info = parseSshCertificate(certificate);
+      if (info.publicKeyLine !== session.keyPair.publicKeyLine) {
+        throw new Error("The CA returned a certificate for a different key");
+      }
+      // A CA that maps principals itself (AuthorizedPrincipalsFile) can leave
+      // the login name out; sshd still decides.
+      if (
+        session.requireUsernamePrincipal &&
+        !info.principals.includes(session.username)
+      ) {
+        throw new Error(
+          "The CA certificate does not include the host username",
+        );
+      }
+      const now = Date.now();
+      if (
+        info.validBefore.getTime() <= now ||
+        info.validAfter.getTime() > now + 60_000
+      ) {
+        throw new Error(
+          "The CA returned a certificate outside its validity window",
+        );
+      }
+
+      await deps.certs.save(
+        session.userId,
+        session.hostId,
+        { sshCert: certificate, privateKey: session.keyPair.privateKeyPem },
+        info.validBefore,
+        email,
+      );
+
+      session.completed = true;
+      send(session.socket, {
+        type: "stepca_completed",
+        requestId: session.state,
+        expiresAt: info.validBefore.toISOString(),
+      });
+      end(session, removeRuntime);
+      return { ok: true, message: "Signed in. You can close this window." };
+    } catch (error) {
+      const message = getErrorMessage(error);
+      ctx.log.error(`Step CA certificate issuance failed: ${message}`);
+      send(session.socket, {
+        type: "stepca_error",
+        requestId: session.state,
+        error: `Step CA: ${message}`,
+      });
+      end(session, removeRuntime);
+      return { ok: false, message };
+    }
+  }
+
+  return {
+    async start(request: StartRequest): Promise<void> {
+      const settings = request.profile;
+      if (
+        !settings.caUrl.trim() ||
+        !settings.fingerprint?.trim() ||
+        !settings.provisioner?.trim()
+      ) {
+        send(request.socket, {
+          type: "stepca_config_error",
+          requestId: "",
+          error:
+            "This Step CA profile is missing its CA URL, root fingerprint or OIDC provisioner.",
+        });
+        return;
+      }
+
+      const state = randomBytes(24).toString("base64url");
+      try {
+        const target: StepCaTarget = {
+          fetch: ctx.fetch,
+          caUrl: settings.caUrl.trim(),
+          fingerprint: settings.fingerprint.trim(),
+          allowedPrivateHosts: settings.allowedPrivateHosts,
+        };
+        const rootPem = await fetchRootCertificate(target);
+        const provisioner = await findOidcProvisioner(
+          target,
+          rootPem,
+          settings.provisioner.trim(),
+        );
+        const endpoints = await discoverOidcEndpoints(
+          ctx.fetch,
+          provisioner.configurationEndpoint,
+          target.allowedPrivateHosts,
+        );
+        const pkce = createPkce();
+        const nonce = randomBytes(16).toString("base64url");
+        const redirectUri = `${request.requestOrigin}${CALLBACK_PATH}`;
+
+        const session: Session = {
+          state,
+          userId: request.userId,
+          hostId: request.hostId,
+          username: request.username,
+          socket: request.socket,
+          target,
+          rootPem,
+          clientId: provisioner.clientID,
+          clientSecret: provisioner.clientSecret,
+          tokenEndpoint: endpoints.tokenEndpoint,
+          redirectUri,
+          codeVerifier: pkce.verifier,
+          nonce,
+          keyPair: generateSshKeyPair(),
+          requireUsernamePrincipal: settings.requireUsernamePrincipal,
+          processing: false,
+          completed: false,
+          commandPoll: null,
+          timeout: setTimeout(() => {
+            const current = sessions.get(state);
+            if (!current || current.completed || current.processing) return;
+            send(request.socket, { type: "stepca_timeout", requestId: state });
+            end(current);
+          }, AUTH_TIMEOUT_MS),
+        };
+        sessions.set(state, session);
+        await deps.runtime.register(state);
+        // Another instance may receive the callback and queue it for us.
+        session.commandPoll = setInterval(() => {
+          if (session.processing || session.completed) return;
+          void deps.runtime.takeCommand(state).then(async (query) => {
+            if (!query || session.processing || session.completed) return;
+            session.processing = true;
+            const result = await finish(session, query, false);
+            await deps.runtime.complete(state, result);
+          });
+        }, REMOTE_POLL_MS);
+        session.commandPoll.unref?.();
+        request.socket.on?.("close", () => {
+          const current = sessions.get(state);
+          if (current && !current.completed) end(current);
+        });
+
+        send(request.socket, {
+          type: "stepca_status",
+          requestId: state,
+          stage: "chooser",
+          url: buildAuthorizationUrl({
+            authorizationEndpoint: endpoints.authorizationEndpoint,
+            clientId: provisioner.clientID,
+            redirectUri,
+            state,
+            nonce,
+            codeChallenge: pkce.challenge,
+          }),
+        });
+      } catch (error) {
+        ctx.log.error(
+          `Failed to start Step CA authentication: ${getErrorMessage(error)}`,
+        );
+        send(request.socket, {
+          type: "stepca_error",
+          requestId: state,
+          error: `Step CA: ${getErrorMessage(error)}`,
+        });
+      }
+    },
+
+    cancel(userId: string, requestId: string): boolean {
+      const session = sessions.get(requestId);
+      if (!session || session.userId !== userId) return false;
+      end(session);
+      return true;
+    },
+
+    /**
+     * The identity provider's redirect: exchanges the code, has the CA sign
+     * the key and stores the certificate. A sign-in another instance started
+     * is handed to it through the runtime.
+     */
+    async complete(query: CallbackQuery): Promise<CallbackResult> {
+      const session = query.state ? sessions.get(query.state) : undefined;
+      if (!session) {
+        if (!query.state || !(await deps.runtime.submit(query.state, query))) {
+          return {
+            ok: false,
+            message: "This sign-in request is no longer active.",
+          };
+        }
+        const deadline = Date.now() + REMOTE_CALLBACK_WAIT_MS;
+        while (Date.now() < deadline) {
+          const result = await deps.runtime.takeResult(query.state);
+          if (result) return result;
+          await new Promise((resolve) => setTimeout(resolve, REMOTE_POLL_MS));
+        }
+        return {
+          ok: false,
+          message: "The Termix instance handling this sign-in did not respond.",
+        };
+      }
+      if (session.processing || session.completed) {
+        return { ok: false, message: "This sign-in request was already used." };
+      }
+      session.processing = true;
+      return finish(session, query);
+    },
+
+    closeAll(): void {
+      for (const session of [...sessions.values()]) end(session);
+    },
+  };
+}
