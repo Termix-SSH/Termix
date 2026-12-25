@@ -37,23 +37,37 @@ export function bindForwardIn(
   });
 }
 
+/** A server that never answers must not hold up a stop. */
+const UNBIND_WAIT_MS = 3_000;
+
+/** Resolves once the server let go of the port, or did not answer in time. */
 export function unbindForwardIn(
   client: Client,
   bindHost: string,
   bindPort: number,
   log?: FeatureLog,
-): void {
-  try {
-    client.unforwardIn(bindHost, bindPort, (err) => {
-      if (err) {
-        log?.warn(
-          `Failed to unbind tunnel listener ${bindHost}:${bindPort}: ${err.message}`,
-        );
-      }
-    });
-  } catch {
-    // The connection may already be gone.
-  }
+): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, UNBIND_WAIT_MS);
+    timer.unref?.();
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    try {
+      client.unforwardIn(bindHost, bindPort, (err) => {
+        if (err) {
+          log?.warn(
+            `Failed to unbind tunnel listener ${bindHost}:${bindPort}: ${err.message}`,
+          );
+        }
+        done();
+      });
+    } catch {
+      // The connection may already be gone.
+      done();
+    }
+  });
 }
 
 // The socket calls are OpenSSH extensions, so other servers refuse them.

@@ -3,7 +3,10 @@ import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
-import { createC2SRelay } from "../../../features/tunnels/c2s-relay.js";
+import {
+  createC2SRelay,
+  keepRelayAlive,
+} from "../../../features/tunnels/c2s-relay.js";
 import { host, manifest } from "./helpers.js";
 
 class Socket extends EventEmitter {
@@ -81,6 +84,71 @@ describe("remote client tunnels on one shared connection", () => {
     second.close();
     expect(client.listenerCount("tcp connection")).toBe(0);
     for (const cleanup of mock.disposals) await cleanup();
+  });
+});
+
+describe("a relay the desktop left behind", () => {
+  it("is dropped once pings go unanswered, and kept while they are", () => {
+    vi.useFakeTimers();
+    try {
+      const socket = Object.assign(new Socket(), {
+        ping: vi.fn(),
+        terminate: vi.fn(),
+      });
+      keepRelayAlive(socket.ws, 1000);
+      for (let i = 0; i < 10; i++) {
+        vi.advanceTimersByTime(1000);
+        socket.emit("pong");
+      }
+      expect(socket.terminate).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(4000);
+      expect(socket.terminate).toHaveBeenCalledOnce();
+      socket.close();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("testing a remote client tunnel", () => {
+  it("says ready only after the host let go of the port", async () => {
+    const mock = createMockCtx({
+      sandbox: true,
+      pluginId: "tunnels",
+      manifest,
+      capabilities: manifest.capabilities,
+      permissions: ["tunnels.use"],
+      hosts: [host()],
+    });
+    let released = () => {};
+    const client = Object.assign(new EventEmitter(), {
+      forwardIn: vi.fn(
+        (_h: string, port: number, cb: (e?: Error, p?: number) => void) =>
+          cb(undefined, port),
+      ),
+      unforwardIn: vi.fn((_h: string, _p: number, cb: () => void) => {
+        released = cb;
+      }),
+    });
+    mock.ctx.ssh.connect = (async () => ({
+      client,
+      dispose: vi.fn(),
+      host: host(),
+      jumpClient: null,
+    })) as unknown as typeof mock.ctx.ssh.connect;
+    const socket = new Socket();
+    createC2SRelay(mock.ctx)(socket.ws, "user-1");
+    socket.message({
+      type: "test",
+      tunnelConfig: { sourceHostId: 7, mode: "remote", sourcePort: 8001 },
+    });
+    await vi.waitFor(() => expect(client.unforwardIn).toHaveBeenCalled());
+    expect(socket.messages()).toEqual([]);
+    released();
+    await vi.waitFor(() =>
+      expect(socket.messages().at(-1)?.type).toBe("ready"),
+    );
+    socket.close();
   });
 });
 

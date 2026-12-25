@@ -191,7 +191,7 @@ export function createEstablisher({
         bindPort: remoteBindPort,
         close: () => {
           sourceClient.off("tcp connection", onTcp);
-          unbindForwardIn(sourceClient, targetHost, remoteBindPort, log);
+          void unbindForwardIn(sourceClient, targetHost, remoteBindPort, log);
           for (const socket of sockets) socket.destroy();
           sockets.clear();
           source.dispose();
@@ -366,7 +366,7 @@ export function createEstablisher({
         bindClient.on("tcp connection", onTcp);
         stopListening = () => {
           bindClient.off("tcp connection", onTcp);
-          unbindForwardIn(bindClient, bindHost, actualPort, log);
+          void unbindForwardIn(bindClient, bindHost, actualPort, log);
         };
       }
     } catch (error) {

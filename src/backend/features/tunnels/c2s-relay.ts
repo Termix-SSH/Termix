@@ -49,15 +49,28 @@ const WS_HIGH_WATERMARK = 1024 * 1024;
 const WS_LOW_WATERMARK = 256 * 1024;
 const STREAM_WRITE_LIMIT = 8 * 1024 * 1024;
 const RELAY_PING_MS = 25_000;
+const MISSED_PINGS = 3;
 
 /**
  * A tunnel's sockets can sit idle for a long time, and a reverse proxy in
  * front of Termix may drop an idle WebSocket (often after 60 or 100s), which
- * took the whole client tunnel down. A ping counts as traffic.
+ * took the whole client tunnel down. A ping counts as traffic. A desktop that
+ * went away without a goodbye stops answering, and its remote port must not
+ * stay taken on the host.
  */
 export function keepRelayAlive(ws: WebSocket, intervalMs = RELAY_PING_MS) {
+  let unanswered = 0;
+  ws.on("pong", () => {
+    unanswered = 0;
+  });
   const timer = setInterval(() => {
-    if (ws.readyState === 1) ws.ping();
+    if (ws.readyState !== 1) return;
+    if (unanswered >= MISSED_PINGS) {
+      ws.terminate();
+      return;
+    }
+    unanswered++;
+    ws.ping();
   }, intervalMs);
   timer.unref?.();
   ws.once("close", () => clearInterval(timer));
@@ -288,7 +301,7 @@ export function createC2SRelay(ctx: FeatureContext) {
 
     const unbind = () => {
       if (socketPath) unbindSocketIn(sourceClient, socketPath, ctx.log);
-      else unbindForwardIn(sourceClient, bindHost, actualPort, ctx.log);
+      else void unbindForwardIn(sourceClient, bindHost, actualPort, ctx.log);
     };
     if (ws.readyState !== 1) {
       unbind();
@@ -514,7 +527,8 @@ export function createC2SRelay(ctx: FeatureContext) {
           relay.remoteAddress,
           bindPort,
         );
-        unbindForwardIn(source.client, relay.remoteAddress, actualPort);
+        // The tunnel starts right after its test, on the same port.
+        await unbindForwardIn(source.client, relay.remoteAddress, actualPort);
       } else if (relay.mode === "local") {
         if (!Number.isInteger(relay.endpointPort) || relay.endpointPort < 1) {
           throw new Error("Invalid remote target port");

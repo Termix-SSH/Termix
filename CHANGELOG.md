@@ -575,6 +575,7 @@
 - Open in terminal in Files goes to the right folder on Synology, where SFTP and the shell use different paths
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
+- Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test
 
 ### Removed
 
