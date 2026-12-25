@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Synthwave '84",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#262335",
+    "frame": "#2f2b44",
+    "field": "#1d1a2a",
+    "group": "#37324f",
+    "hover": "#403a5c",
+    "line": "#4d4670",
+    "fg": "#ffffff",
+    "fg-dim": "#b9b3d6",
+    "selected": "#54336b",
+    "selected-fg": "#ffffff",
+    "primary": "#614d85",
+    "primary-fg": "#ffffff",
+    "accent": "#ff7edb",
+    "accent-fg": "#000000",
+    "link": "#36f9f6",
+    "ok": "#72f1b8",
+    "warn": "#fede5d",
+    "error": "#fe8885",
+    "focus": "#ff7edb",
+    "scrollbar": "#614d85"
+  }
+}

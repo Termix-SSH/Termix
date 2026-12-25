@@ -247,7 +247,11 @@ describe("ThemeSettings", () => {
     const select = screen.getByLabelText("settings.look.theme");
     const options = Array.from(select.querySelectorAll("option"));
     expect(options.map((o) => o.value)).toEqual(["system", "dark", "light"]);
-    expect(options[1].dataset.group).toBe("settings.look.groupBuiltIn");
+    expect(options.map((o) => o.dataset.group)).toEqual([
+      undefined,
+      "settings.look.groupDark",
+      "settings.look.groupLight",
+    ]);
   });
 
   it("makes a theme from the shown one, needs a name, then saves it", async () => {

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Ayu Dark",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#0b0e14",
+    "frame": "#131721",
+    "field": "#05070b",
+    "group": "#191e2a",
+    "hover": "#202634",
+    "line": "#2d3441",
+    "fg": "#bfbdb6",
+    "fg-dim": "#8b929e",
+    "selected": "#1d3a5c",
+    "selected-fg": "#ffffff",
+    "primary": "#3d4555",
+    "primary-fg": "#ffffff",
+    "accent": "#e6b450",
+    "accent-fg": "#000000",
+    "link": "#59c2ff",
+    "ok": "#aad94c",
+    "warn": "#ffb454",
+    "error": "#f07178",
+    "focus": "#e6b450",
+    "scrollbar": "#3d4555"
+  }
+}

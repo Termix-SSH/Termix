@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/locales/en.json";
 import { THEME_PRESETS } from "@/theme/presets";
-import { lowContrastPairs } from "@/theme/contrast";
+import { contrastRatio, lowContrastPairs } from "@/theme/contrast";
 import { resolveTokens } from "@/theme/theme-file";
 import { TERMINAL_THEMES } from "@/features/ssh-terminal/look/terminal-themes";
 
@@ -22,10 +22,21 @@ const OLD_THEMES = [
 ];
 
 describe("theme presets", () => {
-  it("brings back every old theme under its old id", () => {
-    expect(THEME_PRESETS.map((preset) => preset.id).sort()).toEqual(
-      [...OLD_THEMES].sort(),
-    );
+  it("keeps every old theme under its old id", () => {
+    const ids = THEME_PRESETS.map((preset) => preset.id);
+    expect(ids).toEqual(expect.arrayContaining(OLD_THEMES));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("has a Midnight and a Black darker than Dark", () => {
+    const content = (id: string) =>
+      String(
+        THEME_PRESETS.find((preset) => preset.id === id)?.theme.tokens.content,
+      );
+    const dark = String(resolveTokens("dark", "normal", {}).content);
+    const depth = (color: string) => contrastRatio(color, "#000000");
+    expect(depth(content("midnight"))).toBeLessThan(depth(dark));
+    expect(content("black")).toBe("#000000");
   });
 
   for (const preset of THEME_PRESETS) {
@@ -47,6 +58,13 @@ describe("theme presets", () => {
           );
           expect(lowContrastPairs(tokens)).toEqual([]);
         }
+      });
+
+      it("tells its areas apart", () => {
+        const { tokens } = preset.theme;
+        const areas = ["content", "frame", "field", "group", "hover", "line"];
+        const colors = areas.map((name) => tokens[name]);
+        expect(new Set(colors).size).toBe(areas.length);
       });
 
       it("has a name and a terminal palette", () => {

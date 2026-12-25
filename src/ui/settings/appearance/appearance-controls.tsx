@@ -2,31 +2,35 @@ import { useTranslation } from "react-i18next";
 import type { ThemeId } from "@/types/ui-types";
 import {
   SYSTEM_THEME,
+  groupThemes,
   themeLabel,
   useThemes,
-  type ThemeSwatch,
 } from "@/look/theme-registry";
+
 interface ThemeOption {
   id: ThemeId;
   label: string;
-  /** Null for System, which previews light and dark side by side. */
-  swatch: ThemeSwatch | null;
 }
 
-/** Every theme to pick from, System first, plugin themes included. */
-export function useThemeOptions(): ThemeOption[] {
+/** Every theme to pick from under its heading. System is first, without one. */
+export function useThemeGroups(): { label?: string; options: ThemeOption[] }[] {
   const { t } = useTranslation();
   const themes = useThemes();
   return [
     {
-      id: SYSTEM_THEME,
-      label: t("newUi.sidebar.userProfile.themeSystem"),
-      swatch: null,
+      options: [
+        {
+          id: SYSTEM_THEME,
+          label: t("newUi.sidebar.userProfile.themeSystem"),
+        },
+      ],
     },
-    ...themes.map((theme) => ({
-      id: theme.id,
-      label: themeLabel(theme, t),
-      swatch: theme.swatch,
+    ...groupThemes(themes, t).map((group) => ({
+      label: group.label,
+      options: group.themes.map((theme) => ({
+        id: theme.id,
+        label: themeLabel(theme, t),
+      })),
     })),
   ];
 }

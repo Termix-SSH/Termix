@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useTranslation } from "@/app-api";
 import { kit } from "@/components/kit-looks";
 import { Button, IconButton } from "@/components/button";
@@ -20,6 +21,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -31,7 +33,7 @@ import {
 import { useTheme } from "@/components/use-theme";
 import { lockApp, useAppLock } from "@/lib/app-lock";
 import { useChooseTheme } from "@/look/use-look-theme";
-import { useThemeOptions } from "@/settings/appearance/appearance-controls";
+import { useThemeGroups } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
 import { useShellController } from "@/shell/controller/shell-context";
@@ -46,7 +48,8 @@ function ThemeChoice() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const chooseTheme = useChooseTheme();
-  const options = useThemeOptions();
+  const groups = useThemeGroups();
+  const options = groups.flatMap((group) => group.options);
   if (options.length < 2) return null;
   const current = options.find((option) => option.id === theme);
   return (
@@ -63,10 +66,17 @@ function ThemeChoice() {
             value={theme}
             onValueChange={(id) => chooseTheme(id)}
           >
-            {options.map((option) => (
-              <DropdownMenuRadioItem key={option.id} value={option.id}>
-                {option.label}
-              </DropdownMenuRadioItem>
+            {groups.map((group) => (
+              <React.Fragment key={group.label ?? ""}>
+                {group.label && (
+                  <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                )}
+                {group.options.map((option) => (
+                  <DropdownMenuRadioItem key={option.id} value={option.id}>
+                    {option.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </React.Fragment>
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuSubContent>

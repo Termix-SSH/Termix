@@ -37,6 +37,7 @@ import {
   OWN_THEME,
   SYSTEM_THEME,
   effectiveThemeId,
+  groupThemes,
   resolveTheme,
   themeLabel,
   useThemes,
@@ -70,30 +71,23 @@ function themeAccent(theme: ThemeDef): string {
   return String(TOKENS_BY_NAME.get("accent")![theme.mode]);
 }
 
-/** Built in, yours, then shared, each with its colors. */
+/** System, then every theme under its heading, each with its colors. */
 function useThemeOptions(themes: ThemeDef[]): SelectOption[] {
   const { t } = useTranslation();
-  const group = (theme: ThemeDef) =>
-    theme.builtin
-      ? t("settings.look.groupBuiltIn")
-      : theme.id === OWN_THEME
-        ? t("settings.look.groupYours")
-        : theme.id === COMMUNITY_THEME
-          ? t("settings.look.groupCommunity")
-          : t("settings.look.groupShared");
   return [
     {
       value: SYSTEM_THEME,
       label: t("settings.look.system"),
-      group: t("settings.look.groupBuiltIn"),
       icon: <DeviceDesktopIcon />,
     },
-    ...themes.map((theme) => ({
-      value: theme.id,
-      label: themeLabel(theme, t),
-      group: group(theme),
-      icon: <ThemeSwatch swatch={theme.swatch} />,
-    })),
+    ...groupThemes(themes, t).flatMap((group) =>
+      group.themes.map((theme) => ({
+        value: theme.id,
+        label: themeLabel(theme, t),
+        group: group.label,
+        icon: <ThemeSwatch swatch={theme.swatch} className="menu-icon" />,
+      })),
+    ),
   ];
 }
 
@@ -448,6 +442,7 @@ export function ServerThemeSettings() {
   const themes = useThemes().filter(
     (theme) => theme.id !== OWN_THEME && theme.id !== COMMUNITY_THEME,
   );
+  const options = useThemeOptions(themes);
   if (!look) return null;
   const shared = look.themes ?? [];
 
@@ -466,13 +461,7 @@ export function ServerThemeSettings() {
               .catch(() => toast.error(t("settings.saveFailed")))
           }
           label={t("settings.look.serverDefault")}
-          options={[
-            { value: SYSTEM_THEME, label: t("settings.look.system") },
-            ...themes.map((theme) => ({
-              value: theme.id,
-              label: themeLabel(theme, t),
-            })),
-          ]}
+          options={options}
         />
       </SettingRow>
       <SettingRow

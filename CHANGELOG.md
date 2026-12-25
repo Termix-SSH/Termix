@@ -51,6 +51,8 @@
 - Browse has a Turn on link for community plugins while they are off
 - Pick an accent color in Look from a few swatches or any color. It colors controls, the sidebar logo and the browser tab icon, and a color picked in 26.12 comes back
 - Pick an interface font in Look: the theme font, a common font or any installed font by name. It changes the interface only, not the terminal, syncs with your profile, and a font picked in 26.12 comes back
+- 16 new themes: Midnight (Dark, but close to black), Black for OLED screens, Ayu Dark, Everforest, GitHub dark and light, Kanagawa, Monokai, Night Owl, Rosé Pine and Rosé Pine Dawn, Synthwave '84, Catppuccin Latte, Gruvbox light, One Light and Solarized light. Theme lists are sorted into dark, light, and high contrast and colorblind
+- Terminal color schemes: Everforest, GitHub Dark and Light, Kanagawa, Rosé Pine, Rosé Pine Dawn, Catppuccin Latte and One Light
 - Community themes are in Look: browse themes shared through Termix-Registry, apply one or copy it into your own theme, and import a theme file from a URL
 - A page, card or panel of a plugin made for an older Termix says it needs an update, with a button to its page on the Plugins page
 - A plugin page that never starts says it is not responding, with a Reload button

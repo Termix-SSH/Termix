@@ -60,7 +60,7 @@ vi.mock("@/look/use-look-theme", () => ({
   useChooseTheme: () => m.chooseTheme,
 }));
 vi.mock("@/settings/appearance/appearance-controls", () => ({
-  useThemeOptions: () => m.themes,
+  useThemeGroups: () => [{ options: m.themes }],
 }));
 
 import { Footer } from "@/shell/frame/SidebarFooter";

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "One Light",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#fafafa",
+    "frame": "#f0f0f1",
+    "field": "#ffffff",
+    "group": "#e9e9eb",
+    "hover": "#e1e1e4",
+    "line": "#d1d1d5",
+    "fg": "#383a42",
+    "fg-dim": "#60636e",
+    "selected": "#d3defc",
+    "selected-fg": "#000000",
+    "primary": "#dbdbdf",
+    "primary-fg": "#383a42",
+    "accent": "#4078f2",
+    "accent-fg": "#ffffff",
+    "link": "#2459d0",
+    "ok": "#1e7321",
+    "warn": "#865b08",
+    "error": "#bb2e26",
+    "focus": "#4078f2",
+    "scrollbar": "#bcbcc2"
+  }
+}
