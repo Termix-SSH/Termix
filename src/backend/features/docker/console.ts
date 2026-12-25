@@ -40,6 +40,10 @@ interface ConsoleSession {
   dispose: () => void;
   stream: ClientChannel | null;
   recorder: TerminalRecorder | null;
+  /** The shell has printed something, so docker listens for new sizes. */
+  started: boolean;
+  /** A size that came before that. */
+  size: { cols: number; rows: number } | null;
   hostId: number;
   containerId: string;
   runtime: ContainerRuntime;
@@ -259,6 +263,8 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
           dispose,
           stream: null,
           recorder: null,
+          started: false,
+          size: null,
           hostId: host.id,
           containerId,
           runtime: settings.runtime,
@@ -316,6 +322,13 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
             // Buffers split multi-byte UTF-8 sequences across chunks.
             const decoder = new StringDecoder("utf-8");
             stream.on("data", (chunk: Buffer) => {
+              if (!current.started) {
+                current.started = true;
+                if (current.size) {
+                  const { cols, rows } = current.size;
+                  stream.setWindow(rows, cols, rows, cols);
+                }
+              }
               const text = decoder.write(chunk);
               if (!text) return;
               recorder.output(text);
@@ -383,9 +396,13 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
             const size = asObject(data);
             const cols = toTerminalDimension(size.cols);
             const rows = toTerminalDimension(size.rows);
-            if (cols && rows) {
-              session?.stream?.setWindow(rows, cols, rows, cols);
-              session?.recorder?.resize(cols, rows);
+            if (session && cols && rows) {
+              if (session.started) {
+                session.stream?.setWindow(rows, cols, rows, cols);
+              } else {
+                session.size = { cols, rows };
+              }
+              session.recorder?.resize(cols, rows);
             }
             break;
           }

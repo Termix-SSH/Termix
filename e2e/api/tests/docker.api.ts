@@ -185,9 +185,18 @@ describe("docker console socket", () => {
           .filter((m) => m.type === "output")
           .map((m) => m.data)
           .join("");
-      socket.send({ type: "input", data: "echo in-$((3*7)); stty size\n" });
+      socket.send({ type: "input", data: "echo in-$((3*7))\n" });
       await socket.until("output", () => shown().includes("in-21"));
-      await socket.until("size", () => shown().includes("33 101"));
+      // docker exec hands a new size to the shell a moment after it got it.
+      await expect
+        .poll(
+          () => {
+            socket.send({ type: "input", data: "stty size\n" });
+            return shown();
+          },
+          { interval: 500, timeout: 10_000 },
+        )
+        .toContain("33 101");
       socket.send({ type: "ping" });
       await socket.next("pong");
       socket.send({ type: "disconnect" });

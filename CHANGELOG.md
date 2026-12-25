@@ -474,6 +474,7 @@
 
 ### Fixed
 
+- A container shell uses the full window size from the start. A size sent while Docker was still opening the shell got lost, so long lines wrapped in the wrong place
 - White, green, yellow and cyan text, like what you type in PowerShell, is readable in terminals with the light look
 - A terminal that finishes connecting no longer closes a menu or dialog you have open
 - A remote desktop that reconnects on its own no longer keeps a "Could not connect" card over the picture
