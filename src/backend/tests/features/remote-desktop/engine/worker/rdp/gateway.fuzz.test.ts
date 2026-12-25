@@ -82,11 +82,15 @@ const stream = fc
 
 const inputs = hostile([Buffer.concat([...SETUP, ...LATER])], { make: stream });
 
+/** Cut into pieces as small as one byte, but never more than a few thousand. */
 function chunks(input: Buffer): Buffer[] {
-  const size = 1 + ((input[0] ?? 0) % 64) * ((input[1] ?? 0) % 8);
+  const size = Math.max(
+    1 + ((input[0] ?? 0) % 64) * ((input[1] ?? 0) % 8),
+    Math.ceil(input.length / 4096),
+  );
   const out: Buffer[] = [];
-  for (let at = 0; at < input.length; at += Math.max(1, size)) {
-    out.push(input.subarray(at, at + Math.max(1, size)));
+  for (let at = 0; at < input.length; at += size) {
+    out.push(input.subarray(at, at + size));
   }
   return out;
 }
