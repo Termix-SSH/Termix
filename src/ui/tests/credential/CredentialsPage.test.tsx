@@ -102,6 +102,14 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("CredentialsPage", () => {
+  it("fits a 1280 wide window, so the row menu stays on screen", async () => {
+    render(<CredentialsPage />);
+    const table = await screen.findByRole("table");
+    // 810px is left beside the sidebar and folders; checkbox and menu take 80.
+    const width = table.style.minWidth;
+    expect(Number(/(\d+)px/.exec(width)![1])).toBeLessThanOrEqual(730);
+  });
+
   it("lists credentials with kind, user and how many hosts use them", async () => {
     render(<CredentialsPage />);
     expect(await screen.findByText("Main Key")).toBeTruthy();

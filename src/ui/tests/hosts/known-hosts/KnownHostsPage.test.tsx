@@ -106,6 +106,14 @@ describe("known hosts view", () => {
 });
 
 describe("KnownHostsPage", () => {
+  it("fits a 1280 wide window, so the row menu stays on screen", async () => {
+    render(<KnownHostsPage onBack={() => {}} />);
+    await screen.findByText("web");
+    // 1030px is left beside the sidebar; the checkbox and menu take 80.
+    const width = screen.getByRole("table").style.minWidth;
+    expect(Number(/(\d+)px/.exec(width)![1])).toBeLessThanOrEqual(950);
+  });
+
   it("lists the keys and says which can't be exported", async () => {
     render(<KnownHostsPage onBack={() => {}} />);
     expect(await screen.findByText("web")).toBeTruthy();

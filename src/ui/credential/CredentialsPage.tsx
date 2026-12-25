@@ -386,7 +386,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "name",
       header: t("credentials.columnName"),
-      width: 220,
+      width: 142,
       sortValue: (item) => item.name.toLocaleLowerCase(),
       cell: (item) => (
         <div className="flex min-w-0 items-center gap-2">
@@ -444,14 +444,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "kind",
       header: t("credentials.columnKind"),
-      width: 116,
+      width: 92,
       sortValue: (item) => kindOf(item),
       cell: (item) => t(`credentials.kind.${kindOf(item)}`),
     },
     {
       id: "user",
       header: t("credentials.columnUser"),
-      width: 130,
+      width: 68,
       sortValue: (item) => item.username,
       cell: (item) => item.username || "-",
       mono: true,
@@ -459,7 +459,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "used",
       header: t("credentials.columnUsedBy"),
-      width: 96,
+      width: 76,
       align: "end",
       sortValue: (item) => usedBy.get(item.id) ?? 0,
       cell: (item) =>
@@ -468,20 +468,21 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "attention",
       header: t("credentialChecks.attention"),
-      width: 160,
+      width: 144,
       sortValue: (item) => attention.get(item.id)?.length ?? 0,
       cell: (item) => <AttentionBadges items={attention.get(item.id) ?? []} />,
     },
     {
       id: "changed",
       header: t("credentialChecks.secretChanged"),
-      width: 140,
+      width: 120,
       sortValue: (item) => parseStamp(item.secretChangedAt)?.getTime() ?? 0,
       cell: (item) => secretAge(item),
     },
     {
       id: "folder",
       header: t("hostsPage.folder"),
+      minWidth: 88,
       sortValue: (item) => item.folder ?? "",
       cell: (item) => item.folder || "-",
       dim: true,
