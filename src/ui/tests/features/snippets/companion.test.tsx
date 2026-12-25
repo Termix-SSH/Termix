@@ -118,6 +118,7 @@ describe("snippets panel beside a terminal", () => {
     await waitFor(() =>
       expect(send).toHaveBeenCalledWith("tab-1", "deploy 10.0.0.7", {
         run: true,
+        reveal: true,
       }),
     );
   });
@@ -178,9 +179,11 @@ describe("snippets beside a terminal, more", () => {
     await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
     expect(send).toHaveBeenCalledWith("tab-1", "deploy 10.0.0.7", {
       run: true,
+      reveal: false,
     });
     expect(send).toHaveBeenCalledWith("tab-2", "deploy 10.0.0.8", {
       run: true,
+      reveal: false,
     });
   });
 });
@@ -263,6 +266,9 @@ it("runs in the local companion with no fabricated host context", async () => {
   rendered.renderSlot("test.companion");
   fireEvent.click(await screen.findByText("Deploy"));
   await waitFor(() =>
-    expect(send).toHaveBeenCalledWith("tab-1", text, { run: true }),
+    expect(send).toHaveBeenCalledWith("tab-1", text, {
+      run: true,
+      reveal: true,
+    }),
   );
 });

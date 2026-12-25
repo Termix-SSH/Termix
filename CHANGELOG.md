@@ -566,6 +566,7 @@
 - Output of a pasted command is highlighted like output of a typed one
 - The key bar under a terminal on a phone scrolls when you swipe over its keys
 - Copy on select works when you let go of the mouse outside the terminal
+- A terminal has the keyboard right after a snippet is sent to it
 
 ### Removed
 

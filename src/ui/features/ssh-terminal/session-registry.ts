@@ -23,7 +23,7 @@ interface Session extends TerminalSessionInfo {
 }
 
 type InputHandle = Pick<TerminalHandle, "sendInput" | "paste" | "isConnected"> &
-  Partial<Pick<TerminalHandle, "subscribeOutput">>;
+  Partial<Pick<TerminalHandle, "subscribeOutput" | "focus">>;
 interface InputSession extends TerminalSessionInfo {
   ref: InputHandle;
 }
@@ -145,13 +145,21 @@ export function setTerminalReveal(next: ((id: string) => void) | null): void {
   revealTab = next ?? (() => {});
 }
 
+// After the tab is drawn and a closing dialog gave the focus back.
+const FOCUS_DELAY_MS = 50;
+
+function reveal(session: InputSession): void {
+  revealTab(session.id);
+  setTimeout(() => session.ref.focus?.(), FOCUS_DELAY_MS);
+}
+
 export function sendToActive(text: string, opts?: { run?: boolean }): boolean {
   // Falls back to the newest session when none was focused yet.
   const session = activeId
     ? (sessions.get(activeId) ?? localSessions.get(activeId))
     : [...sessions.values()].pop();
   if (!session || !send(session, text, opts?.run)) return false;
-  revealTab(session.id);
+  reveal(session);
   return true;
 }
 
@@ -162,7 +170,7 @@ export function sendToSession(
 ): boolean {
   const session = sessions.get(sessionId) ?? localSessions.get(sessionId);
   if (!session || !send(session, text, opts?.run)) return false;
-  if (opts?.reveal) revealTab(session.id);
+  if (opts?.reveal) reveal(session);
   return true;
 }
 

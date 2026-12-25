@@ -107,6 +107,31 @@ describe("sendToActive", () => {
     expect(b.ref.sendInput).not.toHaveBeenCalled();
   });
 
+  it("puts the keyboard in a terminal it brings to the front", () => {
+    vi.useFakeTimers();
+    try {
+      const focus = vi.fn();
+      const ref = {
+        sendInput: vi.fn(),
+        paste: vi.fn(),
+        isConnected: () => true,
+      };
+      disposers.push(registerLocalSession({ id: "menu" }, { ...ref, focus }));
+      sendToSession("menu", "ls", { run: true });
+      vi.runAllTimers();
+      expect(focus).not.toHaveBeenCalled();
+      sendToSession("menu", "ls", { run: true, reveal: true });
+      vi.runAllTimers();
+      expect(focus).toHaveBeenCalledTimes(1);
+      setActiveSession("menu");
+      sendToActive("ls");
+      vi.runAllTimers();
+      expect(focus).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("falls back to an open session when none was focused", () => {
     const a = open("a");
     expect(sendToActive("ls")).toBe(true);

@@ -117,6 +117,7 @@ export function useSnippetRunner(confirmExecution = false) {
     snippet: Snippet,
     inputValues: Record<string, string>,
     secrets: Record<string, string>,
+    reveal: boolean,
   ) {
     const content = resolveSnippetContent(
       snippet.content,
@@ -128,6 +129,7 @@ export function useSnippetRunner(confirmExecution = false) {
     return (
       (await invokeAction("terminal.sendToSession", target.sessionId, content, {
         run,
+        reveal,
       })) === true
     );
   }
@@ -140,7 +142,13 @@ export function useSnippetRunner(confirmExecution = false) {
           if (!secrets) return;
           Promise.all(
             targets.map((target) =>
-              sendResolvedToTarget(target, snippet, inputValues, secrets),
+              sendResolvedToTarget(
+                target,
+                snippet,
+                inputValues,
+                secrets,
+                targets.length === 1,
+              ),
             ),
           )
             .then((results) => {
