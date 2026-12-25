@@ -306,6 +306,8 @@ export async function listSSHFiles(
             ...(options.force ? { force: true } : {}),
             ...(options.prefetch ? { prefetch: "true" } : {}),
           },
+          // A little over what the server waits for a slow host.
+          timeout: 130_000,
         });
         return response.data || { files: [], path };
       } catch (error) {

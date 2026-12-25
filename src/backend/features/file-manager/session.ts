@@ -20,7 +20,8 @@ import {
 } from "../shared/sudo.js";
 
 const CHANNEL_OPEN_TIMEOUT_MS = 20_000;
-const SESSION_PROBE_TIMEOUT_MS = 5_000;
+// Slow hosts need several seconds to start SFTP.
+const SESSION_PROBE_TIMEOUT_MS = 20_000;
 
 /** ssh2 never calls back once the connection is gone without a FIN or RST. */
 export class SftpTimeoutError extends Error {

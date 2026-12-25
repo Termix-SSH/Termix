@@ -18,7 +18,7 @@ import { readDirectory } from "./read-directory.js";
 import { getLiveSessionSftp, type SSHSession } from "./session.js";
 import { formatMtime, isExecutableFile, modeToPermissions } from "./utils.js";
 
-const LISTING_TIMEOUT_MS = 30_000;
+const LISTING_TIMEOUT_MS = 120_000;
 const LINKS_TIMEOUT_MS = 5000;
 
 type ListingResult = { status: number; body: unknown };

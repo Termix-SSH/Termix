@@ -122,7 +122,7 @@ describe("list request sharing", () => {
       const first = request("/data");
       const joined = request("/data");
       await reads(1);
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(120_000);
       await Promise.all([first.done, joined.done]);
       expect(first.res.status).toHaveBeenCalledWith(504);
       expect(joined.res.status).toHaveBeenCalledWith(504);

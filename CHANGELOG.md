@@ -571,6 +571,7 @@
 - MobaXterm sessions with a space before the icon, or an icon of your own, are imported with the right protocol
 - Links that wrap over several lines in tmux and full screen programs open as a whole
 - Opening the root folder in Files no longer measures every folder on the server, and folder sizes leave other mounted disks alone, so sleeping disks stay asleep
+- Files waits longer for slow hosts instead of giving up after 5 to 30 seconds
 
 ### Removed
 

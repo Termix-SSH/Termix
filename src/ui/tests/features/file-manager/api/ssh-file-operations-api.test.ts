@@ -89,6 +89,7 @@ it("passes an explicit refresh through to the backend", async () => {
       epoch: "0",
       force: true,
     },
+    timeout: 130_000,
   });
 });
 
@@ -106,6 +107,7 @@ it("forwards the current session epoch and marks only speculative reads", async 
       epoch: "3",
       prefetch: "true",
     },
+    timeout: 130_000,
   });
 
   vi.mocked(getCachedFileList).mockImplementationOnce(
@@ -114,6 +116,7 @@ it("forwards the current session epoch and marks only speculative reads", async 
   await listSSHFiles("session-navigation", "/data", { prefetch: false });
   expect(fileManagerApiMock.get).toHaveBeenLastCalledWith("/listFiles", {
     params: { sessionId: "session-navigation", path: "/data", epoch: "0" },
+    timeout: 130_000,
   });
 });
 
