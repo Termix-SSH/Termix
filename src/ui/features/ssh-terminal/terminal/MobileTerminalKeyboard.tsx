@@ -1,5 +1,10 @@
 import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -83,9 +88,15 @@ function saveQuickKeys(keys: string[]) {
   saveLocalJson(LS_KEY, keys);
 }
 
+// A tap must not take the focus from the terminal, or the phone's own keyboard
+// closes. The keys act on click, so a swipe over them scrolls the row.
+function keepFocus(event: ReactMouseEvent) {
+  event.preventDefault();
+}
+
 // Shared button styles
 const KEY_BASE =
-  "flex items-center justify-center rounded-control select-none touch-none shrink-0";
+  "flex items-center justify-center rounded-control select-none touch-pan-x shrink-0";
 const KEY_NORMAL = `text-fg ${kit.content} ${kit.hover}`;
 const KEY_ACTIVE = `text-focus ${kit.hoverFill}`;
 const KEY_MD = "h-touch px-3 min-w-touch text-small font-strong";
@@ -233,8 +244,8 @@ function CtrlPanel({ onSend }: CtrlPanelProps) {
         <button
           key={k}
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD, "font-mono")}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             onSend(k);
           }}
           title={`Ctrl+${k.toUpperCase()}`}
@@ -349,8 +360,8 @@ export function MobileTerminalKeyboard({
         {/* ESC */}
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             send("\x1b");
           }}
           title={t("mobileKeyboard.esc")}
@@ -366,8 +377,8 @@ export function MobileTerminalKeyboard({
             KEY_MD,
             shiftActive && kit.ringFocus,
           )}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             handleTab();
           }}
           title={shiftActive ? "Shift+Tab" : t("mobileKeyboard.tab")}
@@ -378,8 +389,8 @@ export function MobileTerminalKeyboard({
         {/* Paste */}
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             handlePaste();
           }}
           title={t("mobileKeyboard.paste")}
@@ -390,8 +401,8 @@ export function MobileTerminalKeyboard({
         {/* Ctrl */}
         <button
           className={cn(KEY_BASE, KEY_MD, ctrlActive ? KEY_ACTIVE : KEY_NORMAL)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             toggleCtrl();
           }}
           title={t("mobileKeyboard.ctrl")}
@@ -403,8 +414,8 @@ export function MobileTerminalKeyboard({
           type="button"
           aria-pressed={altActive}
           className={cn(KEY_BASE, KEY_MD, altActive ? KEY_ACTIVE : KEY_NORMAL)}
-          onPointerDown={(event) => {
-            event.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             setAltActive(!altActive);
             setCtrlActive(false);
             setShiftActive(false);
@@ -419,8 +430,8 @@ export function MobileTerminalKeyboard({
             KEY_MD,
             shiftActive ? KEY_ACTIVE : KEY_NORMAL,
           )}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             toggleShift();
           }}
           title={t("mobileKeyboard.shift")}
@@ -431,8 +442,8 @@ export function MobileTerminalKeyboard({
         {/* Arrow keys */}
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             sendArrow("\x1b[A", "\x1bOA", "\x1b[1;2A");
           }}
           title={t("mobileKeyboard.arrowUp")}
@@ -441,8 +452,8 @@ export function MobileTerminalKeyboard({
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             sendArrow("\x1b[B", "\x1bOB", "\x1b[1;2B");
           }}
           title={t("mobileKeyboard.arrowDown")}
@@ -451,8 +462,8 @@ export function MobileTerminalKeyboard({
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             sendArrow("\x1b[D", "\x1bOD", "\x1b[1;2D");
           }}
           title={t("mobileKeyboard.arrowLeft")}
@@ -461,8 +472,8 @@ export function MobileTerminalKeyboard({
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             sendArrow("\x1b[C", "\x1bOC", "\x1b[1;2C");
           }}
           title={t("mobileKeyboard.arrowRight")}
@@ -473,8 +484,8 @@ export function MobileTerminalKeyboard({
         {/* Home / End */}
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             send("\x1b[H");
           }}
           title={t("mobileKeyboard.home")}
@@ -483,8 +494,8 @@ export function MobileTerminalKeyboard({
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             send("\x1b[F");
           }}
           title={t("mobileKeyboard.end")}
@@ -495,8 +506,8 @@ export function MobileTerminalKeyboard({
         {/* PgUp / PgDn / Del */}
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             send("\x1b[5~");
           }}
           title={t("mobileKeyboard.pageUp")}
@@ -505,8 +516,8 @@ export function MobileTerminalKeyboard({
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             send("\x1b[6~");
           }}
           title={t("mobileKeyboard.pageDown")}
@@ -515,8 +526,8 @@ export function MobileTerminalKeyboard({
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onMouseDown={keepFocus}
+          onClick={() => {
             send("\x1b[3~");
           }}
           title={t("mobileKeyboard.delete")}
@@ -532,8 +543,8 @@ export function MobileTerminalKeyboard({
               type="button"
               key={letter}
               className={cn(KEY_BASE, KEY_NORMAL, KEY_MD)}
-              onPointerDown={(event) => {
-                event.preventDefault();
+              onMouseDown={keepFocus}
+              onClick={() => {
                 send(letter);
               }}
             >
@@ -551,8 +562,8 @@ export function MobileTerminalKeyboard({
           <button
             key={i}
             className={cn(KEY_BASE, KEY_NORMAL, KEY_MD, "font-mono")}
-            onPointerDown={(e) => {
-              e.preventDefault();
+            onMouseDown={keepFocus}
+            onClick={() => {
               send(sym);
             }}
             title={sym}
@@ -564,8 +575,8 @@ export function MobileTerminalKeyboard({
         <div className="ms-auto shrink-0">
           <button
             className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
-            onPointerDown={(e) => {
-              e.preventDefault();
+            onMouseDown={keepFocus}
+            onClick={() => {
               setSheetOpen(true);
             }}
             title={t("mobileKeyboard.editQuickKeys")}
