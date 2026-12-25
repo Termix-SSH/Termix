@@ -366,6 +366,32 @@ describe("a scheduled backup", () => {
     await schedule.forgetNextBackup();
     expect(await schedule.nextBackupAt()).toBeNull();
   });
+
+  it("leaves one alone that someone started before it looked", async () => {
+    fs.writeFileSync(
+      path.join(server.dir, "backups", "running.json"),
+      JSON.stringify({
+        at: "2027-01-01T09:00:00.000Z",
+        trigger: "schedule",
+        name: "termix-x.tmxbackup",
+      }),
+    );
+    fs.writeFileSync(path.join(folder(), "termix-x.tmxbackup.part"), "half");
+    const { name, finished } = await backups.startBackup({
+      ownerId: "admin",
+      passphrase: PASSPHRASE,
+      recordings: false,
+      outsideKeys: false,
+    });
+    await schedule.startServerBackupSchedule();
+    await finished;
+
+    expect(fs.readdirSync(folder())).toEqual([name]);
+    expect(await readHistory()).toMatchObject([
+      { name, ok: true },
+      { problem: "interrupted" },
+    ]);
+  });
 });
 
 describe("the backup folder", () => {

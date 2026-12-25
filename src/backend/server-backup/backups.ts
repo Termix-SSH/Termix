@@ -158,6 +158,11 @@ const marker = () => path.join(dataDir(), "backups", "running.json");
 
 /** What a server that stopped in the middle of a backup left behind. */
 export async function takeInterrupted(): Promise<BackupRun | null> {
+  // The marker is of the one being made now.
+  return running ? null : takeLeftover();
+}
+
+async function takeLeftover(): Promise<BackupRun | null> {
   let found: Pick<BackupRun, "at" | "trigger" | "name">;
   try {
     found = JSON.parse(await fs.promises.readFile(marker(), "utf8"));
@@ -205,6 +210,9 @@ export async function startBackup(
   }
   running = true;
   try {
+    // Someone can start one before the server looked for it.
+    const leftover = await takeLeftover();
+    if (leftover) await recordRun(leftover);
     await assertSpace(input.recordings);
     const name = newName();
     await fs.promises.mkdir(path.dirname(marker()), {
