@@ -225,6 +225,7 @@ function DropdownMenuSubContent({
   className,
   sideOffset,
   alignOffset = -4,
+  style,
   ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
@@ -241,6 +242,7 @@ function DropdownMenuSubContent({
         sideOffset={sideOffset ?? (mobile ? PHONE_SUB_OFFSET : 4)}
         alignOffset={alignOffset}
         className={cn(menuContentClass, className)}
+        style={{ ...AVAILABLE_HEIGHT, ...style }}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>

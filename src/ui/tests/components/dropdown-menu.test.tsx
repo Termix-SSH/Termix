@@ -54,5 +54,10 @@ describe("DropdownMenuSubContent", () => {
     );
     expect(parent).toBeTruthy();
     expect(parent!.contains(item)).toBe(false);
+    // A long list scrolls instead of running off the screen.
+    const sub = document.querySelector<HTMLElement>(
+      '[data-slot="dropdown-menu-sub-content"]',
+    )!;
+    expect(sub.style.maxHeight).toContain("available-height");
   });
 });

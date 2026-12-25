@@ -162,6 +162,7 @@ function ContextMenuSubTrigger({
 
 function ContextMenuSubContent({
   className,
+  style,
   ref,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.SubContent>) {
@@ -174,6 +175,7 @@ function ContextMenuSubContent({
         data-area="float"
         sideOffset={mobile ? PHONE_SUB_OFFSET : undefined}
         className={cn(menuContentClass, className)}
+        style={{ ...AVAILABLE_HEIGHT, ...style }}
         {...props}
       />
     </ContextMenuPrimitive.Portal>
