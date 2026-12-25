@@ -78,7 +78,7 @@ function HostGridWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle title={widget.title} icon={<AppsIcon size={12} />} />
       <div
-        className={`grid ${gridCols} gap-1 p-2 flex-1 content-start overflow-auto`}
+        className={`grid ${gridCols} auto-rows-max gap-1 p-2 flex-1 min-h-0 content-start overflow-auto`}
       >
         {hosts.map((host) => (
           <HostGridRow key={String(host.id)} host={host} showIp={showIp} />
