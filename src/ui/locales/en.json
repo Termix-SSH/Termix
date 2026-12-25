@@ -3549,6 +3549,10 @@
             "label": "Live stats",
             "description": "Show live host stats on the right side of the toolbar."
           },
+          "loginCheck": {
+            "label": "Check the SSH login",
+            "description": "Log in now and then to show if SSH works. Turn it off for a host that starts something other than a normal shell."
+          },
           "enableCommandHistory": {
             "label": "Command history",
             "description": "Record commands run in this terminal for history and autocomplete"

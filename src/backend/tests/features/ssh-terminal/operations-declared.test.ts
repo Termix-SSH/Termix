@@ -54,7 +54,9 @@ describe("declared actions", () => {
         matchesWhen(action.when, { settings: { enableTerminal: false } }),
       ).toBe(false);
       expect(
-        matchesWhen(action.when, { settings: { enableTerminal: true } }),
+        matchesWhen(action.when, {
+          settings: { enableTerminal: true, loginCheck: true },
+        }),
       ).toBe(true);
     }
   });

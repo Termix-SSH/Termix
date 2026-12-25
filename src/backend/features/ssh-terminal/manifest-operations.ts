@@ -15,6 +15,7 @@ export const terminalOperations: NonNullable<
       when: {
         settings: {
           enableTerminal: true,
+          loginCheck: true,
         },
       },
       surfaces: {

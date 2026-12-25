@@ -1,3 +1,5 @@
+import { terminalOperations } from "../../../features/ssh-terminal/manifest-operations.js";
+import { matchesWhen } from "../../../plugins/sdk/operations.js";
 import { describe, expect, it, vi } from "vitest";
 import type {
   PluginContext,
@@ -42,5 +44,18 @@ describe("ssh-terminal.check-login", () => {
     const result = await run();
     expect(result.data.status).toBe("ok");
     expect(exec).toHaveBeenCalledWith(4, "exit 0", expect.anything());
+  });
+
+  it("does not apply to a host with the login check off", () => {
+    const action = terminalOperations.actions!.find(
+      (item) => item.id === "ssh-terminal.check-login",
+    )!;
+    const settings = { enableTerminal: true, loginCheck: true };
+    expect(matchesWhen(action.when, { settings })).toBe(true);
+    expect(
+      matchesWhen(action.when, {
+        settings: { ...settings, loginCheck: false },
+      }),
+    ).toBe(false);
   });
 });

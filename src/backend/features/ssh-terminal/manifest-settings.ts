@@ -207,6 +207,13 @@ export const terminalSettings: NonNullable<
         hidden: true,
       },
       {
+        key: "loginCheck",
+        type: "boolean",
+        labelKey: "settings.host.loginCheck.label",
+        descriptionKey: "settings.host.loginCheck.description",
+        default: true,
+      },
+      {
         key: "enableCommandHistory",
         type: "boolean",
         labelKey: "settings.host.enableCommandHistory.label",
