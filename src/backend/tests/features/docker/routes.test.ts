@@ -369,7 +369,8 @@ describe("docker routes", () => {
 
   it("detects a Windows host before the first command", async () => {
     const client = new FakeClient([
-      [/^ver$/, { stdout: "Microsoft Windows [Version 10.0.26100]" }],
+      // PowerShell has no ver, so only the call through cmd answers.
+      [/^cmd \/c ver$/, { stdout: "Microsoft Windows [Version 10.0.26100]" }],
       [/--version/, { stdout: "Docker version 27.1.1, build abc" }],
     ]);
     server = await startServer({ client });
