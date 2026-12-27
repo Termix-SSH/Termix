@@ -4,7 +4,7 @@
 const path = require("path");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
 const { quitApp, showTrayNotice } = require("./app-quit.cjs");
-const { showMainWindow } = require("./main-window.cjs");
+const { saveWindowPlace, showMainWindow } = require("./main-window.cjs");
 
 /**
  * @param {Pick<typeof import("electron").nativeImage, "createFromPath">} nativeImage
@@ -103,6 +103,7 @@ function createAppTray({
           label: "Quit",
           click: () => {
             state.isQuitting = true;
+            saveWindowPlace(state.mainWindow, desktopSettings, log);
             quitApp(app, state.mainWindow);
           },
         },

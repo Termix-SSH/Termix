@@ -100,6 +100,20 @@ function openWindow({ mainWindow }) {
 }
 
 /**
+ * @param {import("electron").BrowserWindow | null} window
+ * @param {Pick<import("./types").DesktopSettingsStore, "saveDesktopSettings">} desktopSettings
+ * @param {import("./types").Log} log
+ */
+function saveWindowPlace(window, desktopSettings, log) {
+  if (!window) return;
+  try {
+    desktopSettings.saveDesktopSettings({ windowPlace: placeOf(window) });
+  } catch (error) {
+    log("Could not save the window place:", String(error));
+  }
+}
+
+/**
  * Sends to the page, when there is one.
  * @param {Pick<import("./types").AppState, "mainWindow">} state
  * @param {string} channel
@@ -196,11 +210,7 @@ function createMainWindow({
   /** @param {import("electron").BrowserWindow} window */
   function onClose(window) {
     window.on("close", (event) => {
-      try {
-        desktopSettings.saveDesktopSettings({ windowPlace: placeOf(window) });
-      } catch (error) {
-        log("Could not save the window place:", String(error));
-      }
+      saveWindowPlace(window, desktopSettings, log);
       const action = closeAction({
         isQuitting: state.isQuitting,
         hasTray: !!state.tray && !state.tray.isDestroyed(),
@@ -405,6 +415,7 @@ module.exports = {
   isPopoutUrl,
   lockDownWebContents,
   openWindow,
+  saveWindowPlace,
   sendToPage,
   showMainWindow,
   titleBarVisible,
