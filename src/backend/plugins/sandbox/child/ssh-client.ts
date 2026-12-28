@@ -102,6 +102,10 @@ export function sshClient(id: string): EventEmitter {
   return client;
 }
 
+export function forgetSshClient(id: string): void {
+  sshClients.delete(id);
+}
+
 // A connection to a remote forward: the plugin's "tcp connection" listener
 // accepts or rejects it, and an accepted one is a stream to core's channel.
 endpoint.handle("ssh.tcpConnection", ([id, info, tid]) => {

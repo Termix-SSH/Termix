@@ -14,7 +14,7 @@ import {
 } from "./process.js";
 import { provideHostLocks, statusProviderFor } from "./host-providers.js";
 import { promptArg, sshPrepare, sshOpenTransport } from "./ssh-transport.js";
-import { connectOptions, sshClient } from "./ssh-client.js";
+import { connectOptions, forgetSshClient, sshClient } from "./ssh-client.js";
 import { localPluginFetch, localPty } from "./desktop-local.js";
 import { sshAuthProvider, loginMethod } from "./auth-providers.js";
 import {
@@ -254,7 +254,10 @@ function addSsh(ctx: Ctx, has: Has): void {
         client: sshClient(result.client.$ssh),
         jumpClient: null,
         host: result.host,
-        dispose: () => void Promise.resolve(result.dispose()).catch(() => {}),
+        dispose: () => {
+          forgetSshClient(result.client.$ssh);
+          void Promise.resolve(result.dispose()).catch(() => {});
+        },
       };
     });
   }
@@ -266,7 +269,13 @@ function addSsh(ctx: Ctx, has: Has): void {
         endpoint.call("ssh.withConnection", [
           host,
           options,
-          (ref: { $ssh: string }) => fn(sshClient(ref.$ssh)),
+          async (ref: { $ssh: string }) => {
+            try {
+              return await fn(sshClient(ref.$ssh));
+            } finally {
+              forgetSshClient(ref.$ssh);
+            }
+          },
         ]),
     );
   }
@@ -442,7 +451,10 @@ function addTransports(ctx: Ctx, has: Has): void {
           client: sshClient(result.client.$ssh),
           jumpClient: null,
           host: result.host,
-          dispose: () => void Promise.resolve(result.dispose()).catch(() => {}),
+          dispose: () => {
+            forgetSshClient(result.client.$ssh);
+            void Promise.resolve(result.dispose()).catch(() => {});
+          },
         };
       },
     );
