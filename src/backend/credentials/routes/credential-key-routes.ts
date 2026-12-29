@@ -7,6 +7,10 @@ import {
 } from "../../plugins/sdk/ssh-keys.js";
 import { authLogger } from "../../logging/logger.js";
 import { findUsableCredential } from "../../hosts/usable-credential.js";
+import {
+  unsupportedKeyMessage,
+  unsupportedKeyType,
+} from "../../hosts/unsupported-key.js";
 
 const KEY_KINDS: SshKeyKind[] = [
   "ssh-ed25519",
@@ -202,6 +206,10 @@ export function registerCredentialKeyRoutes(
     (req: Request, res: Response) => {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const privateKey = text(body.privateKey, 65536);
+      const type = privateKey ? unsupportedKeyType(privateKey) : null;
+      if (type) {
+        return res.status(400).json({ error: unsupportedKeyMessage(type) });
+      }
       const publicKey = privateKey
         ? publicKeyFromPrivate(
             privateKey,

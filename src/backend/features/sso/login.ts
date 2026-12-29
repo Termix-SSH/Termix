@@ -12,6 +12,8 @@ import {
   type PluginVerifiedIdentity,
 } from "../../plugins/sdk/backend.js";
 import { getRequestBaseUrlWithForceHTTPS } from "../../http/request-origin.js";
+import { syncProfilePicture } from "../../auth/profile-picture.js";
+import type { SignInPicture } from "../../auth/types.js";
 import type { FeatureContext } from "../types.js";
 import {
   OIDCTokenFormatError,
@@ -38,6 +40,7 @@ import {
   type SamlUser,
 } from "./saml.js";
 import type { OidcConfig, ResolvedProvider } from "./types.js";
+import { pictureLoader } from "./picture.js";
 import { createPendingStore } from "./pending-store.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -77,6 +80,9 @@ class RedirectLoginError extends LoginMethodError {
     this.name = "RedirectLoginError";
   }
 }
+
+/** What a sign in here hands to core, with the picture the provider names. */
+type SsoIdentity = PluginVerifiedIdentity & SignInPicture;
 
 /** The provider's answer: an OAuth code, or a stored SAML response. */
 interface Answer {
@@ -354,7 +360,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
     provider: ResolvedProvider,
     code: string,
     pending: PendingState,
-  ): Promise<PluginVerifiedIdentity> {
+  ): Promise<SsoIdentity> {
     const tokenData = await exchangeCode(provider.config, code, pending);
     const fetchOptions = providerFetchOptions(provider.config);
     const headers = {
@@ -401,6 +407,11 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
       name: ((userInfo.name || userInfo.login) as string) || legacyIdentifier,
       allowedUsers: provider.config.allowed_users ?? null,
       legacy: { identifier: legacyIdentifier, providerRowId: provider.rowId },
+      picture: pictureLoader(
+        userInfo.avatar_url,
+        provider.config,
+        tokenData.access_token,
+      ),
       returnTo: pending.frontendOrigin,
       rememberMe: pending.rememberMe,
     };
@@ -480,7 +491,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
     provider: ResolvedProvider,
     code: string,
     pending: PendingState,
-  ): Promise<PluginVerifiedIdentity> {
+  ): Promise<SsoIdentity> {
     const { config } = provider;
     const tokenData = await exchangeCode(config, code, pending);
 
@@ -571,6 +582,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
         sid: typeof userInfo.sid === "string" ? userInfo.sid : null,
       },
       legacy: { identifier: String(identifier), providerRowId: provider.rowId },
+      picture: pictureLoader(userInfo.picture, config, tokenData.access_token),
       returnTo: pending.frontendOrigin,
       rememberMe: pending.rememberMe,
     };
@@ -648,7 +660,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
     provider: ResolvedProvider,
     answer: Answer,
     pending: PendingState,
-  ) {
+  ): Promise<SsoIdentity> {
     if (provider.type === "saml") {
       if (!answer.samlResponse) {
         throw new LoginMethodError("SAML response is required", 400);
@@ -752,6 +764,13 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
         subject: identity.subject,
         email: identity.email ?? null,
       });
+      if (identity.picture !== undefined) {
+        void syncProfilePicture(
+          pending.linkUserId,
+          identity.provider,
+          identity.picture,
+        );
+      }
       return await back("linked");
     } catch (error) {
       const refused = (error as { code?: unknown }).code;

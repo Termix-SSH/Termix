@@ -2,6 +2,7 @@ import { formatDateTime, formatTime } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/button";
 import {
   Dialog,
@@ -12,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/dialog";
 import { ErrorLine, FormRow } from "@/components/form-row";
-import { CopyIcon, LinkIcon, PersonIcon, XIcon } from "@/components/icons";
+import { CopyIcon, LinkIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
@@ -247,7 +248,13 @@ export function ShareDialog({
             return (
               <ListRow
                 key={item.id}
-                icon={item.shareType === "link" ? <LinkIcon /> : <PersonIcon />}
+                icon={
+                  item.shareType === "link" ? (
+                    <LinkIcon />
+                  ) : (
+                    <UserAvatar userId={item.targetUserId} />
+                  )
+                }
                 title={name}
                 detail={[
                   tr(`level.${item.permissionLevel}`),

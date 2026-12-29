@@ -24,6 +24,7 @@ import {
   createCurrentSshCredentialUsageRepository,
   createCurrentLoginHistoryRepository,
   createCurrentTrustedDeviceRepository,
+  createCurrentUserPictureRepository,
   createCurrentUserPreferenceRepository,
   createCurrentUserRepository,
   createCurrentSharedCredentialSecretsRepository,
@@ -94,6 +95,7 @@ export async function deleteUserAndRelatedData(
 
     await createCurrentOpenTabRepository().deleteByUserId(userId);
     await createCurrentUserPreferenceRepository().deleteByUserId(userId);
+    await createCurrentUserPictureRepository().delete(userId);
 
     await createCurrentSettingsRepository().deleteLike(`user_%_${userId}`);
     await clearPasswordReset(userId);

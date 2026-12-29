@@ -6,6 +6,7 @@ export const TEST_REASONS: Record<string, string> = {
   dns: "hostEditor.test.dns",
   unreachable: "hostEditor.test.unreachable",
   "host-key": "hostEditor.test.hostKey",
+  "host-key-type": "hostEditor.test.hostKeyType",
   "new-key": "hostEditor.test.newKey",
   "jump-host": "hostEditor.test.jumpHost",
   "no-secret": "hostEditor.test.noSecret",

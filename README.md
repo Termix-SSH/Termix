@@ -93,7 +93,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - SSH tunnels for ports and Unix sockets
 - Live stats, history, processes and online status for Linux, Windows, macOS and FreeBSD hosts
 - Alerts by email, chat, webhook, phone or browser push
-- Sharing with users and roles, sign in with SSO, LDAP, passkeys and two step codes, and an audit log
+- Sharing with users and roles, sign in with SSO (with your profile picture), LDAP, passkeys and two step codes, and an audit log
 - Encrypted passwords and keys, or logins read from a password manager when you connect
 - Desktop apps for Windows, macOS and Linux, phone apps for iOS and Android, and sync between them
 - 41 languages, dark and light looks and your own themes

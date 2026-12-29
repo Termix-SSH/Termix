@@ -1,4 +1,5 @@
 import { parseSSHKey, type KeyInfo } from "./ssh-key-utils.js";
+import { isUnsupportedKeyMessage } from "./unsupported-key.js";
 import {
   isSecretReference,
   resolveSecretReference,
@@ -29,6 +30,8 @@ export function parseKeyForStorage(
 }
 
 export function unreadableKeyMessage(error?: string): string {
+  // A good key of a kind Termix cannot use is not an invalid one.
+  if (error && isUnsupportedKeyMessage(error)) return error;
   return error
     ? `Invalid SSH key: ${error}`
     : "Unrecognized SSH key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.";

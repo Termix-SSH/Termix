@@ -70,6 +70,7 @@ export type ConnectionReasonCode =
   | "notFound"
   | "unreachable"
   | "reset"
+  | "hostKeyType"
   | "algorithms";
 
 /** Common failures, matched in what any tool or its log says. */
@@ -83,6 +84,7 @@ const REASONS: [ConnectionReasonCode, RegExp][] = [
   ["unreachable", /ENETUNREACH|EHOSTUNREACH|unreachable/i],
   ["timeout", /ETIMEDOUT|timed out/i],
   ["reset", /ECONNRESET|EPIPE|connection was reset|reset by peer/i],
+  ["hostKeyType", /no matching host key format/i],
   ["algorithms", /no (?:matching|compatible) (?:key exchange|cipher|mac)/i],
 ];
 

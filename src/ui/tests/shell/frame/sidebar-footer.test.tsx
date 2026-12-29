@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/locales/en.json";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 const m = vi.hoisted(() => ({
   isElectron: false,
@@ -51,6 +57,15 @@ vi.mock("@/sidebar/rail-items", () => ({
     ...(m.sync ? [{ id: "sync", labelKey: "Sync", icon: () => null }] : []),
   ],
 }));
+vi.mock("@/api/user-pictures-api", () => ({
+  getUserPictures: async () => ({
+    userId: "u1",
+    shown: true,
+    pictures: { u1: "a" },
+  }),
+  getUserPicture: async () => new Blob(["x"]),
+  setUserPictureShown: async () => {},
+}));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -92,6 +107,15 @@ beforeEach(() => {
 });
 
 describe("sidebar footer", () => {
+  it("shows the signed in user's profile picture on the account button", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:me");
+    render(<Footer />);
+    const button = screen.getByRole("button", { name: "frame.accountMenu" });
+    await waitFor(() =>
+      expect(button.querySelector("img")?.getAttribute("src")).toBe("blob:me"),
+    );
+  });
+
   it("opens this version's release notes from What's new", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     render(<Footer />);

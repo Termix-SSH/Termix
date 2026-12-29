@@ -1,5 +1,6 @@
 import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
+import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/button";
 import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
 import { SectionCard } from "@/components/section-card";
@@ -30,7 +31,6 @@ import { toast } from "sonner";
 import {
   ChecklistIcon,
   PeopleIcon,
-  PersonIcon,
   ShareAndroidIcon,
   ShieldIcon,
 } from "@/components/icons";
@@ -371,7 +371,7 @@ export function CredentialShareModal({
                       title={name}
                       icon={
                         record.targetType === "user" ? (
-                          <PersonIcon />
+                          <UserAvatar userId={record.userId} />
                         ) : (
                           <ShieldIcon />
                         )

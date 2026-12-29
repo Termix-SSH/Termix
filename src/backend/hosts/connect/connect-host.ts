@@ -33,6 +33,7 @@ import type {
   SshPromptChannel,
 } from "./types.js";
 import { endQuietly } from "../../utils/end-quietly.js";
+import { explainHostKeyError } from "../unsupported-key.js";
 
 export class SshConnectError extends Error {
   readonly code: string;
@@ -233,7 +234,7 @@ export async function connectHost(
           // cleanup hooks never mask the connect error
         }
       }
-      reject(error);
+      reject(explainHostKeyError(error));
     });
 
     client.on("close", () => {

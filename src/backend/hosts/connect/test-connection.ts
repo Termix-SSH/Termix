@@ -16,6 +16,7 @@ export type TestFailure =
   | "dns"
   | "unreachable"
   | "host-key"
+  | "host-key-type"
   | "new-key"
   | "jump-host"
   | "no-secret"
@@ -47,6 +48,7 @@ export function classifyTestError(error: unknown): TestFailure {
   if (code === "EHOSTUNREACH" || code === "ENETUNREACH") return "unreachable";
   if (code === "ETIMEDOUT" || /timed? ?out/i.test(message)) return "timeout";
   if (code === "jump-host" || /jump host/i.test(message)) return "jump-host";
+  if (/no matching host key format/i.test(message)) return "host-key-type";
   if (/host key|fingerprint/i.test(message)) return "host-key";
   return "other";
 }

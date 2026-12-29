@@ -1,5 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { forgetUserPictures } from "@/lib/user-pictures";
 import AccountPlace from "@/settings/you/AccountPlace";
 import {
   registerLoginMethod,
@@ -7,6 +14,20 @@ import {
 } from "@/registry/auth-registry";
 
 const electron = vi.hoisted(() => ({ on: false }));
+const pictures = vi.hoisted(() => ({
+  get: vi.fn(async () => ({
+    userId: "u1",
+    shown: null as boolean | null,
+    pictures: {},
+  })),
+  set: vi.fn(async (_shown: boolean) => {}),
+}));
+vi.mock("@/api/user-pictures-api", () => ({
+  getUserPictures: pictures.get,
+  getUserPicture: async () => new Blob(),
+  setUserPictureShown: pictures.set,
+}));
+
 const { getUserInfo, getMyApiKeys, getApiKeys, getUserRoles } = vi.hoisted(
   () => ({
     getUserInfo: vi.fn(),
@@ -149,4 +170,20 @@ it("shows the kind of account once, then the other roles", async () => {
   expect(await screen.findByText("rbac.roles.auditor")).toBeTruthy();
   expect(screen.getByText("settings.account.roleUser")).toBeTruthy();
   expect(screen.queryByText("rbac.roles.user")).toBeNull();
+});
+
+it("offers the picture switch only to someone with a picture", async () => {
+  getUserInfo.mockResolvedValue({ userId: "u1", username: "alice" });
+  getMyApiKeys.mockResolvedValue({ apiKeys: [] });
+  render(<AccountPlace />);
+  await screen.findByText("settings.account.profile");
+  expect(screen.queryByText("settings.account.picture")).toBeNull();
+  cleanup();
+  forgetUserPictures();
+
+  pictures.get.mockResolvedValue({ userId: "u1", shown: true, pictures: {} });
+  render(<AccountPlace />);
+  await screen.findByText("settings.account.picture");
+  fireEvent.click(screen.getByRole("switch"));
+  await waitFor(() => expect(pictures.set).toHaveBeenCalledWith(false));
 });

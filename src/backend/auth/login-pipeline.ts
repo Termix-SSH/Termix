@@ -27,6 +27,7 @@ import {
 import type { UserRecord } from "../database/repositories/user-repository.js";
 import { ensureCoreLoginProviders } from "./builtin-login-methods.js";
 import { isSecondFactorAfterExternalLoginEnabled } from "./core-auth.js";
+import { syncProfilePicture } from "./profile-picture.js";
 import { findOrProvisionExternalUser } from "./provisioning.js";
 import {
   MOBILE_SCHEME,
@@ -345,6 +346,10 @@ async function loginUser(
   await assertAdminAddress(req, user.id);
 
   await unlockUser(user, identity);
+  if (identity.kind === "external" && identity.picture !== undefined) {
+    // Not awaited: a slow or broken provider never holds up the login.
+    void syncProfilePicture(user.id, identity.provider, identity.picture);
+  }
   if ("password" in identity && identity.password) {
     // A 2.8 key still wrapped by the password only opens here, so this is the
     // first chance to move that user's TOTP secret and channel configs.

@@ -50,6 +50,7 @@ import { SshCredentialUsageRepository } from "./ssh-credential-usage-repository.
 import { LoginHistoryRepository } from "./login-history-repository.js";
 import { TrustedDeviceRepository } from "./trusted-device-repository.js";
 import { UserDataExportRepository } from "./user-data-export-repository.js";
+import { UserPictureRepository } from "./user-picture-repository.js";
 import { UserPreferenceRepository } from "./user-preference-repository.js";
 import { UserRepository } from "./user-repository.js";
 
@@ -235,6 +236,10 @@ export function createCurrentTrustedDeviceRepository(): TrustedDeviceRepository 
 
 export function createCurrentUserDataExportRepository(): UserDataExportRepository {
   return new UserDataExportRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentUserPictureRepository(): UserPictureRepository {
+  return new UserPictureRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentUserPreferenceRepository(): UserPreferenceRepository {

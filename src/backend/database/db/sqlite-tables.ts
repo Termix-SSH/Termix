@@ -648,6 +648,16 @@ export const CREATE_TABLES = `
     CREATE INDEX IF NOT EXISTS idx_host_templates_user_id
         ON host_templates (user_id);
 
+    CREATE TABLE IF NOT EXISTS user_pictures (
+        user_id TEXT PRIMARY KEY,
+        provider TEXT NOT NULL,
+        data TEXT NOT NULL,
+        etag TEXT NOT NULL,
+        shown INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS credential_changes (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,

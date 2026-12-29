@@ -6,6 +6,7 @@ import type {
   ConnectAttempt,
   TerminalConnection,
 } from "./terminal-connection.js";
+import { explainHostKeyError } from "../../hosts/unsupported-key.js";
 
 export function onConnectionClose(c: TerminalConnection, a: ConnectAttempt) {
   // The +password retry ends the socket before reconnecting; that close is
@@ -122,6 +123,7 @@ export async function onConnectionError(
   err: Error,
 ) {
   clearTimeout(a.connectionTimeout);
+  explainHostKeyError(err);
 
   a.sendLog("error", "error", `Connection error: ${err.message}`);
 

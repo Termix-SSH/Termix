@@ -1076,6 +1076,26 @@ export const userPreferences = pgTable("user_preferences", {
     .default(sql`CURRENT_TIMESTAMP`),
 });
 
+/**
+ * The profile picture from a user's single sign-on, shrunk by the server and
+ * kept so the browser never has to ask the provider for it.
+ */
+export const userPictures = pgTable("user_pictures", {
+  userId: varchar("user_id", { length: 255 })
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  // The sign in that gave it, so only that one can take it away again.
+  provider: text("provider").notNull(),
+  // A small WebP, base64.
+  data: text("data").notNull(),
+  etag: text("etag").notNull(),
+  // Off when the user would rather not be shown with it.
+  shown: boolean("shown").notNull().default(true),
+  updatedAt: text("updated_at")
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+
 export const hostSidebarPreferences = pgTable("host_sidebar_preferences", {
   userId: varchar("user_id", { length: 255 })
     .primaryKey()

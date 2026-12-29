@@ -1,5 +1,6 @@
 import { useTranslation } from "@/app-api";
-import { CheckIcon, PersonIcon, ShieldIcon } from "@/components/icons";
+import { UserAvatar } from "@/components/user-avatar";
+import { CheckIcon, ShieldIcon } from "@/components/icons";
 import { kit } from "@/components/kit-looks";
 import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
@@ -48,7 +49,7 @@ export function ShareRecipients({
             <ListRow
               key={`user-${user.id}`}
               title={user.username}
-              icon={<PersonIcon />}
+              icon={<UserAvatar userId={user.id} />}
               selected={selectedUsers.has(user.id)}
               aria-pressed={selectedUsers.has(user.id)}
               badges={selectedUsers.has(user.id) ? <CheckIcon /> : undefined}

@@ -35,6 +35,7 @@
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready. Sessions left running from before a reload show when they started
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 - Admins can require two-step login for everyone, at every login or only on a new device. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
+- Signing in with OpenID Connect, Google or GitHub shows your profile picture in place of the person icon, in the sidebar, the user list and sharing lists. The server fetches it once at sign in, and Settings, Account can turn it off
 - Login rules on every install, in Settings under Login: sign out after idle time, end remembered sessions too, turn off remember me, an alert for a sign-in from a new device, and a second factor before connecting to marked hosts or every host. Rules saved in the Login Security plugin keep applying, and where it had its own session length the shorter one is used
 - The second factor check before connecting shows inside the terminal, remote desktop, files or Docker tab, and one answer lets every waiting tab go on
 - Settings under Security can make risky admin changes wait, and lists waiting changes to approve or cancel
@@ -622,6 +623,7 @@
 - Desktop app: a downloaded update installs when you quit, as the update message says, and Restart now works on macOS
 - Desktop app: an AppImage in a folder you can't write to links to the download instead of failing to update
 - In the list of all tabs, the X closes the tab instead of opening it, and the list stays open so you can close several in a row
+- An `ssh-mldsa44-ed25519` key or host key now says the key type is not supported yet, instead of failing with an unclear error
 
 ### Removed
 

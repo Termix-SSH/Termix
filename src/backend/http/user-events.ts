@@ -130,6 +130,12 @@ export function createUserEvents() {
       }
     },
 
+    /** To every window of a user, whatever topics it listens to. */
+    publishAll(userId: string, event: string, data: unknown) {
+      const text = frame(event, data);
+      for (const client of clients.get(userId) ?? []) write(client.res, text);
+    },
+
     /** Ends streams that only listen to this topic, when its feature stops. */
     closeTopic(topic: string): void {
       for (const [userId, set] of clients) {

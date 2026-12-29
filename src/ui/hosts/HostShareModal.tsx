@@ -12,6 +12,7 @@ import {
   updateHostAccess,
   revokeHostAccess,
 } from "@/api/rbac-api";
+import { UserAvatar } from "@/components/user-avatar";
 import { SectionCard } from "@/components/section-card";
 import { ListCard } from "@/components/list";
 import { ShareRecipients } from "./ShareRecipients";
@@ -37,7 +38,6 @@ import {
   CheckIcon,
   ChecklistIcon,
   PeopleIcon,
-  PersonIcon,
   ShareAndroidIcon,
   ShieldIcon,
   XIcon,
@@ -495,7 +495,10 @@ export function HostShareModal({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1 min-w-0">
                       {record.targetType === "user" ? (
-                        <PersonIcon className="size-3 text-fg-dim shrink-0" />
+                        <UserAvatar
+                          userId={record.userId}
+                          className="size-3 text-fg-dim shrink-0"
+                        />
                       ) : (
                         <ShieldIcon className="size-3 text-fg-dim shrink-0" />
                       )}

@@ -175,7 +175,7 @@ export function registerHostNetworkRoutes(
    *                   type: object
    *     responses:
    *       200:
-   *         description: "{ ok: true } or { ok: false, reason } with reason auth, refused, timeout, dns, unreachable, host-key, jump-host or other"
+   *         description: "{ ok: true } or { ok: false, reason } with reason auth, refused, timeout, dns, unreachable, host-key, host-key-type, jump-host or other"
    *       400:
    *         description: No address given
    *       500:

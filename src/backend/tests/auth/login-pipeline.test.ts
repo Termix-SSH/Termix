@@ -78,6 +78,12 @@ vi.mock("../../rbac/shared-credential-secrets-manager.js", () => ({
   },
 }));
 
+const pictureSync = vi.hoisted(() => vi.fn(() => new Promise<void>(() => {})));
+vi.mock("../../auth/profile-picture.js", () => ({
+  syncProfilePicture: pictureSync,
+  removeProfilePicture: vi.fn(),
+}));
+
 const {
   runLogin,
   respondWithLogin,
@@ -608,6 +614,27 @@ describe("external identities", () => {
       { methodId: "passkey", rememberMe: false },
     );
     expect(result.kind).toBe("session");
+  });
+
+  it("signs in without waiting for the profile picture", async () => {
+    addSsoUser();
+    const picture = vi.fn(async () => null);
+    pictureSync.mockClear();
+    const options = { methodId: "oidc", rememberMe: false };
+
+    // The stubbed sync never settles, so a session proves nothing waited.
+    const result = await runLogin(
+      fakeRequest() as never,
+      { ...external, picture },
+      options,
+    );
+    expect(result.kind).toBe("session");
+    expect(pictureSync).toHaveBeenCalledWith("u1", "3", picture);
+
+    // A provider that says nothing about pictures leaves them alone.
+    pictureSync.mockClear();
+    await runLogin(fakeRequest() as never, external, options);
+    expect(pictureSync).not.toHaveBeenCalled();
   });
 
   it("lets an external method sign an SSO account in by user id", async () => {

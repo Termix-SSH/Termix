@@ -2,9 +2,10 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
+import { UserAvatar } from "@/components/user-avatar";
 import { Badge } from "@/components/badge";
 import { Button, IconButton, AddButton } from "@/components/button";
-import { GearIcon, PersonIcon, SyncIcon, TrashIcon } from "@/components/icons";
+import { GearIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
@@ -207,7 +208,7 @@ export function UserList({
           <ListRow
             boxed
             key={user.id}
-            icon={<PersonIcon />}
+            icon={<UserAvatar userId={user.id} />}
             title={user.displayName || user.username}
             detail={user.displayName ? user.username : undefined}
             onSelect={() => onOpen(user)}

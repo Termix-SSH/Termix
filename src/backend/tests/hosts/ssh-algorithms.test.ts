@@ -222,6 +222,16 @@ describe("SSH cipher preference", () => {
     );
   });
 
+  it.each([false, true])(
+    "offers the post-quantum key exchange first, legacy %s",
+    (legacy) => {
+      expect(buildSSHAlgorithms(legacy).kex).toHaveProperty(
+        "0",
+        "mlkem768x25519-sha256",
+      );
+    },
+  );
+
   it("keeps legacy algorithms opt-in", () => {
     expect(buildSSHAlgorithms(false).kex).not.toContain(
       "diffie-hellman-group-exchange-sha1",

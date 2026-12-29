@@ -219,6 +219,7 @@ export type HostTestResult =
         | "dns"
         | "unreachable"
         | "host-key"
+        | "host-key-type"
         | "new-key"
         | "jump-host"
         | "no-secret"

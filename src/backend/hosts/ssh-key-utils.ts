@@ -4,6 +4,10 @@ import { toOpenSshPrivateKey } from "./openssh-key.js";
 import ssh2Pkg from "ssh2";
 import { ExpiringMap } from "../utils/expiring-map.js";
 import { keyCostError } from "./key-cost.js";
+import {
+  unsupportedKeyMessage,
+  unsupportedKeyType,
+} from "./unsupported-key.js";
 
 const ssh2Utils = ssh2Pkg.utils;
 
@@ -200,8 +204,8 @@ export function preparePrivateKeyForSSH2(
   passphrase?: string,
 ): Buffer {
   if (isSecurityKeyFile(privateKeyData)) throw new Error(SECURITY_KEY_ERROR);
-  const tooCostly = keyCostError(privateKeyData);
-  if (tooCostly) throw new Error(tooCostly);
+  const refused = refusedKeyReason(privateKeyData);
+  if (refused) throw new Error(refused);
   let cleanKey = unlockOpenSSHKey(
     normalizePrivateKeyText(privateKeyData),
     passphrase,
@@ -252,18 +256,24 @@ function publicKeyLine(
   }
 }
 
+/** Why a key is turned down before anything tries to read it. */
+function refusedKeyReason(privateKeyData: string): string | null {
+  const type = unsupportedKeyType(privateKeyData);
+  return type ? unsupportedKeyMessage(type) : keyCostError(privateKeyData);
+}
+
 export function parseSSHKey(
   privateKeyData: string,
   passphrase?: string,
 ): KeyInfo {
-  const tooCostly = keyCostError(privateKeyData);
-  if (tooCostly) {
+  const refused = refusedKeyReason(privateKeyData);
+  if (refused) {
     return {
       privateKey: privateKeyData,
       publicKey: "",
       keyType: "unknown",
       success: false,
-      error: tooCostly,
+      error: refused,
     };
   }
   try {

@@ -121,10 +121,11 @@ export async function fetchWithOptions(
     method?: string;
     headers?: Record<string, string>;
     body?: unknown;
+    signal?: AbortSignal;
   } = {},
 ): Promise<Response> {
   if (!outbound) throw new Error("The SSO plugin is not active");
-  const { ca, allowHosts, body, method, headers } = init;
+  const { ca, allowHosts, body, method, headers, signal } = init;
   const host = new URL(url).hostname;
   const reading = (method ?? "GET") === "GET";
   let current = url;
@@ -133,6 +134,7 @@ export async function fetchWithOptions(
       method: method ?? "GET",
       ...(reading ? { redirect: "manual" as const } : {}),
       ...(headers ? { headers } : {}),
+      ...(signal ? { signal } : {}),
       ...(body === undefined || body === null ? {} : { body: String(body) }),
       ...(ca ? { tls: { ca } } : {}),
       ...(allowHosts?.includes(host) ? { allowPrivateHosts: [host] } : {}),

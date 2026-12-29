@@ -1899,6 +1899,23 @@
       "access": "user",
       "note": "Share pickers need every username; hashes and admin details stay hidden"
     },
+    "PUT /users/me/picture": {
+      "access": "user",
+      "body": {
+        "shown": false
+      }
+    },
+    "GET /users/pictures": {
+      "access": "user"
+    },
+    "GET /users/:userId/picture": {
+      "access": "user",
+      "params": {
+        "userId": "user:other"
+      },
+      "allowed": "any",
+      "note": "Anyone who can pick a user to share with may see their picture. A user without one answers 404"
+    },
     "GET /users/log-level": {
       "access": "user"
     },

@@ -23,6 +23,7 @@ const ANSWERED = new Set<ConnectionReasonCode>([
   "auth",
   "refused",
   "reset",
+  "hostKeyType",
   "algorithms",
 ]);
 

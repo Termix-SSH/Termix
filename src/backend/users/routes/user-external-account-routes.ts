@@ -8,6 +8,7 @@ import {
 } from "../../database/repositories/factory.js";
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
 import { isExternalAccount } from "../../auth/external-account.js";
+import { removeProfilePicture } from "../../auth/profile-picture.js";
 import { isNonEmptyString } from "../../utils/values.js";
 
 /**
@@ -232,6 +233,7 @@ export function registerUserExternalAccountRoutes(
       await createCurrentUserAuthRepository().unlinkIdentitiesForUser(
         targetUser.id,
       );
+      await removeProfilePicture(targetUser.id);
 
       authLogger.success("External sign-in removed from password account", {
         operation: "unlink_external_from_password_success",

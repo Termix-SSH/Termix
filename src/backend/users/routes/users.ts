@@ -26,6 +26,7 @@ import { registerUserAdminRoutes } from "./user-admin-routes.js";
 import { registerUserLifecycleRoutes } from "./user-lifecycle-routes.js";
 import { registerUserDeleteAccountRoutes } from "./user-delete-account-routes.js";
 import { registerUserDataAccessRoutes } from "./user-data-access-routes.js";
+import { registerUserPictureRoutes } from "./user-picture-routes.js";
 
 const authManager = AuthManager.getInstance();
 
@@ -74,6 +75,7 @@ registerUserSessionRoutes(router, {
 registerUserExternalAccountRoutes(router, authenticateJWT);
 
 registerUserSettingsRoutes(router, authenticateJWT);
+registerUserPictureRoutes(router, authenticateJWT);
 registerUserSocketTicketRoutes(router, { authenticateJWT, authManager });
 registerTlsRoutes(router, authenticateJWT);
 

@@ -211,6 +211,13 @@
       "when": 1798542312412,
       "tag": "0099_host_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798546573946,
+      "tag": "0100_user_pictures",
+      "breakpoints": true
     }
   ]
 }

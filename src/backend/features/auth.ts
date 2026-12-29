@@ -20,6 +20,7 @@ import {
   checkSecondFactorPrompt,
 } from "../auth/login-descriptors.js";
 import { safeRedirect } from "../auth/logout-redirect.js";
+import type { SignInPicture } from "../auth/types.js";
 import { provideAuthPolicy } from "../auth/policy.js";
 import {
   ownedRateLimitKey,
@@ -96,8 +97,16 @@ export function createFeatureAuth(ctx: FeatureOwner) {
 
     registerLoginMethod(method: PluginLoginMethod): void {
       listed(contributes.loginMethods, method.id, "loginMethods");
-      const named = async (identity: Parameters<typeof toCoreIdentity>[1]) =>
-        withMethod(toCoreIdentity(id, identity), method.id);
+      const named = async (
+        identity: Parameters<typeof toCoreIdentity>[1] & SignInPicture,
+      ) => {
+        const core = toCoreIdentity(id, identity);
+        const { picture } = identity;
+        return withMethod(
+          picture === undefined ? core : { ...core, picture },
+          method.id,
+        );
+      };
       const dispose = registerLoginMethod({
         ...method,
         pluginId: id,

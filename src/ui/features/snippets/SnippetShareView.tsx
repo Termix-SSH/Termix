@@ -1,15 +1,11 @@
 import { formatDateTime } from "@/lib/format";
+import { UserAvatar } from "@/components/user-avatar";
 import { kit } from "@/components/kit-looks";
 import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import {
-  PeopleIcon,
-  PersonIcon,
-  ShieldCheckIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { PeopleIcon, ShieldCheckIcon, TrashIcon } from "@/components/icons";
 import { Button, ButtonGroup } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
@@ -260,7 +256,7 @@ export function SnippetShareView({
                     key={entry.id}
                     icon={
                       entry.targetType === "user" ? (
-                        <PersonIcon />
+                        <UserAvatar userId={entry.userId} />
                       ) : (
                         <ShieldCheckIcon />
                       )

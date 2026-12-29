@@ -6,6 +6,10 @@ import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
 import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
+import { Switch } from "@/components/switch";
+import { UserAvatar } from "@/components/user-avatar";
+import { setUserPictureShown } from "@/api/user-pictures-api";
+import { refreshUserPictures, useUserPictures } from "@/lib/user-pictures";
 import { Badge } from "@/components/badge";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
@@ -56,6 +60,38 @@ const ENROLLMENT_SETTING: Record<string, string> = {
 
 /** The badge before the roles says these already. */
 const ACCOUNT_KINDS = ["rbac.roles.admin", "rbac.roles.user"];
+
+/** Only for someone whose sign in gave a profile picture. */
+function Picture() {
+  const { t } = useTranslation();
+  const { shown } = useUserPictures();
+  if (shown === null) return null;
+  const save = async (next: boolean) => {
+    try {
+      await setUserPictureShown(next);
+      await refreshUserPictures();
+    } catch (error) {
+      toast.error(
+        apiErrorMessage(error, t("settings.account.pictureSaveFailed")),
+      );
+    }
+  };
+  return (
+    <FormRow
+      label={t("settings.account.picture")}
+      hint={t("settings.account.pictureHint")}
+    >
+      <div className="flex min-h-control items-center gap-2">
+        <Switch
+          aria-label={t("settings.account.picture")}
+          checked={shown}
+          onCheckedChange={(next) => void save(next)}
+        />
+        <UserAvatar />
+      </div>
+    </FormRow>
+  );
+}
 
 function Profile({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
@@ -141,6 +177,7 @@ function Profile({ info }: { info: UserInfo }) {
           <span className="text-fg-dim">{method}</span>
         </div>
       </SettingRow>
+      <Picture />
       {editable && (
         <>
           <FormRow label={t("settings.account.displayName")}>

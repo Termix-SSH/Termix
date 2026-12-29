@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useTranslation } from "@/app-api";
+import { UserAvatar } from "@/components/user-avatar";
 import { kit } from "@/components/kit-looks";
 import { Button, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
@@ -122,7 +123,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               aria-label={t("frame.accountMenu", { name: username })}
               className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
             >
-              <PersonIcon />
+              <UserAvatar />
               <span className="min-w-0 flex-1 truncate text-start">
                 {username}
               </span>
@@ -133,7 +134,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               label={t("frame.accountMenu", { name: username })}
               className={kit.openHover}
             >
-              <PersonIcon />
+              <UserAvatar />
             </IconButton>
           )}
         </DropdownMenuTrigger>

@@ -119,6 +119,8 @@ export function createExternalAccounts({
           );
         }
         if ((await repository.unlinkProviderForUser(userId, provider)) > 0) {
+          const { removeProfilePicture } = await import("./profile-picture.js");
+          await removeProfilePicture(userId, provider);
           void audit("auth_identity_unlinked", `${provider} for ${userId}`, {
             success: true,
           });

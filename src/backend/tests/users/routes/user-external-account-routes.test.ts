@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
     subject: string;
   }>,
   deleted: [] as string[],
+  picturesRemoved: [] as string[],
 }));
 
 function withIdentities(user: User | undefined) {
@@ -35,6 +36,12 @@ function withIdentities(user: User | undefined) {
 }
 
 vi.mock("../../../database/repositories/factory.js", () => ({
+  createCurrentUserPictureRepository: () => ({
+    delete: async (userId: string) => {
+      h.picturesRemoved.push(userId);
+      return false;
+    },
+  }),
   createCurrentUserRepository: () => ({
     findById: async (id: string) => withIdentities(h.users.get(id)),
     findByUsername: async (username: string) =>
@@ -247,6 +254,8 @@ describe("unlinking", () => {
     });
     expect(response.status).toBe(200);
     expect(h.identities).toEqual([]);
+    // The profile picture that sign in gave goes with it.
+    expect(h.picturesRemoved).toContain("local");
   });
 
   it("no longer takes the 2.8 path", async () => {

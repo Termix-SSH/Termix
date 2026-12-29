@@ -88,6 +88,12 @@ describe("connectionReasonCode", () => {
     expect(
       connectionReasonCode(["Handshake failed: no matching cipher found"]),
     ).toBe("algorithms");
+    // Turning on old algorithms does not help a server with only a new one.
+    expect(
+      connectionReasonCode([
+        "Handshake failed: no matching host key format. Termix supports none of the server's host key types",
+      ]),
+    ).toBe("hostKeyType");
   });
 
   it("reads the texts in order and skips empty ones", () => {
