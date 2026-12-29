@@ -12,6 +12,11 @@ import {
 } from "../api/ssh-file-operations-api";
 import type { FileItem, SSHHost } from "../host-types";
 import { isEditLocked, useEditLocked } from "../lib/edit-lock";
+import {
+  isConnectionError,
+  isMissingFile,
+  serverMessage,
+} from "../lib/file-errors";
 import { runDownloadJob } from "../lib/file-jobs";
 import { subscribeLocalEvents } from "../lib/local-events";
 import {
@@ -32,6 +37,15 @@ import {
 } from "../lib/editor-encoding";
 import { FileViewer } from "./FileViewer.tsx";
 import { desktopBridge } from "@/lib/desktop-bridge";
+
+/** Shown in a viewer of their own, so never edited as text. */
+const MEDIA_EXTENSIONS = new Set(
+  (
+    "jpg jpeg png gif bmp svg webp tiff ico mp3 wav ogg aac flac m4a wma " +
+    "mp4 avi mov wmv flv mkv webm m4v zip rar 7z tar gz bz2 xz exe dll so " +
+    "dylib bin iso"
+  ).split(" "),
+);
 
 export function FileDocument({
   file,
@@ -96,137 +110,66 @@ export function FileDocument({
     unsubscribe?: () => void;
   } | null>(null);
 
+  /** Puts what was just read in the editor, dropping unsaved edits. */
+  const showRead = (
+    response: { content: string; encoding?: string },
+    preferred?: EditorEncoding,
+  ) => {
+    const shown = displayRead(response, preferred);
+    setContent(shown);
+    setPendingContent(null);
+    setResetKey((k) => k + 1);
+    if (!file.size) file.size = new Blob([shown]).size;
+  };
+
+  const connectionFailed = () =>
+    t("fileManager.sshConnectionFailed", {
+      name: sshHost.name,
+      ip: sshHost.ip,
+      port: sshHost.port,
+    });
+
+  const reportLoadError = (error: unknown) => {
+    const data = (
+      error as { response?: { data?: { tooLarge?: boolean; error?: string } } }
+    ).response?.data;
+    if (data?.tooLarge) {
+      if (onTooLarge) return onTooLarge();
+      toast.error(t("fileManager.fileTooLarge", { error: data.error }), {
+        duration: 10000,
+      });
+    } else if (isConnectionError(error)) {
+      toast.error(connectionFailed());
+    } else if (isMissingFile(error) && onFileNotFound) {
+      onFileNotFound(file);
+      toast.error(t("fileManager.fileNotFoundAndRemoved", { name: file.name }));
+      onClose();
+    } else {
+      const message = serverMessage(error) || t("fileManager.unknownError");
+      toast.error(
+        t("fileManager.failedToLoadFile", {
+          error: message.includes("Server error occurred")
+            ? t("fileManager.serverErrorOccurred")
+            : message,
+        }),
+      );
+    }
+  };
+
   useEffect(() => {
     let active = true;
     const loadFileContent = async () => {
       if (file.type !== "file") return;
-
       try {
         setIsLoading(true);
-
         await reconnectHost(sshSessionId, sshHost, t);
-
         const response = await readSSHFile(sshSessionId, file.path);
         if (!active) return;
-        const fileContent = displayRead(response);
-
-        setContent(fileContent);
-        setPendingContent(null);
-        setResetKey((k) => k + 1);
-
-        if (!file.size) {
-          const contentSize = new Blob([fileContent]).size;
-          file.size = contentSize;
-        }
-
-        const mediaExtensions = [
-          "jpg",
-          "jpeg",
-          "png",
-          "gif",
-          "bmp",
-          "svg",
-          "webp",
-          "tiff",
-          "ico",
-          "mp3",
-          "wav",
-          "ogg",
-          "aac",
-          "flac",
-          "m4a",
-          "wma",
-          "mp4",
-          "avi",
-          "mov",
-          "wmv",
-          "flv",
-          "mkv",
-          "webm",
-          "m4v",
-          "zip",
-          "rar",
-          "7z",
-          "tar",
-          "gz",
-          "bz2",
-          "xz",
-          "exe",
-          "dll",
-          "so",
-          "dylib",
-          "bin",
-          "iso",
-        ];
-
+        showRead(response);
         const extension = file.name.split(".").pop()?.toLowerCase();
-        setIsEditable(textFile && !mediaExtensions.includes(extension || ""));
+        setIsEditable(textFile && !MEDIA_EXTENSIONS.has(extension || ""));
       } catch (error: unknown) {
-        if (!active) return;
-        const err = error as {
-          message?: string;
-          isFileNotFound?: boolean;
-          response?: {
-            status?: number;
-            data?: {
-              tooLarge?: boolean;
-              error?: string;
-              fileNotFound?: boolean;
-            };
-          };
-        };
-        const errorData = err?.response?.data;
-        if (errorData?.tooLarge && onTooLarge) {
-          onTooLarge();
-        } else if (errorData?.tooLarge) {
-          toast.error(
-            t("fileManager.fileTooLarge", { error: errorData.error }),
-            {
-              duration: 10000,
-            },
-          );
-        } else if (
-          err.message?.includes("connection") ||
-          err.message?.includes("established")
-        ) {
-          toast.error(
-            t("fileManager.sshConnectionFailed", {
-              name: sshHost.name,
-              ip: sshHost.ip,
-              port: sshHost.port,
-            }),
-          );
-        } else {
-          const errorMessage =
-            errorData?.error || err.message || "Unknown error";
-          const isFileNotFound =
-            err.isFileNotFound ||
-            errorData?.fileNotFound ||
-            err.response?.status === 404 ||
-            errorMessage.includes("File not found") ||
-            errorMessage.includes("No such file or directory") ||
-            errorMessage.includes("cannot access") ||
-            errorMessage.includes("not found") ||
-            errorMessage.includes("Resource not found");
-
-          if (isFileNotFound && onFileNotFound) {
-            onFileNotFound(file);
-            toast.error(
-              t("fileManager.fileNotFoundAndRemoved", { name: file.name }),
-            );
-
-            onClose();
-            return;
-          } else {
-            toast.error(
-              t("fileManager.failedToLoadFile", {
-                error: errorMessage.includes("Server error occurred")
-                  ? t("fileManager.serverErrorOccurred")
-                  : errorMessage,
-              }),
-            );
-          }
-        }
+        if (active) reportLoadError(error);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -242,37 +185,23 @@ export function FileDocument({
   const handleRevert = async () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     await saves.current;
-    const loadFileContent = async () => {
-      if (file.type !== "file") return;
-
-      try {
-        setIsLoading(true);
-
-        await reconnectHost(sshSessionId, sshHost, t);
-
-        const response = await readSSHFile(sshSessionId, file.path, {
-          force: true,
-        });
-        const fileContent = displayRead(response, encoding);
-        setContent(fileContent);
-        setPendingContent(null);
-        setResetKey((k) => k + 1);
-
-        if (!file.size) {
-          const contentSize = new Blob([fileContent]).size;
-          file.size = contentSize;
-        }
-      } catch (error: unknown) {
-        const err = error as { message?: string };
-        toast.error(
-          `${t("fileManager.failedToLoadFile")}: ${err.message || t("fileManager.unknownError")}`,
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadFileContent();
+    if (file.type !== "file") return;
+    try {
+      setIsLoading(true);
+      await reconnectHost(sshSessionId, sshHost, t);
+      const response = await readSSHFile(sshSessionId, file.path, {
+        force: true,
+      });
+      showRead(response, encoding);
+    } catch (error: unknown) {
+      toast.error(
+        t("fileManager.failedToLoadFile", {
+          error: serverMessage(error) || t("fileManager.unknownError"),
+        }),
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const [sudoSaveContent, setSudoSaveContent] = useState<string | null>(null);
@@ -291,6 +220,8 @@ export function FileDocument({
   };
 
   const saves = useRef(Promise.resolve());
+  const latestSave = useRef(handleSave);
+  latestSave.current = handleSave;
   function handleSave(newContent: string, auto = false) {
     saves.current = saves.current.then(() => save(newContent, auto));
     return saves.current;
@@ -351,17 +282,8 @@ export function FileDocument({
       };
       if (err.response?.data?.needsSudo) {
         setSudoSaveContent(newContent);
-      } else if (
-        err.message?.includes("connection") ||
-        err.message?.includes("established")
-      ) {
-        toast.error(
-          t("fileManager.sshConnectionFailed", {
-            name: sshHost.name,
-            ip: sshHost.ip,
-            port: sshHost.port,
-          }),
-        );
+      } else if (isConnectionError(error)) {
+        toast.error(connectionFailed());
       } else {
         toast.error(
           `${t("fileManager.failedToSaveFile")}: ${err.message || t("fileManager.unknownError")}`,
@@ -414,7 +336,7 @@ export function FileDocument({
         if (event.type !== "editor-saved" || event.editId !== result.editId) {
           return;
         }
-        void handleSave(String(event.content));
+        void latestSave.current(String(event.content));
       });
 
       externalEditorRef.current = {
@@ -508,17 +430,8 @@ export function FileDocument({
       });
     } catch (error: unknown) {
       const err = error as { message?: string };
-      if (
-        err.message?.includes("connection") ||
-        err.message?.includes("established")
-      ) {
-        toast.error(
-          t("fileManager.sshConnectionFailed", {
-            name: sshHost.name,
-            ip: sshHost.ip,
-            port: sshHost.port,
-          }),
-        );
+      if (isConnectionError(error)) {
+        toast.error(connectionFailed());
       } else {
         toast.error(
           `${t("fileManager.downloadFileFailed")}: ${

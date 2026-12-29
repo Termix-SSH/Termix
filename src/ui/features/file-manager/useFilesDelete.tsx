@@ -11,6 +11,7 @@ import { carefulNames } from "@/lib/careful-hosts";
 import { trashInBatches } from "./file-manager-utils.ts";
 import type { FileItem } from "./host-types";
 import { deletePrompt } from "./lib/delete-prompt";
+import { isConnectionError } from "./lib/file-errors";
 import { isPermissionDenied } from "./lib/permission-denied";
 import { removePaths } from "./optimistic-file-list";
 import type { useFilesDirectory } from "./useFilesDirectory";
@@ -197,10 +198,9 @@ export function useFilesDelete(
   }
 
   /** The words for a delete that failed as a whole. */
-  function deleteErrorMessage(error: { message?: string }): string {
+  function deleteErrorMessage(error: unknown): string {
     if (isPermissionDenied(error)) return t("fileManager.permissionDenied");
-    const { message } = error;
-    if (message?.includes("connection") || message?.includes("established")) {
+    if (isConnectionError(error)) {
       return t("fileManager.sshConnectionFailed", {
         name: currentHost?.name,
         ip: currentHost?.ip,

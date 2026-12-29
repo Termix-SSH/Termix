@@ -24,7 +24,10 @@ vi.mock("sonner", () => ({
 }));
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, values?: { error?: string }) =>
+      values?.error ? `${key} ${values.error}` : key,
+  }),
 }));
 vi.mock("@/features/file-manager/SudoPasswordDialog", () => ({
   SudoPasswordDialog: () => null,
@@ -34,6 +37,7 @@ interface ViewerProps {
   content: string;
   savedContent: string;
   onContentChange: (value: string) => void;
+  onRevert: () => Promise<void>;
 }
 let viewer: ViewerProps | null = null;
 vi.mock("@/features/file-manager/components/FileViewer", () => ({
@@ -91,6 +95,38 @@ describe("FileDocument", () => {
     await act(async () => rejectRead(new Error("File not found")));
     expect(close).not.toHaveBeenCalled();
     expect(missing).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [new Error("disk full"), "fileManager.failedToLoadFile disk full"],
+    [new Error("connection lost"), "fileManager.sshConnectionFailed"],
+    [{ response: { status: 404 } }, "fileManager.fileNotFoundAndRemoved"],
+    [
+      { response: { data: { tooLarge: true, error: "9 GB" } } },
+      "fileManager.fileTooLarge 9 GB",
+    ],
+  ])("says why a file did not open, %o", async (error, message) => {
+    api.readSSHFile.mockRejectedValueOnce(error);
+    render(
+      <FileDocument
+        file={{ ...file }}
+        sshSessionId="s"
+        sshHost={host}
+        onClose={() => {}}
+        onFileNotFound={() => {}}
+      />,
+    );
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(vi.mocked(toast.error).mock.calls[0][0]).toBe(message);
+  });
+
+  it("says why reloading a file failed", async () => {
+    await open();
+    api.readSSHFile.mockRejectedValueOnce(new Error("disk full"));
+    await act(() => viewer!.onRevert());
+    expect(toast.error).toHaveBeenCalledWith(
+      "fileManager.failedToLoadFile disk full",
+    );
   });
 
   it("treats an emptied file as a change", async () => {
