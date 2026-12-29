@@ -8,6 +8,7 @@ import {
   createCurrentUserAuthRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
+import type { UserRecord } from "../database/repositories/user-repository.js";
 import { AuthManager } from "./auth-manager.js";
 import type { JWTPayload } from "./auth-request.js";
 import { readToken } from "./jwt.js";
@@ -21,6 +22,14 @@ import { evaluateAuthPolicy } from "./policy.js";
 
 const authManager = AuthManager.getInstance();
 
+type ProxyLogin =
+  | { status: number; error: string }
+  | {
+      token: string;
+      policy: Awaited<ReturnType<typeof evaluateAuthPolicy>>;
+      userRecord: UserRecord;
+    };
+
 /**
  * Signs in the existing user a trusted proxy names, keeping the roles it maps
  * in step with the proxy's role header.
@@ -30,7 +39,7 @@ export async function loginProxyUser(
   config: ReturnType<typeof getTrustedProxyAuthConfig>,
   username: string,
   mappedRoles: string[],
-) {
+): Promise<ProxyLogin> {
   const [externalMethods, userRecord] = await Promise.all([
     listExternalLoginMethods(),
     createCurrentUserRepository().findByUsername(username),

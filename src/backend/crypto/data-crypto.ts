@@ -32,7 +32,7 @@ class DataCrypto {
   static encryptRecord<T extends Record<string, unknown>>(
     tableName: string,
     record: T,
-    userId: string,
+    _userId: string,
     userDataKey: Buffer,
   ): T {
     const encryptedRecord: Record<string, unknown> = { ...record };
@@ -64,7 +64,7 @@ class DataCrypto {
   static decryptRecord<T extends Record<string, unknown>>(
     tableName: string,
     record: T,
-    userId: string,
+    _userId: string,
     userDataKey: Buffer,
   ): T {
     if (!record) return record;

@@ -25,9 +25,9 @@ async function audit(
     username: user?.username ?? userId,
     action,
     resourceType: "system",
-    details: details ? JSON.stringify(details) : null,
+    details: details ? JSON.stringify(details) : undefined,
     ipAddress: getClientIp(req),
-    userAgent: req.get("User-Agent") ?? null,
+    userAgent: req.get("User-Agent"),
     success,
   });
 }
