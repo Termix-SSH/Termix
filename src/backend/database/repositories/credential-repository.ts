@@ -159,6 +159,19 @@ export class CredentialRepository {
       );
   }
 
+  /** Own credentials with an SSH certificate, which is kept unsealed. */
+  async listWithCertificates(): Promise<CredentialRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(sshCredentials)
+      .where(
+        and(
+          isNotNull(sshCredentials.certPublicKey),
+          isNull(sshCredentials.sharedSource),
+        ),
+      );
+  }
+
   /** Not an edit, so the row's updatedAt stays. */
   async markReminderSent(credentialId: number, sentAt: string): Promise<void> {
     await this.context.drizzle

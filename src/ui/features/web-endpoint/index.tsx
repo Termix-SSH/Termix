@@ -1,5 +1,10 @@
-import { useMemo } from "react";
-import { useHost, type TabProps, type TermixApp } from "@/app-api";
+import { useMemo, type ComponentType } from "react";
+import {
+  useHost,
+  type PluginHostRecord,
+  type TabProps,
+  type TermixApp,
+} from "@/app-api";
 import { editHostAction } from "@/components/connection/connection-status";
 import { GlobeIcon } from "@/components/icons";
 import { lazyPart } from "@/lib/lazy-part";
@@ -18,6 +23,9 @@ const WebPageTab = lazyPart(() =>
 );
 const WebPageStandalone = lazyPart(() =>
   import("./WebPageStandalone").then((m) => m.WebPageStandalone),
+);
+const HostPagesCard = lazyPart(() =>
+  import("./HostPagesCard").then((m) => m.HostPagesCard),
 );
 const HostWebPagesSection = lazyPart(() =>
   import("./HostWebPagesSection").then((m) => m.HostWebPagesSection),
@@ -93,6 +101,23 @@ export function activate(app: TermixApp): void {
         label: page.label,
         run: (target, shell) => openPage(target, page, shell),
       })),
+  });
+
+  app.registerSlotContribution("host-page.tiles", {
+    actionId: "web-endpoint.pages",
+    titleKey: "webPages.title",
+    icon: GlobeIcon,
+    kind: "component",
+    component: HostPagesCard as unknown as ComponentType<
+      Record<string, unknown>
+    >,
+    // Where a page's certificate end shows, so only https pages count.
+    when: (context?: { host?: unknown }) =>
+      !context?.host ||
+      (canUse &&
+        pagesOf(context.host as PluginHostRecord).some(
+          (page) => page.scheme === "https",
+        )),
   });
 
   app.registerHostEditorSection({

@@ -3424,6 +3424,17 @@
         "anon": "any"
       }
     },
+    "GET /plugin-api/web-endpoint/certificates/:hostId": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "hostId": "host"
+      }
+    },
     "POST /plugin-api/web-endpoint/launch": {
       "access": "user",
       "permission": "web-endpoint.use",

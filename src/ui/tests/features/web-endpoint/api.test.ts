@@ -31,12 +31,15 @@ vi.mock("@/plugin-host/desktop", async (original) => ({
 import {
   launchPage,
   openPageWindow,
+  pageCertificates,
   setWebPagesApp,
   signInToPage,
 } from "@/features/web-endpoint/api";
 
 const HOST = { id: "7", syncId: "s" } as never;
 const post = vi.fn();
+const get = vi.fn();
+const tabs = { openTab: vi.fn() } as never;
 const open = vi.fn();
 const refused = (data: object) =>
   Object.assign(new Error("Request failed"), { response: { data } });
@@ -50,12 +53,23 @@ beforeEach(() => {
     root: "https://termix.test/sub/plugin-api/web-endpoint",
     linked: "https://linked.test/",
   });
-  setWebPagesApp({ apiFor: () => ({ post }) as never });
+  setWebPagesApp({ apiFor: () => ({ post, get }) as never, tabs });
   vi.stubGlobal("open", open);
 });
 afterEach(() => {
   setWebPagesApp(null);
   vi.unstubAllGlobals();
+});
+
+describe("reading certificate dates", () => {
+  it("asks the server that has the host, under its id there", async () => {
+    env.electron = true;
+    const known = { endpointId: "e1", validFrom: 1, validTo: 2 };
+    get.mockResolvedValue({ data: { certificates: [known] } });
+
+    expect(await pageCertificates(HOST)).toEqual([known]);
+    expect(get).toHaveBeenCalledWith("/certificates/42");
+  });
 });
 
 describe("launching a page", () => {

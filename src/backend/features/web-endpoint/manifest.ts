@@ -30,6 +30,7 @@ export const manifest: PluginManifest = {
     "network:serve",
     "network:sockets",
     "desktop:window",
+    "notify:send",
     "ui:surface",
     "kv:own",
   ],

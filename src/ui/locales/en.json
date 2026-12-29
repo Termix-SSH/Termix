@@ -3218,6 +3218,10 @@
             "label": "Alert when a host goes offline",
             "description": "Send the host's owner an alert when a checked host stops answering and when it is back."
           },
+          "warnCertificates": {
+            "label": "Warn before certificates run out",
+            "description": "Tell the owner when the certificate of a host's https page or of a saved SSH certificate is about to end."
+          },
           "historyDays": {
             "label": "Keep online history (days)",
             "description": "How long outages and pauses are kept for each host. From 1 to 365."
@@ -10692,7 +10696,10 @@
         "description": "Open a page a host serves, like a router, NAS or iDRAC, in a tab over SSH."
       },
       "webPages": {
-        "title": "Web pages"
+        "title": "Web pages",
+        "certificateEnds": "Certificate ends {{date}}",
+        "certificateEnded": "Certificate ended {{date}}",
+        "certificateUnknown": "No certificate date yet"
       },
       "permissions": {
         "use": {

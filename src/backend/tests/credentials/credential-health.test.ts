@@ -11,23 +11,7 @@ import {
   reminderDue,
   reminderDueAt,
 } from "../../../types/credential-health.js";
-
-/** SSH wire format: a length, then the bytes. */
-function field(value: string | Buffer): Buffer {
-  const bytes = Buffer.from(value);
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(bytes.length);
-  return Buffer.concat([length, bytes]);
-}
-
-function uint64(value: bigint): Buffer {
-  const out = Buffer.alloc(8);
-  out.writeBigUInt64BE(value);
-  return out;
-}
-
-const line = (type: string, ...parts: Buffer[]) =>
-  `${type} ${Buffer.concat([field(type), ...parts]).toString("base64")} x`;
+import { certificate, field, line } from "../fixtures/ssh-certificate.js";
 
 const rsaKey = (bits: number) => {
   const modulus = Buffer.alloc(bits / 8 + 1, 0xff);
@@ -35,26 +19,6 @@ const rsaKey = (bits: number) => {
   return line("ssh-rsa", field(Buffer.from([1, 0, 1])), field(modulus));
 };
 const dsaKey = line("ssh-dss", field("p"), field("q"), field("g"), field("y"));
-
-function certificate(validBefore: bigint, signedWith: string): string {
-  const empty = field("");
-  return line(
-    "ssh-ed25519-cert-v01@openssh.com",
-    field("nonce"),
-    field("public key"),
-    uint64(1n),
-    Buffer.from([0, 0, 0, 1]),
-    field("id"),
-    empty,
-    uint64(0n),
-    uint64(validBefore),
-    empty,
-    empty,
-    empty,
-    field("ca key"),
-    field(Buffer.concat([field(signedWith), field("signature")])),
-  );
-}
 
 describe("key and certificate checks", () => {
   it("flags DSA and short RSA keys only", () => {
@@ -68,12 +32,21 @@ describe("key and certificate checks", () => {
   it("reads a certificate's end date and signature", () => {
     const old = certificate(1_600_000_000n, "ssh-rsa");
     expect(certificateFacts(old)).toEqual({
+      startsAt: null,
       endsAt: new Date(1_600_000_000_000),
       sha1: true,
     });
     expect(keyWarnings(null, old)).toEqual(["sha1-cert"]);
     const forever = certificate(0xffffffffffffffffn, "rsa-sha2-512");
-    expect(certificateFacts(forever)).toEqual({ endsAt: null, sha1: false });
+    expect(certificateFacts(forever)).toEqual({
+      startsAt: null,
+      endsAt: null,
+      sha1: false,
+    });
+    const signed = certificate(1_600_000_000n, "rsa-sha2-512", 1_500_000_000n);
+    expect(certificateFacts(signed)?.startsAt).toEqual(
+      new Date(1_500_000_000_000),
+    );
     expect(certificateFacts(rsaKey(2048))).toBeNull();
     expect(certificateFacts("garbage")).toBeNull();
   });

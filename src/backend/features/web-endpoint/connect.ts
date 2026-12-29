@@ -10,11 +10,14 @@ export interface Dial {
   port: number;
 }
 
-export interface CertificateInfo {
+export interface PeerCertificate {
   fingerprint: string;
   subject: string;
   issuer: string;
+  validFrom: string;
   validTo: string;
+  /** False when a browser would warn about it. */
+  trusted: boolean;
 }
 
 const CONNECT_TIMEOUT_MS = 20_000;
@@ -87,32 +90,34 @@ export function createPageAgent(options: {
 const nameOf = (value: string | string[] | undefined): string =>
   Array.isArray(value) ? value.join(", ") : (value ?? "");
 
-/**
- * The page's certificate when a browser would warn about it, null when it is
- * trusted.
- */
-export function untrustedCertificate(
+/** The certificate a page answers with. Only the handshake, no request. */
+export function peerCertificate(
   dial: Dial,
   name: string,
-): Promise<CertificateInfo | null> {
+  timeoutMs = CONNECT_TIMEOUT_MS,
+): Promise<PeerCertificate> {
   return new Promise((resolve, reject) => {
     const socket = tls.connect(tlsOptions(dial, name));
-    socket.setTimeout(CONNECT_TIMEOUT_MS, () =>
-      socket.destroy(new Error("timed out")),
+    // Not the socket's idle timeout, which a slow handshake never reaches.
+    const timer = setTimeout(
+      () => socket.destroy(new Error("timed out")),
+      timeoutMs,
     );
-    socket.once("error", reject);
+    socket.once("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
     socket.once("secureConnect", () => {
+      clearTimeout(timer);
       const certificate = socket.getPeerCertificate();
-      resolve(
-        socket.authorized
-          ? null
-          : {
-              fingerprint: certificate.fingerprint256,
-              subject: nameOf(certificate.subject?.CN),
-              issuer: nameOf(certificate.issuer?.CN),
-              validTo: certificate.valid_to ?? "",
-            },
-      );
+      resolve({
+        fingerprint: certificate.fingerprint256,
+        subject: nameOf(certificate.subject?.CN),
+        issuer: nameOf(certificate.issuer?.CN),
+        validFrom: certificate.valid_from ?? "",
+        validTo: certificate.valid_to ?? "",
+        trusted: socket.authorized,
+      });
       socket.destroy();
     });
   });

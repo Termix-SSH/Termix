@@ -49,6 +49,7 @@ const audit = vi.fn();
 const warn = vi.fn();
 const desktopRequest = vi.fn();
 const kv = new Map<string, unknown>();
+const watch = { seen: vi.fn(), forHost: vi.fn() };
 
 function listen(server: http.Server | https.Server): Promise<number> {
   cleanups.push(() => {
@@ -96,6 +97,8 @@ beforeEach(async () => {
   setPages(endpoint());
   policy.assertConnectAllowed.mockResolvedValue(undefined);
   desktopRequest.mockResolvedValue({ success: true });
+  watch.seen.mockResolvedValue(undefined);
+  watch.forHost.mockResolvedValue([]);
   page = { port: await listen(http.createServer(answer)) };
   forward.mockImplementation(async () => ({ bindPort: page.port }));
 
@@ -160,6 +163,7 @@ beforeEach(async () => {
       request: desktopRequest,
     },
     hasSsh: async () => ssh,
+    watch,
   });
   const app = express();
   app.use(express.json());
@@ -548,6 +552,57 @@ describe("a certificate a browser would warn about", () => {
     await serve(one);
     setPages(endpoint({ scheme: "https", ignoreCert: true }));
     expect((await launch()).status).toBe(409);
+  });
+
+  it("keeps the end date of a saved page someone opens", async () => {
+    await serve(one);
+    setPages(endpoint({ scheme: "https" }));
+    const asked = await launch();
+    // Not until the person goes through with it.
+    expect(watch.seen).not.toHaveBeenCalled();
+    const { fingerprint } = asked.body.certificate as { fingerprint: string };
+    await launch({ trust: fingerprint });
+    expect(watch.seen).toHaveBeenCalledExactlyOnceWith(
+      7,
+      "e1",
+      expect.objectContaining({ fingerprint, validTo: expect.any(String) }),
+    );
+  });
+
+  it("opens the page when its date cannot be kept", async () => {
+    await serve(one);
+    setPages(endpoint({ scheme: "https" }));
+    watch.seen.mockRejectedValue(new Error("no database"));
+    const asked = await launch();
+    const { fingerprint } = asked.body.certificate as { fingerprint: string };
+    expect((await launch({ trust: fingerprint })).status).toBe(200);
+  });
+});
+
+describe("the certificate dates of a host", () => {
+  const read = async (hostId: number | string) => {
+    const res = await fetch(`${base}${BASE}/certificates/${hostId}`);
+    return { status: res.status, body: (await res.json()) as Settings };
+  };
+
+  it("are told to someone who can connect to it", async () => {
+    const known = { endpointId: "e1", validFrom: 1, validTo: 2, seenAt: 3 };
+    watch.forHost.mockResolvedValue([known]);
+    expect(await read(7)).toEqual({
+      status: 200,
+      body: { certificates: [known] },
+    });
+    expect(watch.forHost).toHaveBeenCalledWith(7);
+  });
+
+  it("are not told to anyone else", async () => {
+    actor = "u3";
+    expect((await read(7)).status).toBe(403);
+    actor = "u1";
+    access.host.delete("u1");
+    expect((await read(7)).status).toBe(404);
+    expect((await read("x")).status).toBe(404);
+    expect(watch.forHost).not.toHaveBeenCalled();
   });
 });
 

@@ -499,6 +499,7 @@ export const PLACES: PlaceDef[] = [
         advanced: [
           "metricsInterval",
           "historyRetentionDays",
+          "liveEnabled",
           "liveMinInterval",
         ],
       },

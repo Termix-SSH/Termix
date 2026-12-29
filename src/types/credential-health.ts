@@ -62,10 +62,18 @@ function certKeyFields(type: string): number {
 }
 
 export interface CertificateFacts {
+  /** Null when it was valid from the start of time. */
+  startsAt: Date | null;
   /** Null when the certificate never ends. */
   endsAt: Date | null;
   /** The CA signed it with SHA-1, which current servers refuse. */
   sha1: boolean;
+}
+
+/** All ones means forever, and so does anything past what a Date holds. */
+function certificateTime(seconds: bigint | number): Date | null {
+  const ms = Number(seconds) * 1000;
+  return ms <= 8_640_000_000_000_000 ? new Date(ms) : null;
 }
 
 export function certificateFacts(
@@ -82,7 +90,7 @@ export function certificateFacts(
     read.skip(4); // user or host
     read.string(); // key id
     read.string(); // principals
-    read.uint64(); // valid after
+    const after = read.uint64();
     const before = read.uint64();
     read.string(); // critical options
     read.string(); // extensions
@@ -96,10 +104,9 @@ export function certificateFacts(
     const algorithm = new TextDecoder().decode(
       signature.subarray(4, 4 + length),
     );
-    // All ones means forever, and so does anything past what a Date holds.
-    const ms = Number(before) * 1000;
     return {
-      endsAt: ms <= 8_640_000_000_000_000 ? new Date(ms) : null,
+      startsAt: after > 0 ? certificateTime(after) : null,
+      endsAt: certificateTime(before),
       sha1: algorithm === "ssh-rsa" || algorithm === "ssh-dss",
     };
   } catch {

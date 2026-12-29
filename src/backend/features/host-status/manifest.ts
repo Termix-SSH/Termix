@@ -65,6 +65,13 @@ export const manifest: PluginManifest = {
           default: true,
         },
         {
+          key: "warnCertificates",
+          type: "boolean",
+          labelKey: "settings.admin.warnCertificates.label",
+          descriptionKey: "settings.admin.warnCertificates.description",
+          default: true,
+        },
+        {
           key: "historyDays",
           type: "number",
           labelKey: "settings.admin.historyDays.label",

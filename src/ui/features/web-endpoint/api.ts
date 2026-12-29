@@ -7,13 +7,21 @@ import { isElectron } from "@/lib/electron";
 import { pluginHttpUrl } from "@/api/plugin-transport";
 import { resolveRemoteHostId } from "@/api/remote-server-api";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
-import { PLUGIN_ID, TAB_TYPE } from "./pages";
+import { openPage, PLUGIN_ID, TAB_TYPE } from "./pages";
+import type { WebEndpoint } from "../../../backend/features/web-endpoint/config";
 
-let app: Pick<TermixApp, "apiFor"> | null = null;
+type App = Pick<TermixApp, "apiFor" | "tabs">;
+
+let app: App | null = null;
 
 /** Set in activate, cleared when the feature stops. */
-export function setWebPagesApp(next: Pick<TermixApp, "apiFor"> | null): void {
+export function setWebPagesApp(next: App | null): void {
   app = next;
+}
+
+/** Opens a saved page from outside a tab, like a card. */
+export function openSavedPage(host: PluginHostRecord, page: WebEndpoint): void {
+  if (app) openPage(host, page, app.tabs);
 }
 
 function api(origin: ConnectionOrigin): PluginApiClient {
@@ -94,6 +102,24 @@ async function whereIs(
     throw error;
   }
   return { origin, hostId };
+}
+
+/** When a page's certificate ends, in milliseconds. */
+export interface KnownCertificate {
+  endpointId: string;
+  validFrom: number;
+  validTo: number;
+}
+
+/** What the server knows about a host's pages. Nothing is dialed. */
+export async function pageCertificates(
+  host: HostRef,
+): Promise<KnownCertificate[]> {
+  const { origin, hostId } = await whereIs(host);
+  const { data } = await api(origin).get<{
+    certificates: KnownCertificate[];
+  }>(`/certificates/${hostId}`);
+  return data.certificates;
 }
 
 /** Connects and returns how to show the page. */

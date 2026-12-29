@@ -20,9 +20,10 @@ import {
 import type { TunnelListener } from "../tunnels/listener.js";
 import { buildWebEndpointTunnelName } from "../tunnels/utils.js";
 import type { FeatureContext } from "../types.js";
+import type { CertificateWatch } from "./certificate-watch.js";
 import { createCertificateStore } from "./certificates.js";
-import { parseWebUiConfig, type WebEndpoint } from "./config.js";
-import { serverDial, untrustedCertificate, type Dial } from "./connect.js";
+import { parseWebUiConfig, wayTo, type WebEndpoint } from "./config.js";
+import { peerCertificate, serverDial, type Dial } from "./connect.js";
 import {
   cleanBase,
   createPages,
@@ -39,8 +40,6 @@ const TUNNEL_IDLE_MS = 10 * 60_000;
 const DESKTOP_TUNNEL_IDLE_MS = 60 * 60_000;
 const GRANT_MS = 10 * 60_000;
 
-type Way = "ssh" | "server" | "client";
-
 /** The desktop app's own shell, when this server runs inside it. */
 interface DesktopShell {
   available: () => boolean;
@@ -52,6 +51,7 @@ export interface RouteDeps {
   tunnels?: () => TunnelsAccess | null;
   desktop?: DesktopShell;
   hasSsh?: (hostId: number) => Promise<boolean>;
+  watch?: Pick<CertificateWatch, "seen" | "forHost">;
 }
 
 /** Whether a host has SSH, for pages that use it only when it does. */
@@ -72,14 +72,6 @@ class Refusal extends Error {
   ) {
     super(body.error);
   }
-}
-
-/** Who connects: over SSH, this server, or the browser itself. */
-function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
-  if (endpoint.access === "direct") return "client";
-  if (endpoint.access === "tunnel") return "ssh";
-  if (endpoint.termixRoute === "direct") return "server";
-  return endpoint.termixRoute === "tunnel" || hasSsh ? "ssh" : "server";
 }
 
 /** The plain words for a failed connect. The rest goes to the log. */
@@ -221,20 +213,30 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     trust: unknown,
   ): Promise<string | null> {
     if (endpoint.scheme !== "https") return null;
-    const certificate = await answering(() => untrustedCertificate(dial, name));
-    if (!certificate) return null;
+    const seen = await answering(() => peerCertificate(dial, name));
+    const { trusted, ...certificate } = seen;
     const { fingerprint } = certificate;
-    const accepted = await certificates.accepted(userId, hostId, endpoint.id);
-    if (accepted === fingerprint) return fingerprint;
-    if (trust !== fingerprint) {
-      throw new Refusal(409, {
-        error: "The certificate is not trusted",
-        code: "certificate",
-        certificate: { ...certificate, changed: accepted !== null },
+    let accepted: string | null = null;
+    if (!trusted) {
+      accepted = await certificates.accepted(userId, hostId, endpoint.id);
+      if (accepted !== fingerprint) {
+        if (trust !== fingerprint) {
+          throw new Refusal(409, {
+            error: "The certificate is not trusted",
+            code: "certificate",
+            certificate: { ...certificate, changed: accepted !== null },
+          });
+        }
+        await certificates.accept(userId, hostId, endpoint.id, fingerprint);
+      }
+    }
+    // A saved page's end date is remembered, so a tunnel page warns too.
+    if (!endpoint.id.startsWith(TUNNEL_PAGE_PREFIX)) {
+      void deps.watch?.seen(hostId, endpoint.id, seen).catch((error) => {
+        ctx.log.warn(`Could not keep a certificate date: ${String(error)}`);
       });
     }
-    await certificates.accept(userId, hostId, endpoint.id, fingerprint);
-    return fingerprint;
+    return trusted ? null : fingerprint;
   }
 
   /** Checks everything and connects. Answers with how to show the page. */
@@ -284,7 +286,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       throw new Refusal(400, { error: "Only in the desktop app" });
     }
     // A tunnel's own listener is already here, or is reached over SSH.
-    const way: Way | "listener" = listener
+    const way: ReturnType<typeof wayTo> | "listener" = listener
       ? listener.on === "server"
         ? "listener"
         : "ssh"
@@ -465,6 +467,66 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     "/launch",
     ctx.rbac.require("use") as never,
     answer((req) => open(req, false)),
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/web-endpoint/certificates/{hostId}:
+   *   get:
+   *     summary: When the certificates of a host's https pages end
+   *     description: >
+   *       Nothing is dialed. Answers with what the daily check or the last
+   *       opening of each page saw. Times are in milliseconds.
+   *     tags:
+   *       - Web pages
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: hostId
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     responses:
+   *       200:
+   *         description: The known certificates, one per page.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 certificates:
+   *                   type: array
+   *                   items:
+   *                     type: object
+   *                     properties:
+   *                       endpointId:
+   *                         type: string
+   *                       validFrom:
+   *                         type: number
+   *                       validTo:
+   *                         type: number
+   *                       seenAt:
+   *                         type: number
+   *       401:
+   *         description: Authentication required.
+   *       403:
+   *         description: Missing the web pages permission.
+   *       404:
+   *         description: No such host.
+   */
+  router.get(
+    "/certificates/:hostId",
+    ctx.rbac.require("use") as never,
+    answer(async (req) => {
+      const hostId = Number(req.params.hostId);
+      const allowed =
+        Number.isSafeInteger(hostId) &&
+        hostId > 0 &&
+        (await ctx.hosts.checkAccess(hostId, "connect")).hasAccess;
+      if (!allowed) throw new Refusal(404, { error: "Host not found" });
+      return { certificates: (await deps.watch?.forHost(hostId)) ?? [] };
+    }),
   );
 
   /**

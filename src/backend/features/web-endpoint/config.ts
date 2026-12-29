@@ -40,6 +40,17 @@ export interface WebUiConfig {
   endpoints: WebEndpoint[];
 }
 
+/** Who connects: over SSH, this server, or the browser itself. */
+export function wayTo(
+  endpoint: WebEndpoint,
+  hasSsh: boolean,
+): "ssh" | "server" | "client" {
+  if (endpoint.access === "direct") return "client";
+  if (endpoint.access === "tunnel") return "ssh";
+  if (endpoint.termixRoute === "direct") return "server";
+  return endpoint.termixRoute === "tunnel" || hasSsh ? "ssh" : "server";
+}
+
 export const MAX_WEB_ENDPOINTS = 16;
 export const MAX_WEB_ENDPOINT_LABEL_LENGTH = 64;
 

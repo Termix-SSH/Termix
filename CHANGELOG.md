@@ -156,6 +156,7 @@
 - Change on hosts, in a credential's menu, changes a password or key on every host that uses it. It signs in with the new login before it takes out the old one, starts with one host, and a host where it fails keeps its old login
 - The Credentials page marks DSA and short RSA keys, SHA-1 certificates and passwords used on three or more hosts, with a Needs attention filter
 - Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
+- Warnings before a certificate runs out, for the https pages of your hosts and the SSH certificates in your credentials, with the date of each page on the host overview. Admins can turn them off in the host status settings
 - Test a saved credential against one of your hosts from the Credentials page
 - Deleted hosts, credentials and folders go to a trash for 30 days. Undo brings one back with its shares, logins and settings, and Delete for good skips the trash. Admins set the days in Settings, 0 turns it off
 - When two people edit the same host, credential or snippet, different changes are merged and the same field asks which one to keep. A save no longer overwrites the other one without a word

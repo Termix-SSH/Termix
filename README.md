@@ -158,6 +158,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Health checks, charts that compare hosts, CSV export and online history with outages
 - Alert rules with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
 - Alerts for failed logins, changed host keys and full disks
+- Warnings before a web page certificate or an SSH certificate runs out
 
 ### Sessions
 
