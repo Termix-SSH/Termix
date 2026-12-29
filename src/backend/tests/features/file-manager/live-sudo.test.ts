@@ -142,6 +142,20 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
       expect(fs.readFileSync(inLocked("big.bin")).equals(content)).toBe(true);
     });
 
+    it("saves a file from the editor", async () => {
+      const content = "text\n".repeat(15_000);
+      const res = await post("/writeFile", {
+        path: inLocked("it's new.conf"),
+        content,
+      });
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(fs.readFileSync(inLocked("it's new.conf"), "utf8")).toBe(content);
+      expect(fs.readdirSync(locked).sort()).toEqual([
+        "it's new.conf",
+        "old.txt",
+      ]);
+    });
+
     it("keeps an existing file when it may not be replaced", async () => {
       const res = await upload("old.txt", Buffer.from("new"), "false");
       expect(res.status).not.toBe(200);

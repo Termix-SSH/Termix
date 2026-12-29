@@ -1,14 +1,10 @@
 import type { Express } from "express";
-import { sendRemoteFailure } from "./error-message.js";
+import { registerFileChunkUploadRoutes } from "./chunk-upload-routes.js";
 import { joinPath, openSession, type SessionDeps } from "./open-session.js";
-import { getSessionSftp } from "./session.js";
+import { saveFile, sendSaveFailure } from "./save-file.js";
+import { speedLimits } from "./speed-limit.js";
 import { registerFileStreamUploadRoutes } from "./stream-upload-routes.js";
-import {
-  decodeWriteContent,
-  sudoWrite,
-  writeOverSftp,
-  writeOverShell,
-} from "./write-content.js";
+import { decodeWriteContent } from "./write-content.js";
 
 /** Uploads: one request, a stream, or chunks. */
 export function registerFileUploadRoutes(
@@ -71,45 +67,24 @@ export function registerFileUploadRoutes(
     const fullPath = joinPath(filePath, fileName);
     const file = `${sessionId} (${fullPath}, bytes=${bytes.length})`;
     ctx.log.info(`File upload started: ${file}`);
-    const uploaded = () => {
+    const flow = speedLimits.flow(ctx.currentActor()!);
+    try {
+      await flow.take(bytes.length);
+      await saveFile(session, fullPath, bytes);
       ctx.log.info(`File upload completed: ${file}`);
       res.json({
         message: "File uploaded successfully",
         path: fullPath,
         toast: { type: "success", message: `File uploaded: ${fullPath}` },
       });
-    };
-
-    try {
-      await writeOverSftp(await getSessionSftp(session), fullPath, bytes);
-      return uploaded();
     } catch (error) {
-      ctx.log.warn(
-        `SFTP upload failed, trying the shell: ${(error as Error).message}`,
-      );
-    }
-    if (!session.isConnected) {
-      return res.status(500).json({ error: "SSH session disconnected" });
-    }
-    try {
-      const result = await writeOverShell(session, fullPath, bytes);
-      if (result.written) return uploaded();
-      if (
-        session.sudoPassword &&
-        /permission denied/i.test(result.stderr) &&
-        (await sudoWrite(session, bytes, fullPath, session.sudoPassword))
-      )
-        return uploaded();
-      ctx.log.error(
-        `Shell upload failed with code ${result.code}: ${result.stderr}`,
-      );
-      const error = `Upload failed: ${result.stderr}`;
-      res.status(422).json({ error, toast: { type: "error", message: error } });
-    } catch (error) {
-      ctx.log.error("Shell upload failed:", error as Error);
-      sendRemoteFailure(res, "Upload failed", error);
+      ctx.log.error(`Upload failed: ${file}`, error as Error);
+      sendSaveFailure(res, "Upload failed", error);
+    } finally {
+      flow.close();
     }
   });
 
   registerFileStreamUploadRoutes(app, deps);
+  registerFileChunkUploadRoutes(app, deps);
 }

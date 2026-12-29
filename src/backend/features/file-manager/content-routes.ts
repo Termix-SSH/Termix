@@ -4,6 +4,7 @@ import { execBuffer, execWithSudoBuffer, getSessionSftp } from "./session.js";
 import { runCommand } from "./exec-collected.js";
 import { openSession, type SessionDeps } from "./open-session.js";
 import { promisifySftpStat } from "./sftp-promisify.js";
+import { versionOf } from "./save-file.js";
 import { detectBinary } from "./utils.js";
 
 import { sendRemoteFailure } from "./error-message.js";
@@ -172,7 +173,7 @@ export function registerFileContentRoutes(
    *           type: string
    *     responses:
    *       200:
-   *         description: The content of the file.
+   *         description: The content of the file, and its version for writeFile's expected.
    *       400:
    *         description: Missing required parameters or file too large.
    *       404:
@@ -196,6 +197,7 @@ export function registerFileContentRoutes(
       res
         .status(400)
         .json({ error, fileSize, maxSize: MAX_READ_SIZE, tooLarge: true });
+    let version: string | undefined;
     const sendContent = (content: Buffer) => {
       const encoding =
         detectBinary(content) ||
@@ -206,6 +208,7 @@ export function registerFileContentRoutes(
         path: filePath,
         content: content.toString(encoding),
         encoding,
+        version,
       });
     };
 
@@ -222,6 +225,7 @@ export function registerFileContentRoutes(
             stats.size,
           );
         if (stats.size > MAX_READ_SIZE) return overLimit();
+        version = versionOf(stats);
 
         const chunks: Buffer[] = [];
         let bytes = 0;

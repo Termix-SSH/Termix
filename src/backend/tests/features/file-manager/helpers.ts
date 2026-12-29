@@ -1,6 +1,10 @@
+import fs from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { expect } from "vitest";
 import express, { type Router } from "express";
 import {
   createMockCtx,
@@ -13,6 +17,10 @@ import type {
   PluginHostSummary,
   PluginSshHost,
 } from "../../../plugins/sdk/backend.js";
+import {
+  startLocalSshServer,
+  type LocalSshServer,
+} from "../../fixtures/local-ssh-server.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
 import { manifest as manifestJson } from "../../../features/file-manager/manifest.js";
 import { migrations } from "../../../features/file-manager/migrations.js";
@@ -128,6 +136,76 @@ export async function startServer(
     async close(keepDb = false) {
       await new Promise<void>((resolve) => server.close(() => resolve()));
       if (!keepDb) db.close();
+    },
+  };
+}
+
+export interface LiveHost {
+  ssh: LocalSshServer;
+  server: TestServer;
+  /** The temp folder the host serves. */
+  root: string;
+  /** Signs in again, for after a drop. */
+  connect: () => Promise<void>;
+  post: (
+    route: string,
+    body?: Record<string, unknown>,
+    method?: string,
+  ) => Promise<{ status: number; body: any }>;
+  /** Uploads one file the way the browser does. */
+  upload: (
+    folder: string,
+    name: string,
+    content: Buffer,
+    fields?: Record<string, string>,
+  ) => Promise<{ status: number; body: any }>;
+  close: () => Promise<void>;
+}
+
+/** A server with session "s1" signed in to a real SSH host over a folder. */
+export async function startLiveHost(): Promise<LiveHost> {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "fm-")));
+  const ssh = await startLocalSshServer(root);
+  const host = {
+    id: 1,
+    ip: "127.0.0.1",
+    port: ssh.port,
+    username: "tester",
+    userId: "user-1",
+    authType: "password",
+    password: "secret",
+  };
+  const server = await startServer({ sshHosts: [host] });
+  const post: LiveHost["post"] = (route, body = {}, method = "POST") =>
+    server.request(method, route, { body: { sessionId: "s1", ...body } });
+  const connect = async () => {
+    const res = await post("/connect", { hostId: 1, ...host });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+  };
+  await connect();
+  return {
+    ssh,
+    server,
+    root,
+    connect,
+    post,
+    upload: async (folder, name, content, fields = {}) => {
+      const form = new FormData();
+      const all = { sessionId: "s1", path: folder, ...fields };
+      for (const [key, value] of Object.entries(all)) form.append(key, value);
+      form.append("file", new Blob([new Uint8Array(content)]), name);
+      const res = await fetch(`${server.baseUrl}/uploadFileStream`, {
+        method: "POST",
+        headers: { "x-test-user": "user-1" },
+        body: form,
+      });
+      return { status: res.status, body: await res.json() };
+    },
+    close: async () => {
+      await post("/disconnect");
+      await server.close();
+      await ssh.close();
+      fs.rmSync(root, { recursive: true, force: true });
     },
   };
 }

@@ -32,11 +32,26 @@ export interface LocalSshServer {
   commands: string[];
   /** Commands that answer this way instead of running. */
   stub: Map<RegExp, { stdout?: string; stderr?: string; code?: number }>;
+  /** Things to go wrong. Change them while the server runs. */
+  faults: SshFaults;
   /** A channel to the agent the last client forwarded, like a program there gets. */
   openAgent: () => Promise<Duplex>;
   /** Cuts every connection but the first ones, like a link that drops. */
   drop: (keep?: number) => number;
   close: () => Promise<void>;
+}
+
+export interface SshFaults {
+  /** SFTP writes fail once this many bytes were written, like a full disk. */
+  room?: number;
+  /** Called before every SFTP write. */
+  onWrite?: (path: string) => void;
+  /** Fails a rename to a path this returns true for. */
+  refuseRename?: (to: string) => boolean;
+  /** Exec answers like a login that may only use SFTP. */
+  noShell?: boolean;
+  /** Shell put in front of every command. */
+  prefix?: string;
 }
 
 let hostKey: string | Buffer | null = null;
@@ -78,13 +93,22 @@ function privatePath(p: string, tmp?: string): string {
   return tmp && p.startsWith("/tmp/termix-") ? tmp + p.slice(4) : p;
 }
 
-function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
+function serveSftp(
+  sftp: SFTPWrapper,
+  home: string,
+  faults: SshFaults,
+  tmp?: string,
+): void {
   const handles = new Map<
     number,
-    { fd?: number; dir?: string; sent?: boolean }
+    { fd?: number; dir?: string; sent?: boolean; path?: string }
   >();
   let next = 1;
-  const handleBuffer = (value: { fd?: number; dir?: string }) => {
+  const handleBuffer = (value: {
+    fd?: number;
+    dir?: string;
+    path?: string;
+  }) => {
     const id = next++;
     handles.set(id, value);
     const buffer = Buffer.alloc(4);
@@ -135,7 +159,7 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
         fsFlags(flags),
         attrs?.mode ?? 0o644,
       );
-      sftp.handle(reqid, handleBuffer({ fd }));
+      sftp.handle(reqid, handleBuffer({ fd, path: full(filename) }));
     }),
   );
   sftp.on("READ", (reqid, handle, offset, length) =>
@@ -152,6 +176,11 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
     attempt(reqid, () => {
       const open = lookup(handle);
       if (open?.fd === undefined) throw new Error("bad handle");
+      faults.onWrite?.(open.path ?? "");
+      if (faults.room !== undefined) {
+        if (faults.room < data.length) throw new Error("No space left");
+        faults.room -= data.length;
+      }
       fs.writeSync(open.fd, data, 0, data.length, offset);
       ok(reqid);
     }),
@@ -210,6 +239,7 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
   );
   sftp.on("RENAME", (reqid, from, to) =>
     attempt(reqid, () => {
+      if (faults.refuseRename?.(full(to))) throw new Error("refused");
       if (fs.existsSync(full(to))) throw new Error("target exists");
       fs.renameSync(full(from), full(to));
       ok(reqid);
@@ -261,6 +291,7 @@ export async function startLocalSshServer(
   hostKey ??= utils.generateKeyPairSync("ed25519").private;
   const commands: string[] = [];
   const stub: LocalSshServer["stub"] = new Map();
+  const faults: SshFaults = {};
   const clients = new Set<{ end: () => void }>();
   let forwarding: Connection | null = null;
 
@@ -287,7 +318,7 @@ export async function startLocalSshServer(
           forwarding = client;
           accept?.();
         });
-        session.on("sftp", (accept) => serveSftp(accept(), home, tmp));
+        session.on("sftp", (accept) => serveSftp(accept(), home, faults, tmp));
         session.on("exec", (accept, _reject, info) => {
           const stream = accept();
           commands.push(info.command);
@@ -299,13 +330,23 @@ export async function startLocalSshServer(
             stream.end();
             return;
           }
+          if (faults.noShell) {
+            stream.write("This service allows sftp connections only.\n");
+            stream.exit(1);
+            stream.end();
+            return;
+          }
           const command = tmp
             ? info.command.replaceAll("/tmp/termix-", `${tmp}/termix-`)
             : info.command;
-          const child = spawn("sh", ["-c", command], {
-            cwd: home,
-            env: { ...process.env, HOME: home, LC_ALL: "C" },
-          });
+          const child = spawn(
+            "sh",
+            ["-c", `${faults.prefix ?? ""}${command}`],
+            {
+              cwd: home,
+              env: { ...process.env, HOME: home, LC_ALL: "C" },
+            },
+          );
           child.stdout.pipe(stream, { end: false });
           child.stderr.pipe(stream.stderr, { end: false });
           stream.on("data", (chunk: Buffer) => child.stdin.write(chunk));
@@ -331,6 +372,7 @@ export async function startLocalSshServer(
     port,
     commands,
     stub,
+    faults,
     openAgent: () =>
       new Promise((resolve, reject) => {
         if (!forwarding) return reject(new Error("No agent was forwarded"));

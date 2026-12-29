@@ -180,11 +180,29 @@ export async function placePart(
       if (!options.overwrite) throw new NameTakenError();
     }
   }
-  await replace(sftp, part, target).catch(async () => {
-    // Servers without the one step rename.
-    await promisifySftpUnlink(sftp, target);
-    await promisifySftpRename(sftp, part, target);
-  });
+  await replaceFile(sftp, part, target);
+}
+
+/** Renames over a file. It is never gone without the new one in its place. */
+export async function replaceFile(
+  sftp: SFTPWrapper,
+  from: string,
+  target: string,
+): Promise<void> {
+  try {
+    return await replace(sftp, from, target);
+  } catch {
+    // Servers without the one step rename: the old file steps aside first.
+  }
+  const aside = partPathFor(target);
+  await promisifySftpRename(sftp, target, aside);
+  try {
+    await promisifySftpRename(sftp, from, target);
+  } catch (error) {
+    await promisifySftpRename(sftp, aside, target);
+    throw error;
+  }
+  await promisifySftpUnlink(sftp, aside).catch(() => {});
 }
 
 /** Not every server lets a login set the time, so a refusal is fine. */
