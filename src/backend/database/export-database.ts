@@ -53,6 +53,7 @@ const EXPORT_TABLES = `
     ssh_options TEXT,
     notes TEXT,
     custom_fields TEXT,
+    careful INTEGER NOT NULL DEFAULT 0,
     color TEXT,
     icon TEXT,
     enable_ssh INTEGER NOT NULL DEFAULT 1,

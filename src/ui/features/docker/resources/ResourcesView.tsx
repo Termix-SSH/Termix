@@ -4,7 +4,7 @@ import { useTranslation } from "@/app-api";
 import { FormFooter } from "@/components/form-row";
 import { Button, IconButton } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import {
@@ -80,7 +80,7 @@ export function ResourcesView({
 }: ResourcesViewProps): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm();
   const isMobile = useIsMobile();
   const kind = KIND[section];
   const [images, setImages] = React.useState<DockerImage[]>([]);

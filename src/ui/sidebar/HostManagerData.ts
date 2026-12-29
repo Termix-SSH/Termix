@@ -80,6 +80,7 @@ export function sshHostToHost(h: SSHHostWithStatus): Host {
     icon: h.icon,
     color: h.color,
     pin: h.pin ?? false,
+    careful: !!h.careful,
     sortOrder: h.sortOrder ?? null,
     connectionOrigin: h.connectionOrigin ?? null,
     localOnly: !!h.localOnly,

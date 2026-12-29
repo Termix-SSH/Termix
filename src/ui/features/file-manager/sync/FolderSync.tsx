@@ -4,7 +4,7 @@ import { useSettings, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { ArrowSwitchIcon } from "@/components/icons";
 import { InlineView } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks.ts";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import {
   badIgnoreLine,
   ignoreLines,
@@ -51,7 +51,6 @@ export default function FolderSync({
   onFinished: (setup: SyncSetup) => void;
 }) {
   const { t } = useTranslation();
-  const confirm = useConfirm();
   const concurrency = clampTransferConcurrency(
     useSettings("user").values.transferConcurrency ??
       DEFAULT_TRANSFER_CONCURRENCY,
@@ -64,6 +63,9 @@ export default function FolderSync({
     ignore: DEFAULT_IGNORE,
     deleteExtra: false,
   });
+  // Only a sync to the host deletes there.
+  const deletesOn = { toHost: host.hostId, toComputer: null };
+  const { confirm } = useCarefulConfirm(deletesOn[setup.direction]);
   const [pairs, setPairs] = useState(() => savedPairs(host.hostId));
   const [result, setResult] = useState<Scan | null>(null);
   const [allowed, setAllowed] = useState(false);

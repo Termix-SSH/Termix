@@ -105,6 +105,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 - Folders, smart folders that fill themselves, tags, colors, notes and your own fields
 - Templates that start a new host with the setup of another
+- A Be careful mark for hosts and folders, so you see which machine you are on and get asked before risky actions
 - Edit, move, tag or share many hosts at once, and host defaults for the server, a folder or yourself
 - Jump hosts, SOCKS and HTTP proxies, and port knocking
 - Quick connect to a server without saving it

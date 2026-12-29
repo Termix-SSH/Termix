@@ -871,6 +871,7 @@ function FileManagerContent(props: FileManagerProps) {
             <Suspense fallback={null}>
               <UnfinishedUploads
                 sessionId={sshSessionId}
+                host={currentHost}
                 onClose={() => setUnfinishedOpen(false)}
                 onContinue={continueUpload}
               />
@@ -880,6 +881,7 @@ function FileManagerContent(props: FileManagerProps) {
             open={trashOpen}
             onOpenChange={setTrashOpen}
             sessionId={sshSessionId}
+            host={currentHost}
             onChanged={() => {
               if (sshSessionId)
                 invalidateCachedFileList(sshSessionId, currentPath);

@@ -8,6 +8,7 @@ import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { buildHostTree } from "@/sidebar/build-host-tree";
 import { setShellHosts } from "@/registry/shell-bridge";
 import { setHostColors } from "@/sidebar/host-colors";
+import { setCarefulHosts } from "@/lib/careful-hosts";
 
 /** The saved hosts and their folder tree, kept fresh on change events. */
 export function useHostList() {
@@ -32,6 +33,7 @@ export function useHostList() {
       const converted = raw.map(sshHostToHost);
       setList(converted);
       setHostColors(raw, folders);
+      setCarefulHosts(raw);
       const folderMeta = new Map<
         string,
         {

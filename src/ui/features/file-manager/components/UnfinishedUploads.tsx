@@ -9,7 +9,8 @@ import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { InlineView } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
+import type { HostId } from "@/lib/careful-hosts";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import {
   deleteUnfinishedUpload,
@@ -21,15 +22,17 @@ import {
 /** Uploads that were cut off: pick the same file again to go on, or delete. */
 export default function UnfinishedUploads({
   sessionId,
+  host,
   onClose,
   onContinue,
 }: {
   sessionId: string;
+  host?: { id: HostId } | null;
   onClose: () => void;
   onContinue: (file: File, directory: string) => void;
 }) {
   const { t } = useTranslation();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm(host?.id);
   const input = useRef<HTMLInputElement>(null);
   const picking = useRef<UnfinishedUpload | null>(null);
   const [uploads, setUploads] = useState<UnfinishedUpload[] | null>(null);

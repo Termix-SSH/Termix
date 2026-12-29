@@ -99,6 +99,7 @@ export function readCoreDefault(
       });
     case "jumpHosts":
     case "portKnockSequence":
+    case "careful":
     case "statusCheckEnabled":
     case "statusCheckInterval":
       return entry.normalize(row[key]);
@@ -182,11 +183,10 @@ export function writeCoreDefault(
     case "jumpHosts":
     case "portKnockSequence":
       return {
-        [key]:
-          Array.isArray(normalized) && normalized.length > 0
-            ? JSON.stringify(normalized)
-            : null,
+        [key]: listColumn(normalized),
       };
+    case "careful":
+      return { careful: !!normalized };
     case "statusCheckEnabled":
       return { statusCheckEnabled: !!normalized };
     case "statusCheckInterval":
@@ -195,6 +195,9 @@ export function writeCoreDefault(
       return {};
   }
 }
+
+const listColumn = (value: unknown) =>
+  Array.isArray(value) && value.length > 0 ? JSON.stringify(value) : null;
 
 /** A chain that follows a default keeps the passwords the host saved for it. */
 function mergeChainPasswords(chain: unknown[], row: Columns): unknown[] {

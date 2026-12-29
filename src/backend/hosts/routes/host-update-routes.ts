@@ -67,6 +67,16 @@ export function registerHostUpdateRoutes(
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               careful:
+   *                 type: boolean
+   *                 description: Marks a host to be careful with. The apps show it and ask before risky actions. It is not a permission. Left out, the host keeps its mark.
    *     responses:
    *       200:
    *         description: Host updated successfully.

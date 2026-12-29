@@ -84,6 +84,7 @@ async function exportRow(
         ? resolvedHost.tags.split(",").filter(Boolean)
         : resolvedHost.tags || [],
     pin: !!resolvedHost.pin,
+    careful: !!resolvedHost.careful,
     statusCheckEnabled: resolvedHost.statusCheckEnabled,
     statusCheckInterval: resolvedHost.statusCheckInterval,
     notes: resolvedHost.notes || null,

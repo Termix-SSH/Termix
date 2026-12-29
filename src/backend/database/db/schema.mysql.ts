@@ -225,6 +225,8 @@ export const hosts = mysqlTable(
     notes: text("notes"),
     // Name and value pairs the user adds, as JSON. Not secret.
     customFields: text("custom_fields"),
+    // Marked as one to be careful with, so the app asks before harmful actions.
+    careful: boolean("careful").notNull().default(false),
     // Hex color and Lucide icon name a layout may show next to the host.
     color: text("color"),
     icon: text("icon"),

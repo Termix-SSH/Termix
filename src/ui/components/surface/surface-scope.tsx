@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { PanelShell } from "@/components/panel-layout";
 import { Pane } from "@/components/pane";
 import { SubPageHeader } from "@/components/sub-page";
+import { WarningLine } from "@/components/careful-mark";
 import { useBrowserBack } from "@/components/use-sub-page";
 import {
   PROMPT_BUTTON,
@@ -243,6 +244,7 @@ function ConfirmCard({
         </>
       }
     >
+      {options.warning && <WarningLine>{options.warning}</WarningLine>}
       {box && (
         <label
           htmlFor={boxId}

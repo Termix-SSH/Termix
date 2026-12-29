@@ -66,6 +66,7 @@ const BOOLEAN_KEYS = [
   "agentForwarding",
   "forceKeyboardInteractive",
   "statusCheckEnabled",
+  "careful",
 ] as const;
 
 const CHANGE_KEYS = new Set<string>([
@@ -340,6 +341,7 @@ export function bulkColumns(
     "forceKeyboardInteractive",
     "statusCheckEnabled",
     "statusCheckInterval",
+    "careful",
   ] as const) {
     if (changes[key] === undefined) continue;
     set(key, changes[key]);

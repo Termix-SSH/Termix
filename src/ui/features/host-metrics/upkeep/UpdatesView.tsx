@@ -8,6 +8,8 @@ import { AlertIcon, DownloadIcon, PackageIcon } from "@/components/icons";
 import { Label } from "@/components/label";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { askCareful } from "@/components/surface/careful-confirm";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Table, type TableColumn } from "@/components/table";
 import { apiErrorMessage } from "@/lib/error-message";
@@ -99,6 +101,7 @@ export function UpdatesView({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const confirm = useConfirm();
 
   const rows: Row[] = hosts.map((host) => ({
     ...host,
@@ -117,14 +120,18 @@ export function UpdatesView({
   const waiting = found.size < hosts.length;
 
   const install = async () => {
+    const ids = ready.map((row) => row.id);
+    const label = t("upkeep.updates.install", { count });
+    const title = t("careful.updatesTitle", { count });
+    if (!(await askCareful(confirm, ids, { title, confirmLabel: label })))
+      return;
     setBusy(true);
     setError("");
     try {
-      const { runId } = await api.start(
-        "updates",
-        ready.map((row) => row.id),
-        { securityOnly: onlySecurity, passwords },
-      );
+      const { runId } = await api.start("updates", ids, {
+        securityOnly: onlySecurity,
+        passwords,
+      });
       onStarted(runId);
     } catch (err) {
       setError(apiErrorMessage(err, t("upkeep.startFailed")));

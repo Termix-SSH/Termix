@@ -2,6 +2,7 @@ import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { closeRowProps } from "@/components/close-row";
 import { ColorMark } from "@/components/color-mark";
+import { CarefulMark } from "@/components/careful-mark";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -31,6 +32,7 @@ function SessionIcon({ tab }: { tab: Tab }) {
     <>
       <ColorMark color={color} />
       {tabIcon(tab.type)}
+      <CarefulMark host={tab.host} />
     </>
   );
 }

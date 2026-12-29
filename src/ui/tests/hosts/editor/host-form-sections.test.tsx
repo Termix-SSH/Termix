@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HostDefaultsContext } from "@/contexts/host-defaults";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { WhereSection } from "@/hosts/editor/sections/WhereSection";
@@ -250,8 +251,16 @@ describe("ExtrasSection", () => {
       target: { value: "rack 4" },
     });
     expect(latest.notes).toBe("rack 4");
-    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "hostEditor.pinToTop" }),
+    );
     expect(latest.pin).toBe(true);
+  });
+
+  it("marks the host as one to be careful with", () => {
+    render(<Extras />);
+    fireEvent.click(screen.getByRole("switch", { name: "careful.setting" }));
+    expect(latest.careful).toBe(true);
   });
 
   it.each(["enableSsh", "enableRdp", "enableVnc", "enableTelnet"])(
@@ -267,17 +276,24 @@ describe("ExtrasSection", () => {
     expect(screen.queryByLabelText("hostEditor.jumpNumber")).toBeNull();
   });
 
-  it("draws nothing for a level that cannot set jump hosts", () => {
+  it("still offers the mark on a level that cannot set jump hosts", () => {
     const state = {
-      form: {},
+      form: { jumpHosts: [], careful: false },
       protocols: {},
       defaultsMode: true,
-      defaults: { isAvailable: () => false },
+      defaults: {
+        mode: "defaults",
+        isAvailable: (key: string) => key === "core.careful",
+        isOwn: () => false,
+        source: () => undefined,
+      },
     } as unknown as HostFormState;
-    const { container } = render(
-      <ExtrasSection state={state} hosts={hosts} host={null} />,
+    render(
+      <HostDefaultsContext.Provider value={state.defaults}>
+        <ExtrasSection state={state} hosts={hosts} host={null} />
+      </HostDefaultsContext.Provider>,
     );
-    expect(container.innerHTML).toBe("");
+    expect(screen.getAllByRole("switch")).toHaveLength(1);
   });
 
   it("offers sharing only when a share action is given", () => {

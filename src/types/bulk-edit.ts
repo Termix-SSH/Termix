@@ -14,6 +14,7 @@ export interface BulkEditChanges {
   agentForwarding?: boolean;
   forceKeyboardInteractive?: boolean;
   statusCheckEnabled?: boolean;
+  careful?: boolean;
   /** Seconds, or null for the server's own interval. */
   statusCheckInterval?: number | null;
   /** Host settings by plugin id, such as the terminal's theme. */

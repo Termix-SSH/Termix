@@ -70,6 +70,7 @@ export type Host = {
   notes?: string;
   /** The user's own name and value pairs (rack, owner, ticket link). */
   customFields?: CustomField[];
+  careful?: boolean;
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */
@@ -194,6 +195,7 @@ interface HostData {
   notes?: string;
   /** The user's own name and value pairs (rack, owner, ticket link). */
   customFields?: CustomField[];
+  careful?: boolean;
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */

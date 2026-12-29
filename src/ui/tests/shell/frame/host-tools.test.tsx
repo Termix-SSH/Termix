@@ -136,6 +136,7 @@ vi.mock("@/registry/tab-registry", async (importOriginal) => ({
 }));
 
 import { runHostAction } from "@/registry/host-contributions";
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { HostTools } from "@/shell/frame/HostTools";
 
 function openMore() {
@@ -148,6 +149,17 @@ function openMore() {
 const row = () => screen.getByRole("tablist", { name: "frame.tools" });
 
 describe("HostTools row", () => {
+  it("names a host to be careful with next to its mark", () => {
+    setCarefulHosts([{ id: 9, name: "Testing", careful: true }]);
+    const { container } = render(<HostTools side={false} />);
+    const mark = container.querySelector("[data-careful]")!;
+    expect(mark.parentElement!.textContent).toContain("Testing");
+    cleanup();
+    setCarefulHosts([]);
+    const plain = render(<HostTools side={false} />);
+    expect(plain.container.querySelector("[data-careful]")).toBeNull();
+  });
+
   it("shows a tool for every protocol the host has on, in a set order", () => {
     render(<HostTools side={false} />);
     // Labels are drawn twice, the bold copy only holds the width.

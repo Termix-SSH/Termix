@@ -12,6 +12,8 @@ import {
 } from "@/components/dialog";
 import { ErrorLine } from "@/components/form-row";
 import { AlertIcon } from "@/components/icons";
+import { WarningLine } from "@/components/careful-mark";
+import { carefulWarning } from "@/components/surface/careful-confirm";
 import { apiErrorMessage } from "@/lib/error-message";
 import { needsPassword, problemText } from "./problem-text";
 import { SudoPasswordRow } from "./SudoPasswordRow";
@@ -56,6 +58,8 @@ export function PowerDialog({
   // One that can't be reached now may answer in a moment, so it can be tried.
   const waitsForPassword = locked.length === hosts.length;
 
+  const careful = carefulWarning(hosts.map((host) => host.id));
+
   const start = async () => {
     setBusy(true);
     setError("");
@@ -97,6 +101,7 @@ export function PowerDialog({
             {hosts.map((host) => host.name).join(", ")}
           </p>
         )}
+        {careful && <WarningLine>{careful}</WarningLine>}
         {self.length > 0 && (
           <p className="flex items-start gap-1 text-warn">
             <AlertIcon className="size-icon shrink-0" />

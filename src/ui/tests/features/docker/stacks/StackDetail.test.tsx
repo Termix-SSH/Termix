@@ -149,6 +149,8 @@ vi.mock("@/features/docker/stacks/GitView", () => ({
   ),
 }));
 
+import { CarefulHostContext } from "@/components/surface/careful-confirm";
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { StackDetail } from "@/features/docker/stacks/StackDetail";
 
 function stack(over: Record<string, unknown> = {}) {
@@ -204,6 +206,48 @@ beforeEach(() => {
 });
 
 afterEach(() => cleanup());
+
+describe("StackDetail on a marked host", () => {
+  const run = (container: HTMLElement, text: string) => {
+    const button = [...container.querySelectorAll("button")].find(
+      (item) => item.textContent === text,
+    )!;
+    fireEvent.click(button);
+  };
+  beforeEach(() => setCarefulHosts([{ id: 1, name: "prod", careful: true }]));
+  afterEach(() => setCarefulHosts([]));
+
+  it.each([
+    "menu:stop",
+    "menu:restart",
+    "menu:redeploy",
+    "docker.stacks.deploy",
+    "svc-restart",
+  ])("%s asks once and does nothing on no", async (text) => {
+    mocks.confirm.mockResolvedValue(false);
+    const { container } = render(
+      <CarefulHostContext.Provider value={1}>
+        <StackDetail
+          sessionId="s1"
+          name="app"
+          host={{ id: 1, name: "prod" } as never}
+          onBack={onBack}
+          onChanged={onChanged}
+        />
+      </CarefulHostContext.Provider>,
+    );
+    await screen.findByText("services:web,db");
+    run(container, text);
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(1));
+    expect(mocks.docker.stackAction).not.toHaveBeenCalled();
+    mocks.confirm.mockResolvedValue(true);
+    run(container, text);
+    await waitFor(() =>
+      expect(mocks.docker.stackAction).toHaveBeenCalledTimes(1),
+    );
+    expect(mocks.confirm).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("StackDetail", () => {
   it("shows a Git stack's repository and offers to deploy after a pull", async () => {

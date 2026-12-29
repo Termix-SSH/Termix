@@ -7,6 +7,7 @@ import {
   setSudoPassword,
   trashSSHItems,
 } from "./api/ssh-file-operations-api";
+import { carefulNames } from "@/lib/careful-hosts";
 import { trashInBatches } from "./file-manager-utils.ts";
 import type { FileItem } from "./host-types";
 import { deletePrompt } from "./lib/delete-prompt";
@@ -331,7 +332,11 @@ export function useFilesDelete(
 
     // Shift+Delete skips the trash, so it always asks first, with Delete
     // permanently already ticked.
-    if (!options.permanent && !confirmBeforeTrash) {
+    // A folder on a marked host asks too, even with that question turned off.
+    const askFolder =
+      carefulNames([currentHost?.id]).length > 0 &&
+      files.some((file) => file.type === "directory");
+    if (!options.permanent && !confirmBeforeTrash && !askFolder) {
       await run(false);
       return;
     }

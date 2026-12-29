@@ -237,6 +237,7 @@ function hostFromRow(row: Row, userId: string, credentialIds: IdMap): Row {
       null,
     notes: row.notes,
     customFields: storedCustomFields(row.custom_fields),
+    careful: Boolean(row.careful),
     color: row.color ?? null,
     icon: row.icon ?? null,
     // Exports from before 27.1 lack these two, which leaves the defaults.

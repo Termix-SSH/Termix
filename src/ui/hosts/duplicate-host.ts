@@ -23,6 +23,7 @@ export async function duplicateHost(
       tags: host.tags ?? [],
       customFields: host.customFields ?? [],
       pin: host.pin ?? false,
+      careful: !!host.careful,
       notes: host.notes,
       // Key material is never sent to the frontend, so a cloned key-auth
       // host would have authType "key" with no key, which is unusable. Reset to

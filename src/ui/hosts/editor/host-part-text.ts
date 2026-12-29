@@ -23,6 +23,7 @@ const LABELS: Record<string, string> = {
   icon: "hostEditor.icon",
   color: "nav.color",
   pin: "hostEditor.pinToTop",
+  careful: "careful.setting",
   connectionOrigin: "hostTools.connectFromDesktop",
   localOnly: "hosts.localOnly",
   forceKeyboardInteractive: "hosts.forceKeyboardInteractiveLabel",

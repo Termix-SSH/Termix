@@ -17,11 +17,9 @@ import {
 import { toast } from "sonner";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { TerminalHandle } from "../terminal/terminal-types";
-import {
-  fillPasswords,
-  getBroadcastState,
-  toggleBroadcast,
-} from "./broadcast/broadcast-store";
+import { fillPasswords, getBroadcastState } from "./broadcast/broadcast-store";
+import { toggleBroadcast } from "./broadcast/ask-broadcast";
+import { shell } from "@/registry/shell-bridge";
 import { linesToText } from "./buffer-lines";
 import { downloadText, outputFileName } from "./save-output";
 
@@ -144,7 +142,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
           label: getBroadcastState().members.includes(sessionId)
             ? t("terminalTools.broadcast.stop")
             : t("terminalTools.broadcast.start"),
-          run: () => toggleBroadcast(sessionId),
+          run: () => toggleBroadcast(shell.confirm, sessionId),
         },
         {
           key: "fillPassword",

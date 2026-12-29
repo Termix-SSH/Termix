@@ -56,6 +56,7 @@ function hostContext(host: unknown): SnippetHostContext | null {
   if (!host || typeof host !== "object") return null;
   const record = host as Record<string, unknown>;
   return {
+    ...(record.id != null ? { id: Number(record.id) } : {}),
     ip: typeof record.ip === "string" ? record.ip : undefined,
     username: typeof record.username === "string" ? record.username : undefined,
     port:

@@ -53,6 +53,7 @@ import { TabBarActions } from "./TabBarActions";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 import { GroupChip } from "./GroupChip";
 import { AllTabsMenu } from "./AllTabsMenu";
+import { CarefulMark } from "@/components/careful-mark";
 import { TabColorMark } from "./TabColorMark";
 import { tabNumber } from "./tab-number";
 import { setGroupFolded, useFoldedGroups } from "../tab-groups";
@@ -469,6 +470,10 @@ export function TabBar({
                     dashboard || renaming ? undefined : (
                       <>
                         {tab.label}
+                        <CarefulMark
+                          host={tab.host}
+                          className="ms-1 align-middle"
+                        />
                         {group && (
                           <span className="sr-only">
                             {t("nav.inGroup", { name: group })}

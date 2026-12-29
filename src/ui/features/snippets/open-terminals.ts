@@ -55,6 +55,7 @@ export function toRunTargets(
         terminal.kind === "local"
           ? null
           : {
+              id: terminal.hostId,
               name: terminal.hostName,
               ip: terminal.ip,
               username: terminal.username,

@@ -153,7 +153,7 @@ export function BulkEditView({
     </FormRow>
   );
   const toggle = (
-    field: "legacy" | "forwarding" | "keyboard" | "statusCheck",
+    field: "legacy" | "forwarding" | "keyboard" | "careful" | "statusCheck",
     label: string,
   ) => (
     <FormRow label={label}>
@@ -323,6 +323,7 @@ export function BulkEditView({
         {toggle("legacy", t("bulkEditForm.legacy"))}
         {toggle("forwarding", t("bulkEditForm.forwarding"))}
         {toggle("keyboard", t("bulkEditForm.keyboard"))}
+        {toggle("careful", t("careful.setting"))}
       </SectionCard>
       <SectionCard title={t("bulkEditForm.statusChecks")} icon={<PulseIcon />}>
         {toggle("statusCheck", t("bulkEditForm.statusCheck"))}

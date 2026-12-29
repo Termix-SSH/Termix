@@ -3,6 +3,8 @@ import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
+import { CarefulMark } from "@/components/careful-mark";
+import { useIsCareful } from "@/lib/careful-hosts";
 import { useHostColor } from "@/sidebar/host-colors";
 import { ToolTab } from "@/components/frame-kit";
 import { moveBetweenTabs } from "@/components/tab-keys";
@@ -86,6 +88,7 @@ export function HostTools({ side }: { side: boolean }) {
   const drag = useToolDrag(tabs.list);
   const sideList = useCompanionState(active ? companionKey(active) : "");
   const color = useHostColor(host?.id);
+  const careful = useIsCareful(host?.id);
   const closeButton = useLayout().tabCloseButton;
   const sideLists = active
     ? lists.filter((def) => companionApplies(def, active))
@@ -255,11 +258,12 @@ export function HostTools({ side }: { side: boolean }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-  // A colored host is named in its row, so it can't be mistaken for another.
-  const marked = color && (
+  // A marked host is named in its row, so it can't be mistaken for another.
+  const marked = (color || careful) && (
     <div className="flex min-w-0 shrink-0 items-center gap-1 px-1 text-small text-fg">
       <ColorMark color={color} />
       <span className="max-w-tab truncate">{host.name}</span>
+      <CarefulMark host={host} />
     </div>
   );
   const buttons = (

@@ -36,7 +36,11 @@ import {
 } from "../connect/auth-provider-registry.js";
 import { followHostWrite } from "../follow-host-write.js";
 import { applyPluginHostImportSettings } from "../host-plugin-settings.js";
-import { isValidPort, normalizeHostLookFields } from "../host-normalizers.js";
+import {
+  asBoolean,
+  isValidPort,
+  normalizeHostLookFields,
+} from "../host-normalizers.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { hasHostLocks, hostLock, manualCreateBlockedBy } from "../locks.js";
 
@@ -366,6 +370,16 @@ async function swapInOwnCredential(
   }
 }
 
+/** A file without these leaves an overwritten host's own alone. */
+function fieldsInFile({ customFields, careful }: ImportedHost) {
+  return {
+    ...(customFields === undefined
+      ? {}
+      : { customFields: storedCustomFields(customFields) }),
+    ...(careful === undefined ? {} : { careful: asBoolean(careful) }),
+  };
+}
+
 /** The ssh_data columns of an import row, without its defaults. */
 function importedColumns(
   userId: string,
@@ -402,10 +416,7 @@ function importedColumns(
       }) ?? null,
     forceKeyboardInteractive: host.forceKeyboardInteractive ? "true" : "false",
     notes: host.notes || null,
-    // A file without them leaves an overwritten host's fields alone.
-    ...(host.customFields === undefined
-      ? {}
-      : { customFields: storedCustomFields(host.customFields) }),
+    ...fieldsInFile(host),
     ...normalizeHostLookFields(host as Record<string, unknown>),
     useSocks5: host.useSocks5 ? 1 : 0,
     socks5Host: host.socks5Host || null,

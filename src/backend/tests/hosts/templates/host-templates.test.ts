@@ -96,6 +96,7 @@ const full = (): Row => ({
   overrideCredentialUsername: true,
   shareSshAuth: true,
   enableSsh: true,
+  careful: true,
   forceKeyboardInteractive: true,
   jumpHosts: [{ hostId: jumpId }],
   portKnockSequence: [{ port: 7000, protocol: "udp", delay: 5 }],

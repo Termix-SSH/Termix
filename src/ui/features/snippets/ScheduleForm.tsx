@@ -6,6 +6,8 @@ import { Button, ButtonGroup } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { FormPage } from "@/components/form-page";
 import { ErrorLine, FormRow } from "@/components/form-row";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { askCareful } from "@/components/surface/careful-confirm";
 import { HostPicker } from "./HostPicker";
 import { Input } from "@/components/input";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
@@ -52,6 +54,7 @@ export function ScheduleForm({
     keyPrefix: "features.snippets",
   });
   const { hosts } = useHosts();
+  const confirm = useConfirm();
   const repeat = schedule?.repeat;
   const [kind, setKind] = useState<Kind>(repeat?.kind ?? "daily");
   const [minutes, setMinutes] = useState(
@@ -117,6 +120,17 @@ export function ScheduleForm({
     return { type: "hosts", hostIds };
   }
 
+  function targetHostIds(): (number | string)[] {
+    if (targetType === "hosts") return hostIds;
+    return hosts
+      .filter((host) =>
+        targetType === "tag"
+          ? host.tags?.includes(tag)
+          : !!host.folder && withParents(host.folder).includes(folder),
+      )
+      .map((host) => host.id);
+  }
+
   function problem(): string {
     if (targetType === "hosts" && hostIds.length === 0) {
       return t("schedule.pickHosts");
@@ -133,6 +147,13 @@ export function ScheduleForm({
   async function save() {
     const wrong = problem();
     if (wrong) return setError(wrong);
+    // It runs on its own later, so this is the only time to ask.
+    const question = {
+      title: t("schedule.carefulTitle", { name: snippet.name }),
+      confirmLabel: t("schedule.save"),
+      destructive: false,
+    };
+    if (!(await askCareful(confirm, targetHostIds(), question))) return;
     setSaving(true);
     setError("");
     const body = {

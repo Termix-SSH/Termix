@@ -32,6 +32,7 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));
 vi.mock("sonner", () => ({ toast: h.toast }));
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { ProcessesCard } from "@/features/host-metrics/cards/ProcessesCard";
 
 const p = (pid: string, cpu: string, command: string, ppid = "1") => ({
@@ -72,6 +73,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ProcessesCard", () => {
+  it("says in its question that the host is marked", async () => {
+    setCarefulHosts([{ id: 4, name: "prod", careful: true }]);
+    render(<ProcessesCard hostId={4} metrics={metrics([p("5", "1", "a")])} />);
+    await pick(
+      screen.getAllByRole("row")[1],
+      "hostMetrics.process.signal.KILL",
+    );
+    await waitFor(() => expect(h.managerPost).toHaveBeenCalled());
+    expect(h.confirm).toHaveBeenCalledTimes(1);
+    expect(h.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ warning: expect.any(String) }),
+    );
+    setCarefulHosts([]);
+  });
+
   it("keeps the search box when the list shrinks, so a filter can always be cleared", () => {
     const many = Array.from({ length: 20 }, (_, i) =>
       p(String(i + 10), "1", "svc" + i),

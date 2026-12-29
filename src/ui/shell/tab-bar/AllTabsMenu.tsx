@@ -18,6 +18,7 @@ import { invokeAction } from "@/registry/action-registry";
 import { TABS_MENU_SLOT } from "@/shell/tabs-menu-slot";
 import { tabIcon } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";
+import { CarefulMark } from "@/components/careful-mark";
 import { TabColorMark } from "./TabColorMark";
 import { tabNumber } from "./tab-number";
 
@@ -116,6 +117,7 @@ export function AllTabsMenu({
             <span className="min-w-0 flex-1 truncate">
               {tab.type === "dashboard" ? t("nav.dashboard") : tab.label}
             </span>
+            <CarefulMark host={tab.host} />
             {tab.group && (
               <span className="min-w-0 max-w-1/3 truncate text-small text-fg-dim">
                 {tab.group}

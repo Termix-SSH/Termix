@@ -18,6 +18,7 @@ import {
   setProxmoxApp,
   type PowerAction,
 } from "./api";
+import { askPower } from "./ask-power";
 import { importGuests } from "./import";
 
 const GuestsTab = lazyPart(() =>
@@ -87,14 +88,9 @@ export function activate(app: TermixApp): void {
   ) => {
     const guest = guestOf(host);
     if (!guest) return;
-    if (action === "stop") {
-      const ok = await (shell.confirm ?? app.confirm)({
-        title: app.t("confirmStop.title", { name: host.name }),
-        description: app.t("confirmStop.hint"),
-        confirmLabel: app.t("actions.stop"),
-      });
-      if (!ok) return;
-    }
+    const ask = shell.confirm ?? app.confirm;
+    const target = { name: host.name, hostId: host.id };
+    if (!(await askPower(ask, app.t, target, action))) return;
     try {
       const node = nodeOf(guest, await app.listHosts());
       if (!node) {

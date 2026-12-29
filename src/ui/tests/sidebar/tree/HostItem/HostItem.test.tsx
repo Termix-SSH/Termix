@@ -103,6 +103,7 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
 import { formatHostAddress } from "@/sidebar/tree/HostItem/host-row-format";
 import { setHostRows } from "@/sidebar/tree/host-bar-actions";
@@ -170,6 +171,19 @@ afterEach(() => {
 });
 
 describe("HostItem density parity", () => {
+  it.each(["comfortable", "compact"] as const)(
+    "shows the careful mark with an icon and a word in %s density",
+    (density) => {
+      const { container } = renderHostItem(density);
+      expect(container.querySelector("[data-careful]")).toBeNull();
+      act(() => setCarefulHosts([{ id: 1, name: "web-01", careful: true }]));
+      const mark = container.querySelector("[data-careful]")!;
+      expect(mark.textContent).not.toBe("");
+      expect(mark.querySelector("svg")).toBeTruthy();
+      act(() => setCarefulHosts([]));
+    },
+  );
+
   it.each(["comfortable", "compact"] as const)(
     "exposes the pin indicator in %s density",
     (density) => {

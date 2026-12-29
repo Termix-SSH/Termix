@@ -139,6 +139,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
       snippet,
       targetTab?.host
         ? {
+            id: targetTab.host.id,
             name: targetTab.host.name,
             ip: targetTab.host.ip,
             username: targetTab.host.username,

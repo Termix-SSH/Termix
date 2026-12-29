@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
+import { askCareful } from "@/components/surface/careful-confirm";
+import { carefulNames, type HostId } from "@/lib/careful-hosts";
 import {
   invokeAction,
   usePluginApi,
@@ -79,16 +81,21 @@ export function useSnippetRunner(confirmExecution = false) {
   } | null>(null);
 
   const handleConfirmRun = useCallback(
-    (snippet: Snippet, execute: () => void) => {
-      if (!confirmExecution) {
+    (snippet: Snippet, execute: () => void, hostIds: HostId[] = []) => {
+      if (!confirmExecution && carefulNames(hostIds).length === 0) {
         execute();
         return;
       }
-      void confirm({
-        title: t("confirmRunMessage", { name: snippet.name }),
-        confirmLabel: t("confirmRunButton"),
-        destructive: false,
-      }).then((ok) => {
+      void askCareful(
+        confirm,
+        hostIds,
+        {
+          title: t("confirmRunMessage", { name: snippet.name }),
+          confirmLabel: t("confirmRunButton"),
+          destructive: false,
+        },
+        true,
+      ).then((ok) => {
         if (ok) execute();
       });
     },
@@ -167,7 +174,12 @@ export function useSnippetRunner(confirmExecution = false) {
             .catch(() => toast.error(t("noTerminalTabsOpen")));
         };
         if (snippet.isNote) void doSend();
-        else handleConfirmRun(snippet, () => void doSend());
+        else
+          handleConfirmRun(
+            snippet,
+            () => void doSend(),
+            targets.map((target) => target.host?.id),
+          );
       };
 
       if (hasSnippetInputs(snippet.content)) {
@@ -219,7 +231,14 @@ export function useSnippetRunner(confirmExecution = false) {
             });
         };
         if (snippet.isNote) void doSend();
-        else handleConfirmRun(snippet, () => void doSend());
+        else if (host || sessionId)
+          handleConfirmRun(snippet, () => void doSend(), [host?.id]);
+        else
+          void invokeAction("terminal.activeHostId")
+            .catch(() => null)
+            .then((id) =>
+              handleConfirmRun(snippet, () => void doSend(), [id as HostId]),
+            );
       };
 
       if (hasSnippetInputs(snippet.content)) {
@@ -263,7 +282,11 @@ export function useSnippetRunner(confirmExecution = false) {
       };
 
       const runWithInputs = (inputValues: Record<string, string>) =>
-        handleConfirmRun(snippet, () => execute(inputValues));
+        handleConfirmRun(
+          snippet,
+          () => execute(inputValues),
+          hosts.map((host) => host.id),
+        );
 
       if (hasSnippetInputs(snippet.content)) {
         const first = hosts[0];

@@ -1,4 +1,5 @@
 import React from "react";
+import { CarefulHostContext } from "@/components/surface/careful-confirm";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { useHost, useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -198,6 +199,7 @@ function DockerScreenInner({
     copyOf?: string;
   } | null>(null);
 
+  const hostId = current?.id;
   const [containers, setContainers] = React.useState<DockerContainer[]>([]);
   const [loaded, setLoaded] = React.useState(false);
   const signature = React.useRef("");
@@ -207,7 +209,7 @@ function DockerScreenInner({
     setOpen(null);
     setCreating(null);
     signature.current = "";
-  }, [current?.id]);
+  }, [hostId]);
 
   const load = React.useCallback(async () => {
     if (!sessionId) return false;
@@ -235,9 +237,19 @@ function DockerScreenInner({
     refresh();
     reloadRollbacks.current();
   }, [refresh]);
-  const rollbacks = useRollbacks(sessionId, ready && isVisible, refresh);
+  const rollbacks = useRollbacks(
+    sessionId,
+    ready && isVisible,
+    refresh,
+    hostId,
+  );
   reloadRollbacks.current = rollbacks.reload;
-  const updates = useUpdateChecker(sessionId, ready && isVisible, changed);
+  const updates = useUpdateChecker(
+    sessionId,
+    ready && isVisible,
+    changed,
+    hostId,
+  );
   const features = validation?.features;
 
   const files = useBrowse(sessionId ?? null, !!features?.create);
@@ -356,111 +368,113 @@ function DockerScreenInner({
 
   return (
     <DockerVisibleContext.Provider value={isVisible}>
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
-        <ToolStatus>
-          {validation?.version
-            ? `${t("card.counts", { running, stopped: containers.length - running })} | ${t(
-                "docker.version",
-                {
-                  runtime:
-                    validation.runtime === "podman" ? "Podman" : "Docker",
-                  version: validation.version,
-                },
-              )}`
-            : t("card.counts", {
-                running,
-                stopped: containers.length - running,
-              })}
-        </ToolStatus>
-        <UpdatesProvider value={updates.value}>
-          {creating ? (
-            <React.Suspense fallback={null}>
-              <CreateContainerPage
+      <CarefulHostContext.Provider value={current.id}>
+        <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+          <ToolStatus>
+            {validation?.version
+              ? `${t("card.counts", { running, stopped: containers.length - running })} | ${t(
+                  "docker.version",
+                  {
+                    runtime:
+                      validation.runtime === "podman" ? "Podman" : "Docker",
+                    version: validation.version,
+                  },
+                )}`
+              : t("card.counts", {
+                  running,
+                  stopped: containers.length - running,
+                })}
+          </ToolStatus>
+          <UpdatesProvider value={updates.value}>
+            {creating ? (
+              <React.Suspense fallback={null}>
+                <CreateContainerPage
+                  sessionId={sessionId}
+                  runtime={validation?.runtime ?? "docker"}
+                  image={creating.image}
+                  copyOf={creating.copyOf}
+                  onCancel={() => setCreating(null)}
+                  onDone={() => {
+                    setCreating(null);
+                    setOpen(null);
+                    setView("containers");
+                    refresh();
+                  }}
+                />
+              </React.Suspense>
+            ) : view === "containers" && open ? (
+              <ContainerPage
                 sessionId={sessionId}
-                runtime={validation?.runtime ?? "docker"}
-                image={creating.image}
-                copyOf={creating.copyOf}
-                onCancel={() => setCreating(null)}
-                onDone={() => {
-                  setCreating(null);
-                  setOpen(null);
-                  setView("containers");
-                  refresh();
-                }}
-              />
-            </React.Suspense>
-          ) : view === "containers" && open ? (
-            <ContainerPage
-              sessionId={sessionId}
-              container={openContainer}
-              host={current}
-              tab={open.tab}
-              onTab={(tab) => setOpen({ ...open, tab })}
-              onBack={() => setOpen(null)}
-              onRefresh={refresh}
-              onDuplicate={duplicate}
-              rollbacks={rollbacks}
-              canRestartPolicy={!!features?.restartPolicy}
-              canBrowse={!!features?.create}
-              isVisible={isVisible}
-            />
-          ) : view === "containers" ? (
-            <ContainersView
-              nav={viewTabs}
-              sessionId={sessionId}
-              containers={containers}
-              loaded={loaded}
-              onRefresh={refresh}
-              onOpen={(container, tab) =>
-                setOpen({ id: container.id, name: container.name, tab })
-              }
-              onCreate={create}
-              onDuplicate={duplicate}
-              rollbacks={rollbacks}
-              canBrowse={!!files.browse}
-            />
-          ) : view === "stacks" ? (
-            <StacksView sessionId={sessionId} host={current} nav={viewTabs} />
-          ) : view === "disk" ? (
-            <React.Suspense fallback={null}>
-              <DiskView sessionId={sessionId} nav={viewTabs} />
-            </React.Suspense>
-          ) : files.browsed ? (
-            <SubPage
-              onBack={files.close}
-              title={files.browsed.name}
-              scroll={false}
-            >
-              <ContainerFilesView
-                dockerSessionId={sessionId}
-                kind={files.browsed.kind}
-                target={files.browsed.name}
-                name={files.browsed.name}
-                hostAddress={current.ip}
+                container={openContainer}
+                host={current}
+                tab={open.tab}
+                onTab={(tab) => setOpen({ ...open, tab })}
+                onBack={() => setOpen(null)}
+                onRefresh={refresh}
+                onDuplicate={duplicate}
+                rollbacks={rollbacks}
+                canRestartPolicy={!!features?.restartPolicy}
+                canBrowse={!!features?.create}
                 isVisible={isVisible}
               />
-            </SubPage>
-          ) : (
-            <ResourcesView
-              key={view}
-              sessionId={sessionId}
-              section={view}
-              nav={viewTabs}
-              onCreateContainer={create}
-              onBrowse={
-                files.browse && view !== "networks"
-                  ? (name) =>
-                      void files.browse!({
-                        kind: view === "volumes" ? "volume" : "image",
-                        name,
-                      })
-                  : undefined
-              }
-            />
-          )}
-        </UpdatesProvider>
-        {prompts}
-      </div>
+            ) : view === "containers" ? (
+              <ContainersView
+                nav={viewTabs}
+                sessionId={sessionId}
+                containers={containers}
+                loaded={loaded}
+                onRefresh={refresh}
+                onOpen={(container, tab) =>
+                  setOpen({ id: container.id, name: container.name, tab })
+                }
+                onCreate={create}
+                onDuplicate={duplicate}
+                rollbacks={rollbacks}
+                canBrowse={!!files.browse}
+              />
+            ) : view === "stacks" ? (
+              <StacksView sessionId={sessionId} host={current} nav={viewTabs} />
+            ) : view === "disk" ? (
+              <React.Suspense fallback={null}>
+                <DiskView sessionId={sessionId} nav={viewTabs} />
+              </React.Suspense>
+            ) : files.browsed ? (
+              <SubPage
+                onBack={files.close}
+                title={files.browsed.name}
+                scroll={false}
+              >
+                <ContainerFilesView
+                  dockerSessionId={sessionId}
+                  kind={files.browsed.kind}
+                  target={files.browsed.name}
+                  name={files.browsed.name}
+                  hostAddress={current.ip}
+                  isVisible={isVisible}
+                />
+              </SubPage>
+            ) : (
+              <ResourcesView
+                key={view}
+                sessionId={sessionId}
+                section={view}
+                nav={viewTabs}
+                onCreateContainer={create}
+                onBrowse={
+                  files.browse && view !== "networks"
+                    ? (name) =>
+                        void files.browse!({
+                          kind: view === "volumes" ? "volume" : "image",
+                          name,
+                        })
+                    : undefined
+                }
+              />
+            )}
+          </UpdatesProvider>
+          {prompts}
+        </div>
+      </CarefulHostContext.Provider>
     </DockerVisibleContext.Provider>
   );
 }

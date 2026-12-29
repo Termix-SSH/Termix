@@ -1,7 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerContainer } from "../types";
@@ -38,7 +38,7 @@ export function containerName(container: Pick<DockerContainer, "name">) {
 export function useContainerActions(sessionId: string, onChanged: () => void) {
   const { t } = useTranslation();
   const docker = useDockerApi();
-  const confirm = useConfirm();
+  const { confirm, askFirst } = useCarefulConfirm();
   const [busy, setBusy] = React.useState<Record<string, ContainerAction>>({});
 
   const run = React.useCallback(
@@ -58,6 +58,10 @@ export function useContainerActions(sessionId: string, onChanged: () => void) {
           cancelLabel: t("common.cancel"),
         });
         if (!ok) return false;
+      } else if (action === "stop" || action === "restart") {
+        const label = t(`careful.${action}`);
+        const title = t(`careful.${action}Title`, { name });
+        if (!(await askFirst({ title, confirmLabel: label }))) return false;
       }
       setBusy((current) => ({ ...current, [container.id]: action }));
       try {
@@ -84,7 +88,7 @@ export function useContainerActions(sessionId: string, onChanged: () => void) {
         });
       }
     },
-    [confirm, docker, onChanged, sessionId, t],
+    [askFirst, confirm, docker, onChanged, sessionId, t],
   );
 
   return { run, busy };

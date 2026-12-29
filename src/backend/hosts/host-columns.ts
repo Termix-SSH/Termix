@@ -22,11 +22,20 @@ type BuiltColumns =
 const NO_KEY = { key: null, keyPassword: null, keyType: null };
 
 /** What a new host and an edit read from the request body in the same way. */
+/** Switches a client may leave out, which keeps what is stored. */
+function switchesIn(hostData: Record<string, unknown>) {
+  const { localOnly, careful } = hostData;
+  return {
+    ...(typeof localOnly === "boolean" ? { localOnly } : {}),
+    ...(typeof careful === "boolean" ? { careful } : {}),
+  };
+}
+
 function commonColumns(
   hostData: Record<string, unknown>,
   protocolAuthPatch: ProtocolAuthPatch,
 ): { columns: Record<string, unknown> } | { error: string } {
-  const { ip, port, tags, jumpHosts, connectionOrigin, localOnly } = hostData;
+  const { ip, port, tags, jumpHosts, connectionOrigin } = hostData;
   const username =
     hostData.username || firstProtocolUsername(protocolAuthPatch);
   const json = (value: unknown) => (value ? JSON.stringify(value) : null);
@@ -64,7 +73,7 @@ function commonColumns(
         connectionOrigin === "local" || connectionOrigin === "remote"
           ? connectionOrigin
           : null,
-      ...(typeof localOnly === "boolean" ? { localOnly } : {}),
+      ...switchesIn(hostData),
       portKnockSequence: json(hostData.portKnockSequence),
       ...normalizeProtocolEnableFields(hostData),
       ...normalizeHostLookFields(hostData),

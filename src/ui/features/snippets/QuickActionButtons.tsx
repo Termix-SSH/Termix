@@ -5,6 +5,7 @@ import { usePermission, usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Separator } from "@/components/separator";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
+import { askCareful } from "@/components/surface/careful-confirm";
 import {
   readQuickActions,
   snippetHostSettings,
@@ -120,17 +121,17 @@ export function QuickActionButtons(props: Record<string, unknown>) {
       inputValues = values;
     }
     const go = () => void execute(action, inputValues);
-    if (!shouldConfirmExecution()) {
-      go();
-      return;
-    }
-    void confirm({
-      title: t("confirmRunMessage", { name: action.name }),
-      confirmLabel: t("confirmRunButton"),
-      destructive: false,
-    }).then((ok) => {
-      if (ok) go();
-    });
+    const ok = await askCareful(
+      confirm,
+      [hostId],
+      {
+        title: t("confirmRunMessage", { name: action.name }),
+        confirmLabel: t("confirmRunButton"),
+        destructive: false,
+      },
+      shouldConfirmExecution(),
+    );
+    if (ok) go();
   }
 
   return (

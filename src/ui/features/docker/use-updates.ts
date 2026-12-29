@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
+import type { HostId } from "@/lib/careful-hosts";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "@/features/docker/docker-api";
 import React from "react";
@@ -14,10 +15,11 @@ export function useUpdateChecker(
   sessionId: string | null,
   active: boolean,
   onUpdated: () => void,
+  hostId?: HostId,
 ) {
   const { t } = useTranslation();
   const docker = useDockerApi();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm(hostId);
   const [images, setImages] = React.useState<Record<string, ImageUpdate>>({});
   const [checking, setChecking] = React.useState(false);
   const [updating, setUpdating] = React.useState<Set<string>>(new Set());

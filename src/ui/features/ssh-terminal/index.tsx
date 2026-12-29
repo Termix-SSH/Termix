@@ -36,10 +36,8 @@ import { TerminalView } from "./TerminalView";
 import { resetTouchInputSettingsCache } from "./terminal/touch-input-settings-store";
 import { hostSetting } from "./terminal-api";
 import { readPanelSettings } from "./terminal/panel-settings";
-import {
-  resetBroadcastStore,
-  toggleBroadcast,
-} from "./terminal-tools/broadcast/broadcast-store";
+import { resetBroadcastStore } from "./terminal-tools/broadcast/broadcast-store";
+import { toggleBroadcast } from "./terminal-tools/broadcast/ask-broadcast";
 import { buildToolEntries } from "./terminal-tools/tool-entries";
 import {
   resetWatchStore,
@@ -329,7 +327,7 @@ export function activate(app: TermixApp): void {
     titleKey: "keybindings.toggleBroadcast",
     run: () => {
       const sessionId = getActiveSessionId();
-      if (sessionId) toggleBroadcast(sessionId);
+      if (sessionId) toggleBroadcast(app.confirm, sessionId);
     },
   });
   for (const id of [
@@ -390,6 +388,10 @@ export function activate(app: TermixApp): void {
   // Lets another plugin (snippets) push text into a live terminal session
   // without reaching into the shell's tab state itself.
   app.registerAction("terminal.listSessions", () => listInputSessions());
+  app.registerAction("terminal.activeHostId", () => {
+    const id = getActiveSessionId();
+    return (id && getSessionInfo(id)?.hostId) || null;
+  });
   app.registerAction("terminal.sendToActive", ((
     text: string,
     opts?: { run?: boolean },

@@ -5,6 +5,8 @@ import {
   resolveSnippetContent,
   type SnippetHostContext,
 } from "../../../types/snippets/variables.js";
+import { askCareful } from "@/components/surface/careful-confirm";
+import { carefulNames, type HostId } from "@/lib/careful-hosts";
 import { askForInputs, shouldConfirmExecution } from "./prompt-store";
 import { createSnippetsApi } from "./snippets-api";
 import { MissingSecretsError, secretValuesFor } from "./secret-values";
@@ -64,20 +66,24 @@ function confirmThenRun(
   app: Pick<TermixApp, "t" | "confirm">,
   name: string,
   execute: () => void,
+  hostId?: HostId,
 ): void {
-  if (!shouldConfirmExecution()) {
+  if (!shouldConfirmExecution() && !carefulNames([hostId]).length) {
     execute();
     return;
   }
-  void app
-    .confirm({
+  void askCareful(
+    app.confirm,
+    [hostId],
+    {
       title: app.t("confirmRunMessage", { name }),
       confirmLabel: app.t("confirmRunButton"),
       destructive: false,
-    })
-    .then((ok) => {
-      if (ok) execute();
-    });
+    },
+    true,
+  ).then((ok) => {
+    if (ok) execute();
+  });
 }
 
 /**
@@ -125,7 +131,7 @@ export async function runInSession(
     );
   };
   if (snippet.isNote) void send();
-  else confirmThenRun(app, snippet.name, () => void send());
+  else confirmThenRun(app, snippet.name, () => void send(), host?.id);
 }
 
 /** One snippet by id, or null when it is gone or unreadable. */

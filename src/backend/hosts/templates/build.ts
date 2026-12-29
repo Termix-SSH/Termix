@@ -31,6 +31,7 @@ const DEFAULT_FIELDS: Record<string, readonly string[]> = {
   ],
   jumpHosts: ["jumpHosts"],
   portKnockSequence: ["portKnockSequence"],
+  careful: ["careful"],
   statusCheckEnabled: ["statusCheckEnabled"],
   statusCheckInterval: ["statusCheckInterval"],
 };

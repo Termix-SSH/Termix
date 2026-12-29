@@ -136,6 +136,7 @@
 - Jump hosts can be set and changed on hosts that only use RDP, VNC or Telnet
 - Edit many hosts at once: credential, username, port, jump hosts, terminal theme and font size, SSH options and status checks, with a result for each host
 - Custom fields on a host, like rack or owner. Search finds them, links are clickable, they show on the Overview and as columns in Hosts, and snippets use them as {{host.field.rack}}
+- Mark a host or a whole folder with Be careful. A warning icon shows next to its name in the sidebar, tab, connection bar and split panes, and actions that can do damage ask first: deleting files, stopping containers and stacks, ending processes, updates, restarts, snippets and typing to many terminals. It helps against mistakes and is not a permission
 - Share a host as a QR code or link without its password. It opens the add host form filled in, in the browser or the desktop app
 - Online history for each host: how much of the last 7, 30 and 90 days it was up, a bar per day and a list of outages, as a card on the host Overview and Host metrics, and as an optional column on the Hosts page. It is kept for 90 days unless an admin changes it
 - Download a host's history as CSV, with the range and numbers you pick, or its online and offline changes

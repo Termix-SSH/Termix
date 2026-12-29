@@ -77,6 +77,7 @@ vi.mock("@/registry/tab-registry", async (importOriginal) => ({
   isSessionTabType: (type: string) => type === "terminal",
 }));
 
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { TabBar } from "@/shell/tab-bar/TabBar";
 import { saveTabTitleWidth } from "@/shell/tab-bar/tab-title-width";
 import { setLayout } from "@/shell/layout/use-layout";
@@ -111,6 +112,27 @@ const boxOf = (tab: HTMLElement) =>
   tab.closest<HTMLElement>("[data-slot=bar-tab]")!;
 
 describe("TabBar workspace continuity", () => {
+  it("shows the careful mark on the tabs of a marked host", () => {
+    setCarefulHosts([{ id: 7, name: "web-01", careful: true }]);
+    const { container, getAllByRole } = render(
+      <TabBar
+        {...props({
+          tabs: [
+            tabs[0],
+            { ...tabs[1], host: { id: "7", name: "web-01" } } as Tab,
+          ],
+        })}
+      />,
+    );
+    const marks = container.querySelectorAll("[data-careful]");
+    expect(marks).toHaveLength(1);
+    const tab = getAllByRole("tab").find((item) =>
+      item.textContent!.includes("web-01"),
+    )!;
+    expect(boxOf(tab).contains(marks[0])).toBe(true);
+    setCarefulHosts([]);
+  });
+
   it("marks only the tab in front", () => {
     const { getAllByRole, rerender } = render(<TabBar {...props()} />);
     const active = () =>

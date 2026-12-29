@@ -7134,6 +7134,7 @@
         "changed": "The snippet changed since you opened it. Look again before restoring"
       },
       "schedule": {
+        "carefulTitle": "Save the schedule for {{name}}?",
         "title": "Schedule",
         "add": "Add schedule",
         "new": "Schedule {{name}}",
@@ -12702,5 +12703,27 @@
     "retry": "Retry",
     "direct": "Open without this page",
     "newAlert": "You have a new alert"
+  },
+  "careful": {
+    "setting": "Be careful",
+    "settingHint": "Marks this host everywhere and asks before actions that can do damage. It does not limit what anyone may do.",
+    "mark": "Careful",
+    "warning_one": "{{hosts}} is marked as a host to be careful with.",
+    "warning_other": "These hosts are marked to be careful with: {{hosts}}.",
+    "stop": "Stop",
+    "stopTitle": "Stop {{name}}?",
+    "restart": "Restart",
+    "restartTitle": "Restart {{name}}?",
+    "deploy": "Deploy",
+    "deployTitle": "Deploy {{name}}?",
+    "redeploy": "Redeploy",
+    "redeployTitle": "Redeploy {{name}}?",
+    "shutdownTitle": "Shut down {{name}}?",
+    "rebootTitle": "Reboot {{name}}?",
+    "updatesTitle_one": "Install {{count}} update?",
+    "updatesTitle_other": "Install {{count}} updates?",
+    "typeTitle_one": "Type to {{count}} terminal at once?",
+    "typeTitle_other": "Type to {{count}} terminals at once?",
+    "typeConfirm": "Type to all"
   }
 }

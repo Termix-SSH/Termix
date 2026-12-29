@@ -19,6 +19,7 @@ vi.mock("@/app-api", () => ({
 }));
 const m = vi.hoisted(() => ({ hosts: [] as Record<string, unknown>[] }));
 
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { registerUpkeep } from "@/features/host-metrics/upkeep/register";
 import { canMaintain } from "@/features/host-metrics/upkeep/upkeep-hosts";
 import { UpdatesView } from "@/features/host-metrics/upkeep/UpdatesView";
@@ -65,6 +66,33 @@ const apiOf = (patch: Partial<Record<keyof UpkeepApi, unknown>>) =>
 const web = [{ id: 1, name: "web" }];
 const button = (name: RegExp) =>
   screen.getByRole("button", { name }) as HTMLButtonElement;
+
+describe("updates on a marked host", () => {
+  it("asks once before it installs", async () => {
+    setCarefulHosts([{ id: 1, name: "web", careful: true }]);
+    const ask = vi.spyOn(window, "confirm").mockReturnValueOnce(false);
+    const api = apiOf({});
+    const onStarted = vi.fn();
+    render(
+      <UpdatesView
+        api={api}
+        hosts={web}
+        onStarted={onStarted}
+        onClose={() => {}}
+      />,
+    );
+    await screen.findByText("linux-image-amd64");
+    fireEvent.click(button(/upkeep.updates.install/));
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    expect(api.start).not.toHaveBeenCalled();
+    ask.mockReturnValueOnce(true);
+    fireEvent.click(button(/upkeep.updates.install/));
+    await waitFor(() => expect(onStarted).toHaveBeenCalledWith("r1"));
+    expect(ask).toHaveBeenCalledTimes(2);
+    ask.mockRestore();
+    setCarefulHosts([]);
+  });
+});
 
 describe("who sees the actions", () => {
   it("needs SSH and edit access", () => {
@@ -183,6 +211,7 @@ describe("the list of updates", () => {
       expect(button(/upkeep.updates.install/).disabled).toBe(false),
     );
     fireEvent.click(button(/upkeep.updates.install/));
+    await waitFor(() => expect(api.start).toHaveBeenCalled());
     expect(api.start).toHaveBeenCalledWith("updates", [1, 2], {
       securityOnly: false,
       passwords: { 2: "hunter2" },
@@ -217,6 +246,7 @@ describe("the list of updates", () => {
       expect(button(/upkeep.updates.install/).disabled).toBe(false),
     );
     fireEvent.click(button(/upkeep.updates.install/));
+    await waitFor(() => expect(api.start).toHaveBeenCalled());
     expect(api.start).toHaveBeenCalledWith("updates", [1, 2], {
       securityOnly: false,
       passwords: right,
@@ -313,6 +343,7 @@ describe("the list of updates", () => {
       expect(button(/upkeep.updates.install/).disabled).toBe(false),
     );
     fireEvent.click(button(/upkeep.updates.install/));
+    await waitFor(() => expect(api.start).toHaveBeenCalled());
     expect(api.start).toHaveBeenCalledWith("updates", [1], expect.anything());
   });
 });
@@ -334,6 +365,20 @@ describe("the question before a restart", () => {
     expect(api.start).toHaveBeenCalledWith("restart", [1], {
       passwords: {},
     });
+  });
+
+  it("says which hosts are marked, without a second question", async () => {
+    setCarefulHosts([{ id: 1, name: "web", careful: true }]);
+    const { container } = render(
+      <PowerDialog
+        api={apiOf({})}
+        action="restart"
+        hosts={web}
+        onClose={() => {}}
+      />,
+    );
+    expect(container.ownerDocument.body.textContent).toContain("web");
+    setCarefulHosts([]);
   });
 
   it("waits for a sudo password when the host needs one", async () => {

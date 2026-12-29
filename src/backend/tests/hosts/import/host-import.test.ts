@@ -284,6 +284,12 @@ describe("runBulkImport", () => {
     }
   });
 
+  it("takes the careful mark over", async () => {
+    mocks.create.mockResolvedValueOnce({ id: 11 });
+    await runBulkImport("u1", { hosts: [{ ...good, careful: true }] });
+    expect(mocks.create.mock.calls[0][1]).toMatchObject({ careful: true });
+  });
+
   it("imports hosts from a share export that has no passwords or keys", async () => {
     mocks.create
       .mockResolvedValueOnce({ id: 11 })

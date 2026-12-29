@@ -139,6 +139,8 @@ function alignSshPorts(
   if (mismatched) columns.sshPort = before.port;
 }
 
+type CoreEntry = ReturnType<typeof coreCatalogEntries>[number];
+
 /**
  * Fills inherited core keys into `columns` and returns the host's overrides.
  * The caller stores them as `defaultOverrides`.
@@ -185,32 +187,41 @@ export async function applyHostDefaultsToWrite(
     storedColumns.sshOptions,
   );
 
+  const isOwn = (
+    info: CoreEntry,
+    resolved: ReturnType<typeof resolveForHost>,
+  ): boolean => {
+    const { key } = info;
+    if (key === "sshPort" && keepSshPort) return true;
+    const ownBefore = before?.[CORE_NAMESPACE];
+    // Desktop and phone apps from before 27.1 send overrides without it.
+    if (key === "careful" && stored && leftOutOfBody(body, key))
+      return (
+        ownBefore?.includes(key) ?? isOwnValue(info, previous(key), resolved)
+      );
+    const ownSent = sent?.[CORE_NAMESPACE];
+    if (ownSent) return ownSent.includes(key);
+    if (stored && ownBefore)
+      return (
+        ownBefore.includes(key) ||
+        !defaultValuesEqual(
+          info.normalize(incoming(key)),
+          info.normalize(previous(key)),
+        )
+      );
+    if (!stored && leftOutOfBody(body, key)) return false;
+    return isOwnValue(info, incoming(key), resolved);
+  };
+
   const overridden: string[] = [];
   for (const info of coreCatalogEntries()) {
     const resolved = resolveForHost(info, levels, hostId);
-    let own: boolean;
     if (locked.has(info.key)) {
-      own = before?.[CORE_NAMESPACE]?.includes(info.key) ?? true;
-      if (own) overridden.push(info.key);
+      if (before?.[CORE_NAMESPACE]?.includes(info.key) ?? true)
+        overridden.push(info.key);
       continue;
     }
-    if (info.key === "sshPort" && keepSshPort) {
-      own = true;
-    } else if (sent?.[CORE_NAMESPACE]) {
-      own = sent[CORE_NAMESPACE].includes(info.key);
-    } else if (stored && before?.[CORE_NAMESPACE]) {
-      own =
-        before[CORE_NAMESPACE].includes(info.key) ||
-        !defaultValuesEqual(
-          info.normalize(incoming(info.key)),
-          info.normalize(previous(info.key)),
-        );
-    } else if (!stored && leftOutOfBody(body, info.key)) {
-      own = false;
-    } else {
-      own = isOwnValue(info, incoming(info.key), resolved);
-    }
-
+    const own = isOwn(info, resolved);
     if (own || !resolved) {
       if (own) overridden.push(info.key);
       continue;

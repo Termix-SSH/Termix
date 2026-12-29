@@ -130,7 +130,8 @@ export function shellHost(id: string | number | undefined): Host | undefined {
 }
 
 /** Forwards to the mounted shell; a no-op before it mounts or after logout. */
-export const shell: TabShellCallbacks = {
+export const shell: TabShellCallbacks &
+  Required<Pick<TabShellCallbacks, "confirm">> = {
   openTab: (host, ...rest) => callbacks?.openTab(withShellHost(host), ...rest),
   openSingletonTab: (...args) => callbacks?.openSingletonTab(...args),
   connectHost: (host, ...rest) =>
@@ -152,7 +153,9 @@ export const shell: TabShellCallbacks = {
       ? callbacks.confirm(options)
       : Promise.resolve(
           window.confirm(
-            [options.title, options.description].filter(Boolean).join(" "),
+            [options.title, options.description, options.warning]
+              .filter(Boolean)
+              .join(" "),
           ),
         ),
 };

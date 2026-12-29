@@ -31,6 +31,7 @@ const PLAIN_FIELDS = [
   "folder",
   "tags",
   "pin",
+  "careful",
   "color",
   "icon",
   "notes",

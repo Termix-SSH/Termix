@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import type { SnippetSchedule } from "../../../../types/snippets/schedules";
 
+const ask = vi.hoisted(() => vi.fn(async (_options: object) => true));
 const t = (key: string, options?: Record<string, unknown>) =>
   options ? `${key} ${Object.values(options).join(" ")}` : key;
 
@@ -20,7 +21,7 @@ vi.mock("@/app-api", () => ({
 }));
 vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useConfirm: () => () => Promise.resolve(true),
+  useConfirm: () => ask,
 }));
 vi.mock("@/features/snippets/HostPicker", () => ({
   HostPicker: ({ onChange }: { onChange: (ids: number[]) => void }) => (
@@ -28,6 +29,7 @@ vi.mock("@/features/snippets/HostPicker", () => ({
   ),
 }));
 
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { ScheduleForm } from "@/features/snippets/ScheduleForm";
 import { ScheduleSection } from "@/features/snippets/ScheduleSection";
 import { repeatText, targetText } from "@/features/snippets/schedule-text";
@@ -131,6 +133,21 @@ describe("ScheduleForm", () => {
         enabled: true,
       }),
     );
+  });
+
+  it("asks once when the schedule has a marked host", async () => {
+    ask.mockClear();
+    setCarefulHosts([{ id: 1, name: "web", careful: true }]);
+    ask.mockResolvedValueOnce(false);
+    const { client, onBack } = form();
+    fireEvent.click(screen.getByText("pick-web"));
+    fireEvent.click(screen.getByText("schedule.save"));
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    expect(client.createSchedule).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("schedule.save"));
+    await waitFor(() => expect(onBack).toHaveBeenCalled());
+    expect(ask).toHaveBeenCalledTimes(2);
+    setCarefulHosts([]);
   });
 
   it("needs a value for every input", () => {

@@ -13,6 +13,8 @@ interface SnippetInput {
 }
 
 export interface SnippetHostContext {
+  /** The saved host, to tell one marked "Be careful". */
+  id?: number | string | null;
   ip?: string;
   username?: string;
   port?: number | string;

@@ -3,7 +3,7 @@ import type { SearchScope } from "./hooks/useFileSearch";
 import type { UndoAction } from "./file-manager-types";
 
 import { usePluginUiPreferences, useSettings, useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-hooks.ts";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { useConnectionLog } from "@/components/connection/use-connection-log";
 import type { AuthDialogReason } from "@/ssh/dialogs/auth-reason";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -53,13 +53,13 @@ export function useFilesState({
 }: FileManagerProps) {
   const { openWindow } = useWindowManager();
   const { t } = useTranslation();
-  const confirm = useConfirm();
   const userSettings = useSettings("user").values;
   const confirmBeforeTrash = userSettings.confirmBeforeTrash !== false;
   const openExternallyTypes = userSettings.openExternallyTypes;
   const { addLog, clearLogs } = useConnectionLog();
 
   const [currentHost] = useState<SSHHost | null>(initialHost || null);
+  const { confirm } = useCarefulConfirm(currentHost?.id);
   const preferredProtocol = usePreferredProtocol(currentHost?.id);
   const protocol = fileProtocol(currentHost, preferredProtocol);
   const isFtp = !!protocol && protocol !== "sftp";

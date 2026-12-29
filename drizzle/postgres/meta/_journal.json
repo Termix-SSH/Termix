@@ -218,6 +218,13 @@
       "when": 1798546573946,
       "tag": "0100_user_pictures",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798550617736,
+      "tag": "0101_regular_black_knight",
+      "breakpoints": true
     }
   ]
 }

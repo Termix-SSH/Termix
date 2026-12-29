@@ -7,7 +7,7 @@ import { SearchBox } from "@/components/search-box";
 import { ButtonGroup } from "@/components/button";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import type { RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-hooks.js";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { copyToClipboard } from "@/lib/clipboard";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import {
@@ -33,7 +33,7 @@ const DEFAULT_SORT: TableSort = { column: "cpu", direction: "desc" };
 function useProcessSignal(hostId: number | null) {
   const { t } = useTranslation();
   const api = useHostMetricsApi();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm(hostId);
   return async (proc: Proc, signal: Signal) => {
     if (hostId == null) return;
     const names = { signal, name: proc.command, pid: proc.pid };

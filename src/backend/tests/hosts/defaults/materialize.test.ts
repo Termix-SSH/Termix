@@ -257,6 +257,32 @@ describe("materializeHosts", () => {
     expect(pluginValue(1, "fontSize")).toBeUndefined();
   });
 
+  it("marks every host in a folder marked Be careful, and unmarks them again", async () => {
+    db.folders = [{ id: 7, userId: "u1", name: "prod" }];
+    const follows = JSON.stringify({ core: [], term: [] });
+    db.hosts = [
+      host({
+        id: 1,
+        folder: "prod",
+        careful: false,
+        defaultOverrides: follows,
+      }),
+      host({ id: 2, careful: false, defaultOverrides: follows }),
+      host({
+        id: 3,
+        folder: "prod",
+        careful: false,
+        defaultOverrides: JSON.stringify({ core: ["careful"], term: [] }),
+      }),
+    ];
+    setDefault("folder", "core.careful", true, { folderId: 7 });
+    await materializeHosts({ userIds: ["u1"] });
+    expect(db.hosts.map((row) => row.careful)).toEqual([true, false, false]);
+    db.defaults = [];
+    await materializeHosts({ userIds: ["u1"] });
+    expect(db.hosts[0].careful).toBe(false);
+  });
+
   it("follows the deepest folder, and a sub-host follows its parent's", async () => {
     db.folders = [
       { id: 10, userId: "u1", name: "Prod" },

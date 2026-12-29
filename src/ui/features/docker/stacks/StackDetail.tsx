@@ -19,7 +19,7 @@ import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { Badge } from "@/components/badge";
 import { ViewTabs } from "@/components/view-tabs";
@@ -35,6 +35,9 @@ import { StackLogs } from "./StackLogs";
 import { StackServices } from "./StackServices";
 import { StackStateBadge } from "./StackStateBadge";
 import { useDockerPolling } from "../use-docker-polling";
+
+/** What stops or replaces containers. The removing ones always ask. */
+const ASKED = new Set<StackAction>(["stop", "restart", "deploy", "redeploy"]);
 
 const HistoryView = React.lazy(() =>
   import("./HistoryView").then((module) => ({ default: module.HistoryView })),
@@ -66,7 +69,7 @@ export function StackDetail({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const docker = useDockerApi();
-  const confirm = useConfirm();
+  const { confirm, askFirst } = useCarefulConfirm();
   const saveCheck = useSaveCheck();
   const [data, setData] = React.useState<StackDetailData | null>(null);
   const [tab, setTab] = React.useState<DetailTab>("overview");
@@ -228,6 +231,15 @@ export function StackDetail({
     }
   };
 
+  /** Runs what stops or replaces containers, after asking on a marked host. */
+  const runAsked = async (action: StackAction, service?: string) => {
+    if (!ASKED.has(action)) return run(action, service);
+    const label = t(`careful.${action}`);
+    const title = t(`careful.${action}Title`, { name: service ?? name });
+    if (await askFirst({ title, confirmLabel: label }))
+      await run(action, service);
+  };
+
   const ask = async (action: "down" | "destroy") => {
     const ok = await confirm({
       title: t(`docker.stacks.confirm.${action}`, { name }),
@@ -267,7 +279,7 @@ export function StackDetail({
       return;
     }
     setBusy(null);
-    if (deployAfter) await run("deploy");
+    if (deployAfter) await runAsked("deploy");
     else await load(false);
   };
 
@@ -378,14 +390,14 @@ export function StackDetail({
       label: t("docker.restart"),
       icon: <SyncIcon />,
       disabled: isBusy,
-      onSelect: () => void run("restart"),
+      onSelect: () => void runAsked("restart"),
     },
     {
       id: "stop",
       label: t("docker.stop"),
       icon: <SquareIcon />,
       disabled: isBusy,
-      onSelect: () => void run("stop"),
+      onSelect: () => void runAsked("stop"),
     },
     {
       id: paused ? "unpause" : "pause",
@@ -399,7 +411,7 @@ export function StackDetail({
       label: t("docker.stacks.redeploy"),
       icon: <RocketIcon />,
       disabled: isBusy,
-      onSelect: () => void run("redeploy"),
+      onSelect: () => void runAsked("redeploy"),
     },
     {
       id: "pull",
@@ -474,7 +486,7 @@ export function StackDetail({
             variant="primary"
             disabled={isBusy}
             busy={busy === "deploy"}
-            onClick={() => void run("deploy")}
+            onClick={() => void runAsked("deploy")}
           >
             {t("docker.stacks.deploy")}
           </Button>
@@ -490,7 +502,7 @@ export function StackDetail({
           names={serviceNames}
           services={services}
           busy={busy}
-          onRun={(action, service) => void run(action, service)}
+          onRun={(action, service) => void runAsked(action, service)}
           onLogs={(service) => {
             setLogService(service);
             setTab("logs");

@@ -102,12 +102,6 @@ export function setBroadcastMembers(members: readonly string[]): void {
   publish({ ...state, members: [...new Set(members)] });
 }
 
-/** Starts a group, adds the terminal to it, or ends it from a member. */
-export function toggleBroadcast(id: string): void {
-  if (state.members.includes(id)) stopBroadcast();
-  else setBroadcastMembers([...state.members, id]);
-}
-
 export function setBroadcastPaused(paused: boolean): void {
   publish({ ...state, paused });
 }

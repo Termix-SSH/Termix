@@ -9,11 +9,16 @@ import {
   setBroadcastMembers,
   setBroadcastPaused,
   stopBroadcast,
-  toggleBroadcast,
 } from "../../../../../features/ssh-terminal/terminal-tools/broadcast/broadcast-store";
+import { toggleBroadcast as toggle } from "../../../../../features/ssh-terminal/terminal-tools/broadcast/ask-broadcast";
 import { registerSession } from "../../../../../features/ssh-terminal/session-registry";
 import type { TerminalHandle } from "../../../../../features/ssh-terminal/terminal/terminal-types";
 
+const toggleBroadcast = async (id: string) => {
+  toggle(async () => true, id);
+  await Promise.resolve();
+  await Promise.resolve();
+};
 const disposers: Array<() => void> = [];
 
 afterEach(() => {
@@ -46,14 +51,14 @@ function open(
 }
 
 describe("broadcast group", () => {
-  it("starts, adds a terminal, and ends from a member", () => {
+  it("starts, adds a terminal, and ends from a member", async () => {
     open("a");
     open("b");
-    toggleBroadcast("a");
+    await toggleBroadcast("a");
     expect(getBroadcastState().members).toEqual(["a"]);
-    toggleBroadcast("b");
+    await toggleBroadcast("b");
     expect(getBroadcastState().members).toEqual(["a", "b"]);
-    toggleBroadcast("b");
+    await toggleBroadcast("b");
     expect(getBroadcastState().members).toEqual([]);
   });
 
@@ -74,10 +79,10 @@ describe("broadcast group", () => {
     expect(getBroadcastState().members).toEqual([]);
   });
 
-  it("ends when the only member of a group of one closes", () => {
+  it("ends when the only member of a group of one closes", async () => {
     const a = open("a");
     open("b");
-    toggleBroadcast("a");
+    await toggleBroadcast("a");
     a.dispose();
     expect(getBroadcastState().members).toEqual([]);
     // Nothing is left watching the sessions, so a later close is a no op.
@@ -85,10 +90,10 @@ describe("broadcast group", () => {
     expect(getBroadcastState().members).toEqual([]);
   });
 
-  it("keeps a group of one that is still choosing its targets", () => {
+  it("keeps a group of one that is still choosing its targets", async () => {
     open("a");
     open("b");
-    toggleBroadcast("a");
+    await toggleBroadcast("a");
     const other = open("c");
     other.dispose();
     expect(getBroadcastState().members).toEqual(["a"]);

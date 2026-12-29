@@ -1,6 +1,7 @@
 import { useEndSide } from "@/i18n/direction";
 import { RowEndButton } from "@/components/frame-kit";
 import { ColorMark } from "@/components/color-mark";
+import { CarefulMark } from "@/components/careful-mark";
 import { useHostColor } from "../../host-colors";
 import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
@@ -1080,6 +1081,7 @@ export function HostItem({
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+          <CarefulMark host={host} />
           {rowFields.showPinIcon && host.pin && (
             <PinIcon className="size-3 text-accent shrink-0" />
           )}

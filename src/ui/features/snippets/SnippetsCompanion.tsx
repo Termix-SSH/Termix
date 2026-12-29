@@ -82,6 +82,7 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
 
   const context: SnippetHostContext | null = host
     ? {
+        id: host.id,
         name: host.name,
         ip: host.ip,
         username: host.username,

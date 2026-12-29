@@ -94,6 +94,7 @@ export interface KeybindingRunContext {
   /** The session the key was pressed in. */
   sessionId?: string;
   host?: {
+    id?: number | string | null;
     ip?: string;
     username?: string;
     port?: number | string;

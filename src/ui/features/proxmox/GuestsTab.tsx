@@ -40,6 +40,7 @@ import {
   type PowerAction,
 } from "./api";
 import type { ConsoleTabData } from "./ConsoleTab";
+import { askPower } from "./ask-power";
 import { importGuests } from "./import";
 
 type Scope = "node" | "cluster";
@@ -91,15 +92,7 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
   }, [load, isVisible, finished]);
 
   const power = async (guest: GuestRow, action: PowerAction) => {
-    if (
-      action === "stop" &&
-      !(await confirm({
-        title: t("confirmStop.title", { name: guest.name }),
-        description: t("confirmStop.hint"),
-        confirmLabel: t("actions.stop"),
-      }))
-    )
-      return;
+    if (!(await askPower(confirm, t, guest, action))) return;
     try {
       await runPower(hostId, guest.vmid, action);
     } catch (failure) {

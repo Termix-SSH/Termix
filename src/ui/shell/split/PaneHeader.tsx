@@ -26,6 +26,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
+import { CarefulMark } from "@/components/careful-mark";
 import { kit } from "@/components/kit-looks";
 import { cn } from "@/lib/utils";
 import { tabIcon } from "@/shell/tabUtils";
@@ -360,6 +361,7 @@ export function PaneHeader({
     >
       <PaneIndex index={index} focused={focused} />
       <ShowHereMenu pane={pane} tab={tab} focused={focused} ctx={ctx} />
+      <CarefulMark host={tab?.host} />
       {/* Only whole tools show; the rest wrap out of sight. */}
       <div className="flex h-full min-w-0 flex-1 flex-wrap items-center gap-1 overflow-hidden py-1 pointer-coarse:py-0">
         {tools}

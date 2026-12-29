@@ -157,6 +157,12 @@ describe("exportAllHosts", () => {
     },
   );
 
+  it("carries the careful mark", async () => {
+    state.hosts = [{ ...sshHost, careful: true }];
+    const result = await exportAllHosts("u1", false);
+    expect(result.hosts[0]).toMatchObject({ careful: true });
+  });
+
   it("includes decrypted secrets without share mode", async () => {
     const result = await exportAllHosts("u1", false);
     expect(result.credentials).toBeUndefined();

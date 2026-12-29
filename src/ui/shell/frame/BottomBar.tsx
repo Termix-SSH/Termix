@@ -38,6 +38,7 @@ import { frontTab } from "./open-page";
 import { setToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 import { subscribeTunnelStatuses } from "@/features/tunnels/api";
 import { getVersionInfo, releaseUrlFrom } from "@/api/system-status-api";
+import { CarefulMark } from "@/components/careful-mark";
 import { withPluginContext } from "@/plugin-host/scope";
 import type { PluginHostRecord } from "@/app-api";
 
@@ -217,6 +218,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
               {connected && delay !== undefined
                 ? `, ${t("frame.delayMs", { ms: delay })}`
                 : ""}
+              <CarefulMark host={host} />
             </BarButton>
           </PopoverTrigger>
           <BarMenu label={host.name}>

@@ -1,7 +1,8 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
+import type { HostId } from "@/lib/careful-hosts";
 import { getErrorMessage } from "@/lib/error-message";
 import type { Rollback } from "@/types/docker-disk";
 import { useDockerApi } from "@/features/docker/docker-api";
@@ -21,10 +22,11 @@ export function useRollbacks(
   sessionId: string | null,
   active: boolean,
   onChanged: () => void,
+  hostId?: HostId,
 ): Rollbacks {
   const { t } = useTranslation();
   const docker = useDockerApi();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm(hostId);
   const [list, setList] = React.useState<Rollback[]>([]);
   const [busy, setBusy] = React.useState<string | null>(null);
 

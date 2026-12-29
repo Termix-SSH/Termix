@@ -131,6 +131,7 @@ export const CREATE_TABLES = `
         icon TEXT,
         default_overrides TEXT,
         custom_fields TEXT,
+        careful INTEGER NOT NULL DEFAULT 0,
         sync_id TEXT,
         local_only INTEGER NOT NULL DEFAULT 0,
         shared_source TEXT,

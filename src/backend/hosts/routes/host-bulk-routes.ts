@@ -375,6 +375,9 @@ export function registerHostBulkRoutes(
    *                     type: boolean
    *                   statusCheckEnabled:
    *                     type: boolean
+   *                   careful:
+   *                     type: boolean
+   *                     description: Marks a host to be careful with. The apps show it and ask before risky actions. It is not a permission.
    *                   statusCheckInterval:
    *                     type: integer
    *                     nullable: true

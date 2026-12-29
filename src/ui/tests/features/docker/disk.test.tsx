@@ -23,6 +23,8 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   useConfirm: () => confirm,
 }));
 
+import { CarefulHostContext } from "@/components/surface/careful-confirm";
+import { setCarefulHosts } from "@/lib/careful-hosts";
 import { DiskView } from "@/features/docker/disk/DiskView";
 import { diskRows } from "@/features/docker/disk/disk-rows";
 
@@ -119,6 +121,26 @@ describe("disk use", () => {
     const { description } = confirm.mock.calls.at(-1)![0];
     const shown = render(<>{description as React.ReactNode}</>);
     expect(shown.container.textContent).toBe("old");
+  });
+
+  it("asks once on a marked host, and says it is marked", async () => {
+    setCarefulHosts([{ id: 1, name: "prod", careful: true }]);
+    confirm.mockClear();
+    render(
+      <CarefulHostContext.Provider value={1}>
+        <DiskView sessionId="s1" nav={null} />
+      </CarefulHostContext.Provider>,
+    );
+    await screen.findByText("docker.disk.kind.containers");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "docker.disk.prune" })[0],
+    );
+    await waitFor(() => expect(api.pruneDisk).toHaveBeenCalled());
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ warning: expect.any(String) }),
+    );
+    setCarefulHosts([]);
   });
 
   it("removes nothing without a yes", async () => {

@@ -1,0 +1,1 @@
+ALTER TABLE `ssh_data` ADD `careful` integer DEFAULT false NOT NULL;

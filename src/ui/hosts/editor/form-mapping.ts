@@ -18,7 +18,21 @@ import type { HostEditorForm } from "./host-form-data";
 type Form = HostEditorForm;
 type PluginValues = Record<string, Record<string, unknown>>;
 
+/** Defaults kept in the form under the same name. */
+const SAME_NAME = [
+  "forceKeyboardInteractive",
+  "keepaliveInterval",
+  "keepaliveCountMax",
+  "allowLegacyAlgorithms",
+  "agentForwarding",
+  "portKnockSequence",
+  "careful",
+  "statusCheckEnabled",
+  "statusCheckInterval",
+];
+
 function coreValue(form: Form, key: string): unknown {
+  if (SAME_NAME.includes(key)) return form[key as keyof Form];
   switch (key) {
     case "username":
       return form.username;
@@ -32,15 +46,6 @@ function coreValue(form: Form, key: string): unknown {
         agentSocketPath: form.agentSocketPath || null,
         agentIdentity: form.agentIdentity || null,
       };
-    case "forceKeyboardInteractive":
-    case "keepaliveInterval":
-    case "keepaliveCountMax":
-    case "allowLegacyAlgorithms":
-    case "agentForwarding":
-    case "portKnockSequence":
-    case "statusCheckEnabled":
-    case "statusCheckInterval":
-      return form[key as keyof Form];
     case "environmentVariables":
       return form.environmentVariables.filter((row) => row.key.trim());
     case "socks5":

@@ -19,6 +19,7 @@ export interface BulkForm {
   forwarding: Toggle;
   keyboard: Toggle;
   statusCheck: Toggle;
+  careful: Toggle;
   interval: "keep" | "default" | "custom";
   intervalSeconds: string;
 }
@@ -37,6 +38,7 @@ export const EMPTY_BULK_FORM: BulkForm = {
   forwarding: "keep",
   keyboard: "keep",
   statusCheck: "keep",
+  careful: "keep",
   interval: "keep",
   intervalSeconds: "60",
 };
@@ -98,6 +100,7 @@ export function formChanges(form: BulkForm): {
     ["forwarding", "agentForwarding"],
     ["keyboard", "forceKeyboardInteractive"],
     ["statusCheck", "statusCheckEnabled"],
+    ["careful", "careful"],
   ] as const;
   for (const [field, key] of toggles) {
     if (form[field] !== "keep") changes[key] = form[field] === "on";

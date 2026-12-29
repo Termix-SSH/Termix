@@ -70,6 +70,9 @@ export function registerHostCreateRoutes(
    *                 description: Required without a template.
    *               name:
    *                 type: string
+   *               careful:
+   *                 type: boolean
+   *                 description: Marks a host to be careful with. The apps show it and ask before risky actions. It is not a permission.
    *               templateId:
    *                 type: integer
    *                 description: One of the caller's own host templates.

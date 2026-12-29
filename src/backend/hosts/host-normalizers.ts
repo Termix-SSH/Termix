@@ -155,7 +155,7 @@ function asInteger(value: unknown): number | undefined {
   return Number.isInteger(number) ? number : undefined;
 }
 
-function asBoolean(value: unknown, fallback = false): boolean {
+export function asBoolean(value: unknown, fallback = false): boolean {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0;
   if (typeof value === "string") {
@@ -207,6 +207,7 @@ type NormalizedImportedHost = Record<string, unknown> & {
   sshOptions?: unknown;
   forceKeyboardInteractive?: unknown;
   notes?: unknown;
+  careful?: unknown;
   useSocks5?: unknown;
   socks5Host?: unknown;
   socks5Port?: unknown;
@@ -410,6 +411,7 @@ const CONNECT_LEVEL_FIELDS = new Set([
   "folder",
   "tags",
   "pin",
+  "careful",
   "authType",
   "shareSshAuth",
   "authOverrides",
@@ -546,6 +548,7 @@ export function transformHostResponse(
           : []
         : [],
     pin: !!host.pin,
+    careful: !!host.careful,
     shareSshAuth: !!host.shareSshAuth,
     enableSsh: !!host.enableSsh,
     sshPort: sshPortOf(host) ?? 22,

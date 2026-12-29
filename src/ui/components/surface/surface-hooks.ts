@@ -9,6 +9,8 @@ export type SurfaceKind = "panel" | "tab" | "pane";
 export interface ConfirmOptions {
   title: string;
   description?: React.ReactNode;
+  /** A line with a warning icon, like a host marked to be careful with. */
+  warning?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   /** Red confirm button. Defaults to true, since most confirms delete. */
@@ -81,7 +83,7 @@ export function useConfirm(): (options: ConfirmOptions) => Promise<boolean> {
   return useCallback(
     (options: ConfirmOptions) => {
       if (scope) return scope.confirm(options);
-      const text = [options.title, options.description]
+      const text = [options.title, options.description, options.warning]
         .filter((part) => typeof part === "string")
         .join("\n\n");
       return Promise.resolve(window.confirm(text));

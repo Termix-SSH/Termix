@@ -80,6 +80,7 @@ function runCustomBinding(s: SessionBase, e: KeyboardEvent): "pass" | boolean {
       })
     : runKeybindingAction(matched.action, {
         host: {
+          id: hc.id,
           ip: hc.ip,
           username: hc.username,
           port: hc.port,

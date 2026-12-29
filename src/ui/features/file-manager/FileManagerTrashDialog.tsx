@@ -8,7 +8,8 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
+import type { HostId } from "@/lib/careful-hosts";
 import { LoadingState } from "@/components/loading-state";
 import {
   emptySSHTrash,
@@ -26,15 +27,17 @@ export function FileManagerTrashDialog({
   open,
   onOpenChange,
   sessionId,
+  host,
   onChanged,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sessionId: string | null;
+  host?: { id: HostId } | null;
   onChanged: () => void;
 }) {
   const { t } = useTranslation();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm(host?.id);
   const [items, setItems] = useState<TrashItem[]>([]);
   const [retentionDays, setRetentionDays] = useState(7);
   const [canManageRetention, setCanManageRetention] = useState(false);

@@ -128,6 +128,49 @@ describe("applyHostDefaultsToWrite", () => {
     expect(JSON.parse(old.sshOptions as string).agentAsk).toBeUndefined();
   });
 
+  it.each([
+    ["with overrides", { defaultOverrides: { core: ["username"] } }],
+    ["without overrides", { username: "root" }],
+  ])(
+    "keeps the careful mark on a save from an old client %s",
+    async (_, body) => {
+      const columns: Record<string, unknown> = { username: "root" };
+      const overrides = await applyHostDefaultsToWrite({
+        ownerId: "u1",
+        hostId: 5,
+        columns,
+        body,
+        stored: {
+          id: 5,
+          userId: "u1",
+          username: "root",
+          careful: true,
+          defaultOverrides: JSON.stringify({ core: ["careful"] }),
+        } as never,
+      });
+      expect(overrides.core).toContain("careful");
+      expect(columns.careful ?? true).toBe(true);
+    },
+  );
+
+  it("takes the careful mark off when a client that knows it says so", async () => {
+    const stored = {
+      id: 5,
+      userId: "u1",
+      careful: true,
+      defaultOverrides: JSON.stringify({ core: ["careful"] }),
+    } as never;
+    const off: Record<string, unknown> = { careful: false };
+    await applyHostDefaultsToWrite({
+      ownerId: "u1",
+      hostId: 5,
+      columns: off,
+      body: { careful: false, defaultOverrides: { core: ["careful"] } },
+      stored,
+    });
+    expect(off.careful).toBe(false);
+  });
+
   it("inherits what a create leaves out, and keeps what it sets", async () => {
     userDefault("sshPort", 2022);
     userDefault("statusCheckEnabled", false);

@@ -10,7 +10,7 @@ import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { StatusBadge } from "@/components/status";
 import { InlineView } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
@@ -69,7 +69,7 @@ export function DiskView({
 }) {
   const { t } = useTranslation();
   const docker = useDockerApi();
-  const confirm = useConfirm();
+  const { confirm } = useCarefulConfirm();
   const isMobile = useIsMobile();
   const [usage, setUsage] = React.useState<DiskUsage | null>(null);
   const [error, setError] = React.useState<string | null>(null);

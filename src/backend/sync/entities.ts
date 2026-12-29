@@ -98,6 +98,25 @@ function replacedHostKey(current: SyncRow, next: SyncRow): SyncRow {
 }
 
 /**
+ * A device from before the careful mark sends a host without it, and with
+ * overrides that no longer say the host set it itself.
+ */
+function keptCarefulMark(current: SyncRow, next: SyncRow): SyncRow {
+  if (next.careful !== undefined || next.defaultOverrides === undefined) {
+    return {};
+  }
+  const before = parseDefaultOverrides(current.defaultOverrides);
+  const sent = parseDefaultOverrides(next.defaultOverrides);
+  if (!sent?.core || !before?.core?.includes("careful")) return {};
+  return {
+    defaultOverrides: JSON.stringify({
+      ...sent,
+      core: [...new Set([...sent.core, "careful"])].sort(),
+    }),
+  };
+}
+
+/**
  * A device from before secret ages sends a new password or key with no date of
  * its own, so it is stamped here.
  */
@@ -306,7 +325,10 @@ export function registerCoreSyncEntities(): void {
       // A server whose plugin rejects a setting (another version, a field the
       // user may not write) skips it without failing the write.
       verifyFields: ["pluginSettings"],
-      onReplace: replacedHostKey,
+      onReplace: (current, next) => ({
+        ...replacedHostKey(current, next),
+        ...keptCarefulMark(current, next),
+      }),
       matchUnsynced: ["connectionType", "name", "ip", "port"],
       canReference: async (userId, _ownerId, id) => {
         const { PermissionManager } =

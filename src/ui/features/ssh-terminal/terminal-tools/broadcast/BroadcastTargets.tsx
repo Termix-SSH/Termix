@@ -2,7 +2,9 @@ import { sessionLabel } from "./session-label";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { useShell, useTranslation } from "@/app-api";
-import { setBroadcastMembers, useBroadcastSessions } from "./broadcast-store";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { askBroadcastMembers } from "./ask-broadcast";
+import { useBroadcastSessions } from "./broadcast-store";
 
 import { kit } from "@/components/kit-looks";
 /** Who a broadcast reaches: quick picks and one row per open terminal. */
@@ -15,6 +17,9 @@ export function BroadcastTargets({
 }) {
   const { t } = useTranslation();
   const shell = useShell();
+  const confirm = useConfirm();
+  const setMembers = (next: readonly string[]) =>
+    void askBroadcastMembers(confirm, next);
   const sessions = useBroadcastSessions();
   const open = new Set(sessions.map((session) => session.id));
 
@@ -31,7 +36,7 @@ export function BroadcastTargets({
   function toggle(id: string) {
     // This terminal stays in, Stop is how it leaves.
     if (id === tabId) return;
-    setBroadcastMembers(
+    setMembers(
       members.includes(id)
         ? members.filter((member) => member !== id)
         : [...members, id],
@@ -44,9 +49,7 @@ export function BroadcastTargets({
         <Button
           variant="outline"
           size="xs"
-          onClick={() =>
-            setBroadcastMembers(sessions.map((session) => session.id))
-          }
+          onClick={() => setMembers(sessions.map((session) => session.id))}
         >
           {t("terminalTools.broadcast.allOpen")}
         </Button>
@@ -54,7 +57,7 @@ export function BroadcastTargets({
           <Button
             variant="outline"
             size="xs"
-            onClick={() => setBroadcastMembers(splitPanes)}
+            onClick={() => setMembers(splitPanes)}
           >
             {t("terminalTools.broadcast.thisSplit")}
           </Button>
@@ -63,9 +66,7 @@ export function BroadcastTargets({
           <Button
             variant="outline"
             size="xs"
-            onClick={() =>
-              setBroadcastMembers(sameFolder.map((session) => session.id))
-            }
+            onClick={() => setMembers(sameFolder.map((session) => session.id))}
           >
             {t("terminalTools.broadcast.sameFolder")}
           </Button>

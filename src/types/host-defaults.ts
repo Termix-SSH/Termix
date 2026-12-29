@@ -265,6 +265,12 @@ export const CORE_HOST_DEFAULTS: readonly CoreHostDefault[] = [
     normalize: normalizePortKnock,
   },
   {
+    key: "careful",
+    levels: ALL_LEVELS,
+    builtin: false,
+    normalize: (value) => toBoolean(value, false),
+  },
+  {
     key: "statusCheckEnabled",
     levels: ALL_LEVELS,
     builtin: true,
