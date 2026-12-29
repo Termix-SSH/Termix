@@ -26,16 +26,35 @@ function setupDataDir(app, execPath = process.execPath) {
   }
 }
 
+// The log of the start before it stays next to it once it got this big.
+const MAX_LOG_BYTES = 5 * 1024 * 1024;
+
+/** @param {string} logFile */
+function startNewLog(logFile) {
+  try {
+    if (fs.statSync(logFile).size > MAX_LOG_BYTES) {
+      fs.renameSync(logFile, `${logFile}.old`);
+    }
+  } catch {
+    // None yet, or a folder that can't be written.
+  }
+}
+
+/** @param {unknown} value */
+function logText(value) {
+  if (value instanceof Error) return value.stack ?? String(value);
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
 /**
  * Writes each line to the file and the console.
  * @param {string} logFile
  * @returns {import("./types").Log}
  */
 function createLog(logFile) {
+  startNewLog(logFile);
   return (...args) => {
-    const message = args
-      .map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a)))
-      .join(" ");
+    const message = args.map(logText).join(" ");
     try {
       fs.appendFileSync(logFile, `[${new Date().toISOString()}] ${message}\n`);
     } catch {

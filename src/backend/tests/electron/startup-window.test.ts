@@ -158,6 +158,20 @@ describe("the desktop app's start", () => {
     expect(backend.start).not.toHaveBeenCalled();
   });
 
+  it("says why and quits when the start fails before a window", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { run, ready, electron, services } = startApp();
+    services.findBackendPort.mockRejectedValue(new Error("no network stack"));
+    run();
+    ready();
+    await settle();
+    expect(electron.dialog.showErrorBox).toHaveBeenCalledWith(
+      "Termix could not start",
+      expect.stringContaining("no network stack"),
+    );
+    expect(electron.app.quit).toHaveBeenCalledOnce();
+  });
+
   it("leaves the backend to the dev runner in development", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const { run, ready, backend, services } = startApp({ packaged: false });

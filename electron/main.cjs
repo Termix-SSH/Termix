@@ -236,7 +236,7 @@ const openMainWindow = createMainWindow({
 });
 // While locked it opens after the PIN, so no page loads behind the lock.
 const createWindow = () => appLock.whenOpen(openMainWindow);
-system = createSystemFeatures({
+const features = createSystemFeatures({
   electron,
   state,
   desktopSettings,
@@ -245,6 +245,7 @@ system = createSystemFeatures({
   icon: path.join(getUnpackedAppRoot(appRoot), "public", "icon.png"),
   log,
 });
+system = features;
 const createMenu = createAppMenu({
   electron,
   state,
@@ -328,7 +329,7 @@ async function moveSavedSettings() {
   }
 }
 
-void app.whenReady().then(async () => {
+async function startApp() {
   log("=== App ready ===", {
     isDev,
     appRoot,
@@ -359,7 +360,7 @@ void app.whenReady().then(async () => {
   state.canOpenWindow = true;
   appLock.holdRequests(pageSession);
   // A start at login that goes to the tray asks for nothing yet.
-  const hidden = system.loginStart.startsHidden(
+  const hidden = features.loginStart.startsHidden(
     desktopSettings.getDesktopSettings().startInTray,
     process.argv,
   );
@@ -373,7 +374,7 @@ void app.whenReady().then(async () => {
     createWindow();
     appTray.create();
   }
-  system.start();
+  features.start();
   updater = startAppUpdater({
     electron,
     state,
@@ -385,7 +386,20 @@ void app.whenReady().then(async () => {
   tempFiles.cleanupExpired();
   tempFiles.startCleanupTimer();
   log("=== Startup complete ===");
-});
+}
+
+app
+  .whenReady()
+  .then(startApp)
+  .catch((error) => {
+    log("Startup failed:", error);
+    if (BrowserWindow.getAllWindows().length > 0) return;
+    electron.dialog.showErrorBox(
+      "Termix could not start",
+      `${errorMessage(error)}\n\nThe log is in ${path.dirname(logFile)}`,
+    );
+    app.quit();
+  });
 
 app.on("window-all-closed", () => {
   if (state.movingStorage) return;
@@ -405,7 +419,7 @@ app.on("before-quit", () => {
 });
 
 app.on("will-quit", (event) => {
-  system.quit();
+  features.quit();
   tempFiles.cleanupAll();
   void secretClipboard.clear();
   backend.holdQuit(event);

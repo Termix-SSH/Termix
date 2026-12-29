@@ -6,6 +6,7 @@ const path = require("path");
 const { closeAction } = require("./app-quit.cjs");
 const { HELLO_HOST, HELLO_ORIGIN } = require("./app-lock-hello.cjs");
 const { createIpcGuard, validators: v } = require("./ipc-guard.cjs");
+const { reloadAfterCrash } = require("./page-crash.cjs");
 const { MIN_HEIGHT, MIN_WIDTH } = require("./window-place.cjs");
 
 const PAGE_URL = `${HELLO_ORIGIN}/`;
@@ -185,6 +186,7 @@ function createAppLockWindow({
     if (!isMac) lock.setMenuBarVisibility(false);
     lock.webContents.on("will-navigate", (event) => event.preventDefault());
     onClose(lock);
+    reloadAfterCrash({ window: lock, log });
     void lock
       .loadURL(PAGE_URL)
       .catch((error) => log("[lock] page failed to load:", String(error)));

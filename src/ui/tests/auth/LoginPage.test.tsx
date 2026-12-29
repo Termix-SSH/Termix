@@ -189,10 +189,13 @@ async function typeLogin(name: string, password: string) {
   );
 }
 
+const restartApp = vi.fn(async () => {});
+
 function setEmbeddedServerStatus(failure: unknown) {
   (window as unknown as { electronAPI?: unknown }).electronAPI = {
     isElectron: true,
     openLogFolder: vi.fn().mockResolvedValue({ success: true }),
+    restartApp,
     getEmbeddedServerStatus: vi
       .fn()
       .mockResolvedValue({ running: false, failure }),
@@ -667,6 +670,20 @@ describe("local desktop", () => {
       await screen.findByText("messages.embeddedServerNativeModule"),
     ).toBeTruthy();
     expect(screen.getByText(/NODE_MODULE_VERSION 148/)).toBeTruthy();
+  });
+
+  it("names a data folder it can't use and offers a restart", async () => {
+    electron.isElectron.mockReturnValue(true);
+    authApi.requestDesktopAutoSession.mockResolvedValue({ kind: "retry" });
+    setEmbeddedServerStatus({ reason: "data-folder", port: null });
+    renderLogin();
+    expect(
+      await screen.findByText("messages.embeddedServerDataFolder"),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "messages.embeddedServerRestart" }),
+    );
+    expect(restartApp).toHaveBeenCalledOnce();
   });
 
   it("keeps the sign up link inside a remote server frame", async () => {

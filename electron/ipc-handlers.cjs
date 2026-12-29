@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
+const { restartApp } = require("./app-quit.cjs");
 const { isPluginDownloadUrl } = require("./local-backend.cjs");
 const { readLogTail } = require("./log-tail.cjs");
 const { cookieRemovalUrl } = require("./login-cookies.cjs");
@@ -102,6 +103,7 @@ function registerWindow({ electron, ipc, state, links, log }) {
 function registerAppInfo({
   electron: { app, shell },
   ipc,
+  state,
   backend,
   logFile,
   getUpdater,
@@ -113,7 +115,8 @@ function registerAppInfo({
   ipc.handle("get-embedded-server-status", () => backend.status());
 
   ipc.handle("diagnostics-desktop-log", () => readLogTail(fs, logFile));
-  // The failure screen's button.
+  // The failure screen's buttons.
+  ipc.handle("restart-app", () => restartApp(app, state));
   ipc.handle("open-log-folder", async () => {
     const error = await shell.openPath(path.dirname(logFile));
     return error ? { success: false, error } : { success: true };

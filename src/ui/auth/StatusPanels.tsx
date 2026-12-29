@@ -5,7 +5,9 @@ import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
 import {
   canOpenLogFolder,
+  canRestartApp,
   openLogFolder,
+  restartApp,
   type EmbeddedServerFailure,
 } from "@/lib/embedded-server-status";
 import { LoginFrame } from "./LoginFrame";
@@ -90,6 +92,8 @@ function failureText(
     return t("messages.embeddedServerOldDatabase");
   if (failure.reason === "native-module")
     return t("messages.embeddedServerNativeModule");
+  if (failure.reason === "data-folder")
+    return t("messages.embeddedServerDataFolder");
   return t("messages.embeddedServerCrashed");
 }
 
@@ -119,6 +123,15 @@ export function ServerFailurePanel({
             </pre>
           </Pane>
         </div>
+      )}
+      {canRestartApp() && (
+        <Button
+          variant="primary"
+          className="w-full"
+          onClick={() => void restartApp()}
+        >
+          {t("messages.embeddedServerRestart")}
+        </Button>
       )}
       {canOpenLogFolder() && (
         <Button className="w-full" onClick={() => void openLogFolder()}>

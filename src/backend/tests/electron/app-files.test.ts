@@ -52,7 +52,19 @@ describe("the app's log", () => {
       /^\[\d{4}-.*Z\] Started \{"port":1\}\n$/,
     );
     expect(() => createLog(path.join(userData, "no/dir"))("x")).not.toThrow();
-    expect(console.log).toHaveBeenCalledTimes(2);
+    createLog(file)("Failed:", new Error("disk full"));
+    expect(fs.readFileSync(file, "utf8")).toContain("Error: disk full");
+    expect(console.log).toHaveBeenCalledTimes(3);
+  });
+
+  it("starts a new file once the old one got big", () => {
+    const { userData } = fakeElectron();
+    const file = path.join(userData, "termix-main.log");
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    fs.writeFileSync(file, "x".repeat(6 * 1024 * 1024));
+    createLog(file)("Started");
+    expect(fs.statSync(file).size).toBeLessThan(100);
+    expect(fs.statSync(`${file}.old`).size).toBe(6 * 1024 * 1024);
   });
 });
 

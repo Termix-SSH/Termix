@@ -13,6 +13,8 @@ const {
 const { DEFAULT_LOOK } = require("./app-lock-look.cjs");
 const { createHello } = require("./app-lock-hello.cjs");
 const { createAppLockWindow } = require("./app-lock-window.cjs");
+const { restartApp } = require("./app-quit.cjs");
+const { hideWindow } = require("./main-window.cjs");
 const { askToStartOver } = require("./start-over.cjs");
 
 const CHECK_EVERY_MS = 5000;
@@ -106,38 +108,32 @@ function createAppLock({
     },
   });
 
-  function save() {
-    if (record) store.save(record);
+  /** A full or read only disk must not keep the right PIN from working. */
+  function trySave() {
+    try {
+      if (record) store.save(record);
+    } catch (error) {
+      log("[lock] could not save:", String(error));
+    }
   }
 
   // Windows.
 
   /** @param {import("electron").BrowserWindow} window */
-  function hideWindow(window) {
+  function cover(window) {
     if (!locked || window.isDestroyed() || lockWindow.is(window)) return;
     if (window.isVisible() || window.isMinimized()) hidden.add(window);
     window.webContents.closeDevTools();
-    // A full screen window on macOS leaves its black space behind when it is
-    // hidden, so it goes back to a normal one first, unseen.
-    if (platform === "darwin" && window.isFullScreen()) {
-      window.setOpacity(0);
-      window.once("leave-full-screen", () => {
-        if (window.isDestroyed()) return;
-        window.hide();
-        window.setOpacity(1);
-        if (!locked) window.show();
-      });
-      window.setFullScreen(false);
-      return;
-    }
-    window.hide();
+    hideWindow(window, platform, () => {
+      if (!locked) window.show();
+    });
   }
 
   /** @param {import("electron").BrowserWindow} window */
   function watchWindow(window) {
-    window.on("show", () => hideWindow(window));
+    window.on("show", () => cover(window));
     // A new one shows before anybody can listen for it.
-    if (locked) setImmediate(() => hideWindow(window));
+    if (locked) setImmediate(() => cover(window));
   }
 
   // Locking and opening.
@@ -147,7 +143,7 @@ function createAppLock({
     if (locked || (!record && !broken)) return false;
     locked = true;
     links.hold();
-    for (const window of BrowserWindow.getAllWindows()) hideWindow(window);
+    for (const window of BrowserWindow.getAllWindows()) cover(window);
     if (!quiet) lockWindow.show();
     onLocked?.(true);
     log("[lock] locked");
@@ -210,12 +206,12 @@ function createAppLock({
       record.fails = fails + 1;
       const wait = waitAfter(record.fails);
       record.waitUntil = wait ? Date.now() + wait : 0;
-      save();
+      trySave();
       if (typeof pin === "string" && (await pinMatches(pin, record.pin))) {
         record.fails = 0;
         record.waitUntil = 0;
         steadyWait = 0;
-        save();
+        trySave();
         return { ok: true };
       }
       steadyWait = wait ? performance.now() + wait : 0;
@@ -268,7 +264,7 @@ function createAppLock({
     try {
       if (answer) {
         record.helloKey = hello.finishCreate(answer);
-        save();
+        trySave();
       }
     } catch (error) {
       log("[lock] could not add Windows Hello:", String(error));
@@ -315,11 +311,7 @@ function createAppLock({
       log("[lock] could not start over:", String(error));
       return false;
     }
-    state.isQuitting = true;
-    app.relaunch(
-      process.env.APPIMAGE ? { execPath: process.env.APPIMAGE } : undefined,
-    );
-    app.quit();
+    restartApp(app, state);
     return true;
   }
 
@@ -412,7 +404,7 @@ function createAppLock({
       }
       const pin = await hashPin(next);
       const turnedOn = record === null;
-      record = record
+      const changed = record
         ? { ...record, pin }
         : {
             pin,
@@ -424,7 +416,8 @@ function createAppLock({
             waitUntil: 0,
             look: look === DEFAULT_LOOK ? null : look,
           };
-      save();
+      store.save(changed);
+      record = changed;
       idle.restart();
       if (turnedOn) onTurned();
       return { ok: true };
@@ -446,9 +439,10 @@ function createAppLock({
     /** @param {Partial<Pick<import("./types").AppLockRecord, "delay" | "onSleep" | "biometrics">>} choices */
     choose(choices) {
       if (!record) return settings();
-      Object.assign(record, choices);
-      if (!record.biometrics) record.helloKey = null;
-      save();
+      const changed = { ...record, ...choices };
+      if (!changed.biometrics) changed.helloKey = null;
+      store.save(changed);
+      record = changed;
       idle.restart();
       return settings();
     },
@@ -459,7 +453,7 @@ function createAppLock({
       look = next;
       if (record) {
         record.look = next;
-        save();
+        trySave();
       }
     },
   };

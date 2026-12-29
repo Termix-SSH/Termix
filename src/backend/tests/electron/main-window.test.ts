@@ -275,9 +275,11 @@ describe("the main window", () => {
       isSameDocument: false,
     });
     expect(embeddedViews.destroyAll).toHaveBeenCalledOnce();
+    // Or a link sent while the page reloads would be lost.
+    expect(links.detach).toHaveBeenCalledOnce();
     window.emit("closed");
     expect(embeddedViews.destroyAll).toHaveBeenCalledTimes(2);
-    expect(links.detach).toHaveBeenCalledOnce();
+    expect(links.detach).toHaveBeenCalledTimes(2);
     expect(state.mainWindow).toBeNull();
   });
 
@@ -296,6 +298,60 @@ describe("the main window", () => {
       true,
     );
     expect(titleBarVisible(state, null)).toBe(false);
+  });
+
+  it("loads a page that died again, and asks when it keeps dying", async () => {
+    const { contents, electron } = harness({});
+    const die = (reason = "oom") =>
+      contents.emit("render-process-gone", {}, { reason });
+    die("clean-exit");
+    expect(contents.reload).not.toHaveBeenCalled();
+    for (let i = 0; i < 3; i++) die();
+    expect(contents.reload).toHaveBeenCalledTimes(3);
+    expect(electron.dialog.showMessageBox).not.toHaveBeenCalled();
+
+    electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 0 });
+    die();
+    await vi.waitFor(() => expect(contents.reload).toHaveBeenCalledTimes(4));
+    electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 1 });
+    die();
+    await vi.waitFor(() => expect(electron.app.quit).toHaveBeenCalledOnce());
+  });
+
+  it("gives a moved tab back when its page dies", () => {
+    const { contents } = harness({});
+    const popout = new FakeWindow();
+    contents.emit("did-create-window", popout);
+    popout.webContents.emit("render-process-gone", {}, { reason: "crashed" });
+    expect(popout.destroy).toHaveBeenCalledOnce();
+  });
+
+  it("does not come back by itself after it was closed to the tray", () => {
+    vi.useFakeTimers();
+    try {
+      const { window } = harness({});
+      window.hide();
+      window.emit("ready-to-show");
+      vi.runAllTimers();
+      expect(window.show).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves full screen before it goes to the tray on macOS", () => {
+    const { window, onHidden } = harness({
+      platform: "darwin",
+      state: { tray: { isDestroyed: () => false } },
+    });
+    window.fullScreen = true;
+    const close = event();
+    window.emit("close", close);
+    expect(close.preventDefault).toHaveBeenCalledOnce();
+    expect(window.setFullScreen).toHaveBeenCalledWith(false);
+    expect(window.hide).toHaveBeenCalledOnce();
+    expect(window.setOpacity.mock.calls).toEqual([[0], [1]]);
+    expect(onHidden).toHaveBeenCalledOnce();
   });
 
   it("uses the dev server only in development", () => {

@@ -2,7 +2,8 @@
 
 const path = require("path");
 const appProtocol = require("./app-protocol.cjs");
-const { closeAction } = require("./app-quit.cjs");
+const { closeAction, stockGnome } = require("./app-quit.cjs");
+const { reloadAfterCrash } = require("./page-crash.cjs");
 const {
   restorePlace,
   placeOf,
@@ -170,6 +171,29 @@ function showMainWindow(state) {
 }
 
 /**
+ * Hides a window. A full screen one on macOS leaves its black space behind
+ * when it is hidden, so it goes back to a normal one first, unseen.
+ * @param {import("electron").BrowserWindow} window
+ * @param {NodeJS.Platform} platform
+ * @param {() => void} [onHidden]
+ */
+function hideWindow(window, platform, onHidden) {
+  if (platform !== "darwin" || !window.isFullScreen()) {
+    window.hide();
+    onHidden?.();
+    return;
+  }
+  window.setOpacity(0);
+  window.once("leave-full-screen", () => {
+    if (window.isDestroyed()) return;
+    window.hide();
+    window.setOpacity(1);
+    onHidden?.();
+  });
+  window.setFullScreen(false);
+}
+
+/**
  * Whether the app-drawn title bar shows in a window. Only the main window
  * hides the native bar, and in full screen macOS hides the traffic lights,
  * so the bar goes away there too.
@@ -193,7 +217,7 @@ function lockDownWebContents(app) {
 
 /**
  * @param {{
- *   electron: Pick<import("./types").ElectronModule, "app" | "BrowserWindow" | "screen" | "shell">,
+ *   electron: Pick<import("./types").ElectronModule, "app" | "BrowserWindow" | "dialog" | "screen" | "shell">,
  *   state: import("./types").AppState,
  *   appRoot: string,
  *   isDev: boolean,
@@ -208,7 +232,7 @@ function lockDownWebContents(app) {
  * }} deps
  */
 function createMainWindow({
-  electron: { app, BrowserWindow, screen, shell },
+  electron: { app, BrowserWindow, dialog, screen, shell },
   state,
   appRoot,
   isDev,
@@ -251,8 +275,7 @@ function createMainWindow({
         app.quit();
       } else if (action === "hide") {
         event.preventDefault();
-        window.hide();
-        onHidden();
+        hideWindow(window, platform, onHidden);
       }
     });
     // Windows signs out or shuts down without closing the window.
@@ -338,7 +361,30 @@ function createMainWindow({
     popout.webContents.on("will-prevent-unload", (event) =>
       event.preventDefault(),
     );
+    // Its tab goes back to the main window.
+    popout.webContents.on("render-process-gone", () => popout.destroy());
     popout.on("closed", () => state.popouts.delete(popout));
+  }
+
+  /**
+   * A page that keeps dying would only flicker, so it asks.
+   * @param {import("electron").BrowserWindow} window
+   */
+  async function askAfterCrashes(window) {
+    const { response } = await dialog.showMessageBox(window, {
+      type: "error",
+      message: "Termix stopped working several times",
+      detail: "Load it again, or quit and start it later.",
+      buttons: ["Load again", "Quit"],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (response === 1) {
+      state.isQuitting = true;
+      app.quit();
+    } else if (!window.isDestroyed()) {
+      window.webContents.reload();
+    }
   }
 
   /**
@@ -390,6 +436,14 @@ function createMainWindow({
     guardNavigation(contents, true);
     contents.on("did-create-window", adoptPopout);
     onClose(window);
+    reloadAfterCrash({
+      window,
+      log,
+      onGivenUp: () =>
+        void askAfterCrashes(window).catch((error) =>
+          log("Could not ask about the crash:", String(error)),
+        ),
+    });
 
     contents.on("did-fail-load", (_event, code, description, url) =>
       log("Failed to load:", code, description, url),
@@ -402,6 +456,8 @@ function createMainWindow({
     contents.on("did-start-navigation", (details) => {
       if (details.isMainFrame && !details.isSameDocument) {
         embeddedViews.destroyAll();
+        // Links wait until the new page asks for them.
+        links.detach();
       }
     });
 
@@ -415,19 +471,8 @@ function createMainWindow({
     window.on("leave-full-screen", sendTitleBarVisible);
     if (hidden) {
       // Stock GNOME and a missing tray leave no way back to a hidden window.
-      const hasTray =
-        state.tray &&
-        !(platform === "linux" && /gnome/i.test(env.XDG_CURRENT_DESKTOP || ""));
+      const hasTray = state.tray && !stockGnome(platform, env);
       if (!hasTray && !isMac) window.minimize();
-    } else {
-      window.once("ready-to-show", () => {
-        window.show();
-        window.focus();
-      });
-      setTimeout(() => {
-        const shown = openWindow(state);
-        if (shown && !shown.isVisible()) shown.show();
-      }, 3000);
     }
 
     void window
@@ -441,6 +486,7 @@ module.exports = {
   SESSION_PARTITION,
   createMainWindow,
   desktopUserAgent,
+  hideWindow,
   isExternalLinkUrl,
   isMonitorWindow,
   isOwnPageUrl,

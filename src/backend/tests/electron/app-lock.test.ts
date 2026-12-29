@@ -86,6 +86,32 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("a disk that can't be written", () => {
+  it("still opens with the right PIN", async () => {
+    const { lock, ask, file } = await locked();
+    // The new file is written next to the old one first.
+    fs.mkdirSync(`${file}.tmp`);
+    expect(await ask("pin", "0000")).toMatchObject({ reason: "wrong" });
+    expect(await ask("pin", PIN)).toMatchObject({ ok: true });
+    expect(lock.isLocked()).toBe(false);
+  });
+
+  it("keeps the old PIN and choices when the new ones are not saved", async () => {
+    const { lock, file } = harness();
+    lock.start();
+    fs.mkdirSync(`${file}.tmp`);
+    await expect(lock.setPin(PIN)).rejects.toThrow();
+    expect(lock.settings().on).toBe(false);
+    fs.rmdirSync(`${file}.tmp`);
+    await lock.setPin(PIN);
+    fs.mkdirSync(`${file}.tmp`);
+    await expect(lock.setPin("9999", PIN)).rejects.toThrow();
+    expect(() => lock.choose({ delay: 60 })).toThrow();
+    expect(lock.settings().delay).toBe(5);
+    expect(await lock.turnOff(PIN)).toMatchObject({ ok: true });
+  });
+});
+
 describe("when the app locks", () => {
   it("stays open until a PIN is set", () => {
     const { lock, electron } = harness();

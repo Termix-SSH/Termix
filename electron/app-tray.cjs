@@ -3,8 +3,13 @@
 
 const path = require("path");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
-const { quitApp, showTrayNotice } = require("./app-quit.cjs");
-const { saveWindowPlace, showMainWindow } = require("./main-window.cjs");
+const { quitApp, showTrayNotice, stockGnome } = require("./app-quit.cjs");
+const {
+  hideWindow,
+  openWindow,
+  saveWindowPlace,
+  showMainWindow,
+} = require("./main-window.cjs");
 const { errorMessage } = require("./error-text.cjs");
 
 /**
@@ -68,10 +73,7 @@ function createAppTray({
         log("Tray icon not found, skipping the system tray");
         return;
       }
-      if (
-        platform === "linux" &&
-        /gnome/i.test(process.env.XDG_CURRENT_DESKTOP || "")
-      ) {
+      if (stockGnome(platform, process.env)) {
         log(
           "GNOME shows tray icons only with the AppIndicator extension installed",
         );
@@ -82,8 +84,11 @@ function createAppTray({
       tray.setToolTip("Termix");
       setMenu();
       tray.on("click", () => {
+        const window = openWindow(state);
         if (state.appLock?.isLocked()) state.appLock.toggle();
-        else if (state.mainWindow?.isVisible()) state.mainWindow.hide();
+        // Windows calls a minimized window visible.
+        else if (window?.isVisible() && !window.isMinimized())
+          hideWindow(window, platform);
         else showMainWindow(state);
       });
       log("System tray created");

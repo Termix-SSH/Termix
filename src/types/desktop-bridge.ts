@@ -336,6 +336,8 @@ export interface DesktopBridge {
   /** Last lines of the app's own log. */
   getDesktopLog: () => Promise<string[]>;
   openLogFolder: () => Promise<DesktopActionResult>;
+  /** Quits the whole app and starts it again. */
+  restartApp: () => Promise<void>;
   /** Missing in App Store builds, which the store updates. */
   updates: DesktopUpdatesBridge | undefined;
 

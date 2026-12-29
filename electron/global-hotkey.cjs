@@ -2,6 +2,7 @@
 // window away again on a second press. Off until keys are chosen. On Wayland
 // Electron asks the global shortcuts portal.
 
+const { stockGnome } = require("./app-quit.cjs");
 const { showMainWindow, openWindow } = require("./main-window.cjs");
 
 const MODIFIERS = new Set(["Control", "Alt", "Shift", "Super", "Command"]);
@@ -56,11 +57,7 @@ function createGlobalHotkey({
     // Hiding only the window would leave the app in front on macOS.
     if (platform === "darwin") app.hide();
     // Stock GNOME shows no tray, so a hidden window looks closed.
-    else if (
-      platform === "linux" &&
-      /gnome/i.test(env.XDG_CURRENT_DESKTOP || "")
-    )
-      window.minimize();
+    else if (stockGnome(platform, env)) window.minimize();
     else window.hide();
   }
 

@@ -2,7 +2,7 @@ import { isElectron } from "@/lib/electron";
 import { desktopBridge } from "@/lib/desktop-bridge";
 
 type EmbeddedServerFailureReason =
-  "port-in-use" | "old-database" | "native-module" | "crashed";
+  "port-in-use" | "old-database" | "native-module" | "data-folder" | "crashed";
 
 export interface EmbeddedServerFailure {
   reason: EmbeddedServerFailureReason;
@@ -45,6 +45,9 @@ export async function getEmbeddedServerFailure(): Promise<EmbeddedServerFailure 
     }
     if (failure.reason === "native-module") {
       return { reason: "native-module", port: null, lines };
+    }
+    if (failure.reason === "data-folder") {
+      return { reason: "data-folder", port: null, lines };
     }
     return { reason: "crashed", port: null, lines };
   } catch {
@@ -130,4 +133,13 @@ export function canOpenLogFolder(): boolean {
 
 export async function openLogFolder(): Promise<void> {
   await desktopBridge()?.openLogFolder?.();
+}
+
+/** Missing in a desktop build from before it could. */
+export function canRestartApp(): boolean {
+  return typeof desktopBridge()?.restartApp === "function";
+}
+
+export async function restartApp(): Promise<void> {
+  await desktopBridge()?.restartApp?.();
 }

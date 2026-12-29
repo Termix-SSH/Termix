@@ -5,7 +5,11 @@ const fs = require("fs");
 const net = require("net");
 const path = require("path");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
-const { classifyBackendFailure } = require("./backend-failure.cjs");
+const {
+  classifyBackendFailure,
+  failureLines,
+} = require("./backend-failure.cjs");
+const { errorMessage } = require("./error-text.cjs");
 const {
   isAlive,
   isBackendProcess,
@@ -23,6 +27,8 @@ const READY_TIMEOUT_MS = 15000;
 const OUTPUT_TAIL = 8192;
 // The backend leaves with this to be started again (utils/restart.ts).
 const RESTART_EXIT_CODE = 75;
+// A crash after this long is not a failed start, so the backend starts again.
+const STEADY_MS = 60_000;
 
 /**
  * @param {number} port
@@ -94,11 +100,7 @@ function createBackendService({
   /** @type {import("./types").BackendFailure | null} */
   let failure = null;
 
-  function dataDir() {
-    const dir = path.join(userData, "server-data");
-    fs.mkdirSync(dir, { recursive: true });
-    return dir;
-  }
+  const dataDir = path.join(userData, "server-data");
 
   function clearPidFile() {
     fs.rmSync(pidFile, { force: true });
@@ -172,7 +174,11 @@ function createBackendService({
    * @returns {Promise<boolean>}
    */
   async function start() {
-    reapOrphan();
+    try {
+      reapOrphan();
+    } catch (error) {
+      log("Could not check for an old backend:", errorMessage(error));
+    }
     failure = null;
     pluginsListed = false;
     stopRequested = false;
@@ -184,8 +190,38 @@ function createBackendService({
       failure = { reason: "crashed", port: null };
       return false;
     }
-    const dir = dataDir();
-    log("Starting embedded backend server...", { entry, dataDir: dir });
+    try {
+      fs.mkdirSync(dataDir, { recursive: true });
+      fs.accessSync(dataDir, fs.constants.R_OK | fs.constants.W_OK);
+    } catch (error) {
+      log("The data folder can't be used:", errorMessage(error));
+      return fail("data-folder", error);
+    }
+    try {
+      return await run(entry);
+    } catch (error) {
+      log("Failed to start backend process:", errorMessage(error));
+      return fail("crashed", error);
+    }
+  }
+
+  /**
+   * @param {string} reason
+   * @param {unknown} error
+   */
+  function fail(reason, error) {
+    failure = { reason, port: null, lines: failureLines(errorMessage(error)) };
+    startFailed = true;
+    return false;
+  }
+
+  /**
+   * @param {string} entry
+   * @returns {Promise<boolean>}
+   */
+  function run(entry) {
+    log("Starting embedded backend server...", { entry, dataDir });
+    const startedAt = Date.now();
 
     // A utility process runs Node without the runAsNode fuse, so that fuse
     // stays off and the app binary can never be used as a plain node.
@@ -193,7 +229,7 @@ function createBackendService({
       utilityProcess.fork(entry, [], {
         // A process can't start in a folder inside the asar.
         cwd: getUnpackedAppRoot(backendDir),
-        env: backendEnv(dir),
+        env: backendEnv(dataDir),
         stdio: "pipe",
         serviceName: "Termix backend",
         // A plugin process must not be able to open the backend's inspector.
@@ -206,7 +242,7 @@ function createBackendService({
     const sandbox = createPluginSandboxHost({
       MessageChannelMain,
       backendDir,
-      dataRoot: dir,
+      dataRoot: dataDir,
       mas: process.mas === true,
       getRuntime,
       log,
@@ -277,15 +313,18 @@ function createBackendService({
         if (!settled && code !== 0) startFailed = true;
         // The ready timeout is only a guess, so an exit long after it counts
         // too. Past stop(), every exit means the backend is gone for good.
-        if (!stopRequested && code !== RESTART_EXIT_CODE) {
+        const again =
+          !stopRequested &&
+          (code === RESTART_EXIT_CODE || Date.now() - startedAt > STEADY_MS);
+        if (!stopRequested && !again) {
           failure = classifyBackendFailure(stderrTail, outputTail);
           log("Backend failure classified as:", failure.reason);
         }
         child = null;
         clearPidFile();
         settle(false);
-        if (code === RESTART_EXIT_CODE && !stopRequested) {
-          log("Starting the backend again, as it asked");
+        if (again) {
+          log("Starting the backend again");
           void start();
         }
       });
@@ -345,7 +384,7 @@ function createBackendService({
         failure,
         // Null in dev, where the dev runner owns the backend.
         pluginsListed: isDev ? null : pluginsListed,
-        dataDir: isDev ? null : dataDir(),
+        dataDir: isDev ? null : dataDir,
       };
     },
   };

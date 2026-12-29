@@ -586,6 +586,12 @@
 - The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time
 - Updating from a beta to the stable version with the Windows MSI no longer leaves Termix without its program file
 - Homepage host grid shows names and addresses when IPs are turned on in a small widget
+- Desktop app: the local server starts again by itself after a crash, and the screen that says it could not start has a restart button
+- Desktop app: a page that crashes loads again instead of staying blank
+- Desktop app: closing a full screen window to the menu bar on macOS no longer leaves a black screen
+- Desktop app: the first click on the tray icon shows a minimized window on Windows
+- Desktop app: a data folder that can't be written says so instead of loading forever
+- Desktop app: the app's own log file no longer grows without a limit
 - Desktop app: a downloaded update installs when you quit, as the update message says, and Restart now works on macOS
 - Desktop app: an AppImage in a folder you can't write to links to the download instead of failing to update
 

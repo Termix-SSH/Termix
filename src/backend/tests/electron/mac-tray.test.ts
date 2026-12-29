@@ -116,6 +116,17 @@ describe("macOS menu bar icon", () => {
     expect(h.createWindow).toHaveBeenCalledOnce();
   });
 
+  it("shows a minimized window on a click, and hides a shown one", () => {
+    const h = harness("win32");
+    h.tray.create();
+    h.window.minimized = true;
+    FakeTray.made[0].emit("click");
+    expect(h.window.restore).toHaveBeenCalledOnce();
+    expect(h.window.hide).not.toHaveBeenCalled();
+    FakeTray.made[0].emit("click");
+    expect(h.window.hide).toHaveBeenCalledOnce();
+  });
+
   it.each(["win32", "linux"])(
     "does not hide the tray or add macOS options on %s",
     (platform) => {

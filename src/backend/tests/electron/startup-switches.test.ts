@@ -47,11 +47,11 @@ describe("startup switches", () => {
     },
   );
 
-  it("follows Wayland and X11 on Linux only", () => {
-    expect(apply("linux").switches).toContain("--ozone-platform-hint=auto");
-    expect(apply("win32").switches).toEqual([
-      "--enable-features=NetworkService",
-    ]);
+  it("never puts a value in a switch's name, where Chromium ignores it", () => {
+    for (const platform of ["linux", "win32"]) {
+      const { switches } = apply(platform, { GDK_SCALE: "2" });
+      expect(switches.filter((name) => name.includes("="))).toEqual([]);
+    }
   });
 
   it("turns certificate checks off only in insecure mode", () => {

@@ -32,6 +32,7 @@ export class FakeWindow extends EventEmitter {
     },
     setUserAgent: vi.fn(),
     openDevTools: vi.fn(),
+    reload: vi.fn(),
     send: vi.fn(),
     downloadURL: vi.fn(),
     startDrag: vi.fn(),
@@ -179,6 +180,7 @@ export function fakeElectron(options: { userData?: string } = {}) {
       showMessageBox: vi.fn(async () => ({ response: 0 })),
       showSaveDialog: vi.fn(),
       showOpenDialog: vi.fn(),
+      showErrorBox: vi.fn(),
     },
     shell: {
       openExternal: vi.fn(async () => {}),

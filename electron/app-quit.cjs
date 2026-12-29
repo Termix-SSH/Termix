@@ -8,6 +8,29 @@ function quitApp(app, window) {
 }
 
 /**
+ * Quits and starts again, as the AppImage when it runs from one.
+ * @param {Pick<import("electron").App, "quit" | "relaunch">} app
+ * @param {Pick<import("./types").AppState, "isQuitting">} state
+ */
+function restartApp(app, state) {
+  state.isQuitting = true;
+  app.relaunch(
+    process.env.APPIMAGE ? { execPath: process.env.APPIMAGE } : undefined,
+  );
+  app.quit();
+}
+
+/**
+ * Stock GNOME shows no tray icons, so nothing there brings a hidden window
+ * back.
+ * @param {string} platform
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+function stockGnome(platform, env) {
+  return platform === "linux" && /gnome/i.test(env?.XDG_CURRENT_DESKTOP || "");
+}
+
+/**
  * What closing the main window does: "close" lets it go, "hide" keeps the app
  * in the tray, "quit" quits the whole app.
  * @param {{
@@ -20,11 +43,8 @@ function quitApp(app, window) {
  */
 function closeAction({ isQuitting, hasTray, platform, env, closeToTray }) {
   if (isQuitting || !hasTray) return "close";
-  // Stock GNOME has no tray to bring a hidden window back from, and its dock
-  // Quit only closes windows, so closing quits there.
-  if (platform === "linux" && /gnome/i.test(env?.XDG_CURRENT_DESKTOP || "")) {
-    return "quit";
-  }
+  // Quit in the GNOME dock only closes windows, so closing quits there.
+  if (stockGnome(platform, env)) return "quit";
   return closeToTray === false ? "quit" : "hide";
 }
 
@@ -61,4 +81,10 @@ function showTrayNotice({ platform, tray, Notification, text, onShown }) {
   return true;
 }
 
-module.exports = { quitApp, closeAction, showTrayNotice };
+module.exports = {
+  quitApp,
+  closeAction,
+  restartApp,
+  showTrayNotice,
+  stockGnome,
+};

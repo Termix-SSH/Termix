@@ -84,6 +84,7 @@ const electronAPI = {
   // Last lines of the app's own log, for the diagnostics report.
   getDesktopLog: () => ipcRenderer.invoke("diagnostics-desktop-log"),
   openLogFolder: () => ipcRenderer.invoke("open-log-folder"),
+  restartApp: () => ipcRenderer.invoke("restart-app"),
 
   // App Store builds are updated by the store.
   updates: process.mas

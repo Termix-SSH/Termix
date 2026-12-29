@@ -22,9 +22,6 @@ function applyStartupSwitches({
   env = process.env,
 }) {
   if (platform === "linux") {
-    app.commandLine.appendSwitch("--ozone-platform-hint=auto");
-    app.commandLine.appendSwitch("--enable-features=VaapiVideoDecoder");
-
     const scaleFactor = forcedScaleFactor(env);
     if (scaleFactor) {
       app.commandLine.appendSwitch("--force-device-scale-factor", scaleFactor);
@@ -55,8 +52,6 @@ function applyStartupSwitches({
     app.commandLine.appendSwitch("--ignore-ssl-errors");
     app.commandLine.appendSwitch("--ignore-certificate-errors-spki-list");
   }
-
-  app.commandLine.appendSwitch("--enable-features=NetworkService");
 }
 
 module.exports = { applyStartupSwitches };

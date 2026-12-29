@@ -179,6 +179,50 @@ describe("the embedded backend's start", () => {
     expect(backend.status()).toMatchObject({ running: true, failure: null });
   });
 
+  it("starts the backend again when it crashes later on", () => {
+    vi.useFakeTimers();
+    const { child, backend, electron } = started();
+    child.emit("message", { type: "backend-ready" });
+    vi.advanceTimersByTime(61_000);
+    child.emit("exit", 1);
+    expect(electron.utilityProcess.fork).toHaveBeenCalledTimes(2);
+    expect(backend.status()).toMatchObject({ running: true, failure: null });
+    // One that dies right after stays down and says why.
+    electron.backends[1].emit("exit", 1);
+    expect(electron.utilityProcess.fork).toHaveBeenCalledTimes(2);
+    expect(backend.status()).toMatchObject({
+      running: false,
+      failure: { reason: "crashed" },
+    });
+  });
+
+  it("says when the data folder can not be used", async () => {
+    const { backend, electron, dataDir } = service();
+    // A file where the folder belongs fails for every user, also root.
+    fs.writeFileSync(dataDir, "");
+    await expect(backend.start()).resolves.toBe(false);
+    expect(electron.utilityProcess.fork).not.toHaveBeenCalled();
+    expect(backend.status()).toMatchObject({
+      running: false,
+      failure: {
+        reason: "data-folder",
+        lines: [expect.stringContaining("server-data")],
+      },
+    });
+  });
+
+  it("says when the backend process can not be made", async () => {
+    const { backend, electron } = service();
+    electron.utilityProcess.fork.mockImplementationOnce(() => {
+      throw new Error("no memory");
+    });
+    await expect(backend.start()).resolves.toBe(false);
+    expect(backend.status().failure).toMatchObject({
+      reason: "crashed",
+      lines: ["no memory"],
+    });
+  });
+
   it("fails at once when the backend is missing", async () => {
     const { backend, electron } = service({ entry: false });
     await expect(backend.start()).resolves.toBe(false);
