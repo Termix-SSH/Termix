@@ -1,7 +1,10 @@
 import { LoginMethodError } from "../../auth/types.js";
 import type { FeatureContext } from "../types.js";
 import { credentials, factors } from "./tables.js";
-import { createCredentialRepository } from "./repository.js";
+import {
+  createCredentialRepository,
+  type CredentialRecord,
+} from "./repository.js";
 import {
   createPasskeyService,
   normalizeUserVerification,
@@ -17,7 +20,7 @@ export function start(ctx: FeatureContext): void {
   const { auth } = ctx;
   const repository = createCredentialRepository(
     ctx.db,
-    ctx.db.define(credentials),
+    ctx.db.define<CredentialRecord>(credentials),
   );
   const passkeys = createPasskeyService(ctx, repository);
 

@@ -116,7 +116,9 @@ export function createProfileStore(
           createdAt: now,
           updatedAt: now,
         });
-      return await findBySyncId(syncId);
+      const created = await findBySyncId(syncId);
+      if (!created) throw new Error("The new profile was not saved");
+      return created;
     },
 
     async update(id: number, input: ProfileInput): Promise<ProfileRow | null> {

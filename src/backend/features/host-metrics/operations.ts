@@ -1,5 +1,4 @@
 import { dashboardHealth, parseChecks } from "./managers/health.js";
-import type { RunOnHost } from "./managers/types.js";
 import type { HostMetricsRepository } from "./repository.js";
 import type { FeatureContext } from "../types.js";
 import { requireHost } from "../shared/requests.js";
@@ -7,7 +6,6 @@ import { requireHost } from "../shared/requests.js";
 /** Everything Host Metrics offers to the rest of Termix. */
 export function registerOperations(
   ctx: FeatureContext,
-  runOnHost: RunOnHost,
   repository: HostMetricsRepository,
 ): void {
   // Reads stored results only and never runs a check, so it stays cheap.

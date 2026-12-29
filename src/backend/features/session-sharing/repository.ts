@@ -80,12 +80,14 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
   return {
     /** Tokens the plugin saved before it hashed them. */
     async hashStoredTokens(): Promise<void> {
-      const rows: { id: string; token: string }[] = await db
+      const rows = await db
         .client()
         .select({ id: table.id, token: table.linkToken })
         .from(table)
         .where(isNotNull(table.linkToken));
-      const plain = rows.filter((row) => !isHashedToken(row.token));
+      const plain = rows.flatMap(({ id, token }) =>
+        token !== null && !isHashedToken(token) ? [{ id, token }] : [],
+      );
       for (const row of plain) {
         await db
           .client()

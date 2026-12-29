@@ -132,12 +132,9 @@ export function unbindSocketIn(
 export function onSocketConnection(
   client: Client,
   socketPath: string,
-  take: (accept: () => ClientChannel) => void,
+  take: (accept: () => Duplex) => void,
 ): () => void {
-  const listener = (
-    info: { socketPath: string },
-    accept: () => ClientChannel,
-  ) => {
+  const listener = (info: { socketPath: string }, accept: () => Duplex) => {
     if (info.socketPath === socketPath) take(accept);
   };
   client.on("unix connection", listener);

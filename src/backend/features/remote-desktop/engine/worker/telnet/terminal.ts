@@ -70,7 +70,6 @@ export class TerminalView implements PixelSource {
   private readonly scheme: ColorScheme;
   private surface: Surface;
   private rows: string[] = [];
-  private cursorDrawn: Point | null = null;
   private selection: { anchor: Point; head: Point } | null = null;
   private renderQueued = false;
   private disposed = false;
@@ -136,7 +135,6 @@ export class TerminalView implements PixelSource {
       ((r << 24) | (g << 16) | (b << 8) | 0xff) >>> 0,
     );
     this.rows = [];
-    this.cursorDrawn = null;
     this.render();
     return grid;
   }

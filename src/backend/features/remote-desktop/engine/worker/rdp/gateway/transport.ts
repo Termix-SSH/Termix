@@ -100,7 +100,7 @@ class Connection {
 
   private constructor(
     private readonly o: TransportOptions,
-    private readonly socket: tls.TLSSocket,
+    socket: tls.TLSSocket,
     private readonly certificate: Buffer,
     private readonly id: string,
     private readonly cookies: Map<string, string>,

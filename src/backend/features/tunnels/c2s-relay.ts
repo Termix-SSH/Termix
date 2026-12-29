@@ -158,7 +158,7 @@ function sendMessage(
 }
 
 function writeRemoteChunk(
-  target: ClientChannel,
+  target: Duplex,
   chunk: Buffer,
   ws: WebSocket,
   closeTarget: () => void,
@@ -308,7 +308,7 @@ export function createC2SRelay(ctx: FeatureContext) {
       source.dispose();
       return;
     }
-    const streams = new Map<string, ClientChannel>();
+    const streams = new Map<string, Duplex>();
     let closed = false;
 
     const closeStream = (streamId: string) => {
@@ -335,7 +335,7 @@ export function createC2SRelay(ctx: FeatureContext) {
 
     // The SSH connection is shared by every tunnel in the desktop session,
     // so a forward for another tunnel's port is left to that tunnel.
-    const take = (accept: () => ClientChannel) => {
+    const take = (accept: () => Duplex) => {
       const inbound = accept();
       const streamId = `${Date.now()}-${++streamCounter}`;
       streams.set(streamId, inbound);
@@ -361,10 +361,7 @@ export function createC2SRelay(ctx: FeatureContext) {
     if (socketPath) {
       stopListening = onSocketConnection(sourceClient, socketPath, take);
     } else {
-      const onTcp = (
-        info: { destPort: number },
-        accept: () => ClientChannel,
-      ) => {
+      const onTcp = (info: { destPort: number }, accept: () => Duplex) => {
         if (info.destPort === actualPort) take(accept);
       };
       sourceClient.on("tcp connection", onTcp);

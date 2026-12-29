@@ -39,9 +39,11 @@ export async function start(ctx: FeatureContext): Promise<void> {
 
   ctx.disposables.add(
     onSettingsValidate(ctx.id, "admin", async (values) => {
+      const errors: Record<string, string> = {};
       const folder = String(values.folder ?? "").trim();
       const problem = folder ? await checkFolder(folder) : null;
-      return problem ? { folder: FOLDER_ERRORS[problem] } : {};
+      if (problem) errors.folder = FOLDER_ERRORS[problem];
+      return errors;
     }),
     "settings check",
   );

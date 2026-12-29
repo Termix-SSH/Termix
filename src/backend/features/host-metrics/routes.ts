@@ -828,7 +828,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     );
   };
 
-  registerOperations(ctx, runOnHost, repository);
+  registerOperations(ctx, repository);
 
   registerManagerRoutes(router, {
     runAction: (actionId, options) => ctx.operations.run(actionId, options),

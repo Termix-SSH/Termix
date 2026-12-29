@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { FeatureContext, FeatureTable } from "../types.js";
 
-interface EnrollmentRecord {
+export interface EnrollmentRecord {
   userId: string;
   secret: string | null;
   pendingSecret: string | null;

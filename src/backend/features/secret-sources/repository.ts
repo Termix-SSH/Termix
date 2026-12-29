@@ -103,7 +103,9 @@ export function createSecretSourceRepository(
               }
             ).execute(insert));
       }
-      return await findById(input.id);
+      const created = await findById(input.id);
+      if (!created) throw new Error("The new secret source was not saved");
+      return created;
     },
 
     async update(

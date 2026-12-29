@@ -103,7 +103,6 @@ export class EngineCore implements RemoteHost {
   private audioLoggedAt = 0;
   private isReady = false;
   private finished = false;
-  private stopped = false;
   private disableCopy = false;
   private disablePaste = false;
   private recording = false;
@@ -342,7 +341,6 @@ export class EngineCore implements RemoteHost {
   }
 
   private stop(): void {
-    this.stopped = true;
     if (this.screenWait) this.sendScreen();
     if (this.handBack) clearTimeout(this.handBack);
     this.handBack = null;

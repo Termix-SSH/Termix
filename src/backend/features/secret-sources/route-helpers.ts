@@ -33,7 +33,7 @@ export function errorMessage(error: unknown): string {
 export const credentialGuard =
   (ctx: SourceDeps["ctx"]) =>
   (action: "view" | "create" | "edit" | "delete") =>
-  (req: Request, res: Response, next: () => void) => {
+  (_req: Request, res: Response, next: () => void) => {
     ctx.rbac
       .has(`credentials.${action}`)
       .then((allowed) => {

@@ -7,6 +7,7 @@ import {
   type Server,
 } from "node:net";
 import type { ClientChannel } from "ssh2";
+import type { Duplex } from "node:stream";
 import type { HostConnection } from "../../hosts/connect/connections.js";
 import type { TunnelRuntime } from "./manager.js";
 import type { TunnelConfig } from "./types.js";
@@ -164,7 +165,7 @@ export function createEstablisher({
       const sockets = new Set<Socket>();
       const onTcp = (
         info: { destPort: number },
-        accept: () => ClientChannel,
+        accept: () => Duplex,
         reject: () => void,
       ) => {
         if (info.destPort !== remoteBindPort) {
@@ -329,7 +330,7 @@ export function createEstablisher({
       targetSocket
         ? forwardOutSocket(outboundClient, targetSocket)
         : forwardOut(outboundClient, targetHost, targetPort);
-    const take = (accept: () => ClientChannel) => {
+    const take = (accept: () => Duplex) => {
       const inbound = accept();
       if (mode === "dynamic") {
         handleSocks5Connect(
@@ -357,7 +358,7 @@ export function createEstablisher({
         actualPort = await bindForwardIn(bindClient, bindHost, bindPort);
         const onTcp = (
           info: { destPort: number },
-          accept: () => ClientChannel,
+          accept: () => Duplex,
           reject: () => void,
         ) => {
           if (info.destPort !== actualPort) reject();

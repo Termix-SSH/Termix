@@ -55,7 +55,7 @@ export function registerSecretSourceRoutes(
   router.get(
     "/",
     requireCredentials("view") as never,
-    async (req: Request, res: Response) => {
+    async (_req: Request, res: Response) => {
       const userId = ctx.currentActor()!;
       try {
         const rows = await repository.listVisibleToUser(userId);

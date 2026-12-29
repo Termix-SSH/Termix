@@ -211,11 +211,12 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
         : "";
     if (!syncId) return normalized;
 
-    let remoteHost: { id?: unknown; name?: string } | null = null;
+    type RemoteHost = { id?: unknown; name?: string } | null;
+    let remoteHost: RemoteHost = null;
     try {
       remoteHost = (await deps.linkJson(
         `/sync/v2/hosts/${encodeURIComponent(syncId)}`,
-      )) as typeof remoteHost;
+      )) as RemoteHost;
     } catch (error) {
       const kind = (error as { kind?: string })?.kind;
       if (kind === "signed_out") throw new Error(SESSION_EXPIRED_ERROR);
