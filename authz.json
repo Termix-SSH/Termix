@@ -1964,6 +1964,16 @@
     "PATCH /users/password-login-allowed": {
       "access": "admin"
     },
+    "GET /users/sign-in-message": {
+      "access": "public",
+      "note": "The sign in page shows it before anyone is signed in"
+    },
+    "PATCH /users/sign-in-message": {
+      "access": "admin",
+      "body": {
+        "message": "authz"
+      }
+    },
     "GET /users/password-rules": {
       "access": "public",
       "note": "Sign-up and reset forms show the rule before anyone is signed in"

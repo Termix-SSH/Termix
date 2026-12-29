@@ -9,6 +9,7 @@ import { registerStepUpRoutes } from "../../auth/routes/step-up-routes.js";
 import { registerBrandingRoutes } from "../../preferences/branding-routes.js";
 import { registerTlsRoutes } from "../../tls/tls-routes.js";
 import { registerUserProfileRoutes } from "./user-profile-routes.js";
+import { registerSignInMessageRoutes } from "./sign-in-message-routes.js";
 import { registerPasswordRulesRoutes } from "./password-rules-routes.js";
 import { registerUserAuthSettingsRoutes } from "./user-auth-settings-routes.js";
 import {
@@ -48,6 +49,7 @@ registerLocalLoginRoutes(router, authenticateJWT);
 registerUserProfileRoutes(router, { authenticateJWT, requireAdmin });
 registerUserAuthSettingsRoutes(router, authenticateJWT);
 registerPasswordRulesRoutes(router, authenticateJWT);
+registerSignInMessageRoutes(router, authenticateJWT);
 
 registerUserDeleteAccountRoutes(router, authenticateJWT);
 

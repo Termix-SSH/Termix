@@ -280,6 +280,16 @@ export async function getPasswordRules(): Promise<PasswordRules> {
   }
 }
 
+export async function getSignInMessage(): Promise<string> {
+  try {
+    const response = await authApi.get("/users/sign-in-message");
+    const message: unknown = response.data?.message;
+    return typeof message === "string" ? message : "";
+  } catch (error) {
+    handleApiError(error, "get the sign in message");
+  }
+}
+
 export async function changePassword(oldPassword: string, newPassword: string) {
   try {
     const response = await authApi.post("/users/change-password", {

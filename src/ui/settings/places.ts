@@ -347,10 +347,11 @@ export const PLACES: PlaceDef[] = [
     docs: "adminGeneral",
     entries: entries(
       "login",
-      "registration passwordLogin autoCreate approveNew minLength! checkBreached! passwordReset! sessionLength! secondFactorExternal!",
+      "registration passwordLogin autoCreate approveNew message! minLength! checkBreached! passwordReset! sessionLength! secondFactorExternal!",
       {
         registration: "admin.allowRegistration|admin.allowRegistrationDesc",
         passwordLogin: "admin.allowPasswordLogin|admin.allowPasswordLoginDesc",
+        message: "settings.login.message|settings.login.messageHint",
         minLength: "settings.login.minLength|settings.login.minLengthHint",
         checkBreached:
           "settings.login.checkBreached|settings.login.checkBreachedHint",

@@ -3,6 +3,7 @@ import {
   getPasswordLoginAllowed,
   getPasswordResetAllowed,
   getRegistrationAllowed,
+  getSignInMessage,
 } from "@/api/auth-api";
 import {
   getLoginMethods,
@@ -22,6 +23,7 @@ export interface LoginFacts {
   methods: PublicLoginMethod[];
   methodsLoaded: boolean;
   pluginsLoading: boolean;
+  signInMessage: string;
 }
 
 const START: LoginFacts = {
@@ -33,6 +35,7 @@ const START: LoginFacts = {
   methods: [],
   methodsLoaded: false,
   pluginsLoading: true,
+  signInMessage: "",
 };
 
 /** What this server allows on its login page, asked once. */
@@ -53,6 +56,9 @@ export function useLoginFacts(enabled: boolean) {
       .catch(() => {});
     getPasswordResetAllowed()
       .then((allowed) => patch({ passwordResetAllowed: allowed }))
+      .catch(() => {});
+    getSignInMessage()
+      .then((signInMessage) => patch({ signInMessage }))
       .catch(() => {});
     getRememberDeviceAllowed()
       .then((allowed) => patch({ rememberAllowed: allowed }))

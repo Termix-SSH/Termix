@@ -503,6 +503,15 @@ export async function updatePasswordRules(
   }
 }
 
+export async function updateSignInMessage(message: string): Promise<string> {
+  try {
+    const response = await authApi.patch("/users/sign-in-message", { message });
+    return response.data.message;
+  } catch (error) {
+    handleApiError(error, "update the sign in message");
+  }
+}
+
 export async function updatePasswordResetAllowed(
   allowed: boolean,
 ): Promise<{ allowed: boolean }> {

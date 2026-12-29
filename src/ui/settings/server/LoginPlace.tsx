@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
+import { Textarea } from "@/components/textarea";
 import {
   getExternalAutoProvision,
   getPasswordResetAllowed,
@@ -15,11 +16,13 @@ import {
   updatePasswordRules,
   updateRegistrationAllowed,
   updateSecondFactorAfterExternalLogin,
+  updateSignInMessage,
 } from "@/api/user-management-api";
 import {
   getPasswordLoginAllowed,
   getPasswordRules,
   getRegistrationAllowed,
+  getSignInMessage,
 } from "@/api/auth-api";
 import { getSessionTimeout, updateSessionTimeout } from "@/api/settings-api";
 import {
@@ -123,6 +126,49 @@ function SessionLength() {
   );
 }
 
+const MAX_MESSAGE = 500;
+
+function SignInMessage() {
+  const { t } = useTranslation();
+  const [message, setMessage] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    getSignInMessage()
+      .then(setMessage)
+      .catch(() => {});
+  }, []);
+  const save = async () => {
+    try {
+      setMessage(await updateSignInMessage(message ?? ""));
+      toast.success(t("settings.account.profileSaved"));
+    } catch {
+      toast.error(t("settings.saveFailed"));
+    }
+  };
+  return (
+    <SettingRow
+      id="login.message"
+      label={t("settings.login.message")}
+      hint={t("settings.login.messageHint")}
+    >
+      <div className="flex flex-col items-start gap-2">
+        <Textarea
+          rows={3}
+          maxLength={MAX_MESSAGE}
+          value={message ?? ""}
+          // Saving before it loaded would wipe what is there.
+          disabled={message === null}
+          aria-label={t("settings.login.message")}
+          onChange={(event) => setMessage(event.target.value)}
+          className="w-full"
+        />
+        <Button disabled={message === null} onClick={() => void save()}>
+          {t("common.save")}
+        </Button>
+      </div>
+    </SettingRow>
+  );
+}
+
 const MIN_LENGTH = { min: 8, max: 64 };
 
 function MinLength() {
@@ -221,6 +267,7 @@ export default function LoginPlace() {
             load={() => getPasswordResetAllowed()}
             save={(on) => updatePasswordResetAllowed(on)}
           />
+          <SignInMessage />
         </Advanced>
       </Block>
       <PlaceFields

@@ -2809,6 +2809,8 @@
     },
     "login": {
       "passkeys": "Passkeys",
+      "message": "Sign in page message",
+      "messageHint": "Shown under the sign in form. Anyone who can open the sign in page can read it. Plain text, up to 500 characters.",
       "minLength": "Minimum password length",
       "minLengthHint": "For new passwords. Passwords people already have keep working.",
       "minLengthRange": "Enter a number from {{min}} to {{max}}",

@@ -232,11 +232,14 @@ export function ShortFormLayout({
   header,
   children,
   footer,
+  below,
   className,
 }: {
   header?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Text that may arrive late: it hangs under the column, so nothing moves. */
+  below?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -247,12 +250,13 @@ export function ShortFormLayout({
         className,
       )}
     >
-      <div className="my-auto flex w-form-width max-w-full flex-col gap-4 py-6">
+      <div className="relative my-auto flex w-form-width max-w-full flex-col gap-4 py-6">
         {header}
         <FormStackContext.Provider value>{children}</FormStackContext.Provider>
         {footer && (
           <div className="flex items-center justify-end gap-2">{footer}</div>
         )}
+        {below && <div className="absolute inset-x-0 top-full">{below}</div>}
       </div>
     </Pane>
   );

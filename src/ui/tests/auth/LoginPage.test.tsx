@@ -27,6 +27,7 @@ const authApi = vi.hoisted(() => ({
   getPasswordLoginAllowed: vi.fn(),
   getPasswordResetAllowed: vi.fn(),
   getPasswordRules: vi.fn(),
+  getSignInMessage: vi.fn(async () => ""),
   getSetupRequired: vi.fn(),
   initiatePasswordReset: vi.fn(),
   verifyPasswordResetCode: vi.fn(),
@@ -227,6 +228,7 @@ beforeEach(() => {
   authApi.getRegistrationAllowed.mockResolvedValue({ allowed: true });
   authApi.getPasswordLoginAllowed.mockResolvedValue({ allowed: true });
   authApi.getPasswordResetAllowed.mockResolvedValue(true);
+  authApi.getSignInMessage.mockResolvedValue("");
   authApi.getPasswordRules.mockResolvedValue({
     minLength: 10,
     checkBreached: false,
@@ -276,6 +278,35 @@ describe("login frame", () => {
       name: /auth.loginWithProvider/,
     });
     expect(button.className).not.toMatch(/justify-between/);
+  });
+});
+
+describe("sign in message", () => {
+  const note = () => document.querySelector("[data-sign-in-message]");
+
+  it("shows HTML and links as plain text, also on the reset screen", async () => {
+    const text = "<b>Staff only</b>\nhttps://example.com";
+    authApi.getSignInMessage.mockResolvedValue(text);
+    renderLogin();
+    await waitFor(() => expect(note()?.textContent).toBe(text));
+    expect(note()?.querySelector("*")).toBeNull();
+    fireEvent.click(await screen.findByText("auth.forgotPassword"));
+    expect(note()?.textContent).toBe(text);
+  });
+
+  it("shows nothing when there is none", async () => {
+    renderLogin();
+    await screen.findByLabelText("common.username");
+    expect(note()).toBeNull();
+  });
+
+  it("signs in as before when it cannot be loaded", async () => {
+    authApi.getSignInMessage.mockRejectedValue(new Error("offline"));
+    authApi.loginUser.mockResolvedValue({ success: true, username: "alice" });
+    const onLogin = renderLogin();
+    await typeLogin("alice", "pw");
+    await waitFor(() => expect(onLogin).toHaveBeenCalled());
+    expect(note()).toBeNull();
   });
 });
 

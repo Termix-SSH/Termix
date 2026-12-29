@@ -450,7 +450,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     );
   } else if (view === "restore") {
     return (
-      <LoginFrame title={t("firstRun.restore")}>
+      <LoginFrame title={t("firstRun.restore")} message={facts.signInMessage}>
         <RestoreBackup onBack={() => go("register")} />
       </LoginFrame>
     );
@@ -561,7 +561,11 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     ) : null;
 
   return (
-    <LoginFrame title={title} description={description}>
+    <LoginFrame
+      title={title}
+      description={description}
+      message={facts.signInMessage}
+    >
       <LoginToasts sessionEnded={sessionEnded} notice={notice} error={error} />
       <KeepFocus busy={busy}>{body}</KeepFocus>
       {switchLine}

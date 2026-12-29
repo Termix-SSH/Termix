@@ -48,10 +48,13 @@ function LanguagePicker() {
 export function LoginFrame({
   title,
   description,
+  message,
   children,
 }: {
   title: ReactNode;
   description?: ReactNode;
+  /** The admin's own words, always shown as plain text. */
+  message?: string;
   children: ReactNode;
 }) {
   const branding = useBranding();
@@ -76,6 +79,17 @@ export function LoginFrame({
           <Pane edge="top" className="flex w-full items-center pt-3">
             <LanguagePicker />
           </Pane>
+        }
+        below={
+          message ? (
+            <p
+              data-sign-in-message=""
+              dir="auto"
+              className="whitespace-pre-wrap wrap-anywhere pb-4 text-center text-normal text-fg-dim"
+            >
+              {message}
+            </p>
+          ) : null
         }
       >
         {children}
