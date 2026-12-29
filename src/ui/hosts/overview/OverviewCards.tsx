@@ -99,8 +99,9 @@ export function StatusCard({
       label: t("hostsPage.updates"),
       value: updates,
     },
-  ].filter((stat): stat is Exclude<typeof stat, false | null | undefined> =>
-    Boolean(stat),
+  ].filter(
+    (stat): stat is Exclude<typeof stat, false | null | undefined | ""> =>
+      Boolean(stat),
   );
   return (
     <Card className="h-full" bodyClassName="flex flex-col gap-3">

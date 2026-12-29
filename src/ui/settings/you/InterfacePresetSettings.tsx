@@ -65,7 +65,8 @@ export function InterfacePresetSettings() {
 
   if (!ctx) return null;
 
-  async function choosePreset(preset: Exclude<UiPreset, "custom">) {
+  const choosePreset = async (preset: UiPreset) => {
+    if (preset === "custom") return;
     const ok = await confirm({
       title: t("newUi.sidebar.userProfile.presetConfirmTitle", {
         preset: t(`newUi.sidebar.userProfile.preset_${preset}`),
@@ -85,7 +86,7 @@ export function InterfacePresetSettings() {
     } finally {
       setApplying(false);
     }
-  }
+  };
 
   return (
     <>

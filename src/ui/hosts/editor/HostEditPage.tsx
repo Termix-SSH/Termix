@@ -30,7 +30,9 @@ export function HostEditPage({ tab, host: tabHost }: TabProps) {
       onSaved={(saved, connect) => {
         setDirty(false);
         if (connect && saved)
-          tabs.connectHost(sshHostToHost({ ...saved, status: host.status }));
+          tabs.connectHost(
+            sshHostToHost({ ...saved, status: host.status ?? "unknown" }),
+          );
       }}
       // The tab's close guard asks about unsaved changes.
       onCancel={() => void tabs.close(tab.id)}

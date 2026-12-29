@@ -128,7 +128,7 @@ export function HostShareModal({
         setShareUsers(
           (usersRes.users ?? [])
             .map((u) => ({
-              id: String(u.id ?? u.userId),
+              id: String(u.userId),
               username: u.username,
             }))
             .filter((u) => u.id !== me?.userId),

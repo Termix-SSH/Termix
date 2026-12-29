@@ -418,7 +418,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
           ) : (
             <span className="min-w-0 truncate">{item.name}</span>
           )}
-          {!mobile && item.tags.length > 0 && (
+          {!mobile && !!item.tags?.length && (
             <span className="min-w-0 truncate text-small text-fg-dim">
               {item.tags.join(", ")}
             </span>
