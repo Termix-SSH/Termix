@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Host } from "@/types/ui-types";
 import { hostToSSHHost } from "@/lib/host-to-ssh-host";
-import { filesSessionId } from "@/features/file-manager/host-settings";
+import {
+  availableProtocols,
+  filesSessionId,
+} from "@/features/file-manager/host-settings";
 
 const host = (id: string) =>
   ({ id, name: "h", ip: "10.0.0.5", port: 22, username: "u" }) as Host;
@@ -18,6 +21,15 @@ describe("hostToSSHHost", () => {
     const second = hostToSSHHost(host("quick-connect-2"));
     expect(filesSessionId(first as never)).toBe("quick-connect-1");
     expect(filesSessionId(second as never)).toBe("quick-connect-2");
+  });
+
+  it("offers no SFTP on a host with SSH off", () => {
+    const ftp = hostToSSHHost({
+      ...host("12"),
+      enableSsh: false,
+      pluginSettings: { "file-manager": { enableFtp: true } },
+    });
+    expect(availableProtocols(ftp)).toEqual(["ftp"]);
   });
 
   it("keeps the level a host was shared at", () => {

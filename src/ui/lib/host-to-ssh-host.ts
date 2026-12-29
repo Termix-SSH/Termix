@@ -29,6 +29,7 @@ export function hostToSSHHost(h: Host): SSHHost {
     hasSudoPassword: h.hasSudoPassword,
     pluginSettings: h.pluginSettings ?? {},
     connectionType: "ssh",
+    enableSsh: h.enableSsh,
     connectionOrigin: h.connectionOrigin ?? null,
     isShared: h.isShared ?? false,
     permissionLevel: h.permissionLevel,

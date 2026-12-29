@@ -655,6 +655,7 @@
 - Opening a link that leads nowhere says so instead of showing a command error
 - A file that cannot be read says why instead of "File is empty", and asks for the sudo password when that would help
 - SVG pictures and plain text PDFs open in Files instead of showing an error
+- Files no longer offers SFTP on a host that has SSH turned off
 - Text and links in a PDF sit on the page, not in an empty space below it
 
 ### Removed
