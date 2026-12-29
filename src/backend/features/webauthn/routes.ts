@@ -13,6 +13,7 @@ import {
 import type { CredentialRepository } from "./repository.js";
 import { passkeysOnSsoPage, passwordlessEnabled } from "./login-options.js";
 import { findUser as lookupUser } from "./users.js";
+import { removeKey } from "./keys.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 export const PUBLIC_PATHS = ["/authenticate/options", "/login-options"];
@@ -25,9 +26,9 @@ export function registerPasskeyRoutes(
   factor: FactorState,
 ): void {
   /**
-   * While the security key step is on, turning it off or removing a key needs
-   * a fresh tap of one of the keys, like TOTP asks for a code. Otherwise a
-   * stolen session could take the second factor away.
+   * While the security key step is on, turning it off and adding or removing
+   * a key needs a fresh tap of one of the keys, like TOTP asks for a code.
+   * Otherwise a stolen session could take the second factor away.
    */
   async function proveFactor(
     req: Request,
@@ -35,6 +36,14 @@ export function registerPasskeyRoutes(
     userId: string,
   ): Promise<boolean> {
     if (!(await factor.isOn(userId))) return true;
+    return proveKey(req, res, userId);
+  }
+
+  async function proveKey(
+    req: Request,
+    res: Response,
+    userId: string,
+  ): Promise<boolean> {
     const body = (req.body ?? {}) as Record<string, unknown>;
     if (!body.response) {
       res
@@ -85,17 +94,23 @@ export function registerPasskeyRoutes(
    * /plugin-api/webauthn/register/options:
    *   post:
    *     summary: Start passkey registration
+   *     description: While the security key step is on it needs a security key assertion from proof-options in the body.
    *     tags:
    *       - Passkeys
    *     responses:
    *       200:
    *         description: Registration options and challenge id.
+   *       400:
+   *         description: The security key step is on and no assertion was sent.
+   *       401:
+   *         description: The security key check failed.
    *       404:
    *         description: User not found.
    */
   router.post("/register/options", async (req: Request, res: Response) => {
     const user = await findUser("id", getActor()!);
     if (!user) return res.status(404).json({ error: "User not found" });
+    if (!(await proveFactor(req, res, user.id))) return;
     res.json(
       await passkeys.registrationOptions({
         userId: user.id,
@@ -220,12 +235,12 @@ export function registerPasskeyRoutes(
     async (req: Request, res: Response) => {
       const userId = getActor()!;
       if (!(await proveFactor(req, res, userId))) return;
-      await repository.deleteForUser(userId, String(req.params.credentialId));
-      // Without a key left the step could never pass, so it turns off.
-      const left = await repository.listByUserId(userId);
-      if (left.length === 0 && (await factor.isOn(userId))) {
-        await factor.turnOff(userId);
-      }
+      await removeKey(
+        repository,
+        factor,
+        userId,
+        String(req.params.credentialId),
+      );
       res.json({ success: true });
     },
   );
@@ -253,23 +268,26 @@ export function registerPasskeyRoutes(
    * /plugin-api/webauthn/second-factor/enable:
    *   post:
    *     summary: Ask for a security key after the password
-   *     description: Needs at least one registered key. Signs the caller out everywhere else.
+   *     description: Needs a registered key and an assertion from proof-options in the body, so the key is known to work on this address. Signs the caller out everywhere else.
    *     tags:
    *       - Passkeys
    *     responses:
    *       200:
    *         description: Turned on.
    *       400:
-   *         description: No key registered.
+   *         description: No key registered, or no security key assertion was sent.
+   *       401:
+   *         description: The security key check failed.
    *       409:
    *         description: Second factors are turned off on this server.
    */
-  router.post("/second-factor/enable", async (_req: Request, res: Response) => {
+  router.post("/second-factor/enable", async (req: Request, res: Response) => {
     const userId = getActor()!;
     const keys = await repository.listByUserId(userId);
     if (keys.length === 0) {
       return res.status(400).json({ error: "Add a security key first" });
     }
+    if (!(await proveKey(req, res, userId))) return;
     try {
       await factor.turnOn(userId);
     } catch (error) {
@@ -308,18 +326,17 @@ export function registerPasskeyRoutes(
    * @openapi
    * /plugin-api/webauthn/second-factor/proof-options:
    *   post:
-   *     summary: Options for tapping a security key before turning the step off or removing a key
+   *     summary: Options for tapping a security key before turning the step on or off, or adding or removing a key
    *     tags:
    *       - Passkeys
    *     responses:
    *       200:
-   *         description: Options for the browser, or null when no proof is needed.
+   *         description: Options for the browser, or null when there is no key.
    */
   router.post(
     "/second-factor/proof-options",
     async (_req: Request, res: Response) => {
       const userId = getActor()!;
-      if (!(await factor.isOn(userId))) return res.json({ options: null });
       res.json({ options: await passkeys.factorOptions(userId) });
     },
   );

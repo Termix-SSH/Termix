@@ -9,6 +9,8 @@ import type { FactorState } from "./factor.js";
 import { normalizeUserVerification, type PasskeyService } from "./passkeys.js";
 import type { CredentialRepository } from "./repository.js";
 import { findUser } from "./users.js";
+import { LoginMethodError } from "../../auth/types.js";
+import { removeKey } from "./keys.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
@@ -32,6 +34,9 @@ export function registerCeremonies(
     options: async ({ userId, origin, extra }) => {
       const user = await findUser(ctx, "id", userId);
       if (!user) throw new Error("User not found");
+      if ((await factor.isOn(userId)) && !passkeys.mayAddAnotherKey(userId)) {
+        throw new LoginMethodError("Tap a key you already have first", 403);
+      }
       const { options, challengeId } = await passkeys.registrationOptions({
         userId: user.id,
         username: user.username,
@@ -54,10 +59,14 @@ export function registerCeremonies(
         if (result === "expired") {
           return { ok: false, error: "Registration challenge expired" };
         }
-        return result
-          ? { ok: true }
-          : { ok: false, error: "Passkey registration failed" };
+        if (!result) return { ok: false, error: "Passkey registration failed" };
+        // The key was just used on this address, so it works here.
+        if (extra.askAfterPassword === true) await factor.turnOn(userId);
+        return { ok: true };
       } catch (error) {
+        if (error instanceof LoginMethodError) {
+          return { ok: false, error: error.message };
+        }
         ctx.log.warn(
           `Passkey registration failed for ${userId}: ${getErrorMessage(
             error,
@@ -68,8 +77,10 @@ export function registerCeremonies(
     },
   });
 
-  // While the security key step is on, removing a key or turning the step
-  // off needs a fresh tap, so a stolen session can't take it away.
+  // Turning the step on needs a tap too: a key only works on the address it
+  // was added on, and never over plain http.
+  // While the step is on, adding or removing a key or turning the step off
+  // needs a fresh tap, so a stolen session can't take it away.
   const proofOptions = async ({ userId }: { userId: string }) => {
     const options = await passkeys.factorOptions(userId);
     if (!options) throw new Error("No security key registered");
@@ -91,11 +102,37 @@ export function registerCeremonies(
       if (!(await proved(userId, response))) {
         return { ok: false, error: "The security key check failed" };
       }
-      await repository.deleteForUser(userId, extra.credentialId);
-      // Without a key left the step could never pass, so it turns off.
-      const left = await repository.listByUserId(userId);
-      if (left.length === 0 && (await factor.isOn(userId))) {
-        await factor.turnOff(userId);
+      await removeKey(repository, factor, userId, extra.credentialId);
+      return { ok: true };
+    },
+  });
+
+  add({
+    id: "another-key",
+    type: "get",
+    options: proofOptions,
+    finish: async ({ userId, response }) => {
+      if (!(await proved(userId, response))) {
+        return { ok: false, error: "The security key check failed" };
+      }
+      passkeys.allowAnotherKey(userId);
+      return { ok: true };
+    },
+  });
+
+  add({
+    id: "enable-factor",
+    type: "get",
+    options: proofOptions,
+    finish: async ({ userId, response }) => {
+      if (!(await proved(userId, response))) {
+        return { ok: false, error: "The security key check failed" };
+      }
+      try {
+        await factor.turnOn(userId);
+      } catch (error) {
+        if (!(error instanceof LoginMethodError)) throw error;
+        return { ok: false, error: error.message };
       }
       return { ok: true };
     },

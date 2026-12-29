@@ -1,16 +1,17 @@
 /**
- * `?open=` links, used by the installed icon's shortcuts and by a clicked
- * alert. It is taken off the address at once and waits for the app.
+ * `?open=` links, used by the installed icon's shortcuts, by a clicked alert
+ * and by the desktop app, which sends people to their account on the server.
+ * It is taken off the address at once and waits for the app.
  */
 
 const KEY = "termix.openLink";
 
 export interface OpenLink {
-  open: "hosts" | "quick-connect" | "last-host" | "alerts";
+  open: "hosts" | "quick-connect" | "last-host" | "alerts" | "account";
   alert?: number;
 }
 
-const PLACES = ["hosts", "quick-connect", "last-host", "alerts"];
+const PLACES = ["hosts", "quick-connect", "last-host", "alerts", "account"];
 
 export function captureOpenLink(): void {
   const { pathname, search, hash } = window.location;

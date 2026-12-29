@@ -8,10 +8,12 @@ import {
 import * as plugin from "@/features/webauthn/index";
 import {
   createWebAuthnApi,
+  keyStepErrorText,
   setKeySteps,
 } from "@/features/webauthn/webauthn-api";
 import { manifest } from "../../../../backend/features/webauthn/manifest";
 import en from "@/locales/en.json";
+import * as browser from "@/auth/webauthn-browser";
 
 const locales = en.features["webauthn"];
 
@@ -21,12 +23,14 @@ const webauthn = vi.fn(async () => ({ ok: true }) as Record<string, unknown>);
 beforeEach(() => {
   webauthn.mockClear();
   setKeySteps({ webauthn });
+  vi.spyOn(browser, "webAuthnSupported").mockReturnValue(true);
 });
 
 afterEach(async () => {
   await rendered?.deactivate();
   rendered = null;
   setKeySteps(null);
+  vi.unstubAllGlobals();
 });
 
 describe(`${manifest.id} activate`, () => {
@@ -36,17 +40,18 @@ describe(`${manifest.id} activate`, () => {
     expect(rendered.registered.secondFactors()).toEqual(["security-key"]);
   });
 
-  it("adds a key through Termix before turning the step on", async () => {
+  it("adds a key and turns the step on in one go", async () => {
     let enabled = false;
+    webauthn.mockImplementationOnce(async () => {
+      enabled = true;
+      return { ok: true };
+    });
     rendered = await renderWithApp(plugin, {
       manifest,
       locales,
       api: {
         get: vi.fn(async () => ({ data: { enabled, keys: enabled ? 1 : 0 } })),
-        post: vi.fn(async (path: string) => {
-          if (path === "second-factor/enable") enabled = true;
-          return { data: {} };
-        }),
+        post: vi.fn(),
         delete: vi.fn(),
       } as never,
     });
@@ -57,7 +62,23 @@ describe(`${manifest.id} activate`, () => {
     expect(webauthn).toHaveBeenCalledWith("register", {
       name: locales.securityKey.keyName,
       userVerification: "discouraged",
+      askAfterPassword: true,
     });
+  });
+
+  it("offers no dead button where a key can't work, and says why", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: {
+        get: vi.fn(async () => ({ data: { enabled: false, keys: 0 } })),
+      } as never,
+    });
+    rendered.renderEnrollment("security-key");
+    const button = await screen.findByText(locales.securityKey.addKey);
+    expect(button.closest("button")?.disabled).toBe(true);
+    expect(screen.getByText(/keyProblem\.insecure|need https/)).toBeTruthy();
   });
 
   it("lists passkeys in the enrolment section", async () => {
@@ -98,24 +119,45 @@ describe("webauthn api", () => {
     vi.fn(async () => ({ data: { enabled, keys: 1 } }));
 
   it("registers through the shell's key step", async () => {
-    await createWebAuthnApi({} as never).register("Key", "required");
+    await createWebAuthnApi({ get: status(false) } as never).register(
+      "Key",
+      "required",
+    );
+    expect(webauthn).toHaveBeenCalledTimes(1);
     expect(webauthn).toHaveBeenCalledWith("register", {
       name: "Key",
       userVerification: "required",
     });
   });
 
+  it("asks for a key that is there before another while the step is on", async () => {
+    await createWebAuthnApi({ get: status(true) } as never).register(
+      "Spare",
+      "preferred",
+    );
+    expect(webauthn.mock.calls.map((call) => (call as unknown[])[0])).toEqual([
+      "another-key",
+      "register",
+    ]);
+  });
+
   it("says why a key step failed", async () => {
     webauthn.mockResolvedValueOnce({ ok: false, error: "Expired" });
     await expect(
-      createWebAuthnApi({} as never).register("Key", "required"),
+      createWebAuthnApi({ get: status(false) } as never).register(
+        "Key",
+        "required",
+      ),
     ).rejects.toThrow("Expired");
   });
 
   it("treats a closed browser prompt as cancelled", async () => {
     webauthn.mockResolvedValueOnce({ ok: false, closed: true });
     await expect(
-      createWebAuthnApi({} as never).register("Key", "required"),
+      createWebAuthnApi({ get: status(false) } as never).register(
+        "Key",
+        "required",
+      ),
     ).rejects.toMatchObject({ name: "AbortError" });
   });
 
@@ -141,15 +183,45 @@ describe("webauthn api", () => {
     expect(webauthn).not.toHaveBeenCalled();
   });
 
-  it("turns the step off only with a tap", async () => {
-    await createWebAuthnApi({} as never).setFactor(false);
-    expect(webauthn).toHaveBeenCalledWith("disable-factor", {});
+  it("turns the step on and off only with a tap", async () => {
+    const api = createWebAuthnApi({} as never);
+    await api.setFactor(true);
+    expect(webauthn).toHaveBeenLastCalledWith("enable-factor", {});
+    await api.setFactor(false);
+    expect(webauthn).toHaveBeenLastCalledWith("disable-factor", {});
+  });
+
+  it("names the real cause of a failed key step", async () => {
+    const t = (key: string) => key;
+    const named = (name: string) => Object.assign(new Error("x"), { name });
+    expect(keyStepErrorText(named("SecurityError"), t, "no")).toBe(
+      "auth.keyProblem.refused",
+    );
+    expect(keyStepErrorText(named("InvalidStateError"), t, "no")).toBe(
+      "auth.keyProblem.known",
+    );
+    expect(keyStepErrorText(new Error("x"), t, "no")).toBe("no");
+
+    webauthn.mockResolvedValueOnce({ ok: false, closed: true });
+    const closed = await createWebAuthnApi({} as never)
+      .setFactor(false)
+      .catch((error: unknown) => error);
+    expect(keyStepErrorText(closed, t, "no")).toBe("auth.keyProblem.noAnswer");
+
+    webauthn.mockResolvedValueOnce({ ok: false, error: "Expired" });
+    const refused = await createWebAuthnApi({} as never)
+      .setFactor(false)
+      .catch((error: unknown) => error);
+    expect(keyStepErrorText(refused, t, "no")).toBe("Expired");
   });
 
   it("refuses key steps on a Termix without them", async () => {
     setKeySteps(null);
     await expect(
-      createWebAuthnApi({} as never).register("Key", "required"),
+      createWebAuthnApi({ get: status(false) } as never).register(
+        "Key",
+        "required",
+      ),
     ).rejects.toThrow(/can't run key steps/);
   });
 });

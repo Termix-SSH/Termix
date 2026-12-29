@@ -8,7 +8,11 @@ import {
 import { useSecondFactors } from "@/registry/auth-registry";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { PluginSecondFactorView, type ShowError } from "./PluginLoginParts";
-import { canDrawSecondFactor, factorsToShow } from "@/auth/second-factor-kinds";
+import {
+  canDrawSecondFactor,
+  canUseSecondFactor,
+  factorsToShow,
+} from "@/auth/second-factor-kinds";
 
 /** The step after the password: a code, a security key, or a plugin's own. */
 export function SecondFactorStep({
@@ -39,7 +43,8 @@ export function SecondFactorStep({
   const uis = useSecondFactors();
   const factors = factorsToShow(asked, known, uis);
   const [picked, setPicked] = useState("");
-  const current = picked || factors[0]?.id || "";
+  const first = factors.find(canUseSecondFactor) ?? factors[0];
+  const current = picked || first?.id || "";
   const factor = factors.find((entry) => entry.id === current);
   const ui = uis.find((entry) => entry.id === current);
   const label = (entry: SecondFactorRef) => {

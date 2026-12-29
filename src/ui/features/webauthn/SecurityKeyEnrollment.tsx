@@ -2,8 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { usePluginApi, useTranslation } from "@/app-api";
-import { createWebAuthnApi } from "./webauthn-api";
-import { apiErrorMessage } from "@/lib/error-message";
+import { keyProblem, keyProblemText } from "@/auth/key-problems";
+import {
+  createWebAuthnApi,
+  keyStepErrorText,
+  onKeysChanged,
+} from "./webauthn-api";
 
 /** Settings > Security: ask for a key after the password, or stop asking. */
 export function SecurityKeyEnrollment() {
@@ -14,35 +18,38 @@ export function SecurityKeyEnrollment() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api
-      .factorStatus()
-      .then(setStatus)
-      .catch(() => {});
+    const load = () =>
+      void api
+        .factorStatus()
+        .then(setStatus)
+        .catch(() => {});
+    load();
+    return onKeysChanged(load);
   }, [api]);
 
   async function change(enabled: boolean) {
     setLoading(true);
     try {
-      // With no key yet, adding one comes first.
+      // With no key yet, adding one turns the step on.
       if (enabled && status?.keys === 0) {
-        await api.register(t("securityKey.keyName"), "discouraged");
+        await api.register(t("securityKey.keyName"), "discouraged", true);
+      } else {
+        await api.setFactor(enabled);
       }
-      await api.setFactor(enabled);
       setStatus(await api.factorStatus());
       toast.success(
         t(enabled ? "securityKey.turnedOn" : "securityKey.turnedOff"),
       );
     } catch (e) {
-      const name = (e as { name?: string })?.name;
-      if (name !== "NotAllowedError" && name !== "AbortError") {
-        toast.error(apiErrorMessage(e, t("securityKey.saveFailed")));
-      }
+      const text = keyStepErrorText(e, t, t("securityKey.saveFailed"));
+      if (text) toast.error(text);
     } finally {
       setLoading(false);
     }
   }
 
   if (!status) return null;
+  const problem = keyProblem();
   return (
     <div className="flex flex-col gap-2">
       <span className="text-small text-fg-dim">
@@ -56,7 +63,7 @@ export function SecurityKeyEnrollment() {
           type="button"
           variant="outline"
           size="sm"
-          disabled={loading}
+          disabled={loading || !!problem}
           onClick={() => void change(!status.enabled)}
         >
           {status.enabled
@@ -66,6 +73,12 @@ export function SecurityKeyEnrollment() {
               : t("securityKey.turnOn")}
         </Button>
       </div>
+      {problem && (
+        <p className="text-small text-fg-dim">
+          {keyProblemText(problem, t)}
+          {status.enabled && ` ${t("securityKey.otherAddress")}`}
+        </p>
+      )}
     </div>
   );
 }

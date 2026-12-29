@@ -13,7 +13,7 @@ import { KeyIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { changePassword, getUserInfo, logoutUser } from "@/api/auth-api";
 import { getUserRoles } from "@/api/rbac-api";
-import type { UserInfo } from "@/api/types";
+import type { LinkedAccountInfo, UserInfo } from "@/api/types";
 import {
   apiKeyAddresses,
   deleteMyApiKey,
@@ -47,11 +47,11 @@ import { PlaceFields } from "../PlaceFields";
 import { useSettings } from "../context";
 import { apiErrorMessage } from "@/lib/error-message";
 
-/** Which setting a sign in method's own screen is, by the feature that adds it. */
+/** Which setting a sign in method's own screen is, by feature and method. */
 const ENROLLMENT_SETTING: Record<string, string> = {
-  totp: "account.twoStep",
-  webauthn: "account.passkeys",
-  sso: "account.linkedLogins",
+  "totp:totp": "account.twoStep",
+  "webauthn:passkey": "account.passkeys",
+  "sso:oidc": "account.linkedLogins",
 };
 
 /** The badge before the roles says these already. */
@@ -258,19 +258,41 @@ function Password() {
   );
 }
 
+/**
+ * A linked desktop signs in as an account on the server, so its second factor
+ * and passkeys are there. A passkey also only works on the server's address.
+ */
+function SignInOnServer({ linked }: { linked: LinkedAccountInfo }) {
+  const { t } = useTranslation();
+  return (
+    <SettingRow
+      id="account.passkeys"
+      label={t("settings.account.signInOnServer")}
+      hint={t("settings.account.signInOnServerHint", {
+        server: linked.serverName || linked.serverUrl,
+      })}
+    >
+      <Button
+        onClick={() =>
+          window.open(
+            `${linked.serverUrl.replace(/\/+$/, "")}/?open=account`,
+            "_blank",
+            "noopener,noreferrer",
+          )
+        }
+      >
+        {t("settings.account.openInBrowser")}
+      </Button>
+    </SettingRow>
+  );
+}
+
 /** Second factors, passkeys and linked logins, each from its own feature. */
 function SignInMethods() {
   const { t } = useTranslation();
   const methods = useLoginMethods();
   const factors = useSecondFactors();
-  const seen = new Set<string>();
-  const entries = [...factors, ...methods].filter((entry) => {
-    if (!entry.enrollment) return false;
-    const key = entry.pluginId ?? entry.id;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const entries = [...factors, ...methods].filter((entry) => entry.enrollment);
   return (
     <>
       {entries
@@ -281,9 +303,8 @@ function SignInMethods() {
         )
         .map((entry) => {
           const Enrollment = entry.enrollment!;
-          const id =
-            ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
-            `account:${entry.pluginId ?? entry.id}`;
+          const key = `${entry.pluginId}:${entry.id}`;
+          const id = ENROLLMENT_SETTING[key] ?? `account:${key}`;
           return (
             // A method with nothing to set up draws nothing, so no title either.
             <div
@@ -504,7 +525,11 @@ export default function AccountPlace() {
       {canChangePassword && <Password />}
       {!local && (
         <Block title={t("settings.account.signIn")}>
-          <SignInMethods />
+          {info?.linked ? (
+            <SignInOnServer linked={info.linked} />
+          ) : (
+            <SignInMethods />
+          )}
         </Block>
       )}
       <Block title={t("settings.account.access")}>

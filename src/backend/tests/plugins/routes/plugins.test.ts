@@ -11,6 +11,7 @@ import { RegistryError } from "../../../plugins/registries.js";
 import { fetchLatestRelease } from "../../../updates/latest-release.js";
 import { createViewGrant } from "../../../plugins/web-view-grants.js";
 import { registerWebAuthnCeremony } from "../../../auth/registry.js";
+import { getActor, getActorSessionId } from "../../../plugins/actor.js";
 import express from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
@@ -465,6 +466,37 @@ describe("plugins route", () => {
       );
       expect(done.status).toBe(200);
       expect(await done.json()).toEqual({ added: true });
+    });
+
+    it("runs both parts as the page's user and session", async () => {
+      const seen: unknown[] = [];
+      dispose();
+      const note = () => seen.push([getActor(), getActorSessionId()]);
+      dispose = registerWebAuthnCeremony({
+        id: "add-key",
+        type: "create",
+        pluginId: "webauthn",
+        options: async () => {
+          note();
+          return { publicKey: { challenge: "abc" } };
+        },
+        finish: async () => {
+          note();
+          return { added: true };
+        },
+      });
+      const start = await step("webauthn", "options", {}, page);
+      const { ticket } = (await start.json()) as { ticket: string };
+      await step(
+        "webauthn",
+        "finish",
+        { ticket, response: { id: "c", response: {} } },
+        page,
+      );
+      expect(seen).toEqual([
+        ["user-1", "s-1"],
+        ["user-1", "s-1"],
+      ]);
     });
 
     it("never runs another plugin's step", async () => {

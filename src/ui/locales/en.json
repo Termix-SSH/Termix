@@ -1066,6 +1066,16 @@
       "keyPrompt": "Use your security key or passkey to continue.",
       "keyFailed": "The security key step did not work. Try again."
     },
+    "keyProblem": {
+      "app": "Keys and passkeys of a server don't work in the desktop app. Open Termix in a browser to use one.",
+      "insecure": "Security keys and passkeys need https. Open Termix on its https address to use one.",
+      "address": "Security keys and passkeys don't work on an IP address. Open Termix by its host name, with https.",
+      "unsupported": "This browser can't use security keys and passkeys.",
+      "refused": "The browser refused the key for this address. A proxy in front of Termix may change the host name.",
+      "noAnswer": "No key answered. A key only works on the address it was added on.",
+      "known": "This key is already added.",
+      "cannot": "This key can't store a passkey or can't check your PIN or fingerprint."
+    },
     "resetPasswordButton": "Reset password",
     "sendResetCode": "Send reset code",
     "resetCodeDesc": "Enter your username to get a reset code.",
@@ -2531,6 +2541,9 @@
       "keyNoExpiry": "No expiry",
       "keyScope": "Permissions",
       "linkedLogins": "Linked logins",
+      "openInBrowser": "Open in browser",
+      "signInOnServer": "Two-step login and passkeys",
+      "signInOnServerHint": "They belong to your account on {{server}}. Set them up there, in a browser.",
       "loginHistory": "Sign in history",
       "loginHistoryFailed": "Could not load the sign in history",
       "loginHistoryHint": "The last 50 sign ins and the last 50 failed tries.",
@@ -2545,6 +2558,7 @@
       "loginWrongPassword": "Wrong password",
       "newKeyToken": "API key",
       "passkeys": "Passkeys",
+      "securityKey": "Security key",
       "password": "Password",
       "profile": "Profile",
       "revokeKey": "Revoke key",
@@ -3169,7 +3183,8 @@
         "keyName": "Security key",
         "turnedOn": "Security key step turned on",
         "turnedOff": "Security key step turned off",
-        "saveFailed": "Could not change the security key step"
+        "saveFailed": "Could not change the security key step",
+        "otherAddress": "To turn it off, open Termix on the address you added your key on, or ask an admin to reset your second factors."
       },
       "settings": {
         "admin": {

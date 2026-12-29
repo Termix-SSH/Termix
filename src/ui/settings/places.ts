@@ -134,6 +134,7 @@ export const PLACES: PlaceDef[] = [
           "features.login-security.settings.user.newDeviceNotice.label|features.login-security.settings.user.newDeviceNotice.description",
         yourData: "settings.account.exportImport",
         sessions: "admin.sectionSessions",
+        passkeys: "settings.account.passkeys|settings.account.securityKey",
       },
     ),
     fields: [{ feature: "telemetry", scope: "user" }],

@@ -34,6 +34,12 @@ export default function DeviceExtras() {
       else tabs.openSingleton("hosts");
       return;
     }
+    if (link.open === "account") {
+      tabs.openSingleton("settings", undefined, undefined, {
+        section: "account",
+      });
+      return;
+    }
     tabs.openSingleton(link.open);
   };
   const actRef = useRef(act);

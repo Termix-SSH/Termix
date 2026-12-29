@@ -1,4 +1,7 @@
 import type { PluginApiClient } from "@/app-api";
+import { keyErrorText, keyProblem, keyProblemText } from "@/auth/key-problems";
+import { serverMessage } from "@/lib/error-message";
+import { createListeners } from "@/lib/listeners";
 
 export type WebAuthnUserVerification = "discouraged" | "preferred" | "required";
 
@@ -27,20 +30,46 @@ export function setKeySteps(next: KeySteps | null): void {
   steps = next;
 }
 
-/** The person closed the browser prompt; nothing to report. */
+/** Both screens show the same keys, so each hears what the other changed. */
+const keyChanges = createListeners();
+export const onKeysChanged = keyChanges.subscribe;
+
+/** The person closed the browser prompt, or no key they have fits. */
 class PromptClosed extends Error {
   override readonly name = "AbortError";
+}
+
+/** The server's reason a step did not count. */
+class KeyStepRefused extends Error {}
+
+/** What to tell the person, or null when they closed the prompt themselves. */
+export function keyStepErrorText(
+  error: unknown,
+  t: (key: string) => string,
+  fallback: string,
+): string | null {
+  const reason = serverMessage(error);
+  if (reason) return reason;
+  const problem = keyProblem();
+  if (problem) return keyProblemText(problem, t);
+  if (error instanceof PromptClosed) {
+    return error.message ? t(error.message) : null;
+  }
+  if (error instanceof KeyStepRefused) return error.message;
+  return keyErrorText(error, t) ?? fallback;
 }
 
 async function runStep(
   ceremonyId: string,
   extra: Record<string, string | number | boolean> = {},
+  /** Said when no key answered; left out where closing says enough. */
+  noAnswer = "auth.keyProblem.noAnswer",
 ): Promise<void> {
   if (!steps) throw new Error("This Termix version can't run key steps");
   const result = await steps.webauthn(ceremonyId, extra);
-  if (result.closed === true) throw new PromptClosed();
+  if (result.closed === true) throw new PromptClosed(noAnswer);
   if (result.ok !== true) {
-    throw new Error(
+    throw new KeyStepRefused(
       typeof result.error === "string" ? result.error : "The key step failed",
     );
   }
@@ -55,20 +84,34 @@ export function createWebAuthnApi(api: PluginApiClient) {
       return data.credentials ?? [];
     },
 
-    register(
+    async register(
       name: string,
       userVerification: WebAuthnUserVerification,
+      /** Also turn on the step after the password. */
+      askAfterPassword = false,
     ): Promise<void> {
-      return runStep("register", { name, userVerification });
+      // While the step is on, another key needs a tap of one that is there.
+      if ((await this.factorStatus()).enabled) await runStep("another-key");
+      await runStep(
+        "register",
+        {
+          name,
+          userVerification,
+          ...(askAfterPassword ? { askAfterPassword } : {}),
+        },
+        "",
+      );
+      keyChanges.emit();
     },
 
     async remove(id: string): Promise<void> {
       // While the security key step is on, removing a key needs a tap.
       if ((await this.factorStatus()).enabled) {
         await runStep("remove-key", { credentialId: id });
-        return;
+      } else {
+        await api.delete(`credentials/${encodeURIComponent(id)}`);
       }
-      await api.delete(`credentials/${encodeURIComponent(id)}`);
+      keyChanges.emit();
     },
 
     async factorStatus(): Promise<{ enabled: boolean; keys: number }> {
@@ -78,12 +121,8 @@ export function createWebAuthnApi(api: PluginApiClient) {
       return data;
     },
 
-    async setFactor(enabled: boolean): Promise<void> {
-      if (enabled) {
-        await api.post("second-factor/enable");
-        return;
-      }
-      await runStep("disable-factor");
+    setFactor(enabled: boolean): Promise<void> {
+      return runStep(enabled ? "enable-factor" : "disable-factor");
     },
   };
 }

@@ -150,6 +150,24 @@ async function loginWith(
   );
 }
 
+const clientData = (origin: string) =>
+  Buffer.from(JSON.stringify({ origin })).toString("base64url");
+
+const PROOF = {
+  response: {
+    id: "cred-1",
+    response: { clientDataJSON: clientData("https://termix.test") },
+  },
+};
+
+async function turnOn(target: TestServer) {
+  await target.request("POST", "/second-factor/proof-options");
+  const on = await target.request("POST", "/second-factor/enable", {
+    body: PROOF,
+  });
+  expect(on.status).toBe(200);
+}
+
 describe("registration", () => {
   it("registers a passkey for the caller and lists it", async () => {
     server = await startServer();
@@ -375,9 +393,6 @@ describe("security key step", () => {
     return found;
   }
 
-  const clientData = (origin: string) =>
-    Buffer.from(JSON.stringify({ origin })).toString("base64url");
-
   it("is off until the user turns it on, and needs a key first", async () => {
     server = await startServer();
     expect(await factor(server).isEnrolled("user-1")).toBe(false);
@@ -386,8 +401,16 @@ describe("security key step", () => {
 
     await registerPasskey(server);
     expect(await factor(server).isEnrolled("user-1")).toBe(false);
-    const on = await server.request("POST", "/second-factor/enable");
-    expect(on.status).toBe(200);
+    // Having a key is not enough: it has to answer on this address.
+    expect((await server.request("POST", "/second-factor/enable")).status).toBe(
+      400,
+    );
+    expect(
+      (await server.request("POST", "/second-factor/enable", { body: PROOF }))
+        .status,
+    ).toBe(401);
+    expect(await factor(server).isEnrolled("user-1")).toBe(false);
+    await turnOn(server);
     expect(await factor(server).isEnrolled("user-1")).toBe(true);
     expect(featureCoreMocks.enrollments.has("user-1:security-key")).toBe(true);
     expect((await server.request("GET", "/second-factor")).body).toEqual({
@@ -440,17 +463,10 @@ describe("security key step", () => {
     expect(await factor(server).verify("user-1", body)).toBe(false);
   });
 
-  const PROOF = {
-    response: {
-      id: "cred-1",
-      response: { clientDataJSON: clientData("https://termix.test") },
-    },
-  };
-
   it("needs a key tap to turn the step off or remove a key", async () => {
     server = await startServer();
     await registerPasskey(server);
-    await server.request("POST", "/second-factor/enable");
+    await turnOn(server);
     const listed = await server.request("GET", "/credentials");
     const id = listed.body.credentials[0].id;
 
@@ -476,16 +492,33 @@ describe("security key step", () => {
       body: PROOF,
     });
     expect(off.body).toEqual({ enabled: false });
-    // With the step off, no proof is asked for.
+    // With the step off, removing a key asks for nothing.
+    expect((await server.request("DELETE", `/credentials/${id}`)).status).toBe(
+      200,
+    );
     expect(
       (await server.request("POST", "/second-factor/proof-options")).body,
     ).toEqual({ options: null });
   });
 
+  it("asks for a key that is there before another one is added", async () => {
+    server = await startServer();
+    await registerPasskey(server);
+    await turnOn(server);
+    expect((await server.request("POST", "/register/options")).status).toBe(
+      400,
+    );
+    await server.request("POST", "/second-factor/proof-options");
+    expect(
+      (await server.request("POST", "/register/options", { body: PROOF }))
+        .status,
+    ).toBe(200);
+  });
+
   it("turns off when the last key is deleted", async () => {
     server = await startServer();
     await registerPasskey(server);
-    await server.request("POST", "/second-factor/enable");
+    await turnOn(server);
     const listed = await server.request("GET", "/credentials");
     await server.request("POST", "/second-factor/proof-options");
     await server.request(
@@ -574,8 +607,6 @@ describe("requestOrigin", () => {
 });
 
 describe("steps Termix draws", () => {
-  const clientData = (origin: string) =>
-    Buffer.from(JSON.stringify({ origin })).toString("base64url");
   const TAP = {
     id: "cred-1",
     response: { clientDataJSON: clientData("https://termix.test") },
@@ -693,7 +724,7 @@ describe("steps Termix draws", () => {
   it("removes a key and turns the step off only after a good tap", async () => {
     server = await startServer();
     await registerPasskey(server);
-    await server.request("POST", "/second-factor/enable");
+    await turnOn(server);
     const listed = await server.request("GET", "/credentials");
     const id = listed.body.credentials[0].id;
 
@@ -715,10 +746,62 @@ describe("steps Termix draws", () => {
     expect(featureCoreMocks.enrollments.has("user-1:security-key")).toBe(false);
   });
 
+  it("turns the step on only after a key answered here", async () => {
+    server = await startServer();
+    await expect(run(server, "enable-factor", {}, TAP)).rejects.toThrow(
+      /No security key/,
+    );
+    await registerPasskey(server);
+    webauthn.verifyAuthentication.mockResolvedValueOnce({ verified: false });
+    expect(await run(server, "enable-factor", {}, TAP)).toEqual({
+      ok: false,
+      error: "The security key check failed",
+    });
+    expect(featureCoreMocks.enrollments.has("user-1:security-key")).toBe(false);
+    expect(await run(server, "enable-factor", {}, TAP)).toEqual({ ok: true });
+    expect(featureCoreMocks.enrollments.has("user-1:security-key")).toBe(true);
+  });
+
+  const ANSWER = { id: "cred-1", response: { transports: ["usb"] } };
+
+  it("turns the step on with the first key, never without one", async () => {
+    server = await startServer();
+    const extra = { name: "Key", askAfterPassword: true };
+    webauthn.verifyRegistration.mockResolvedValueOnce({ verified: false });
+    expect(await run(server, "register", extra, ANSWER)).toMatchObject({
+      ok: false,
+    });
+    expect((await server.request("GET", "/second-factor")).body).toEqual({
+      enabled: false,
+      keys: 0,
+    });
+    expect(await run(server, "register", extra, ANSWER)).toEqual({ ok: true });
+    expect((await server.request("GET", "/second-factor")).body).toEqual({
+      enabled: true,
+      keys: 1,
+    });
+  });
+
+  it("adds another key while the step is on after one tap each", async () => {
+    server = await startServer();
+    await registerPasskey(server);
+    await turnOn(server);
+    const add = () =>
+      ceremony(server!, "register").options({
+        userId: "user-1",
+        origin: "https://termix.test",
+        extra: { name: "Spare" },
+      });
+    await expect(add()).rejects.toThrow(/already have/);
+    expect(await run(server, "another-key", {}, TAP)).toEqual({ ok: true });
+    await expect(add()).resolves.toBeTruthy();
+    await expect(add()).rejects.toThrow(/already have/);
+  });
+
   it("turns the step off with a tap", async () => {
     server = await startServer();
     await registerPasskey(server);
-    await server.request("POST", "/second-factor/enable");
+    await turnOn(server);
     expect(await run(server, "disable-factor", {}, TAP)).toEqual({ ok: true });
     expect((await server.request("GET", "/second-factor")).body.enabled).toBe(
       false,

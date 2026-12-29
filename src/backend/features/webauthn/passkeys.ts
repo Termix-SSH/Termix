@@ -92,6 +92,11 @@ export function createPasskeyService(
   const authentications = challenges();
   // Second factor challenges, one per user: a new one replaces the last.
   const factorChallenges = challenges();
+  // People who just tapped a key they have, so they may add another.
+  const proofs = new ExpiringMap<true>(
+    CHALLENGE_TTL_MS,
+    MAX_PENDING_CHALLENGES,
+  );
 
   const put = (map: ExpiringMap<ChallengeRecord>, record: ChallengeRecord) => {
     const id = randomUUID();
@@ -110,6 +115,10 @@ export function createPasskeyService(
   }
 
   return {
+    allowAnotherKey: (userId: string) => proofs.set(userId, true),
+    /** Works once per tap. */
+    mayAddAnotherKey: (userId: string) => proofs.take(userId) === true,
+
     async registrationOptions(input: {
       userId: string;
       username: string;

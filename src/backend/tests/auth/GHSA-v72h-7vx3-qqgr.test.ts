@@ -60,6 +60,7 @@ describe("GHSA-v72h-7vx3-qqgr setup sessions can't manage plugins", () => {
     ["GET", "/users/auth/step-up/factors"],
     ["GET", "/plugin-assets/keys/frontend.js"],
     ["POST", "/plugin-api/keys/setup"],
+    ["POST", "/plugins/keys/passkey-steps/register/options"],
     ["GET", "/plugin-ws/keys/live"],
   ])("allows %s %s", (method, path) => {
     expect(refused(method, path)).toBe(false);

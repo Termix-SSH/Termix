@@ -18,7 +18,10 @@ import {
 import { pluginKey } from "@/lib/plugin-i18n";
 import { getConnectedRemoteApi } from "@/api/remote-server-api";
 import { PluginSecondFactorView } from "./PluginLoginParts";
-import { canDrawSecondFactor } from "@/auth/second-factor-kinds";
+import {
+  canDrawSecondFactor,
+  canUseSecondFactor,
+} from "@/auth/second-factor-kinds";
 import { useSecondFactors } from "@/registry/auth-registry";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { PROMPT_BUTTON } from "@/components/surface/prompt-styles";
@@ -109,7 +112,10 @@ function StepUpPane({
       }),
     [uis, listed, t],
   );
-  const factor = factors.find((ui) => ui.id === picked) ?? factors[0];
+  const factor =
+    factors.find((ui) => ui.id === picked) ??
+    factors.find(canUseSecondFactor) ??
+    factors[0];
 
   async function verify(body: Record<string, unknown>) {
     if (!factor) return;

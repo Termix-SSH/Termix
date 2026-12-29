@@ -19,6 +19,12 @@ describe("open links", () => {
     expect(takeOpenLink()).toBeNull();
   });
 
+  it("knows the account link of the desktop app", () => {
+    go("/?open=account");
+    captureOpenLink();
+    expect(takeOpenLink()).toEqual({ open: "account" });
+  });
+
   it("drops places it does not know", () => {
     go("/?open=settings");
     captureOpenLink();

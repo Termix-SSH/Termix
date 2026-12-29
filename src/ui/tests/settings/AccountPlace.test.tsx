@@ -1,7 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AccountPlace from "@/settings/you/AccountPlace";
+import {
+  registerLoginMethod,
+  registerSecondFactor,
+} from "@/registry/auth-registry";
 
+const electron = vi.hoisted(() => ({ on: false }));
 const { getUserInfo, getMyApiKeys, getApiKeys, getUserRoles } = vi.hoisted(
   () => ({
     getUserInfo: vi.fn(),
@@ -33,6 +38,10 @@ vi.mock("@/api/user-management-api", async (importOriginal) => ({
   }),
   getApiKeys,
 }));
+vi.mock("@/lib/electron", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isElectron: () => electron.on,
+}));
 vi.mock("@/hooks/use-installed-plugins", () => ({
   useInstalledPlugins: () => [],
 }));
@@ -41,7 +50,55 @@ vi.mock("@/settings/you/YourData", () => ({ YourData: () => null }));
 
 afterEach(() => {
   cleanup();
+  electron.on = false;
   vi.clearAllMocks();
+});
+
+it("shows the passkeys and the security key step of one feature", async () => {
+  getUserInfo.mockResolvedValue({ userId: "u1", username: "alice" });
+  getMyApiKeys.mockResolvedValue({ apiKeys: [] });
+  const drop = [
+    registerLoginMethod({
+      pluginId: "webauthn",
+      id: "passkey",
+      titleKey: "Passkeys",
+      enrollment: () => <p>passkey list</p>,
+    }),
+    registerSecondFactor({
+      pluginId: "webauthn",
+      id: "security-key",
+      titleKey: "Security key",
+      enrollment: () => <p>key step</p>,
+    }),
+  ];
+  render(<AccountPlace />);
+  expect(await screen.findByText("passkey list")).toBeTruthy();
+  expect(screen.getByText("key step")).toBeTruthy();
+  drop.forEach((remove) => remove());
+});
+
+it("sends a linked desktop to the server for its keys", async () => {
+  electron.on = true;
+  getUserInfo.mockResolvedValue({
+    userId: "u1",
+    username: "alice",
+    linked: {
+      serverUrl: "https://termix.test/",
+      serverName: "Home",
+      username: "alice",
+      isAdmin: false,
+      roles: [],
+    },
+  });
+  getMyApiKeys.mockResolvedValue({ apiKeys: [] });
+  const open = vi.spyOn(window, "open").mockReturnValue(null);
+  render(<AccountPlace />);
+  fireEvent.click(await screen.findByText("settings.account.openInBrowser"));
+  expect(open).toHaveBeenCalledWith(
+    "https://termix.test/?open=account",
+    "_blank",
+    "noopener,noreferrer",
+  );
 });
 
 it.each([false, true])(

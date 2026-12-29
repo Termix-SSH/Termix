@@ -8,12 +8,14 @@ import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePluginApi, useTranslation } from "@/app-api";
 import {
   createWebAuthnApi,
+  keyStepErrorText,
+  onKeysChanged,
   type WebAuthnCredentialSummary,
   type WebAuthnUserVerification,
 } from "./webauthn-api";
 
 import { kit } from "@/components/kit-looks";
-import { apiErrorMessage } from "@/lib/error-message";
+import { keyProblem, keyProblemText } from "@/auth/key-problems";
 
 /** Settings > Security: register and remove passkeys. */
 export function PasskeyEnrollment() {
@@ -28,10 +30,13 @@ export function PasskeyEnrollment() {
     useState<WebAuthnUserVerification>("preferred");
 
   useEffect(() => {
-    api
-      .list()
-      .then(setPasskeys)
-      .catch(() => {});
+    const load = () =>
+      void api
+        .list()
+        .then(setPasskeys)
+        .catch(() => {});
+    load();
+    return onKeysChanged(load);
   }, [api]);
 
   async function add() {
@@ -42,7 +47,8 @@ export function PasskeyEnrollment() {
       setName("");
       toast.success(t("added"));
     } catch (e) {
-      toast.error(apiErrorMessage(e, t("addFailed")));
+      const text = keyStepErrorText(e, t, t("addFailed"));
+      if (text) toast.error(text);
     } finally {
       setLoading(false);
     }
@@ -62,49 +68,57 @@ export function PasskeyEnrollment() {
       setPasskeys((prev) => prev.filter((item) => item.id !== id));
       toast.success(t("deleted"));
     } catch (e) {
-      toast.error(apiErrorMessage(e, t("deleteFailed")));
+      const text = keyStepErrorText(e, t, t("deleteFailed"));
+      if (text) toast.error(text);
     } finally {
       setLoading(false);
     }
   }
 
+  const problem = keyProblem();
   return (
     <div className="flex flex-col gap-3">
       <span className="text-small text-fg-dim">{t("description")}</span>
 
-      <div className="grid grid-cols-[1fr_auto] gap-2">
-        <Input
-          aria-label={t("namePlaceholder")}
-          placeholder={t("namePlaceholder")}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="h-control text-small"
-          disabled={loading}
-        />
-        <Select
-          aria-label={t("userVerification")}
-          value={userVerification}
-          onChange={(e) =>
-            setUserVerification(e.target.value as WebAuthnUserVerification)
-          }
-          className="w-compact-list"
-          disabled={loading}
-        >
-          <option value="preferred">{t("uv.preferred")}</option>
-          <option value="required">{t("uv.required")}</option>
-          <option value="discouraged">{t("uv.discouraged")}</option>
-        </Select>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        className={`h-control text-small text-fg ${kit.pickedColor} ${kit.hoverSelected}`}
-        onClick={add}
-        disabled={loading}
-      >
-        <KeyIcon className="size-3" />
-        {t("add")}
-      </Button>
+      {problem ? (
+        <p className="text-small text-fg-dim">{keyProblemText(problem, t)}</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <Input
+              aria-label={t("namePlaceholder")}
+              placeholder={t("namePlaceholder")}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-control text-small"
+              disabled={loading}
+            />
+            <Select
+              aria-label={t("userVerification")}
+              value={userVerification}
+              onChange={(e) =>
+                setUserVerification(e.target.value as WebAuthnUserVerification)
+              }
+              className="w-compact-list"
+              disabled={loading}
+            >
+              <option value="preferred">{t("uv.preferred")}</option>
+              <option value="required">{t("uv.required")}</option>
+              <option value="discouraged">{t("uv.discouraged")}</option>
+            </Select>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className={`h-control text-small text-fg ${kit.pickedColor} ${kit.hoverSelected}`}
+            onClick={add}
+            disabled={loading}
+          >
+            <KeyIcon className="size-3" />
+            {t("add")}
+          </Button>
+        </>
+      )}
 
       <div className={`flex flex-col ${kit.lineBox} ${kit.linesBetween}`}>
         {passkeys.length === 0 ? (

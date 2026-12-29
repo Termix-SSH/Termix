@@ -2,6 +2,7 @@
 
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
+import { runAsActor } from "../actor.js";
 import { databaseLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../runtime.js";
 import { describePluginFrontend } from "../assets.js";
@@ -48,24 +49,31 @@ async function runCeremonyStep(
   }
   const body = (req.body ?? {}) as Record<string, unknown>;
   try {
-    const result =
-      step === "options"
-        ? await startCeremony({
-            pluginId,
-            ceremonyId,
-            userId,
-            sessionId: page.sessionId,
-            origin,
-            extra: body.extra,
-          })
-        : await finishCeremony({
-            pluginId,
-            ceremonyId,
-            ticket: body.ticket,
-            userId,
-            sessionId: page.sessionId,
-            response: body.response,
-          });
+    // Run as the caller's session, so turning a second factor on signs out
+    // every session but this one.
+    const result = await runAsActor(
+      userId,
+      "request",
+      () =>
+        step === "options"
+          ? startCeremony({
+              pluginId,
+              ceremonyId,
+              userId,
+              sessionId: page.sessionId,
+              origin,
+              extra: body.extra,
+            })
+          : finishCeremony({
+              pluginId,
+              ceremonyId,
+              ticket: body.ticket,
+              userId,
+              sessionId: page.sessionId,
+              response: body.response,
+            }),
+      page.sessionId,
+    );
     if (step === "finish") {
       await logAudit({
         userId,

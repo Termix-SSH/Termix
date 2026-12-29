@@ -7,7 +7,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 
-const { api, passkeys, confirm, toast } = vi.hoisted(() => ({
+const { api, passkeys, confirm, toast, keyProblem } = vi.hoisted(() => ({
+  keyProblem: vi.fn((): string | null => null),
   api: {},
   passkeys: { list: vi.fn(), register: vi.fn(), remove: vi.fn() },
   confirm: vi.fn(),
@@ -20,8 +21,13 @@ vi.mock("@/app-api", async (importOriginal) => ({
   usePluginApi: () => api,
   useTranslation: () => ({ t: (key: string) => `t:${key}` }),
 }));
-vi.mock("@/features/webauthn/webauthn-api", () => ({
+vi.mock("@/features/webauthn/webauthn-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   createWebAuthnApi: () => passkeys,
+}));
+vi.mock("@/auth/key-problems", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  keyProblem,
 }));
 vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -65,6 +71,15 @@ describe("PasskeyEnrollment", () => {
     fireEvent.click(screen.getByText("t:add"));
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(passkeys.register).toHaveBeenLastCalledWith("Key", "preferred");
+  });
+
+  it("says why instead of a dead button where passkeys can't work", async () => {
+    keyProblem.mockReturnValue("address");
+    render(<PasskeyEnrollment />);
+    expect(await screen.findByText("t:auth.keyProblem.address")).toBeTruthy();
+    expect(screen.queryByText("t:add")).toBeNull();
+    expect(screen.getByText("Laptop")).toBeTruthy();
+    keyProblem.mockReturnValue(null);
   });
 
   it("removes a passkey only after a yes", async () => {

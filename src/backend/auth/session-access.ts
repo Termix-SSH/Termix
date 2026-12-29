@@ -7,7 +7,11 @@ import { listSecondFactors } from "./registry.js";
 import { SECOND_FACTOR_SETUP } from "./policy.js";
 import { routingPath } from "../http/routing-path.js";
 
-const PLUGIN_ROUTE_PATH = /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(\/|$)/;
+const PLUGIN_ROUTE_PATHS = [
+  /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(?:\/|$)/,
+  // The browser prompts of its screens run through core.
+  /^\/plugins\/([a-z][a-z0-9-]*)\/passkey-steps\//,
+];
 
 // Routes that change how a user signs in or mint a credential that outlives
 // the session. A plugin-minted session is refused on them, and on every
@@ -39,9 +43,9 @@ const SETUP_SESSION_READS = [
 ];
 
 function isSecondFactorPlugin(path: string): boolean {
-  const plugin = PLUGIN_ROUTE_PATH.exec(path)?.[1];
-  return (
-    !!plugin && listSecondFactors().some((factor) => factor.pluginId === plugin)
+  const plugins = PLUGIN_ROUTE_PATHS.map((route) => route.exec(path)?.[1]);
+  return listSecondFactors().some((factor) =>
+    plugins.includes(factor.pluginId),
   );
 }
 

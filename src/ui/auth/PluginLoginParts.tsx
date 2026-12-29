@@ -22,15 +22,26 @@ import {
   type PublicLoginMethod,
   type SecondFactorRef,
 } from "@/api/auth-methods-api";
-import {
-  promptClosed,
-  readWebAuthnStart,
-  runWebAuthn,
-  webAuthnSupported,
-} from "./webauthn-browser";
+import { readWebAuthnStart, runWebAuthn } from "./webauthn-browser";
+import { LoginPageError } from "./login-errors";
+import { keyErrorText, keyProblem, keyProblemText } from "./key-problems";
 
 /** Shows a failed step on the login page. */
 export type ShowError = (error: unknown, fallbackKey: string) => void;
+
+/** Says what the browser had against the key, not only that it failed. */
+function showKeyError(
+  error: unknown,
+  t: (key: string) => string,
+  onError: ShowError,
+): void {
+  if ((error as { name?: unknown })?.name === "AbortError") return;
+  const text = keyErrorText(error, t);
+  onError(
+    text ? new LoginPageError(text) : error,
+    "auth.pluginLogin.keyFailed",
+  );
+}
 
 /** A plugin's own string, falling back to core's. */
 function usePluginText(pluginId: string) {
@@ -211,7 +222,8 @@ function WebAuthnMethod({
 }) {
   const text = usePluginText(method.pluginId);
   const [busy, setBusy] = useState(false);
-  if (!webAuthnSupported()) return null;
+  const { t } = useTranslation();
+  if (keyProblem()) return null;
   async function run() {
     setBusy(true);
     try {
@@ -223,7 +235,7 @@ function WebAuthnMethod({
       const response = await runWebAuthn("get", start.publicKey);
       await submit({ ...(start.context ?? {}), response }, instanceId);
     } catch (error) {
-      if (!promptClosed(error)) onError(error, "auth.pluginLogin.keyFailed");
+      showKeyError(error, t, onError);
     } finally {
       setBusy(false);
     }
@@ -340,6 +352,17 @@ export function PluginSecondFactorView({
   );
 
   if (prompt.kind === "webauthn") {
+    const problem = keyProblem();
+    if (problem) {
+      return (
+        <div className="flex flex-col gap-3">
+          <p className="text-normal text-fg-dim">
+            {keyProblemText(problem, t)}
+          </p>
+          {cancelButton}
+        </div>
+      );
+    }
     const run = async () => {
       setBusy(true);
       try {
@@ -348,7 +371,7 @@ export function PluginSecondFactorView({
         const response = await runWebAuthn("get", start.publicKey);
         await verify({ ...start.context, response });
       } catch (error) {
-        if (!promptClosed(error)) onError(error, "auth.pluginLogin.keyFailed");
+        showKeyError(error, t, onError);
       } finally {
         setBusy(false);
       }

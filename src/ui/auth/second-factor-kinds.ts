@@ -1,10 +1,14 @@
 import type { SecondFactorRef } from "@/api/auth-methods-api";
-import { webAuthnSupported } from "@/auth/webauthn-browser";
+import { keyProblem } from "@/auth/key-problems";
 
 /** Whether the shell can draw this second factor by itself. */
 export function canDrawSecondFactor(factor: SecondFactorRef): boolean {
-  if (!factor.prompt) return false;
-  return factor.prompt.kind !== "webauthn" || webAuthnSupported();
+  return !!factor.prompt;
+}
+
+/** Whether it can work here. A key never does over plain http, for one. */
+export function canUseSecondFactor(factor: SecondFactorRef): boolean {
+  return factor.prompt?.kind !== "webauthn" || keyProblem() === null;
 }
 
 /**
@@ -20,7 +24,10 @@ export function factorsToShow(
     asked.length > 0
       ? asked
       : [
-          ...known.filter((factor) => canDrawSecondFactor(factor)),
+          ...known.filter(
+            (factor) =>
+              canDrawSecondFactor(factor) && canUseSecondFactor(factor),
+          ),
           ...uis
             .filter((ui) => !known.some((factor) => factor.id === ui.id))
             .map((ui) => ({
