@@ -60,6 +60,13 @@ const FORGET_LINKS =
   "for %s in (ssh rdp vnc termix) do reg query HKCU\\Software\\Classes\\%s\\shell\\open\\command /ve " +
   "| find /i &quot;[#mainExecutable]&quot; &amp;&amp; reg delete HKCU\\Software\\Classes\\%s /f";
 
+/**
+ * Windows Installer handles every loose file one by one. The package has about
+ * 1,370. When a build stops here, leave files out in electron-builder.json
+ * instead of raising this.
+ */
+const MAX_FILES = 1500;
+
 /** Give the generated MSI shortcut its own optional component. */
 module.exports = async function msiShortcuts(projectFile) {
   let xml = await fs.readFile(projectFile, "utf8");
@@ -70,6 +77,12 @@ module.exports = async function msiShortcuts(projectFile) {
   ) {
     throw new Error(
       "Unexpected MSI template: desktop shortcut or assisted UI missing",
+    );
+  }
+  const files = xml.match(/<File /g)?.length ?? 0;
+  if (files > MAX_FILES) {
+    throw new Error(
+      `The MSI has ${files} loose files, the limit is ${MAX_FILES}`,
     );
   }
   const link = shortcut[0].replace(
@@ -84,6 +97,8 @@ module.exports = async function msiShortcuts(projectFile) {
   xml = xml.replace(
     "</Product>",
     `
+    <!-- No restore point, which can take a minute. Count file sizes only. Fewer progress messages. -->
+    <Property Id="MSIFASTINSTALL" Value="7"/>
     <Property Id="TERMIX_DESKTOP_SHORTCUT" Value="1" Secure="yes"/>
     <DirectoryRef Id="DesktopFolder">
       <Component Id="TermixDesktopShortcut" Guid="*">

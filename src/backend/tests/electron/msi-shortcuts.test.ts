@@ -112,6 +112,35 @@ describe("MSI desktop shortcut option", () => {
     ).toContain("TermixLinks");
   });
 
+  it("skips the restore point and the slow parts of costing", async () => {
+    dir = await mkdtemp(join(tmpdir(), "termix-msi-"));
+    const file = join(dir, "project.wxs");
+    await writeFile(file, project);
+    await customize(file);
+    const doc = new DOMParser().parseFromString(
+      await readFile(file, "utf8"),
+      "text/xml",
+    );
+    const property = (
+      Array.from(doc.getElementsByTagName("Property")) as Element[]
+    ).find((node) => node.getAttribute("Id") === "MSIFASTINSTALL");
+    expect(property?.getAttribute("Value")).toBe("7");
+  });
+
+  it("stops the build when too many loose files are packed", async () => {
+    dir = await mkdtemp(join(tmpdir(), "termix-msi-"));
+    const file = join(dir, "project.wxs");
+    const withFiles = (count: number) =>
+      project.replace(
+        "</ComponentGroup>",
+        `${'<Component><File Name="a"/></Component>'.repeat(count)}</ComponentGroup>`,
+      );
+    await writeFile(file, withFiles(1499));
+    await customize(file);
+    await writeFile(file, withFiles(1500));
+    await expect(customize(file)).rejects.toThrow("1501 loose files");
+  });
+
   it("accepts the installed electron-builder MSI template", async () => {
     const template = await readFile(
       require.resolve("app-builder-lib/templates/msi/template.xml"),
