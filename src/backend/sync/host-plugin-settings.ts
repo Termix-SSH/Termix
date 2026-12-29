@@ -22,6 +22,7 @@ import {
   hostSettingsPlugins,
   type HostPluginSettings,
 } from "../hosts/host-settings-plugins.js";
+import { isDefaultableField } from "../hosts/defaults/catalog.js";
 import { applyPersonalHostValues } from "../hosts/defaults/personal.js";
 import {
   deletePendingHostSettings,
@@ -153,7 +154,14 @@ export async function importHostPluginSettings(
     const ownKeys = only?.[manifest.id];
     for (const field of declaredFields(manifest, "host")) {
       if (field.type === "secret" || !(field.key in own)) continue;
-      if (ownKeys && !ownKeys.includes(field.key)) continue;
+      // A field no default can set is always the host's own.
+      if (
+        ownKeys &&
+        isDefaultableField(field) &&
+        !ownKeys.includes(field.key)
+      ) {
+        continue;
+      }
       // A pushed value goes through the same field permission as the editor.
       if (
         actorId &&

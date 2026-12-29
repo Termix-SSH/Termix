@@ -210,6 +210,34 @@ describe("host plugin settings over sync", () => {
     expect(h.writes).toEqual([["vault", 9, "profileId", 11]]);
   });
 
+  it("takes a protocol switch, which no default covers", async () => {
+    h.manifests = [
+      {
+        id: "remote",
+        contributes: {
+          settings: {
+            host: {
+              fields: [
+                { key: "enableRdp", type: "boolean", defaultable: false },
+                { key: "color", type: "number" },
+                { key: "width", type: "number" },
+              ],
+            },
+          },
+        },
+      } as unknown as PluginManifest,
+    ];
+    await importHostPluginSettings(
+      9,
+      { remote: { enableRdp: true, color: 16, width: 800 } },
+      { remote: ["width"] },
+    );
+    expect(h.writes).toEqual([
+      ["remote", 9, "enableRdp", true],
+      ["remote", 9, "width", 800],
+    ]);
+  });
+
   it("ignores a payload without plugin settings", async () => {
     await importHostPluginSettings(9, undefined);
     expect(h.writes).toEqual([]);

@@ -407,6 +407,7 @@
 
 ### Fixed
 
+- A host made on a linked desktop with RDP, VNC, Telnet or a file protocol on keeps it on after syncing to the server
 - Switching a saved login from a key to a password no longer keeps signing in with the old key
 - A password typed after a saved login fails is now the one used to sign in, in terminals and files
 - Docker works on Windows hosts whose SSH shell is PowerShell
