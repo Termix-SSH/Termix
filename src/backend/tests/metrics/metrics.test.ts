@@ -13,6 +13,10 @@ vi.mock("../../logging/logger.js", () => ({
 vi.mock("../../jobs/jobs.js", () => ({
   jobs: { counts: () => ({ running: 2, failed: 1 }) },
 }));
+const build = vi.hoisted(() => ({ version: "27.1.0" as string | null }));
+vi.mock("../../utils/app-version.js", () => ({
+  getLocalVersion: () => build.version,
+}));
 vi.mock("../../database/db/dialect.js", () => ({
   resolveDatabaseDialect: () => "sqlite",
 }));
@@ -127,6 +131,19 @@ describe("who may read metrics", () => {
     expect(ok.headers.get("content-type")).toContain("text/plain");
     expect(ok.headers.get("content-type")).toContain("version=0.0.4");
     await app.close();
+  });
+
+  it("still answers when the version can't be read", async () => {
+    process.env.METRICS_TOKEN = TOKEN;
+    build.version = null;
+    const server = await serve();
+    const answer = await server.get("/metrics", {
+      Authorization: `Bearer ${TOKEN}`,
+    });
+    build.version = "27.1.0";
+    expect(answer.status).toBe(200);
+    expect(await answer.text()).toContain('version="unknown"');
+    await server.close();
   });
 
   it("refuses addresses off the list, and checks both when both are set", async () => {

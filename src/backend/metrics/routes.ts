@@ -113,7 +113,13 @@ async function renderMetrics(loopLines: string[] = []): Promise<string> {
 
   return [
     ...family("termix_build_info", "gauge", "The version running.", [
-      [{ version: getLocalVersion(), database: resolveDatabaseDialect() }, 1],
+      [
+        {
+          version: getLocalVersion() ?? "unknown",
+          database: resolveDatabaseDialect(),
+        },
+        1,
+      ],
     ]),
     ...gauge(
       "process_start_time_seconds",
