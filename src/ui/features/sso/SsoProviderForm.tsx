@@ -225,18 +225,35 @@ export function SsoProviderForm({
     envRoleMap || !hasGroups ? "" : fields.role_map,
   );
 
-  async function readMetadata() {
+  /** Fills the form with what the provider says about itself. */
+  async function fillFrom(
+    read: () => Promise<Partial<Fields>>,
+    done: string,
+    failed: string,
+  ) {
     setReading(true);
     try {
-      const read = await api.readSamlMetadata({ url: metadataUrl.trim() });
-      setFields((prev) => ({ ...prev, ...read }));
-      toast.success(t("providers.readMetadataDone"));
+      const filled = await read();
+      setFields((prev) => ({ ...prev, ...filled }));
+      toast.success(done);
     } catch (error) {
-      toast.error(anyErrorMessage(error, t("providers.readMetadataFailed")));
+      toast.error(anyErrorMessage(error, failed));
     } finally {
       setReading(false);
     }
   }
+  const readMetadata = () =>
+    fillFrom(
+      () => api.readSamlMetadata({ url: metadataUrl.trim() }),
+      t("providers.readMetadataDone"),
+      t("providers.readMetadataFailed"),
+    );
+  const readIssuer = () =>
+    fillFrom(
+      () => api.readIssuer(fields.issuer_url.trim(), fields.ca_cert),
+      t("providers.readIssuerDone"),
+      t("providers.readIssuerFailed"),
+    );
 
   async function save() {
     if (!name.trim()) {
@@ -557,9 +574,27 @@ export function SsoProviderForm({
             </p>
           ) : (
             <>
-              {text("issuer_url", t("fields.issuerUrl"), "https://provider", {
-                required: true,
-              })}
+              <Field
+                label={t("fields.issuerUrl")}
+                hint={t("fields.issuerUrlDesc")}
+                required
+              >
+                <div className="flex gap-2">
+                  <Input
+                    value={fields.issuer_url}
+                    onChange={(e) => set("issuer_url")(e.target.value)}
+                    placeholder="https://provider"
+                  />
+                  <Button
+                    className="shrink-0"
+                    busy={reading}
+                    disabled={!fields.issuer_url.trim()}
+                    onClick={() => void readIssuer()}
+                  >
+                    {t("providers.readIssuer")}
+                  </Button>
+                </div>
+              </Field>
               {text(
                 "authorization_url",
                 t("fields.authUrl"),

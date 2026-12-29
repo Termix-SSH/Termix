@@ -72,17 +72,11 @@ export function hostToolLayout(
 }
 
 /** Items from the tab menu slot the tool row already offers another way. */
-export function hiddenMoreItem(
-  actionId: string,
-  layout: HostToolLayout,
-): boolean {
-  if (actionId === "terminal.duplicateTab") return true;
-  if (actionId === "snippets.togglePanel") return true;
-  return (
-    actionId === "file-manager.openFromTab" &&
-    layout.tools.some((tool) => tool.type === "files")
-  );
-}
+const TOOL_ROW_ITEMS = new Set([
+  "terminal.duplicateTab",
+  "snippets.togglePanel",
+]);
+export const inToolRow = (actionId: string) => TOOL_ROW_ITEMS.has(actionId);
 
 /**
  * The name of a second tab of a tool, or of a tab no tool stands for. Tabs

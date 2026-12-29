@@ -4490,7 +4490,8 @@
       "nav": {
         "files": "Files",
         "sftp": "SFTP",
-        "openFileManager": "Open file manager"
+        "openFileManager": "Open file manager",
+        "openFolder": "Open this folder in Files"
       },
       "permissions": {
         "use": {
@@ -8811,6 +8812,9 @@
         "readMetadata": "Fill from metadata",
         "readMetadataDone": "Filled in from the metadata",
         "readMetadataFailed": "Could not read the metadata",
+        "readIssuer": "Fill in the rest",
+        "readIssuerDone": "Filled in from the issuer",
+        "readIssuerFailed": "Could not read the issuer's settings",
         "test": "Test settings",
         "testPassed": "Provider settings passed the check.",
         "testFailed": "Could not verify the provider settings."
@@ -8820,6 +8824,7 @@
         "clientSecret": "Client secret",
         "secretKeep": "A secret is saved. Leave this empty to keep it.",
         "issuerUrl": "Issuer URL",
+        "issuerUrlDesc": "Fill in the rest asks the provider for the two addresses below.",
         "authUrl": "Authorization URL",
         "tokenUrl": "Token URL",
         "userIdentifier": "User identifier path",

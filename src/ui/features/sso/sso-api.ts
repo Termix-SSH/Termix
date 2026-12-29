@@ -78,6 +78,15 @@ export function createSsoApi(api: PluginApiClient) {
       return (await api.post<SamlIdpFields>("/providers/saml-metadata", source))
         .data;
     },
+    async readIssuer(issuer_url: string, ca_cert: string) {
+      return (
+        await api.post<{
+          issuer_url: string;
+          authorization_url: string;
+          token_url: string;
+        }>("/providers/oidc-discovery", { issuer_url, ca_cert })
+      ).data;
+    },
     async remove(id: number) {
       await api.delete(`/providers/${id}`);
     },

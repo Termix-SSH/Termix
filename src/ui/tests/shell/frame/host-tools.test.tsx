@@ -24,7 +24,7 @@ const m = vi.hoisted(() => {
     menuItems: [
       { actionId: "terminal.duplicateTab", titleKey: "dupe" },
       { actionId: "snippets.togglePanel", titleKey: "Snippets panel" },
-      { actionId: "file-manager.openFromTab", titleKey: "Open File Manager" },
+      { actionId: "file-manager.openFromTab", titleKey: "Open folder" },
       { actionId: "share.start", titleKey: "Share" },
     ] as { actionId: string; titleKey: string; pluginId?: string }[],
     sideOpen: null as null | string,
@@ -253,12 +253,24 @@ describe("HostTools more menu", () => {
       "Status page",
       "frame.duplicateTab",
       "frame.reconnect",
+      "Open folder",
       "Share",
       "frame.closeTool",
     ]);
   });
 
-  it("has no repeated host items, no tool tabs and no file items", () => {
+  it("opens the folder of the terminal in Files, next to the Files tool", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open folder" }));
+    expect(m.invoke).toHaveBeenCalledWith(
+      "file-manager.openFromTab",
+      expect.anything(),
+      m.tabs[0],
+    );
+  });
+
+  it("has no repeated host items and no tool tabs", () => {
     render(<HostTools side={false} />);
     openMore();
     for (const name of [
@@ -267,7 +279,6 @@ describe("HostTools more menu", () => {
       "notes.txt",
       "Packages",
       "RDP",
-      "Open File Manager",
       "dupe",
       "Snippets panel",
     ])

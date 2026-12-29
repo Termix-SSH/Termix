@@ -36,6 +36,7 @@ import {
   UnfoldIcon,
   XIcon,
 } from "@/components/icons";
+import { inToolRow } from "./tool-tabs";
 import { PluginIcon } from "@/shell/plugin-icon";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Tab } from "@/types/ui-types";
@@ -140,12 +141,6 @@ function GroupMenu({ tab, menu }: { tab: Tab; menu: keyof typeof PARTS }) {
   );
 }
 
-/** What the tool row already offers another way. */
-const TOOL_ROW_ITEMS = [
-  "terminal.duplicateTab",
-  "snippets.togglePanel",
-  "file-manager.openFromTab",
-];
 /** More plugin items than this go in a menu of their own. */
 const MAX_PLUGIN_ITEMS = 3;
 
@@ -284,7 +279,7 @@ export function TabMenuItems({
       <TabSlotItems
         tab={tab}
         menu={menu}
-        hide={(id) => hostTool && TOOL_ROW_ITEMS.includes(id)}
+        hide={(id) => hostTool && inToolRow(id)}
       />
       {onRename ? (
         <Sub>

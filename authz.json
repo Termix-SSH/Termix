@@ -5137,6 +5137,10 @@
     "GET /plugin-api/sso/saml/metadata": {
       "access": "public"
     },
+    "POST /plugin-api/sso/providers/oidc-discovery": {
+      "access": "user",
+      "permission": "sso.manage"
+    },
     "POST /plugin-api/sso/providers/saml-metadata": {
       "access": "user",
       "permission": "sso.manage"

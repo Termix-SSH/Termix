@@ -4,7 +4,9 @@ import type { FeatureContext } from "../types.js";
 import {
   applyProviderDefaults,
   fetchWithOptions,
+  buildFetchOptions,
   isValidOidcIssuer,
+  normalizeIssuer,
 } from "./oidc-protocol.js";
 import { isSsoType, type ProviderStore } from "./providers.js";
 import { redirectUriFor } from "./login.js";
@@ -17,7 +19,7 @@ import {
   splitCerts,
 } from "./saml.js";
 import { readRoleMap } from "../../../types/role-map.js";
-import { isHttpUrl } from "../../utils/values.js";
+import { asString, isHttpUrl } from "../../utils/values.js";
 import { logAndFail } from "../shared/responses.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -280,6 +282,70 @@ export function registerProviderRoutes(
         res.status(400).json({
           error: getErrorMessage(error),
         });
+      }
+    },
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/sso/providers/oidc-discovery:
+   *   post:
+   *     summary: Read an OpenID Connect provider's own settings
+   *     description: Fetches the discovery document of an issuer and returns the issuer, authorization and token URL for the provider form. Saves nothing. Needs sso.manage.
+   *     tags:
+   *       - SSO
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [issuer_url]
+   *             properties:
+   *               issuer_url:
+   *                 type: string
+   *               ca_cert:
+   *                 type: string
+   *                 description: A private CA the provider's certificate chains to.
+   *     responses:
+   *       200:
+   *         description: The fields read from the provider.
+   *       400:
+   *         description: The settings could not be read.
+   *       403:
+   *         description: Missing permission.
+   */
+  router.post(
+    "/providers/oidc-discovery",
+    manage,
+    async (req: Request, res: Response) => {
+      const issuer = normalizeIssuer(asString(req.body?.issuer_url));
+      if (!isHttpUrl(issuer) || !isValidOidcIssuer(issuer))
+        return res.status(400).json({ error: "Enter the issuer URL first" });
+      try {
+        // An admin typed this address, so a private host is fine.
+        const response = await fetchWithOptions(
+          `${issuer}/.well-known/openid-configuration`,
+          buildFetchOptions(asString(req.body?.ca_cert), [issuer]),
+        );
+        if (!response.ok)
+          return res
+            .status(400)
+            .json({ error: `The issuer answered ${response.status}` });
+        const document = (await response.json()) as Record<string, unknown>;
+        const authorization = document?.authorization_endpoint;
+        const token = document?.token_endpoint;
+        if (!isHttpUrl(authorization) || !isHttpUrl(token))
+          return res
+            .status(400)
+            .json({ error: "The issuer does not list its addresses" });
+        res.json({
+          issuer_url: issuer,
+          authorization_url: authorization,
+          token_url: token,
+        });
+      } catch (error) {
+        res.status(400).json({ error: getErrorMessage(error) });
       }
     },
   );

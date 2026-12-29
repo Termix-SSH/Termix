@@ -241,6 +241,8 @@
 - RDP shows the certificate of a host nobody vouches for and asks once, then remembers it. A certificate that changed later is asked about again
 - Type the clipboard as keys in RDP and VNC, from the Keys menu, for login screens and consoles that take no paste
 - Send a test email from Settings, Alerts and email
+- Open this folder in Files, in the menu of a terminal, opens a files tab where the shell is
+- The form for an OpenID Connect provider fills in its addresses from the issuer URL
 
 ### Changed
 
@@ -427,6 +429,7 @@
 
 ### Fixed
 
+- Ctrl+V and the Paste button work in Telnet
 - A host made on a linked desktop with RDP, VNC, Telnet or a file protocol on keeps it on after syncing to the server
 - Switching a saved login from a key to a password no longer keeps signing in with the old key
 - A password typed after a saved login fails is now the one used to sign in, in terminals and files

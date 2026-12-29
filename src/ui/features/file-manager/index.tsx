@@ -206,18 +206,19 @@ export function activate(app: TermixApp): void {
   const openHost = ((host: PluginHostRecord | null, path?: string) =>
     openHostAction(app, host, path)) as never;
   app.registerAction("files.openHost", openHost);
-  // "Open File Manager" in the tab bar's menu, for a terminal tab. The
-  // terminal answers with its working directory and opens the files tab.
+  // In the menus of a terminal: a files tab in the folder its shell is in,
+  // also while another files tab is open.
   app.registerAction("file-manager.openFromTab", ((handle: unknown) =>
     (
       handle as { openFileManager?: () => void } | null
     )?.openFileManager?.()) as never);
   app.registerSlotContribution("tab.menu", {
     actionId: "file-manager.openFromTab",
-    titleKey: "nav.openFileManager",
+    titleKey: "nav.openFolder",
     icon: FileDirectoryOpenFillIcon,
     kind: "button",
     when: (context) =>
+      canOpenFiles((context.tab as { host?: object } | undefined)?.host) &&
       typeof (context.handle as { openFileManager?: unknown } | null)
         ?.openFileManager === "function",
   });

@@ -59,7 +59,7 @@ import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
 import { TabMenuItems, TabSlotItems } from "./TabMenu";
 import {
-  hiddenMoreItem,
+  inToolRow,
   hostToolLayout,
   toolTabLabel,
   type ToolSlot,
@@ -244,7 +244,7 @@ export function HostTools({ side }: { side: boolean }) {
         <TabSlotItems
           tab={active}
           menu="dropdown"
-          hide={(id) => hiddenMoreItem(id, layout)}
+          hide={inToolRow}
           before={aim}
         />
         <DropdownMenuSeparator />

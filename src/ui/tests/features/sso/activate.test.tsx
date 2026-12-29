@@ -247,6 +247,44 @@ describe(`${manifest.id} activate`, () => {
     expect(body.config.role_map).toBe("dev-team:developers");
   });
 
+  it("fills in the endpoints from the issuer", async () => {
+    const get = vi.fn(async () => ({
+      data: {
+        ...providers,
+        providers: [
+          {
+            ...providers.providers[0],
+            config: { client_id: "termix", issuer_url: "https://idp.example/" },
+          },
+        ],
+      },
+    }));
+    const post = vi.fn(async () => ({
+      data: {
+        issuer_url: OIDC_FIELDS.issuer_url,
+        authorization_url: OIDC_FIELDS.authorization_url,
+        token_url: OIDC_FIELDS.token_url,
+      },
+    }));
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: { get, post } as never,
+    });
+    rendered.renderSettingsComponent("providers");
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
+    await screen.findByDisplayValue("https://idp.example/");
+    fireEvent.click(
+      screen.getByRole("button", { name: locales.providers.readIssuer }),
+    );
+    await screen.findByDisplayValue(OIDC_FIELDS.authorization_url);
+    screen.getByDisplayValue(OIDC_FIELDS.token_url);
+    expect(post).toHaveBeenCalledWith("/providers/oidc-discovery", {
+      issuer_url: "https://idp.example/",
+      ca_cert: "",
+    });
+  });
+
   it("locks the group roles that OIDC_ROLE_MAP sets", async () => {
     const get = vi.fn(async () => ({
       data: { ...providers, envRoleMap: "ops-team:from-env" },
