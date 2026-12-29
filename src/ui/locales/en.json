@@ -11061,6 +11061,20 @@
         "failed": "Could not play this recording",
         "unsupported": "This browser can't play RustDesk video. Open Termix over https in a current browser."
       },
+      "note": {
+        "title": "Notes",
+        "add": "Add note",
+        "at": "Note at {{time}}",
+        "save": "Save",
+        "empty": "No notes yet",
+        "emptyHint": "Press N to add one. Shift with the left and right arrows goes from note to note.",
+        "ask": "Delete this note?",
+        "loadFailed": "Could not load the notes",
+        "hold": "This recording is on hold, so notes can't be changed or deleted.",
+        "mark": "Note at {{time}}: {{text}}",
+        "marks_one": "{{count}} note from {{time}}",
+        "marks_other": "{{count}} notes from {{time}}"
+      },
       "cut": {
         "diskFull": "The disk was full",
         "tooSlow": "The disk was too slow",

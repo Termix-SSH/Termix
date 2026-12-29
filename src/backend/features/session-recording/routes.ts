@@ -8,6 +8,8 @@ import {
   type RecordingSort,
 } from "../../../types/session-recording/api.js";
 import { recordingName, type AccessLog } from "./access.js";
+import { registerNoteRoutes } from "./note-routes.js";
+import { DELETE_PERMISSION, positive, userIdOf } from "./request.js";
 import { hashPlain, openPlain, type PlainRecording } from "./crypto.js";
 import { hostSetting, recordingPolicy } from "./policy.js";
 import { unwrapKey, type Recorder } from "./recorder.js";
@@ -20,9 +22,6 @@ import { locate } from "./storage.js";
 import { createIndexes } from "./seek.js";
 import { castToText, searchCast } from "./text.js";
 
-// Recordings are evidence about a host, so only admins delete them.
-const DELETE_PERMISSION = "admin.plugins.manage";
-
 const FILE_TYPES: Record<string, { type: string; extension: string }> = {
   asciicast: { type: "application/x-asciicast", extension: "cast" },
   guacamole: {
@@ -34,16 +33,8 @@ const MAX_SEARCH = 200;
 const MAX_MATCHES = 1000;
 const TEXT = { type: "text/plain; charset=utf-8", extension: "txt" };
 
-const userIdOf = (req: Request) =>
-  (req as Request & { userId?: string }).userId ?? "";
-
 const text = (value: unknown) =>
   typeof value === "string" && value ? value : undefined;
-
-const positive = (value: unknown) => {
-  const number = Number(value);
-  return Number.isSafeInteger(number) && number > 0 ? number : undefined;
-};
 
 /**
  * The byte range a request asks for. Null without one, "bad" when the file
@@ -229,7 +220,7 @@ export function registerRoutes(
    *         schema: { type: string, format: date-time }
    *       - in: query
    *         name: search
-   *         description: Part of a host name, a person or a type.
+   *         description: Part of a host name, a person, a type or a note.
    *         schema: { type: string }
    *       - in: query
    *         name: sort
@@ -621,6 +612,8 @@ export function registerRoutes(
       res.json({ success: true, hold });
     }),
   );
+
+  registerNoteRoutes(router, ctx, { repository, access, handle, allowed });
 
   /**
    * @openapi

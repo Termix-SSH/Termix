@@ -22,10 +22,12 @@ const { manifest } =
 const { migrations } =
   await import("../../../features/session-recording/migrations.js");
 const feature = await import("../../../features/session-recording/index.js");
-const { startRecording } =
+const { createRecorder, startRecording } =
   await import("../../../features/session-recording/recorder.js");
 const { parseRange } =
   await import("../../../features/session-recording/routes.js");
+const { createRepository } =
+  await import("../../../features/session-recording/repository.js");
 const { validateSettingsSave } = await import("../../../plugins/settings.js");
 const { pluginEvents, TOPICS } = await import("../../../plugins/events.js");
 
@@ -554,4 +556,215 @@ it("parses byte ranges", () => {
   expect(parseRange("bytes=-0", 10)).toBe("bad");
   expect(parseRange("bytes=5-2", 10)).toBe("bad");
   expect(parseRange("bytes=0-", 0)).toBe("bad");
+});
+
+describe("notes", () => {
+  const notes = async (id: number) =>
+    (await server.request("GET", `/${id}/notes`)).body.notes;
+  const add = (id: number, body: unknown = { at: 1500, text: " look " }) =>
+    server.request("POST", `/${id}/notes`, { body });
+  const rows = () =>
+    server.sqlite.prepare("SELECT * FROM p_session_recording_notes").all();
+  /** A note someone else wrote on this recording. */
+  const theirs = (recordingId: number) =>
+    Number(
+      server.sqlite
+        .prepare(
+          "INSERT INTO p_session_recording_notes (recording_id, user_id, username, at, note) VALUES (?, 'user-9', 'boss', 10, 'theirs')",
+        )
+        .run(recordingId).lastInsertRowid,
+    );
+
+  it("are added, listed by time, changed and deleted by their author", async () => {
+    const id = await record();
+    expect((await add(id, { at: 2000, text: "later" })).status).toBe(200);
+    const { body } = await add(id);
+    expect(body.note).toEqual({
+      id: body.note.id,
+      at: 1500,
+      username: "user-1",
+      text: "look",
+      mine: true,
+    });
+    expect((await notes(id)).map((n: { text: string }) => n.text)).toEqual([
+      "look",
+      "later",
+    ]);
+    const route = `/${id}/notes/${body.note.id}`;
+    expect(
+      (await server.request("PUT", route, { body: { text: "<b>seen</b>" } }))
+        .status,
+    ).toBe(200);
+    expect((await notes(id))[0].text).toBe("<b>seen</b>");
+    expect((await server.request("DELETE", route)).status).toBe(200);
+    expect(await notes(id)).toHaveLength(1);
+    expect((await server.request("DELETE", route)).status).toBe(404);
+  });
+
+  it("are in the audit log without their text", async () => {
+    const id = await record();
+    const { body } = await add(id, { at: 0, text: "secret words" });
+    const route = `/${id}/notes/${body.note.id}`;
+    await server.request("PUT", route, { body: { text: "other words" } });
+    await server.request("DELETE", route);
+    expect(core.audits.map((a) => a.action)).toEqual([
+      "recording_note_added",
+      "recording_note_changed",
+      "recording_note_deleted",
+    ]);
+    expect(core.audits[0]).toMatchObject({
+      resourceId: String(id),
+      details: `Note ${body.note.id} by user-1`,
+    });
+    expect(JSON.stringify(core.audits)).not.toContain("words");
+  });
+
+  it("leave the file and its checksum as they were", async () => {
+    const id = await record();
+    const before = (await server.request("GET", `/${id}`)).body.log.sha256;
+    const file = (await raw(`/${id}/content`)).arrayBuffer();
+    const bytes = await file;
+    await add(id);
+    expect((await server.request("GET", `/${id}`)).body.log.sha256).toBe(
+      before,
+    );
+    expect(await (await raw(`/${id}/content`)).arrayBuffer()).toEqual(bytes);
+    expect((await server.request("POST", `/${id}/verify`)).body.status).toBe(
+      "ok",
+    );
+  });
+
+  it("can't be read or written by someone who can't watch", async () => {
+    const id = await record({ userId: "user-2" });
+    const note = theirs(id);
+    admin();
+    for (const [method, route] of [
+      ["GET", `/${id}/notes`],
+      ["POST", `/${id}/notes`],
+      ["PUT", `/${id}/notes/${note}`],
+      ["DELETE", `/${id}/notes/${note}`],
+    ]) {
+      const res = await server.request(method, route, {
+        body: { at: 1, text: "mine now" },
+      });
+      expect([method, res.status]).toEqual([method, 404]);
+    }
+    expect(rows()).toEqual([expect.objectContaining({ note: "theirs" })]);
+  });
+
+  it("of others are read by the owner, changed by nobody, deleted by an admin", async () => {
+    const id = await record();
+    const note = theirs(id);
+    const route = `/${id}/notes/${note}`;
+    expect(await notes(id)).toEqual([
+      expect.objectContaining({ username: "boss", mine: false }),
+    ]);
+    auditor();
+    expect(
+      (await server.request("PUT", route, { body: { text: "x" } })).status,
+    ).toBe(403);
+    expect((await server.request("DELETE", route)).status).toBe(403);
+    admin();
+    expect(
+      (await server.request("PUT", route, { body: { text: "x" } })).status,
+    ).toBe(403);
+    expect((await server.request("DELETE", route)).status).toBe(200);
+  });
+
+  it("belong to one recording", async () => {
+    const a = await record();
+    const b = await record();
+    const { body } = await add(a);
+    const wrong = `/${b}/notes/${body.note.id}`;
+    expect((await server.request("DELETE", wrong)).status).toBe(404);
+    expect(
+      (await server.request("PUT", wrong, { body: { text: "x" } })).status,
+    ).toBe(404);
+  });
+
+  it("are kept on a hold: adding works, changing and deleting don't", async () => {
+    const id = await record();
+    const { body } = await add(id);
+    auditor();
+    admin();
+    await server.request("PUT", `/${id}/hold`, { body: { hold: true } });
+    const route = `/${id}/notes/${body.note.id}`;
+    expect(
+      (await server.request("PUT", route, { body: { text: "x" } })).status,
+    ).toBe(409);
+    expect((await server.request("DELETE", route)).status).toBe(409);
+    expect((await add(id, { at: 1, text: "more" })).status).toBe(200);
+    expect(await notes(id)).toHaveLength(2);
+  });
+
+  it("need a text of up to 500 characters and a time", async () => {
+    const id = await record();
+    for (const bad of [
+      { at: 1, text: "  " },
+      { at: 1, text: "x".repeat(501) },
+      { at: 1, text: 7 },
+      { at: -1, text: "x" },
+      { at: 1.5, text: "x" },
+      { at: "1", text: "x" },
+      { at: 3e9, text: "x" },
+    ]) {
+      expect([bad, (await add(id, bad)).status]).toEqual([bad, 400]);
+    }
+    expect((await add(id, { at: 1, text: "x".repeat(500) })).status).toBe(200);
+    change(id, "format", "text");
+    expect((await add(id)).status).toBe(400);
+  });
+
+  it("wait until the session is over", async () => {
+    const live = await startRecording(
+      {
+        hostId: 1,
+        target: "web-1",
+        userId: "user-1",
+        protocol: "ssh",
+        format: "asciicast",
+      },
+      () => {},
+    );
+    expect((await add(live.id)).status).toBe(409);
+    await live.finish();
+    expect((await add(live.id)).status).toBe(200);
+  });
+
+  it("are found by the list search", async () => {
+    const id = await record();
+    await record();
+    await add(id, { at: 1, text: "The Deploy broke" });
+    const { body } = await server.request("GET", "/?search=deploy");
+    expect([body.total, body.logs[0].id]).toEqual([1, id]);
+  });
+
+  it("go away with the recording, deleted by hand or by age", async () => {
+    admin();
+    const a = await record();
+    const b = await record({ startedAt: Date.now() - 100 * 86_400_000 });
+    const c = await record();
+    await add(a);
+    await add(b);
+    await add(c);
+    expect((await server.request("DELETE", `/${a}`)).status).toBe(200);
+    core.admin("retentionDays", 30);
+    const recorder = createRecorder({
+      log: server.ctx.log,
+      repository: createRepository(server.ctx),
+    });
+    await recorder.sweep();
+    expect(rows()).toEqual([expect.objectContaining({ recording_id: c })]);
+  });
+
+  it("keep their name when the account is gone", async () => {
+    const id = await record();
+    await add(id);
+    await pluginEvents.emit(TOPICS.userDeleted, { userId: "user-1" });
+    await vi.waitFor(() =>
+      expect(rows()).toEqual([
+        expect.objectContaining({ user_id: null, username: "user-1" }),
+      ]),
+    );
+  });
 });

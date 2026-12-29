@@ -4,6 +4,7 @@
 
 ### Added
 
+- Notes at a point in a session recording. Add one while watching and jump back to it from the list or the time bar
 - A message an admin can show on the sign in page, set in Settings, Login, under Advanced
 - Small thumbnails for pictures in the file manager grid view, made in your browser. Turn them off with Show thumbnails in Settings, Files
 - Arabic and Hebrew read right to left. The layout mirrors, while terminals, code, paths and addresses stay left to right

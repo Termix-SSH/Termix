@@ -163,7 +163,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 ### Sessions
 
-- Recording for terminals, serial and remote desktops, with a searchable player and export to text, asciicast or video
+- Recording for terminals, serial and remote desktops, with a searchable player, notes and export to text, asciicast or video
 - Live sharing by link or with a user, to watch or to control
 - Sessions that keep running in the background and open again later
 

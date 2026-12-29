@@ -44,7 +44,9 @@ function ContextMenuContent({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal
+      container={globalThis.document?.fullscreenElement as HTMLElement | null}
+    >
       <ContextMenuPrimitive.Content
         ref={useForeignOccluder(ref)}
         data-slot="context-menu-content"

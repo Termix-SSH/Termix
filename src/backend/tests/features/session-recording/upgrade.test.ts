@@ -178,7 +178,7 @@ const content = async (id: number) =>
 describe("an upgrade from 26.12", () => {
   it("lists and plays every recording", async () => {
     await upgrade();
-    expect(server.applied).toEqual(["0003_keep_without_host"]);
+    expect(server.applied).toEqual(["0003_keep_without_host", "0004_notes"]);
     const { body } = await server.request("GET", "/");
     expect(body.logs).toHaveLength(4);
     const byId = Object.fromEntries(
@@ -217,6 +217,26 @@ describe("an upgrade from 26.12", () => {
         .all(),
     ).toEqual([{ name: "no rm", pattern: "rm -rf" }]);
     expect((await server.request("GET", "/rules")).status).toBe(400);
+  });
+
+  it("takes notes on a recording made by the plugin, and leaves it as it was", async () => {
+    await upgrade();
+    const added = await server.request("POST", "/11/notes", {
+      body: { at: 1000, text: "here" },
+    });
+    expect(added.status).toBe(200);
+    expect((await server.request("GET", "/11/notes")).body.notes).toEqual([
+      {
+        id: added.body.note.id,
+        at: 1000,
+        username: "user-1",
+        text: "here",
+        mine: true,
+      },
+    ]);
+    expect((await server.request("GET", "/12/notes")).body.notes).toEqual([]);
+    expect((await server.request("POST", "/11/verify")).body.status).toBe("ok");
+    expect(await content(11)).toBe(CAST);
   });
 
   it("closes a recording that was cut off by the update", async () => {

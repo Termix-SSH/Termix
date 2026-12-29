@@ -18,6 +18,10 @@ export const migrations: FeatureMigrations = {
       id: "0003_keep_without_host",
       sql: '-- session-recording 0003: keep_without_host\n-- A recording outlives its host, and a local terminal or a serial port has none.\n\nDROP TABLE IF EXISTS "p_session_recording_session_recordings_new";\nCREATE TABLE "p_session_recording_session_recordings_new" (\n  "id" integer PRIMARY KEY AUTOINCREMENT,\n  "host_id" integer,\n  "user_id" text,\n  "username" text,\n  "access_id" integer,\n  "started_at" text NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  "ended_at" text,\n  "duration" integer,\n  "commands" text,\n  "dangerous_actions" text,\n  "recording_path" text,\n  "protocol" text NOT NULL DEFAULT \'ssh\',\n  "format" text NOT NULL DEFAULT \'text\',\n  "terminated_by_owner" integer DEFAULT 0,\n  "termination_reason" text,\n  "wrapped_key" text,\n  "sha256" text,\n  "hold" integer NOT NULL DEFAULT 0,\n  "flags" text,\n  "target" text,\n  "size_bytes" integer,\n  "cut_short" text,\n  FOREIGN KEY ("host_id") REFERENCES "ssh_data" ("id") ON DELETE SET NULL\n);\nINSERT INTO "p_session_recording_session_recordings_new" ("id", "host_id", "user_id", "username", "access_id", "started_at", "ended_at", "duration", "commands", "dangerous_actions", "recording_path", "protocol", "format", "terminated_by_owner", "termination_reason", "wrapped_key", "sha256", "hold", "flags")\nSELECT "id", "host_id", "user_id", "username", "access_id", "started_at", "ended_at", "duration", "commands", "dangerous_actions", "recording_path", "protocol", "format", "terminated_by_owner", "termination_reason", "wrapped_key", "sha256", "hold", "flags" FROM "p_session_recording_session_recordings";\nDROP TABLE "p_session_recording_session_recordings";\nALTER TABLE "p_session_recording_session_recordings_new" RENAME TO "p_session_recording_session_recordings";\nCREATE INDEX "idx_session_recordings_user_started" ON "p_session_recording_session_recordings" ("user_id", "started_at");\nCREATE INDEX "idx_session_recordings_host" ON "p_session_recording_session_recordings" ("host_id");\n',
     },
+    {
+      id: "0004_notes",
+      sql: '-- session-recording 0004: notes\n\nCREATE TABLE IF NOT EXISTS "p_session_recording_notes" (\n  "id" integer PRIMARY KEY AUTOINCREMENT,\n  "recording_id" integer NOT NULL,\n  "user_id" text,\n  "username" text,\n  "at" integer NOT NULL,\n  "note" text NOT NULL\n);\nCREATE INDEX IF NOT EXISTS "idx_session_recording_notes_rec" ON "p_session_recording_notes" ("recording_id");\n',
+    },
   ],
   postgres: [
     {
@@ -32,6 +36,10 @@ export const migrations: FeatureMigrations = {
       id: "0003_keep_without_host",
       sql: '-- session-recording 0003: keep_without_host\n-- A recording outlives its host, and a local terminal or a serial port has none.\n\nALTER TABLE "p_session_recording_session_recordings" ADD COLUMN "host_ref" integer REFERENCES "ssh_data" ("id") ON DELETE SET NULL;\nUPDATE "p_session_recording_session_recordings" SET "host_ref" = "host_id";\nALTER TABLE "p_session_recording_session_recordings" DROP COLUMN "host_id";\nALTER TABLE "p_session_recording_session_recordings" RENAME COLUMN "host_ref" TO "host_id";\nCREATE INDEX "idx_session_recordings_host" ON "p_session_recording_session_recordings" ("host_id");\nALTER TABLE "p_session_recording_session_recordings" ADD COLUMN "target" text;\nALTER TABLE "p_session_recording_session_recordings" ADD COLUMN "size_bytes" bigint;\nALTER TABLE "p_session_recording_session_recordings" ADD COLUMN "cut_short" text;\n',
     },
+    {
+      id: "0004_notes",
+      sql: '-- session-recording 0004: notes\n\nCREATE TABLE IF NOT EXISTS "p_session_recording_notes" (\n  "id" serial PRIMARY KEY,\n  "recording_id" integer NOT NULL,\n  "user_id" varchar(255),\n  "username" text,\n  "at" integer NOT NULL,\n  "note" text NOT NULL\n);\nCREATE INDEX IF NOT EXISTS "idx_session_recording_notes_rec" ON "p_session_recording_notes" ("recording_id");\n',
+    },
   ],
   mysql: [
     {
@@ -45,6 +53,10 @@ export const migrations: FeatureMigrations = {
     {
       id: "0003_keep_without_host",
       sql: "-- session-recording 0003: keep_without_host\n-- A recording outlives its host, and a local terminal or a serial port has none.\n\nDROP TABLE IF EXISTS `p_session_recording_session_recordings_new`;\nCREATE TABLE `p_session_recording_session_recordings_new` (\n  `id` int AUTO_INCREMENT PRIMARY KEY,\n  `host_id` int,\n  `user_id` varchar(255),\n  `username` text,\n  `access_id` int,\n  `started_at` varchar(255) NOT NULL DEFAULT (CURRENT_TIMESTAMP),\n  `ended_at` text,\n  `duration` int,\n  `commands` text,\n  `dangerous_actions` text,\n  `recording_path` text,\n  `protocol` text NOT NULL DEFAULT ('ssh'),\n  `format` text NOT NULL DEFAULT ('text'),\n  `terminated_by_owner` boolean DEFAULT false,\n  `termination_reason` text,\n  `wrapped_key` longtext,\n  `sha256` longtext,\n  `hold` boolean NOT NULL DEFAULT false,\n  `flags` longtext,\n  `target` text,\n  `size_bytes` bigint,\n  `cut_short` text,\n  FOREIGN KEY (`host_id`) REFERENCES `ssh_data` (`id`) ON DELETE SET NULL\n);\nINSERT INTO `p_session_recording_session_recordings_new` (`id`, `host_id`, `user_id`, `username`, `access_id`, `started_at`, `ended_at`, `duration`, `commands`, `dangerous_actions`, `recording_path`, `protocol`, `format`, `terminated_by_owner`, `termination_reason`, `wrapped_key`, `sha256`, `hold`, `flags`)\nSELECT `id`, `host_id`, `user_id`, `username`, `access_id`, `started_at`, `ended_at`, `duration`, `commands`, `dangerous_actions`, `recording_path`, `protocol`, `format`, `terminated_by_owner`, `termination_reason`, `wrapped_key`, `sha256`, `hold`, `flags` FROM `p_session_recording_session_recordings`;\nDROP TABLE `p_session_recording_session_recordings`;\nRENAME TABLE `p_session_recording_session_recordings_new` TO `p_session_recording_session_recordings`;\nCREATE INDEX `idx_session_recordings_user_started` ON `p_session_recording_session_recordings` (`user_id`, `started_at`);\n",
+    },
+    {
+      id: "0004_notes",
+      sql: "-- session-recording 0004: notes\n\nCREATE TABLE IF NOT EXISTS `p_session_recording_notes` (\n  `id` int AUTO_INCREMENT PRIMARY KEY,\n  `recording_id` int NOT NULL,\n  `user_id` varchar(255),\n  `username` longtext,\n  `at` int NOT NULL,\n  `note` longtext NOT NULL\n);\nCREATE INDEX `idx_session_recording_notes_rec` ON `p_session_recording_notes` (`recording_id`);\n",
     },
   ],
 };

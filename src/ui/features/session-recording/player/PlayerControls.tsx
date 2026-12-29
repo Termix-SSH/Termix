@@ -29,6 +29,7 @@ export function PlayerControls({
   fullscreen,
   onFullscreen,
   search,
+  noteMarks,
   children,
 }: {
   player: OpenPlayer | null;
@@ -38,6 +39,8 @@ export function PlayerControls({
   fullscreen: boolean;
   onFullscreen: () => void;
   search?: ReactNode;
+  /** A row of its own over the seek bar. */
+  noteMarks?: ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -81,6 +84,7 @@ export function PlayerControls({
       edge="top"
       className="flex shrink-0 flex-col gap-1 px-3 py-1"
     >
+      {noteMarks}
       <Slider
         aria-label={t("player.position")}
         dir="ltr"

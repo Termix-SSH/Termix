@@ -194,7 +194,6 @@
   "src/ui/features/secret-sources/SecretBrowser.tsx > SecretBrowser: 28",
   "src/ui/features/serial/SerialForm.tsx > SerialForm: 27",
   "src/ui/features/session-recording/RecordingsList.tsx > RecordingsList: 32",
-  "src/ui/features/session-recording/player/RecordingPlayer.tsx > RecordingPlayer: 50",
   "src/ui/features/session-sharing/SharedSession.tsx > SharedSession: 26",
   "src/ui/features/snippets/ScheduleForm.tsx > ScheduleForm: 44",
   "src/ui/features/snippets/SnippetEditor.tsx > SnippetEditor: 26",

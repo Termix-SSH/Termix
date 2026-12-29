@@ -102,8 +102,30 @@ export function createAccessLog(
       .catch(() => {});
   }
 
+  /** For the audit log only, and never with what the note says. */
+  async function noted(
+    action: "added" | "changed" | "deleted",
+    row: RecordingRow,
+    req: Request,
+    note: { id: number; username: string | null },
+  ): Promise<void> {
+    const userId = (req as Request & { userId?: string }).userId ?? null;
+    await logAudit({
+      userId,
+      username: userId ? await getAuditUsername(userId) : "unknown",
+      action: `recording_note_${action}`,
+      resourceType: "session_recording",
+      resourceId: String(row.id),
+      resourceName: recordingName(row),
+      details: `Note ${note.id} by ${note.username ?? "unknown"}`,
+      success: true,
+      ...getRequestMeta(req),
+    });
+  }
+
   return {
     record,
+    noted,
     /** One line per view or download, however many ranges it takes. */
     async opened(
       action: "viewed" | "downloaded",

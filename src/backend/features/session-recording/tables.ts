@@ -48,6 +48,20 @@ export const sessionRecordings = adoptLegacyTable(
   }),
 );
 
+/**
+ * What people wrote at a point of a recording. It sits beside the file, which
+ * is evidence and never changes. username stays when the account is gone.
+ */
+export const recordingNotes = defineTable("notes", {
+  id: id(),
+  recordingId: integer().notNull(),
+  userId: varchar(),
+  username: text(),
+  // Milliseconds since the recording started.
+  at: integer().notNull(),
+  note: text().notNull(),
+});
+
 /** Who watched, downloaded or checked a recording, and when. */
 export const recordingAccess = defineTable("access", {
   id: id(),

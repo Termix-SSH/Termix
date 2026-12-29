@@ -486,7 +486,7 @@ const ADDED_IN_CORE: Record<string, string[]> = {
   "host-metrics": ["0006_history_index"],
   "host-status": ["0001_status_changes"],
   "saved-workspaces": ["0001_workspaces"],
-  "session-recording": ["0003_keep_without_host"],
+  "session-recording": ["0003_keep_without_host", "0004_notes"],
   "session-sharing": ["0002_link_password"],
   snippets: ["0004_history_schedules", "0005_shared_copies"],
   "ssh-terminal": ["0002_history_newest_first"],

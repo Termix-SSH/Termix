@@ -53,3 +53,16 @@ export interface RecordingMatch {
   at: number;
   line: string;
 }
+
+export const MAX_NOTE_LENGTH = 500;
+
+/** What someone wrote at a point of a recording. */
+export interface RecordingNote {
+  id: number;
+  /** Milliseconds since the recording started. */
+  at: number;
+  username: string | null;
+  text: string;
+  /** The caller wrote it. */
+  mine: boolean;
+}

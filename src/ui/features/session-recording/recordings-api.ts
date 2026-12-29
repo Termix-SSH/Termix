@@ -3,6 +3,7 @@ import type {
   Recording,
   RecordingIndex,
   RecordingMatch,
+  RecordingNote,
   RecordingSort,
 } from "@/types/session-recording/api";
 import { chunkedSource, type ByteSource } from "./player/byte-source";
@@ -80,6 +81,19 @@ export interface RecordingAccess {
 export async function listAccess(id: number): Promise<RecordingAccess[]> {
   return (await api().get(`/${id}/access`)).data.access;
 }
+
+export async function listNotes(id: number): Promise<RecordingNote[]> {
+  return (await api().get(`/${id}/notes`)).data.notes;
+}
+
+export const addNote = (id: number, at: number, text: string) =>
+  api().post(`/${id}/notes`, { at, text });
+
+export const changeNote = (id: number, noteId: number, text: string) =>
+  api().put(`/${id}/notes/${noteId}`, { text }); // plugin-id-ok: a recording's notes, not the Notes plugin
+
+export const deleteNote = (id: number, noteId: number) =>
+  api().delete(`/${id}/notes/${noteId}`); // plugin-id-ok: a recording's notes, not the Notes plugin
 
 /** The recording's bytes, read in parts as they are needed. */
 export function recordingSource(id: number, size: number): ByteSource {

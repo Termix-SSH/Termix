@@ -16,7 +16,11 @@ import {
 import { hosts, users } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
 import type { RecordingSort } from "../../../types/session-recording/api.js";
-import { recordingAccess, sessionRecordings } from "./tables.js";
+import {
+  recordingAccess,
+  recordingNotes,
+  sessionRecordings,
+} from "./tables.js";
 
 export interface RecordingRow {
   id: number;
@@ -50,6 +54,18 @@ interface AccessRow {
   ip: string | null;
 }
 
+export interface NoteRow {
+  id: number;
+  recordingId: number;
+  userId: string | null;
+  username: string | null;
+  at: number;
+  note: string;
+}
+
+/** No recording needs more, and the player reads them all at once. */
+export const MAX_NOTES = 1000;
+
 export type NewRecording = Pick<
   RecordingRow,
   | "hostId"
@@ -67,7 +83,7 @@ export interface RecordingFilters {
   protocol?: string;
   from?: string;
   to?: string;
-  /** Part of a host name, a person or a type. */
+  /** Part of a host name, a person, a type or a note. */
   search?: string;
   sort?: RecordingSort;
   ascending?: boolean;
@@ -85,6 +101,7 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
   const { db } = ctx;
   const table = db.define<RecordingRow>(sessionRecordings);
   const access = db.define<AccessRow>(recordingAccess);
+  const notes = db.define<NoteRow>(recordingNotes);
 
   const usernameFor = async (userId: string | null): Promise<string | null> => {
     if (!userId) return null;
@@ -150,6 +167,7 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
           like(table.target),
           like(table.username),
           like(table.protocol),
+          sql`${table.id} in (select recording_id from p_session_recording_notes where ${like(sql`note`)})`,
           // Rows made before 27.1 don't say what they were connected to.
           and(
             isNull(table.target),
@@ -241,6 +259,7 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
     },
 
     async remove(id: number): Promise<void> {
+      await db.client().delete(notes).where(eq(notes.recordingId, id));
       await db.client().delete(table).where(eq(table.id, id));
     },
 
@@ -251,6 +270,65 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .update(table)
         .set({ userId: null })
         .where(eq(table.userId, userId));
+      await db
+        .client()
+        .update(notes)
+        .set({ userId: null })
+        .where(eq(notes.userId, userId));
+    },
+
+    async listNotes(recordingId: number): Promise<NoteRow[]> {
+      return db
+        .client()
+        .select()
+        .from(notes)
+        .where(eq(notes.recordingId, recordingId))
+        .orderBy(asc(notes.at), asc(notes.id))
+        .limit(MAX_NOTES);
+    },
+
+    async findNote(recordingId: number, id: number): Promise<NoteRow | null> {
+      const rows = await db
+        .client()
+        .select()
+        .from(notes)
+        .where(and(eq(notes.id, id), eq(notes.recordingId, recordingId)));
+      return rows[0] ?? null;
+    },
+
+    /** Returns the new note, read back as the newest of its author. */
+    async addNote(input: {
+      recordingId: number;
+      userId: string;
+      at: number;
+      note: string;
+    }): Promise<NoteRow> {
+      await db
+        .client()
+        .insert(notes)
+        .values({ ...input, username: await usernameFor(input.userId) });
+      const rows = await db
+        .client()
+        .select()
+        .from(notes)
+        .where(
+          and(
+            eq(notes.recordingId, input.recordingId),
+            eq(notes.userId, input.userId),
+            eq(notes.at, input.at),
+          ),
+        )
+        .orderBy(desc(notes.id))
+        .limit(1);
+      return rows[0];
+    },
+
+    async changeNote(id: number, note: string): Promise<void> {
+      await db.client().update(notes).set({ note }).where(eq(notes.id, id));
+    },
+
+    async removeNote(id: number): Promise<void> {
+      await db.client().delete(notes).where(eq(notes.id, id));
     },
 
     async addAccess(entry: {

@@ -19,6 +19,10 @@ const api = vi.hoisted(() => ({
   listAccess: vi.fn(),
   holdRecording: vi.fn(async () => {}),
   deleteRecording: vi.fn(async () => {}),
+  listNotes: vi.fn(),
+  addNote: vi.fn(),
+  changeNote: vi.fn(),
+  deleteNote: vi.fn(),
 }));
 const stages = vi.hoisted(() => ({
   all: [] as Array<Record<string, any>>,
@@ -99,6 +103,7 @@ vi.mock("@/features/session-recording/player/desktop-stage", () => ({
 }));
 
 import { RecordingPlayer } from "@/features/session-recording/player/RecordingPlayer";
+import { createCommandPaletteShortcutMatcher } from "@/lib/app-keyboard-shortcuts";
 
 const FILE = cast([1, "o", "one"], [30, "o", "two"], [90, "o", "three"]);
 const onBack = vi.fn();
@@ -140,6 +145,7 @@ beforeEach(() => {
     points: [],
   });
   api.recordingSource.mockReturnValue(sourceOf(FILE));
+  api.listNotes.mockResolvedValue([]);
 });
 afterEach(() => {
   cleanup();
@@ -326,5 +332,209 @@ describe("the player", () => {
     expect(screen.getByPlaceholderText("player.search")).toBeTruthy();
     await more("player.copy");
     expect(copyToClipboard).toHaveBeenLastCalledWith("the screen");
+  });
+});
+
+const note = (id: number, at: number, text: string, mine = true) => ({
+  id,
+  at,
+  text,
+  mine,
+  username: mine ? "anna" : "bob",
+});
+const rows = () => [
+  ...document.querySelectorAll<HTMLElement>("[data-slot=list-row]"),
+];
+const marks = () => [
+  ...document.querySelectorAll<HTMLElement>("[data-slot=time-marks] button"),
+];
+const settle = () =>
+  act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+const area = () => screen.getByRole("slider");
+
+describe("notes in the player", () => {
+  it("pauses, takes the time and adds what was written", async () => {
+    await play(recording(), 30);
+    expect(screen.queryByRole("complementary")).toBeNull();
+    fireEvent.keyDown(area(), { key: "n" });
+    expect(button("player.play")).toBeTruthy();
+    const box = screen.getByRole("textbox", {
+      name: 'note.at:{"time":"0:30"}',
+    });
+    expect(document.activeElement).toBe(box);
+    expect(box.getAttribute("maxlength")).toBe("500");
+    expect(button("note.save").hasAttribute("disabled")).toBe(true);
+    // Typing keeps its own keys.
+    fireEvent.keyDown(box, { key: "ArrowRight" });
+    fireEvent.keyDown(box, { key: " " });
+    expect(position()).toBe(30_000);
+    fireEvent.change(box, { target: { value: "<b>here</b>" } });
+    api.listNotes.mockResolvedValue([note(1, 30_000, "<b>here</b>")]);
+    await press("note.save");
+    expect(api.addNote).toHaveBeenCalledWith(7, 30_000, "<b>here</b>");
+    expect(screen.queryByRole("textbox", { name: /note.at/ })).toBeNull();
+    // As typed, never as markup.
+    expect(screen.getByText("<b>here</b>").children).toHaveLength(0);
+    expect(rows()[0].textContent).toContain("anna");
+    expect(marks().map((mark) => mark.style.insetInlineStart)).toEqual(["25%"]);
+  });
+
+  it("keeps the text when saving fails, and Escape leaves it", async () => {
+    await play(recording(), 30);
+    await press("note.add");
+    const box = screen.getByRole("textbox", { name: /note.at/ });
+    fireEvent.change(box, { target: { value: "keep me" } });
+    api.addNote.mockRejectedValueOnce(new Error("500"));
+    fireEvent.keyDown(box, { key: "Enter", ctrlKey: true });
+    await settle();
+    expect(toast.error).toHaveBeenCalledWith("list.actionFailed");
+    expect((box as HTMLTextAreaElement).value).toBe("keep me");
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: /note.at/ })).toBeNull();
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  it("jumps by a click on a note or its mark, and by keys", async () => {
+    api.listNotes.mockResolvedValue([
+      note(1, 30_000, "first"),
+      note(2, 90_000, "second", false),
+    ]);
+    await play(recording());
+    expect(screen.getByRole("complementary")).toBeTruthy();
+    fireEvent.click(screen.getByText("second"));
+    await settle();
+    expect(position()).toBe(90_000);
+    expect(button("player.play")).toBeTruthy();
+    fireEvent.click(rows()[0]);
+    await settle();
+    expect(position()).toBe(30_000);
+    fireEvent.click(marks()[1]);
+    await settle();
+    expect(position()).toBe(90_000);
+
+    const key = async (name: string) => {
+      fireEvent.keyDown(area(), { key: name, shiftKey: true });
+      await settle();
+      return position();
+    };
+    expect(await key("ArrowRight")).toBe(30_000);
+    expect(await key("ArrowRight")).toBe(90_000);
+    expect(await key("ArrowLeft")).toBe(30_000);
+    expect(await key("ArrowLeft")).toBe(90_000);
+
+    // The list is one Tab stop, walked with the arrows.
+    expect(rows().map((row) => row.tabIndex)).toEqual([-1, 0]);
+    rows()[1].focus();
+    fireEvent.keyDown(rows()[1], { key: "ArrowUp" });
+    expect(document.activeElement).toBe(rows()[0]);
+    fireEvent.keyDown(rows()[0], { key: "Enter" });
+    await settle();
+    expect(position()).toBe(30_000);
+  });
+
+  it("lets the app see the keys it took, so two Shifts stay apart", async () => {
+    api.listNotes.mockResolvedValue([note(1, 30_000, "first")]);
+    await play(recording());
+    const shortcut = createCommandPaletteShortcutMatcher();
+    const opened: boolean[] = [];
+    const listen = (event: globalThis.KeyboardEvent) =>
+      opened.push(shortcut.matches(event));
+    window.addEventListener("keydown", listen);
+    const shift = { key: "Shift", code: "ShiftLeft", shiftKey: true };
+    fireEvent.keyDown(area(), shift);
+    fireEvent.keyDown(area(), { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(area(), shift);
+    await settle();
+    window.removeEventListener("keydown", listen);
+    expect(position()).toBe(30_000);
+    expect(opened).toEqual([false, false, false]);
+  });
+
+  it("puts notes that are close together under one mark", async () => {
+    api.listNotes.mockResolvedValue(
+      Array.from({ length: 200 }, (_, i) => note(i + 1, i * 600, `n${i}`)),
+    );
+    const width = vi
+      .spyOn(HTMLElement.prototype, "clientWidth", "get")
+      .mockReturnValue(1000);
+    await play(recording());
+    width.mockRestore();
+    expect(rows()).toHaveLength(200);
+    // 5 px apart on the bar, so five share each 24 px.
+    expect(marks()).toHaveLength(40);
+    expect(marks()[0].textContent).toBe("5");
+    // Each click goes on to the next one under the mark.
+    for (const at of [0, 600, 1200]) {
+      fireEvent.click(marks()[0]);
+      await settle();
+      expect(position()).toBe(at);
+    }
+  });
+
+  it("changes and deletes only what one may, and nothing on hold", async () => {
+    api.listNotes.mockResolvedValue([note(1, 30_000, "mine")]);
+    await play(recording());
+    const menu = () => {
+      fireEvent.keyDown(rows()[0].querySelector("[aria-haspopup=menu]")!, {
+        key: "Enter",
+      });
+    };
+    menu();
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "common.edit" }),
+    );
+    const box = screen.getByRole("textbox", { name: /note.at/ });
+    expect((box as HTMLTextAreaElement).value).toBe("mine");
+    fireEvent.change(box, { target: { value: "better" } });
+    await press("note.save");
+    expect(api.changeNote).toHaveBeenCalledWith(7, 1, "better");
+    menu();
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "common.delete" }),
+    );
+    await settle();
+    expect(api.deleteNote).toHaveBeenCalledWith(7, 1);
+    cleanup();
+
+    await play(recording({ hold: true }));
+    expect(screen.getByText("note.hold")).toBeTruthy();
+    expect(rows()[0].querySelector("[aria-haspopup=menu]")).toBeNull();
+    expect(button("note.add").hasAttribute("disabled")).toBe(false);
+  });
+
+  it("says when the notes can't be read, and reads them again", async () => {
+    api.listNotes.mockRejectedValueOnce(new Error("500"));
+    await play(recording());
+    await press("note.title");
+    expect(screen.getByText("note.loadFailed")).toBeTruthy();
+    await press("list.retry");
+    expect(screen.getByText("note.empty")).toBeTruthy();
+    await press("common.close");
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("works on a remote desktop, but not while it is recorded", async () => {
+    api.listNotes.mockResolvedValue([note(1, 0, "start")]);
+    const file = instruction("size", 0, 9, 9) + instruction("sync", 0);
+    api.recordingSource.mockReturnValue(sourceOf(file));
+    await play(recording({ format: "guacamole", protocol: "rdp" }));
+    expect(marks()).toHaveLength(1);
+    cleanup();
+    vi.clearAllMocks();
+    await play(recording({ endedAt: null }));
+    expect(screen.queryByRole("button", { name: "note.add" })).toBeNull();
+    fireEvent.keyDown(area(), { key: "n" });
+    expect(screen.queryByRole("textbox", { name: /note.at/ })).toBeNull();
+    expect(api.listNotes).not.toHaveBeenCalled();
+  });
+
+  it("keeps the list closed on a phone until asked for", async () => {
+    phone.on = true;
+    api.listNotes.mockResolvedValue([note(1, 30_000, "first")]);
+    await play(recording());
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(marks()).toHaveLength(1);
+    await press("note.title");
+    expect(screen.getByRole("complementary")).toBeTruthy();
   });
 });
