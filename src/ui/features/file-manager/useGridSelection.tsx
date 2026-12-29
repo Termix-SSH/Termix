@@ -12,21 +12,9 @@ export function useGridSelection(
     onFileOpen,
     onFileIntent,
     onSelectionChange,
-    viewMode = "grid",
     createIntent,
   } = props;
-  const {
-    gridRef,
-    LIST_ROW_H,
-    CONTENT_PAD,
-    LIST_HEADER_H,
-    GRID_ROW_H,
-    gridRowCount,
-    GRID_GAP,
-    gridCols,
-    clickingFileRef,
-    selectedPaths,
-  } = layout;
+  const { gridRef, clickingFileRef, selectedPaths } = layout;
 
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectionStart, setSelectionStart] = useState<{
@@ -95,139 +83,23 @@ export function useGridSelection(
 
         setSelectionRect({ x, y, width, height });
 
-        if (gridRef.current) {
-          const selectionBox = {
-            left: x,
-            top: y,
-            right: x + width,
-            bottom: y + height,
-          };
-
-          // Virtual list: only visible DOM nodes exist. For list mode compute
-          // selection from scroll position + fixed row height so drag-select
-          // still covers off-screen rows.
-          if (viewMode === "list" && files.length > 0) {
-            const scrollTop = gridRef.current.scrollTop;
-            const createExtra =
-              (createIntent ? LIST_ROW_H : 0) +
-              (props.parentPath && props.onNavigateUp ? LIST_ROW_H : 0);
-            const contentTop =
-              selectionBox.top +
-              scrollTop -
-              CONTENT_PAD -
-              LIST_HEADER_H -
-              createExtra;
-            const contentBottom =
-              selectionBox.bottom +
-              scrollTop -
-              CONTENT_PAD -
-              LIST_HEADER_H -
-              createExtra;
-            const startIdx = Math.max(0, Math.floor(contentTop / LIST_ROW_H));
-            const endIdx = Math.min(
-              files.length - 1,
-              Math.ceil(contentBottom / LIST_ROW_H) - 1,
-            );
-            if (endIdx >= startIdx) {
-              onSelectionChange(files.slice(startIdx, endIdx + 1));
-            } else {
-              onSelectionChange([]);
-            }
-            return;
-          }
-
-          if (viewMode === "grid" && files.length > 0) {
-            const scrollTop = gridRef.current.scrollTop;
-            const createExtra = createIntent ? GRID_ROW_H : 0;
-            const contentTop =
-              selectionBox.top + scrollTop - CONTENT_PAD - createExtra;
-            const contentBottom =
-              selectionBox.bottom + scrollTop - CONTENT_PAD - createExtra;
-            const startRow = Math.max(0, Math.floor(contentTop / GRID_ROW_H));
-            const endRow = Math.min(
-              gridRowCount - 1,
-              Math.ceil(contentBottom / GRID_ROW_H),
-            );
-            // Column range from X within padded content.
-            const contentLeft = selectionBox.left - CONTENT_PAD;
-            const contentRight = selectionBox.right - CONTENT_PAD;
-            const cellW =
-              (gridRef.current.clientWidth - CONTENT_PAD * 2 + GRID_GAP) /
-              gridCols;
-            const startCol = Math.max(0, Math.floor(contentLeft / cellW));
-            const endCol = Math.min(
-              gridCols - 1,
-              Math.ceil(contentRight / cellW),
-            );
-            // The rows the box touches, then the columns in them.
-            const rows = files.slice(
-              startRow * gridCols,
-              Math.max(0, (endRow + 1) * gridCols),
-            );
-            onSelectionChange(
-              rows.filter((_, i) => {
-                const column = i % gridCols;
-                return column >= startCol && column <= endCol;
-              }),
-            );
-            return;
-          }
-
-          const fileElements =
-            gridRef.current.querySelectorAll("[data-file-path]");
-          const selectedPaths: string[] = [];
-
-          fileElements.forEach((element) => {
-            const elementRect = element.getBoundingClientRect();
-            const containerRect = gridRef.current!.getBoundingClientRect();
-
-            const relativeElementRect = {
-              left: elementRect.left - containerRect.left,
-              top: elementRect.top - containerRect.top,
-              right: elementRect.right - containerRect.left,
-              bottom: elementRect.bottom - containerRect.top,
-            };
-
-            const intersects = !(
-              relativeElementRect.right < selectionBox.left ||
-              relativeElementRect.left > selectionBox.right ||
-              relativeElementRect.bottom < selectionBox.top ||
-              relativeElementRect.top > selectionBox.bottom
-            );
-
-            if (intersects) {
-              const filePath = element.getAttribute("data-file-path");
-              if (filePath) {
-                selectedPaths.push(filePath);
-              }
-            }
-          });
-
-          const newSelection = files.filter((file) =>
-            selectedPaths.includes(file.path),
-          );
-          onSelectionChange(newSelection);
-        }
+        // The box stays inside what is on screen, and those rows are all in
+        // the page, so what they cover is what gets picked.
+        const covered = new Set<string | null>();
+        gridRef.current.querySelectorAll("[data-file-path]").forEach((item) => {
+          const at = item.getBoundingClientRect();
+          if (
+            at.right - rect.left > x &&
+            at.left - rect.left < x + width &&
+            at.bottom - rect.top > y &&
+            at.top - rect.top < y + height
+          )
+            covered.add(item.getAttribute("data-file-path"));
+        });
+        onSelectionChange(files.filter((file) => covered.has(file.path)));
       }
     },
-    [
-      isSelecting,
-      selectionStart,
-      files,
-      onSelectionChange,
-      viewMode,
-      GRID_GAP,
-      createIntent,
-      gridCols,
-      gridRowCount,
-      CONTENT_PAD,
-      GRID_ROW_H,
-      LIST_HEADER_H,
-      LIST_ROW_H,
-      gridRef,
-      props.onNavigateUp,
-      props.parentPath,
-    ],
+    [isSelecting, selectionStart, files, onSelectionChange, gridRef],
   );
 
   const handleMouseUp = useCallback(

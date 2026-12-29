@@ -161,21 +161,20 @@ export function FileManagerGrid(props: FileManagerGridProps) {
           ) : (
             <FileListView {...view} />
           )}
-
-          {isSelecting && selectionRect && (
-            <div
-              className={`absolute pointer-events-none z-50 ${kit.selected} ${kit.pickedBox}`}
-              style={{
-                left: selectionRect.x,
-                top: selectionRect.y,
-                width: selectionRect.width,
-                height: selectionRect.height,
-              }}
-            />
-          )}
         </div>
 
         {/* Outside the scroll box, or it would scroll away with the list. */}
+        {isSelecting && selectionRect && (
+          <div
+            className={`absolute pointer-events-none z-50 ${kit.selected} ${kit.pickedBox}`}
+            style={{
+              left: selectionRect.x,
+              top: selectionRect.y,
+              width: selectionRect.width,
+              height: selectionRect.height,
+            }}
+          />
+        )}
         <DropHint layout={layout} />
       </div>
 

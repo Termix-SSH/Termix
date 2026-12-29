@@ -19,8 +19,6 @@ function makeGrid() {
       width: 400,
       height: 400,
     }) as DOMRect;
-  Object.defineProperty(grid, "clientWidth", { value: 400 });
-  grid.scrollTop = 0;
   document.body.appendChild(grid);
   return grid;
 }
@@ -41,13 +39,6 @@ function setup(over: Record<string, unknown> = {}, selected: unknown[] = []) {
   } as never;
   const layout = {
     gridRef: { current: grid },
-    LIST_ROW_H: 30,
-    CONTENT_PAD: 10,
-    LIST_HEADER_H: 30,
-    GRID_ROW_H: 100,
-    gridRowCount: 3,
-    GRID_GAP: 10,
-    gridCols: 4,
     clickingFileRef: { current: false },
     selectedPaths: new Set((selected as { path: string }[]).map((f) => f.path)),
   } as never;
@@ -74,84 +65,8 @@ afterEach(() => {
 });
 
 describe("drag selection", () => {
-  it("selects grid cells under the box", () => {
+  it("picks the rendered items under the box", () => {
     const { hook, grid, onSelectionChange } = setup();
-    act(() =>
-      hook.result.current.handleMouseDown(
-        mouse(grid, { clientX: 15, clientY: 15 }),
-      ),
-    );
-    expect(hook.result.current.isSelecting).toBe(true);
-    act(() =>
-      hook.result.current.handleMouseMove(
-        mouse(grid, { clientX: 150, clientY: 150 }),
-      ),
-    );
-    expect(hook.result.current.selectionRect).toEqual({
-      x: 15,
-      y: 15,
-      width: 135,
-      height: 135,
-    });
-    const picked = onSelectionChange.mock.calls.at(-1)![0];
-    expect(picked.length).toBeGreaterThan(1);
-    act(() =>
-      hook.result.current.handleMouseUp(
-        mouse(grid, { clientX: 150, clientY: 150 }),
-      ),
-    );
-    expect(hook.result.current.isSelecting).toBe(false);
-    // A click right after a drag keeps the selection.
-    act(() => hook.result.current.handleGridClick(mouse(grid)));
-    expect(onSelectionChange).toHaveBeenCalledTimes(1);
-  });
-
-  it("selects list rows from the scroll position", () => {
-    const { hook, grid, onSelectionChange } = setup({
-      viewMode: "list",
-      createIntent: { kind: "file" },
-      parentPath: "/",
-      onNavigateUp: vi.fn(),
-    });
-    // With a create row the grid only blocks the drag.
-    const down = mouse(grid, { clientX: 5, clientY: 5 });
-    act(() => hook.result.current.handleMouseDown(down));
-    expect(hook.result.current.isSelecting).toBe(false);
-    const input = document.createElement("input");
-    act(() => hook.result.current.handleMouseDown(mouse(input)));
-
-    const plain = setup({ viewMode: "list" });
-    act(() =>
-      plain.hook.result.current.handleMouseDown(
-        mouse(plain.grid, { clientX: 5, clientY: 45 }),
-      ),
-    );
-    act(() =>
-      plain.hook.result.current.handleMouseMove(
-        mouse(plain.grid, { clientX: 50, clientY: 140 }),
-      ),
-    );
-    expect(
-      plain.onSelectionChange.mock.calls
-        .at(-1)![0]
-        .map((f: { name: string }) => f.name),
-    ).toEqual(["f0", "f1", "f2", "f3"]);
-    act(() =>
-      plain.hook.result.current.handleMouseDown(
-        mouse(plain.grid, { clientX: 5, clientY: 70 }),
-      ),
-    );
-    act(() =>
-      plain.hook.result.current.handleMouseMove(
-        mouse(plain.grid, { clientX: 50, clientY: 70 }),
-      ),
-    );
-    expect(plain.onSelectionChange).toHaveBeenLastCalledWith([]);
-    expect(onSelectionChange).not.toHaveBeenCalled();
-  });
-
-  it("uses the rendered items in other views", () => {
-    const { hook, grid, onSelectionChange } = setup({ viewMode: "compact" });
     for (const [i, top] of [
       [0, 0],
       [1, 200],
@@ -162,26 +77,43 @@ describe("drag selection", () => {
         ({ left: 0, top, right: 100, bottom: top + 50 }) as DOMRect;
       grid.appendChild(el);
     }
-    const nameless = document.createElement("div");
-    nameless.setAttribute("data-file-path", "");
-    nameless.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, right: 10, bottom: 10 }) as DOMRect;
-    grid.appendChild(nameless);
     act(() =>
       hook.result.current.handleMouseDown(
         mouse(grid, { clientX: 1, clientY: 1 }),
       ),
     );
+    expect(hook.result.current.isSelecting).toBe(true);
     act(() =>
       hook.result.current.handleMouseMove(
         mouse(grid, { clientX: 90, clientY: 90 }),
       ),
     );
-    expect(
-      onSelectionChange.mock.calls
-        .at(-1)![0]
-        .map((f: { name: string }) => f.name),
-    ).toEqual(["f0"]);
+    expect(hook.result.current.selectionRect).toEqual({
+      x: 1,
+      y: 1,
+      width: 89,
+      height: 89,
+    });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([files[0]]);
+    act(() =>
+      hook.result.current.handleMouseUp(
+        mouse(grid, { clientX: 90, clientY: 90 }),
+      ),
+    );
+    expect(hook.result.current.isSelecting).toBe(false);
+    // A click right after a drag keeps the selection.
+    act(() => hook.result.current.handleGridClick(mouse(grid)));
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("only blocks the drag while a name is being typed", () => {
+    const { hook, grid } = setup({ createIntent: { kind: "file" } });
+    const down = mouse(grid, { clientX: 5, clientY: 5 });
+    act(() => hook.result.current.handleMouseDown(down));
+    expect(hook.result.current.isSelecting).toBe(false);
+    const input = document.createElement("input");
+    act(() => hook.result.current.handleMouseDown(mouse(input)));
+    expect(hook.result.current.isSelecting).toBe(false);
   });
 
   it("drops the drag finish timer on unmount", () => {

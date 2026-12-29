@@ -64,7 +64,6 @@ export function useGridLayout(props: FileManagerGridProps) {
   // One fixed row stride (cell plus gap) so the spacing never depends on
   // what a row happens to contain or when it was measured.
   const GRID_ROW_H = compact ? 84 : 112;
-  const LIST_HEADER_H = rowSizes.head;
   const CONTENT_PAD = compact ? 8 : 16;
   const GRID_GAP = compact ? 8 : 16;
   const GRID_CELL = compact ? 76 : 112;
@@ -206,11 +205,7 @@ export function useGridLayout(props: FileManagerGridProps) {
     setEditingName,
     editingName,
     gridRef,
-    LIST_ROW_H,
-    CONTENT_PAD,
-    LIST_HEADER_H,
     GRID_ROW_H,
-    gridRowCount,
     GRID_GAP,
     gridCols,
     clickingFileRef,
