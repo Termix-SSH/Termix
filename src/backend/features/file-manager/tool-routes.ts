@@ -294,11 +294,7 @@ export function registerToolRoutes(
       if (line.kind === "done") {
         changed += line.count;
         job.update({
-          progress: {
-            done: changed,
-            total: total ?? undefined,
-            unit: "items",
-          },
+          progress: total ? { done: changed, total, unit: "items" } : null,
           percent: total ? (100 * changed) / total : null,
         });
       } else if (line.kind === "error") {
