@@ -102,15 +102,17 @@ export function createWaker(
     readWakeSettings(await ctx.settings.getAll("host", hostId));
 
   /** The SecureON password the plugin saved, or none. */
-  async function passwordFor(hostId: number): Promise<string> {
+  async function passwordFor(hostId: number): Promise<string | undefined> {
     const [row] = await ctx.db
       .client()
       .select()
       .from(table)
       .where(eq(table.hostId, hostId));
-    return row?.secureOnSealed
-      ? await ctx.secrets.unseal(row.secureOnSealed)
-      : "";
+    if (!row?.secureOnSealed) return undefined;
+    const password = await ctx.secrets.unseal(row.secureOnSealed);
+    if (password !== null) return password;
+    ctx.log.warn(`Could not open the SecureON password of host ${hostId}`);
+    return undefined;
   }
 
   async function check(hostId: number): Promise<WakeHostSettings> {

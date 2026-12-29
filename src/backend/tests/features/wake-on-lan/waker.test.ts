@@ -78,6 +78,18 @@ describe("sending from the Termix server", () => {
     ]);
   });
 
+  it("sends without a SecureON password it can't open any more", async () => {
+    t.state.device = { hostId: HOST, secureOnSealed: "sealed:abcdef" };
+    vi.spyOn(t.ctx.secrets, "unseal").mockResolvedValue(null);
+    await waker().send(HOST);
+    expect(send.mock.calls[0]).toEqual([
+      buildMagicPacket(MAC),
+      "255.255.255.255",
+      9,
+    ]);
+    expect(t.ctx.log.warn).toHaveBeenCalled();
+  });
+
   it("says when the packet can't leave", async () => {
     send.mockRejectedValue(new Error("EPERM"));
     await fails(waker().send(HOST), "failed");
