@@ -261,7 +261,7 @@ export class ReceiveSession extends Session {
   }
 
   /** sz ends with "OO". What follows is the shell again. */
-  protected afterStop(rest: Uint8Array): void {
+  protected override afterStop(rest: Uint8Array): void {
     let at = 0;
     // The line end of the last header.
     while (this.goodbyes === 0 && /[\r\n\x11]/.test(plainChar(rest[at]))) at++;
@@ -274,12 +274,12 @@ export class ReceiveSession extends Session {
     this.end();
   }
 
-  consume(bytes: Uint8Array): void {
+  override consume(bytes: Uint8Array): void {
     if (this.step === "goodbye" && !this.ended) this.afterStop(bytes);
     else super.consume(bytes);
   }
 
-  protected cleanUp(): void {
+  protected override cleanUp(): void {
     clearTimeout(this.timer);
     this.fresh = [];
     this.stored = [];
@@ -445,7 +445,7 @@ export class SendSession extends Session {
     this.end();
   }
 
-  protected cleanUp(): void {
+  protected override cleanUp(): void {
     clearInterval(this.keepAlive);
     this.waiting?.reject(new ZmodemError("The transfer is over"));
     this.waiting = null;

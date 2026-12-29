@@ -622,7 +622,7 @@ function FileManagerContent(props: FileManagerProps) {
                     };
                     return pinned ? handleUnpinFile(file) : handlePinFile(file);
                   }}
-                  sshSessionId={sshSessionId}
+                  sshSessionId={sshSessionId ?? undefined}
                   refreshTrigger={sidebarRefreshTrigger}
                   onOpenTrash={
                     isFtp

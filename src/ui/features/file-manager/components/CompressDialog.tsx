@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/input";
 import { SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";

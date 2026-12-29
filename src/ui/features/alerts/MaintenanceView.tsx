@@ -31,7 +31,7 @@ export function MaintenanceView({
   tabs: ReactNode;
   end?: ReactNode;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const confirm = useConfirm();
   const isMobile = useIsMobile();
   const version = useMaintenanceVersion(store);
@@ -59,7 +59,7 @@ export function MaintenanceView({
 
   const whenOf = (row: MaintenanceEntry) =>
     row.repeat
-      ? windowText(row.repeat, language, t)
+      ? windowText(row.repeat, t)
       : t("maintenance.untilTime", {
           until: formatWhen(row.endsAt!),
         });

@@ -84,7 +84,7 @@ import {
 import { useStickyKeys } from "./toolbar-keys.ts";
 
 interface GuacamoleToolbarProps {
-  displayRef: React.RefObject<GuacamoleDisplayHandle>;
+  displayRef: React.RefObject<GuacamoleDisplayHandle | null>;
   protocol: ToolbarProtocol;
   settings?: ToolbarSettings;
   touchMode?: GuacamoleTouchMode | null;

@@ -81,41 +81,36 @@ type Block =
 
 function blocks(text: string): Block[] {
   const out: Block[] = [];
-  let current: Block | null = null;
-  const flush = () => {
-    if (current) out.push(current);
-    current = null;
-  };
+  // Whether the last block still takes lines.
+  let open = false;
   for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
     const line = raw.trim();
     if (!line) {
-      flush();
+      open = false;
       continue;
     }
     const heading = /^#{1,6}\s+(.*)$/.exec(line);
     if (heading) {
-      flush();
+      open = false;
       out.push({ kind: "heading", text: heading[1] });
       continue;
     }
+    const last = open ? out[out.length - 1] : undefined;
+    open = true;
     const bullet = /^[-*+]\s+(.*)$/.exec(line);
-    const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
-    const listKind = bullet ? "ul" : numbered ? "ol" : null;
-    if (listKind) {
-      if (current?.kind !== listKind) {
-        flush();
-        current = { kind: listKind, items: [] };
+    const marked = bullet ?? /^\d+[.)]\s+(.*)$/.exec(line);
+    if (marked) {
+      const kind = bullet ? "ul" : "ol";
+      if (last && "items" in last && last.kind === kind) {
+        last.items.push(marked[1]);
+      } else {
+        out.push({ kind, items: [marked[1]] });
       }
-      (current as { items: string[] }).items.push((bullet ?? numbered)![1]);
       continue;
     }
-    if (current?.kind !== "p") {
-      flush();
-      current = { kind: "p", lines: [] };
-    }
-    (current as { lines: string[] }).lines.push(line);
+    if (last?.kind === "p") last.lines.push(line);
+    else out.push({ kind: "p", lines: [line] });
   }
-  flush();
   return out;
 }
 

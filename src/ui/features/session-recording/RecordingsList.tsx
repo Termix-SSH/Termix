@@ -135,9 +135,9 @@ export function RecordingsList({
             label: t(recording.hold ? "list.holdOff" : "list.holdOn"),
             separator: true,
             onSelect: () =>
-              void actions
-                .setHold(recording, !recording.hold)
-                .then((ok) => ok && refresh()),
+              void actions.setHold(recording, !recording.hold).then((ok) => {
+                if (ok) void refresh();
+              }),
           },
         ]
       : []),

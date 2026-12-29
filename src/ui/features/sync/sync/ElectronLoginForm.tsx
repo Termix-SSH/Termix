@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button, IconButton } from "@/components/button";
 import { ErrorLine } from "@/components/form-row";
 import { ToolRow } from "@/components/pane";
@@ -119,8 +119,8 @@ export function ElectronLoginForm({
             success: boolean;
             error?: string;
             secondFactor?: boolean;
-            tempToken?: string;
-            factors?: string;
+            tempToken?: string | null;
+            factors?: string | null;
           }) => {
             iframeRef.current?.contentWindow?.postMessage(
               {

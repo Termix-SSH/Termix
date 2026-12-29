@@ -66,7 +66,7 @@ export function DeliveryTimes({
   onQuiet: (quiet: WeeklyWindow | null) => void;
   onSummary: (summary: SummarySettings | null) => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const id = useId();
   return (
     <>
@@ -107,7 +107,7 @@ export function DeliveryTimes({
                 onChange={(day) => onSummary({ ...summary, day: Number(day) })}
                 options={[0, 1, 2, 3, 4, 5, 6].map((day) => ({
                   value: String(day),
-                  label: dayName(day, language, "long"),
+                  label: dayName(day, "long"),
                 }))}
                 className="self-start"
               />

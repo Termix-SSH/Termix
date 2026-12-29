@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { toast } from "sonner";

@@ -338,10 +338,10 @@ function onPasswordRequired(s: TerminalSession, msg: Msg): void {
   );
 }
 
-function onBrowserSignIn(s: TerminalSession, msg: Msg): void {
+function onBrowserSignIn(s: TerminalSession, msg: Msg, type: string): void {
   s.set({
     browserSignIn: {
-      id: msg.type.slice(0, -"_auth_required".length),
+      id: type.slice(0, -"_auth_required".length),
       label: typeof msg.label === "string" ? msg.label : "",
       url: msg.url || "",
       code: msg.securityKey || "",
@@ -540,6 +540,7 @@ export function handleSocketMessage(
       closeAgentQuestion(s, (msg.data as { id?: unknown } | undefined)?.id);
       return;
     case "sessionCreated":
+      if (!msg.sessionId) return;
       s.sessionId = msg.sessionId;
       s.props.onSessionReady?.(msg.sessionId);
       patchTabSession(s, msg.sessionId);
@@ -616,7 +617,7 @@ export function handleSocketMessage(
   }
   if (typeof type !== "string") return;
   if (msg.kind === "browser" && type.endsWith("_auth_required")) {
-    onBrowserSignIn(s, msg);
+    onBrowserSignIn(s, msg, type);
     return;
   }
   if (type.endsWith(CHECK_REQUIRED) && type.length > CHECK_REQUIRED.length) {

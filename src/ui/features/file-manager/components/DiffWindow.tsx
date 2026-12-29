@@ -1,4 +1,3 @@
-import React from "react";
 import { DraggableWindow } from "./DraggableWindow.tsx";
 import { DiffViewer } from "./DiffViewer.tsx";
 import { useWindowManager } from "@/features/file-manager/components/window-context.ts";

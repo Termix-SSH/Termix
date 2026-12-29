@@ -92,7 +92,7 @@ export function useFilesWindows(
       return;
     }
 
-    if (!sshSessionId) {
+    if (!sshSessionId || !currentHost) {
       toast.error(t("fileManager.noSSHConnection"));
       return;
     }

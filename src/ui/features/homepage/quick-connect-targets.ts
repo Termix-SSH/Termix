@@ -1,10 +1,10 @@
-import type { ComponentType } from "react";
+import type { Icon } from "@/components/icons";
 import type { HostActionContribution, PluginHostRecord } from "@/app-api";
 
 interface QuickConnectTarget {
   /** Tab type, and the value stored in a widget's config. */
   type: string;
-  icon: ComponentType<{ size?: number | string; className?: string }>;
+  icon: Icon;
   /** i18n key, or a literal label from a plugin action. */
   labelKey: string;
   enabled: (host: PluginHostRecord) => boolean;

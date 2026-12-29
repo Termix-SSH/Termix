@@ -85,7 +85,8 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
                 encoding,
               })),
             });
-        if (!temp.success) {
+        const { tempId } = temp;
+        if (!temp.success || !tempId) {
           throw new Error(
             temp.error ||
               `Failed to create temporary ${single ? "file" : "folder"}`,
@@ -95,7 +96,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
         setState((prev) => ({ ...prev, progress: 80, isDragging: true }));
 
         const dragResult = await bridge.startDragToDesktop({
-          tempId: temp.tempId,
+          tempId,
           fileName: name,
         });
         if (!dragResult.success) {
@@ -114,7 +115,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
 
         setTimeout(
           async () => {
-            await bridge.cleanupTempFile(temp.tempId);
+            await bridge.cleanupTempFile(tempId);
             setState((prev) => ({
               ...prev,
               isDragging: false,

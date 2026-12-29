@@ -754,7 +754,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
       </ToolStatus>
 
       {dragState.type === "internal" &&
-        (dragState.files.length > 0 || dragState.draggedFiles?.length > 0) &&
+        (dragState.files.length > 0 || !!dragState.draggedFiles?.length) &&
         dragState.mousePosition &&
         createPortal(
           <div

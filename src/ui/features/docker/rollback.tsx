@@ -1,5 +1,4 @@
 import { formatDate } from "@/lib/format";
-import React from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { HistoryIcon } from "@/components/icons";

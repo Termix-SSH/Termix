@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from "axios";
 import type { TermixApp } from "@/app-api";
 
 // A call names the body it expects; without one it stays unknown.
@@ -11,27 +12,33 @@ interface ClientResponse<T> {
 
 /** The plugin client is axios underneath; these are the parts used here. */
 interface FileManagerClient {
-  get<T = Body>(url: string, config?: unknown): Promise<ClientResponse<T>>;
-  delete<T = Body>(url: string, config?: unknown): Promise<ClientResponse<T>>;
+  get<T = Body>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<ClientResponse<T>>;
+  delete<T = Body>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<ClientResponse<T>>;
   post<T = Body>(
     url: string,
     body?: unknown,
-    config?: unknown,
+    config?: AxiosRequestConfig,
   ): Promise<ClientResponse<T>>;
   put<T = Body>(
     url: string,
     body?: unknown,
-    config?: unknown,
+    config?: AxiosRequestConfig,
   ): Promise<ClientResponse<T>>;
   patch<T = Body>(
     url: string,
     body?: unknown,
-    config?: unknown,
+    config?: AxiosRequestConfig,
   ): Promise<ClientResponse<T>>;
   postForm<T = Body>(
     url: string,
     body?: unknown,
-    config?: unknown,
+    config?: AxiosRequestConfig,
   ): Promise<ClientResponse<T>>;
 }
 

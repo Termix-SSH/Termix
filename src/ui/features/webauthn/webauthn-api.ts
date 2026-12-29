@@ -29,7 +29,7 @@ export function setKeySteps(next: KeySteps | null): void {
 
 /** The person closed the browser prompt; nothing to report. */
 class PromptClosed extends Error {
-  readonly name = "AbortError";
+  override readonly name = "AbortError";
 }
 
 async function runStep(

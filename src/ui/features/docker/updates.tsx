@@ -1,4 +1,3 @@
-import React from "react";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { UploadIcon } from "@/components/icons";

@@ -65,13 +65,13 @@ export function readFolderUrl(data: string): ShellFolder | null {
     // Sent as is, with a percent sign in the name.
   }
   const path = readPath(decoded);
-  return path && { path, host: found[1].toLowerCase() };
+  return path ? { path, host: found[1].toLowerCase() } : null;
 }
 
 /** OSC 9;9 from Windows shells, and VS Code's P;Cwd=. No host in either. */
 export function readPlainFolder(value: string): ShellFolder | null {
   const path = readPath(value.replace(/^"(.*)"$/s, "$1"));
-  return path && { path, host: "" };
+  return path ? { path, host: "" } : null;
 }
 
 /**

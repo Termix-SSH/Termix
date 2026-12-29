@@ -183,7 +183,7 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
 
         setState((prev) => ({ ...prev, progress: 90 }));
 
-        if (fileHandle) {
+        if (fileHandle?.createWritable) {
           await saveLastDirectory(fileHandle);
           const writable = await fileHandle.createWritable();
           await writable.write(blob);

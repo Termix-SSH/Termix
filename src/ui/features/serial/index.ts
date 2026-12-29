@@ -1,4 +1,3 @@
-import type { ComponentType } from "react";
 import type { TermixApp } from "@/app-api";
 import { PlugIcon } from "@/components/icons";
 import { lazyPart } from "@/lib/lazy-part";
@@ -34,7 +33,7 @@ export function activate(app: TermixApp): void {
     icon: PlugIcon,
     // Phones have no port to plug a console cable into.
     hideOnPhone: true,
-    components: { form: SerialForm as ComponentType<never> },
+    components: { form: SerialForm },
   };
   app.registerExtension(QUICK_CONNECT_POINT, form);
 }

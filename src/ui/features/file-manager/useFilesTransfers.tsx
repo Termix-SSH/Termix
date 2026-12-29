@@ -181,6 +181,7 @@ export function useFilesTransfers(
     emptyDirs: string[],
     targetDir = currentPath,
   ) {
+    if (!sshSessionId) return;
     const planned = await planUpload(files, emptyDirs, targetDir);
     if (!planned) return;
     const uploads = planned.files;
@@ -189,7 +190,7 @@ export function useFilesTransfers(
     if (files.length === 0 && emptyDirs.length === 0) return;
     const controller = new AbortController();
     const totalBytes = files.reduce((n, f) => n + f.file.size, 0);
-    const speed = new TransferSpeed(sshSessionId!);
+    const speed = new TransferSpeed(sshSessionId);
     const job = startFileJob({
       speed,
       kind: "upload",
@@ -280,9 +281,9 @@ export function useFilesTransfers(
             const name = relativePath.split("/").pop()!;
             try {
               const resumed =
-                wantsResume(sshSessionId!, file.size) &&
+                wantsResume(sshSessionId, file.size) &&
                 (await uploadResumable({
-                  sessionId: sshSessionId!,
+                  sessionId: sshSessionId,
                   directory: uploadPath,
                   name,
                   file,

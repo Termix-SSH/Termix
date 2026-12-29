@@ -1,5 +1,4 @@
 import { parseGatewayQuestion } from "./gateway-question";
-import type React from "react";
 import {
   useEffect,
   useRef,

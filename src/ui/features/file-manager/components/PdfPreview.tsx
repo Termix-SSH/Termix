@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { AlertIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";

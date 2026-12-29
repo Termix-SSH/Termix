@@ -66,7 +66,7 @@ export function useTerminalStatusValue(
   );
 
   useEffect(() => {
-    if (!active || !hostId) {
+    if (!active || !host || !hostId) {
       setMetrics(null);
       return;
     }

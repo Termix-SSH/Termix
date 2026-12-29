@@ -51,6 +51,8 @@ export function useFilesDelete(
     done: Set<FileItem>;
     failed: Set<FileItem>;
     needsSudo: Set<FileItem>;
+    /** The session the batch ran in, for a retry. */
+    session: string;
     itemError?: string;
     thrown?: unknown;
     cancelled: boolean;
@@ -61,11 +63,11 @@ export function useFilesDelete(
    * confirms each batch. Cancel also tells the server to stop starting items.
    */
   async function bulkDelete(
+    operationSession: string,
     items: FileItem[],
     permanent: boolean,
   ): Promise<BulkDeleteOutcome> {
     const operationPath = currentPath;
-    const operationSession = sshSessionId;
     // A selected folder already takes its selected children with it.
     const targets = items.filter(
       (file) =>
@@ -144,11 +146,17 @@ export function useFilesDelete(
       else if (result.thrown || result.failed.size)
         job?.fail({ key: "jobs.detail.deleteFailed" });
       else job?.done();
-      return { targets, ...result, cancelled: stopped };
+      return {
+        targets,
+        ...result,
+        session: operationSession,
+        cancelled: stopped,
+      };
     } catch (error) {
       job?.fail({ key: "jobs.detail.deleteFailed" });
       return {
         targets,
+        session: operationSession,
         done: new Set(),
         failed: new Set(),
         needsSudo: new Set(),
@@ -267,7 +275,10 @@ export function useFilesDelete(
       return;
     }
     if (await confirm({ title: t("fileManager.trashUnavailableConfirm") })) {
-      await afterBulkDelete(await bulkDelete(failed, true), true);
+      await afterBulkDelete(
+        await bulkDelete(outcome.session, failed, true),
+        true,
+      );
       return;
     }
     refresh();
@@ -309,7 +320,10 @@ export function useFilesDelete(
     const run = async (permanent: boolean) => {
       const release = holdDeletes();
       try {
-        await afterBulkDelete(await bulkDelete(files, permanent), permanent);
+        await afterBulkDelete(
+          await bulkDelete(sshSessionId, files, permanent),
+          permanent,
+        );
       } finally {
         release();
       }
@@ -343,7 +357,10 @@ export function useFilesDelete(
         const release = holdDeletes();
         dismissSudo();
         try {
-          await afterBulkDelete(await bulkDelete(sudoFiles, true), true);
+          await afterBulkDelete(
+            await bulkDelete(sshSessionId, sudoFiles, true),
+            true,
+          );
         } finally {
           release();
         }

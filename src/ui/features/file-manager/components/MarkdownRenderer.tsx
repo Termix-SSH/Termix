@@ -1,4 +1,3 @@
-import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -59,17 +58,17 @@ export function MarkdownRenderer({
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          code({ className, children, node: _node, ...props }) {
+          code({ className, children, node: _node, ref: _ref, ...props }) {
             const match = /language-(\w+)/.exec(className || "");
             // v9 removed the `inline` flag; a fenced block always carries a
             // language- class, an inline span never does.
             const inline = !className;
             return !inline && match ? (
               <SyntaxHighlighter
+                {...props}
                 style={syntaxTheme}
                 language={match[1]}
                 PreTag="div"
-                {...props}
               >
                 {String(children).replace(/\n$/, "")}
               </SyntaxHighlighter>

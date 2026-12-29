@@ -1,5 +1,5 @@
 import { formatNumber } from "@/lib/format";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/input";
 import { InlineView } from "@/components/surface/surface-scope";

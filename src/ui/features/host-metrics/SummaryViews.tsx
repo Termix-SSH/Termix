@@ -107,7 +107,7 @@ export function createDashboardRowValue(
       cpu !== null && { label: t("dashboard.cpu"), value: cpu },
       ram !== null && { label: t("dashboard.ram"), value: ram },
       disk !== null && { label: t("dashboardTab.disk"), value: disk },
-    ].filter((item): item is DataBar => !!item);
+    ].filter((item) => item !== false);
     values.push({ shape: "bars", items });
     return values;
   };

@@ -90,13 +90,15 @@ export interface RemoteHostLogin {
   connectionOrigin?: "local" | "remote" | null;
   protocolAuth?: Record<string, HostProtocolAuthSummary>;
   quickConnectLogin?: QuickConnectLogin;
-  authOverrides?: Record<
-    string,
-    {
-      credentialId?: number | string | null;
-      required?: boolean;
-      ownerAuthShared?: boolean;
-    }
+  authOverrides?: Partial<
+    Record<
+      string,
+      {
+        credentialId?: number | string | null;
+        required?: boolean;
+        ownerAuthShared?: boolean;
+      }
+    >
   >;
   pluginSettings?: Record<string, Record<string, unknown>>;
 }

@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from "axios";
 import { getFileManagerApiForSession } from "./client";
 
 export interface TreeCounts {
@@ -33,7 +34,7 @@ async function post<T>(
   sessionId: string,
   route: string,
   body: object,
-  config?: unknown,
+  config?: AxiosRequestConfig,
 ): Promise<T> {
   const res = await getFileManagerApiForSession(sessionId).post<T>(
     route,

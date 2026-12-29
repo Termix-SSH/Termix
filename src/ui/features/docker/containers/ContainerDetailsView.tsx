@@ -111,7 +111,7 @@ export function ContainerDetailsView({
   }));
   const mounts = (details.Mounts ?? []).map((mount, index): Fact => ({
     key: `${index}`,
-    label: long(mount.Destination),
+    label: long(mount.Destination || "-"),
     value: long(
       `${mount.Type === "volume" ? mount.Name : mount.Source || mount.Type}${
         mount.RW === false ? ` (${t("docker.create.readOnly")})` : ""

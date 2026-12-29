@@ -128,7 +128,7 @@ export function joinLocalPath(
 export class UnsafeLocalNameError extends Error {
   readonly code = "EINVAL";
   constructor(
-    readonly name: string,
+    override readonly name: string,
     readonly reason: string,
   ) {
     super(`Unsafe file name "${name}": ${reason}`);

@@ -17,7 +17,7 @@ export function WindowFields({
   value: WeeklyWindow;
   onChange: (value: WeeklyWindow) => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const id = useId();
   const toggle = (day: number, on: boolean) =>
     onChange({
@@ -35,9 +35,9 @@ export function WindowFields({
               <Checkbox
                 checked={value.days.includes(day)}
                 onCheckedChange={(checked) => toggle(day, checked === true)}
-                aria-label={dayName(day, language, "long")}
+                aria-label={dayName(day, "long")}
               />
-              {dayName(day, language)}
+              {dayName(day)}
             </label>
           ))}
         </div>
