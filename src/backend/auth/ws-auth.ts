@@ -1,4 +1,5 @@
 import type { IncomingMessage } from "http";
+import { requestHosts } from "../http/request-origin.js";
 import { normalizeCookieHeader } from "./session-cookie.js";
 
 const JWT_PROTOCOL_PREFIX = "termix.jwt.";
@@ -23,10 +24,7 @@ export function isCookieOriginAllowed(req: IncomingMessage): boolean {
     return false;
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return true;
-  const hosts = [req.headers.host, req.headers["x-forwarded-host"]]
-    .flatMap((value) => String(value ?? "").split(","))
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
+  const hosts = requestHosts(req);
   if (hosts.includes(parsed.host.toLowerCase())) return true;
   // The Vite dev proxy rewrites Host, so loopback to loopback is allowed.
   if (

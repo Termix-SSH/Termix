@@ -1,3 +1,4 @@
+import { getBasePath } from "@/lib/base-path";
 import { isElectron, localBackendPort } from "@/lib/electron";
 
 /**
@@ -8,5 +9,5 @@ import { isElectron, localBackendPort } from "@/lib/electron";
 export function serverCallbackUrl(path: string): string {
   return isElectron()
     ? `http://127.0.0.1:${localBackendPort()}${path}`
-    : `${window.location.origin}${path}`;
+    : `${window.location.origin}${getBasePath()}${path}`;
 }

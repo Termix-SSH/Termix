@@ -127,31 +127,34 @@ export function getRequestOrigin(req: Request | IncomingMessage): string {
   );
   port ||= hostPort;
 
-  if (port) {
-    const isDefaultPort =
-      (protocol === "http" && port === "80") ||
-      (protocol === "https" && port === "443");
-
-    return isDefaultPort
-      ? `${protocol}://${host}`
-      : `${protocol}://${host}:${port}`;
-  }
-
-  return `${protocol}://${host}`;
+  // The default port of either protocol. "https" with port 80 comes from a
+  // chain of proxies: one ended TLS and the next named its own port.
+  if (!port || port === "80" || port === "443") return `${protocol}://${host}`;
+  return `${protocol}://${host}:${port}`;
 }
 
-function getRequestOriginWithForceHTTPS(
-  req: Request | IncomingMessage,
-): string {
+function withForcedHttps(origin: string): string {
   // OIDC_FORCE_HTTPS is the 2.9 name. Installs that set it still work,
   // so it stays until a release that says to rename it.
   const forceHttps =
     process.env.EXTERNAL_FORCE_HTTPS ?? process.env.OIDC_FORCE_HTTPS;
-  if (forceHttps === "true") {
-    const origin = getRequestOrigin(req);
-    return origin.replace(/^http:/, "https:");
-  }
-  return getRequestOrigin(req);
+  return forceHttps === "true" ? origin.replace(/^http:/, "https:") : origin;
+}
+
+/** Every host name the request says it is for, in lower case. */
+export function requestHosts(req: IncomingMessage): string[] {
+  return [req.headers.host, req.headers["x-forwarded-host"]]
+    .flatMap((value) => String(value ?? "").split(","))
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Whether the page in the Origin header is on this server. */
+function isOwnPage(req: IncomingMessage, origin: URL): boolean {
+  return (
+    req.headers["sec-fetch-site"] === "same-origin" ||
+    requestHosts(req).includes(origin.host.toLowerCase())
+  );
 }
 
 export function getRequestBasePath(req: Request | IncomingMessage): string {
@@ -174,5 +177,21 @@ export function getRequestBaseUrl(req: Request | IncomingMessage): string {
 export function getRequestBaseUrlWithForceHTTPS(
   req: Request | IncomingMessage,
 ): string {
-  return `${getRequestOriginWithForceHTTPS(req)}${getRequestBasePath(req)}`;
+  return `${withForcedHttps(getRequestOrigin(req))}${getRequestBasePath(req)}`;
+}
+
+/**
+ * The address the page that opened a socket is on. The browser names it in
+ * Origin, so it is right even when a proxy in front sends the wrong protocol
+ * or port. Without one of our own pages it comes from the proxy headers.
+ */
+export function getSocketBaseUrl(req: IncomingMessage): string {
+  const page = req.headers.origin;
+  if (page && /^https?:/i.test(page) && URL.canParse(page)) {
+    const url = new URL(page);
+    if (isOwnPage(req, url)) {
+      return `${withForcedHttps(url.origin)}${getRequestBasePath(req)}`;
+    }
+  }
+  return getRequestBaseUrlWithForceHTTPS(req);
 }

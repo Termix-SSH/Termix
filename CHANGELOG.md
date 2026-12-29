@@ -442,7 +442,7 @@
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
 - Open tabs follow when their host is renamed
 - The metrics chart widget shows network speed instead of the total bytes since the host started
-- OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path
+- OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path and behind more than one proxy
 - Hosts behind a SOCKS or HTTP proxy, a proxy chain or a port knock show online without an open session
 - Status checks no longer connect to VNC ports. TigerVNC counted each check as a failed login and blocked the Termix server with "Too many security failures"
 - Ctrl+C, Ctrl+V and other shortcuts work in Windows remote desktops while a Cyrillic, Greek or other non-Latin keyboard layout is on

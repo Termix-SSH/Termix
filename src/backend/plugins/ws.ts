@@ -42,10 +42,7 @@ import {
   auditRefusal,
   isAddressAllowed,
 } from "../http/allowed-addresses.js";
-import {
-  getClientIp,
-  getRequestBaseUrlWithForceHTTPS,
-} from "../http/request-origin.js";
+import { getClientIp, getSocketBaseUrl } from "../http/request-origin.js";
 
 const PLUGIN_WS_PREFIX = "/plugin-ws/";
 
@@ -302,7 +299,7 @@ async function handlePluginUpgrade(
     userId,
     request,
     clientIp: getClientIp(request),
-    requestOrigin: getRequestBaseUrlWithForceHTTPS(request as never),
+    requestOrigin: getSocketBaseUrl(request),
     ...(apiKeyId ? { apiKeyId } : {}),
     isDataUnlocked: () => !!userId && !!DataCrypto.getUserDataKey(userId),
   };

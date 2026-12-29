@@ -5,6 +5,7 @@ import {
   getRequestBaseUrl,
   getRequestBaseUrlWithForceHTTPS,
   getRequestOrigin,
+  getSocketBaseUrl,
   normalizeBasePath,
 } from "../../http/request-origin.js";
 
@@ -214,6 +215,60 @@ describe("getRequestOrigin", () => {
         }),
       ),
     ).toBe("https://termix.test.de");
+  });
+});
+
+describe("behind a chain of proxies", () => {
+  const page = "https://termix.test:8443";
+  // TLS ends at the first proxy; the second names its own protocol and port.
+  const chain = {
+    host: "termix.test:8443",
+    "x-forwarded-proto": "http",
+    "x-forwarded-port": "80",
+  };
+
+  it("never puts a default port of the other protocol in the address", () => {
+    expect(
+      getRequestOrigin(
+        request({
+          host: "termix.test",
+          "x-forwarded-proto": "https",
+          "x-forwarded-port": "80",
+        }),
+      ),
+    ).toBe("https://termix.test");
+  });
+
+  it("takes the address of a socket from the page that opened it", () => {
+    expect(getSocketBaseUrl(request({ ...chain, origin: page }))).toBe(page);
+    expect(
+      getSocketBaseUrl(
+        request({
+          ...chain,
+          host: "termix:8080",
+          origin: page,
+          "sec-fetch-site": "same-origin",
+          "x-forwarded-prefix": "/termix",
+        }),
+      ),
+    ).toBe(`${page}/termix`);
+  });
+
+  it("keeps to the proxy headers for a page on another server or an app", () => {
+    for (const origin of ["https://other.test", "app://termix", "null", ""]) {
+      expect(
+        getSocketBaseUrl(
+          request({
+            host: "termix.test",
+            "x-forwarded-proto": "https",
+            origin,
+          }),
+        ),
+      ).toBe("https://termix.test");
+    }
+    expect(getSocketBaseUrl(request({ host: "127.0.0.1:30001" }))).toBe(
+      "http://127.0.0.1:30001",
+    );
   });
 });
 
