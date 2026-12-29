@@ -11,6 +11,7 @@ import { carefulNames } from "@/lib/careful-hosts";
 import { trashInBatches } from "./file-manager-utils.ts";
 import type { FileItem } from "./host-types";
 import { deletePrompt } from "./lib/delete-prompt";
+import { isPermissionDenied } from "./lib/permission-denied";
 import { removePaths } from "./optimistic-file-list";
 import type { useFilesDirectory } from "./useFilesDirectory";
 import type { useFilesSession } from "./useFilesSession";
@@ -195,6 +196,20 @@ export function useFilesDelete(
     return release;
   }
 
+  /** The words for a delete that failed as a whole. */
+  function deleteErrorMessage(error: { message?: string }): string {
+    if (isPermissionDenied(error)) return t("fileManager.permissionDenied");
+    const { message } = error;
+    if (message?.includes("connection") || message?.includes("established")) {
+      return t("fileManager.sshConnectionFailed", {
+        name: currentHost?.name,
+        ip: currentHost?.ip,
+        port: currentHost?.port,
+      });
+    }
+    return t("fileManager.failedToDeleteItems");
+  }
+
   /** Reports a bulk delete and asks only about items the server actually failed. */
   async function afterBulkDelete(
     outcome: BulkDeleteOutcome,
@@ -218,37 +233,14 @@ export function useFilesDelete(
     }
     const thrown = outcome.thrown as
       | {
-          response?: {
-            data?: { trashUnavailable?: boolean; error?: string };
-            status?: number;
-          };
+          response?: { data?: { trashUnavailable?: boolean } };
           message?: string;
         }
       | undefined;
     const trashUnavailable = thrown?.response?.data?.trashUnavailable === true;
     if (thrown && !trashUnavailable) {
       refresh();
-      if (
-        thrown.response?.status === 403 ||
-        thrown.response?.data?.error
-          ?.toLowerCase()
-          .includes("permission denied")
-      ) {
-        toast.error(t("fileManager.permissionDenied"));
-      } else if (
-        thrown.message?.includes("connection") ||
-        thrown.message?.includes("established")
-      ) {
-        toast.error(
-          t("fileManager.sshConnectionFailed", {
-            name: currentHost?.name,
-            ip: currentHost?.ip,
-            port: currentHost?.port,
-          }),
-        );
-      } else {
-        toast.error(t("fileManager.failedToDeleteItems"));
-      }
+      toast.error(deleteErrorMessage(thrown));
       return;
     }
     // Only items the server tried and failed: batches never started stay put.

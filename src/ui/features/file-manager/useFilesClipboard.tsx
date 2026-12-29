@@ -18,6 +18,7 @@ import { type SidebarItem } from "./FileManagerSidebar.tsx";
 import type { FileItem } from "./host-types";
 import { getErrorMessage } from "@/lib/error-message";
 import { waitForTransfer } from "./lib/file-jobs";
+import { isPermissionDenied } from "./lib/permission-denied";
 import type { useFilesConflicts } from "./useFilesConflicts";
 import type { useFilesDirectory } from "./useFilesDirectory";
 import type { useFilesSession } from "./useFilesSession";
@@ -226,6 +227,107 @@ export function useFilesClipboard(
     }
   }
 
+  type Planned = { item: FileItem; name: string; overwrite: boolean };
+  type Completed = {
+    originalPath: string;
+    targetPath: string;
+    targetName: string;
+    isDirectory: boolean;
+    overwrite: boolean;
+  };
+
+  const completedItem = (
+    { item, overwrite }: Planned,
+    targetPath: string,
+    targetName: string,
+  ): Completed => ({
+    originalPath: item.path,
+    targetPath,
+    targetName,
+    isDirectory: item.type === "directory",
+    overwrite,
+  });
+
+  /** SSH copies or moves the whole batch in one request. */
+  async function transferTogether(
+    plan: Planned[],
+    targetDir: string,
+    operation: "copy" | "cut",
+  ): Promise<Completed[]> {
+    const base = targetDir.replace(/\/+$/, "");
+    const results = await transferItemsOnHost(
+      sshSessionId!,
+      operation,
+      targetDir,
+      plan.map(({ item, name, overwrite }) => ({
+        source: item.path,
+        name,
+        overwrite,
+      })),
+    );
+    return plan.flatMap((planned, index) =>
+      results[index]
+        ? [completedItem(planned, `${base}/${planned.name}`, planned.name)]
+        : [],
+    );
+  }
+
+  /** Other protocols take one item a request, and go on past a failed one. */
+  async function transferOneByOne(
+    plan: Planned[],
+    targetDir: string,
+    operation: "copy" | "cut",
+  ): Promise<Completed[]> {
+    const base = targetDir.replace(/\/+$/, "");
+    const completed: Completed[] = [];
+    for (const planned of plan) {
+      const { item, name, overwrite } = planned;
+      try {
+        if (operation === "copy") {
+          const result = await copySSHItem(
+            sshSessionId!,
+            item.path,
+            targetDir,
+            currentHost?.id,
+            currentHost?.userId?.toString(),
+            { name, overwrite },
+          );
+          completed.push(
+            completedItem(
+              planned,
+              result.targetPath || `${base}/${name}`,
+              result.uniqueName || name,
+            ),
+          );
+        } else {
+          await moveSSHItem(
+            sshSessionId!,
+            item.path,
+            `${base}/${name}`,
+            currentHost?.id,
+            currentHost?.userId?.toString(),
+            overwrite,
+          );
+          completed.push(completedItem(planned, `${base}/${name}`, name));
+        }
+      } catch (error) {
+        toast.error(
+          isPermissionDenied(error)
+            ? t("fileManager.permissionDenied")
+            : t("fileManager.operationFailed", {
+                operation:
+                  operation === "copy"
+                    ? t("fileManager.copy")
+                    : t("fileManager.move"),
+                name: item.name,
+                error: getErrorMessage(error, String(error)),
+              }),
+        );
+      }
+    }
+    return completed;
+  }
+
   async function transferItems(
     items: FileItem[],
     targetDir: string,
@@ -242,94 +344,10 @@ export function useFilesClipboard(
       (file) => operation === "copy" && file.path === `${base}/${file.name}`,
     );
     if (!plan) return [];
-    const completed: {
-      originalPath: string;
-      targetPath: string;
-      targetName: string;
-      isDirectory: boolean;
-      overwrite: boolean;
-    }[] = [];
     if (!plan.length) return [];
-    if (!stateActions.isFtp) {
-      const results = await transferItemsOnHost(
-        sshSessionId!,
-        operation,
-        targetDir,
-        plan.map(({ item, name, overwrite }) => ({
-          source: item.path,
-          name,
-          overwrite,
-        })),
-      );
-      plan.forEach(({ item, name, overwrite }, index) => {
-        if (results[index])
-          completed.push({
-            originalPath: item.path,
-            targetPath: base + "/" + name,
-            targetName: name,
-            isDirectory: item.type === "directory",
-            overwrite,
-          });
-      });
-    } else {
-      for (const { item: file, name, overwrite } of plan) {
-        try {
-          let targetPath = `${base}/${name}`;
-          let targetName = name;
-          if (operation === "copy") {
-            const result = await copySSHItem(
-              sshSessionId!,
-              file.path,
-              targetDir,
-              currentHost?.id,
-              currentHost?.userId?.toString(),
-              { name, overwrite },
-            );
-            targetPath = result.targetPath || targetPath;
-            targetName = result.uniqueName || name;
-          } else {
-            await moveSSHItem(
-              sshSessionId!,
-              file.path,
-              targetPath,
-              currentHost?.id,
-              currentHost?.userId?.toString(),
-              overwrite,
-            );
-          }
-          completed.push({
-            originalPath: file.path,
-            targetPath,
-            targetName,
-            isDirectory: file.type === "directory",
-            overwrite,
-          });
-        } catch (error) {
-          const denied = error as {
-            response?: { status?: number; data?: { error?: string } };
-          };
-          if (
-            denied.response?.status === 403 ||
-            denied.response?.data?.error
-              ?.toLowerCase()
-              .includes("permission denied")
-          ) {
-            toast.error(t("fileManager.permissionDenied"));
-            continue;
-          }
-          toast.error(
-            t("fileManager.operationFailed", {
-              operation:
-                operation === "copy"
-                  ? t("fileManager.copy")
-                  : t("fileManager.move"),
-              name: file.name,
-              error: getErrorMessage(error, String(error)),
-            }),
-          );
-        }
-      }
-    }
+    const completed = stateActions.isFtp
+      ? await transferOneByOne(plan, targetDir, operation)
+      : await transferTogether(plan, targetDir, operation);
     // Overwrites cannot be undone without a backup of the replaced file.
     if (completed.some((file) => file.overwrite)) setUndoHistory([]);
     const undoable = completed.filter((file) => !file.overwrite);
