@@ -700,21 +700,26 @@ export const manifest: PluginManifest = {
           {
             key: "disableAudio",
             type: "select",
-            labelKey: "settings.user.disableAudio.label",
-            descriptionKey: "settings.user.disableAudio.description",
+            labelKey: "settings.user.sound.label",
+            descriptionKey: "settings.user.sound.description",
             group: "settings.host.displayGroup",
             options: [
               {
                 value: "inherit",
                 labelKey: "settings.user.inherit",
               },
-              {
-                value: "on",
-                labelKey: "settings.user.on",
-              },
+              // It was a "Disable audio" switch, so on is without sound.
               {
                 value: "off",
-                labelKey: "settings.user.off",
+                labelKey: "hosts.guac.options.soundHere",
+              },
+              {
+                value: "server",
+                labelKey: "hosts.guac.options.soundServer",
+              },
+              {
+                value: "on",
+                labelKey: "hosts.guac.options.soundOff",
               },
             ],
             default: "inherit",

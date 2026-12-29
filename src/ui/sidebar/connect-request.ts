@@ -1,3 +1,4 @@
+import { soundSettings } from "@/types/rdp-sound";
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 import type { Host } from "@/types/ui-types";
 import type { LinkedHostDraft } from "@/hosts/link/link-draft";
@@ -23,6 +24,13 @@ export const NOTHING_ALLOWED: RequestChoices = {
 export function shownFields(
   request: DesktopConnectRequest,
 ): Record<string, string> {
+  return {
+    ...(request.sound ? { sound: request.sound } : {}),
+    ...gatewayFields(request),
+  };
+}
+
+function gatewayFields(request: DesktopConnectRequest): Record<string, string> {
   if (!request.gatewayHost) return {};
   return {
     "gateway-hostname": request.gatewayHost,
@@ -113,7 +121,8 @@ export function requestDraft(
   typed: { host: string; port: string; username: string; domain: string },
 ): LinkedHostDraft {
   const guacamoleConfig = {
-    ...shownFields(request),
+    ...gatewayFields(request),
+    ...(request.sound ? soundSettings(request.sound) : {}),
     ...(request.loadBalance
       ? { "load-balance-info": request.loadBalance }
       : {}),

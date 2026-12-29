@@ -129,6 +129,18 @@ describe("guacamole API origin", () => {
     );
   });
 
+  it("says when this page can send a microphone", async () => {
+    isElectronMock.mockReturnValue(false);
+    const request = { protocol: "rdp", hostname: "desk.lan" } as const;
+    await getGuacamoleToken({ ...request, microphone: true }, "local");
+    await getGuacamoleToken({ ...request, microphone: false }, "local");
+    const bodies = authApiMock.post.mock.calls
+      .slice(-2)
+      .map((call: unknown[]) => call[1]);
+    expect(bodies[0]).toMatchObject({ canUseMicrophone: true });
+    expect(bodies[1]).not.toHaveProperty("canUseMicrophone");
+  });
+
   it("says when this browser plays H.264", async () => {
     isElectronMock.mockReturnValue(false);
     const none = undefined;

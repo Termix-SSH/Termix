@@ -112,6 +112,8 @@
 - RDP uses H.264 when the server has it and your browser can play it, so video and scrolling need far less bandwidth and server CPU and run smoother. The Graphics setting under Advanced picks Auto, H.264 or Compatible. Recordings, shared sessions and browsers without H.264 work as before
 - RDP sessions can use up to four monitors, each in its own window. Add one from Monitors in the session's toolbar. The windows land on your other screens where the browser can tell where those are, or you drag them over, and closing one takes that monitor away
 - Copy and paste pictures and files in RDP sessions. Files copied in the session show as a download in the toolbar, and in the desktop app they go on your clipboard. Files from your computer can be pasted or dropped on the session. The upload, download and copy limits of a host apply
+- The sound of an RDP session can play here, play on the server or stay off, for a host, for your own hosts and in Quick Connect. Files and rdp links with an audiomode set it too
+- Use this computer's microphone in RDP sessions. It is off until you turn on Microphone for a host, your browser asks once a program on the server listens, and the session's toolbar shows when it is on, with mute. It stops when you share the session, and needs https or localhost
 - Import .rdp files. An RD Gateway comes along from them and from mRemoteNG, Royal TS and Remmina
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
@@ -395,7 +397,7 @@
 - Passwords are stored with argon2id. Older ones move over by themselves at the next sign in
 - Changing your email address asks for your password, since reset codes go there
 - Open in Windows Remote Desktop starts it directly, so Windows no longer warns about an unknown publisher. Only hosts with a gateway, RemoteApp, initial program or load balance info still use a .rdp file
-- The RDP, VNC and Telnet options in the host form are only the ones that do something. Microphone, touch, caching, GFX, font name and old security modes are gone, and hosts that have them saved connect as before
+- The RDP, VNC and Telnet options in the host form are only the ones that do something. Touch, caching, GFX, font name and old security modes are gone, and hosts that have them saved connect as before
 - Import from SSH config shows a preview before anything is saved, and can read the whole .ssh folder with its keys and included files
 - Host stats read a Linux host with one command instead of about 30, and only what an open card, column or plugin uses. Slow facts like hardware, ports, firewall and logins are read every few minutes
 - The export of one person's data is now called Your own hosts and settings and is only in Settings under Account. Data has the full server backup

@@ -134,3 +134,22 @@ describe("quickConnectGuacHost RustDesk", () => {
     });
   });
 });
+
+describe("quickConnectGuacHost RDP sound", () => {
+  it.each([
+    ["auto", {}],
+    ["here", { "disable-audio": false }],
+    ["server", { "disable-audio": true, "server-audio": true }],
+    ["off", { "disable-audio": true }],
+    ["loud", {}],
+  ])("turns %s into the host settings", (sound, wanted) => {
+    const host = quickConnectGuacHost({
+      id: "quick-connect-1",
+      name: "pc.lan",
+      ip: "pc.lan",
+      pluginSettings: { "remote-desktop": { enableRdp: true } },
+      quickConnectLogin: { protocol: "rdp", username: "", fields: { sound } },
+    } as never);
+    expect(JSON.parse(JSON.stringify(host.rdpFields))).toEqual(wanted);
+  });
+});

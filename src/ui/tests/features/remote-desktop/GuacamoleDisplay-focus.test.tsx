@@ -515,3 +515,33 @@ describe("GuacamoleDisplay after a lost session", () => {
     expect(onError).toHaveBeenCalledExactlyOnceWith("refused");
   });
 });
+
+describe("GuacamoleDisplay with a microphone", () => {
+  it("passes on what the engine says, only for its own session", async () => {
+    const microphone = {
+      attach: vi.fn(),
+      detach: vi.fn(),
+      wanted: vi.fn(),
+      setViewOnly: vi.fn(),
+    };
+    const { unmount } = render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "rdp", token: "test-token" }}
+        isVisible
+        microphone={microphone as never}
+      />,
+    );
+    await vi.waitFor(() => expect(mocks.client?.connect).toHaveBeenCalled());
+    const client = mocks.client;
+    const say = mocks.tunnel!.oninstruction!;
+    expect(microphone.attach).toHaveBeenCalledExactlyOnceWith(client);
+    act(() => say("termix-microphone", ["44100", "2"]));
+    expect(microphone.wanted).toHaveBeenCalledExactlyOnceWith(["44100", "2"]);
+    act(() => say("termix-view-only", ["1"]));
+    expect(microphone.setViewOnly).toHaveBeenCalledExactlyOnceWith(true);
+    unmount();
+    expect(microphone.detach).toHaveBeenCalledWith(client);
+    say("termix-microphone", ["44100", "2"]);
+    expect(microphone.wanted).toHaveBeenCalledOnce();
+  });
+});

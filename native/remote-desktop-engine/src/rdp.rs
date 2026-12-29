@@ -22,10 +22,12 @@ use ironrdp::pdu::input::mouse::PointerFlags;
 use ironrdp::pdu::geometry::InclusiveRectangle;
 use ironrdp::pdu::input::MousePdu;
 use ironrdp::pdu::rdp::capability_sets::{client_codecs_capabilities, MajorPlatformType};
-use ironrdp::pdu::rdp::client_info::{PerformanceFlags, TimezoneInfo};
+use ironrdp::pdu::mcs::SendDataRequest;
+use ironrdp::pdu::rdp::client_info::{ClientInfoFlags, PerformanceFlags, TimezoneInfo};
 use ironrdp::pdu::rdp::headers::ShareDataPdu;
 use ironrdp::pdu::rdp::refresh_rectangle::RefreshRectanglePdu;
 use ironrdp::pdu::rdp::suppress_output::SuppressOutputPdu;
+use ironrdp::pdu::x224::X224;
 use ironrdp::pdu::PduHint;
 use ironrdp::session::image::DecodedImage;
 use ironrdp::session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
@@ -40,6 +42,7 @@ use crate::clipboard::{ClipboardBackend, SharedClip};
 use crate::drive::{DriveBackend, DriveHost};
 use crate::encode;
 use crate::graphics::{BrowserGraphics, Canvas, GraphicsEvent, Switch};
+use crate::microphone::{Microphone, MicrophoneEvent};
 use crate::rail::RailApp;
 use crate::sound::SoundBackend;
 
@@ -61,18 +64,26 @@ pub(crate) fn network_request(f: &Function, protocol: u8, url: &str, data: &[u8]
 
 // IronRDP's ActiveStage composites this channel into the session framebuffer.
 // No H.264 decoder is configured, so only non-AVC capabilities are advertised.
-fn dynamic_channels(display_control: bool, h264: Option<bool>) -> DrdynvcClient {
+fn dynamic_channels(display_control: bool, h264: Option<bool>, microphone: Option<&Microphone>) -> DrdynvcClient {
     let mut channels = DrdynvcClient::new();
-    arm_dynamic_channels(&mut channels, display_control, h264);
+    arm_dynamic_channels(&mut channels, display_control, h264, microphone);
     channels
 }
 
 // Each registration answers one server create request. Servers like xrdp
 // create the channels again after a reactivation, so they are armed again then.
-fn arm_dynamic_channels(channels: &mut DrdynvcClient, display_control: bool, h264: Option<bool>) {
+fn arm_dynamic_channels(
+    channels: &mut DrdynvcClient,
+    display_control: bool,
+    h264: Option<bool>,
+    microphone: Option<&Microphone>,
+) {
     channels.attach_dynamic_channel(BrowserGraphics::new(h264));
     if display_control {
         channels.attach_dynamic_channel(DisplayControlClient::new(|_| Ok(Vec::new())));
+    }
+    if let Some(microphone) = microphone {
+        channels.attach_listener(microphone.clone());
     }
 }
 
@@ -97,6 +108,9 @@ pub struct Config {
     pub desktop_composition: bool,
     pub menu_animations: bool,
     pub audio: bool,
+    /// Sound plays on the remote computer. Only looked at with `audio` off.
+    pub server_audio: bool,
+    pub microphone: bool,
     pub clipboard: bool,
     pub drive_name: Option<String>,
     pub printer_name: Option<String>,
@@ -135,6 +149,10 @@ pub struct Config {
 impl Config {
     fn h264(&self) -> Option<bool> {
         self.h264.then_some(!self.plain)
+    }
+
+    fn sound_on_server(&self) -> bool {
+        self.server_audio && !self.audio
     }
 }
 
@@ -185,6 +203,7 @@ pub struct RdpClient {
     host: Object,
     clip: SharedClip,
     sound_events: Arc<Mutex<Vec<JsValue>>>,
+    microphone: Microphone,
     local_clip: LocalClip,
     wants_pictures: bool,
     wants_files: bool,
@@ -221,6 +240,7 @@ impl RdpClient {
             host,
             clip: SharedClip::default(),
             sound_events: Arc::new(Mutex::new(Vec::new())),
+            microphone: Microphone::default(),
             local_clip: LocalClip::Nothing,
             wants_pictures: false,
             wants_files: false,
@@ -395,6 +415,20 @@ impl RdpClient {
                 self.redraw();
             }
             Switch::Reconnect => self.events.push(obj("graphicsStuck").into()),
+        }
+    }
+
+    /// Microphone sound: 16 bit PCM as the last "microphone" event asked for.
+    pub fn microphone(&mut self, data: &[u8]) {
+        let messages = self.microphone.push(data);
+        let Phase::Active(session) = &mut self.phase else {
+            return;
+        };
+        if messages.is_empty() {
+            return;
+        }
+        if let Ok(frame) = session.stage.encode_dvc_messages(messages) {
+            self.send(frame);
         }
     }
 
@@ -635,7 +669,7 @@ impl RdpClient {
             enable_server_pointer: true,
             autologon: !c.username.is_empty() || !c.password.is_empty(),
             enable_audio_playback: c.audio,
-            enable_audio_capture: false,
+            enable_audio_capture: c.microphone,
             request_data: None,
             pointer_software_rendering: false,
             multitransport_flags: None,
@@ -686,7 +720,8 @@ impl RdpClient {
             ))));
         }
         // Windows only talks RDPDR when RDPSND is offered too, so sound is
-        // always attached; with audio off it just offers no formats.
+        // always attached; with audio off it just offers no formats. Without it
+        // xrdp 0.10 also crashes when the session before had sound.
         let drive = c.drive_name.clone();
         let printer = c.printer_name.clone();
         connector.attach_static_channel(ironrdp::rdpsnd::client::Rdpsnd::new(Box::new(SoundBackend::new(
@@ -709,7 +744,11 @@ impl RdpClient {
             }
             connector.attach_static_channel(rdpdr);
         }
-        connector.attach_static_channel(dynamic_channels(self.config.display_control, self.config.h264()));
+        connector.attach_static_channel(dynamic_channels(
+            self.config.display_control,
+            self.config.h264(),
+            self.config.microphone.then_some(&self.microphone),
+        ));
         connector
     }
 
@@ -832,6 +871,7 @@ impl RdpClient {
             self.connected(result);
             return true;
         }
+        let client_info = matches!(connector.state, ClientConnectorState::SecureSettingsExchange { .. });
         let mut buf = WriteBuf::new();
         let step = match connector.next_pdu_hint() {
             None => connector.step_no_input(&mut buf),
@@ -861,7 +901,11 @@ impl RdpClient {
         match step {
             Ok(written) => {
                 if let Some(len) = written.size() {
-                    self.push_send(buf.filled()[..len].to_vec());
+                    let mut frame = buf.filled()[..len].to_vec();
+                    if client_info && self.config.sound_on_server() {
+                        play_on_server(&mut frame);
+                    }
+                    self.push_send(frame);
                 }
                 self.phase = Phase::Connecting(connector);
                 true
@@ -1160,7 +1204,12 @@ impl RdpClient {
             }
             session.stage.set_window_support_level(window_support_level);
             if let Some(channels) = session.stage.get_svc_processor_mut::<DrdynvcClient>() {
-                arm_dynamic_channels(channels, self.config.display_control, self.config.h264());
+                arm_dynamic_channels(
+                    channels,
+                    self.config.display_control,
+                    self.config.h264(),
+                    self.config.microphone.then_some(&self.microphone),
+                );
             }
             if let Some(mut graphics) = session.stage.get_dvc_mut::<BrowserGraphics>() {
                 graphics.processor_mut().canvas = Canvas::new(desktop_size.width, desktop_size.height);
@@ -1331,6 +1380,23 @@ impl RdpClient {
         self.drain_clipboard();
         let sound: Vec<JsValue> = self.sound_events.lock().map(|mut q| q.drain(..).collect()).unwrap_or_default();
         self.events.extend(sound);
+        for event in self.microphone.take_events() {
+            let e = obj("microphone");
+            match event {
+                MicrophoneEvent::Open { rate, channels } => {
+                    set(&e, "rate", rate);
+                    set(&e, "channels", channels);
+                }
+                MicrophoneEvent::Closed => set(&e, "rate", 0),
+                MicrophoneEvent::Bad => {
+                    let e = obj("log");
+                    set(&e, "message", "skipped a microphone message that made no sense");
+                    self.events.push(e.into());
+                    continue;
+                }
+            }
+            self.events.push(e.into());
+        }
     }
 
     fn push_send(&mut self, data: Vec<u8>) {
@@ -1430,6 +1496,21 @@ impl RdpClient {
         set(&e, "message", message);
         self.events.push(e.into());
         self.phase = Phase::Closed;
+    }
+}
+
+/// Asks for sound to play on the server in an encoded Client Info PDU, which
+/// the connector has no setting for.
+fn play_on_server(frame: &mut [u8]) {
+    let Ok(X224(request)) = ironrdp_core::decode::<X224<SendDataRequest<'_>>>(frame) else {
+        return;
+    };
+    // The flags sit behind the security header and the code page.
+    let at = frame.len().saturating_sub(request.user_data.len()) + 8;
+    if let Some(flags) = frame.get_mut(at..at + 4) {
+        for (byte, bit) in flags.iter_mut().zip(ClientInfoFlags::REMOTE_CONSOLE_AUDIO.bits().to_le_bytes()) {
+            *byte |= bit;
+        }
     }
 }
 

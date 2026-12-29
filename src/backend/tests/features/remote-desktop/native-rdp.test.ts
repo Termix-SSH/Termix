@@ -51,6 +51,17 @@ describe("native Windows RDP", () => {
     expect(file).not.toContain("must-not-be-written");
   });
 
+  it.each([
+    [{}, 0, 0],
+    [{ "disable-audio": "false" }, 0, 0],
+    [{ "disable-audio": true, "server-audio": true }, 1, 0],
+    [{ "disable-audio": true, microphone: true }, 2, 1],
+  ])("writes the sound of %j", (settings, sound, microphone) => {
+    const lines = buildRdpFile({ host: "server", settings }).split("\r\n");
+    expect(lines).toContain(`audiomode:i:${sound}`);
+    expect(lines).toContain(`audiocapturemode:i:${microphone}`);
+  });
+
   it("rejects unsafe host and port values", () => {
     expect(() =>
       validateNativeRdpOptions({ host: "bad\r\nvalue" }),

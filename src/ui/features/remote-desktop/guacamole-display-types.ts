@@ -8,6 +8,7 @@ import type { RustdeskDisplays } from "./rustdesk-video";
 import type { ReadCopied } from "./copied-files.ts";
 import type { LocalPaste } from "./local-paste.ts";
 import type { MonitorWindows } from "./monitor-windows.ts";
+import type { SessionMicrophone } from "./session-microphone.ts";
 import type { CopiedFiles } from "./session-clipboard.ts";
 
 export interface GuacamoleDisplayHandle {
@@ -57,6 +58,8 @@ export interface GuacamoleDisplayProps {
   onDisplays?: (displays: RustdeskDisplays) => void;
   /** The extra windows this session can use as monitors. */
   monitors?: MonitorWindows;
+  /** This computer's microphone, for a session that may use it. */
+  microphone?: SessionMicrophone;
   /** Files copied in the session, null once they are gone. */
   onCopiedFiles?: (copied: CopiedFiles | null) => void;
   onDropFiles?: (files: File[]) => void;

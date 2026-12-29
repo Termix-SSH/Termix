@@ -29,6 +29,7 @@ import {
 } from "./guacamole-api";
 import { waitForGuacamoleConnectionId } from "./guacamole-session-id";
 import { quickConnectGuacHost } from "./quick-connect-guac-host";
+import { SOUND_OPTIONS } from "./sound-options";
 import {
   REMOTE_DESKTOP_SIDE_PANEL_SLOT,
   REMOTE_DESKTOP_TOOLBAR_SLOT,
@@ -114,6 +115,17 @@ const PROTOCOLS: {
         {
           key: "gateway-domain",
           labelKey: "hosts.guac.gatewayDomain",
+          advanced: true,
+        },
+        {
+          key: "sound",
+          kind: "select",
+          labelKey: "hosts.guac.sound",
+          defaultValue: "auto",
+          options: [
+            { value: "auto", labelKey: "hosts.guac.options.auto" },
+            ...SOUND_OPTIONS,
+          ],
           advanced: true,
         },
       ],

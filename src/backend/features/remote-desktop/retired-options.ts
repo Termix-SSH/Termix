@@ -14,8 +14,20 @@ const NEVER_USED = [
 
 /** One host's protocols share their settings, so these depend on which runs. */
 const NOT_FOR: Partial<Record<RemoteProtocol, string[]>> = {
-  vnc: ["disable-audio", "server-layout", "resize-method"],
-  ard: ["disable-audio", "server-layout", "resize-method"],
+  vnc: [
+    "disable-audio",
+    "server-audio",
+    "microphone",
+    "server-layout",
+    "resize-method",
+  ],
+  ard: [
+    "disable-audio",
+    "server-audio",
+    "microphone",
+    "server-layout",
+    "resize-method",
+  ],
 };
 
 /** Leaves out what the host form no longer offers, without a word about it. */

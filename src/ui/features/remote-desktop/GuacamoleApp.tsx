@@ -57,6 +57,9 @@ import {
 import { GuacamoleFileBrowser } from "./GuacamoleFileBrowser.tsx";
 import { MonitorWindowViews } from "./MonitorWindows.tsx";
 import { createMonitorWindows } from "./monitor-windows.ts";
+import { MicrophoneButton, MicrophoneMark } from "./MicrophoneMark.tsx";
+import { useSessionMicrophone } from "./session-microphone.ts";
+import { canUseMicrophone } from "./microphone-capture.ts";
 import type { CopiedFiles } from "./session-clipboard.ts";
 import { RemoteSidePanel, type RemoteSidePanelState } from "./RemoteSidePanel";
 import { describeUploadError } from "./guacamole-filesystem.ts";
@@ -140,7 +143,7 @@ export interface GuacamoleHostConfig {
   /** A quick-connect RustDesk host's own server and options. */
   rustdeskFields?: Record<string, string>;
   /** A quick-connect RDP host's own RD Gateway and options. */
-  rdpFields?: Record<string, string>;
+  rdpFields?: Record<string, string | boolean | undefined>;
 }
 
 export type GuacamoleQuickHost = GuacamoleHostConfig;
@@ -412,6 +415,7 @@ const GuacamoleAppInner = React.forwardRef<
   useEffect(() => {
     if (ended) monitorWindows.closeAll();
   }, [ended, monitorWindows]);
+  const microphone = useSessionMicrophone();
   const rootRef = useRef<HTMLElement>(null);
   const savedHost = useHost(hostId ? String(hostId) : undefined);
   // The Share button shows once the server said sharing is on.
@@ -554,6 +558,7 @@ const GuacamoleAppInner = React.forwardRef<
               rustdesk,
               gateway,
               h264,
+              microphone: canUseMicrophone(),
             },
             resolvedOrigin,
           )
@@ -570,6 +575,7 @@ const GuacamoleAppInner = React.forwardRef<
             gateway,
             h264,
             true,
+            canUseMicrophone(),
           );
     if (stale()) return false;
     if (result?.needsLogin) {
@@ -901,6 +907,14 @@ const GuacamoleAppInner = React.forwardRef<
           copiedFiles={copiedFiles}
           floating={floatingBar}
           onDisconnect={disconnectSession}
+          microphone={
+            <MicrophoneButton
+              microphone={microphone}
+              protocol={resolvedProtocol}
+              config={guacConfig}
+              position={toolbarSettings.position}
+            />
+          }
           protocol={resolvedProtocol}
           touchMode={touchMode}
           hasFilesystem={filesystem !== null}
@@ -996,6 +1010,16 @@ const GuacamoleAppInner = React.forwardRef<
               barHidden={screen.fullscreen}
             />
           )}
+          <MicrophoneMark
+            microphone={microphone}
+            protocol={resolvedProtocol}
+            config={guacConfig}
+            hasToolbar={showToolbar}
+            floating={floatingBar}
+            tabId={tabId}
+            barHidden={screen.fullscreen}
+            below={!!recording}
+          />
           <SessionSharing
             target={shareTarget}
             host={savedHost}
@@ -1036,6 +1060,7 @@ const GuacamoleAppInner = React.forwardRef<
             onGatewayQuestion={setGatewayQuestion}
             onDisplays={setDisplays}
             monitors={monitorWindows}
+            microphone={microphone}
             onCopiedFiles={setCopiedFiles}
             onLost={handleLost}
             onError={(err) => {

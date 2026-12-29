@@ -157,6 +157,58 @@ describe("the main window", () => {
     expect(answer).toHaveBeenCalledWith(false);
   });
 
+  describe("the microphone", () => {
+    const own = {
+      isMainFrame: true,
+      requestingUrl: "app://termix/index.html",
+    };
+    function asked(options: Parameters<typeof harness>[0] = {}) {
+      const made = harness(options);
+      const { session } = made.contents;
+      const check = session.setPermissionCheckHandler.mock.calls[0][0];
+      const request = session.setPermissionRequestHandler.mock.calls[0][0];
+      const may = (patch: object = {}, from: unknown = made.contents) => {
+        const answer = vi.fn();
+        request(from, "media", answer, {
+          ...own,
+          mediaTypes: ["audio"],
+          ...patch,
+        });
+        const checked = check(from, "media", "app://termix", {
+          ...own,
+          mediaType: "audio",
+          ...patch,
+        });
+        return { checked, answered: answer.mock.calls[0]?.[0] };
+      };
+      return { ...made, may };
+    }
+
+    it("is only for the page itself", () => {
+      const { may } = asked();
+      expect(may()).toEqual({ checked: true, answered: true });
+      const no = { checked: false, answered: false };
+      expect(may({ isMainFrame: false })).toEqual(no);
+      expect(may({ requestingUrl: "https://evil.example/" })).toEqual(no);
+      expect(may({}, {})).toEqual(no);
+      expect(may({ mediaType: "video", mediaTypes: ["video"] })).toEqual(no);
+      expect(may({ mediaTypes: ["audio", "video"] }).answered).toBe(false);
+    });
+
+    it("is off while the app is locked", () => {
+      const { may } = asked({ state: { appLock: { isLocked: () => true } } });
+      expect(may()).toEqual({ checked: false, answered: false });
+    });
+
+    it("asks macOS too", async () => {
+      const { may, electron } = asked({ platform: "darwin" });
+      const ask = electron.systemPreferences.askForMediaAccess;
+      ask.mockResolvedValueOnce(false);
+      expect(may().answered).toBeUndefined();
+      expect(ask).toHaveBeenCalledExactlyOnceWith("microphone");
+    });
+  });
+
   it("opens links in the browser and never in a window of its own", () => {
     const { contents, electron } = harness({});
     expect(contents.openHandler!({ url: "https://termix.site/" })).toEqual({

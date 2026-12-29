@@ -1,4 +1,5 @@
 /** Remote Desktop files (.rdp), as mstsc and gateways hand them out. */
+import { AUDIO_MODES, soundSettings } from "../../../../types/rdp-sound.js";
 import {
   ImportFormatError,
   portOf,
@@ -91,9 +92,15 @@ function parseRdpFile(file: ImportFile): ParsedHost | null {
         }),
     "load-balance-info": get("loadbalanceinfo"),
   };
-  const guacamoleConfig = Object.fromEntries(
-    Object.entries(options).filter(([, value]) => value),
-  );
+  const sound = /^[012]$/.test(get("audiomode"))
+    ? AUDIO_MODES[Number(get("audiomode"))]
+    : null;
+  const guacamoleConfig = Object.fromEntries([
+    ...Object.entries(options).filter(([, value]) => value),
+    ...Object.entries(soundSettings(sound)).filter(
+      ([, value]) => value !== undefined,
+    ),
+  ]);
   const domain = login.domain || get("domain");
   return {
     name: fileTitle(file.name) || target.host,

@@ -38,6 +38,21 @@ describe("ssh, rdp and vnc links", () => {
     });
   });
 
+  it("reads where an RDP link wants the sound, and nothing else", () => {
+    const sound = (mode: string) =>
+      parseConnectLink(`rdp://pc.lan/?audiomode=${mode}`)?.sound;
+    expect(["0", "1", "2"].map(sound)).toEqual(["here", "server", "off"]);
+    expect(parseConnectLink("rdp://pc.lan")).not.toHaveProperty("sound");
+    for (const link of [
+      "rdp://pc.lan?audiomode=3",
+      "rdp://pc.lan?audiomode=1&shell=x",
+      "rdp://pc.lan?audiocapturemode=1",
+      "ssh://pc.lan?audiomode=1",
+      "vnc://pc.lan?audiomode=1",
+    ])
+      expect(parseConnectLink(link), link).toBeNull();
+  });
+
   it("drops a password and only says there was one", () => {
     const link = parseConnectLink("ssh://root:hunter2@box.lan");
     expect(link).toMatchObject({ username: "root", hadPassword: true });
@@ -113,6 +128,19 @@ const rdp = (...lines: string[]) =>
   parseRdpFile(Buffer.from(lines.join("\r\n")), "C:\\Users\\me\\office.rdp");
 
 describe(".rdp files", () => {
+  it("reads where the sound plays, and never turns a microphone on", () => {
+    const sound = (...lines: string[]) =>
+      rdp("full address:s:pc.lan", ...lines)?.sound;
+    expect(sound("audiomode:i:0")).toBe("here");
+    expect(sound("audiomode:i:1")).toBe("server");
+    expect(sound("audiomode:i:2")).toBe("off");
+    expect(sound("audiomode:i:9")).toBeUndefined();
+    expect(sound()).toBeUndefined();
+    expect(
+      JSON.stringify(rdp("full address:s:pc.lan", "audiocapturemode:i:1")),
+    ).not.toContain("audiocapture");
+  });
+
   it("reads what mstsc writes, in UTF-16", () => {
     const text = [
       "screen mode id:i:2",

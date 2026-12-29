@@ -1,4 +1,9 @@
 import type { FeatureContext } from "../types.js";
+import {
+  readSound,
+  SERVER_AUDIO,
+  withSound,
+} from "../../../types/rdp-sound.js";
 import { asPort, parseObject, asBool } from "../../utils/values.js";
 import {
   currentSecurity,
@@ -283,7 +288,10 @@ export function userDefaultParams(
   for (const [key, param] of Object.entries(USER_DEFAULT_PARAMS)) {
     const value = values[key];
     if (value === undefined || value === null || value === "inherit") continue;
-    if (key === "colorDepth") {
+    if (key === "disableAudio" && value === "server") {
+      params[param] = true;
+      params[SERVER_AUDIO] = true;
+    } else if (key === "colorDepth") {
       const depth = Number(value);
       if (Number.isInteger(depth) && depth > 0) params[param] = depth;
     } else if (key === "resizeMethod") {
@@ -293,6 +301,20 @@ export function userDefaultParams(
     }
   }
   return params;
+}
+
+/**
+ * A host's own settings over the display defaults. The two sound settings only
+ * mean something together, so they come from the same place.
+ */
+export function overDefaults(
+  defaults: Record<string, unknown>,
+  own: Record<string, unknown>,
+): Record<string, unknown> {
+  return withSound(
+    { ...defaults, ...own },
+    readSound(own) ?? readSound(defaults),
+  );
 }
 
 /**

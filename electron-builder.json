@@ -225,6 +225,7 @@
     "gatekeeperAssess": false,
     "extendInfo": {
       "NSLocalNetworkUsageDescription": "Termix connects to servers and hosts on your local network.",
+      "NSMicrophoneUsageDescription": "Termix sends your microphone to a Remote Desktop session when you turned it on for that host.",
       "NSBonjourServices": ["_http._tcp", "_https._tcp", "_ssh._tcp"]
     },
     "entitlements": "packaging/build/entitlements.mac.plist",
@@ -265,6 +266,7 @@
     "extendInfo": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSLocalNetworkUsageDescription": "Termix connects to servers and hosts on your local network.",
+      "NSMicrophoneUsageDescription": "Termix sends your microphone to a Remote Desktop session when you turned it on for that host.",
       "NSBonjourServices": ["_http._tcp", "_https._tcp", "_ssh._tcp"],
       "NSAppleEventsUsageDescription": "Termix needs access to control other applications for terminal operations."
     }

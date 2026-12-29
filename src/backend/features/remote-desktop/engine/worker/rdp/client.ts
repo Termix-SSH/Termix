@@ -2,6 +2,7 @@ import net from "node:net";
 import tls from "node:tls";
 import crypto from "node:crypto";
 import type { Duplex } from "node:stream";
+import { SERVER_AUDIO } from "../../../../../../types/rdp-sound.js";
 import { Status, encode } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
@@ -10,6 +11,7 @@ import { screenTooLarge } from "../limits.js";
 import {
   dialHost,
   H264_SETTING,
+  MICROPHONE_SETTING,
   type RemoteClient,
   type RemoteHost,
 } from "../remote.js";
@@ -34,6 +36,8 @@ import {
 
 /** Graphics commands for the browser, see rdp-graphics.ts there. */
 const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
+/** Sound that waits longer than this comes too late, so it is dropped. */
+const MICROPHONE_BACKLOG = 64 * 1024;
 /** How long the server may take to start its graphics over. */
 const SWITCH_MS = 4000;
 /** How long the server may take to show the monitors. xrdp can need six. */
@@ -79,6 +83,7 @@ type RdpEvent =
   | { k: "clipLock"; id: number }
   | { k: "clipUnlock"; id: number }
   | { k: "audio"; rate: number; channels: number; data: Uint8Array }
+  | { k: "microphone"; rate: number; channels?: number }
   | { k: "logon" }
   | { k: "log"; message: string }
   | { k: "debug"; message: string }
@@ -301,6 +306,8 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     desktopComposition: on(s, "enable-desktop-composition", false),
     menuAnimations: on(s, "enable-menu-animations", false),
     audio: !on(s, "disable-audio", false),
+    serverAudio: on(s, SERVER_AUDIO, false),
+    microphone: on(s, MICROPHONE_SETTING, false) && !on(s, "read-only", false),
     clipboard: !(on(s, "disable-copy", false) && on(s, "disable-paste", false)),
     driveName: drive ? s.get("drive-name", "Shared Drive") : null,
     // Prints arrive as downloads.
@@ -757,16 +764,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         this.reconnect();
         break;
       case "video":
-        if (this.videoStream !== null) {
-          const length = Buffer.alloc(4);
-          length.writeUInt32LE(event.data.length);
-          this.host.toOwner(
-            blobInstructions(
-              this.videoStream,
-              Buffer.concat([length, event.data]),
-            ),
-          );
-        }
+        this.sendVideo(event.data);
         break;
       case "pointer":
         display.setCursor({
@@ -797,6 +795,9 @@ export class RdpClient implements RemoteClient, PixelSource {
         break;
       case "audio":
         this.host.audio(event.rate, event.channels, event.data);
+        break;
+      case "microphone":
+        this.wantsMicrophone(event.rate, event.channels);
         break;
       case "logon":
         this.host.log("info", "RDP logon complete");
@@ -879,6 +880,27 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.host.toOwner(encode("end", this.videoStream));
     this.host.out.closeStream(this.videoStream);
     this.videoStream = null;
+  }
+
+  private sendVideo(data: Uint8Array): void {
+    if (this.videoStream === null) return;
+    const length = Buffer.alloc(4);
+    length.writeUInt32LE(data.length);
+    this.host.toOwner(
+      blobInstructions(this.videoStream, Buffer.concat([length, data])),
+    );
+  }
+
+  private wantsMicrophone(rate: number, channels = 1): void {
+    this.host.log("info", "RDP microphone", { rate, channels });
+    this.host.microphone(rate > 0 ? { rate, channels } : null);
+  }
+
+  microphone(pcm: Buffer): void {
+    if (!this.connected || !this.rdp || !this.socket) return;
+    if (this.socket.writableLength > MICROPHONE_BACKLOG) return;
+    this.rdp.microphone(pcm);
+    this.pump();
   }
 
   drawHere(on: boolean): void {
@@ -1053,6 +1075,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.connected = false;
     this.clearSwitch();
     this.closeVideo();
+    this.host.microphone(null);
     if (this.layoutTimer) clearTimeout(this.layoutTimer);
     this.layoutTimer = null;
     this.clipboardPeer.reset();

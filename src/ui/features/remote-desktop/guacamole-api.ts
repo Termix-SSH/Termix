@@ -79,7 +79,7 @@ function rustdeskParams(request?: RustdeskRequest): Record<string, string> {
 /** What an RDP session sends for its RD Gateway. */
 export interface GatewayRequest extends GatewayAnswers {
   /** Quick Connect's own gateway and options, under their setting names. */
-  fields?: Record<string, string>;
+  fields?: Record<string, string | boolean | undefined>;
 }
 
 function gatewayParams(request?: GatewayRequest): Record<string, unknown> {
@@ -109,6 +109,8 @@ interface GuacamoleTokenRequest {
   gateway?: GatewayRequest;
   /** RDP: this browser plays H.264. */
   h264?: boolean;
+  /** RDP: this page can send a microphone. */
+  microphone?: boolean;
 }
 
 /** What the page may do with the session's content. */
@@ -170,6 +172,7 @@ export async function getGuacamoleToken(
         ...rustdeskParams(request.rustdesk),
         ...gatewayParams(request.gateway),
         ...(request.h264 ? { h264: true } : {}),
+        ...(request.microphone ? { canUseMicrophone: true } : {}),
       },
     );
     return response.data;
@@ -202,6 +205,7 @@ export async function getGuacamoleTokenFromHost(
   h264?: boolean,
   /** The caller shows a login prompt when the reply is needsLogin. */
   canAsk?: boolean,
+  microphone?: boolean,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -238,6 +242,7 @@ export async function getGuacamoleTokenFromHost(
           ...rustdeskParams(rustdesk),
           ...gatewayParams(gateway),
           ...(h264 ? { h264: true } : {}),
+          ...(microphone ? { canUseMicrophone: true } : {}),
         },
       );
     let response = await ask();

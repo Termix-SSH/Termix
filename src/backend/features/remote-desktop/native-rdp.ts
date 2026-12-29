@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { AUDIO_MODES, readSound } from "../../../types/rdp-sound.js";
 import { asPort } from "../../utils/values.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -49,6 +50,8 @@ export function validateNativeRdpOptions(options: NativeRdpOptions) {
     domain: singleLine(options?.domain),
     console: String(settings.console) === "true",
     ...(width && height ? { width, height } : {}),
+    audioMode: AUDIO_MODES.indexOf(readSound(settings) ?? "here"),
+    microphone: String(settings.microphone) === "true",
     gateway: singleLine(settings["gateway-hostname"]),
     gatewayPort: asPort(settings["gateway-port"]) ?? 443,
     remoteApp: singleLine(settings["remote-app"]),
@@ -84,6 +87,8 @@ export function buildRdpFile(options: NativeRdpOptions): string {
     `full address:s:${bracket(target.host)}:${target.port}`,
     "prompt for credentials:i:1",
     `administrative session:i:${target.console ? 1 : 0}`,
+    `audiomode:i:${target.audioMode}`,
+    `audiocapturemode:i:${target.microphone ? 1 : 0}`,
     ...(user ? [`username:s:${user}`] : []),
     ...(target.width
       ? [

@@ -23,7 +23,7 @@ use ironrdp_svc::SvcProcessor as _;
 
 use crate::graphics::BrowserGraphics;
 
-const TARGETS: u64 = 8;
+const TARGETS: u64 = 9;
 const RUNS: u64 = 300;
 const MAX_BYTES: usize = 256 * 1024;
 const SLOW: Duration = Duration::from_secs(5);
@@ -402,6 +402,36 @@ fn rail_messages() {
     fuzz("rail", &samples, None, |input| {
         let mut rail = crate::rail::RailApp::new("||app".into(), String::new(), String::new(), 800, 600);
         let _ = rail.process(input);
+    });
+}
+
+/// Messages one after the other, each behind its length.
+fn microphone_session(messages: &[&[u8]]) -> Vec<u8> {
+    messages.iter().flat_map(|m| [&(m.len() as u16).to_le_bytes()[..], m].concat()).collect()
+}
+
+#[test]
+fn microphone_messages() {
+    let stereo: &[u8] = &[1, 0, 2, 0, 0x44, 0xac, 0, 0, 0x10, 0xb1, 2, 0, 4, 0, 16, 0, 0, 0];
+    let formats = [&[2, 1, 0, 0, 0, 0, 0, 0, 0][..], stereo].concat();
+    let open = [&[3, 0, 8, 0, 0, 0, 0, 0, 0][..], stereo].concat();
+    let samples = [
+        microphone_session(&[&[1, 1, 0, 0, 0], &formats, &open]),
+        microphone_session(&[&[1, 2, 0, 0, 0], &formats, &open, &[7, 0, 0, 0, 0], &formats, &open]),
+    ];
+    fuzz("microphone", &samples, None, |input| {
+        let microphone = crate::microphone::Microphone::default();
+        let mut channel = microphone.channel();
+        channel.start(1).unwrap();
+        let mut rest = input;
+        while let [low, high, tail @ ..] = rest {
+            let (message, after) = tail.split_at(usize::from(u16::from_le_bytes([*low, *high])).min(tail.len()));
+            channel.process(1, message).unwrap();
+            microphone.push(&[0; 5000]);
+            rest = after;
+        }
+        channel.close(1);
+        assert!(microphone.push(&[0; 5000]).is_empty());
     });
 }
 

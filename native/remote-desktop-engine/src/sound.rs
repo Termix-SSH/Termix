@@ -15,7 +15,7 @@ pub struct SoundBackend {
     waved: bool,
 }
 
-fn pcm(rate: u32, channels: u16) -> AudioFormat {
+pub(crate) fn pcm(rate: u32, channels: u16) -> AudioFormat {
     AudioFormat {
         format: WaveFormat::PCM,
         n_channels: channels,

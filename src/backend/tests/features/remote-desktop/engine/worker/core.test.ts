@@ -47,6 +47,7 @@ function setup(settings: Record<string, string> = {}, drivePath?: string) {
     key: vi.fn(),
     resize: vi.fn(),
     clipboard: vi.fn(),
+    microphone: vi.fn(),
     stop: vi.fn(),
   };
   const core = new EngineCore({ post: (m) => posted.push(m) }, wasm, {
@@ -484,5 +485,89 @@ describe("DriveFolder", () => {
       "/sub": STREAM_INDEX_MIMETYPE,
       "/f": "application/octet-stream",
     });
+  });
+});
+
+describe("the microphone", () => {
+  const FORMAT = { rate: 44100, channels: 2 };
+  const L16 = "audio/L16;rate=44100,channels=2";
+  const PCM = Buffer.from([1, 0, 2, 0]);
+  const says = (...args: (string | number)[]) =>
+    ["termix-microphone", ...args.map(String)]
+      .map((part) => `${part.length}.${part}`)
+      .join(",") + ";";
+
+  function listening() {
+    const made = setup();
+    made.host().microphone(FORMAT);
+    const speak = (user = "owner", index = "5") => {
+      input(made.core, user, "audio", index, L16);
+      input(made.core, user, "blob", index, PCM.toString("base64"));
+    };
+    return { ...made, speak };
+  }
+
+  it("goes from the owner's page to the remote side", () => {
+    const { client, to, speak } = listening();
+    expect(to("owner")).toContain(says(44100, 2));
+    speak();
+    expect(client.microphone).toHaveBeenCalledExactlyOnceWith(PCM);
+    // One answer for the stream, one for the sound.
+    expect(to("owner").match(/3\.ack,1\.5,2\.OK,1\.0;/g)).toHaveLength(2);
+  });
+
+  it("takes nothing before the remote side asks, or in another format", () => {
+    const made = setup();
+    input(made.core, "owner", "audio", "5", L16);
+    made.host().microphone({ rate: 8000, channels: 1 });
+    input(made.core, "owner", "audio", "5", L16);
+    input(made.core, "owner", "blob", "5", PCM.toString("base64"));
+    expect(made.client.microphone).not.toHaveBeenCalled();
+    expect(made.to("owner")).toContain("Not allowed");
+  });
+
+  it("stops when someone joins, and waits for the owner after", () => {
+    const { core, client, to, speak } = listening();
+    speak();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
+    expect(to("owner")).toContain(says(0, 0, "shared"));
+    expect(to("viewer")).not.toContain("termix-microphone");
+    input(core, "owner", "blob", "5", PCM.toString("base64"));
+    speak();
+    expect(client.microphone).toHaveBeenCalledOnce();
+    core.handle({ t: "leave", user: "viewer" });
+    expect(to("owner").endsWith(says(44100, 2))).toBe(true);
+    input(core, "owner", "blob", "5", PCM.toString("base64"));
+    expect(client.microphone).toHaveBeenCalledOnce();
+    speak();
+    expect(client.microphone).toHaveBeenCalledTimes(2);
+  });
+
+  it("is never someone else's", () => {
+    const { core, client, speak } = listening();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
+    speak("viewer", "6");
+    core.handle({ t: "leave", user: "owner" });
+    speak("viewer", "7");
+    expect(client.microphone).not.toHaveBeenCalled();
+  });
+
+  it("drops a piece that is too large, and ends with the remote side", () => {
+    const { core, client, host, to, speak } = listening();
+    speak();
+    input(core, "owner", "blob", "5", "A".repeat(40_000));
+    expect(client.microphone).toHaveBeenCalledOnce();
+    host().microphone(null);
+    expect(to("owner").endsWith(says(0, 0, ""))).toBe(true);
+    input(core, "owner", "blob", "5", PCM.toString("base64"));
+    expect(client.microphone).toHaveBeenCalledOnce();
+  });
+
+  it("ends when the page ends it", () => {
+    const { core, client, speak } = listening();
+    speak();
+    input(core, "owner", "end", "5");
+    input(core, "owner", "blob", "5", PCM.toString("base64"));
+    expect(client.microphone).toHaveBeenCalledOnce();
   });
 });

@@ -4,6 +4,7 @@ import express from "express";
 import request from "supertest";
 import {
   API_CSP,
+  APP_PERMISSIONS_POLICY,
   APP_REPORT_ONLY_CSP,
   appCsp,
   COMMON_HEADERS,
@@ -146,5 +147,21 @@ describe("security headers", () => {
     // Ignored in a meta tag, and the header policy carries it.
     expect(meta).not.toContain("frame-ancestors");
     expect(meta).toContain("object-src 'none'");
+  });
+});
+
+describe("the microphone", () => {
+  it("is for the app's own page and nothing else", async () => {
+    const page = await request(app()).get("/");
+    const own = page.headers["permissions-policy"];
+    expect(own).toBe(APP_PERMISSIONS_POLICY);
+    expect(own).toContain("microphone=(self)");
+    expect(own).toContain("camera=()");
+    for (const path of ["/users/me", "/plugin-api/demo/page"]) {
+      const res = await request(app()).get(path);
+      expect(res.headers["permissions-policy"], path).toContain(
+        "microphone=()",
+      );
+    }
   });
 });

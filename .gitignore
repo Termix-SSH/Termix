@@ -17,6 +17,7 @@ coverage
 *.tmxplug.sig
 termix-plugin-signing.key
 /src/**/*.js
+!/src/ui/features/remote-desktop/microphone-worklet.js
 # Built files that core ships as source.
 !/src/backend/features/remote-desktop/engine/wasm/engine.js
 !/src/backend/features/*/mobile-frame/*.js

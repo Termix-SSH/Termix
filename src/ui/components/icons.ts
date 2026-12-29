@@ -97,6 +97,7 @@ export {
   MoveToBottomIcon,
   MoveToEndIcon,
   MoveToStartIcon,
+  MuteIcon,
   NoteIcon,
   OrganizationIcon,
   PackageIcon,

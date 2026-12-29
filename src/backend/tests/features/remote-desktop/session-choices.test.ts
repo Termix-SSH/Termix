@@ -40,6 +40,14 @@ describe("withSessionChoices", () => {
     expect(withSessionChoices(base, "rdp", { sound: "false" })).toEqual(base);
   });
 
+  it("turns off sound that would play on the server", () => {
+    const server = { "disable-audio": true, "server-audio": true };
+    expect(withSessionChoices(server, "rdp", { sound: false })).toEqual({
+      "disable-audio": true,
+    });
+    expect(withSessionChoices(server, "rdp", { sound: true })).toEqual(server);
+  });
+
   it("never changes other settings from the body", () => {
     const out = withSessionChoices(base, "rdp", {
       quality: "low",

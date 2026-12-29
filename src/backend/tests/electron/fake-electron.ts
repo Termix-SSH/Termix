@@ -219,6 +219,7 @@ export function fakeElectron(options: { userData?: string } = {}) {
     },
     powerMonitor: new EventEmitter(),
     systemPreferences: {
+      askForMediaAccess: vi.fn(async () => true),
       canPromptTouchID: vi.fn(() => false),
       promptTouchID: vi.fn(async (_reason: string) => {}),
     },

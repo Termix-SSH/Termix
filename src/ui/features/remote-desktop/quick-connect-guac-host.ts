@@ -1,3 +1,4 @@
+import { soundSettings, type RdpSound } from "@/types/rdp-sound";
 import type { GuacamoleQuickHost } from "./GuacamoleApp";
 import {
   PORT_KEY,
@@ -60,17 +61,24 @@ const REQUEST_FIELDS = new Set([
 /** The RD Gateway typed under Advanced, and what an opened file set. */
 function rdpFieldsOf(
   login: { fields?: Record<string, string> } | undefined,
-): Record<string, string> {
-  const fields = login?.fields ?? {};
+): Record<string, string | boolean | undefined> {
+  const { sound, ...fields } = login?.fields ?? {};
   const hasGateway = !!fields["gateway-hostname"]?.trim();
-  return Object.fromEntries(
-    Object.entries(fields).filter(
-      ([key, value]) =>
-        value !== "" &&
-        (REQUEST_FIELDS.has(key) || (hasGateway && key.startsWith("gateway-"))),
+  return {
+    ...Object.fromEntries(
+      Object.entries(fields).filter(
+        ([key, value]) =>
+          value !== "" &&
+          (REQUEST_FIELDS.has(key) ||
+            (hasGateway && key.startsWith("gateway-"))),
+      ),
     ),
-  );
+    ...(isSound(sound) ? soundSettings(sound) : {}),
+  };
 }
+
+const isSound = (value: string | undefined): value is RdpSound =>
+  value === "here" || value === "server" || value === "off";
 
 function credentialIdOf(login: unknown): number | undefined {
   const id = (login as { credentialId?: unknown } | undefined)?.credentialId;

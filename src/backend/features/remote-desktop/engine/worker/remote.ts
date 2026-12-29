@@ -8,6 +8,7 @@ import type {
   ClipboardPeer,
   ClipboardTransfers,
 } from "./clipboard-transfers.js";
+import type { MicrophoneFormat } from "./microphone.js";
 import type { Settings } from "./settings.js";
 
 /** The address Quick Connect checked; dialed instead of the name. */
@@ -21,6 +22,9 @@ export const TYPED_SERVERS_SETTING = "termix-typed-servers";
  * to plain pictures when it can't keep up, "always" stays.
  */
 export const H264_SETTING = "termix-h264";
+
+/** "true" when the host allows a microphone and the owner's page can send one. */
+export const MICROPHONE_SETTING = "termix-microphone";
 
 /** Where to open the connection. TLS and logins still use the host name. */
 export function dialHost(s: Settings): string {
@@ -51,6 +55,8 @@ export interface RemoteHost {
   sendFile(name: string, mimetype: string, bytes: Uint8Array): void;
   /** PCM from the remote, 16-bit little endian. */
   audio(rate: number, channels: number, pcm: Uint8Array): void;
+  /** The remote side listens to a microphone in this format, or stopped. */
+  microphone(format: MicrophoneFormat | null): void;
   /** Instructions for the owner's browser alone. */
   toOwner(data: string): void;
   /** The picture is drawn here (again), see `RemoteClient.drawHere`. */
@@ -82,6 +88,8 @@ export interface RemoteClient {
   drawsHere?(): boolean;
   /** The owner's browser answered on a stream this client opened. */
   acked?(index: number, message: string, status: number): void;
+  /** The owner's microphone, in the format the remote side asked for. */
+  microphone?(pcm: Buffer): void;
   /** A named value a user sent with argv. */
   argument?(name: string, value: string): void;
   stop(): void;

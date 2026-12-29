@@ -9,6 +9,7 @@ declare module "guacamole-common-js" {
       sendMouseState(state: Mouse.State): void;
       sendSize(width: number, height: number): void;
       setClipboard(stream: OutputStream, mimetype: string): void;
+      createAudioStream(mimetype: string): OutputStream;
       createClipboardStream(mimetype: string): OutputStream;
       onstatechange: ((state: number) => void) | null;
       onerror: ((error: Status) => void) | null;
@@ -235,6 +236,7 @@ declare module "guacamole-common-js" {
     }
 
     class OutputStream {
+      onack?: ((status: Status) => void) | null;
       sendBlob(data: string): void;
       sendEnd(): void;
     }

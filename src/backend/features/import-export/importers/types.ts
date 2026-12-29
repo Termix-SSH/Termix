@@ -49,7 +49,7 @@ export interface ParsedHost {
   /** Only there because another host jumps through it. */
   implied?: boolean;
   /** RDP options, like an RD Gateway, under the names a host keeps them. */
-  guacamoleConfig?: Record<string, string>;
+  guacamoleConfig?: Record<string, string | boolean>;
 }
 
 export interface ParseOutput {

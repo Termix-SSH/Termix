@@ -4,6 +4,8 @@ import {
   type HostEditorForm,
 } from "@/features/remote-desktop/host-editor-shared";
 import { useTranslation } from "@/app-api";
+import { readSound, soundSettings, type RdpSound } from "@/types/rdp-sound";
+import { SOUND_OPTIONS } from "./sound-options";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
@@ -122,6 +124,29 @@ export function useGuacFields(
         { value: "24", name: "color24" },
         { value: "32", name: "color32" },
       ]),
+    sound: () => (
+      <FormRow label={t("hosts.guac.sound")} hint={t("hosts.guac.soundDesc")}>
+        <Select
+          value={readSound(config) ?? "auto"}
+          onChange={(e) => {
+            const picked = e.target.value;
+            const settings = soundSettings(
+              picked === "auto" ? null : (picked as RdpSound),
+            );
+            for (const [name, value] of Object.entries(settings)) {
+              setGuacField(name, value);
+            }
+          }}
+        >
+          <option value="auto">{t("hosts.guac.options.auto")}</option>
+          {SOUND_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {t(option.labelKey)}
+            </option>
+          ))}
+        </Select>
+      </FormRow>
+    ),
     resizeMethod: () =>
       select("resize-method", "resizeMethod", [
         { value: "display-update", name: "displayUpdate" },

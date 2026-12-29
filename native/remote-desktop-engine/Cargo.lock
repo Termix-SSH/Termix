@@ -1289,6 +1289,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ironrdp-rdpeai"
+version = "0.1.0"
+source = "git+https://github.com/Devolutions/IronRDP?rev=1f69e124e6bf85608efce3495c12eaf5f6b5a95d#1f69e124e6bf85608efce3495c12eaf5f6b5a95d"
+dependencies = [
+ "ironrdp-core",
+ "ironrdp-dvc",
+ "ironrdp-pdu",
+ "ironrdp-rdpsnd",
+ "ironrdp-svc",
+ "tracing",
+]
+
+[[package]]
 name = "ironrdp-rdpei"
 version = "0.1.0"
 source = "git+https://github.com/Devolutions/IronRDP?rev=1f69e124e6bf85608efce3495c12eaf5f6b5a95d#1f69e124e6bf85608efce3495c12eaf5f6b5a95d"
@@ -2491,6 +2504,7 @@ dependencies = [
  "ironrdp-pdu",
  "ironrdp-rail",
  "ironrdp-rdpdr",
+ "ironrdp-rdpeai",
  "ironrdp-rdpsnd",
  "ironrdp-svc",
  "jpeg-encoder",

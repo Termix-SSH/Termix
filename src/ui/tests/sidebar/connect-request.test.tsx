@@ -27,7 +27,7 @@ vi.mock("@/registry/plugin-store", async (importOriginal) => ({
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { QuickConnectPanel } from "@/sidebar/QuickConnectPanel";
-import { savedHostsFor } from "@/sidebar/connect-request";
+import { requestDraft, savedHostsFor } from "@/sidebar/connect-request";
 import { registerHostProtocol } from "@/registry/host-protocols";
 import { takePendingManageRequest } from "@/manage/manage-requests";
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
@@ -265,6 +265,32 @@ describe("a link or file that asks to connect", () => {
       "remote-app": "||evil",
       "remote-app-args": "/run",
     });
+  });
+
+  it("plays the sound where the file or link says", async () => {
+    registerRdp();
+    const { onConnect } = await ask({ ...rdpFile, sound: "server" });
+    await pass(1_100);
+    fireEvent.click(connectButton());
+    expect(onConnect.mock.calls[0][0].quickConnectLogin.fields.sound).toBe(
+      "server",
+    );
+  });
+
+  it("saves the sound the way hosts keep it", () => {
+    const typed = { host: "pc.lan", port: "", username: "", domain: "" };
+    const saved = (sound?: "here" | "server" | "off") =>
+      requestDraft(
+        { protocol: "rdp", from: "link", host: "pc.lan", sound },
+        typed,
+      ).protocolSettings;
+    expect(saved("server")).toEqual({
+      guacamoleConfig: { "disable-audio": true, "server-audio": true },
+    });
+    expect(saved("here")).toEqual({
+      guacamoleConfig: { "disable-audio": false },
+    });
+    expect(saved()).toBeUndefined();
   });
 
   it("does not turn into SSH while Remote desktop is off", async () => {

@@ -29,6 +29,22 @@ const PAGE_PERMISSIONS = new Set([
   "window-management",
 ]);
 
+/**
+ * An RDP session can send the microphone. Only the page itself may ask, never
+ * a plugin or another site in a frame, and never for the camera.
+ * @param {{ isMainFrame?: boolean, requestingUrl?: string, mediaType?: string, mediaTypes?: string[] } | undefined} details
+ * @param {boolean} isDev
+ */
+function isOwnMicrophone(details, isDev) {
+  const kinds = details?.mediaTypes ?? [details?.mediaType];
+  return (
+    details?.isMainFrame === true &&
+    isOwnPageUrl(details.requestingUrl ?? "", isDev) &&
+    kinds.length === 1 &&
+    kinds[0] === "audio"
+  );
+}
+
 /** @type {Partial<Record<NodeJS.Platform, string>>} */
 const PLATFORM_NAMES = { win32: "Windows", darwin: "macOS" };
 
@@ -217,7 +233,7 @@ function lockDownWebContents(app) {
 
 /**
  * @param {{
- *   electron: Pick<import("./types").ElectronModule, "app" | "BrowserWindow" | "dialog" | "screen" | "shell">,
+ *   electron: Pick<import("./types").ElectronModule, "app" | "BrowserWindow" | "dialog" | "screen" | "shell" | "systemPreferences">,
  *   state: import("./types").AppState,
  *   appRoot: string,
  *   isDev: boolean,
@@ -232,7 +248,7 @@ function lockDownWebContents(app) {
  * }} deps
  */
 function createMainWindow({
-  electron: { app, BrowserWindow, dialog, screen, shell },
+  electron: { app, BrowserWindow, dialog, screen, shell, systemPreferences },
   state,
   appRoot,
   isDev,
@@ -423,12 +439,32 @@ function createMainWindow({
     if (!isMac) window.setMenuBarVisibility(false);
 
     const { webContents: contents } = window;
+    /** @type {(from: import("electron").WebContents | null, details: any) => boolean} */
+    const mayListen = (from, details) =>
+      from === contents &&
+      !state.appLock?.isLocked() &&
+      isOwnMicrophone(details, isDev);
     contents.session.setPermissionRequestHandler(
-      (_contents, permission, callback) =>
-        callback(PAGE_PERMISSIONS.has(permission)),
+      (from, permission, callback, details) => {
+        if (permission !== "media") {
+          callback(PAGE_PERMISSIONS.has(permission));
+        } else if (!mayListen(from, details)) {
+          callback(false);
+        } else if (isMac) {
+          // macOS asks for the app once, on top of what the page may do.
+          systemPreferences
+            .askForMediaAccess("microphone")
+            .then(callback, () => callback(false));
+        } else {
+          callback(true);
+        }
+      },
     );
-    contents.session.setPermissionCheckHandler((_contents, permission) =>
-      PAGE_PERMISSIONS.has(permission),
+    contents.session.setPermissionCheckHandler(
+      (from, permission, _origin, details) =>
+        permission === "media"
+          ? mayListen(from, details)
+          : PAGE_PERMISSIONS.has(permission),
     );
     contents.setUserAgent(desktopUserAgent(app));
     // Before the page loads, so its first request already carries the login.

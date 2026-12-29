@@ -13,10 +13,14 @@ describe("options the host form no longer has", () => {
       "guacd-hostname": "guacd.lan",
       "guacd-port": "4823",
       "disable-audio": true,
+      "server-audio": true,
+      microphone: true,
       "server-layout": "de-de-qwertz",
     };
     expect(withoutRetired(saved, "rdp")).toEqual({
       "disable-audio": true,
+      "server-audio": true,
+      microphone: true,
       "server-layout": "de-de-qwertz",
     });
     // The same host's VNC has no sound and no keyboard layout.

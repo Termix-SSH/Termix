@@ -531,6 +531,15 @@ export class RdpClient {
         wasm.rdpclient_frame_done(this.__wbg_ptr, frame_id);
     }
     /**
+     * Microphone sound: 16 bit PCM as the last "microphone" event asked for.
+     * @param {Uint8Array} data
+     */
+    microphone(data) {
+        const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_export_1);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_microphone(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
      * @param {boolean} scroll
      * @param {boolean} num
      * @param {boolean} caps

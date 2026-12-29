@@ -138,7 +138,8 @@ export function HostEditorRdpTab({
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.audioSettings")} icon={null}>
-            {guac.toggle("disable-audio", "disableAudio")}
+            {guac.sound()}
+            {guac.toggle("microphone", "microphone")}
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.rdpPerformance")} icon={null}>

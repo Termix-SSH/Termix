@@ -19,7 +19,10 @@ import {
   timezoneBias,
 } from "../../../../../../features/remote-desktop/engine/worker/rdp/client.js";
 import { normalizeKdcUrl } from "../../../../../../features/remote-desktop/engine/worker/rdp/kdc-url.js";
-import { H264_SETTING } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import {
+  H264_SETTING,
+  MICROPHONE_SETTING,
+} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
 import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 describe("subjectPublicKey", () => {
@@ -69,6 +72,23 @@ describe("rdpConfig", () => {
       lossy: false,
       security: "any",
     });
+  });
+
+  it("has a microphone only when offered, and never to watch only", () => {
+    const config = (settings: Record<string, string>) =>
+      rdpConfig(new Settings(settings), 0x409, false);
+    expect(config({})).toMatchObject({
+      audio: true,
+      serverAudio: false,
+      microphone: false,
+    });
+    expect(config({ microphone: "true" }).microphone).toBe(false);
+    const on = { [MICROPHONE_SETTING]: "true" };
+    expect(config(on).microphone).toBe(true);
+    expect(config({ ...on, "read-only": "true" }).microphone).toBe(false);
+    expect(
+      config({ "disable-audio": "true", "server-audio": "true" }),
+    ).toMatchObject({ audio: false, serverAudio: true });
   });
 
   it("rounds odd widths down to even and clamps monitor dimensions", () => {
@@ -580,5 +600,46 @@ describe("legacy TLS retry (#76)", () => {
 
   it("reaches a server that only speaks TLS 1.0", async () => {
     expect(await handshake(LEGACY_TLS)).toBe(true);
+  });
+});
+
+describe("the microphone", () => {
+  function client() {
+    const host = {
+      settings: new Settings({}),
+      log: vi.fn(),
+      microphone: vi.fn(),
+    };
+    const rdp = { microphone: vi.fn(), take_events: () => [] };
+    const socket = { writableLength: 0 };
+    const c = new RdpClient(host as never);
+    Object.assign(c as unknown as object, { rdp, socket, connected: true });
+    const handle = (event: unknown) =>
+      (c as unknown as { handle(e: unknown): void }).handle(event);
+    return { c, host, rdp, socket, handle };
+  }
+
+  it("tells what the remote side wants to hear", () => {
+    const { host, handle } = client();
+    handle({ k: "microphone", rate: 44100, channels: 2 });
+    expect(host.microphone).toHaveBeenLastCalledWith({
+      rate: 44100,
+      channels: 2,
+    });
+    handle({ k: "microphone", rate: 0 });
+    expect(host.microphone).toHaveBeenLastCalledWith(null);
+  });
+
+  it("drops sound a slow connection would bring too late", () => {
+    const { c, rdp, socket } = client();
+    const pcm = Buffer.from([1, 2]);
+    c.microphone(pcm);
+    expect(rdp.microphone).toHaveBeenCalledExactlyOnceWith(pcm);
+    socket.writableLength = 1024 * 1024;
+    c.microphone(pcm);
+    Object.assign(c as unknown as object, { connected: false });
+    socket.writableLength = 0;
+    c.microphone(pcm);
+    expect(rdp.microphone).toHaveBeenCalledOnce();
   });
 });

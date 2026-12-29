@@ -4,13 +4,13 @@ use ironrdp_dvc::DvcProcessor;
 use ironrdp_egfx::pdu::*;
 use ironrdp_graphics::rdp6::{BitmapStreamEncoder, RgbChannels};
 use ironrdp_pdu::{Action, geometry::ExclusiveRectangle, mcs::SendDataIndication, x224::X224};
-use ironrdp_svc::StaticChannelSet;
+use ironrdp_svc::{StaticChannelSet, SvcProcessor};
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn graphics_does_not_depend_on_display_control() {
     for enabled in [false, true] {
-        let channels = dynamic_channels(enabled, None);
+        let channels = dynamic_channels(enabled, None, None);
         assert!(channels.has_registered_dvc::<BrowserGraphics>());
         assert_eq!(
             channels.has_registered_dvc::<DisplayControlClient>(),
@@ -66,7 +66,7 @@ fn test_stage(channels: StaticChannelSet) -> ActiveStage {
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
     let mut channels = StaticChannelSet::new();
-    channels.insert(dynamic_channels(false, None));
+    channels.insert(dynamic_channels(false, None, None));
     channels.attach_channel_id(std::any::TypeId::of::<DrdynvcClient>(), 1004);
     let mut stage = test_stage(channels);
     let mut image = DecodedImage::new(super::PixelFormat::RgbA32, 4, 2);
@@ -204,7 +204,7 @@ fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn graphics_channel_can_be_created_again_after_rearming() {
     let mut channels = StaticChannelSet::new();
-    channels.insert(dynamic_channels(false, None));
+    channels.insert(dynamic_channels(false, None, None));
     channels.attach_channel_id(std::any::TypeId::of::<DrdynvcClient>(), 1004);
     let mut stage = test_stage(channels);
     let mut image = DecodedImage::new(super::PixelFormat::RgbA32, 4, 2);
@@ -218,7 +218,7 @@ fn graphics_channel_can_be_created_again_after_rearming() {
     let drdynvc = stage.get_svc_processor_mut::<DrdynvcClient>().unwrap();
     assert!(!drdynvc.has_registered_dvc::<BrowserGraphics>());
 
-    arm_dynamic_channels(drdynvc, false, None);
+    arm_dynamic_channels(drdynvc, false, None, None);
     assert!(drdynvc.has_registered_dvc::<BrowserGraphics>());
     stage
         .process(&mut image, Action::X224, &server_frame(&create))
@@ -226,4 +226,43 @@ fn graphics_channel_can_be_created_again_after_rearming() {
     let drdynvc = stage.get_svc_processor::<DrdynvcClient>().unwrap();
     assert!(!drdynvc.has_registered_dvc::<BrowserGraphics>());
     assert!(stage.get_dvc::<BrowserGraphics>().is_some());
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn microphone_channel_is_only_there_when_asked_for() {
+    let create = [&[0x10, 5][..], b"AUDIO_INPUT\0"].concat();
+    let answer = |microphone: Option<&Microphone>| {
+        let mut channels = dynamic_channels(false, None, microphone);
+        channels.process(&[0x50, 0, 1, 0]).unwrap();
+        channels.process(&create).unwrap()[0].encode_unframed_pdu().unwrap()
+    };
+    assert_eq!(answer(Some(&Microphone::default())), [0x10, 5, 0, 0, 0, 0]);
+    assert_ne!(answer(None)[2..], [0, 0, 0, 0]);
+}
+
+// A Client Info PDU for user "ann" whose user data needs a two byte length.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn sound_on_the_server_sets_one_flag_and_nothing_else() {
+    for padding in [0usize, 300] {
+        let mut info = vec![0x40, 0, 0, 0, 0, 0, 0, 0];
+        info.extend(0x0008_0133u32.to_le_bytes());
+        info.extend(vec![0xaa; 20 + padding]);
+        let encode = |user_data: &[u8]| {
+            encode_vec(&X224(SendDataRequest {
+                initiator_id: 1002,
+                channel_id: 1003,
+                user_data: user_data.into(),
+            }))
+            .unwrap()
+        };
+        let mut frame = encode(&info);
+        play_on_server(&mut frame);
+        info[8..12].copy_from_slice(&0x0008_2133u32.to_le_bytes());
+        assert_eq!(frame, encode(&info));
+    }
+    let mut other = vec![1, 2, 3];
+    play_on_server(&mut other);
+    assert_eq!(other, [1, 2, 3]);
 }

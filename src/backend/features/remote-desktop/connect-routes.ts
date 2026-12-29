@@ -7,7 +7,11 @@ import {
 } from "../../hosts/typed-address.js";
 import type { Request, Response, Router } from "express";
 import { isServerOwnedSetting, VIEW_ONLY_SETTING } from "./token-service.js";
-import { buildRdpSettings, rdpGraphics } from "./rdp-settings.js";
+import {
+  buildRdpSettings,
+  rdpGraphics,
+  rdpMicrophone,
+} from "./rdp-settings.js";
 import { sessionLogin } from "./login-choice.js";
 import { LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
 import {
@@ -16,6 +20,7 @@ import {
   PORT_KEY,
   isRemoteProtocol,
   readHostSettings,
+  overDefaults,
   readDisplayDefaults,
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
@@ -186,6 +191,9 @@ export function registerConnectRoutes(
    *               h264:
    *                 type: boolean
    *                 description: RDP only. The client decodes H.264 and draws the remote graphics itself. Without it the server draws the picture.
+   *               canUseMicrophone:
+   *                 type: boolean
+   *                 description: RDP only. The client can send its microphone. Without it a host with the microphone on connects without one.
    *     responses:
    *       200:
    *         description: The encrypted token, and limits (copy, download, upload, drive) that say what the session may do.
@@ -299,12 +307,10 @@ export function registerConnectRoutes(
         const userId = actorOr401(ctx, res);
         if (!userId) return;
         if (type === "rdp") {
-          for (const [key, value] of Object.entries(
+          options = overDefaults(
             await readDisplayDefaults(ctx, userId),
-          )) {
-            if (isServerOwnedSetting(key)) continue;
-            if (options[key] === undefined) options[key] = value;
-          }
+            options,
+          );
         }
 
         // View only is only ever added: a link or a plugin can ask for it,
@@ -349,6 +355,7 @@ export function registerConnectRoutes(
               domain: domain ? String(domain) : undefined,
               ...options,
               ...rdpGraphics(raw, options),
+              ...rdpMicrophone(raw, options),
             },
             undefined,
             owner,
@@ -458,6 +465,9 @@ export function registerConnectRoutes(
    *               h264:
    *                 type: boolean
    *                 description: RDP only. The client decodes H.264 and draws the remote graphics itself. Without it the server draws the picture.
+   *               canUseMicrophone:
+   *                 type: boolean
+   *                 description: RDP only. The client can send its microphone. Without it a host with the microphone on connects without one.
    *               canWait:
    *                 type: boolean
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
@@ -511,12 +521,12 @@ export function registerConnectRoutes(
 
         // The display settings sit under whatever the host's own say.
         let guacConfig = cleanGuacConfig(
-          {
-            ...(protocol === "rdp"
-              ? await readDisplayDefaults(ctx, userId, hostId)
-              : {}),
-            ...settings.guacamoleConfig,
-          },
+          protocol === "rdp"
+            ? overDefaults(
+                await readDisplayDefaults(ctx, userId, hostId),
+                settings.guacamoleConfig,
+              )
+            : settings.guacamoleConfig,
           protocol,
         );
         guacConfig = withSessionChoices(guacConfig, protocol, body);
@@ -610,6 +620,7 @@ export function registerConnectRoutes(
               guacConfig: {
                 ...guacConfig,
                 ...rdpGraphics(body, guacConfig),
+                ...rdpMicrophone(body, guacConfig),
               },
             }),
             termixMeta,

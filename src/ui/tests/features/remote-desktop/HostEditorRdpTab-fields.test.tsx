@@ -33,11 +33,16 @@ let latest: RemoteDesktopForm;
 function Harness({
   advanced = true,
   credentials,
+  config = {},
 }: {
+  config?: Record<string, unknown>;
   advanced?: boolean;
   credentials?: { id: string; name: string; username: string }[];
 }) {
-  const [form, setForm] = useState<RemoteDesktopForm>(base);
+  const [form, setForm] = useState<RemoteDesktopForm>({
+    ...base,
+    guacamoleConfig: config,
+  });
   latest = form;
   return (
     <HostEditorRdpTab
@@ -102,6 +107,48 @@ describe("HostEditorRdpTab fields", () => {
     expect(latest.domain).toBe("x");
     expect(fields).toHaveBeenCalledWith("ignoreCert", true);
     expect(fields).toHaveBeenCalledWith("rdpAutoResize", true);
+  });
+
+  const soundSelect = () =>
+    [...document.querySelectorAll("select")].find((select) =>
+      [...select.options].some((option) => option.value === "here"),
+    )!;
+
+  it("has three places for the sound and keeps the old setting right", () => {
+    render(<Harness />);
+    const sound = soundSelect();
+    expect([...sound.options].map((option) => option.value)).toEqual([
+      "auto",
+      "here",
+      "server",
+      "off",
+    ]);
+    expect(sound.value).toBe("auto");
+    const pick = (value: string) => {
+      fireEvent.change(sound, { target: { value } });
+      expect(sound.value).toBe(value);
+      const config = latest.guacamoleConfig as Record<string, unknown>;
+      return [config["disable-audio"], config["server-audio"]];
+    };
+    expect(pick("server")).toEqual([true, true]);
+    expect(pick("off")).toEqual([true, undefined]);
+    expect(pick("here")).toEqual([false, undefined]);
+    expect(pick("auto")).toEqual([undefined, undefined]);
+  });
+
+  it("shows what an old host had", () => {
+    render(<Harness config={{ "disable-audio": true }} />);
+    expect(soundSelect().value).toBe("off");
+  });
+
+  it("has the microphone off until someone turns it on", () => {
+    render(<Harness />);
+    const microphone = screen.getByRole("switch", {
+      name: /hosts\.guac\.microphone/,
+    });
+    expect(microphone.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(microphone);
+    expect(guac).toHaveBeenLastCalledWith("microphone", true);
   });
 
   it("offers automatic, H.264 and compatible graphics", () => {

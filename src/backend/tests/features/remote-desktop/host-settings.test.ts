@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   hostPayloadLegacy,
   normalizeImportedHost,
+  overDefaults,
   userDefaultParams,
 } from "../../../features/remote-desktop/host-settings.js";
 
@@ -162,4 +163,42 @@ it("preserves an imported RDP resize opt-out", () => {
       pluginSettings: { "remote-desktop": { rdpAutoResize: false } },
     }),
   ).toEqual({ rdpAutoResize: false });
+});
+
+describe("sound over the display defaults", () => {
+  it("reads the server choice of a user default", () => {
+    expect(userDefaultParams({ disableAudio: "server" })).toEqual({
+      "disable-audio": true,
+      "server-audio": true,
+    });
+    expect(userDefaultParams({ disableAudio: "inherit" })).toEqual({});
+  });
+
+  it("keeps what an old default said", () => {
+    for (const [saved, off] of [
+      ["on", true],
+      ["off", false],
+    ])
+      expect(userDefaultParams({ disableAudio: saved })).toEqual({
+        "disable-audio": off,
+      });
+  });
+
+  const server = { "disable-audio": true, "server-audio": true };
+  it.each([
+    // An old host that only turned sound off never becomes "on the server".
+    [server, { "disable-audio": true }, { "disable-audio": true }],
+    [server, { "disable-audio": false }, { "disable-audio": false }],
+    [server, { dpi: 96 }, { dpi: 96, ...server }],
+    [{ "disable-audio": true }, server, server],
+    // An old app turned sound on again and left the new setting alone.
+    [
+      {},
+      { "disable-audio": false, "server-audio": true },
+      { "disable-audio": false },
+    ],
+    [{}, {}, {}],
+  ])("%j with %j gives %j", (defaults, own, wanted) => {
+    expect(overDefaults(defaults, own)).toEqual(wanted);
+  });
 });

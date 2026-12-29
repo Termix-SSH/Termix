@@ -110,6 +110,8 @@ interface GuacamoleToolbarProps {
   onToggleFullscreen?: () => void;
   /** Floats as a small box over the picture (full screen). */
   floating?: boolean;
+  /** This computer's microphone: whether it is on, and its switch. */
+  microphone?: React.ReactNode;
   /** Ends the session and leaves a Reconnect card. */
   onDisconnect?: () => void;
   /** Opens the Share dialog, when this session can be shared. */
@@ -203,6 +205,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   fullscreen = false,
   onToggleFullscreen,
   floating = false,
+  microphone,
   onDisconnect,
   onShare,
   slotContext,
@@ -832,6 +835,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
 
   const end = (
     <>
+      {microphone}
       {showChoices && (
         <DropdownMenu>
           <Tooltip>

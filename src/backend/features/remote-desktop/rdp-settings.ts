@@ -1,4 +1,4 @@
-import { H264_SETTING } from "./engine/worker/remote.js";
+import { H264_SETTING, MICROPHONE_SETTING } from "./engine/worker/remote.js";
 
 /** The host's choice under Advanced: blank is automatic. */
 const GRAPHICS_SETTING = "graphics";
@@ -14,6 +14,23 @@ export function rdpGraphics(
   const wanted = config[GRAPHICS_SETTING];
   if (body.h264 !== true || wanted === "compatible") return {};
   return { [H264_SETTING]: wanted === "h264" ? "always" : "auto" };
+}
+
+/** The host's switch. Off unless someone turned it on. */
+const MICROPHONE_OPTION = "microphone";
+
+/**
+ * The remote side is only told about a microphone when the page can send one,
+ * which older apps and pages without https can't.
+ */
+export function rdpMicrophone(
+  body: Record<string, unknown>,
+  config: Record<string, unknown>,
+): Record<string, string> {
+  return body.canUseMicrophone === true &&
+    String(config[MICROPHONE_OPTION]) === "true"
+    ? { [MICROPHONE_SETTING]: "true" }
+    : {};
 }
 
 interface RdpSettingsInput {

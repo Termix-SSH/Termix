@@ -102,6 +102,7 @@ const electronAPI = {
   appLock: {
     get: () => ipcRenderer.invoke("app-lock:get"),
     lock: () => ipcRenderer.invoke("app-lock:lock"),
+    onLocked: (callback) => listen("app-lock:locked", () => callback()),
     setPin: (next, current) =>
       ipcRenderer.invoke("app-lock:set-pin", next, current),
     turnOff: (pin) => ipcRenderer.invoke("app-lock:turn-off", pin),

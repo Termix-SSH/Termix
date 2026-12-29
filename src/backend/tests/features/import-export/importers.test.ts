@@ -409,6 +409,17 @@ describe("Remote Desktop files", () => {
     });
   });
 
+  it.each([
+    ["0", { "disable-audio": false }],
+    ["1", { "disable-audio": true, "server-audio": true }],
+    ["2", { "disable-audio": true }],
+    ["7", undefined],
+  ])("reads audiomode %s", (mode, wanted) => {
+    const text = rdp("full address:s:pc.lan", `audiomode:i:${mode}`);
+    const [host] = parseApp("rdp", file(text)).hosts;
+    expect(host.guacamoleConfig).toEqual(wanted);
+  });
+
   it("leaves out a gateway that is switched off", () => {
     const [host] = parseApp(
       "rdp",

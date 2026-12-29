@@ -13,7 +13,7 @@ const MAX_FILE = 64 * 1024;
 const MAX_TEXT = 1024;
 
 const LINK =
-  /^(ssh|rdp|vnc):\/\/(?:([^\s:@/?#;\\[\]]+)(?::([^\s@/?#\\[\]]*))?@)?(\[[0-9a-f:.]+\]|[^\s:@/?#;%\\[\]]+)(?::(\d{1,5}))?\/?$/i;
+  /^(ssh|rdp|vnc):\/\/(?:([^\s:@/?#;\\[\]]+)(?::([^\s@/?#\\[\]]*))?@)?(\[[0-9a-f:.]+\]|[^\s:@/?#;%\\[\]]+)(?::(\d{1,5}))?\/?(?:\?audiomode=([012]))?$/i;
 const LINK_USER = /^[\p{L}\p{N}_.][\p{L}\p{N}_.+$@\\ -]{0,254}$/u;
 const HOST_NAME =
   /^(?!-)[a-z0-9_-]{1,63}(?<!-)(?:\.(?!-)[a-z0-9_-]{1,63}(?<!-))*\.?$/;
@@ -60,7 +60,8 @@ function linkScheme(raw) {
 }
 
 /**
- * scheme://[user@]host[:port] and nothing more. A password is dropped here,
+ * scheme://[user@]host[:port], and where the sound of an RDP one plays as
+ * ?audiomode= with the number a file has. A password is dropped here,
  * only the fact that there was one goes on.
  * @param {unknown} raw
  * @returns {import("./types").ConnectRequest | null}
@@ -69,7 +70,7 @@ function parseConnectLink(raw) {
   if (typeof raw !== "string" || raw.length > MAX_LINK) return null;
   const match = LINK.exec(raw);
   if (!match) return null;
-  const [, scheme, rawUser, password, rawHost, rawPort] = match;
+  const [, scheme, rawUser, password, rawHost, rawPort, audio] = match;
   const host = cleanHost(rawHost);
   const port = cleanPort(rawPort);
   const user = rawUser === undefined ? "" : decode(rawUser);
@@ -77,7 +78,7 @@ function parseConnectLink(raw) {
   if (user && !LINK_USER.test(user)) return null;
   const login = splitUser(user);
   const protocol = LINK_SCHEMES.find((known) => known === scheme.toLowerCase());
-  if (!protocol) return null;
+  if (!protocol || (audio && protocol !== "rdp")) return null;
   return {
     protocol,
     from: "link",
@@ -85,8 +86,18 @@ function parseConnectLink(raw) {
     ...(port ? { port } : {}),
     // Only Windows logins carry a domain in front.
     ...(protocol === "rdp" ? login : user ? { username: user } : {}),
+    ...readSound(audio),
     ...(password !== undefined ? { hadPassword: true } : {}),
   };
+}
+
+/** By audiomode in .rdp files, see src/types/rdp-sound.ts. */
+const SOUNDS = /** @type {const} */ (["here", "server", "off"]);
+
+/** @param {string | undefined} mode */
+function readSound(mode) {
+  const sound = mode ? SOUNDS[Number(mode)] : undefined;
+  return sound ? { sound } : {};
 }
 
 /** @param {string} user */
@@ -115,6 +126,7 @@ const FILE_KEYS = {
   drivestoredirect: "s",
   redirectdrives: "i",
   redirectprinters: "i",
+  audiomode: "i",
 };
 
 /**
@@ -247,6 +259,7 @@ function parseRdpFile(bytes, name) {
       : {}),
     ...readProgram(get),
     ...(loadBalance ? { loadBalance } : {}),
+    ...readSound(get("audiomode")),
     wants: {
       // On when the file says nothing, as in Windows.
       clipboard: get("redirectclipboard") !== "0",

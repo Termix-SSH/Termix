@@ -5331,6 +5331,20 @@
           "driveNotWritable": "Termix cannot write to the drive folder. Check RDP_DRIVE_PATH and its permissions.",
           "dropToUpload": "Drop files to upload"
         },
+        "microphone": {
+          "asking": "Allow the microphone",
+          "live": "Microphone on",
+          "muted": "Microphone muted",
+          "off": "Microphone off",
+          "mute": "Mute the microphone",
+          "unmute": "Unmute the microphone",
+          "turnOn": "Turn the microphone on",
+          "shared": "The microphone is off while someone else is in this session",
+          "blocked": "The microphone is blocked. Allow it for this site, then click here to try again",
+          "missing": "No microphone was found. Connect one, then click here to try again",
+          "failed": "The microphone could not start. Click here to try again",
+          "insecure": "The microphone only works when Termix is opened over https or on localhost"
+        },
         "toolbar": {
           "ctrlAltDel": "Ctrl+Alt+Del",
           "winL": "Win+L (Lock Screen)",
@@ -5525,6 +5539,10 @@
           "forceLosslessDesc": "Force lossless image encoding (higher quality, more bandwidth)",
           "disableAudio": "Disable audio",
           "disableAudioDesc": "Mute all audio from the remote session",
+          "sound": "Sound",
+          "soundDesc": "Where the sound of the remote computer plays",
+          "microphone": "Microphone",
+          "microphoneDesc": "Programs on the remote computer can use your microphone. Your browser asks first. Needs https or localhost",
           "wallpaper": "Wallpaper",
           "wallpaperDesc": "Show desktop wallpaper (disabling improves performance)",
           "theming": "Theming",
@@ -5578,6 +5596,9 @@
           "options": {
             "any": "Any",
             "auto": "Auto",
+            "soundHere": "Play here",
+            "soundServer": "Play on the server",
+            "soundOff": "Do not play",
             "color8": "8-bit",
             "color16": "16-bit",
             "color24": "24-bit",
@@ -5720,9 +5741,9 @@
             "label": "Desktop composition",
             "description": "Enable Aero glass effects"
           },
-          "disableAudio": {
-            "label": "Disable audio",
-            "description": "Mute all audio from the remote session"
+          "sound": {
+            "label": "Sound",
+            "description": "Where the sound of an RDP session plays"
           },
           "enablePrinting": {
             "label": "Enable printing",

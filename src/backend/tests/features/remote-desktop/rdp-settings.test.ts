@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildRdpSettings,
   rdpGraphics,
+  rdpMicrophone,
   resolveRdpDomain,
 } from "../../../features/remote-desktop/rdp-settings.js";
 
@@ -62,5 +63,22 @@ describe("rdpGraphics", () => {
     [{ h264: "true" }, { graphics: "h264" }, {}],
   ])("%j with %j gives %j", (body, config, wanted) => {
     expect(rdpGraphics(body, config)).toEqual(wanted);
+  });
+});
+
+describe("rdpMicrophone", () => {
+  const on = { "termix-microphone": "true" };
+  it.each([
+    [{ canUseMicrophone: true }, { microphone: true }, on],
+    [{ canUseMicrophone: true }, { microphone: "true" }, on],
+    [{ canUseMicrophone: true }, {}, {}],
+    [{ canUseMicrophone: true }, { microphone: false }, {}],
+    // Older apps and pages without https don't say they can.
+    [{}, { microphone: true }, {}],
+    [{ canUseMicrophone: "true" }, { microphone: true }, {}],
+    // The body never turns it on for the host.
+    [{ canUseMicrophone: true, microphone: true }, {}, {}],
+  ])("%j with %j gives %j", (body, config, wanted) => {
+    expect(rdpMicrophone(body, config)).toEqual(wanted);
   });
 });

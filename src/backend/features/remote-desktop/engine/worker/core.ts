@@ -12,6 +12,7 @@ import {
   type RemoteClient,
   type RemoteHost,
 } from "./remote.js";
+import { MicrophoneInput, type MicrophoneFormat } from "./microphone.js";
 import { Settings } from "./settings.js";
 import type { Wasm } from "./wasm.js";
 import { MEMORY_MESSAGE } from "./memory.js";
@@ -98,6 +99,10 @@ export class EngineCore implements RemoteHost {
   private readonly users = new Map<string, { readOnly: boolean }>();
   private readonly inbound = new Map<string, InboundStream>();
   private readonly downloads = new Map<number, OutboundFile>();
+  private readonly mic = new MicrophoneInput(
+    (data) => this.toOwner(data),
+    (pcm) => this.client?.microphone?.(pcm),
+  );
   private audioStream: { index: number; mimetype: string } | null = null;
   private audioBytes = 0;
   private audioLoggedAt = 0;
@@ -152,7 +157,9 @@ export class EngineCore implements RemoteHost {
           this.client?.argument?.(REFRESH_ARGUMENT, "");
           break;
         case "input":
-          this.input(message.user, message.opcode, message.args);
+          if (!this.fromMicrophone(message)) {
+            this.input(message.user, message.opcode, message.args);
+          }
           break;
         case "stop":
           this.stop();
@@ -252,6 +259,7 @@ export class EngineCore implements RemoteHost {
     if (owner) this.display.addUser(user);
     if (this.audioStream) this.out.to(user, this.audioInstruction());
     if (owner) this.owner = user;
+    this.mic.setShared(this.users.size > 1);
     this.choosePicture();
     if (this.isReady && !owner) {
       this.out.to(
@@ -265,6 +273,7 @@ export class EngineCore implements RemoteHost {
   private leave(user: string): void {
     this.users.delete(user);
     this.display.removeUser(user);
+    this.mic.setShared(this.users.size > 1);
     this.choosePicture();
     for (const [key, stream] of this.inbound) {
       if (stream.user === user) this.closeInbound(key);
@@ -272,6 +281,19 @@ export class EngineCore implements RemoteHost {
     for (const [index, file] of this.downloads) {
       if (file.user === user) this.finishDownload(index, file);
     }
+  }
+
+  /** Only the owner has a microphone in the session. */
+  private fromMicrophone({
+    user,
+    opcode,
+    args,
+  }: {
+    user: string;
+    opcode: string;
+    args: string[];
+  }): boolean {
+    return user === this.owner && this.mic.instruction(opcode, args);
   }
 
   private input(user: string, opcode: string, args: string[]): void {
@@ -480,6 +502,10 @@ export class EngineCore implements RemoteHost {
       this.audioLoggedAt = now;
       this.log("debug", "rdpsnd audio sent", { bytes: this.audioBytes });
     }
+  }
+
+  microphone(format: MicrophoneFormat | null): void {
+    this.mic.wanted(format);
   }
 
   toOwner(data: string): void {

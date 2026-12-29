@@ -42,6 +42,7 @@ import {
   SESSION_OPCODE,
   SessionClipboard,
 } from "./session-clipboard.ts";
+import { MICROPHONE_OPCODE } from "./session-microphone.ts";
 import { keepPicture, offerFiles, pasteInto } from "./session-paste.ts";
 import {
   getGuacamoleDisplaySize,
@@ -138,6 +139,7 @@ export const GuacamoleDisplay = forwardRef<
     onGatewayQuestion,
     onDisplays,
     monitors,
+    microphone,
     onCopiedFiles,
     onDropFiles,
     onDropUnavailable,
@@ -281,6 +283,7 @@ export const GuacamoleDisplay = forwardRef<
     setTakesClipboardFiles(false);
     const client = clientRef.current;
     if (client) monitors?.detach(client);
+    if (client) microphone?.detach(client);
     clientRef.current = null;
     tunnelWatchRef.current?.stop();
     tunnelWatchRef.current = null;
@@ -298,7 +301,7 @@ export const GuacamoleDisplay = forwardRef<
     } catch (error) {
       console.warn("Failed to disconnect Guacamole client", error);
     }
-  }, [softKeys, monitors]);
+  }, [softKeys, monitors, microphone]);
 
   const applyZoom = useCallback(
     (nextZoom: number): number => {
@@ -547,6 +550,7 @@ export const GuacamoleDisplay = forwardRef<
     tunnel.oninstruction = (opcode: string, args: string[]) => {
       if (opcode === VIEW_ONLY_OPCODE) {
         onViewOnlyChangeRef.current?.(args[0] === "1");
+        microphone?.setViewOnly(args[0] === "1");
         return;
       }
       if (opcode === RECORDING_OPCODE) {
@@ -561,6 +565,10 @@ export const GuacamoleDisplay = forwardRef<
       if (opcode === GATEWAY_QUESTION_OPCODE) {
         const question = parseGatewayQuestion(args[0]);
         if (question) onGatewayQuestionRef.current?.(question);
+        return;
+      }
+      if (opcode === MICROPHONE_OPCODE) {
+        if (clientRef.current === client) microphone?.wanted(args);
         return;
       }
       if (opcode === SESSION_OPCODE) {
@@ -648,6 +656,7 @@ export const GuacamoleDisplay = forwardRef<
     // Keys held on a previous client must be released there, not here.
     softKeys.releaseAll();
     clientRef.current = client;
+    microphone?.attach(client);
     wasConnectedRef.current = false;
     // onLost starts the next connection, so this one's errors come too late.
     let lost = false;
@@ -933,6 +942,7 @@ export const GuacamoleDisplay = forwardRef<
     touchMode,
     softKeys,
     monitors,
+    microphone,
     t,
   ]);
 

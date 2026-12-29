@@ -4,6 +4,7 @@
  * type and the UI reads it through desktopBridge() in src/ui/lib, so the two
  * can't drift apart.
  */
+import type { RdpSound } from "./rdp-sound.js";
 
 interface DesktopDeepLink {
   url: string;
@@ -126,6 +127,8 @@ export interface DesktopConnectRequest {
   /** Runs instead of the desktop. */
   shell?: string;
   loadBalance?: string;
+  /** Where an RDP file or link wants the sound. */
+  sound?: RdpSound;
   /** What a .rdp file wants to share with the server. */
   wants?: { clipboard: boolean; drives: boolean; printers: boolean };
 }
@@ -413,6 +416,8 @@ export interface DesktopBridge {
   appLock: {
     get: () => Promise<DesktopLockSettings>;
     lock: () => Promise<boolean>;
+    /** Called each time it locks. Older apps don't have it. */
+    onLocked?: (callback: () => void) => () => void;
     /** Turns it on, or changes the PIN when `current` is right. */
     setPin: (next: string, current?: string) => Promise<DesktopPinResult>;
     turnOff: (pin: string) => Promise<DesktopPinResult>;

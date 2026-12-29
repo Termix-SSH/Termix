@@ -1,3 +1,4 @@
+import { withSound } from "../../../types/rdp-sound.js";
 import type { RemoteProtocol } from "./retired-options.js";
 
 export type SessionQuality = "auto" | "high" | "low";
@@ -38,7 +39,7 @@ export function withSessionChoices(
         : { ...next, "color-depth": 16 };
   }
   if (body.sound === false && protocol === "rdp") {
-    next = { ...next, "disable-audio": true };
+    next = withSound(next, "off");
   }
   return next;
 }

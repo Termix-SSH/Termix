@@ -19,6 +19,14 @@ export const COMMON_HEADERS: Readonly<Record<string, string>> = {
     "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 };
 
+/**
+ * An RDP session can send this computer's microphone, so the app's own page
+ * may ask for it. Every other response keeps it off, and a frame only gets it
+ * from the page around it, which never hands it on.
+ */
+export const APP_PERMISSIONS_POLICY =
+  "camera=(), microphone=(self), geolocation=(), payment=(), usb=()";
+
 /** Hash token for a frame page's inline import map, like 'sha256-...'. */
 export type ScriptHash = string;
 
@@ -248,5 +256,6 @@ export function securityHeadersMiddleware(
 export function setAppShellHeaders(res: Response): void {
   res.setHeader("Content-Security-Policy", appCsp());
   res.setHeader("Content-Security-Policy-Report-Only", APP_REPORT_ONLY_CSP);
+  res.setHeader("Permissions-Policy", APP_PERMISSIONS_POLICY);
   res.setHeader("X-Frame-Options", "DENY");
 }

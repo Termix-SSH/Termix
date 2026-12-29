@@ -213,7 +213,11 @@ const appLock = createAppLock({
   desktopSettings,
   links,
   onTurned: appTray.updateMenu,
-  onLocked: (locked) => system?.onLock(locked),
+  onLocked: (locked) => {
+    system?.onLock(locked);
+    // The page turns the microphone of a remote desktop off.
+    if (locked) sendToPage(state, "app-lock:locked", true);
+  },
   log,
 });
 state.appLock = appLock;

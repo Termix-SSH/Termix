@@ -10,6 +10,7 @@ mod fuzz_tests;
 mod gateway_auth;
 mod graphics;
 mod memory;
+mod microphone;
 mod rail;
 mod rdp;
 mod rdstls;

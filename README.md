@@ -138,7 +138,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 ### Remote desktop and web pages
 
-- RDP with sound, drives, several monitors, copied pictures and files, H.264 and RD Gateway
+- RDP with sound, microphone, drives, several monitors, copied pictures and files, H.264 and RD Gateway
 - Clipboard, screenshots and an on screen keyboard for special keys
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 

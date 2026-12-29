@@ -72,6 +72,10 @@ export class RdpClient {
    * The browser drew this frame, so the server may send more.
    */
   frame_done(frame_id: number): void;
+  /**
+   * Microphone sound: 16 bit PCM as the last "microphone" event asked for.
+   */
+  microphone(data: Uint8Array): void;
   sync_locks(scroll: boolean, num: boolean, caps: boolean): void;
   encode_jpeg(x: number, y: number, w: number, h: number, quality: number): Uint8Array;
   /**
@@ -181,6 +185,7 @@ export interface InitOutput {
   readonly rdpclient_frame_done: (a: number, b: number) => void;
   readonly rdpclient_height: (a: number) => number;
   readonly rdpclient_key: (a: number, b: number, c: number) => void;
+  readonly rdpclient_microphone: (a: number, b: number, c: number) => void;
   readonly rdpclient_mouse: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_new: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_resize: (a: number, b: number, c: number, d: number) => number;

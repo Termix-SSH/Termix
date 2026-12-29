@@ -26,6 +26,14 @@ describe("frameAllowFor", () => {
     expect(frameAllowFor("")).toContain("local-network-access *");
   });
 
+  it("never lets a plugin listen or look", () => {
+    for (const agent of ["", "Chrome/158.0.0.0", "Firefox/136.0"])
+      for (const focus of [true, false])
+        expect(frameAllowFor(agent, { focus }) ?? "").not.toMatch(
+          /microphone|camera|display-capture/,
+        );
+  });
+
   it("lets only a full pane view refocus without a click", () => {
     const chrome =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
