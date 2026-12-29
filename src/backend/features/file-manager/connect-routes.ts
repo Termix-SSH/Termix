@@ -167,6 +167,9 @@ export function registerConnectRoute(
    *                 type: array
    *                 items:
    *                   type: object
+   *               userTypedLogin:
+   *                 type: boolean
+   *                 description: The password or key was typed at a login prompt, so it beats the saved credential.
    *     responses:
    *       200:
    *         description: SSH connection established, or requires TOTP or a browser sign-in.
@@ -199,6 +202,7 @@ export function registerConnectRoute(
       socks5Username,
       socks5Password,
       socks5ProxyChain,
+      userTypedLogin,
     } = req.body;
 
     const userId = ctx.currentActor();
@@ -327,8 +331,15 @@ export function registerConnectRoute(
         );
       }
 
-      // A typed login is used as typed.
-      if ((password || sshKey) && !credentialId) return;
+      // A typed login is used as typed. A saved credential with nothing in
+      // it must not replace what was just typed.
+      const empty = !(resolvedHost.password || resolvedHost.key);
+      if ((password || sshKey) && (!credentialId || userTypedLogin || empty)) {
+        resolvedUsername = username || resolvedHost.username;
+        resolvedCredentials.sudoPassword = resolvedHost.sudoPassword as
+          string | undefined;
+        return;
+      }
       resolvedUsername = resolvedHost.username;
       // A host saved as "$ask" logs in as whoever the person typed.
       if (isAskUsername(resolvedHost.username)) {

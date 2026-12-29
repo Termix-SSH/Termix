@@ -66,7 +66,7 @@
   "src/backend/features/snippets/repository.ts > createSnippetRepository > bulkImport: 27",
   "src/backend/features/ssh-terminal/connect-events.ts > onConnectionError: 44",
   "src/backend/features/ssh-terminal/connect-host.ts > loadServerHost: 35",
-  "src/backend/features/ssh-terminal/connect-host.ts > resolveAttemptCredentials: 40",
+  "src/backend/features/ssh-terminal/connect-host.ts > resolveAttemptCredentials: 37",
   "src/backend/features/ssh-terminal/connect-prepare.ts > prepareConnectConfig: 36",
   "src/backend/features/ssh-terminal/connect-ready.ts > onConnectionReady: 37",
   "src/backend/features/ssh-terminal/routes-image-upload.ts > registerImageUploadRoute > router.post /image-upload callback: 41",

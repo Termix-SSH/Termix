@@ -124,6 +124,7 @@ export function useFilesLogin(
         keyPassword: credentials.keyPassword,
         authType: credentials.password ? "password" : "key",
         forceKeyboardInteractive: undefined,
+        userTypedLogin: true,
       });
       if (askForLogin(result, sessionId, "auth_failed")) {
         if (result?.status === "auth_required")

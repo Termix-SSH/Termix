@@ -94,10 +94,9 @@ export function onReconnectWithCredentials(
   if (credentialsData.password) {
     credentialsData.hostConfig.password = credentialsData.password;
     credentialsData.hostConfig.authType = "password";
-    (
-      credentialsData.hostConfig as Record<string, unknown>
-    ).userProvidedPassword = true;
+    credentialsData.hostConfig.userTypedLogin = true;
   } else if (credentialsData.sshKey) {
+    credentialsData.hostConfig.userTypedLogin = true;
     credentialsData.hostConfig.key = credentialsData.sshKey;
     credentialsData.hostConfig.keyPassword = credentialsData.keyPassword;
     credentialsData.hostConfig.authType = "key";

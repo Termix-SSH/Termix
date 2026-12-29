@@ -21,6 +21,8 @@ export interface ConnectConfig {
   credentialId?: number;
   userId?: string;
   forceKeyboardInteractive?: boolean;
+  /** The password or key was typed at the login prompt. */
+  userTypedLogin?: boolean;
   useSocks5?: boolean;
   socks5Host?: string;
   socks5Port?: number;

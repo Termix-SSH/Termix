@@ -60,6 +60,8 @@ export interface ConnectToHostData {
     pluginSettings?: Record<string, Record<string, unknown>>;
     /** When true, ignore key material and force password auth (fallback path). */
     passwordFallbackOnly?: boolean;
+    /** Set when the login came from the prompt after a failed connect. */
+    userTypedLogin?: boolean;
   };
   initialPath?: string;
   executeCommand?: string;

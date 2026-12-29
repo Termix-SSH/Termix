@@ -22,6 +22,33 @@ import type {
   TerminalConnection,
 } from "./terminal-connection.js";
 
+type SavedHost = NonNullable<ConnectAttempt["resolvedHostData"]>;
+
+/** The login saved for the host, as the server resolved it. */
+function savedLogin(
+  a: ConnectAttempt,
+  host: SavedHost,
+): ConnectAttempt["resolvedCredentials"] {
+  return {
+    username: host.username || a.username,
+    password: host.password,
+    key: host.key,
+    // A passphrase typed at the prompt beats the empty saved one.
+    keyPassword: a.keyPassword || host.keyPassword,
+    keyType: host.keyType,
+    authType: host.authType,
+    certPublicKey: host.certPublicKey as string | undefined,
+  };
+}
+
+/**
+ * What was typed at the login prompt stands, as does anything sent for a
+ * saved login that holds no secret. Replacing it would ask again forever.
+ */
+function typedLoginWins(a: ConnectAttempt, host: SavedHost): boolean {
+  return !!a.hostConfig.userTypedLogin || !(host.password || host.key);
+}
+
 export async function resolveAttemptCredentials(
   c: TerminalConnection,
   a: ConnectAttempt,
@@ -62,15 +89,7 @@ export async function resolveAttemptCredentials(
     try {
       if (a.resolvedHostData) {
         a.username = a.resolvedHostData.username || a.username;
-        a.resolvedCredentials = {
-          username: a.resolvedHostData.username || a.username,
-          password: a.resolvedHostData.password,
-          key: a.resolvedHostData.key,
-          keyPassword: a.keyPassword || a.resolvedHostData.keyPassword,
-          keyType: a.resolvedHostData.keyType,
-          authType: a.resolvedHostData.authType,
-          certPublicKey: a.resolvedHostData.certPublicKey as string | undefined,
-        };
+        a.resolvedCredentials = savedLogin(a, a.resolvedHostData);
         a.sendLog(
           "auth",
           "info",
@@ -88,16 +107,9 @@ export async function resolveAttemptCredentials(
     try {
       if (a.resolvedHostData) {
         a.username = a.resolvedHostData.username || a.username;
-        a.resolvedCredentials = {
-          username: a.resolvedHostData.username || a.username,
-          password: a.resolvedHostData.password,
-          key: a.resolvedHostData.key,
-          // Preserve user-supplied keyPassword (e.g. from passphrase dialog) over the empty DB value
-          keyPassword: a.keyPassword || a.resolvedHostData.keyPassword,
-          keyType: a.resolvedHostData.keyType,
-          authType: a.resolvedHostData.authType,
-          certPublicKey: a.resolvedHostData.certPublicKey as string | undefined,
-        };
+        a.resolvedCredentials = typedLoginWins(a, a.resolvedHostData)
+          ? { ...a.resolvedCredentials, username: a.username }
+          : savedLogin(a, a.resolvedHostData);
       }
     } catch (error) {
       c.sshLogger.warn(`Failed to resolve credentials for host ${a.id}`, {
