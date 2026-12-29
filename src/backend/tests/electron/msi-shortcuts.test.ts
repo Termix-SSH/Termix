@@ -112,7 +112,7 @@ describe("MSI desktop shortcut option", () => {
     ).toContain("TermixLinks");
   });
 
-  it("skips the restore point and the slow parts of costing", async () => {
+  it("skips the restore point, and writes every file over a beta", async () => {
     dir = await mkdtemp(join(tmpdir(), "termix-msi-"));
     const file = join(dir, "project.wxs");
     await writeFile(file, project);
@@ -121,10 +121,13 @@ describe("MSI desktop shortcut option", () => {
       await readFile(file, "utf8"),
       "text/xml",
     );
-    const property = (
-      Array.from(doc.getElementsByTagName("Property")) as Element[]
-    ).find((node) => node.getAttribute("Id") === "MSIFASTINSTALL");
-    expect(property?.getAttribute("Value")).toBe("7");
+    const properties = Object.fromEntries(
+      (Array.from(doc.getElementsByTagName("Property")) as Element[]).map(
+        (node) => [node.getAttribute("Id"), node.getAttribute("Value")],
+      ),
+    );
+    expect(properties.MSIFASTINSTALL).toBe("1");
+    expect(properties.REINSTALLMODE).toBe("amus");
   });
 
   it("stops the build when too many loose files are packed", async () => {

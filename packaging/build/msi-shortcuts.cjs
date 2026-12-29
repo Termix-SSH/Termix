@@ -97,8 +97,11 @@ module.exports = async function msiShortcuts(projectFile) {
   xml = xml.replace(
     "</Product>",
     `
-    <!-- No restore point, which can take a minute. Count file sizes only. Fewer progress messages. -->
-    <Property Id="MSIFASTINSTALL" Value="7"/>
+    <!-- No restore point. Windows took up to a minute for it and showed nothing. -->
+    <Property Id="MSIFASTINSTALL" Value="1"/>
+    <!-- Always write our own files. A beta's Termix.exe counts as newer than the
+         stable one, which was then skipped and removed with the beta. -->
+    <Property Id="REINSTALLMODE" Value="amus"/>
     <Property Id="TERMIX_DESKTOP_SHORTCUT" Value="1" Secure="yes"/>
     <DirectoryRef Id="DesktopFolder">
       <Component Id="TermixDesktopShortcut" Guid="*">

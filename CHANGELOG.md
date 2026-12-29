@@ -583,6 +583,8 @@
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
 - Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test
+- The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time
+- Updating from a beta to the stable version with the Windows MSI no longer leaves Termix without its program file
 - Homepage host grid shows names and addresses when IPs are turned on in a small widget
 
 ### Removed
