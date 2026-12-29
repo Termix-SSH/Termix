@@ -22,3 +22,13 @@ export async function reconnectDisconnectedTabs(tabs: readonly Tab[]) {
   }
   return { reconnected, failed };
 }
+
+/** Connects a session again, unless it is connected or on its way. */
+export async function retryIfFailed(
+  handle: NonNullable<Tab["terminalRef"]>["current"] | undefined,
+): Promise<void> {
+  if (!handle?.reconnect || !handle.isConnected) return;
+  // Handles of framed plugins answer with a promise.
+  if ((await handle.isConnected()) || (await handle.isConnecting?.())) return;
+  handle.reconnect();
+}

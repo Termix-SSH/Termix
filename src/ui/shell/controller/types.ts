@@ -55,6 +55,8 @@ export interface OpenTabOptions {
   data?: Record<string, unknown>;
   label?: string;
   forceNewTab?: boolean;
+  /** Connects again when the tab is already open and not connected. */
+  retry?: boolean;
 }
 
 export interface RestoreTarget {

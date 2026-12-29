@@ -111,6 +111,38 @@ describe("ShellControllerProvider", () => {
     });
   });
 
+  it("connects an open session again after Save and connect, when it is down", async () => {
+    registerTabType({ id: "shell-x", component: () => null, session: true });
+    mount();
+    await waitFor(() => expect(shell).not.toBeNull());
+    const host = { id: "4", name: "web", ip: "10.0.0.4" };
+    act(() => shell!.tabs.connectHost(host as never, "shell-x"));
+    const tab = shell!.tabs.list.find((entry) => entry.type === "shell-x")!;
+    let up = false;
+    // What the tab says the host is when the session starts again.
+    const usedIp: unknown[] = [];
+    (tab.terminalRef as { current: unknown }).current = {
+      isConnected: () => up,
+      reconnect: () =>
+        usedIp.push(
+          shell!.tabs.list.find((entry) => entry.id === tab.id)?.host?.ip,
+        ),
+    };
+    const fixed = { ...host, ip: "10.0.0.5" } as never;
+    await act(async () => shell!.tabs.connectHost(fixed, "shell-x"));
+    expect(usedIp).toEqual([]);
+    await act(async () =>
+      shell!.tabs.connectHost(fixed, "shell-x", { retry: true }),
+    );
+    expect(usedIp).toEqual(["10.0.0.5"]);
+    up = true;
+    await act(async () =>
+      shell!.tabs.connectHost(fixed, "shell-x", { retry: true }),
+    );
+    expect(usedIp).toHaveLength(1);
+    expect(shell!.tabs.list).toHaveLength(2);
+  });
+
   it("saves each host tab with the label it shows", async () => {
     registerTabType({ id: "shell-x", component: () => null, persistent: true });
     mount();

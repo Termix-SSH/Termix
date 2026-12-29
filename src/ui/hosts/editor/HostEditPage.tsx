@@ -32,6 +32,8 @@ export function HostEditPage({ tab, host: tabHost }: TabProps) {
         if (connect && saved)
           tabs.connectHost(
             sshHostToHost({ ...saved, status: host.status ?? "unknown" }),
+            undefined,
+            { retry: true },
           );
       }}
       // The tab's close guard asks about unsaved changes.

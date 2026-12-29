@@ -220,6 +220,7 @@ export type Tab = {
   terminalRef?: import("react").RefObject<{
     disconnect?: () => void;
     isConnected?: () => boolean | Promise<boolean>;
+    isConnecting?: () => boolean | Promise<boolean>;
     sendInput?: (data: string) => void;
     subscribeOutput?: (listener: (data: string) => void) => () => void;
     paste?: (text: string) => void;

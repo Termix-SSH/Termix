@@ -34,7 +34,10 @@ import { quickConnectHostToPayload } from "@/sidebar/quick-connect-host";
 import { rememberLastHost } from "@/lib/device-extras";
 import { railItemLabel } from "@/sidebar/rail-items";
 import { resolveHostTabType } from "@/registry/host-connection-tabs";
-import { reconnectDisconnectedTabs } from "@/shell/reconnect-tabs";
+import {
+  reconnectDisconnectedTabs,
+  retryIfFailed,
+} from "@/shell/reconnect-tabs";
 import {
   rememberClosedTab,
   takeClosedTab,
@@ -650,8 +653,21 @@ export function useTabs({
   ) {
     const type = resolveHostTabType(host, preferredType);
     if (!type) return;
-    openTab(host, type, undefined, options);
+    const before = tabsRef.current;
+    const id = openTab(host, type, undefined, options);
+    if (!options?.retry || !before.some((tab) => tab.id === id)) return;
+    // The session reads the host from its tab, so that comes first.
+    setTabs((current) =>
+      current.map((tab) => (tab.id === id ? { ...tab, host } : tab)),
+    );
+    setRetryTab({ id });
   }
+
+  const [retryTab, setRetryTab] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    const tab = tabsRef.current.find((entry) => entry.id === retryTab?.id);
+    void retryIfFailed(tab?.terminalRef?.current).catch(() => {});
+  }, [retryTab]);
 
   const saveQuickConnectHost = useCallback(
     async (tab: Tab, host: Host) => {
