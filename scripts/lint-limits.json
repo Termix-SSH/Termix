@@ -155,7 +155,6 @@
   "src/ui/features/docker/stacks/StackDetail.tsx > StackDetail: 46",
   "src/ui/features/file-manager/FileManagerGrid.tsx > FileManagerGrid > listVirtualizer.getVirtualItems.map callback: 40",
   "src/ui/features/file-manager/FileManagerGrid.tsx > FileManagerGrid: 61",
-  "src/ui/features/file-manager/FileManagerToolbar.tsx > FileManagerToolbar: 38",
   "src/ui/features/homepage/dialogs/WidgetEditDialog.tsx > WidgetEditDialog > renderForm: 30",
   "src/ui/features/host-metrics/HostMetricsTab.tsx > HostMetricsInner: 67",
   "src/ui/features/host-metrics/SummaryViews.tsx > createDashboardRowValue > useDashboardRowValue: 30",

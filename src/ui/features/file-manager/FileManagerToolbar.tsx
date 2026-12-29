@@ -3,41 +3,26 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
 import type { SearchScope } from "./hooks/useFileSearch";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpIcon,
-  FileDirectoryIcon,
-  FileIcon,
-  UploadIcon,
-  KebabHorizontalIcon,
   SidebarCollapseIcon,
-  TrashIcon,
-  CopyIcon,
 } from "@/components/icons";
 import { ActionRow } from "@/components/pane";
-import { Input } from "@/components/input";
-import { Button } from "@/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
 
 import type { FileItem } from "./host-types";
 import { shortcutKey } from "./lib/shortcut-key";
+import { ToolbarActions, ToolButton, ViewMenu } from "./toolbar-menus";
+import { PathBar } from "./toolbar-path";
 
 type SortBy = "name" | "modified" | "size";
 type SortOrder = "asc" | "desc";
 type ViewMode = "grid" | "list";
 type Density = "comfortable" | "compact";
 
-type FileManagerToolbarProps = {
+export type FileManagerToolbarProps = {
   t: (key: string) => string;
   currentPath: string;
   navIndex: number;
@@ -91,160 +76,42 @@ type FileManagerToolbarProps = {
   onOpenUnfinished?: () => void;
 };
 
-function Breadcrumb({
-  currentPath,
-  navigateTo,
-  t,
-}: Pick<FileManagerToolbarProps, "currentPath" | "navigateTo" | "t">) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  // Long paths keep the current folder in view.
+/** Ctrl+F (Cmd+F) goes to the search box of the pane in view. */
+function useSearchShortcut(inputRef: React.RefObject<HTMLInputElement | null>) {
   useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const toEnd = () => {
-      el.scrollLeft = el.scrollWidth;
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        shortcutKey(event).toLowerCase() !== "f"
+      )
+        return;
+
+      const input = inputRef.current;
+      if (!input || input.closest('[data-split-focused="false"]')) return;
+      const visible =
+        typeof input.checkVisibility === "function"
+          ? input.checkVisibility({ visibilityProperty: true })
+          : input.offsetParent !== null;
+      if (!visible) return;
+      const active = document.activeElement;
+      if (
+        active !== input &&
+        active?.closest(
+          'input, textarea, [contenteditable="true"], [role="dialog"]',
+        )
+      )
+        return;
+
+      event.preventDefault();
+      input.focus();
+      input.select();
     };
-    toEnd();
-    if (typeof ResizeObserver === "undefined") return;
-    const sizes = new ResizeObserver(toEnd);
-    sizes.observe(el);
-    return () => sizes.disconnect();
-  }, [currentPath]);
-  return (
-    <>
-      <FileDirectoryIcon className="me-2 size-icon text-fg-dim shrink-0" />
-      {/* A path reads left to right. */}
-      <div
-        ref={scrollRef}
-        dir="ltr"
-        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-small whitespace-nowrap"
-      >
-        {currentPath.split("/").map((part, i, arr) => (
-          <React.Fragment key={i}>
-            {part === "" && i === 0 ? (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateTo("/");
-                }}
-                className="hover:text-link"
-              >
-                {t("fileManager.root")}
-              </button>
-            ) : part !== "" ? (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateTo(arr.slice(0, i + 1).join("/") || "/");
-                }}
-                className="hover:text-link"
-              >
-                {part}
-              </button>
-            ) : null}
-            {i < arr.length - 1 && part !== "" && (
-              <ChevronRightIcon className="size-icon text-fg-dim shrink-0" />
-            )}
-            {i === 0 && arr.length > 1 && part === "" && (
-              <ChevronRightIcon className="size-icon text-fg-dim shrink-0" />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function PathBar({
-  currentPath,
-  navigateTo,
-  t,
-  className,
-}: Pick<FileManagerToolbarProps, "currentPath" | "navigateTo" | "t"> & {
-  className: string;
-}) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [value, setValue] = useState(currentPath);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const doneRef = useRef(false);
-
-  useEffect(() => {
-    if (!isEditing) return;
-    doneRef.current = false;
-    const timer = setTimeout(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [isEditing]);
-
-  const commit = (path: string) => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    setIsEditing(false);
-    const trimmed = path.trim();
-    if (trimmed && trimmed !== currentPath) {
-      navigateTo(trimmed);
-    }
-  };
-
-  const cancel = () => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    setIsEditing(false);
-  };
-
-  if (isEditing) {
-    return (
-      <div className={className}>
-        <FileDirectoryIcon className="me-2 size-icon text-fg-dim shrink-0" />
-        <Input
-          aria-label={t("fileManager.path")}
-          ref={inputRef}
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
-            if (e.key === "Enter") {
-              e.preventDefault();
-              commit(value);
-            } else if (e.key === "Escape") {
-              e.preventDefault();
-              cancel();
-            }
-          }}
-          onBlur={() => commit(value)}
-          className="flex-1 min-w-0 font-mono"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      role="group"
-      tabIndex={0}
-      aria-label={t("fileManager.path")}
-      onKeyDown={(e) => {
-        if (
-          e.target === e.currentTarget &&
-          (e.key === "Enter" || e.key === " ")
-        ) {
-          e.preventDefault();
-          setValue(currentPath);
-          setIsEditing(true);
-        }
-      }}
-      className={`${className} cursor-text`}
-      onClick={() => {
-        setValue(currentPath);
-        setIsEditing(true);
-      }}
-    >
-      <Breadcrumb currentPath={currentPath} navigateTo={navigateTo} t={t} />
-    </div>
-  );
+    document.addEventListener("keydown", handleSearchShortcut);
+    return () => document.removeEventListener("keydown", handleSearchShortcut);
+  }, [inputRef]);
 }
 
 export function FileManagerToolbar({
@@ -294,42 +161,8 @@ export function FileManagerToolbar({
 }: FileManagerToolbarProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobile = useIsMobile();
-  const uploadInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const handleSearchShortcut = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        !(event.ctrlKey || event.metaKey) ||
-        event.altKey ||
-        event.shiftKey ||
-        shortcutKey(event).toLowerCase() !== "f"
-      )
-        return;
-
-      const input = searchInputRef.current;
-      if (!input || input.closest('[data-split-focused="false"]')) return;
-      const visible =
-        typeof input.checkVisibility === "function"
-          ? input.checkVisibility({ visibilityProperty: true })
-          : input.offsetParent !== null;
-      if (!visible) return;
-      const active = document.activeElement;
-      if (
-        active !== input &&
-        active?.closest(
-          'input, textarea, [contenteditable="true"], [role="dialog"]',
-        )
-      )
-        return;
-
-      event.preventDefault();
-      input.focus();
-      input.select();
-    };
-    document.addEventListener("keydown", handleSearchShortcut);
-    return () => document.removeEventListener("keydown", handleSearchShortcut);
-  }, []);
+  useSearchShortcut(searchInputRef);
 
   const nav = (
     key: string,
@@ -337,77 +170,22 @@ export function FileManagerToolbar({
     run: () => void,
     disabled = false,
   ) => (
-    <Button
-      variant="ghost"
-      size="icon"
-      title={t(key)}
-      aria-label={t(key)}
-      onClick={run}
-      disabled={disabled}
-    >
+    <ToolButton label={t(key)} onClick={run} disabled={disabled}>
       {icon}
-    </Button>
+    </ToolButton>
   );
   const actions = (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            disabled={editLocked}
-            size={compact ? "icon" : undefined}
-            title={compact ? t("fileManager.new") : undefined}
-            aria-label={compact ? t("fileManager.new") : undefined}
-          >
-            <FileIcon />
-            {!compact && t("fileManager.new")}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem onSelect={handleCreateNewFile}>
-            <FileIcon />
-            {t("fileManager.newFile")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={handleCreateNewFolder}>
-            <FileDirectoryIcon />
-            {t("fileManager.newFolder")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <Button
-        onClick={() => uploadInputRef.current?.click()}
-        disabled={editLocked}
-        size={compact ? "icon" : undefined}
-        title={compact ? t("fileManager.upload") : undefined}
-        aria-label={compact ? t("fileManager.upload") : undefined}
-      >
-        <UploadIcon />
-        {!compact && t("fileManager.upload")}
-      </Button>
-      <input
-        ref={uploadInputRef}
-        type="file"
-        multiple
-        hidden
-        onChange={(e) => {
-          if (e.target.files) handleFilesDropped(e.target.files);
-          e.target.value = "";
-        }}
-      />
-      {selectedFiles.length > 0 && (
-        <>
-          {nav(
-            "fileManager.delete",
-            <TrashIcon />,
-            () => handleDeleteFiles(selectedFiles),
-            editLocked,
-          )}
-          {handleCopyFiles &&
-            nav("fileManager.copy", <CopyIcon />, () =>
-              handleCopyFiles(selectedFiles),
-            )}
-        </>
-      )}
-    </>
+    <ToolbarActions
+      t={t}
+      compact={compact}
+      editLocked={editLocked}
+      selectedFiles={selectedFiles}
+      handleCreateNewFile={handleCreateNewFile}
+      handleCreateNewFolder={handleCreateNewFolder}
+      handleFilesDropped={handleFilesDropped}
+      handleDeleteFiles={handleDeleteFiles}
+      handleCopyFiles={handleCopyFiles}
+    />
   );
   // Narrow places (phones, the two SFTP sides) give the path its own row.
   const pathOwnRow = compact || mobile;
@@ -431,91 +209,23 @@ export function FileManagerToolbar({
     />
   );
   const moreMenu = (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("common.moreActions")}
-        >
-          <KebabHorizontalIcon />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onToggleEditLock && (
-          <DropdownMenuItem onSelect={onToggleEditLock}>
-            {t(
-              editLocked
-                ? "fileManager.unlockChanges"
-                : "fileManager.lockChanges",
-            )}
-          </DropdownMenuItem>
-        )}
-        {onOpenUnfinished && (
-          <DropdownMenuItem onSelect={onOpenUnfinished}>
-            {t("fileManager.uploads.title")}
-          </DropdownMenuItem>
-        )}
-        {showLocalPaneToggle && (
-          <DropdownMenuItem onSelect={onToggleLocalPane}>
-            {t(
-              localPaneOpen
-                ? "fileManager.hideLocalFiles"
-                : "fileManager.showLocalFiles",
-            )}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuRadioGroup
-          value={viewMode}
-          onValueChange={(v) => setViewMode(v as ViewMode)}
-        >
-          <DropdownMenuRadioItem value="list">
-            {t("panel.listView")}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="grid">
-            {t("panel.gridView")}
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-        <DropdownMenuItem
-          onSelect={() =>
-            setDensity(density === "compact" ? "comfortable" : "compact")
-          }
-        >
-          {t(
-            density === "compact"
-              ? "panel.comfortableRows"
-              : "panel.compactRows",
-          )}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup
-          value={sortBy}
-          onValueChange={(v) => setSortBy(v as SortBy)}
-        >
-          <DropdownMenuRadioItem value="name">
-            {t("fileManager.sortByName")}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="modified">
-            {t("fileManager.sortByDate")}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="size">
-            {t("fileManager.sortBySize")}
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup
-          value={sortOrder}
-          onValueChange={(v) => setSortOrder(v as SortOrder)}
-        >
-          <DropdownMenuRadioItem value="asc">
-            {t("fileManager.ascending")}
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="desc">
-            {t("fileManager.descending")}
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ViewMenu
+      t={t}
+      editLocked={editLocked}
+      onToggleEditLock={onToggleEditLock}
+      onOpenUnfinished={onOpenUnfinished}
+      showLocalPaneToggle={showLocalPaneToggle}
+      localPaneOpen={localPaneOpen}
+      onToggleLocalPane={onToggleLocalPane}
+      viewMode={viewMode}
+      setViewMode={setViewMode}
+      density={density}
+      setDensity={setDensity}
+      sortBy={sortBy}
+      setSortBy={setSortBy}
+      sortOrder={sortOrder}
+      setSortOrder={setSortOrder}
+    />
   );
   const pathBar = (
     <PathBar
