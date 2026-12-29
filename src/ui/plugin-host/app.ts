@@ -181,9 +181,7 @@ export function createPluginApp(
       : undefined;
 
   // Every host a plugin callback receives carries only this plugin's settings.
-  const hostCallback = <
-    F extends ((...args: never[]) => unknown) | undefined,
-  >(
+  const hostCallback = <F extends ((...args: never[]) => unknown) | undefined>(
     fn: F,
   ): F => scopeHostCallback(fn, pluginId);
 
