@@ -170,6 +170,12 @@ describe("someone else's terminal", () => {
     expect(terminal().focus).not.toHaveBeenCalled();
   });
 
+  it("has no command box to send from", async () => {
+    const view = await open();
+    expect(view.container.querySelector("textarea")).toBeNull();
+    expect(view.container.querySelector("[data-command-box]")).toBeNull();
+  });
+
   it("types with control, but never answers for the terminal", async () => {
     await open(true);
     terminal().typed!("ls\r");

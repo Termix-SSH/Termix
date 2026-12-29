@@ -119,6 +119,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 ### Terminal
 
 - Marks for each command with its exit code and run time, and a notice when a long one ends
+- A command box for longer commands, and the time beside the output if you want it
 - Watch rules, your own highlights, autocomplete, links and pictures in the terminal
 - Snippets with folders, variables, version history, runs on many hosts and schedules
 - Command history across all hosts that you can search, pause and clean

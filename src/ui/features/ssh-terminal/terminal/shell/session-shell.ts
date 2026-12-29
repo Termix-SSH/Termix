@@ -4,19 +4,11 @@ import {
   isWindowAway,
   noteCommandEnd,
 } from "../../terminal-tools/watch/watch-store";
-import { applyTerminalPadding } from "../terminal-padding";
 import type { SessionBase } from "../session/session-base";
-import { MARK_GUTTER } from "./command-marks";
+import { applyTerminalSpacing } from "../session/terminal-spacing";
 import { markLabel } from "./describe-command";
 import { nextMarkView } from "./mark-view";
 import { ShellTracker } from "./shell-tracker";
-
-/** Reserved up front where marks will come, so the text does not move later. */
-export function markGutter(s: SessionBase): number {
-  const { shellIntegration, autoTmux } = s.env.config;
-  const expected = shellIntegration === "auto" && !autoTmux && !s.props.link;
-  return expected || s.shell?.marked ? MARK_GUTTER : 0;
-}
 
 function hostName(s: SessionBase): string {
   const { name, ip } = s.props.hostConfig;
@@ -44,7 +36,7 @@ export function createSessionShell(
     hostNames: () => [s.props.hostConfig.ip, s.props.hostConfig.name ?? ""],
     onFirstMark: () => {
       if (s.disposed) return;
-      applyTerminalPadding(term, s.env.config.padding, markGutter(s));
+      applyTerminalSpacing(s);
       s.performFit();
     },
     onCommandStart: (text) => s.tracker.commandStarted(text),

@@ -22,6 +22,17 @@ type BroadcastTarget = Pick<
 
 export type BroadcastResult = "sent" | "skipped";
 
+/** Text as a terminal takes it: one paste, with Enter after it when asked. */
+export function textInput(
+  target: Pick<BroadcastTarget, "getInputModes">,
+  { text, raw, run }: { text: string; raw?: boolean; run?: boolean },
+): string {
+  const body = raw
+    ? text
+    : formatPaste(text, target.getInputModes().bracketedPaste);
+  return run ? `${body}\r` : body;
+}
+
 /**
  * Types into one member, in the frame that holds it, so its own modes and
  * password prompt decide. A password typed elsewhere never lands here.
@@ -41,10 +52,7 @@ export function applyBroadcast(
   if (target.isAtPasswordPrompt() && !isSignalKey(payload.text)) {
     return "skipped";
   }
-  const body = payload.raw
-    ? payload.text
-    : formatPaste(payload.text, target.getInputModes().bracketedPaste);
-  target.injectInput(payload.run ? `${body}\r` : body);
+  target.injectInput(textInput(target, payload));
   return "sent";
 }
 

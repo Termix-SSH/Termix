@@ -141,7 +141,9 @@ function onData(s: SessionBase, msg: Msg, acker: FlowAcker): void {
   const term = s.term;
   if (!term) return;
   if (typeof msg.data !== "string") {
-    term.write(s.output.process(String(msg.data)));
+    const text = String(msg.data);
+    s.times?.beforeWrite(text);
+    term.write(s.output.process(text));
     s.autocomplete.scheduleSuggestion();
     return;
   }
@@ -152,8 +154,11 @@ function onData(s: SessionBase, msg: Msg, acker: FlowAcker): void {
   const drawn = data.length;
   const write = () =>
     term.write(s.output.process(data), () => acker.drawn(drawn));
-  if (msg.replay !== true) write();
-  else {
+  if (msg.replay !== true) {
+    s.times?.beforeWrite(data);
+    write();
+  } else {
+    s.times?.beforeReplay();
     const redraw = () => {
       if (s.shell) s.shell.writeReplay(write);
       else write();

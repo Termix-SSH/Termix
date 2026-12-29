@@ -111,12 +111,14 @@ function ContextMenu({ session }: { session: TerminalSession }) {
         onSelectAll: () => session.term?.selectAll(),
         onFind: () => openToolView(session, "find"),
         onClear: () => session.handle.clearScrollback(),
+        onCommandBox: () => openToolView(session, "commandBox"),
+        // The command box has its own row above.
         tools: at
           ? buildToolEntries(t, {
               sessionId: session.props.sessionTabId,
               hostName: hc.name || hc.ip,
               handle: () => session.handle,
-            })
+            }).filter((entry) => entry.key !== "commandBox")
           : [],
       }}
     />
@@ -171,11 +173,17 @@ export function BroadcastMark({
   inBroadcast: boolean;
 }) {
   const tabId = session.props.sessionTabId;
+  const open = useSessionState(session, (s) => ({ box: s.commandBox })).box;
   if (!inBroadcast || !tabId) return null;
   return (
     <>
       <BroadcastBar
         tabId={tabId}
+        composing={!!open}
+        onCompose={() => {
+          if (open) session.set({ commandBox: 0 });
+          else openToolView(session, "commandBox");
+        }}
         onCustomKey={() => openToolView(session, "sendKey")}
       />
       <PaneMark tone="warn" />

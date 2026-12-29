@@ -17,6 +17,7 @@ import { useSessionState } from "./use-session-state";
 import { TerminalConnection } from "./TerminalConnection";
 import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
+import { SessionCommandBox } from "./SessionCommandBox";
 import { ScreenReaderOffer } from "./ScreenReaderOffer";
 
 export function SessionView({
@@ -68,57 +69,63 @@ export function SessionView({
   const backgroundColor = image ? "transparent" : background;
   return (
     <div className="flex h-full min-w-0">
-      <div
-        className="relative min-w-0 flex-1 bg-cover bg-center bg-no-repeat"
-        data-check-bg="skip"
-        style={{
-          backgroundColor,
-          backgroundImage: src ? `url("${src}")` : undefined,
-        }}
-        {...(props.link ? {} : dropHandlers(session))}
-      >
-        {image && (
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div
+          className="relative min-h-0 flex-1 bg-cover bg-center bg-no-repeat"
+          data-check-bg="skip"
+          style={{
+            backgroundColor,
+            backgroundImage: src ? `url("${src}")` : undefined,
+          }}
+          {...(props.link ? {} : dropHandlers(session))}
+        >
+          {image && (
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundColor: background,
+                opacity: 1 - (env.config.backgroundImageOpacity ?? 0.15),
+              }}
+            />
+          )}
+          <ScreenReaderOffer />
           <div
-            className="pointer-events-none absolute inset-0"
+            ref={ref}
+            dir="ltr"
+            className="relative h-full w-full"
             style={{
-              backgroundColor: background,
-              opacity: 1 - (env.config.backgroundImageOpacity ?? 0.15),
+              pointerEvents: isVisible ? "auto" : "none",
+              visibility: st.fitted && !st.repainting ? "visible" : "hidden",
+            }}
+            onClick={() => {
+              if (!props.splitScreen) session.term?.focus();
             }}
           />
-        )}
-        <ScreenReaderOffer />
-        <div
-          ref={ref}
-          dir="ltr"
-          className="relative h-full w-full"
-          style={{
-            pointerEvents: isVisible ? "auto" : "none",
-            visibility: st.fitted && !st.repainting ? "visible" : "hidden",
-          }}
-          onClick={() => {
-            if (!props.splitScreen) session.term?.focus();
-          }}
-        />
-        <TerminalConnection
-          session={session}
-          onClose={props.onClose}
-          onEditHost={props.onEditHost}
-        />
-        <SessionOverlays session={session} backgroundColor={backgroundColor} />
-        <SessionPrompts
-          session={session}
-          backgroundColor={backgroundColor}
-          inBroadcast={inBroadcast}
-        />
-        <BroadcastMark session={session} inBroadcast={inBroadcast} />
-        {st.connected && (
-          <RecordingMark recording={st.recording} tabId={tabId} />
-        )}
-        <SessionSharing
-          target={st.connected ? session.slotApi.getShareTarget() : null}
-          host={host}
-          tabId={tabId}
-        />
+          <TerminalConnection
+            session={session}
+            onClose={props.onClose}
+            onEditHost={props.onEditHost}
+          />
+          <SessionOverlays
+            session={session}
+            backgroundColor={backgroundColor}
+          />
+          <SessionPrompts
+            session={session}
+            backgroundColor={backgroundColor}
+            inBroadcast={inBroadcast}
+          />
+          <BroadcastMark session={session} inBroadcast={inBroadcast} />
+          {st.connected && (
+            <RecordingMark recording={st.recording} tabId={tabId} />
+          )}
+          <SessionSharing
+            target={st.connected ? session.slotApi.getShareTarget() : null}
+            host={host}
+            tabId={tabId}
+          />
+        </div>
+        <SessionCommandBox session={session} inBroadcast={inBroadcast} />
       </div>
       {Panel && st.dock && (
         <Pane edge="start" className="flex w-side-list max-w-full flex-col">

@@ -226,6 +226,8 @@
 - Middle click closes a tab in the list of all tabs, open sessions, open hosts in the sidebar, the open connections in the bottom bar and the Connections page. Delete does the same from the keyboard
 - Settings, Layout can hide the refresh button and the close button on tabs, so more tabs fit. The tab menu, middle click and shortcuts still do both
 - A saved login can hold just a user name. Termix asks for the password when you connect, and the list marks it Asks you
+- A command box under the terminal to write a command of one or more lines and send it, from the Tools menu, the right click menu or your own shortcut
+- Show times in the terminal look settings puts the local time beside the output. It is not copied or saved with the text
 
 ### Changed
 

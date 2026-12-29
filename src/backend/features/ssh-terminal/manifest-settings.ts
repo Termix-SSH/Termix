@@ -442,6 +442,14 @@ export const terminalSettings: NonNullable<
         personal: true,
       },
       {
+        key: "showTimes",
+        type: "boolean",
+        labelKey: "settings.host.showTimes.label",
+        hidden: true,
+        default: false,
+        personal: true,
+      },
+      {
         key: "rightClickSelectsWord",
         type: "boolean",
         labelKey: "settings.host.rightClickSelectsWord.label",

@@ -31,6 +31,7 @@ const OWN_KEYBINDING_ACTIONS = [
   ...TERMINAL_KEYBINDING_ACTIONS,
   "openLocalTerminal",
   "toggleBroadcast",
+  "commandBox",
   "previousCommand",
   "nextCommand",
   "copyLastOutput",

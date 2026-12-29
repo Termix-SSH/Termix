@@ -6,11 +6,9 @@ import {
   setWatchAlertSender,
   setWatchRule,
 } from "../../../../../features/ssh-terminal/terminal-tools/watch/watch-store";
-import {
-  createSessionShell,
-  markGutter,
-} from "../../../../../features/ssh-terminal/terminal/shell/session-shell";
+import { createSessionShell } from "../../../../../features/ssh-terminal/terminal/shell/session-shell";
 import { createKeyHandler } from "../../../../../features/ssh-terminal/terminal/session/key-handler";
+import { markGutter } from "@/features/ssh-terminal/terminal/session/terminal-spacing";
 
 const toast = vi.hoisted(() => ({ info: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));

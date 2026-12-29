@@ -18,6 +18,7 @@ import type { FullCopy } from "../tmux-full-copy";
 import type { ShellTracker } from "../shell/shell-tracker";
 import type { KittyKeyboard } from "../keyboard/kitty-keyboard";
 import type { HighlightLayer } from "../../look/highlight-layer";
+import type { TimeColumn } from "../../look/time-column";
 import type { TerminalHandle, TerminalHostConfig } from "../terminal-types";
 import type {
   TerminalSessionMessage,
@@ -56,6 +57,8 @@ export abstract class SessionBase {
   /** The kitty keyboard protocol, while the terminal is open. */
   kitty: KittyKeyboard | null = null;
   highlights: HighlightLayer | null = null;
+  /** The time column, only while the setting is on. */
+  times: TimeColumn | null = null;
   readonly uploadedPath = createUploadedPathInput();
 
   // Connection flags. Each guards one of the many ways a socket can end.

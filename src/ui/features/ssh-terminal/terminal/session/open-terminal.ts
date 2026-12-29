@@ -10,8 +10,9 @@ import { createSessionKeyboard } from "./session-keyboard";
 import { HighlightLayer } from "../../look/highlight-layer";
 import { subscribeWatch } from "../../terminal-tools/watch/watch-store";
 import { installDomEvents, installWheel } from "./dom-events";
-import { applyTerminalPadding } from "../terminal-padding";
-import { createSessionShell, markGutter } from "../shell/session-shell";
+import { createSessionShell } from "../shell/session-shell";
+import { applyTerminalSpacing } from "./terminal-spacing";
+import { syncTimeColumn } from "./time-setting";
 import { repaintTerminal } from "../../look/terminal-global-styles";
 import { setLigatures } from "../../look/ligatures";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
@@ -86,7 +87,8 @@ export function openTerminal(s: SessionBase, element: HTMLElement): () => void {
   s.highlights = new HighlightLayer(term);
   s.updateHighlights();
   const unwatch = subscribeWatch(() => s.updateHighlights());
-  applyTerminalPadding(term, s.env.config.padding, markGutter(s));
+  syncTimeColumn(s);
+  applyTerminalSpacing(s);
   const textarea = element.querySelector("textarea");
   for (const [name, value] of Object.entries(TEXTAREA_ATTRIBUTES)) {
     textarea?.setAttribute(name, value);
@@ -97,6 +99,7 @@ export function openTerminal(s: SessionBase, element: HTMLElement): () => void {
   void loadFonts(s).then(() => {
     if (s.disposed) return;
     repaintTerminal(term);
+    s.times?.remeasure();
     s.fitTerminal();
   });
 
@@ -124,6 +127,8 @@ export function openTerminal(s: SessionBase, element: HTMLElement): () => void {
     unwatch();
     s.highlights?.dispose();
     s.highlights = null;
+    s.times?.dispose();
+    s.times = null;
     title.dispose();
     undoWheel();
     undoDom();

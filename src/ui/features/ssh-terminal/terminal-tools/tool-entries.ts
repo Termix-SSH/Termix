@@ -7,6 +7,7 @@ import {
   CopyIcon,
   DownloadIcon,
   KeyIcon,
+  PencilIcon,
   SearchIcon,
   TerminalIcon,
   TrashIcon,
@@ -177,6 +178,13 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
 
   const entries: ToolEntry[] = [
     ...(ctx.handle()?.extraTools?.() ?? []),
+    {
+      key: "commandBox",
+      group: "session",
+      icon: PencilIcon,
+      label: t("terminalTools.commandBox.title"),
+      run: withHandle((handle) => handle.openTool("commandBox")),
+    },
     ...session,
     ...commands,
     {

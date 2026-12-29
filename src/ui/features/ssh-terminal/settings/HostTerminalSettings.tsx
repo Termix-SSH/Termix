@@ -310,6 +310,16 @@ export function HostTerminalSettings({
                       onChange={(v) => setField("cursorBlink", v)}
                     />
                   </SettingRow>
+                  <SettingRow
+                    label={t("terminalLook.showTimes")}
+                    defaultKey="showTimes"
+                    description={t("terminalLook.showTimesDesc")}
+                  >
+                    <FakeSwitch
+                      checked={form.showTimes}
+                      onChange={(v) => setField("showTimes", v)}
+                    />
+                  </SettingRow>
                 </>
               )}
             </div>

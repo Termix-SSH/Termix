@@ -332,7 +332,12 @@ export function activate(app: TermixApp): void {
       if (sessionId) toggleBroadcast(sessionId);
     },
   });
-  for (const id of ["previousCommand", "nextCommand", "copyLastOutput"]) {
+  for (const id of [
+    "commandBox",
+    "previousCommand",
+    "nextCommand",
+    "copyLastOutput",
+  ]) {
     app.registerKeybindingAction({
       id,
       titleKey: `keybindings.${id}`,

@@ -130,6 +130,8 @@ export interface SessionState {
   searchResultCount: number;
   showWatch: boolean;
   customKeyOpen: boolean;
+  /** 0 while the command box is closed, then counts each time it is asked for. */
+  commandBox: number;
   autocomplete: {
     suggestions: string[];
     selected: number;
@@ -181,6 +183,7 @@ export const INITIAL_STATE: SessionState = {
   searchResultCount: 0,
   showWatch: false,
   customKeyOpen: false,
+  commandBox: 0,
   autocomplete: null,
   autosuggestion: null,
   dock: null,

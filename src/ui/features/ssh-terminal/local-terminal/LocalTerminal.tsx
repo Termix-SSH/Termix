@@ -223,7 +223,7 @@ export function LocalTerminal({
     sendFrame({ type: "resize", cols: terminal.cols, rows: terminal.rows });
   }, [sendFrame, terminal]);
 
-  const { shellRef, mark, closeMark } = useLocalShell(terminal, {
+  const { shellRef, timesRef, mark, closeMark } = useLocalShell(terminal, {
     appearance,
     isVisible,
     name: label || t("palette.localTerminal"),
@@ -423,6 +423,7 @@ export function LocalTerminal({
           if (frame.type === "shells" && Array.isArray(frame.shells)) {
             setShells(frame.shells as ShellChoice[]);
           } else if (frame.type === "data" && typeof frame.data === "string") {
+            timesRef.current?.beforeWrite(frame.data);
             terminal.write(frame.data);
             for (const listener of outputListeners.current)
               listener(frame.data);
@@ -506,6 +507,7 @@ export function LocalTerminal({
     shell,
     shellRef,
     terminal,
+    timesRef,
     xtermRef,
   ]);
 

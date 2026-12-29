@@ -45,7 +45,7 @@ export type PasswordFillResult = "filled" | "no-prompt" | "no-password";
 
 /** Tools that draw their own UI inside the terminal. */
 export type TerminalToolView =
-  "find" | "findAll" | "watch" | "sendKey" | "resetShell";
+  "find" | "findAll" | "watch" | "sendKey" | "resetShell" | "commandBox";
 
 export interface TerminalHandle {
   connectedSince?: () => number | undefined;

@@ -13,8 +13,8 @@ import {
   repaintTerminal,
 } from "../../look/terminal-global-styles";
 import { fontSizeStorageKey, readFontSize } from "../font-size-storage";
-import { applyTerminalPadding } from "../terminal-padding";
-import { markGutter } from "../shell/session-shell";
+import { applyTerminalSpacing } from "./terminal-spacing";
+import { syncTimeColumn } from "./time-setting";
 
 /** The host's saved theme pick wins over the settings one. */
 export function effectiveConfig(
@@ -141,7 +141,10 @@ export function loadFonts(s: SessionBase): Promise<void> {
 export function applyTerminalOptions(s: SessionBase): void {
   const term = s.term;
   if (!term) return;
-  void loadFonts(s).then(() => repaintTerminal(term));
+  void loadFonts(s).then(() => {
+    repaintTerminal(term);
+    s.times?.remeasure();
+  });
   s.fontSize = readFontSizeOverride(s) ?? s.env.config.fontSize;
   const options = sharedOptions(s);
   for (const key of Object.keys(options) as (keyof ITerminalOptions)[]) {
@@ -150,7 +153,8 @@ export function applyTerminalOptions(s: SessionBase): void {
     }
   }
   setLigatures(term, !!s.env.config.fontLigatures);
-  applyTerminalPadding(term, s.env.config.padding, markGutter(s));
+  syncTimeColumn(s);
+  applyTerminalSpacing(s);
   if (s.fitAddon && s.state.isFitted) s.performFit();
   s.hardRefresh();
 }

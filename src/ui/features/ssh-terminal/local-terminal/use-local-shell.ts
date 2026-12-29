@@ -6,11 +6,12 @@ import type { getDefaultAppearance } from "../terminal-api";
 import { isWindowAway } from "../terminal-tools/watch/watch-store";
 import { applyTerminalPadding } from "../terminal/terminal-padding";
 import { MARK_GUTTER } from "../terminal/shell/command-marks";
+import { TimeColumn } from "../look/time-column";
 import { markLabel } from "../terminal/shell/describe-command";
 import { nextMarkView, type MarkView } from "../terminal/shell/mark-view";
 import { ShellTracker } from "../terminal/shell/shell-tracker";
 
-/** Command marks and program messages of the desktop app's own terminal. */
+/** Command marks, times and program messages of the app's local terminal. */
 export function useLocalShell(
   terminal: Terminal | null,
   look: {
@@ -24,6 +25,8 @@ export function useLocalShell(
   const [mark, setMark] = useState<MarkView | null>(null);
   const [marked, setMarked] = useState(false);
   const shellRef = useRef<ShellTracker | null>(null);
+  const timesRef = useRef<TimeColumn | null>(null);
+  const spaceRef = useRef(() => {});
   const latest = useRef({ ...look, t });
   latest.current = { ...look, t };
 
@@ -55,11 +58,30 @@ export function useLocalShell(
   const { appearance, fit } = look;
   const gutter =
     marked || appearance?.shellIntegration === "auto" ? MARK_GUTTER : 0;
+  const showTimes = appearance?.showTimes === true;
   useEffect(() => {
-    if (!terminal || (!appearance && !gutter)) return;
-    applyTerminalPadding(terminal, appearance?.padding, gutter);
-    fit();
+    if (!terminal || !showTimes) return;
+    const times = new TimeColumn(terminal, () => spaceRef.current());
+    timesRef.current = times;
+    return () => {
+      timesRef.current = null;
+      times.dispose();
+    };
+  }, [terminal, showTimes]);
+  useEffect(() => {
+    if (!terminal) return;
+    spaceRef.current = () => {
+      const times = timesRef.current;
+      times?.offset(gutter);
+      applyTerminalPadding(
+        terminal,
+        appearance?.padding,
+        gutter + (times?.width ?? 0),
+      );
+      fit();
+    };
+    if (appearance || gutter) spaceRef.current();
   }, [terminal, appearance, gutter, fit]);
 
-  return { shellRef, mark, closeMark: () => setMark(null) };
+  return { shellRef, timesRef, mark, closeMark: () => setMark(null) };
 }

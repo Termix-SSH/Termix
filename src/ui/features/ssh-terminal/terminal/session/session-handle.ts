@@ -118,6 +118,8 @@ export function openToolView(s: SessionBase, view: TerminalToolView): void {
     s.set({ showWatch: true });
   } else if (view === "sendKey") {
     s.set({ customKeyOpen: true });
+  } else if (view === "commandBox") {
+    s.set({ commandBox: s.state.commandBox + 1 });
   } else {
     const t = s.t;
     void s.env
@@ -424,6 +426,7 @@ export function createSessionHandle(s: SessionBase): TerminalHandle {
       s.term?.reset();
       s.kitty?.reset();
       s.shell?.marks.clear();
+      s.times?.clear();
       s.hardRefresh();
     },
     openTool: (view) => openToolView(s, view),

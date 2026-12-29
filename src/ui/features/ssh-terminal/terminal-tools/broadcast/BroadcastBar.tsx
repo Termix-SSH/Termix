@@ -26,7 +26,6 @@ import {
   useBroadcast,
   useBroadcastSessions,
 } from "./broadcast-store";
-import { BroadcastCompose } from "./BroadcastCompose";
 import { BroadcastTargets } from "./BroadcastTargets";
 
 import { kit } from "@/components/kit-looks";
@@ -35,15 +34,19 @@ const BAR_BUTTON = `inline-flex h-6 shrink-0 items-center gap-1 px-1 text-small 
 /** Sits on top of every terminal in the group while a broadcast runs. */
 export function BroadcastBar({
   tabId,
+  composing,
+  onCompose,
   onCustomKey,
 }: {
   tabId: string;
+  /** The command box is open under this terminal. */
+  composing: boolean;
+  onCompose: () => void;
   onCustomKey: () => void;
 }) {
   const { t } = useTranslation();
   const { members, paused, atPrompt } = useBroadcast();
   const sessions = useBroadcastSessions();
-  const [composing, setComposing] = useState(false);
   // A group of one has nobody to reach, so ask who else right away.
   const [targetsOpen, setTargetsOpen] = useState(members.length < 2);
 
@@ -101,7 +104,7 @@ export function BroadcastBar({
           type="button"
           className={BAR_BUTTON}
           aria-pressed={composing}
-          onClick={() => setComposing((value) => !value)}
+          onClick={onCompose}
         >
           <PencilIcon className="size-icon" />
           {t("terminalTools.broadcast.compose")}
@@ -152,7 +155,6 @@ export function BroadcastBar({
           {t("terminalTools.broadcast.stopShort")}
         </button>
       </div>
-      {composing && <BroadcastCompose />}
     </div>
   );
 }

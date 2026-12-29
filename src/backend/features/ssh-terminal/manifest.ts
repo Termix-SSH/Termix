@@ -225,6 +225,9 @@ export const manifest: PluginManifest = {
         id: "toggleBroadcast",
       },
       {
+        id: "commandBox",
+      },
+      {
         id: "previousCommand",
       },
       {

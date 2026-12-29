@@ -3756,6 +3756,9 @@
           },
           "hostHighlights": {
             "label": "Highlights"
+          },
+          "showTimes": {
+            "label": "Show times"
           }
         },
         "user": {
@@ -4015,7 +4018,8 @@
         "toggleBroadcast": "Turn broadcast on or off",
         "previousCommand": "Go to the previous command",
         "nextCommand": "Go to the next command",
-        "copyLastOutput": "Copy the last command's output"
+        "copyLastOutput": "Copy the last command's output",
+        "commandBox": "Open the command box"
       },
       "macros": {
         "title": "Macros",
@@ -4237,7 +4241,11 @@
           "ended": "Ended",
           "exitCode": "Exit code {{code}}"
         },
-        "programMessage": "Message from {{host}}"
+        "programMessage": "Message from {{host}}",
+        "commandBox": {
+          "title": "Command box",
+          "hint": "Write a command. Ctrl+Enter sends it"
+        }
       },
       "operations": {
         "check": {
@@ -4345,7 +4353,9 @@
         "screenReaderOn": "Screen reader mode is on",
         "screenReaderFailed": "Could not turn on screen reader mode",
         "watchColor": "Highlight color",
-        "watchNoColor": "No highlight"
+        "watchNoColor": "No highlight",
+        "showTimes": "Show times",
+        "showTimesDesc": "The local time beside the output. It is not copied or saved with the text"
       }
     },
     "file-manager": {

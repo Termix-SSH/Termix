@@ -102,6 +102,8 @@ export interface TerminalAppearance {
   customThemeColors: TerminalThemeColors | null;
   /** Draw programming ligatures such as arrows and comparisons. */
   fontLigatures: boolean;
+  /** The local time beside the output, never part of the text. */
+  showTimes: boolean;
 }
 
 /** How a terminal behaves on one host. */
@@ -162,6 +164,7 @@ const APPEARANCE_KEYS = [
   "backgroundImageOpacity",
   "customThemeColors",
   "fontLigatures",
+  "showTimes",
 ] as const satisfies readonly (keyof TerminalAppearance)[];
 
 /** The look of a terminal, which a host-less one like the local terminal reads from defaults. */
@@ -227,6 +230,7 @@ export const DEFAULT_APPEARANCE: TerminalAppearance = {
   backgroundImageOpacity: 0.15,
   customThemeColors: null,
   fontLigatures: false,
+  showTimes: false,
 };
 
 export const DEFAULT_BEHAVIOR: TerminalBehavior = {
