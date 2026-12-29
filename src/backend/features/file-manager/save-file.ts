@@ -5,6 +5,7 @@ import type { ClientChannel, SFTPWrapper } from "ssh2";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { isWindowsSftpPath } from "../shared/sftp-paths.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { cleanUp } from "./leftovers.js";
 import { execChannel, getSessionSftp, type SSHSession } from "./session.js";
 import { promisifySftpStat, promisifySftpUnlink } from "./sftp-promisify.js";
 import { openSudoChannel } from "./sudo-write-stream.js";
@@ -29,16 +30,21 @@ const STAGED = "TERMIX_STAGED ";
 
 const HEAD = `export LC_ALL=C; echo ${RAN}; d=; no() { echo "$1" >&2; [ -z "$d" ] || rm -rf "$d"; exit 1; }`;
 
+const newStageName = () => `.termix-save-${randomUUID()}`;
+const PARENT = `case "$t" in */*) b="\${t%/*}/";; *) b=./;; esac`;
+/** Where the private folder may be. */
+const PLACES = `"$b" "\${TMPDIR:-/tmp}/" /var/tmp/`;
+
 /** Collects stdin in a new private folder $d, next to the target if it can. */
-function stageScript(target: string): string {
+function stageScript(target: string, name = newStageName()): string {
   return [
     `t=${shellQuote(target)}`,
-    `n=.termix-save-${randomUUID()}`,
-    `case "$t" in */*) b="\${t%/*}/";; *) b=./;; esac`,
+    `n=${name}`,
+    PARENT,
     // The target itself says best why it may not be written.
     `if [ -d "$t" ]; then no "$t: Is a directory"; fi`,
     `if [ -f "$t" ]; then ( : >> "$t" ) || no "$t: could not be opened"; fi`,
-    `for f in "$b" "\${TMPDIR:-/tmp}/" /var/tmp/; do if mkdir -m 700 "$f$n" 2>/dev/null; then d="$f$n"; break; fi; done`,
+    `for f in ${PLACES}; do if mkdir -m 700 "$f$n" 2>/dev/null; then d="$f$n"; break; fi; done`,
     `[ -n "$d" ] || no "No folder to write to"`,
     `cat > "$d/new" || no "Could not write the new content"`,
   ].join("; ");
@@ -168,10 +174,19 @@ export async function stageSave(
   },
 ): Promise<StagedSave> {
   const { sudo, overwrite, guard = "", onStream } = options;
+  const name = newStageName();
+  const drop = () =>
+    cleanUp(session, (open) =>
+      runSaveScript(
+        open,
+        `${HEAD}; t=${shellQuote(target)}; ${PARENT}; for f in ${PLACES}; do rm -rf "$f"${name}; done`,
+        { sudo, body: null },
+      ),
+    );
   let bytes = 0;
   const out = await runSaveScript(
     session,
-    `${HEAD}; ${guard}${stageScript(target)}; echo "${STAGED}$d"`,
+    `${HEAD}; ${guard}${stageScript(target, name)}; echo "${STAGED}$d"`,
     {
       sudo,
       body,
@@ -183,7 +198,14 @@ export async function stageSave(
         onStream?.(stream);
       },
     },
-  );
+  ).catch((error) => {
+    // Without a shell or a permission nothing was made.
+    if (!(
+      error instanceof NoSaveShellError || error instanceof SaveRefusedError
+    ))
+      void drop();
+    throw error;
+  });
   const at = out.lastIndexOf(STAGED);
   const dir = out.slice(at + STAGED.length).replace(/\n$/, "");
   if (at < 0 || !dir.includes(".termix-save-")) throw new NoSaveShellError();
@@ -197,12 +219,7 @@ export async function stageSave(
         { sudo, body: null },
       );
     },
-    drop: () => {
-      runSaveScript(session, `${HEAD}; ${folder}; rm -rf "$d"`, {
-        sudo,
-        body: null,
-      }).catch(() => {});
-    },
+    drop: () => void drop(),
   };
 }
 

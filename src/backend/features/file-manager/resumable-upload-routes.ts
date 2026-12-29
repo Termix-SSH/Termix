@@ -138,15 +138,33 @@ export function registerResumableUploadRoutes(
     return false;
   }
 
-  async function drop(sftp: SFTPWrapper, upload: OpenUpload): Promise<void> {
-    const size = await partSize(sftp, upload.part);
-    if (size !== null) await promisifySftpUnlink(sftp, upload.part);
-    await store.remove(upload.id);
-  }
+  /** Never while the same upload is being finished or continued. */
+  const drop = (sftp: SFTPWrapper, upload: OpenUpload, before = Infinity) =>
+    store.serial(upload.id, async () => {
+      if (upload.updatedAt >= before) return;
+      const size = await partSize(sftp, upload.part);
+      if (size !== null) await promisifySftpUnlink(sftp, upload.part);
+      await store.remove(upload.id);
+    });
+
+  /** What the host still has of an upload, or null to start over. */
+  const goOn = (sftp: SFTPWrapper, upload: OpenUpload) =>
+    store.serial(upload.id, async () => {
+      const there = await partSize(sftp, upload.part);
+      if (there === null) {
+        await store.remove(upload.id);
+        return null;
+      }
+      const last = upload.received.at(-1)?.[1] ?? 0;
+      if (there < last) await store.reset(upload);
+      else await store.touch(upload);
+      return { upload, lease: store.lease(upload) };
+    });
 
   /** Removes part files nobody came back to for a day. */
   async function sweep(sessions: SSHSession[]): Promise<void> {
-    const old = await store.stale(Date.now() - DAY_MS);
+    const before = Date.now() - DAY_MS;
+    const old = await store.stale(before);
     for (const upload of old) {
       const session = sessions.find(
         (item) =>
@@ -155,7 +173,8 @@ export function registerResumableUploadRoutes(
           hostKeyOf(item) === upload.hostKey,
       );
       try {
-        if (session) await drop(await getLiveSessionSftp(session), upload);
+        if (session)
+          await drop(await getLiveSessionSftp(session), upload, before);
         else if (upload.updatedAt < Date.now() - FORGET_MS)
           await store.remove(upload.id);
       } catch (error) {
@@ -240,19 +259,11 @@ export function registerResumableUploadRoutes(
             item.modified === modified &&
             item.fingerprint === fingerprint,
         );
-        let upload = known;
-        if (known) {
-          const there = await partSize(sftp, known.part);
-          const last = known.received.at(-1)?.[1] ?? 0;
-          if (there === null) {
-            await store.remove(known.id);
-            upload = undefined;
-          } else if (there < last) await store.reset(known);
-        }
-        if (!upload) {
+        let open = known ? await goOn(sftp, known) : null;
+        if (!open) {
           if (mine.length >= MAX_PER_USER_AND_HOST) return whole();
           const place = await createPart(sftp, path, options);
-          upload = await store
+          const upload = await store
             .add(
               userId,
               hostKey,
@@ -263,11 +274,13 @@ export function registerResumableUploadRoutes(
               await promisifySftpUnlink(sftp, place.part).catch(() => {});
               throw error;
             });
+          open = { upload, lease: store.lease(upload) };
         }
+        const { upload, lease } = open;
         res.json({
           resumable: true,
           id: upload.id,
-          lease: store.lease(upload),
+          lease,
           chunkBytes: CHUNK_BYTES,
           offset: confirmedOffset(upload.received),
           received: upload.received,
@@ -424,33 +437,35 @@ export function registerResumableUploadRoutes(
     const session = usable(res, req.body?.sessionId);
     if (!session) return;
     try {
-      // The answer to the first try may have been lost on the way.
-      const placed = store.finishedPath(ctx.currentActor()!, req.params.id);
-      if (placed)
-        return res.json({
-          message: "File uploaded successfully",
-          path: placed,
+      await store.serial(req.params.id, async () => {
+        // The answer to the first try may have been lost on the way.
+        const placed = store.finishedPath(ctx.currentActor()!, req.params.id);
+        if (placed)
+          return void res.json({
+            message: "File uploaded successfully",
+            path: placed,
+          });
+        const upload = await find(req, res, session);
+        if (!upload || !holdsLease(res, upload.id, req.body?.lease)) return;
+        const sftp = await getLiveSessionSftp(session);
+        const size = await partSize(sftp, upload.part);
+        const complete = confirmedOffset(upload.received) === upload.size;
+        if (!complete || size !== upload.size) {
+          if (complete) await store.reset(upload);
+          return void res
+            .status(409)
+            .json({ error: "The upload is not complete", code: "resume" });
+        }
+        await placePart(sftp, upload, {
+          overwrite: req.body?.overwrite === true,
+          uploadRoot: text(req.body?.uploadRoot) || undefined,
+          modified: upload.modified,
         });
-      const upload = await find(req, res, session);
-      if (!upload || !holdsLease(res, upload.id, req.body?.lease)) return;
-      const sftp = await getLiveSessionSftp(session);
-      const size = await partSize(sftp, upload.part);
-      const complete = confirmedOffset(upload.received) === upload.size;
-      if (!complete || size !== upload.size) {
-        if (complete) await store.reset(upload);
-        return res
-          .status(409)
-          .json({ error: "The upload is not complete", code: "resume" });
-      }
-      await placePart(sftp, upload, {
-        overwrite: req.body?.overwrite === true,
-        uploadRoot: text(req.body?.uploadRoot) || undefined,
-        modified: upload.modified,
+        const path = join(upload.directory, upload.name);
+        await store.complete(upload, path);
+        ctx.log.info(`Upload in chunks completed: ${path}`);
+        res.json({ message: "File uploaded successfully", path });
       });
-      const path = join(upload.directory, upload.name);
-      await store.complete(upload, path);
-      ctx.log.info(`Upload in chunks completed: ${path}`);
-      res.json({ message: "File uploaded successfully", path });
     } catch (error) {
       failed(res, error, "Could not finish an upload:");
     }

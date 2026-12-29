@@ -4,10 +4,10 @@ import type { Express, Request, Response } from "express";
 import type { SFTPWrapper } from "ssh2";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
+import { cleanUp } from "./leftovers.js";
 import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 import { getLiveSessionSftp, type SSHSession } from "./session.js";
 import { pipelineWriteToSftp } from "./sftp-pipelined-write.js";
-import { promisifySftpUnlink } from "./sftp-promisify.js";
 import { speedLimits, transferIdOf } from "./speed-limit.js";
 import { goneSignal, sendUploadFailure } from "./stream-upload-routes.js";
 import { UploadStoppedError } from "./stream-upload.js";
@@ -15,6 +15,7 @@ import { canRetryWithSudo, sudoReceive } from "./sudo-write-stream.js";
 import { buildLinkGuardCommand } from "./upload-guard.js";
 import {
   createPart,
+  dropPart,
   partSize,
   placePart,
   type PartTarget,
@@ -132,7 +133,7 @@ export function registerFileChunkUploadRoutes(
     if (signal.aborted) throw new UploadStoppedError();
     const known = open.get(key);
     if (offset === 0 && known && !known.sudo)
-      await promisifySftpUnlink(sftp, known.part).catch(() => {});
+      await dropPart(session, known.part);
     const upload = offset === 0 ? await start(sftp, chunk) : known;
     if (upload?.next !== offset) throw new OutOfOrderError();
     const last = offset + bytes.length >= total;
@@ -157,12 +158,14 @@ export function registerFileChunkUploadRoutes(
     } catch (error) {
       open.delete(key);
       if (upload.sudo)
-        void sudoReceive(
-          session,
-          `rm -f ${shellQuote(upload.part)}`,
-          Buffer.alloc(0),
-        ).catch(() => {});
-      else await promisifySftpUnlink(sftp, upload.part).catch(() => {});
+        void cleanUp(session, (open) =>
+          sudoReceive(
+            open,
+            `rm -f -- ${shellQuote(upload.part)}`,
+            Buffer.alloc(0),
+          ),
+        );
+      else await dropPart(session, upload.part);
       throw error;
     }
     if (last) open.delete(key);

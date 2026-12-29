@@ -184,6 +184,11 @@ export class UploadStore {
     await this.save(upload);
   }
 
+  /** Someone goes on with it, so it is not left behind. */
+  touch(upload: OpenUpload): Promise<void> {
+    return this.save(upload);
+  }
+
   private async save(upload: OpenUpload): Promise<void> {
     upload.updatedAt = Date.now();
     await this.ctx.db

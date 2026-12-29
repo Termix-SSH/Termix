@@ -16,12 +16,12 @@ import {
   promisifySftpClose,
   promisifySftpOpen,
   promisifySftpStat,
-  promisifySftpUnlink,
 } from "./sftp-promisify.js";
 import { canRetryWithSudo } from "./sudo-write-stream.js";
 import { assertNoLinksBelow, buildLinkGuardCommand } from "./upload-guard.js";
 import {
   createPart,
+  dropPart,
   NameTakenError,
   NoPartError,
   placePart,
@@ -105,7 +105,7 @@ async function write(upload: StreamUpload): Promise<void> {
 /** Writes straight to a name that is still free. False when it is taken. */
 async function writeNewFile(
   sftp: SFTPWrapper,
-  { path, body, overwrite, modified, signal }: StreamUpload,
+  { session, path, body, overwrite, modified, signal }: StreamUpload,
 ): Promise<boolean> {
   const sent = pipelineWriteToSftp(sftp, path, body, {
     flags: "wx",
@@ -119,7 +119,7 @@ async function writeNewFile(
       sftp.lstat(path, (missing) => resolve(!missing)),
     );
     if (sent.hasOpened()) {
-      await promisifySftpUnlink(sftp, path).catch(() => {});
+      await dropPart(session, path);
       throw error;
     }
     stopIfGone(signal);
@@ -178,7 +178,7 @@ async function writeOverPart(
     );
     await placePart(sftp, place, { overwrite, uploadRoot, modified });
   } catch (error) {
-    await promisifySftpUnlink(sftp, place.part).catch(() => {});
+    await dropPart(upload.session, place.part);
     throw error;
   }
 }

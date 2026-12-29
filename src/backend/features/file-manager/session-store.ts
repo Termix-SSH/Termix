@@ -1,6 +1,7 @@
 import { getErrorMessage } from "../../utils/error-message.js";
 import { createLogger } from "../shared/logger.js";
 import type { Request } from "express";
+import { cleanLeftovers } from "./leftovers.js";
 import {
   ChannelOpenSerializer,
   getSessionSftp,
@@ -142,7 +143,9 @@ export function createSessionStore(ctx: FeatureContext) {
     sshSessions[sessionId] = session;
     scheduleSessionCleanup(sessionId);
     // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.
-    void getSessionSftp(session).catch(() => {});
+    void getSessionSftp(session)
+      .catch(() => {})
+      .then(() => cleanLeftovers(session));
     void ctx.audit.record({
       request: req,
       action: "file_manager_connect",

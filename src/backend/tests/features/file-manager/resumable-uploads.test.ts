@@ -423,18 +423,35 @@ describe.skipIf(process.platform === "win32")(
 
     it("clears uploads nobody came back to for a day", async () => {
       const file = data(MB);
+      vi.useFakeTimers({
+        toFake: ["Date"],
+        now: Date.now() - 25 * 60 * 60_000,
+      });
       const { body: up } = await start(file);
+      const { body: back } = await start(file, { name: "back.bin" });
+      vi.useRealTimers();
       const { body: fresh } = await start(file, { name: "new.bin" });
-      server.db.sqlite
-        .prepare(
-          "UPDATE p_file_manager_uploads SET updated_at = ? WHERE id = ?",
-        )
-        .run(Date.now() - 25 * 60 * 60_000, up.id);
+      // Going on with an old one keeps it.
+      expect((await start(file, { name: "back.bin" })).body.id).toBe(back.id);
       const list = await server.request("GET", `/uploads?sessionId=${S}`);
       const ids = list.body.uploads.map((item: { id: string }) => item.id);
       expect(ids).toContain(fresh.id);
+      expect(ids).toContain(back.id);
       expect(ids).not.toContain(up.id);
-      expect(parts()).toHaveLength(1);
+      expect(parts()).toHaveLength(2);
+    });
+
+    it("answers two finishes at once the same way", async () => {
+      const file = data(MB);
+      fs.writeFileSync(`${dir}/big.bin`, "old");
+      const { body: up } = await start(file, { overwrite: true });
+      await put(up.id, { lease: up.lease, offset: 0 }, file);
+      const both = await Promise.all(
+        [1, 2].map(() => finish(up.id, up.lease, { overwrite: true })),
+      );
+      expect(both.map((res) => res.status)).toEqual([200, 200]);
+      expect(fs.readFileSync(`${dir}/big.bin`).equals(file)).toBe(true);
+      expect(fs.readdirSync(dir)).toEqual(["big.bin"]);
     });
 
     describe("whole uploads that ask for a temporary name", () => {

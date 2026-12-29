@@ -11,6 +11,8 @@ import {
   SFTP_OPEN_CREATE,
   SFTP_OPEN_EXCLUSIVE,
 } from "./sftp-promisify.js";
+import { cleanUp } from "./leftovers.js";
+import { getSessionSftp, type SSHSession } from "./session.js";
 import { assertNoLinksBelow, UploadGuardError } from "./upload-guard.js";
 
 /**
@@ -125,6 +127,14 @@ export async function createPart(
   await promisifySftpClose(sftp, handle).catch(() => {});
   return { part, target };
 }
+
+/** Removes a part file, later when the connection is gone. */
+export const dropPart = (session: SSHSession, part: string): Promise<void> =>
+  cleanUp(session, async (open) => {
+    const sftp = await getSessionSftp(open);
+    if ((await partSize(sftp, part)) !== null)
+      await promisifySftpUnlink(sftp, part);
+  });
 
 /** The size of a part file that is still a plain file, or null. */
 export async function partSize(

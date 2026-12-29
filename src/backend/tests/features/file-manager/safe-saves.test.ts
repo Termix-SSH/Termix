@@ -228,7 +228,12 @@ describe.skipIf(process.platform === "win32")("uploading a file", () => {
     };
     expect((await upload()).status).toBeGreaterThanOrEqual(400);
     expect(read(target())).toBe(OLD);
+    delete live.ssh.faults.onWrite;
     await live.connect();
+    // Signing in again removes what the lost connection left.
+    await vi.waitFor(() =>
+      expect(names()).toEqual([NAME, "up it's.bin"].sort()),
+    );
   });
 
   /** Sends half an upload and hangs up. */
