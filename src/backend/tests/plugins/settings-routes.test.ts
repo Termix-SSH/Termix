@@ -110,6 +110,8 @@ const MANIFEST: PluginManifest = {
           labelKey: "k",
           permission: "tweak",
         },
+        { key: "hosts", type: "list", labelKey: "k" },
+        { key: "apps", type: "json", labelKey: "k" },
       ],
       user: [
         { key: "theme", type: "string", labelKey: "k", default: "dark" },
@@ -389,6 +391,68 @@ describe("admin scope", () => {
     });
 
     expect(response.status).toBe(400);
+  });
+});
+
+describe("list edits", () => {
+  const put = (body: unknown, scope = "admin") =>
+    call(`/plugins/sample/settings/${scope}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const stored = (key: string) => JSON.parse(find("admin", null, key)!.value!);
+
+  beforeEach(() => {
+    state.permissions = new Set(["admin.plugins.manage"]);
+  });
+
+  it("adds and removes single items on the value stored now", async () => {
+    await put({ hosts: ["a", "b"] });
+    const res = await put({
+      _edits: { hosts: { add: ["c", " a "], remove: ["b"] } },
+    });
+    expect(res.status).toBe(200);
+    expect((await res.json()).values.hosts).toEqual(["a", "c"]);
+    expect(stored("hosts")).toEqual(["a", "c"]);
+  });
+
+  it("keeps every item when edits arrive at once", async () => {
+    await put({ hosts: ["a"] });
+    const added = ["b", "c", "d", "e", "f"];
+    const results = await Promise.all(
+      added.map((item) => put({ _edits: { hosts: { add: [item] } } })),
+    );
+    expect(results.map((res) => res.status)).toEqual(added.map(() => 200));
+    expect(stored("hosts").sort()).toEqual(["a", ...added]);
+  });
+
+  it("answers 400 to an edit it cannot make and writes nothing", async () => {
+    await put({ apps: { not: "a list" } });
+    for (const body of [
+      { _edits: "hosts" },
+      { _edits: { hosts: { add: "a" } } },
+      { _edits: { hosts: {} } },
+      { _edits: { retries: { add: [1] } } },
+      { _edits: { apps: { add: [1] } } },
+      { _edits: { nope: { add: [1] } } },
+      { hosts: ["x"], _edits: { hosts: { add: ["y"] } } },
+    ]) {
+      const res = await put(body);
+      expect(res.status, JSON.stringify(body)).toBe(400);
+    }
+    expect(find("admin", null, "hosts")).toBeUndefined();
+    expect(stored("apps")).toEqual({ not: "a list" });
+  });
+
+  it("needs the same permission as writing the whole value", async () => {
+    const res = await put({ _edits: { narrowed: { add: ["x"] } } });
+    expect(res.status).toBe(400);
+    expect((await res.json()).errors.narrowed).toMatch(/permission/);
+
+    state.permissions = new Set();
+    expect((await put({ _edits: { hosts: { add: ["x"] } } })).status).toBe(403);
+    expect(find("admin", null, "hosts")).toBeUndefined();
   });
 });
 

@@ -22,7 +22,7 @@ import {
   itemKey,
   takesListEdit,
   type ListDiff,
-} from "./settings-list-edits";
+} from "@/types/settings-list-edits";
 
 const ARM_MS = 500;
 

@@ -7,12 +7,19 @@ import { databaseLogger } from "../../logging/logger.js";
 import { createCurrentPluginRepository } from "../../database/repositories/factory.js";
 import { getPluginRuntime } from "../index.js";
 import {
+  declaredFields,
   findField,
   getAllSettings,
+  getSetting,
   setSetting,
   validateSettingsSave,
   type PluginSettingsScope,
 } from "../settings.js";
+import {
+  applyListEdits,
+  editProblem,
+  type ListEdit,
+} from "../../../types/settings-list-edits.js";
 import { assertHostsUnlocked, sendHostLocked } from "../../hosts/locks.js";
 import {
   getAuditUsername,
@@ -70,28 +77,34 @@ interface SettingsCall {
   isHostOwner: boolean;
 }
 
-/** Applies a body of values to one scope, collecting per-field errors. */
-async function applySettings(
-  { userId, manifest, scope, scopeId, isHostOwner }: SettingsCall,
-  body: Record<string, unknown>,
+/** Which keys of a save the caller may not write, and why. */
+async function refusedKeys(
+  { userId, manifest, scope, isHostOwner }: SettingsCall,
+  keys: string[],
 ): Promise<Record<string, string>> {
-  const errors: Record<string, string> = {};
-
-  for (const key of Object.keys(body)) {
+  const errors: [string, string][] = [];
+  for (const key of keys) {
     const field = findField(manifest, scope, key);
     if (!field) {
-      errors[key] = "Not a settings field this plugin declares";
-      continue;
-    }
-    if (!(await canWriteField(userId, manifest, scope, field))) {
-      errors[key] = "You do not have permission to change this setting";
-      continue;
-    }
-    if (scope === "host" && field.ownerOnly && !isHostOwner) {
-      errors[key] = "Only the host's owner can change this setting";
+      errors.push([key, "Not a settings field this plugin declares"]);
+    } else if (!(await canWriteField(userId, manifest, scope, field))) {
+      errors.push([key, "You do not have permission to change this setting"]);
+    } else if (scope === "host" && field.ownerOnly && !isHostOwner) {
+      errors.push([key, "Only the host's owner can change this setting"]);
     }
   }
-  if (Object.keys(errors).length > 0) return errors;
+  return Object.fromEntries(errors);
+}
+
+/** Applies a body of values to one scope, collecting per-field errors. */
+async function applySettings(
+  call: SettingsCall,
+  body: Record<string, unknown>,
+): Promise<Record<string, string>> {
+  const { userId, manifest, scope, scopeId } = call;
+  const refused = await refusedKeys(call, Object.keys(body));
+  if (Object.keys(refused).length > 0) return refused;
+  const errors: Record<string, string> = {};
 
   // The plugin's own checks see the whole save before anything is written.
   const rejected = await runAsActor(userId, "request", () =>
@@ -105,6 +118,79 @@ async function applySettings(
   }
 
   return errors;
+}
+
+/** The keys an admin or user save writes, edited lists included. */
+function writtenKeys(body: Record<string, unknown>): string[] {
+  const { _edits, ...values } = body;
+  return [
+    ...Object.keys(values),
+    ...(isPlainBody(_edits) ? Object.keys(_edits) : []),
+  ];
+}
+
+/** The values of a save with each edited list made on what is stored now. */
+async function withListEdits(
+  { manifest, scope, scopeId }: SettingsCall,
+  body: Record<string, unknown>,
+): Promise<
+  { values: Record<string, unknown> } | { errors: Record<string, string> }
+> {
+  const { _edits, ...values } = body;
+  if (_edits === undefined) return { values };
+  if (!isPlainBody(_edits)) {
+    return { errors: { _edits: "Edits must be an object of list edits" } };
+  }
+  const problems: [string, string][] = [];
+  for (const [key, edit] of Object.entries(_edits)) {
+    const problem = Object.hasOwn(values, key)
+      ? "In both values and edits"
+      : editProblem(edit);
+    if (problem) problems.push([key, problem]);
+  }
+  if (problems.length > 0) return { errors: Object.fromEntries(problems) };
+
+  const now: [string, unknown][] = [];
+  for (const key of Object.keys(_edits)) {
+    now.push([key, await getSetting(manifest, scope, scopeId, key)]);
+  }
+  const edited = applyListEdits(
+    declaredFields(manifest, scope),
+    Object.fromEntries(now),
+    _edits as Record<string, ListEdit>,
+  );
+  if ("errors" in edited) return edited;
+  return { values: { ...values, ...edited.values } };
+}
+
+/** The last admin or user save of each plugin and scope still running. */
+const saving = new Map<string, Promise<unknown>>();
+
+/**
+ * An admin or user save. One at a time per plugin and scope, so two list
+ * edits sent at once cannot drop each other's items.
+ */
+async function saveSettings(
+  call: SettingsCall,
+): Promise<Record<string, string>> {
+  const body = call.req.body as Record<string, unknown>;
+  // Checked before anything is read for an edit.
+  const refused = await refusedKeys(call, writtenKeys(body));
+  if (Object.keys(refused).length > 0) return refused;
+
+  const queue = `${call.manifest.id}\n${call.scope}\n${call.scopeId}`;
+  const turn = (saving.get(queue) ?? Promise.resolve())
+    .catch(() => {})
+    .then(async () => {
+      const made = await withListEdits(call, body);
+      return "errors" in made ? made.errors : applySettings(call, made.values);
+    });
+  saving.set(queue, turn);
+  try {
+    return await turn;
+  } finally {
+    if (saving.get(queue) === turn) saving.delete(queue);
+  }
 }
 
 /**
@@ -192,7 +278,7 @@ function settingsRoute(
 
 async function writeAdminSettings(call: SettingsCall) {
   const { req, userId, manifest } = call;
-  const errors = await applySettings(call, req.body);
+  const errors = await saveSettings(call);
   if (Object.keys(errors).length > 0) return errors;
   const { ipAddress, userAgent } = getRequestMeta(req);
   await logAudit({
@@ -203,7 +289,7 @@ async function writeAdminSettings(call: SettingsCall) {
     resourceId: String(req.params.id),
     resourceName: manifest.name,
     // Keys only: a value here could be the secret we just encrypted.
-    details: JSON.stringify({ scope: "admin", keys: Object.keys(req.body) }),
+    details: JSON.stringify({ scope: "admin", keys: writtenKeys(req.body) }),
     ipAddress,
     userAgent,
     success: true,
@@ -297,7 +383,9 @@ export function registerSettingsRoutes(router: Router): void {
    *       rather than stored. Validation failures come back per field so a form
    *       can show every problem at once. Sending a secret field back as
    *       { set: true } leaves the stored value alone, so saving a form does not
-   *       clear a key it was never shown.
+   *       clear a key it was never shown. `_edits` adds or removes single items
+   *       of list fields, as { key: { add, remove } }, on the value stored
+   *       then; a key may not also be in the body.
    *     tags:
    *       - Plugins
    *     parameters:
@@ -356,7 +444,7 @@ export function registerSettingsRoutes(router: Router): void {
    * /plugins/{id}/settings/user:
    *   put:
    *     summary: Update the caller's own settings for a plugin
-   *     description: Writes user-scope values for the authenticated user. The scope is always the caller, so one user can never write another's settings.
+   *     description: Writes user-scope values for the authenticated user. The scope is always the caller, so one user can never write another's settings. `_edits` adds or removes single items of list fields, as on the admin route.
    *     tags:
    *       - Plugins
    *     parameters:
@@ -382,7 +470,7 @@ export function registerSettingsRoutes(router: Router): void {
   router.put(
     "/:id/settings/user",
     authenticateJWT,
-    settingsRoute("user", (call) => applySettings(call, call.req.body)),
+    settingsRoute("user", saveSettings),
   );
 
   /**

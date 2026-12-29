@@ -359,7 +359,7 @@ describe("list edits", () => {
     });
   });
 
-  it("shows only the added and removed items of a list, and saves the merge", async () => {
+  it("shows only the added and removed items of a list, and sends the edit", async () => {
     api.updatePluginAdminSettings.mockResolvedValue({
       hosts: ["a", "b", "d"],
       address: "https://old.example:8200",
@@ -390,13 +390,11 @@ describe("list edits", () => {
     expect(field("hosts").textContent).toContain("plugins.settingsRequest.new");
 
     await apply();
-    await expect(answer).resolves.toEqual({
-      ok: true,
-      values: { hosts: ["a", "b", "d"] },
-    });
+    // The list holds items the plugin never sent, so none of it goes back.
+    await expect(answer).resolves.toEqual({ ok: true, values: {} });
     expect(api.updatePluginAdminSettings).toHaveBeenCalledWith(
       "openbao-secrets",
-      { hosts: ["a", "b", "d"] },
+      { _edits: { hosts: { add: ["d"], remove: ["c"] } } },
     );
   });
 
@@ -492,31 +490,43 @@ describe("list edits", () => {
     await expect(answer).resolves.toEqual({ ok: false, cancelled: true });
   });
 
-  it("makes the edit again on the value at Apply", async () => {
-    api.getPluginAdminSettings
-      .mockResolvedValueOnce({ hosts: ["a", "c"] })
-      .mockResolvedValueOnce({ hosts: ["a", "c", "z"] });
-    api.updatePluginAdminSettings.mockImplementation(async (_id, values) => ({
-      ...values,
-    }));
+  it("saves only what the prompt showed, with the whole values", async () => {
+    api.updatePluginAdminSettings.mockResolvedValue({
+      address: "https://new.example",
+      hosts: ["a", "b", "c", "d"],
+    });
     render(<SettingsRequestPromptHost />);
     const { answer } = await ask({
       plugin: "openbao-secrets",
       scope: "admin",
       values: { address: "https://new.example" },
-      edits: { hosts: { add: ["d"], remove: ["c"] } },
+      // "z" is not there, so the prompt does not show it going.
+      edits: { hosts: { add: ["d"], remove: ["z"] } },
     });
-    expect(items("hosts", "added")).toEqual(["d"]);
     await apply();
     await expect(answer).resolves.toEqual({
       ok: true,
-      values: { address: "https://new.example", hosts: ["a", "z", "d"] },
+      values: { address: "https://new.example" },
     });
-    expect(api.getPluginAdminSettings).toHaveBeenCalledTimes(2);
     expect(api.updatePluginAdminSettings).toHaveBeenCalledWith(
       "openbao-secrets",
-      { address: "https://new.example", hosts: ["a", "z", "d"] },
+      {
+        address: "https://new.example",
+        _edits: { hosts: { add: ["d"], remove: [] } },
+      },
     );
+  });
+
+  it("refuses a key that is no field name of JavaScript's own", async () => {
+    render(<SettingsRequestPromptHost />);
+    const answer = await requestSettingsChange("runbooks", {
+      plugin: "openbao-secrets",
+      scope: "admin",
+      values: JSON.parse('{"__proto__": 1}'),
+    });
+    expect(answer.ok).toBe(false);
+    expect(Object.keys(answer.errors ?? {})).toEqual(["__proto__"]);
+    expect(screen.queryByText("plugins.settingsRequest.title")).toBeNull();
   });
 
   it("refuses without a prompt an edit that is not a list edit", async () => {

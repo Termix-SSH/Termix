@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { PluginSettingsField } from "@/api/plugins-api";
 import {
   applyListEdits,
   asList,
   diffLists,
   editList,
   itemKey,
-} from "@/plugin-host/settings-list-edits";
+} from "../../../types/settings-list-edits.js";
 
-const fields: PluginSettingsField[] = [
+const fields = [
   { key: "hosts", type: "list" },
   { key: "paths", type: "multiselect" },
   { key: "apps", type: "json" },
@@ -62,6 +61,36 @@ describe("list edits", () => {
     expect(
       applyListEdits(fields, { hosts: "a\nb" }, { hosts: { remove: ["a"] } }),
     ).toEqual({ values: { hosts: ["b"] } });
+  });
+
+  it("keeps an item that is both added and removed where it is", () => {
+    expect(editList(["a", "b"], { add: ["a"], remove: ["a"] })).toEqual([
+      "a",
+      "b",
+    ]);
+  });
+
+  it("compares the items of a list field as they are stored", () => {
+    expect(
+      applyListEdits(
+        fields,
+        { hosts: ["a", "b"] },
+        { hosts: { add: [" a ", "  ", "c "], remove: [" b"] } },
+      ),
+    ).toEqual({ values: { hosts: ["a", "c"] } });
+  });
+
+  it("counts duplicates in what changes", () => {
+    expect(diffLists(["a", "a"], ["a"])).toEqual({
+      added: [],
+      removed: ["a"],
+      kept: 1,
+    });
+    expect(diffLists(["a"], ["a", "a"])).toEqual({
+      added: ["a"],
+      removed: [],
+      kept: 1,
+    });
   });
 
   it("tells what changes between two lists", () => {

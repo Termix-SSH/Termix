@@ -265,8 +265,9 @@ export interface SettingsChangeRequest {
   /**
    * Field key to list edit, for a `list`, `multiselect` or `json` field
    * whose value is a list: core adds the items that are not there and removes
-   * the ones that are, items compared as JSON. Core reads the value again
-   * just before it saves, so an item someone added meanwhile stays. Check
+   * the ones that are, items compared as JSON. The server makes the edit on
+   * the value it has when it saves, so an item someone added meanwhile stays.
+   * The result's `values` leaves these keys out. Check
    * `app.settingsChangeFeatures?.listEdits` first: an older core refuses a
    * request without `values`.
    */

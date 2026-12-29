@@ -13,9 +13,12 @@ import { createListeners } from "@/lib/listeners";
 import { getPluginStoreState } from "./plugin-store";
 import {
   applyListEdits,
+  asList,
+  diffLists,
+  editProblem,
   takesListEdit,
   type ListEdit,
-} from "./settings-list-edits";
+} from "@/types/settings-list-edits";
 
 /**
  * A plugin asks the person to change a plugin's settings, its own or another
@@ -74,18 +77,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-/** Why an edit is not one, or null. */
-function editProblem(edit: unknown): string | null {
-  if (!isObject(edit)) return "An edit must be { add, remove }";
-  const { add = [], remove = [] } = edit;
-  if (!Array.isArray(add)) return "add must be a list";
-  if (!Array.isArray(remove)) return "remove must be a list";
-  if (add.length === 0 && remove.length === 0) {
-    return "An edit needs items to add or remove";
-  }
-  return null;
-}
-
 /** The request as plain data, or why it is not one. */
 function readRequest(request: unknown): ReadRequest {
   if (!request || typeof request !== "object") return { error: "Bad request" };
@@ -124,16 +115,14 @@ function readRequest(request: unknown): ReadRequest {
   if (count === 0 || count > MAX_KEYS) {
     return { error: `Ask for 1 to ${MAX_KEYS} settings` };
   }
-  const errors: Record<string, string> = {};
+  const errors: [string, string][] = [];
   for (const [key, edit] of Object.entries(copy.edits)) {
-    if (Object.hasOwn(copy.values, key))
-      errors[key] = "In both values and edits";
-    else {
-      const problem = editProblem(edit);
-      if (problem) errors[key] = problem;
-    }
+    const problem = Object.hasOwn(copy.values, key)
+      ? "In both values and edits"
+      : editProblem(edit);
+    if (problem) errors.push([key, problem]);
   }
-  if (Object.keys(errors).length > 0) return { errors };
+  if (errors.length > 0) return { errors: Object.fromEntries(errors) };
   return {
     plugin,
     scope,
@@ -150,6 +139,48 @@ function readSettings(scope: Scope, plugin: string) {
   return scope === "admin"
     ? getPluginAdminSettings(plugin)
     : getPluginUserSettings(plugin);
+}
+
+/** The asked keys the target does not declare, or that take no list edit. */
+function fieldProblems(
+  fields: PluginSettingsField[],
+  values: Record<string, unknown>,
+  edits: Record<string, ListEdit>,
+): [string, string][] {
+  const errors: [string, string][] = [];
+  for (const key of [...Object.keys(values), ...Object.keys(edits)]) {
+    const field = fields.find((entry) => entry.key === key);
+    if (!field) {
+      errors.push([key, "Not a settings field this plugin declares"]);
+    } else if (Object.hasOwn(edits, key) && !takesListEdit(field)) {
+      errors.push([key, "Not a list setting"]);
+    }
+  }
+  return errors;
+}
+
+/**
+ * Each edit cut down to what it changes on the values the prompt shows, so
+ * the save can do nothing the person did not see.
+ */
+function shownEdits(
+  fields: PluginSettingsField[],
+  now: Record<string, unknown>,
+  next: Record<string, unknown>,
+  edits: Record<string, ListEdit>,
+): Record<string, ListEdit> {
+  const shown: [string, ListEdit][] = [];
+  for (const key of Object.keys(edits)) {
+    const field = fields.find((entry) => entry.key === key)!;
+    const { added, removed } = diffLists(
+      asList(field, now[key]) ?? [],
+      next[key] as unknown[],
+    );
+    if (added.length > 0 || removed.length > 0) {
+      shown.push([key, { add: added, remove: removed }]);
+    }
+  }
+  return Object.fromEntries(shown);
 }
 
 /**
@@ -170,18 +201,10 @@ export async function requestSettingsChange(
   const target = getPluginStoreState().records.get(asked.plugin)?.summary;
   if (!target) return { ok: false, error: "No such plugin" };
   const fields = target.contributes?.settings?.[asked.scope] ?? [];
-  const errors: Record<string, string> = {};
-  for (const key of [
-    ...Object.keys(asked.values),
-    ...Object.keys(asked.edits),
-  ]) {
-    const field = fields.find((entry) => entry.key === key);
-    if (!field) errors[key] = "Not a settings field this plugin declares";
-    else if (Object.hasOwn(asked.edits, key) && !takesListEdit(field)) {
-      errors[key] = "Not a list setting";
-    }
+  const errors = fieldProblems(fields, asked.values, asked.edits);
+  if (errors.length > 0) {
+    return { ok: false, errors: Object.fromEntries(errors) };
   }
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   busy = true;
   let now: Record<string, unknown>;
@@ -205,38 +228,36 @@ export async function requestSettingsChange(
   }
   const next = { ...asked.values, ...edited.values };
   return new Promise<SettingsChangeResult>((resolve) => {
-    pending = { from, target, fields, now, next, ...asked, resolve };
+    const edits = shownEdits(fields, now, next, asked.edits);
+    pending = { from, target, fields, now, next, ...asked, edits, resolve };
     listeners.emit();
   });
 }
 
 /**
  * Saves an open request with the person's session, through the same routes
- * and checks as the settings screen. An edit is made again on the values
- * read just now, so an item someone else added while the prompt was open
- * stays. Hands back only the asked keys: the asking plugin learns nothing
- * else about the target.
+ * and checks as the settings screen. The server makes each list edit on the
+ * value it has then, so an item someone added meanwhile stays. Hands back
+ * only the keys asked in `values`: an edited list holds items the asking
+ * plugin never sent and may not read.
  */
 export async function saveSettingsRequest(
   request: PendingSettingsRequest,
 ): Promise<SettingsChangeResult> {
-  const { target, scope, fields } = request;
+  const { target, scope, values, edits } = request;
+  const body =
+    Object.keys(edits).length > 0 ? { ...values, _edits: edits } : values;
   try {
-    let body = request.values;
-    if (Object.keys(request.edits).length > 0) {
-      const now = await readSettings(scope, target.id);
-      const edited = applyListEdits(fields, now, request.edits);
-      if ("errors" in edited) return { ok: false, errors: edited.errors };
-      body = { ...request.values, ...edited.values };
-    }
     const saved =
       scope === "admin"
         ? await updatePluginAdminSettings(target.id, body)
         : await updatePluginUserSettings(target.id, body);
-    const values = Object.fromEntries(
-      Object.keys(body).map((key) => [key, saved[key]]),
-    );
-    return { ok: true, values };
+    return {
+      ok: true,
+      values: Object.fromEntries(
+        Object.keys(values).map((key) => [key, saved[key]]),
+      ),
+    };
   } catch (error) {
     if (error instanceof PluginSettingsValidationError) {
       return { ok: false, errors: error.errors };

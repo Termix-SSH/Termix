@@ -1280,10 +1280,12 @@ onClose })` (needs `device:serial`, call it from a click in your frame) opens th
   To add or remove single items of a `list`, `multiselect` or `json` list field without sending the whole list,
   which you may not be able to read, put them in `edits` (when `app.settingsChangeFeatures?.listEdits` is true; an
   older core refuses a request without `values`). Core adds each item that is not there yet and removes every item
-  equal to one in `remove`, comparing items as JSON with sorted object keys. It makes the edit again on the value it
-  reads just before it saves, so an item someone added while the prompt was open stays. The prompt shows only the
-  added and removed items and how many others stay; a whole new list in `values` is shown the same way. A key can
-  be in `values` or `edits`, not both. An edit of a field that holds no list is refused without a prompt.
+  equal to one in `remove`, comparing items as JSON with sorted object keys. The server makes the edit on the value
+  it has when it saves, so an item someone added while the prompt was open stays. Only what the prompt showed is
+  done, and an item in both `add` and `remove` stays. The prompt shows only the added and removed items and how many
+  others stay; a whole new list in `values` is shown the same way. A key can be in `values` or `edits`, not both. An
+  edit of a field that holds no list is refused without a prompt. The result's `values` holds only the keys you sent
+  in `values`, never an edited list.
 
   ```ts
   if (app.settingsChangeFeatures?.listEdits) {
