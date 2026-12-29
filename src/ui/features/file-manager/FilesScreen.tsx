@@ -25,6 +25,7 @@ import { AskUsernamePrompt } from "./AskUsernamePrompt";
 import { FileManagerContextMenu } from "./FileManagerContextMenu.tsx";
 import { FileManagerDialogs } from "./FileManagerDialogs.tsx";
 import { FileManagerGrid } from "./FileManagerGrid.tsx";
+import { useThumbnails } from "./use-thumbnails";
 import { FileManagerSidebar } from "./FileManagerSidebar.tsx";
 import { FileManagerToolbar } from "./FileManagerToolbar.tsx";
 import { FileManagerTrashDialog } from "./FileManagerTrashDialog.tsx";
@@ -304,6 +305,13 @@ function FileManagerContent(props: FileManagerProps) {
     });
 
   const search = useFileSearch(sshSessionId, currentPath, searchScope);
+  const thumbnails = useThumbnails({
+    sessionId: sshSessionId,
+    host: currentHost,
+    protocol,
+    isVisible,
+    isLoading,
+  });
   const clearSearch = search.clear;
   useEffect(() => {
     if (!searchQuery) clearSearch();
@@ -704,6 +712,7 @@ function FileManagerContent(props: FileManagerProps) {
                 ) : (
                   <FileManagerGrid
                     files={filteredFiles}
+                    thumbnails={thumbnails}
                     availableSpace={
                       mountForPath(diskInfo?.filesystems ?? [], currentPath)
                         ?.availableHuman

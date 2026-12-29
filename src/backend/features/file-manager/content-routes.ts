@@ -228,6 +228,8 @@ export function registerFileContentRoutes(
         for await (const chunk of sftp.createReadStream(filePath)) {
           bytes += chunk.length;
           if (bytes > MAX_READ_SIZE) return overLimit();
+          // The caller gave up, like a thumbnail of a folder that was left.
+          if (res.closed) return;
           chunks.push(chunk);
         }
         return sendContent(Buffer.concat(chunks, bytes));

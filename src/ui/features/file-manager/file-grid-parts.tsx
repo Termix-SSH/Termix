@@ -7,6 +7,7 @@ import {
 } from "@/components/icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { CreateIntent } from "./file-manager-types.ts";
+import type { ThumbnailSource } from "./use-thumbnails";
 import { formatFileSize } from "./file-manager-utils.ts";
 import type { FileItem } from "./host-types";
 export function DirSize({ v }: { v: number | null | undefined }) {
@@ -94,6 +95,8 @@ export interface FileManagerGridProps {
    */
   parentPath?: string | null;
   onNavigateUp?: () => void;
+  /** Set to show small pictures in the grid view. */
+  thumbnails?: ThumbnailSource;
 }
 /** The name box of a file or folder that is being made. Settles once. */
 function useNameEntry(

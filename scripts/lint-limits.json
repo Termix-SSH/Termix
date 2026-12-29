@@ -164,7 +164,6 @@
   "src/ui/features/file-manager/components/FileDocument.tsx > FileDocument > loadFileContent: 36",
   "src/ui/features/file-manager/components/FileViewer.tsx > FileViewer: 57",
   "src/ui/features/file-manager/components/TransferToHostDialog.tsx > TransferToHostDialog: 38",
-  "src/ui/features/file-manager/file-icons.tsx > getFileIcon: 54",
   "src/ui/features/file-manager/hooks/useLocalTransfers.ts > useLocalTransfers > downloadRemoteItems > useCallback callback: 26",
   "src/ui/features/file-manager/sync/FolderSync.tsx > FolderSync: 26",
   "src/ui/features/file-manager/sync/plan.ts > walk > level: 26",

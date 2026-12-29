@@ -129,6 +129,13 @@ export const manifest: PluginManifest = {
           default: true,
         },
         {
+          key: "showThumbnails",
+          type: "boolean",
+          labelKey: "settings.user.showThumbnails.label",
+          descriptionKey: "settings.user.showThumbnails.description",
+          default: true,
+        },
+        {
           key: "openEditorMaximized",
           hidden: true,
           type: "boolean",

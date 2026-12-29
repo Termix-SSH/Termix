@@ -40,63 +40,26 @@ export const getFileIcon = (
     return <FileSymlink className={`${iconClass} ${colorClass}`} />;
   }
 
-  const ext = file.name.split(".").pop()?.toLowerCase();
-
-  switch (ext) {
-    case "txt":
-    case "md":
-    case "readme":
-      return <FileText className={`${iconClass} ${colorClass}`} />;
-    case "png":
-    case "jpg":
-    case "jpeg":
-    case "gif":
-    case "bmp":
-    case "svg":
-      return <FileImage className={`${iconClass} ${colorClass}`} />;
-    case "mp4":
-    case "avi":
-    case "mkv":
-    case "mov":
-      return <FileVideo className={`${iconClass} ${colorClass}`} />;
-    case "mp3":
-    case "wav":
-    case "flac":
-    case "ogg":
-      return <FileAudio className={`${iconClass} ${colorClass}`} />;
-    case "zip":
-    case "tar":
-    case "gz":
-    case "rar":
-    case "7z":
-      return <Archive className={`${iconClass} ${colorClass}`} />;
-    case "js":
-    case "ts":
-    case "jsx":
-    case "tsx":
-    case "py":
-    case "java":
-    case "cpp":
-    case "c":
-    case "cs":
-    case "php":
-    case "rb":
-    case "go":
-    case "rs":
-      return <Code className={`${iconClass} ${colorClass}`} />;
-    case "json":
-    case "xml":
-    case "yaml":
-    case "yml":
-    case "toml":
-    case "ini":
-    case "conf":
-    case "config":
-      return <Settings className={`${iconClass} ${colorClass}`} />;
-    default:
-      return <File className={`${iconClass} ${colorClass}`} />;
-  }
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const Icon = EXTENSION_ICONS.get(ext) ?? File;
+  return <Icon className={`${iconClass} ${colorClass}`} />;
 };
+
+const EXTENSION_ICONS = new Map(
+  (
+    [
+      [FileText, "txt md readme"],
+      [FileImage, "png jpg jpeg gif bmp svg webp"],
+      [FileVideo, "mp4 avi mkv mov"],
+      [FileAudio, "mp3 wav flac ogg"],
+      [Archive, "zip tar gz rar 7z"],
+      [Code, "js ts jsx tsx py java cpp c cs php rb go rs"],
+      [Settings, "json xml yaml yml toml ini conf config"],
+    ] as const
+  ).flatMap(([icon, extensions]) =>
+    extensions.split(" ").map((extension) => [extension, icon] as const),
+  ),
+);
 
 export const LIST_COLUMNS: ResizableColumnSpec[] = [
   {

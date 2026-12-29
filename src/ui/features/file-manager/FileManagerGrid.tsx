@@ -23,6 +23,7 @@ import {
   type FileManagerGridProps,
 } from "./file-grid-parts";
 import { getFileIcon } from "@/features/file-manager/file-icons";
+import { GridFileIcon } from "./file-thumbnails";
 import { formatFileSize } from "./file-manager-utils.ts";
 import type { FileItem } from "./host-types";
 import { useGridDrag } from "./useGridDrag";
@@ -61,6 +62,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
     onSortChange,
     parentPath,
     onNavigateUp,
+    thumbnails,
   } = props;
   const {
     dragState,
@@ -396,7 +398,11 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                     {t("fileManager.type_directory")}
                                   </span>
                                 )}
-                                {getFileIcon(file, viewMode, compact)}
+                                <GridFileIcon
+                                  file={file}
+                                  compact={compact}
+                                  thumbnails={thumbnails}
+                                />
                               </div>
                               <div className="w-full flex flex-col items-center pointer-events-none">
                                 {editingFile?.path === file.path ? (

@@ -4436,6 +4436,10 @@
             "label": "Confirm before moving files to trash",
             "description": "Ask before moving remote files to trash. Permanent deletion still requires confirmation."
           },
+          "showThumbnails": {
+            "label": "Show thumbnails",
+            "description": "Small previews of pictures in the grid view. Each picture shown is read from the host."
+          },
           "openEditorMaximized": {
             "label": "Open the file editor maximized",
             "description": "Start new file editor windows at full size."
