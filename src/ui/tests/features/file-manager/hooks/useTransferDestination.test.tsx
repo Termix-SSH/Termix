@@ -255,6 +255,61 @@ describe("useTransferDestination", () => {
     expect(toast.success).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps the folder asked for last when answers come out of order", async () => {
+    const { result } = setUp();
+    await waitFor(() => expect(result.current.availableHosts).toHaveLength(2));
+    act(() => result.current.handleHostChange("2"));
+    await waitFor(() => expect(result.current.browseStatus).toBe("ok"));
+    let answer!: (listing: unknown) => void;
+    api.browse.mockReturnValueOnce(new Promise((done) => (answer = done)));
+    act(() => result.current.handleBrowseInto("/var"));
+    await act(async () => result.current.handleBrowseInto("/srv"));
+    await act(async () => answer(dirs("/var", ["old"])));
+    expect(result.current.browsePath).toBe("/srv");
+    expect(result.current.destPath).toBe("/srv");
+    expect(result.current.browseLoading).toBe(false);
+  });
+
+  it("does not show one host's folders after another was picked", async () => {
+    const { result } = setUp();
+    await waitFor(() => expect(result.current.availableHosts).toHaveLength(2));
+    let answer!: (listing: unknown) => void;
+    api.browse.mockReturnValueOnce(new Promise((done) => (answer = done)));
+    act(() => result.current.handleHostChange("2"));
+    await waitFor(() => expect(api.browse).toHaveBeenCalled());
+    api.ensure.mockResolvedValue({ state: "error", error: "no" });
+    await act(async () => result.current.handleHostChange("3"));
+    await act(async () => answer(dirs("/var", ["old"])));
+    expect(result.current.browseEntries).toEqual([]);
+    expect(result.current.destPath).toBe("");
+    expect(result.current.browseLoading).toBe(false);
+  });
+
+  it("leaves what was typed since Tab alone", async () => {
+    const { result } = setUp();
+    await waitFor(() => expect(result.current.availableHosts).toHaveLength(2));
+    act(() => result.current.handleHostChange("2"));
+    await waitFor(() => expect(result.current.browseStatus).toBe("ok"));
+    const input = document.createElement("input");
+    (
+      result.current
+        .destPathInputRef as React.MutableRefObject<HTMLInputElement>
+    ).current = input;
+    let answer!: (listing: unknown) => void;
+    api.browse.mockReturnValueOnce(new Promise((done) => (answer = done)));
+    input.value = "/sr";
+    input.setSelectionRange(3, 3);
+    result.current.handleDestPathKeyDown({
+      key: "Tab",
+      shiftKey: false,
+      preventDefault: vi.fn(),
+    } as unknown as React.KeyboardEvent<HTMLInputElement>);
+    input.value = "/srv/www";
+    const before = result.current.destPath;
+    await act(async () => answer(dirs("/", ["srv"])));
+    expect(result.current.destPath).toBe(before);
+  });
+
   it("completes a folder name on Tab", async () => {
     const { result } = setUp();
     await waitFor(() => expect(result.current.availableHosts).toHaveLength(2));

@@ -161,6 +161,8 @@ export function useTransferDestination({
   const pendingBrowsePathRef = useRef<string | null>(null);
   const lastBrowseHostIdRef = useRef<number | null>(null);
   const destPathInputRef = useRef<HTMLInputElement>(null);
+  /** Counts listings, so only the one asked for last is shown. */
+  const browseSeqRef = useRef(0);
   const [methodPreference, setMethodPreference] =
     useState<TransferMethodPreference>("auto");
   const [parallelSegmentCount, setParallelSegmentCount] = useState("auto");
@@ -269,11 +271,21 @@ export function useTransferDestination({
     setDestPath(path);
   }, []);
 
+  const dropBrowse = useCallback(() => {
+    browseSeqRef.current += 1;
+    setBrowseLoading(false);
+    setBrowsePath("/");
+    setBrowseEntries([]);
+    setBrowseStatus("idle");
+  }, []);
+
   const loadBrowseDirectory = useCallback(
     async (sessionId: string, path: string, syncDest = true) => {
+      const seq = ++browseSeqRef.current;
       setBrowseLoading(true);
       try {
         const result = await browseSSHDirectory(sessionId, path);
+        if (seq !== browseSeqRef.current) return;
 
         if (result.status === "ok") {
           const dirs = result.files
@@ -311,10 +323,11 @@ export function useTransferDestination({
           setBrowseStatus("error");
         }
       } catch {
+        if (seq !== browseSeqRef.current) return;
         setBrowseEntries([]);
         setBrowseStatus("error");
       } finally {
-        setBrowseLoading(false);
+        if (seq === browseSeqRef.current) setBrowseLoading(false);
       }
     },
     [syncDestPathFromBrowse],
@@ -327,9 +340,7 @@ export function useTransferDestination({
       setSelectedHostId("");
       setDestPath("");
       setShortcuts([]);
-      setBrowsePath("/");
-      setBrowseEntries([]);
-      setBrowseStatus("idle");
+      dropBrowse();
       setConnectionErrors({});
       setMethodPreference("auto");
       setParallelSegmentCount("2");
@@ -340,7 +351,7 @@ export function useTransferDestination({
       pendingBrowsePathRef.current = null;
       lastBrowseHostIdRef.current = null;
     }
-  }, [open, loadAvailableHosts, loadRecents]);
+  }, [open, loadAvailableHosts, loadRecents, dropBrowse]);
 
   useEffect(() => {
     if (!open || !selectedHost?.id) {
@@ -482,7 +493,7 @@ export function useTransferDestination({
 
   const handleHostChange = (hostId: string) => {
     setSelectedHostId(hostId);
-    setBrowsePath("/");
+    dropBrowse();
     setDestPath("");
     setShortcuts([]);
     setMethodPreview(null);
@@ -573,7 +584,8 @@ export function useTransferDestination({
 
     void browseSSHDirectory(selectedHost.id.toString(), dirPath).then(
       (result) => {
-        if (result.status !== "ok") return;
+        // More was typed while the folder was listed.
+        if (input.value !== currentPath || result.status !== "ok") return;
 
         const dirNames = result.files
           .filter(

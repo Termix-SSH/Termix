@@ -638,6 +638,7 @@
 - Pressing Enter to pick a word while typing a Chinese, Japanese or Korean file name no longer saves the name early
 - A file that cannot be reloaded in the editor says why, instead of showing {{error}}
 - A save from the external editor now shows in the built-in editor, so typing there no longer undoes it
+- Picking folders for Copy to host quickly no longer shows the list of another folder or host
 
 ### Removed
 
