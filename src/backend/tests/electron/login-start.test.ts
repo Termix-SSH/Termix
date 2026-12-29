@@ -154,5 +154,6 @@ describe("start at login on Windows and macOS", () => {
   it("quotes what a desktop entry would split", () => {
     expect(quoteExec("/opt/Termix/termix")).toBe("/opt/Termix/termix");
     expect(quoteExec("/a dir/$x")).toBe('"/a dir/\\\\$x"');
+    expect(quoteExec("/100%u/termix")).toBe("/100%%u/termix");
   });
 });

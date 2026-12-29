@@ -72,6 +72,7 @@ function isLaunchable(filePath) {
  *   editorPath: () => string | null,
  *   openPath: (target: string) => Promise<string>,
  *   spawn?: typeof import("child_process").spawn,
+ *   platform?: NodeJS.Platform,
  * }} deps
  * @returns {Promise<import("./types").ActionResult>}
  */
@@ -91,7 +92,14 @@ async function openInEditor(filePath, deps) {
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn(editor, [filePath], {
+      // An app on macOS is a folder, which only the system can start.
+      const isBundle =
+        (deps.platform ?? process.platform) === "darwin" &&
+        /\.app\/?$/i.test(editor);
+      const [program, args] = isBundle
+        ? ["/usr/bin/open", ["-a", editor, filePath]]
+        : [editor, [filePath]];
+      child = spawn(program, args, {
         detached: true,
         stdio: "ignore",
       });

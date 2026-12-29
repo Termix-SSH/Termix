@@ -30,7 +30,10 @@ function createSettingsFile(dir) {
   }
 
   /** @param {string} key */
-  const read = (key) => readAll()[key] ?? null;
+  const read = (key) => {
+    const saved = readAll();
+    return Object.hasOwn(saved, key) ? (saved[key] ?? null) : null;
+  };
 
   return {
     read,

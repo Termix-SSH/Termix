@@ -17,6 +17,7 @@ describe("settings.json", () => {
     const dir = path.join(fakeElectron().userData, "new");
     const settings = createSettingsFile(dir);
     expect(settings.read("copyOnSelect")).toBeNull();
+    expect(settings.read("toString")).toBeNull();
     expect(settings.write("copyOnSelect", "true")).toEqual({ success: true });
     settings.write("other", 1);
     expect(createSettingsFile(dir).read("copyOnSelect")).toBe("true");

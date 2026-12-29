@@ -85,6 +85,35 @@ function registerCertificateEvents({
   // Mutual TLS for the linked server: Chromium asks which certificate from the
   // OS store to present. Other origins keep Chromium's default (none).
   const chosenClientCerts = new Map();
+  // A page asks for several files at once, and one question answers them all.
+  /** @type {Map<string, Promise<import("electron").Certificate | null>>} */
+  const openQuestions = new Map();
+
+  /**
+   * @param {string} origin
+   * @param {import("electron").Certificate[]} list
+   */
+  async function askForCertificate(origin, list) {
+    const offered = list.slice(0, 8);
+    /** @type {import("electron").MessageBoxOptions} */
+    const question = {
+      type: "question",
+      title: "Client certificate",
+      message: "Choose the certificate for this server",
+      detail: origin,
+      buttons: [...offered.map((cert) => cert.subjectName), "Cancel"],
+      cancelId: offered.length,
+    };
+    try {
+      const { response } = state.mainWindow
+        ? await dialog.showMessageBox(state.mainWindow, question)
+        : await dialog.showMessageBox(question);
+      return offered[response] ?? null;
+    } catch (error) {
+      log("Could not ask for a client certificate:", String(error));
+      return null;
+    }
+  }
 
   app.on(
     "select-client-certificate",
@@ -97,20 +126,13 @@ function registerCertificateEvents({
       );
       let chosen = remembered || (list.length === 1 ? list[0] : null);
       if (!chosen) {
-        const offered = list.slice(0, 8);
-        /** @type {import("electron").MessageBoxOptions} */
-        const question = {
-          type: "question",
-          title: "Client certificate",
-          message: "Choose the certificate for this server",
-          detail: origin,
-          buttons: [...offered.map((cert) => cert.subjectName), "Cancel"],
-          cancelId: offered.length,
-        };
-        const { response } = state.mainWindow
-          ? await dialog.showMessageBox(state.mainWindow, question)
-          : await dialog.showMessageBox(question);
-        chosen = offered[response] ?? null;
+        let asked = openQuestions.get(origin);
+        if (!asked) {
+          asked = askForCertificate(origin, list);
+          openQuestions.set(origin, asked);
+        }
+        chosen = await asked;
+        openQuestions.delete(origin);
       }
       if (chosen) chosenClientCerts.set(origin, chosen.fingerprint);
       callback(chosen ?? undefined);

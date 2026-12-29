@@ -177,6 +177,23 @@ describe("the client certificate for the linked server", () => {
     expect(other.electron.dialog.showMessageBox).toHaveBeenCalledOnce();
   });
 
+  it("asks once for requests that come together", async () => {
+    const h = harness();
+    const list = [cert("a"), cert("b")];
+    h.electron.dialog.showMessageBox.mockResolvedValue({ response: 0 });
+    const answers = await Promise.all([
+      ask(h, ORIGIN, list),
+      ask(h, ORIGIN, list),
+    ]);
+    expect(h.electron.dialog.showMessageBox).toHaveBeenCalledOnce();
+    for (const answer of answers) {
+      expect(answer).toHaveBeenCalledWith(cert("a"));
+    }
+    const other = harness();
+    other.electron.dialog.showMessageBox.mockRejectedValue(new Error("gone"));
+    expect(await ask(other, ORIGIN, list)).toHaveBeenCalledWith(undefined);
+  });
+
   it("sends none on Cancel, also with more certificates than buttons", async () => {
     const h = harness();
     const list = Array.from({ length: 12 }, (_, i) => cert(`cert ${i}`));

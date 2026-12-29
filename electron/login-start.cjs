@@ -15,8 +15,10 @@ const PORTAL_CHECK_MS = 250;
 
 /** @param {string} value an argument of a desktop entry's Exec line */
 function quoteExec(value) {
-  if (/^[\w@%+=:,./-]+$/.test(value)) return value;
-  return `"${value.replace(/(["\\`$])/g, "\\$1").replace(/\\/g, "\\\\")}"`;
+  // A single % starts a field code, such as %u for a link.
+  const text = value.replace(/%/g, "%%");
+  if (/^[\w@%+=:,./-]+$/.test(text)) return text;
+  return `"${text.replace(/(["\\`$])/g, "\\$1").replace(/\\/g, "\\\\")}"`;
 }
 
 /** @param {string[]} command */

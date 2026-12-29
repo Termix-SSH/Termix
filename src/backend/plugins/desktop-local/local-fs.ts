@@ -286,26 +286,49 @@ export async function createEmptyFile(
   return target;
 }
 
+/** "Notes" and "notes" are one file on Windows and macOS disks. */
+async function onlyCaseChanges(
+  source: string,
+  target: string,
+  found: fs.BigIntStats,
+): Promise<boolean> {
+  if (source.toLowerCase() !== target.toLowerCase()) return false;
+  const own = await fsp.lstat(source, { bigint: true });
+  return own.ino === found.ino && own.dev === found.dev;
+}
+
 // Exclusive rename: a destination that appeared meanwhile is never replaced.
 export async function renameLocalPath(
   source: string,
   target: string,
+  io: Pick<PublishFs, "link"> = defaultPublishFs,
 ): Promise<void> {
   if (source === target) return;
-  try {
-    await fsp.lstat(target);
+  const found = await fsp
+    .lstat(target, { bigint: true })
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+  if (found && !(await onlyCaseChanges(source, target, found))) {
     throw new LocalFileError(
       "EEXIST",
-      "A file or folder with that name already exists",
+      `"${path.basename(target)}" already exists`,
     );
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  if ((await fsp.lstat(source)).isDirectory()) {
+  // macOS would link to what a link points at, not to the link.
+  if (found || !(await fsp.lstat(source)).isFile()) {
     await fsp.rename(source, target);
     return;
   }
-  await fsp.link(source, target);
+  try {
+    await io.link(source, target);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") throw error;
+    // USB sticks and some network drives have no hard links.
+    await fsp.rename(source, target);
+    return;
+  }
   await fsp.unlink(source);
 }
 
@@ -317,9 +340,6 @@ export async function renameEntry(
   const safeName = requireEntryName(newName, "name");
   const target = path.join(path.dirname(source), safeName);
   if (target === source) return source;
-  if (await pathExists(target)) {
-    throw new LocalFileError("EEXIST", `"${safeName}" already exists`);
-  }
   await renameLocalPath(source, target);
   return target;
 }

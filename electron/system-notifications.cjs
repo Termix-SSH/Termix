@@ -109,9 +109,10 @@ function createSystemNotifications({
         onClick(locked ? { action: "alerts" } : clickAction(alert));
       });
       notification.on("close", () => shown.delete(notification));
-      notification.on("failed", (_event, error) =>
-        log("Notification failed:", error),
-      );
+      notification.on("failed", (_event, error) => {
+        shown.delete(notification);
+        log("Notification failed:", error);
+      });
       shown.set(notification, alert.origin);
       for (const old of [...shown.keys()].slice(0, -MAX_SHOWN)) forget(old);
       notification.show();

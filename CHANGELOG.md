@@ -586,6 +586,10 @@
 - The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time
 - Updating from a beta to the stable version with the Windows MSI no longer leaves Termix without its program file
 - Homepage host grid shows names and addresses when IPs are turned on in a small widget
+- Renaming a file on this computer works on drives without hard links, such as USB sticks, and can change only upper and lower case
+- The desktop app opens files in an editor picked as an app on macOS
+- The desktop app asks once for a client certificate, not once per request
+- Closing one plugin window no longer signs out another one of the same plugin
 - Desktop app: the local server starts again by itself after a crash, and the screen that says it could not start has a restart button
 - Desktop app: a page that crashes loads again instead of staying blank
 - Desktop app: closing a full screen window to the menu bar on macOS no longer leaves a black screen

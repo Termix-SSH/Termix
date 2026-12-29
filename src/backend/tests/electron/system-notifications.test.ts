@@ -131,6 +131,15 @@ describe("system notifications", () => {
     expect(FakeNotification.made.at(-1)!.close).toHaveBeenCalled();
   });
 
+  it("forgets one the system would not show", () => {
+    const { notifications } = harness();
+    notifications.show(alert);
+    const [failed] = FakeNotification.made;
+    failed.emit("failed", {}, "no service");
+    notifications.clear();
+    expect(failed.close).not.toHaveBeenCalled();
+  });
+
   it("uses the app user model id the installers set on Windows", () => {
     const main = fs.readFileSync("electron/main.cjs", "utf8");
     const builder = JSON.parse(

@@ -134,7 +134,8 @@ function waitForExternalLogin({
 
     /** @type {import("http").RequestListener} */
     const handle = (req, res) => {
-      const url = new URL(req.url || "/", `http://localhost:${port}`);
+      // Added to the origin, since a path like "//" is no address of its own.
+      const url = new URL(`http://localhost:${port}${req.url || "/"}`);
       // The browser comes back as a page of its own. A request another page
       // makes in the background is not the login.
       const dest = req.headers["sec-fetch-dest"];

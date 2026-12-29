@@ -122,10 +122,14 @@ function signInThroughProxy({
     const timer = setTimeout(() => finish({ cancelled: true }), timeoutMs);
     timer.unref?.();
     win.on("closed", () => finish({ cancelled: true }));
-    win.webContents.on("did-finish-load", async () => {
+    const finishOnceIn = async () => {
       if (done || !(await reachesTermix(ses, base))) return;
       const cookie = cookieHeader(await ses.cookies.get({ url: base }));
       finish({ cookie });
+    };
+    win.webContents.on("did-finish-load", () => {
+      // The next page tries again.
+      finishOnceIn().catch(() => {});
     });
     win.loadURL(base).catch(() => {});
   });

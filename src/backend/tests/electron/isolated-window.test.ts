@@ -5,6 +5,7 @@ const { acceptedCertificate, createIsolatedWindows } = createRequire(
   import.meta.url,
 )("../../../../electron/isolated-window.cjs");
 const created: FakeWindow[] = [];
+let nextLoad = async () => {};
 class FakeWindow extends EventEmitter {
   options: Record<string, unknown>;
   destroyed = false;
@@ -13,7 +14,7 @@ class FakeWindow extends EventEmitter {
     setWindowOpenHandler: vi.fn(),
   });
   setMenu = vi.fn();
-  loadURL = vi.fn().mockResolvedValue(undefined);
+  loadURL = vi.fn(() => nextLoad());
   constructor(options: Record<string, unknown>) {
     super();
     this.options = options;
@@ -41,6 +42,7 @@ let fromPartition: ReturnType<typeof vi.fn>;
 let manager: ReturnType<typeof createIsolatedWindows>;
 beforeEach(() => {
   created.length = 0;
+  nextLoad = async () => {};
   sessions = [];
   main = new FakeWindow({});
   created.length = 0;
@@ -84,6 +86,34 @@ describe("isolated windows", () => {
     const partition = `plugin-window-${"a".repeat(64)}`;
     await manager.open({ url: "https://service.test", partition });
     expect(fromPartition.mock.calls[0][0]).toBe(partition);
+  });
+  it("keeps a session two windows share until the last one closes", async () => {
+    fromPartition.mockReturnValue(fromPartition());
+    const [shared] = sessions;
+    const partition = `plugin-window-${"a".repeat(64)}`;
+    const url = "https://service.test";
+    await manager.open({ url, partition });
+    await manager.open({ url, partition, downloads: true });
+    const download = (window: FakeWindow) => {
+      const event = { preventDefault: vi.fn() };
+      shared.emit("will-download", event, {}, window.webContents);
+      return event.preventDefault.mock.calls.length === 0;
+    };
+    expect(created.map(download)).toEqual([false, true]);
+    created[0].destroy();
+    expect(shared.clearStorageData).not.toHaveBeenCalled();
+    created[1].destroy();
+    expect(shared.clearStorageData).toHaveBeenCalledOnce();
+  });
+  it("stays open when the page moves on before it loaded", async () => {
+    const aborted = Object.assign(new Error("ERR_ABORTED (-3)"), {
+      code: "ERR_ABORTED",
+    });
+    nextLoad = () => Promise.reject(aborted);
+    await expect(
+      manager.open({ url: "https://service.test" }),
+    ).resolves.toEqual({ success: true });
+    expect(created.at(-1)!.destroyed).toBe(false);
   });
   it("refuses any other partition name", async () => {
     for (const partition of ["embedded-login-a", "fixed", "persist:termix"]) {
@@ -214,9 +244,12 @@ describe("isolated windows", () => {
   it("downloads only when asked to", async () => {
     await manager.open({ url: "https://service.test" });
     await manager.open({ url: "https://service.test", downloads: true });
-    expect(sessions.map((s) => s.listenerCount("will-download"))).toEqual([
-      1, 0,
-    ]);
+    const allowed = sessions.map((session, i) => {
+      const event = { preventDefault: vi.fn() };
+      session.emit("will-download", event, {}, created[i].webContents);
+      return event.preventDefault.mock.calls.length === 0;
+    });
+    expect(allowed).toEqual([false, true]);
   });
   it("closes login popups and clears session data when the endpoint closes", async () => {
     await manager.open({ url: "https://service.test" });

@@ -1,4 +1,5 @@
 const { randomUUID } = require("node:crypto");
+const { errorCode } = require("./error-text.cjs");
 
 // Core turns a plugin's partition label into this name (plugins/ctx.ts), so
 // no caller can name the app's own session, an embedded view's kept login or
@@ -65,8 +66,35 @@ function stayOnPages(contents, allowed) {
  * }} deps
  */
 function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
-  /** @type {WeakMap<import("electron").WebContents, { origin: string, any: boolean, certificate: string | null }>} */
+  /** @type {WeakMap<import("electron").WebContents, { origin: string, any: boolean, certificate: string | null, downloads: boolean }>} */
   const certificates = new WeakMap();
+  // A plugin's windows share one session, so it is set up once and cleared
+  // when the last of them closes.
+  /** @type {WeakMap<import("electron").Session, Set<import("electron").BrowserWindow>>} */
+  const sessionWindows = new WeakMap();
+
+  /** @param {import("electron").Session} isolated */
+  function windowsOf(isolated) {
+    const known = sessionWindows.get(isolated);
+    if (known) return known;
+    /** @type {Set<import("electron").BrowserWindow>} */
+    const all = new Set();
+    sessionWindows.set(isolated, all);
+    isolated.setPermissionRequestHandler((_contents, _permission, callback) =>
+      callback(false),
+    );
+    isolated.setPermissionCheckHandler(() => false);
+    isolated.on("will-download", (event, _item, contents) => {
+      if (!certificates.get(contents)?.downloads) event.preventDefault();
+    });
+    isolated.webRequest.onBeforeRequest((details, callback) => {
+      const protocol = new URL(details.url).protocol;
+      callback({
+        cancel: !["http:", "https:", "ws:", "wss:"].includes(protocol),
+      });
+    });
+    return all;
+  }
 
   /**
    * @param {{
@@ -94,19 +122,7 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       options.partition || `isolated-window-${randomUUID()}`,
       { cache: false },
     );
-    isolated.setPermissionRequestHandler((_contents, _permission, callback) =>
-      callback(false),
-    );
-    isolated.setPermissionCheckHandler(() => false);
-    if (options.downloads !== true) {
-      isolated.on("will-download", (event) => event.preventDefault());
-    }
-    isolated.webRequest.onBeforeRequest((details, callback) => {
-      const protocol = new URL(details.url).protocol;
-      callback({
-        cancel: !["http:", "https:", "ws:", "wss:"].includes(protocol),
-      });
-    });
+    const sharing = windowsOf(isolated);
     /** @type {import("electron").WebPreferences} */
     const preferences = {
       session: isolated,
@@ -125,10 +141,12 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       origin: url.origin,
       any: options.ignoreCert === true,
       certificate,
+      downloads: options.downloads === true,
     };
     /** @param {import("electron").BrowserWindow} win */
     const configure = (win) => {
       windows.add(win);
+      sharing.add(win);
       certificates.set(win.webContents, trusted);
       win.setMenu(null);
       /** @param {string} target */
@@ -151,7 +169,8 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       win.webContents.on("did-create-window", configure);
       win.on("closed", () => {
         windows.delete(win);
-        if (windows.size === 0) {
+        sharing.delete(win);
+        if (sharing.size === 0) {
           void Promise.allSettled([
             isolated.clearStorageData(),
             isolated.clearCache(),
@@ -179,6 +198,10 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
     try {
       await win.loadURL(url.href);
     } catch (error) {
+      // The page moved on by itself before it was done loading.
+      if (errorCode(error) === "ERR_ABORTED" && !win.isDestroyed()) {
+        return { success: true };
+      }
       close();
       throw error;
     }

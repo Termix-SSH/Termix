@@ -33,6 +33,18 @@ describe("waitForExternalLogin", () => {
     expect(result).toEqual({ success: true, token: "abc" });
   });
 
+  it("answers a broken path instead of failing on it", async () => {
+    const port = await freePort();
+    const openBrowser = vi.fn(async () => {
+      expect((await get("127.0.0.1", port, "//")).status).toBe(404);
+      await get("127.0.0.1", port, "/oidc-callback?success=true&token=abc");
+    });
+    expect(await waitForExternalLogin({ port, openBrowser })).toEqual({
+      success: true,
+      token: "abc",
+    });
+  });
+
   it("answers on ::1 too", async () => {
     const port = await freePort();
     const result = await waitForExternalLogin({
