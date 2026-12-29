@@ -453,8 +453,8 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
     http: {
       json: (target, pathname, request) =>
         remoteJson(target, pathname, request),
-      fetch: ((target, pathname, request) =>
-        remoteFetch(target, pathname, request)) as never,
+      fetch: ((...args: Parameters<typeof remoteFetch>) =>
+        remoteFetch(...args)) as never,
       normalizeServerUrl,
       isRemoteError: ((error: unknown) =>
         error instanceof RemoteError) as never,

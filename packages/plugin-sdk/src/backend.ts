@@ -532,7 +532,7 @@ export interface SyncRemotePlugin {
 export interface PluginSyncHost {
   /** True on the desktop app's own backend. */
   readonly embedded: boolean;
-  info: { appName: () => Promise<string>; version: () => string };
+  info: { appName: () => Promise<string>; version: () => string | null };
 
   entities: {
     list: () => SyncEntityInfo[];

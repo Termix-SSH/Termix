@@ -92,7 +92,7 @@ export type FeatureTable<Row> = SQLiteTableWithColumns<{
       columnType: "SQLiteCustomColumn";
       data: NonNullable<Row[Key]>;
       driverParam: unknown;
-      notNull: false;
+      notNull: null extends Row[Key] ? false : true;
       hasDefault: true;
       isPrimaryKey: false;
       isAutoincrement: false;
