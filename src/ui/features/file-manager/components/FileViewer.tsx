@@ -52,6 +52,7 @@ export function FileViewer({
   isSaving = false,
   isEditable = false,
   resetKey,
+  loadError,
   line,
   lineNonce,
   onContentChange,
@@ -287,7 +288,9 @@ export function FileViewer({
       )}
 
       <Pane edge="top" className="flex-1 overflow-hidden">
-        {showLargeFileWarning ? (
+        {loadError ? (
+          <p className="p-4 text-fg-dim">{loadError}</p>
+        ) : showLargeFileWarning ? (
           <LargeFileWarning
             size={file.size}
             onOpenAsText={() => setForceShowAsText(true)}

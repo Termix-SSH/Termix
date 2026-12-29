@@ -17,6 +17,8 @@ export interface FileViewerProps {
   isSaving?: boolean;
   isEditable?: boolean;
   resetKey?: number;
+  /** Shown instead of the file when it could not be read. */
+  loadError?: string;
   /** Shows the file as text, at this line. lineNonce asks for it again. */
   line?: number;
   lineNonce?: number;

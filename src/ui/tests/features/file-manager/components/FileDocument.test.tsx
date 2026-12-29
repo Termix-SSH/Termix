@@ -43,8 +43,17 @@ vi.mock("@/features/file-manager/api/client", () => ({
     post: async () => ({ data: { success: true, editId: "e1" } }),
   }),
 }));
+const sudo = vi.hoisted(() => ({
+  props: null as null | {
+    open: boolean;
+    onSubmit: (password: string) => void;
+  },
+}));
 vi.mock("@/features/file-manager/SudoPasswordDialog", () => ({
-  SudoPasswordDialog: () => null,
+  SudoPasswordDialog: (props: NonNullable<typeof sudo.props>) => {
+    sudo.props = props;
+    return null;
+  },
 }));
 
 interface ViewerProps {
@@ -54,6 +63,7 @@ interface ViewerProps {
   onRevert: () => Promise<void>;
   onOpenExternal: () => Promise<void>;
   resetKey: number;
+  loadError?: string;
 }
 let viewer: ViewerProps | null = null;
 vi.mock("@/features/file-manager/components/FileViewer", () => ({
@@ -254,5 +264,47 @@ describe("FileDocument in a desktop frame", () => {
     await open();
     const props = viewer as unknown as Record<string, unknown>;
     expect(props.onOpenExternal).toBeUndefined();
+  });
+});
+
+describe("a file the user may not read", () => {
+  it("asks for the sudo password and reads it again", async () => {
+    api.readSSHFile.mockRejectedValueOnce({
+      response: { data: { needsSudo: true, error: "Permission denied" } },
+    });
+    render(
+      <FileDocument
+        onClose={() => {}}
+        file={{ ...file }}
+        sshSessionId="s"
+        sshHost={host}
+      />,
+    );
+    await waitFor(() => expect(sudo.props?.open).toBe(true));
+    expect(viewer?.loadError).toBe("fileManager.permissionDenied");
+
+    await act(async () => sudo.props!.onSubmit("secret"));
+
+    expect(api.setSudoPassword).toHaveBeenCalledWith("s", "secret");
+    await waitFor(() => expect(viewer?.savedContent).toBe("hello"));
+    expect(viewer?.loadError).toBeUndefined();
+  });
+
+  it("shows why instead of an empty file", async () => {
+    api.readSSHFile.mockRejectedValue({
+      response: { data: { error: "Path is not a regular file" } },
+    });
+    render(
+      <FileDocument
+        onClose={() => {}}
+        file={{ ...file }}
+        sshSessionId="s"
+        sshHost={host}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(viewer?.loadError).toContain("Path is not a regular file"),
+    );
   });
 });

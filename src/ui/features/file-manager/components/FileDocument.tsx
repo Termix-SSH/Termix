@@ -96,6 +96,10 @@ export function FileDocument({
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isEditable, setIsEditable] = useState(false);
+  const [loadError, setLoadError] = useState<string>();
+  const [sudoRead, setSudoRead] = useState(false);
+  const [readAttempt, setReadAttempt] = useState(0);
+  const sudoTriedFor = useRef("");
   const editLocked = useEditLocked(sshHost?.id);
   const saveCheck = useSaveCheck();
   // null means no unsaved edit, so an emptied file still counts as a change.
@@ -131,14 +135,22 @@ export function FileDocument({
 
   const reportLoadError = (error: unknown) => {
     const data = (
-      error as { response?: { data?: { tooLarge?: boolean; error?: string } } }
+      error as {
+        response?: {
+          data?: { tooLarge?: boolean; needsSudo?: boolean; error?: string };
+        };
+      }
     ).response?.data;
     if (data?.tooLarge) {
       if (onTooLarge) return onTooLarge();
-      toast.error(t("fileManager.fileTooLarge", { error: data.error }), {
-        duration: 10000,
-      });
+      const message = t("fileManager.fileTooLarge", { error: data.error });
+      setLoadError(message);
+      toast.error(message, { duration: 10000 });
+    } else if (data?.needsSudo && sudoTriedFor.current !== file.path) {
+      setLoadError(t("fileManager.permissionDenied"));
+      setSudoRead(true);
     } else if (isConnectionError(error)) {
+      setLoadError(connectionFailed());
       toast.error(connectionFailed());
     } else if (isMissingFile(error) && onFileNotFound) {
       onFileNotFound(file);
@@ -146,14 +158,26 @@ export function FileDocument({
       onClose();
     } else {
       const message = serverMessage(error) || t("fileManager.unknownError");
-      toast.error(
-        t("fileManager.failedToLoadFile", {
-          error: message.includes("Server error occurred")
-            ? t("fileManager.serverErrorOccurred")
-            : message,
-        }),
-      );
+      const failed = t("fileManager.failedToLoadFile", {
+        error: message.includes("Server error occurred")
+          ? t("fileManager.serverErrorOccurred")
+          : message,
+      });
+      setLoadError(failed);
+      toast.error(failed);
     }
+  };
+
+  const handleSudoRead = async (password: string) => {
+    setSudoRead(false);
+    try {
+      await setSudoPassword(sshSessionId, password);
+    } catch {
+      toast.error(t("fileManager.sudoAuthFailed"));
+      return;
+    }
+    sudoTriedFor.current = file.path;
+    setReadAttempt((n) => n + 1);
   };
 
   useEffect(() => {
@@ -162,6 +186,8 @@ export function FileDocument({
       if (file.type !== "file") return;
       try {
         setIsLoading(true);
+        setLoadError(undefined);
+        setSudoRead(false);
         await reconnectHost(sshSessionId, sshHost, t);
         const response = await readSSHFile(sshSessionId, file.path);
         if (!active) return;
@@ -180,7 +206,7 @@ export function FileDocument({
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reloads only for another file or session, the callbacks change every render
-  }, [file, sshSessionId, sshHost]);
+  }, [file, sshSessionId, sshHost, readAttempt]);
 
   const handleRevert = async () => {
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
@@ -451,6 +477,7 @@ export function FileDocument({
         file={file}
         content={pendingContent ?? content}
         savedContent={content}
+        loadError={loadError}
         isLoading={isLoading}
         isSaving={isSaving}
         resetKey={resetKey}
@@ -499,11 +526,15 @@ export function FileDocument({
         }
       />
       <SudoPasswordDialog
-        open={sudoSaveContent !== null}
+        open={sudoSaveContent !== null || sudoRead}
         onOpenChange={(open) => {
-          if (!open) setSudoSaveContent(null);
+          if (open) return;
+          setSudoSaveContent(null);
+          setSudoRead(false);
         }}
-        onSubmit={(password) => void handleSudoSave(password)}
+        onSubmit={(password) =>
+          void (sudoRead ? handleSudoRead(password) : handleSudoSave(password))
+        }
       />
     </>
   );

@@ -649,6 +649,7 @@
 - Dragging a box over files picks only the ones it covers, and the box stays in view after scrolling
 - A compress or extract that fails partway now shows the files it did create
 - Opening a link that leads nowhere says so instead of showing a command error
+- A file that cannot be read says why instead of "File is empty", and asks for the sudo password when that would help
 
 ### Removed
 
