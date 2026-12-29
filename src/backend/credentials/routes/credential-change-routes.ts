@@ -42,6 +42,12 @@ import { isNonEmptyString } from "../../utils/values.js";
 import { changesLogin, refusedWhileChanging } from "../change/busy.js";
 import { isReminder } from "../../../types/credential-health.js";
 
+// Signing in reads the copies first, so they go when the key goes.
+function keyColumns(key: unknown) {
+  if (key) return { key };
+  return { key, privateKey: null, publicKey: null, detectedKeyType: null };
+}
+
 export function registerCredentialChangeRoutes(router: Router) {
   /**
    * @openapi
@@ -162,7 +168,7 @@ export function registerCredentialChangeRoutes(router: Router) {
           updateFields.password = updateData.password || null;
         }
         if (updateData.key !== undefined) {
-          updateFields.key = updateData.key || null;
+          Object.assign(updateFields, keyColumns(updateData.key || null));
 
           if (
             updateData.key &&

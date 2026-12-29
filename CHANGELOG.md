@@ -406,6 +406,7 @@
 
 ### Fixed
 
+- Switching a saved login from a key to a password no longer keeps signing in with the old key
 - Docker works on Windows hosts whose SSH shell is PowerShell
 - A container shell uses the full window size from the start. A size sent while Docker was still opening the shell got lost, so long lines wrapped in the wrong place
 - White, green, yellow and cyan text, like what you type in PowerShell, is readable in terminals with the light look

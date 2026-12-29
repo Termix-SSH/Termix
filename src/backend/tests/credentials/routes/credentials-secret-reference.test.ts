@@ -142,6 +142,33 @@ function send(method: string, path: string, body: unknown) {
   });
 }
 
+describe("removing the key of a credential", () => {
+  it("forgets every stored copy of it", async () => {
+    h.existing = {
+      id: 1,
+      userId: "u1",
+      name: "k",
+      authType: "key",
+      key: REAL_KEY,
+      privateKey: REAL_KEY,
+      publicKey: "ssh-ed25519 AAAA old",
+    };
+
+    const response = await send("PUT", "/1", {
+      authType: "password",
+      key: null,
+    });
+
+    expect(response.status).toBe(200);
+    expect(h.updated[0]).toMatchObject({
+      key: null,
+      privateKey: null,
+      publicKey: null,
+      detectedKeyType: null,
+    });
+  });
+});
+
 describe("credentials with a secret reference key", () => {
   it("saves an op:// private key as given", async () => {
     const response = await send("POST", "", {
