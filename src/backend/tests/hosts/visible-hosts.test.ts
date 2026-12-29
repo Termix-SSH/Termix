@@ -53,3 +53,20 @@ describe("filterVisibleHosts", () => {
     expect([...seen]).toEqual([first]);
   });
 });
+
+describe("a host summary", () => {
+  it("says when SSH is switched off", async () => {
+    const [first] = ids;
+    const before = await as(TEST_USER, () => visible.getVisibleHost(first));
+    expect(before?.enableSsh).toBe(true);
+
+    world.sqlite
+      .prepare("UPDATE ssh_data SET enable_ssh = 0 WHERE id = ?")
+      .run(first);
+
+    const after = await as(TEST_USER, () => visible.getVisibleHost(first));
+    expect(after?.enableSsh).toBe(false);
+    const listed = await as(TEST_USER, () => visible.listVisibleHosts());
+    expect(listed.find((host) => host.id === first)?.enableSsh).toBe(false);
+  });
+});

@@ -1192,6 +1192,8 @@ export interface PluginHostSummary {
   tags: string | null;
   folder: string | null;
   authType: string;
+  /** False when the host has SSH switched off. */
+  enableSsh?: boolean | null;
   /** The user's own name and value pairs. Only from get, not list. */
   customFields?: { name: string; value: string }[];
 }

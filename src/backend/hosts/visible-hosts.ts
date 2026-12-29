@@ -46,6 +46,7 @@ function toSummary(
     tags: host.tags,
     folder: host.folder,
     authType: host.authType,
+    enableSsh: host.enableSsh,
   };
 }
 
