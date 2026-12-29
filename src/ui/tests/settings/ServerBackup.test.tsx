@@ -342,7 +342,7 @@ describe("ServerBackup", () => {
     fireEvent.click(screen.getByText("common.save"));
     await waitFor(() => expect(api.saveBackupSchedule).toHaveBeenCalled());
     const sent = api.saveBackupSchedule.mock.calls[0][0];
-    expect(sent.s3.prefix).toBe("termix");
+    expect(sent.s3?.prefix).toBe("termix");
     expect(sent.s3.secretAccessKey).toBeUndefined();
     expect(sent.passphrase).toBeUndefined();
   });

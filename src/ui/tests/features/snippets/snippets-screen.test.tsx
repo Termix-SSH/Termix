@@ -44,7 +44,7 @@ function snippet(overrides: Record<string, unknown>) {
 
 function fakeApi(snippets: unknown[], folders: unknown[] = []) {
   const api = {
-    get: vi.fn(async (path: string) => {
+    get: vi.fn(async (path: string): Promise<{ data: unknown }> => {
       if (path === "/folders") return { data: folders };
       if (path === "/share-targets/users")
         return { data: { users: [{ id: "u2", username: "bob" }] } };

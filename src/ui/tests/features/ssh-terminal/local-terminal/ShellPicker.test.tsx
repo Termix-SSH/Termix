@@ -66,7 +66,7 @@ function show(value: string, onChange = vi.fn()) {
 
 afterEach(() => {
   cleanup();
-  delete window.electronAPI;
+  Reflect.deleteProperty(window, "electronAPI");
 });
 
 describe("shell picker", () => {

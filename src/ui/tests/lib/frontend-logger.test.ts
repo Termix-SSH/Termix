@@ -23,7 +23,7 @@ function allLoggedText(): string {
   return logSpy.mock.calls
     .concat(errorSpy.mock.calls)
     .concat(groupSpy.mock.calls)
-    .map((args) => args.join(" "))
+    .map((args: unknown[]) => args.join(" "))
     .join("\n");
 }
 

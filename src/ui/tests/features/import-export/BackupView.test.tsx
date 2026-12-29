@@ -56,7 +56,7 @@ const config = {
   hasPassphrase: true,
   lastRunAt: null,
   lastStatus: null,
-  lastError: null,
+  lastError: null as string | null,
   nextRunAt: null,
 };
 

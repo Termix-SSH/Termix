@@ -9,8 +9,10 @@ const de = deStrings.features["host-metrics"];
 const partial = structuredClone(de) as typeof de & {
   hostMetrics: { performance?: Record<string, string> };
 };
-delete partial.hostMetrics.performance?.unavailable;
-delete partial.hostMetrics.performance?.logicalProcessor;
+const performance: Record<string, string> | undefined =
+  partial.hostMetrics.performance;
+delete performance?.unavailable;
+delete performance?.logicalProcessor;
 
 describe("performance locale fallback", () => {
   it("keeps translated labels and falls back to English for new detail fields", async () => {

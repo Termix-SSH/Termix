@@ -355,7 +355,7 @@ describe("installDomEvents", () => {
 
   it("has no ctrl click without a file manager", () => {
     setup({ props: { isVisible: true } });
-    expect(mocks.contextMenu.mock.calls.at(-1)[0].onCtrlClick).toBeUndefined();
+    expect(mocks.contextMenu.mock.calls.at(-1)![0].onCtrlClick).toBeUndefined();
   });
 
   it("asks tmux for the full history when the whole screen is selected", () => {

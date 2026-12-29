@@ -234,7 +234,7 @@ describe(`${manifest.id} activate`, () => {
     expect(
       rendered.registered.railItems().map((item) => item.id),
     ).not.toContain("ssh-tools");
-    expect(manifest.contributes.keybindingActions).toContainEqual({
+    expect(manifest.contributes?.keybindingActions).toContainEqual({
       id: "toggleBroadcast",
     });
   });

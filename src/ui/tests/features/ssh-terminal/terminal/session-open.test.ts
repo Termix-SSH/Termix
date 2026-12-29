@@ -284,7 +284,7 @@ describe("input and messages", () => {
     s.sendUserInput("pw");
     expect(mocks.mirror).toHaveBeenCalledTimes(1);
     s.runCommand("  uptime ");
-    expect(JSON.parse(send.mock.calls.at(-1)[0])).toEqual({
+    expect(JSON.parse(send.mock.calls.at(-1)![0])).toEqual({
       type: "input",
       data: "uptime\r",
     });

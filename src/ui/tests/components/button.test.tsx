@@ -74,11 +74,12 @@ describe("ButtonGroup", () => {
     { value: "admin", label: "Admin" },
     { value: "user", label: "User", disabled: true },
   ] as const;
+  type Choice = (typeof items)[number]["value"];
 
   it("marks the chosen item and reports a pick", () => {
     const onChange = vi.fn();
     render(
-      <ButtonGroup
+      <ButtonGroup<Choice>
         label="Set for"
         value="everyone"
         onChange={onChange}
@@ -97,7 +98,9 @@ describe("ButtonGroup", () => {
 
   it("moves with the arrow keys and skips items that are off", () => {
     const onChange = vi.fn();
-    render(<ButtonGroup value="admin" onChange={onChange} items={items} />);
+    render(
+      <ButtonGroup<Choice> value="admin" onChange={onChange} items={items} />,
+    );
     const radios = screen.getAllByRole("radio");
     fireEvent.keyDown(radios[1], { key: "ArrowRight" });
     expect(onChange).toHaveBeenLastCalledWith("everyone");

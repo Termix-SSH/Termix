@@ -264,8 +264,9 @@ describe("MacrosPanel", () => {
     withTerminal();
     let signal: AbortSignal | undefined;
     h.run.mockImplementation(
-      (_m: unknown, _io: unknown, opts: { signal: AbortSignal }) =>
+      (..._args: unknown[]) =>
         new Promise((_, reject) => {
+          const opts = _args[2] as { signal: AbortSignal };
           signal = opts.signal;
           opts.signal.addEventListener("abort", () =>
             reject(new DOMException("x", "AbortError")),

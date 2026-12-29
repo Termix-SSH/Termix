@@ -142,7 +142,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  delete window.electronAPI;
+  Reflect.deleteProperty(window, "electronAPI");
 });
 
 it("registers a hostless input session and sends only after the PTY started", async () => {
@@ -266,7 +266,7 @@ it("selects the focused local tab when xterm initializes after an SSH session", 
 });
 
 it("starts in a plugin frame of the desktop app, which has no electronAPI", async () => {
-  delete window.electronAPI;
+  Reflect.deleteProperty(window, "electronAPI");
   (window as { IS_ELECTRON?: boolean }).IS_ELECTRON = true;
   try {
     render(

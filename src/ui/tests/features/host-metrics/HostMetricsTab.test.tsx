@@ -11,7 +11,7 @@ vi.mock("react-i18next", () => ({
 const SAMPLE = {
   cpu: { percent: 12, cores: 8, load: [0.5, 0.4, 0.3] },
   memory: { percent: 40, usedGiB: 12.8, totalGiB: 32 },
-  disk: { percent: 55 },
+  disk: { percent: 55, usedHuman: null, totalHuman: null },
   gpu: {
     source: "nvidia-smi",
     gpus: [

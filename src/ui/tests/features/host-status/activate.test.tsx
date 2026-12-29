@@ -25,7 +25,7 @@ describe(`${manifest.id} activate`, () => {
 
   it("has a label and description for every setting", () => {
     for (const field of manifest.contributes?.settings?.admin ?? []) {
-      const key = field.labelKey.replace(/^settings\./, "");
+      const key = field.labelKey!.replace(/^settings\./, "");
       expect(key.length).toBeGreaterThan(0);
       expect(locales.settings.admin.intervalSeconds.label).toBeTruthy();
       expect(locales.settings.admin.intervalSeconds.description).toBeTruthy();

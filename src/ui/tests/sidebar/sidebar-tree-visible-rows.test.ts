@@ -17,6 +17,7 @@ function host(id: string, name: string): Host {
     username: "u",
     ip: "10.0.0." + id,
     port: 22,
+    sshPort: 22,
     folder: "",
     online: true,
     cpu: null,

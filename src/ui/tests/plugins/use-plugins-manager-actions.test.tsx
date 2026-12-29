@@ -1,3 +1,4 @@
+import type { UpdateAllResult } from "@/api/plugins-api";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,7 +34,7 @@ const api = vi.hoisted(() => ({
   updatePlugin: vi.fn(async () => ({})),
   switchPluginRegistry: vi.fn(async () => ({})),
   setRegistryEnabled: vi.fn(async () => ({})),
-  updateAllPlugins: vi.fn(async () => ({
+  updateAllPlugins: vi.fn(async (): Promise<UpdateAllResult> => ({
     updated: [],
     needsReview: [],
     failed: [],
@@ -250,7 +251,10 @@ describe("install, uninstall and data", () => {
   it("updates everything and reports each failure", async () => {
     const { result } = await ready();
     api.updateAllPlugins.mockResolvedValueOnce({
-      updated: ["a", "b"],
+      updated: [
+        { id: "a", version: "2.0.0" },
+        { id: "b", version: "2.0.0" },
+      ],
       needsReview: [],
       failed: [{ id: "sample-plugin", error: "boom" }],
     });

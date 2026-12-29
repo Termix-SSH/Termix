@@ -73,7 +73,7 @@ describe("Segmented", () => {
   it("marks the active option and reports a pick", () => {
     const onChange = vi.fn();
     render(
-      <Segmented
+      <Segmented<"hosts" | "credentials">
         value="hosts"
         onChange={onChange}
         options={[

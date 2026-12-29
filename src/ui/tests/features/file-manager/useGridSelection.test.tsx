@@ -93,7 +93,7 @@ describe("drag selection", () => {
       width: 135,
       height: 135,
     });
-    const picked = onSelectionChange.mock.calls.at(-1)[0];
+    const picked = onSelectionChange.mock.calls.at(-1)![0];
     expect(picked.length).toBeGreaterThan(1);
     act(() =>
       hook.result.current.handleMouseUp(
@@ -133,7 +133,7 @@ describe("drag selection", () => {
     );
     expect(
       plain.onSelectionChange.mock.calls
-        .at(-1)[0]
+        .at(-1)![0]
         .map((f: { name: string }) => f.name),
     ).toEqual(["f0", "f1", "f2", "f3"]);
     act(() =>
@@ -179,7 +179,7 @@ describe("drag selection", () => {
     );
     expect(
       onSelectionChange.mock.calls
-        .at(-1)[0]
+        .at(-1)![0]
         .map((f: { name: string }) => f.name),
     ).toEqual(["f0"]);
   });
