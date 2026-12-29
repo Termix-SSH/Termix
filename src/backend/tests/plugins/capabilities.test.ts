@@ -226,7 +226,7 @@ describe("ctx.asUser", () => {
 });
 
 describe("ctx.registry namespacing", () => {
-  it("lets a plugin provide and revoke its own keys", () => {
+  it("lets a plugin provide and revoke its own keys", async () => {
     const ctx = context([]);
     const value = { ok: true };
 
