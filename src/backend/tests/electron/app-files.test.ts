@@ -5,7 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeElectron } from "./fake-electron";
 
 const require = createRequire(import.meta.url);
-const { createLog, setupDataDir } = require("../../../../electron/app-log.cjs");
+const {
+  createLog,
+  dataDirProblem,
+  setupDataDir,
+} = require("../../../../electron/app-log.cjs");
 const {
   clearCacheAfterUpdate,
 } = require("../../../../electron/client-cache.cjs");
@@ -31,7 +35,8 @@ describe("the data folder", () => {
     setupDataDir(app, exe);
     const portable = path.join(userData, "data");
     expect(app.setPath).toHaveBeenLastCalledWith("userData", portable);
-    expect(fs.existsSync(portable)).toBe(true);
+    expect(dataDirProblem(portable)).toBeNull();
+    expect(fs.readdirSync(portable)).toEqual([]);
 
     vi.stubEnv("TERMIX_DATA_DIR", path.join(userData, "own"));
     setupDataDir(app, exe);
@@ -39,6 +44,17 @@ describe("the data folder", () => {
       "userData",
       path.join(userData, "own"),
     );
+  });
+
+  it("says so when the folder can't be written, but not on a full disk", () => {
+    const { userData } = fakeElectron();
+    const file = path.join(userData, "file");
+    fs.writeFileSync(file, "");
+    expect(dataDirProblem(path.join(file, "data"))).toContain(file);
+    vi.spyOn(fs, "writeFileSync").mockImplementation(() => {
+      throw Object.assign(new Error("no space"), { code: "ENOSPC" });
+    });
+    expect(dataDirProblem(userData)).toBeNull();
   });
 });
 

@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { errorCode, errorMessage } = require("./error-text.cjs");
 
 /**
  * Portable mode: with a `.portable` marker next to the executable, all data
@@ -17,12 +18,25 @@ function setupDataDir(app, execPath = process.execPath) {
   const dir =
     process.env.TERMIX_DATA_DIR ||
     (portable ? path.join(exeDir, "data") : null);
-  if (!dir) return;
+  if (dir) app.setPath("userData", path.resolve(dir));
+}
+
+/**
+ * Why the data folder can't be used, or null when it can. Without
+ * this the check for another running copy fails, and the app just quits.
+ * @param {string} dir
+ */
+function dataDirProblem(dir) {
+  const probe = path.join(dir, `.write-test-${process.pid}`);
   try {
     fs.mkdirSync(dir, { recursive: true });
-    app.setPath("userData", dir);
-  } catch {
-    // Keep the default folder when this one can't be made.
+    fs.writeFileSync(probe, "");
+    fs.rmSync(probe, { force: true });
+    return null;
+  } catch (error) {
+    // A full disk still has everything to read.
+    if (errorCode(error) === "ENOSPC") return null;
+    return `Termix can't write to its data folder:\n${dir}\n\n${errorMessage(error)}`;
   }
 }
 
@@ -64,4 +78,4 @@ function createLog(logFile) {
   };
 }
 
-module.exports = { setupDataDir, createLog };
+module.exports = { setupDataDir, dataDirProblem, createLog };

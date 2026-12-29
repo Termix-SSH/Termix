@@ -6,7 +6,7 @@ const electron = require("electron");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { createLog, setupDataDir } = require("./app-log.cjs");
+const { createLog, dataDirProblem, setupDataDir } = require("./app-log.cjs");
 const {
   collectLinks,
   isOnlyInstance,
@@ -74,6 +74,8 @@ const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
 const appRoot = isDev ? process.cwd() : path.join(__dirname, "..");
 /** @param {string[]} parts */
 const userData = (...parts) => path.join(app.getPath("userData"), ...parts);
+// Said once the app is up, since no box shows before that.
+const folderProblem = dataDirProblem(userData());
 const logFile = userData("termix-main.log");
 const log = createLog(logFile);
 
@@ -184,7 +186,7 @@ const linkSchemes = createLinkSchemes({
   log,
 });
 const links = collectLinks(app, state, linkSchemes);
-if (!isOnlyInstance(app, state, links, linkSchemes)) {
+if (!folderProblem && !isOnlyInstance(app, state, links, linkSchemes)) {
   console.log("Another instance is already running, quitting...");
   app.quit();
   process.exit(0);
@@ -330,6 +332,7 @@ async function moveSavedSettings() {
 }
 
 async function startApp() {
+  if (folderProblem) throw new Error(folderProblem);
   log("=== App ready ===", {
     isDev,
     appRoot,
@@ -396,7 +399,8 @@ app
     if (BrowserWindow.getAllWindows().length > 0) return;
     electron.dialog.showErrorBox(
       "Termix could not start",
-      `${errorMessage(error)}\n\nThe log is in ${path.dirname(logFile)}`,
+      folderProblem ??
+        `${errorMessage(error)}\n\nThe log is in ${path.dirname(logFile)}`,
     );
     app.quit();
   });

@@ -586,6 +586,7 @@
 - The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time
 - Updating from a beta to the stable version with the Windows MSI no longer leaves Termix without its program file
 - Homepage host grid shows names and addresses when IPs are turned on in a small widget
+- Desktop app: a data folder that can't be written, or a portable copy on a write protected drive, now says so. It used to close at once or start empty in another folder
 - Renaming a file on this computer works on drives without hard links, such as USB sticks, and can change only upper and lower case
 - The desktop app opens files in an editor picked as an app on macOS
 - The desktop app asks once for a client certificate, not once per request
