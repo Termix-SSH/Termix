@@ -18,6 +18,13 @@ import {
   type ConnectionStatus,
 } from "@/components/connection/connection-status";
 
+/** Failures of the login itself, which no look at the network explains. */
+const LOGIN = new Set<ConnectionReasonCode>([
+  "auth",
+  "hostKeyType",
+  "algorithms",
+]);
+
 /** Failures only a host that is up gives. */
 const ANSWERED = new Set<ConnectionReasonCode>([
   "auth",
@@ -32,6 +39,25 @@ interface ConnectionUnavailable {
   hint?: string;
   /** Another way forward, like opening the host editor. */
   action?: React.ReactNode;
+}
+
+function isOneOf(
+  codes: Set<ConnectionReasonCode>,
+  code: ConnectionReasonCode | null | undefined,
+) {
+  return !!code && codes.has(code);
+}
+
+function CheckAction({
+  code,
+  checkKey,
+  children,
+}: {
+  code: ConnectionReasonCode | null | undefined;
+  checkKey: boolean;
+  children: React.ReactNode;
+}) {
+  return checkKey || isOneOf(LOGIN, code) ? null : children;
 }
 
 export interface ConnectionScreenProps {
@@ -61,6 +87,8 @@ export interface ConnectionScreenProps {
   onOpenTerminal?: () => void;
   /** Shown only when the host did not answer, like Wake. */
   noAnswerAction?: React.ReactNode;
+  /** Shown when the network may be why, like Check connection. */
+  checkAction?: React.ReactNode;
   /** Headline when it was up and dropped, like connection.lost. */
   disconnectedMessage?: string;
   /** Overrides closing the tab this sits in. False hides the button. */
@@ -90,6 +118,7 @@ export function ConnectionScreen({
   onEditHost,
   onOpenTerminal,
   noAnswerAction,
+  checkAction,
   disconnectedMessage,
   onClose,
   extraActions,
@@ -243,7 +272,12 @@ export function ConnectionScreen({
                   {t("connection.editHost")}
                 </Button>
               )}
-              {failed && !(code && ANSWERED.has(code)) && noAnswerAction}
+              {failed && !isOneOf(ANSWERED, code) && noAnswerAction}
+              {failed && (
+                <CheckAction code={code} checkKey={!!checkKey}>
+                  {checkAction}
+                </CheckAction>
+              )}
               {stopped && extraActions}
               {close && (
                 <Button variant="ghost" className="ms-auto" onClick={close}>

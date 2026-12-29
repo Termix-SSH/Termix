@@ -18,6 +18,7 @@ import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
 import { FrameState } from "@/plugin-host/frames/FrameState";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
+import { ConnectionCheck } from "@/hosts/check/ConnectionCheck";
 import { useHostList } from "@/shell/controller/use-hosts";
 import {
   appViewFor,
@@ -136,6 +137,7 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
     <ServerStatusProvider isAuthenticated>
       <StandaloneFrameState />
       <FullscreenApp />
+      <ConnectionCheck />
       <Toaster />
       <IdleSignOut
         onSignOut={() =>

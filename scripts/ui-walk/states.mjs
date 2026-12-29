@@ -158,6 +158,23 @@ export const STATES = [
     },
   },
   {
+    id: "host-check",
+    run: async (h) => {
+      await h.morePage("Hosts");
+      await h.page
+        .getByRole("row", { name: /Testing/ })
+        .getByRole("button")
+        .last()
+        .click();
+      await item(h, /^More$/).click();
+      await item(h, "Check connection").click();
+      await h.page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Copy result" })
+        .waitFor();
+    },
+  },
+  {
     id: "host-start-from-template",
     run: async (h) => {
       // Answered here, so the walk leaves no template behind.

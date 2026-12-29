@@ -61,12 +61,17 @@ function greeting(data: Buffer): Omit<ScanPort, "port"> | null {
 const isRdpConfirm = (data: Buffer) =>
   data.length >= 7 && data[0] === 3 && data[1] === 0 && data[5] === 0xd0;
 
-/** Reads an open stream and closes it. */
-export async function identify(
+interface Heard extends Omit<ScanPort, "port"> {
+  /** Nothing came back at all. */
+  silent: boolean;
+}
+
+/** Reads what an open stream says, and closes it. */
+export async function hear(
   stream: Duplex,
   port: number,
   ms = GREETING_MS,
-): Promise<ScanPort> {
+): Promise<Heard> {
   stream.on("error", () => {});
   try {
     let data: Buffer = Buffer.alloc(0);
@@ -78,15 +83,45 @@ export async function identify(
         ms,
       );
       const found = greeting(data);
-      if (found) return { port, ...found };
+      if (found) return { ...found, silent: false };
     }
     if (!data.length && !stream.destroyed && stream.writable) {
       stream.write(RDP_REQUEST);
       data = await readFirst(stream, (read) => read.length >= 7, ms);
-      if (isRdpConfirm(data)) return { port, protocol: "rdp", banner: null };
+      if (isRdpConfirm(data)) {
+        return { protocol: "rdp", banner: null, silent: false };
+      }
     }
     const line = clean(data.toString("latin1").split("\n")[0]);
-    return { port, protocol: null, banner: line || null };
+    return { protocol: null, banner: line || null, silent: !data.length };
+  } finally {
+    stream.destroy();
+  }
+}
+
+export async function identify(
+  stream: Duplex,
+  port: number,
+  ms?: number,
+): Promise<ScanPort> {
+  const { protocol, banner } = await hear(stream, port, ms);
+  return { port, protocol, banner };
+}
+
+export const isWebBanner = (banner: string | null) =>
+  !!banner?.startsWith("HTTP/");
+
+/** Asks a port that stayed quiet for a web page, and closes the stream. */
+export async function hearWeb(
+  stream: Duplex,
+  ms = GREETING_MS,
+): Promise<string | null> {
+  stream.on("error", () => {});
+  try {
+    stream.write("HEAD / HTTP/1.0\r\n\r\n");
+    const data = await readFirst(stream, (read) => read.includes(0x0a), ms);
+    const line = clean(data.toString("latin1").split("\n")[0]);
+    return isWebBanner(line) ? line : null;
   } finally {
     stream.destroy();
   }

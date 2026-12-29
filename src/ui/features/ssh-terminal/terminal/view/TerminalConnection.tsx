@@ -2,6 +2,7 @@ import { Button } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { connectionTarget } from "@/components/connection/connection-status";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { CheckButton } from "@/hosts/check/CheckButton";
 import { ShieldIcon } from "@/components/icons";
 import { useTranslation, useTabs } from "@/app-api";
 import { useSessionState } from "./use-session-state";
@@ -59,6 +60,7 @@ export function TerminalConnection({
       onManualRetry={() => session.reconnect()}
       onEditHost={accessTab ? undefined : onEditHost}
       noAnswerAction={!accessTab && !!id && <WakeButton hostId={id} />}
+      checkAction={!accessTab && <CheckButton hostId={id} />}
       onClose={onClose}
       extraActions={
         accessTab ? (

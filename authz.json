@@ -559,6 +559,27 @@
     "POST /host/db/host/test": {
       "access": "user"
     },
+    "DELETE /host/db/host/:id/check": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /host/db/host/:id/check": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "POST /host/db/host/:id/check": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
     "POST /host/db/host/:id/test": {
       "access": "user",
       "resource": {

@@ -40,6 +40,7 @@ import {
   LinkIcon,
   PencilIcon,
   PlusCircleIcon,
+  PulseIcon,
   ShareAndroidIcon,
   SplitViewIcon,
   TerminalIcon,
@@ -49,6 +50,7 @@ import { createPortal } from "react-dom";
 import { type MouseEvent } from "react";
 import { canChangeHostRows, changeHostRow } from "../host-bar-actions";
 import { formatHostAddress } from "./host-row-format";
+import { openConnectionCheck } from "@/hosts/check/check-request";
 import { type HostRowEntry } from "./host-row-entry";
 
 type EntryItems = NonNullable<HostRowEntry["items"]>;
@@ -393,6 +395,17 @@ export function HostRowMenu({
             {t("hostTools.more")}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap">
+            {!pageOnly && (
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openConnectionCheck(host.id);
+                }}
+              >
+                <PulseIcon className="size-icon me-2" />
+                {t("connectionCheck.action")}
+              </DropdownMenuItem>
+            )}
             {pluginMenuItems.map((item) => {
               const Icon = item.icon ? pluginIcon(item.icon) : undefined;
               return (

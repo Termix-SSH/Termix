@@ -10,6 +10,7 @@ import { registerHostTemplateRoutes } from "./host-template-routes.js";
 import { registerHostUpdateRoutes } from "./host-update-routes.js";
 import { registerHostReadRoutes } from "./host-read-routes.js";
 import { registerHostFolderRoutes } from "./host-folder-routes.js";
+import { registerHostCheckRoutes } from "./host-check-routes.js";
 import { registerHostNetworkRoutes } from "./host-network-routes.js";
 import { registerHostBulkRoutes } from "./host-bulk-routes.js";
 import { registerHostDefaultsRoutes } from "./host-defaults-routes.js";
@@ -114,6 +115,12 @@ registerHostBulkRoutes(
   hostGuards.edit,
   requireDataAccess,
 );
+
+registerHostCheckRoutes(router, {
+  authenticateJWT,
+  requireViewPermission: hostGuards.view,
+  requireDataAccess,
+});
 
 registerHostNetworkRoutes(router, {
   authenticateJWT,

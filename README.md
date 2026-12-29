@@ -112,6 +112,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru, CSV and .rdp files, and export to an SSH config
 - Hosts from Proxmox VE, AWS, Azure, Google Cloud, DigitalOcean, Hetzner, Linode, Vultr, Oracle Cloud, Scaleway, UpCloud, Tailscale and Headscale, kept in sync
 - A network scan that finds SSH, RDP and VNC machines and adds the ones you pick
+- A connection check that says in plain words why a host can't be reached
 - Wake-on-LAN from the menu or before connecting, also through another host
 - Start, stop and open the console of Proxmox VE guests
 - Share a host by QR code or link, without its password

@@ -115,6 +115,122 @@
     "loadingHost": "Loading host...",
     "hostNotFound": "Host not found"
   },
+  "connectionCheck": {
+    "action": "Check connection",
+    "title": "Check connection to {{name}}",
+    "proxy": "Proxy",
+    "from": {
+      "server": "Checked from the Termix server. It does not sign in to the host.",
+      "device": "Checked from this device, where this host connects from. It does not sign in to the host.",
+      "linked": "Checked from the linked server, where this host connects from. It does not sign in to the host."
+    },
+    "target": {
+      "host": "Host",
+      "jump": "First jump host",
+      "proxy": "Proxy"
+    },
+    "who": {
+      "host": "the host",
+      "jump": "the first jump host",
+      "proxy": "the proxy"
+    },
+    "label": {
+      "name": "Name",
+      "port": "{{service}} port {{port}}",
+      "ping": "Ping",
+      "path": "Path"
+    },
+    "ms": "{{ms}} ms",
+    "noTry": "no answer",
+    "name": {
+      "found": "{{name}} is {{addresses}}",
+      "foundHidden": "Found",
+      "address": "{{addresses}}, saved as an address, so there is nothing to look up",
+      "addressHidden": "Saved as an address, so there is nothing to look up",
+      "unknown": "{{name}} is not known",
+      "unknownHidden": "Not known",
+      "noAnswer": "The name server did not answer for {{name}}",
+      "noAnswerHidden": "The name server did not answer",
+      "wrongFamily": "{{name}} is {{addresses}}, which is not the IP version set for this host",
+      "wrongFamilyHidden": "Found, but not with the IP version set for this host"
+    },
+    "port": {
+      "open": "Open",
+      "refused": "Refused. The machine is up, but nothing listens on this port",
+      "noAnswer": "No answer. Mostly a firewall, or the machine is off",
+      "unreachable": "No way to this address",
+      "nameUnknown": "The last jump host does not know the name of this host",
+      "forwardingRefused": "The last jump host does not allow forwarding"
+    },
+    "answer": {
+      "silent": "It opens, but nothing answers",
+      "web": "a web server",
+      "other": "something else",
+      "plain": "Answers: {{what}}",
+      "banner": "Answers: {{what}}, {{banner}}"
+    },
+    "ping": {
+      "reply": "Answered in {{ms}} ms",
+      "replyPlain": "Answered",
+      "none": "No answer. Many hosts never answer a ping, so this alone is not an error",
+      "unavailable": "Ping can't run here"
+    },
+    "path": {
+      "running": "Looking for the stops on the way",
+      "reached_one": "Reached at stop {{count}}",
+      "reached_other": "Reached at stop {{count}}",
+      "lost": "The end was not reached. Many routers and hosts stay quiet, so this alone is not an error",
+      "unavailable": "The path can't be read here",
+      "quiet": "no answer"
+    },
+    "note": {
+      "hidden": "You may use this host but not see its address, so addresses are left out.",
+      "knock": "This host wants a port knock first. A closed SSH port is normal before it, and this check does not knock.",
+      "proxy": "SSH goes on through the proxy. What is behind it was not checked.",
+      "through": "Checking from the jump hosts signs in to them, not to this host."
+    },
+    "running": {
+      "base": "Checking",
+      "through": "Signing in to the jump hosts and checking from there",
+      "path": "Looking for the path"
+    },
+    "ended": {
+      "stopped": "The check was stopped.",
+      "timedOut": "The check took too long and was stopped.",
+      "failed": "The check could not finish. Try again."
+    },
+    "through": "Check from the jump hosts",
+    "trace": "Show the path",
+    "copy": "Copy result",
+    "copyFailed": "Could not copy the result",
+    "again": "Check again",
+    "problem": {
+      "notOnServer": "This host connects from the linked server, but it is not there. Sync, or link the server again.",
+      "oldServer": "The linked server is too old for this check. Update it first.",
+      "tooMany": "Too many checks. Try again in a few minutes.",
+      "failed": "The check could not start. Try again."
+    },
+    "verdict": {
+      "fine": "The network is fine and the right service answers. If it still does not connect, check the username, password or key.",
+      "noPorts": "SSH, RDP, VNC and Telnet are all off for this host, so there is nothing to check. Turn one on in the host settings.",
+      "nameUnknown": "The name of {{who}} is not known. Check the spelling, or save the IP address instead.",
+      "nameServer": "The name of {{who}} could not be looked up because the name server did not answer. Check the DNS settings where Termix runs, or save the IP address instead.",
+      "nameFamily": "The name of {{who}} has no address of the IP version set for it. Change IP version in its settings.",
+      "refused": "The machine is up, but nothing listens on port {{port}} of {{who}}. Check the port number and that {{service}} runs there.",
+      "filtered": "The machine is up, but port {{port}} of {{who}} does not answer. Most likely a firewall blocks it. Allow the port there, or check the port number.",
+      "off": "Nothing answers at the address of {{who}}. Most likely the machine is off or has a new address, or a firewall drops everything. Check that it runs and that the address is right.",
+      "unreachable": "There is no way to {{who}} from here. In the same network the machine is most likely off. In another network, check the VPN or the route.",
+      "wrongService": "Port {{port}} of {{who}} is open, but not {{service}}. What answers: {{found}}. Check the port number.",
+      "silent": "Port {{port}} of {{who}} opens, but {{service}} never answers. It may be stuck, busy or blocking this address. Restart the service there or read its log.",
+      "flaky": "Port {{port}} of {{who}} did not open every time. The network is losing packets, or a firewall limits new connections. Try again in a minute.",
+      "knock": "The SSH port is closed, which is normal before the port knock. If connecting still fails, check the knock ports and their order.",
+      "jumpFine": "The way to the jump hosts is fine. Check from the jump hosts to see the rest.",
+      "jumpLogin": "Signing in to the jump hosts failed, so the rest was not checked. Open a terminal to the jump host to see why.",
+      "jumpForwarding": "The last jump host does not allow forwarding. Turn on AllowTcpForwarding in its SSH server.",
+      "jumpMissing": "The jump host of this host is gone. Pick another one in the host settings.",
+      "proxyFine": "The proxy answers, and the rest goes through it. If it still does not connect, check the proxy's login and what it allows."
+    }
+  },
   "credentials": {
     "folders": "Folders",
     "folder": "Folder",

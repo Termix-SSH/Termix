@@ -1,6 +1,7 @@
 import React from "react";
 import { CarefulHostContext } from "@/components/surface/careful-confirm";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { CheckButton } from "@/hosts/check/CheckButton";
 import { useHost, useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
@@ -334,6 +335,7 @@ function DockerScreenInner({
           onEditHost={onEditHost}
           onOpenTerminal={onOpenTerminal}
           noAnswerAction={<WakeButton hostId={current.id} />}
+          checkAction={<CheckButton hostId={current.id} />}
           onClose={onClose ?? undefined}
         />
         {prompts}

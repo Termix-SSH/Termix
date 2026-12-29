@@ -1,5 +1,6 @@
 import { UpkeepMenu } from "./upkeep/UpkeepMenu";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { CheckButton } from "@/hosts/check/CheckButton";
 import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import { Button } from "@/components/button";
 import { ComponentSlot } from "@/shell/ActionSlot";
@@ -844,6 +845,7 @@ function HostMetricsInner({
                   <WakeButton hostId={currentHostConfig.id} />
                 )
               }
+              checkAction={<CheckButton host={currentHostConfig} />}
             />
           )}
         </div>

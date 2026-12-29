@@ -347,4 +347,19 @@ describe("ConnectionScreen", () => {
     fireEvent.click(screen.getByText("connection.openTerminal"));
     expect(open).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["connect ECONNREFUSED 10.0.0.1:22", true],
+    ["connect ETIMEDOUT", true],
+    ["All configured authentication methods failed", false],
+  ])("offers the check after %s: %s", (errorDetail, offered) => {
+    render(
+      <ConnectionScreen
+        status="error"
+        errorDetail={errorDetail}
+        checkAction={<button>check</button>}
+      />,
+    );
+    expect(!!screen.queryByText("check")).toBe(offered);
+  });
 });

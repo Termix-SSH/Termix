@@ -1,4 +1,5 @@
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { CheckButton } from "@/hosts/check/CheckButton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
@@ -406,6 +407,9 @@ function FileManagerContent(props: FileManagerProps) {
           noAnswerAction={
             !hostKeyChanged &&
             !!currentHost.id && <WakeButton hostId={currentHost.id} />
+          }
+          checkAction={
+            <CheckButton hostId={currentHost.id} hidden={hostKeyChanged} />
           }
         />
       </div>
@@ -1016,6 +1020,7 @@ function FileManagerContent(props: FileManagerProps) {
           noAnswerAction={
             !!currentHost.id && <WakeButton hostId={currentHost.id} />
           }
+          checkAction={<CheckButton hostId={currentHost.id} />}
         />
       )}
     </div>

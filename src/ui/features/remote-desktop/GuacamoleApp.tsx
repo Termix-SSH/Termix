@@ -1,4 +1,5 @@
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { CheckButton } from "@/hosts/check/CheckButton";
 import { watchGuacamoleConnectionId } from "./guacamole-session-id";
 import React, {
   useState,
@@ -851,6 +852,7 @@ const GuacamoleAppInner = React.forwardRef<
           noAnswerAction={
             !accessTab && !!hostId && <WakeButton hostId={hostId} />
           }
+          checkAction={<CheckButton hostId={hostId} hidden={!!accessTab} />}
           onClose={closeTab}
           extraActions={
             accessTab ? (
@@ -1000,6 +1002,7 @@ const GuacamoleAppInner = React.forwardRef<
               onManualRetry={() => handleReconnect()}
               onEditHost={onEditHost}
               noAnswerAction={!!hostId && <WakeButton hostId={hostId} />}
+              checkAction={<CheckButton hostId={hostId} />}
               onClose={closeTab}
             />
           )}

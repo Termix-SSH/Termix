@@ -15,7 +15,7 @@ interface JumpChainPoolOptions {
   idleTtlMs?: number;
 }
 
-interface JumpChainLease {
+export interface JumpChainLease {
   readonly key: string;
   readonly client: Client;
   /** Release one reference to the shared chain. Idempotent. */
@@ -114,6 +114,14 @@ export class JumpChainPool {
     }
 
     return this.checkout(entry);
+  }
+
+  /** A chain that is open already. Never signs in anywhere. */
+  acquireOpen(jumpHosts: JumpHop[], userId: string): JumpChainLease | null {
+    const entry = this.entries.get(buildJumpChainKey(userId, jumpHosts));
+    return entry && !entry.closed && isClientHealthy(entry.client)
+      ? this.checkout(entry)
+      : null;
   }
 
   invalidate(jumpHosts: JumpHop[], userId: string): void {
