@@ -891,7 +891,7 @@
     },
     "GET /events": {
       "access": "user",
-      "note": "Event stream of the caller's own jobs, and alerts only with alerts.use"
+      "note": "Event stream of the caller's own jobs, alerts only with alerts.use and tunnels only with tunnels.use"
     },
     "POST /operations/:id/run": {
       "access": "user"

@@ -74,9 +74,17 @@ export function useHostList() {
     };
     const leave = hostsChanged.subscribe(onHostsChanged);
     // The server changed hosts by itself, like a source that synced.
-    const off = userEventsClient().on("hosts-changed", onHostsChanged);
+    const events = userEventsClient();
+    const off = events.on("hosts-changed", onHostsChanged);
+    // A change made while the stream was down was not heard.
+    let missed = false;
+    const offStatus = events.onStatus((up) => {
+      if (up && missed) onHostsChanged();
+      missed = !up;
+    });
     return () => {
       off();
+      offStatus();
       leave();
     };
   }, [reload]);

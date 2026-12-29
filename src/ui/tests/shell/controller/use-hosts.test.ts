@@ -10,12 +10,19 @@ vi.mock("@/api/credentials-api", () => api);
 
 const events = vi.hoisted(() => ({
   handlers: new Map<string, (data: unknown) => void>(),
+  status: undefined as ((up: boolean) => void) | undefined,
 }));
 vi.mock("@/api/user-events", () => ({
   userEventsClient: () => ({
     on: (event: string, handler: (data: unknown) => void) => {
       events.handlers.set(event, handler);
       return () => events.handlers.delete(event);
+    },
+    onStatus: (listener: (up: boolean) => void) => {
+      events.status = listener;
+      return () => {
+        events.status = undefined;
+      };
     },
   }),
 }));
@@ -48,6 +55,22 @@ describe("useHostList", () => {
     await act(async () => finishOld([host(1, "old")]));
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(result.current.list.map((h) => h.name)).toEqual(["new"]);
+  });
+
+  it("loads again once the event stream is back after a drop", async () => {
+    api.getSSHHosts.mockResolvedValueOnce([host(1, "one")]);
+    const { result, unmount } = renderHook(() => useHostList());
+    await waitFor(() => expect(result.current.list).toHaveLength(1));
+    const calls = api.getSSHHosts.mock.calls.length;
+    act(() => events.status!(true));
+    expect(api.getSSHHosts).toHaveBeenCalledTimes(calls);
+    api.getSSHHosts.mockResolvedValueOnce([host(1, "one"), host(2, "two")]);
+    act(() => {
+      events.status!(false);
+      events.status!(true);
+    });
+    await waitFor(() => expect(result.current.list).toHaveLength(2));
+    unmount();
   });
 
   it("loads again when the server changed hosts by itself", async () => {

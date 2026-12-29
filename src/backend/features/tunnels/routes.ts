@@ -23,6 +23,7 @@ import {
 import type { SavedTunnelStore } from "./saved-store.js";
 import { socketOf } from "../../../types/tunnels/sockets.js";
 import type { FeatureContext } from "../types.js";
+import { userEvents } from "../../http/user-events.js";
 import { actor } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { endQuietly } from "../../utils/end-quietly.js";
@@ -62,6 +63,10 @@ function trimmedOrNull(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+/** Core's one event stream per window carries the statuses under this topic. */
+const TUNNELS_TOPIC = "tunnels";
+const STATUSES_EVENT = "tunnel-statuses";
+
 /**
  * Mounts the tunnel routes on the plugin's router, which core serves at
  * /plugin-api/tunnels with auth in front. Every route needs tunnels.use.
@@ -92,9 +97,22 @@ export function registerTunnelRoutes(
 
   const unsubscribe = manager.onChange(() => {
     for (const res of statusClients.keys()) sendSnapshot(res);
+    for (const userId of userEvents.users(TUNNELS_TOPIC)) {
+      void manager
+        .statusesFor(userId)
+        .then((snapshot) =>
+          userEvents.publish(userId, TUNNELS_TOPIC, STATUSES_EVENT, snapshot),
+        )
+        // The next change sends the whole list again.
+        .catch(() => {});
+    }
   });
+  const removeHello = userEvents.setHello(TUNNELS_TOPIC, async (userId) => [
+    { event: STATUSES_EVENT, data: await manager.statusesFor(userId) },
+  ]);
   ctx.disposables.add(() => {
     unsubscribe();
+    removeHello();
     for (const res of statusClients.keys()) {
       endQuietly(res);
     }
@@ -124,7 +142,7 @@ export function registerTunnelRoutes(
    * /plugin-api/tunnels/status/stream:
    *   get:
    *     summary: Stream tunnel statuses
-   *     description: Server-sent events. Sends a "statuses" event with the full snapshot the caller can see on connect and after every change.
+   *     description: Server-sent events, for phone apps and linked desktops. The web app listens to the tunnels topic of /events. Sends a "statuses" event with the full snapshot the caller can see on connect and after every change.
    *     tags:
    *       - Tunnels
    *     responses:

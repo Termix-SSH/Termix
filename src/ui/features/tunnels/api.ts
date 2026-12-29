@@ -8,16 +8,22 @@ import type {
   TunnelStatus,
 } from "../../../types/tunnels/types";
 import { readServerEvents } from "@/lib/server-events";
+import type { UserEventsClient } from "@/api/user-events";
 
 export type TunnelStatusMap = Record<string, TunnelStatus>;
 
 let client: PluginApiClient | null = null;
 let remoteClient: PluginApiClient | null = null;
 let openStream: ((init: RequestInit) => Promise<Response>) | null = null;
+let shellEvents: UserEventsClient | null = null;
+/** The last list the shared stream sent, for whoever subscribes later. */
+let lastShared: TunnelStatusMap | null = null;
 
 interface TunnelsTransport {
   /** app.fetch for the status stream, which carries core's auth. */
   stream?: (init: RequestInit) => Promise<Response>;
+  /** The app's one event stream, used in place of an own stream. */
+  events?: UserEventsClient | null;
   /** The connected remote server's client, on the desktop app. */
   remote?: PluginApiClient | null;
 }
@@ -30,6 +36,8 @@ export function setTunnelsApi(
   client = api;
   remoteClient = api ? (transport.remote ?? null) : null;
   openStream = api ? (transport.stream ?? null) : null;
+  shellEvents = api ? (transport.events ?? null) : null;
+  lastShared = null;
 }
 
 function api(): PluginApiClient {
@@ -124,8 +132,33 @@ export function subscribeTunnelStatuses(
         }
       : undefined);
 
+  const events = options.fetchImpl ? null : shellEvents;
+  if (events) {
+    const offs = [
+      events.on("tunnel-statuses", (data) => {
+        lastShared = data as TunnelStatusMap;
+        latestLocal = lastShared;
+        streamLive = true;
+        emit();
+      }),
+      events.onStatus((up) => {
+        if (up) return;
+        streamLive = false;
+        lastShared = null;
+        onError?.();
+      }),
+      events.want("tunnels"),
+    ];
+    signal.addEventListener("abort", () => offs.forEach((off) => off()));
+    if (lastShared) {
+      latestLocal = lastShared;
+      streamLive = true;
+      emit();
+    }
+  }
+
   void (async () => {
-    while (!signal.aborted) {
+    while (!events && !signal.aborted) {
       if (!connect) {
         try {
           latestLocal = await fetchLocal();
@@ -167,7 +200,7 @@ export function subscribeTunnelStatuses(
     }
   })();
 
-  if (connect) {
+  if (events || connect) {
     void (async () => {
       // The stream normally answers well before this.
       await wait(Math.min(1000, pollIntervalMs), signal);

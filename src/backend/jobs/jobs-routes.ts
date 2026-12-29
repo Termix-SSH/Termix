@@ -158,6 +158,7 @@ jobsRouter.post("/:id/seen", (req: Request, res: Response) => {
 const TOPICS: Record<string, string | null> = {
   [JOBS_TOPIC]: null,
   alerts: "alerts.use",
+  tunnels: "tunnels.use",
 };
 
 /**
@@ -165,7 +166,7 @@ const TOPICS: Record<string, string | null> = {
  * /events:
  *   get:
  *     summary: Stream live events for the signed in user
- *     description: Server-sent events, one stream per window. topics is a comma list of jobs and alerts. Sends what each topic has first, then every change.
+ *     description: Server-sent events, one stream per window. topics is a comma list of jobs, alerts and tunnels. Sends what each topic has first, then every change.
  *     tags:
  *       - Jobs
  *     parameters:

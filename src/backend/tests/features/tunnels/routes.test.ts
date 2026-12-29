@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
+import type { Request, Response } from "express";
+import { userEvents } from "../../../http/user-events.js";
 import { host, startServer, type TestServer } from "./helpers";
 
 let server: TestServer | null = null;
@@ -232,5 +234,32 @@ describe("permissions", () => {
       const res = await server.request(method, path, { body });
       expect(res.status, `${method} ${path}`).toBe(403);
     }
+  });
+});
+
+describe("the tunnels topic of core's event stream", () => {
+  it("sends the statuses when a window opens it, until the feature stops", async () => {
+    server = await startServer();
+    const open = async () => {
+      const sent: string[] = [];
+      let close = () => {};
+      await userEvents.open(
+        {
+          on: (_name: string, fn: () => void) => (close = fn),
+        } as unknown as Request,
+        {
+          writeHead: () => {},
+          write: (text: string) => sent.push(text),
+        } as unknown as Response,
+        "user-1",
+        ["tunnels"],
+      );
+      close();
+      return sent.join("");
+    };
+    expect(await open()).toBe("event: tunnel-statuses\ndata: {}\n\n");
+    await server.close();
+    server = null;
+    expect(await open()).toBe("");
   });
 });

@@ -204,6 +204,25 @@ describe("jobs routes", () => {
     other.close();
   });
 
+  it("sends the tunnels topic only with the tunnels permission", async () => {
+    const { userEvents } = await import("../../http/user-events.js");
+    const undo = userEvents.setHello("tunnels", () => [
+      { event: "tunnel-statuses", data: {} },
+    ]);
+    const allowed = openStream("alice", "jobs,tunnels");
+    const refused = openStream("bob", "jobs,tunnels");
+    await Promise.all([allowed.ready, refused.ready]);
+    await until(
+      () =>
+        allowed.text().includes("tunnel-statuses") &&
+        refused.text().includes("jobs-snapshot"),
+    );
+    expect(refused.text()).not.toContain("tunnel-statuses");
+    undo();
+    allowed.close();
+    refused.close();
+  });
+
   it("sends the alerts topic only with the alerts permission", async () => {
     const { userEvents } = await import("../../http/user-events.js");
     const undo = userEvents.setHello("alerts", () => [

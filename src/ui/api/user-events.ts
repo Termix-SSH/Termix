@@ -13,6 +13,8 @@ type Handler = (data: unknown) => void;
 interface UserEventsDeps {
   connect: (topics: string[], init: RequestInit) => Promise<Response>;
   retryMs?: number;
+  /** How long a hidden window keeps its stream. Not set keeps it for good. */
+  hiddenMs?: number;
 }
 
 export function createUserEventsClient(deps: UserEventsDeps) {
@@ -22,6 +24,8 @@ export function createUserEventsClient(deps: UserEventsDeps) {
   const statusListeners = createListeners<[up: boolean]>();
   let controller: AbortController | null = null;
   let scheduled = false;
+  let asleep = false;
+  let sleepTimer: ReturnType<typeof setTimeout> | undefined;
 
   const emit = (event: string, data: unknown) => {
     for (const handler of handlers.get(event) ?? []) {
@@ -74,11 +78,32 @@ export function createUserEventsClient(deps: UserEventsDeps) {
       controller?.abort();
       controller = null;
       const topics = [...wanted.keys()].sort();
-      if (topics.length === 0) return;
+      if (topics.length === 0 || asleep) return;
       controller = new AbortController();
       void run(topics, controller.signal);
     });
   };
+
+  if (deps.hiddenMs !== undefined) {
+    const onVisibility = () => {
+      clearTimeout(sleepTimer);
+      if (document.hidden) {
+        sleepTimer = setTimeout(() => {
+          asleep = true;
+          if (!controller) return;
+          controller.abort();
+          controller = null;
+          setStatus(false);
+        }, deps.hiddenMs);
+      } else if (asleep) {
+        asleep = false;
+        reconnect();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    // A tab opened in the background starts out hidden.
+    onVisibility();
+  }
 
   return {
     /** Asks for a topic until the returned function is called. */
@@ -141,6 +166,13 @@ export function hasShellEventStream(): boolean {
   return shellStream;
 }
 
+/**
+ * Over plain HTTP all tabs of a browser share six connections to the server, so
+ * a few tabs in the background would leave none to load with. Such a page can't
+ * show notifications from the background either.
+ */
+const HIDDEN_MS = 60_000;
+
 /** The app's one client. */
 export function userEventsClient(): UserEventsClient {
   if (!shared) {
@@ -150,6 +182,7 @@ export function userEventsClient(): UserEventsClient {
           `/events?topics=${encodeURIComponent(topics.join(","))}`,
           init,
         ),
+      ...(window.isSecureContext ? {} : { hiddenMs: HIDDEN_MS }),
     });
   }
   return shared;

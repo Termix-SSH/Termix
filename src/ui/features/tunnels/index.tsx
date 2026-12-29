@@ -12,6 +12,7 @@ import {
   type TunnelViewRequest,
 } from "./tunnel-views";
 import { setTunnelsApi } from "./api";
+import { hasShellEventStream, userEventsClient } from "@/api/user-events";
 import {
   localC2SAvailable,
   setLocalC2S,
@@ -81,6 +82,7 @@ export function activate(app: TermixApp): void {
   const remote = app.apiFor("remote");
   setTunnelsApi(app.api, {
     stream: (init) => app.fetch("/status/stream", init),
+    events: hasShellEventStream() ? userEventsClient() : null,
     remote: remote === app.api ? null : remote,
   });
   app.onDispose(() => setTunnelsApi(null));

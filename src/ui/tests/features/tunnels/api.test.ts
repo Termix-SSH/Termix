@@ -1,3 +1,4 @@
+import { createUserEventsClient } from "@/api/user-events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mergeTunnelStatuses,
@@ -51,6 +52,43 @@ function streamOf(chunks: string[]): Response {
 }
 
 describe("subscribeTunnelStatuses", () => {
+  it("uses the app's one event stream and opens none of its own", async () => {
+    const connect = vi.fn(async (_topics: string[], init: RequestInit) => {
+      const event = new TextEncoder().encode(
+        `event: tunnel-statuses\ndata: ${JSON.stringify({ t: { connected: true, status: "connected" } })}\n\n`,
+      );
+      return {
+        ok: true,
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(event);
+            init.signal!.addEventListener("abort", () => controller.close());
+          },
+        }),
+      } as unknown as Response;
+    });
+    const stream = vi.fn();
+    const events = createUserEventsClient({ connect });
+    setTunnelsApi({} as never, { stream, events });
+
+    const first = vi.fn();
+    const stopFirst = subscribeTunnelStatuses(first);
+    const statuses = { t: { connected: true, status: "connected" } };
+    await vi.waitFor(() => expect(first).toHaveBeenCalledWith(statuses));
+    // Whoever subscribes later has the list right away, without a request.
+    const second = vi.fn();
+    const stopSecond = subscribeTunnelStatuses(second);
+    expect(second).toHaveBeenCalledWith(statuses);
+
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(connect.mock.calls[0][0]).toEqual(["tunnels"]);
+    expect(stream).not.toHaveBeenCalled();
+    stopFirst();
+    stopSecond();
+    events.stop();
+    setTunnelsApi(null);
+  });
+
   it("streams statuses from the plugin's event stream and merges remote ones", async () => {
     setTunnelsApi({
       defaults: { baseURL: "http://localhost:30001" },
