@@ -1,0 +1,2 @@
+# Real dump output, some with a CRLF inside a value
+*.sql -text
