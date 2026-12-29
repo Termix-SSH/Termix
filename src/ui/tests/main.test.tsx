@@ -134,7 +134,10 @@ vi.mock("@/plugin-host/loader", () => ({
 vi.mock("@/registry/plugin-store", () => ({
   settledPromise: async () => {},
 }));
-vi.mock("@/registry/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
+vi.mock("@/registry/shell-bridge", () => ({
+  resetShellBridge: vi.fn(),
+  useShellHosts: () => ({ hosts: [], loaded: true }),
+}));
 vi.mock("@/plugin-host/frames/FrameState", () => ({
   FrameState: () => <div>frame state</div>,
 }));
