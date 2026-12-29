@@ -107,21 +107,10 @@ export async function connectSSH(
     sessionId,
     await resolveConnectionOrigin({ connectionOrigin }),
   );
-  let protocol: string | null = null;
-  if (quickLogin && isLoginProtocol(quickLogin.protocol)) {
-    protocol = quickLogin.protocol;
-  } else {
-    try {
-      const record = (await listHosts()).find(
-        (h) => String(h.id) === String(body.hostId),
-      );
-      if (record) {
-        protocol = fileProtocol(record, getPreferredProtocol(record.id));
-      }
-    } catch {
-      // keep SFTP
-    }
-  }
+  const protocol =
+    quickLogin && isLoginProtocol(quickLogin.protocol)
+      ? quickLogin.protocol
+      : await savedProtocol(body.hostId);
   const ftp = !!protocol && protocol !== "sftp";
   setSessionProtocol(sessionId, ftp ? protocol : null);
   const remoteBody =
@@ -147,57 +136,65 @@ export async function connectSSH(
     );
     return response.data;
   } catch (error: unknown) {
-    if (
-      axios.isAxiosError<ConnectErrorResponse>(error) &&
-      asksForFactor(error.response?.data ?? {})
-    ) {
-      throw Object.assign(new Error(error.response?.data?.error), {
-        asksForFactor: true,
-      });
-    }
-    if (
-      axios.isAxiosError<ConnectErrorResponse>(error) &&
-      error.response?.data?.connectionLogs
-    ) {
-      const data = error.response.data;
-      const errorWithLogs = new Error(
-        data.error || data.message || error.message,
-      );
-      Object.assign(errorWithLogs, {
-        connectionLogs: data.connectionLogs,
-      });
-      if (data.requires_totp) {
-        Object.assign(errorWithLogs, {
-          requires_totp: true,
-          sessionId: data.sessionId,
-          prompt: data.prompt,
-        });
-      }
-      if (data.requires_browser_sign_in) {
-        Object.assign(errorWithLogs, {
-          requires_browser_sign_in: true,
-          sessionId: data.sessionId,
-          url: data.url,
-          code: data.code,
-          label: data.label,
-        });
-      }
-      if (data.status === "auth_required") {
-        Object.assign(errorWithLogs, {
-          status: "auth_required",
-          reason: data.reason,
-        });
-      }
-      if (data.status === "host_key_changed") {
-        Object.assign(errorWithLogs, {
-          status: "host_key_changed",
-          hostKey: data.reason,
-        });
-      }
-      throw errorWithLogs;
-    }
-    handleApiError(error, "connect SSH");
+    throwConnectError(error);
   }
+}
+
+/** The file protocol the saved host is set to use, or null for SFTP. */
+async function savedProtocol(hostId: unknown): Promise<string | null> {
+  try {
+    const record = (await listHosts()).find(
+      (h) => String(h.id) === String(hostId),
+    );
+    return record
+      ? fileProtocol(record, getPreferredProtocol(record.id))
+      : null;
+  } catch {
+    return null; // keep SFTP
+  }
+}
+
+/** The fields a screen reads off the error to ask for what is missing. */
+function connectErrorDetails(data: ConnectErrorResponse) {
+  return {
+    connectionLogs: data.connectionLogs,
+    ...(data.requires_totp && {
+      requires_totp: true,
+      sessionId: data.sessionId,
+      prompt: data.prompt,
+    }),
+    ...(data.requires_browser_sign_in && {
+      requires_browser_sign_in: true,
+      sessionId: data.sessionId,
+      url: data.url,
+      code: data.code,
+      label: data.label,
+    }),
+    ...(data.status === "auth_required" && {
+      status: "auth_required",
+      reason: data.reason,
+    }),
+    ...(data.status === "host_key_changed" && {
+      status: "host_key_changed",
+      hostKey: data.reason,
+    }),
+  };
+}
+
+function throwConnectError(error: unknown): never {
+  if (axios.isAxiosError<ConnectErrorResponse>(error)) {
+    const data = error.response?.data;
+    if (asksForFactor(data ?? {})) {
+      throw Object.assign(new Error(data?.error), { asksForFactor: true });
+    }
+    if (data?.connectionLogs) {
+      throw Object.assign(
+        new Error(data.error || data.message || error.message),
+        connectErrorDetails(data),
+      );
+    }
+  }
+  return handleApiError(error, "connect SSH");
 }
 
 export async function verifySSHTOTP(

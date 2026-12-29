@@ -210,6 +210,43 @@ export async function uploadResumable(
     return true;
   };
 
+  const discard = async (upload: string) => {
+    await api
+      .delete(`/uploads/${encodeURIComponent(upload)}`, {
+        params: { sessionId },
+      })
+      .catch(() => {});
+  };
+  /** Waits longer each time, and gets the session back after a lost line. */
+  const pause = async (dropped: boolean) => {
+    await wait(delay, signal);
+    delay = Math.min(delay * 2, LONGEST_WAIT_MS);
+    if (dropped && !signal?.aborted) {
+      await options.reconnect?.().catch(() => {});
+      await options.speed?.tellAgain().catch(() => {});
+    }
+  };
+  /** Gives up when trying again is no use, otherwise gets ready for it. */
+  const recover = async (error: unknown) => {
+    // A file that changed or went away can't be read any more.
+    await file.slice(0, 1).arrayBuffer();
+    const { status, code, dropped } = describe(error);
+    if (!dropped) finishing = null;
+    fruitless += 1;
+    // A proxy with a small body limit, or a line too bad for big pieces.
+    const tooBig = status === 413 && chunkBytes > MIN_CHUNK_BYTES;
+    if (id && !finishing && (tooBig || (dropped && fruitless > 2)))
+      chunkBytes = Math.max(
+        MIN_CHUNK_BYTES,
+        Math.min(chunkBytes, FULL_CHUNK_BYTES) / 2,
+      );
+    if (tooBig && id) return;
+    const again = dropped || (code !== undefined && ASK_AGAIN.has(code));
+    if (!again || Date.now() - movedAt > GIVE_UP_MS)
+      handleApiError(error, "upload SSH file");
+    await pause(dropped);
+  };
+
   /** Sends everything the host does not have, several chunks at once. */
   async function send(start: Extract<StartAnswer, { resumable: true }>) {
     const round = new AbortController();
@@ -324,36 +361,10 @@ export async function uploadResumable(
       return await finish(id, start.lease);
     } catch (error) {
       if (signal?.aborted) {
-        if (id)
-          await api
-            .delete(`/uploads/${encodeURIComponent(id)}`, {
-              params: { sessionId },
-            })
-            .catch(() => {});
+        if (id) await discard(id);
         throw error;
       }
-      // A file that changed or went away can't be read any more.
-      await file.slice(0, 1).arrayBuffer();
-      const { status, code, dropped } = describe(error);
-      if (!dropped) finishing = null;
-      fruitless += 1;
-      // A proxy with a small body limit, or a line too bad for big pieces.
-      const tooBig = status === 413 && chunkBytes > MIN_CHUNK_BYTES;
-      if (id && !finishing && (tooBig || (dropped && fruitless > 2)))
-        chunkBytes = Math.max(
-          MIN_CHUNK_BYTES,
-          Math.min(chunkBytes, FULL_CHUNK_BYTES) / 2,
-        );
-      if (tooBig && id) continue;
-      const again = dropped || (code !== undefined && ASK_AGAIN.has(code));
-      if (!again || Date.now() - movedAt > GIVE_UP_MS)
-        handleApiError(error, "upload SSH file");
-      await wait(delay, signal);
-      delay = Math.min(delay * 2, LONGEST_WAIT_MS);
-      if (dropped && !signal?.aborted) {
-        await options.reconnect?.().catch(() => {});
-        await options.speed?.tellAgain().catch(() => {});
-      }
+      await recover(error);
     }
   }
 }
