@@ -586,6 +586,8 @@
 - The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time
 - Updating from a beta to the stable version with the Windows MSI no longer leaves Termix without its program file
 - Homepage host grid shows names and addresses when IPs are turned on in a small widget
+- Desktop app: a downloaded update installs when you quit, as the update message says, and Restart now works on macOS
+- Desktop app: an AppImage in a folder you can't write to links to the download instead of failing to update
 
 ### Removed
 

@@ -14,7 +14,7 @@ const MAX_REVOCATIONS_LENGTH = 1024 * 1024;
 
 /**
  * @param {{
- *   electron: Pick<import("./types").ElectronModule, "app" | "net">,
+ *   electron: Pick<import("./types").ElectronModule, "app" | "autoUpdater" | "net">,
  *   state: import("./types").AppState,
  *   desktopSettings: Pick<import("./types").DesktopSettingsStore, "getDesktopSettings" | "saveDesktopSettings">,
  *   sigstoreCache: string,
@@ -22,7 +22,7 @@ const MAX_REVOCATIONS_LENGTH = 1024 * 1024;
  * }} deps
  */
 function startAppUpdater({
-  electron: { app, net },
+  electron: { app, autoUpdater, net },
   state,
   desktopSettings,
   sigstoreCache,
@@ -37,6 +37,14 @@ function startAppUpdater({
     execPath: process.execPath,
     resourcesPath: process.resourcesPath,
     exists: (target) => fs.existsSync(target),
+    canWrite: (target) => {
+      try {
+        fs.accessSync(target, fs.constants.W_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    },
     readFile: (target) => fs.readFileSync(target, "utf8"),
   });
   log("Updater install kind:", kind);
@@ -89,10 +97,14 @@ function startAppUpdater({
       return response.json();
     },
     loadAutoUpdater: () => require("electron-updater").autoUpdater,
+    loadSquirrel: () => autoUpdater,
     send: (update) => sendToPage(state, "desktop-update-state", update),
     log,
     beforeInstall: () => {
       state.isQuitting = true;
+    },
+    installFailed: () => {
+      state.isQuitting = false;
     },
     verifier,
     removeFile: (file) => {

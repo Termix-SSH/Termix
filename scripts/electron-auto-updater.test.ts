@@ -192,6 +192,7 @@ describe("getInstallKind", () => {
     execPath: path.join("C:", "Program Files", "Termix", "Termix.exe"),
     resourcesPath: "/opt/Termix/resources",
     exists: () => false,
+    canWrite: () => true,
     readFile: () => {
       throw new Error("missing");
     },
@@ -249,6 +250,14 @@ describe("getInstallKind", () => {
     expect(
       updates.getInstallKind({ ...linux, env: { APPIMAGE: "/tmp/a" } }),
     ).toBe("auto");
+    // Its folder is read only, so the old file can't be replaced.
+    expect(
+      updates.getInstallKind({
+        ...linux,
+        env: { APPIMAGE: "/opt/apps/Termix.AppImage" },
+        canWrite: (target: string) => target !== "/opt/apps",
+      }),
+    ).toBe("manual");
     const dpkgOwned = (target: string) =>
       target === "/var/lib/dpkg/info/termix.list";
     expect(
@@ -293,6 +302,7 @@ describe("createUpdater", () => {
       });
     });
     emitter.quitAndInstall = vi.fn();
+    emitter.addQuitHandler = vi.fn();
     return emitter;
   }
 
@@ -310,27 +320,42 @@ describe("createUpdater", () => {
     kind = "auto",
     mode = "prompt",
     verifier: ReturnType<typeof fakeVerifier> | null = fakeVerifier(),
+    platform = "win32",
   ) {
     const auto = fakeAutoUpdater();
     const removeFile = vi.fn();
     const saved: string[] = [];
     const sent: Array<Record<string, unknown>> = [];
     const beforeInstall = vi.fn();
+    const installFailed = vi.fn();
+    const squirrel = { checkForUpdates: vi.fn() };
     const updater = updates.createUpdater({
       currentVersion: "26.10.1",
       ...win,
+      platform,
       kind,
       getMode: () => mode,
       saveMode: (next: string) => saved.push(next),
       fetchReleases: async () => [release("v26.10.2", ALL)],
       loadAutoUpdater: () => auto,
+      loadSquirrel: () => squirrel,
       send: (state: Record<string, unknown>) => sent.push(state),
       log: () => {},
       beforeInstall,
+      installFailed,
       verifier,
       removeFile,
     });
-    return { auto, updater, saved, sent, beforeInstall, removeFile };
+    return {
+      auto,
+      updater,
+      saved,
+      sent,
+      beforeInstall,
+      installFailed,
+      squirrel,
+      removeFile,
+    };
   }
 
   it("asks before downloading in prompt mode", async () => {
@@ -446,6 +471,78 @@ describe("createUpdater", () => {
     expect(auto.autoInstallOnAppQuit).toBe(true);
   });
 
+  it("installs a checked download when the app quits", async () => {
+    const { auto, updater, squirrel } = setup();
+    // electron-updater asks for the flag right here, before our check.
+    auto.addQuitHandler = vi.fn(() => {
+      expect(auto.autoInstallOnAppQuit).toBe(true);
+    });
+    await updater.check();
+    expect(auto.addQuitHandler).not.toHaveBeenCalled();
+    await updater.download();
+    expect(auto.addQuitHandler).toHaveBeenCalledOnce();
+    expect(squirrel.checkForUpdates).not.toHaveBeenCalled();
+  });
+
+  it("hands a checked download to Squirrel on macOS", async () => {
+    const { auto, updater, squirrel } = setup(
+      "auto",
+      "prompt",
+      fakeVerifier(),
+      "darwin",
+    );
+    await updater.check();
+    expect(squirrel.checkForUpdates).not.toHaveBeenCalled();
+    expect((await updater.download()).status).toBe("downloaded");
+    expect(squirrel.checkForUpdates).toHaveBeenCalledOnce();
+    expect(auto.addQuitHandler).not.toHaveBeenCalled();
+  });
+
+  it("keeps a refused download away from Squirrel", async () => {
+    const { updater, squirrel } = setup(
+      "auto",
+      "prompt",
+      fakeVerifier(undefined, async () => {
+        throw new Error("mismatch");
+      }),
+      "darwin",
+    );
+    await updater.check();
+    await updater.download();
+    expect(squirrel.checkForUpdates).not.toHaveBeenCalled();
+  });
+
+  it("takes the quit back when the install fails", async () => {
+    vi.useFakeTimers();
+    const { auto, updater, installFailed } = setup();
+    await updater.check();
+    await updater.download();
+    auto.quitAndInstall = vi.fn(() => {
+      auto.emit("error", new Error("read only"));
+    });
+    updater.install();
+    vi.runAllTimers();
+    expect(installFailed).toHaveBeenCalledOnce();
+    expect(updater.getState()).toMatchObject({
+      status: "error",
+      error: "read only",
+    });
+  });
+
+  it("says why when the signature could not be fetched", async () => {
+    const { updater } = setup(
+      "auto",
+      "prompt",
+      fakeVerifier(async () => {
+        throw new Error("net::ERR_INTERNET_DISCONNECTED");
+      }),
+    );
+    expect(await updater.check()).toMatchObject({
+      status: "error",
+      error: "net::ERR_INTERNET_DISCONNECTED",
+    });
+  });
+
   it("offers only a link for a release with no signed checksums", async () => {
     const unsigned = Object.assign(new Error("none"), { code: "unsigned" });
     const { auto, updater } = setup(
@@ -546,6 +643,7 @@ describe("createUpdater", () => {
         throw new Error("offline");
       },
       loadAutoUpdater: () => fakeAutoUpdater(),
+      loadSquirrel: () => ({ checkForUpdates: () => {} }),
       send: () => {},
       log: () => {},
     });

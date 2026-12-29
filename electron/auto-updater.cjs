@@ -136,6 +136,7 @@ function resolveRelease(releases, { currentVersion, platform, arch }) {
  *   execPath: string,
  *   resourcesPath: string,
  *   exists: (target: string) => boolean,
+ *   canWrite: (target: string) => boolean,
  *   readFile: (target: string) => string,
  * }} install
  * @returns {UpdateState["kind"]}
@@ -149,6 +150,7 @@ function getInstallKind({
   execPath,
   resourcesPath,
   exists,
+  canWrite,
   readFile,
 }) {
   if (!isPackaged) return "disabled";
@@ -156,7 +158,10 @@ function getInstallKind({
 
   if (platform === "linux") {
     if (env.FLATPAK_ID || exists("/.flatpak-info")) return "manual";
-    if (env.APPIMAGE) return "auto";
+    if (env.APPIMAGE) {
+      // The new file takes the old one's place, so its folder must allow it.
+      return canWrite(path.dirname(env.APPIMAGE)) ? "auto" : "manual";
+    }
     try {
       const type = readFile(path.join(resourcesPath, "package-type")).trim();
       // The AUR package reuses the deb's files, so ask dpkg if it owns us.
@@ -241,9 +246,11 @@ function progressPatch(progress) {
  *   saveMode: (mode: UpdateState["mode"]) => unknown,
  *   fetchReleases: () => Promise<unknown>,
  *   loadAutoUpdater: () => import("electron-updater").AppUpdater,
+ *   loadSquirrel: () => Pick<import("electron").AutoUpdater, "checkForUpdates">,
  *   send: (state: UpdateState) => void,
  *   log: import("./types").Log,
  *   beforeInstall?: () => void,
+ *   installFailed?: () => void,
  *   verifier: ReturnType<typeof import("./update-verify.cjs").createReleaseVerifier> | null,
  *   removeFile?: (file: string) => void,
  * }} deps
@@ -257,9 +264,11 @@ function createUpdater({
   saveMode,
   fetchReleases,
   loadAutoUpdater,
+  loadSquirrel,
   send,
   log,
   beforeInstall,
+  installFailed,
   verifier,
   removeFile = () => {},
 }) {
@@ -290,6 +299,7 @@ function createUpdater({
   let downloadVerified = false;
   /** @type {Promise<void> | null} */
   let pendingCheck = null;
+  let installing = false;
 
   /** @param {Partial<UpdateState>} patch */
   function update(patch) {
@@ -330,8 +340,23 @@ function createUpdater({
     auto.on("error", (error) => {
       log("[updater] error:", error?.message || String(error));
       update({ status: "error", error: error?.message || String(error) });
+      if (!installing) return;
+      installing = false;
+      installFailed?.();
     });
     return auto;
+  }
+
+  /**
+   * Lets the checked file install when the app quits. electron-updater only
+   * looks at the flag right after the download, which is before our check, so
+   * the step it skipped is done here.
+   * @param {any} auto
+   */
+  function installOnQuit(auto) {
+    auto.autoInstallOnAppQuit = true;
+    if (platform === "darwin") loadSquirrel().checkForUpdates();
+    else auto.addQuitHandler();
   }
 
   /** @param {Download} info */
@@ -342,7 +367,6 @@ function createUpdater({
       const name = await verifier.verifyDownload(verified, info);
       log("[updater] download matches the signed checksum of", name);
       downloadVerified = true;
-      if (updater) updater.autoInstallOnAppQuit = true;
       update({
         status: "downloaded",
         version: info.version,
@@ -362,6 +386,12 @@ function createUpdater({
         status: "error",
         error: "The downloaded update did not pass the signature check",
       });
+      return;
+    }
+    try {
+      installOnQuit(updater);
+    } catch (error) {
+      log("[updater] will not install on quit:", errorMessage(error));
     }
   }
 
@@ -427,10 +457,8 @@ function createUpdater({
           error: "The update did not pass the signature check",
         });
       } else {
-        update({
-          status: "error",
-          error: "The update did not pass the signature check",
-        });
+        // Nothing was checked, such as with no network.
+        update({ status: "error", error: errorMessage(error) });
       }
       return { ...state };
     }
@@ -441,7 +469,9 @@ function createUpdater({
       auto.channel = release.channel;
       auto.allowDowngrade = false;
       auto.autoDownload = state.mode === "automatic";
-      await auto.checkForUpdates();
+      const found = await auto.checkForUpdates();
+      // A failed download is told through the error event.
+      found?.downloadPromise?.catch(() => {});
     } catch (error) {
       log("[updater] check failed:", errorMessage(error));
       update({ status: "error", error: errorMessage(error) });
@@ -475,6 +505,7 @@ function createUpdater({
     }
     // The tray keeps windows alive on close, so mark the quit first.
     beforeInstall?.();
+    installing = true;
     setImmediate(() => getUpdater().quitAndInstall());
     return true;
   }
