@@ -155,32 +155,15 @@ export function SftpTransferTab() {
     );
 
   /** Sends items from one side to the other side's folder (or `dir`). */
-  const transfer = async (
-    from: SideId,
+  /** Copies from one host pane to the other, or within one host. */
+  const copyHostToHost = async (
+    source: PaneEnd & { kind: "host" },
+    target: PaneEnd & { kind: "host" },
     items: FileItem[],
     move: boolean,
-    dir?: string,
+    dir: string | undefined,
   ) => {
-    const to = OTHER[from];
-    const source = end(from);
-    const target = end(to);
     const route = transferRoute(source, target);
-    if (route === "none" || items.length === 0) return;
-    if (route === "upload" && target.kind === "host") {
-      panes[to]?.uploadLocal(
-        items.map((item) => item.path),
-        dir ? { name: dir, path: dir, type: "directory" } : undefined,
-      );
-      return;
-    }
-    if (route === "download" && target.kind === "local" && target.path) {
-      panes[from]?.downloadToLocal(
-        items.map((item) => item.path),
-        dir ?? target.path,
-      );
-      return;
-    }
-    if (source.kind !== "host" || target.kind !== "host") return;
     if (planning.current) {
       toast.info(t("fileManager.conflictBusy"));
       return;
@@ -223,6 +206,31 @@ export function SftpTransferTab() {
       );
     } finally {
       planning.current = false;
+    }
+  };
+
+  const transfer = async (
+    from: SideId,
+    items: FileItem[],
+    move: boolean,
+    dir?: string,
+  ) => {
+    const to = OTHER[from];
+    const source = end(from);
+    const target = end(to);
+    const route = transferRoute(source, target);
+    if (route === "none" || items.length === 0) return;
+    const paths = items.map((item) => item.path);
+    // Between this computer and a host, the host's pane does the work.
+    if (route === "upload" && target.kind === "host") {
+      panes[to]?.uploadLocal(
+        paths,
+        dir ? { name: dir, path: dir, type: "directory" } : undefined,
+      );
+    } else if (route === "download" && target.kind === "local" && target.path) {
+      panes[from]?.downloadToLocal(paths, dir ?? target.path);
+    } else if (source.kind === "host" && target.kind === "host") {
+      await copyHostToHost(source, target, items, move, dir);
     }
   };
 
