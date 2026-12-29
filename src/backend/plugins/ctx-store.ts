@@ -77,7 +77,7 @@ export function createPluginStore(
     manifest,
     "db:own",
     async () => {
-      const { getDb } = await import("../database/db/index.js");
+      const { getDb } = await import("../database/db/connection.js");
       return getDb();
     },
     { action: "db_client", once: true },

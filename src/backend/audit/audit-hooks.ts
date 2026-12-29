@@ -1,5 +1,3 @@
-import type { AuditLogParams } from "./audit-logger.js";
-
 export interface AuditHookEntry extends AuditLogParams {
   timestamp: Date;
   /** Set once the line is stored. */
@@ -40,4 +38,19 @@ export function emitAuditEntry(
       }
     });
   }
+}
+export interface AuditLogParams {
+  // Null when no user acted (a plugin starting up, background work): the
+  // column references users.id, so anything else would be refused.
+  userId: string | null;
+  username: string;
+  action: string;
+  resourceType: string;
+  resourceId?: string;
+  resourceName?: string;
+  details?: string;
+  ipAddress?: string;
+  userAgent?: string;
+  success: boolean;
+  errorMessage?: string;
 }

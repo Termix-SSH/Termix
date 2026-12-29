@@ -7,7 +7,7 @@
  */
 
 import type { SQL } from "drizzle-orm";
-import { getDb } from "../../database/db/index.js";
+import { getDb } from "../../database/db/connection.js";
 
 type AnyDb = {
   all?: (query: SQL) => Promise<unknown[]> | unknown[];

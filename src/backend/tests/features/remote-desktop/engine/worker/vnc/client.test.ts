@@ -13,10 +13,8 @@ import {
   chooseVersion,
   encodingList,
 } from "../../../../../../features/remote-desktop/engine/worker/vnc/client.js";
-import {
-  Settings,
-  type RemoteHost,
-} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { type RemoteHost } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 import { ByteReader } from "../../../../../../features/remote-desktop/engine/worker/vnc/reader.js";
 import { vncAuthResponse } from "../../../../../../features/remote-desktop/engine/worker/vnc/des.js";
 

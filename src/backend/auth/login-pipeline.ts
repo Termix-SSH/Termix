@@ -25,10 +25,8 @@ import {
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
 import type { UserRecord } from "../database/repositories/user-repository.js";
-import {
-  ensureCoreLoginProviders,
-  isSecondFactorAfterExternalLoginEnabled,
-} from "./core-auth.js";
+import { ensureCoreLoginProviders } from "./builtin-login-methods.js";
+import { isSecondFactorAfterExternalLoginEnabled } from "./core-auth.js";
 import { findOrProvisionExternalUser } from "./provisioning.js";
 import {
   MOBILE_SCHEME,

@@ -23,7 +23,7 @@ vi.mock("../../auth/login-rate-limiter.js", () =>
 vi.mock("../../audit/audit-logger.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
-vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 const certs = vi.hoisted(() => ({ applyCertificateAuth: vi.fn() }));
 vi.mock("../../hosts/ssh-certs.js", () => certs);
 
@@ -41,7 +41,7 @@ import {
 } from "../../plugins/migrations.js";
 import { sealForPlugin } from "../../plugins/plugin-seal.js";
 import { runAsActor } from "../../plugins/actor.js";
-import { getDb } from "../../database/db/index.js";
+import { getDb } from "../../database/db/connection.js";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { BUILT_IN_FEATURES } from "../../features/list.js";
 import type { FeatureMigrations } from "../../features/types.js";

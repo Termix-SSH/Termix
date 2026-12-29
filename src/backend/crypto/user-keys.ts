@@ -3,7 +3,7 @@ import { SystemCrypto } from "./system-crypto.js";
 import {
   createCurrentSettingsRepository,
   getCurrentSettingValue,
-} from "../database/repositories/factory.js";
+} from "../database/repositories/current-settings.js";
 import { authLogger } from "../logging/logger.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
 

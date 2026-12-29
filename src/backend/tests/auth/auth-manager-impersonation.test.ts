@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
   auditCalls: [] as Record<string, unknown>[],
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   db: {},
   getDb: () => ({}),
 }));

@@ -39,11 +39,11 @@ describe("bootstrap creates every table in the drizzle schema", () => {
       .sort();
 
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
 
     const present = new Set(
-      db
-        .getSqlite()
+      getSqlite()
         .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
         .pluck()
         .all() as string[],

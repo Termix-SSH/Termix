@@ -9,10 +9,10 @@ import { DriveFolder, STREAM_INDEX_MIMETYPE } from "./filesystem.js";
 import type { GatewayQuestion } from "./rdp/gateway/certificate.js";
 import {
   REFRESH_ARGUMENT,
-  Settings,
   type RemoteClient,
   type RemoteHost,
 } from "./remote.js";
+import { Settings } from "./settings.js";
 import type { Wasm } from "./wasm.js";
 import { MEMORY_MESSAGE } from "./memory.js";
 import {

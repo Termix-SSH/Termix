@@ -1,6 +1,6 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import { readTextLimited } from "../../../utils/read-limited.js";
-import type { OpenVault } from "../bitwarden/vault-items.js";
+import type { OpenVault } from "../bitwarden/types.js";
 
 /** What a provider gets to reach its server. */
 export interface ProviderSource {

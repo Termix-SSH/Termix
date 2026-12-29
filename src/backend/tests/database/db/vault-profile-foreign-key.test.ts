@@ -42,8 +42,9 @@ describe("ssh_data and the vault plugin's tables", () => {
 
   async function boot() {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    return db.getSqlite();
+    return getSqlite();
   }
 
   function writeHosts(sqlite: Database.Database): void {

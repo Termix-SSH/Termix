@@ -40,7 +40,7 @@ vi.mock("../../../auth/login-rate-limiter.js", () =>
 vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 vi.mock("../../../auth/admin-status.js", () => ({
   afterAdminStatusChange: vi.fn(async () => {}),
 }));
@@ -50,7 +50,7 @@ import {
   type FeatureServer,
 } from "../../fixtures/feature-harness.js";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { getDb } from "../../../database/db/index.js";
+import { getDb } from "../../../database/db/connection.js";
 import { findOrProvisionExternalUser } from "../../../auth/provisioning.js";
 import { getLoginMethod } from "../../../auth/registry.js";
 import { manifest } from "../../../features/ldap/manifest.js";

@@ -6,10 +6,9 @@ import {
   type LookupFunction,
   type Server,
 } from "node:net";
-import type { ClientChannel } from "ssh2";
+import type { Client, ClientChannel } from "ssh2";
 import type { Duplex } from "node:stream";
 import type { HostConnection } from "../../hosts/connect/connections.js";
-import type { TunnelRuntime } from "./manager.js";
 import type { TunnelConfig } from "./types.js";
 import { isMetadataAddress } from "../../network/safe-outbound-fetch.js";
 import {
@@ -413,4 +412,11 @@ export function createEstablisher({
   }
 
   return { establish, openLeg };
+}
+export interface TunnelRuntime {
+  sourceClient: Client;
+  endpointClient?: Client;
+  bindHost: string;
+  bindPort: number;
+  close: () => void;
 }

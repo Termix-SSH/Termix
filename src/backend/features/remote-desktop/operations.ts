@@ -1,10 +1,6 @@
 import net from "node:net";
-import {
-  ENABLE_KEY,
-  PORT_KEY,
-  readHostSettings,
-  type RemoteProtocol,
-} from "./host-settings.js";
+import { ENABLE_KEY, PORT_KEY, readHostSettings } from "./host-settings.js";
+import { type RemoteProtocol } from "./retired-options.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { FeatureContext } from "../types.js";
 import { requireHost } from "../shared/requests.js";

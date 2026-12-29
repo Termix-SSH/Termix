@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const settingsStore = new Map<string, string>();
 let userRows: Array<{ id: string }> = [];
 
-vi.mock("../../../database/repositories/factory.js", () => ({
+vi.mock("../../../database/repositories/current-settings.js", () => ({
   getCurrentSettingValue: (key: string) => settingsStore.get(key) ?? null,
   createCurrentSettingsRepository: () => ({
     upsert: async (key: string, value: string) => {
@@ -17,6 +17,10 @@ vi.mock("../../../database/repositories/factory.js", () => ({
       settingsStore.delete(key);
     },
   }),
+}));
+
+vi.mock("../../../database/repositories/factory.js", async () => ({
+  ...(await import("../../../database/repositories/current-settings.js")),
   createCurrentUserRepository: () => ({
     listAll: async () => userRows,
   }),

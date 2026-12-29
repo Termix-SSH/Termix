@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   created: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   db: {},
   getDb: () => ({}),
 }));

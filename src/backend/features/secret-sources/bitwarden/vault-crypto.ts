@@ -10,10 +10,8 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { passphraseKey } from "../../../auth/passwords.js";
-import {
-  decryptEncString,
-  type SymmetricKey,
-} from "../providers/bitwarden-sm.js";
+import { decryptEncString } from "../providers/bitwarden-sm.js";
+import { type SymmetricKey } from "./types.js";
 import { base32Decode, hotp, type OtpAlgorithm } from "../../../auth/totp.js";
 
 /**

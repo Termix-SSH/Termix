@@ -111,7 +111,7 @@ const { runLogin } = await import("../../auth/login-pipeline.js");
 const { resetAuthRegistryForTests, getLoginMethod } =
   await import("../../auth/registry.js");
 const { resetCoreLoginProvidersForTests } =
-  await import("../../auth/core-auth.js");
+  await import("../../auth/builtin-login-methods.js");
 
 const manifest = {
   id: "corp",

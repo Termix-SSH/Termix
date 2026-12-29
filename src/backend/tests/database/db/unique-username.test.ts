@@ -52,8 +52,9 @@ describe("users.username uniqueness", () => {
 
   async function bootAndGetSqlite(): Promise<Database.Database> {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    return db.getSqlite();
+    return getSqlite();
   }
 
   it("keeps the oldest holder of a name and renames the rest", async () => {

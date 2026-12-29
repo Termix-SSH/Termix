@@ -1,12 +1,9 @@
 import type { Client, ClientChannel, SFTPWrapper } from "ssh2";
-import { COMPOSE_FILES } from "../../hosts/scripts/index.js";
-import { shellQuote } from "../../hosts/scripts/index.js";
-import { prepareExec } from "./docker-cli.js";
+import { COMPOSE_FILES, shellQuote } from "../../hosts/scripts/index.js";
+import { MAX_OUTPUT_BYTES, prepareExec } from "./docker-cli.js";
 import type { DockerSession } from "./sessions.js";
 
 export const MAX_FILE_BYTES = 1024 * 1024;
-export const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
-
 interface CommandResult {
   code: number;
   output: string;

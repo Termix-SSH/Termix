@@ -1,7 +1,8 @@
 import type { Client } from "ssh2";
 import { withTimeout } from "../../utils/with-timeout.js";
 import type { TunnelConfig, TunnelStatus } from "./types.js";
-import type { TunnelManager, TunnelRuntime } from "./manager.js";
+import type { TunnelManager } from "./manager.js";
+import type { TunnelRuntime } from "./establish.js";
 import { forwardOut } from "./ssh-primitives.js";
 import { tunnelListener, type TunnelListener } from "./listener.js";
 import {

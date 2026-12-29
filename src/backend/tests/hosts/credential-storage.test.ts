@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const setting = vi.hoisted(() => ({ value: null as string | null }));
 
-vi.mock("../../database/repositories/factory.js", () => ({
+vi.mock("../../database/repositories/current-settings.js", () => ({
   getCurrentSettingValue: () => setting.value,
 }));
 

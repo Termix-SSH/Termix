@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 
 import { manifest } from "../../../features/warpgate/manifest.js";
 import { start } from "../../../features/warpgate/index.js";

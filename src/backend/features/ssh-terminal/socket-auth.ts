@@ -1,48 +1,17 @@
 import { promptPassword } from "../shared/sudo.js";
-import type { TOTPResponseData } from "./terminal-connection.js";
-import type { ConnectToHostData } from "./terminal-connection.js";
+import type {
+  TOTPResponseData,
+  ConnectToHostData,
+  TerminalConnection,
+} from "./terminal-connection.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { PluginSshInteractionError } from "../../plugins/sdk/backend.js";
-import { isAtPasswordPrompt } from "../../../types/ssh-terminal/password-prompt.js";
-import { stripAnsi } from "../../../types/ssh-terminal/password-prompt.js";
-import type { TerminalConnection } from "./terminal-connection.js";
+import {
+  isAtPasswordPrompt,
+  stripAnsi,
+} from "../../../types/ssh-terminal/password-prompt.js";
 import { handleConnectToHost } from "./socket-connect.js";
-
-export function cleanupAuthState(
-  c: TerminalConnection,
-  timeoutId?: NodeJS.Timeout,
-) {
-  if (timeoutId) {
-    clearTimeout(timeoutId);
-  }
-
-  if (c.totpTimeout) {
-    clearTimeout(c.totpTimeout);
-    c.totpTimeout = null;
-  }
-
-  if (c.browserSignInTimeout) {
-    clearTimeout(c.browserSignInTimeout);
-    c.browserSignInTimeout = null;
-  }
-
-  c.sshStream = null;
-  c.sshConn = null;
-  c.lastJumpClient = null;
-
-  resetConnectionState(c);
-  c.isCleaningUp = false;
-  c.isAwaitingAuthCredentials = false;
-}
-
-export function resetConnectionState(c: TerminalConnection) {
-  c.isConnecting = false;
-  c.isConnected = false;
-  c.isKeyboardInteractive = false;
-  c.keyboardInteractiveFinish = null;
-  c.totpPromptSent = false;
-  c.browserSignInId = null;
-}
+import { cleanupAuthState, resetConnectionState } from "./connection-state.js";
 
 export function onTotpResponse(c: TerminalConnection, data: unknown) {
   const totpData = data as TOTPResponseData;

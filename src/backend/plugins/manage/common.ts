@@ -12,7 +12,9 @@ import { loadCustomRegistryKeys } from "../registries.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 const UNINSTALLED_KEY = "plugins_uninstalled";
+
 export const DEVELOPER_MODE_KEY = "plugins_developer_mode";
+
 /** Installed from a file with no registry signature behind it. Never cleared. */
 export const UNVERIFIED_TIER = "unverified";
 
@@ -96,7 +98,7 @@ export async function writeUninstalled(ids: Set<string>): Promise<void> {
   getPluginRuntime().loader.setUninstalled(ids);
 }
 
-export async function readPins(): Promise<Map<string, string>> {
+async function readPins(): Promise<Map<string, string>> {
   const { createCurrentPluginRepository } = await repos();
   const pins = new Map<string, string>();
   for (const record of await createCurrentPluginRepository().listAll()) {
@@ -189,4 +191,22 @@ export function addedCapabilities(
 ): string[] {
   const have = new Set(current);
   return next.filter((capability) => !have.has(capability));
+}
+
+export async function applyPin(
+  pluginId: string,
+  pin: string | null,
+): Promise<void> {
+  const { loader } = getPluginRuntime();
+  const pins = await readPins();
+  if (pin) pins.set(pluginId, pin);
+  else pins.delete(pluginId);
+  loader.setPinned(pins);
+}
+
+export async function getDeveloperMode(): Promise<boolean> {
+  const { createCurrentSettingsRepository } = await repos();
+  return (
+    (await createCurrentSettingsRepository().get(DEVELOPER_MODE_KEY)) === "true"
+  );
 }

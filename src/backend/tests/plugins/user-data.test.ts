@@ -20,7 +20,7 @@ import {
 
 let sqlite: Database.Database;
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => drizzle(sqlite),
 }));
 vi.mock("../../logging/logger.js", () => ({

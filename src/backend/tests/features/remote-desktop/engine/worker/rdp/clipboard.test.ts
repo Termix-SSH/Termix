@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RdpClipboard } from "../../../../../../features/remote-desktop/engine/worker/rdp/clipboard.js";
 import type { LocalOffer } from "../../../../../../features/remote-desktop/engine/worker/clipboard-transfers.js";
 import { RdpClient } from "../../../../../../features/remote-desktop/engine/worker/rdp/client.js";
-import { Settings } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 afterEach(() => vi.useRealTimers());
 

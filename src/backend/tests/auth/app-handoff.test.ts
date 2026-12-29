@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ valid: true }));
 
-vi.mock("../../auth/core-auth.js", () => ({
+vi.mock("../../auth/builtin-login-methods.js", () => ({
   ensureCoreLoginProviders: vi.fn(),
 }));
 vi.mock("../../auth/login-pipeline.js", () => ({}));

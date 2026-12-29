@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   dashboardHealth,
   storedLevel,
-  type HealthCheck,
 } from "../../../features/host-metrics/managers/health.js";
+import { type HealthCheck } from "../../../features/host-metrics/managers/health-types.js";
 import { startServer, type TestServer } from "./server.js";
 
 const disk: HealthCheck = {

@@ -1,5 +1,5 @@
-import type { UploadKit } from "./routes-uploads.js";
-import type { TerminalRouteDeps } from "./routes.js";
+import type { UploadKit } from "./upload-kit.js";
+import type { TerminalRouteDeps } from "./route-deps.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { type Request, type Response, type Router } from "express";

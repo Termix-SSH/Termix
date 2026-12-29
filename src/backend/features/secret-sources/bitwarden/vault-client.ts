@@ -9,6 +9,7 @@ import {
   unwrapUserKey,
   type KdfParams,
 } from "./vault-crypto.js";
+import type { VaultSync } from "./types.js";
 
 /**
  * Talks to a Bitwarden or Vaultwarden server as a client of its own, the way
@@ -353,37 +354,6 @@ export async function fetchSync(
     throw new Error(`Bitwarden sync failed: HTTP ${response.status}`);
   }
   return (await readJson(response)) as unknown as VaultSync;
-}
-
-export interface VaultCipher {
-  id: string;
-  type: number;
-  organizationId?: string | null;
-  folderId?: string | null;
-  deletedDate?: string | null;
-  key?: string | null;
-  name?: string | null;
-  notes?: string | null;
-  login?: {
-    username?: string | null;
-    password?: string | null;
-    totp?: string | null;
-    uris?: Array<{ uri?: string | null }> | null;
-  } | null;
-  sshKey?: {
-    privateKey?: string | null;
-    publicKey?: string | null;
-  } | null;
-  fields?: Array<{ name?: string | null; value?: string | null }> | null;
-}
-
-export interface VaultSync {
-  profile?: {
-    privateKey?: string | null;
-    organizations?: Array<{ id?: string; key?: string | null }> | null;
-  };
-  folders?: Array<{ id?: string; name?: string | null }> | null;
-  ciphers?: VaultCipher[] | null;
 }
 
 export function newDeviceId(): string {

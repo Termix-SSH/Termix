@@ -1,5 +1,5 @@
 import { isNonEmptyString } from "../../utils/values.js";
-import type { TerminalRouteDeps } from "./routes.js";
+import type { TerminalRouteDeps } from "./route-deps.js";
 import { type RequestHandler, type Router } from "express";
 import { historySkipReason } from "../../../types/command-secrets.js";
 import { ADMIN_KEYS, HOST_KEYS, USER_KEYS } from "./settings.js";

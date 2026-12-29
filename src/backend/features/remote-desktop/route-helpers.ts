@@ -2,7 +2,7 @@ import type { Response } from "express";
 import { type GuacamoleTokenService } from "./token-service.js";
 import type { RemoteSessions } from "./sessions.js";
 
-import { type RemoteProtocol } from "./host-settings.js";
+import { type RemoteProtocol } from "./retired-options.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import { type BuiltinEngine } from "./engine/index.js";
 import type { FeatureContext } from "../types.js";

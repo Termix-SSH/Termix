@@ -32,10 +32,10 @@ import {
   ID_PATTERN,
   PluginManageError,
   addedCapabilities,
+  applyPin,
   assertNotBuiltIn,
   channelOf,
   forgetFrameRegistrations,
-  readPins,
   readUninstalled,
   removeShippedCopy,
   removeUserFolder,
@@ -187,17 +187,6 @@ function pinFor(
 ): string | null {
   if (!requested) return null;
   return latest && latest.version === release.version ? null : release.version;
-}
-
-export async function applyPin(
-  pluginId: string,
-  pin: string | null,
-): Promise<void> {
-  const { loader } = getPluginRuntime();
-  const pins = await readPins();
-  if (pin) pins.set(pluginId, pin);
-  else pins.delete(pluginId);
-  loader.setPinned(pins);
 }
 
 export function installPlugin(

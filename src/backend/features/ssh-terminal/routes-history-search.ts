@@ -1,7 +1,7 @@
 import { type RequestHandler, type Router } from "express";
 import { looksLikeSecret } from "../../../types/command-secrets.js";
 import type { HistoryFilter } from "./history-repository.js";
-import type { TerminalRouteDeps } from "./routes.js";
+import type { TerminalRouteDeps } from "./route-deps.js";
 import { USER_KEYS } from "./settings.js";
 
 const PAGE = 50;

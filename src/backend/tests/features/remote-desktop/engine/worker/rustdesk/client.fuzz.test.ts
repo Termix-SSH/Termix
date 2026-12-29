@@ -23,10 +23,8 @@ import { RustDeskClient } from "../../../../../../features/remote-desktop/engine
 import { parseAddress } from "../../../../../../features/remote-desktop/engine/worker/rustdesk/address.js";
 import { Display } from "../../../../../../features/remote-desktop/engine/worker/display.js";
 import { Output } from "../../../../../../features/remote-desktop/engine/worker/output.js";
-import {
-  Settings,
-  type RemoteHost,
-} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { type RemoteHost } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 const { MSG, MISC } = messages;
 const w = () => new PbWriter();

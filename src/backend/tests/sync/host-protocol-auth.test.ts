@@ -46,7 +46,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listRowsForHosts: async () => state.rows,
   }),
 }));
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => null,
   getSqlite: () => null,
 }));

@@ -19,10 +19,8 @@ import {
   timezoneBias,
 } from "../../../../../../features/remote-desktop/engine/worker/rdp/client.js";
 import { normalizeKdcUrl } from "../../../../../../features/remote-desktop/engine/worker/rdp/kdc-url.js";
-import {
-  H264_SETTING,
-  Settings,
-} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { H264_SETTING } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 describe("subjectPublicKey", () => {
   it("is the BIT STRING inside the SPKI, as CredSSP wants", () => {

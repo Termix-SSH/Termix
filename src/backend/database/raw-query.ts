@@ -10,7 +10,7 @@ export interface RawDb {
 }
 
 export async function rawDb(): Promise<RawDb> {
-  const { getDb } = await import("./db/index.js");
+  const { getDb } = await import("./db/connection.js");
   return getDb() as unknown as RawDb;
 }
 

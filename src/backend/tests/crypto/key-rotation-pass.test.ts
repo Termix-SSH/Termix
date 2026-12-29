@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   rewrapAll: vi.fn(async () => 2),
 }));
 
-vi.mock("../../database/db/index.js", () => ({ getDb: () => mocks.db }));
+vi.mock("../../database/db/connection.js", () => ({ getDb: () => mocks.db }));
 vi.mock("../../database/db/dialect.js", async (orig) => ({
   ...(await orig<object>()),
   resolveDatabaseDialect: () => "sqlite",

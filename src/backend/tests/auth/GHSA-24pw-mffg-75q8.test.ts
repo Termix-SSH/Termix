@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
   revoked: [] as string[],
 }));
 
-vi.mock("../../database/db/index.js", () => ({ db: {} }));
+vi.mock("../../database/db/connection.js", () => ({ db: {} }));
 vi.mock("../../logging/logger.js", () => {
   const log = {
     debug: vi.fn(),

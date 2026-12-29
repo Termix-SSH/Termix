@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildHealthCheckCommand,
   parseHealthResult,
-  type HealthCheck,
 } from "../../../../features/host-metrics/managers/health.js";
+import { type HealthCheck } from "../../../../features/host-metrics/managers/health-types.js";
 import {
   parseTopMemory,
   TOP_MEM_CMD,

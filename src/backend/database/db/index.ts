@@ -13,7 +13,12 @@ import { holdDatabase } from "../instance-lock.js";
 import { runRemoteMigrations } from "./migrate.js";
 import { assertDatabaseNotTooOld, sqliteVersionProbe } from "./upgrade-guard.js";
 import type { SQL } from "drizzle-orm";
-import type { PortableDatabase } from "../repositories/database-context.js";
+import { setDatabase } from "./connection.js";
+import {
+  primeCurrentSettingsCache,
+  startSettingsCacheRefresh,
+} from "../repositories/factory.js";
+import { ensureSystemRoles } from "../../rbac/system-roles.js";
 import { CREATE_TABLES } from "./sqlite-tables.js";
 import { rawSettings } from "./sqlite-settings.js";
 import { migrateSchema, vacuumIfFreelistBloated } from "./sqlite-upgrade.js";
@@ -26,11 +31,12 @@ if (!fs.existsSync(dbDir)) {
 }
 
 const enableFileEncryption = process.env.DB_FILE_ENCRYPTION !== "false";
-let sqlite: Database.Database;
+let sqlite: Database.Database | undefined;
 
 async function initializeSqliteDatabase(): Promise<void> {
   const opened = await openSqliteFile(dbDir, enableFileEncryption);
-  sqlite = timeSqlite(opened.db);
+  const file = timeSqlite(opened.db);
+  sqlite = file;
   databaseLogger.info("Initializing SQLite database", {
     operation: "db_init",
     path: opened.file,
@@ -38,11 +44,11 @@ async function initializeSqliteDatabase(): Promise<void> {
     isNewDatabase: opened.isNew,
   });
 
-  sqlite.exec("PRAGMA foreign_keys = ON");
+  file.exec("PRAGMA foreign_keys = ON");
 
-  db = drizzle(sqlite, { schema });
+  setDatabase(drizzle(file, { schema }), file);
 
-  const probe = sqliteVersionProbe(sqlite);
+  const probe = sqliteVersionProbe(file);
   await assertDatabaseNotTooOld(probe);
 
   if (!opened.isNew) {
@@ -51,30 +57,30 @@ async function initializeSqliteDatabase(): Promise<void> {
     await copyBeforeUpgrade({
       dataDir,
       file: opened.snapshot ?? opened.file,
-      copyLiveFile: opened.snapshot ? undefined : (target) => { sqlite.prepare("VACUUM INTO ?").run(target); },
+      copyLiveFile: opened.snapshot ? undefined : (target) => { file.prepare("VACUUM INTO ?").run(target); },
       probe,
     });
   }
 
   // A dev build of 26.11.2 made this cache table keyed by user alone. It
   // only holds what the next page load sends again, so it is rebuilt.
-  const frameColumns = sqlite
+  const frameColumns = file
     .prepare("PRAGMA table_info(frame_registrations)")
     .all() as Array<{ name: string }>;
   if (
     frameColumns.length > 0 &&
     !frameColumns.some((column) => column.name === "plugin_id")
   ) {
-    sqlite.exec("DROP TABLE frame_registrations");
+    file.exec("DROP TABLE frame_registrations");
   }
 
-  sqlite.exec(CREATE_TABLES);
+  file.exec(CREATE_TABLES);
 
   // Expired open tabs are dropped when the tab list is read, against the
   // terminal plugin's own session timeout.
 
   try {
-    const result = sqlite
+    const result = file
       .prepare("DELETE FROM sessions WHERE expires_at <= ?")
       .run(new Date().toISOString());
     if (result.changes > 0) {
@@ -90,10 +96,10 @@ async function initializeSqliteDatabase(): Promise<void> {
     });
   }
 
-  migrateSchema(sqlite);
-  vacuumIfFreelistBloated(sqlite);
+  migrateSchema(file);
+  vacuumIfFreelistBloated(file);
 
-  const { ensureRawSettingDefault } = rawSettings(sqlite);
+  const { ensureRawSettingDefault } = rawSettings(file);
 
   try {
     ensureRawSettingDefault("allow_registration", "true");
@@ -112,8 +118,6 @@ async function initializeDatabase(): Promise<void> {
   if (dialect === "sqlite") await initializeSqliteDatabase();
   else await initializeRemoteDatabase(dialect);
 
-  // Imported here since its repositories import this module.
-  const { ensureSystemRoles } = await import("../../rbac/system-roles.js");
   await ensureSystemRoles();
 }
 
@@ -136,7 +140,8 @@ async function initializeRemoteDatabase(
     dialect,
   });
 
-  db = await connectRemoteDatabase(dialect);
+  const db = await connectRemoteDatabase(dialect);
+  setDatabase(db);
   const remote = db as unknown as { execute: (query: SQL) => Promise<unknown> };
   const probe = remoteVersionProbe(remote);
   await assertDatabaseNotTooOld(probe);
@@ -146,11 +151,6 @@ async function initializeRemoteDatabase(
   await runRemoteMigrations(dialect, db);
   await dropRemoteRetired(dialect, remote);
 
-  // Imported here rather than at the top: factory.ts imports getDb from this
-  // module, and a static import would close the cycle at module-load time.
-  const { primeCurrentSettingsCache, startSettingsCacheRefresh } = await import(
-    "../repositories/factory.js"
-  );
   await primeCurrentSettingsCache();
   startSettingsCacheRefresh();
 
@@ -196,32 +196,3 @@ process.on("exit", () => {
     }
   }
 });
-
-let db: PortableDatabase;
-
-export function getDb(): PortableDatabase {
-  if (!db) {
-    throw new Error(
-      "Database not initialized. Ensure initializeDatabase() is called before accessing db.",
-    );
-  }
-  return db;
-}
-
-export function getSqlite(): Database.Database {
-  if (!sqlite) {
-    const dialect = resolveDatabaseDialect();
-    if (dialect !== "sqlite") {
-      throw new Error(
-        `No SQLite handle: DATABASE_DIALECT is "${dialect}". This caller needs a ` +
-          `synchronous query, which only SQLite offers. Give it an async path instead.`,
-      );
-    }
-    throw new Error(
-      "SQLite not initialized. Ensure initializeDatabase() is called before accessing sqlite.",
-    );
-  }
-  return sqlite;
-}
-
-

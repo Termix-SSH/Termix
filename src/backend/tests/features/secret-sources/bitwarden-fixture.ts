@@ -12,7 +12,7 @@ import {
   stretchMasterKey,
   type KdfParams,
 } from "../../../features/secret-sources/bitwarden/vault-crypto.js";
-import type { SymmetricKey } from "../../../features/secret-sources/providers/bitwarden-sm.js";
+import type { SymmetricKey } from "../../../features/secret-sources/bitwarden/types.js";
 
 /** Bitwarden encryption the way the official clients write it, for tests. */
 

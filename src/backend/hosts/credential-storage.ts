@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import { getCurrentSettingValue } from "../database/repositories/factory.js";
+import { getCurrentSettingValue } from "../database/repositories/current-settings.js";
 
 /** Admin setting: "false" stops Termix from saving passwords and keys. */
 export const CREDENTIAL_STORAGE_SETTING = "allow_credential_storage";

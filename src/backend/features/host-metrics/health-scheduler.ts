@@ -10,8 +10,8 @@ import {
   parseChecks,
   runChecks,
   type HealthChange,
-  type HealthRecorder,
 } from "./managers/health.js";
+import { type HealthRecorder } from "./managers/health-types.js";
 import type { HostMetricsRepository } from "./repository.js";
 import { metricsConcurrencyFor } from "./state.js";
 import { ConcurrentLimiter } from "../../utils/limiter.js";

@@ -28,10 +28,10 @@ import { Output } from "../../../../../../features/remote-desktop/engine/worker/
 import { Display } from "../../../../../../features/remote-desktop/engine/worker/display.js";
 import {
   REFRESH_ARGUMENT,
-  Settings,
   TYPED_SERVERS_SETTING,
   type RemoteHost,
 } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 import type { FromWorker } from "../../../../../../features/remote-desktop/engine/messages.js";
 
 const PEER_ID = "123456789";

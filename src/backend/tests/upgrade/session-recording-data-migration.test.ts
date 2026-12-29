@@ -19,7 +19,7 @@ const h = vi.hoisted(() => ({
   installed: true,
 }));
 
-vi.mock("../../database/db/index.js", () => ({ getDb: () => h.db }));
+vi.mock("../../database/db/connection.js", () => ({ getDb: () => h.db }));
 vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { databaseLogger: log };

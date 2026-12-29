@@ -14,6 +14,7 @@ import {
   type ProviderSource,
   type SecretProvider,
 } from "./types.js";
+import type { SymmetricKey } from "../bitwarden/types.js";
 
 /**
  * Bitwarden Secrets Manager with a machine account access token. Secrets are
@@ -50,11 +51,6 @@ export function parseAccessToken(raw: string): AccessToken | null {
   const encryptionKey = Buffer.from(match[3], "base64");
   if (encryptionKey.length !== 16) return null;
   return { id: match[1], clientSecret: match[2], encryptionKey };
-}
-
-export interface SymmetricKey {
-  enc: Buffer;
-  mac: Buffer;
 }
 
 /**

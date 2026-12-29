@@ -27,7 +27,7 @@ const state = vi.hoisted(() => ({
   jobs: [] as Array<{ ownerId: string; ended: string }>,
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getSqlite: () => state.live,
   getDb: () => null,
 }));

@@ -20,7 +20,7 @@ const REFERENCE = "op://owner/other/password";
 const PRIVATE_HOST = 77;
 const pass = (_req: Request, _res: Response, next: NextFunction) => next();
 
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
 }));

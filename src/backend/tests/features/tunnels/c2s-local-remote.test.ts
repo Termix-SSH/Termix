@@ -2,8 +2,10 @@ import { EventEmitter } from "node:events";
 import net from "node:net";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
-import { startRemote } from "../../../features/tunnels/c2s-local/remote.js";
-import type { Runtime } from "../../../features/tunnels/c2s-local/runtime.js";
+import {
+  startRemote,
+  type Runtime,
+} from "../../../features/tunnels/c2s-local/remote.js";
 
 class FakeSocket extends EventEmitter {
   readyState: number = WebSocket.OPEN;

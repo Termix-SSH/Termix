@@ -43,7 +43,7 @@ const state = vi.hoisted(() => ({
   promoted: [] as string[],
 }));
 
-vi.mock("../../../database/db/index.js", () => ({ db: {} }));
+vi.mock("../../../database/db/connection.js", () => ({ db: {} }));
 vi.mock("../../../logging/logger.js", () => {
   const log = {
     error: vi.fn(),

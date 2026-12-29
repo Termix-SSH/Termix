@@ -3,8 +3,8 @@ import {
   numberLevel,
   parseChecks,
   parseScriptResult,
-  type HealthCheck,
 } from "../../../../features/host-metrics/managers/health.js";
+import { type HealthCheck } from "../../../../features/host-metrics/managers/health-types.js";
 
 const script = (extra: Partial<HealthCheck>): HealthCheck => ({
   id: "s1",

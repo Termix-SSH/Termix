@@ -1,6 +1,6 @@
 import type { GuacamoleTokenService } from "./token-service.js";
 import type { RemoteSession, RemoteSessions } from "./sessions.js";
-import type { RemoteProtocol } from "./host-settings.js";
+import type { RemoteProtocol } from "./retired-options.js";
 import type { FeatureContext } from "../types.js";
 
 /** sessions.live v1, as session sharing reads it. */

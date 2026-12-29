@@ -36,8 +36,9 @@ describe("audit_logs.user_id is nullable", () => {
 
   it("lets a fresh install outlive the account it logged", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     expect(userIdIsNotNull(sqlite)).toBe(false);
 

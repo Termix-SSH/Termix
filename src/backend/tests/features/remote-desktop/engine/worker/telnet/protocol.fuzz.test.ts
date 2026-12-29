@@ -18,10 +18,8 @@ import { TelnetClient } from "../../../../../../features/remote-desktop/engine/w
 import { TerminalView } from "../../../../../../features/remote-desktop/engine/worker/telnet/terminal.js";
 import { Display } from "../../../../../../features/remote-desktop/engine/worker/display.js";
 import { Output } from "../../../../../../features/remote-desktop/engine/worker/output.js";
-import {
-  Settings,
-  type RemoteHost,
-} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { type RemoteHost } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 let wasm: Wasm;
 beforeAll(() => {

@@ -8,7 +8,7 @@ import {
 } from "../../../types/host-metrics/layout-templates.js";
 import { deriveEnabledWidgets } from "../../../types/host-metrics/host-metrics.js";
 import type { LayoutTemplateRow } from "./repository.js";
-import type { RouteDeps } from "./routes.js";
+import type { RouteDeps } from "./route-deps.js";
 
 class InputError extends Error {
   constructor(

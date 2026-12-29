@@ -5,10 +5,8 @@ import {
   randomBytes,
 } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  deriveShareableKey,
-  type SymmetricKey,
-} from "../../../features/secret-sources/providers/bitwarden-sm.js";
+import { deriveShareableKey } from "../../../features/secret-sources/providers/bitwarden-sm.js";
+import { type SymmetricKey } from "../../../features/secret-sources/bitwarden/types.js";
 import { clearKeepassCache } from "../../../features/secret-sources/providers/keepass.js";
 import { kdbxFile, MASTER } from "./keepass-fixture.js";
 import { ALL_PERMISSIONS, startServer, type TestServer } from "./helpers.js";

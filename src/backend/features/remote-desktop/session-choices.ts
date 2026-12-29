@@ -1,4 +1,4 @@
-import type { RemoteProtocol } from "./host-settings.js";
+import type { RemoteProtocol } from "./retired-options.js";
 
 export type SessionQuality = "auto" | "high" | "low";
 

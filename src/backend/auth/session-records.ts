@@ -3,9 +3,9 @@ import { databaseLogger, authLogger } from "../logging/logger.js";
 import { nanoid } from "nanoid";
 import { inArray, isNotNull } from "drizzle-orm";
 import type { ExternalSessionRef } from "./types.js";
-import { endSocketSession } from "./socket-sessions.js";
+import { endSocketSession } from "./open-sockets.js";
 import { sessionsEnded } from "./session-ended.js";
-import { getDb } from "../database/db/index.js";
+import { getDb } from "../database/db/connection.js";
 import { sessions } from "../database/db/schema.js";
 import {
   createCurrentSessionRepository,

@@ -14,11 +14,12 @@ export {
   PluginManageError,
   UNVERIFIED_TIER,
   applyStoredPluginChoices,
+  getDeveloperMode,
   isLinkedDesktop,
   readUninstalled,
   serialized,
 } from "./manage/common.js";
-export { listRegistry } from "./manage/registry-list.js";
+export { listRegistry, readReleaseNotes } from "./manage/registry-list.js";
 export {
   enablePluginWithConsent,
   planStateChange,
@@ -36,10 +37,8 @@ export {
 } from "./manage/install.js";
 export {
   deletePluginData,
-  getDeveloperMode,
   getPluginChangelog,
   getPluginDataSummary,
-  readReleaseNotes,
   setAllPluginChannels,
   setDeveloperMode,
   setPluginOptions,

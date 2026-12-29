@@ -17,7 +17,7 @@ vi.mock("../../audit/audit-logger.js", async (importActual) => ({
   logAudit: state.audit,
 }));
 
-vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 vi.mock("../../database/db/dialect.js", async (importActual) => ({
   ...(await importActual<typeof import("../../database/db/dialect.js")>()),
   resolveDatabaseDialect: () => "sqlite",

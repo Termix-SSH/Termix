@@ -9,10 +9,15 @@
 
 import { sql } from "drizzle-orm";
 import { pluginLogger } from "../logging/logger.js";
-import { resolveDatabaseDialect } from "../database/db/dialect.js";
-import type { DatabaseDialect } from "../database/db/dialect.js";
-import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
-import { prefixedTableName, tablePrefix } from "@termix-ssh/plugin-sdk/db";
+import {
+  resolveDatabaseDialect,
+  type DatabaseDialect,
+} from "../database/db/dialect.js";
+import {
+  type PluginTableDefinition,
+  prefixedTableName,
+  tablePrefix,
+} from "@termix-ssh/plugin-sdk/db";
 import { buildTable } from "./table-builder.js";
 import {
   applyMigrationList,
@@ -92,7 +97,7 @@ export function resetPluginData(): void {
  * spread a raw BEGIN and the statements over different connections.
  */
 async function executeInTransaction(statements: string[]): Promise<void> {
-  const { getDb } = await import("../database/db/index.js");
+  const { getDb } = await import("../database/db/connection.js");
   const db = getDb() as unknown as {
     transaction: (
       fn: (tx: {
@@ -336,7 +341,7 @@ function quoteName(dialect: DatabaseDialect, table: string): string {
 }
 
 async function listDatabaseTables(dialect: DatabaseDialect): Promise<string[]> {
-  const { getDb } = await import("../database/db/index.js");
+  const { getDb } = await import("../database/db/connection.js");
   const db = getDb() as unknown as {
     all?: (query: unknown) => Promise<Array<Record<string, unknown>>>;
     execute?: (query: unknown) => Promise<unknown>;

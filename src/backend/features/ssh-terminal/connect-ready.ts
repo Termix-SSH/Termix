@@ -9,7 +9,7 @@ import { bridgeX11 } from "../shared/x11.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 
 import { tmuxSessionOf } from "./socket-tmux.js";
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 
 import type {
   ConnectAttempt,

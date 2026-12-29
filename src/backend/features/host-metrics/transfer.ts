@@ -21,7 +21,7 @@ import {
   type HealthHistoryRow,
   type MetricsHistoryRow,
 } from "./repository.js";
-import type { RouteDeps } from "./routes.js";
+import type { RouteDeps } from "./route-deps.js";
 
 const EXPORT_SCHEMA = 1;
 const MAX_HISTORY_ROWS = 50_000;

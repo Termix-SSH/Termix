@@ -1,8 +1,7 @@
 import type { Client } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
-import { MAX_OUTPUT_BYTES } from "./stack-io.js";
-import { prepareExec, type DockerCli } from "./docker-cli.js";
+import { MAX_OUTPUT_BYTES, prepareExec, type DockerCli } from "./docker-cli.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
 import { countSessions } from "../../metrics/registry.js";

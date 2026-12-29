@@ -5,7 +5,7 @@ import { stripTerminalQueries } from "./terminal-queries.js";
 import { tmuxSessionOf } from "./socket-tmux.js";
 
 import type { TerminalConnection } from "./terminal-connection.js";
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 
 export function onAttachSession(c: TerminalConnection, data: unknown) {
   const attachData = data as {

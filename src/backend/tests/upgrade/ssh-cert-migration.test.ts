@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
   db: null as null | { drizzle: unknown },
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));

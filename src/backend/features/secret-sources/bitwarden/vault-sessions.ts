@@ -12,10 +12,9 @@ import {
   unlockUserKey,
   VaultLoginError,
   type TokenAnswer,
-  type VaultSync,
   type VaultTarget,
 } from "./vault-client.js";
-import type { OpenVault } from "./vault-items.js";
+import { type VaultSync, type OpenVault } from "./types.js";
 
 /**
  * Each Termix user's own unlocked Bitwarden or Vaultwarden session for a

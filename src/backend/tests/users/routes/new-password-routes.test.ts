@@ -32,7 +32,7 @@ vi.mock("../../../logging/logger.js", () => {
     systemLogger: log,
   };
 });
-vi.mock("../../../database/db/index.js", () => ({ db: {} }));
+vi.mock("../../../database/db/connection.js", () => ({ db: {} }));
 vi.mock("../../../auth/passwords.js", () => ({
   answerIfBusy: () => false,
   PasswordBusyError: class extends Error {},

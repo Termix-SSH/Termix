@@ -6,7 +6,7 @@ import {
   type ClipboardFile,
 } from "./clipboard-files.js";
 import type { Output } from "./output.js";
-import type { Settings } from "./remote.js";
+import type { Settings } from "./settings.js";
 
 /** Tells the owner's page what this session can do. */
 export const SESSION_OPCODE = "termix-session";

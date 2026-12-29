@@ -58,10 +58,11 @@ describe("databases from 26.10 and newer", () => {
       old.close();
 
       const db = await import("../../database/db/index.js");
+      const { getSqlite } = await import("../../database/db/connection.js");
       await db.initializeDatabase();
       const { runCoreBootMigrations } = await import("../../boot.js");
       await runCoreBootMigrations();
-      const sqlite = db.getSqlite();
+      const sqlite = getSqlite();
 
       const after = counts(sqlite);
       for (const [table, count] of Object.entries(before)) {
@@ -110,8 +111,9 @@ describe("what 27.1 left out of 26.12.2", () => {
     vi.stubEnv("JWT_SECRET", "b".repeat(64));
     fs.writeFileSync(path.join(dir, "db.sqlite"), oldDatabase("26.12.2"));
     const db = await import("../../database/db/index.js");
+    const { getSqlite } = await import("../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
     // The small fixture has none of these three plugins.
     sqlite.exec(`
       INSERT INTO plugins (id, name, version, manifest_json) VALUES ('web-endpoint', 'Web', '1.0.0', '{}');

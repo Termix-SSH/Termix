@@ -9,10 +9,8 @@ import {
 } from "../../../../../../features/remote-desktop/engine/worker/wasm.js";
 import { VncClient } from "../../../../../../features/remote-desktop/engine/worker/vnc/client.js";
 import { ByteReader } from "../../../../../../features/remote-desktop/engine/worker/vnc/reader.js";
-import {
-  Settings,
-  type RemoteHost,
-} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { type RemoteHost } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 import { fuzz, hostile } from "../../../../../fuzz/harness.js";
 
 let wasm: Wasm;

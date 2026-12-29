@@ -1,4 +1,3 @@
-import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { Client } from "ssh2";
 import { detectHostPlatform } from "../../hosts/commands.js";
 import {
@@ -6,7 +5,7 @@ import {
   collectUnix,
   collectWindows,
   readSample,
-  type Collected,
+  type CollectedMetrics,
   type CollectorTarget,
 } from "./widgets/index.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
@@ -30,16 +29,6 @@ export function isHostKeyVerificationError(error: unknown): boolean {
       /host's key (is not trusted yet|has changed)/i.test(error.message))
   );
 }
-
-export type CollectedMetrics = Omit<Collected, "swap"> & {
-  cpu: ServerMetrics["cpu"];
-  memory: ServerMetrics["memory"];
-  swap?: ServerMetrics["swap"];
-  disk: ServerMetrics["disk"];
-  network: ServerMetrics["network"];
-  /** Results from other plugins' collectors, by collector id. */
-  extra?: Record<string, unknown>;
-};
 
 export interface CollectDeps {
   log: FeatureLogger;

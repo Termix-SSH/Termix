@@ -43,7 +43,7 @@ vi.mock("../../audit/audit-logger.js", () => ({
   },
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => ({ marker: "db-handle" }),
 }));
 

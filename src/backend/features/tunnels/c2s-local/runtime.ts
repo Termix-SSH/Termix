@@ -16,7 +16,13 @@ import {
   type C2SFailure,
   type C2STunnel,
 } from "./addresses.js";
-import { startRemote, type RemoteContext } from "./remote.js";
+import {
+  startRemote,
+  type RemoteContext,
+  type Runtime,
+  type StartResult,
+  type TunnelStatus,
+} from "./remote.js";
 import { checkConnection } from "./streams.js";
 import {
   dialAddress,
@@ -39,12 +45,6 @@ export interface LinkInfo {
   allowInvalidCertificate: boolean;
 }
 
-export interface TunnelStatus {
-  connected: boolean;
-  status: string;
-  reason?: string;
-}
-
 interface C2SRuntimeDeps {
   getLink: () => Promise<LinkInfo | null>;
   linkJson: (pathname: string) => Promise<unknown>;
@@ -61,31 +61,8 @@ interface C2SRuntimeDeps {
   netImpl?: Pick<typeof net, "createServer" | "createConnection">;
 }
 
-export interface Runtime {
-  server?: net.Server;
-  ws?: WebSocket;
-  authSocket?: WebSocket;
-  sockets: Set<Socket> | Map<string, Socket>;
-  mode?: string;
-  sourceHostId?: number;
-  sourcePort: number;
-  bindHost: string;
-  remoteAddress?: string;
-  /** The socket this computer listens on, instead of an address and port. */
-  listenSocket?: string;
-  /** Where a remote tunnel sends on this computer. */
-  targetPort?: number;
-  status: TunnelStatus;
-  close?: () => void;
-}
-
 const PING_MS = 25_000;
 const TEST_TIMEOUT_MS = 180_000;
-
-export type StartResult =
-  | { success: true; tunnelName: string }
-  | C2SFailure
-  | { success: false; error: string };
 
 type TestResult =
   { success: true } | C2SFailure | { success: false; error: string };

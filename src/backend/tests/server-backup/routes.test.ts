@@ -28,7 +28,7 @@ const state = vi.hoisted(() => ({
   settings: new Map<string, string>(),
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getSqlite: () => state.live,
   getDb: () => null,
 }));

@@ -39,7 +39,7 @@ const state = vi.hoisted(() => ({
   failRehash: false,
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   db: {},
   getDb: () => ({}),
 }));

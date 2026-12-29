@@ -19,7 +19,7 @@ vi.mock("../../../auth/login-rate-limiter.js", () =>
 vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 
 import {
   featureCoreMocks,

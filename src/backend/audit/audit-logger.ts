@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { emitAuditEntry } from "./audit-hooks.js";
+import { emitAuditEntry, type AuditLogParams } from "./audit-hooks.js";
 import {
   createCurrentAuditLogRepository,
   createCurrentUserRepository,
@@ -17,22 +17,6 @@ export async function getAuditUsername(userId: string): Promise<string> {
   } catch {
     return userId;
   }
-}
-
-export interface AuditLogParams {
-  // Null when no user acted (a plugin starting up, background work): the
-  // column references users.id, so anything else would be refused.
-  userId: string | null;
-  username: string;
-  action: string;
-  resourceType: string;
-  resourceId?: string;
-  resourceName?: string;
-  details?: string;
-  ipAddress?: string;
-  userAgent?: string;
-  success: boolean;
-  errorMessage?: string;
 }
 
 // Plugin routine calls (a headless viewer's heartbeat through ctx.asUser and a

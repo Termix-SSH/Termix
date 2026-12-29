@@ -5,7 +5,7 @@ import {
   getRequestMeta,
   logAudit,
 } from "../../audit/audit-logger.js";
-import { endSocketsWhere } from "../../auth/socket-sessions.js";
+import { endSocketsWhere } from "../../auth/open-sockets.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import {
   addressInList,

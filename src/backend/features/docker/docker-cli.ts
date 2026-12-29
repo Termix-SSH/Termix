@@ -171,3 +171,4 @@ export async function sudoPasswordFor(
   cache.set(key, value);
   return value;
 }
+export const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;

@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // top level. Stub both so importing the module does not spin up the real
 // database / encryption stack. We then drive hasPermission via a spied
 // getUserPermissions so we test the wildcard-matching logic in isolation.
-vi.mock("../../database/db/index.js", () => ({ db: {} }));
+vi.mock("../../database/db/connection.js", () => ({ db: {} }));
 vi.mock("../../logging/logger.js", () => ({
   databaseLogger: {
     debug: vi.fn(),

@@ -3,7 +3,7 @@ import { DATABASE_DIALECT_ENV } from "../../../database/db/dialect.js";
 
 // getDb() throws unless a database was initialized; the context's handle is
 // not what this file is about.
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: vi.fn(() => ({})),
   getSqlite: () => ({}),
 }));

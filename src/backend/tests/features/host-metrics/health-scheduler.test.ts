@@ -16,10 +16,8 @@ import {
   HEALTH_TICK_MS,
   HealthScheduler,
 } from "../../../features/host-metrics/health-scheduler.js";
-import {
-  createHealthRecorder,
-  type HealthCheck,
-} from "../../../features/host-metrics/managers/health.js";
+import { createHealthRecorder } from "../../../features/host-metrics/managers/health.js";
+import { type HealthCheck } from "../../../features/host-metrics/managers/health-types.js";
 import type { HealthChecksRow } from "../../../features/host-metrics/repository.js";
 
 const check: HealthCheck = {

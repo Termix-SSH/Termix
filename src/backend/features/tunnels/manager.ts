@@ -5,7 +5,7 @@ import {
   type TunnelConfig,
   type TunnelStatus,
 } from "./types.js";
-import { createEstablisher } from "./establish.js";
+import { createEstablisher, type TunnelRuntime } from "./establish.js";
 import {
   classifyTunnelError,
   getTunnelScope,
@@ -14,14 +14,6 @@ import {
 import type { FeatureContext } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { TOPIC_PROBLEM_RESOLVED } from "../shared/problems.js";
-
-export interface TunnelRuntime {
-  sourceClient: Client;
-  endpointClient?: Client;
-  bindHost: string;
-  bindPort: number;
-  close: () => void;
-}
 
 /** A status snapshot as a user sees it, keyed by tunnel name. */
 type TunnelStatusMap = Record<string, TunnelStatus>;

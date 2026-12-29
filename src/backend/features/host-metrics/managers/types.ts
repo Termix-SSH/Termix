@@ -4,7 +4,7 @@ import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
 import type { FeatureContext } from "../../types.js";
 import type { HostMetricsRepository } from "../repository.js";
 import { type FeatureLogger } from "../../shared/logger.js";
-import type { HealthRecorder } from "./health.js";
+import type { HealthRecorder } from "./health-types.js";
 
 /** Minimal host shape managers need (includes the decrypted sudo password). */
 export interface ManagerHost {

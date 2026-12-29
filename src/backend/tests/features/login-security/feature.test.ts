@@ -45,7 +45,7 @@ vi.mock("../../../audit/audit-logger.js", () => ({
   getAuditUsername: async (id: string) => id,
   getRequestMeta: () => ({}),
 }));
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 
 import { emitInternalEvent } from "../../../hosts/internal-events.js";
 import { manifest } from "../../../features/login-security/manifest.js";

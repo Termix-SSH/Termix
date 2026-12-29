@@ -8,7 +8,7 @@ import { hostValuesFor } from "../hosts/defaults/personal.js";
 import type { RequestHandler } from "express";
 import { pluginLogger } from "../logging/logger.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
-import { getDb } from "../database/db/index.js";
+import { getDb } from "../database/db/connection.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { registerTable } from "../plugins/data.js";
 import {

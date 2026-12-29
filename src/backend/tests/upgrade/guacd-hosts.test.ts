@@ -77,11 +77,11 @@ it("opens a 26.12 host with its own guacd in the engine, unedited", async () => 
   old.close();
 
   const db = await import("../../database/db/index.js");
+  const { getSqlite } = await import("../../database/db/connection.js");
   await db.initializeDatabase();
   const { runCoreBootMigrations } = await import("../../boot.js");
   await runCoreBootMigrations();
-  const rows = db
-    .getSqlite()
+  const rows = getSqlite()
     .prepare(
       "SELECT scope, scope_id AS id, key, value FROM plugin_settings WHERE plugin_id = ? AND scope IN ('admin', 'host')",
     )
@@ -91,8 +91,7 @@ it("opens a 26.12 host with its own guacd in the engine, unedited", async () => 
     key: string;
     value: string;
   }[];
-  const name = db
-    .getSqlite()
+  const name = getSqlite()
     .prepare("SELECT name FROM ssh_data WHERE id = ?")
     .pluck()
     .get(hostId) as string;

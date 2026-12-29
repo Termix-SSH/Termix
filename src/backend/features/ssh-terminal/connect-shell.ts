@@ -6,7 +6,7 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { findTmuxSession, planTmuxAttach } from "./tmux-attach-plan.js";
 import { tmuxHandle } from "./tmux-handle.js";
 import { tmuxCreatedAt } from "./socket-tmux.js";
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 import { ShellSetup, type SetupResult } from "./shell-setup.js";
 import type {
   ConnectAttempt,

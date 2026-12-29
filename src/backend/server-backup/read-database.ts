@@ -410,7 +410,7 @@ export async function openRemoteReader(
 /** Opens the database this server runs on. */
 export async function openLiveReader(tempDir: string): Promise<DatabaseReader> {
   const { resolveDatabaseDialect } = await import("../database/db/dialect.js");
-  const { getDb, getSqlite } = await import("../database/db/index.js");
+  const { getDb, getSqlite } = await import("../database/db/connection.js");
   const dialect: DatabaseDialect = resolveDatabaseDialect();
   if (dialect !== "sqlite") return openRemoteReader(dialect, getDb());
   const encrypted = process.env.DB_FILE_ENCRYPTION !== "false";

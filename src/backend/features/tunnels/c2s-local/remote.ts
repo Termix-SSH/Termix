@@ -9,8 +9,8 @@ import {
   remoteAddress,
   tunnelName as nameOf,
   type C2STunnel,
+  type C2SFailure,
 } from "./addresses.js";
-import type { Runtime, StartResult, TunnelStatus } from "./runtime.js";
 import {
   checkConnection,
   sendRemoteMessage,
@@ -273,4 +273,30 @@ export async function startRemote(
       settle(failure(text, "Relay connection failed"));
     });
   });
+}
+export interface Runtime {
+  server?: net.Server;
+  ws?: WebSocket;
+  authSocket?: WebSocket;
+  sockets: Set<Socket> | Map<string, Socket>;
+  mode?: string;
+  sourceHostId?: number;
+  sourcePort: number;
+  bindHost: string;
+  remoteAddress?: string;
+  /** The socket this computer listens on, instead of an address and port. */
+  listenSocket?: string;
+  /** Where a remote tunnel sends on this computer. */
+  targetPort?: number;
+  status: TunnelStatus;
+  close?: () => void;
+}
+export type StartResult =
+  | { success: true; tunnelName: string }
+  | C2SFailure
+  | { success: false; error: string };
+export interface TunnelStatus {
+  connected: boolean;
+  status: string;
+  reason?: string;
 }

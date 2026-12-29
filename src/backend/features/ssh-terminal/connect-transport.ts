@@ -6,7 +6,7 @@ import {
   createCloudflareTunnelStream,
   normalizeCloudflareEndpoint,
 } from "./cloudflare-tunnel.js";
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 import type {

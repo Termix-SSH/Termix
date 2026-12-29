@@ -15,7 +15,7 @@ import {
   normalizeCloudflareEndpoint,
   resolveTunnelSettings,
 } from "./cloudflare-tunnel.js";
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 
 import type {
   ConnectAttempt,

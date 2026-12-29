@@ -3,7 +3,7 @@ import { apiKeys, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { deleteReturning, insertReturning } from "./returning.js";
-import { endApiKeySockets } from "../../auth/socket-sessions.js";
+import { endApiKeySockets } from "../../auth/open-sockets.js";
 
 type ApiKeyRecord = typeof apiKeys.$inferSelect;
 type NewApiKeyRecord = typeof apiKeys.$inferInsert;

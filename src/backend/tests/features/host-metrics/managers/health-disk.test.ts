@@ -5,8 +5,8 @@ import {
   parseChecks,
   parseDiskResult,
   storedLevel,
-  type HealthCheck,
 } from "../../../../features/host-metrics/managers/health.js";
+import { type HealthCheck } from "../../../../features/host-metrics/managers/health-types.js";
 
 const check: HealthCheck = {
   id: "d",

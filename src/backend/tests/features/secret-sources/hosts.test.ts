@@ -46,13 +46,13 @@ vi.mock("../../../crypto/system-crypto.js", () =>
 vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 vi.mock("../../../database/repositories/factory.js", async () => {
   const { mockRepositoryFactory } =
     await import("../../fixtures/feature-harness.js");
   const { PluginSettingsRepository } =
     await import("../../../database/repositories/plugin-settings-repository.js");
-  const { getDb } = await import("../../../database/db/index.js");
+  const { getDb } = await import("../../../database/db/connection.js");
   return {
     ...mockRepositoryFactory,
     createCurrentPluginRepository: () => ({
@@ -109,7 +109,7 @@ import {
   startFeature,
   type FeatureServer,
 } from "../../fixtures/feature-harness.js";
-import { getDb } from "../../../database/db/index.js";
+import { getDb } from "../../../database/db/connection.js";
 import { manifest } from "../../../features/secret-sources/manifest.js";
 import { migrations } from "../../../features/secret-sources/migrations.js";
 import { clearKeepassCache } from "../../../features/secret-sources/providers/keepass.js";

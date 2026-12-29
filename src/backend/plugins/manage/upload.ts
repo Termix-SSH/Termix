@@ -34,9 +34,9 @@ import {
   isBundledOnDisk,
   repos,
   serialized,
+  applyPin,
+  getDeveloperMode,
 } from "./common.js";
-import { applyPin } from "./install.js";
-import { getDeveloperMode } from "./options.js";
 import {
   assertConsent,
   dependencyChain,

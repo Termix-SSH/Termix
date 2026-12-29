@@ -1,7 +1,7 @@
 import { capLines } from "../../utils/cap-lines.js";
 import { execCommand } from "../../hosts/commands.js";
 import type { Client } from "ssh2";
-import type { CollectedMetrics } from "./collect.js";
+import type { CollectedMetrics } from "./widgets/index.js";
 import type { MetricsState } from "./state.js";
 import {
   counterRate,

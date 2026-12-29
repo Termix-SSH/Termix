@@ -24,7 +24,7 @@ vi.mock("../../../logging/logger.js", () => {
   const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log };
 });
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: () => state.db,
 }));
 vi.mock("../../../database/db/dialect.js", () => ({

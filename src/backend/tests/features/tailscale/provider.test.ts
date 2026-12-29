@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 const adopt = vi.hoisted(() => vi.fn(async (_ctx: object) => {}));
 const warn = vi.hoisted(() => vi.fn());
 vi.mock("../../../features/tailscale/adopt.js", () => ({

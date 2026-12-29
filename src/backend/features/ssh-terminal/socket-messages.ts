@@ -1,7 +1,7 @@
 import { WebSocket, type RawData } from "ws";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { parseWsMessage } from "../shared/socket-messages.js";
-import { noteAgentPrompts } from "./agent-prompts.js";
+import { noteAgentPrompts } from "./session-agent-prompts.js";
 import { measureSshDelay } from "./ssh-delay.js";
 import { connectionDetailsFor } from "../../hosts/connect/connection-details.js";
 import {

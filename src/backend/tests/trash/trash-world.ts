@@ -31,12 +31,13 @@ export async function openWorld(): Promise<World> {
   fs.writeFileSync(path.join(dir, "db.sqlite"), oldDatabase("26.12.2"));
 
   const db = await import("../../database/db/index.js");
+  const { getSqlite } = await import("../../database/db/connection.js");
   await db.initializeDatabase();
   const { runCoreBootMigrations } = await import("../../boot.js");
   await runCoreBootMigrations();
   const { registerCoreSyncEntities } = await import("../../sync/entities.js");
   registerCoreSyncEntities();
-  const sqlite = db.getSqlite();
+  const sqlite = getSqlite();
   return {
     sqlite,
     rows: (sql, ...args) =>

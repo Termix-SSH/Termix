@@ -2,10 +2,8 @@ import { describe, expect, it } from "vitest";
 import { RustDeskClient } from "../../../../../../features/remote-desktop/engine/worker/rustdesk/client.js";
 import { Output } from "../../../../../../features/remote-desktop/engine/worker/output.js";
 import { Display } from "../../../../../../features/remote-desktop/engine/worker/display.js";
-import {
-  Settings,
-  type RemoteHost,
-} from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { type RemoteHost } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 /**
  * Against a real RustDesk device. Set LIVE_RUSTDESK_ID, LIVE_RUSTDESK_SERVER,

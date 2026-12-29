@@ -113,7 +113,7 @@ const {
 } = await import("../../auth/routes/auth-routes.js");
 const { resetAuthRegistryForTests } = await import("../../auth/registry.js");
 const { resetCoreLoginProvidersForTests } =
-  await import("../../auth/core-auth.js");
+  await import("../../auth/builtin-login-methods.js");
 const { registerSecondFactor } = await import("../../auth/registry.js");
 const { startCeremony, finishCeremony, resetCeremonies, CeremonyError } =
   await import("../../auth/webauthn-ceremonies.js");

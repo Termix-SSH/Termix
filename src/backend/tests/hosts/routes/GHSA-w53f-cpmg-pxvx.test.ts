@@ -23,7 +23,7 @@ const USER = "user-1";
 const SECRET = "owner-secret-value";
 const pass = (_req: Request, _res: Response, next: NextFunction) => next();
 
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
 }));

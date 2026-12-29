@@ -28,7 +28,7 @@ vi.mock("../../../database/repositories/factory.js", () =>
     (m) => m.mockRepositoryFactory,
   ),
 );
-vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 
 import {
   featureCoreMocks,

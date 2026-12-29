@@ -1,8 +1,10 @@
 import type { FeatureContext } from "../types.js";
 import { asPort, parseObject, asBool } from "../../utils/values.js";
-import { currentSecurity, withoutRetired } from "./retired-options.js";
-
-export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
+import {
+  currentSecurity,
+  withoutRetired,
+  type RemoteProtocol,
+} from "./retired-options.js";
 
 const PLUGIN_ID = "remote-desktop";
 

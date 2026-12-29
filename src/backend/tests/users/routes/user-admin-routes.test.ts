@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
   rolePermissions: new Map<string, string[]>(),
 }));
 
-vi.mock("../../../database/db/index.js", () => ({ db: {} }));
+vi.mock("../../../database/db/connection.js", () => ({ db: {} }));
 
 vi.mock("../../../logging/logger.js", () => {
   const log = {

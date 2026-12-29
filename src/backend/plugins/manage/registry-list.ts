@@ -30,14 +30,16 @@ import {
   verifiedAdoption,
 } from "../lifecycle.js";
 import { revocationReason } from "../revocation-state.js";
-import { type ReleaseNotes } from "@termix-ssh/plugin-sdk/changelog";
+import {
+  parseReleaseNotes,
+  type ReleaseNotes,
+} from "@termix-ssh/plugin-sdk/changelog";
 import {
   addedCapabilities,
   channelOf,
   isLinkedDesktop,
   repos,
 } from "./common.js";
-import { readReleaseNotes } from "./options.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 interface RegistryListingSource {
@@ -347,4 +349,14 @@ async function listAdoptions(
     });
   }
   return out;
+}
+
+/** A registry version's Markdown notes, parsed. Undefined when empty. */
+export function readReleaseNotes(
+  markdown: string | undefined,
+): ReleaseNotes | undefined {
+  if (!markdown) return undefined;
+  const { summary, changes } = parseReleaseNotes(markdown);
+  if (!summary && changes.length === 0) return undefined;
+  return { ...(summary ? { summary } : {}), changes };
 }

@@ -12,7 +12,7 @@ vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { authLogger: log, databaseLogger: log, logger: log };
 });
-vi.mock("../../../auth/core-auth.js", () => ({
+vi.mock("../../../auth/builtin-login-methods.js", () => ({
   ensureCoreLoginProviders: () => {},
 }));
 vi.mock("../../../auth/trusted-proxy-auth.js", () => ({

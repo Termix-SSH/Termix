@@ -7,32 +7,26 @@
  * idle timeout and anything deleted another way.
  */
 
+import {
+  createCurrentApiKeyRepository,
+  createCurrentSessionRepository,
+} from "../database/repositories/factory.js";
+import {
+  bySession,
+  endSocketSession,
+  forgetSocket,
+  type OpenSocket,
+  type SocketBinding,
+} from "./open-sockets.js";
+
 const SOCKET_SWEEP_MS = 5_000;
 /** How long an API key's carrier session is kept ahead while its socket is open. */
 const API_KEY_CARRIER_TTL_MS = 120_000;
-
-interface SocketBinding {
-  sessionId: string;
-  userId: string;
-  /** Set when an API key opened the socket through a carrier session. */
-  apiKeyId?: string;
-  /** Where the socket came from. */
-  address?: string;
-  close(): void;
-  /** Bytes read so far, for sockets whose frames core never sees. */
-  bytesRead?(): number;
-}
 
 interface BoundSocket {
   /** Counts as activity on the session, so an active socket does not idle out. */
   markActive(): void;
   unbind(): void;
-}
-
-interface Entry {
-  binding: SocketBinding;
-  active: boolean;
-  lastBytes: number;
 }
 
 interface SocketSessionRow {
@@ -52,14 +46,11 @@ interface SocketSessionStore {
   apiKeyUsable(keyId: string, userId: string): Promise<boolean>;
 }
 
-const bySession = new Map<string, Set<Entry>>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let sweeping: Promise<void> | null = null;
 let storeOverride: SocketSessionStore | null = null;
 
-async function defaultStore(): Promise<SocketSessionStore> {
-  const { createCurrentSessionRepository, createCurrentApiKeyRepository } =
-    await import("../database/repositories/factory.js");
+function defaultStore(): SocketSessionStore {
   const sessions = createCurrentSessionRepository();
   return {
     findSessions: (ids) => sessions.findManyByIds(ids),
@@ -78,14 +69,6 @@ async function defaultStore(): Promise<SocketSessionStore> {
   };
 }
 
-function closeEntry(entry: Entry): void {
-  try {
-    entry.binding.close();
-  } catch {
-    // Already gone.
-  }
-}
-
 function ensureTimer(): void {
   if (timer || bySession.size === 0) return;
   timer = setInterval(() => {
@@ -101,16 +84,8 @@ function stopTimerIfIdle(): void {
   }
 }
 
-function remove(entry: Entry): void {
-  const set = bySession.get(entry.binding.sessionId);
-  if (!set) return;
-  set.delete(entry);
-  if (set.size === 0) bySession.delete(entry.binding.sessionId);
-  stopTimerIfIdle();
-}
-
 export function bindSocket(binding: SocketBinding): BoundSocket {
-  const entry: Entry = {
+  const entry: OpenSocket = {
     binding,
     active: false,
     lastBytes: binding.bytesRead?.() ?? 0,
@@ -126,52 +101,8 @@ export function bindSocket(binding: SocketBinding): BoundSocket {
     markActive: () => {
       entry.active = true;
     },
-    unbind: () => remove(entry),
+    unbind: () => forgetSocket(entry),
   };
-}
-
-/** Closes every socket a session opened. */
-export function endSocketSession(sessionId: string): void {
-  const set = bySession.get(sessionId);
-  if (!set) return;
-  bySession.delete(sessionId);
-  for (const entry of set) closeEntry(entry);
-  stopTimerIfIdle();
-}
-
-/** Closes every socket a user's sessions opened, but the one kept. */
-export function endUserSocketSessions(
-  userId: string,
-  exceptSessionId?: string,
-): void {
-  for (const [sessionId, set] of [...bySession]) {
-    if (sessionId === exceptSessionId) continue;
-    if ([...set].some((entry) => entry.binding.userId === userId)) {
-      endSocketSession(sessionId);
-    }
-  }
-}
-
-/** Closes every socket the test picks. */
-export function endSocketsWhere(
-  test: (binding: SocketBinding) => boolean,
-): void {
-  const picked = [...bySession.values()]
-    .flatMap((set) => [...set])
-    .filter((entry) => test(entry.binding));
-  for (const entry of picked) {
-    remove(entry);
-    closeEntry(entry);
-  }
-}
-
-/** Closes the sockets an API key opened. */
-export function endApiKeySockets(keyId: string): void {
-  for (const [sessionId, set] of [...bySession]) {
-    if ([...set].some((entry) => entry.binding.apiKeyId === keyId)) {
-      endSocketSession(sessionId);
-    }
-  }
 }
 
 export function idleExpired(session: {
@@ -196,8 +127,11 @@ export function activityIntervalMs(session: {
 }
 
 async function sweepOnce(): Promise<void> {
-  if (bySession.size === 0) return;
-  const store = storeOverride ?? (await defaultStore());
+  if (bySession.size === 0) {
+    stopTimerIfIdle();
+    return;
+  }
+  const store = storeOverride ?? defaultStore();
   const ids = [...bySession.keys()];
   const rows = new Map(
     (await store.findSessions(ids)).map((row) => [row.id, row]),

@@ -7,8 +7,8 @@ import {
   deriveShareableKey,
   parseAccessToken,
   parseBitwardenSmReference,
-  type SymmetricKey,
 } from "../../../features/secret-sources/providers/bitwarden-sm.js";
+import { type SymmetricKey } from "../../../features/secret-sources/bitwarden/types.js";
 import {
   infisicalProvider,
   parseInfisicalReference,

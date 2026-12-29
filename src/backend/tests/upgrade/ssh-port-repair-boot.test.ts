@@ -30,10 +30,11 @@ afterEach(() => {
 async function boot() {
   vi.resetModules();
   const db = await import("../../database/db/index.js");
+  const { getSqlite } = await import("../../database/db/connection.js");
   await db.initializeDatabase();
   // The core boot itself, so the repair has to be registered there.
   const { runCoreBootMigrations } = await import("../../boot.js");
-  return { db, repair: runCoreBootMigrations };
+  return { getSqlite, repair: runCoreBootMigrations };
 }
 
 it("repairs rows once, across reopened boots", async () => {
@@ -55,8 +56,8 @@ it("repairs rows once, across reopened boots", async () => {
   const first = await boot();
   await first.repair();
 
-  const read = (db: typeof first.db) =>
-    db
+  const read = (boot: typeof first) =>
+    boot
       .getSqlite()
       .prepare(
         "SELECT id, port, ssh_port, default_overrides, updated_at FROM ssh_data ORDER BY id",
@@ -64,7 +65,7 @@ it("repairs rows once, across reopened boots", async () => {
       .all() as Array<Record<string, unknown>>;
 
   const second = await boot();
-  const reopened = read(second.db);
+  const reopened = read(second);
   expect(reopened.map(({ updated_at: _updatedAt, ...row }) => row)).toEqual([
     { id: 1, port: 2222, ssh_port: 2222, default_overrides: null },
     { id: 2, port: 3389, ssh_port: 22, default_overrides: null },
@@ -78,5 +79,5 @@ it("repairs rows once, across reopened boots", async () => {
   ]);
 
   await second.repair();
-  expect(read(second.db)).toEqual(reopened);
+  expect(read(second)).toEqual(reopened);
 });

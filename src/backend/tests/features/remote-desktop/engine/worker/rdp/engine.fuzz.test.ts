@@ -12,7 +12,7 @@ import {
   type Wasm,
 } from "../../../../../../features/remote-desktop/engine/worker/wasm.js";
 import { rdpConfig } from "../../../../../../features/remote-desktop/engine/worker/rdp/client.js";
-import { Settings } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 let wasm: Wasm;
 beforeAll(() => {

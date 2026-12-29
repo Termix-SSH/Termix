@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
   deks: new Map<string, Buffer>(),
 }));
 
-vi.mock("../../database/db/index.js", () => ({ getDb: () => h.db }));
+vi.mock("../../database/db/connection.js", () => ({ getDb: () => h.db }));
 vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: (userId: string) => h.deks.get(userId) },
 }));

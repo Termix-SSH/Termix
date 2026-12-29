@@ -1,8 +1,9 @@
 import { coreTimers } from "../../schedule/timers.js";
-import { getDb, getSqlite } from "../db/index.js";
-import { resolveDatabaseDialect } from "../db/dialect.js";
-import { primeSettingsCache, readCachedSetting } from "./settings-cache.js";
-import type { DatabaseContext } from "./database-context.js";
+import { primeSettingsCache } from "./settings-cache.js";
+import {
+  createCurrentRepositoryContext,
+  createCurrentSettingsRepository,
+} from "./current-settings.js";
 import { AdminHoldRepository } from "./admin-hold-repository.js";
 import { ApiKeyRepository } from "./api-key-repository.js";
 import { UserInviteRepository } from "./user-invite-repository.js";
@@ -40,7 +41,6 @@ import { CredentialAccessRepository } from "./credential-access-repository.js";
 import { SharedCredentialSecretsRepository } from "./shared-credential-secrets-repository.js";
 import { FieldResealRepository } from "./field-reseal-repository.js";
 import { FolderAccessRepository } from "./folder-access-repository.js";
-import { SettingsRepository } from "./settings-repository.js";
 import { HostProtocolAuthRepository } from "./host-protocol-auth-repository.js";
 import { SharedHostAuthOverrideRepository } from "./shared-host-auth-override-repository.js";
 import { SharedFolderAuthOverrideRepository } from "./shared-folder-auth-override-repository.js";
@@ -52,53 +52,12 @@ import { UserDataExportRepository } from "./user-data-export-repository.js";
 import { UserPreferenceRepository } from "./user-preference-repository.js";
 import { UserRepository } from "./user-repository.js";
 
-/**
- * The context every repository runs against.
- *
- * The dialect has to be resolved, not assumed: it is what `returning.ts` reads
- * to decide whether it can ask for RETURNING, and whether an upsert spells
- * itself `onConflictDoUpdate` or `onDuplicateKeyUpdate`. Reporting "sqlite"
- * while connected to MySQL makes the second of those a TypeError on the first
- * write.
- *
- * Both cross-dialect harnesses build a DatabaseContext themselves, so neither
- * exercises this function, see tests/database/repositories/factory-context.
- */
-export function createCurrentRepositoryContext(): DatabaseContext {
-  return {
-    dialect: resolveDatabaseDialect(),
-    drizzle: getDb(),
-  };
-}
-
-/**
- * Raw driver handle for the few synchronous call sites that cannot await,
- * getCurrentSettingValue below, and settings reads during startup. Repositories
- * must not use this: they take a DatabaseContext, which is drizzle-only.
- * Porting to another engine means giving these callers an async path first.
- */
-export function getCurrentRepositorySqlite() {
-  return getSqlite();
-}
-
-/**
- * Synchronous settings read.
- *
- * SQLite can be queried synchronously, so it is read directly and stays
- * authoritative. Other engines have no synchronous query, so the value comes
- * from the cache primed at startup and kept current by SettingsRepository.
- */
-export function getCurrentSettingValue(key: string): string | null {
-  if (resolveDatabaseDialect() !== "sqlite") {
-    return readCachedSetting(key);
-  }
-
-  const row = getCurrentRepositorySqlite()
-    .prepare("SELECT value FROM settings WHERE key = ?")
-    .get(key) as { value?: string } | undefined;
-
-  return row?.value ?? null;
-}
+export {
+  createCurrentRepositoryContext,
+  createCurrentSettingsRepository,
+  getCurrentRepositorySqlite,
+  getCurrentSettingValue,
+} from "./current-settings.js";
 
 export function createCurrentAdminHoldRepository(): AdminHoldRepository {
   return new AdminHoldRepository(createCurrentRepositoryContext());
@@ -237,10 +196,6 @@ export function createCurrentSessionRepository(): SessionRepository {
 
 export function createCurrentFieldResealRepository(): FieldResealRepository {
   return new FieldResealRepository(createCurrentRepositoryContext());
-}
-
-export function createCurrentSettingsRepository(): SettingsRepository {
-  return new SettingsRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSharedHostSecretsRepository(): SharedHostSecretsRepository {

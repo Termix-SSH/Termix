@@ -3,7 +3,7 @@ import ssh2Pkg from "ssh2";
 import { SSHAuthManager } from "./keyboard-prompt.js";
 import { readTmuxSessionRef } from "./tmux-attach-plan.js";
 
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 import type {
   ConnectAttempt,
   ConnectToHostData,

@@ -180,7 +180,7 @@ async function run(
   let cleared = false;
   try {
     const dialect = resolveDatabaseDialect();
-    const { getDb } = await import("../database/db/index.js");
+    const { getDb } = await import("../database/db/connection.js");
     await restoreBackup({
       dataDir: dataDir(),
       file: current.file,

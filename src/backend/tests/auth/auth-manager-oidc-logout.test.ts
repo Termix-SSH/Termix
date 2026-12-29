@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   } | null,
 }));
 
-vi.mock("../../database/db/index.js", async () => {
+vi.mock("../../database/db/connection.js", async () => {
   const { default: Database } = await import("better-sqlite3");
   const { drizzle } = await import("drizzle-orm/better-sqlite3");
   const sqlite = new Database(":memory:");

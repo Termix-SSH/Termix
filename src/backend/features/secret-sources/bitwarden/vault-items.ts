@@ -1,8 +1,7 @@
-import type { SymmetricKey } from "../providers/bitwarden-sm.js";
+import type { OpenVault, SymmetricKey, VaultCipher } from "./types.js";
 import { decryptEncString } from "../providers/bitwarden-sm.js";
 import { bitwardenPickItem, UUID } from "../providers/bitwarden-cli.js";
 import { matchesSearch, type PickItem } from "../providers/types.js";
-import type { VaultCipher, VaultSync } from "./vault-client.js";
 import {
   decryptPrivateKey,
   decryptRsa,
@@ -10,12 +9,6 @@ import {
   symmetricKey,
   totpCode,
 } from "./vault-crypto.js";
-
-/** A synced vault and the key that opens it. */
-export interface OpenVault {
-  sync: VaultSync;
-  userKey: Buffer;
-}
 
 export interface DecryptedItem {
   cipher: VaultCipher;

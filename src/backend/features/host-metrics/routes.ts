@@ -12,13 +12,17 @@ import {
   deriveEnabledWidgets,
   sanitizeLayout,
 } from "../../../types/host-metrics/host-metrics.js";
-import { newSessionId, supportsMetrics } from "./helpers.js";
+import {
+  newSessionId,
+  supportsMetrics,
+  MANAGER_CONNECTION,
+  sudoPasswordOf,
+} from "./helpers.js";
 import {
   startInteractive,
   submitTotp,
   type InteractiveDeps,
 } from "./interactive.js";
-import { type FeatureLogger } from "../shared/logger.js";
 import { registerManagerRoutes } from "./managers/index.js";
 import type { RunOnHost } from "./managers/types.js";
 import { registerOperations } from "./operations.js";
@@ -30,29 +34,15 @@ import {
   dashboardHealth,
   parseChecks,
   type DashboardHealth,
-  type HealthRecorder,
 } from "./managers/health.js";
-import type { MetricsPoller } from "./poller.js";
-import { sqlTimestamp, type HostMetricsRepository } from "./repository.js";
-import { sessionKey, type MetricsSessions } from "./sessions.js";
-import { MANAGER_CONNECTION, sudoPasswordOf } from "./helpers.js";
+import { sqlTimestamp } from "./repository.js";
+import { sessionKey } from "./sessions.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
 import { registerHistoryExportRoutes } from "./history-export.js";
 import { registerTransferRoutes } from "./transfer.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
-import type { SavedUpdates } from "./widgets/updates.js";
-import type { FeatureContext } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-
-export interface RouteDeps {
-  ctx: FeatureContext;
-  log: FeatureLogger;
-  poller: MetricsPoller;
-  sessions: MetricsSessions;
-  repository: HostMetricsRepository;
-  updates: SavedUpdates;
-  recordHealth: HealthRecorder;
-}
+import type { RouteDeps } from "./route-deps.js";
 
 const RANGE_OFFSETS: Record<string, number> = {
   "1h": 60 * 60 * 1000,

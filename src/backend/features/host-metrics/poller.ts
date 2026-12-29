@@ -4,8 +4,8 @@ import {
   collectMetrics,
   isHostKeyVerificationError,
   type CollectDeps,
-  type CollectedMetrics,
 } from "./collect.js";
+import { type CollectedMetrics } from "./widgets/index.js";
 import { hostKeyRefusalReason } from "../shared/host-key-refusal.js";
 import type { UpdateStatus } from "../../../types/host-metrics/metrics.js";
 import { supportsMetrics, type MetricsHost } from "./helpers.js";

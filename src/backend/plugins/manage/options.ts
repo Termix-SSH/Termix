@@ -12,9 +12,7 @@ import { getPluginDataDir } from "../paths.js";
 import { type PluginChannel } from "../registry-index.js";
 import {
   parseChangelog,
-  parseReleaseNotes,
   type ChangelogRelease,
-  type ReleaseNotes,
 } from "@termix-ssh/plugin-sdk/changelog";
 import {
   DEVELOPER_MODE_KEY,
@@ -23,8 +21,8 @@ import {
   channelOf,
   repos,
   serialized,
+  applyPin,
 } from "./common.js";
-import { applyPin } from "./install.js";
 import { grantDeclared, recordState } from "./state.js";
 import { clearUploads } from "./upload.js";
 
@@ -93,16 +91,6 @@ export function setAllPluginChannels(
 }
 
 const MAX_CHANGELOG_BYTES = 512 * 1024;
-
-/** A registry version's Markdown notes, parsed. Undefined when empty. */
-export function readReleaseNotes(
-  markdown: string | undefined,
-): ReleaseNotes | undefined {
-  if (!markdown) return undefined;
-  const { summary, changes } = parseReleaseNotes(markdown);
-  if (!summary && changes.length === 0) return undefined;
-  return { ...(summary ? { summary } : {}), changes };
-}
 
 /**
  * The releases in an installed plugin's CHANGELOG.md, newest first. Empty when
@@ -230,13 +218,6 @@ export function deletePluginData(
     }
     return removed;
   });
-}
-
-export async function getDeveloperMode(): Promise<boolean> {
-  const { createCurrentSettingsRepository } = await repos();
-  return (
-    (await createCurrentSettingsRepository().get(DEVELOPER_MODE_KEY)) === "true"
-  );
 }
 
 export async function setDeveloperMode(enabled: boolean): Promise<boolean> {

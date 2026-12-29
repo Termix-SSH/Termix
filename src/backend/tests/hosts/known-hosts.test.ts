@@ -9,7 +9,7 @@ const audit = vi.hoisted(() => ({
   getAuditUsername: vi.fn(async (id: string) => id),
 }));
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => db.current,
   getSqlite: () => null,
 }));

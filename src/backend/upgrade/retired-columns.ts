@@ -14,7 +14,7 @@
 
 import { sql } from "drizzle-orm";
 import { databaseLogger } from "../logging/logger.js";
-import { getDb } from "../database/db/index.js";
+import { getDb } from "../database/db/connection.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { dropMysqlForeignKeys } from "../database/db/remote-upgrade.js";
 import { createCurrentSettingsRepository } from "../database/repositories/factory.js";

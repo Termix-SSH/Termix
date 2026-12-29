@@ -8,11 +8,11 @@ import {
   keyFingerprint,
   signPurpose,
 } from "../../../features/ssh-terminal/agent-gate.js";
+import { AgentPrompts } from "../../../features/ssh-terminal/agent-prompts.js";
 import {
-  AgentPrompts,
   askInSession,
   noteAgentPrompts,
-} from "../../../features/ssh-terminal/agent-prompts.js";
+} from "../../../features/ssh-terminal/session-agent-prompts.js";
 import { MemoryAgent } from "../../../features/ssh-terminal/helpers.js";
 import { TerminalSessionManager } from "../../../features/ssh-terminal/session-manager.js";
 import {

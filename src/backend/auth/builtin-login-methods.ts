@@ -161,6 +161,16 @@ const passwordLoginMethod: LoginMethod = {
   verify: (request) => verifyPasswordLogin(request as never),
 };
 
-export function registerPasswordLoginMethod(): () => void {
-  return registerLoginMethod(passwordLoginMethod);
+let registered = false;
+
+/** Registers core's login methods and factors once. */
+export function ensureCoreLoginProviders(): void {
+  if (registered) return;
+  registered = true;
+  registerLoginMethod(passwordLoginMethod);
+}
+
+/** Test helper. */
+export function resetCoreLoginProvidersForTests(): void {
+  registered = false;
 }

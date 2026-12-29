@@ -17,8 +17,8 @@ import {
   findItem,
   readField,
   vaultPickItems,
-  type OpenVault,
 } from "../bitwarden/vault-items.js";
+import { type OpenVault } from "../bitwarden/types.js";
 import { UnlockRequiredError } from "../bitwarden/vault-sessions.js";
 
 /**

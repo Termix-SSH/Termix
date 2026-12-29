@@ -1,27 +1,12 @@
 /**
- * Core's own login method (password) and the lockout guard.
+ * Whether password login is on, and the lockout guard.
  */
 
 import { getCurrentSettingValue } from "../database/repositories/factory.js";
 import { authLogger } from "../logging/logger.js";
 import { isTrustedProxyAuthEnabled } from "./trusted-proxy-auth.js";
-import { registerPasswordLoginMethod } from "./builtin-login-methods.js";
 import { listLoginMethods } from "./registry.js";
 import { LoginMethodError } from "./types.js";
-
-let registered = false;
-
-/** Registers core's login methods and factors once. */
-export function ensureCoreLoginProviders(): void {
-  if (registered) return;
-  registered = true;
-  registerPasswordLoginMethod();
-}
-
-/** Test helper. */
-export function resetCoreLoginProvidersForTests(): void {
-  registered = false;
-}
 
 /** The admin setting (or ALLOW_PASSWORD_LOGIN), before the lockout guard. */
 function isPasswordLoginSettingOn(): boolean {
@@ -79,7 +64,6 @@ export function isSecondFactorAfterExternalLoginEnabled(): boolean {
  */
 async function hasOtherEnabledLoginMethod(): Promise<boolean> {
   if (isTrustedProxyAuthEnabled()) return true;
-  ensureCoreLoginProviders();
   for (const method of listLoginMethods()) {
     // A passkey only helps someone who already registered one.
     if (

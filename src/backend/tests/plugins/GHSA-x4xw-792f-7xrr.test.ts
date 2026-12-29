@@ -10,7 +10,7 @@ import { shares } from "../../features/session-sharing/tables.js";
 
 let sqlite: Database.Database;
 
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => drizzle(sqlite),
 }));
 

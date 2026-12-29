@@ -42,8 +42,9 @@ describe("bootstrap creates every column in the drizzle schema", () => {
 
   it("leaves no schema column missing from a fresh database", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     const missing: string[] = [];
 

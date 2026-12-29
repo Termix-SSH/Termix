@@ -1,9 +1,9 @@
 import ssh2Pkg, { type BaseAgent } from "ssh2";
 import { AskingAgent } from "./agent-gate.js";
-import { askInSession } from "./agent-prompts.js";
+import { askInSession } from "./session-agent-prompts.js";
 import { MemoryAgent } from "./helpers.js";
 
-import { cleanupAuthState } from "./socket-auth.js";
+import { cleanupAuthState } from "./connection-state.js";
 
 import type {
   ConnectAttempt,

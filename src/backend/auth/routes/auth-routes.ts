@@ -7,7 +7,7 @@
 import type { Request, Response, Router } from "express";
 import { authLogger } from "../../logging/logger.js";
 import { isExternalTokenCallback } from "../external-login-callback.js";
-import { ensureCoreLoginProviders } from "../core-auth.js";
+import { ensureCoreLoginProviders } from "../builtin-login-methods.js";
 import {
   readPendingLogin,
   redirectWithLoginError,
@@ -25,7 +25,11 @@ import {
   publicSecondFactor,
 } from "../registry.js";
 import { checkWebAuthnOptions } from "../login-descriptors.js";
-import { appChallengeOf, bindAppChallenge } from "../app-handoff.js";
+import {
+  appChallengeOf,
+  bindAppChallenge,
+  redeemAppHandoff,
+} from "../app-handoff.js";
 import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
@@ -35,7 +39,6 @@ import { createCurrentUserRepository } from "../../database/repositories/factory
 import { isTrustedProxyAuthEnabled } from "../trusted-proxy-auth.js";
 import { LoginMethodError, type VerifiedIdentity } from "../types.js";
 import { rememberDeviceAllowed } from "../policy.js";
-import { redeemAppHandoff } from "../app-handoff.js";
 import { AuthManager } from "../auth-manager.js";
 
 interface PublicLoginMethod {

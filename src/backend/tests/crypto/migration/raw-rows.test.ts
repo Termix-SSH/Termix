@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 
 const db = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: () => db.current,
 }));
 

@@ -1,5 +1,3 @@
-import type { RemoteProtocol } from "./host-settings.js";
-
 /** Settings hosts still carry that no protocol uses. */
 const NEVER_USED = [
   "guacd-hostname",
@@ -39,3 +37,5 @@ export function currentSecurity(value: string): string {
   if (value === "rdp") return "any";
   return value === "nla-ext" ? "nla" : value;
 }
+
+export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";

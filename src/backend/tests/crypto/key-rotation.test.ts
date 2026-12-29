@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const settingsStore = new Map<string, string>();
 
-vi.mock("../../database/repositories/factory.js", () => ({
+vi.mock("../../database/repositories/current-settings.js", () => ({
   getCurrentSettingValue: (key: string) => settingsStore.get(key) ?? null,
   createCurrentSettingsRepository: () => ({
     upsert: async (key: string, value: string) => {

@@ -7,7 +7,7 @@ import { insertReturning } from "./returning.js";
 import {
   endSocketSession,
   endUserSocketSessions,
-} from "../../auth/socket-sessions.js";
+} from "../../auth/open-sockets.js";
 import { sessionsEnded } from "../../auth/session-ended.js";
 
 type SessionRecord = typeof sessions.$inferSelect;

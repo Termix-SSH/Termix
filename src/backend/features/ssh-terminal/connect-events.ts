@@ -1,7 +1,7 @@
 import { authFollowUp } from "./helpers.js";
 import { WebSocket } from "ws";
 
-import { cleanupAuthState, resetConnectionState } from "./socket-auth.js";
+import { resetConnectionState, cleanupAuthState } from "./connection-state.js";
 import type {
   ConnectAttempt,
   TerminalConnection,

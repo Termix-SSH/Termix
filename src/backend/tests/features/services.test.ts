@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 
 vi.mock("../../audit/audit-logger.js", () => ({ logAudit: async () => {} }));
-vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
+vi.mock("../../database/db/connection.js", () => ({ getDb: vi.fn() }));
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginStorageRepository: () => ({
     get: async () => null,

@@ -54,9 +54,10 @@ describe("bootstrap creates the tables the removed probes covered", () => {
 
   it("creates them all on a fresh database", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
 
-    const present = tablesIn(db.getSqlite());
+    const present = tablesIn(getSqlite());
     expect([...TABLES].filter((t) => !present.has(t))).toEqual([]);
   });
 
@@ -78,8 +79,9 @@ describe("bootstrap creates the tables the removed probes covered", () => {
     seed.close();
 
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     const present = tablesIn(sqlite);
     expect([...TABLES].filter((t) => !present.has(t))).toEqual([]);
@@ -95,8 +97,9 @@ describe("bootstrap creates the tables the removed probes covered", () => {
 
   it("keeps the definitions the stale copies disagreed with", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     // sessions: the dead copy had dropped ON DELETE CASCADE.
     const sql = sqlite

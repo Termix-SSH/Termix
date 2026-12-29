@@ -42,7 +42,7 @@ function bindable(values: unknown[]): unknown[] {
 }
 
 async function sqliteHandle() {
-  const { getSqlite } = await import("../../database/db/index.js");
+  const { getSqlite } = await import("../../database/db/connection.js");
   return getSqlite();
 }
 
@@ -51,7 +51,7 @@ async function remotePool(): Promise<{
   connect?: () => Promise<unknown>;
   getConnection?: () => Promise<unknown>;
 }> {
-  const { getDb } = await import("../../database/db/index.js");
+  const { getDb } = await import("../../database/db/connection.js");
   const db = getDb() as unknown as { $client: unknown };
   const client = db.$client as { promise?: () => unknown };
   // mysql2's callback pool: its promise wrapper shares the same connections.

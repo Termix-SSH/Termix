@@ -21,8 +21,12 @@ import {
   readHostSettings,
   readDisplayDefaults,
   REMOTE_PROTOCOLS,
-  type RemoteProtocol,
 } from "./host-settings.js";
+import {
+  type RemoteProtocol,
+  currentSecurity,
+  withoutRetired,
+} from "./retired-options.js";
 import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
 import { withSessionChoices } from "./session-choices.js";
 import {
@@ -37,7 +41,6 @@ import {
   GATEWAY_DIAL_HOST,
   GATEWAY_DIAL_PORT,
 } from "./engine/worker/rdp/gateway/settings.js";
-import { currentSecurity, withoutRetired } from "./retired-options.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
 import { builtinSessionId } from "./engine/index.js";

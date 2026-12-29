@@ -2,19 +2,18 @@ import net from "node:net";
 import tls from "node:tls";
 import crypto from "node:crypto";
 import type { Duplex } from "node:stream";
-import { Status } from "../../protocol.js";
+import { Status, encode } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
 import { blobInstructions } from "../output.js";
-import { encode } from "../../protocol.js";
 import { screenTooLarge } from "../limits.js";
 import {
   dialHost,
   H264_SETTING,
   type RemoteClient,
   type RemoteHost,
-  type Settings,
 } from "../remote.js";
+import { type Settings } from "../settings.js";
 import { Keyboard, type Locks } from "./keyboard.js";
 import { DEFAULT_LAYOUT } from "./layouts.js";
 import { DriveCallbacks } from "./drive.js";
