@@ -30,6 +30,7 @@ import {
   remoteDirForRelativePath,
 } from "../local-transfer-utils.ts";
 import { startFileJob } from "../lib/file-jobs";
+import { isFolderLike } from "../file-list";
 import { TransferSpeed } from "../lib/transfer-speed";
 
 interface UseLocalTransfersOptions {
@@ -82,6 +83,55 @@ function askReplaceExisting(
 }
 
 /** One line a user can act on, taken from whatever the bridge or backend said. */
+/** Lists what is picked into the files to copy and the empty folders. */
+async function planRemoteDownload(
+  sessionId: string,
+  items: FileItem[],
+  signal: AbortSignal,
+) {
+  const plan: RemoteDownloadPlanEntry[] = [];
+  const emptyDirs: string[] = [];
+
+  const walkRemote = async (remotePath: string, relDir: string) => {
+    signal.throwIfAborted();
+    const { files } = await listSSHFiles(sessionId, remotePath, {
+      force: true,
+    });
+    if (files.length === 0) {
+      emptyDirs.push(relDir);
+      return;
+    }
+    for (const child of files) {
+      const rel = `${relDir}/${child.name}`;
+      if (child.type === "directory") {
+        await walkRemote(child.path, rel);
+      } else if (child.type === "file" || child.type === "link") {
+        plan.push({
+          remotePath: child.path,
+          relativePath: rel,
+          size: child.size,
+        });
+      }
+    }
+  };
+
+  for (const item of items) {
+    const name = item.name || remoteBaseName(item.path);
+    // Only a picked link is followed into its folder: inside a tree it
+    // could lead back to where the walk started.
+    if (isFolderLike(item)) {
+      await walkRemote(item.path, name);
+    } else {
+      plan.push({
+        remotePath: item.path,
+        relativePath: name,
+        size: item.size,
+      });
+    }
+  }
+  return { plan, emptyDirs };
+}
+
 function describeTransferError(error: unknown): string | undefined {
   const message =
     error instanceof Error ? error.message : String(error ?? "").trim();
@@ -396,8 +446,8 @@ export function useLocalTransfers({
       // Expand directories into a flat file plan first so the toast can show
       // a real total. Listing is the only part that goes through the
       // renderer's normal API path.
-      const plan: RemoteDownloadPlanEntry[] = [];
-      const emptyDirs: string[] = [];
+      let plan: RemoteDownloadPlanEntry[];
+      let emptyDirs: string[];
 
       const preparation = new AbortController();
       const preparing = jobsStore().startLocal({
@@ -411,42 +461,11 @@ export function useLocalTransfers({
 
       try {
         await ensureSSHConnection();
-
-        const walkRemote = async (remotePath: string, relDir: string) => {
-          preparation.signal.throwIfAborted();
-          const { files } = await listSSHFiles(sessionId, remotePath, {
-            force: true,
-          });
-          if (files.length === 0) {
-            emptyDirs.push(relDir);
-            return;
-          }
-          for (const child of files) {
-            const rel = `${relDir}/${child.name}`;
-            if (child.type === "directory") {
-              await walkRemote(child.path, rel);
-            } else if (child.type === "file" || child.type === "link") {
-              plan.push({
-                remotePath: child.path,
-                relativePath: rel,
-                size: child.size,
-              });
-            }
-          }
-        };
-
-        for (const item of items) {
-          const name = item.name || remoteBaseName(item.path);
-          if (item.type === "directory") {
-            await walkRemote(item.path, name);
-          } else {
-            plan.push({
-              remotePath: item.path,
-              relativePath: name,
-              size: item.size,
-            });
-          }
-        }
+        ({ plan, emptyDirs } = await planRemoteDownload(
+          sessionId,
+          items,
+          preparation.signal,
+        ));
       } catch (error) {
         if (preparation.signal.aborted) {
           preparing.stopped();

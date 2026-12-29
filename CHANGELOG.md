@@ -639,6 +639,7 @@
 - A file that cannot be reloaded in the editor says why, instead of showing {{error}}
 - A save from the external editor now shows in the built-in editor, so typing there no longer undoes it
 - Picking folders for Copy to host quickly no longer shows the list of another folder or host
+- Dragging a link to a folder into the local pane copies the folder instead of failing
 
 ### Removed
 

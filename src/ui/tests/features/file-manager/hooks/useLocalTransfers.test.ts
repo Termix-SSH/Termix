@@ -199,6 +199,30 @@ describe("downloadRemoteItems", () => {
     expect(onLocalChanged).toHaveBeenCalledWith(localDir);
   });
 
+  it("copies what a link to a folder points at", async () => {
+    mocks.list.mockResolvedValueOnce({
+      files: [{ ...file, path: "/current/report" }],
+    });
+    const { download } = setup();
+    await download(
+      [
+        {
+          type: "link",
+          linkTargetType: "directory",
+          name: "current",
+          path: "/current",
+        },
+      ],
+      localDir,
+    );
+    expect(mocks.download).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        remotePath: "/current/report",
+        destPath: localDir + "/current/report",
+      }),
+    );
+  });
+
   it.each(["replace", "skip", "dismiss", "timeout"])(
     "honors the %s choice for existing files",
     async (choice) => {
