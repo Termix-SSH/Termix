@@ -1,7 +1,13 @@
 import type { Channel, OutgoingAlert } from "./types.js";
+import type { Severity } from "../../../../types/alerts/types.js";
 import { JSON_HEADERS, isHttp, linkUrl, str, urlOf } from "./values.js";
 
-const COLORS = { info: "#2f81f7", warning: "#d29922", critical: "#da3633" };
+const COLORS: Record<Severity, string> = {
+  info: "#2f81f7",
+  success: "#2da44e",
+  warning: "#d29922",
+  critical: "#da3633",
+};
 const RESOLVED_COLOR = "#2da44e";
 
 /** What is sent, and what a body template can use as {{name}}. */

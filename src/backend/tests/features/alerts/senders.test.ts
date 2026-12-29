@@ -346,6 +346,7 @@ describe("telegram and webhook templates", () => {
 
   it.each([
     ["info", false, "firing", "#2f81f7"],
+    ["success", false, "firing", "#2da44e"],
     ["critical", false, "firing", "#da3633"],
     ["critical", true, "resolved", "#2da44e"],
   ] as const)(
