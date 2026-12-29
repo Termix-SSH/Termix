@@ -92,7 +92,10 @@ function getLinkedServer() {
   return linked;
 }
 
-/** The server the sign in panel is showing, before there is a link. */
+/**
+ * The server the sign in panel is showing, before there is a link.
+ * @type {string | null}
+ */
 let signInOrigin = null;
 
 /** @param {string | null} url null when the panel closes */

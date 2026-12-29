@@ -225,14 +225,14 @@ export function ElectronLoginForm({
   const [frameUrl, setFrameUrl] = useState<string>();
   useEffect(() => {
     let closed = false;
-    void Promise.resolve(window.electronAPI?.setSignInServer?.(serverUrl))
+    void Promise.resolve(desktopBridge()?.setSignInServer?.(serverUrl))
       .catch(() => {})
       .then(() => {
         if (!closed) setFrameUrl(serverUrl);
       });
     return () => {
       closed = true;
-      void window.electronAPI?.setSignInServer?.(null);
+      void desktopBridge()?.setSignInServer?.(null);
     };
   }, [serverUrl]);
 
