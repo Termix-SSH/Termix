@@ -834,7 +834,7 @@ export function fromWireError(wire: WireError): Error {
 
 /** A Transport over a forked child's (or the child's own) IPC channel. */
 export function processTransport(proc: {
-  send?: (message: Wire, callback?: (error: Error | null) => void) => boolean;
+  send?: (message: Wire, callback: (error: Error | null) => void) => boolean;
   connected?: boolean;
   on: (event: "message", listener: (message: unknown) => void) => unknown;
 }): Transport {
