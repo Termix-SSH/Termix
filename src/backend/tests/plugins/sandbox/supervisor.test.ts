@@ -1692,8 +1692,11 @@ describe("the sync provider in a plugin process", () => {
           "/v2/events": [auth, async (req, res) => {
             res.setHeader("Content-Type", "text/event-stream");
             res.write("event: ready\\n\\n");
-            const stop = await host.feed.listen(req.userId, res);
-            req.on("close", () => { stop(); ctx.report("req closed"); });
+            let stop = null;
+            let closed = false;
+            req.on("close", () => { closed = true; stop?.(); ctx.report("req closed"); });
+            stop = await host.feed.listen(req.userId, res);
+            if (closed) stop();
           }],
         };
         ctx.sync.provide({
