@@ -12,6 +12,7 @@ vi.mock("@/lib/plugin-transport", () => ({
 
 import {
   checkAuditLog,
+  compareAuditHash,
   exportAuditLog,
   getForwardingStatus,
   getLastAuditCheck,
@@ -54,6 +55,42 @@ it("reads checks and the forwarding status", async () => {
   expect(await checkAuditLog()).toEqual({ ok: true });
   m.get.mockResolvedValueOnce({ data: { state: "off" } });
   expect(await getForwardingStatus()).toEqual({ state: "off" });
+});
+
+it("shows a compared hash like a check, from what the server answers", async () => {
+  const chain = {
+    ok: true,
+    checked: 9,
+    unchained: 0,
+    head: { id: 9, hash: "ff" },
+    checkedAt: "2026-12-28T12:00:00.000Z",
+  };
+  const compare = (id: number, result: object) => {
+    m.post.mockResolvedValueOnce({ data: { result } });
+    return compareAuditHash({ id, hash: "ab" });
+  };
+  expect(
+    await compare(5, { found: true, ok: true, pruned: false, chain }),
+  ).toEqual(chain);
+  expect(m.post).toHaveBeenCalledWith("/chain/check-head", {
+    id: 5,
+    hash: "ab",
+  });
+  const changed = { found: false, ok: false, pruned: false, chain };
+  expect(await compare(5, changed)).toEqual({
+    ...chain,
+    ok: false,
+    problem: "row_changed",
+    brokenAt: 5,
+  });
+  expect(await compare(12, changed)).toEqual({
+    ...chain,
+    ok: false,
+    problem: "head_mismatch",
+    brokenAt: 10,
+  });
+  const broken = { ...chain, ok: false, problem: "row_missing", brokenAt: 3 };
+  expect(await compare(5, { ...changed, chain: broken })).toEqual(broken);
 });
 
 it("turns refused fields of a test into an answer", async () => {

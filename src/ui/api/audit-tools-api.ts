@@ -48,13 +48,26 @@ export async function checkAuditLog(): Promise<AuditCheckResult> {
   return (await createPluginApi(ID).post("/chain/verify")).data.result;
 }
 
-/** Whether a hash saved earlier still fits the log. */
-export async function compareAuditHash(head: {
+interface SavedHashResult {
+  ok: boolean;
+  chain: AuditCheckResult;
+}
+
+/** Whether a hash saved earlier still fits the log, in the form of a check. */
+export async function compareAuditHash(saved: {
   id: number;
   hash: string;
 }): Promise<AuditCheckResult> {
-  return (await createPluginApi(ID).post("/chain/check-head", head)).data
-    .result;
+  const { ok, chain }: SavedHashResult = (
+    await createPluginApi(ID).post("/chain/check-head", saved)
+  ).data.result;
+  // A broken log already says what is wrong with it.
+  if (ok || !chain.ok) return chain;
+  // The log fits together, so it was rewritten or cut off since the save.
+  const newest = chain.head?.id ?? 0;
+  return saved.id > newest
+    ? { ...chain, ok, problem: "head_mismatch", brokenAt: newest + 1 }
+    : { ...chain, ok, problem: "row_changed", brokenAt: saved.id };
 }
 
 export type DeliveryError =
