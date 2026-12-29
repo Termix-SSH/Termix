@@ -11,7 +11,7 @@ import { reportBetaFeedbackUrl } from "@/lib/issue-url";
 import { isPrerelease } from "@/lib/prerelease";
 import { openBugReport } from "@/shell/report-bug";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Host } from "@/types/ui-types";
 import {
   defaultConnectAction,
@@ -48,27 +48,9 @@ import {
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
 import { connectSections, otherNames } from "./find-extra";
+import type { FindItem, FindSection, IconComponent } from "./find-types";
 import { useClosedTabs } from "@/shell/closed-tabs";
 import { getTabType } from "@/registry/tab-registry";
-
-type IconComponent = ComponentType<{ className?: string; size?: number }>;
-
-export interface FindItem {
-  id: string;
-  label: string;
-  detail?: string;
-  icon?: IconComponent;
-  /** Greyed out, with the reason as the detail. */
-  disabled?: boolean;
-  actions?: FindItem[];
-  run: () => void;
-}
-
-export interface FindSection {
-  id: "hosts" | "actions" | "pages" | "settings" | "commands" | string;
-  label: string;
-  items: FindItem[];
-}
 
 const HOST_LIMIT = 8;
 const SECTION_LIMIT = 6;

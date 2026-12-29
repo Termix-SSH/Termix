@@ -1,9 +1,6 @@
 import { useState, useEffect, type KeyboardEvent } from "react";
-import {
-  type FindSection,
-  flattenSections,
-  type FindItem,
-} from "@/shell/frame/find";
+import { flattenSections } from "@/shell/frame/find";
+import type { FindItem, FindSection } from "@/shell/frame/find-types";
 
 export const LIST_ID = "find-results";
 export const optionId = (item: FindItem) => `find-${item.id}`;

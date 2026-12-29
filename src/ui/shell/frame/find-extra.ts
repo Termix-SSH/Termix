@@ -1,7 +1,7 @@
 import { ZapIcon } from "@/components/icons";
 import { parsePastedAddress } from "@/hosts/editor/parse-address";
 import { setTypedAddress } from "@/lib/typed-address";
-import type { FindSection } from "./find";
+import type { FindSection } from "./find-types";
 import type { PageDef } from "./pages";
 
 /** What other tools call a page, so people who come from them find it. */

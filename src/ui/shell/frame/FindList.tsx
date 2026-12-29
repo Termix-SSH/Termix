@@ -9,7 +9,7 @@ import {
 } from "@/components/dropdown-menu";
 import { NavRow } from "@/components/frame-kit";
 import { cn } from "@/lib/utils";
-import { type FindItem, type FindSection } from "./find";
+import type { FindItem, FindSection } from "./find-types";
 import { LIST_ID, optionId } from "./use-find-keys";
 
 /** The results of "Find anything", one heading per section. */
