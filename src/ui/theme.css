@@ -38,6 +38,8 @@
   --color-primary-fg: var(--tmx-primary-fg);
   --color-accent: var(--tmx-accent);
   --color-accent-fg: var(--tmx-accent-fg);
+  /* The tint over an unread row, so every theme and picked accent has it. */
+  --color-unread: color-mix(in srgb, var(--tmx-accent) 8%, transparent);
   --color-link: var(--tmx-link);
   --color-ok: var(--tmx-ok);
   --color-warn: var(--tmx-warn);

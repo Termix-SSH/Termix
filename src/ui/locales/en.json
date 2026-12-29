@@ -238,6 +238,7 @@
     "updateLinkLabel": "Update available. Open the release notes on GitHub"
   },
   "common": {
+    "unread": "Unread",
     "actions": "Actions",
     "noData": "No data",
     "chartOf": "Chart of {{names}}",

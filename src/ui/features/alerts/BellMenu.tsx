@@ -2,7 +2,13 @@ import { timeAgo } from "@/lib/format";
 import { useTranslation } from "@/app-api";
 import { useAlertOpener } from "./open-alert";
 import { Button, IconButton } from "@/components/button";
-import { BellIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
+import {
+  ArrowRightIcon,
+  BellIcon,
+  CheckIcon,
+  MailIcon,
+} from "@/components/icons";
+import { UnreadDot } from "@/components/status";
 import { List, ListRow } from "@/components/list";
 import { kit } from "@/components/kit-looks";
 import { LoadingState } from "@/components/loading-state";
@@ -82,6 +88,7 @@ export function BellMenu({
                   !item.readAt && "font-strong",
                 )}
               >
+                <UnreadDot unread={!item.readAt} />
                 <SeverityIcon severity={item.severity} />
                 <span className="min-w-0">
                   <span className="line-clamp-2 whitespace-normal">
@@ -96,10 +103,13 @@ export function BellMenu({
                 </span>
               </button>
             }
+            unread={!item.readAt}
+            menuButtons
             menu={[
               {
                 id: "read",
                 label: t(item.readAt ? "inbox.markUnread" : "inbox.markRead"),
+                icon: item.readAt ? <MailIcon /> : <CheckIcon />,
                 onSelect: () =>
                   void setRead([item.id], !item.readAt).catch(() => {}),
               },

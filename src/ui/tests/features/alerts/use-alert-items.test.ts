@@ -17,7 +17,10 @@ it("keeps the alerts of the picked filter when an older answer comes late", asyn
   api.items.mockImplementation(
     () => new Promise((resolve) => answers.push(resolve)),
   );
-  const store = { setUnread: vi.fn() } as unknown as AlertsStore;
+  const store = {
+    setUnread: vi.fn(),
+    onRead: () => () => {},
+  } as unknown as AlertsStore;
   const filters: AlertFilters = { unreadOnly: false, severity: "", source: "" };
   const { result, rerender } = renderHook(
     (props: AlertFilters) => useAlertItems(store, props, 50),

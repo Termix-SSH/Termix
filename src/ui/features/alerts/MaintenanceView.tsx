@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { BellSlashIcon } from "@/components/icons";
+import { BellSlashIcon, UnmuteIcon } from "@/components/icons";
 import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import type { RowAction } from "@/components/row-actions";
@@ -18,6 +18,8 @@ import {
 } from "./maintenance-store";
 import { formatWhen } from "./maintenance-targets";
 import { windowText } from "@/features/alerts/schedule-text";
+
+const ROW_BUTTONS = ["end"];
 
 /** The windows that mute alerts: what, when, who and why. */
 export function MaintenanceView({
@@ -129,6 +131,7 @@ export function MaintenanceView({
           {
             id: "end",
             label: t("maintenance.end"),
+            icon: <UnmuteIcon />,
             danger: true,
             onSelect: () => void remove(row),
           },
@@ -156,6 +159,7 @@ export function MaintenanceView({
         rowKey={(row) => String(row.id)}
         label={t("sections.maintenance")}
         rowActions={actionsFor}
+        rowButtons={ROW_BUTTONS}
         state={
           loading ? (
             <LoadingState />

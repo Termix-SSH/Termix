@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { KebabHorizontalIcon } from "@/components/icons";
 import { IconButton } from "@/components/button";
+import { cn } from "@/lib/utils";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -18,8 +19,8 @@ import {
 } from "@/components/dropdown-menu";
 
 /**
- * One thing a row can do. The same list fills the row's menu button and its
- * right click menu, so both always match.
+ * One thing a row can do. The same list fills the row's menu button, its
+ * buttons and its right click menu, so they always match.
  */
 export interface RowAction {
   id: string;
@@ -30,6 +31,48 @@ export interface RowAction {
   /** Draw a line above this item. */
   separator?: boolean;
   onSelect: () => void;
+}
+
+/**
+ * The same actions as icon buttons, one slot per id in this order. A row
+ * without one keeps the slot empty, so the others stay in place.
+ */
+export function RowActionButtons({
+  actions,
+  ids,
+}: {
+  actions: RowAction[];
+  ids: readonly string[];
+}) {
+  return ids.map((id) => {
+    const action = actions.find((entry) => entry.id === id);
+    if (!action)
+      return (
+        <span
+          key={id}
+          aria-hidden
+          className="size-control shrink-0 pointer-coarse:size-touch"
+        />
+      );
+    return (
+      <IconButton
+        key={id}
+        label={action.label}
+        disabled={action.disabled}
+        className={cn(
+          "group-data-selected:text-selected-fg",
+          action.danger && "hover:text-error",
+        )}
+        onClick={(event) => {
+          event.stopPropagation();
+          action.onSelect();
+        }}
+        onDoubleClick={(event) => event.stopPropagation()}
+      >
+        {action.icon}
+      </IconButton>
+    );
+  });
 }
 
 /** The "..." button at the end of a row. */

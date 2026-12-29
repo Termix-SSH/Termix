@@ -74,6 +74,7 @@ import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/spinner";
 import { SplitHandle } from "@/components/split-handle";
 import { Switch } from "@/components/switch";
+import { UnreadDot } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
@@ -574,6 +575,52 @@ export function HostTable({
   );
 }
 
+// Every other sample row is unread, and the odd ones have no edit button.
+const UNREAD_COLUMNS: TableColumn<SampleHost>[] = [
+  {
+    ...HOST_COLUMNS[0],
+    cell: (row) => (
+      <span className="flex min-w-0 items-center gap-2">
+        <UnreadDot unread={isUnread(row)} />
+        <span className={isUnread(row) ? "truncate font-strong" : "truncate"}>
+          {row.name}
+        </span>
+      </span>
+    ),
+  },
+  ...HOST_COLUMNS.slice(1, 3),
+];
+
+function isUnread(row: SampleHost): boolean {
+  return Number(row.id.replace(/\D/g, "")) % 2 === 0;
+}
+
+function UnreadSample() {
+  const rows = React.useMemo(() => sampleHosts(4), []);
+  const [selected, setSelected] = React.useState<Set<string>>(
+    () => new Set([rows[2].id]),
+  );
+  return (
+    <div className="flex flex-col line-box">
+      <Table
+        label="Unread rows"
+        columns={UNREAD_COLUMNS}
+        rows={rows}
+        rowKey={(row) => row.id}
+        selected={selected}
+        onSelectedChange={setSelected}
+        rowUnread={isUnread}
+        rowActions={(row) =>
+          rowActions(row.name).filter(
+            (action) => action.id !== "edit" || isUnread(row),
+          )
+        }
+        rowButtons={["open", "edit", "copy", "delete"]}
+      />
+    </div>
+  );
+}
+
 export function TableSection() {
   return (
     <Section id="table" title="Table">
@@ -584,6 +631,11 @@ export function TableSection() {
       <div className="flex h-side-list flex-col line-box">
         <HostTable count={1200} />
       </div>
+      <p className="text-fg-dim">
+        Unread rows are tinted and have a dot. Row actions are buttons while the
+        table is wide enough, else the menu.
+      </p>
+      <UnreadSample />
     </Section>
   );
 }
@@ -633,6 +685,17 @@ export function TreeSample() {
         title="readme.md"
         selected={selected === "notes"}
         onSelect={() => setSelected("notes")}
+      />
+      <ListRow
+        unread
+        title={
+          <span className="flex min-w-0 items-center gap-2 font-strong">
+            <UnreadDot unread />
+            <span className="truncate">Unread row with a button</span>
+          </span>
+        }
+        menuButtons
+        menu={rowActions("unread").slice(1, 2)}
       />
     </List>
   );

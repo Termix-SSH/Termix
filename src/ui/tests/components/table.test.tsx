@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Table } from "@/components/table";
 import { Card } from "@/components/card";
@@ -260,4 +266,94 @@ it("gives the spare width to the column marked fill", () => {
   const cols = container.querySelectorAll<HTMLElement>("col");
   expect(cols[0].style.width).toBe("");
   expect(cols[1].style.width).not.toBe("");
+});
+
+const actions = (row: string) => [
+  ...(row === "a1" ? [] : [{ id: "open", label: "Open", onSelect: vi.fn() }]),
+  { id: "delete", label: "Delete", danger: true, onSelect: () => {} },
+];
+
+function tableWidth(width: number) {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  return vi
+    .spyOn(HTMLElement.prototype, "clientWidth", "get")
+    .mockReturnValue(width);
+}
+
+it("shows row actions as buttons in their own slots when there is room", () => {
+  const spy = tableWidth(900);
+  const open = vi.fn();
+  const remove = vi.fn();
+  render(
+    <Table
+      {...props}
+      openOnClick
+      onRowOpen={open}
+      rowButtons={["open", "delete"]}
+      rowActions={(row) =>
+        actions(row).map((action) =>
+          action.id === "delete" ? { ...action, onSelect: remove } : action,
+        )
+      }
+    />,
+  );
+  expect(
+    screen.queryByRole("button", { name: "common.moreActions" }),
+  ).toBeNull();
+  const full = screen.getByRole("row", { name: /b1/ });
+  const short = screen.getByRole("row", { name: /a1/ });
+  const slots = (row: HTMLElement) =>
+    row.querySelector("td:last-child > div")!.children;
+  expect(slots(full)).toHaveLength(2);
+  expect(slots(short)).toHaveLength(2);
+  expect(slots(short)[0].getAttribute("aria-hidden")).toBe("true");
+  fireEvent.click(within(full).getByRole("button", { name: "Delete" }));
+  fireEvent.doubleClick(within(full).getByRole("button", { name: "Delete" }));
+  expect(remove).toHaveBeenCalledOnce();
+  expect(open).not.toHaveBeenCalled();
+  spy.mockRestore();
+});
+
+it("keeps the menu, with the same actions, in a narrow table", async () => {
+  const spy = tableWidth(150);
+  render(
+    <Table {...props} rowButtons={["open", "delete"]} rowActions={actions} />,
+  );
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  const row = screen.getByRole("row", { name: /b1/ });
+  fireEvent.keyDown(
+    within(row).getByRole("button", { name: "common.moreActions" }),
+    { key: "Enter" },
+  );
+  expect(
+    (await screen.findAllByRole("menuitem")).map((item) => item.textContent),
+  ).toEqual(["Open", "Delete"]);
+  spy.mockRestore();
+});
+
+it("keeps the menu for a row with an action that has no slot", () => {
+  const spy = tableWidth(900);
+  render(<Table {...props} rowButtons={["delete"]} rowActions={actions} />);
+  const full = screen.getByRole("row", { name: /b1/ });
+  expect(
+    within(full).getByRole("button", { name: "common.moreActions" }),
+  ).toBeTruthy();
+  spy.mockRestore();
+});
+
+it("tints only the unread rows", () => {
+  render(<Table {...props} rowUnread={(row) => row === "a1"} />);
+  expect(screen.getByRole("row", { name: "a1" }).className).toContain(
+    "bg-unread",
+  );
+  expect(screen.getByRole("row", { name: "b1" }).className).not.toContain(
+    "bg-unread",
+  );
 });

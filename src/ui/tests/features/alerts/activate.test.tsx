@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
 import type { PluginApiClient } from "@/app-api";
 import { listRegisteredRailItems } from "@/sidebar/rail-items";
 import {
@@ -228,7 +229,7 @@ describe("the bell menu", () => {
     });
   });
 
-  it("marks one alert read from its row menu", async () => {
+  it("marks one alert read with its row button", async () => {
     const { api, calls } = stubApi();
     rendered = await renderWithApp(plugin, { manifest, locales, api });
     const panel = rendered.renderPanel("alerts", { active: true });
@@ -236,9 +237,11 @@ describe("the bell menu", () => {
     const openButton = title.closest("button");
     expect(openButton).toBeTruthy();
     expect(openButton?.querySelector("button")).toBeNull();
-    await pickRowAction(
-      title.closest("[data-slot=list-row]") as HTMLElement,
-      locales.inbox.markRead,
+    const row = title.closest("[data-slot=list-row]") as HTMLElement;
+    expect(row).toHaveAccessibleName(/Unread.*Plugins are here/);
+    expect(row.hasAttribute("data-unread")).toBe(true);
+    fireEvent.click(
+      within(row).getByRole("button", { name: locales.inbox.markRead }),
     );
     await waitFor(() =>
       expect(calls).toContainEqual([
@@ -247,6 +250,12 @@ describe("the bell menu", () => {
         { ids: [3], read: true },
       ]),
     );
+    await waitFor(() => expect(row.hasAttribute("data-unread")).toBe(false));
+    expect(row).not.toHaveAccessibleName(/Unread/);
+    expect(
+      within(row).getByRole("button", { name: locales.inbox.markUnread }),
+    ).toBeTruthy();
+    expect(rendered.shellCalls).toEqual([]);
   });
 });
 
@@ -310,6 +319,48 @@ describe("the alert history", () => {
   });
 });
 
+describe("unread alerts in the history", () => {
+  const rowOf = async (tab: HTMLElement, title: string) =>
+    (await within(tab).findByText(title)).closest("tr") as HTMLElement;
+
+  async function openHistory() {
+    const stub = stubApi();
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: stub.api,
+    });
+    return { ...stub, tab: rendered.renderTab("alerts") };
+  }
+
+  it("marks unread rows and names them, and reading removes both", async () => {
+    const { tab } = await openHistory();
+    const unread = await rowOf(tab, "Certificate renewal failed");
+    const read = await rowOf(tab, "Termix 2.9 is out");
+    expect(unread.hasAttribute("data-unread")).toBe(true);
+    expect(unread.className).toContain("bg-unread");
+    expect(unread).toHaveAccessibleName(/Unread.*Certificate renewal failed/);
+    expect(read.hasAttribute("data-unread")).toBe(false);
+    expect(read).not.toHaveAccessibleName(/Unread/);
+
+    await pickRowAction(unread, locales.inbox.markRead);
+    await waitFor(() => expect(unread.hasAttribute("data-unread")).toBe(false));
+    expect(unread).not.toHaveAccessibleName(/Unread/);
+  });
+
+  it("clears every mark with mark all as read", async () => {
+    const { tab } = await openHistory();
+    await rowOf(tab, "Certificate renewal failed");
+    expect(tab.querySelectorAll("tr[data-unread]")).toHaveLength(2);
+    fireEvent.click(
+      within(tab).getByRole("button", { name: locales.inbox.markAllRead }),
+    );
+    await waitFor(() =>
+      expect(tab.querySelectorAll("tr[data-unread]")).toHaveLength(0),
+    );
+  });
+});
+
 describe("the alert feed homepage widget", () => {
   it("registers under the 2.8 widget id", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
@@ -335,9 +386,10 @@ describe("the alert feed homepage widget", () => {
     );
     expect(calls).toContainEqual(["GET", "/items?unread=true&limit=5"]);
     const title = await within(view).findByText("Certificate renewal failed");
-    await pickRowAction(
-      title.closest("[data-slot=list-row]") as HTMLElement,
-      locales.inbox.markRead,
+    const row = title.closest("[data-slot=list-row]") as HTMLElement;
+    expect(row).toHaveAccessibleName(/Unread.*Certificate renewal failed/);
+    fireEvent.click(
+      within(row).getByRole("button", { name: locales.inbox.markRead }),
     );
     await waitFor(() =>
       expect(calls).toContainEqual([

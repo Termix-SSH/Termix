@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/badge";
 import { type StatusTone, statusTone } from "@/components/status-tone";
@@ -45,6 +46,21 @@ export function StatusDot({
         className,
       )}
     />
+  );
+}
+
+/**
+ * The mark before an unread item's title. Read items keep the space, so
+ * titles line up. The word is for screen readers.
+ */
+export function UnreadDot({ unread }: { unread: boolean }) {
+  const { t } = useTranslation();
+  if (!unread) return <span aria-hidden className="size-2 shrink-0" />;
+  return (
+    <>
+      <StatusDot tone="info" />
+      <span className="sr-only">{t("common.unread")}</span>
+    </>
   );
 }
 

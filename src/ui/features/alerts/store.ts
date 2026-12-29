@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { UserEventsClient } from "@/api/user-events";
 
+export type ReadIds = number[] | "all";
+
 interface AlertsStoreDeps {
   /** Core's one event stream; the alerts topic rides on it. */
   events: UserEventsClient;
@@ -23,6 +25,7 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
   const seen = new Set<number>();
   const listeners = createListeners();
   const itemListeners = createListeners<[item: AlertItem, isNew: boolean]>();
+  const readListeners = createListeners<[ids: ReadIds, read: boolean]>();
   let controller: AbortController | null = null;
   let offs: Array<() => void> = [];
 
@@ -89,6 +92,10 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
 
     /** Every alert that arrives while the app is open, and whether it is new. */
     onItem: itemListeners.subscribe,
+
+    /** Tells every open list, so the bell and the page agree at once. */
+    markedRead: (ids: ReadIds, read: boolean) => readListeners.emit(ids, read),
+    onRead: readListeners.subscribe,
 
     unread: () => unread,
     /** Bumps whenever an alert arrives, so open lists know to reload. */

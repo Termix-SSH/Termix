@@ -1,6 +1,7 @@
 import { timeAgo } from "@/lib/format";
 import { useEffect, useState } from "react";
-import { BellIcon, CheckCircleIcon } from "@/components/icons";
+import { BellIcon, CheckCircleIcon, CheckIcon } from "@/components/icons";
+import { UnreadDot } from "@/components/status";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
@@ -9,6 +10,7 @@ import { FormRow } from "@/components/form-row";
 import { ListRow } from "@/components/list";
 import { Pane } from "@/components/pane";
 import { SeverityIcon } from "./severity";
+import { cn } from "@/lib/utils";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { useAlertsVersion, type AlertsStore } from "./store";
@@ -58,18 +60,30 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
       };
     }, [maxItems, showRead, version]);
 
+    useEffect(
+      () =>
+        store.onRead((ids, read) => {
+          const readAt = read ? new Date().toISOString() : null;
+          setItems(
+            (prev) =>
+              prev &&
+              prev
+                .map((item) =>
+                  ids === "all" || ids.includes(item.id)
+                    ? { ...item, readAt }
+                    : item,
+                )
+                .filter((item) => showRead || !item.readAt),
+          );
+        }),
+      [showRead],
+    );
+
     const markRead = async (id: number) => {
       try {
-        await api.setRead([id]);
-        setItems((prev) =>
-          (prev ?? []).flatMap((item) =>
-            item.id !== id
-              ? [item]
-              : showRead
-                ? [{ ...item, readAt: new Date().toISOString() }]
-                : [],
-          ),
-        );
+        const { count } = await api.setRead([id]);
+        store.setUnread(count);
+        store.markedRead([id], true);
       } catch {
         // the next reload shows the real state
       }
@@ -96,13 +110,23 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
               {items.map((item) => (
                 <ListRow
                   key={item.id}
-                  icon={<SeverityIcon severity={item.severity} />}
+                  unread={!item.readAt}
                   title={
-                    <span className={item.readAt ? "text-fg-dim" : undefined}>
-                      {item.title}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <UnreadDot unread={!item.readAt} />
+                      <SeverityIcon severity={item.severity} />
+                      <span
+                        className={cn(
+                          "truncate",
+                          item.readAt ? "text-fg-dim" : "font-strong",
+                        )}
+                      >
+                        {item.title}
+                      </span>
                     </span>
                   }
                   detail={timeAgo(item.createdAt, language)}
+                  menuButtons
                   menu={
                     item.readAt
                       ? undefined
@@ -110,6 +134,7 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
                           {
                             id: "read",
                             label: t("inbox.markRead"),
+                            icon: <CheckIcon />,
                             onSelect: () => void markRead(item.id),
                           },
                         ]

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePluginApi } from "@/app-api";
 import type { AlertItem, Severity } from "../../../types/alerts/types.js";
 import { createAlertsApi } from "./api";
-import { useAlertsVersion, type AlertsStore } from "./store";
+import { useAlertsVersion, type AlertsStore, type ReadIds } from "./store";
 
 export interface AlertFilters {
   unreadOnly: boolean;
@@ -71,19 +71,27 @@ export function useAlertItems(
     setHasMore(result.items.length === pageSize);
   };
 
-  const setRead = async (ids: number[] | "all", read: boolean) => {
+  useEffect(
+    () =>
+      store.onRead((ids, read) => {
+        const now = new Date().toISOString();
+        setItems((current) =>
+          current
+            .map((item) =>
+              ids === "all" || ids.includes(item.id)
+                ? { ...item, readAt: read ? (item.readAt ?? now) : null }
+                : item,
+            )
+            .filter((item) => !unreadOnly || !item.readAt),
+        );
+      }),
+    [store, unreadOnly],
+  );
+
+  const setRead = async (ids: ReadIds, read: boolean) => {
     const { count } = await api.setRead(ids, read);
     store.setUnread(count);
-    const now = new Date().toISOString();
-    setItems((current) =>
-      current
-        .map((item) =>
-          ids === "all" || ids.includes(item.id)
-            ? { ...item, readAt: read ? (item.readAt ?? now) : null }
-            : item,
-        )
-        .filter((item) => !unreadOnly || !item.readAt),
-    );
+    store.markedRead(ids, read);
   };
 
   const remove = async (item: AlertItem) => {

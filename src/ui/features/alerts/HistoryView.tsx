@@ -2,7 +2,15 @@ import { timeAgo } from "@/lib/format";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { BellIcon, BellSlashIcon } from "@/components/icons";
+import {
+  ArrowRightIcon,
+  BellIcon,
+  BellSlashIcon,
+  CheckIcon,
+  MailIcon,
+  EyeIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TableLayout } from "@/components/layouts/layouts";
@@ -12,6 +20,7 @@ import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { Table, type TableColumn } from "@/components/table";
+import { UnreadDot } from "@/components/status";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Pane } from "@/components/pane";
 import {
@@ -30,6 +39,7 @@ import { getErrorMessage } from "@/lib/error-message";
 
 const ALL = "all";
 const PAGE = 50;
+const ROW_BUTTONS = ["open", "show", "read", "delete"];
 
 /** Every alert the user got, newest first, with filters and read state. */
 export function HistoryView({
@@ -144,6 +154,7 @@ export function HistoryView({
           {
             id: "open",
             label: t("inbox.openLink"),
+            icon: <ArrowRightIcon />,
             onSelect: () => open(item),
           },
         ]
@@ -151,16 +162,19 @@ export function HistoryView({
     {
       id: "show",
       label: t("inbox.view"),
+      icon: <EyeIcon />,
       onSelect: () => setShownItem(item),
     },
     {
       id: "read",
       label: item.readAt ? t("inbox.markUnread") : t("inbox.markRead"),
+      icon: item.readAt ? <MailIcon /> : <CheckIcon />,
       onSelect: () => setRead([item.id], !item.readAt),
     },
     {
       id: "delete",
       label: t("inbox.delete"),
+      icon: <TrashIcon />,
       danger: true,
       separator: true,
       onSelect: () => void remove(item),
@@ -173,10 +187,12 @@ export function HistoryView({
       header: t("history.alert"),
       width: isMobile ? 220 : 420,
       sortValue: (item) => item.title,
+      title: (item) => item.title,
       cell: (item) => {
         const failed = (item.deliveries ?? []).filter((entry) => !entry.ok);
         return (
           <span className="flex min-w-0 items-center gap-2">
+            <UnreadDot unread={!item.readAt} />
             <SeverityIcon severity={item.severity} />
             <span
               className={
@@ -345,6 +361,8 @@ export function HistoryView({
         openOnClick
         onRowOpen={open}
         rowActions={actionsFor}
+        rowButtons={ROW_BUTTONS}
+        rowUnread={(item) => !item.readAt}
         state={shown.length === 0 ? state : undefined}
       />
       {data.hasMore && !q && (

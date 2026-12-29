@@ -5,6 +5,7 @@ import { IconButton } from "@/components/button";
 import { CheckboxMark } from "@/components/checkbox";
 import { cn } from "@/lib/utils";
 import {
+  RowActionButtons,
   RowContextMenu,
   RowMenuButton,
   type RowAction,
@@ -98,6 +99,8 @@ export function ListRow({
   leading,
   actions,
   menu,
+  menuButtons = false,
+  unread = false,
   tone = "none",
   color,
   navigation = false,
@@ -131,6 +134,10 @@ export function ListRow({
   actions?: React.ReactNode;
   /** The row menu button and the right click menu. */
   menu?: RowAction[];
+  /** Shows the menu's actions as icon buttons, for one or two of them. */
+  menuButtons?: boolean;
+  /** Tints the row. The title draws the UnreadDot. */
+  unread?: boolean;
   /** A state dot before the title. */
   tone?: ListTone;
   /** A dot in this color, like a group's own color. */
@@ -197,6 +204,7 @@ export function ListRow({
         tabIndex={rest.tabIndex ?? (clickable ? 0 : undefined)}
         data-slot="list-row"
         data-selected={selected || undefined}
+        data-unread={unread || undefined}
         onClick={(event) => {
           if (insideRow(event) && !fromControl(event)) select?.();
         }}
@@ -223,6 +231,7 @@ export function ListRow({
               : "line-b",
           "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
           clickable ? "cursor-pointer" : "cursor-default",
+          unread && "bg-unread",
           "hover:bg-hover focus-visible:bg-hover",
           active && "bg-hover",
           "data-selected:bg-selected data-selected:text-selected-fg data-selected:hover:bg-selected",
@@ -231,13 +240,7 @@ export function ListRow({
       >
         {leading}
         {checkable && <CheckboxMark checked={checked} />}
-        {(dot || color) && (
-          <span
-            aria-hidden
-            className={cn("size-2 shrink-0 rounded-pill", dot)}
-            style={color ? { backgroundColor: color } : undefined}
-          />
-        )}
+        <RowColorDot dot={dot} color={color} />
         {icon && (
           <span className="flex shrink-0 text-fg-dim group-data-selected:text-selected-fg [&_svg]:size-icon">
             {icon}
@@ -276,9 +279,40 @@ export function ListRow({
             {actions}
           </span>
         )}
-        {menu && menu.length > 0 && <RowMenuButton actions={menu} />}
+        <ListRowMenu actions={menu} buttons={menuButtons} />
       </div>
     </RowContextMenu>
+  );
+}
+
+function RowColorDot({ dot, color }: { dot?: string; color?: string }) {
+  if (!dot && !color) return null;
+  return (
+    <span
+      aria-hidden
+      className={cn("size-2 shrink-0 rounded-pill", dot)}
+      style={color ? { backgroundColor: color } : undefined}
+    />
+  );
+}
+
+/** A row's menu button, or its actions as buttons. */
+function ListRowMenu({
+  actions,
+  buttons,
+}: {
+  actions: RowAction[] | undefined;
+  buttons: boolean;
+}) {
+  if (!actions?.length) return null;
+  if (!buttons) return <RowMenuButton actions={actions} />;
+  return (
+    <span className="flex shrink-0 items-center">
+      <RowActionButtons
+        actions={actions}
+        ids={actions.map((action) => action.id)}
+      />
+    </span>
   );
 }
 
