@@ -14,7 +14,11 @@
     "noEmit": false,
     "rootDir": "./src",
     "outDir": "./dist",
-    "strict": false,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
     "resolveJsonModule": true
   },
   "include": ["src/**/*.ts"],

@@ -157,6 +157,9 @@ function memberSignatures(file, name, maxDepth = 3, comments = {}) {
   );
   const program = ts.createProgram([file], {
     ...(parsed?.options ?? {}),
+    // The saved signatures are written without null and undefined, and an
+    // optional object is only walked into that way.
+    strict: false,
     noEmit: true,
   });
   const checker = program.getTypeChecker();
