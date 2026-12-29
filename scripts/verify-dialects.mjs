@@ -129,6 +129,39 @@ check(
   0,
 );
 
+// A setup of the largest size has to fit the text column.
+const { HostTemplateRepository } =
+  await import("../src/backend/database/repositories/host-template-repository.js");
+const { MAX_HOST_TEMPLATE_BYTES } =
+  await import("../src/types/host-templates.js");
+const templates = new HostTemplateRepository(context);
+const setup = JSON.stringify({ notes: "é".repeat(29_990) });
+check(
+  "the setup is about as large as allowed",
+  Buffer.byteLength(setup) <= MAX_HOST_TEMPLATE_BYTES,
+  true,
+);
+const template = await templates.create(userId, { name: "verify", setup });
+check("host template comes back whole", template?.setup, setup);
+check(
+  "host template is renamed",
+  (await templates.rename(userId, template.id, "renamed"))?.name,
+  "renamed",
+);
+check(
+  "host template of someone else is not found",
+  await templates.findForUser("someone-else", template.id),
+  null,
+);
+check(
+  "host template is deleted",
+  [
+    await templates.delete(userId, template.id),
+    (await templates.listByUserId(userId)).length,
+  ],
+  [true, 0],
+);
+
 await hosts.deleteForUser(userId, host.id);
 check("host really deleted", await hosts.findById(host.id), null);
 

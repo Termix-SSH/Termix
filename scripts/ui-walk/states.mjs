@@ -145,6 +145,42 @@ export const STATES = [
     },
   },
   {
+    id: "host-save-template",
+    run: async (h) => {
+      await h.morePage("Hosts");
+      await h.page
+        .getByRole("row", { name: /Testing/ })
+        .getByRole("button")
+        .last()
+        .click();
+      await item(h, "Save as template").click();
+      await h.page.getByRole("dialog").waitFor();
+    },
+  },
+  {
+    id: "host-start-from-template",
+    run: async (h) => {
+      // Answered here, so the walk leaves no template behind.
+      await h.page.route("**/host/templates", (route) =>
+        route.fulfill({
+          json: [
+            {
+              id: 1,
+              syncId: "walk",
+              name: "Web server",
+              setup: { notes: "From a template" },
+              missing: ["credential"],
+            },
+          ],
+        }),
+      );
+      await h.sidebar();
+      await button(h, /add host|new host/i).click();
+      await button(h, /Start from|Empty host/).click();
+      await h.page.getByRole("menuitemradio", { name: "Web server" }).click();
+    },
+  },
+  {
     id: "host-key-prompt",
     run: async (h) => {
       await h.openHost("Second");

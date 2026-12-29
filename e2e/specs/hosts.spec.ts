@@ -1,4 +1,5 @@
 import { expect, test } from "playwright/test";
+import { Api } from "../lib/api.ts";
 import { fresh, target } from "../lib/env.ts";
 import { renew } from "../lib/seed.ts";
 import { signIn } from "../lib/session.ts";
@@ -73,4 +74,96 @@ test("a host is added, connected, edited, deleted and brought back", async ({
   await expect(gone).toHaveCount(0);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(hostRow(page, "E2E renamed")).toBeVisible();
+});
+
+test("a host saved as a template starts a new host with the same setup", async ({
+  page,
+}) => {
+  type Saved = Record<string, unknown> & { id: number; name: string };
+  if (test.info().retry) await renew(fresh);
+  const api = await Api.login(fresh);
+  const base = { ip: target.host, authType: "password", password: "e2e" };
+  const jump = await api.call<Saved>("POST", "/host/db/host", {
+    ...base,
+    name: "E2E way in",
+    port: 22,
+    username: "jump",
+  });
+  const source = await api.call<Saved>("POST", "/host/db/host", {
+    ...base,
+    name: "E2E source",
+    port: 2222,
+    username: "deploy",
+    folder: "E2E made",
+    tags: ["e2e"],
+    notes: "From the template",
+    jumpHosts: [{ hostId: jump.id }],
+    portKnockSequence: [{ port: 7000, protocol: "udp", delay: 50 }],
+    sshOptions: { keepaliveInterval: 15, agentForwarding: true },
+    customFields: [{ name: "Rack", value: "4" }],
+    statusCheckEnabled: false,
+  });
+  await api.call("PUT", `/plugins/docker/settings/host/${source.id}`, {
+    enableDocker: true,
+  });
+
+  await signIn(page, fresh);
+  await openPage(page, "Hosts");
+  await hostRow(page, "E2E source")
+    .getByRole("button", { name: "More actions" })
+    .click();
+  await menuItem(page, "Save as template").click();
+  const name = page.getByRole("dialog").getByRole("textbox");
+  await expect(name).toHaveValue("E2E source");
+  await name.fill("E2E web server");
+  await shot(page, "hosts", "save-template");
+  await inDialog(page, "Save").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page
+    .locator("aside")
+    .getByRole("button", { name: "Add host", exact: true })
+    .first()
+    .click();
+  const field = (label: string) =>
+    page.getByRole("textbox", { name: label, exact: true });
+  await field("IP or hostname").fill("e2e-copy.invalid");
+  await field("Friendly name").fill("E2E copy");
+  const startFrom = page.getByRole("button", { name: "Start from" });
+  await startFrom.click();
+  await page.getByRole("menuitemradio", { name: "E2E web server" }).click();
+  await expect(field("Username")).toHaveValue("deploy");
+  await expect(field("IP or hostname")).toHaveValue("e2e-copy.invalid");
+  await shot(page, "hosts", "start-from-template");
+  await startFrom.click();
+  await expect(menuItem(page, "Rename template")).toBeVisible();
+  await shot(page, "hosts", "start-from-menu", { menu: true });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await openPage(page, "Hosts");
+  await expect(hostRow(page, "E2E copy")).toBeVisible();
+  const setup = async (called: string) => {
+    const all = await api.call<Saved[]>("GET", "/host/db/host");
+    const {
+      id: _id,
+      syncId: _syncId,
+      name: _name,
+      ip: _ip,
+      // The password is asked for, never copied.
+      hasPassword,
+      createdAt: _createdAt,
+      updatedAt: _updatedAt,
+      ...rest
+    } = all.find((host) => host.name === called) as Saved;
+    // The form also stores each protocol that is off, and empty agent fields.
+    const own = rest.defaultOverrides as Record<string, string[]>;
+    delete own["remote-desktop"];
+    delete own["file-manager"];
+    const filled = JSON.stringify(rest, (_key, value) => value ?? undefined);
+    return { rest: JSON.parse(filled), hasPassword };
+  };
+  const [was, now] = [await setup("E2E source"), await setup("E2E copy")];
+  expect(now.rest).toEqual(was.rest);
+  expect([was.hasPassword, now.hasPassword]).toEqual([true, false]);
 });

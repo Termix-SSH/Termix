@@ -8947,6 +8947,7 @@
           "sshCredentials": "Credentials",
           "sshFolders": "Folders",
           "smartFolders": "Smart folders",
+          "hostTemplates": "Host templates",
           "userPreferences": "Preferences",
           "pluginUserSettings": "Plugin settings",
           "sharedHosts": "Hosts shared with you",
@@ -11905,6 +11906,26 @@
       "hostbased": "Host based",
       "none": "No password or key"
     }
+  },
+  "hostTemplates": {
+    "save": "Save as template",
+    "saveDescription": "Keeps this host's settings to start new hosts from. The name, the address, passwords and keys are left out.",
+    "saved": "Template saved. You can pick it when you add a host.",
+    "name": "Template name",
+    "full": "You have the most templates you can have. Delete one first.",
+    "saveFailed": "Could not save the template",
+    "startFrom": "Start from",
+    "empty": "Empty host",
+    "hint": "A template fills the form once. Settings that follow host defaults keep following them.",
+    "rename": "Rename template",
+    "renamed": "Template renamed",
+    "delete": "Delete template",
+    "deleteTitle": "Delete the template {{name}}?",
+    "deleteDescription": "Hosts made from it stay as they are.",
+    "deleteFailed": "Could not delete the template",
+    "missingCredential": "A credential this template used is gone or no longer shared with you. Pick another way to sign in.",
+    "missingJumpHosts": "A jump host this template used is gone or no longer shared with you, so it was left out.",
+    "missingParentHost": "The parent host this template used is gone, so it was left out."
   },
   "smartFolders": {
     "new": "New smart folder",

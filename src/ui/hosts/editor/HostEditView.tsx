@@ -42,6 +42,7 @@ import { canShareHost } from "./host-permissions";
 import { editorGroups, type EditorGroup } from "./section-groups";
 import { HostTestLine } from "./host-test";
 import { useHostTest } from "@/hosts/editor/use-host-test";
+import { StartFromTemplate } from "@/hosts/templates/StartFromTemplate";
 import { useHostForm, type HostFormState } from "./use-host-form";
 import { useCredentialOptions } from "./use-credential-options";
 import { ToolSwitchesContext } from "./tool-switch-context";
@@ -150,7 +151,17 @@ export function HostEditView(props: HostEditViewProps) {
     adminTargetUserId: props.adminTargetUserId,
     defaultsTarget: props.defaultsTarget,
   });
-  return <HostEditBody {...props} state={props.state ?? own} />;
+  const state = props.state ?? own;
+  // A template is the user's own, so not for another user's host.
+  const canStartFrom =
+    !props.host && !props.defaultsTarget && !props.adminTargetUserId;
+  return (
+    <HostEditBody
+      {...props}
+      state={state}
+      banner={canStartFrom ? <StartFromTemplate state={state} /> : props.banner}
+    />
+  );
 }
 
 function HostEditBody({

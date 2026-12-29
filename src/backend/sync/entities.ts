@@ -11,6 +11,7 @@ import type { PluginManifest } from "../plugins/sdk/manifest.js";
 import {
   hosts,
   sshCredentials,
+  hostTemplates,
   smartFolders,
   sshFolders,
   userPreferences,
@@ -55,6 +56,8 @@ import {
   writeAdminDefaults,
   writeHostDefault,
 } from "./host-defaults.js";
+import { decodeSetup } from "../hosts/templates/setup.js";
+import { templateFromWire, templateToWire } from "./host-templates.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 const CREDENTIAL_REFERENCE = {
@@ -316,6 +319,26 @@ export function registerCoreSyncEntities(): void {
         return access.hasAccess;
       },
     },
+  );
+
+  // After hosts and credentials, which a template links to.
+  registerEntity(
+    CORE_OWNER,
+    {
+      type: "hostTemplates",
+      table: hostTemplates,
+      order: 58,
+      // One made from a host kept on this device stays here with it.
+      shouldSync: (row) => !decodeSetup(row.setup).localOnly,
+      permissions: {
+        create: "hosts.create",
+        update: "hosts.create",
+        delete: "hosts.create",
+      },
+      serialize: templateToWire,
+      deserialize: templateFromWire,
+    },
+    { matchUnsynced: ["name", "setup"] },
   );
 
   // After hosts: a folder's jump chain names hosts by syncId.

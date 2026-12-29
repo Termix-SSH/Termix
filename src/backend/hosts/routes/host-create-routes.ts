@@ -19,6 +19,12 @@ import { isNonEmptyString } from "../../utils/values.js";
 import { validateParentHostId } from "../host-parent-validation.js";
 import { newHostColumns } from "../host-columns.js";
 import { storeNewHost } from "../host-create.js";
+import {
+  applyTemplateToBody,
+  findTemplate,
+  writeTemplatePluginSettings,
+} from "../templates/use.js";
+import type { HostTemplate } from "../../../types/host-templates.js";
 import { quickConnectHost } from "../quick-connect.js";
 import { requireManualCreate } from "../locks.js";
 import {
@@ -46,14 +52,34 @@ export function registerHostCreateRoutes(
    * /host/db/host:
    *   post:
    *     summary: Create SSH host
-   *     description: Creates a new SSH host configuration.
+   *     description: Creates a new SSH host configuration. With templateId, what the body leaves out comes from that host template.
    *     tags:
    *       - SSH
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [ip]
+   *             properties:
+   *               ip:
+   *                 type: string
+   *               port:
+   *                 type: integer
+   *                 description: Required without a template.
+   *               name:
+   *                 type: string
+   *               templateId:
+   *                 type: integer
+   *                 description: One of the caller's own host templates.
    *     responses:
    *       200:
-   *         description: Host created successfully.
+   *         description: Host created successfully. templateMissing names what the template linked to that is gone (credential, jumpHosts, parentHost).
    *       400:
    *         description: Invalid SSH data.
+   *       404:
+   *         description: The caller has no template with that id.
    *       500:
    *         description: Failed to save SSH data.
    */
@@ -73,6 +99,14 @@ export function registerHostCreateRoutes(
       }
       let { hostData } = body;
 
+      let template: HostTemplate | null = null;
+      if (hostData.templateId !== undefined && hostData.templateId !== null) {
+        template = await findTemplate(userId, hostData.templateId);
+        if (!template) {
+          return res.status(404).json({ error: "Template not found" });
+        }
+        hostData = applyTemplateToBody(template.setup, hostData);
+      }
       if (req.path === "/enroll") {
         hostData = applyHostEnrollmentDefaults(hostData);
       }
@@ -154,7 +188,20 @@ export function registerHostCreateRoutes(
           return res.status(stored.status).json({ error: stored.error });
         }
 
-        res.json(await withProtocolAuth(stripSensitiveFields(stored.host)));
+        if (template) {
+          await writeTemplatePluginSettings(
+            userId,
+            stored.hostId,
+            template.setup,
+          );
+        }
+
+        res.json({
+          ...(await withProtocolAuth(stripSensitiveFields(stored.host))),
+          ...(template?.missing.length
+            ? { templateMissing: template.missing }
+            : {}),
+        });
         pluginEvents.emit(TOPICS.hostCreated, {
           hostId: stored.hostId,
           userId,
@@ -195,6 +242,9 @@ export function registerHostCreateRoutes(
    *             properties:
    *               name:
    *                 type: string
+   *               templateId:
+   *                 type: integer
+   *                 description: One of the user's host templates to start from.
    *               ip:
    *                 type: string
    *               port:

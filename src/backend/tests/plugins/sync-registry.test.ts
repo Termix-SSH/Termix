@@ -183,6 +183,7 @@ describe("core sync entities", () => {
       "smartFolders",
       "hosts",
       "sharedHosts",
+      "hostTemplates",
       "hostDefaults",
       "userPreferences",
       "pluginUserSettings",

@@ -6,6 +6,7 @@ import { registerTrashRoutes } from "../../trash/routes.js";
 import { registerTrashSettingRoutes } from "../../trash/setting-routes.js";
 import { registerDeviceAuthRoutes } from "./device-auth-routes.js";
 import { registerHostCreateRoutes } from "./host-create-routes.js";
+import { registerHostTemplateRoutes } from "./host-template-routes.js";
 import { registerHostUpdateRoutes } from "./host-update-routes.js";
 import { registerHostReadRoutes } from "./host-read-routes.js";
 import { registerHostFolderRoutes } from "./host-folder-routes.js";
@@ -88,6 +89,7 @@ registerKnownHostsRoutes(router, {
 });
 
 const deps = { authenticateJWT, requireDataAccess, hostGuards };
+registerHostTemplateRoutes(router, deps);
 registerHostCreateRoutes(router, deps);
 registerHostUpdateRoutes(router, deps);
 registerHostReadRoutes(router, deps);

@@ -21,6 +21,7 @@ const LABELS: Record<string, string> = {
   customFields: "hostEditor.customFields",
   notes: "hostEditor.notes",
   icon: "hostEditor.icon",
+  color: "nav.color",
   pin: "hostEditor.pinToTop",
   connectionOrigin: "hostTools.connectFromDesktop",
   localOnly: "hosts.localOnly",

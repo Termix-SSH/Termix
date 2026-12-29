@@ -70,7 +70,7 @@ export function splitPart(part: string): [string, string, string] {
 }
 
 /** The host default a part follows, when it can follow one. */
-function defaultKeyOf(part: string): string | null {
+export function defaultKeyOf(part: string): string | null {
   const [group, id, key] = splitPart(part);
   if (group === "pluginSettings") return `${id}.${key}`;
   if (group === "protocols") {

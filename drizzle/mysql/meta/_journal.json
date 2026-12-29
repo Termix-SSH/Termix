@@ -204,6 +204,13 @@
       "when": 1798081108997,
       "tag": "0098_harsh_ultron",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "5",
+      "when": 1798542312834,
+      "tag": "0099_host_templates",
+      "breakpoints": true
     }
   ]
 }

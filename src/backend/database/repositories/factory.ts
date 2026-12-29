@@ -26,6 +26,7 @@ import { HostDefaultsRepository } from "./host-defaults-repository.js";
 import { CredentialChangeRepository } from "./credential-change-repository.js";
 import { HostSourceRepository } from "./host-source-repository.js";
 import { HostUsageRepository } from "./host-usage-repository.js";
+import { HostTemplateRepository } from "./host-template-repository.js";
 import { SmartFolderRepository } from "./smart-folder-repository.js";
 import { TrashRepository } from "./trash-repository.js";
 import { SavedScheduleRepository } from "./saved-schedule-repository.js";
@@ -97,6 +98,10 @@ export function createCurrentHostRepository(): HostRepository {
 
 export function createCurrentHostResolutionRepository(): HostResolutionRepository {
   return new HostResolutionRepository(createCurrentRepositoryContext());
+}
+
+export function createCurrentHostTemplateRepository(): HostTemplateRepository {
+  return new HostTemplateRepository(createCurrentRepositoryContext());
 }
 
 export function createCurrentSmartFolderRepository(): SmartFolderRepository {

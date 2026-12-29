@@ -161,6 +161,9 @@ function protocolAuthPayload(
   return payload;
 }
 
+/** Set in the hosts list. In the form only so a template can carry it. */
+const tagColor = (host: Host | null) => host?.color ?? null;
+
 export function createHostEditorForm(host: Host | null) {
   const sshOptions = host?.sshOptions ?? {};
   // A reference to a secret manager comes back, so the form can show it. With
@@ -197,6 +200,7 @@ export function createHostEditorForm(host: Host | null) {
     customFields: host?.customFields ?? ([] as CustomField[]),
     notes: host?.notes ?? "",
     icon: host?.icon ?? "",
+    color: tagColor(host),
     pin: host?.pin ?? false,
     useSocks5: host?.useSocks5 ?? false,
     socks5Host: host?.socks5Host ?? "",
@@ -340,6 +344,7 @@ export function buildHostEditorPayload(
     notes: form.notes,
     customFields: filledCustomFields(form.customFields),
     icon: form.icon || null,
+    color: form.color,
     useSocks5: form.useSocks5,
     socks5Host:
       form.socks5ProxyMode === "single" ? form.socks5Host || null : null,

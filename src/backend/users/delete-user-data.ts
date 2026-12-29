@@ -10,6 +10,7 @@ import {
   createCurrentHostFolderRepository,
   createCurrentHostRepository,
   createCurrentHostSidebarPreferenceRepository,
+  createCurrentHostTemplateRepository,
   createCurrentSmartFolderRepository,
   createCurrentCredentialSidebarPreferenceRepository,
   createCurrentUiPreferenceRepository,
@@ -79,6 +80,7 @@ export async function deleteUserAndRelatedData(
     await createCurrentHostFolderRepository().deleteByUserId(userId);
 
     await createCurrentHostSidebarPreferenceRepository().deleteByUserId(userId);
+    await createCurrentHostTemplateRepository().deleteByUserId(userId);
     await createCurrentSmartFolderRepository().deleteByUserId(userId);
     await createCurrentCredentialSidebarPreferenceRepository().deleteByUserId(
       userId,

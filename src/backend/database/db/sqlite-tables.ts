@@ -634,6 +634,20 @@ export const CREATE_TABLES = `
     CREATE INDEX IF NOT EXISTS idx_smart_folders_user_id
         ON smart_folders (user_id);
 
+    CREATE TABLE IF NOT EXISTS host_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        setup TEXT NOT NULL,
+        sync_id TEXT UNIQUE,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_host_templates_user_id
+        ON host_templates (user_id);
+
     CREATE TABLE IF NOT EXISTS credential_changes (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,

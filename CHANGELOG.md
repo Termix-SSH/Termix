@@ -125,6 +125,7 @@
 - With shell integration on, Files and Duplicate tab open in the folder the terminal is in
 - A watch rule for when a command ends: pick a shortest run time and get told, with the exit code, while the terminal is not in front
 - Programs in a terminal can send you a notification while its tab is not in front. It is plain text under the host's name, and Messages from programs in the host's terminal settings turns it off
+- Host templates: save a host's setup as a template from its menu, and start a new host from it in Add host. Passwords and keys are never saved in one. Templates sync with linked desktops and work over the API too
 - Smart folders: save a host filter by tag, system, status, protocol, last use, text or a custom field, and it shows in the host list and fills itself. They sync with the desktop app
 - Your own login for a shared folder can be set for RDP, VNC, Telnet, FTP and the other protocols too, not only SSH
 - Jump hosts can be set and changed on hosts that only use RDP, VNC or Telnet

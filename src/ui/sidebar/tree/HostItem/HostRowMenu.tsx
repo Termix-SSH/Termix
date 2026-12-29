@@ -31,6 +31,7 @@ import { pluginIcon } from "@/shell/plugin-icon-component";
 import { HostColorMenu } from "@/shell/frame/HostColorMenu";
 import {
   CopyIcon,
+  BookmarkIcon,
   CursorIcon,
   DeviceMobileIcon,
   DuplicateIcon,
@@ -131,6 +132,7 @@ export function HostRowMenu({
   onShareHost,
   onLinkHost,
   onDuplicate,
+  onSaveTemplate,
   onDelete,
 }: {
   host: Host;
@@ -169,6 +171,7 @@ export function HostRowMenu({
   /** Opens the QR code and link that add this host elsewhere. */
   onLinkHost: () => void;
   onDuplicate: () => void;
+  onSaveTemplate: () => void;
   onDelete: () => void;
 }) {
   const { t } = useTranslation();
@@ -520,6 +523,15 @@ export function HostRowMenu({
             >
               <DuplicateIcon className="size-icon me-2" />
               {t("hosts.cloneHostAction")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                onSaveTemplate();
+              }}
+            >
+              <BookmarkIcon className="size-icon me-2" />
+              {t("hostTemplates.save")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

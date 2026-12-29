@@ -121,6 +121,22 @@ const HostAuthOverrideModal = lazyPart(() =>
   ),
 );
 
+const SaveTemplateDialog = lazyPart(() =>
+  import("@/hosts/templates/SaveTemplateDialog").then(
+    (m) => m.SaveTemplateDialog,
+  ),
+);
+function TemplateDialog({
+  open,
+  host,
+  onClose,
+}: {
+  open: boolean;
+  host: Host;
+  onClose: () => void;
+}) {
+  return open && <SaveTemplateDialog host={host} onClose={onClose} />;
+}
 const HostLinkDialog = lazyPart(() =>
   import("@/hosts/link/HostLinkDialog").then((m) => m.HostLinkDialog),
 );
@@ -315,6 +331,7 @@ export function HostItem({
   const [authOverrideProtocol, setAuthOverrideProtocol] =
     useState<AuthOverrideProtocol | null>(null);
   const [showLink, setShowLink] = useState(false);
+  const [showSaveTemplate, setShowSaveTemplate] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{
     x: number;
     y: number;
@@ -624,6 +641,7 @@ export function HostItem({
       onShareHost={onShareHost}
       onLinkHost={() => setShowLink(true)}
       onDuplicate={onDuplicate}
+      onSaveTemplate={() => setShowSaveTemplate(true)}
       onDelete={onDelete}
     />
   );
@@ -640,12 +658,20 @@ export function HostItem({
   const linkDialog = showLink && (
     <HostLinkDialog host={host} onClose={() => setShowLink(false)} />
   );
+  const templateDialog = (
+    <TemplateDialog
+      open={showSaveTemplate}
+      host={host}
+      onClose={() => setShowSaveTemplate(false)}
+    />
+  );
   if (menuAnchor)
     return (
       <>
         {rowMenu}
         {overrideDialog}
         {linkDialog}
+        {templateDialog}
       </>
     );
   const managementButtons = (
@@ -1239,6 +1265,7 @@ export function HostItem({
         )}
         {overrideDialog}
         {linkDialog}
+        {templateDialog}
       </div>
     </div>
   );

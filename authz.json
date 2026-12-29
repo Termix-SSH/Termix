@@ -362,6 +362,26 @@
       "permission": "hosts.view",
       "note": "Only the caller's own folders, hosts are not touched"
     },
+    "GET /host/templates": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own templates, never a secret"
+    },
+    "POST /host/templates": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only from a host the caller owns"
+    },
+    "PUT /host/templates/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only the caller's own templates"
+    },
+    "DELETE /host/templates/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only the caller's own templates, hosts are not touched"
+    },
     "GET /host/trash": {
       "access": "user",
       "permission": "hosts.view",

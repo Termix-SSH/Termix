@@ -290,6 +290,28 @@ export const smartFolders = sqliteTable(
   (table) => [index("idx_smart_folders_user_id").on(table.userId)],
 );
 
+// A host's setup, copied once into new hosts made from it.
+export const hostTemplates = sqliteTable(
+  "host_templates",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // JSON without any secret, from hosts/templates/setup.ts.
+    setup: text("setup").notNull(),
+    syncId: text("sync_id").unique(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_host_templates_user_id").on(table.userId)],
+);
+
 // When a user last opened a host and the OS its stats reported to them.
 export const hostUsage = sqliteTable(
   "host_usage",

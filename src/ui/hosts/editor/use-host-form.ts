@@ -34,6 +34,7 @@ import {
   type HostProtocols,
 } from "@/registry/host-protocols";
 import type { ResolvedHostDefault } from "@/types/host-defaults";
+import type { HostTemplate } from "@/types/host-templates";
 import type { SSHHost } from "@/types";
 import type { Host } from "@/types/ui-types";
 import type { HostDraft } from "@/app-api";
@@ -60,6 +61,7 @@ import {
   type HostEditorForm,
 } from "./host-form-data";
 import { hostEditShape, type HostEdit } from "./host-edit-shape";
+import { fillFromTemplate, type TemplateFill } from "./template-fill";
 import { canEditHost } from "./host-permissions";
 import { validateHostForm } from "./host-validation";
 
@@ -234,6 +236,27 @@ export function useHostForm({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loads again only for another host or defaults level
   }, [host?.id, defaultsTarget?.level, defaultsTarget?.folderId]);
+
+  const [template, setTemplate] = useState<HostTemplate | null>(null);
+  const filled = useRef<TemplateFill | null>(null);
+  /** Fills a new host's form from a template, null for an empty host. */
+  const pickTemplate = (next: HostTemplate | null) => {
+    const { edit, fill } = fillFromTemplate(
+      latest.current,
+      next?.setup ?? null,
+      filled.current,
+      resolved,
+    );
+    filled.current = fill;
+    setTemplate(next);
+    setDirty(true);
+    show(edit);
+  };
+  /** The picked template was deleted. The form keeps what it filled in. */
+  const forgetTemplate = () => {
+    filled.current = null;
+    setTemplate(null);
+  };
 
   // The list this host came from can be old, so read it once more.
   const loads = !!host && !defaultsTarget && !host.sharedCopy;
@@ -524,6 +547,9 @@ export function useHostForm({
     updateForm,
     protocols,
     setProtocol,
+    template,
+    pickTemplate,
+    forgetTemplate,
     defaults,
     defaultsMode,
     dirty,

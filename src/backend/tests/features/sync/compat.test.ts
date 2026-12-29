@@ -279,16 +279,19 @@ describe("old clients with a new server", () => {
 });
 
 /** A 26.12.1 server made from the recorded answers. */
-async function oldServer() {
+async function oldServer(newer: { type: string; change: object }[] = []) {
   const LOGIN = "old-login-token";
   const DEVICE = "old-device-token";
   const feed: any[] = [
     ...recorded("changes-first").response.changes,
     ...recorded("changes-since").response.changes,
   ];
-  const entityTypes = recorded("changes-first").response.entityTypes as {
-    type: string;
-  }[];
+  for (const { change } of newer)
+    feed.push({ ...change, seq: feed[feed.length - 1].seq + 1 });
+  const entityTypes = [
+    ...(recorded("changes-first").response.entityTypes as { type: string }[]),
+    ...newer.map(({ type }) => ({ type })),
+  ];
   const [ok, conflict, rejected] = recorded("push").response.results;
   const state = {
     linkBody: null as unknown,
@@ -428,5 +431,53 @@ describe("a new desktop with a 26.12.1 server", () => {
     expect(unlink.status).toBe(200);
     expect(old.state.unlinked).toBe(true);
     expect(desktop.link).toBeNull();
+  });
+});
+
+describe("a desktop with a server that syncs more than it knows", () => {
+  // Every desktop since 26.10.0 skips a type it does not know, like this one.
+  it("skips host templates and syncs the rest", async () => {
+    const server = await oldServer([
+      {
+        type: "hostTemplates",
+        change: {
+          entityType: "hostTemplates",
+          syncId: "template-1",
+          revision: 1,
+          deleted: false,
+          row: { syncId: "template-1", name: "Web", setup: "{}" },
+        },
+      },
+    ]);
+    const desktop = new Side({
+      embedded: true,
+      entityType: "hosts",
+      serverUrl: () => server.url,
+    });
+    desktop.put(DESKTOP_USER, "made-offline", "laptop host");
+    const host = createHost(desktop);
+    const log = { error: vi.fn(), warn: vi.fn() };
+    const manager = new EngineManager(host, log);
+    managers.push(manager);
+    const client = express();
+    client.use(express.json());
+    client.use(
+      "/sync",
+      createClientRouter(host, manager, async () => "desktop-0001", log),
+    );
+    await request(client)
+      .post("/sync/link/complete")
+      .send({ serverUrl: server.url, token: server.LOGIN });
+    await manager.engineFor(DESKTOP_USER).syncNow();
+
+    expect(Object.keys(desktop.names(DESKTOP_USER)).sort()).toEqual([
+      "21d6af63-7abb-4324-9876-a5260e7eb97d",
+      "e112c096-7b18-4723-8368-7797af4e712b",
+      "made-offline",
+    ]);
+    expect(server.state.pushed.map((op) => op.entityType)).toEqual(["hosts"]);
+    expect(desktop.link?.status).toBe("idle");
+    expect(desktop.link?.lastError ?? null).toBeNull();
+    expect(log.error).not.toHaveBeenCalled();
   });
 });

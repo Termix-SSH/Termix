@@ -95,9 +95,13 @@ function PlacementField({
 }) {
   const { t } = useTranslation();
   const { form, setField } = state;
-  const [mode, setMode] = useState<"folder" | "parentHost">(
-    form.parentHostId ? "parentHost" : "folder",
-  );
+  const [picked, setMode] = useState<"folder" | "parentHost">("folder");
+  // A template can set either one while the form is open.
+  const mode = form.parentHostId
+    ? "parentHost"
+    : form.folder
+      ? "folder"
+      : picked;
   const { folderPaths, folderMeta } = useFolderOptions(hosts);
   // Only the owner places a host in their folders.
   if (state.isShared) return null;

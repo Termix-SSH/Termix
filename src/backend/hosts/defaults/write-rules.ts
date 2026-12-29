@@ -94,7 +94,10 @@ const BODY_FIELDS: Record<string, string[]> = {
   statusCheckInterval: ["statusCheckInterval"],
 };
 
-function leftOut(body: Record<string, unknown>, key: string): boolean {
+export function leftOutOfBody(
+  body: Record<string, unknown>,
+  key: string,
+): boolean {
   const fields = BODY_FIELDS[key] ?? [key];
   return fields.every((field) => body[field] === undefined);
 }
@@ -202,7 +205,7 @@ export async function applyHostDefaultsToWrite(
           info.normalize(incoming(info.key)),
           info.normalize(previous(info.key)),
         );
-    } else if (!stored && leftOut(body, info.key)) {
+    } else if (!stored && leftOutOfBody(body, info.key)) {
       own = false;
     } else {
       own = isOwnValue(info, incoming(info.key), resolved);
