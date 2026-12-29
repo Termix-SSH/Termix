@@ -168,6 +168,10 @@ describe("the tray", () => {
     tray.menu.find((item) => item.label === "Show Window")!.click();
     expect(h.window.show).toHaveBeenCalledTimes(2);
     tray.menu.find((item) => item.label === "Quit")!.click();
+    expect(h.settings.getDesktopSettings().windowPlace).toEqual({
+      ...h.window.getNormalBounds(),
+      maximized: false,
+    });
     expect(h.state.isQuitting).toBe(true);
     expect(h.electron.app.quit).toHaveBeenCalledOnce();
   });
