@@ -201,7 +201,7 @@ export async function runFastSftpCopy(
         datapos,
         nb,
         fileBaseOffset + localDstPos,
-        (writeErr: Error | undefined) => {
+        (writeErr: Error | null | undefined) => {
           noteHopEnd(destWriteClock);
           if (writeErr) {
             fail(writeErr);

@@ -456,7 +456,7 @@ export class SmbClient {
       async (file) => {
         const writes = new Set<Promise<void>>();
         let waiting = 0;
-        let failed: { error: unknown } | null = null;
+        const failures: unknown[] = [];
         let offset = 0;
         for await (const chunk of source as AsyncIterable<Buffer>) {
           for (let at = 0; at < chunk.length;) {
@@ -470,11 +470,11 @@ export class SmbClient {
             ) {
               await Promise.race(writes);
             }
-            if (failed) throw failed.error;
+            if (failures.length) throw failures[0];
             waiting += part.length;
             const write = this.writeAt(file, offset, part, what)
               .catch((error) => {
-                failed ??= { error };
+                failures.push(error);
               })
               .finally(() => {
                 waiting -= part.length;
@@ -486,7 +486,7 @@ export class SmbClient {
           }
         }
         await Promise.all(writes);
-        if (failed) throw failed.error;
+        if (failures.length) throw failures[0];
       },
     );
   }

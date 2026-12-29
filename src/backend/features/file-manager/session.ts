@@ -99,8 +99,8 @@ export interface PendingTOTPSession {
   ip?: string;
   port?: number;
   username?: string;
-  userId?: string;
-  prompts?: Array<{ prompt: string; echo: boolean }>;
+  userId: string;
+  prompts?: import("ssh2").Prompt[];
   totpPromptIndex?: number;
   resolvedPassword?: string;
   sudoPassword?: string;
@@ -393,7 +393,7 @@ function probeShell(
         clearTimeout(timer);
         resolve(null);
       });
-      stream.on("close", (code) => {
+      stream.on("close", (code: number | null) => {
         clearTimeout(timer);
         resolve(code === 0 ? output.replace(/[\r\n]+$/, "") : null);
       });

@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
-import { Client as SSHClient } from "ssh2";
+import { Client as SSHClient, type Prompt } from "ssh2";
 import type { PluginSshPromptChannel } from "../../plugins/sdk/backend.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { pluginSsh } from "./ssh.js";
@@ -269,7 +269,7 @@ export function registerConnectRoute(
       keyPassword,
       authType,
       sudoPassword: undefined as string | undefined,
-      certPublicKey: undefined as string | undefined,
+      certPublicKey: undefined as string | null | undefined,
     };
     let resolvedIp = ip;
     let resolvedPort = port;
@@ -564,7 +564,7 @@ export function registerConnectRoute(
 
     const parkForAnswer = (
       finish: (responses: string[]) => void,
-      prompts: Array<{ prompt: string; echo: boolean }>,
+      prompts: Prompt[],
       promptIndex: number,
       isBrowserSignIn = false,
     ) => {
@@ -594,7 +594,7 @@ export function registerConnectRoute(
         name: string,
         instructions: string,
         _instructionsLang: string,
-        prompts: Array<{ prompt: string; echo: boolean }>,
+        prompts: Prompt[],
         finish: (responses: string[]) => void,
       ) => {
         // A handler in a plugin process answers with a Promise.

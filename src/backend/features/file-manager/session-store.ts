@@ -17,14 +17,13 @@ export type SessionStore = ReturnType<typeof createSessionStore>;
 type SessionLogin = Pick<
   SSHSession,
   | "client"
-  | "userId"
   | "ip"
   | "port"
   | "hostId"
   | "username"
   | "sudoPassword"
   | "scpLegacy"
->;
+> & { userId: string };
 
 /** The open SSH sessions of the file manager and the logins that wait for a code. */
 export function createSessionStore(ctx: FeatureContext) {

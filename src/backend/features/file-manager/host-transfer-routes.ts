@@ -213,7 +213,7 @@ export function registerHostTransferRoutes(
    *       200: { description: The active transfers. }
    *       401: { description: Not signed in. }
    */
-  app.get("/activeTransfers", (req, res) => {
+  app.get("/activeTransfers", (_req, res) => {
     const userId = ctx.currentActor();
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });

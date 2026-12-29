@@ -256,7 +256,7 @@ export class SpeedLimits {
     });
     let closed = false;
 
-    const take = (bytes: number, alive: () => boolean = () => true) => {
+    const take: Flow["take"] = (bytes, alive = () => true) => {
       const { limit } = flow;
       if (limit === null) {
         void this.load(userId, user);

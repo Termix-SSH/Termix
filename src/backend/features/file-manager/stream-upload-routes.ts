@@ -210,7 +210,7 @@ export function registerFileStreamUploadRoutes(
               body.once("end", () => {
                 sourceEnded = true;
               });
-              stream.on("error", (error) => {
+              stream.on("error", (error: Error) => {
                 body.unpipe(stream);
                 body.destroy();
                 if (resolved || requestAborted) return;
@@ -481,7 +481,7 @@ export function registerFileStreamUploadRoutes(
         };
 
         let withSudo = false;
-        writeStream.on("error", (err) => {
+        writeStream.on("error", (err: Error) => {
           const chunk: unknown = req.body;
           if (
             !opened &&

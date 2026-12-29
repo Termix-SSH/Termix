@@ -1,3 +1,4 @@
+import type { ChannelOpenSerializer } from "./session.js";
 import {
   type TransferPlatform,
   normalizeSftpPath,
@@ -25,7 +26,7 @@ export interface SSHSessionLike {
   activeOperations: number;
   sftp?: SFTPWrapper;
   sftpPending?: Promise<SFTPWrapper>;
-  channelOpener: { run: <T>(fn: () => Promise<T>) => Promise<T> };
+  channelOpener: ChannelOpenSerializer;
   userId?: string;
   hostId?: number;
   ip?: string;

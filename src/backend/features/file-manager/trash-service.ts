@@ -20,7 +20,7 @@ const SFTP_CALL_TIMEOUT_MS = 30_000;
 const LIST_AT_ONCE = 16;
 
 function call<T>(
-  run: (done: (error: Error | undefined, value: T) => void) => void,
+  run: (done: (error: Error | null | undefined, value: T) => void) => void,
 ) {
   return sftpWithin(
     new Promise<T>((resolve, reject) => {
