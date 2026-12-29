@@ -371,6 +371,8 @@ export async function writeSSHFile(
   hostId?: number,
   userId?: string,
   encoding?: "base64" | "utf8",
+  /** Refused with 409 when the file is another version by now. */
+  expected?: string,
 ): Promise<Record<string, unknown>> {
   try {
     const response = await getFileManagerApiForSession(sessionId).post<
@@ -382,6 +384,7 @@ export async function writeSSHFile(
       hostId,
       userId,
       ...(encoding ? { encoding } : {}),
+      ...(expected ? { expected } : {}),
     });
 
     if (

@@ -5,6 +5,8 @@ export interface FileContentResult {
   content: string;
   path: string;
   encoding?: "base64" | "utf8";
+  /** Changes with the file, for writeSSHFile's expected. SFTP only. */
+  version?: string;
 }
 
 const cache = createKeyedRequestCache<FileContentResult>(30_000, 24);

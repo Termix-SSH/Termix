@@ -1,5 +1,6 @@
 import { useTranslation } from "@/app-api";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fileManagerApi } from "../api/client";
@@ -17,6 +18,7 @@ import {
   isMissingFile,
   serverMessage,
 } from "../lib/file-errors";
+import { isSaveConflict, sameBytes } from "../lib/save-conflict";
 import { runDownloadJob } from "../lib/file-jobs";
 import { subscribeLocalEvents } from "../lib/local-events";
 import {
@@ -104,6 +106,7 @@ export function FileDocument({
   const sudoTriedFor = useRef("");
   const editLocked = useEditLocked(sshHost?.id);
   const saveCheck = useSaveCheck();
+  const confirm = useConfirm();
   // null means no unsaved edit, so an emptied file still counts as a change.
   const [pendingContent, setPendingContent] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -232,6 +235,19 @@ export function FileDocument({
     }
   };
 
+  /** An auto save never replaces someone else's change, a save asks first. */
+  const mayOverwrite = async (auto: boolean) => {
+    if (auto) {
+      toast.error(t("fileManager.changedOnDisk"));
+      return false;
+    }
+    return confirm({
+      title: t("fileManager.changedOnDiskTitle", { name: file.name }),
+      description: t("fileManager.changedOnDiskDescription"),
+      confirmLabel: t("fileManager.saveAnyway"),
+    });
+  };
+
   const [sudoSaveContent, setSudoSaveContent] = useState<string | null>(null);
 
   const handleSudoSave = async (password: string) => {
@@ -275,23 +291,27 @@ export function FileDocument({
         lastRead.current.encoding,
       );
       const latest = editorBytes(remote.content, remote.encoding);
-      if (
-        latest.length !== original.length ||
-        !latest.every((value, i) => value === original[i])
-      ) {
-        toast.error(t("fileManager.changedOnDisk"));
-        return;
-      }
+      if (!sameBytes(latest, original) && !(await mayOverwrite(auto))) return;
       const text = keepLineEnds(newContent, content);
       const encoded = encodeEditorText(text, encoding);
-      await writeSSHFile(
-        sshSessionId,
-        file.path,
-        encoded.content,
-        undefined,
-        undefined,
-        encoded.encoding,
-      );
+      const write = (expected?: string) =>
+        writeSSHFile(
+          sshSessionId,
+          file.path,
+          encoded.content,
+          undefined,
+          undefined,
+          encoded.encoding,
+          expected,
+        );
+      try {
+        await write(remote.version);
+      } catch (error) {
+        // Changed between the check above and the write.
+        if (!isSaveConflict(error)) throw error;
+        if (!(await mayOverwrite(auto))) return;
+        await write();
+      }
       lastRead.current = encoded;
       setContent(text);
       setPendingContent((current) => (current === newContent ? null : current));

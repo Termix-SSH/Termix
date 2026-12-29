@@ -296,7 +296,7 @@
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
 - Host metrics charts place points by their time and show a gap where samples stopped, and new points no longer slide in
 - Files groups New file and New folder in the New menu and keeps Upload beside it. Use the arrow keys to select files or type a name to jump
-- Documents open inside Files. Use Back to return to the list or the picker to switch files. Files asks before discarding edits and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
+- Documents open inside Files. Use Back to return to the list or the picker to switch files. Files asks before discarding edits, and asks whether to save anyway when the file changed on the server. The editor supports UTF-8, UTF-16 and Latin-1
 - The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
 - The SFTP page has two sides, each showing a host or this computer with the same file list as Files. Copy or Move with the buttons, the right-click menu or by dragging between sides. Copies run as jobs in the bottom bar and name clashes are asked once with Apply to all. Phones show one side at a time
 - Files on a phone, and each SFTP side, show the folder path on its own row

@@ -59,6 +59,7 @@ vi.mock("@/features/file-manager/SudoPasswordDialog", () => ({
 interface ViewerProps {
   content: string;
   savedContent: string;
+  onSave: (content: string) => Promise<void>;
   onContentChange: (value: string) => void;
   onRevert: () => Promise<void>;
   onOpenExternal: () => Promise<void>;
@@ -214,6 +215,41 @@ describe("FileDocument", () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
     expect(api.writeSSHFile.mock.calls[0][2]).toBe("a\r\nc\r\n");
+  });
+
+  it("asks before saving over a change made on the host", async () => {
+    await open();
+    api.readSSHFile.mockResolvedValue({
+      content: "theirs",
+      encoding: "utf8",
+      version: "v2",
+    });
+    const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await act(() => viewer!.onSave("mine"));
+    expect(api.writeSSHFile).not.toHaveBeenCalled();
+
+    ask.mockReturnValue(true);
+    await act(() => viewer!.onSave("mine"));
+    expect(api.writeSSHFile.mock.calls[0][2]).toBe("mine");
+    expect(api.writeSSHFile.mock.calls[0][6]).toBe("v2");
+  });
+
+  it("asks again when the file changes while it is being saved", async () => {
+    api.readSSHFile.mockResolvedValue({
+      content: "hello",
+      encoding: "utf8",
+      version: "v1",
+    });
+    await open();
+    api.writeSSHFile.mockRejectedValueOnce(
+      Object.assign(new Error("Conflict"), { status: 409 }),
+    );
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await act(() => viewer!.onSave("mine"));
+    expect(api.writeSSHFile.mock.calls.map((call) => call[6])).toEqual([
+      "v1",
+      undefined,
+    ]);
   });
 
   it("does not report an auto save that failed", async () => {

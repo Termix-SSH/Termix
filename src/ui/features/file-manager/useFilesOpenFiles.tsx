@@ -18,6 +18,7 @@ import {
   writeSSHFile,
 } from "./api/ssh-file-operations-api";
 import { base64ToBytes } from "@/lib/base64";
+import { sameBytes } from "./lib/save-conflict";
 import { formatFileSize } from "./file-manager-utils.ts";
 import {
   markFilePreviewUsed,
@@ -221,29 +222,47 @@ export function useFilesOpenFiles(
       }
       const sessionId = sshSessionId!;
       const saves = externalSavesRef.current;
+      let onHost = base64ToBytes(data.content);
+      // Someone else may have changed it since, so ask before replacing that.
+      const write = async (text: string, base64: boolean) => {
+        const mine = base64
+          ? base64ToBytes(text)
+          : new TextEncoder().encode(text);
+        const now = await downloadSSHFile(sessionId, file.path).catch(
+          (error: { status?: number }) => {
+            if (error.status === 404) return null;
+            throw error;
+          },
+        );
+        if (
+          now &&
+          !sameBytes(base64ToBytes(now.content), onHost) &&
+          !(await confirm({
+            title: t("fileManager.changedOnDiskTitle", { name: file.name }),
+            description: t("fileManager.changedOnDiskExternal"),
+            confirmLabel: t("fileManager.saveAnyway"),
+          }))
+        )
+          return;
+        if (base64) {
+          await uploadSSHFile(
+            sessionId,
+            file.path.slice(0, file.path.lastIndexOf("/")) || "/",
+            file.name,
+            new File([mine as Uint8Array<ArrayBuffer>], file.name),
+          );
+        } else {
+          await writeSSHFile(sessionId, file.path, text);
+        }
+        onHost = mine;
+        toast.success(t("fileManager.fileSavedSuccessfully"));
+      };
       const unsubscribe = subscribeLocalEvents((event) => {
         if (event.type !== "editor-saved" || event.editId !== result.editId) {
           return;
         }
-        const write = () =>
-          event.encoding === "base64"
-            ? uploadSSHFile(
-                sessionId,
-                file.path.slice(0, file.path.lastIndexOf("/")) || "/",
-                file.name,
-                new File(
-                  [
-                    base64ToBytes(
-                      String(event.content),
-                    ) as Uint8Array<ArrayBuffer>,
-                  ],
-                  file.name,
-                ),
-              )
-            : writeSSHFile(sessionId, file.path, String(event.content));
         const next = (saves.get(file.path) ?? Promise.resolve()).then(() =>
-          write().then(
-            () => void toast.success(t("fileManager.fileSavedSuccessfully")),
+          write(String(event.content), event.encoding === "base64").catch(
             (error: {
               message?: string;
               response?: { data?: { needsSudo?: boolean } };
