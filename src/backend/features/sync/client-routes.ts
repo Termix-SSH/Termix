@@ -605,22 +605,31 @@ export function createClientRouter(
    * @openapi
    * /sync/link/errors:
    *   get:
-   *     summary: Changes the server refused
-   *     description: Desktop only. Each entry names the record and why the server refused it. A refused change is not sent again until it changes or is retried.
+   *     summary: What did not sync
+   *     description: Desktop only. Each entry names the kind of data, the record and why it did not sync. An empty syncId means a whole kind could not be read. A change the server refused is not sent again until it changes or is retried.
    *     tags:
    *       - Sync
    *     responses:
    *       200:
-   *         description: The refused changes.
+   *         description: What did not sync.
    */
   router.get("/link/errors", ...guard, async (req: Request, res: Response) => {
-    const errors = await host.replica.records.listErrors(userOf(req));
+    const userId = userOf(req);
+    const errors = await host.replica.records.listErrors(userId);
+    const { failedTypes } = manager.engineFor(userId).state;
     res.json({
-      errors: errors.map((record) => ({
-        entityType: record.entityType,
-        syncId: record.syncId,
-        reason: record.error,
-      })),
+      errors: [
+        ...[...failedTypes].map(([entityType, reason]) => ({
+          entityType,
+          syncId: "",
+          reason,
+        })),
+        ...errors.map((record) => ({
+          entityType: record.entityType,
+          syncId: record.syncId,
+          reason: record.error,
+        })),
+      ],
     });
   });
 
@@ -628,8 +637,8 @@ export function createClientRouter(
    * @openapi
    * /sync/link/errors/retry:
    *   post:
-   *     summary: Send refused changes again
-   *     description: Desktop only. Clears every refusal and syncs.
+   *     summary: Try again what did not sync
+   *     description: Desktop only. Clears every error, reads everything again and sends refused changes again.
    *     tags:
    *       - Sync
    *     responses:
@@ -642,7 +651,7 @@ export function createClientRouter(
     async (req: Request, res: Response) => {
       const userId = userOf(req);
       await host.replica.records.clearErrors(userId);
-      await manager.engineFor(userId).syncNow();
+      await manager.engineFor(userId).syncNow({ full: true });
       res.json(await statusBody(userId));
     },
   );

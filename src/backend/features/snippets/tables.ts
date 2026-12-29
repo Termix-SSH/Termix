@@ -27,6 +27,8 @@ export const snippets = adoptLegacyTable(
       updatedAt: timestamp().notNull().defaultNow(),
       hostFilter: text(),
       isNote: boolean().notNull().default(false),
+      // Set on a linked desktop's copy of a snippet shared with the account.
+      sharedSource: text(),
     },
     { indexes: [{ name: "idx_snippets_user_id", columns: ["userId"] }] },
   ),

@@ -26,8 +26,10 @@ import {
   REFRESH_CHECK_MS,
   DELETED_HASH,
   FULL_CHECK_MS,
+  RETRY_MS,
   type EngineState,
   type LinkAccess,
+  type SyncFailure,
   type EngineLog,
   syncable,
   batches,
@@ -48,11 +50,15 @@ export class SyncEngine {
   private alerted = false;
   private lastFullCheck = 0;
   private fullNext = false;
+  /** Types with rows that did not make it here, read again in a while. */
+  private readonly retryTypes = new Set<string>();
+  private lastRetry = 0;
   readonly state: EngineState = {
     running: false,
     pending: 0,
     serverTypes: [],
     lastPassAt: null,
+    failedTypes: new Map(),
   };
 
   constructor(
@@ -123,6 +129,8 @@ export class SyncEngine {
     this.serverTypes = null;
     this.state.serverTypes = [];
     this.state.pending = 0;
+    this.state.failedTypes.clear();
+    this.retryTypes.clear();
     this.alerted = false;
     this.backoffMs = 0;
     this.closeEvents();
@@ -203,6 +211,7 @@ export class SyncEngine {
         : null;
 
     try {
+      this.state.failedTypes.clear();
       await this.refreshSession(link);
       const fresh = (await this.getLink())!;
       await this.host.plugins.mirror(fresh);
@@ -218,6 +227,7 @@ export class SyncEngine {
           this.lastFullCheck = Date.now();
         } else {
           await this.pull(fresh);
+          await this.retry(fresh);
         }
       }
       await this.backfill((await this.getLink())!);
@@ -297,6 +307,18 @@ export class SyncEngine {
     if (result.token) await this.updateLink({ sessionToken: result.token });
   }
 
+  /** This device's rows of one type, or null so the other types still go. */
+  private async loadLocal(type: string, userId: string, resolvers: unknown) {
+    try {
+      const loaded = await this.host.replica.loadRows(type, userId, resolvers);
+      if (loaded.failed.size > 0) this.typeFailed(type, "device_unread");
+      return loaded;
+    } catch (error) {
+      this.typeFailed(type, "device_unread", error);
+      return null;
+    }
+  }
+
   /** Local rows the server does not have in this form yet. */
   async outbox(link: SyncLinkInfo): Promise<{
     ops: SyncPushOp[];
@@ -313,11 +335,9 @@ export class SyncEngine {
       if (!link.knownTypes.includes(entity.type)) continue;
       if (!syncable(entity, link, this.serverTypes)) continue;
 
-      const { rows, failed } = await replica.loadRows(
-        entity.type,
-        link.userId,
-        resolvers,
-      );
+      const loaded = await this.loadLocal(entity.type, link.userId, resolvers);
+      if (!loaded) continue;
+      const { rows, failed } = loaded;
       for (const row of rows.values()) {
         const key = replica.records.key(entity.type, row.syncId);
         const record = records.get(key);
@@ -384,7 +404,11 @@ export class SyncEngine {
         );
         const op = byKey.get(key);
         if (!op) continue;
-        await this.settle(link, op, result, hashes.get(key) ?? null);
+        try {
+          await this.settle(link, op, result, hashes.get(key) ?? null);
+        } catch (error) {
+          await this.rowFailed(link.userId, op, error);
+        }
       }
       this.state.pending = Math.max(0, this.state.pending - batch.length);
     }
@@ -505,8 +529,13 @@ export class SyncEngine {
     link: SyncLinkInfo,
     cursor: number,
     types?: string[],
-  ): Promise<{ changes: RemoteChange[]; cursor: number }> {
+  ): Promise<{
+    changes: RemoteChange[];
+    cursor: number;
+    unread: Set<string>;
+  }> {
     const all: RemoteChange[] = [];
+    const unread = new Set<string>();
     let next = cursor;
     for (let page = 0; page < MAX_PAGES; page++) {
       const query = new URLSearchParams({
@@ -522,9 +551,18 @@ export class SyncEngine {
       all.push(...result.changes);
       next = result.nextCursor;
       this.learnTypes(result);
+      for (const type of result.unread ?? []) {
+        if (types && !types.includes(type)) continue;
+        if (link.disabledTypes.includes(type)) continue;
+        unread.add(type);
+      }
       if (!result.hasMore) break;
     }
-    return { changes: all, cursor: next };
+    for (const type of unread) {
+      this.typeFailed(type, "server_unread");
+      this.retryTypes.add(type);
+    }
+    return { changes: all, cursor: next, unread };
   }
 
   private learnTypes(page: ChangesPage): void {
@@ -552,6 +590,54 @@ export class SyncEngine {
   }
 
   /**
+   * Reads types again whose rows did not all come over. The cursor has moved
+   * past them, so a normal pull never brings them back.
+   */
+  private async retry(link: SyncLinkInfo): Promise<void> {
+    if (Date.now() - this.lastRetry < RETRY_MS) return;
+    const types = [...this.retryTypes].filter(
+      (type) =>
+        link.knownTypes.includes(type) && !link.disabledTypes.includes(type),
+    );
+    if (types.length === 0) return;
+    this.lastRetry = Date.now();
+    for (const type of types) this.retryTypes.delete(type);
+    const { changes } = await this.fetchChanges(link, 0, types);
+    await this.apply(link, changes, true);
+  }
+
+  private typeFailed(type: string, why: SyncFailure, error?: unknown): void {
+    this.state.failedTypes.set(type, why);
+    this.log.warn("Could not sync some data", {
+      entityType: type,
+      why,
+      ...(error ? { error: getErrorMessage(error) } : {}),
+    });
+  }
+
+  /** Keeps the row on the list of errors and reads its type again later. */
+  private async rowFailed(
+    userId: string,
+    row: { entityType: string; syncId: string },
+    error: unknown,
+  ): Promise<void> {
+    this.log.warn("Could not apply a synced change", {
+      entityType: row.entityType,
+      syncId: row.syncId,
+      error: getErrorMessage(error),
+    });
+    this.retryTypes.add(row.entityType);
+    const why: SyncFailure = "not_saved";
+    await this.host.replica.records.setError(
+      userId,
+      row.entityType,
+      row.syncId,
+      why,
+      why,
+    );
+  }
+
+  /**
    * Reads the whole feed from the start. A server restored from a backup or
    * reset starts its feed over without deletes for the rows it lost, so a
    * saved cursor never sees them go. Synced rows the feed no longer has are
@@ -562,7 +648,8 @@ export class SyncEngine {
       (type) => !link.disabledTypes.includes(type),
     );
     if (types.length === 0) return;
-    const { changes, cursor } = await this.fetchChanges(link, 0, types);
+    this.retryTypes.clear();
+    const { changes, cursor, unread } = await this.fetchChanges(link, 0, types);
     await this.apply(link, changes, false, true);
     await this.updateLink({ cursor });
 
@@ -578,6 +665,8 @@ export class SyncEngine {
       // A type the server stopped listing keeps its rows, like a normal pull.
       if (this.serverTypes && !this.serverTypes.has(record.entityType))
         continue;
+      // Rows the server could not read are missing too, but not gone.
+      if (unread.has(record.entityType)) continue;
       if (record.deleted || record.revision <= 0) continue;
       if (seen.has(replica.records.key(record.entityType, record.syncId)))
         continue;
@@ -595,7 +684,12 @@ export class SyncEngine {
         });
         continue;
       }
-      await replica.deleteRow(record.entityType, userId, record.syncId);
+      try {
+        await replica.deleteRow(record.entityType, userId, record.syncId);
+      } catch (error) {
+        await this.rowFailed(userId, record, error);
+        continue;
+      }
       await replica.records.put(userId, record.entityType, record.syncId, {
         revision: record.revision,
         hash: null,
@@ -667,8 +761,14 @@ export class SyncEngine {
       if (!entity) continue;
       const key = replica.records.key(change.entityType, change.syncId);
       const record = records.get(key);
+      // A full check dropped this row while the server could not read it.
+      const dropped =
+        record?.deleted &&
+        !change.deleted &&
+        record.revision === change.revision;
       if (
         record &&
+        !dropped &&
         (full
           ? record.revision === change.revision
           : record.revision >= change.revision)
@@ -706,11 +806,7 @@ export class SyncEngine {
         if (missed) retry.push(change);
         await this.recordApplied(entity, userId, change, resolvers);
       } catch (error) {
-        this.log.warn("Could not apply a synced change", {
-          entityType: change.entityType,
-          syncId: change.syncId,
-          error: getErrorMessage(error),
-        });
+        await this.rowFailed(userId, change, error);
       }
     }
 
@@ -762,7 +858,8 @@ export class SyncEngine {
     adopt: boolean,
     resolvers: unknown,
   ): Promise<void> {
-    if (!record && adopt) return;
+    // A record at revision 0 only holds an error, nothing was synced yet.
+    if (!record?.revision && adopt) return;
     const local = await this.host.replica
       .loadRow(entity.type, userId, change.syncId, resolvers)
       .catch(() => null);

@@ -73,6 +73,13 @@ export class Side {
   /** Syncids whose push the side refuses. */
   refuse = new Set<string>();
   offline = false;
+  /** Rows a server cannot read. Before 27.1 it did not say so. */
+  unreadable = new Set<string>();
+  saysUnread = true;
+  /** Rows a desktop cannot write. */
+  unwritable = new Set<string>();
+  /** A desktop that cannot read its own rows. */
+  loadFails = false;
 
   readonly type: string;
 
@@ -150,21 +157,26 @@ export class Side {
       .sort((a, b) => a.seq - b.seq);
     const page = all.slice(0, limit);
     return {
-      records: page.map((record) => ({
-        seq: record.seq,
-        entityType: record.entityType,
-        syncId: record.syncId,
-        revision: record.revision,
-        deleted: record.deleted,
-        row: record.deleted
-          ? null
-          : (this.rowsOf(userId).get(record.syncId) ?? null),
-      })),
+      records: page
+        .filter((r) => r.deleted || !this.unreadable.has(r.syncId))
+        .map((record) => ({
+          seq: record.seq,
+          entityType: record.entityType,
+          syncId: record.syncId,
+          revision: record.revision,
+          deleted: record.deleted,
+          row: record.deleted
+            ? null
+            : (this.rowsOf(userId).get(record.syncId) ?? null),
+        })),
       hasMore: all.length > limit,
       nextCursor: page.length ? page[page.length - 1].seq : cursor,
       entityTypes: [
         { type: this.type, owner: "core", order: 1, readOnly: false },
       ],
+      ...(this.saysUnread
+        ? { unread: this.unreadable.size > 0 ? [this.type] : [] }
+        : {}),
     };
   }
 
@@ -310,6 +322,7 @@ export function createHost(
     replica: {
       resolvers: () => ({}),
       loadRows: async (_type, userId) => {
+        if (side.loadFails) throw new Error("database is locked");
         const rows = new Map<string, SyncWireRow>();
         for (const wire of side.rowsOf(userId).values()) {
           rows.set(String(wire.syncId), {
@@ -325,6 +338,9 @@ export function createHost(
         return wire ? { syncId, wire, hash: hashOf(wire) } : null;
       },
       writeRow: async (_type, userId, wire) => {
+        if (side.unwritable.has(String(wire.syncId))) {
+          throw new Error("no such column");
+        }
         side.rowsOf(userId).set(String(wire.syncId), { ...wire });
       },
       deleteRow: async (_type, userId, syncId) => {

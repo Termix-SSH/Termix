@@ -485,9 +485,9 @@ export function SyncPanel() {
                     })}
                   </span>
                   <span className="break-words text-small text-fg-dim">
-                    {error.reason === "permission"
-                      ? t("sync.errorPermission")
-                      : error.reason}
+                    {t(`sync.errorReasons.${error.reason}`, {
+                      defaultValue: error.reason ?? "",
+                    })}
                   </span>
                 </div>
               </div>

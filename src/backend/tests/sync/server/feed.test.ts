@@ -149,8 +149,9 @@ describe("reconcileUser", () => {
     state.rows.set("host", new Error("db down"));
     state.rows.set("snippet", loaded([["s", "h"]]));
     state.records.set("host:a", record("host", "a", "x"));
-    await reconcileUser("u1", { force: true });
+    const { unread } = await reconcileUser("u1", { force: true });
     expect(state.puts.map(([type]) => type)).toEqual(["snippet"]);
+    expect(unread).toEqual(["host"]);
   });
 
   it("reuses a recent snapshot until something is written", async () => {

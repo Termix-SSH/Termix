@@ -537,6 +537,9 @@
 - One part of the server that fails to start no longer keeps the features from starting
 - A host shared with someone directly and through a role now gives them the higher of the two levels
 - Sync gives a host shared with you more than once the highest of its levels, like the rest of the app
+- Snippets others share with you reach a linked desktop, once the server and the desktop both run 27.1.0
+- A linked desktop keeps its snippets and other data when the server can't read them for a moment, and gets back what it dropped before
+- The Sync page says what did not sync and why, tries it again on its own, and one kind of data that fails no longer stops the rest
 - An action no longer waits behind status checks of hosts that don't answer
 - Recent activity is saved on MySQL
 - One alert channel that doesn't answer no longer holds up the others

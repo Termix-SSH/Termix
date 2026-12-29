@@ -4,6 +4,7 @@ import type { SnippetRepository } from "./repository.js";
 import { paramId } from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { syncedRowsChanged } from "../../sync/changed.js";
 
 export function registerSharingRoutes(
   router: Router,
@@ -148,6 +149,7 @@ export function registerSharingRoutes(
             ? { targetType: "user" as const, targetUserId }
             : { targetType: "role" as const, targetRoleId }),
         });
+        syncedRowsChanged();
 
         res.json({
           success: true,
@@ -230,6 +232,7 @@ export function registerSharingRoutes(
               : { targetType: "role" as const, targetRoleId }),
           });
         }
+        syncedRowsChanged();
 
         res.json({ success: true, snippetsShared: snippetsInFolder.length });
       } catch (err) {
@@ -286,6 +289,7 @@ export function registerSharingRoutes(
           return res.status(403).json({ error: "Not snippet owner" });
 
         await repo.revokeSnippetAccess(accessId, snippetId);
+        syncedRowsChanged();
         res.json({ success: true, message: "Snippet access revoked" });
       } catch (err) {
         logError(

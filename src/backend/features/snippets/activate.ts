@@ -13,6 +13,7 @@ import {
   type SnippetScheduleRow,
 } from "./schedules.js";
 import { createRunStore } from "./runs.js";
+import { createSharedCopies } from "./shared-copies.js";
 import {
   createSnippetRepository,
   type SnippetAccessRow,
@@ -137,6 +138,8 @@ export async function activate(ctx: FeatureContext) {
       type: "snippets",
       table: snippetsTable,
       order: 60,
+      readOnlyFields: ["sharedSource"],
+      shouldSync: (row) => !row.sharedSource,
     },
     {
       // A change another device made is kept in the history too.
@@ -146,6 +149,14 @@ export async function activate(ctx: FeatureContext) {
       },
     },
   );
+
+  ctx.sync.registerEntity({
+    type: "sharedSnippets",
+    table: null,
+    order: 61,
+    readOnly: true,
+    ...createSharedCopies(ctx.db, snippetsTable, repo),
+  });
 
   // Host settings that name a snippet by its local id, and the 2.8 host
   // fields they came from. Keybindings name one through the runSnippet

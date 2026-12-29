@@ -178,6 +178,13 @@ async function removeSharedCopies(userId: string): Promise<void> {
   for (const credential of sharedCredentials) {
     await deleteOwnedCredential(userId, credential.id, { mode: "drop" });
   }
+
+  // Features keep their own copies and know them by sync id.
+  for (const record of (await listRecords(userId)).values()) {
+    const entity = getEntity(record.entityType);
+    if (!entity?.readOnly || entity.owner === "core") continue;
+    await entity.erase?.(userId, record.syncId);
+  }
 }
 
 async function ensureCoreEntities(): Promise<void> {
@@ -393,9 +400,9 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
         const { withUserLock, reconcileUser } =
           await import("./server/feed.js");
         const page = await withUserLock(userId, async () => {
-          const { wire } = await reconcileUser(userId);
+          const { wire, unread } = await reconcileUser(userId);
           const records = await listChanges(userId, cursor, limit + 1, types);
-          return { wire, records };
+          return { wire, unread, records };
         });
         const hasMore = page.records.length > limit;
         const records = [];
@@ -428,6 +435,7 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
             order: entity.order,
             readOnly: !!entity.readOnly,
           })),
+          unread: page.unread,
         } as never;
       },
       parsePushOps: async (body) => {

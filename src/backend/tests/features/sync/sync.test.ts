@@ -216,6 +216,89 @@ describe("after linking", () => {
   });
 });
 
+describe("when something does not come over", () => {
+  const errors = async () =>
+    ((await (await fetch(`${clientUrl}/sync/link/errors`)).json()) as any)
+      .errors;
+  const retry = () =>
+    fetch(`${clientUrl}/sync/link/errors/retry`, { method: "POST" });
+
+  beforeEach(async () => {
+    server.put(SERVER_USER, "a", "one");
+    server.put(SERVER_USER, "b", "two");
+    await link();
+  });
+
+  it("brings the rest, says which row failed and reads it again", async () => {
+    desktop.unwritable.add("a");
+    await engine.syncNow();
+    expect(desktop.names(DESKTOP_USER)).toEqual({ b: "two" });
+    expect(await errors()).toEqual([
+      { entityType: "things", syncId: "a", reason: "not_saved" },
+    ]);
+    // It is missing here, not deleted here.
+    expect(server.names(SERVER_USER)).toEqual({ a: "one", b: "two" });
+
+    desktop.unwritable.clear();
+    await engine.syncNow();
+    expect(desktop.names(DESKTOP_USER)).toEqual({ a: "one", b: "two" });
+    expect(await errors()).toEqual([]);
+    expect(desktop.conflicts.get(DESKTOP_USER) ?? []).toEqual([]);
+  });
+
+  it("reads everything again when asked to retry", async () => {
+    await engine.syncNow();
+    desktop.unwritable.add("a");
+    server.put(SERVER_USER, "a", "one edited");
+    await engine.syncNow();
+    await engine.syncNow();
+    desktop.unwritable.clear();
+    expect((await retry()).status).toBe(200);
+    expect(desktop.names(DESKTOP_USER).a).toBe("one edited");
+    expect(await errors()).toEqual([]);
+  });
+
+  it("keeps its rows while the server cannot read them, and says so", async () => {
+    await engine.syncNow();
+    server.unreadable.add("a");
+    await engine.syncNow({ full: true });
+    expect(desktop.names(DESKTOP_USER)).toEqual({ a: "one", b: "two" });
+    expect(await errors()).toEqual([
+      { entityType: "things", syncId: "", reason: "server_unread" },
+    ]);
+    const status = await (await fetch(`${clientUrl}/sync/link/status`)).json();
+    expect(status).toMatchObject({ errors: 1 });
+
+    server.unreadable.clear();
+    await engine.syncNow();
+    expect(await errors()).toEqual([]);
+  });
+
+  it("gets back rows it dropped while an older server could not read them", async () => {
+    server.saysUnread = false;
+    await engine.syncNow();
+    server.unreadable.add("a");
+    await engine.syncNow({ full: true });
+    expect(desktop.names(DESKTOP_USER)).toEqual({ b: "two" });
+
+    server.unreadable.clear();
+    await engine.syncNow({ full: true });
+    expect(desktop.names(DESKTOP_USER)).toEqual({ a: "one", b: "two" });
+  });
+
+  it("still pulls when this device cannot read its own rows", async () => {
+    await engine.syncNow();
+    desktop.loadFails = true;
+    server.put(SERVER_USER, "n", "new on server");
+    await engine.syncNow();
+    expect(desktop.names(DESKTOP_USER).n).toBe("new on server");
+    expect(desktop.link?.status).toBe("idle");
+    expect(await errors()).toEqual([
+      { entityType: "things", syncId: "", reason: "device_unread" },
+    ]);
+  });
+});
+
 describe("the trash", () => {
   const purge = [{ entityType: "hosts", syncId: "gone" }];
 

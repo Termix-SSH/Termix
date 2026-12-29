@@ -41,6 +41,7 @@ interface Snapshot {
   globalGeneration: number;
   userGeneration: number;
   wire: Map<string, SyncRow>;
+  unread: string[];
 }
 
 const snapshots = new Map<string, Snapshot>();
@@ -70,6 +71,8 @@ interface ReconcileResult {
   changed: boolean;
   /** Every live row on the wire, by recordKey. */
   wire: Map<string, SyncRow>;
+  /** Entity types with rows that could not be read this time. */
+  unread: string[];
 }
 
 /**
@@ -92,7 +95,7 @@ export async function reconcileUser(
   ) {
     snapshots.delete(userId);
     snapshots.set(userId, snapshot);
-    return { changed: false, wire: snapshot.wire };
+    return { changed: false, wire: snapshot.wire, unread: snapshot.unread };
   }
 
   registerCoreSyncEntities();
@@ -102,6 +105,7 @@ export async function reconcileUser(
   const resolvers = createResolvers(userId);
   const wire = new Map<string, SyncRow>();
   const changes: Parameters<typeof putRecords>[1] = [];
+  const unread: string[] = [];
 
   for (const entity of listEntities()) {
     let loaded;
@@ -116,8 +120,10 @@ export async function reconcileUser(
         userId,
         error: getErrorMessage(error),
       });
+      unread.push(entity.type);
       continue;
     }
+    if (loaded.failed.size > 0) unread.push(entity.type);
 
     for (const row of loaded.rows.values()) {
       const key = recordKey(entity.type, row.syncId);
@@ -165,9 +171,10 @@ export async function reconcileUser(
     globalGeneration: startedGlobalGen,
     userGeneration: startedUserGen,
     wire,
+    unread,
   });
   if (changed) notifyListeners(userId);
-  return { changed, wire };
+  return { changed, wire, unread };
 }
 
 const listeners = new Map<string, Set<Response>>();

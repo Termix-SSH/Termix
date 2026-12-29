@@ -166,7 +166,9 @@ export function createClientHelpers(
       lastSyncAt: link.lastSyncAt,
       pending: engine.state.pending,
       conflicts: (await host.replica.conflicts.list(link.userId)).length,
-      errors: (await host.replica.records.listErrors(link.userId)).length,
+      errors:
+        engine.state.failedTypes.size +
+        (await host.replica.records.listErrors(link.userId)).length,
       firstSyncDone: link.knownTypes.length > 0,
       allowInvalidCertificate: link.allowInvalidCertificate,
       customHeaders: link.customHeaders.map((header) => ({

@@ -227,7 +227,7 @@ export const manifest: PluginManifest = {
         ],
       },
     },
-    syncEntities: ["snippetFolders", "snippets"],
+    syncEntities: ["snippetFolders", "snippets", "sharedSnippets"],
     keybindingActions: [
       {
         id: "runSnippet",

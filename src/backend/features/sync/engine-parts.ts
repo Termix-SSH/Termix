@@ -27,7 +27,12 @@ export interface ChangesPage {
     order: number;
     readOnly: boolean;
   }>;
+  /** Types with rows the server could not read. Not sent before 27.1. */
+  unread?: string[];
 }
+
+/** Why something did not sync. The Sync page has a text for each. */
+export type SyncFailure = "not_saved" | "device_unread" | "server_unread";
 
 const MAX_BATCH_OPS = 200;
 const MAX_BATCH_BYTES = 1_000_000;
@@ -38,6 +43,9 @@ export const DELETED_HASH = "deleted";
 /** How often a pass reads the whole feed to drop rows the server lost. */
 export const FULL_CHECK_MS = 6 * 60 * 60_000;
 
+/** How often a pass reads types again that did not come over whole. */
+export const RETRY_MS = 15 * 60_000;
+
 export interface EngineState {
   running: boolean;
   /** Local changes found in the last pass that the server has not taken. */
@@ -45,6 +53,8 @@ export interface EngineState {
   /** Entity types the server runs, from the last pull. */
   serverTypes: Array<{ type: string; owner: string; readOnly: boolean }>;
   lastPassAt: string | null;
+  /** Entity types that could not be read in the last pass, and where. */
+  failedTypes: Map<string, SyncFailure>;
 }
 
 /** Reads and changes the one link an engine syncs. */

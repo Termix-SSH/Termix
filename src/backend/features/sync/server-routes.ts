@@ -260,7 +260,7 @@ export function createServerRouter(
    *           type: string
    *     responses:
    *       200:
-   *         description: A page of changes, the next cursor and whether more remain.
+   *         description: A page of changes, the next cursor, whether more remain, and in unread the entity types with rows this server could not read.
    *       400:
    *         description: The cursor or limit is not a non-negative integer.
    *       500:
@@ -288,6 +288,7 @@ export function createServerRouter(
           nextCursor: page.nextCursor,
           hasMore: page.hasMore,
           entityTypes: page.entityTypes,
+          unread: (page as { unread?: string[] }).unread ?? [],
         });
       } catch (error) {
         log.error("Failed to read sync changes", error);

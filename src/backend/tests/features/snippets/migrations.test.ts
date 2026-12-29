@@ -102,6 +102,7 @@ describe("adopting snippets, snippet_folders and snippet_access", () => {
       "0002_mysql_long_text",
       "0003_secrets",
       "0004_history_schedules",
+      "0005_shared_copies",
     ]);
     expect(tableExists("snippets")).toBe(false);
     expect(tableExists("snippet_folders")).toBe(false);

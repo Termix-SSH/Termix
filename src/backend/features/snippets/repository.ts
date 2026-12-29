@@ -6,6 +6,7 @@ import {
   eq,
   gte,
   inArray,
+  isNotNull,
   isNull,
   like,
   or,
@@ -28,6 +29,8 @@ export interface SnippetRecord {
   updatedAt: string;
   hostFilter: string | null;
   isNote: boolean;
+  /** Set on a linked desktop's copy of a snippet shared with the account. */
+  sharedSource: string | null;
 }
 
 export interface SnippetFolderRecord {
@@ -166,6 +169,19 @@ function toAccessListItem(
   return { ...row, targetType: row.userId ? "user" : "role" };
 }
 
+function readSharedSource(raw: string | null) {
+  const source = JSON.parse(raw || "{}") as {
+    owner?: string;
+    permissionLevel?: string;
+    expiresAt?: string | null;
+  };
+  return {
+    ownerUsername: source.owner ?? "",
+    permissionLevel: source.permissionLevel ?? "view",
+    expiresAt: source.expiresAt ?? null,
+  };
+}
+
 export type SnippetRepository = ReturnType<typeof createSnippetRepository>;
 
 /**
@@ -187,6 +203,58 @@ export function createSnippetRepository(
   /** Told a snippet its owner deleted. */
   onDelete?: (snippet: SnippetRecord) => Promise<void>,
 ) {
+  /** The user's own rows, without the copies of what others share. */
+  const ownedBy = (userId: string) =>
+    and(eq(snippets.userId, userId), isNull(snippets.sharedSource));
+
+  /** On a linked desktop, the copies of what others share with the account. */
+  async function listCopies(userId: string, now: string) {
+    const rows = await db
+      .client()
+      .select()
+      .from(snippets)
+      .where(
+        and(eq(snippets.userId, userId), isNotNull(snippets.sharedSource)),
+      );
+    return rows
+      .map((row) => ({ ...row, ...readSharedSource(row.sharedSource) }))
+      .filter((row) => !row.expiresAt || row.expiresAt >= now);
+  }
+
+  async function listGrantedSnippets(
+    userId: string,
+    roleIds: number[],
+    now = new Date().toISOString(),
+  ) {
+    return db
+      .client()
+      .select({
+        id: snippets.id,
+        userId: snippets.userId,
+        syncId: snippets.syncId,
+        name: snippets.name,
+        content: snippets.content,
+        description: snippets.description,
+        folder: snippets.folder,
+        order: snippets.order,
+        createdAt: snippets.createdAt,
+        updatedAt: snippets.updatedAt,
+        isNote: snippets.isNote,
+        ownerUsername: users.username,
+        permissionLevel: access.permissionLevel,
+        expiresAt: access.expiresAt,
+      })
+      .from(access)
+      .innerJoin(snippets, eq(access.snippetId, snippets.id))
+      .innerJoin(users, eq(snippets.userId, users.id))
+      .where(
+        and(
+          userOrRoleAccessFilter(userId, roleIds),
+          or(isNull(access.expiresAt), gte(access.expiresAt, now)),
+        ),
+      );
+  }
+
   async function findOwnedById(
     userId: string,
     snippetId: number,
@@ -195,7 +263,7 @@ export function createSnippetRepository(
     const rows = await drizzle
       .select()
       .from(snippets)
-      .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)))
+      .where(and(eq(snippets.id, snippetId), ownedBy(userId)))
       .limit(1);
     return rows[0] ?? null;
   }
@@ -223,7 +291,7 @@ export function createSnippetRepository(
       .from(snippets)
       .where(
         and(
-          eq(snippets.userId, userId),
+          ownedBy(userId),
           folder
             ? eq(snippets.folder, folder)
             : sql`(${snippets.folder} IS NULL OR ${snippets.folder} = '')`,
@@ -250,7 +318,7 @@ export function createSnippetRepository(
       .from(snippets)
       .where(
         and(
-          eq(snippets.userId, userId),
+          ownedBy(userId),
           eq(snippets.name, name),
           folder
             ? eq(snippets.folder, folder)
@@ -287,6 +355,8 @@ export function createSnippetRepository(
   }
 
   return {
+    listGrantedSnippets,
+
     /** Whoever owns it, for a schedule that has to know it still exists. */
     async findById(snippetId: number): Promise<SnippetRecord | null> {
       const rows = await db
@@ -314,7 +384,7 @@ export function createSnippetRepository(
       return drizzle
         .select()
         .from(snippets)
-        .where(eq(snippets.userId, userId))
+        .where(ownedBy(userId))
         .orderBy(sql`coalesce(${snippets.folder}, '')`, asc(snippets.order));
     },
 
@@ -328,7 +398,7 @@ export function createSnippetRepository(
         .from(snippets)
         .where(
           and(
-            eq(snippets.userId, userId),
+            ownedBy(userId),
             or(
               eq(snippets.folder, folder),
               like(snippets.folder, `${folder} / %`),
@@ -342,7 +412,7 @@ export function createSnippetRepository(
       return drizzle
         .select()
         .from(snippets)
-        .where(eq(snippets.userId, userId))
+        .where(ownedBy(userId))
         .orderBy(
           sql`CASE WHEN ${snippets.folder} IS NULL OR ${snippets.folder} = '' THEN 0 ELSE 1 END`,
           asc(snippets.folder),
@@ -369,7 +439,7 @@ export function createSnippetRepository(
         await drizzle
           .update(snippets)
           .set(updateFields)
-          .where(and(eq(snippets.id, id), eq(snippets.userId, userId)));
+          .where(and(eq(snippets.id, id), ownedBy(userId)));
       }
     },
 
@@ -434,7 +504,7 @@ export function createSnippetRepository(
       await drizzle
         .update(snippets)
         .set(updateFields)
-        .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
+        .where(and(eq(snippets.id, snippetId), ownedBy(userId)));
       await onChange?.(existing, updateFields, userId);
 
       const updated = await findOwnedById(userId, snippetId);
@@ -451,7 +521,7 @@ export function createSnippetRepository(
       const drizzle = db.client();
       await drizzle
         .delete(snippets)
-        .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
+        .where(and(eq(snippets.id, snippetId), ownedBy(userId)));
       await onDelete?.(existing);
       return existing;
     },
@@ -541,9 +611,7 @@ export function createSnippetRepository(
                 hostFilter: snippet.hostFilter || null,
                 updatedAt: sql`CURRENT_TIMESTAMP`,
               })
-              .where(
-                and(eq(snippets.id, existing.id), eq(snippets.userId, userId)),
-              );
+              .where(and(eq(snippets.id, existing.id), ownedBy(userId)));
             await onChange?.(
               existing,
               {
@@ -645,7 +713,7 @@ export function createSnippetRepository(
       await drizzle
         .update(snippets)
         .set({ folder: newName })
-        .where(and(eq(snippets.userId, userId), eq(snippets.folder, oldName)));
+        .where(and(ownedBy(userId), eq(snippets.folder, oldName)));
       return { status: "renamed" };
     },
 
@@ -657,7 +725,7 @@ export function createSnippetRepository(
       await drizzle
         .update(snippets)
         .set({ folder: null })
-        .where(and(eq(snippets.userId, userId), eq(snippets.folder, name)));
+        .where(and(ownedBy(userId), eq(snippets.folder, name)));
 
       const existing = await findFolderByName(userId, name);
       if (!existing) {
@@ -773,7 +841,17 @@ export function createSnippetRepository(
           ),
         );
 
-      if (roleIds.length === 0) return directShared;
+      const copies = (await listCopies(userId, now)).map((copy) => ({
+        id: copy.id,
+        name: copy.name,
+        content: copy.content,
+        description: copy.description,
+        folder: copy.folder,
+        ownerUsername: copy.ownerUsername,
+        permissionLevel: copy.permissionLevel,
+        expiresAt: copy.expiresAt,
+      }));
+      if (roleIds.length === 0) return [...directShared, ...copies];
 
       const directIds = new Set(directShared.map((s) => s.id));
       const roleShared = await drizzle
@@ -799,6 +877,7 @@ export function createSnippetRepository(
 
       return [
         ...directShared,
+        ...copies,
         ...roleShared.filter((s) => !directIds.has(s.id)),
       ];
     },
@@ -808,32 +887,23 @@ export function createSnippetRepository(
       roleIds: number[],
       now = new Date().toISOString(),
     ): Promise<RbacVisibleSharedSnippet[]> {
-      const drizzle = db.client();
-      return drizzle
-        .select({
-          id: snippets.id,
-          userId: snippets.userId,
-          name: snippets.name,
-          content: snippets.content,
-          description: snippets.description,
-          folder: snippets.folder,
-          order: snippets.order,
-          createdAt: snippets.createdAt,
-          updatedAt: snippets.updatedAt,
-          isNote: snippets.isNote,
-          ownerUsername: users.username,
-          permissionLevel: access.permissionLevel,
-          expiresAt: access.expiresAt,
-        })
-        .from(access)
-        .innerJoin(snippets, eq(access.snippetId, snippets.id))
-        .innerJoin(users, eq(snippets.userId, users.id))
-        .where(
-          and(
-            userOrRoleAccessFilter(userId, roleIds),
-            or(isNull(access.expiresAt), gte(access.expiresAt, now)),
-          ),
-        );
+      const granted = await listGrantedSnippets(userId, roleIds, now);
+      const copies = await listCopies(userId, now);
+      return [...granted, ...copies].map((row) => ({
+        id: row.id,
+        userId: row.userId,
+        name: row.name,
+        content: row.content,
+        description: row.description,
+        folder: row.folder,
+        order: row.order,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        isNote: row.isNote,
+        ownerUsername: row.ownerUsername,
+        permissionLevel: row.permissionLevel,
+        expiresAt: row.expiresAt,
+      }));
     },
 
     async findAccessibleSharedSnippet(
@@ -871,8 +941,10 @@ export function createSnippetRepository(
           ),
         )
         .limit(1);
+      if (rows[0]) return rows[0];
 
-      return rows[0] ?? null;
+      const copies = await listCopies(userId, now);
+      return copies.find((copy) => copy.id === snippetId) ?? null;
     },
 
     /** A snippet's sync id, for a host setting that names it over sync. */

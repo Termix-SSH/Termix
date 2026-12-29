@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SyncStatus } from "@/features/sync/sync/api";
+import en from "@/locales/en.json";
 
 const status = vi.hoisted(() => ({ value: null as SyncStatus | null }));
 const api = vi.hoisted(() => ({
@@ -130,6 +131,25 @@ describe("SyncPanel", () => {
       }),
     );
   });
+
+  it.each(["permission", "not_saved", "device_unread", "server_unread"])(
+    "says why something did not sync: %s",
+    async (reason) => {
+      status.value = { ...LINKED, errors: 1 };
+      api.getSyncErrors.mockResolvedValueOnce([
+        { entityType: "snippets", syncId: "", reason },
+      ] as never);
+      render(<SyncPanel />);
+      expect(
+        await screen.findByText(`sync.errorReasons.${reason}`),
+      ).toBeTruthy();
+      expect(
+        en.features.sync.sync.errorReasons[
+          reason as keyof typeof en.features.sync.sync.errorReasons
+        ],
+      ).toBeTruthy();
+    },
+  );
 
   it("settles every conflict at once after a confirm", async () => {
     status.value = { ...LINKED, conflicts: 2 };

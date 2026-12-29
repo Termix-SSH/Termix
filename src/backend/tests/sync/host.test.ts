@@ -85,7 +85,7 @@ vi.mock("../../sync/accounts.js", () => ({
 }));
 vi.mock("../../sync/server/feed.js", () => ({
   withUserLock: (_userId: string, fn: () => unknown) => fn(),
-  reconcileUser: async () => ({ wire: new Map() }),
+  reconcileUser: async () => ({ wire: new Map(), unread: ["hosts"] }),
   addListener: vi.fn(),
 }));
 vi.mock("../../sync/server/push.js", () => ({}));
@@ -128,6 +128,7 @@ describe("host.feed.changes", () => {
       entityTypes: [
         { type: "hosts", owner: "core", order: 10, readOnly: false },
       ],
+      unread: ["hosts"],
     });
   });
 

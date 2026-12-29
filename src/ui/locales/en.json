@@ -8834,8 +8834,13 @@
         "keepAllServerTitle": "Keep all server versions",
         "keepAllServerBody": "Your changes in all {{count}} conflicts are dropped and the server versions stay.",
         "errorsTitle": "Not synced",
-        "errorsDescription": "The server did not accept these changes. They stay on this device.",
-        "errorPermission": "Your account on the server is not allowed to make this change.",
+        "errorsDescription": "The rest synced. Retry reads and sends everything again.",
+        "errorReasons": {
+          "permission": "Your account on the server is not allowed to make this change.",
+          "not_saved": "The server has this, but this device could not save it.",
+          "device_unread": "This device could not read some of these, so they were not sent.",
+          "server_unread": "The server could not read some of these, so they are missing here."
+        },
         "retry": "Try again",
         "whatSyncs": "What syncs",
         "whatSyncsDescription": "Turn off anything you want to keep on this device only.",
@@ -8934,6 +8939,7 @@
           "vaultProfiles": "Certificate profiles",
           "snippetFolders": "Snippet folders",
           "snippets": "Snippets",
+          "sharedSnippets": "Snippets shared with you",
           "dashboardServiceLinks": "Service links",
           "homepageItems": "Homepage items",
           "networkTopology": "Network map",
