@@ -38,7 +38,7 @@ export function registerHomepageRoutes(
    *       500:
    *         description: Failed to fetch homepage items.
    */
-  router.get("/items", async (req: Request, res: Response) => {
+  router.get("/items", async (_req: Request, res: Response) => {
     const userId = actor(ctx);
     try {
       const items = await repo.listItemsByUser(userId);
@@ -280,7 +280,7 @@ export function registerHomepageRoutes(
     }
   });
 
-  router.get("/layout", async (req: Request, res: Response) => {
+  router.get("/layout", async (_req: Request, res: Response) => {
     const userId = actor(ctx);
     try {
       const row = await repo.findLayoutByUser(userId);
@@ -358,7 +358,7 @@ export function registerHomepageRoutes(
    *       500:
    *         description: Failed to fetch service links.
    */
-  router.get("/service-links", async (req: Request, res: Response) => {
+  router.get("/service-links", async (_req: Request, res: Response) => {
     const userId = actor(ctx);
     try {
       const links = await repo.listServiceLinksByUser(userId);
