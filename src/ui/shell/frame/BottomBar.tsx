@@ -301,6 +301,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   icon={tabIcon(tab.type)}
                   label={tab.customLabel ?? tab.label}
                   onClick={() => tabs.setActive(tab.id)}
+                  onClose={() => void tabs.close(tab.id)}
                   end={
                     <IconButton
                       label={t("common.close")}

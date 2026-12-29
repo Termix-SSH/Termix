@@ -65,6 +65,9 @@ const LAYOUT_SCHEMA = {
   osLogos: { kind: "boolean", default: true } as BooleanOption,
   pluginBadges: { kind: "boolean", default: true } as BooleanOption,
   hostMenuButton: { kind: "boolean", default: true } as BooleanOption,
+  tabRefreshButton: { kind: "boolean", default: true } as BooleanOption,
+  /** Also the close button on tool row tabs and open sessions. */
+  tabCloseButton: { kind: "boolean", default: true } as BooleanOption,
   /** Read so old saves load; the logo menu holds every page now. */
   pageList: {
     kind: "choice",
@@ -97,6 +100,8 @@ export interface LayoutSettings {
   osLogos: boolean;
   pluginBadges: boolean;
   hostMenuButton: boolean;
+  tabRefreshButton: boolean;
+  tabCloseButton: boolean;
   pageList: "list" | "button";
   firstTool: string;
   startPage: string;

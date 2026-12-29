@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { PopoverContent } from "@/components/popover";
+import { closeRowProps } from "@/components/close-row";
 import {
   menuButtonClass,
   menuDangerButtonClass,
@@ -84,6 +85,7 @@ export function BarMenuItem({
   onClick,
   danger = false,
   end,
+  onClose,
   title,
 }: {
   icon: React.ReactNode;
@@ -91,6 +93,8 @@ export function BarMenuItem({
   onClick: () => void;
   danger?: boolean;
   end?: React.ReactNode;
+  /** A row of something open: middle click and Delete close it. */
+  onClose?: () => void;
   title?: string;
 }) {
   const button = (
@@ -102,14 +106,21 @@ export function BarMenuItem({
         end && "min-w-0 flex-1",
       )}
       onClick={onClick}
+      aria-keyshortcuts={onClose ? "Delete" : undefined}
     >
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}</span>
     </button>
   );
   if (!end) return button;
+  // The button names the key; the row around it hears it from both buttons.
+  const { "aria-keyshortcuts": _keys, ...closes } = closeRowProps(onClose);
   return (
-    <div className="flex items-center gap-1" data-slot="bar-menu-row">
+    <div
+      className="flex items-center gap-1"
+      data-slot="bar-menu-row"
+      {...closes}
+    >
       {button}
       {end}
     </div>

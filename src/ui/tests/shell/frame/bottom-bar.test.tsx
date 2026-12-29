@@ -210,6 +210,11 @@ describe("BottomBar", () => {
     expect(m.setActive).toHaveBeenCalledWith("t2");
     fireEvent.click(screen.getAllByRole("button", { name: "common.close" })[0]);
     expect(m.close).toHaveBeenCalledWith("t1");
+    fireEvent(
+      screen.getByText("t2").closest("[data-slot=bar-menu-row]")!,
+      new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+    );
+    expect(m.close).toHaveBeenCalledWith("t2");
     fireEvent.click(screen.getByText("frame.disconnectAll"));
     expect(m.handles.t1.disconnect).toHaveBeenCalled();
     expect(m.handles.t2.disconnect).toHaveBeenCalled();

@@ -216,6 +216,8 @@
 - Run a snippet in all open terminal sessions from its menu
 - Alert webhook templates can use a color and a firing or resolved status
 - The Guests tab of a Proxmox cluster shows this node's guests, or the whole cluster
+- Middle click closes a tab in the list of all tabs, open sessions, open hosts in the sidebar, the open connections in the bottom bar and the Connections page. Delete does the same from the keyboard
+- Settings, Layout can hide the refresh button and the close button on tabs, so more tabs fit. The tab menu, middle click and shortcuts still do both
 
 ### Changed
 
@@ -599,6 +601,7 @@
 - Desktop app: the app's own log file no longer grows without a limit
 - Desktop app: a downloaded update installs when you quit, as the update message says, and Restart now works on macOS
 - Desktop app: an AppImage in a folder you can't write to links to the download instead of failing to update
+- In the list of all tabs, the X closes the tab instead of opening it, and the list stays open so you can close several in a row
 
 ### Removed
 

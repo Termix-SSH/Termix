@@ -40,6 +40,7 @@ import {
 } from "@/registry/host-contributions";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Host, Tab } from "@/types/ui-types";
+import { useLayout } from "../layout/use-layout";
 import { useShellController } from "@/shell/controller/shell-context";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
 import {
@@ -85,6 +86,7 @@ export function HostTools({ side }: { side: boolean }) {
   const drag = useToolDrag(tabs.list);
   const sideList = useCompanionState(active ? companionKey(active) : "");
   const color = useHostColor(host?.id);
+  const closeButton = useLayout().tabCloseButton;
   const sideLists = active
     ? lists.filter((def) => companionApplies(def, active))
     : [];
@@ -168,6 +170,7 @@ export function HostTools({ side }: { side: boolean }) {
           active={active.id === tab.id}
           onClick={() => show(tab)}
           onClose={close}
+          closeButton={closeButton}
           closeLabel={closeLabel}
         >
           {label}

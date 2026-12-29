@@ -1,8 +1,7 @@
 import { inlineSign } from "@/i18n/direction";
 import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
-import { ColorMark } from "@/components/color-mark";
-import { useHostColor } from "@/sidebar/host-colors";
+import { middleClickClose } from "@/components/close-row";
 import { BarTab, RowEndButton } from "@/components/frame-kit";
 import { moveBetweenTabs } from "@/components/tab-keys";
 import {
@@ -23,7 +22,6 @@ import {
   ScreenFullIcon,
   ScreenNormalIcon,
   SyncIcon,
-  XIcon,
 } from "@/components/icons";
 import { tabIcon } from "@/shell/tabUtils";
 import { isSessionTabType } from "@/registry/tab-registry";
@@ -48,10 +46,15 @@ import {
   moveSplitDrag,
 } from "@/shell/split/split-drag";
 import { useTranslation } from "@/app-api";
+import { useActionSlot } from "@/hooks/use-action-slot";
+import { useLayout } from "../layout/use-layout";
 import { PluginIcon } from "../plugin-icon";
 import { TabBarActions } from "./TabBarActions";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 import { GroupChip } from "./GroupChip";
+import { AllTabsMenu } from "./AllTabsMenu";
+import { TabColorMark } from "./TabColorMark";
+import { tabNumber } from "./tab-number";
 import { setGroupFolded, useFoldedGroups } from "../tab-groups";
 
 /** Plugins add buttons to the right of the tab bar here, beside split view. */
@@ -64,15 +67,6 @@ function outOfBar(y: number, bar: DOMRect, bottom: boolean): boolean {
   return bottom
     ? y < bar.top - DRAG_OUT_DISTANCE
     : y > bar.bottom + DRAG_OUT_DISTANCE;
-}
-
-/** The tab's number for the Alt+number keys, when numbers are on. */
-function tabNumber(tabs: Tab[], index: number): number {
-  return tabs.slice(0, index).filter((t) => t.type !== "dashboard").length + 1;
-}
-
-function TabColorMark({ hostId }: { hostId?: string }) {
-  return <ColorMark color={useHostColor(hostId)} />;
 }
 
 /** A tab's right click menu: the same one the host tool row offers. */
@@ -93,6 +87,61 @@ function WithMenu({
         <TabMenuItems tab={tab} menu="context" onRename={onRename} />
       </ContextMenuContent>
     </ContextMenu>
+  );
+}
+
+/** The small buttons before a tab's close button, nothing when it has none. */
+function TabTools({
+  tab,
+  active,
+  onRefresh,
+}: {
+  tab: Tab;
+  active: boolean;
+  onRefresh?: () => void;
+}) {
+  const { t } = useTranslation();
+  const handle = tab.terminalRef?.current;
+  const inline = useActionSlot("tab.inline", { tab, handle });
+  if (!onRefresh && !inline.length) return null;
+  return (
+    // Every tab keeps the room, so tabs never change width on hover.
+    <span
+      className={cn(
+        "flex items-center empty:hidden",
+        !active &&
+          "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
+      )}
+    >
+      {onRefresh && (
+        <RowEndButton
+          always
+          tabIndex={-1}
+          label={t("nav.refreshTab")}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={onRefresh}
+        >
+          <SyncIcon />
+        </RowEndButton>
+      )}
+      {/* Plugins add small buttons here, invoked with the tab's surface handle. */}
+      <ActionSlot
+        slotId="tab.inline"
+        when={{ tab, handle }}
+        context={() => [handle, tab]}
+        renderItem={(contribution, invoke) => (
+          <RowEndButton
+            always
+            tabIndex={-1}
+            label={t(contribution.titleKey)}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={invoke}
+          >
+            {contribution.icon && <PluginIcon icon={contribution.icon} />}
+          </RowEndButton>
+        )}
+      />
+    </span>
   );
 }
 
@@ -125,7 +174,7 @@ export function TabBar({
   /** The active tab is a split with no room for another pane. */
   activeSplitFull: boolean;
   onSetActiveTab: (id: string) => void;
-  onCloseTab: (id: string) => void;
+  onCloseTab: (id: string) => unknown;
   onRefreshTab: (id: string) => void;
   onReorderTabs: (tabs: Tab[]) => void;
   onSplitAction: (action: TabSplitAction) => void;
@@ -137,6 +186,7 @@ export function TabBar({
   targetTab?: Tab;
 }) {
   const { t } = useTranslation();
+  const layout = useLayout();
   // Re-renders when a tab's handle attaches, for buttons whose when reads it.
   useTabHandlesVersion();
   const folded = useFoldedGroups();
@@ -324,43 +374,15 @@ export function TabBar({
   );
 
   const toolsOf = (tab: Tab) => (
-    // Every tab keeps the room, so tabs never change width on hover.
-    <span
-      className={cn(
-        "flex items-center",
-        tab.id !== activeTabId &&
-          "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
-      )}
-    >
-      {isSessionTabType(tab.type) && (
-        <RowEndButton
-          always
-          tabIndex={-1}
-          label={t("nav.refreshTab")}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => onRefreshTab(tab.id)}
-        >
-          <SyncIcon />
-        </RowEndButton>
-      )}
-      {/* Plugins add small buttons here, invoked with the tab's surface handle. */}
-      <ActionSlot
-        slotId="tab.inline"
-        when={{ tab, handle: tab.terminalRef?.current }}
-        context={() => [tab.terminalRef?.current, tab]}
-        renderItem={(contribution, invoke) => (
-          <RowEndButton
-            always
-            tabIndex={-1}
-            label={t(contribution.titleKey)}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={invoke}
-          >
-            {contribution.icon && <PluginIcon icon={contribution.icon} />}
-          </RowEndButton>
-        )}
-      />
-    </span>
+    <TabTools
+      tab={tab}
+      active={tab.id === activeTabId}
+      onRefresh={
+        layout.tabRefreshButton && isSessionTabType(tab.type)
+          ? () => onRefreshTab(tab.id)
+          : undefined
+      }
+    />
   );
 
   return (
@@ -414,6 +436,8 @@ export function TabBar({
             const isDragging = dragTabId === tab.id;
             const dashboard = tab.type === "dashboard";
             const renaming = !dashboard && renamingTabId === tab.id;
+            const onClose =
+              dashboard || renaming ? undefined : () => void onCloseTab(tab.id);
             let translateX = 0;
             if (
               dragTabId &&
@@ -459,22 +483,18 @@ export function TabBar({
                   active={active}
                   bottom={bottom}
                   tools={dashboard || renaming ? undefined : toolsOf(tab)}
-                  onClose={
-                    dashboard || renaming ? undefined : () => onCloseTab(tab.id)
-                  }
+                  onClose={onClose}
+                  closeButton={layout.tabCloseButton}
                   closeLabel={t("nav.close")}
                   onClick={() =>
                     !dragTabId && !didDrag.current && onSetActiveTab(tab.id)
                   }
-                  onMouseDown={(e) => {
-                    if (e.button === 1 && !dashboard) {
-                      e.preventDefault();
-                      onCloseTab(tab.id);
-                    }
-                  }}
+                  {...middleClickClose(onClose)}
                   onPointerDown={(e) => {
                     if (e.button !== 0 || dashboard || renaming) return;
-                    e.preventDefault();
+                    // Cancelling a touch press would stop the long press
+                    // that opens the tab's menu.
+                    if (e.pointerType === "mouse") e.preventDefault();
                     const el = tabEls.current.get(tab.id);
                     if (!el || !tabBarRef.current) return;
                     const rect = el.getBoundingClientRect();
@@ -586,56 +606,14 @@ export function TabBar({
             !open && "invisible",
           )}
         >
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton label={t("nav.allTabs")}>
-                {bottom ? <ChevronUpIcon /> : <ChevronDownIcon />}
-              </IconButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              side={bottom ? "top" : "bottom"}
-              className="w-list"
-            >
-              {tabs.map((tab, index) => (
-                <DropdownMenuItem
-                  key={tab.id}
-                  onSelect={() => onSetActiveTab(tab.id)}
-                  className={cn(
-                    "group",
-                    tab.id !== activeTabId && "text-fg-dim",
-                  )}
-                  title={tab.type === "dashboard" ? undefined : tab.label}
-                >
-                  <TabColorMark hostId={tab.host?.id} />
-                  {tabIcon(tab.type)}
-                  {showTabNumbers && tab.type !== "dashboard" && (
-                    <span className="shrink-0 tabular-nums text-fg-dim">
-                      {tabNumber(tabs, index)}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1 truncate">
-                    {tab.type === "dashboard" ? t("nav.dashboard") : tab.label}
-                  </span>
-                  {tab.group && (
-                    <span className="min-w-0 max-w-1/3 truncate text-small text-fg-dim">
-                      {tab.group}
-                    </span>
-                  )}
-                  {tab.type !== "dashboard" && (
-                    <RowEndButton
-                      always
-                      label={t("nav.close")}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() => onCloseTab(tab.id)}
-                    >
-                      <XIcon />
-                    </RowEndButton>
-                  )}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <AllTabsMenu
+            tabs={tabs}
+            activeTabId={activeTabId}
+            bottom={bottom}
+            showTabNumbers={showTabNumbers}
+            onSetActiveTab={onSetActiveTab}
+            onCloseTab={onCloseTab}
+          />
           <TabBarActions>
             <ComponentSlot
               slotId={TAB_BAR_ACTIONS_SLOT}

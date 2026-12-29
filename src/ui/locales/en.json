@@ -11415,6 +11415,10 @@
       "pluginBadgesDesc": "Show plugin indicators on host rows.",
       "hostMenuButton": "Host menu button",
       "hostMenuButtonDesc": "A button on each host row that opens the same menu as a right click.",
+      "tabRefreshButton": "Refresh button on tabs",
+      "tabRefreshButtonDesc": "The right click menu of a tab can still refresh it.",
+      "tabCloseButton": "Close button on tabs",
+      "tabCloseButtonDesc": "Right click, long press, middle click and shortcuts can still close a tab.",
       "phoneNote": "Phones keep one fixed layout: the host list fills the screen, host tools sit at the top and jobs at the bottom. These choices apply to wider screens."
     },
     "delayMs": "{{ms}} ms",

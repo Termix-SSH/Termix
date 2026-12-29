@@ -186,6 +186,15 @@ describe("ConnectionsPanel - rows", () => {
     );
   });
 
+  it("closes an open row with Delete or a middle click", () => {
+    const onCloseTab = vi.fn();
+    renderRows({ onCloseTab, backgroundTabRecords: [] });
+    const row = screen.getByText("web").closest("[aria-keyshortcuts]")!;
+    fireEvent.keyDown(row, { key: "Delete" });
+    fireEvent(row, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+    expect(onCloseTab.mock.calls).toEqual([["t1"], ["t1"]]);
+  });
+
   it("keeps show, rename and close in the row menu", async () => {
     const onSwitchToTab = vi.fn();
     const onCloseTab = vi.fn();

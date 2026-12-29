@@ -19,6 +19,7 @@ import {
 } from "@/components/surface/surface-scope";
 import {
   type ConfirmOptions,
+  questionAsked,
   useConfirm,
 } from "@/components/surface/surface-hooks";
 
@@ -38,6 +39,19 @@ function Asker({
 }
 
 describe("useConfirm", () => {
+  it("says a question is coming, so menus can get out of the way", () => {
+    const heard = vi.fn();
+    const stop = questionAsked.subscribe(heard);
+    render(
+      <SurfaceScope>
+        <Asker options={{ title: "Close web-01?" }} onResult={vi.fn()} />
+      </SurfaceScope>,
+    );
+    fireEvent.click(screen.getByText("ask"));
+    expect(heard).toHaveBeenCalledOnce();
+    stop();
+  });
+
   it("resolves true when confirmed with Enter", async () => {
     const onResult = vi.fn();
     render(

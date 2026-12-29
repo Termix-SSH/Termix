@@ -165,7 +165,7 @@ export const PLACES: PlaceDef[] = [
     entries: entries(
       "layout",
       "tabBar toolRow sidebarSide bottomBar firstPage firstTool " +
-        "pages! preset! osLogos! pluginBadges! hostMenuButton! openInTree! confirmTabClose! showTabNumbers! tabTitleWidth! " +
+        "pages! preset! osLogos! pluginBadges! hostMenuButton! openInTree! tabRefreshButton! tabCloseButton! confirmTabClose! showTabNumbers! tabTitleWidth! " +
         "everyoneDefaults@ everyonePreset@ everyoneLock@ everyonePages@",
       {
         pages: "frame.layout.pinnedPages",
@@ -179,6 +179,8 @@ export const PLACES: PlaceDef[] = [
         pluginBadges: frame("pluginBadges"),
         hostMenuButton: frame("hostMenuButton"),
         openInTree: frame("openInTree"),
+        tabRefreshButton: frame("tabRefreshButton"),
+        tabCloseButton: frame("tabCloseButton"),
         tabTitleWidth:
           "features.classic-layout.newUi.sidebar.userProfile.tabTitleWidth|features.classic-layout.newUi.sidebar.userProfile.tabTitleWidthDesc",
         everyoneDefaults: "settings.interfaceDefaults.setFor",

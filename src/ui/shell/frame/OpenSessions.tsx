@@ -1,6 +1,12 @@
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
+import { closeRowProps } from "@/components/close-row";
 import { ColorMark } from "@/components/color-mark";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@/components/context-menu";
 import { NavRow, RowEndButton } from "@/components/frame-kit";
 import { Pane } from "@/components/pane";
 import {
@@ -15,6 +21,9 @@ import { useShellController } from "@/shell/controller/shell-context";
 import { groupNames, setGroupFolded, useFoldedGroups } from "../tab-groups";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
+import { TabMenuItems } from "./TabMenu";
+import { useLayout } from "../layout/use-layout";
+import { hasTabCloseGuard } from "../tab-close-guards";
 
 function SessionIcon({ tab }: { tab: Tab }) {
   const color = useHostColor(tab.host?.id);
@@ -42,39 +51,58 @@ export function OpenSessions({
   const { t } = useTranslation();
   const { tabs } = useShellController();
   const folded = useFoldedGroups();
+  const closeButton = useLayout().tabCloseButton;
   const front = frontTab(tabs.list, tabs.activeId);
   if (!sessions.length) return null;
   const open = (tab: Tab) => {
     tabs.setActive(tab.id);
     onNavigate?.();
   };
+  const close = (tab: Tab) => {
+    // On a phone the question shows in the page, so go there first.
+    if (hasTabCloseGuard(tab.id)) onNavigate?.();
+    void tabs.close(tab.id);
+  };
   const row = (tab: Tab) => {
     const label = tab.customLabel ?? tab.label;
-    if (compact)
-      return (
-        <IconButton key={tab.id} label={label} onClick={() => open(tab)}>
-          {tabIcon(tab.type)}
-        </IconButton>
-      );
     return (
-      <NavRow
-        key={tab.id}
-        icon={<SessionIcon tab={tab} />}
-        label={label}
-        title={label}
-        depth={tab.group ? 1 : 0}
-        selected={front?.id === tab.id}
-        onClick={() => open(tab)}
-        end={
-          <RowEndButton
-            always
-            label={t("nav.close")}
-            onClick={() => void tabs.close(tab.id)}
-          >
-            <XIcon />
-          </RowEndButton>
-        }
-      />
+      <ContextMenu key={tab.id}>
+        <ContextMenuTrigger asChild>
+          {compact ? (
+            <IconButton
+              label={label}
+              onClick={() => open(tab)}
+              {...closeRowProps(() => close(tab))}
+            >
+              {tabIcon(tab.type)}
+            </IconButton>
+          ) : (
+            <NavRow
+              icon={<SessionIcon tab={tab} />}
+              label={label}
+              title={label}
+              depth={tab.group ? 1 : 0}
+              selected={front?.id === tab.id}
+              onClick={() => open(tab)}
+              {...closeRowProps(() => close(tab))}
+              end={
+                closeButton ? (
+                  <RowEndButton
+                    always
+                    label={t("nav.close")}
+                    onClick={() => close(tab)}
+                  >
+                    <XIcon />
+                  </RowEndButton>
+                ) : undefined
+              }
+            />
+          )}
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <TabMenuItems tab={tab} menu="context" />
+        </ContextMenuContent>
+      </ContextMenu>
     );
   };
   const groups = groupNames(sessions).map((name) => {

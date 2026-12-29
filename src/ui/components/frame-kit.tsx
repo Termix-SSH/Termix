@@ -2,6 +2,7 @@ import * as React from "react";
 import { useInertOutside } from "@/lib/use-inert-outside";
 import { cn } from "@/lib/utils";
 import { XIcon } from "@/components/icons";
+import { middleClickClose } from "@/components/close-row";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 
 /**
@@ -150,6 +151,8 @@ type ToolTabProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Shows a close button, for tools opened a second time. */
   onClose?: () => void;
   closeLabel?: string;
+  /** Off hides the close button; middle click and Delete still close. */
+  closeButton?: boolean;
   /** Only the icon, with the label as its tooltip, for a pane's own row. */
   compact?: boolean;
   /** Full width, for the tool list beside the page. */
@@ -168,6 +171,7 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
       active = false,
       onClose,
       closeLabel,
+      closeButton = true,
       compact = false,
       stacked = false,
       className,
@@ -212,6 +216,8 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         ? "bg-hover font-strong text-fg"
         : "text-fg-dim hover:bg-hover hover:text-fg",
     );
+    const withButton = !!onClose && closeButton;
+    const middle = middleClickClose(onClose);
     const button = (
       <button
         ref={ref}
@@ -220,9 +226,9 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         aria-selected={active}
         className={cn(
           "inline-flex h-full min-w-0 items-center gap-2 rounded-control outline-none focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
-          onClose ? "ps-3 pe-1" : cn(pill, "px-3"),
+          withButton ? "ps-3 pe-1" : cn(pill, "px-3"),
           stacked && "justify-start",
-          stacked && onClose && "flex-1",
+          stacked && withButton && "flex-1",
           className,
         )}
         {...props}
@@ -234,6 +240,7 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
             onClose();
           }
         }}
+        {...(withButton ? {} : middle)}
         // After the props, so a menu trigger around it keeps these.
         data-slot="tool-tab"
         data-active={active || undefined}
@@ -242,9 +249,10 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         <SteadyLabel>{children}</SteadyLabel>
       </button>
     );
-    if (!onClose) return button;
+    if (!withButton) return button;
     return (
       <span
+        {...middle}
         data-slot="tool-tab-group"
         data-active={active || undefined}
         className={cn(pill, "pe-2")}
@@ -276,6 +284,8 @@ type BarTabProps = Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
   tools?: React.ReactNode;
   onClose?: () => void;
   closeLabel?: string;
+  /** Off hides the close button; Delete still closes. */
+  closeButton?: boolean;
   labelStyle?: React.CSSProperties;
   /** The bar sits under the page, so the tab hangs from its top line. */
   bottom?: boolean;
@@ -296,6 +306,7 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
       tools,
       onClose,
       closeLabel,
+      closeButton = true,
       labelStyle,
       bottom = false,
       className,
@@ -318,7 +329,7 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
                 "bg-content text-fg",
               )
             : "text-fg-dim hover:bg-hover hover:text-fg",
-          onClose && "pe-2",
+          onClose && closeButton && "pe-2",
           className,
         )}
         {...props}
@@ -357,9 +368,9 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
         {(tools || onClose) && (
           // For the mouse: the tab's menu has the same things, and Delete
           // closes it.
-          <span aria-hidden className="flex shrink-0 items-center">
+          <span aria-hidden className="flex shrink-0 items-center empty:hidden">
             {tools}
-            {onClose && (
+            {onClose && closeButton && (
               <RowEndButton
                 always
                 label={closeLabel ?? ""}

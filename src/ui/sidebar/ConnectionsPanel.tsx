@@ -1,3 +1,4 @@
+import { closeRowProps } from "@/components/close-row";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { getTabType, isPersistentTabType } from "@/registry/tab-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
@@ -192,6 +193,7 @@ function ConnectionRow({
   return (
     <ListRow
       {...rest}
+      {...closeRowProps(onClose)}
       tone={isLive ? "success" : "muted"}
       selected={isActive}
       active={editing}

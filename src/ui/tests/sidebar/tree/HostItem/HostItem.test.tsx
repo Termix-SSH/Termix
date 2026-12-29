@@ -1000,6 +1000,26 @@ describe("HostItem open mark", () => {
     expect(screen.queryByTestId("host-menu-button")).toBeNull();
   });
 
+  const middleClick = () => {
+    const row = screen.getByText("web-01").closest("[data-host-id]")!;
+    fireEvent.mouseDown(row, { button: 1 });
+    fireEvent(row, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+  };
+
+  it("closes an open host with a middle click while the tree lists tabs", () => {
+    const close = vi.fn();
+    renderOpen({ showClose: true, close });
+    middleClick();
+    expect(close).toHaveBeenCalledExactlyOnceWith(baseHost.id);
+  });
+
+  it("leaves closing to the tab bar when it is on", () => {
+    const close = vi.fn();
+    renderOpen({ showClose: false, close });
+    middleClick();
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it("opens the host menu from the menu button at the row end", () => {
     const onMenuOpenChange = vi.fn();
     const value: HostRowFrame = {

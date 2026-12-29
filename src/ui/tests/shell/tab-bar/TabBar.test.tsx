@@ -79,6 +79,7 @@ vi.mock("@/registry/tab-registry", async (importOriginal) => ({
 
 import { TabBar } from "@/shell/tab-bar/TabBar";
 import { saveTabTitleWidth } from "@/shell/tab-bar/tab-title-width";
+import { setLayout } from "@/shell/layout/use-layout";
 
 afterEach(cleanup);
 
@@ -303,5 +304,49 @@ describe("tab groups in the bar", () => {
     expect(getByRole("menuitem", { name: /web-01/ }).textContent).toContain(
       "prod",
     );
+  });
+});
+
+describe("TabBar hidden buttons", () => {
+  const show = (on: boolean) =>
+    act(() => setLayout({ tabRefreshButton: on, tabCloseButton: on }));
+  const front = { activeTabId: "terminal-1" };
+
+  afterEach(() => {
+    cleanup();
+    show(true);
+    vi.useRealTimers();
+  });
+
+  it("leaves out the buttons Layout turns off", () => {
+    show(false);
+    const view = render(<TabBar {...props(front)} />);
+    expect(view.queryByLabelText("nav.refreshTab")).toBeNull();
+    expect(view.queryByLabelText("nav.close")).toBeNull();
+    const box = boxOf(view.getByRole("tab", { name: /web-01/ }));
+    expect(box.className).not.toContain("pe-2");
+  });
+
+  it("still closes with a middle click and Delete", () => {
+    show(false);
+    const onCloseTab = vi.fn();
+    const view = render(<TabBar {...props({ ...front, onCloseTab })} />);
+    const tab = view.getByRole("tab", { name: /web-01/ });
+    fireEvent(tab, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+    fireEvent.keyDown(tab, { key: "Delete" });
+    expect(onCloseTab.mock.calls).toEqual([["terminal-1"], ["terminal-1"]]);
+  });
+
+  it("opens the tab menu on a long press, where Close is", () => {
+    vi.useFakeTimers();
+    // The test DOM knows no pointer to capture.
+    vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockImplementation(
+      () => {},
+    );
+    show(false);
+    const view = render(<TabBar {...props(front)} />);
+    fireEvent.pointerDown(view.getByText("web-01"), { pointerType: "touch" });
+    act(() => void vi.advanceTimersByTime(800));
+    expect(view.getByRole("menuitem", { name: /nav.close/ })).toBeTruthy();
   });
 });

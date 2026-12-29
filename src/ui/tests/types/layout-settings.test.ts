@@ -18,11 +18,20 @@ describe("layout settings", () => {
       osLogos: true,
       pluginBadges: true,
       hostMenuButton: true,
+      tabRefreshButton: true,
+      tabCloseButton: true,
       pageList: "list",
       firstTool: "",
       startPage: "dashboard",
       pinnedHeight: 0,
     });
+  });
+
+  it("keeps the tab buttons a user turned off", () => {
+    expect(
+      sanitizeLayout({ tabRefreshButton: false, tabCloseButton: "hide" }),
+    ).toEqual({ tabRefreshButton: false, tabCloseButton: false });
+    expect(sanitizeLayout({ tabCloseButton: true })).toBeUndefined();
   });
 
   it("reads numbers in range and drops bad ones", () => {

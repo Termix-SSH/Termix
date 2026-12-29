@@ -63,6 +63,8 @@ vi.mock("@/shell/layout/use-layout", () => ({
     osLogos: true,
     pluginBadges: true,
     hostMenuButton: true,
+    tabRefreshButton: true,
+    tabCloseButton: true,
     openInTree: false,
     firstTool: "",
     startPage: "credentials",
@@ -160,4 +162,16 @@ it("sets each window choice and shows it in the preview", () => {
   pick("bottomBar", "busy");
   expect(layoutApi.setLayout).toHaveBeenCalledWith({ bottomBar: "busy" });
   expect(screen.getByText("frame.layout.phoneNote")).toBeTruthy();
+});
+
+it("turns the buttons on tabs off", () => {
+  render(<LayoutPlace />);
+  for (const fold of screen.getAllByText("settings.advanced"))
+    fireEvent.click(fold);
+  for (const key of ["tabRefreshButton", "tabCloseButton"]) {
+    const toggle = screen.getByRole("switch", { name: `frame.layout.${key}` });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(toggle);
+    expect(layoutApi.setLayout).toHaveBeenCalledWith({ [key]: false });
+  }
 });

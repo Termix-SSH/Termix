@@ -69,7 +69,13 @@ export default function LayoutPlace() {
   }, [t, tabTypes]);
 
   const layoutSwitch = (
-    key: "openInTree" | "osLogos" | "pluginBadges" | "hostMenuButton",
+    key:
+      | "openInTree"
+      | "osLogos"
+      | "pluginBadges"
+      | "hostMenuButton"
+      | "tabRefreshButton"
+      | "tabCloseButton",
   ) => (
     <SettingRow
       id={`layout.${key}`}
@@ -217,6 +223,8 @@ export default function LayoutPlace() {
         </SettingRow>
         <Advanced>
           {layoutSwitch("openInTree")}
+          {layoutSwitch("tabRefreshButton")}
+          {layoutSwitch("tabCloseButton")}
           <SettingRow
             id="layout.confirmTabClose"
             label={t("settings.layout.confirmTabClose")}

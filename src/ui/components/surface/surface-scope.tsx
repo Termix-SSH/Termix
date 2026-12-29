@@ -28,6 +28,7 @@ import {
   type ConfirmOptions,
   ScopeContext,
   type ScopeValue,
+  questionAsked,
 } from "@/components/surface/surface-hooks";
 import { keepTabInside, usePromptFocus } from "./use-prompt-focus";
 
@@ -82,6 +83,7 @@ export function SurfaceScope({
   const confirm = useCallback(
     (options: ConfirmOptions) =>
       new Promise<boolean>((resolve) => {
+        questionAsked.emit();
         const id = ++nextConfirm.current;
         setConfirms((prev) => [...prev, { ...options, id, resolve }]);
       }),

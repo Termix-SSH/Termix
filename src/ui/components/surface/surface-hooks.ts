@@ -1,4 +1,8 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
+import { createListeners } from "@/lib/listeners";
+
+/** Told when a question is about to show over a surface. */
+export const questionAsked = createListeners();
 
 export type SurfaceKind = "panel" | "tab" | "pane";
 

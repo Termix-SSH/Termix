@@ -98,6 +98,7 @@ import { RowMoveMenu } from "../RowMoveMenu";
 import { HostResourceBars } from "./HostResourceBars";
 import { useHostRowDrag } from "./use-host-row-drag";
 import { type HostRowEntry } from "./host-row-entry";
+import { hostMiddleClick } from "./host-row-middle-click";
 import {
   DEFAULT_ROW_FIELDS,
   DOUBLE_CLICK_WINDOW_MS,
@@ -886,13 +887,13 @@ export function HostItem({
             ? kit.groupFill
             : ""
       } ${frame?.searchHostId === host.id || (inFront && !selected) ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen && !inFront ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
-      onMouseDown={(e) => {
-        // Middle-click always opens a new tab, matching browser tab behavior.
-        if (e.button === 1 && !selectionMode && !isTouchOnly) {
-          e.preventDefault();
-          openDefault({ forceNewTab: true });
-        }
-      }}
+      {...hostMiddleClick({
+        hostId: host.id,
+        frame,
+        selectionMode,
+        isTouchOnly,
+        openNew: () => openDefault({ forceNewTab: true }),
+      })}
       onClick={(e) => {
         if (selectionMode) {
           onToggleSelect?.();
