@@ -119,6 +119,14 @@ export function FileManagerSidebar({
   const loadedFoldersRef = useRef<Set<string>>(new Set(["/"]));
   // Folders the tree sync asked for once, so a failed one is not retried.
   const syncLoadsRef = useRef<Set<string>>(new Set());
+  // Listings and retries for an older session, or a closed pane, are dropped.
+  const liveSession = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    liveSession.current = sshSessionId;
+    return () => {
+      liveSession.current = undefined;
+    };
+  }, [sshSessionId]);
 
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -177,6 +185,7 @@ export function FileManagerSidebar({
 
       try {
         const response = await listSSHFiles(sshSessionId, "/");
+        if (liveSession.current !== sshSessionId) return;
         const rootFiles = response.files || [];
         const rootFolders = rootFiles
           .filter((item) => isFolderLike(item))
@@ -185,7 +194,7 @@ export function FileManagerSidebar({
           );
 
         const rootTreeItems = rootFolders.map((folder) => ({
-          id: `folder-${folder.name}`,
+          id: `folder-${folder.path}`,
           name: folder.name,
           path: folder.path,
           type: "folder" as const,
@@ -204,6 +213,7 @@ export function FileManagerSidebar({
           },
         ]);
       } catch (error: unknown) {
+        if (liveSession.current !== sshSessionId) return;
         const status =
           (error as { status?: number })?.status ||
           (error as { response?: { status?: number } })?.response?.status;
@@ -233,11 +243,16 @@ export function FileManagerSidebar({
    * Called the first time a folder is expanded via FolderTree's onSelect.
    */
   const loadSubdirectory = useCallback(
-    async (folderId: string, folderPath: string): Promise<boolean> => {
-      if (!sshSessionId) return false;
+    async (
+      folderId: string,
+      folderPath: string,
+      attempt = 0,
+    ): Promise<boolean> => {
+      if (!sshSessionId || liveSession.current !== sshSessionId) return false;
 
       try {
         const subResponse = await listSSHFiles(sshSessionId, folderPath);
+        if (liveSession.current !== sshSessionId) return false;
         const subFiles = subResponse.files || [];
         const subFolders = subFiles
           .filter((item) => isFolderLike(item))
@@ -246,7 +261,7 @@ export function FileManagerSidebar({
           );
 
         const subTreeItems = subFolders.map((folder) => ({
-          id: `folder-${folder.path.replace(/\//g, "-")}`,
+          id: `folder-${folder.path}`,
           name: folder.name,
           path: folder.path,
           type: "folder" as const,
@@ -282,9 +297,12 @@ export function FileManagerSidebar({
         const status =
           (error as { status?: number })?.status ||
           (error as { response?: { status?: number } })?.response?.status;
-        if (status === 409) {
+        if (status === 409 && attempt < 5) {
           // Another request was listing this path, retry after the lock clears
-          setTimeout(() => void loadSubdirectory(folderId, folderPath), 600);
+          setTimeout(
+            () => void loadSubdirectory(folderId, folderPath, attempt + 1),
+            600,
+          );
           return false;
         }
         loadedFoldersRef.current.delete(folderPath);
@@ -400,9 +418,14 @@ export function FileManagerSidebar({
     });
     if (!ok) return;
     try {
-      await Promise.all(
-        recentItems.map((item) => removeRecentFile(currentHost.id, item.path)),
-      );
+      // The list comes a page at a time and only a few rows of it show.
+      for (let page = 0; page < 25; page++) {
+        const files = await getRecentFiles(currentHost.id);
+        if (files.length === 0) break;
+        await Promise.all(
+          files.map((file) => removeRecentFile(currentHost.id, file.path)),
+        );
+      }
       loadQuickAccessData();
       toast.success(t("fileManager.clearedAllRecentFiles"));
     } catch {
@@ -473,6 +496,12 @@ export function FileManagerSidebar({
     },
     [],
   );
+
+  const handleTreeExpand = (id: string) => {
+    const item = findTreeItemById(directoryTree, id);
+    if (item && !loadedFoldersRef.current.has(item.path))
+      void loadSubdirectory(id, item.path);
+  };
 
   const handleItemContextMenu = (e: React.MouseEvent, item: SidebarItem) => {
     e.preventDefault();
@@ -684,6 +713,7 @@ export function FileManagerSidebar({
                   selectedId={selectedTreeId}
                   expandedIds={ancestorIds}
                   onSelect={(id) => handleDirectorySelect(id)}
+                  onExpand={handleTreeExpand}
                   className="bg-transparent border-0 rounded-none shadow-none"
                 >
                   {directoryTree.map((item) => renderFolderTreeItem(item))}

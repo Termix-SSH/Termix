@@ -91,6 +91,8 @@ interface RootProps {
   selectedId?: string | null;
   expandedIds?: Set<string>;
   onSelect?: (id: string, label: string) => void;
+  /** A folder was opened from the keyboard without being picked. */
+  onExpand?: (id: string) => void;
   className?: string;
   children: React.ReactNode;
   id?: string;
@@ -118,6 +120,7 @@ const Root: React.FC<RootProps> = ({
   selectedId: controlledSelectedId,
   expandedIds: additionalExpandedIds,
   onSelect,
+  onExpand,
   className = "",
   children,
   id = "folder-tree",
@@ -252,6 +255,7 @@ const Root: React.FC<RootProps> = ({
           e.preventDefault();
           if (!expandedIds.has(focusedId)) {
             toggleExpanded(focusedId);
+            onExpand?.(focusedId);
           }
           break;
         case "ArrowLeft":
@@ -281,6 +285,7 @@ const Root: React.FC<RootProps> = ({
       toggleExpanded,
       setSelected,
       onSelect,
+      onExpand,
     ],
   );
 

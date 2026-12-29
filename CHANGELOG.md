@@ -643,6 +643,8 @@
 - Run in Files works on a script whose name has spaces or other special characters
 - The name typed for a new archive no longer resets on its own, and compressing a dot file suggests its name
 - Saving file permissions without changing them no longer removes a setuid or sticky bit
+- The folder tree in Files no longer mixes up folders with similar paths, and a folder opened with the arrow keys lists what is in it
+- Clear all recent files removes all of them, not only the five shown
 
 ### Removed
 
