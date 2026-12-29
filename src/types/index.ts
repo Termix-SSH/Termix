@@ -175,11 +175,12 @@ interface HostData {
   pin?: boolean;
   authType: SSHAuthType;
   shareSshAuth?: boolean;
-  password?: string;
+  /** Null saves no password. */
+  password?: string | null;
   key?: File | string | null;
-  keyPassword?: string;
-  keyType?: string;
-  sudoPassword?: string;
+  keyPassword?: string | null;
+  keyType?: string | null;
+  sudoPassword?: string | null;
   credentialId?: number | null;
   connectionOrigin?: "local" | "remote" | null;
   overrideCredentialUsername?: boolean;
@@ -189,7 +190,7 @@ interface HostData {
   /** Seconds between status checks; null follows the global setting. */
   statusCheckInterval?: number | null;
   terminalConfig?: HostTerminalConfig;
-  sshOptions?: HostSshOptions;
+  sshOptions?: HostSshOptions | null;
   notes?: string;
   /** The user's own name and value pairs (rack, owner, ticket link). */
   customFields?: CustomField[];
@@ -199,11 +200,11 @@ interface HostData {
   icon?: string | null;
 
   useSocks5?: boolean;
-  socks5Host?: string;
-  socks5Port?: number;
-  socks5Username?: string;
-  socks5Password?: string;
-  socks5ProxyChain?: ProxyNode[];
+  socks5Host?: string | null;
+  socks5Port?: number | null;
+  socks5Username?: string | null;
+  socks5Password?: string | null;
+  socks5ProxyChain?: ProxyNode[] | null;
 
   portKnockSequence?: Array<{
     port: number;

@@ -1,14 +1,10 @@
-import type { ComponentType } from "react";
+import type { Icon } from "../components/icons.js";
 import type { HostSshOptions } from "../../types/ssh-options.js";
 
 export type Disposer = () => void;
 
-/** A Lucide icon or anything with the same props. */
-export type IconComponent = ComponentType<{
-  className?: string;
-  size?: number | string;
-  strokeWidth?: number | string;
-}>;
+/** A Lucide icon or anything with the same props, core's Octicons included. */
+export type IconComponent = Icon;
 
 /**
  * A host as the shell hands it to a plugin. Every field is listed here and

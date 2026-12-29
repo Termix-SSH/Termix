@@ -98,7 +98,7 @@ export async function applyPresetSideEffects(
 ): Promise<void> {
   const target = PRESETS[preset];
 
-  let storageMode: string | undefined;
+  let storageMode: string | null | undefined;
   try {
     storageMode = (await getUserPreferences())?.storageMode;
   } catch {

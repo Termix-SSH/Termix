@@ -33,7 +33,7 @@ export interface BackupBucket {
   prefix: string;
   pathStyle: boolean;
   accessKeyId: string;
-  ca: string;
+  ca: string | null;
 }
 
 export interface BackupSchedule {
@@ -54,7 +54,8 @@ export interface NewBackupSchedule extends Omit<
   zone: string;
   /** Left out keeps the saved one */
   passphrase?: string;
-  s3: (BackupBucket & { secretAccessKey?: string }) | null;
+  /** Left out keeps the saved one */
+  s3?: (BackupBucket & { secretAccessKey?: string }) | null;
   currentPassword?: string;
 }
 

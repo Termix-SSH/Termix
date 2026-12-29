@@ -42,9 +42,8 @@ export function buildIssueUrl(
   let url = build();
   while (url.length > MAX_URL_LENGTH && fields.logs) {
     const cut = Math.max(0, fields.logs.length - (url.length - MAX_URL_LENGTH));
-    fields.logs =
-      cut > 200 ? `${fields.logs.slice(0, cut - 20)}\n...(cut)` : undefined;
-    if (!fields.logs) delete fields.logs;
+    if (cut > 200) fields.logs = `${fields.logs.slice(0, cut - 20)}\n...(cut)`;
+    else delete fields.logs;
     url = build();
   }
   return url;

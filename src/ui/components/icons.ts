@@ -4,6 +4,8 @@
  * list end up in the app. Lucide is only for old plugins' manifest icons, in
  * the plugin area.
  */
+import type { ComponentClass, FunctionComponent } from "react";
+
 export {
   AlertIcon,
   AppsIcon,
@@ -155,4 +157,13 @@ export {
   ZoomOutIcon,
 } from "@primer/octicons-react";
 
-export type { Icon } from "@primer/octicons-react";
+type IconProps = { className?: string; fill?: string };
+
+/**
+ * An icon the shell can draw: one of these Octicons, or a plugin's Lucide one.
+ * Only a number is passed as the size, which both understand. A class is
+ * listed apart because TypeScript will not narrow the props of one.
+ */
+export type Icon =
+  | FunctionComponent<IconProps & { size?: number }>
+  | ComponentClass<IconProps & { size?: number | string }>;
