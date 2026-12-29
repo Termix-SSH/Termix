@@ -220,7 +220,16 @@ export function parseAnnouncement(raw: unknown): ParseResult {
 
   const actions = parseActions(entry.actions, errors);
 
-  if (errors.length > 0) return { errors };
+  // Each of these pushed its own error above.
+  if (
+    errors.length > 0 ||
+    !severity ||
+    !audience ||
+    !display ||
+    date === null
+  ) {
+    return { errors };
+  }
   return {
     errors: [],
     announcement: {
