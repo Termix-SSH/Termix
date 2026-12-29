@@ -199,21 +199,21 @@ function walk(source: SyncTree, target: SyncTree): Walked {
       ? 1
       : node.children.reduce((n, child) => n + countFiles(child), 0);
 
+  /** Names that are one and the same on the target, together. */
+  const byName = (nodes: Node[]) => {
+    const groups = new Map<string, Node[]>();
+    for (const node of nodes) {
+      const key = keyOf(node.name);
+      const same = groups.get(key);
+      if (same) same.push(node);
+      else groups.set(key, [node]);
+    }
+    return groups;
+  };
+
   const level = (from: Node[], to: Node[], into: string) => {
-    const wanted = new Map<string, Node[]>();
-    for (const node of from) {
-      const key = keyOf(node.name);
-      const same = wanted.get(key);
-      if (same) same.push(node);
-      else wanted.set(key, [node]);
-    }
-    const there = new Map<string, Node[]>();
-    for (const node of to) {
-      const key = keyOf(node.name);
-      const same = there.get(key);
-      if (same) same.push(node);
-      else there.set(key, [node]);
-    }
+    const wanted = byName(from);
+    const there = byName(to);
 
     for (const [key, nodes] of wanted) {
       const targets = there.get(key) ?? [];

@@ -35,6 +35,28 @@ import { SyncPreview } from "./SyncPreview";
 
 const DEFAULT_IGNORE = ".DS_Store\nThumbs.db\ndesktop.ini\n";
 
+/** Whether a preview leaves nothing to do. */
+function isNothingToDo(plan: Scan["plan"] | undefined, deleting: boolean) {
+  if (!plan) return true;
+  if (plan.copies.length > 0 || plan.folders.length > 0) return false;
+  return !deleting || plan.extras.length === 0;
+}
+
+/** What the running scan is doing, or false when none is. */
+function scanStatus(
+  busy: boolean,
+  progress: ScanProgress | null,
+  t: ReturnType<typeof useTranslation>["t"],
+) {
+  if (!busy) return false;
+  return progress?.step === "hashing"
+    ? t("sftpTransfer.sync.hashing", {
+        done: progress.done,
+        total: progress.total,
+      })
+    : t("sftpTransfer.sync.listing", { count: progress?.found ?? 0 });
+}
+
 /** Copies one folder over another in one direction, after a preview. */
 export default function FolderSync({
   host,
@@ -140,12 +162,7 @@ export default function FolderSync({
   const deleting = setup.deleteExtra && held === null;
   const targetName =
     setup.direction === "toHost" ? host.name : t("sftpTransfer.thisComputer");
-  const plan = result?.plan;
-  const nothing =
-    !plan ||
-    (plan.copies.length === 0 &&
-      plan.folders.length === 0 &&
-      !(deleting && plan.extras.length > 0));
+  const nothing = isNothingToDo(result?.plan, deleting);
 
   const start = async () => {
     if (!result) return;
@@ -204,14 +221,7 @@ export default function FolderSync({
     void preview(saved);
   };
 
-  const status =
-    busy &&
-    (progress?.step === "hashing"
-      ? t("sftpTransfer.sync.hashing", {
-          done: progress.done,
-          total: progress.total,
-        })
-      : t("sftpTransfer.sync.listing", { count: progress?.found ?? 0 }));
+  const status = scanStatus(busy, progress, t);
 
   const save = () => {
     savePair(host.hostId, setup);
