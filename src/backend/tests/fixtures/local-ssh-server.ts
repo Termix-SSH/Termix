@@ -43,7 +43,7 @@ export interface LocalSshServer {
   close: () => Promise<void>;
 }
 
-export interface SshFaults {
+interface SshFaults {
   /** SFTP writes fail once this many bytes were written, like a full disk. */
   room?: number;
   /** Called before every SFTP write. */

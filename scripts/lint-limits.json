@@ -49,6 +49,8 @@
   "src/backend/features/ldap/login.ts > createLdapLogin > verify: 43",
   "src/backend/features/opkssh/routes.ts > registerRoutes > proxySelect: 26",
   "src/backend/features/opkssh/routes.ts > registerRoutes > router.use /chooser/:requestId callback: 35",
+  "src/backend/features/remote-desktop/connect-routes.ts > registerConnectRoutes > router.post /connect-host/:hostId callback: 39",
+  "src/backend/features/remote-desktop/connect-routes.ts > registerConnectRoutes > router.post /token callback: 43",
   "src/backend/features/remote-desktop/engine/index.ts > BuiltinEngine > open: 30",
   "src/backend/features/remote-desktop/engine/session.ts > EngineSession > fromUser: 27",
   "src/backend/features/remote-desktop/engine/worker/core.ts > EngineCore > input: 34",
