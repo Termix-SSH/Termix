@@ -98,7 +98,7 @@ export async function activate(ctx: FeatureContext) {
   });
 
   const store = createSessionStore(ctx);
-  const { sshSessions, scheduleSessionCleanup, verifySessionOwnership } = store;
+  const { sshSessions, keepSession } = store;
 
   const app = ctx.http.router({
     bodyLimit: "1gb",
@@ -120,68 +120,42 @@ export async function activate(ctx: FeatureContext) {
     next();
   });
 
-  app.use((req, res, next) => {
-    if (
-      req.path === "/connect" ||
-      req.path === "/connect-totp" ||
-      req.path === "/connect-browser-sign-in"
-    ) {
-      return next();
-    }
-    // Routes read the id from either place, so both have to be the caller's.
-    const userId = ctx.currentActor();
-    for (const id of [req.query.sessionId, req.body?.sessionId]) {
-      const session = id ? sshSessions[String(id)] : undefined;
-      if (session && (!userId || !verifySessionOwnership(session, userId))) {
-        return res.status(403).json({ error: "Session access denied" });
-      }
-    }
-    next();
-  });
-
   registerConnectRoute(app, ctx, store);
   registerConnectAnswerRoutes(app, ctx, store);
   registerSessionRoutes(app, ctx, store);
   registerFileListingRoutes(app, {
     ctx,
     sshSessions,
-    verifySessionOwnership,
   });
-  registerFileContentRoutes(app, { ctx, sshSessions, verifySessionOwnership });
+  registerFileContentRoutes(app, { ctx, sshSessions });
   const unfinished = registerResumableUploadRoutes(app, {
     ctx,
     sshSessions,
-    verifySessionOwnership,
     table: uploads,
   });
   registerFileOperationRoutes(app, {
     ctx,
     sshSessions,
-    verifySessionOwnership,
   });
   registerFileDownloadRoutes(app, {
     ctx,
     sshSessions,
-    scheduleSessionCleanup,
-    verifySessionOwnership,
+    keepSession,
   });
   registerFolderDownloadRoutes(app, {
     ctx,
     sshSessions,
-    verifySessionOwnership,
   });
-  registerPropertiesRoutes(app, { ctx, sshSessions, verifySessionOwnership });
+  registerPropertiesRoutes(app, { ctx, sshSessions });
   registerFileActionRoutes(app, {
     ctx,
     sshSessions,
-    scheduleSessionCleanup,
-    verifySessionOwnership,
+    keepSession,
   });
   registerExtractProgressRoutes(app, {
     ctx,
     sshSessions,
-    scheduleSessionCleanup,
-    verifySessionOwnership,
+    keepSession,
   });
   const tasks = new HostTasks();
   ctx.schedule.every(10_000, () => tasks.sweep(), { id: "file-tasks" });

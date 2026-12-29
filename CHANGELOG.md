@@ -449,6 +449,7 @@
 - Cancel on the code or passphrase question of host stats closes the tab
 - Opening a link in Files works after the connection dropped, instead of saying it could not reconnect
 - Opening Files on the same host in two tabs or devices at once no longer fails with "SSH connection not established"
+- Two people who share a host can have Files open on it at the same time
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
 - Hosts that hang no longer hold up the stats of every other host

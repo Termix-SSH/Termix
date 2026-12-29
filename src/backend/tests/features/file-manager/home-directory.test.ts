@@ -9,6 +9,7 @@ import {
   type SSHSession,
 } from "../../../features/file-manager/session.js";
 import { resolveHomeDirectory } from "../../../features/file-manager/home-directory.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 vi.mock("../../../features/file-manager/session.js", () => {
   const getSessionSftp = vi.fn();
@@ -42,10 +43,16 @@ function setup(home: string, owned = true, scpLegacy = false) {
         currentActor: () => "user",
         log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       } as unknown as PluginContext,
-      sshSessions: {
-        s: { isConnected: true, activeOperations: 0, scpLegacy } as SSHSession,
-      },
-      verifySessionOwnership: () => owned,
+      sshSessions: sessionsOf(
+        {
+          s: {
+            isConnected: true,
+            activeOperations: 0,
+            scpLegacy,
+          } as SSHSession,
+        },
+        () => owned,
+      ),
     },
   );
   const json = vi.fn();
@@ -98,7 +105,7 @@ describe("remote login directory", () => {
   it("checks ownership before discovering the home directory", async () => {
     const { res, list } = setup("/home/alice", false);
     await list(".");
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
     expect(getSessionSftp).not.toHaveBeenCalled();
   });
   it("uses the existing shell fallback when a handle read fails", async () => {

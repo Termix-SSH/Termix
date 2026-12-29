@@ -9,7 +9,7 @@ import {
   sendWithCat,
 } from "./file-download.js";
 import { openSession, type SessionDeps } from "./open-session.js";
-import { getSessionSftp } from "./session.js";
+import { getSessionSftp, type SSHSession } from "./session.js";
 import { speedLimits, transferIdOf } from "./speed-limit.js";
 import { getMimeType } from "./utils.js";
 
@@ -27,9 +27,9 @@ export function contentDisposition(fileName: string): string {
 
 export function registerFileDownloadRoutes(
   app: Express,
-  deps: SessionDeps & { scheduleSessionCleanup: (sessionId: string) => void },
+  deps: SessionDeps & { keepSession: (session: SSHSession) => void },
 ): void {
-  const { ctx, scheduleSessionCleanup } = deps;
+  const { ctx, keepSession } = deps;
   /**
    * @openapi
    * /plugin-api/file-manager/downloadFile:
@@ -70,7 +70,7 @@ export function registerFileDownloadRoutes(
     }
     const session = openSession(deps, sessionId, res, NOT_OPEN);
     if (!session) return;
-    scheduleSessionCleanup(sessionId);
+    keepSession(session);
 
     const flow = speedLimits.flow(
       ctx.currentActor()!,

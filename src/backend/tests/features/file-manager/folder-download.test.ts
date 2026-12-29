@@ -13,6 +13,7 @@ import {
   execChannel,
   type SSHSession,
 } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 vi.mock("../../../features/file-manager/session.js", () => ({
   execChannel: vi.fn(),
@@ -66,8 +67,10 @@ function setup(owned = true) {
         currentActor: () => "user",
         log: { warn: vi.fn(), info: vi.fn() },
       } as unknown as PluginContext,
-      sshSessions: { s: { isConnected: true } as SSHSession },
-      verifySessionOwnership: () => owned,
+      sshSessions: sessionsOf(
+        { s: { isConnected: true } as SSHSession },
+        () => owned,
+      ),
     },
   );
   return routes;
@@ -141,7 +144,7 @@ describe("folder download routes", () => {
       { body: { sessionId: "s", path: "/srv" } } as Request,
       res as unknown as Response,
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
     expect(execChannel).not.toHaveBeenCalled();
   });
 

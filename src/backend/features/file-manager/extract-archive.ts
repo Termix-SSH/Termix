@@ -3,7 +3,7 @@ import { basename } from "node:path/posix";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import { execCollected } from "./exec-collected.js";
-import { execChannel } from "./session.js";
+import { execChannel, type SSHSession } from "./session.js";
 import { escapeSingleQuoted, shellQuote } from "../../../types/shell-quote.js";
 import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 
@@ -151,7 +151,7 @@ type ExtractJob = {
 };
 
 type ExtractRoutesDeps = SessionDeps & {
-  scheduleSessionCleanup: (sessionId: string) => void;
+  keepSession: (session: SSHSession) => void;
   /** How long a finished job stays readable. */
   keepFinishedMs?: number;
 };
@@ -163,7 +163,7 @@ export function registerExtractProgressRoutes(
   const {
     ctx,
     sshSessions,
-    scheduleSessionCleanup,
+    keepSession,
     keepFinishedMs = 10 * 60 * 1000,
   } = deps;
   const jobs = new Map<string, ExtractJob>();
@@ -194,8 +194,6 @@ export function registerExtractProgressRoutes(
    *         description: Extraction started.
    *       400:
    *         description: Missing required parameters, SSH connection not established, or unsupported archive format.
-   *       403:
-   *         description: Session access denied.
    */
   app.post("/extractArchive/start", (req, res) => {
     const { sessionId, archivePath, extractPath } = req.body ?? {};
@@ -224,7 +222,7 @@ export function registerExtractProgressRoutes(
       return res.status(400).json({ error: "Unsupported archive format" });
     }
 
-    scheduleSessionCleanup(sessionId);
+    keepSession(session);
 
     const job: ExtractJob = {
       id: randomUUID(),
@@ -349,7 +347,7 @@ export function registerExtractProgressRoutes(
     if (!job || job.userId !== ctx.currentActor()) {
       return res.status(404).json({ error: "Extraction not found" });
     }
-    const session = sshSessions[job.sessionId];
+    const session = sshSessions.get(job.userId, job.sessionId);
     if (session && job.status === "running") session.lastActive = Date.now();
     res.json({
       status: job.status,

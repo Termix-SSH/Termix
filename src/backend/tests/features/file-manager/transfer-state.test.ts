@@ -95,7 +95,7 @@ describe("a host to host copy", () => {
     vi.useRealTimers();
     const actor = await new Promise((resolve) => {
       const deps = {
-        sshSessions: {},
+        sshSessions: { get: () => undefined },
         openDedicatedTransferSession: async () => {
           resolve(getActor());
           throw new Error("stop here");

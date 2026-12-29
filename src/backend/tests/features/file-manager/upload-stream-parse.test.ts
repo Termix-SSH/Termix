@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { registerFileContentRoutes } from "../../../features/file-manager/content-routes";
 import type { SSHSession } from "../../../features/file-manager/session";
+import { sessionsOf } from "./fake-sessions.js";
 
 vi.mock("../../../features/file-manager/session.js", () => ({
   getSessionSftp: vi.fn(),
@@ -33,8 +34,7 @@ function start(body: string) {
       currentActor: () => "user-1",
       log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     } as unknown as PluginContext,
-    sshSessions: { s: { isConnected: true } as SSHSession },
-    verifySessionOwnership: () => true,
+    sshSessions: sessionsOf({ s: { isConnected: true } as SSHSession }),
   });
   const req = Object.assign(new PassThrough(), {
     query: {},

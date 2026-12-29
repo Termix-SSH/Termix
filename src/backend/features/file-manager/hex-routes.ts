@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import type { SessionLookup } from "./open-session.js";
 import { findBytes, findParams, rangeParams, readRange } from "./hex.js";
 import { HexError, hostByteSource } from "./hex-source.js";
 import type { SSHSession } from "./session.js";
@@ -13,20 +14,17 @@ export function registerHexRoutes(
     tasks,
   }: {
     ctx: FeatureContext;
-    sshSessions: Record<string, SSHSession>;
+    sshSessions: SessionLookup;
     tasks: HostTasks;
   },
 ): void {
-  /**
-   * Who owns the session is checked for every route with a sessionId. These
-   * only read, so they need no more than opening the file does.
-   */
+  /** These only read, so they need no more than opening the file does. */
   function usable(
     res: Response,
     sessionId: unknown,
     path: unknown,
   ): { session: SSHSession; path: string } | null {
-    const session = sshSessions[String(sessionId ?? "")];
+    const session = sshSessions.get(ctx.currentActor(), sessionId);
     if (!session?.isConnected) {
       res.status(400).json({ error: "SSH connection not established" });
       return null;

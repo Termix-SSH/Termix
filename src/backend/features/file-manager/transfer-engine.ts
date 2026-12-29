@@ -401,7 +401,7 @@ export async function cleanupCancelledTransfer(
       const destSftp = await deps.getSessionSftp(destSession);
       result = await removeMade(destSftp, transferId, "all");
     } finally {
-      deps.closeDedicatedTransferSession(cleanupSessionId);
+      deps.closeDedicatedTransferSession(userId, cleanupSessionId);
     }
   }
   updateTransfer(transferId, {
@@ -444,18 +444,11 @@ export async function previewArchiveTransferMethod(
   request: TransferRequest,
 ): Promise<TransferMethodPreview> {
   const { sourceSessionId, destSessionId, userId } = request;
-  const sourceSession = deps.sshSessions[sourceSessionId];
-  const destSession = deps.sshSessions[destSessionId];
+  const sourceSession = deps.sshSessions.get(userId, sourceSessionId);
+  const destSession = deps.sshSessions.get(userId, destSessionId);
 
   if (!sourceSession?.isConnected || !destSession?.isConnected) {
     throw new Error("SSH session not connected");
-  }
-
-  if (
-    !deps.verifySessionOwnership(sourceSession, userId) ||
-    !deps.verifySessionOwnership(destSession, userId)
-  ) {
-    throw new Error("Session access denied");
   }
 
   const sides = {
@@ -513,8 +506,10 @@ export function startHostTransfer(
     sourcePaths: request.sourcePaths,
     destPath: request.destPath,
     move: request.move ?? false,
-    sourceHostId: deps.sshSessions[request.sourceSessionId]?.hostId,
-    destHostId: deps.sshSessions[request.destSessionId]?.hostId,
+    sourceHostId: deps.sshSessions.get(request.userId, request.sourceSessionId)
+      ?.hostId,
+    destHostId: deps.sshSessions.get(request.userId, request.destSessionId)
+      ?.hostId,
     setPaused: (paused) => {
       const gate = pauseGates.get(transferId);
       if (!gate || cancelRequestedTransfers.has(transferId)) return false;

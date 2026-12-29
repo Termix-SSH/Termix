@@ -462,6 +462,6 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
         destPath: root,
       },
     });
-    expect(theirs.status).toBe(403);
+    expect(theirs.status).toBe(400);
   });
 });

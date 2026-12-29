@@ -10,6 +10,7 @@ import {
   getSessionSftp,
   type SSHSession,
 } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 vi.mock("../../../features/file-manager/read-directory.js", () => ({
   readDirectory: vi.fn(),
@@ -38,7 +39,7 @@ const session = () =>
 function setup(sshSessions = { s: session() }) {
   let actor = "user";
   let handler!: (req: Request, res: Response) => Promise<unknown>;
-  const verifySessionOwnership = vi.fn(() => true);
+  const owns = vi.fn(() => true);
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   registerFileListingRoutes(
     {
@@ -51,14 +52,13 @@ function setup(sshSessions = { s: session() }) {
         currentActor: () => actor,
         log,
       } as unknown as PluginContext,
-      sshSessions,
-      verifySessionOwnership,
+      sshSessions: sessionsOf(sshSessions, owns),
     },
   );
   return {
     sshSessions,
     log,
-    verifySessionOwnership,
+    owns,
     setActor: (next: string) => {
       actor = next;
     },
@@ -484,7 +484,7 @@ describe("list request sharing", () => {
   });
 
   it("isolates actors and exact paths without delimiter collisions", async () => {
-    const { request, setActor, verifySessionOwnership } = setup();
+    const { request, setActor, owns } = setup();
     setActor("user:/a");
     const first = request("/data");
     setActor("user");
@@ -492,7 +492,7 @@ describe("list request sharing", () => {
     const third = request("/data");
     const fourth = request("/data/");
     await reads(4);
-    expect(verifySessionOwnership).toHaveBeenCalledTimes(4);
+    expect(owns).toHaveBeenCalledTimes(4);
     for (let index = 0; index < 4; index++) complete(index);
     await Promise.all([first.done, second.done, third.done, fourth.done]);
   });
@@ -500,14 +500,14 @@ describe("list request sharing", () => {
   it.each(["ownership", "connection"])(
     "validates each waiter's %s before joining",
     async (kind) => {
-      const { request, verifySessionOwnership, sshSessions } = setup();
+      const { request, owns, sshSessions } = setup();
       const first = request();
       await reads(1);
-      if (kind === "ownership") verifySessionOwnership.mockReturnValue(false);
+      if (kind === "ownership") owns.mockReturnValue(false);
       else sshSessions.s.isConnected = false;
       const denied = request();
       await denied.done;
-      expect(denied.res.statusCode).toBe(kind === "ownership" ? 403 : 400);
+      expect(denied.res.statusCode).toBe(400);
       expect(readDirectory).toHaveBeenCalledTimes(1);
       complete(0);
       await first.done;
@@ -517,7 +517,7 @@ describe("list request sharing", () => {
   it.each(["ownership", "connection", "session"])(
     "rechecks %s after home resolution before joining",
     async (kind) => {
-      const { request, verifySessionOwnership, sshSessions } = setup();
+      const { request, owns, sshSessions } = setup();
       const first = request("/home/user");
       await reads(1);
       let resolve!: (path: string) => void;
@@ -527,12 +527,12 @@ describe("list request sharing", () => {
         }),
       );
       const waiter = request(".");
-      if (kind === "ownership") verifySessionOwnership.mockReturnValue(false);
+      if (kind === "ownership") owns.mockReturnValue(false);
       else if (kind === "connection") sshSessions.s.isConnected = false;
       else sshSessions.s = session();
       resolve("/home/user");
       await waiter.done;
-      expect(waiter.res.statusCode).toBe(kind === "ownership" ? 403 : 400);
+      expect(waiter.res.statusCode).toBe(400);
       expect(readDirectory).toHaveBeenCalledTimes(1);
       complete(0);
       await first.done;

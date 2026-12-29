@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { registerFileOperationRoutes } from "../../../features/file-manager/operation-routes.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 const m = vi.hoisted(() => ({
   execBuffer: vi.fn(),
@@ -50,8 +51,10 @@ function setup(owned = true) {
       settings: { get: vi.fn() },
       rbac: { has: vi.fn() },
     } as unknown as PluginContext,
-    sshSessions: { s: { isConnected: true, userId: "u" } as SSHSession },
-    verifySessionOwnership: () => owned,
+    sshSessions: sessionsOf(
+      { s: { isConnected: true, userId: "u" } as SSHSession },
+      () => owned,
+    ),
   });
   return (route: string, body: Record<string, unknown>) =>
     new Promise<{ status: number; body: Record<string, unknown> }>(
@@ -97,7 +100,7 @@ describe("POST /deleteItems", () => {
     expect(
       (await setup(false)("/deleteItems", { sessionId: "s", paths: ["/a"] }))
         .status,
-    ).toBe(403);
+    ).toBe(400);
   });
 
   it("dedupes paths and returns per-path results", async () => {
@@ -177,7 +180,7 @@ describe("same host transfer plan", () => {
     items: [item],
   };
   it("checks the session and the final name before starting", async () => {
-    expect((await setup(false)("/transferItems", body)).status).toBe(403);
+    expect((await setup(false)("/transferItems", body)).status).toBe(400);
     expect(
       (
         await setup()("/transferItems", {

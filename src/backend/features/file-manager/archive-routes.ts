@@ -47,7 +47,7 @@ export function registerArchiveRoutes(
       "SSH session not connected",
     );
     if (!session) return;
-    store.scheduleSessionCleanup(sessionId);
+    store.keepSession(session);
 
     const plan = buildExtractCommand(archivePath, extractPath);
     if (!plan) {
@@ -128,7 +128,7 @@ export function registerArchiveRoutes(
       "SSH session not connected",
     );
     if (!session) return;
-    store.scheduleSessionCleanup(sessionId);
+    store.keepSession(session);
 
     const archiver = findArchiver(format);
     if (!archiver) {

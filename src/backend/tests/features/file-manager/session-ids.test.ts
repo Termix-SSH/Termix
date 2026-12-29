@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SSHSession } from "../../../features/file-manager/session.js";
 import type { createSessionStore } from "../../../features/file-manager/session-store.js";
 
 type Store = ReturnType<typeof createSessionStore>;
@@ -29,15 +30,14 @@ async function open() {
   for (const [id, userId] of [
     ["mine", "user-1"],
     ["theirs", "user-2"],
-    ["nobody", undefined],
   ] as const) {
-    sshSessions[id] = {
+    sshSessions.set(id, {
       userId,
       isConnected: true,
       lastActive: 0,
       activeOperations: 0,
       client: { end() {}, destroy() {}, exec() {} },
-    } as unknown as Store["sshSessions"][string];
+    } as unknown as SSHSession & { userId: string });
   }
   return { server, sshSessions };
 }
@@ -51,33 +51,25 @@ describe("a request that names two sessions", () => {
     ["/findBytes", { path: "/etc/hosts", text: "a" }],
     ["/checksum", { path: "/etc/hosts" }],
   ])(
-    "is refused by %s when one belongs to another user",
+    "gets nothing from %s when one belongs to another user",
     async (path, body) => {
       const { server, sshSessions } = await open();
       const answer = await server.request("POST", `${path}?sessionId=mine`, {
         user: "user-1",
         body: { ...body, sessionId: "theirs" },
       });
-      expect(answer.status).toBe(403);
-      expect(sshSessions.theirs.lastActive).toBe(0);
+      expect(answer.status).toBe(400);
+      expect(sshSessions.get("user-2", "theirs")?.lastActive).toBe(0);
     },
   );
 
-  it("is refused the other way around too", async () => {
+  it("gets nothing the other way around either", async () => {
     const { server } = await open();
     const answer = await server.request(
       "GET",
       "/readRange?sessionId=theirs&path=/etc/hosts&offset=0&length=1",
       { user: "user-1" },
     );
-    expect(answer.status).toBe(403);
-  });
-
-  it("gives nobody a session without an owner", async () => {
-    const { server } = await open();
-    const answer = await server.request("GET", "/status?sessionId=nobody", {
-      user: "user-1",
-    });
-    expect(answer.status).toBe(403);
+    expect(answer.status).toBe(400);
   });
 });

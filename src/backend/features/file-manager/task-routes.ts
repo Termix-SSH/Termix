@@ -6,6 +6,7 @@ import type { Express, Request, Response } from "express";
 import type { SFTPWrapper, Stats } from "ssh2";
 import { isWindowsSftpPath } from "../shared/sftp-paths.js";
 import type { FeatureContext } from "../types.js";
+import type { SessionLookup } from "./open-session.js";
 import { followOnHost, type FollowSource } from "./follow.js";
 import { allowedOnHost } from "./host-access.js";
 import { readDirectory } from "./read-directory.js";
@@ -83,16 +84,12 @@ function followOverSftp(sftp: SFTPWrapper, file: string): FollowSource {
 
 /** The session a request names, once its host may be read. Else it answered. */
 export async function usableSession(
-  {
-    ctx,
-    sshSessions,
-  }: { ctx: FeatureContext; sshSessions: Record<string, SSHSession> },
+  { ctx, sshSessions }: { ctx: FeatureContext; sshSessions: SessionLookup },
   req: Request,
   res: Response,
 ): Promise<SSHSession | null> {
-  const sessionId = String(req.body?.sessionId ?? "");
-  const session = sshSessions[sessionId];
-  if (!sessionId || !session?.isConnected) {
+  const session = sshSessions.get(ctx.currentActor(), req.body?.sessionId);
+  if (!session?.isConnected) {
     res.status(400).json({ error: "SSH connection not established" });
     return null;
   }
@@ -109,7 +106,7 @@ export function registerTaskRoutes(
     tasks,
   }: {
     ctx: FeatureContext;
-    sshSessions: Record<string, SSHSession>;
+    sshSessions: SessionLookup;
     tasks: HostTasks;
   },
 ): void {
@@ -248,7 +245,7 @@ export function registerTaskRoutes(
     const after = Number(req.body?.after ?? 0);
     const userId = ctx.currentActor()!;
     const taskId = String(req.body?.taskId ?? "");
-    const session = sshSessions[tasks.sessionOf(userId, taskId) ?? ""];
+    const session = sshSessions.get(userId, tasks.sessionOf(userId, taskId));
     if (session) session.lastActive = Date.now();
     const page = await tasks.poll(
       userId,

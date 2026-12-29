@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { registerPropertiesRoutes } from "../../../features/file-manager/properties-routes.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 const { execBuffer } = vi.hoisted(() => ({ execBuffer: vi.fn() }));
 vi.mock("../../../features/file-manager/session.js", () => ({
@@ -23,8 +24,7 @@ function setup(connected = true) {
         currentActor: () => "u",
         log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
       } as unknown as PluginContext,
-      sshSessions: { s: { isConnected: connected } as SSHSession },
-      verifySessionOwnership: () => true,
+      sshSessions: sessionsOf({ s: { isConnected: connected } as SSHSession }),
     },
   );
   return (body: Record<string, unknown>) =>

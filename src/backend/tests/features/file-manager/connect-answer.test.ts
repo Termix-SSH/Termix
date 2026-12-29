@@ -31,7 +31,7 @@ function setup(actor = "user-1") {
     end: vi.fn(),
   });
   const finish = vi.fn();
-  store.pendingTOTPSessions.s = {
+  store.pendingTOTPSessions.set("s", {
     client: client as never,
     finish,
     config: {},
@@ -48,7 +48,7 @@ function setup(actor = "user-1") {
     ],
     totpPromptIndex: 1,
     resolvedPassword: "saved-login",
-  };
+  });
   const post = (path: string, body: Record<string, unknown>) => {
     const answer = { status: 200, body: undefined as unknown };
     const res = {
@@ -78,12 +78,12 @@ describe("finishing a login that waits for an answer", () => {
     expect(finish).toHaveBeenCalledWith(["saved-login", "123"]);
     client.emit("ready");
     expect(answer.body).toMatchObject({ status: "success" });
-    expect(store.sshSessions.s).toMatchObject({
+    expect(store.sshSessions.get("user-1", "s")).toMatchObject({
       isConnected: true,
       userId: "user-1",
       hostId: 7,
     });
-    expect(store.pendingTOTPSessions.s).toBeUndefined();
+    expect(store.pendingTOTPSessions.get("user-1", "s")).toBeUndefined();
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         action: "file_manager_connect",
@@ -98,16 +98,16 @@ describe("finishing a login that waits for an answer", () => {
     const answer = post("/connect-totp", { sessionId: "s", totpCode: "000" });
     client.emit("error", new Error("All configured methods failed"));
     expect(answer.status).toBe(401);
-    expect(store.sshSessions.s).toBeUndefined();
-    expect(store.pendingTOTPSessions.s).toBeUndefined();
+    expect(store.sshSessions.get("user-1", "s")).toBeUndefined();
+    expect(store.pendingTOTPSessions.get("user-1", "s")).toBeUndefined();
     close();
   });
 
-  it("refuses someone else's login and one that is not a browser sign-in", () => {
+  it("never finds someone else's login, and refuses one that is not a browser sign-in", () => {
     const other = setup("user-2");
     expect(
       other.post("/connect-totp", { sessionId: "s", totpCode: "1" }).status,
-    ).toBe(403);
+    ).toBe(404);
     other.close();
     const mine = setup();
     expect(

@@ -486,7 +486,7 @@ describe("file manager operations on a live host", { timeout: 30_000 }, () => {
       `/listFiles?sessionId=${S}&path=${q(root)}`,
       { user: "user-2" },
     );
-    expect(other.status).toBe(403);
+    expect(other.status).toBe(400);
     const missing = await server.request(
       "GET",
       `/readFile?sessionId=${S}&path=${q(path.join(root, "missing.txt"))}`,

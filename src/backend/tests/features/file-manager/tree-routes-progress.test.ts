@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerTreeRoutes } from "../../../features/file-manager/tree-routes.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 const m = vi.hoisted(() => ({ update: vi.fn() }));
 vi.mock("../../../jobs/jobs.js", () => ({
@@ -43,15 +44,14 @@ function changeTree(body: Record<string, unknown>) {
       currentActor: () => "u",
       log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
     },
-    sshSessions: {
+    sshSessions: sessionsOf({
       s: {
         isConnected: true,
         userId: "u",
         hostId: 1,
         activeOperations: 0,
       } as SSHSession,
-    },
-    verifySessionOwnership: () => true,
+    }),
   } as unknown as Parameters<typeof registerTreeRoutes>[1]);
   return new Promise<unknown>((resolve) => {
     const res = {

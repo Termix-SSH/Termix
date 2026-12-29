@@ -11,6 +11,7 @@ import { HostTasks } from "../../../features/file-manager/tasks.js";
 import { hostByteSource } from "../../../features/file-manager/hex-source.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
 import { manifest } from "./helpers.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 // The commands for hosts without SFTP run in a real shell here.
 vi.mock(
@@ -92,7 +93,7 @@ describe.skipIf(process.platform === "win32")("hex routes", () => {
     };
     registerHexRoutes(app, {
       ctx: mock.ctx,
-      sshSessions: sessions,
+      sshSessions: sessionsOf(sessions),
       tasks,
     });
     const server = app.listen(0);

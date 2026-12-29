@@ -9,6 +9,7 @@ import {
 import { shellQuote } from "../../../types/shell-quote.js";
 import { isWindowsSftpPath } from "../shared/sftp-paths.js";
 import type { FeatureContext } from "../types.js";
+import type { SessionLookup } from "./open-session.js";
 import { checksumOverSftp } from "./checksum.js";
 import { readDirectory } from "./read-directory.js";
 import { NoShellError, runStreamScript } from "./run-script.js";
@@ -134,7 +135,7 @@ export function registerSyncRoutes(
   app: Express,
   deps: {
     ctx: FeatureContext;
-    sshSessions: Record<string, SSHSession>;
+    sshSessions: SessionLookup;
     tasks: HostTasks;
   },
 ): void {

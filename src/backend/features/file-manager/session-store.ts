@@ -2,6 +2,7 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { createLogger } from "../shared/logger.js";
 import type { Request } from "express";
 import { cleanLeftovers } from "./leftovers.js";
+import { OwnedSessions } from "./owned-sessions.js";
 import {
   ChannelOpenSerializer,
   getSessionSftp,
@@ -32,20 +33,15 @@ const CLOSE_RETRY_MS = 60_000;
 /** The open SSH sessions of the file manager and the logins that wait for a code. */
 export function createSessionStore(ctx: FeatureContext) {
   const fileLogger = createLogger(ctx.log);
-  // No prototype, so an id like "__proto__" is only ever a missing key.
-  const sshSessions: Record<string, SSHSession> = Object.create(null);
-  const pendingTOTPSessions: Record<string, PendingTOTPSession> =
-    Object.create(null);
-  countSessions("file_manager", () => Object.keys(sshSessions).length);
+  const sshSessions = new OwnedSessions<SSHSession>();
+  const pendingTOTPSessions = new OwnedSessions<PendingTOTPSession>();
+  countSessions("file_manager", () => sshSessions.size);
 
   /** Ends a session, once whatever still runs on it is done. */
-  function closeSession(sessionId: string, session: SSHSession) {
+  function closeSession(session: SSHSession) {
     clearTimeout(session.timeout);
     if (session.activeOperations > 0) {
-      session.timeout = setTimeout(
-        () => closeSession(sessionId, session),
-        CLOSE_RETRY_MS,
-      );
+      session.timeout = setTimeout(() => closeSession(session), CLOSE_RETRY_MS);
       return;
     }
     try {
@@ -55,50 +51,33 @@ export function createSessionStore(ctx: FeatureContext) {
     }
     session.sftp = undefined;
     endQuietly(session.client);
-    if (sshSessions[sessionId] === session) delete sshSessions[sessionId];
+    sshSessions.drop(session);
   }
 
-  function cleanupSession(sessionId: string) {
-    const session = sshSessions[sessionId];
-    if (session) closeSession(sessionId, session);
-  }
-
-  function scheduleSessionCleanup(sessionId: string) {
-    const session = sshSessions[sessionId];
-    if (!session) return;
+  /** Starts the idle time again. */
+  function keepSession(session: SSHSession) {
     clearTimeout(session.timeout);
-    session.timeout = setTimeout(
-      () => closeSession(sessionId, session),
-      IDLE_MS,
-    );
+    session.timeout = setTimeout(() => closeSession(session), IDLE_MS);
   }
 
   // Pending TOTP and browser sign-in parking sessions expire on their own; sweep stale
   // ones so a session left mid-handshake doesn't leak an open ssh2 Client.
   const pendingSweep = setInterval(() => {
     const now = Date.now();
-    for (const sessionId of Object.keys(pendingTOTPSessions)) {
-      const session = pendingTOTPSessions[sessionId];
+    for (const session of pendingTOTPSessions.all()) {
       if (now - session.createdAt > 300000) {
         endQuietly(session.client);
-        delete pendingTOTPSessions[sessionId];
+        pendingTOTPSessions.drop(session);
       }
     }
   }, 60000);
   ctx.disposables.add(() => clearInterval(pendingSweep));
   ctx.disposables.add(() => {
-    for (const [sessionId, session] of Object.entries(sshSessions)) {
+    for (const session of sshSessions.all()) {
       session.activeOperations = 0;
-      closeSession(sessionId, session);
+      closeSession(session);
     }
   });
-
-  function verifySessionOwnership(
-    session: SSHSession,
-    userId: string,
-  ): boolean {
-    return !!userId && session.userId === userId;
-  }
 
   async function recordActivity(login: SessionLogin): Promise<void> {
     const { hostId, userId, username, ip, port } = login;
@@ -131,7 +110,7 @@ export function createSessionStore(ctx: FeatureContext) {
     sessionId: string,
     login: SessionLogin,
   ): void {
-    const session: SSHSession = {
+    const session = {
       ...login,
       isConnected: true,
       lastActive: Date.now(),
@@ -139,9 +118,10 @@ export function createSessionStore(ctx: FeatureContext) {
       channelOpener: new ChannelOpenSerializer(),
     };
     // A new login under the same id must not leave the old one open.
-    cleanupSession(sessionId);
-    sshSessions[sessionId] = session;
-    scheduleSessionCleanup(sessionId);
+    const old = sshSessions.get(login.userId, sessionId);
+    if (old) closeSession(old);
+    sshSessions.set(sessionId, session);
+    keepSession(session);
     // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.
     void getSessionSftp(session)
       .catch(() => {})
@@ -160,9 +140,8 @@ export function createSessionStore(ctx: FeatureContext) {
   return {
     sshSessions,
     pendingTOTPSessions,
-    cleanupSession,
-    scheduleSessionCleanup,
-    verifySessionOwnership,
+    closeSession,
+    keepSession,
     addSession,
   };
 }

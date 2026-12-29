@@ -70,8 +70,14 @@ export function closeTransferSides(
   { deps, ...ctx }: TransferReconnectContext,
   lane = "",
 ): void {
-  deps.closeDedicatedTransferSession(ctx.dedicatedSourceSessionId + lane);
-  deps.closeDedicatedTransferSession(ctx.dedicatedDestSessionId + lane);
+  deps.closeDedicatedTransferSession(
+    ctx.userId,
+    ctx.dedicatedSourceSessionId + lane,
+  );
+  deps.closeDedicatedTransferSession(
+    ctx.userId,
+    ctx.dedicatedDestSessionId + lane,
+  );
 }
 
 /** Closes both ends after a failure and waits a little before the next try. */

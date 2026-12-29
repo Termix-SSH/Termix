@@ -1,5 +1,7 @@
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OwnedSessions } from "../../../features/file-manager/owned-sessions.js";
+import type { SSHSession } from "../../../features/file-manager/session.js";
 import { createTransferConnections } from "../../../features/file-manager/transfer-connections.js";
 
 const HOST = { id: 5, ip: "10.0.0.5", port: 22, username: "root" };
@@ -12,23 +14,20 @@ function setup() {
   };
   const hosts = { checkAccess: vi.fn(async () => ({ hasAccess: true })) };
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
-  const sshSessions: Record<string, unknown> = {
-    browse: { isConnected: true, userId: "u", hostId: 5, username: "root" },
-  };
+  const sshSessions = new OwnedSessions<SSHSession>();
+  sshSessions.set("browse", {
+    isConnected: true,
+    userId: "u",
+    hostId: 5,
+    username: "root",
+  } as SSHSession & { userId: string });
   const ctx = {
     ssh,
     hosts,
     log,
     asUser: (_id: string, fn: () => unknown) => fn(),
   };
-  const transfers = createTransferConnections(
-    ctx as never,
-    {
-      sshSessions,
-      verifySessionOwnership: (session: { userId: string }, id: string) =>
-        session.userId === id,
-    } as never,
-  );
+  const transfers = createTransferConnections(ctx as never, { sshSessions });
   const open = () =>
     transfers.openDedicatedTransferSession("browse", "x:src", "u", "x");
   return { client, ssh, hosts, sshSessions, open, transfers };
@@ -57,7 +56,7 @@ describe("openDedicatedTransferSession", () => {
   it("connects again after the link dropped", async () => {
     await t.open();
     t.client.emit("close");
-    expect(t.sshSessions["x:src"]).toBeUndefined();
+    expect(t.sshSessions.get("u", "x:src")).toBeUndefined();
     await t.open();
     expect(t.ssh.resolveHost).toHaveBeenCalledTimes(2);
     expect(t.ssh.connect).toHaveBeenCalledTimes(2);

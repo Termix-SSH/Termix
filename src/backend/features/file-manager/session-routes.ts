@@ -10,12 +10,7 @@ export function registerSessionRoutes(
   ctx: FeatureContext,
   store: SessionStore,
 ): void {
-  const {
-    sshSessions,
-    cleanupSession,
-    scheduleSessionCleanup,
-    verifySessionOwnership,
-  } = store;
+  const { sshSessions, closeSession, keepSession } = store;
   /**
    * @openapi
    * /plugin-api/file-manager/disconnect:
@@ -28,13 +23,8 @@ export function registerSessionRoutes(
    *         description: SSH connection disconnected.
    */
   app.post("/disconnect", (req, res) => {
-    const { sessionId } = req.body;
-    const userId = ctx.currentActor();
-    const session = sshSessions[sessionId];
-    if (session && (!userId || !verifySessionOwnership(session, userId))) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    cleanupSession(sessionId);
+    const session = sshSessions.get(ctx.currentActor(), req.body.sessionId);
+    if (session) closeSession(session);
     res.json({ status: "success", message: "SSH connection disconnected" });
   });
 
@@ -81,12 +71,7 @@ export function registerSessionRoutes(
    *         description: SSH connection status.
    */
   app.get("/status", (req, res) => {
-    const sessionId = req.query.sessionId as string;
-    const userId = ctx.currentActor();
-    const session = sshSessions[sessionId];
-    if (session && (!userId || !verifySessionOwnership(session, userId))) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
+    const session = sshSessions.get(ctx.currentActor(), req.query.sessionId);
     res.json({ status: "success", connected: !!session?.isConnected });
   });
 
@@ -105,24 +90,19 @@ export function registerSessionRoutes(
    */
   app.post("/keepalive", async (req, res) => {
     const { sessionId } = req.body;
-    const userId = ctx.currentActor();
-
     if (!sessionId) {
       return res.status(400).json({ error: "Session ID is required" });
     }
-    const session = sshSessions[sessionId];
+    const session = sshSessions.get(ctx.currentActor(), sessionId);
     if (!session || !session.isConnected) {
       return res.status(400).json({
         error: "SSH session not found or not connected",
         connected: false,
       });
     }
-    if (!userId || !verifySessionOwnership(session, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
 
     session.lastActive = Date.now();
-    scheduleSessionCleanup(sessionId);
+    keepSession(session);
 
     try {
       // A host without SFTP has nothing to ask.

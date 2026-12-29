@@ -24,19 +24,15 @@ export function registerConnectAnswerRoutes(
     what: string,
     maxAgeMs: number,
   ): PendingTOTPSession | null {
-    const login = pendingTOTPSessions[sessionId];
+    const login = pendingTOTPSessions.get(ctx.currentActor(), sessionId);
     if (!login) {
       res
         .status(404)
         .json({ error: `${what} session expired. Please reconnect.` });
       return null;
     }
-    if (login.userId !== ctx.currentActor()) {
-      res.status(403).json({ error: "Session access denied" });
-      return null;
-    }
     if (Date.now() - login.createdAt > maxAgeMs) {
-      delete pendingTOTPSessions[sessionId];
+      pendingTOTPSessions.drop(login);
       endQuietly(login.client);
       res
         .status(408)
@@ -59,7 +55,7 @@ export function registerConnectAnswerRoutes(
       clearTimeout(timer);
       client.off("ready", onReady);
       client.off("error", onError);
-      delete pendingTOTPSessions[sessionId];
+      pendingTOTPSessions.drop(login);
     };
     const onReady = () => {
       settle();

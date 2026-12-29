@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { registerFileActionRoutes } from "../../../features/file-manager/action-routes.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 const { execChannel } = vi.hoisted(() => ({ execChannel: vi.fn() }));
 vi.mock("../../../features/file-manager/session.js", () => ({ execChannel }));
@@ -39,9 +40,8 @@ function setup(runs: Run[]) {
       currentActor: () => "user-1",
       log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
     } as unknown as PluginContext,
-    sshSessions: { s: { isConnected: true } as SSHSession },
-    scheduleSessionCleanup: vi.fn(),
-    verifySessionOwnership: () => true,
+    sshSessions: sessionsOf({ s: { isConnected: true } as SSHSession }),
+    keepSession: vi.fn(),
   });
   const call = (route: string, body: Record<string, unknown>) =>
     new Promise<{ status: number; body: Record<string, unknown> }>(
@@ -153,9 +153,8 @@ describe("copyItem disconnects", () => {
           currentActor: () => "user-1",
           log: { info: vi.fn(), error: vi.fn() },
         } as unknown as PluginContext,
-        sshSessions: { s: session },
-        scheduleSessionCleanup: vi.fn(),
-        verifySessionOwnership: () => true,
+        sshSessions: sessionsOf({ s: session }),
+        keepSession: vi.fn(),
       },
     );
     const res = Object.assign(new EventEmitter(), {

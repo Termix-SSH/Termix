@@ -61,7 +61,6 @@ export function registerFileOperationRoutes(
    *     responses:
    *       200: { description: Success flags in request order. }
    *       400: { description: Invalid session or transfer plan. }
-   *       403: { description: Session access denied. }
    */
   app.post("/transferItems", async (req, res) => {
     const session = ownedSession(req, res);

@@ -8,6 +8,7 @@ import {
   ChannelOpenSerializer,
   type SSHSession,
 } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 /** At or above the route's threshold a download gets its own channel. */
 const BIG = 8 * 1024 * 1024;
@@ -57,16 +58,18 @@ function setup(
         currentActor: () => "user",
         log,
       } as unknown as PluginContext,
-      sshSessions: {
-        s: {
-          isConnected: true,
-          sftp: shared,
-          client,
-          channelOpener: new ChannelOpenSerializer(),
-        } as unknown as SSHSession,
-      },
-      scheduleSessionCleanup: vi.fn(),
-      verifySessionOwnership: () => owned,
+      sshSessions: sessionsOf(
+        {
+          s: {
+            isConnected: true,
+            sftp: shared,
+            client,
+            channelOpener: new ChannelOpenSerializer(),
+          } as unknown as SSHSession,
+        },
+        () => owned,
+      ),
+      keepSession: vi.fn(),
     },
   );
   const headers = new Map<string, string>();
@@ -425,7 +428,7 @@ describe("stream download route", () => {
   it("refuses another user's SSH session before reading a file", async () => {
     const { res, start, bulk, client } = setup(false);
     await start();
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
     expect(bulk.stat).not.toHaveBeenCalled();
     expect(client.sftp).not.toHaveBeenCalled();
     res.destroy();

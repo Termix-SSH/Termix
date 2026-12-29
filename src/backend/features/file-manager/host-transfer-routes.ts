@@ -71,7 +71,7 @@ export function registerHostTransferRoutes(
   ctx: FeatureContext,
   store: SessionStore,
 ): void {
-  const { sshSessions, scheduleSessionCleanup, verifySessionOwnership } = store;
+  const { sshSessions, keepSession } = store;
   const { openDedicatedTransferSession, closeDedicatedTransferSession } =
     createTransferConnections(ctx, store);
   const fileLogger = createLogger(ctx.log);
@@ -79,7 +79,6 @@ export function registerHostTransferRoutes(
     sshSessions,
     getSessionSftp,
     execChannel,
-    verifySessionOwnership,
     openDedicatedTransferSession,
     closeDedicatedTransferSession,
   };
@@ -152,7 +151,6 @@ export function registerHostTransferRoutes(
    *     responses:
    *       200: { description: The new transfer id. }
    *       400: { description: Missing parameters or a session is not connected. }
-   *       403: { description: A session belongs to someone else. }
    *       500: { description: The transfer could not start. }
    */
   app.post("/transferToHost", async (req, res) => {
@@ -162,23 +160,16 @@ export function registerHostTransferRoutes(
       return res.status(400).json({ error: "Missing required parameters" });
     const { sourceSessionId, destSessionId } = body;
 
-    const sourceSession = sshSessions[sourceSessionId];
-    const destSession = sshSessions[destSessionId];
-    if (!sourceSession?.isConnected || !destSession?.isConnected) {
+    const sourceSession = sshSessions.get(userId, sourceSessionId);
+    const destSession = sshSessions.get(userId, destSessionId);
+    if (!userId || !sourceSession?.isConnected || !destSession?.isConnected) {
       return res.status(400).json({ error: "SSH session not connected" });
-    }
-    if (
-      !userId ||
-      !verifySessionOwnership(sourceSession, userId) ||
-      !verifySessionOwnership(destSession, userId)
-    ) {
-      return res.status(403).json({ error: "Session access denied" });
     }
 
     sourceSession.lastActive = Date.now();
     destSession.lastActive = Date.now();
-    scheduleSessionCleanup(sourceSessionId);
-    scheduleSessionCleanup(destSessionId);
+    keepSession(sourceSession);
+    keepSession(destSession);
 
     try {
       const rawParallel = Number(req.body.parallelSegmentCount);

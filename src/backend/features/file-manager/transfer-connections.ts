@@ -9,7 +9,7 @@ import { endQuietly } from "../../utils/end-quietly.js";
 /** The separate SSH connections a host to host copy runs on. */
 export function createTransferConnections(
   ctx: FeatureContext,
-  { sshSessions, verifySessionOwnership }: SessionStore,
+  { sshSessions }: Pick<SessionStore, "sshSessions">,
 ) {
   const fileLogger = createLogger(ctx.log);
   async function openDedicatedTransferSession(
@@ -18,10 +18,7 @@ export function createTransferConnections(
     userId: string,
     transferId: string,
   ): Promise<SSHSession> {
-    const browseSession = sshSessions[browseSessionId];
-    if (browseSession && !verifySessionOwnership(browseSession, userId)) {
-      throw new Error("Session access denied");
-    }
+    const browseSession = sshSessions.get(userId, browseSessionId);
 
     // The file manager names the session of a saved host after its id.
     const hostId =
@@ -32,11 +29,8 @@ export function createTransferConnections(
 
     // Asked once per file, so an open session only checks access again. Reading
     // the login writes an audit row each time.
-    const existingSession = sshSessions[dedicatedSessionId];
-    if (
-      existingSession?.isConnected &&
-      verifySessionOwnership(existingSession, userId)
-    ) {
+    const existingSession = sshSessions.get(userId, dedicatedSessionId);
+    if (existingSession?.isConnected) {
       const access = await ctx.asUser(userId, () =>
         ctx.hosts.checkAccess(hostId, "connect"),
       );
@@ -85,7 +79,7 @@ export function createTransferConnections(
     );
     const client = connection.client;
 
-    const session: SSHSession = {
+    const session: SSHSession & { userId: string } = {
       client,
       isConnected: true,
       lastActive: Date.now(),
@@ -111,16 +105,19 @@ export function createTransferConnections(
       });
       session.isConnected = false;
       // A reset may have opened a new one under this id by now.
-      if (sshSessions[dedicatedSessionId] === session)
-        closeDedicatedTransferSession(dedicatedSessionId);
+      if (sshSessions.get(userId, dedicatedSessionId) === session)
+        closeDedicatedTransferSession(userId, dedicatedSessionId);
     });
 
-    sshSessions[dedicatedSessionId] = session;
+    sshSessions.set(dedicatedSessionId, session);
     return session;
   }
 
-  function closeDedicatedTransferSession(sessionId: string): void {
-    const session = sshSessions[sessionId];
+  function closeDedicatedTransferSession(
+    userId: string,
+    sessionId: string,
+  ): void {
+    const session = sshSessions.get(userId, sessionId);
     if (!session?.transferDedicated) return;
     session.isConnected = false;
 
@@ -144,7 +141,7 @@ export function createTransferConnections(
     endQuietly(session.client);
 
     clearTimeout(session.timeout);
-    delete sshSessions[sessionId];
+    sshSessions.drop(session);
   }
 
   return { openDedicatedTransferSession, closeDedicatedTransferSession };

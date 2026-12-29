@@ -13,6 +13,7 @@ import {
   removeStaleMarkers,
   type SSHSession,
 } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 function setup(shellHome = "/home/luke", sharedDirectory = false) {
   const sftpFiles = new Map([["/home/file", "personal file"]]);
@@ -85,9 +86,8 @@ function setup(shellHome = "/home/luke", sharedDirectory = false) {
       currentActor: () => "owner",
       log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
     } as unknown as PluginContext,
-    sshSessions: { s: session },
-    verifySessionOwnership: () => true,
-    scheduleSessionCleanup: vi.fn(),
+    sshSessions: sessionsOf({ s: session }),
+    keepSession: vi.fn(),
   };
   registerFileActionRoutes(app, deps);
   registerFileContentRoutes(app, deps);

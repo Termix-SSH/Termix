@@ -1,17 +1,20 @@
 import type { Response } from "express";
 import type { FeatureContext } from "../types.js";
+import type { OwnedSessions } from "./owned-sessions.js";
 import type { SSHSession } from "./session.js";
+
+/** How a route finds a session of the person who asks. */
+export type SessionLookup = Pick<OwnedSessions<SSHSession>, "get">;
 
 /** What the routes that work on an open session need. */
 export interface SessionDeps {
   ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
+  sshSessions: SessionLookup;
 }
 
 /** The open session a request names, or null once it answered why not. */
 export function openSession(
-  { ctx, sshSessions, verifySessionOwnership }: SessionDeps,
+  { ctx, sshSessions }: SessionDeps,
   sessionId: unknown,
   res: Response,
   notOpen = "SSH connection not established",
@@ -20,14 +23,9 @@ export function openSession(
     res.status(400).json({ error: "Session ID is required" });
     return null;
   }
-  const session = sshSessions[String(sessionId)];
+  const session = sshSessions.get(ctx.currentActor(), sessionId);
   if (!session?.isConnected) {
     res.status(400).json({ error: notOpen });
-    return null;
-  }
-  const userId = ctx.currentActor();
-  if (!userId || !verifySessionOwnership(session, userId)) {
-    res.status(403).json({ error: "Session access denied" });
     return null;
   }
   session.lastActive = Date.now();

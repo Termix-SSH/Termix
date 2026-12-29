@@ -71,8 +71,7 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
   const { store, fileLogger, userId } = login;
   const { sessionId, hostId, ip, port, username } = body;
   const { host } = target;
-  const { sshSessions, pendingTOTPSessions, cleanupSession, addSession } =
-    store;
+  const { sshSessions, pendingTOTPSessions, closeSession, addSession } = store;
   const ssh = pluginSsh();
   const credentialless = !ssh.requiresSecret(host.authType ?? "");
   let answered = false;
@@ -89,7 +88,7 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
     login: Pick<PendingTOTPSession, "finish" | "prompts" | "totpPromptIndex"> &
       Partial<PendingTOTPSession>,
   ) => {
-    pendingTOTPSessions[sessionId] = {
+    pendingTOTPSessions.set(sessionId, {
       client,
       config,
       createdAt: Date.now(),
@@ -98,12 +97,12 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
       ip,
       port,
       username,
-      userId,
       resolvedPassword: host.password ?? undefined,
       sudoPassword: target.sudoPassword,
       scpLegacy: target.scpLegacy,
       ...login,
-    };
+      userId,
+    });
   };
 
   client.on("ready", () => {
@@ -173,10 +172,10 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
       hostId,
     });
     // A reconnect may already hold this id with a new client.
-    const current = sshSessions[sessionId];
+    const current = sshSessions.get(userId, sessionId);
     if (current?.client !== client) return;
     current.isConnected = false;
-    cleanupSession(sessionId);
+    closeSession(current);
   });
 
   client.on(
@@ -225,7 +224,8 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
           client.end();
         return;
       }
-      if (answered || pendingTOTPSessions[sessionId]) return autoFinish();
+      if (answered || pendingTOTPSessions.get(userId, sessionId))
+        return autoFinish();
 
       parkForAnswer({ finish, prompts, totpPromptIndex: promptIndex });
       if (!asksPassword)
@@ -246,7 +246,7 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
         if (
           (request.kind !== "totp" && request.kind !== "input") ||
           answered ||
-          pendingTOTPSessions[sessionId]
+          pendingTOTPSessions.get(userId, sessionId)
         ) {
           resolve(null);
           return;

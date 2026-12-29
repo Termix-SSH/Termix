@@ -14,7 +14,6 @@ import {
   type ConnectTarget,
 } from "./connect-target.js";
 import { createConnectionLog } from "./host-identity.js";
-import { isSessionHeldByOther } from "./session.js";
 import type { SessionStore } from "./session-store.js";
 import { pluginSsh } from "./ssh.js";
 
@@ -54,7 +53,7 @@ export function registerConnectRoute(
   ctx: FeatureContext,
   store: SessionStore,
 ): void {
-  const { sshSessions, pendingTOTPSessions, cleanupSession } = store;
+  const { sshSessions, pendingTOTPSessions, closeSession } = store;
   const fileLogger = createLogger(ctx.log);
   /**
    * @openapi
@@ -156,14 +155,12 @@ export function registerConnectRoute(
       log("error", "sftp_connecting", "Missing required connection parameters");
       return refuse(400, "Missing SSH connection parameters");
     }
-    const waiting = pendingTOTPSessions[sessionId];
-    if (isSessionHeldByOther(sshSessions[sessionId], waiting, userId))
-      return refuse(403, "Session access denied");
-
-    if (sshSessions[sessionId]?.isConnected) cleanupSession(sessionId);
+    const waiting = pendingTOTPSessions.get(userId, sessionId);
+    const open = sshSessions.get(userId, sessionId);
+    if (open?.isConnected) closeSession(open);
     if (waiting) {
       endQuietly(waiting.client);
-      delete pendingTOTPSessions[sessionId];
+      pendingTOTPSessions.drop(waiting);
     }
 
     log("info", "sftp_auth", "Resolving authentication credentials");

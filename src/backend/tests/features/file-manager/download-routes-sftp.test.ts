@@ -10,6 +10,7 @@ import {
   ChannelOpenSerializer,
   type SSHSession,
 } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 const FILE_MODE = 0o100644;
 
@@ -94,16 +95,15 @@ it("keeps the session channel responsive while a cancelled download's close is u
           currentActor: () => "user",
           log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
         } as unknown as PluginContext,
-        sshSessions: {
+        sshSessions: sessionsOf({
           s: {
             client,
             isConnected: true,
             sftp: shared,
             channelOpener: new ChannelOpenSerializer(),
           } as unknown as SSHSession,
-        },
-        scheduleSessionCleanup: vi.fn(),
-        verifySessionOwnership: () => true,
+        }),
+        keepSession: vi.fn(),
       },
     );
     const res = Object.assign(new PassThrough(), {

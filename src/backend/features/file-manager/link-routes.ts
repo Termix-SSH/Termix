@@ -102,7 +102,6 @@ export function registerLinkRoutes(app: Express, deps: ToolDeps): void {
    *     responses:
    *       200: { description: target and whether it is broken. }
    *       400: { description: Bad session, or not a link. }
-   *       403: { description: Session access denied. }
    */
   app.post("/readLink", async (req, res) => {
     const session = await toolSession(deps, req, res);

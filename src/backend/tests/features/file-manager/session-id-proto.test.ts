@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -60,20 +59,4 @@ describe("session ids that name Object.prototype", () => {
       }
     },
   );
-
-  it("keeps the SSH session stores without a prototype", () => {
-    const source = fs.readFileSync(
-      new URL(
-        "../../../features/file-manager/session-store.ts",
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    expect(source).toMatch(
-      /const sshSessions: Record<string, SSHSession> = Object\.create\(null\)/,
-    );
-    expect(source).toMatch(
-      /pendingTOTPSessions[^=]*=\s*Object\.create\(null\)/,
-    );
-  });
 });

@@ -1,12 +1,13 @@
 import type { Request, Response } from "express";
 import type { FeatureContext } from "../types.js";
 import { allowedOnHost } from "./host-access.js";
+import type { SessionLookup } from "./open-session.js";
 import { sftpWithin, type SSHSession } from "./session.js";
 
 /** What the permission, link and checksum routes need. */
 export interface ToolDeps {
   ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
+  sshSessions: SessionLookup;
 }
 
 const SFTP_CALL_TIMEOUT_MS = 30_000;
@@ -40,9 +41,8 @@ export async function toolSession(
   res: Response,
   level?: "view" | "edit",
 ): Promise<SSHSession | null> {
-  const sessionId = String(req.body?.sessionId ?? "");
-  const session = sshSessions[sessionId];
-  if (!sessionId || !session?.isConnected) {
+  const session = sshSessions.get(ctx.currentActor(), req.body?.sessionId);
+  if (!session?.isConnected) {
     res.status(400).json({ error: "SSH connection not established" });
     return null;
   }

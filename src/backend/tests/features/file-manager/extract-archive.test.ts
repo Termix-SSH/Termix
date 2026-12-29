@@ -8,6 +8,7 @@ import {
   registerExtractProgressRoutes,
 } from "../../../features/file-manager/extract-archive.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
+import { sessionsOf } from "./fake-sessions.js";
 
 const { execChannel } = vi.hoisted(() => ({ execChannel: vi.fn() }));
 vi.mock("../../../features/file-manager/session.js", () => ({ execChannel }));
@@ -39,9 +40,8 @@ function setup({ actor = "user-1" }: { actor?: string | null } = {}) {
       currentActor: () => currentActor,
       log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
     } as unknown as PluginContext,
-    sshSessions: { s: session },
-    scheduleSessionCleanup: vi.fn(),
-    verifySessionOwnership: () => true,
+    sshSessions: sessionsOf({ s: session }),
+    keepSession: vi.fn(),
   });
   const call = (
     route: string,
@@ -212,7 +212,7 @@ describe("extractArchive/start and status", () => {
     expect(start("").status).toBe(400);
     expect(commands).toEqual([]);
     const anonymous = setup({ actor: null });
-    expect(anonymous.start("/data/a.tar").status).toBe(403);
+    expect(anonymous.start("/data/a.tar").status).toBe(400);
     expect(anonymous.commands).toEqual([]);
   });
 });

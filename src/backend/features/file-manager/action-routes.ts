@@ -1,6 +1,10 @@
 import type { Express } from "express";
 import { promisifySftpChmod, promisifySftpStat } from "./sftp-promisify.js";
-import { getSessionSftp, isSftpUnavailable } from "./session.js";
+import {
+  getSessionSftp,
+  isSftpUnavailable,
+  type SSHSession,
+} from "./session.js";
 import { answerWithCommand, runCommand } from "./exec-collected.js";
 import { isEntryName, openSession, type SessionDeps } from "./open-session.js";
 import { buildTransferCommand } from "./operation-commands.js";
@@ -19,9 +23,9 @@ function chmodCommand(path: string, permissions: string): string {
 
 export function registerFileActionRoutes(
   app: Express,
-  deps: SessionDeps & { scheduleSessionCleanup: (sessionId: string) => void },
+  deps: SessionDeps & { keepSession: (session: SSHSession) => void },
 ): void {
-  const { ctx, scheduleSessionCleanup } = deps;
+  const { ctx, keepSession } = deps;
 
   /**
    * @openapi
@@ -80,7 +84,7 @@ export function registerFileActionRoutes(
       "SSH session not found or not connected",
     );
     if (!session) return;
-    scheduleSessionCleanup(sessionId);
+    keepSession(session);
 
     const sourceName = sourcePath.split("/").pop() || "copied_item";
     const timestamp = Date.now().toString().slice(-8);
@@ -259,7 +263,7 @@ export function registerFileActionRoutes(
         error: "Valid permissions required (e.g., 755, 644)",
       });
     }
-    scheduleSessionCleanup(sessionId);
+    keepSession(session);
 
     const success = {
       success: true,

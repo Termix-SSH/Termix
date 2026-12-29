@@ -247,7 +247,7 @@ describe.skipIf(process.platform === "win32")(
         user: "user-2",
         body: { sessionId: S, lease: body.lease },
       });
-      expect(other.status).toBe(403);
+      expect(other.status).toBe(400);
     });
 
     it("goes on after the server restarted", async () => {
@@ -544,7 +544,7 @@ describe.skipIf(process.platform === "win32")(
               user: "user-2",
             })
           ).status,
-        ).toBe(403);
+        ).toBe(400);
         for (const [method, route, body] of [
           ["POST", `/uploads/${up.id}/finish`, { ...theirs, lease: up.lease }],
           ["DELETE", `/uploads/${up.id}?sessionId=theirs`, undefined],

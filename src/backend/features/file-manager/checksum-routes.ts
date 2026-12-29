@@ -73,7 +73,7 @@ export function registerChecksumRoute(app: Express, deps: ToolDeps): void {
    *     responses:
    *       200: { description: checksum, algorithm and whether the host worked it out. }
    *       400: { description: Bad session, path or algorithm. }
-   *       403: { description: Session access denied or the file cannot be read. }
+   *       403: { description: The file cannot be read. }
    */
   app.post("/checksum", async (req, res) => {
     const session = await toolSession(deps, req, res);

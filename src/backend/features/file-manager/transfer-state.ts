@@ -1,3 +1,4 @@
+import type { SessionLookup } from "./open-session.js";
 import type { SSHSession } from "./session.js";
 import type { ClientChannel } from "ssh2";
 import { TransferPause } from "./transfer-pause.js";
@@ -15,21 +16,20 @@ import { forgetMade, leftSomething } from "./transfer-made.js";
 export type SFTPWrapper = import("ssh2").SFTPWrapper;
 
 export interface HostTransferDeps {
-  sshSessions: Record<string, SSHSession>;
+  sshSessions: SessionLookup;
   getSessionSftp: (session: SSHSession) => Promise<SFTPWrapper>;
   execChannel: (
     session: SSHSession,
     command: string,
     callback: (err: Error | undefined, stream: ClientChannel) => void,
   ) => void;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
   openDedicatedTransferSession: (
     browseSessionId: string,
     dedicatedSessionId: string,
     userId: string,
     transferId: string,
   ) => Promise<SSHSession>;
-  closeDedicatedTransferSession: (sessionId: string) => void;
+  closeDedicatedTransferSession: (userId: string, sessionId: string) => void;
 }
 
 type TransferPhase =

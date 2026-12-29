@@ -1,6 +1,8 @@
 import type { Express, Request, Response } from "express";
 import type { SFTPWrapper } from "ssh2";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import type { SessionLookup } from "./open-session.js";
+import type { OwnedSessions } from "./owned-sessions.js";
 import {
   getLiveSessionSftp,
   isSftpUnavailable,
@@ -65,28 +67,22 @@ export function registerResumableUploadRoutes(
   {
     ctx,
     sshSessions,
-    verifySessionOwnership,
     table,
   }: {
     ctx: FeatureContext;
-    sshSessions: Record<string, SSHSession>;
-    verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
+    sshSessions: SessionLookup & Pick<OwnedSessions<SSHSession>, "all">;
     table: FeatureTable<UploadRow>;
   },
 ): UploadStore {
   const store = new UploadStore(ctx, table);
 
   function usable(res: Response, value: unknown): SSHSession | null {
-    const session = sshSessions[text(value)];
+    const session = sshSessions.get(ctx.currentActor(), text(value));
     if (!session?.isConnected) {
       res.status(400).json({
         error: "SSH connection not established",
         disconnected: true,
       });
-      return null;
-    }
-    if (!verifySessionOwnership(session, ctx.currentActor()!)) {
-      res.status(403).json({ error: "Session access denied" });
       return null;
     }
     session.lastActive = Date.now();
@@ -184,7 +180,7 @@ export function registerResumableUploadRoutes(
       }
     }
   }
-  ctx.schedule.every(10 * 60_000, () => sweep(Object.values(sshSessions)), {
+  ctx.schedule.every(10 * 60_000, () => sweep(sshSessions.all()), {
     id: "unfinished-uploads",
   });
 
