@@ -5536,6 +5536,7 @@
             "record": "Record",
             "softKeyboard": "Keyboard",
             "paste": "Paste",
+            "typeClipboard": "Type the clipboard as keys",
             "screenshot": "Screenshot",
             "viewOnly": "View only",
             "keys": "Keys",
@@ -5544,6 +5545,7 @@
             "share": "Share"
           },
           "hints": {
+            "typeClipboard": "Presses a key for each character. For a login screen or a console where Paste does nothing.",
             "copiedFiles": "Shows when files were copied in the session",
             "files": "Shows once the RDP drive is on",
             "screenshot": "Saves or copies the picture at the session's full size",
@@ -5558,6 +5560,7 @@
             "share": "Lets someone watch or control this session."
           },
           "option": "Option",
+          "typeTooLong": "Too long to type. The most is {{max}} characters",
           "logoffConfirm": "Sign out of this Windows session? Unsaved work in it is lost.",
           "recordStart": "Start recording",
           "recordStop": "Stop recording",

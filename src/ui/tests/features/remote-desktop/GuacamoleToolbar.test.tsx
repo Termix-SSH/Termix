@@ -74,6 +74,42 @@ describe("GuacamoleToolbar", () => {
     }
   });
 
+  it("types the clipboard as keys, but not a whole file", async () => {
+    let text = "ok";
+    vi.stubGlobal("navigator", {
+      userAgent: "",
+      clipboard: { readText: async () => text },
+    });
+    try {
+      const ref = display();
+      const { getByRole } = render(
+        <GuacamoleToolbar
+          displayRef={ref}
+          protocol="vnc"
+          settings={KEYS_ON_BAR}
+        />,
+      );
+      const button = getByRole("button", {
+        name: "remoteDesktop.toolbar.items.typeClipboard",
+      });
+      fireEvent.click(button);
+      await waitFor(() =>
+        expect(vi.mocked(ref.current.sendKey).mock.calls).toEqual([
+          [0x6f, true],
+          [0x6f, false],
+          [0x6b, true],
+          [0x6b, false],
+        ]),
+      );
+      text = "x".repeat(4001);
+      fireEvent.click(button);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(ref.current.sendKey).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("pastes a copied picture when there is no text", async () => {
     const ref = display();
     const picture = new Blob(["png"], { type: "image/png" });

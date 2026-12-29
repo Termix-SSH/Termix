@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePluginApi } from "@/app-api";
+import { wait } from "@/lib/wait";
+import { textToKeysyms } from "./guacamole-soft-keyboard.ts";
 import type { SessionRecording } from "@/types/session-recording/live";
 
 /** Keysyms for printable ASCII are the character codes. */
@@ -14,6 +16,36 @@ export function typeText(sendKey: SendKey, text: string): void {
     const key = char.charCodeAt(0);
     sendKey(key, true);
     sendKey(key, false);
+  }
+}
+
+/** Longer text takes most of a minute to type. */
+export const MAX_TYPED = 4000;
+const KEY_PACE_MS = 10;
+const SHIFT_KEYSYM = 0xffe1;
+/** What needs Shift on a US keyboard, which QEMU consoles expect to see. */
+const US_SHIFTED = /^[A-Z~!@#$%^&*()_+{}|:"<>?]$/;
+
+/**
+ * Types text key by key, for screens a paste does not reach, like a login
+ * screen or the console of a virtual machine. RDP and RustDesk press Shift by
+ * themselves. Stops when `going` says so.
+ */
+export async function typeAsKeys(
+  sendKey: SendKey,
+  text: string,
+  { shift, going }: { shift: boolean; going: () => boolean },
+): Promise<void> {
+  // Copied text often ends in a line break nobody meant to type.
+  for (const key of textToKeysyms(text.replace(/\r?\n$/, ""))) {
+    if (!going()) return;
+    const shifted =
+      shift && key < 0x7f && US_SHIFTED.test(String.fromCharCode(key));
+    if (shifted) sendKey(SHIFT_KEYSYM, true);
+    sendKey(key, true);
+    sendKey(key, false);
+    if (shifted) sendKey(SHIFT_KEYSYM, false);
+    await wait(KEY_PACE_MS);
   }
 }
 

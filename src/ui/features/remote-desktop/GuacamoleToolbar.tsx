@@ -42,7 +42,12 @@ import {
 import { desktopBridge } from "@/lib/desktop-bridge";
 import { toast } from "sonner";
 import type { SessionRecording } from "@/types/session-recording/live";
-import { signOutOfWindows, useSessionRecording } from "./session-actions.ts";
+import {
+  MAX_TYPED,
+  signOutOfWindows,
+  typeAsKeys,
+  useSessionRecording,
+} from "./session-actions.ts";
 import { invokeAction, useTranslation } from "@/app-api";
 import type {
   GuacamoleDisplayHandle,
@@ -245,7 +250,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     if (item.id === "monitors") return monitors.length > 1 || canOpenMonitors;
     if (item.id === "copiedFiles") return copiedCount > 0;
     if (item.id === "viewOnly") return !!onToggleViewOnly;
-    if (item.id === "paste") return !viewOnly;
+    if (item.id === "paste" || item.id === "typeClipboard") return !viewOnly;
     if (item.id === "screenshot") return limits.copy || limits.download;
     if (item.id === "record") return recording.available;
     if (item.id === SHARE_ITEM) return !!onShare;
@@ -325,6 +330,28 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         toast.error(t("remoteDesktop.toolbar.pasteUnavailable"));
       }
     })();
+  };
+
+  const typeClipboard = async () => {
+    const display = displayRef.current;
+    if (!display?.isConnected()) return;
+    releaseLatched();
+    const text = await readFromClipboard().catch(() => "");
+    if (!text || text.length > MAX_TYPED) {
+      toast.error(
+        t(
+          text
+            ? "remoteDesktop.toolbar.typeTooLong"
+            : "remoteDesktop.toolbar.pasteUnavailable",
+          { max: MAX_TYPED },
+        ),
+      );
+      return;
+    }
+    await typeAsKeys(display.sendKey, text, {
+      shift: protocol === "vnc" || protocol === "ard",
+      going: () => displayRef.current?.isConnected() === true,
+    });
   };
 
   const bringFiles = async (copied: CopiedFiles) => {
@@ -449,6 +476,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         });
       case "paste":
         return one({ run: paste });
+      case "typeClipboard":
+        return one({ run: () => void typeClipboard() });
       case "screenshot":
         return one({
           children: [

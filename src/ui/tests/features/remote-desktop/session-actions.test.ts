@@ -8,6 +8,7 @@ import {
   ENTER_KEYSYM,
   recordingFromToken,
   signOutOfWindows,
+  typeAsKeys,
   typeText,
   useSessionRecording,
 } from "@/features/remote-desktop/session-actions";
@@ -44,6 +45,35 @@ describe("sign out of Windows", () => {
       [0x62, true],
       [0x62, false],
     ]);
+  });
+});
+
+describe("typing the clipboard as keys", () => {
+  async function typed(text: string, shift: boolean, going = () => true) {
+    const keys: string[] = [];
+    await typeAsKeys(
+      (key, pressed) => keys.push(`${key.toString(16)}${pressed ? "+" : "-"}`),
+      text,
+      { shift, going },
+    );
+    return keys.join(" ");
+  }
+
+  it("presses each character, line breaks inside and not the last one", async () => {
+    expect(await typed("aB\r\nc\n", false)).toBe(
+      "61+ 61- 42+ 42- ff0d+ ff0d- 63+ 63-",
+    );
+  });
+
+  it("holds Shift for consoles that go by the key", async () => {
+    expect(await typed("a@é", true)).toBe(
+      "61+ 61- ffe1+ 40+ 40- ffe1- e9+ e9-",
+    );
+  });
+
+  it("stops when the session is gone", async () => {
+    let left = 1;
+    expect(await typed("abc", false, () => left-- > 0)).toBe("61+ 61-");
   });
 });
 

@@ -66,14 +66,17 @@ export async function pasteInto(
 ): Promise<void> {
   const { client, clipboard, sync, t } = target;
   const modifier = pasteModifierFor(target.protocol);
-  const keys = () => sendPasteKeys(client, modifier, pressed, useInsert);
+  // A device reads Ctrl+V as a control character. The Telnet engine pastes on
+  // Shift+Insert.
+  const insert = useInsert || target.protocol === "telnet";
+  const keys = () => sendPasteKeys(client, modifier, pressed, insert);
   if (paste.files && clipboard?.allowed.filesIn) {
     if (await offerFiles(target, await paste.files())) keys();
     return;
   }
   if (paste.text) {
     if (sync.shouldSend(paste.text)) {
-      pasteTextToRemote(client, paste.text, modifier, pressed, useInsert);
+      pasteTextToRemote(client, paste.text, modifier, pressed, insert);
     } else keys();
     return;
   }

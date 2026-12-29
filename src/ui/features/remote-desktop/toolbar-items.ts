@@ -126,6 +126,7 @@ const NOT_MAC: ToolbarProtocol[] = ["rdp", "vnc", "rustdesk"];
  * that saved its own layout keeps what it saved.
  */
 export const KEY_ITEM_IDS = [
+  "typeClipboard",
   "metaKey",
   "modifiers",
   "functionKeys",
@@ -171,7 +172,7 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     id: "paste",
     titleKey: "remoteDesktop.toolbar.items.paste",
     icon: PasteIcon,
-    protocols: DESKTOP,
+    protocols: [...DESKTOP, "telnet"],
     source: { kind: "builtin" },
   },
   {
@@ -267,6 +268,14 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     titleKey: "remoteDesktop.toolbar.items.spotlight",
     icon: SearchIcon,
     protocols: ["ard"],
+    source: { kind: "builtin" },
+  },
+  {
+    id: "typeClipboard",
+    titleKey: "remoteDesktop.toolbar.items.typeClipboard",
+    icon: PasteIcon,
+    hintKey: "remoteDesktop.toolbar.hints.typeClipboard",
+    protocols: DESKTOP,
     source: { kind: "builtin" },
   },
   {

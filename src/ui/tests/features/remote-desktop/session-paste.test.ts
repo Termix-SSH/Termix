@@ -50,6 +50,18 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("pasting into a session", () => {
+  it("pastes with Shift+Insert in Telnet, where Ctrl+V is a character", async () => {
+    const { made, keys, text } = target(null);
+    await pasteInto({ ...made, protocol: "telnet" }, { ...NOTHING, text: "x" });
+    expect(text).toHaveBeenCalled();
+    expect(keys.mock.calls).toEqual([
+      [1, 0xffe1],
+      [1, 0xff63],
+      [0, 0xff63],
+      [0, 0xffe1],
+    ]);
+  });
+
   it("offers files once and presses the keys each time", async () => {
     const { made, keys, clipboard, text } = target();
     await pasteInto(made, FILES);
