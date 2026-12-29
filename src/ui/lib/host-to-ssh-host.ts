@@ -31,6 +31,7 @@ export function hostToSSHHost(h: Host): SSHHost {
     connectionType: "ssh",
     connectionOrigin: h.connectionOrigin ?? null,
     isShared: h.isShared ?? false,
+    permissionLevel: h.permissionLevel,
     // Carries the host's identity to a delegated backend. Without it the
     // remote side resolves our local row id against its own table.
     syncId: h.syncId ?? null,

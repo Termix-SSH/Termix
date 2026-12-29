@@ -394,6 +394,23 @@ describe("SftpTransferTab", () => {
     ).toBeNull();
   });
 
+  it.each([
+    ["connect", 0],
+    ["view", 1],
+  ])("offers folder sync by share level (%s)", async (level, buttons) => {
+    state.electron = true;
+    state.hosts = [
+      { ...host(2, "beta"), isShared: true, permissionLevel: level },
+    ];
+    saveSides("local", "host:2");
+    render(<SftpTransferTab />);
+    await screen.findByTestId("files-2");
+    await screen.findByTestId("local-pane");
+    expect(
+      screen.queryAllByRole("button", { name: "sftpTransfer.sync.open" }),
+    ).toHaveLength(buttons);
+  });
+
   it("waits with folder sync until the host's folder is known", async () => {
     state.electron = true;
     state.panes[2] = { path: "." };

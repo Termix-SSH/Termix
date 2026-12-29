@@ -61,6 +61,13 @@ const mocks = vi.hoisted(() => ({
       >,
     ) => null,
   ),
+  menu: vi.fn(
+    (
+      _props: React.ComponentProps<
+        typeof import("@/features/file-manager/FileManagerContextMenu").FileManagerContextMenu
+      >,
+    ) => null,
+  ),
   passphrase: vi.fn(
     (_props: { onSubmit: (value: string) => Promise<void> }) => null,
   ),
@@ -179,7 +186,7 @@ vi.mock("@/features/file-manager/FileManagerSidebar", () => ({
   ),
 }));
 vi.mock("@/features/file-manager/FileManagerContextMenu", () => ({
-  FileManagerContextMenu: () => null,
+  FileManagerContextMenu: mocks.menu,
 }));
 vi.mock("@/features/file-manager/LocalFilePane", () => ({
   LocalFilePane: () => null,
@@ -1062,4 +1069,34 @@ describe("FileManager start folder (#33)", () => {
     expect(listCalls("/")).toHaveLength(0);
     expect(toolbar().currentPath).toBe("/home/alice");
   });
+});
+
+describe("FileManager on a shared host", () => {
+  const menu = () => mocks.menu.mock.calls.at(-1)![0];
+
+  it.each([
+    ["connect", false, false],
+    ["view", true, false],
+    ["edit", true, true],
+    ["manage", true, true],
+  ] as const)(
+    "offers only what a %s share may do",
+    async (permissionLevel, search, change) => {
+      render(
+        <FileManager
+          initialHost={{ ...host, isShared: true, permissionLevel }}
+          compact
+        />,
+      );
+      await tick();
+      expect(!!toolbar().setSearchScope).toBe(search);
+      expect(!!menu().onFollow).toBe(search);
+      expect(!!menu().onCreateLink).toBe(change);
+      expect(!!menu().onEditLink).toBe(change);
+      expect(!!dialogs().permissionsSessionId).toBe(change);
+      // Plain file work is part of every share.
+      expect(menu().onRename).toBeTruthy();
+      expect(menu().onDelete).toBeTruthy();
+    },
+  );
 });

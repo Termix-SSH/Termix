@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useHosts, useTranslation } from "@/app-api";
 import { hostToSSHHost } from "@/lib/host-to-ssh-host";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import { ButtonGroup } from "@/components/button";
 import { ActionRow } from "@/components/pane";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -256,6 +257,8 @@ export function SftpTransferTab() {
     const there = end(OTHER[side]);
     if (here.kind !== "local" || !here.path) return undefined;
     if (there.kind !== "host" || !there.sessionId) return undefined;
+    const record = hosts.find((host) => Number(host.id) === there.hostId);
+    if (!record || !shareAllows(record, "view")) return undefined;
     // It is "." until the host said where it is.
     if (there.path === ".") return undefined;
     const { path: localPath } = here;

@@ -1,5 +1,6 @@
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { CheckButton } from "@/hosts/check/CheckButton";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
@@ -298,6 +299,9 @@ function FileManagerContent(props: FileManagerProps) {
   const [linkRequest, setLinkRequest] = useState<LinkRequest | null>(null);
   // Links and owners need a connection that runs on the host, not Windows.
   const hostTools = !isFtp && !/^\/[A-Za-z]:/.test(currentPath);
+  // A share below these levels is refused by the server, so don't offer it.
+  const canSearch = !!currentHost && shareAllows(currentHost, "view");
+  const canChange = !!currentHost && shareAllows(currentHost, "edit");
   const createLinkTo = (file?: FileItem) =>
     setLinkRequest({
       folder: currentPath,
@@ -349,6 +353,7 @@ function FileManagerContent(props: FileManagerProps) {
   };
 
   const canFollow =
+    canSearch &&
     !!active &&
     ["code", "text", "markdown", "unknown"].includes(
       resolveFilePreviewKind(active.name),
@@ -501,6 +506,7 @@ function FileManagerContent(props: FileManagerProps) {
                 key={active.path}
                 path={active.path}
                 sessionId={sshSessionId}
+                canFind={canSearch}
               />
             </Suspense>
           ) : (
@@ -538,7 +544,7 @@ function FileManagerContent(props: FileManagerProps) {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             searchScope={searchScope}
-            setSearchScope={changeSearchScope}
+            setSearchScope={canSearch ? changeSearchScope : undefined}
             onSearch={() => search.start(searchQuery)}
             canSearchContents={!isFtp}
             viewMode={viewMode}
@@ -810,18 +816,22 @@ function FileManagerContent(props: FileManagerProps) {
                   canDownloadFolders={!isFtp}
                   downloadFoldersToLocalPane={localPaneAvailable}
                   onPreview={handleFileOpen}
-                  onFollow={(file) =>
-                    void handleFileOpen(file, { follow: true })
+                  onFollow={
+                    canSearch
+                      ? (file) => void handleFileOpen(file, { follow: true })
+                      : undefined
                   }
                   onOpenHex={(file) => void handleFileOpen(file, { hex: true })}
                   onChangePermissions={
                     isFtp ? undefined : handleOpenPermissionsDialog
                   }
-                  onCreateLink={isFtp ? undefined : createLinkTo}
+                  onCreateLink={
+                    hostTools && canChange ? createLinkTo : undefined
+                  }
                   onEditLink={
-                    isFtp
-                      ? undefined
-                      : (file) => setLinkRequest({ path: file.path })
+                    hostTools && canChange
+                      ? (file) => setLinkRequest({ path: file.path })
+                      : undefined
                   }
                   onOpenExternally={
                     canOpenInExternalEditor() ? handleOpenExternally : undefined
@@ -948,7 +958,7 @@ function FileManagerContent(props: FileManagerProps) {
         setPermissionsDialogFile={setPermissionsDialogFile}
         handleSavePermissions={handleSavePermissions}
         permissionsSessionId={
-          hostTools ? (sshSessionId ?? undefined) : undefined
+          hostTools && canChange ? (sshSessionId ?? undefined) : undefined
         }
         onPermissionsChanged={handleRefreshDirectory}
         sudoDialogOpen={sudoDialogOpen}

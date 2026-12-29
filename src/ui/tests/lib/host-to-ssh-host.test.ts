@@ -19,4 +19,13 @@ describe("hostToSSHHost", () => {
     expect(filesSessionId(first as never)).toBe("quick-connect-1");
     expect(filesSessionId(second as never)).toBe("quick-connect-2");
   });
+
+  it("keeps the level a host was shared at", () => {
+    const shared = hostToSSHHost({
+      ...host("12"),
+      isShared: true,
+      permissionLevel: "view",
+    });
+    expect(shared).toMatchObject({ isShared: true, permissionLevel: "view" });
+  });
 });

@@ -16,8 +16,18 @@ const LEVEL_RANK: Record<SharePermissionLevel, number> = {
   manage: 4,
 };
 
-function sharedLevelRank(host: Host): number {
+type Shared = Pick<Host, "isShared" | "permissionLevel">;
+
+function sharedLevelRank(host: Shared): number {
   return LEVEL_RANK[host.permissionLevel ?? "connect"] ?? 1;
+}
+
+/** Your own host, or one shared with you at this level or higher. */
+export function shareAllows(
+  host: Shared,
+  level: SharePermissionLevel,
+): boolean {
+  return !host.isShared || sharedLevelRank(host) >= LEVEL_RANK[level];
 }
 
 /** A plugin manages this host, so it is read only for everyone. */
@@ -27,7 +37,7 @@ function isLockedHost(host: Host): boolean {
 
 export function canEditHost(host: Host): boolean {
   if (isLockedHost(host)) return false;
-  return !host.isShared || sharedLevelRank(host) >= LEVEL_RANK.edit;
+  return shareAllows(host, "edit");
 }
 
 /** The editor opens read only for a managed host. */
@@ -42,7 +52,7 @@ export function canArrangeHost(host: Host): boolean {
 
 export function canShareHost(host: Host): boolean {
   if (isLockedHost(host)) return false;
-  return !host.isShared || sharedLevelRank(host) >= LEVEL_RANK.manage;
+  return shareAllows(host, "manage");
 }
 
 export function canDeleteHost(host: Host): boolean {
