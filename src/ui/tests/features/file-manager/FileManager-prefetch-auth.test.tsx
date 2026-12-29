@@ -1100,3 +1100,18 @@ describe("FileManager on a shared host", () => {
     },
   );
 });
+
+it("asks who to log in as on a host saved with $ask", async () => {
+  render(<FileManager initialHost={{ ...host, username: "$ask" }} compact />);
+  await tick();
+  expect(mocks.connect).not.toHaveBeenCalled();
+  const input = screen.getByRole("textbox", {
+    name: "fileManager.askUsername.title",
+  });
+  fireEvent.change(input, { target: { value: "bob" } });
+  await act(async () => {
+    fireEvent.click(screen.getByText("fileManager.askUsername.connect"));
+  });
+  await tick();
+  expect(mocks.connect).toHaveBeenCalled();
+});

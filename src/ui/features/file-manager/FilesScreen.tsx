@@ -379,6 +379,7 @@ function FileManagerContent(props: FileManagerProps) {
     browserSignInRequired ||
     showAuthDialog ||
     askFactor ||
+    askingUsername ||
     showPassphraseDialog;
   if (currentHost && !sshSessionId && !awaitingPrompt) {
     return (
