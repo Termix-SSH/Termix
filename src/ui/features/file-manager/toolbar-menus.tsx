@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { useRef } from "react";
-import type { FileManagerToolbarProps } from "./FileManagerToolbar";
+import type { FileManagerToolbarProps } from "./toolbar-props";
 
 export function ToolButton({
   label,
