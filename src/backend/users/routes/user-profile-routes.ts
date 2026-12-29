@@ -126,7 +126,7 @@ export function registerUserProfileRoutes(
    *       500:
    *         description: Failed to check setup status.
    */
-  router.get("/setup-required", async (req, res) => {
+  router.get("/setup-required", async (_req, res) => {
     try {
       const count = await createCurrentUserRepository().countAll();
 
@@ -185,7 +185,7 @@ export function registerUserProfileRoutes(
    *       500:
    *         description: Database not accessible.
    */
-  router.get("/db-health", requireAdmin, async (req, res) => {
+  router.get("/db-health", requireAdmin, async (_req, res) => {
     try {
       await createCurrentUserRepository().countAll();
       res.json({ status: "ok" });

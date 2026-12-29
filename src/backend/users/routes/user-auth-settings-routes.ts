@@ -120,7 +120,7 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to get registration allowed status.
    */
-  router.get("/registration-allowed", async (req, res) => {
+  router.get("/registration-allowed", async (_req, res) => {
     try {
       res.json({ allowed: isRegistrationAllowed() });
     } catch (err) {
@@ -419,7 +419,7 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to get password login allowed status.
    */
-  router.get("/password-login-allowed", async (req, res) => {
+  router.get("/password-login-allowed", async (_req, res) => {
     try {
       const status = await getPasswordLoginStatus();
       res.json({ allowed: status.allowed, forced: status.forced });
@@ -481,7 +481,7 @@ export function registerUserAuthSettingsRoutes(
    *       500:
    *         description: Failed to get password reset allowed status.
    */
-  router.get("/password-reset-allowed", async (req, res) => {
+  router.get("/password-reset-allowed", async (_req, res) => {
     try {
       res.json({ allowed: isPasswordResetAllowed() });
     } catch (err) {

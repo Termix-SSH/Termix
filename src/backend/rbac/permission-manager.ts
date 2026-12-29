@@ -477,10 +477,9 @@ class PermissionManager {
 }
 
 /** An admin whose account is on. */
-export function isActiveAdmin(
-  user:
-    { isAdmin?: boolean | null; disabledAt?: string | null } | null | undefined,
-): boolean {
+export function isActiveAdmin<
+  User extends { isAdmin?: boolean | null; disabledAt?: string | null },
+>(user: User | null | undefined): user is User & { isAdmin: true } {
   return !!user?.isAdmin && !user.disabledAt;
 }
 
