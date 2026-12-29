@@ -5,11 +5,8 @@ import { pluginCtx } from "./plugin-ctx.js";
 import {
   type TransferPlatform,
   inferPlatformFromPath,
-  dirname,
 } from "./transfer-paths.js";
 import { TransferCancelledError } from "./transfer-errors.js";
-import { ensureDirectoryTreeSftp } from "./transfer-sftp-dir.js";
-import { isRootOnlyPath } from "./transfer-host-utils.js";
 
 /** Short backoff before opening fresh dedicated SSH sessions. */
 const RESET_DELAYS_MS = [1000, 2000, 3000];
@@ -224,25 +221,4 @@ export async function checkTarAvailable(
   } catch {
     return false;
   }
-}
-
-export async function ensureDestDirectory(
-  deps: HostTransferDeps,
-  destSession: SSHSession,
-  dirPath: string,
-  onMade?: (path: string) => void,
-): Promise<void> {
-  const destSftp = await deps.getSessionSftp(destSession);
-  await ensureDirectoryTreeSftp(destSftp, dirPath, new Set(), onMade);
-}
-
-export async function ensureDestParentForFile(
-  deps: HostTransferDeps,
-  destSession: SSHSession,
-  filePath: string,
-  onMade?: (path: string) => void,
-): Promise<void> {
-  const parent = dirname(filePath);
-  if (!parent || isRootOnlyPath(parent)) return;
-  await ensureDestDirectory(deps, destSession, parent, onMade);
 }

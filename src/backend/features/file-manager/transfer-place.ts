@@ -40,7 +40,7 @@ import {
 /** This one item can't be copied. The others still can. */
 export class ItemError extends Error {}
 
-export class SameFileError extends Error {
+class SameFileError extends Error {
   constructor(path: string) {
     super(`The source and the destination are the same: ${path}`);
   }
