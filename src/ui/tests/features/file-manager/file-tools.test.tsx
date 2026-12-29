@@ -7,6 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TermixApp } from "@/app-api";
 import { setFileManagerApp } from "@/features/file-manager/api/client";
@@ -464,8 +465,62 @@ describe("folder permissions", () => {
         onSave={onSave}
       />,
     );
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "fileManager.group | fileManager.write",
+      }),
+    );
     save();
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith(folder, "755"));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(folder, "775"));
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("leaves the item alone when nothing was changed", async () => {
+    const onSave = vi.fn(async () => {});
+    const onOpenChange = vi.fn();
+    render(
+      <PermissionsDialog
+        open
+        file={folder}
+        onOpenChange={onOpenChange}
+        onSave={onSave}
+      />,
+    );
+    save();
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    // A save here would take the setuid, setgid or sticky bit away.
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("says why when a system folder is refused after the view closed", async () => {
+    post.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) =>
+          setTimeout(
+            () =>
+              reject(refusal(409, { code: "system", error: "Name it first" })),
+            1700,
+          ),
+        ),
+    );
+    const onOpenChange = vi.fn();
+    render(
+      <PermissionsDialog
+        open
+        file={folder}
+        sessionId="s"
+        onOpenChange={onOpenChange}
+        onSave={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("fileManager.owner"), {
+      target: { value: "root" },
+    });
+    save();
+    await waitFor(
+      () => expect(toast.error).toHaveBeenCalledWith("Name it first"),
+      { timeout: 4000 },
+    );
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

@@ -167,6 +167,7 @@ export function PermissionsDialog({
 
   /** Runs the change as a job. Gives false to keep the view open. */
   const runChange = async (session: string, change: TreeChangeRequest) => {
+    let handedOff = false;
     const request = changeTree(session, change).then(
       (result) => {
         if (result.failed > 0) {
@@ -181,7 +182,8 @@ export function PermissionsDialog({
       },
       (error: unknown) => {
         const { code, reason } = refusalOf(error);
-        if (code === "system") {
+        // Once the view has closed it can't ask for the name any more.
+        if (code === "system" && !handedOff) {
           const path = (error as { response?: { data?: { path?: string } } })
             .response?.data?.path;
           setSystemPath(path ?? change.path);
@@ -192,7 +194,8 @@ export function PermissionsDialog({
       },
     );
     // A long change carries on in the bottom bar.
-    return Promise.race([request, wait(1500).then(() => true)]);
+    const later = wait(1500).then(() => (handedOff = true));
+    return Promise.race([request, later]);
   };
 
   const handleSave = async () => {
@@ -203,10 +206,10 @@ export function PermissionsDialog({
       const permissions = calculateOctal();
       const owner = newOwner.trim() || undefined;
       const group = newGroup.trim() || undefined;
+      const before = parsePermissions(file.permissions || "644");
+      const changed =
+        permissions !== toNumeric(before.owner, before.group, before.other);
       if (sessionId && (recursive || owner || group)) {
-        const before = parsePermissions(file.permissions || "644");
-        const changed =
-          permissions !== toNumeric(before.owner, before.group, before.other);
         const mode = (recursive ? changeMode : changed)
           ? permissions
           : undefined;
@@ -228,7 +231,8 @@ export function PermissionsDialog({
         if (done) onOpenChange(false);
         return;
       }
-      await onSave(file, permissions);
+      // Saving what is already there would still reset the special bits.
+      if (changed || !file.permissions) await onSave(file, permissions);
       onOpenChange(false);
     } catch {
       // The save already showed why it failed.
