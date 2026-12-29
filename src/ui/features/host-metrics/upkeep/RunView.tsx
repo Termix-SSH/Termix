@@ -233,7 +233,10 @@ export function RunView({
             />
           </div>
           {shown && run.action === "updates" && (
-            <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+            <Pane
+              edge={hosts.length === 1 ? "none" : "top"}
+              className="flex min-h-0 flex-1 flex-col"
+            >
               <ActionRow>
                 <span className="min-w-0 truncate">
                   {t("upkeep.run.outputOf", { host: shown.hostName })}

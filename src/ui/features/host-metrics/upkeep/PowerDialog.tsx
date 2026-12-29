@@ -114,7 +114,6 @@ export function PowerDialog({
         ))}
         {locked.length > 0 && (
           <SudoPasswordRow
-            key={locked.map((host) => host.id).join()}
             names={locked.map((host) => host.name)}
             wrong={locked.some(
               (host) =>

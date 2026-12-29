@@ -23,7 +23,9 @@ export function SudoPasswordRow({
       className="flex max-w-form-width flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (value) onSubmit(value);
+        if (!value) return;
+        onSubmit(value);
+        setValue("");
       }}
     >
       <p>{t("upkeep.sudo.needed", { names: names.join(", ") })}</p>

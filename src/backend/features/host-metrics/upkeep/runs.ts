@@ -23,7 +23,12 @@ import {
   updateFailure,
   warningOf,
 } from "./follow.js";
-import { assertRan, NO_LOGIN, UpkeepError, type HostShell } from "./host-shell.js";
+import {
+  assertRan,
+  NO_LOGIN,
+  UpkeepError,
+  type HostShell,
+} from "./host-shell.js";
 import type { PlannedOutages } from "./planned.js";
 import { followScript, forgetScript, startScript } from "./posix.js";
 import {

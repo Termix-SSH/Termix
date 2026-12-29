@@ -4,6 +4,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -23,6 +24,7 @@ import { canMaintain } from "@/features/host-metrics/upkeep/upkeep-hosts";
 import { UpdatesView } from "@/features/host-metrics/upkeep/UpdatesView";
 import { RunView } from "@/features/host-metrics/upkeep/RunView";
 import { PowerDialog } from "@/features/host-metrics/upkeep/PowerDialog";
+import { useChecks } from "@/features/host-metrics/upkeep/use-checks";
 import { UpkeepMenu } from "@/features/host-metrics/upkeep/UpkeepMenu";
 import type { UpkeepApi } from "@/features/host-metrics/upkeep/upkeep-api";
 import type {
@@ -219,6 +221,46 @@ describe("the list of updates", () => {
       securityOnly: false,
       passwords: right,
     });
+  });
+
+  it("keeps what you type when another host asks too", async () => {
+    let second: (check: UpkeepCheck) => void = () => {};
+    const locked = { problem: "password" as const, packages: [] };
+    const api = apiOf({
+      check: vi.fn((id: number) =>
+        id === 1
+          ? Promise.resolve(found(locked))
+          : new Promise((resolve) => (second = resolve)),
+      ),
+    });
+    render(
+      <UpdatesView
+        api={api}
+        hosts={[...web, { id: 2, name: "db" }]}
+        onStarted={() => {}}
+        onClose={() => {}}
+      />,
+    );
+    const field = (await screen.findByLabelText(
+      "upkeep.sudo.label",
+    )) as HTMLInputElement;
+    fireEvent.change(field, { target: { value: "half typ" } });
+    await act(async () => second(found({ ...locked, hostId: 2 })));
+    expect(screen.getByText(/upkeep.sudo.needed.*web, db/)).toBeTruthy();
+    expect(field.isConnected).toBe(true);
+    expect(field.value).toBe("half typ");
+  });
+
+  it("drops an older lookup that ends after a newer one", async () => {
+    const ends: ((check: UpkeepCheck) => void)[] = [];
+    const api = apiOf({
+      check: vi.fn(() => new Promise((resolve) => ends.push(resolve))),
+    });
+    const { result } = renderHook(() => useChecks(api, [1], true));
+    act(() => result.current.again([1], "s3cret"));
+    await act(async () => ends[1](found()));
+    await act(async () => ends[0](found({ problem: "password" })));
+    expect(result.current.found.get(1)?.problem).toBeNull();
   });
 
   it("says why a host can't be reached", async () => {

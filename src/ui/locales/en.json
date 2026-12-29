@@ -8251,7 +8251,7 @@
         "hosts_other": "{{count}} hosts",
         "startFailed": "It could not be started",
         "updates": {
-          "title": "Install updates",
+          "title": "Updates",
           "checking": "Looking for updates...",
           "none": "No updates are waiting",
           "install_one": "Install {{count}} update",
@@ -8306,9 +8306,9 @@
           "outputOf": "Output of {{host}}",
           "noOutput": "No output yet",
           "title": {
-            "updates": "Installing updates",
-            "restart": "Restarting",
-            "shutdown": "Shutting down"
+            "updates": "Updates",
+            "restart": "Restart",
+            "shutdown": "Shut down"
           },
           "state": {
             "waiting": "Waiting",

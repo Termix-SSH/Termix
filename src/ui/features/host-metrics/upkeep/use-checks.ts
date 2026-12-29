@@ -38,10 +38,16 @@ export function useChecks(
     new Map(),
   );
   const alive = useRef(true);
+  // The newest lookup of each host. An older one that ends later is dropped.
+  const newest = useRef(new Map<number, symbol>());
 
   const again = useCallback(
     (ids: number[], sudoPassword?: string) => {
       const todo = [...ids];
+      const turn = Symbol("lookup");
+      for (const id of ids) newest.current.set(id, turn);
+      const current = (id: number) =>
+        alive.current && newest.current.get(id) === turn;
       setFound((before) => {
         const next = new Map(before);
         for (const id of ids) next.delete(id);
@@ -51,7 +57,7 @@ export function useChecks(
         try {
           for (;;) {
             const check = await api.check(id, { updates, sudoPassword });
-            if (!check.pending || !alive.current) return check;
+            if (!check.pending || !current(id)) return check;
           }
         } catch (error) {
           return failed(id, apiErrorMessage(error, ""));
@@ -61,9 +67,9 @@ export function useChecks(
         for (;;) {
           const id = todo.shift();
           if (id === undefined || !alive.current) return;
+          if (!current(id)) continue;
           const check = await one(id);
-          if (alive.current)
-            setFound((before) => new Map(before).set(id, check));
+          if (current(id)) setFound((before) => new Map(before).set(id, check));
         }
       };
       for (let i = 0; i < Math.min(AT_ONCE, ids.length); i++) void worker();

@@ -47,7 +47,7 @@ function PackageTable({
       header: t("upkeep.updates.package"),
       cell: (p) => p.name,
       sortValue: (p) => p.name,
-      width: 280,
+      width: 220,
     },
     {
       id: "from",
@@ -55,7 +55,7 @@ function PackageTable({
       cell: (p) => p.from ?? t("upkeep.updates.new"),
       mono: true,
       dim: true,
-      width: 240,
+      width: 180,
     },
     {
       id: "to",
@@ -147,6 +147,14 @@ export function UpdatesView({
       .map((row) => `${row.name}: ${row.check?.warning}`),
   ].filter(Boolean);
   const held = rows.reduce((sum, row) => sum + (row.check?.held ?? 0), 0);
+  // The page header has its own line, so the table needs one only below these.
+  const hasTop =
+    !!error ||
+    locked.length > 0 ||
+    warnings.length > 0 ||
+    held > 0 ||
+    offersSecurity;
+  const edge = hasTop ? "top" : "none";
 
   const columns: TableColumn<Row>[] = [
     {
@@ -216,7 +224,9 @@ export function UpdatesView({
           disabled={busy || count === 0 || waiting}
           onClick={() => void install()}
         >
-          {t("upkeep.updates.install", { count })}
+          {count === 0
+            ? t("upkeep.menu.updates")
+            : t("upkeep.updates.install", { count })}
         </Button>
       }
       scroll={false}
@@ -226,7 +236,6 @@ export function UpdatesView({
         {error && <ErrorLine>{error}</ErrorLine>}
         {locked.length > 0 && (
           <SudoPasswordRow
-            key={locked.map((row) => row.id).join()}
             names={locked.map((row) => row.name)}
             wrong={locked.some(
               (row) =>
@@ -263,7 +272,7 @@ export function UpdatesView({
       {single ? (
         (singleState() ??
         (picked(single.check).length > 0 && (
-          <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+          <Pane edge={edge} className="flex min-h-0 flex-1 flex-col">
             <PackageTable
               label={t("upkeep.updates.packagesOf", { host: single.name })}
               packages={picked(single.check)}
@@ -272,7 +281,7 @@ export function UpdatesView({
         )))
       ) : (
         <>
-          <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+          <Pane edge={edge} className="flex min-h-0 flex-1 flex-col">
             <Table
               label={t("upkeep.updates.title")}
               columns={columns}
