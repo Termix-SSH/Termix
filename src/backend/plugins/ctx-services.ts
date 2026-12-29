@@ -58,7 +58,7 @@ export function createPluginSharing({
           `registry key "${key}"`,
         );
       },
-      consume: (key) => registry.consume(key),
+      consume: async (key) => registry.consume(key),
       revoke: ((key: string, value?: unknown) => {
         assertOwnRegistryKey(pluginId, key);
         return registry.revoke(key, value);

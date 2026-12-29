@@ -231,7 +231,7 @@ describe("ctx.registry namespacing", () => {
     const value = { ok: true };
 
     ctx.registry.provide("sample-plugin.thing", value);
-    expect(ctx.registry.consume("sample-plugin.thing")).toBe(value);
+    expect(await ctx.registry.consume("sample-plugin.thing")).toBe(value);
     expect(ctx.registry.revoke("sample-plugin.thing", value)).toBe(true);
   });
 

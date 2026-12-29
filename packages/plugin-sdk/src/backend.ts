@@ -1745,7 +1745,7 @@ export interface PluginHostStatusProvider {
     connectionType: string,
     resolve: (
       hostId: number,
-    ) => number | undefined | Promise<number | undefined>,
+    ) => number | null | undefined | Promise<number | null | undefined>,
   ) => () => void;
   /** The global check interval in seconds. */
   getIntervalSeconds: () => Promise<number>;

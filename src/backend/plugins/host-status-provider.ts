@@ -13,7 +13,7 @@ export interface HostStatusEntry {
 
 export type HostPortResolver = (
   hostId: number,
-) => number | undefined | Promise<number | undefined>;
+) => number | null | undefined | Promise<number | null | undefined>;
 
 export interface HostStatusProvider {
   start(): void;

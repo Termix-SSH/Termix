@@ -18,17 +18,12 @@ import * as registry from "./registry.js";
 import type { DisposableBag } from "./disposables.js";
 import { createHostTransfer } from "../hosts/import/host-transfer.js";
 import { getErrorMessage } from "../utils/error-message.js";
-
-type AuditFn = (
-  action: string,
-  details: string,
-  outcome: { success: boolean; errorMessage?: string },
-) => Promise<void>;
+import type { AuditCall } from "./audit-calls.js";
 
 interface Deps {
   manifest: PluginManifest;
   bag?: DisposableBag;
-  audit: AuditFn;
+  audit: AuditCall;
 }
 
 type ImportApi = Pick<

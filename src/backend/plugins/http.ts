@@ -308,7 +308,7 @@ export function createPluginRouter({
   const outer = express.Router();
   const inner = express.Router();
 
-  outer.use((req: Request, res: Response, next: NextFunction) => {
+  outer.use((_req: Request, res: Response, next: NextFunction) => {
     if (isPluginEnabled(pluginId)) {
       next();
       return;
@@ -321,7 +321,7 @@ export function createPluginRouter({
   // request instead: a plugin whose network:serve was revoked keeps its mount
   // point and refuses every request through it, which is the same outcome a
   // revoke should have and takes effect without a restart.
-  outer.use((req: Request, res: Response, next: NextFunction) => {
+  outer.use((_req: Request, res: Response, next: NextFunction) => {
     if (builtIn) {
       next();
       return;

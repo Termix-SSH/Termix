@@ -379,7 +379,7 @@ export interface PublishFs {
   lstat: (target: string) => Promise<fs.Stats>;
 }
 
-export const defaultPublishFs: PublishFs = Object.freeze({
+export const defaultPublishFs = Object.freeze<PublishFs>({
   rename: (from, to) => fsp.rename(from, to),
   link: (from, to) => fsp.link(from, to),
   copyFileExcl: (from, to) =>
