@@ -118,6 +118,21 @@ describe("the grid for keyboards and screen readers", () => {
     expect(onNavigateUp).toHaveBeenCalledTimes(3);
   });
 
+  it("goes to the last file with End when nothing is selected", () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <FileManagerGrid
+        {...props}
+        files={files}
+        selectedFiles={[]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    screen.getByRole("grid").checkVisibility = () => true;
+    fireEvent.keyDown(document, { key: "End" });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([files[2]]);
+  });
+
   it("sizes a column with the arrow keys", () => {
     render(<FileManagerGrid {...props} />);
     const handle = screen.getAllByRole("separator")[0];

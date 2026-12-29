@@ -60,10 +60,10 @@ export function useGridKeyboard(
   const move = (event: KeyboardEvent, delta: number) => {
     event.preventDefault();
     const { current, anchor } = rangeEnds();
-    const next = Math.max(
-      0,
-      Math.min(files.length - 1, current < 0 ? 0 : current + delta),
-    );
+    // With nothing selected a key starts at the top, End at the bottom.
+    const from =
+      current >= 0 ? current + delta : event.key === "End" ? delta : 0;
+    const next = Math.max(0, Math.min(files.length - 1, from));
     if (deleting(next)) return;
     select(next, event.shiftKey && current >= 0 ? anchor : next);
   };
