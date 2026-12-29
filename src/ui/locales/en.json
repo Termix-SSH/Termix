@@ -11609,6 +11609,7 @@
       "deleteFailed": "Some files could not be removed",
       "changeFailed": "Some items could not be changed",
       "checksumFailed": "Could not work out the checksum",
+      "partlyUnread": "Files that could not be read are missing from it",
       "restarted": "Stopped because Termix restarted",
       "partial_one": "{{count}} item could not be copied",
       "partial_other": "{{count}} items could not be copied",

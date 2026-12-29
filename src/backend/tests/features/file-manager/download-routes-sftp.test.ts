@@ -108,6 +108,7 @@ it("keeps the session channel responsive while a cancelled download's close is u
     );
     const res = Object.assign(new PassThrough(), {
       headersSent: false,
+      locals: {},
       setHeader: vi.fn(),
       removeHeader: vi.fn(),
       status: vi.fn().mockReturnThis(),

@@ -63,8 +63,11 @@ export function trackDownload(
 
   res.once("close", () => {
     clearInterval(timer);
+    const partial = res.writableFinished && res.locals.partial === true;
+    if (partial) job ??= open();
     if (!job) return;
-    if (res.writableFinished) return job.done();
+    if (res.writableFinished)
+      return job.done(partial ? { key: "jobs.detail.partlyUnread" } : null);
     // The browser shows its own download as cancelled or failed.
     job.stopped();
     jobs.seen(input.userId, job.id);

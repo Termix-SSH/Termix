@@ -48,9 +48,18 @@ export function folderArchiveCommand(
 ): string {
   const { parent, name } = splitPath(folderPath);
   if (format === "zip") {
-    return `cd ${shellQuote(parent)} && zip -qr - -- ${shellQuote(`./${name}`)}`;
+    return `cd ${shellQuote(parent)} && zip -qry - -- ${shellQuote(`./${name}`)}`;
   }
   return `tar -czf - -C ${shellQuote(parent)} -- ${shellQuote(name)}`;
+}
+
+/** Files the login can't read are left out, the rest is a good archive. */
+export function isPartialArchive(code: number, stderr: string): boolean {
+  if (code === 1 || code === 18) return true;
+  return (
+    code === 2 &&
+    /permission denied|no such file|cannot (open|stat|read)/i.test(stderr)
+  );
 }
 
 function runProbe(session: SSHSession, command: string): Promise<string> {
@@ -232,6 +241,12 @@ export function registerFolderDownloadRoutes(
       name: folderArchiveName(folderPath, format),
       hostId: session.hostId,
     });
+    const flow = speedLimits.flow(userId, transfer);
+    session.activeOperations++;
+    res.once("close", () => {
+      flow.close();
+      session.activeOperations--;
+    });
     execChannel(
       session,
       folderArchiveCommand(folderPath, format),
@@ -243,7 +258,9 @@ export function registerFolderDownloadRoutes(
           return;
         }
         pipeCommandDownload(stream, res, {
-          flow: speedLimits.flow(userId, transfer),
+          flow,
+          connected: () => session.isConnected,
+          isPartial: isPartialArchive,
         });
       },
     );

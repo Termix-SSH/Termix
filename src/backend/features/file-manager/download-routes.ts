@@ -1,41 +1,19 @@
 import type { Express, Request, Response } from "express";
-import { getMimeType } from "./utils.js";
-import { createDownloadStream } from "./download-stream.js";
-import { isPermissionDenied, pipeCommandDownload } from "./command-download.js";
+import { isPermissionDenied } from "./command-download.js";
 import { trackDownload } from "./download-job.js";
-import { speedLimits } from "./speed-limit.js";
-import type { SFTPWrapper } from "ssh2";
-import {
-  execChannel,
-  getSessionSftp,
-  openDedicatedSftp,
-  type SSHSession,
-} from "./session.js";
 import { sendRemoteFailure } from "./error-message.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import { promisifySftpStat } from "./sftp-promisify.js";
+import {
+  NotDownloadableError,
+  readWhole,
+  sendOverSftp,
+  sendWithCat,
+} from "./file-download.js";
 import { openSession, type SessionDeps } from "./open-session.js";
+import { getSessionSftp } from "./session.js";
+import { speedLimits, transferIdOf } from "./speed-limit.js";
+import { getMimeType } from "./utils.js";
 
 const NOT_OPEN = "SSH session not found or not connected";
-const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024;
-
-/**
- * How long a cancelled download waits for the server to confirm the file
- * close before ending its channel. Some servers answer CLOSE only after
- * reading the rest of the file, minutes later for a large one.
- */
-const CANCELLED_CLOSE_GRACE_MS = 2000;
-/** Files below this size are read over the session's shared download channel. */
-const DEDICATED_CHANNEL_MIN_BYTES = 8 * 1024 * 1024;
-
-/**
- * One long-lived SFTP channel per session for small downloads. Opening a
- * channel per file costs a round trip or more and servers cap them (~10), so
- * batch downloads of small files were bound by that. It is separate from
- * session.sftp, so a stalled download does not queue browsing behind it on
- * the channel (the SSH connection itself is still shared).
- */
-const bulkChannels = new WeakMap<SSHSession, Promise<SFTPWrapper>>();
 
 /** RFC 6266: an ASCII fallback plus the real name as UTF-8. */
 export function contentDisposition(fileName: string): string {
@@ -45,89 +23,6 @@ export function contentDisposition(fileName: string): string {
     (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
   );
   return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
-}
-
-function evictBulkChannel(
-  session: SSHSession,
-  channel: Promise<SFTPWrapper> | undefined,
-) {
-  // Only the cached channel may be dropped, never a newer replacement.
-  if (channel && bulkChannels.get(session) === channel)
-    bulkChannels.delete(session);
-}
-
-function getBulkChannel(session: SSHSession): Promise<SFTPWrapper> {
-  let channel = bulkChannels.get(session);
-  if (!channel) {
-    const opened: Promise<SFTPWrapper> = openDedicatedSftp(session).then(
-      (sftp) => {
-        sftp.once("close", () => evictBulkChannel(session, opened));
-        return sftp;
-      },
-    );
-    channel = opened;
-    bulkChannels.set(session, opened);
-    // A failed open must not be cached.
-    opened.catch(() => evictBulkChannel(session, opened));
-  }
-  return channel;
-}
-
-/**
- * Ends a stalled download channel and uncaches it right away (so the next
- * download opens a fresh one) unless a newer channel already replaced it.
- */
-function discardBulkChannel(
-  session: SSHSession,
-  channel: Promise<SFTPWrapper> | undefined,
-  sftp: SFTPWrapper,
-) {
-  evictBulkChannel(session, channel);
-  sftp.end();
-}
-
-/**
- * Reads an open ended `Range: bytes=N-` header. Null means no range (send it all),
- * "invalid" means the start is past the end.
- */
-function parseRangeStart(
-  header: string | undefined,
-  size: number,
-): number | null | "invalid" {
-  if (!header) return null;
-  const match = /^bytes=(\d+)-$/.exec(header.trim());
-  if (!match) return null;
-  const start = Number(match[1]);
-  if (!Number.isSafeInteger(start)) return "invalid";
-  if (start === 0) return null;
-  return start < size ? start : "invalid";
-}
-
-function downloadViaExec(
-  session: SSHSession,
-  filePath: string,
-): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const escaped = escapeSingleQuoted(filePath);
-    execChannel(session, `cat '${escaped}'`, (err, stream) => {
-      if (err) return reject(err);
-      const chunks: Buffer[] = [];
-      let stderr = "";
-      stream.on("data", (chunk: Buffer) => chunks.push(chunk));
-      stream.stderr.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString();
-      });
-      stream.on("close", (code: number) => {
-        if (code !== 0) {
-          return reject(
-            new Error(stderr.trim() || `cat exited with code ${code}`),
-          );
-        }
-        resolve(Buffer.concat(chunks));
-      });
-      stream.on("error", reject);
-    });
-  });
 }
 
 export function registerFileDownloadRoutes(
@@ -162,60 +57,47 @@ export function registerFileDownloadRoutes(
    *       200:
    *         description: The file content.
    *       400:
-   *         description: Missing required parameters or file too large.
+   *         description: Missing required parameters or a file over 256 MB.
    *       404:
    *         description: The file does not exist.
    *       500:
    *         description: Failed to download file.
    */
   app.post("/downloadFile", async (req, res) => {
-    const { sessionId, path: filePath, hostId } = req.body;
-    if (!sessionId || !filePath) {
+    const { sessionId, path } = req.body ?? {};
+    if (!sessionId || typeof path !== "string" || !path) {
       return res.status(400).json({ error: "Missing download parameters" });
     }
     const session = openSession(deps, sessionId, res, NOT_OPEN);
     if (!session) return;
     scheduleSessionCleanup(sessionId);
 
-    const started = Date.now();
-    ctx.log.info(`File download started: ${sessionId} (${filePath})`);
+    const flow = speedLimits.flow(
+      ctx.currentActor()!,
+      transferIdOf(req.body.transfer),
+    );
+    session.activeOperations++;
     try {
-      let data: Buffer;
-      if (session.scpLegacy) {
-        data = await downloadViaExec(session, filePath);
-      } else {
-        const sftp = await getSessionSftp(session);
-        const stats = await promisifySftpStat(sftp, filePath);
-        if (!stats.isFile()) {
-          return res
-            .status(400)
-            .json({ error: "Cannot download directories or special files" });
-        }
-        if (stats.size > MAX_FILE_SIZE) {
-          return res.status(400).json({
-            error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024}MB, file is ${(stats.size / 1024 / 1024).toFixed(2)}MB`,
-          });
-        }
-        data = await new Promise<Buffer>((resolve, reject) =>
-          sftp.readFile(filePath, (error, bytes) =>
-            error ? reject(error) : resolve(bytes),
-          ),
-        );
-      }
-      const fileName = filePath.split("/").pop() || "download";
+      const data = await readWhole({ ctx, session, path, flow });
+      const fileName = path.split("/").pop() || "download";
       ctx.log.info(
-        `File download completed: ${sessionId} (${filePath}, hostId=${hostId}, bytes=${data.length}, duration=${Date.now() - started}ms)`,
+        `File download completed: ${sessionId} (${path}, bytes=${data.length})`,
       );
       res.json({
         content: data.toString("base64"),
         fileName,
         size: data.length,
         mimeType: getMimeType(fileName),
-        path: filePath,
+        path,
       });
     } catch (error) {
+      if (error instanceof NotDownloadableError)
+        return res.status(400).json({ error: error.message });
       ctx.log.error("File download failed:", error as Error);
       sendRemoteFailure(res, "Failed to download file", error);
+    } finally {
+      flow.close();
+      session.activeOperations--;
     }
   });
 
@@ -275,196 +157,35 @@ export function registerFileDownloadRoutes(
    */
   const streamDownload = async (req: Request, res: Response) => {
     // GET is the link the browser downloads from directly.
-    const params = (req.method === "GET" ? req.query : req.body) ?? {};
-    const sessionId =
-      typeof params.sessionId === "string" ? params.sessionId : undefined;
-    const filePath = typeof params.path === "string" ? params.path : undefined;
-    const userId = ctx.currentActor()!;
-
-    if (!sessionId || !filePath) {
+    const { sessionId, path } =
+      (req.method === "GET" ? req.query : req.body) ?? {};
+    if (typeof sessionId !== "string" || typeof path !== "string" || !path) {
       return res.status(400).json({ error: "Missing download parameters" });
     }
+    const session = openSession(deps, sessionId, res, NOT_OPEN);
+    if (!session) return;
 
-    const sshConn = openSession(deps, sessionId, res, NOT_OPEN);
-    if (!sshConn) return;
-    const fileName = filePath.split("/").pop() || "download";
+    const userId = ctx.currentActor()!;
+    const fileName = path.split("/").pop() || "download";
     const flow = speedLimits.flow(
       userId,
       trackDownload(req, res, {
         userId,
         name: fileName,
-        hostId: sshConn.hostId,
+        hostId: session.hostId,
       }),
     );
-    res.once("close", () => flow.close());
+    session.activeOperations++;
+    res.once("close", () => {
+      flow.close();
+      session.activeOperations--;
+    });
 
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", contentDisposition(fileName));
-
-    if (sshConn.scpLegacy) {
-      ctx.log.info(
-        `Streaming file via legacy exec/cat (SCP legacy mode): ${sessionId} (${filePath})`,
-      );
-
-      const escaped = escapeSingleQuoted(filePath);
-      execChannel(sshConn, `cat -- '${escaped}'`, (err, stream) => {
-        if (err) {
-          if (!res.headersSent) {
-            sendRemoteFailure(res, "Download failed", err);
-          }
-          return;
-        }
-        pipeCommandDownload(stream, res, { flow });
-      });
-      return;
-    }
-
-    // A file only root can read: cat it through sudo when the session has a
-    // sudo password, else tell the browser to ask for one.
-    const downloadWithSudo = (): void => {
-      res.removeHeader("Content-Length");
-      res.removeHeader("Content-Range");
-      res.removeHeader("Accept-Ranges");
-      res.status(200);
-      if (!sshConn.sudoPassword) {
-        res.status(403).json({ error: "Permission denied", needsSudo: true });
-        return;
-      }
-      const escaped = escapeSingleQuoted(filePath);
-      execChannel(
-        sshConn,
-        `sudo -S -p '' cat -- '${escaped}'`,
-        (err, stream) => {
-          if (err) {
-            if (!res.headersSent)
-              sendRemoteFailure(res, "Download failed", err);
-            return;
-          }
-          // stdin, not argv: keeps the password out of the process list
-          pipeCommandDownload(stream, res, {
-            stdin: `${sshConn.sudoPassword}\n`,
-            flow,
-          });
-        },
-      );
-    };
-
-    // Small files share one download channel (see getBulkChannel). Big files
-    // get their own so a server stalling on one (e.g. on the CLOSE of a
-    // cancelled file) cannot hold up the small ones. Normally neither uses
-    // session.sftp, which stays free for browsing; it is only the fallback
-    // when no download channel can be opened.
-    // Only a dedicated channel has something to release; a shared download
-    // channel outlives the request, so for those this stays a no-op.
-    let release = () => {};
-    let bulk: SFTPWrapper | undefined;
-    let bulkPromise: Promise<SFTPWrapper> | undefined;
-    try {
-      let sftp: SFTPWrapper;
-      try {
-        bulkPromise = getBulkChannel(sshConn);
-        bulk = await bulkPromise;
-        sftp = bulk;
-      } catch (err) {
-        ctx.log.warn(
-          `Could not open a download SFTP channel, using the session's: ${sessionId} (${(err as Error).message})`,
-        );
-        sftp = await getSessionSftp(sshConn);
-      }
-
-      const stats = await new Promise<{ size: number; isFile: () => boolean }>(
-        (resolve, reject) => {
-          sftp.stat(filePath, (err, s) => (err ? reject(err) : resolve(s)));
-        },
-      );
-
-      if (!stats.isFile()) {
-        return res.status(400).json({ error: "Cannot download directories" });
-      }
-
-      const start = parseRangeStart(req.headers?.range, stats.size);
-      if (start === "invalid") {
-        res.setHeader("Content-Range", `bytes */${stats.size}`);
-        return res.status(416).json({ error: "Range not satisfiable" });
-      }
-
-      if (stats.size >= DEDICATED_CHANNEL_MIN_BYTES && !res.destroyed) {
-        try {
-          const dedicated = await openDedicatedSftp(sshConn);
-          sftp = dedicated;
-          bulk = undefined;
-          let released = false;
-          release = () => {
-            if (released) return;
-            released = true;
-            dedicated.end();
-          };
-        } catch (err) {
-          ctx.log.warn(
-            `Could not open a download SFTP channel, using the session's: ${sessionId} (${(err as Error).message})`,
-          );
-        }
-      }
-
-      res.setHeader("Accept-Ranges", "bytes");
-      if (start) {
-        res.status(206);
-        res.setHeader(
-          "Content-Range",
-          `bytes ${start}-${stats.size - 1}/${stats.size}`,
-        );
-      }
-      res.setHeader("Content-Length", String(stats.size - (start ?? 0)));
-
-      if (res.destroyed) {
-        release();
-        return;
-      }
-      const readStream = createDownloadStream(
-        sftp,
-        filePath,
-        stats.size,
-        start ?? 0,
-      );
-      readStream.on("close", release);
-      res.on("close", () => {
-        readStream.destroy();
-        setTimeout(() => {
-          release();
-          // `closed` is true once the stream finished, so a normal download
-          // never gets here. Still open: the server is not answering this
-          // cancelled file, so retire the shared channel rather than let it jam.
-          if (bulk && !readStream.closed)
-            discardBulkChannel(sshConn, bulkPromise, bulk);
-        }, CANCELLED_CLOSE_GRACE_MS).unref();
-      });
-      readStream.on("error", (err) => {
-        if (!res.headersSent && isPermissionDenied(err)) {
-          release();
-          downloadWithSudo();
-          return;
-        }
-        if (!res.headersSent) {
-          res.removeHeader("Content-Length");
-          sendRemoteFailure(res, "Download failed", err);
-        } else {
-          res.destroy();
-        }
-      });
-      const slowed = flow.through(readStream);
-      res.on("close", () => slowed.destroy());
-      slowed.on("error", () => {});
-      slowed.pipe(res);
-    } catch (err) {
-      release();
-      if (!res.headersSent && isPermissionDenied(err)) {
-        downloadWithSudo();
-        return;
-      }
-      if (!res.headersSent) {
-        sendRemoteFailure(res, "Download failed", err);
-      }
-    }
+    const download = { ctx, session, path, flow };
+    if (session.scpLegacy) sendWithCat(download, res);
+    else await sendOverSftp(download, res, req.headers?.range);
   };
 
   app.post("/downloadFileStream", streamDownload);

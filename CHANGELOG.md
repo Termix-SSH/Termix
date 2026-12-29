@@ -616,6 +616,8 @@
 - Copying or moving over a file keeps the old one until the copy is complete, and a move to another disk only removes the source after the copy was checked. This also works on macOS and BSD hosts
 - Renaming and moving never replaces a file that has the new name, whatever the server does
 - Changing permissions with three digits keeps setuid, setgid and sticky, and the list shows them
+- Making or unpacking an archive in Files never replaces a file with the same name, leaves no half made archive on a full disk, and says when only some files could not be read
+- A download from Files that is cut off half way fails instead of saving a shorter file as complete
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
 - Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test

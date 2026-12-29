@@ -85,13 +85,14 @@ describe("buildExtractCommand", () => {
       "tar -xzf '/d/a.tar.gz' -C '/d'",
     );
     expect(buildExtractCommand("/d/a.zip", "/out")?.command).toBe(
-      "unzip -o '/d/a.zip' -d '/out'",
+      "unzip -q -o '/d/a.zip' -d '/out'",
     );
-    expect(buildExtractCommand("/d/a.gz")?.command).toBe(
-      "gunzip -c '/d/a.gz' > '/d/a'",
+    // Neither may wait for an answer.
+    expect(buildExtractCommand("/d/a.7z")?.command).toBe(
+      "7z x -y '-o/d' -- '/d/a.7z' </dev/null",
     );
     expect(buildExtractCommand("/d/a.rar")?.command).toBe(
-      "unrar x '/d/a.rar' '/d/'",
+      "unrar x -o+ -- '/d/a.rar' '/d/' </dev/null",
     );
     expect(buildExtractCommand("/d/a.txt")).toBeNull();
   });

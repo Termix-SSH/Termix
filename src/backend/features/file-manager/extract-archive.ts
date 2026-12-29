@@ -3,8 +3,9 @@ import { basename } from "node:path/posix";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import { execCollected } from "./exec-collected.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import { openSession, type SessionDeps } from "./open-session.js";
+import { execChannel } from "./session.js";
+import { escapeSingleQuoted, shellQuote } from "../../../types/shell-quote.js";
+import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 
 const isTar = (name: string) =>
   /\.(tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/.test(name);
@@ -17,6 +18,17 @@ type ExtractCommand = {
   /** Prints the number of entries in the archive, when that is cheap to get. */
   countCommand?: string;
 };
+
+/** Unpacks a single file, but never over one that is there. */
+function unpackOneFile(program: string, archive: string, output: string) {
+  const script = [
+    `if [ -e "$2" ] || [ -L "$2" ]; then echo "$2 already exists" >&2; exit 1; fi`,
+    `set -C`,
+    `: > "$2" || exit 1`,
+    `${program} -c < "$1" >| "$2" || { c=$?; rm -f "$2"; exit $c; }`,
+  ].join("; ");
+  return `sh -c ${shellQuote(script)} sh ${shellQuote(archive)} ${shellQuote(output)}`;
+}
 
 /**
  * The command that extracts an archive on the remote host, picked by file
@@ -51,21 +63,34 @@ export function buildExtractCommand(
   if (fileExt.endsWith(".tar.xz") || fileExt.endsWith(".txz")) return tar("Jf");
   if (fileExt.endsWith(".tar")) return tar("f");
   if (fileExt.endsWith(".zip")) {
-    // unzip already prints a line per entry; -q is what would silence it.
-    return result(`unzip -o '${archive}' -d '${target}'`, {
-      listsEntries: verbose,
-      countCommand: verbose ? `unzip -Z1 '${archive}' | wc -l` : undefined,
-    });
+    // unzip already prints a line per entry; -q is what silences it.
+    return result(
+      `unzip ${verbose ? "" : "-q "}-o '${archive}' -d '${target}'`,
+      {
+        listsEntries: verbose,
+        countCommand: verbose ? `unzip -Z1 '${archive}' | wc -l` : undefined,
+      },
+    );
   }
-  if (fileExt.endsWith(".gz")) {
-    const decompressed = escapeSingleQuoted(archivePath.replace(/\.gz$/i, ""));
-    return result(`gunzip -c '${archive}' > '${decompressed}'`);
+  const packed = /\.(gz|bz2|xz)$/.exec(fileExt)?.[1];
+  if (packed) {
+    const name = archivePath
+      .split("/")
+      .pop()!
+      .slice(0, -packed.length - 1);
+    return result(
+      unpackOneFile(
+        { gz: "gunzip", bz2: "bunzip2", xz: "unxz" }[packed]!,
+        archivePath,
+        joinPath(targetPath, name || "unpacked"),
+      ),
+    );
   }
-  if (fileExt.endsWith(".bz2")) return result(`bunzip2 -k '${archive}'`);
-  if (fileExt.endsWith(".xz")) return result(`unxz -k '${archive}'`);
-  if (fileExt.endsWith(".7z")) return result(`7z x '${archive}' -o'${target}'`);
+  // Neither may stop to ask: nobody can answer.
+  if (fileExt.endsWith(".7z"))
+    return result(`7z x -y '-o${target}' -- '${archive}' </dev/null`);
   if (fileExt.endsWith(".rar"))
-    return result(`unrar x '${archive}' '${target}/'`);
+    return result(`unrar x -o+ -- '${archive}' '${target}/' </dev/null`);
   return null;
 }
 
@@ -259,7 +284,8 @@ export function registerExtractProgressRoutes(
     }
 
     const isZip = archivePath.toLowerCase().endsWith(".zip");
-    execCollected(session, plan.command, (err, stream) => {
+    // Not kept in memory, so a long list of names must not end it.
+    execChannel(session, plan.command, (err, stream) => {
       if (err) {
         finish("Failed to execute extract command");
         return;

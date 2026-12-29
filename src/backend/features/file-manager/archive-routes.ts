@@ -1,33 +1,15 @@
 import type { Express } from "express";
 import { createLogger } from "../shared/logger.js";
+import { compress, findArchiver } from "./compress.js";
 import { runCommand } from "./exec-collected.js";
 import {
   buildExtractCommand,
   friendlyExtractError,
 } from "./extract-archive.js";
-import { shellQuote } from "../../../types/shell-quote.js";
 import type { FeatureContext } from "../types.js";
 
-import { joinPath, openSession } from "./open-session.js";
+import { isFullPath, openSession } from "./open-session.js";
 import type { SessionStore } from "./session-store.js";
-
-const TAR = "Usually pre-installed on Linux/Unix systems";
-const ARCHIVERS: Record<string, { command: string; install: string }> = {
-  zip: {
-    command: "zip -r",
-    install: "apt install zip / yum install zip / brew install zip",
-  },
-  "tar.gz": { command: "tar -czf", install: TAR },
-  tgz: { command: "tar -czf", install: TAR },
-  "tar.bz2": { command: "tar -cjf", install: TAR },
-  tbz2: { command: "tar -cjf", install: TAR },
-  "tar.xz": { command: "tar -cJf", install: TAR },
-  tar: { command: "tar -cf", install: TAR },
-  "7z": {
-    command: "7z a",
-    install: "apt install p7zip-full / yum install p7zip / brew install p7zip",
-  },
-};
 
 export function registerArchiveRoutes(
   app: Express,
@@ -78,6 +60,7 @@ export function registerArchiveRoutes(
       extractPath: plan.targetPath,
     };
     fileLogger.info("Extracting archive", details);
+    session.activeOperations++;
     try {
       const { code, stderr } = await runCommand(session, plan.command);
       if (code !== 0) {
@@ -99,6 +82,8 @@ export function registerArchiveRoutes(
     } catch (error) {
       fileLogger.error("Could not extract an archive", error, details);
       res.status(500).json({ error: "Failed to execute extract command" });
+    } finally {
+      session.activeOperations--;
     }
   });
 
@@ -115,8 +100,12 @@ export function registerArchiveRoutes(
    *         description: Files compressed successfully.
    *       400:
    *         description: Missing required parameters or unsupported compression format.
+   *       403:
+   *         description: The login may not read the files or write the archive.
+   *       409:
+   *         description: The archive's name is taken.
    *       422:
-   *         description: The host refused it, the answer says why.
+   *         description: The host refused it, the answer says why. With partial true the archive is there, but lacks files that could not be read.
    *       500:
    *         description: Failed to compress files.
    */
@@ -126,7 +115,7 @@ export function registerArchiveRoutes(
       !sessionId ||
       !Array.isArray(paths) ||
       paths.length === 0 ||
-      !paths.every((path) => typeof path === "string") ||
+      !paths.every((path) => isFullPath(path) && path !== "/") ||
       typeof archiveName !== "string" ||
       !archiveName
     ) {
@@ -141,58 +130,37 @@ export function registerArchiveRoutes(
     if (!session) return;
     store.scheduleSessionCleanup(sessionId);
 
-    const archiver = Object.hasOwn(ARCHIVERS, format)
-      ? ARCHIVERS[format]
-      : undefined;
+    const archiver = findArchiver(format);
     if (!archiver) {
       return res.status(400).json({ error: "Unsupported compression format" });
     }
-    const folder = paths[0].slice(0, paths[0].lastIndexOf("/")) || "/";
-    const names = paths
-      .map((path) => shellQuote(`./${path.split("/").pop()}`))
-      .join(" ");
-    const archivePath = archiveName.includes("/")
-      ? archiveName
-      : joinPath(folder, archiveName);
-    const command = `cd ${shellQuote(folder)} && ${archiver.command} ${shellQuote(archivePath)} -- ${names}`;
-
     const details = {
       operation: "compress_files",
       sessionId,
       paths,
-      archivePath,
+      archiveName,
       format,
     };
     fileLogger.info("Compressing files", details);
     try {
-      const { code, stdout, stderr } = await runCommand(session, command);
-      if (code === 0) {
+      const result = await compress(
+        session,
+        archiver,
+        format,
+        paths,
+        archiveName,
+      );
+      if (result.status === 200) {
         fileLogger.success("Files compressed successfully", details);
         return res.json({
           success: true,
           message: "Files compressed successfully",
-          archivePath,
+          archivePath: result.archivePath,
         });
       }
-      // zip says what went wrong on stdout.
-      const reason = `${stderr.slice(-4096)}\n${stdout.slice(-4096)}`;
-      fileLogger.error("Compress command failed", {
-        ...details,
-        exitCode: code,
-        error: reason.trim(),
-      });
-      if (/permission denied|read-only file system/i.test(reason)) {
-        return res.status(403).json({
-          error:
-            "The SSH user does not have permission to create the archive or read all selected files",
-        });
-      }
-      const missing = code === 127 || stderr.includes("command not found");
-      res.status(422).json({
-        error: missing
-          ? `Command '${archiver.command.split(" ")[0]}' not found on remote server. Please install it first: ${archiver.install}`
-          : "Failed to compress files",
-      });
+      const { status, ...answer } = result;
+      fileLogger.warn("Compress command failed", { ...details, ...answer });
+      res.status(status).json({ ...answer, partial: !!result.archivePath });
     } catch (error) {
       fileLogger.error("Could not compress files", error, details);
       res.status(500).json({ error: "Failed to execute compress command" });

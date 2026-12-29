@@ -84,6 +84,7 @@ function response() {
       return this;
     }),
     json: vi.fn(),
+    locals: {},
   });
   return { res, headers };
 }
@@ -98,7 +99,7 @@ describe("folder download commands", () => {
 
   it("writes the archive to stdout and quotes names", () => {
     expect(folderArchiveCommand("/srv/it's", "zip")).toBe(
-      `cd '/srv' && zip -qr - -- './it'\\''s'`,
+      `cd '/srv' && zip -qry - -- './it'\\''s'`,
     );
     expect(folderArchiveCommand("/srv/data", "tar.gz")).toBe(
       `tar -czf - -C '/srv' -- 'data'`,
@@ -170,7 +171,7 @@ describe("folder download routes", () => {
       res as unknown as Response,
     );
     await new Promise((resolve) => res.on("finish", resolve));
-    expect(commands).toEqual([`cd '/srv' && zip -qr - -- './data'`]);
+    expect(commands).toEqual([`cd '/srv' && zip -qry - -- './data'`]);
     expect(headers.get("Content-Type")).toBe("application/zip");
     expect(headers.get("Content-Disposition")).toContain("data.zip");
     expect(Buffer.concat(chunks).toString()).toBe("PK-bytes");

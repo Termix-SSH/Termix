@@ -73,6 +73,7 @@ function setup(
   const makeRes = () =>
     Object.assign(new PassThrough(), {
       headersSent: false,
+      locals: {},
       setHeader: (name: string, value: string) => headers.set(name, value),
       removeHeader: (name: string) => headers.delete(name),
       status: vi.fn().mockReturnThis(),

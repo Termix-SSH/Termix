@@ -29,20 +29,15 @@ export function pipeCommandDownload(
   res: Response,
   options: {
     stdin?: string;
-    size?: number;
-    onClose?: () => void;
-    flow?: Flow;
-  } = {},
+    flow: Flow;
+    /** False once the connection to the host is gone. */
+    connected: () => boolean;
+    /** Exit codes for output that is usable but lacks files. */
+    isPartial?: (code: number, stderr: string) => boolean;
+  },
 ): void {
   let started = false;
   let stderr = "";
-  const start = () => {
-    if (started) return;
-    started = true;
-    if (options.size !== undefined)
-      res.setHeader("Content-Length", String(options.size));
-  };
-
   stream.stderr?.on("data", (chunk: Buffer) => {
     if (stderr.length < 4096) stderr += chunk.toString("utf8");
   });
@@ -54,9 +49,9 @@ export function pipeCommandDownload(
   };
   let turn: Promise<void> | undefined;
   stream.on("data", (chunk: Buffer) => {
-    start();
+    started = true;
     // Not wanted any more once the browser is gone.
-    turn = options.flow?.take(chunk.length, () => !res.destroyed);
+    turn = options.flow.take(chunk.length, () => !res.destroyed);
     if (!turn) return send(chunk);
     stream.pause();
     void turn.then(() => {
@@ -65,22 +60,22 @@ export function pipeCommandDownload(
       send(chunk);
     });
   });
-  stream.on("close", (code: number | null) => {
-    if (turn) void turn.then(() => ended(code));
-    else ended(code);
+  stream.on("close", (code?: number | null, signal?: string) => {
+    // A lost connection closes the channel before it is known to be lost.
+    void Promise.resolve(turn).then(() =>
+      setImmediate(() => ended(code, signal)),
+    );
   });
-  const ended = (code: number | null) => {
-    options.onClose?.();
-    options.flow?.close();
-    if (started) {
-      res.end();
-      return;
-    }
-    if (code === 0 || code == null) {
-      start();
-      res.end();
-      return;
-    }
+  const ended = (code?: number | null, signal?: string) => {
+    if (res.destroyed) return;
+    // Some servers never send an exit code, that alone is no failure.
+    const cut = code == null && (!!signal || !options.connected());
+    const partial = !!code && !!options.isPartial?.(code, stderr);
+    if (partial) res.locals.partial = true;
+    if (!cut && (!code || partial)) return void res.end();
+    // Cut off, so the browser does not take it for the whole file.
+    if (started) return void res.destroy();
+    if (cut) return void res.status(500).json({ error: "Download failed" });
     const clean = stripSudoPrompts(stderr).trim();
     if (isSudoRejected(clean)) {
       res.status(403).json({
@@ -93,7 +88,9 @@ export function pipeCommandDownload(
     } else if (/no such file/i.test(clean)) {
       res.status(404).json({ error: clean, fileNotFound: true });
     } else {
-      res.status(500).json({ error: `Download failed: ${clean || code}` });
+      res
+        .status(500)
+        .json({ error: `Download failed: ${clean || String(code)}` });
     }
   };
   stream.on("error", (err: Error) => {
