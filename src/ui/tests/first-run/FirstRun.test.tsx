@@ -65,6 +65,7 @@ vi.mock("@/first-run/RestoreBackup", () => ({
 }));
 
 import { FirstRun } from "@/first-run/FirstRun";
+import { registerAction } from "@/registry/action-registry";
 import { isFirstRunMarked, markFirstRun } from "@/lib/stored-login";
 
 beforeEach(() => {
@@ -128,7 +129,9 @@ describe("FirstRun", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("can be skipped or sent to the import page", () => {
+  it("can be skipped or sent to the import", () => {
+    const opened = vi.fn();
+    const stop = registerAction("import-export.importApp", opened);
     markFirstRun();
     render(<FirstRun />);
     fireEvent.click(screen.getByText("firstRun.skip"));
@@ -141,6 +144,8 @@ describe("FirstRun", () => {
     render(<FirstRun />);
     fireEvent.click(screen.getByText("firstRun.import"));
     expect(shell.tabs.openSingleton).toHaveBeenCalledWith("hosts");
+    expect(opened).toHaveBeenCalledOnce();
+    stop();
   });
 
   it("lets an empty desktop app pick a host or linking a server", async () => {

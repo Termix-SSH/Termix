@@ -48,9 +48,10 @@ import {
   requestDraft,
   requestFields,
   savedHostsFor,
-  shownFields,
+  startValues,
 } from "./connect-request";
 import { ConnectRequestCards } from "./ConnectRequestCards";
+import type { TypedAddress } from "@/lib/typed-address";
 import { requestManage } from "@/manage/manage-requests";
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 
@@ -61,6 +62,8 @@ interface QuickConnectPanelProps {
   onConnect: (host: Host, type: string) => void;
   /** A link or .rdp file to ask about, which fills the form in. */
   request?: DesktopConnectRequest;
+  /** An address typed in Find anything, which fills the form in. */
+  typed?: TypedAddress;
   savedHosts?: Host[];
   /** Connecting, saving or cancelling, whatever ends the question. */
   onRequestDone?: (cancelled: boolean) => void;
@@ -92,27 +95,21 @@ const TARGET_WAIT_MS = 4_000;
 export function QuickConnectPanel({
   onConnect,
   request,
+  typed,
   savedHosts = [],
   onRequestDone,
 }: QuickConnectPanelProps) {
   const { t } = useTranslation();
   const askedLongEnough = useAskedLongEnough(!!request);
   const [choices, setChoices] = useState(NOTHING_ALLOWED);
-  const [host, setHost] = useState(request?.host ?? "");
+  const [start] = useState(() => startValues(request, typed));
+  const [host, setHost] = useState(start.host);
   // "ssh", or the id of a plugin protocol offered in Quick Connect.
-  const [protocol, setProtocol] = useState<string>(request?.protocol ?? "ssh");
-  const [typedPort, setPort] = useState<string | null>(
-    request ? (request.port ? String(request.port) : null) : "22",
-  );
-  const [domain, setDomain] = useState(request?.domain ?? "");
-  const [fields, setFields] = useState<Record<string, string>>(() =>
-    request ? shownFields(request) : {},
-  );
-  const [username, setUsername] = useState(
-    request
-      ? (request.username ?? (request.protocol === "ssh" ? "root" : ""))
-      : "root",
-  );
+  const [protocol, setProtocol] = useState(start.protocol);
+  const [typedPort, setPort] = useState(start.port);
+  const [domain, setDomain] = useState(start.domain);
+  const [fields, setFields] = useState(start.fields);
+  const [username, setUsername] = useState(start.username);
   const [authType, setAuthType] = useState("password");
   const [authFields, setAuthFields] = useState<Record<string, unknown>>({});
   const [password, setPassword] = useState("");
@@ -413,7 +410,7 @@ export function QuickConnectPanel({
               value={host}
               onChange={(e) => setHost(e.target.value)}
               onKeyDown={onEnter}
-              autoFocus={!request}
+              autoFocus={!request && !typed}
             />
           </FormRow>
           {!options?.noPort && (
@@ -476,6 +473,7 @@ export function QuickConnectPanel({
                   "newUi.sidebar.quickConnect.passwordPlaceholder",
                 )}
                 value={password}
+                autoFocus={!!typed}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={onEnter}
               />

@@ -13,6 +13,7 @@
       "hint": "Hosts that are online are checked every few hours. New results show up here as they come in."
     },
     "emptyHint": "Add a host or import a file, including ~/.ssh/config.",
+    "import": "Import hosts",
     "linkServer": "Link another server",
     "shareSelected": "Share {{count}} hosts",
     "load": "Load {{load}}",
@@ -8627,6 +8628,7 @@
       },
       "appImport": {
         "menuItem": "Import from SSH config or another app...",
+        "paletteTitle": "Import hosts from another app",
         "title": "Import from another app",
         "source": "Source",
         "app": "App",
@@ -8710,6 +8712,7 @@
         "skip": {
           "noHost": "No address",
           "protocol": "{{detail}} connections are not supported",
+          "serial": "Serial ports are not saved as hosts. Open them from Quick connect",
           "password": "Imported without its password, it could not be read",
           "invalid": "Could not be read",
           "proxmox": "Proxmox guest. Use Import from Proxmox on its host",
@@ -11757,6 +11760,7 @@
       "pages": "Pages",
       "docs": "Docs",
       "needsTerminal": "Open a terminal first",
+      "connectTo": "Connect to {{address}}",
       "into": "Send to {{name}}",
       "commands": "Commands",
       "nothing": "No matches for \"{{query}}\""
@@ -12216,7 +12220,7 @@
     "range": "A whole number from {{min}} to {{max}}",
     "signIn": "Sign in and address",
     "credential": "Credential",
-    "credentialHint": "The hosts sign in with this saved credential.",
+    "credentialHint": "The hosts sign in with this saved credential. Hosts without SSH use it for RDP, VNC and their other protocols.",
     "username": "Username",
     "port": "SSH port",
     "direct": "Connect directly",

@@ -1,17 +1,20 @@
 /**
  * Termius CSV, as its import template and the community exporters write
  * it (Groups, Label, Tags, Hostname/IP, Protocol, Port, Username, Password),
- * and any other host CSV with similar headers.
+ * and any other host CSV with similar headers, like Remote Desktop Manager's.
  */
 
 import {
   folderParts,
   portOf,
+  splitDomain,
   splitUserHost,
   type ConnectionType,
   type ImportFile,
   type ParseOutput,
+  type ParsedHost,
 } from "./types.js";
+import { normalizeMac } from "../../../../types/wake-on-lan/host-settings.js";
 
 type Column =
   | "name"
@@ -23,7 +26,9 @@ type Column =
   | "tags"
   | "protocol"
   | "notes"
-  | "key";
+  | "key"
+  | "domain"
+  | "mac";
 
 const ALIASES: Record<Column, string[]> = {
   name: ["label", "name", "alias", "title", "session", "sessionname"],
@@ -44,6 +49,8 @@ const ALIASES: Record<Column, string[]> = {
   protocol: ["protocol", "type", "connectiontype"],
   notes: ["notes", "note", "description", "comment", "comments"],
   key: ["sshkey", "key", "keyfile", "identityfile", "privatekey"],
+  domain: ["domain", "windowsdomain", "userdomain"],
+  mac: ["mac", "macaddress"],
 };
 
 /** RFC 4180 rows. Quoted cells may hold commas, quotes and newlines. */
@@ -158,12 +165,14 @@ export function parseCsvHosts(files: ImportFile[]): ParseOutput {
         .filter(Boolean)
         .join("\n");
       const password = cell(row, "password");
-      out.hosts.push({
+      const domain = type === "rdp" ? cell(row, "domain") : "";
+      const mac = normalizeMac(cell(row, "mac"));
+      const parsed: ParsedHost = {
         name,
         ip: host,
         port: portOf(cell(row, "port"), type),
         username: cell(row, "user") || user,
-        folder: folderParts(cell(row, "folder"), /\//),
+        folder: folderParts(cell(row, "folder")),
         tags: cell(row, "tags")
           .split(/[,;]/)
           .map((tag) => tag.trim())
@@ -171,7 +180,11 @@ export function parseCsvHosts(files: ImportFile[]): ParseOutput {
         notes,
         connectionType: type,
         ...(password ? { password } : {}),
-      });
+        ...(domain ? { domain } : {}),
+        ...(mac ? { mac } : {}),
+      };
+      if (type === "rdp") splitDomain(parsed);
+      out.hosts.push(parsed);
     }
   }
   return out;

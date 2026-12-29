@@ -66,6 +66,29 @@ describe("Termius and other CSV", () => {
     expect(out.hosts[0].password).toBeUndefined();
   });
 
+  it("keeps the domain, MAC address and folders of a Remote Desktop Manager file", () => {
+    const csv =
+      "Host,Name,ConnectionType,Group,UserName,Domain,Password,MAC\r\n" +
+      "10.2.0.1,dc-1,RDPConfigured,Branch\\Office,admin,CORP,pw,00-11-22-AA-BB-CC\r\n" +
+      "10.2.0.2,app-1,RDPConfigured,Branch,LAB\\svc,,,not a mac\r\n" +
+      "10.2.0.3,web-1,SSHShell,,root,CORP,,\r\n";
+    const { hosts } = parseApp("termius", file(csv));
+    expect(hosts[0]).toMatchObject({
+      folder: ["Branch", "Office"],
+      username: "admin",
+      domain: "CORP",
+      mac: "00:11:22:aa:bb:cc",
+    });
+    expect(toTermixRow(hosts[0], "")).toMatchObject({
+      rdpUser: "admin",
+      rdpDomain: "CORP",
+      pluginSettings: { "wake-on-lan": { macAddress: "00:11:22:aa:bb:cc" } },
+    });
+    expect(hosts[1]).toMatchObject({ username: "svc", domain: "LAB" });
+    expect(hosts[1].mac).toBeUndefined();
+    expect(hosts[2].domain).toBeUndefined();
+  });
+
   it("splits quoted cells with newlines and semicolon files", () => {
     expect(parseCsv('a;b\n"x\ny";2\n')).toEqual([
       ["a", "b"],

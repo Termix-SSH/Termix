@@ -277,6 +277,17 @@ describe("QuickConnectPanel", () => {
     act(() => remove());
   });
 
+  it("starts with an address typed in Find anything", () => {
+    render(
+      <QuickConnectPanel
+        onConnect={vi.fn()}
+        typed={{ ip: "nas.lan", port: 2222, username: "me" }}
+      />,
+    );
+    for (const value of ["nas.lan", "2222", "me"])
+      expect(screen.getByDisplayValue(value)).toBeTruthy();
+  });
+
   it("does nothing without an address", async () => {
     registerDefaults();
     const onConnect = vi.fn();

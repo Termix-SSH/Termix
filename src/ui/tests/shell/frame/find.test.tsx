@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { Host } from "@/types/ui-types";
 
 const m = vi.hoisted(() => ({
   hosts: [] as Host[],
   isAdmin: false,
   paletteOpen: true,
+  quickConnect: true,
   open: vi.fn(),
   connectHost: vi.fn(),
   openSingleton: vi.fn(),
@@ -19,7 +26,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
-      opts?.name ? `${key} ${opts.name}` : key,
+      opts?.name || opts?.address ? `${key} ${opts.name ?? opts.address}` : key,
   }),
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
@@ -48,6 +55,17 @@ vi.mock("@/shell/frame/pages", () => ({
       tabType: "dashboard",
     },
     { id: "hosts", label: "frame.allHosts", group: "core", tabType: "hosts" },
+    { id: "tunnel", label: "Tunnels", group: "core", tabType: "tunnel" },
+    ...(m.quickConnect
+      ? [
+          {
+            id: "quick-connect",
+            label: "Quick connect",
+            group: "core",
+            tabType: "quick-connect",
+          },
+        ]
+      : []),
   ],
 }));
 vi.mock("@/registry/host-contributions", () => ({
@@ -80,6 +98,7 @@ vi.mock("@/api/ui-preferences-api", () => ({
   saveUiPreferences: vi.fn(async () => undefined),
 }));
 
+import { useTypedAddress } from "@/lib/typed-address";
 import { FindOverlay } from "@/shell/frame/FindOverlay";
 import { exactFirst, hostMatches } from "@/shell/frame/find";
 
@@ -90,6 +109,7 @@ function host(id: string, name: string, extra: Partial<Host> = {}): Host {
 beforeEach(() => {
   m.hosts = [];
   m.isAdmin = false;
+  m.quickConnect = true;
   m.target = null;
   m.activity.mockResolvedValue([]);
   for (const fn of [m.open, m.connectHost, m.openSingleton, m.closePalette])
@@ -144,6 +164,43 @@ describe("Find anything", () => {
     expect(m.closePalette).toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "dash" } });
     expect(screen.getByText("Dashboard")).toBeTruthy();
+  });
+
+  it.each([
+    ["root@10.0.0.5", "root@10.0.0.5", { ip: "10.0.0.5", username: "root" }],
+    ["10.0.0.5", "10.0.0.5", { ip: "10.0.0.5" }],
+    [
+      "ssh me@nas.lan -p 2222",
+      "me@nas.lan:2222",
+      { ip: "nas.lan", username: "me", port: 2222 },
+    ],
+  ])("offers to connect to %s", (typed, shown, address) => {
+    render(<FindOverlay />);
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: typed },
+    });
+    fireEvent.click(screen.getByText(`frame.find.connectTo ${shown}`));
+    expect(m.openSingleton).toHaveBeenCalledWith("quick-connect");
+    const { result } = renderHook(() => useTypedAddress());
+    expect(result.current).toEqual(address);
+  });
+
+  it("does not offer it for a word, or without Quick connect", () => {
+    render(<FindOverlay />);
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "nas" } });
+    expect(screen.queryByText(/connectTo/)).toBeNull();
+    m.quickConnect = false;
+    fireEvent.change(input, { target: { value: "root@nas" } });
+    expect(screen.queryByText(/connectTo/)).toBeNull();
+  });
+
+  it("finds a page by what other tools call it", () => {
+    render(<FindOverlay />);
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "port forward" },
+    });
+    expect(screen.getByText("Tunnels")).toBeTruthy();
   });
 
   it("lists the Hosts page once", () => {

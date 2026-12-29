@@ -1,5 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useShellController } from "@/shell/controller/shell-context";
+import { setTypedAddress, useTypedAddress } from "@/lib/typed-address";
 import { useReopenBackground } from "./use-connections";
 import { LoadingState } from "@/components/loading-state";
 import {
@@ -17,7 +18,7 @@ const ConnectionsPanel = lazy(() =>
   })),
 );
 
-/** Counts requests, so each one gets a form of its own. */
+/** Counts requests and typed addresses, so each one gets a form of its own. */
 const requestKeys = new WeakMap<object, number>();
 let lastKey = 0;
 function keyOf(request: object | null): number {
@@ -30,11 +31,20 @@ function keyOf(request: object | null): number {
 export function QuickConnectPage() {
   const { tabs, hosts } = useShellController();
   const request = useConnectRequest();
+  const waiting = useTypedAddress();
+  // Used once, so opening the page again later starts empty.
+  const [typed, setTyped] = useState(waiting);
+  useEffect(() => {
+    if (!waiting) return;
+    setTyped(waiting);
+    setTypedAddress(null);
+  }, [waiting]);
   return (
     <Suspense fallback={<LoadingState />}>
       <QuickConnectPanel
-        key={keyOf(request)}
+        key={keyOf(request ?? typed)}
         request={request ?? undefined}
+        typed={typed ?? undefined}
         savedHosts={hosts.list}
         onConnect={(host, type) => tabs.open(host, type)}
         onRequestDone={(cancelled) => {

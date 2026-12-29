@@ -14,6 +14,7 @@
 - Ctrl+Shift+F6 leaves a terminal or a remote desktop, which keep every other key. Termix says so when you Tab into one. Ctrl+Shift+F7 goes to the newest message
 - Everything you can drag also has a menu or a key: hosts and folders in the sidebar (Alt+Up and Alt+Down), pinned pages, tabs, dashboard cards, widths and files
 - Windows high contrast mode shows focus, selected rows, switches, checkboxes, meters and status dots
+- Type an address like root@10.0.0.5 or a whole ssh command in Find anything to open Quick Connect filled in. Pages are also found by the names other tools use, like port forwarding or keychain
 - Find anything lists matching docs pages. The list ships with Termix, so what you type is not sent anywhere
 - Snippets keep the last 50 versions. History compares an older one with the current text and can restore it
 - Run a snippet on a schedule on picked hosts, a folder or a tag. Results show in Runs, and you get an alert when it fails and when it works again. A schedule on someone else's snippet keeps the version you picked until you take the newer one
@@ -119,6 +120,8 @@
 - The sound of an RDP session can play here, play on the server or stay off, for a host, for your own hosts and in Quick Connect. Files and rdp links with an audiomode set it too
 - Use this computer's microphone in RDP sessions. It is off until you turn on Microphone for a host, your browser asks once a program on the server listens, and the session's toolbar shows when it is on, with mute. It stops when you share the session, and needs https or localhost
 - Import .rdp files. An RD Gateway comes along from them and from mRemoteNG, Royal TS and Remmina
+- A CSV file from Remote Desktop Manager and similar tools keeps the Windows domain, the MAC address for Wake-on-LAN and folders split with a backslash
+- The import from another app opens from the empty Hosts page, the first run and Find anything, also by the other app's name
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
 - Import from another app also reads Apache Guacamole (user-mapping.xml, batch import files and database dumps), Nexterm database dumps, XPipe vault folders and an Active Directory computer list made on Windows. It lists what could not come over

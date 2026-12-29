@@ -147,6 +147,31 @@ export function activate(app: TermixApp): void {
     });
   });
 
+  let allowed = false;
+  void app.hasPermission("use").then((may) => {
+    allowed = may;
+  });
+  app.registerPaletteEntry({
+    id: "import-export.import",
+    titleKey: "appImport.paletteTitle",
+    icon: UploadIcon as never,
+    scope: "global",
+    keywords: [
+      "import hosts",
+      "migrate",
+      "ssh config",
+      "csv",
+      "termius",
+      "mobaxterm",
+      "putty",
+      "royal ts",
+      "mremoteng",
+      "securecrt",
+    ],
+    when: () => allowed,
+    run: () => show({ type: "app" }),
+  });
+
   app.registerAction(
     "import-export.exportSelected",
     (hostIds: string[]) => {

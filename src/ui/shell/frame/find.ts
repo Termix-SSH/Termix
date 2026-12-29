@@ -47,6 +47,7 @@ import {
 } from "@/components/icons";
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
+import { connectSections, otherNames } from "./find-extra";
 import { useClosedTabs } from "@/shell/closed-tabs";
 import { getTabType } from "@/registry/tab-registry";
 
@@ -262,6 +263,8 @@ export function useFindSections(
       }
     }
 
+    sections.push(...connectSections(query, pages, tabs.openSingleton, t));
+
     const actions: FindItem[] = [
       {
         id: "add-host",
@@ -332,7 +335,7 @@ export function useFindSections(
           icon: (page.icon ?? pluginIcon(page.pluginIcon)) as IconComponent,
         })),
     ]
-      .filter((page) => matches(page.label))
+      .filter((page) => matches(page.label, ...otherNames(page.id)))
       .map((page) => ({
         ...page,
         id: `page-${page.id}`,
@@ -496,6 +499,7 @@ export function useFindSections(
     searching,
     recent,
     needle,
+    query,
     withHosts,
     hosts,
     hostActions,

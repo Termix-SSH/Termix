@@ -171,8 +171,10 @@ export function AppImportView({
     (w) => w.code === "secretKey" || (w.code === "vault" && w.name === "Vault"),
   );
 
-  const skipText = (entry: Preview["skipped"][number]) =>
-    t(`appImport.skip.${entry.code}`, { detail: entry.detail ?? "" });
+  const skipText = ({ code, detail = "" }: Preview["skipped"][number]) =>
+    code === "protocol" && /serial/i.test(detail)
+      ? t("appImport.skip.serial")
+      : t(`appImport.skip.${code}`, { detail });
 
   const warningText = (warning: ImportWarning) =>
     t(`appImport.warning.${warning.code}`, {

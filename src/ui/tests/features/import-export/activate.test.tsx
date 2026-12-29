@@ -1,3 +1,5 @@
+import { renderHook } from "@testing-library/react";
+import { usePaletteEntries } from "@/registry/palette-registry";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   renderWithApp,
@@ -23,5 +25,16 @@ describe(`${manifest.id} activate`, () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
     expect(rendered.registered.tabs()).toEqual([]);
     expect(rendered.registered.railItems()).toEqual([]);
+  });
+
+  it("is found by the names of other apps", async () => {
+    rendered = await renderWithApp(plugin, { manifest, locales });
+    const { result } = renderHook(() => usePaletteEntries());
+    const entry = result.current.find(
+      (item) => item.id === "import-export.import",
+    );
+    expect(entry?.keywords).toEqual(
+      expect.arrayContaining(["import hosts", "termius", "mobaxterm"]),
+    );
   });
 });

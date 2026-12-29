@@ -51,6 +51,7 @@ import {
 } from "@/components/dropdown-menu";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
+import { ImportHostsButton } from "./ImportHostsButton";
 import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
@@ -702,7 +703,10 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
               action={
                 !filtered &&
                 policy.manualCreate && (
-                  <AddButton label={t("hosts.addHost")} onClick={addHost} />
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <AddButton label={t("hosts.addHost")} onClick={addHost} />
+                    <ImportHostsButton />
+                  </div>
                 )
               }
             />

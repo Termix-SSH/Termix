@@ -32,6 +32,8 @@ export interface ParsedHost {
   password?: string;
   /** Windows domain of an RDP login. */
   domain?: string;
+  /** For Wake-on-LAN, as aa:bb:cc:dd:ee:ff. */
+  mac?: string;
   /** Private key text, when it was in the import. */
   key?: string;
   keyPassword?: string;

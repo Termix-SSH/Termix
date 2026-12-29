@@ -142,6 +142,9 @@ export function toTermixRow(
       ? {}
       : { rdpIgnoreCert: host.rdpIgnoreCert }),
     ...(host.guacamoleConfig ? { guacamoleConfig: host.guacamoleConfig } : {}),
+    ...(host.mac
+      ? { pluginSettings: { "wake-on-lan": { macAddress: host.mac } } }
+      : {}),
     enableSsh: ssh,
     enableTerminal: ssh,
     enableFileManager: ssh,

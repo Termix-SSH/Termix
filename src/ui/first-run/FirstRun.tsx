@@ -10,6 +10,8 @@ import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
+import { IMPORT_FROM_APP } from "@/hosts/import-action";
+import { invokeAction } from "@/registry/action-registry";
 import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/lib/stored-login";
@@ -79,9 +81,11 @@ export function FirstRun() {
     setClosed(true);
   };
 
-  const openHostsPage = () => {
+  const openImport = () => {
     finish(false);
+    // The import opens on the Hosts page, which stays when it can't.
     tabs.openSingleton("hosts");
+    invokeAction(IMPORT_FROM_APP).catch(() => {});
   };
 
   const skip = (
@@ -148,9 +152,7 @@ export function FirstRun() {
                   text={t("firstRun.hostText")}
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button onClick={openHostsPage}>
-                    {t("firstRun.import")}
-                  </Button>
+                  <Button onClick={openImport}>{t("firstRun.import")}</Button>
                 </div>
                 {has("admin.plugins.manage") && <FirstRunLine />}
               </div>

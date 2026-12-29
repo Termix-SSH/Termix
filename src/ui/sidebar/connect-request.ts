@@ -1,5 +1,6 @@
 import { soundSettings } from "@/types/rdp-sound";
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
+import type { TypedAddress } from "@/lib/typed-address";
 import type { Host } from "@/types/ui-types";
 import type { LinkedHostDraft } from "@/hosts/link/link-draft";
 import type { HostActionDef } from "@/registry/host-contributions";
@@ -21,9 +22,7 @@ export const NOTHING_ALLOWED: RequestChoices = {
 };
 
 /** The fields Quick Connect shows for the protocol, like the gateway. */
-export function shownFields(
-  request: DesktopConnectRequest,
-): Record<string, string> {
+function shownFields(request: DesktopConnectRequest): Record<string, string> {
   return {
     ...(request.sound ? { sound: request.sound } : {}),
     ...gatewayFields(request),
@@ -68,6 +67,32 @@ export function requestFields(
     ...(choices.program && request.shell
       ? { "initial-program": request.shell }
       : {}),
+  };
+}
+
+/** What the form starts with: a link or file, a typed address or nothing. */
+export function startValues(
+  request: DesktopConnectRequest | undefined,
+  typed: TypedAddress | undefined,
+) {
+  if (request) {
+    const { host, protocol, port, domain, username } = request;
+    return {
+      host,
+      protocol: protocol as string,
+      port: port ? String(port) : null,
+      domain: domain ?? "",
+      username: username ?? (protocol === "ssh" ? "root" : ""),
+      fields: shownFields(request),
+    };
+  }
+  return {
+    host: typed?.ip ?? "",
+    protocol: "ssh",
+    port: String(typed?.port ?? 22) as string | null,
+    domain: "",
+    username: typed?.username ?? "root",
+    fields: {} as Record<string, string>,
   };
 }
 
