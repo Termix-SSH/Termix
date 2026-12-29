@@ -26,7 +26,7 @@ import { hasFeatureFrontend } from "@/registry/feature-frontends";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import { useInterfaceDefaults } from "@/shell/interface-defaults";
 import { usePinnedPages, usePinnedPagesSet } from "@/shell/layout/use-layout";
-import { withDefaultPins } from "@/shell/layout/layout-settings";
+import { withDefaultPins } from "@/types/layout-settings";
 
 /**
  * A place in the app that is not a host: Hosts, Dashboard, Snippets, Tunnels

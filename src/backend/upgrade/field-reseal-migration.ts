@@ -69,6 +69,49 @@ function openBackup(dir: string, now: Date): { file: string; fd: number } {
   return { file, fd };
 }
 
+interface Change {
+  row: ResealRow;
+  values: Record<string, string>;
+  old: Record<string, string>;
+}
+
+/** The fields of one row sealed again, or null when none need it. */
+function resealRow(
+  row: ResealRow,
+  fields: Record<string, string>,
+  deps: FieldResealDeps,
+  result: FieldResealResult,
+): Change | null {
+  const values: Record<string, string> = {};
+  const old: Record<string, string> = {};
+  let key: Buffer | null | undefined;
+  for (const [column, fieldName] of Object.entries(fields)) {
+    const value = row.values[column];
+    if (!value || !FieldCrypto.isEncrypted(value)) continue;
+    if (FieldCrypto.sealedRecordId(value) === row.recordId) continue;
+    if (key === undefined) key = deps.dataKey(row.ownerId);
+    if (!key) {
+      result.pending++;
+      continue;
+    }
+    let plain: string;
+    try {
+      plain = openAnyName(value, key, fieldName);
+    } catch {
+      result.unreadable++;
+      continue;
+    }
+    values[column] = FieldCrypto.encryptField(
+      plain,
+      key,
+      row.recordId,
+      fieldName,
+    );
+    old[column] = value;
+  }
+  return Object.keys(values).length ? { row, values, old } : null;
+}
+
 /** Runs the reseal over the given tables. Exported for tests. */
 export async function resealFields(
   deps: FieldResealDeps,
@@ -89,40 +132,10 @@ export async function resealFields(
         if (rows.length === 0) break;
         afterId = rows[rows.length - 1].id;
 
-        const changes: Array<{
-          row: ResealRow;
-          values: Record<string, string>;
-          old: Record<string, string>;
-        }> = [];
+        const changes: Change[] = [];
         for (const row of rows) {
-          const values: Record<string, string> = {};
-          const old: Record<string, string> = {};
-          let key: Buffer | null | undefined;
-          for (const [column, fieldName] of Object.entries(table.fields)) {
-            const value = row.values[column];
-            if (!value || !FieldCrypto.isEncrypted(value)) continue;
-            if (FieldCrypto.sealedRecordId(value) === row.recordId) continue;
-            if (key === undefined) key = deps.dataKey(row.ownerId);
-            if (!key) {
-              result.pending++;
-              continue;
-            }
-            let plain: string;
-            try {
-              plain = openAnyName(value, key, fieldName);
-            } catch {
-              result.unreadable++;
-              continue;
-            }
-            values[column] = FieldCrypto.encryptField(
-              plain,
-              key,
-              row.recordId,
-              fieldName,
-            );
-            old[column] = value;
-          }
-          if (Object.keys(values).length) changes.push({ row, values, old });
+          const change = resealRow(row, table.fields, deps, result);
+          if (change) changes.push(change);
         }
         if (changes.length === 0) continue;
 

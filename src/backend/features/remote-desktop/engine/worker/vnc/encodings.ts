@@ -286,6 +286,64 @@ class Cursor {
   }
 }
 
+/** A ZRLE tile of 2 to 16 colors, one index per 1, 2 or 4 bits. */
+function packedPaletteTile(
+  c: Cursor,
+  fb: Framebuffer,
+  tile: Rect,
+  data: Uint8Array,
+  palette: number[],
+  fmt: PixelFormat,
+): void {
+  const bits = palette.length === 2 ? 1 : palette.length <= 4 ? 2 : 4;
+  const view = fb.view();
+  for (let y = 0; y < tile.h; y++) {
+    let byte = 0;
+    let left = 0;
+    for (let x = 0; x < tile.w; x++) {
+      if (left === 0) {
+        byte = c.u8();
+        left = 8;
+      }
+      left -= bits;
+      const index = (byte >> left) & ((1 << bits) - 1);
+      const color = palette[index] ?? 0;
+      writePixel(view, fb, tile.x + x, tile.y + y, data, color, fmt);
+    }
+  }
+}
+
+/** A run length ZRLE tile, from a palette or with each color spelled out. */
+function runLengthTile(
+  c: Cursor,
+  fb: Framebuffer,
+  tile: Rect,
+  data: Uint8Array,
+  palette: number[] | null,
+  fmt: PixelFormat,
+): void {
+  const view = fb.view();
+  const pixels = tile.w * tile.h;
+  let done = 0;
+  while (done < pixels) {
+    let color: number;
+    let run = 1;
+    if (palette) {
+      const index = c.u8();
+      color = palette[index & 127] ?? 0;
+      if (index & 128) run = runLength(c);
+    } else {
+      color = c.take(fmt.compact);
+      run = runLength(c);
+    }
+    for (let i = 0; i < run && done < pixels; i++, done++) {
+      const x = tile.x + (done % tile.w);
+      const y = tile.y + Math.floor(done / tile.w);
+      writePixel(view, fb, x, y, data, color, fmt);
+    }
+  }
+}
+
 export async function decodeZrle(
   reader: ByteReader,
   fb: Framebuffer,
@@ -318,54 +376,14 @@ export async function decodeZrle(
       } else if (sub <= 16) {
         palette.length = 0;
         for (let i = 0; i < sub; i++) palette.push(c.take(CPP));
-        const bits = sub === 2 ? 1 : sub <= 4 ? 2 : 4;
-        const view = fb.view();
-        for (let y = 0; y < tile.h; y++) {
-          let byte = 0;
-          let left = 0;
-          for (let x = 0; x < tile.w; x++) {
-            if (left === 0) {
-              byte = c.u8();
-              left = 8;
-            }
-            left -= bits;
-            const index = (byte >> left) & ((1 << bits) - 1);
-            writePixel(
-              view,
-              fb,
-              tile.x + x,
-              tile.y + y,
-              data,
-              palette[index] ?? 0,
-              fmt,
-            );
-          }
-        }
+        packedPaletteTile(c, fb, tile, data, palette, fmt);
       } else if (sub === 128 || sub >= 130) {
         palette.length = 0;
         const paletted = sub >= 130;
         if (paletted) {
           for (let i = 0; i < sub - 128; i++) palette.push(c.take(CPP));
         }
-        const view = fb.view();
-        let done = 0;
-        while (done < pixels) {
-          let color: number;
-          let run = 1;
-          if (paletted) {
-            const index = c.u8();
-            color = palette[index & 127] ?? 0;
-            if (index & 128) run = runLength(c);
-          } else {
-            color = c.take(CPP);
-            run = runLength(c);
-          }
-          for (let i = 0; i < run && done < pixels; i++, done++) {
-            const x = tile.x + (done % tile.w);
-            const y = tile.y + Math.floor(done / tile.w);
-            writePixel(view, fb, x, y, data, color, fmt);
-          }
-        }
+        runLengthTile(c, fb, tile, data, paletted ? palette : null, fmt);
       } else {
         throw new Error(`Unknown ZRLE subencoding ${sub}`);
       }

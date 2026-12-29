@@ -23,6 +23,15 @@ import { isNonEmptyString } from "../../utils/values.js";
 import { getUserByPreferredIdentifier } from "../find-user.js";
 import { registerUserAdminAccountRoutes } from "./user-admin-account-routes.js";
 
+/** Who a request body names, by ID or by the older username field. */
+function namedUser(body: { userId?: unknown; username?: unknown }) {
+  const { userId, username } = body;
+  return {
+    resolvedUserId: isNonEmptyString(userId) ? userId.trim() : null,
+    resolvedUsername: isNonEmptyString(username) ? username.trim() : null,
+  };
+}
+
 export function registerUserAdminRoutes(
   router: Router,
   authenticateJWT: RequestHandler,
@@ -197,13 +206,7 @@ export function registerUserAdminRoutes(
    */
   router.post("/make-admin", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const { userId: targetUserId, username } = req.body;
-    const resolvedUserId = isNonEmptyString(targetUserId)
-      ? targetUserId.trim()
-      : null;
-    const resolvedUsername = isNonEmptyString(username)
-      ? username.trim()
-      : null;
+    const { resolvedUserId, resolvedUsername } = namedUser(req.body);
 
     if (!resolvedUserId && !resolvedUsername) {
       return res.status(400).json({ error: "User ID or username is required" });
@@ -284,13 +287,7 @@ export function registerUserAdminRoutes(
    */
   router.post("/remove-admin", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const { userId: targetUserId, username } = req.body;
-    const resolvedUserId = isNonEmptyString(targetUserId)
-      ? targetUserId.trim()
-      : null;
-    const resolvedUsername = isNonEmptyString(username)
-      ? username.trim()
-      : null;
+    const { resolvedUserId, resolvedUsername } = namedUser(req.body);
 
     if (!resolvedUserId && !resolvedUsername) {
       return res.status(400).json({ error: "User ID or username is required" });

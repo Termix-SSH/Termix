@@ -19,6 +19,22 @@ import {
 import { findMissingTarget, parseShareTargets } from "../share-targets.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
 
+/** The host and rule a share rule route names, or null. */
+function shareRuleIds(req: Request) {
+  const hostId = parseInt(String(req.params.id), 10);
+  const accessId = parseInt(String(req.params.accessId), 10);
+  const userId = (req as AuthenticatedRequest).userId;
+  return isNaN(hostId) || isNaN(accessId) ? null : { hostId, accessId, userId };
+}
+
+/** What the caller may do with a host's sharing. Answers 403 when nothing. */
+async function manageSharing(res: Response, userId: string, hostId: number) {
+  const sharing = await canManageHostSharing(userId, hostId);
+  if (sharing.allowed) return sharing;
+  res.status(403).json({ error: "You may not manage sharing on this host" });
+  return null;
+}
+
 export function registerHostShareRoutes(router: Router): void {
   /**
    * @openapi
@@ -273,23 +289,13 @@ export function registerHostShareRoutes(router: Router): void {
     authenticateJWT,
     requireUnlockedHost,
     async (req: Request, res: Response) => {
-      const id = String(req.params.id);
-      const accessIdParam = String(req.params.accessId);
-      const hostId = parseInt(id, 10);
-      const accessId = parseInt(accessIdParam, 10);
-      const userId = (req as AuthenticatedRequest).userId;
-
-      if (isNaN(hostId) || isNaN(accessId)) {
-        return res.status(400).json({ error: "Invalid ID" });
-      }
+      const rule = shareRuleIds(req);
+      if (!rule) return res.status(400).json({ error: "Invalid ID" });
+      const { hostId, accessId, userId } = rule;
 
       try {
-        const sharing = await canManageHostSharing(userId, hostId);
-        if (!sharing.allowed) {
-          return res
-            .status(403)
-            .json({ error: "You may not manage sharing on this host" });
-        }
+        const sharing = await manageSharing(res, userId, hostId);
+        if (!sharing) return;
 
         const { permissionLevel, durationHours } = req.body ?? {};
 
@@ -397,23 +403,12 @@ export function registerHostShareRoutes(router: Router): void {
     authenticateJWT,
     requireUnlockedHost,
     async (req: Request, res: Response) => {
-      const id = String(req.params.id);
-      const accessIdParam = String(req.params.accessId);
-      const hostId = parseInt(id, 10);
-      const accessId = parseInt(accessIdParam, 10);
-      const userId = (req as AuthenticatedRequest).userId;
-
-      if (isNaN(hostId) || isNaN(accessId)) {
-        return res.status(400).json({ error: "Invalid ID" });
-      }
+      const rule = shareRuleIds(req);
+      if (!rule) return res.status(400).json({ error: "Invalid ID" });
+      const { hostId, accessId, userId } = rule;
 
       try {
-        const sharing = await canManageHostSharing(userId, hostId);
-        if (!sharing.allowed) {
-          return res
-            .status(403)
-            .json({ error: "You may not manage sharing on this host" });
-        }
+        if (!(await manageSharing(res, userId, hostId))) return;
 
         await createCurrentRbacAccessRepository().revokeHostAccess(
           accessId,
@@ -477,12 +472,8 @@ export function registerHostShareRoutes(router: Router): void {
       }
 
       try {
-        const sharing = await canManageHostSharing(userId, hostId);
-        if (!sharing.allowed) {
-          return res
-            .status(403)
-            .json({ error: "You may not manage sharing on this host" });
-        }
+        const sharing = await manageSharing(res, userId, hostId);
+        if (!sharing) return;
 
         const accessList =
           await createCurrentRbacAccessRepository().listHostAccess(hostId);

@@ -10,7 +10,10 @@
  */
 
 import { coerceSettingValue, validateSettingValue } from "./settings.js";
-import type { PluginSettingsField, PluginSettingsOption } from "./manifest.js";
+import type {
+  PluginSettingsField,
+  PluginSettingsOption,
+} from "./settings-fields.js";
 
 export const OPERATION_RISKS = ["read", "change", "destructive"] as const;
 export type OperationRisk = (typeof OPERATION_RISKS)[number];

@@ -149,15 +149,15 @@ export function scanCore(coreDir) {
           if (method === "use") {
             const mount = lit(node.arguments[0]);
             if (mount !== null) {
-              for (const arg of node.arguments.slice(1)) {
-                if (ts.isIdentifier(arg))
-                  mounts.push({
-                    fromKey: `${file}|${recv}`,
-                    prefix: mount,
-                    file,
-                    name: arg.text,
-                  });
-              }
+              const routers = node.arguments.slice(1).filter(ts.isIdentifier);
+              mounts.push(
+                ...routers.map((arg) => ({
+                  fromKey: `${file}|${recv}`,
+                  prefix: mount,
+                  file,
+                  name: arg.text,
+                })),
+              );
             }
           } else if (
             METHODS.has(method) &&

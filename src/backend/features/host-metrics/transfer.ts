@@ -110,6 +110,76 @@ function safeJson(text: string): unknown {
   }
 }
 
+/** One host of an import file, and where its counts go. */
+interface HostImport {
+  userId: string;
+  hostId: number;
+  raw: ExportHost;
+  label: string;
+  overwrite: boolean;
+  result: ImportResult;
+  fail: (message: string) => void;
+}
+
+async function importLayout(
+  { ctx, repository }: RouteDeps,
+  { userId, hostId, raw, label, overwrite, result, fail }: HostImport,
+  isOwner: boolean,
+): Promise<void> {
+  const layout = templateLayout(raw.layout);
+  const had = await repository.findLayout(userId, hostId);
+  if (!layout) return fail(`Invalid layout for ${label}`);
+  if (had && !overwrite) return;
+  await repository.saveLayout(userId, hostId, JSON.stringify(layout));
+  if (isOwner)
+    await ctx.settings.setHost(
+      hostId,
+      "enabledWidgets",
+      deriveEnabledWidgets(layout.slots),
+    );
+  if (had) result.updated++;
+  else result.imported++;
+}
+
+async function importChecks(
+  { repository }: RouteDeps,
+  { userId, hostId, raw, label, overwrite, result, fail }: HostImport,
+): Promise<void> {
+  const list = raw.checks ?? [];
+  const checks = parseChecks(JSON.stringify(list));
+  const interval = Number(raw.intervalSeconds);
+  const seconds =
+    Number.isInteger(interval) &&
+    interval >= MIN_HEALTH_INTERVAL &&
+    interval <= MAX_HEALTH_INTERVAL
+      ? interval
+      : DEFAULT_HEALTH_INTERVAL;
+  const had = await repository.findChecks(userId, hostId);
+  if (checks.length !== list.length) return fail(`Invalid checks for ${label}`);
+  if (had && !overwrite) return;
+  await repository.saveChecks(userId, hostId, JSON.stringify(checks), seconds);
+  if (had) result.updated++;
+  else result.imported++;
+}
+
+async function importHistory(
+  { ctx, repository }: RouteDeps,
+  { userId, hostId, raw, result }: HostImport,
+): Promise<void> {
+  const metrics = (
+    Array.isArray(raw.history?.metrics) ? raw.history.metrics : []
+  )
+    .slice(0, MAX_HISTORY_ROWS)
+    .flatMap((r) => metricRow(r) ?? []);
+  const health = (Array.isArray(raw.history?.health) ? raw.history.health : [])
+    .slice(0, MAX_HEALTH_ROWS)
+    .flatMap((r) => healthRow(r) ?? []);
+  // Metric samples are shared by everyone who can see the host.
+  if (metrics.length && (await ctx.hosts.checkAccess(hostId, "edit")).hasAccess)
+    result.imported += await repository.importSamples(hostId, metrics);
+  result.imported += await repository.importHealth(userId, hostId, health);
+}
+
 /** Export and import of the acting user's layouts, checks, templates and history. */
 export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
   const { ctx, repository, log } = deps;
@@ -350,76 +420,20 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
           result.skipped++;
           continue;
         }
+        const item: HostImport = {
+          userId,
+          hostId: host.id,
+          raw,
+          label,
+          overwrite,
+          result,
+          fail,
+        };
         try {
-          if (raw.layout !== undefined) {
-            const layout = templateLayout(raw.layout);
-            const had = await repository.findLayout(userId, host.id);
-            if (!layout) fail(`Invalid layout for ${label}`);
-            else if (overwrite || !had) {
-              await repository.saveLayout(
-                userId,
-                host.id,
-                JSON.stringify(layout),
-              );
-              if (access.isOwner)
-                await ctx.settings.setHost(
-                  host.id,
-                  "enabledWidgets",
-                  deriveEnabledWidgets(layout.slots),
-                );
-              if (had) result.updated++;
-              else result.imported++;
-            }
-          }
-          if (Array.isArray(raw.checks)) {
-            const checks = parseChecks(JSON.stringify(raw.checks));
-            const interval = Number(raw.intervalSeconds);
-            const seconds =
-              Number.isInteger(interval) &&
-              interval >= MIN_HEALTH_INTERVAL &&
-              interval <= MAX_HEALTH_INTERVAL
-                ? interval
-                : DEFAULT_HEALTH_INTERVAL;
-            const had = await repository.findChecks(userId, host.id);
-            if (checks.length !== raw.checks.length)
-              fail(`Invalid checks for ${label}`);
-            else if (overwrite || !had) {
-              await repository.saveChecks(
-                userId,
-                host.id,
-                JSON.stringify(checks),
-                seconds,
-              );
-              if (had) result.updated++;
-              else result.imported++;
-            }
-          }
-          if (withHistory && raw.history) {
-            const metrics = (
-              Array.isArray(raw.history.metrics) ? raw.history.metrics : []
-            )
-              .slice(0, MAX_HISTORY_ROWS)
-              .flatMap((r) => metricRow(r) ?? []);
-            const results = (
-              Array.isArray(raw.history.health) ? raw.history.health : []
-            )
-              .slice(0, MAX_HEALTH_ROWS)
-              .flatMap((r) => healthRow(r) ?? []);
-            // Metric samples are shared by everyone who can see the host.
-            if (
-              metrics.length &&
-              (await ctx.hosts.checkAccess(host.id, "edit")).hasAccess
-            )
-              result.imported += await repository.importSamples(
-                host.id,
-                metrics,
-              );
-            result.imported += await repository.importHealth(
-              userId,
-              host.id,
-              results,
-            );
-          }
+          if (raw.layout !== undefined)
+            await importLayout(deps, item, access.isOwner);
+          if (Array.isArray(raw.checks)) await importChecks(deps, item);
+          if (withHistory && raw.history) await importHistory(deps, item);
         } catch (error) {
           log.error("Host Metrics import failed for a host", error, {
             operation: "import",

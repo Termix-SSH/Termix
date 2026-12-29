@@ -522,16 +522,15 @@ export function useFilesClipboard(
                 false,
               );
             }
+            let forGood: typeof noTrash = [];
             if (noTrash.length > 0) {
               const agreed = await confirm({
                 title: t("fileManager.trashUnavailableConfirm"),
               });
-              if (agreed) {
-                for (const copy of noTrash) await remove(copy, true);
-              } else if (successCount === 0) {
-                return;
-              }
+              if (agreed) forGood = noTrash;
+              else if (successCount === 0) return;
             }
+            for (const copy of forGood) await remove(copy, true);
 
             if (successCount > 0) {
               setUndoHistory((prev) => prev.slice(0, -1));

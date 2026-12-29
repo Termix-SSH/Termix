@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -6,6 +7,19 @@ import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
 import a11y from "./scripts/a11y/eslint-names.mjs";
+import limits, { LIST } from "./scripts/eslint-limits.mjs";
+
+const overLimit = JSON.parse(
+  readFileSync(new URL(LIST, import.meta.url), "utf8"),
+);
+
+// Low layers never reach up. Cycles are check-import-cycles.cjs's job.
+// "@/x" or "../x": a folder beside this one, not a file named x further down.
+const upTo = "^(@/|(\\.\\./)+)(ui/)?";
+const barrel = {
+  regex: "(^|/)main-axios(\\.js)?$",
+  message: "There is no barrel. Import the file in src/ui/api/ that has it.",
+};
 
 export default tseslint.config([
   globalIgnores(["**/dist", "release", "Mobile", "coverage"]),
@@ -185,6 +199,65 @@ export default tseslint.config([
             "MemberExpression[property.name=/^(lastInsertRowid|changes)$/]",
           message:
             "lastInsertRowid and changes are better-sqlite3 only. Use insertedId() or rowsAffected() from ./mutation-result.js.",
+        },
+      ],
+    },
+  },
+  {
+    // The list of old cases only shrinks, see scripts/eslint-limits.mjs.
+    files: [
+      "{src,electron,scripts}/**/*.{ts,tsx,js,cjs,mjs}",
+      "packages/plugin-sdk/src/**/*.{ts,tsx}",
+    ],
+    ignores: ["**/tests/**", "**/*.test.*", "**/wasm/**"],
+    plugins: { limits },
+    rules: {
+      "limits/complexity": ["error", { max: 25, list: overLimit }],
+      "max-depth": ["error", 5],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: { "no-restricted-imports": ["error", { patterns: [barrel] }] },
+  },
+  {
+    files: [
+      "src/types/**/*.ts",
+      "src/ui/{api,app-api,components,contexts,edit-conflict,hooks,i18n,jobs,lib,look,registry,ssh,theme,trash}/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            barrel,
+            {
+              regex: `${upTo}(features|plugin-host|shell|sidebar)(/|$)`,
+              message:
+                "A low UI layer can't import features, the plugin host or the shell. Move the shared part down or register it in src/ui/registry/.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/backend/{audit,auth,credentials,crypto,edits,hosts,http,jobs,logging,metrics,network,notify,rbac,schedule,tls,trash,utils}/**/*.ts",
+      "src/backend/database/repositories/**/*.ts",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            barrel,
+            {
+              regex: `${upTo}(features/|plugins/(index|runtime|activation)(\\.js)?$)`,
+              message:
+                "A low backend layer can't import features or the plugin runtime. plugins/loaded.ts says what is loaded.",
+            },
+          ],
         },
       ],
     },

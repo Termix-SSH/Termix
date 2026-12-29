@@ -4,7 +4,7 @@ import {
   sanitizeLayout,
   sanitizePinnedPages,
   type StoredLayout,
-} from "../ui/shell/layout/layout-settings.js";
+} from "./layout-settings.js";
 import {
   sanitizeOverviewLayouts,
   type OverviewLayouts,

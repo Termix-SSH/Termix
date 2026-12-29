@@ -1,13 +1,12 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
+import type { SecretStore } from "./secrets.js";
 import {
-  MissingSecretsError,
-  recordSecretUse,
-  type SecretStore,
-} from "./secrets.js";
-import { extractSecretNames } from "../../../types/snippets/variables.js";
-import { getAccessibleSnippet, stringValues } from "./route-helpers.js";
+  getAccessibleSnippet,
+  stringValues,
+  secretsForRequest,
+} from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
 import { createRunStore, MAX_RUN_HOSTS, type RunStore } from "./runs.js";
 
@@ -96,24 +95,15 @@ export function registerRunsRoutes(
         hosts.push({ id, name: host?.name || host?.ip || `#${id}` });
       }
 
-      let secretValues: Record<string, string> = {};
-      const secretNames = extractSecretNames(snippet.content);
-      if (secretNames.length > 0) {
-        try {
-          secretValues = secrets
-            ? await secrets.resolve(userId, secretNames)
-            : {};
-          await recordSecretUse(ctx, req, secretNames, snippet.id, true);
-        } catch (err) {
-          if (!(err instanceof MissingSecretsError)) throw err;
-          await recordSecretUse(ctx, req, secretNames, snippet.id, false);
-          return res.status(400).json({
-            error: err.message,
-            code: "MISSING_SECRETS",
-            missing: err.names,
-          });
-        }
-      }
+      const secretValues = await secretsForRequest(
+        ctx,
+        req,
+        res,
+        userId,
+        snippet,
+        secrets,
+      );
+      if (!secretValues) return;
 
       const { run } = store.start(ctx, {
         userId,

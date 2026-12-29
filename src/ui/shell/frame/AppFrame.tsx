@@ -8,7 +8,7 @@ import { ShellConfirmCapture } from "../controller/ShellControllerProvider";
 import { useShellController } from "@/shell/controller/shell-context";
 import { TabStage } from "../stage/TabStage";
 import { useLayout } from "../layout/use-layout";
-import { defaultLayout } from "../layout/layout-settings";
+import { defaultLayout } from "@/types/layout-settings";
 import { JobsStatus } from "@/shell/frame/JobsButton";
 import { BottomBar } from "./BottomBar";
 import { FindOverlay } from "./FindOverlay";

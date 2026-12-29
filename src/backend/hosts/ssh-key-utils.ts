@@ -237,6 +237,21 @@ export function isPrivateKeyPassphraseError(error: unknown): boolean {
   return /passphrase/i.test(getErrorMessage(error, ""));
 }
 
+/** The "type base64" line of a parsed key, or "" when it can't be had. */
+function publicKeyLine(
+  keyType: string,
+  key: { getPublicSSH: () => unknown },
+): string {
+  try {
+    const buffer = key.getPublicSSH();
+    return Buffer.isBuffer(buffer)
+      ? `${keyType} ${buffer.toString("base64")}`
+      : "";
+  } catch {
+    return "";
+  }
+}
+
 export function parseSSHKey(
   privateKeyData: string,
   passphrase?: string,
@@ -268,27 +283,7 @@ export function parseSSHKey(
             keyType = parsedKey.type;
           }
 
-          try {
-            const publicKeyBuffer = parsedKey.getPublicSSH();
-
-            if (Buffer.isBuffer(publicKeyBuffer)) {
-              const base64Data = publicKeyBuffer.toString("base64");
-
-              if (keyType === "ssh-rsa") {
-                publicKey = `ssh-rsa ${base64Data}`;
-              } else if (keyType === "ssh-ed25519") {
-                publicKey = `ssh-ed25519 ${base64Data}`;
-              } else if (keyType.startsWith("ecdsa-")) {
-                publicKey = `${keyType} ${base64Data}`;
-              } else {
-                publicKey = `${keyType} ${base64Data}`;
-              }
-            } else {
-              publicKey = "";
-            }
-          } catch {
-            publicKey = "";
-          }
+          publicKey = publicKeyLine(keyType, parsedKey);
 
           useSSH2 = true;
         }

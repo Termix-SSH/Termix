@@ -115,6 +115,25 @@ function isNameChar(ch: string): boolean {
   return /[\w-]/.test(ch) || ch.charCodeAt(0) > 0x7f;
 }
 
+/** What an unquoted url( holds, up to its bracket. Null when it is quoted. */
+function readBareUrl(
+  css: string,
+  from: number,
+): { value: string; end: number } | null {
+  let k = from;
+  while (/\s/.test(css[k] ?? "")) k += 1;
+  if (css[k] === '"' || css[k] === "'") return null;
+  let value = "";
+  while (k < css.length && css[k] !== ")") {
+    if (css[k] === "\\") {
+      const [decoded, next] = readEscape(css, k);
+      value += decoded;
+      k = next;
+    } else value += css[k++];
+  }
+  return { value, end: k };
+}
+
 /**
  * Finds every address the CSS can load, with escapes decoded the way the
  * browser decodes them: url() tokens, url("...") and strings inside
@@ -168,22 +187,11 @@ function checkUrls(css: string, errors: string[]): void {
         errors.push("javascript: is not allowed in a theme");
       }
       if (css[j] === "(") {
-        if (lower === "url") {
-          let k = j + 1;
-          while (/\s/.test(css[k] ?? "")) k += 1;
-          if (css[k] !== '"' && css[k] !== "'") {
-            let value = "";
-            while (k < css.length && css[k] !== ")") {
-              if (css[k] === "\\") {
-                const [decoded, next] = readEscape(css, k);
-                value += decoded;
-                k = next;
-              } else value += css[k++];
-            }
-            checkTarget(value, errors);
-            i = k + 1;
-            continue;
-          }
+        const bare = lower === "url" ? readBareUrl(css, j + 1) : null;
+        if (bare) {
+          checkTarget(bare.value, errors);
+          i = bare.end + 1;
+          continue;
         }
         stack.push(lower);
         i = j + 1;

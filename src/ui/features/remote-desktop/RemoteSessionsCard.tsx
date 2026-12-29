@@ -1,17 +1,8 @@
 import { formatDateTime } from "@/lib/format";
-import { runVisibleInterval } from "@/lib/visible-interval";
-import { useCallback, useEffect, useState } from "react";
-import {
-  useHosts,
-  usePermission,
-  usePluginApi,
-  useTabs,
-  useTranslation,
-  type DashboardCardProps,
-} from "@/app-api";
-import { List, ListBadge, ListRow } from "@/components/list";
-import { LoadingState } from "@/components/loading-state";
+import { useTranslation, type DashboardCardProps } from "@/app-api";
+import { ListBadge, ListRow } from "@/components/list";
 import { DeviceDesktopIcon } from "@/components/icons";
+import { LiveSessionsCard } from "@/dashboard/LiveSessionsCard";
 
 interface LiveRow {
   id: string;
@@ -21,59 +12,30 @@ interface LiveRow {
   openedAt: number;
 }
 
-const POLL_MS = 30_000;
-
 /** Dashboard card: the remote desktop sessions open on the server for this user. */
 export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
   const { t } = useTranslation();
-  const allowed = usePermission("sessions");
-  const api = usePluginApi();
-  const tabs = useTabs();
-  const { hosts } = useHosts();
-  const [rows, setRows] = useState<LiveRow[] | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const { data } = await api.get<LiveRow[]>("/live-sessions");
-      setRows(data);
-    } catch {
-      setRows([]);
-    }
-  }, [api]);
-
-  useEffect(() => {
-    if (!isVisible || !allowed) return;
-    void load();
-    return runVisibleInterval(() => void load(), POLL_MS);
-  }, [isVisible, allowed, load]);
-
-  if (!allowed) return null;
-  if (!rows) {
-    return <LoadingState compact label={t("card.loading")} />;
-  }
-
   return (
-    <List
-      fill
-      empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
+    <LiveSessionsCard<LiveRow>
+      path="/live-sessions"
+      isVisible={isVisible}
+      loadingLabel={t("card.loading")}
+      emptyLabel={t("card.empty")}
     >
-      {rows.map((row) => {
-        const host = hosts.find((h) => Number(h.id) === row.hostId);
-        return (
-          <ListRow
-            key={row.id}
-            tone="success"
-            icon={<DeviceDesktopIcon />}
-            title={host?.name || row.hostName}
-            badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
-            meta={formatDateTime(row.openedAt)}
-            onClick={() =>
-              host &&
-              tabs.openTab(host, row.protocol === "ard" ? "vnc" : row.protocol)
-            }
-          />
-        );
-      })}
-    </List>
+      {(row, host, tabs) => (
+        <ListRow
+          key={row.id}
+          tone="success"
+          icon={<DeviceDesktopIcon />}
+          title={host?.name || row.hostName}
+          badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
+          meta={formatDateTime(row.openedAt)}
+          onClick={() =>
+            host &&
+            tabs.openTab(host, row.protocol === "ard" ? "vnc" : row.protocol)
+          }
+        />
+      )}
+    </LiveSessionsCard>
   );
 }

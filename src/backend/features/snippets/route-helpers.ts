@@ -1,4 +1,12 @@
+import type { Request, Response } from "express";
+import { extractSecretNames } from "../../../types/snippets/variables.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
+import {
+  MissingSecretsError,
+  recordSecretUse,
+  type SecretStore,
+} from "./secrets.js";
 
 /** Only string values from a request's inputValues reach the command. */
 export function stringValues(raw: unknown): Record<string, string> {
@@ -39,4 +47,34 @@ export async function getAccessibleSnippet(
 
   const roleIds = await repo.listUserRoleIds(userId);
   return repo.findAccessibleSharedSnippet(snippetId, userId, roleIds);
+}
+
+/**
+ * The values of the secrets a snippet names, recorded as used. Answers 400 and
+ * returns null when one is missing.
+ */
+export async function secretsForRequest(
+  ctx: FeatureContext,
+  req: Request,
+  res: Response,
+  userId: string,
+  snippet: { id: number; content: string },
+  secrets: SecretStore | undefined,
+): Promise<Record<string, string> | null> {
+  const names = extractSecretNames(snippet.content);
+  if (names.length === 0) return {};
+  try {
+    const values = secrets ? await secrets.resolve(userId, names) : {};
+    await recordSecretUse(ctx, req, names, snippet.id, true);
+    return values;
+  } catch (err) {
+    if (!(err instanceof MissingSecretsError)) throw err;
+    await recordSecretUse(ctx, req, names, snippet.id, false);
+    res.status(400).json({
+      error: err.message,
+      code: "MISSING_SECRETS",
+      missing: err.names,
+    });
+    return null;
+  }
 }

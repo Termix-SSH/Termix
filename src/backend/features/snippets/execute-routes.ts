@@ -12,13 +12,12 @@ import {
   resolveSnippetCommand,
 } from "./execution.js";
 import { classifySshError, CommandTimeoutError } from "./ssh-errors.js";
+import type { SecretStore } from "./secrets.js";
 import {
-  MissingSecretsError,
-  recordSecretUse,
-  type SecretStore,
-} from "./secrets.js";
-import { extractSecretNames } from "../../../types/snippets/variables.js";
-import { stringValues, getAccessibleSnippet } from "./route-helpers.js";
+  stringValues,
+  getAccessibleSnippet,
+  secretsForRequest,
+} from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
 import { promptPassword } from "../shared/sudo.js";
 
@@ -262,7 +261,6 @@ export function registerExecuteRoutes(
         .json({ error: "Snippet ID and Host ID are required" });
     }
 
-    let secretValues: Record<string, string> = {};
     try {
       const snippet = await getAccessibleSnippet(
         repo,
@@ -286,23 +284,15 @@ export function registerExecuteRoutes(
         return res.status(403).json({ error: "Host edit access required" });
       }
 
-      const secretNames = extractSecretNames(snippet.content);
-      if (secretNames.length > 0) {
-        try {
-          secretValues = secrets
-            ? await secrets.resolve(userId, secretNames)
-            : {};
-          await recordSecretUse(ctx, req, secretNames, snippet.id, true);
-        } catch (err) {
-          if (!(err instanceof MissingSecretsError)) throw err;
-          await recordSecretUse(ctx, req, secretNames, snippet.id, false);
-          return res.status(400).json({
-            error: err.message,
-            code: "MISSING_SECRETS",
-            missing: err.names,
-          });
-        }
-      }
+      const secretValues = await secretsForRequest(
+        ctx,
+        req,
+        res,
+        userId,
+        snippet,
+        secrets,
+      );
+      if (!secretValues) return;
 
       const outcome = await executeOnHost(
         ctx,

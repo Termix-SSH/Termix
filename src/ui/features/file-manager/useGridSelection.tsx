@@ -159,14 +159,17 @@ export function useGridSelection(
               gridCols - 1,
               Math.ceil(contentRight / cellW),
             );
-            const selected: FileItem[] = [];
-            for (let r = startRow; r <= endRow; r++) {
-              for (let c = startCol; c <= endCol; c++) {
-                const idx = r * gridCols + c;
-                if (idx >= 0 && idx < files.length) selected.push(files[idx]);
-              }
-            }
-            onSelectionChange(selected);
+            // The rows the box touches, then the columns in them.
+            const rows = files.slice(
+              startRow * gridCols,
+              Math.max(0, (endRow + 1) * gridCols),
+            );
+            onSelectionChange(
+              rows.filter((_, i) => {
+                const column = i % gridCols;
+                return column >= startCol && column <= endCol;
+              }),
+            );
             return;
           }
 

@@ -4,6 +4,7 @@ import {
   SandboxError,
   type NodeReadable,
   type NodeWritable,
+  drainInto,
   plainObject,
   stringRecord,
   pump,
@@ -93,30 +94,7 @@ export function installDesktopCalls(bridge: BridgeCore): void {
       abort: () => Promise<void>;
     };
     const sink = download.stream;
-    const written = new Promise<void>((resolve, reject) => {
-      input.on("data", (chunk: Buffer) => {
-        if (!sink.write(chunk)) {
-          input.pause();
-          sink.once("drain", () => input.resume());
-        }
-      });
-      input.on("end", () => {
-        sink.end();
-        if (!input.writableEnded) input.end();
-      });
-      input.on("error", (error: Error) => {
-        sink.destroy?.(error);
-        reject(error);
-      });
-      sink.on("finish", () => {
-        if (!input.destroyed) input.destroy();
-        resolve();
-      });
-      sink.on("error", (error: Error) => {
-        if (!input.destroyed) input.destroy(error);
-        reject(error);
-      });
-    });
+    const written = drainInto(input, sink, "finish");
     written.catch(() => {});
     return {
       path: download.path,

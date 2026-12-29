@@ -7,7 +7,7 @@
  * from writing arbitrary keys into a plugin's namespace.
  */
 
-import type { PluginSettingsField } from "./manifest.js";
+import type { PluginSettingsField } from "./settings-fields.js";
 
 /** The permission an admin-scope field requires when it names none itself. */
 export const ADMIN_SETTINGS_PERMISSION = "admin.plugins.manage";
@@ -241,4 +241,4 @@ export function isFieldActive(
   return values[field.requires] === true;
 }
 
-export type { PluginSettingsField } from "./manifest.js";
+export type { PluginSettingsField } from "./settings-fields.js";

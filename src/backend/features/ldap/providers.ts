@@ -1,5 +1,6 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { providerRowWrites } from "../shared/provider-rows.js";
 import type { LdapConfig, ProviderRow } from "./types.js";
 
 const LEGACY_PREFIXES = ["encoded:", "encrypted:"];
@@ -102,31 +103,6 @@ export function createProviderStore(
       return rows[0];
     },
 
-    async update(
-      id: number,
-      values: Partial<{
-        name: string;
-        enabled: boolean;
-        displayOrder: number;
-        config: Record<string, unknown>;
-      }>,
-    ): Promise<ProviderRow | null> {
-      const drizzle = ctx.db.client();
-      const { config, ...rest } = values;
-      await drizzle
-        .update(table)
-        .set({
-          ...rest,
-          ...(config ? { config: await sealConfig(config) } : {}),
-          updatedAt: new Date().toISOString(),
-        })
-        .where(eq(table.id, id));
-      return findRow(id);
-    },
-
-    async remove(id: number): Promise<void> {
-      const drizzle = ctx.db.client();
-      await drizzle.delete(table).where(eq(table.id, id));
-    },
+    ...providerRowWrites(ctx, table, sealConfig, findRow),
   };
 }

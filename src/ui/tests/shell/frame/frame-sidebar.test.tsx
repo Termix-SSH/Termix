@@ -67,7 +67,7 @@ vi.mock("@/shell/frame/use-find-keys", async (importOriginal) => ({
 
 import { FrameSidebar } from "@/shell/frame/FrameSidebar";
 import { createPane, createSplitState } from "@/shell/split/split-tree";
-import { defaultLayout } from "@/shell/layout/layout-settings";
+import { defaultLayout } from "@/types/layout-settings";
 
 const DEFAULT_LAYOUT = defaultLayout();
 

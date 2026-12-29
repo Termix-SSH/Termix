@@ -88,6 +88,8 @@ function readStoredShowHidden(): boolean {
   }
 }
 
+export type LocalPane = ReturnType<typeof useLocalFilePane>;
+
 export function useLocalFilePane({
   refreshToken,
   onClose,

@@ -100,7 +100,7 @@ import {
   pinnedContentHeight,
 } from "@/shell/frame/pinned-pages-math";
 import { usePagePins, usePages } from "@/shell/frame/pages";
-import { DEFAULT_PAGE_PINS, moveOldPins } from "@/shell/layout/layout-settings";
+import { DEFAULT_PAGE_PINS, moveOldPins } from "@/types/layout-settings";
 import {
   loadLayout,
   readPins,

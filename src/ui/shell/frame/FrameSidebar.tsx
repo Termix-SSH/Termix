@@ -30,7 +30,7 @@ import {
   DOCK_MAX_WIDTH,
   DOCK_MIN_WIDTH,
 } from "../controller/use-regions";
-import type { LayoutSettings } from "../layout/layout-settings";
+import type { LayoutSettings } from "@/types/layout-settings";
 import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
 import { PageMenu } from "./PageMenu";

@@ -5,78 +5,24 @@
  * iframe per row.
  */
 
-export type DataTone = "default" | "good" | "warn" | "bad" | "muted";
+import type {
+  DataBar,
+  DataShape,
+  DataStat,
+  DataTone,
+  DataValue,
+} from "../app-api/host-data.js";
 
-export type DataShape = "bars" | "stat" | "badge" | "dot" | "text" | "icon";
+export type { DataBar, DataShape, DataStat, DataTone, DataValue };
 
-/** outline: a border (the default). filled: solid color. icon: the icon alone. */
-type DataBadgeVariant = "outline" | "filled" | "icon";
+type DataBadge = Extract<DataValue, { shape: "badge" }>;
+type DataBadgeVariant = NonNullable<DataBadge["variant"]>;
+type DataIconCorner = NonNullable<
+  Extract<DataValue, { shape: "icon" }>["corner"]
+>;
 
 const VARIANTS = new Set<DataBadgeVariant>(["outline", "filled", "icon"]);
 
-export interface DataBar {
-  label: string;
-  /** 0 to 1, or null when not known. */
-  value: number | null;
-  tone?: DataTone;
-  /** Short text after the percent, like "2/8 GiB". */
-  detail?: string;
-}
-
-export interface DataStat {
-  label: string;
-  value: string | number | null;
-  unit?: string;
-  tone?: DataTone;
-  tooltip?: string;
-}
-
-/** A small mark in a host icon's corner. */
-interface DataIconCorner {
-  icon?: string;
-  tone?: DataTone;
-  color?: string;
-}
-
-export type DataValue =
-  | { shape: "bars"; items: DataBar[] }
-  | { shape: "stat"; items: DataStat[] }
-  | {
-      shape: "badge";
-      label: string;
-      tone?: DataTone;
-      tooltip?: string;
-      /** One of the plugin's own actions, run on click. */
-      actionId?: string;
-      /** A Lucide icon name, like "KeyRound". */
-      icon?: string;
-      /** A color as #rgb or #rrggbb. The shell mixes it for the theme. */
-      color?: string;
-      variant?: DataBadgeVariant;
-    }
-  | { shape: "dot"; tone: DataTone; label: string }
-  | {
-      shape: "text";
-      text: string;
-      tone?: DataTone;
-      tooltip?: string;
-      actionId?: string;
-      icon?: string;
-      color?: string;
-    }
-  | {
-      /** A host's leading icon. Needs one of icon, image or text. */
-      shape: "icon";
-      /** A Lucide icon name. */
-      icon?: string;
-      /** A data: URL of a PNG, JPEG, GIF, WebP or SVG picture, up to 64 KB. */
-      image?: string;
-      /** Up to 3 characters, drawn when there is no icon or image. */
-      text?: string;
-      color?: string;
-      tooltip?: string;
-      corner?: DataIconCorner;
-    };
 const TONES = new Set<DataTone>(["default", "good", "warn", "bad", "muted"]);
 const MAX_PARTS = 8;
 const MAX_ITEMS = 12;

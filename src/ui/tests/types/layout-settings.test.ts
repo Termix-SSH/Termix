@@ -4,7 +4,7 @@ import {
   resolveLayout,
   sanitizeLayout,
   sanitizePinnedPages,
-} from "@/shell/layout/layout-settings";
+} from "@/types/layout-settings";
 
 describe("layout settings", () => {
   it("defaults to layout A", () => {

@@ -12,7 +12,7 @@ import {
   sanitizePinnedPages,
   type LayoutSettings,
   type StoredLayout,
-} from "./layout-settings";
+} from "@/types/layout-settings";
 
 /**
  * The user's layout and pinned pages. Painted from this browser's copy at

@@ -68,6 +68,13 @@ export function isLocalHostname(hostname: string): boolean {
   );
 }
 
+/** An absolute redirect back to this machine, or null. */
+function localRedirect(location: string): URL | null {
+  if (!/^https?:\/\//i.test(location)) return null;
+  const parsed = new URL(location);
+  return isLocalHostname(parsed.hostname) ? parsed : null;
+}
+
 function readCookie(req: Request, name: string): string | undefined {
   const header = req.headers.cookie;
   if (!header) return undefined;
@@ -289,21 +296,17 @@ export function registerRoutes(
           continue;
         }
 
-        if (/^https?:\/\//i.test(location)) {
-          const parsed = new URL(location);
-          if (isLocalHostname(parsed.hostname)) {
-            if (!session.callbackPort) {
-              const port = parseInt(parsed.port, 10);
-              if (!Number.isNaN(port)) session.callbackPort = port;
-            }
-            // Send the browser through the proxy so it gets the state cookie
-            // OPKSSH sets on /login; following it here would swallow it.
-            res.redirect(
-              302,
-              `${prefix(req)}/chooser/${requestId}${parsed.pathname}${parsed.search}`,
-            );
-            return;
-          }
+        const local = localRedirect(location);
+        if (local) {
+          if (!session.callbackPort && local.port)
+            session.callbackPort = Number(local.port);
+          // Send the browser through the proxy so it gets the state cookie
+          // OPKSSH sets on /login; following it here would swallow it.
+          res.redirect(
+            302,
+            `${prefix(req)}/chooser/${requestId}${local.pathname}${local.search}`,
+          );
+          return;
         }
         break;
       }

@@ -1,6 +1,7 @@
 import { StreamPort } from "../rpc.js";
 import {
   type AnyFn,
+  drainInto,
   type NodeReadable,
   type NodeWritable,
   plainArg,
@@ -68,31 +69,7 @@ export function installSftpCalls(bridge: BridgeCore): void {
   endpoint.handle("sftp.write", ([id, path, port]) => {
     const sftp = bridge.ref<{ createWriteStream: AnyFn }>(id, "sftp");
     const sink = sftp.createWriteStream(String(path)) as NodeWritable;
-    const input = port as StreamPort;
-    return new Promise((resolve, reject) => {
-      input.on("data", (chunk: Buffer) => {
-        if (!sink.write(chunk)) {
-          input.pause();
-          sink.once("drain", () => input.resume());
-        }
-      });
-      input.on("end", () => {
-        sink.end();
-        if (!input.writableEnded) input.end();
-      });
-      input.on("error", (error: Error) => {
-        sink.destroy?.(error);
-        reject(error);
-      });
-      sink.on("close", () => {
-        if (!input.destroyed) input.destroy();
-        resolve(true);
-      });
-      sink.on("error", (error: Error) => {
-        if (!input.destroyed) input.destroy(error);
-        reject(error);
-      });
-    });
+    return drainInto(port as StreamPort, sink, "close").then(() => true);
   });
   endpoint.handle("sftp.end", ([id]) => {
     bridge.ref<{ end: () => void }>(id, "sftp").end();

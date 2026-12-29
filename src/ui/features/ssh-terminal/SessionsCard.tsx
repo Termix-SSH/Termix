@@ -1,17 +1,8 @@
 import { formatDateTime } from "@/lib/format";
-import { runVisibleInterval } from "@/lib/visible-interval";
-import { useCallback, useEffect, useState } from "react";
 import { TerminalIcon } from "@/components/icons";
-import {
-  useHosts,
-  usePermission,
-  usePluginApi,
-  useTabs,
-  useTranslation,
-  type DashboardCardProps,
-} from "@/app-api";
-import { List, ListBadge, ListRow } from "@/components/list";
-import { LoadingState } from "@/components/loading-state";
+import { useTranslation, type DashboardCardProps } from "@/app-api";
+import { ListBadge, ListRow } from "@/components/list";
+import { LiveSessionsCard } from "@/dashboard/LiveSessionsCard";
 
 interface LiveRow {
   id: string;
@@ -23,79 +14,50 @@ interface LiveRow {
   agent?: boolean;
 }
 
-const POLL_MS = 30_000;
-
 /** Dashboard card: the terminal sessions open on the server for this user. */
 export function SessionsCard({ isVisible }: DashboardCardProps) {
   const { t } = useTranslation();
-  const allowed = usePermission("sessions");
-  const api = usePluginApi();
-  const tabs = useTabs();
-  const { hosts } = useHosts();
-  const [rows, setRows] = useState<LiveRow[] | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const { data } = await api.get<LiveRow[]>("/sessions");
-      setRows(data);
-    } catch {
-      setRows([]);
-    }
-  }, [api]);
-
-  useEffect(() => {
-    if (!isVisible || !allowed) return;
-    void load();
-    return runVisibleInterval(() => void load(), POLL_MS);
-  }, [isVisible, allowed, load]);
-
-  if (!allowed) return null;
-  if (!rows) {
-    return <LoadingState compact label={t("card.loading")} />;
-  }
-
   return (
-    <List
-      fill
-      empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
+    <LiveSessionsCard<LiveRow>
+      path="/sessions"
+      isVisible={isVisible}
+      loadingLabel={t("card.loading")}
+      emptyLabel={t("card.empty")}
     >
-      {rows.map((row) => {
-        const host = hosts.find((h) => Number(h.id) === row.hostId);
-        return (
-          <ListRow
-            key={row.id}
-            tone={row.connected ? "success" : "warning"}
-            icon={<TerminalIcon />}
-            title={host?.name || row.hostName}
-            badges={
-              <>
-                {row.agent && (
-                  <ListBadge tone="brand">{t("card.agent")}</ListBadge>
-                )}
-                <ListBadge tone={row.connected ? "success" : "warning"}>
-                  {row.connected ? t("card.connected") : t("card.detached")}
-                </ListBadge>
-              </>
-            }
-            meta={
-              row.tmuxSessionName
-                ? t("card.tmux", { name: row.tmuxSessionName })
-                : formatDateTime(row.createdAt)
-            }
-            onClick={() =>
-              host &&
-              tabs.openTab(
-                host,
-                "terminal",
-                // A session a model opened has no tab yet: watch that one.
-                row.agent
-                  ? { forceNewTab: true, data: { attachSessionId: row.id } }
-                  : undefined,
-              )
-            }
-          />
-        );
-      })}
-    </List>
+      {(row, host, tabs) => (
+        <ListRow
+          key={row.id}
+          tone={row.connected ? "success" : "warning"}
+          icon={<TerminalIcon />}
+          title={host?.name || row.hostName}
+          badges={
+            <>
+              {row.agent && (
+                <ListBadge tone="brand">{t("card.agent")}</ListBadge>
+              )}
+              <ListBadge tone={row.connected ? "success" : "warning"}>
+                {row.connected ? t("card.connected") : t("card.detached")}
+              </ListBadge>
+            </>
+          }
+          meta={
+            row.tmuxSessionName
+              ? t("card.tmux", { name: row.tmuxSessionName })
+              : formatDateTime(row.createdAt)
+          }
+          onClick={() =>
+            host &&
+            tabs.openTab(
+              host,
+              "terminal",
+              // A session a model opened has no tab yet: watch that one.
+              row.agent
+                ? { forceNewTab: true, data: { attachSessionId: row.id } }
+                : undefined,
+            )
+          }
+        />
+      )}
+    </LiveSessionsCard>
   );
 }

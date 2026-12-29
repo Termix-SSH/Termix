@@ -129,6 +129,42 @@ export function stringRecord(value: unknown): Record<string, string> {
   return out;
 }
 
+/**
+ * Moves a port into a writable, at the pace the writable takes it. Settles when
+ * the writable says it is done, which a file says with "finish" and an SFTP
+ * stream with "close".
+ */
+export function drainInto(
+  input: StreamPort,
+  sink: NodeWritable,
+  done: "close" | "finish",
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    input.on("data", (chunk: Buffer) => {
+      if (!sink.write(chunk)) {
+        input.pause();
+        sink.once("drain", () => input.resume());
+      }
+    });
+    input.on("end", () => {
+      sink.end();
+      if (!input.writableEnded) input.end();
+    });
+    input.on("error", (error: Error) => {
+      sink.destroy?.(error);
+      reject(error);
+    });
+    sink.on(done, () => {
+      if (!input.destroyed) input.destroy();
+      resolve();
+    });
+    sink.on("error", (error: Error) => {
+      if (!input.destroyed) input.destroy(error);
+      reject(error);
+    });
+  });
+}
+
 /** Moves a readable into a port and pauses it when the other side has no credit. */
 export function pump(
   source: NodeReadable,
