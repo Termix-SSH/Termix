@@ -404,12 +404,18 @@ export const PLACES: PlaceDef[] = [
     group: "server",
     icon: MailIcon,
     audience: "admin",
-    entries: entries("email", "privateHosts", {
+    entries: entries("email", "test privateHosts!", {
+      test: "settings.email.test|settings.email.testHint",
       privateHosts:
         "admin.notificationPrivateEndpoints|admin.notificationPrivateEndpointsDesc",
     }),
     fields: [
-      { feature: "alerts", scope: "admin", advanced: ["retentionDays"] },
+      {
+        feature: "alerts",
+        scope: "admin",
+        headingKey: "settings.place.email",
+        advanced: ["retentionDays"],
+      },
     ],
   },
   {

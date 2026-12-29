@@ -20,6 +20,7 @@ import { registerReadRoutes } from "./read-routes.js";
 import { idList, positiveInt } from "./route-values.js";
 import { actor } from "../shared/requests.js";
 import { registerChannelRoutes } from "./channel-routes.js";
+import { registerMailRoutes } from "./mail-routes.js";
 import { registerDeviceRoutes } from "./device-routes.js";
 import { registerBrowserRoutes } from "./browser-routes.js";
 import type { VapidKeys } from "./web-push.js";
@@ -274,6 +275,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   });
 
   registerChannelRoutes(router, { ctx, repository, senders });
+  registerMailRoutes(router, senders);
   registerMaintenanceRoutes(router, { ctx, timed, maintenance, stream });
 
   const readRule = async (

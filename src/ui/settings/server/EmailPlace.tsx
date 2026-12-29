@@ -1,13 +1,17 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { Button } from "@/components/button";
 import { Input } from "@/components/input";
+import { getUserInfo } from "@/api/auth-api";
+import { sendTestMail } from "@/api/mail-api";
+import { anyErrorMessage } from "@/lib/error-message";
 import {
   getNotificationPrivateEndpoints,
   setNotificationPrivateEndpoints,
 } from "@/api/private-endpoints-api";
 import { PlaceFields } from "../PlaceFields";
-import { Block, PlaceBody, PlaceLoading, SettingRow } from "../parts";
+import { PlaceBody, PlaceLoading, SettingRow } from "../parts";
 
 function splitHosts(text: string): string[] {
   return text
@@ -54,15 +58,72 @@ function PrivateHosts() {
   );
 }
 
+/** Sends a mail with what is saved, so a typo shows before it matters. */
+function TestMail() {
+  const { t } = useTranslation();
+  const [to, setTo] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+  React.useEffect(() => {
+    getUserInfo()
+      .then(({ email }) => setTo((typed) => typed || email || ""))
+      .catch(() => {});
+  }, []);
+  const send = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await sendTestMail(to.trim());
+      if (result.success) toast.success(t("settings.email.testSent"));
+      else setError(result.error || t("settings.email.testFailed"));
+    } catch (failure) {
+      setError(anyErrorMessage(failure, t("settings.email.testFailed")));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <SettingRow
+      id="email.test"
+      label={t("settings.email.test")}
+      hint={t("settings.email.testHint")}
+      error={error}
+    >
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        <Input
+          type="email"
+          value={to}
+          placeholder="you@example.com"
+          aria-label={t("settings.email.testTo")}
+          onChange={(event) => setTo(event.target.value)}
+        />
+        <Button type="submit" busy={busy} disabled={!to.trim()}>
+          {t("settings.email.testSend")}
+        </Button>
+      </form>
+    </SettingRow>
+  );
+}
+
 /** Settings > Alerts and email: how the server sends alerts. */
 export default function EmailPlace() {
-  const { t } = useTranslation();
   return (
     <PlaceBody>
-      <PlaceFields place="email" />
-      <Block title={t("settings.email.delivery")}>
-        <PrivateHosts />
-      </Block>
+      <PlaceFields
+        place="email"
+        extras={{
+          "settings.place.email": {
+            plain: <TestMail />,
+            advanced: <PrivateHosts />,
+          },
+        }}
+      />
     </PlaceBody>
   );
 }

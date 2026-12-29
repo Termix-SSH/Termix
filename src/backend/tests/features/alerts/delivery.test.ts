@@ -29,6 +29,7 @@ vi.mock("../../../rbac/permission-manager.js", () => ({
       hostAccessChecker: async (userId: string) => () => ({
         hasAccess: core.editors.has(userId),
       }),
+      requireAdmin: () => () => {},
     }),
   },
 }));

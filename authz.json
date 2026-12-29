@@ -4465,6 +4465,9 @@
         "id": "alerts.channels"
       }
     },
+    "POST /plugin-api/alerts/mail/test": {
+      "access": "admin"
+    },
     "POST /plugin-api/alerts/channels/:id/test": {
       "access": "user",
       "permission": "alerts.use",

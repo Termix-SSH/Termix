@@ -13,14 +13,16 @@ export function parseRecipients(value: unknown): string[] {
     .filter(Boolean);
 }
 
+export function isEmailAddress(address: string): boolean {
+  return address.length <= MAX_EMAIL_LENGTH && EMAIL.test(address);
+}
+
 export const email: Channel = {
   secrets: [],
   check(config) {
     const to = parseRecipients(config.to);
     if (to.length === 0) return "email config requires at least one address";
-    return to.every(
-      (address) => address.length <= MAX_EMAIL_LENGTH && EMAIL.test(address),
-    )
+    return to.every(isEmailAddress)
       ? null
       : "email config has an invalid address";
   },

@@ -2917,7 +2917,12 @@
       "trashOffHint": "Everything in the trash is gone for good now, for every user."
     },
     "email": {
-      "delivery": "Delivery"
+      "test": "Send a test email",
+      "testHint": "Uses the saved mail server settings above.",
+      "testTo": "Email address for the test",
+      "testSend": "Send",
+      "testSent": "The mail server took the test email",
+      "testFailed": "The test email could not be sent"
     },
     "group": {
       "plugins": "Plugins",
