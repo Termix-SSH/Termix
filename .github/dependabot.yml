@@ -15,6 +15,13 @@ updates:
         update-types:
           - minor
           - patch
+    # Held by hand: nodemailer 11 refuses saved addresses 10 repaired, and
+    # fontsource 6 ships other font files.
+    ignore:
+      - dependency-name: nodemailer
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 10
     commit-message:
       prefix: chore
