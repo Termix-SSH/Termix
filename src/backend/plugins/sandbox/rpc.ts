@@ -170,7 +170,7 @@ export class StreamPort extends Duplex {
     return this.on(event, listener);
   }
 
-  _write(
+  override _write(
     chunk: StreamChunk,
     _encoding: BufferEncoding,
     callback: (error?: Error | null) => void,
@@ -190,13 +190,13 @@ export class StreamPort extends Duplex {
     this.waiting = go;
   }
 
-  _final(callback: (error?: Error | null) => void): void {
+  override _final(callback: (error?: Error | null) => void): void {
     this.sendFrame({ t: "s", s: this.sid, op: "x", d: this.endMeta });
     callback();
     this.maybeClose();
   }
 
-  _read(): void {
+  override _read(): void {
     if (this.owed > 0) {
       const amount = this.owed;
       this.owed = 0;
@@ -204,7 +204,10 @@ export class StreamPort extends Duplex {
     }
   }
 
-  _destroy(error: Error | null, callback: (error?: Error | null) => void) {
+  override _destroy(
+    error: Error | null,
+    callback: (error?: Error | null) => void,
+  ) {
     this.waiting = null;
     if (!this.remoteAborted && error) {
       this.sendFrame({
@@ -831,10 +834,7 @@ export function fromWireError(wire: WireError): Error {
 
 /** A Transport over a forked child's (or the child's own) IPC channel. */
 export function processTransport(proc: {
-  send?: (
-    message: unknown,
-    callback?: (error: Error | null) => void,
-  ) => boolean;
+  send?: (message: Wire, callback?: (error: Error | null) => void) => boolean;
   connected?: boolean;
   on: (event: "message", listener: (message: unknown) => void) => unknown;
 }): Transport {

@@ -1,4 +1,5 @@
 /** SSH auth types and login methods a plugin provides. */
+import type { Listener } from "../bridge-values.js";
 import { type AnyFn, endpoint } from "./process.js";
 
 /** Config values prepare may hand back: plain values and the certificate. */
@@ -99,7 +100,7 @@ function cookieOptions(options: unknown): Record<string, unknown> {
  * plus any cookies it set out. Errors come back as data so the cookies set
  * before them still apply.
  */
-function loginHook(fn: AnyFn): AnyFn {
+function loginHook(fn: AnyFn): Listener {
   return async (plain: Record<string, unknown>, ...rest: unknown[]) => {
     const cookies: CookieCall[] = [];
     const request = {

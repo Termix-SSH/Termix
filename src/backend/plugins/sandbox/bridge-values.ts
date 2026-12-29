@@ -5,6 +5,9 @@ import type { StreamPort } from "./rpc.js";
 
 export type AnyFn = (...args: unknown[]) => unknown;
 
+/** A callback handed to core or a library, which calls it with its own types. */
+export type Listener = (...args: never[]) => unknown;
+
 export type CtxObject = Record<string, unknown>;
 
 export class SandboxError extends Error {
@@ -39,9 +42,9 @@ export type RefKind =
   "client" | "sftp" | "channel" | "iterator" | "service" | "prepared";
 
 export interface SshClientLike {
-  forwardIn: (host: string, port: number, cb: AnyFn) => void;
-  unforwardIn: (host: string, port: number, cb: AnyFn) => void;
-  on: (event: string, fn: AnyFn) => void;
+  forwardIn: (host: string, port: number, cb: Listener) => void;
+  unforwardIn: (host: string, port: number, cb: Listener) => void;
+  on: (event: string, fn: Listener) => void;
 }
 
 export interface SpecialCtx {
@@ -50,8 +53,8 @@ export interface SpecialCtx {
     baseUrl: (req: unknown) => string;
   };
   ws: {
-    route: (p: string, h: AnyFn, o: unknown) => void;
-    upgrade: (p: string, h: AnyFn, o: unknown) => void;
+    route: (p: string, h: Listener, o: unknown) => void;
+    upgrade: (p: string, h: Listener, o: unknown) => void;
   };
   db: {
     define: (d: unknown) => Promise<unknown>;
@@ -67,7 +70,7 @@ export interface SpecialCtx {
       host: unknown;
       dispose: () => void;
     }>;
-    withConnection: (h: unknown, o: unknown, fn: AnyFn) => Promise<unknown>;
+    withConnection: (h: unknown, o: unknown, fn: Listener) => Promise<unknown>;
   };
   rbac: { require: (permission: string) => AnyFn };
   services: { get: (service: string, options: unknown) => object };
@@ -77,8 +80,8 @@ export interface SpecialCtx {
 }
 
 export interface NodeReadable {
-  on(e: string, fn: AnyFn): void;
-  off(e: string, fn: AnyFn): void;
+  on(e: string, fn: Listener): void;
+  off(e: string, fn: Listener): void;
   pause(): void;
   resume(): void;
   destroy?: () => void;
@@ -87,15 +90,15 @@ export interface NodeReadable {
 export interface NodeWritable {
   write(chunk: Uint8Array): boolean;
   end(): void;
-  once(e: string, fn: AnyFn): void;
-  on(e: string, fn: AnyFn): void;
+  once(e: string, fn: Listener): void;
+  on(e: string, fn: Listener): void;
   destroy?: (error?: Error) => void;
 }
 
 export interface NodeChannel extends NodeReadable {
   write(chunk: Uint8Array): boolean;
   end(): void;
-  once(event: string, fn: AnyFn): void;
+  once(event: string, fn: Listener): void;
   stderr: NodeReadable;
 }
 

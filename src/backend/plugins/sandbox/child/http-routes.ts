@@ -1,4 +1,5 @@
 /** The plugin's own Express router, fed with the requests core forwards. */
+import type { Listener } from "../bridge-values.js";
 import http from "node:http";
 import { PassThrough } from "node:stream";
 import type ExpressDefault from "express";
@@ -84,9 +85,9 @@ export function makeRouter(options?: unknown): import("express").Router {
   return inner;
 }
 
-export function rbacMiddleware(permission: string): AnyFn {
+export function rbacMiddleware(permission: string): Listener {
   return (
-    req: unknown,
+    _req: unknown,
     res: { status(c: number): { json(b: unknown): void } },
     next: AnyFn,
   ) => {
