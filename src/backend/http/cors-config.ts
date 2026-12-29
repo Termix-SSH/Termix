@@ -50,11 +50,14 @@ export function isCorsOriginAllowed(
   const configured = getAllowedOrigins();
   if (process.env.ELECTRON_EMBEDDED === "true") {
     // Only the desktop app of the same build talks to this backend.
-    return configured.includes(origin) || origin === getRequestOrigin(req);
+    return (
+      configured.some((entry) => entry === origin) ||
+      origin === getRequestOrigin(req)
+    );
   }
   if (origin === LEGACY_DESKTOP_ORIGIN) return true;
   if (configured.length === 0) return true;
-  if (configured.includes(origin)) return true;
+  if (configured.some((entry) => entry === origin)) return true;
 
   return origin === getRequestOrigin(req);
 }

@@ -114,7 +114,8 @@ export function rateLimitMiddleware(rules: RateLimitRule[]) {
         );
         if (wait) return refuse(res, wait);
       }
-      const account = rule.perAccount && rule.account?.(req);
+      if (!rule.perAccount) continue;
+      const account = rule.account?.(req);
       if (account) {
         const wait = hit(`${rule.name}:${account}`, rule.perAccount);
         if (wait) return refuse(res, wait);

@@ -17,7 +17,7 @@ type DnsLookupCallback = (
 
 type LookupHookCallback = (
   error: NodeJS.ErrnoException | Error | null,
-  address?: string | LookupAddress[],
+  address: string | LookupAddress[],
   family?: number,
 ) => void;
 
