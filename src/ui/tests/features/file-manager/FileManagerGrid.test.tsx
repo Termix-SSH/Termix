@@ -448,3 +448,76 @@ describe("the Delete key", () => {
     expect(onDelete).toHaveBeenLastCalledWith([file], { permanent: true });
   });
 });
+
+describe("every grid shortcut", () => {
+  const show = (
+    extra: Partial<typeof props> & Record<string, unknown> = {},
+  ) => {
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockReturnValue(
+      document.body,
+    );
+    const actions = {
+      onSelectionChange: vi.fn(),
+      onRefresh: vi.fn(),
+      onFileOpen: vi.fn(),
+      onCopy: vi.fn(),
+      onCut: vi.fn(),
+      onPaste: vi.fn(),
+      onUndo: vi.fn(),
+      onDownload: vi.fn(),
+      onNewFile: vi.fn(),
+      onNewFolder: vi.fn(),
+      onStartEdit: vi.fn(),
+    };
+    render(<FileManagerGrid {...props} {...actions} hasClipboard {...extra} />);
+    return actions;
+  };
+
+  it.each([
+    [{ key: "a", ctrlKey: true }, "onSelectionChange", [[file]]],
+    [{ key: "A", metaKey: true }, "onSelectionChange", [[file]]],
+    [{ key: "Escape" }, "onSelectionChange", [[]]],
+    [{ key: "c", ctrlKey: true }, "onCopy", [[file]]],
+    [{ key: "x", ctrlKey: true }, "onCut", [[file]]],
+    [{ key: "v", ctrlKey: true }, "onPaste", []],
+    [{ key: "z", ctrlKey: true }, "onUndo", []],
+    [{ key: "d", ctrlKey: true }, "onDownload", [[file]]],
+    [{ key: "n", ctrlKey: true }, "onNewFile", []],
+    [{ key: "N", ctrlKey: true, shiftKey: true }, "onNewFolder", []],
+    [{ key: "Enter" }, "onFileOpen", [file]],
+    [{ key: "y", ctrlKey: true }, "onRefresh", []],
+    [{ key: "F6" }, "onStartEdit", [file]],
+  ] as const)("%o calls %s", (event, action, args) => {
+    const actions = show();
+    fireEvent.keyDown(document, event);
+    expect(actions[action]).toHaveBeenCalledWith(...args);
+  });
+
+  it("asks for files on Ctrl+U and uploads what was picked", () => {
+    const onUpload = vi.fn();
+    const click = vi
+      .spyOn(HTMLInputElement.prototype, "click")
+      .mockImplementation(function (this: HTMLInputElement) {
+        Object.defineProperty(this, "files", { value: ["picked"] });
+        this.onchange?.({ target: this } as unknown as Event);
+      });
+    show({ onUpload });
+    fireEvent.keyDown(document, { key: "u", ctrlKey: true });
+    expect(click).toHaveBeenCalled();
+    expect(onUpload).toHaveBeenCalledWith(["picked"]);
+  });
+
+  it("leaves keys alone while a field has focus or nothing is picked", () => {
+    const actions = show({ selectedFiles: [] });
+    fireEvent.keyDown(document, { key: "c", ctrlKey: true });
+    fireEvent.keyDown(document, { key: "Delete" });
+    fireEvent.keyDown(document, { key: "Enter" });
+    expect(actions.onCopy).not.toHaveBeenCalled();
+    expect(actions.onFileOpen).not.toHaveBeenCalled();
+    const input = document.body.appendChild(document.createElement("input"));
+    input.focus();
+    fireEvent.keyDown(input, { key: "y", ctrlKey: true });
+    expect(actions.onRefresh).not.toHaveBeenCalled();
+    input.remove();
+  });
+});

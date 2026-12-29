@@ -2,8 +2,16 @@ import { inlineSign } from "@/i18n/direction";
 import { useEffect, useRef, useState } from "react";
 import type { FileManagerGridProps } from "./file-grid-parts";
 import { pageSteps } from "./grid-active";
-import { shortcutKey } from "./lib/shortcut-key";
+import {
+  gridShortcut,
+  isKeyForSomethingElse,
+  typeAheadIndex,
+} from "./lib/grid-keys";
 import type { useGridLayout } from "./useGridLayout";
+
+/** Typed letters further apart than this start a new name. */
+const TYPE_AHEAD_MS = 700;
+
 /** Handles the keys and answers which selected file is the current one. */
 export function useGridKeyboard(
   props: FileManagerGridProps,
@@ -13,280 +21,122 @@ export function useGridKeyboard(
   const jump = useRef({ text: "", time: 0 });
   const range = useRef({ anchor: "", cursor: "" });
   const [cursor, setCursor] = useState("");
-  const {
-    files,
-    selectedFiles,
-    deletingPaths,
-    onFileOpen,
-    onSelectionChange,
-    onRefresh,
-    onUpload,
-    onDownload,
-    onStartEdit,
-    onDelete,
-    onCopy,
-    onCut,
-    onPaste,
-    onUndo,
-    hasClipboard,
-    onNewFile,
-    onNewFolder,
-    onNavigateUp,
-  } = props;
+  const { files, selectedFiles, deletingPaths, onNavigateUp } = props;
+  const tiles = props.viewMode !== "list";
+  const deleting = (index: number) => !!deletingPaths?.has(files[index].path);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const grid = gridRef.current;
-      if (!grid) return;
-      const isVisible =
-        typeof grid.checkVisibility === "function"
-          ? grid.checkVisibility({ visibilityProperty: true })
-          : grid.offsetParent !== null;
-      if (!isVisible) return;
+  /** The end of a Shift range that stays put, and the end that moves. */
+  const rangeEnds = () => {
+    const anchorFile = selectedFiles.find(
+      (file) => file.path === range.current.anchor,
+    );
+    const cursorFile =
+      anchorFile &&
+      selectedFiles.find((file) => file.path === range.current.cursor);
+    const current = files.findIndex(
+      (file) => file.path === (cursorFile ?? selectedFiles.at(-1))?.path,
+    );
+    const anchor =
+      anchorFile && cursorFile ? files.indexOf(anchorFile) : current;
+    return { current, anchor };
+  };
 
-      const activeElement = document.activeElement;
-      if (
-        activeElement &&
-        (activeElement.tagName === "INPUT" ||
-          activeElement.tagName === "TEXTAREA" ||
-          (activeElement as HTMLElement).contentEditable === "true")
-      ) {
-        return;
-      }
+  const select = (next: number, anchor: number) => {
+    range.current = { anchor: files[anchor].path, cursor: files[next].path };
+    setCursor(files[next].path);
+    props.onSelectionChange(
+      files
+        .slice(Math.min(anchor, next), Math.max(anchor, next) + 1)
+        .filter((file) => !deletingPaths?.has(file.path)),
+    );
+    if (tiles) {
+      gridVirtualizer.scrollToIndex(Math.floor(next / gridCols), {
+        align: "auto",
+      });
+    } else listVirtualizer.scrollToIndex(next, { align: "auto" });
+  };
 
-      if (
-        event.defaultPrevented ||
-        event.isComposing ||
-        grid.closest('[data-split-focused="false"]') ||
-        activeElement?.closest(
-          '[role="menu"],[role="dialog"],button,[role="button"],[data-testid="local-file-pane"]',
-        )
-      )
-        return;
+  /** Arrows, Page keys and the ends. */
+  const move = (event: KeyboardEvent, delta: number) => {
+    event.preventDefault();
+    const { current, anchor } = rangeEnds();
+    const next = Math.max(
+      0,
+      Math.min(files.length - 1, current < 0 ? 0 : current + delta),
+    );
+    if (deleting(next)) return;
+    select(next, event.shiftKey && current >= 0 ? anchor : next);
+  };
 
-      if (
-        onNavigateUp &&
-        (event.key === "Backspace" ||
-          (event.altKey && event.key === "ArrowUp")) &&
-        !event.ctrlKey &&
-        !event.metaKey
-      ) {
-        event.preventDefault();
-        onNavigateUp();
-        return;
-      }
+  /** Typing a name jumps to it. */
+  const typeAhead = (event: KeyboardEvent) => {
+    const now = Date.now();
+    const letter = event.key.toLocaleLowerCase();
+    const prefix =
+      now - jump.current.time < TYPE_AHEAD_MS
+        ? jump.current.text + letter
+        : letter;
+    jump.current = { text: prefix, time: now };
+    const next = typeAheadIndex(
+      files.map((file) => file.name),
+      prefix,
+      rangeEnds().current,
+      deleting,
+    );
+    if (next < 0) return;
+    event.preventDefault();
+    select(next, next);
+  };
 
-      const tiles = props.viewMode !== "list";
-      const steps: Record<string, number> = {
-        ArrowDown: tiles ? gridCols : 1,
-        ArrowUp: tiles ? -gridCols : -1,
-        ArrowLeft: -inlineSign(),
-        ArrowRight: inlineSign(),
-        ...pageSteps(grid, files.length, tiles ? gridCols : 1),
-      };
-      const delta = event.altKey ? undefined : steps[event.key];
+  const goesUp = (event: KeyboardEvent) =>
+    (event.key === "Backspace" || (event.altKey && event.key === "ArrowUp")) &&
+    !event.ctrlKey &&
+    !event.metaKey;
+
+  const stepFor = (grid: HTMLElement, event: KeyboardEvent) => {
+    if (event.altKey) return undefined;
+    const row = tiles ? gridCols : 1;
+    const steps: Record<string, number> = {
+      ArrowDown: row,
+      ArrowUp: -row,
+      ArrowLeft: -inlineSign(),
+      ArrowRight: inlineSign(),
+      ...pageSteps(grid, files.length, row),
+    };
+    return steps[event.key];
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    const grid = gridRef.current;
+    if (!grid || isKeyForSomethingElse(grid, event)) return;
+    if (onNavigateUp && goesUp(event)) {
+      event.preventDefault();
+      onNavigateUp();
+      return;
+    }
+    if (files.length) {
+      const delta = stepFor(grid, event);
+      if (delta !== undefined) return move(event, delta);
       const printable =
         event.key.length === 1 &&
         !event.ctrlKey &&
         !event.altKey &&
         !event.metaKey;
-      if (files.length && (delta !== undefined || printable)) {
-        const anchorFile = selectedFiles.find(
-          (f) => f.path === range.current.anchor,
-        );
-        const cursorFile =
-          anchorFile &&
-          selectedFiles.find((f) => f.path === range.current.cursor);
-        const current = files.findIndex(
-          (f) => f.path === (cursorFile ?? selectedFiles.at(-1))?.path,
-        );
-        let next = Math.max(
-          0,
-          Math.min(files.length - 1, current < 0 ? 0 : current + (delta ?? 0)),
-        );
-        if (printable) {
-          const now = Date.now();
-          const key = event.key.toLocaleLowerCase();
-          const prefix =
-            now - jump.current.time < 700 ? jump.current.text + key : key;
-          jump.current = { text: prefix, time: now };
-          const start = prefix.length > 1 ? Math.max(current, 0) : current + 1;
-          let found = false;
-          for (let offset = 0; offset < files.length; offset++) {
-            next = (start + offset) % files.length;
-            if (
-              !deletingPaths?.has(files[next].path) &&
-              files[next].name.toLocaleLowerCase().startsWith(prefix)
-            ) {
-              found = true;
-              break;
-            }
-          }
-          if (!found) return;
-        }
-        event.preventDefault();
-        if (deletingPaths?.has(files[next].path)) return;
-        const extend = delta !== undefined && event.shiftKey && current >= 0;
-        const anchor = extend
-          ? cursorFile
-            ? files.indexOf(anchorFile!)
-            : current
-          : next;
-        range.current = {
-          anchor: files[anchor].path,
-          cursor: files[next].path,
-        };
-        setCursor(files[next].path);
-        onSelectionChange(
-          files
-            .slice(Math.min(anchor, next), Math.max(anchor, next) + 1)
-            .filter((f) => !deletingPaths?.has(f.path)),
-        );
-        if (tiles)
-          gridVirtualizer.scrollToIndex(Math.floor(next / gridCols), {
-            align: "auto",
-          });
-        else listVirtualizer.scrollToIndex(next, { align: "auto" });
-        return;
-      }
-      switch (shortcutKey(event)) {
-        case "Escape":
-          onSelectionChange([]);
-          break;
-        case "a":
-        case "A":
-          if (event.ctrlKey || event.metaKey) {
-            event.preventDefault();
-            onSelectionChange(files.filter((f) => !deletingPaths?.has(f.path)));
-          }
-          break;
-        case "c":
-        case "C":
-          if (
-            (event.ctrlKey || event.metaKey) &&
-            selectedFiles.length > 0 &&
-            onCopy
-          ) {
-            event.preventDefault();
-            onCopy(selectedFiles);
-          }
-          break;
-        case "x":
-        case "X":
-          if (
-            (event.ctrlKey || event.metaKey) &&
-            selectedFiles.length > 0 &&
-            onCut
-          ) {
-            event.preventDefault();
-            onCut(selectedFiles);
-          }
-          break;
-        case "v":
-        case "V":
-          if ((event.ctrlKey || event.metaKey) && onPaste && hasClipboard) {
-            event.preventDefault();
-            onPaste();
-          }
-          break;
-        case "z":
-        case "Z":
-          if ((event.ctrlKey || event.metaKey) && onUndo) {
-            event.preventDefault();
-            onUndo();
-          }
-          break;
-        case "d":
-        case "D":
-          if (
-            (event.ctrlKey || event.metaKey) &&
-            selectedFiles.length > 0 &&
-            onDownload
-          ) {
-            event.preventDefault();
-            onDownload(selectedFiles);
-          }
-          break;
-        case "n":
-        case "N":
-          if (event.ctrlKey || event.metaKey) {
-            event.preventDefault();
-            if (event.shiftKey && onNewFolder) {
-              onNewFolder();
-            } else if (!event.shiftKey && onNewFile) {
-              onNewFile();
-            }
-          }
-          break;
-        case "u":
-        case "U":
-          if ((event.ctrlKey || event.metaKey) && onUpload) {
-            event.preventDefault();
-            const input = document.createElement("input");
-            input.type = "file";
-            input.multiple = true;
-            input.onchange = (e) => {
-              const files = (e.target as HTMLInputElement).files;
-              if (files) onUpload(files);
-            };
-            input.click();
-          }
-          break;
-        case "Delete":
-          if (selectedFiles.length > 0 && onDelete) {
-            onDelete(selectedFiles, { permanent: event.shiftKey });
-          }
-          break;
-        case "F2":
-        case "F6":
-          if (selectedFiles.length === 1 && onStartEdit) {
-            event.preventDefault();
-            onStartEdit(selectedFiles[0]);
-          }
-          break;
-        case "Enter":
-          if (selectedFiles.length === 1) {
-            event.preventDefault();
-            onFileOpen(selectedFiles[0]);
-          }
-          break;
-        case "y":
-        case "Y":
-          if (event.ctrlKey || event.metaKey) {
-            event.preventDefault();
-            onRefresh();
-          }
-          break;
-      }
-    };
+      if (printable) return typeAhead(event);
+    }
+    const shortcut = gridShortcut(event, props);
+    if (!shortcut) return;
+    if (!shortcut.keepDefault) event.preventDefault();
+    shortcut.run();
+  };
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [
-    selectedFiles,
-    files,
-    onSelectionChange,
-    onRefresh,
-    onDelete,
-    onCopy,
-    onCut,
-    onPaste,
-    onUndo,
-    onDownload,
-    onNewFile,
-    onNewFolder,
-    onUpload,
-    onStartEdit,
-    onNavigateUp,
-    onFileOpen,
-    hasClipboard,
-    deletingPaths,
-    props.viewMode,
-    gridRef,
-    gridCols,
-    listVirtualizer,
-    gridVirtualizer,
-  ]);
+  const latest = useRef(handleKeyDown);
+  latest.current = handleKeyDown;
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => latest.current(event);
+    document.addEventListener("keydown", listen);
+    return () => document.removeEventListener("keydown", listen);
+  }, []);
 
   return selectedFiles.some((file) => file.path === cursor)
     ? cursor
