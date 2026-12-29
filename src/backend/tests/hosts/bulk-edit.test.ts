@@ -6,6 +6,7 @@ type Saved = {
   hostId: string;
   hostData: Record<string, unknown>;
   columns: Record<string, unknown>;
+  protocolAuthPatch?: Map<string, unknown> | null;
   batch?: unknown;
 };
 
@@ -16,6 +17,7 @@ const state = vi.hoisted(() => ({
   settings: [] as Array<[string, string, string, unknown]>,
   own: [] as Array<{ ids: number[]; change: unknown }>,
   recomputed: [] as number[][],
+  desktop: {} as Record<number, Record<string, Record<string, unknown>>>,
   manifest: {
     id: "ssh-terminal",
     contributes: { settings: { host: { fields: [] as unknown[] } } },
@@ -89,6 +91,8 @@ vi.mock("../../hosts/host-settings-plugins.js", () => ({
 vi.mock("../../hosts/host-plugin-settings.js", () => ({
   setHostPluginEnabled: async () => "ok",
   touchHost: async () => {},
+  loadHostPluginSettings: async (ids: number[]) =>
+    new Map(ids.map((id) => [id, state.desktop[id] ?? {}])),
 }));
 vi.mock("../../plugins/settings.js", () => ({
   declaredFields: () => [],
@@ -122,6 +126,8 @@ const { registerHostBulkRoutes } =
   await import("../../hosts/routes/host-bulk-routes.js");
 const { bulkColumns, readBulkChanges } =
   await import("../../hosts/bulk-edit.js");
+const { setHostProtocolSource } =
+  await import("../../hosts/protocol-auth/registry.js");
 const { clearHostLocks, provideHostLocks } =
   await import("../../hosts/locks.js");
 
@@ -145,6 +151,7 @@ const host = (id: number, extra: Record<string, unknown> = {}) => ({
   ip: `10.0.0.${id}`,
   port: 22,
   sshPort: 22,
+  enableSsh: true,
   connectionType: "ssh",
   authType: "password",
   username: "root",
@@ -163,6 +170,7 @@ beforeEach(() => {
   state.settings = [];
   state.own = [];
   state.recomputed = [];
+  state.desktop = {};
 });
 afterEach(() => clearHostLocks());
 
@@ -225,6 +233,30 @@ describe("bulk edit", () => {
       overrideCredentialUsername: false,
       password: null,
     });
+  });
+
+  it("gives the sign in to the desktop logins of a host without SSH", async () => {
+    setHostProtocolSource(
+      () =>
+        ["rdp", "vnc"].map((id) => ({
+          id,
+          pluginId: "remote-desktop",
+        })) as never,
+    );
+    const rdp = { "remote-desktop": { enableRdp: true, enableVnc: false } };
+    state.hosts = [host(1), host(5, { enableSsh: false })];
+    state.access = { 1: "owner", 5: "owner" };
+    state.desktop = { 1: rdp, 5: rdp };
+
+    await edit([1, 5], { credentialId: 5 }).expect(200);
+    await edit([5], { username: "ops" }).expect(200);
+    setHostProtocolSource(() => []);
+
+    expect(state.saves.map((save) => save.protocolAuthPatch)).toEqual([
+      null,
+      new Map([["rdp", { authType: "credential", credentialId: 5 }]]),
+      new Map([["rdp", { username: "ops" }]]),
+    ]);
   });
 
   it("refuses a credential or jump host the user may not use", async () => {

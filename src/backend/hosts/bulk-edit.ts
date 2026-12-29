@@ -42,7 +42,8 @@ import {
   type DefaultsContext,
 } from "./defaults/index.js";
 import { changeHostOverrides } from "./defaults/overrides.js";
-import { touchHost } from "./host-plugin-settings.js";
+import { bulkProtocolLogins } from "./bulk-protocol-logins.js";
+import { loadHostPluginSettings, touchHost } from "./host-plugin-settings.js";
 import { hostSettingsPlugins } from "./host-settings-plugins.js";
 import { saveHostEdit } from "./host-update.js";
 import { assertHostsUnlocked, HostLockedError } from "./locks.js";
@@ -383,6 +384,10 @@ export async function applyBulkEdit({
     ),
   );
 
+  const desktopSettings = await loadHostPluginSettings(
+    [...rows.values()].filter((row) => !row.enableSsh).map((row) => row.id),
+  );
+
   // Shared hosts belong to others, so there can be more than one owner.
   const contexts = new Map<string, Promise<DefaultsContext>>();
   const defaultsOf = (ownerId: string) => {
@@ -475,7 +480,11 @@ export async function applyBulkEdit({
           hostId: String(hostId),
           hostData: { name: stored.name, ip: stored.ip, ...body },
           columns: { ...columns },
-          protocolAuthPatch: null,
+          protocolAuthPatch: bulkProtocolLogins(
+            changes,
+            stored,
+            desktopSettings.get(hostId),
+          ),
           requestMeta,
           batch: await defaultsOf(stored.userId),
         });
