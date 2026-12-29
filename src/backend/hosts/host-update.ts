@@ -95,7 +95,9 @@ export async function saveHostEdit({
    * after the last one.
    */
   batch?: DefaultsContext;
-}) {
+}): Promise<
+  { status: number; error: string } | { host: Record<string, unknown> }
+> {
   const { name, ip } = hostData;
   const accessInfo = await permissionManager.canAccessHost(
     userId,

@@ -223,7 +223,7 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
       );
       await audit("ssh_connect", describe(target.host), { success: true });
       const savedId = savedIdOf(target);
-      if (Number.isInteger(savedId) && savedId > 0) {
+      if (savedId && Number.isInteger(savedId) && savedId > 0) {
         hostStatus.reportLogin(savedId, { ok: true });
       }
       return {

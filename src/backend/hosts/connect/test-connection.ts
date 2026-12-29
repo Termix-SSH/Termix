@@ -71,7 +71,10 @@ export function formFields(
   for (const key of TEXT_FIELDS) {
     const value = input[key];
     if (typeof value === "string") out[key] = value;
-    else if (value === null) out[key] = null;
+    // A login always has an address and a user, so those keep the saved one.
+    else if (value === null && key !== "ip" && key !== "username") {
+      out[key] = null;
+    }
   }
   const port = Number(input.port);
   if (Number.isInteger(port) && port > 0 && port < 65536) out.port = port;

@@ -298,8 +298,8 @@ export function registerHostCreateRoutes(
     "/quick-connect",
     authenticateJWT,
     requireDataAccess,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const userId = req.userId;
+    async (req: Request, res: Response) => {
+      const userId = (req as AuthenticatedRequest).userId;
       const { ip, port, username, authType } = req.body;
 
       if (

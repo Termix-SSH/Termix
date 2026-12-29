@@ -184,7 +184,9 @@ export function protocolPatchHasSecret(patch: ProtocolAuthPatch): boolean {
   for (const [protocolId, input] of patch) {
     if (!input) continue;
     if (filled(input.password)) return true;
-    const secrets = secretFieldKeys(findHostProtocol(protocolId));
+    const protocol = findHostProtocol(protocolId);
+    if (!protocol) continue;
+    const secrets = secretFieldKeys(protocol);
     if (secrets.some((key) => filled(input.fields?.[key]))) return true;
   }
   return false;

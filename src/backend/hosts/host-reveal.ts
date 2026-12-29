@@ -7,8 +7,15 @@ import { listProtocolLogins } from "./protocol-auth/protocol-auth.js";
 
 const permissionManager = PermissionManager.getInstance();
 
+type RevealError = { status: number; error: string };
+
 /** The login a desktop needs to reach a shared host from its own network. */
-export async function sharedHostConnectionAuth(userId: string, hostId: number) {
+export async function sharedHostConnectionAuth(
+  userId: string,
+  hostId: number,
+): Promise<
+  RevealError | { name: string | null; auth: Record<string, unknown> }
+> {
   const access = await permissionManager.canAccessHost(
     userId,
     hostId,
@@ -63,7 +70,7 @@ export async function revealHostSecret(
   hostId: number,
   field: string,
   protocolId: string | undefined,
-) {
+): Promise<RevealError | { value: unknown; name: string | null }> {
   const host =
     await createCurrentHostResolutionRepository().findHostByIdForUser(
       hostId,
@@ -87,7 +94,7 @@ export async function revealHostSecret(
   const revealable =
     !host.credentialId ||
     (await canRevealCredential(Number(host.credentialId), userId));
-  const resolved = revealable
+  const resolved: Record<string, unknown> = revealable
     ? (await resolveHostCredentials(host, userId)) || host
     : host;
   const value = resolved[field];

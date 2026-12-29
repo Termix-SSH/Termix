@@ -224,7 +224,7 @@ async function resolveStoredHost(
     }
   }
 
-  let sharedAuthResolution: SharedAuthResolution | undefined;
+  let sharedAuthResolution: SharedAuthResolution | null | undefined;
   if (!ownerEquivalent) {
     sharedAuthResolution = await resolveRecipientSshAuth(
       host,

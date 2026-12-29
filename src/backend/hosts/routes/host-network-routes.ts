@@ -1,5 +1,5 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import type { RequestHandler, Response, Router } from "express";
+import type { Request, RequestHandler, Response, Router } from "express";
 import { sshLogger } from "../../logging/logger.js";
 
 interface HostNetworkRoutesDeps {
@@ -70,7 +70,7 @@ export function registerHostNetworkRoutes(
     authenticateJWT,
     requireViewPermission,
     requireDataAccess,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const { singleProxy, proxyChain, testTarget } = req.body;
         if (!singleProxy && !(Array.isArray(proxyChain) && proxyChain.length)) {
@@ -92,7 +92,7 @@ export function registerHostNetworkRoutes(
       } catch (error) {
         sshLogger.error("Proxy connectivity test failed", error, {
           operation: "proxy_test",
-          userId: req.userId,
+          userId: (req as AuthenticatedRequest).userId,
         });
         res.status(500).json({
           success: false,
@@ -103,11 +103,11 @@ export function registerHostNetworkRoutes(
   );
 
   const runTest = async (
-    req: AuthenticatedRequest,
+    req: Request,
     res: Response,
     hostId: number | null,
   ) => {
-    const userId = req.userId;
+    const userId = (req as AuthenticatedRequest).userId;
     const input =
       req.body && typeof req.body === "object"
         ? (req.body as Record<string, unknown>)
@@ -131,7 +131,7 @@ export function registerHostNetworkRoutes(
       sshLogger.error("Host connection test failed", error, {
         operation: "host_test",
         userId,
-        hostId,
+        hostId: hostId ?? undefined,
       });
       return res.status(500).json({ error: "Connection test failed" });
     }
@@ -186,7 +186,7 @@ export function registerHostNetworkRoutes(
     authenticateJWT,
     requireCreatePermission,
     requireDataAccess,
-    (req: AuthenticatedRequest, res: Response) => runTest(req, res, null),
+    (req: Request, res: Response) => runTest(req, res, null),
   );
 
   /**
@@ -223,7 +223,7 @@ export function registerHostNetworkRoutes(
     authenticateJWT,
     requireViewPermission,
     requireDataAccess,
-    (req: AuthenticatedRequest, res: Response) => {
+    (req: Request, res: Response) => {
       const hostId = Number(req.params.id);
       if (!Number.isInteger(hostId) || hostId <= 0) {
         return res.status(400).json({ error: "Bad host id" });

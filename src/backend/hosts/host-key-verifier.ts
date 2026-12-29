@@ -175,7 +175,7 @@ export class SSHHostKeyVerifier {
         (error) => {
           sshLogger.error("Error in host key verification", error, {
             operation: "host_key_error",
-            hostId,
+            hostId: hostId ?? undefined,
             ip,
             port,
             userId,

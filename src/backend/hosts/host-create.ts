@@ -31,7 +31,10 @@ export async function storeNewHost({
   columns: Record<string, unknown>;
   protocolAuthPatch: ReturnType<typeof readProtocolAuthPayload>;
   requestMeta: ReturnType<typeof getRequestMeta>;
-}) {
+}): Promise<
+  | { status: number; error: string }
+  | { hostId: number; host: Record<string, unknown> }
+> {
   const { name, ip, port } = hostData;
   sshDataObj.defaultOverrides = JSON.stringify(
     await applyHostDefaultsToWrite({

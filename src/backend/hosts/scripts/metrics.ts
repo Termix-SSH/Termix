@@ -379,7 +379,7 @@ export function buildFilesystemList(
   const human = (bytes: number, text: string | undefined) =>
     humanRows ? text || null : Number.isFinite(bytes) ? dfHuman(bytes) : null;
   return bytesRows
-    .map((row, index) => {
+    .map((row, index): DiskFilesystem | null => {
       const totalBytes = Number(row.parts[2]) * blockSizeBytes;
       const usedBytes = Number(row.parts[3]) * blockSizeBytes;
       const availableBytes = Number(row.parts[4]) * blockSizeBytes;

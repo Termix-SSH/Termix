@@ -287,7 +287,7 @@ export function createPromptKeyboardInteractiveHandler(
           const answer = await channel.ask({
             kind: "input",
             prompt: prompt.prompt,
-            echo: prompt.echo,
+            echo: prompt.echo === true,
             isPush: decision.isPush,
           });
           return responsesWithAnswer(
