@@ -351,6 +351,8 @@ export interface DesktopBridge {
     callbackPort: number,
   ) => Promise<ExternalLoginResult>;
   /** Signs in to a login proxy in front of a server. */
+  /** The server the sign in panel shows, so its frame headers are dropped. */
+  setSignInServer: (serverUrl: string | null) => Promise<void>;
   proxySignIn: (
     serverUrl: string,
     title?: string,

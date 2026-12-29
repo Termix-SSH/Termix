@@ -6,7 +6,10 @@ const require = createRequire(import.meta.url);
 const {
   createRequestHeaders,
 } = require("../../../../electron/request-headers.cjs");
-const { setLinkedServer } = require("../../../../electron/linked-server.cjs");
+const {
+  setLinkedServer,
+  setSignInServer,
+} = require("../../../../electron/linked-server.cjs");
 
 const LOCAL = "http://127.0.0.1:30005";
 
@@ -171,5 +174,11 @@ describe("answers to the page", () => {
     expect(answer()["X-Frame-Options"]).toBeDefined();
     setLinkedServer({ origin: "https://termix.example" });
     expect(answer()).toEqual({});
+    setLinkedServer(null);
+    // Before there is a link, the address being signed in to counts too.
+    setSignInServer("https://termix.example/termix/");
+    expect(answer()).toEqual({});
+    setSignInServer(null);
+    expect(answer()["X-Frame-Options"]).toBeDefined();
   });
 });

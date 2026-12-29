@@ -591,6 +591,7 @@
 - MobaXterm sessions with a space before the icon, or an icon of your own, are imported with the right protocol
 - Links that wrap over several lines in tmux and full screen programs open as a whole
 - Opening the root folder in Files no longer measures every folder on the server, and folder sizes leave other mounted disks alone, so sleeping disks stay asleep
+- Desktop app: the sign in panel is no longer blank when linking a server whose proxy sets its own frame rules
 - Files waits longer for slow hosts instead of giving up after 5 to 30 seconds
 - Copies between hosts no longer sit at 100% for a long time while the copy is checked, and checksums read from a far host are much faster
 - Open in terminal in Files goes to the right folder on Synology, where SFTP and the shell use different paths

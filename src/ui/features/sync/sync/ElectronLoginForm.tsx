@@ -221,6 +221,21 @@ export function ElectronLoginForm({
     };
   }, [serverUrl, t]);
 
+  // The frame loads once the desktop app knows whose frame headers to drop.
+  const [frameUrl, setFrameUrl] = useState<string>();
+  useEffect(() => {
+    let closed = false;
+    void Promise.resolve(window.electronAPI?.setSignInServer?.(serverUrl))
+      .catch(() => {})
+      .then(() => {
+        if (!closed) setFrameUrl(serverUrl);
+      });
+    return () => {
+      closed = true;
+      void window.electronAPI?.setSignInServer?.(null);
+    };
+  }, [serverUrl]);
+
   const handleRefresh = () => {
     if (iframeRef.current) {
       iframeRef.current.src = serverUrl;
@@ -270,7 +285,7 @@ export function ElectronLoginForm({
       >
         <iframe
           ref={iframeRef}
-          src={serverUrl}
+          src={frameUrl}
           className="w-full h-full border-0"
           title={t("auth.serverAuthentication")}
           sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation allow-top-navigation allow-top-navigation-by-user-activation allow-modals allow-downloads"

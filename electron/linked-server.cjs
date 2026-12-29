@@ -92,6 +92,18 @@ function getLinkedServer() {
   return linked;
 }
 
+/** The server the sign in panel is showing, before there is a link. */
+let signInOrigin = null;
+
+/** @param {string | null} url null when the panel closes */
+function setSignInServer(url) {
+  signInOrigin = url ? cleanOrigin(url) : null;
+}
+
+function getSignInOrigin() {
+  return signInOrigin;
+}
+
 /** @param {string} url */
 function isLinkedOrigin(url) {
   return !!linked && getOrigin(url) === linked.origin;
@@ -201,6 +213,8 @@ function answerLogin(authInfo, url) {
 module.exports = {
   setLinkedServer,
   getLinkedServer,
+  setSignInServer,
+  getSignInOrigin,
   isLinkedOrigin,
   applyLinkHeaders,
   ownLoginFor,

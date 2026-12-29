@@ -46,6 +46,7 @@ const BAD_ARGUMENTS: Record<string, [bad: unknown[], got: unknown]> = {
     ["https://a.test", -1],
   ],
   "proxy-sign-in": [[["https://a.test"]], REFUSED],
+  "set-sign-in-server": [[{ url: 1 }], REFUSED],
   "save-desktop-settings": [[[1]], REFUSED],
   "set-tray-notice-text": [[{ title: 1, body: "b" }], REFUSED],
   "system-features:set": [

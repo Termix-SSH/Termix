@@ -1,6 +1,7 @@
 // What the page may ask main for. Every channel goes through the guard,
 // which checks the caller and the arguments (ipc-guard.cjs, ipc-args.cjs).
 
+const linkedServer = require("./linked-server.cjs");
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
@@ -243,6 +244,9 @@ function registerLogins({
         log,
       });
     },
+  );
+  ipc.handle("set-sign-in-server", (_event, serverUrl) =>
+    linkedServer.setSignInServer(serverUrl),
   );
   // Signs in to a login proxy in front of a server and hands back its cookies.
   ipc.handle("proxy-sign-in", (_event, serverUrl, title) =>

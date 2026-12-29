@@ -127,6 +127,10 @@ const electronAPI = {
   externalBrowserLogin: (authUrl, callbackPort) =>
     ipcRenderer.invoke("external-browser-login", authUrl, callbackPort),
 
+  // The server the sign in panel is about to show, null when it closes.
+  setSignInServer: (serverUrl) =>
+    ipcRenderer.invoke("set-sign-in-server", serverUrl),
+
   // Sign in to a login proxy in front of a server; resolves { cookie }.
   proxySignIn: (serverUrl, title) =>
     ipcRenderer.invoke("proxy-sign-in", serverUrl, title),

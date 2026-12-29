@@ -85,6 +85,11 @@ const IPC_ARGS = {
     v.string(authUrl, { min: 1, max: 8192, name: "authUrl" }),
     Number.isInteger(callbackPort) ? callbackPort : -1,
   ],
+  "set-sign-in-server": (serverUrl) => [
+    serverUrl === null
+      ? null
+      : v.string(serverUrl, { min: 1, max: 4096, name: "serverUrl" }),
+  ],
   "proxy-sign-in": (serverUrl, title) => [
     v.string(serverUrl, { min: 1, max: 4096, name: "serverUrl" }),
     typeof title === "string" ? title.slice(0, 200) : undefined,

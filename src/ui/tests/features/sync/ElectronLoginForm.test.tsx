@@ -25,6 +25,27 @@ describe("ElectronLoginForm", () => {
     expect(permissions).toContain("publickey-credentials-create");
   });
 
+  it("names the server to the desktop app before loading it", async () => {
+    const setSignInServer = vi.fn(async () => {});
+    window.electronAPI = { setSignInServer } as never;
+    const view = render(
+      <ElectronLoginForm
+        serverUrl="https://termix.example.com"
+        onAuthSuccess={vi.fn()}
+        onChangeServer={vi.fn()}
+      />,
+    );
+    const frame = screen.getByTitle("auth.serverAuthentication");
+    expect(frame.getAttribute("src")).toBeNull();
+    await waitFor(() =>
+      expect(frame.getAttribute("src")).toBe("https://termix.example.com"),
+    );
+    expect(setSignInServer).toHaveBeenCalledWith("https://termix.example.com");
+    view.unmount();
+    expect(setSignInServer).toHaveBeenLastCalledWith(null);
+    window.electronAPI = undefined as never;
+  });
+
   it.each([
     "auth_component",
     "second_factor_auth_component",

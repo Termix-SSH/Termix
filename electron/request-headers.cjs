@@ -116,9 +116,13 @@ function createRequestHeaders({
       `http://localhost:${state.backendPort}`,
     ];
     const linked = linkedServer.getLinkedServer();
-    const serverOrigins = linked?.origin
-      ? [...localOrigins, linked.origin]
-      : localOrigins;
+    // A proxy can replace Termix's own frame headers, so the server being
+    // signed in to is named too.
+    const serverOrigins = [
+      ...localOrigins,
+      linked?.origin,
+      linkedServer.getSignInOrigin(),
+    ].filter(Boolean);
     if (shouldRelax(details, { dev: isDev, serverOrigins })) {
       relaxFrameHeaders(headers);
     }
