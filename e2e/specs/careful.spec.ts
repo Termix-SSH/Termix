@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 import { Api } from "../lib/api.ts";
-import { HOSTS, normal, target } from "../lib/env.ts";
+import { FOLDER, HOSTS, normal, target } from "../lib/env.ts";
+import { hostKeys } from "../lib/seed.ts";
 import { stateFile } from "../lib/session.ts";
 import { shot } from "../lib/shot.ts";
 import { onHost, REMOTE } from "../lib/target.ts";
@@ -31,6 +32,9 @@ test.beforeAll(async () => {
   hostId = host.id;
   await api.call("PUT", `/plugins/docker/settings/host/${hostId}`, {
     enableDocker: true,
+  });
+  await api.call("POST", "/host/known-hosts/import/apply", {
+    content: await hostKeys(),
   });
 });
 test.afterAll(async () => {
@@ -74,11 +78,9 @@ test("typing to many terminals asks once when one is marked", async ({
   await onHost(`mkdir -p ~/${REMOTE.folder} && : > ${file}`);
   await openHost(page, NAME, "Terminal");
   await expect(page.getByText(`${NAME} connected`)).toBeVisible();
-  await page
-    .locator("aside")
-    .getByText(HOSTS.ssh, { exact: true })
-    .first()
-    .click();
+  const sidebar = page.locator("aside");
+  await sidebar.getByText(FOLDER, { exact: true }).first().click();
+  await sidebar.getByText(HOSTS.ssh, { exact: true }).first().click();
   await page
     .getByRole("tab", { name: "Terminal", exact: true })
     .first()
@@ -88,6 +90,7 @@ test("typing to many terminals asks once when one is marked", async ({
   await page
     .locator(".xterm-screen:visible")
     .click({ button: "right", modifiers: ["Shift"] });
+  await menuItem(page, "Tools").click();
   await menuItem(page, "Broadcast input").click();
   await expect(question(page)).toHaveCount(0);
   await page.getByRole("button", { name: /^1 terminal/ }).click();

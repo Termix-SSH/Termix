@@ -22,7 +22,7 @@ export function CarefulMark({
         className,
       )}
     >
-      <AlertIcon aria-hidden className="size-3" />
+      <AlertIcon aria-hidden className="size-3!" />
       {t("careful.mark")}
     </span>
   );

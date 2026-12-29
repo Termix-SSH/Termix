@@ -48,7 +48,7 @@ export async function seed() {
 }
 
 /** The test host's keys, so only the hosts test meets the trust question. */
-async function hostKeys(): Promise<string> {
+export async function hostKeys(): Promise<string> {
   const keys = await onHost("cat /etc/ssh/ssh_host_*_key.pub");
   const name =
     target.port === 22 ? target.host : `[${target.host}]:${target.port}`;
