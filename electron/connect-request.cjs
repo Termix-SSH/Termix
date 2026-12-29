@@ -182,6 +182,32 @@ function shownName(file) {
 }
 
 /**
+ * The gateway a file asks for. Undefined for none, null for a bad address.
+ * @param {(key: string) => string} get
+ */
+function readGateway(get) {
+  // 1 is always, 2 is when the computer can't be reached directly.
+  const used = ["1", "2"].includes(get("gatewayusagemethod"));
+  const address = get("gatewayhostname");
+  return used && address ? cleanTarget(address) : undefined;
+}
+
+/**
+ * The single app a file starts, or the shell it runs in place of the desktop.
+ * @param {(key: string) => string} get
+ */
+function readProgram(get) {
+  if (get("remoteapplicationmode") !== "1") {
+    const shell = get("alternate shell");
+    return shell ? { shell } : {};
+  }
+  const program = get("remoteapplicationprogram");
+  const programArgs = get("remoteapplicationcmdline");
+  if (!program) return {};
+  return { program, ...(programArgs ? { programArgs } : {}) };
+}
+
+/**
  * @param {Buffer} bytes
  * @param {string} name
  * @returns {import("./types").ConnectRequest | null}
@@ -203,16 +229,9 @@ function parseRdpFile(bytes, name) {
   if (login.username?.startsWith("-")) return null;
   const domain = login.domain || get("domain");
 
-  // 1 is always, 2 is when the computer can't be reached directly.
-  const usesGateway =
-    ["1", "2"].includes(get("gatewayusagemethod")) && get("gatewayhostname");
-  const gateway = usesGateway ? cleanTarget(get("gatewayhostname")) : undefined;
+  const gateway = readGateway(get);
   if (gateway === null) return null;
 
-  const isApp = get("remoteapplicationmode") === "1";
-  const program = isApp ? get("remoteapplicationprogram") : "";
-  const args = isApp ? get("remoteapplicationcmdline") : "";
-  const shell = isApp ? "" : get("alternate shell");
   const loadBalance = get("loadbalanceinfo");
   const drives = get("drivestoredirect") || get("redirectdrives") === "1";
   return {
@@ -226,8 +245,7 @@ function parseRdpFile(bytes, name) {
     ...(gateway
       ? { gatewayHost: gateway.host, gatewayPort: gateway.port }
       : {}),
-    ...(program ? { program, ...(args ? { programArgs: args } : {}) } : {}),
-    ...(shell ? { shell } : {}),
+    ...readProgram(get),
     ...(loadBalance ? { loadBalance } : {}),
     wants: {
       // On when the file says nothing, as in Windows.

@@ -114,25 +114,24 @@ function checkRuntime(options, deps = {}) {
     if (!names.includes(extra)) names.push(extra);
   }
   const appTeam = platform === "darwin" && appBundle ? team(appBundle) : null;
-  for (const name of names) {
+  /** @param {string} name */
+  const problemWith = (name) => {
     const file = path.join(dir, name);
-    if (!exists(file))
-      return { error: `The plugin runtime is missing ${name}.` };
+    if (!exists(file)) return `The plugin runtime is missing ${name}.`;
+    // A signed app: each runtime file must carry a valid signature from the
+    // same team.
     if (appTeam) {
-      // A signed app: each runtime file must carry a valid signature from
-      // the same team.
-      if (!valid(file) || team(file) !== appTeam) {
-        return {
-          error: `The plugin runtime file ${name} is not signed by Termix.`,
-        };
-      }
-      continue;
+      return valid(file) && team(file) === appTeam
+        ? null
+        : `The plugin runtime file ${name} is not signed by Termix.`;
     }
-    if (!expected[name] || hash(file) !== expected[name]) {
-      return {
-        error: `The plugin runtime file ${name} does not match this build.`,
-      };
-    }
+    return expected[name] && hash(file) === expected[name]
+      ? null
+      : `The plugin runtime file ${name} does not match this build.`;
+  };
+  for (const name of names) {
+    const error = problemWith(name);
+    if (error) return { error };
   }
   return { node, jail, dir, version: lock.version };
 }
