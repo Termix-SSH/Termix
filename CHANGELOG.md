@@ -593,6 +593,8 @@
 - Opening the root folder in Files no longer measures every folder on the server, and folder sizes leave other mounted disks alone, so sleeping disks stay asleep
 - Desktop app: the sign in panel is no longer blank when linking a server whose proxy sets its own frame rules
 - Files waits longer for slow hosts instead of giving up after 5 to 30 seconds
+- The terminal keeps the keyboard after a snippet is sent to it from the list beside it
+- Running a snippet from the API or an automation no longer fails with a missing permission
 - Copies between hosts no longer sit at 100% for a long time while the copy is checked, and checksums read from a far host are much faster
 - Open in terminal in Files goes to the right folder on Synology, where SFTP and the shell use different paths
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
