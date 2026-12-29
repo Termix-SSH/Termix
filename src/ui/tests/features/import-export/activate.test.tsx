@@ -34,7 +34,11 @@ describe(`${manifest.id} activate`, () => {
       (item) => item.id === "import-export.import",
     );
     expect(entry?.keywords).toEqual(
-      expect.arrayContaining(["import hosts", "termius", "mobaxterm"]),
+      expect.arrayContaining([
+        "import hosts",
+        "termius",
+        "remote desktop manager",
+      ]),
     );
   });
 });
