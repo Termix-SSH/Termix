@@ -84,6 +84,8 @@ function renamedLabel(tab: Tab, host: Host): string {
     : tab.label;
 }
 
+type TabRef = NonNullable<Tab["terminalRef"]>;
+
 export function dashboardTab(label: string): Tab {
   return {
     id: "dashboard",
@@ -174,9 +176,7 @@ export function useTabs({
     setActiveTabId,
   });
 
-  const terminalRefs = useRef<Map<string, ReturnType<typeof createRef>>>(
-    new Map(),
-  );
+  const terminalRefs = useRef<Map<string, TabRef>>(new Map());
 
   /** The tab the user is working in: the focused pane's inside a split. */
   function focusedSessionTabId(): string | null {
@@ -397,7 +397,7 @@ export function useTabs({
                 !/^.+ \(\d+\)$/.test(saved.label);
 
               const ref = isSessionTabType(saved.tabType)
-                ? createRef()
+                ? createRef<TabRef["current"]>()
                 : undefined;
               if (ref && !terminalRefs.current.has(tabId))
                 terminalRefs.current.set(tabId, ref);
@@ -554,7 +554,9 @@ export function useTabs({
     // tabs in the same millisecond.
     const tabId = `${type}-${createId()}`;
     const openedAt = Date.now();
-    const ref = isSessionTabType(type) ? createRef() : undefined;
+    const ref = isSessionTabType(type)
+      ? createRef<TabRef["current"]>()
+      : undefined;
     if (ref) terminalRefs.current.set(tabId, ref);
 
     const savedLabel = restore?.savedLabel;

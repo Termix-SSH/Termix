@@ -9,7 +9,7 @@
 
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
-import type { HostActionContribution, PluginManifest } from "@/app-api";
+import type { ExtensionContribution, PluginManifest } from "@/app-api";
 import type {
   FrontendPluginModule,
   RenderWithAppOptions,
@@ -370,7 +370,9 @@ export async function renderPlugin(
       hostActionsFor: (host) =>
         mine(
           hostActionsFor(listHostActions(), host as Host),
-        ) as unknown as HostActionContribution[],
+        ) as unknown as ReturnType<
+          RenderedPluginApp["registered"]["hostActionsFor"]
+        >,
       hostProtocols: () =>
         mine(listHostProtocols()).map((protocol) => protocol.id),
       hostEditorSections: () =>
@@ -463,7 +465,8 @@ export async function renderPlugin(
     },
 
     renderExtension(pointId, id, component = "view", props = {}) {
-      const extension = getExtension(pointId, id);
+      const extension: Partial<ExtensionContribution> | undefined =
+        getExtension(pointId, id);
       const Component =
         extension?.pluginId === pluginId
           ? extension.components?.[component]
@@ -539,7 +542,8 @@ export async function renderPlugin(
 
     renderLoginMethod(id, props = {}) {
       const method = getLoginMethodUI(id) ?? missing("a login method", id);
-      const Component = method.component;
+      const Component =
+        method.component ?? missing("a login method component", id);
       return wrap(
         <Component
           methodId={id}
@@ -556,7 +560,8 @@ export async function renderPlugin(
 
     renderSecondFactor(id, props = {}) {
       const factor = getSecondFactorUI(id) ?? missing("a second factor", id);
-      const Component = factor.component;
+      const Component =
+        factor.component ?? missing("a second factor component", id);
       return wrap(
         <Component
           factorId={id}

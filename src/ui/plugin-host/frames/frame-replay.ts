@@ -5,6 +5,7 @@
  */
 
 import { useEffect } from "react";
+import type { PluginHostRecord } from "@/app-api";
 import { toPluginHostRecord } from "../bridge";
 import { addDataRow } from "./data-rows";
 import { useFrameValue } from "./frame-values";
@@ -254,7 +255,7 @@ export function createReplay({
           titleKey: data.titleKey,
           order: data.order,
           when: m("when", false),
-          useChildren: (host) =>
+          useChildren: (host: PluginHostRecord) =>
             useRow({ hostId: host.id }, String(host.id)) as never,
         });
       }

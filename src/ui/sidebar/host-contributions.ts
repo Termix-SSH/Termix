@@ -1,11 +1,10 @@
 import type { ComponentType } from "react";
+import type { Icon } from "@/components/icons";
 import type { Host } from "@/types/ui-types";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
 import type { DataReporter } from "@/components/data-view/data-reporter";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
-
-type Icon = ComponentType<{ className?: string; size?: number | string }>;
 
 /**
  * What a plugin adds to a host: ways to connect or open a tool, badges on its

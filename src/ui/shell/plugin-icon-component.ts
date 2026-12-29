@@ -1,7 +1,7 @@
 import { isValidElement, type ComponentType } from "react";
 import { PlugIcon } from "@/components/icons";
 
-export type IconProps = { className?: string; size?: number | string };
+export type IconProps = { className?: string; size?: number };
 
 const elementIcons = new WeakMap<object, ComponentType<IconProps>>();
 

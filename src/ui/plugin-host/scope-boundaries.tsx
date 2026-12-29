@@ -44,13 +44,13 @@ interface BoundaryProps {
 
 /** A plugin component that throws takes down itself, never the shell. */
 class PluginErrorBoundary extends Component<BoundaryProps, { error: boolean }> {
-  state = { error: false };
+  override state = { error: false };
 
   static getDerivedStateFromError() {
     return { error: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     console.error(
       `[plugins] ${this.props.pluginId} crashed while rendering`,
       error,
@@ -58,7 +58,7 @@ class PluginErrorBoundary extends Component<BoundaryProps, { error: boolean }> {
     );
   }
 
-  render() {
+  override render() {
     if (this.state.error) {
       return (
         <CrashNotice
@@ -89,17 +89,17 @@ export function PluginScope({
 
 /** Renders nothing when a plugin's icon throws, instead of a crash notice. */
 export class IconBoundary extends Component<BoundaryProps, { error: boolean }> {
-  state = { error: false };
+  override state = { error: false };
 
   static getDerivedStateFromError() {
     return { error: true };
   }
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     console.error(`[plugins] ${this.props.pluginId} icon failed`, error);
   }
 
-  render() {
+  override render() {
     return this.state.error ? null : this.props.children;
   }
 }

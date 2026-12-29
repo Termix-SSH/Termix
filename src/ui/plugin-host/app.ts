@@ -181,9 +181,11 @@ export function createPluginApp(
       : undefined;
 
   // Every host a plugin callback receives carries only this plugin's settings.
-  const hostCallback = <F extends (...args: never[]) => unknown>(
-    fn: F | undefined,
-  ): F | undefined => scopeHostCallback(fn, pluginId);
+  const hostCallback = <
+    F extends ((...args: never[]) => unknown) | undefined,
+  >(
+    fn: F,
+  ): F => scopeHostCallback(fn, pluginId);
 
   const requireStepId = (id: string, what: string) => {
     if (typeof id !== "string" || !ONBOARDING_ID.test(id)) {

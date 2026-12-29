@@ -2,6 +2,7 @@ import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { Host } from "@/types/ui-types";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
+import type { TabsApi } from "@/app-api/shell";
 
 /**
  * The live shell, as plugins see it.
@@ -78,6 +79,8 @@ const noop = () => {};
  * fewer fields than the shell's own host. A tab should get the shell's host,
  * with whatever the plugin set on top.
  */
+export function withShellHost(host: Host): Host;
+export function withShellHost(host: Host | null): Host | null;
 export function withShellHost(host: Host | null): Host | null {
   if (!host) return host;
   const own = shellHost(host.id);
@@ -133,9 +136,10 @@ export const shell: TabShellCallbacks = {
 };
 
 export const tabsApi = {
-  openTab: shell.openTab,
+  // A plugin's record is filled from the shell's own host in withShellHost.
+  openTab: shell.openTab as TabsApi["openTab"],
   openSingletonTab: shell.openSingletonTab,
-  connectHost: shell.connectHost,
+  connectHost: shell.connectHost as TabsApi["connectHost"],
   closeTab: shell.closeTab,
   openRailView: shell.openRailView,
   getLayout: () => layoutProvider?.getLayout() ?? null,

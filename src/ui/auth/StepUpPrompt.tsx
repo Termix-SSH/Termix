@@ -47,6 +47,12 @@ function errorText(error: unknown, fallback: string): string {
   return typeof message === "string" && message ? message : fallback;
 }
 
+/** A factor this screen can draw, with its plugin's own screen if it has one. */
+type ShownFactor = SecondFactorRef & {
+  ui?: ReturnType<typeof useSecondFactors>[number];
+  label: string;
+};
+
 /** Open connect checks, which one proven factor answers all at once. */
 const connectChecks = new Set<() => void>();
 
@@ -86,7 +92,7 @@ function StepUpPane({
 
   const factors = useMemo(
     () =>
-      (listed ?? []).flatMap((factor) => {
+      (listed ?? []).flatMap((factor): ShownFactor[] => {
         const ui = uis.find((entry) => entry.id === factor.id);
         if (ui?.component) {
           return [{ ...factor, ui, label: t(ui.titleKey) }];
@@ -95,7 +101,6 @@ function StepUpPane({
         return [
           {
             ...factor,
-            ui: undefined,
             label: t(pluginKey(factor.pluginId, factor.labelKey), {
               defaultValue: factor.id,
             }),

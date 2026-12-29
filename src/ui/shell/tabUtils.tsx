@@ -153,9 +153,11 @@ const RegisteredTab = memo(function RegisteredTab({
       isVisible={isVisible}
       isFocusedPane={isFocusedPane}
       inSplit={inSplit}
-      handleRef={trackTabHandle(
-        tab.terminalRef as React.RefObject<unknown> | undefined,
-      )}
+      handleRef={
+        trackTabHandle(
+          tab.terminalRef as React.RefObject<unknown> | undefined,
+        ) ?? null
+      }
       shell={shell}
     />
   );

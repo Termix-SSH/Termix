@@ -664,7 +664,8 @@ async function handleCall(
       if (!record || !ownsTabType(pluginId, record.type)) {
         throw new Error("A plugin can only change its own tabs");
       }
-      await patchOpenTab(String(instanceId), plainOptions(updates));
+      const patch = plainOptions(updates);
+      if (patch) await patchOpenTab(String(instanceId), patch);
       return;
     }
     case "hostActions.when": {

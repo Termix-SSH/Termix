@@ -39,7 +39,9 @@ const registries: PluginShellController["registries"] = {
  * the shell this reads the controller's context; outside (an overlay a
  * plugin mounted elsewhere) the last published one.
  */
-export function usePluginShell(pluginId: string): PluginShellController | null {
+export function usePluginShell(
+  pluginId: string | null,
+): PluginShellController | null {
   const fromContext = useOptionalShellController();
   const published = useShellSnapshot();
   const shell = fromContext ?? published;

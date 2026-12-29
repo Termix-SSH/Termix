@@ -3322,7 +3322,8 @@ export interface RenderedPluginApp {
 }
 
 export type FrontendPluginModule = {
-  activate: (app: TermixApp) => void | Promise<void>;
+  // A method, so a module written against narrower app types still fits.
+  activate(app: TermixApp): void | Promise<void>;
   deactivate?: () => void | Promise<void>;
 };
 

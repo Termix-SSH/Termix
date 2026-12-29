@@ -169,8 +169,12 @@ const SETTINGS_WRITERS: Record<
 };
 
 /** Both host shapes the shell holds: its own list and the API's. */
-type ShellHost = Omit<Partial<PluginHostRecord>, "id" | "parentHostId"> & {
+type ShellHost = Omit<
+  Partial<PluginHostRecord>,
+  "id" | "port" | "parentHostId"
+> & {
   id: string | number;
+  port: number;
   parentHostId?: string | number | null;
 };
 

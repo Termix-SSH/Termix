@@ -1,8 +1,6 @@
-import type { ComponentType } from "react";
+import type { Icon } from "@/components/icons";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 import type { QuickConnectField, QuickConnectOptions } from "@/app-api";
-
-type Icon = ComponentType<{ className?: string; size?: number | string }>;
 
 /**
  * A connection protocol a plugin adds next to SSH. Its on/off

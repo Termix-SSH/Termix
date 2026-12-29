@@ -74,10 +74,9 @@ export function scopeHostFields<T>(value: T, pluginId: string): T {
 }
 
 /** Wraps a plugin callback so any host it is called with is scoped. */
-export function scopeHostCallback<F extends (...args: never[]) => unknown>(
-  fn: F | undefined,
-  pluginId: string,
-): F | undefined {
+export function scopeHostCallback<
+  F extends ((...args: never[]) => unknown) | undefined,
+>(fn: F, pluginId: string): F {
   if (!fn) return fn;
   return ((...args: never[]) =>
     fn(...(scopeHostArgs(args as unknown[], pluginId) as never[]))) as F;
