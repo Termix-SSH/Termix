@@ -5,6 +5,7 @@ const path = require("path");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
 const { quitApp, showTrayNotice } = require("./app-quit.cjs");
 const { saveWindowPlace, showMainWindow } = require("./main-window.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 /**
  * @param {Pick<typeof import("electron").nativeImage, "createFromPath">} nativeImage
@@ -88,7 +89,7 @@ function createAppTray({
       log("System tray created");
     } catch (error) {
       state.tray = null;
-      log("Failed to create system tray:", error?.message || String(error));
+      log("Failed to create system tray:", errorMessage(error));
     }
   }
 
@@ -143,7 +144,7 @@ function createAppTray({
           onShown: markNoticeShown,
         });
       } catch (error) {
-        log("Failed to show the tray notice:", error.message);
+        log("Failed to show the tray notice:", errorMessage(error));
       }
     },
   };

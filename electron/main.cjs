@@ -59,6 +59,7 @@ const { migrateFileStorage } = require("./storage-migrate.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
 const { createSystemFeatures } = require("./system-features.cjs");
 const { startAppUpdater } = require("./update-service.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 const { app, BrowserWindow, protocol, safeStorage, session } = electron;
 
@@ -321,7 +322,7 @@ async function moveSavedSettings() {
       log,
     });
   } catch (error) {
-    log("Could not move saved settings:", error?.message || error);
+    log("Could not move saved settings:", errorMessage(error));
   } finally {
     state.movingStorage = false;
   }

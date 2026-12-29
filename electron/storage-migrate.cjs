@@ -5,6 +5,7 @@
 // file protocol fuse off. Nothing here runs page code or opens an IPC channel.
 
 const { readOriginStorage } = require("./local-storage-read.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 const FILE_ORIGIN = "file://";
 
@@ -109,7 +110,7 @@ async function migrateFileStorage({
     log(`Moved ${copied} saved settings to the app origin`);
   } catch (error) {
     // Losing saved view state is better than not starting; try again next time.
-    log("Could not move saved settings:", error?.message || String(error));
+    log("Could not move saved settings:", errorMessage(error));
     return 0;
   }
   try {

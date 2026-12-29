@@ -4,6 +4,7 @@
 // written to disk.
 
 const fs = require("fs");
+const { errorMessage } = require("./error-text.cjs");
 
 const COOKIE = "jwt";
 // Over HTTPS the server names it __Host-jwt; it reads either name.
@@ -109,7 +110,7 @@ function createLoginCookies({ file, safeStorage, log }) {
       }
       fs.writeFileSync(file, JSON.stringify({ version: 1, records }, null, 2));
     } catch (error) {
-      log("Failed to persist Electron auth cookies:", error.message);
+      log("Failed to persist Electron auth cookies:", errorMessage(error));
     }
   }
 
@@ -119,7 +120,10 @@ function createLoginCookies({ file, safeStorage, log }) {
     try {
       return safeStorage.decryptString(Buffer.from(record.value, "base64"));
     } catch (error) {
-      log("Failed to decrypt persisted Electron auth cookie:", error.message);
+      log(
+        "Failed to decrypt persisted Electron auth cookie:",
+        errorMessage(error),
+      );
       return null;
     }
   }
@@ -155,7 +159,10 @@ function createLoginCookies({ file, safeStorage, log }) {
         fs.rmSync(file, { force: true });
       }
     } catch (error) {
-      log("Failed to load persisted Electron auth cookies:", error.message);
+      log(
+        "Failed to load persisted Electron auth cookies:",
+        errorMessage(error),
+      );
     }
   }
 
@@ -164,7 +171,10 @@ function createLoginCookies({ file, safeStorage, log }) {
     try {
       fs.rmSync(file, { force: true });
     } catch (error) {
-      log("Failed to clear persisted Electron auth cookies:", error.message);
+      log(
+        "Failed to clear persisted Electron auth cookies:",
+        errorMessage(error),
+      );
     }
   }
 
@@ -250,7 +260,7 @@ async function removeStoredLoginCookies(sessions, log) {
         });
       }
     } catch (error) {
-      log("Failed to clear Electron JWT cookies:", error.message);
+      log("Failed to clear Electron JWT cookies:", errorMessage(error));
     }
   }
 }

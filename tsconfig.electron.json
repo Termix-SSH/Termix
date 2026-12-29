@@ -13,7 +13,10 @@
     "checkJs": true,
     "noEmit": true,
     "strict": true,
-    "useUnknownInCatchVariables": false
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["electron/**/*.cjs", "electron/**/*.js", "electron/**/*.d.ts"]
 }

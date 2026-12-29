@@ -3,6 +3,7 @@
 
 const crypto = require("crypto");
 const fs = require("fs");
+const { errorCode } = require("./error-text.cjs");
 
 // The same argon2id settings as account passwords (src/backend/auth).
 const MEMORY_KIB = 19 * 1024;
@@ -115,7 +116,7 @@ function createAppLockStore({ file, safeStorage }) {
       try {
         text = fs.readFileSync(file, "utf8");
       } catch (error) {
-        if (error.code === "ENOENT") return null;
+        if (errorCode(error) === "ENOENT") return null;
         throw error;
       }
       const saved = JSON.parse(text);

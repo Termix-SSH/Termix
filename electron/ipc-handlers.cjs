@@ -18,6 +18,7 @@ const {
   isCallbackPort,
   waitForExternalLogin,
 } = require("./external-login.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 /**
  * @typedef {object} IpcDeps
@@ -324,7 +325,7 @@ function registerFiles({
     try {
       return { success: true, ...work() };
     } catch (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: errorMessage(error) };
     }
   };
   ipc.handle("create-temp-file", (_event, file) =>
@@ -355,7 +356,7 @@ function registerFiles({
       ]);
       return { success: true };
     } catch (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: errorMessage(error) };
     }
   });
 
@@ -383,7 +384,7 @@ function registerFiles({
       if (files.length === 0) return;
       event.sender.startDrag({ file: files[0], files, icon: dragIcon() });
     } catch (error) {
-      log("Failed to start drag:", error.message);
+      log("Failed to start drag:", errorMessage(error));
     }
   });
 }

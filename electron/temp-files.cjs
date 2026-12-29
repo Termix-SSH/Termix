@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { errorMessage } = require("./error-text.cjs");
 
 const DEFAULT_MAX_TOTAL_BYTES = 512 * 1024 * 1024;
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
@@ -68,7 +69,7 @@ function createTempFileManager({
     try {
       fsImpl.rmSync(dirPath, { recursive: true, force: true });
     } catch (error) {
-      log("Failed to clean up temporary file:", error.message);
+      log("Failed to clean up temporary file:", errorMessage(error));
     }
   }
 

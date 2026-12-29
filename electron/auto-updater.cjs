@@ -5,6 +5,7 @@
 // only once it has one for this platform.
 
 const path = require("path");
+const { errorCode, errorMessage } = require("./error-text.cjs");
 
 const REPO = "Termix-SSH/Termix";
 const RELEASES_API = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
@@ -351,7 +352,7 @@ function createUpdater({
     } catch (error) {
       downloadVerified = false;
       if (updater) updater.autoInstallOnAppQuit = false;
-      log("[updater] refused download:", error?.message || String(error));
+      log("[updater] refused download:", errorMessage(error));
       try {
         removeFile(info?.downloadedFile);
       } catch {
@@ -381,8 +382,8 @@ function createUpdater({
         arch,
       });
     } catch (error) {
-      log("[updater] release lookup failed:", error?.message || String(error));
-      update({ status: "error", error: error?.message || String(error) });
+      log("[updater] release lookup failed:", errorMessage(error));
+      update({ status: "error", error: errorMessage(error) });
       return { ...state };
     }
 
@@ -409,11 +410,14 @@ function createUpdater({
       if (!verifier) throw new Error("No update check");
       verified = await verifier.verifyRelease(release);
     } catch (error) {
-      log("[updater] release check failed:", error?.message || String(error));
-      if (error?.code === "unsigned") {
+      log("[updater] release check failed:", errorMessage(error));
+      if (errorCode(error) === "unsigned") {
         // Older releases have no signature: offer the link, never install.
         update({ kind: "manual", status: "available" });
-      } else if (error?.code === "signature" || error?.code === "mismatch") {
+      } else if (
+        errorCode(error) === "signature" ||
+        errorCode(error) === "mismatch"
+      ) {
         // Never installed, but the user still gets a way to the release,
         // built from our repo so a bad lookup can't point it elsewhere.
         update({
@@ -439,8 +443,8 @@ function createUpdater({
       auto.autoDownload = state.mode === "automatic";
       await auto.checkForUpdates();
     } catch (error) {
-      log("[updater] check failed:", error?.message || String(error));
-      update({ status: "error", error: error?.message || String(error) });
+      log("[updater] check failed:", errorMessage(error));
+      update({ status: "error", error: errorMessage(error) });
     }
     return { ...state };
   }
@@ -454,8 +458,8 @@ function createUpdater({
       await getUpdater().downloadUpdate();
       if (pendingCheck) await pendingCheck;
     } catch (error) {
-      log("[updater] download failed:", error?.message || String(error));
-      update({ status: "error", error: error?.message || String(error) });
+      log("[updater] download failed:", errorMessage(error));
+      update({ status: "error", error: errorMessage(error) });
     }
     return { ...state };
   }

@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { writeJson } = require("./desktop-settings.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 // Saved by the file manager after the user picks an editor in a file dialog.
 const EXTERNAL_EDITOR_SETTING = "fileManager.externalEditorPath";
@@ -55,7 +56,7 @@ function createSettingsFile(dir) {
         return { success: true };
       } catch (error) {
         console.error("Error saving setting:", error);
-        return { success: false, error: error.message };
+        return { success: false, error: errorMessage(error) };
       }
     },
 

@@ -3,6 +3,8 @@
 // off for the next start; Chromium already falls back to software for the
 // rest of this run.
 
+const { errorMessage } = require("./error-text.cjs");
+
 const CRASH_REASONS = new Set([
   "crashed",
   "abnormal-exit",
@@ -41,7 +43,7 @@ function watchGpuCrashes(app, { save, log }) {
       save({ hardwareAcceleration: false });
       log("[gpu] Hardware acceleration turned off for the next start");
     } catch (error) {
-      log("[gpu] Could not save the GPU setting:", error?.message || error);
+      log("[gpu] Could not save the GPU setting:", errorMessage(error));
     }
   });
 }

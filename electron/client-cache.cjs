@@ -2,6 +2,7 @@
 // old script never runs with a new backend.
 
 const fs = require("fs");
+const { errorMessage } = require("./error-text.cjs");
 
 function buildTimestamp() {
   try {
@@ -38,7 +39,10 @@ async function clearCacheAfterUpdate({
       if (Number.isInteger(data.buildTimestamp)) last = data.buildTimestamp;
     }
   } catch (error) {
-    log("Failed to read Electron client cache build info:", error.message);
+    log(
+      "Failed to read Electron client cache build info:",
+      errorMessage(error),
+    );
   }
   if (last === current) return;
 
@@ -65,7 +69,7 @@ async function clearCacheAfterUpdate({
     try {
       await clear();
     } catch (error) {
-      log(`Failed to clear Electron ${label}:`, error.message);
+      log(`Failed to clear Electron ${label}:`, errorMessage(error));
     }
   }
 
@@ -89,7 +93,7 @@ async function clearCacheAfterUpdate({
       appVersion,
     });
   } catch (error) {
-    log("Failed to clear Electron client cache:", error.message);
+    log("Failed to clear Electron client cache:", errorMessage(error));
   }
 }
 

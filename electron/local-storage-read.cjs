@@ -3,6 +3,8 @@
 // protocol fuse off no page may open that storage any more, so the main
 // process reads the files itself. Read only, pure JS, no page involved.
 
+const { errorMessage } = require("./error-text.cjs");
+
 const BLOCK_SIZE = 32768;
 const TABLE_MAGIC = Buffer.from("57fb808b247547db", "hex");
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
@@ -272,7 +274,7 @@ function readOriginStorage({ dir, origin, fs, path, log = () => {} }) {
       if (table) readTable(file, each);
       else readLog(file, each);
     } catch (error) {
-      log(`Skipped ${name}: ${error?.message || String(error)}`);
+      log(`Skipped ${name}: ${errorMessage(error)}`);
     }
   }
   /** @type {[string, string][]} */

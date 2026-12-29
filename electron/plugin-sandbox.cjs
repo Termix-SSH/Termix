@@ -11,6 +11,7 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 
@@ -91,7 +92,7 @@ function createPluginSandboxHost(deps) {
         transfer ?? [],
       );
     } catch (error) {
-      log("plugin sandbox reply failed:", error.message);
+      log("plugin sandbox reply failed:", errorMessage(error));
     }
   }
 
@@ -177,7 +178,7 @@ function createPluginSandboxHost(deps) {
         windowsHide: true,
       });
     } catch (error) {
-      reply(backend, { op: "error", id, message: error.message });
+      reply(backend, { op: "error", id, message: errorMessage(error) });
       return;
     }
     children.set(id, child);

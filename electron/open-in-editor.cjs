@@ -3,6 +3,7 @@
 // starts the editor, so a fenced plugin process never starts programs itself.
 
 const path = require("path");
+const { errorMessage } = require("./error-text.cjs");
 
 // Files the system would run rather than open, refused without an editor.
 const LAUNCHABLE = new Set([
@@ -95,7 +96,7 @@ async function openInEditor(filePath, deps) {
         stdio: "ignore",
       });
     } catch (error) {
-      resolve({ success: false, error: error.message });
+      resolve({ success: false, error: errorMessage(error) });
       return;
     }
     child.once("error", (error) =>

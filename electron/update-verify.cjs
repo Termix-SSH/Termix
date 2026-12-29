@@ -7,6 +7,7 @@
 const crypto = require("crypto");
 const path = require("path");
 const trustChain = require("./trust-chain.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 const SUMS_FILE = "SHA256SUMS";
 const SUMS_BUNDLE = "SHA256SUMS.sigstore.json";
@@ -152,7 +153,7 @@ function sigstoreBundleVerifier({
       cacheCleared = true;
       log(
         "[updater] signature check failed, refreshing the Sigstore trust root:",
-        error?.message || String(error),
+        errorMessage(error),
       );
       removeCache(cachePath);
       return check(bundleJson, data);
@@ -211,10 +212,7 @@ async function verifyChain(
     const raw = fetchRevocations ? await fetchRevocations() : null;
     revokedKeys = (raw && trustChain.revokedKeysFrom(raw, roots)) || new Set();
   } catch (error) {
-    log(
-      "[updater] revocation list not checked:",
-      error?.message || String(error),
-    );
+    log("[updater] revocation list not checked:", errorMessage(error));
   }
   const result = trustChain.verifyEnvelopeFor(sumsData, envelope, {
     tier: "official",
@@ -286,7 +284,7 @@ function createReleaseVerifier({
     try {
       await verifyBundle(bundleJson, sumsData);
     } catch (error) {
-      log("[updater] signature check failed:", error?.message || String(error));
+      log("[updater] signature check failed:", errorMessage(error));
       throw new UpdateVerifyError(
         "signature",
         "The update's signature could not be checked",

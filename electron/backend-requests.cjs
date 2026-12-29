@@ -9,6 +9,7 @@ const {
   parseResolvedProxy,
   validateProxyTargetUrl,
 } = require("./proxy-resolver.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 /**
  * A plain absolute path on this machine, never a URL or a relative path.
@@ -131,7 +132,7 @@ function createBackendRequests({
       try {
         sender.send?.({ type: "backend-response", id, ...response });
       } catch (error) {
-        log("Failed to reply to backend request:", error.message);
+        log("Failed to reply to backend request:", errorMessage(error));
       }
     };
     const handler = Object.hasOwn(handlers, channel) ? handlers[channel] : null;
@@ -149,7 +150,7 @@ function createBackendRequests({
     try {
       reply({ ok: true, result: await handler(payload) });
     } catch (error) {
-      reply({ ok: false, error: error.message || String(error) });
+      reply({ ok: false, error: errorMessage(error) });
     }
   };
 }
