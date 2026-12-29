@@ -97,6 +97,8 @@ export interface TerminalHandle {
   shellFolder?: () => string | null;
   /** The folder a copy of this terminal should open in. */
   movedTo?: () => Promise<string | null>;
+  /** The folder a saved workspace opens this terminal in. */
+  folderToSave?: () => Promise<string | null>;
   /** The shell marks its commands. */
   hasCommands?: () => boolean;
   /** False when no command is marked. */

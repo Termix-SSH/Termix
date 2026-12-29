@@ -59,6 +59,17 @@ async function movedTo(s: SessionBase): Promise<string | null> {
   return s.shell.folder() === null ? requestCwd(s) : s.shell.movedTo();
 }
 
+/** Where a saved workspace opens this terminal. Null when it is not known. */
+async function folderToSave(s: SessionBase): Promise<string | null> {
+  const { link, initialPath } = s.props;
+  if (link) return null;
+  const folder = s.shell?.folder();
+  if (folder) return initialPath ? folder : (s.shell?.movedTo() ?? null);
+  const cwd = s.state.isConnected ? await requestCwd(s) : null;
+  // The server answers "/" when it could not find out.
+  return cwd && cwd !== "/" ? cwd : (initialPath ?? null);
+}
+
 function measureDelay(s: SessionBase): Promise<number | undefined> {
   const ws = s.ws;
   if (!s.state.isConnected || ws?.readyState !== WebSocket.OPEN) {
@@ -383,6 +394,7 @@ export function createSessionHandle(s: SessionBase): TerminalHandle {
     },
     shellFolder: () => s.shell?.movedTo() ?? null,
     movedTo: () => movedTo(s),
+    folderToSave: () => folderToSave(s),
     hasCommands: () => s.shell?.marks.has() ?? false,
     jumpToCommand: (direction) => s.shell?.marks.jump(direction) ?? false,
     lastOutput: () => {

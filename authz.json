@@ -3743,6 +3743,38 @@
       "destructive": true,
       "note": "Keyed by a live session looked up with the caller; none exists in the test data"
     },
+    "GET /plugin-api/saved-workspaces": {
+      "access": "user",
+      "permission": "saved-workspaces.use"
+    },
+    "POST /plugin-api/saved-workspaces": {
+      "access": "user",
+      "permission": "saved-workspaces.use"
+    },
+    "PUT /plugin-api/saved-workspaces/order": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "note": "Moves only the caller's own workspaces"
+    },
+    "DELETE /plugin-api/saved-workspaces/:id": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "resource": { "kind": "own", "fixture": "saved-workspaces.item" },
+      "params": { "id": "saved-workspaces.item" },
+      "destructive": true
+    },
+    "GET /plugin-api/saved-workspaces/:id": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "resource": { "kind": "own", "fixture": "saved-workspaces.item" },
+      "params": { "id": "saved-workspaces.item" }
+    },
+    "PUT /plugin-api/saved-workspaces/:id": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "resource": { "kind": "own", "fixture": "saved-workspaces.item" },
+      "params": { "id": "saved-workspaces.item" }
+    },
     "GET /plugin-api/snippets": {
       "access": "user",
       "permission": "snippets.view"
@@ -5802,6 +5834,20 @@
     }
   },
   "seed": [
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/saved-workspaces",
+      "body": {
+        "name": "authz-own-workspace",
+        "payload": {
+          "version": 2,
+          "tabs": [{ "slotId": "a", "type": "hosts" }],
+          "activeSlotId": "a"
+        }
+      },
+      "capture": { "saved-workspaces.item": "id" }
+    },
     {
       "as": "owner",
       "method": "POST",

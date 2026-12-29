@@ -67,7 +67,9 @@ import {
 } from "@/plugins/open-plugins";
 import type { OpenTabOptions, RestoreTarget } from "./types";
 import { useTabHistory } from "./use-tab-history";
-import { startPageToOpen } from "./start-page";
+import { OPEN_START_WORKSPACE, startPageToOpen } from "./start-page";
+import { startPageWorkspace } from "@/types/saved-workspaces/payload";
+import { invokeAction } from "@/registry/action-registry";
 import { getLayout } from "@/shell/layout/use-layout";
 
 const PENDING_TARGET_MS = 60_000;
@@ -814,7 +816,9 @@ export function useTabs({
       activeTabId,
       tabsRestoredRef.current,
     );
-    if (page) openSingletonTabRef.current(page as TabType);
+    const workspace = page && startPageWorkspace(page);
+    if (workspace) void invokeAction(OPEN_START_WORKSPACE, workspace);
+    else if (page) openSingletonTabRef.current(page as TabType);
     // Runs once, when the tabs are first ready.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, when the tabs are first ready
   }, [tabsReady]);

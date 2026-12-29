@@ -18,8 +18,8 @@ import { listPanes, mapTabIds } from "./split/split-tree";
  * snapshots, through app.tabs.getLayout and applyLayout.
  */
 
-/** Core tab types that are never part of a saved arrangement. */
-const CORE_UNSAVED = new Set([
+/** Pages of the app itself, which are never part of a saved arrangement. */
+export const CORE_UNSAVED = new Set([
   "dashboard",
   "host-manager",
   "host-edit",
@@ -41,7 +41,7 @@ function isUnregisteredPluginTabType(type: string): boolean {
   return !CORE_UNSAVED.has(type) && !getTabType(type);
 }
 
-function isCapturableTabType(type: string): boolean {
+export function isCapturableTabType(type: string): boolean {
   if (isUnregisteredPluginTabType(type)) return true;
   const def = getTabType(type);
   return !!def && def.inLayouts !== false;
@@ -73,6 +73,7 @@ export function buildLayoutTabSnapshots(
     hostNameSnapshot: tab.host?.name ?? null,
     label: tab.label,
     customLabel: tab.customLabel,
+    ...(tab.group ? { group: tab.group } : {}),
     data: tab.data,
   }));
 
@@ -153,6 +154,7 @@ export function buildLayoutPayload(input: {
     splits.push({
       slotId,
       label: tab.label,
+      ...(tab.group ? { group: tab.group } : {}),
       root,
       focusedPaneId: tab.split.focusedPaneId,
     });
@@ -163,6 +165,7 @@ export function buildLayoutPayload(input: {
     tabs: snapshots,
     activeSlotId: slotIdByTabId.get(input.activeTabId) ?? null,
     splits,
+    order: input.tabs.flatMap((tab) => slotIdByTabId.get(tab.id) ?? []),
     ...(input.sidebar ? { sidebar: input.sidebar } : {}),
   };
 }

@@ -34,6 +34,8 @@ import { migrations as opksshMigrations } from "./opkssh/migrations.js";
 import { manifest as proxmox } from "./proxmox/manifest.js";
 import { migrations as proxmoxMigrations } from "./proxmox/migrations.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
+import { manifest as savedWorkspaces } from "./saved-workspaces/manifest.js";
+import { migrations as savedWorkspacesMigrations } from "./saved-workspaces/migrations.js";
 import { manifest as secretSources } from "./secret-sources/manifest.js";
 import { migrations as secretSourcesMigrations } from "./secret-sources/migrations.js";
 import { manifest as serial } from "./serial/manifest.js";
@@ -146,6 +148,10 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   },
   {
     manifest: remoteDesktop,
+  },
+  {
+    manifest: savedWorkspaces,
+    migrations: savedWorkspacesMigrations,
   },
   {
     manifest: secretSources,

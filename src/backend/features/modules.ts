@@ -22,6 +22,7 @@ export const FEATURE_MODULES: Readonly<
   opkssh: () => import("./opkssh/index.js"),
   proxmox: () => import("./proxmox/index.js"),
   "remote-desktop": () => import("./remote-desktop/index.js"),
+  "saved-workspaces": () => import("./saved-workspaces/index.js"),
   "secret-sources": () => import("./secret-sources/index.js"),
   serial: () => import("./serial/index.js"),
   "session-recording": () => import("./session-recording/index.js"),

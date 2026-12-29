@@ -23,7 +23,11 @@ import { DataCrypto } from "../crypto/data-crypto.js";
 import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { isSystemEncrypted } from "../crypto/system-secret-crypto.js";
 import { PLUGIN_SEAL_PREFIX, sealForPlugin } from "../plugins/plugin-seal.js";
-import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import {
+  runStatement,
+  selectRows,
+  tableExists,
+} from "../crypto/migration/raw-rows.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 const TARGET = "p_alerts_channels";
@@ -45,15 +49,6 @@ interface NotificationChannelMigrationResult {
   moved: number;
   /** Configs sealed with the installation key. */
   sealed: number;
-}
-
-async function tableExists(name: string): Promise<boolean> {
-  try {
-    await selectRows(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isOn(value: unknown): boolean {

@@ -487,7 +487,11 @@
     "moveBack": "Move back to main window",
     "popupBlocked": "Your browser blocked the new window. Allow pop-ups for this site and try again.",
     "moveTabBack": "Move tab back",
-    "moveTabOn": "Move tab forward"
+    "moveTabOn": "Move tab forward",
+    "replaceTabs": "Close and open",
+    "replaceTabsTitle": "Open {{name}}?",
+    "replaceTabsBody_one": "The open tabs close, and {{count}} session ends.",
+    "replaceTabsBody_other": "The open tabs close, and {{count}} sessions end."
   },
   "hosts": {
     "hosts": "Hosts",
@@ -8960,6 +8964,7 @@
           "homepageItems": "Homepage items",
           "networkTopology": "Network map",
           "workspaces": "Workspaces",
+          "savedWorkspaces": "Saved workspaces",
           "hostDefaults": "Host defaults",
           "hostDefaultsAdmin": "Server host defaults",
           "aiProviders": "AI providers",
@@ -10216,6 +10221,55 @@
       "plugin": {
         "name": "Step CA",
         "description": "Connect to hosts with short-lived SSH certificates from a smallstep step-ca server."
+      }
+    },
+    "saved-workspaces": {
+      "title": "Workspaces",
+      "hint": "Save the tabs you have open under a name and open them all again later.",
+      "workspace": "Workspace",
+      "nameLabel": "Name for the tabs open now",
+      "nameNeeded": "Enter a name",
+      "save": "Save",
+      "saved": "Workspace saved",
+      "open": "Open",
+      "openNamed": "Open {{name}}",
+      "addToOpen": "Add to open tabs",
+      "update": "Update",
+      "rename": "Rename",
+      "renameLabel": "New name for {{name}}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "tabCount_one": "{{count}} tab",
+      "tabCount_other": "{{count}} tabs",
+      "empty": "No saved workspaces yet",
+      "updateTitle": "Update {{name}}?",
+      "updateBody": "The tabs saved in it are replaced with the ones open now.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "Your open tabs and your hosts stay as they are.",
+      "loadFailed": "Could not load your workspaces",
+      "saveFailed": "Could not save the workspace",
+      "openFailed": "Could not open the workspace",
+      "nothingOpen": "Open a tab first. Nothing open now can be saved.",
+      "savedWithout": "Workspace saved without some tabs",
+      "savedWithoutWhy": "These can't be opened again later: {{names}}",
+      "openedWithout": "Opened {{name}} without some tabs",
+      "openedWithoutWhy": "Their host or tool isn't available here: {{names}}",
+      "startPage": "Workspace: {{name}}",
+      "keybindings": {
+        "open": "Open workspace",
+        "show": "Show workspaces",
+        "pick": "Pick a workspace",
+        "required": "Pick a workspace",
+        "missing": "deleted"
+      },
+      "permissions": {
+        "use": {
+          "title": "Use workspaces",
+          "description": "Save open tabs as a workspace and open them again."
+        }
       }
     },
     "secret-sources": {

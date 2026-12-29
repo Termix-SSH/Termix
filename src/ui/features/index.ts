@@ -25,6 +25,7 @@ provideFeatureFrontends({
   snippets: () => import("./snippets"),
   "ssh-terminal": () => import("./ssh-terminal"),
   "step-ca": () => import("./step-ca"),
+  "saved-workspaces": () => import("./saved-workspaces"),
   "secret-sources": () => import("./secret-sources"),
   sso: () => import("./sso"),
   sync: () => import("./sync"),

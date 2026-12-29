@@ -253,7 +253,6 @@ export function activate(app: TermixApp): void {
       session: true,
       ownBackground: true,
       multiInstance: true,
-      inLayouts: false,
     });
     app.registerKeybindingAction({
       id: "openLocalTerminal",

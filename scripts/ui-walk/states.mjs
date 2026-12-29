@@ -320,6 +320,29 @@ export const STATES = [
     },
   },
   {
+    id: "workspaces",
+    run: async (h) => {
+      const answer = async (route, body) => route.fulfill({ json: body });
+      const saved = { syncId: null, updatedAt: "2026-01-01T00:00:00.000Z" };
+      await h.page.route(/\/plugin-api\/saved-workspaces\/?$/, (route) =>
+        answer(route, [
+          { ...saved, id: 1, name: "Morning check", tabCount: 4 },
+          { ...saved, id: 2, name: "Deploy", tabCount: 2 },
+        ]),
+      );
+      await h.page.keyboard.press("Control+k");
+      await h.page.getByRole("dialog").getByRole("combobox").fill("Workspaces");
+      await h.page
+        .getByRole("option", { name: /^Workspaces/ })
+        .first()
+        .click();
+      await h.page
+        .getByRole("dialog", { name: "Workspaces" })
+        .getByText("Morning check")
+        .waitFor();
+    },
+  },
+  {
     id: "tab-bar",
     sizes: DESKTOP,
     run: async (h) => {

@@ -7,6 +7,7 @@ import { LayoutPreview } from "@/components/layout-preview";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { listHostActions } from "@/registry/host-contributions";
+import { useExtensions } from "@/registry/extension-registry";
 import { useTabTypes } from "@/registry/tab-registry";
 import { resetLayout, setLayout, useLayout } from "@/shell/layout/use-layout";
 import { InterfacePresetSettings } from "./InterfacePresetSettings";
@@ -33,6 +34,30 @@ function useLocalSwitch(key: string, event?: string) {
   return [on, set] as const;
 }
 
+interface StartChoice {
+  value: string;
+  label: string;
+}
+
+/** More places to open to, like a saved workspace. */
+function useStartChoices(): StartChoice[] {
+  const sources = useExtensions("layout.startPages");
+  const [choices, setChoices] = React.useState<StartChoice[]>([]);
+  React.useEffect(() => {
+    let cancelled = false;
+    const loads = sources.map(({ load }) =>
+      (load as () => Promise<StartChoice[]>)().catch(() => []),
+    );
+    void Promise.all(loads).then((lists) => {
+      if (!cancelled) setChoices(lists.flat());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sources]);
+  return choices;
+}
+
 /** Settings > Layout: where things sit in the window, tabs and host rows. */
 export default function LayoutPlace() {
   const { t } = useTranslation();
@@ -40,9 +65,13 @@ export default function LayoutPlace() {
   const layout = useLayout();
   const tabTypes = useTabTypes();
   const pages = usePages();
+  const startPages = [
+    ...pages.map((page) => ({ value: page.id, label: page.label })),
+    ...useStartChoices(),
+  ];
   const openTo = userPrefs?.reopenTabsOnLogin
     ? "last"
-    : pages.some((page) => page.id === layout.startPage)
+    : startPages.some(({ value }) => value === layout.startPage)
       ? layout.startPage
       : "dashboard";
   const cloud = userPrefs?.storageMode === "cloud";
@@ -199,7 +228,7 @@ export default function LayoutPlace() {
               if (!reopen) setLayout({ startPage: value });
             }}
             options={[
-              ...pages.map((page) => ({ value: page.id, label: page.label })),
+              ...startPages,
               { value: "last", label: t("settings.layout.firstLastTabs") },
             ]}
           />

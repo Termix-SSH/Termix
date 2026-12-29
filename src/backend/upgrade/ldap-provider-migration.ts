@@ -18,7 +18,11 @@
 import { sql } from "drizzle-orm";
 import { databaseLogger } from "../logging/logger.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
-import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import {
+  runStatement,
+  selectRows,
+  tableExists,
+} from "../crypto/migration/raw-rows.js";
 
 const TARGET = "p_ldap_providers";
 const SOURCES = ["p_sso_providers", "sso_providers"];
@@ -38,15 +42,6 @@ interface LdapProviderMigrationResult {
   moved: number;
   /** Of those, how many needed a new id. */
   renumbered: number;
-}
-
-async function tableExists(name: string): Promise<boolean> {
-  try {
-    await selectRows(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isOn(value: unknown): boolean {

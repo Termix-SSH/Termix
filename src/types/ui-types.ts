@@ -281,6 +281,8 @@ export type WorkspaceTabSnapshot = {
   hostNameSnapshot?: string | null;
   label: string;
   customLabel?: string;
+  /** The tab group's name. */
+  group?: string;
   /** Read from payloads saved before tabs carried `data`. */
   initialFilePath?: string;
   initialPath?: string;
@@ -300,6 +302,7 @@ type WorkspaceDockState = {
 export type WorkspaceSplitSnapshot = {
   slotId: string;
   label: string;
+  group?: string;
   root: LayoutNode;
   focusedPaneId: string;
 };
@@ -311,6 +314,8 @@ export type WorkspacePayload = {
   activeSlotId: string | null;
   /** Every split tab. Version 2 and later. */
   splits?: WorkspaceSplitSnapshot[];
+  /** The slotIds in tab bar order, splits included. */
+  order?: string[];
   /** Version 1: the one split, as a fixed mode. */
   splitMode?: string;
   /** Version 1: indexed by the mode's pane order, holding slotIds. */

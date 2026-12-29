@@ -474,6 +474,8 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
   // Had no tables as a plugin.
   "host-status": { sqlite: {}, postgres: {}, mysql: {} },
   docker: { sqlite: {}, postgres: {}, mysql: {} },
+  // Began in core. The old Workspaces plugin has tables of its own.
+  "saved-workspaces": { sqlite: {}, postgres: {}, mysql: {} },
 };
 
 /** Migrations core added after the plugin's last release, run once on upgrade. */
@@ -483,6 +485,7 @@ const ADDED_IN_CORE: Record<string, string[]> = {
   "file-manager": ["0002_uploads"],
   "host-metrics": ["0006_history_index"],
   "host-status": ["0001_status_changes"],
+  "saved-workspaces": ["0001_workspaces"],
   "session-recording": ["0003_keep_without_host"],
   "session-sharing": ["0002_link_password"],
   snippets: ["0004_history_schedules", "0005_shared_copies"],

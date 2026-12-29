@@ -7,6 +7,7 @@ import { createId } from "@/lib/create-id";
 import { createListeners } from "@/lib/listeners";
 import type { Tab, TabType } from "@/types/ui-types";
 import { isSessionTabType } from "@/registry/tab-registry";
+import { withoutSecrets } from "@/types/tab-data";
 
 export const CLOSED_TAB_LIMIT = 10;
 
@@ -26,24 +27,6 @@ export interface ClosedTab {
 
 let closed: readonly ClosedTab[] = [];
 const listeners = createListeners();
-
-const SECRET_KEY = /pass|secret|token|private|credential|cookie|apikey|^key$/i;
-
-/** A plain copy of tab data with anything that looks like a secret left out. */
-export function withoutSecrets(
-  data: Record<string, unknown> | undefined,
-): Record<string, unknown> | undefined {
-  if (!data) return undefined;
-  try {
-    return JSON.parse(
-      JSON.stringify(data, (key, value: unknown) =>
-        SECRET_KEY.test(key) ? undefined : value,
-      ),
-    ) as Record<string, unknown>;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * Adds a closed tab. Pages like Settings are left out (their menu rows open

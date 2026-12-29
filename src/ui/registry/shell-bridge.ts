@@ -1,6 +1,6 @@
 import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
-import type { Host } from "@/types/ui-types";
+import type { Host, WorkspacePayload } from "@/types/ui-types";
 import type { TabShellCallbacks } from "@/registry/tab-registry";
 import type { TabsApi } from "@/app-api/shell";
 
@@ -14,12 +14,34 @@ import type { TabsApi } from "@/app-api/shell";
  */
 type Layout = { version: number; [key: string]: unknown };
 
+/** What is open now, and the names of tabs that can't be saved. */
+interface CapturedWorkspace {
+  payload: WorkspacePayload;
+  skipped: string[];
+}
+
+interface OpenWorkspaceOptions {
+  name: string;
+  /** Closes what is open first. Asks when a session would end. */
+  replace: boolean;
+}
+
+/** The names of tabs that could not open here. */
+interface OpenedWorkspace {
+  skipped: string[];
+}
+
 interface ShellLayoutProvider {
   getLayout: () => Layout | null;
   applyLayout: (
     layout: Layout,
     options?: { name?: string },
   ) => Promise<{ skipped: string[] }>;
+  capture?: () => Promise<CapturedWorkspace | null>;
+  open?: (
+    payload: WorkspacePayload,
+    options: OpenWorkspaceOptions,
+  ) => Promise<OpenedWorkspace | null>;
 }
 
 let callbacks: TabShellCallbacks | null = null;
@@ -156,6 +178,16 @@ export const tabsApi = {
     return readyListeners.subscribe(listener);
   },
 };
+
+/** The open tabs as a saved workspace keeps them. Null before they are ready. */
+export const captureWorkspace = async () =>
+  (await layoutProvider?.capture?.()) ?? null;
+
+/** Opens a saved workspace. Null when the user kept what was open. */
+export const openWorkspace = async (
+  payload: WorkspacePayload,
+  options: OpenWorkspaceOptions,
+) => (await layoutProvider?.open?.(payload, options)) ?? null;
 
 /** Test seam, and on logout. */
 export function resetShellBridge(): void {

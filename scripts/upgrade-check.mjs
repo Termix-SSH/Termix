@@ -217,6 +217,42 @@ if (mode === "refuse") {
     JSON.stringify(again) === JSON.stringify(after),
     again,
   );
+
+  // Features make their tables when they start, after the core.
+  const { manifest } = await load(
+    "src/backend/features/saved-workspaces/manifest.ts",
+  );
+  const { startBuiltInFeature } = await load("src/backend/features/runtime.ts");
+  const { disposePluginHandle } = await load("src/backend/plugins/ctx.ts");
+  await exec(
+    `INSERT INTO "plugins" ("id", "name", "version", "manifest_json") VALUES ('${manifest.id}', 'Saved Workspaces', '1.0.0', '{}')`,
+  );
+  const workspaces = () =>
+    exec(
+      `SELECT "id", "user_id", "name", "sync_id" FROM "p_saved_workspaces_workspaces" ORDER BY "id"`,
+    );
+  const [oldWorkspace] = await exec(
+    `SELECT "user_id", "name", "sync_id" FROM "p_workspaces_workspaces" WHERE "kind" = 'manual'`,
+  );
+  const handle = await startBuiltInFeature(manifest);
+  const copied = await workspaces();
+  const [first] = copied;
+  check(
+    "the old plugin's workspace came over",
+    copied.length === 1 &&
+      Object.entries(oldWorkspace).every(
+        ([key, value]) => first[key] === value,
+      ),
+    copied,
+  );
+  await disposePluginHandle(handle, manifest.id);
+  await startBuiltInFeature(manifest);
+  const twice = await workspaces();
+  check(
+    "and only once",
+    JSON.stringify(twice) === JSON.stringify(copied),
+    twice,
+  );
 }
 
 console.log(

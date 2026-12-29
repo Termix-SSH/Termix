@@ -5,8 +5,8 @@ import {
   listClosedTabs,
   rememberClosedTab,
   takeClosedTab,
-  withoutSecrets,
 } from "@/shell/closed-tabs";
+import { withoutSecrets } from "@/types/tab-data";
 import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 import type { Host, Tab } from "@/types/ui-types";
 

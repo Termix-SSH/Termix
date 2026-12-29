@@ -6,12 +6,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { RowEndButton } from "@/components/frame-kit";
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from "@/components/icons";
+import { useActionSlot } from "@/hooks/use-action-slot";
 import { questionAsked } from "@/components/surface/surface-hooks";
 import { cn } from "@/lib/utils";
+import { invokeAction } from "@/registry/action-registry";
+import { TABS_MENU_SLOT } from "@/shell/tabs-menu-slot";
 import { tabIcon } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";
 import { TabColorMark } from "./TabColorMark";
@@ -42,6 +46,7 @@ export function AllTabsMenu({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const more = useActionSlot(TABS_MENU_SLOT);
   const button = useRef<HTMLButtonElement>(null);
   const asked = useRef(false);
 
@@ -132,6 +137,16 @@ export function AllTabsMenu({
                 <XIcon />
               </RowEndButton>
             )}
+          </DropdownMenuItem>
+        ))}
+        {more.length > 0 && <DropdownMenuSeparator />}
+        {more.map(({ actionId, titleKey, icon: Icon }) => (
+          <DropdownMenuItem
+            key={actionId}
+            onSelect={() => void invokeAction(actionId)}
+          >
+            {Icon && <Icon />}
+            {t(titleKey)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

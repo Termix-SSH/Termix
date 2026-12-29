@@ -13,6 +13,9 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { SearchBox } from "@/components/search-box";
 import { cn } from "@/lib/utils";
+import { useActionSlot } from "@/hooks/use-action-slot";
+import { invokeAction } from "@/registry/action-registry";
+import { TABS_MENU_SLOT } from "@/shell/tabs-menu-slot";
 import { useShellController } from "@/shell/controller/shell-context";
 import { togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages, type PageDef } from "./pages";
@@ -119,6 +122,7 @@ export function PageMenu({
   const pages = usePages();
   const { pinned, locked } = usePagePins();
   const [open, setOpen] = useState(false);
+  const more = useActionSlot(TABS_MENU_SLOT);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -149,6 +153,22 @@ export function PageMenu({
           }}
           onTogglePin={(id) => togglePinnedPage(id, pinned)}
         />
+        {more.length > 0 && <div className={menuSeparatorClass} />}
+        {more.map(({ actionId, titleKey, icon: Icon }) => (
+          <button
+            key={actionId}
+            type="button"
+            className={menuButtonClass}
+            onClick={() => {
+              setOpen(false);
+              void invokeAction(actionId);
+              onNavigate?.();
+            }}
+          >
+            {Icon && <Icon className="size-icon shrink-0" />}
+            <span className="truncate">{t(titleKey)}</span>
+          </button>
+        ))}
       </PopoverContent>
     </Popover>
   );

@@ -31,4 +31,12 @@ describe("start page", () => {
     expect(startPageToOpen("old-plugin", "dashboard", false)).toBeNull();
     expect(startPageToOpen("terminal", "dashboard", false)).toBeNull();
   });
+
+  it("hands on a saved workspace, but never over open tabs", () => {
+    expect(startPageToOpen("workspace:abc", "dashboard", false)).toBe(
+      "workspace:abc",
+    );
+    expect(startPageToOpen("workspace:abc", "dashboard", true)).toBeNull();
+    expect(startPageToOpen("workspace:abc", "hosts", false)).toBeNull();
+  });
 });

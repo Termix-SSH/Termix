@@ -26,6 +26,7 @@
 - Click the logo to see every page and pin the ones you want at the top of the sidebar, then drag them into order. Drag the line under the pins to set how much room they take. Settings under Layout control where the sidebar, tabs and host tools appear
 - The sidebar starts with Dashboard, Hosts and Credentials pinned. Pages you pinned to the old rail stay pinned, and opening a page no longer adds it to the sidebar
 - Settings, Layout, Open to picks the page shown after sign in: any page, or the tabs you had open
+- Workspaces: save the open tabs, splits, groups and terminal folders under a name and open them again later, from the All tabs menu, Find anything, a shortcut or right after sign in. Workspaces saved with the old Workspaces plugin come over by themselves
 - The tab bar can sit at the top or the bottom of the window
 - The bottom bar can show always, only while something runs, or never. With it off, running jobs show next to the bell in the sidebar
 - Hosts in the sidebar show their system logo (Ubuntu, Debian, Windows and more) once Termix has read their stats, or a server icon

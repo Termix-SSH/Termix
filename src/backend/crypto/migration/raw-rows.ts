@@ -6,7 +6,7 @@
  * run(). These two pick whichever exists.
  */
 
-import type { SQL } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "../../database/db/connection.js";
 
 type AnyDb = {
@@ -43,5 +43,14 @@ export async function selectLegacyRows<T>(query: SQL): Promise<T[]> {
     return await selectRows<T>(query);
   } catch {
     return [];
+  }
+}
+
+export async function tableExists(name: string): Promise<boolean> {
+  try {
+    await selectRows(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`);
+    return true;
+  } catch {
+    return false;
   }
 }
