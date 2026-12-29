@@ -12,7 +12,6 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { TLSSocket } from "node:tls";
 import express from "express";
-import FtpSrv from "ftp-srv";
 import { generate } from "selfsigned";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
@@ -24,6 +23,7 @@ import {
 import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
 import { FileInfo } from "basic-ftp";
 import { manifest } from "./helpers.js";
+import { startFtpServer } from "../../fixtures/local-ftp-server.js";
 
 vi.mock(
   "../../../features/file-manager/remote-fs/start-worker.js",
@@ -33,10 +33,8 @@ vi.mock(
   }),
 );
 
-let FTP_PORT = 0;
-let PASV_MIN = 0;
 let root: string;
-let ftp: FtpSrv;
+let ftp: Awaited<ReturnType<typeof startFtpServer>>;
 let server: http.Server;
 let base: string;
 let actor: string | undefined = "user-1";
@@ -81,47 +79,13 @@ async function call(
   return { status: response.status, body: json, text };
 }
 
-function canBind(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const probe = net.createServer();
-    probe.once("error", () => resolve(false));
-    probe.listen(port, "127.0.0.1", () => probe.close(() => resolve(true)));
-  });
-}
-
-// Fixed ports can sit in a range Windows reserves for Hyper-V, so find a
-// block that binds: the control port, then the passive data ports.
-async function freeBlock(size: number): Promise<number> {
-  for (let base = 40000; base < 48000; base += size) {
-    let ok = true;
-    for (let port = base; port < base + size && ok; port++) {
-      ok = await canBind(port);
-    }
-    if (ok) return base;
-  }
-  throw new Error("no free port block");
-}
-
 beforeAll(async () => {
-  FTP_PORT = await freeBlock(21);
-  PASV_MIN = FTP_PORT + 1;
   root = mkdtempSync(join(tmpdir(), "ftp-fm-"));
   writeFileSync(join(root, "hello.txt"), "hello world");
-  ftp = new FtpSrv({
-    url: `ftp://127.0.0.1:${FTP_PORT}`,
-    pasv_url: "127.0.0.1",
-    pasv_min: PASV_MIN,
-    pasv_max: PASV_MIN + 19,
-    anonymous: false,
+  ftp = await startFtpServer({
+    root,
+    login: { username: "box", password: "secret" },
   });
-  ftp.on("login", ({ username, password }, resolve, reject) => {
-    if (username === "box" && password === "secret") {
-      resolve({ root });
-    } else {
-      reject(new Error("bad login"));
-    }
-  });
-  await ftp.listen();
 
   const mock = createMockCtx({
     pluginId: manifest.id,
@@ -130,8 +94,8 @@ beforeAll(async () => {
     capabilities: manifest.capabilities,
     protocolTargets: { "7:ftp": target("secret"), "8:ftp": target("wrong") },
   });
-  await mock.ctx.settings.setHost(7, "ftpPort", FTP_PORT);
-  await mock.ctx.settings.setHost(8, "ftpPort", FTP_PORT);
+  await mock.ctx.settings.setHost(7, "ftpPort", ftp.port);
+  await mock.ctx.settings.setHost(8, "ftpPort", ftp.port);
   const app = express();
   app.use(express.json());
   app.use((_req, _res, next) => {
@@ -287,18 +251,12 @@ describe("FTP over TLS", () => {
       keySize: 2048,
       algorithm: "sha256",
     });
-    const port = await freeBlock(6);
-    const secure = new FtpSrv({
-      url: `ftp://127.0.0.1:${port}`,
-      pasv_url: "127.0.0.1",
-      pasv_min: port + 1,
-      pasv_max: port + 5,
+    const secure = await startFtpServer({
+      root,
       tls: { key: cert.private, cert: cert.cert },
     });
-    secure.on("login", (_login, resolve) => resolve({ root }));
-    await secure.listen();
     const login = { host: "127.0.0.1", username: "box", password: "secret" };
-    const settings = { port, secure: "explicit" as const };
+    const settings = { port: secure.port, secure: "explicit" as const };
     try {
       await expect(
         ftpProtocol.open(login, { ...settings, allowSelfSigned: false }),

@@ -398,6 +398,7 @@
 - Terminals and X11 apps use one X server setting, in Settings, Connections. A value saved for X11 apps is kept
 - A page a plugin answers from its own address opens with an origin of its own, apart from Termix. The plugin guide says how to give it data
 - The Vault and OpenBao sign in error names the role and redirect address to check
+- Bundled libraries are updated, with security fixes for the HTTP and MySQL ones
 
 ### Fixed
 

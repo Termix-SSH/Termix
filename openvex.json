@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/Termix-SSH/Termix/blob/main/openvex.json",
   "author": "Termix maintainers",
-  "timestamp": "2026-12-24T00:00:00Z",
-  "version": 2,
+  "timestamp": "2026-12-28T00:00:00Z",
+  "version": 3,
   "statements": [
     {
       "vulnerability": {
@@ -20,8 +20,8 @@
         }
       ],
       "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Only ftp-srv uses it, a test server in development dependencies. It is not in any release."
+      "justification": "component_not_present",
+      "impact_statement": "Nothing depends on it any more. It came with a test server in development dependencies and was never in a release."
     }
   ]
 }

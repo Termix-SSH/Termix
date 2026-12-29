@@ -80,7 +80,7 @@
     "@xmldom/xmldom": "^0.9.12",
     "@xterm/headless": "^6.0.0",
     "acme-client": "^5.4.0",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "basic-ftp": "^6.2.6",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0",
@@ -188,7 +188,6 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "eslint-plugin-unused-imports": "^4.4.1",
     "fast-check": "^5.0.1",
-    "ftp-srv": "^4.6.3",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "i18next": "^27.2.15",
@@ -245,7 +244,6 @@
     "dompurify": "^3.4.1",
     "eslint-visitor-keys": "^4.2.1",
     "prebuild-install": "npm:@mmomtchev/prebuild-install@1.0.2",
-    "rimraf": "file:vendor/rimraf-compat",
     "brace-expansion@1": "^1.1.18",
     "brace-expansion@2": "^2.1.4",
     "brace-expansion@5": "^5.0.9",
@@ -268,10 +266,6 @@
     "minimatch@10": "^11.0.9",
     "semver@6": "^6.3.2",
     "semver@7": "^7.8.6",
-    "uuid@3": "^11.1.1",
-    "mv": {
-      "rimraf": "file:../../vendor/rimraf-compat"
-    },
     "node-gyp": {
       "tar": "file:../../vendor/tar-compat"
     },
