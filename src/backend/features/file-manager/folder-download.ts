@@ -54,7 +54,7 @@ export function folderArchiveCommand(
 }
 
 /** Files the login can't read are left out, the rest is a good archive. */
-export function isPartialArchive(code: number, stderr: string): boolean {
+function isPartialArchive(code: number, stderr: string): boolean {
   if (code === 1 || code === 18) return true;
   return (
     code === 2 &&
