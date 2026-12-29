@@ -36,9 +36,12 @@ vi.mock("@/features/file-manager/api/client", () => ({
 vi.mock("@/features/file-manager/api/tasks-api", () => ({
   runTask: (...args: Parameters<typeof runTask>) => runTask(...args),
 }));
+const setSudoPassword = vi.fn<(...args: string[]) => Promise<void>>();
 vi.mock("@/features/file-manager/api/ssh-file-operations-api", () => ({
-  setSudoPassword: vi.fn(),
+  setSudoPassword: (...args: string[]) => setSudoPassword(...args),
 }));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock("sonner", () => ({ toast: { error: toastError } }));
 vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -121,5 +124,39 @@ describe("HexView", () => {
     });
     render(<HexView sessionId="s" path="/gone" />);
     expect(await screen.findByText("File not found")).toBeTruthy();
+  });
+
+  const needsSudo = { response: { data: { needsSudo: true } } };
+
+  it("closes the sudo prompt on Cancel and asks again on retry", async () => {
+    get.mockRejectedValueOnce(needsSudo);
+    render(<HexView sessionId="s" path="/root/secret" />);
+    await screen.findByLabelText("fileManager.sudoPassword");
+    fireEvent.click(screen.getByText("common.cancel"));
+    expect(screen.queryByLabelText("fileManager.sudoPassword")).toBeNull();
+    get.mockRejectedValueOnce(needsSudo);
+    fireEvent.click(screen.getByText("fileManager.follow.retry"));
+    expect(
+      await screen.findByLabelText("fileManager.sudoPassword"),
+    ).toBeTruthy();
+  });
+
+  it("says when the sudo password is wrong", async () => {
+    get.mockRejectedValueOnce(needsSudo);
+    setSudoPassword.mockRejectedValueOnce(new Error("wrong"));
+    render(<HexView sessionId="s" path="/root/secret" />);
+    const input = await screen.findByLabelText("fileManager.sudoPassword");
+    fireEvent.change(input, { target: { value: "nope" } });
+    await act(async () => {
+      fireEvent.submit(input.closest("form")!);
+    });
+    expect(toastError).toHaveBeenCalledWith("fileManager.sudoAuthFailed");
+    expect(screen.getByLabelText("fileManager.sudoPassword")).toBeTruthy();
+  });
+
+  it("offers no search when the share does not allow it", async () => {
+    render(<HexView sessionId="s" path="/disk.img" canFind={false} />);
+    await screen.findByText("000000000");
+    expect(screen.queryByLabelText("fileManager.hex.find")).toBeNull();
   });
 });

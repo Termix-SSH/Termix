@@ -15,6 +15,7 @@ import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { runTask } from "../api/tasks-api";
+import { toast } from "sonner";
 import { setSudoPassword } from "../api/ssh-file-operations-api";
 import { SudoPasswordDialog } from "../SudoPasswordDialog";
 import {
@@ -42,9 +43,11 @@ interface Found {
 export default function HexView({
   sessionId,
   path,
+  canFind = true,
 }: {
   sessionId: string;
   path: string;
+  canFind?: boolean;
 }) {
   const { t } = useTranslation();
   const { size, failure, version, load, reload, byteAt } = useHexBlocks(
@@ -60,6 +63,7 @@ export default function HexView({
   const placed = useRef<number | null>(null);
   const [mark, setMark] = useState<Found | null>(null);
   const [goTo, setGoTo] = useState("");
+  const [sudoDeclined, setSudoDeclined] = useState(false);
   const [mode, setMode] = useState<"text" | "hex">("text");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -282,12 +286,24 @@ export default function HexView({
         <ErrorLine>
           {failure.reason ?? t("fileManager.hex.readFailed")}
         </ErrorLine>
-        <Button onClick={reload}>{t("fileManager.follow.retry")}</Button>
+        <Button
+          onClick={() => {
+            setSudoDeclined(false);
+            reload();
+          }}
+        >
+          {t("fileManager.follow.retry")}
+        </Button>
         <SudoPasswordDialog
-          open={failure.sudo}
-          onOpenChange={() => {}}
+          open={failure.sudo && !sudoDeclined}
+          onOpenChange={(open) => setSudoDeclined(!open)}
           onSubmit={async (password) => {
-            await setSudoPassword(sessionId, password);
+            try {
+              await setSudoPassword(sessionId, password);
+            } catch {
+              toast.error(t("fileManager.sudoAuthFailed"));
+              return;
+            }
             reload();
           }}
         />
@@ -365,33 +381,35 @@ export default function HexView({
           />
           <Button type="submit">{t("fileManager.hex.go")}</Button>
         </form>
-        <form className="flex shrink-0 items-center gap-2" onSubmit={find}>
-          <ToolbarSelect<"text" | "hex">
-            label={t("fileManager.hex.findAs")}
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "text", label: t("fileManager.hex.asText") },
-              { value: "hex", label: t("fileManager.hex.asHex") },
-            ]}
-          />
-          <Input
-            aria-label={t("fileManager.hex.find")}
-            placeholder={mode === "hex" ? "de ad be ef" : ""}
-            className="w-short-field font-mono"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          {searching ? (
-            <Button type="button" onClick={() => searching.abort()}>
-              {t("fileManager.hex.stop")}
-            </Button>
-          ) : (
-            <Button type="submit" disabled={!query}>
-              {t("fileManager.hex.find")}
-            </Button>
-          )}
-        </form>
+        {canFind && (
+          <form className="flex shrink-0 items-center gap-2" onSubmit={find}>
+            <ToolbarSelect<"text" | "hex">
+              label={t("fileManager.hex.findAs")}
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "text", label: t("fileManager.hex.asText") },
+                { value: "hex", label: t("fileManager.hex.asHex") },
+              ]}
+            />
+            <Input
+              aria-label={t("fileManager.hex.find")}
+              placeholder={mode === "hex" ? "de ad be ef" : ""}
+              className="w-short-field font-mono"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {searching ? (
+              <Button type="button" onClick={() => searching.abort()}>
+                {t("fileManager.hex.stop")}
+              </Button>
+            ) : (
+              <Button type="submit" disabled={!query}>
+                {t("fileManager.hex.find")}
+              </Button>
+            )}
+          </form>
+        )}
         <span role="status" className="shrink-0 text-small text-fg-dim">
           {status}
         </span>
