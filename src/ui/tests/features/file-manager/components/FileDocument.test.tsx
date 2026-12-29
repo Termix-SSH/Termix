@@ -123,6 +123,29 @@ describe("FileDocument", () => {
     expect(missing).not.toHaveBeenCalled();
   });
 
+  it.each(["drawing.svg", "page.pdf"])(
+    "gives %s to its preview as base64 when it arrives as text",
+    async (name) => {
+      api.readSSHFile.mockResolvedValue({
+        content: "<svg>é</svg>",
+        encoding: "utf8",
+      });
+      render(
+        <FileDocument
+          onClose={() => {}}
+          file={{ name, path: `/${name}`, type: "file" }}
+          sshSessionId="s"
+          sshHost={host}
+        />,
+      );
+      await waitFor(() =>
+        expect(viewer?.content).toBe(
+          Buffer.from("<svg>é</svg>").toString("base64"),
+        ),
+      );
+    },
+  );
+
   it.each([
     [new Error("disk full"), "fileManager.failedToLoadFile disk full"],
     [new Error("connection lost"), "fileManager.sshConnectionFailed"],

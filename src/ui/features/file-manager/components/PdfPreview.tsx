@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
+// Without these the text and link layers are drawn below each page.
+import "react-pdf/dist/Page/TextLayer.css";
+import "react-pdf/dist/Page/AnnotationLayer.css";
 import { AlertIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
@@ -115,6 +118,9 @@ export function PdfPreview({
           ) : (
             <Document
               file={`data:application/pdf;base64,${content}`}
+              externalLinkTarget="_blank"
+              externalLinkRel="noopener noreferrer"
+              onItemClick={({ pageNumber }) => setPageNumber(pageNumber)}
               onLoadSuccess={({ numPages }) => {
                 setNumPages(numPages);
                 setPdfError(false);

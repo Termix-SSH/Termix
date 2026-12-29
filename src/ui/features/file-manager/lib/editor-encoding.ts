@@ -32,6 +32,13 @@ export function editorBytes(content: string, transport?: string) {
     : new TextEncoder().encode(content);
 }
 
+/** The picture, sound, PDF and archive previews read base64. */
+export function previewContent(content: string, transport?: string) {
+  return transport === "base64"
+    ? content
+    : btoa(binaryString(editorBytes(content, transport)));
+}
+
 export function decodeEditorText(bytes: Uint8Array, encoding: EditorEncoding) {
   if (encoding === "ISO-8859-1") return binaryString(bytes);
   return new TextDecoder(encoding, { fatal: true, ignoreBOM: true }).decode(

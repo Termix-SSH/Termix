@@ -28,6 +28,7 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { resolveFilePreviewKind } from "../file-preview-preload";
 import {
   editorBytes,
+  previewContent,
   editorEncodings,
   decodeEditorText,
   detectEncoding,
@@ -83,7 +84,8 @@ export function FileDocument({
     const original = { content: raw.content, encoding: raw.encoding || "utf8" };
     if (!textFile) {
       lastRead.current = original;
-      return raw.content;
+      // An SVG or a plain PDF arrives as text.
+      return previewContent(raw.content, raw.encoding);
     }
     const bytes = editorBytes(raw.content, raw.encoding);
     const charset = preferred ?? detectEncoding(bytes);

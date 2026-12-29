@@ -95,3 +95,49 @@ test("files are made, uploaded, edited, renamed, downloaded and deleted", async 
   await expect(grid).toBeVisible();
   await expect.poll(() => onHost(`ls ${base}`)).toBe("made here");
 });
+
+/** One page with a line of text and a link over it. */
+const PDF = `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R/Annots[6 0 R]/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length 50>>stream
+BT /F1 18 Tf 20 150 Td (Hello from Termix) Tj ET
+endstream endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+6 0 obj<</Type/Annot/Subtype/Link/Rect[20 140 200 170]/A<</S/URI/URI(https://example.com/)>>>>endobj
+trailer<</Root 1 0 R>>
+%%EOF
+`;
+
+test("a PDF keeps its text and links on the page", async ({ page }) => {
+  const folder = `~/${REMOTE.folder}/pdf`;
+  await onHost(`rm -rf ${folder}; mkdir -p ${folder}`);
+  await openHost(page, HOSTS.ssh, "Files");
+  const item = (name: string) =>
+    page.locator(`[data-file-path$="/${name}"]`).first();
+  await item(REMOTE.folder).dblclick();
+  await item("pdf").dblclick();
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "page.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(PDF),
+    });
+  await item("page.pdf").dblclick();
+
+  const sheet = page.locator(".react-pdf__Page canvas");
+  const text = page
+    .locator(".react-pdf__Page__textContent")
+    .getByText("Hello from Termix");
+  const link = page.locator(".react-pdf__Page__annotations a");
+  await expect(text).toBeVisible();
+  await expect(link).toHaveAttribute("target", "_blank");
+  const area = (await sheet.boundingBox())!;
+  for (const layer of [text, link]) {
+    const box = (await layer.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height);
+  }
+});
