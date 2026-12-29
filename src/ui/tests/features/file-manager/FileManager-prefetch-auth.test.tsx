@@ -1220,7 +1220,9 @@ describe("FileManager fast folder changes", () => {
     await go("~/old");
     await go("/tilde/new");
     await answer("/tilde/new");
-    await act(async () => resolved({ data: { resolvedPath: "/home/alice/old" } }));
+    await act(async () =>
+      resolved({ data: { resolvedPath: "/home/alice/old" } }),
+    );
     await tick();
     expect(toolbar().currentPath).toBe("/tilde/new");
     expect(grid().files).toEqual([entry("/tilde/new")]);

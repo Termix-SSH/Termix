@@ -42,7 +42,7 @@ export function useFilesScreen(props: FileManagerProps) {
   const clipboard = useFilesClipboard(state, directory, session, conflicts);
   const deletion = useFilesDelete(state, session, directory, transfers);
   const edit = useFilesEdit(state, directory, session);
-  const windows = useFilesWindows(state, edit, desktopDrag);
+  const windows = useFilesWindows(state, edit);
   const archive = useFilesArchive(state, session, directory);
   const login = useFilesLogin(state, session);
   const bookmarks = useFilesBookmarks(state);

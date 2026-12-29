@@ -1,6 +1,5 @@
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
-import { useDragToDesktop } from "./hooks/useDragToDesktop";
 import { useDragToSystemDesktop } from "./hooks/useDragToSystemDesktop";
 import { useNativeDragOut } from "./hooks/useNativeDragOut";
 import type { FileItem } from "./host-types";
@@ -11,11 +10,6 @@ export function useFilesDesktopDrag(
   stateActions: ReturnType<typeof useFilesState>,
 ) {
   const { sshSessionId, currentHost, t, clearSelection } = stateActions;
-
-  const dragToDesktop = useDragToDesktop({
-    sshSessionId: sshSessionId || "",
-    sshHost: currentHost!,
-  });
 
   const systemDrag = useDragToSystemDesktop({
     sshSessionId: sshSessionId || "",
@@ -89,7 +83,6 @@ export function useFilesDesktopDrag(
   return {
     localTransfersRef,
     systemDrag,
-    dragToDesktop,
     nativeDrag,
     handleFileDragStart,
     handleFileDragEnd,

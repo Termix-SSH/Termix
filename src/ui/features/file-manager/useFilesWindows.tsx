@@ -5,16 +5,13 @@ import { PropertiesWindow } from "./components/PropertiesWindow.tsx";
 import { TerminalWindow } from "./components/TerminalWindow.tsx";
 import { getShellPath } from "./api/properties-api";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "@/lib/error-message";
 import { shortcutKey } from "./lib/shortcut-key";
-import type { useFilesDesktopDrag } from "./useFilesDesktopDrag";
 import type { useFilesEdit } from "./useFilesEdit";
 import type { useFilesState } from "./useFilesState";
 
 export function useFilesWindows(
   stateActions: ReturnType<typeof useFilesState>,
   editActions: ReturnType<typeof useFilesEdit>,
-  desktopDragActions: ReturnType<typeof useFilesDesktopDrag>,
 ) {
   const {
     paneVisibleRef,
@@ -29,7 +26,6 @@ export function useFilesWindows(
     blockedByLock,
   } = stateActions;
   const { handleOpenPermissionsDialog } = editActions;
-  const { systemDrag, dragToDesktop } = desktopDragActions;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -131,33 +127,6 @@ export function useFilesWindows(
     );
   }
 
-  async function handleDragToDesktop(files: FileItem[]) {
-    if (!currentHost || !sshSessionId) {
-      toast.error(t("fileManager.noSSHConnection"));
-      return;
-    }
-
-    try {
-      if (systemDrag.isFileSystemAPISupported) {
-        await systemDrag.handleDragToSystem(files, {
-          enableToast: true,
-        });
-      } else {
-        if (files.length === 1) {
-          await dragToDesktop.dragFileToDesktop(files[0]);
-        } else if (files.length > 1) {
-          await dragToDesktop.dragFilesToDesktop(files);
-        }
-      }
-    } catch (error: unknown) {
-      toast.error(
-        t("fileManager.dragFailed") +
-          ": " +
-          getErrorMessage(error, String(error)),
-      );
-    }
-  }
-
   const shellPath = async (path: string) =>
     sshSessionId && !isFtp ? getShellPath(sshSessionId, path) : path;
 
@@ -248,7 +217,6 @@ export function useFilesWindows(
   }
   return {
     handleFileDiff,
-    handleDragToDesktop,
     handleOpenTerminal,
     handleRunExecutable,
     handleOpenProperties,

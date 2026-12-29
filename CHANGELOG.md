@@ -633,6 +633,8 @@
 - In the list of all tabs, the X closes the tab instead of opening it, and the list stays open so you can close several in a row
 - An `ssh-mldsa44-ed25519` key or host key now says the key type is not supported yet, instead of failing with an unclear error
 - Files no longer shows an older folder or keeps loading forever after changing folders quickly or after a reconnect
+- The right-click menu in Files no longer shows keyboard shortcuts that did nothing
+- Open terminal on a file in the top folder of a host starts in that folder, not the home folder
 
 ### Removed
 

@@ -71,9 +71,6 @@ export function FilesMenu({ screen }: { screen: FilesScreenModel }) {
       onNewFile={edit.handleCreateNewFile}
       onRefresh={directory.handleRefreshDirectory}
       hasClipboard={!!state.clipboard}
-      onDragToDesktop={() =>
-        screen.windows.handleDragToDesktop(contextMenu.files)
-      }
       onPinFile={bookmarks.handlePinFile}
       onUnpinFile={bookmarks.handleUnpinFile}
       onAddShortcut={bookmarks.handleAddShortcut}

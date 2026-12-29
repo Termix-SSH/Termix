@@ -37,25 +37,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
     options: DragToSystemOptions;
   } | null>(null);
 
-  const saveLastDirectory = async (fileHandle: {
-    getParent?: () => Promise<unknown>;
-  }) => {
-    try {
-      if ("indexedDB" in window && fileHandle.getParent) {
-        const dirHandle = await fileHandle.getParent();
-        const request = indexedDB.open("termix-dirs", 1);
-        request.onsuccess = () => {
-          const db = request.result;
-          const transaction = db.transaction(["directories"], "readwrite");
-          const store = transaction.objectStore("directories");
-          store.put({ handle: dirHandle }, "lastSaveDir");
-        };
-      }
-    } catch {
-      // Remembering the folder is optional
-    }
-  };
-
   const isFileSystemAPISupported = () => {
     return "showSaveFilePicker" in window;
   };
@@ -137,7 +118,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
             write: (data: Blob) => Promise<void>;
             close: () => Promise<void>;
           }>;
-          getParent?: () => Promise<unknown>;
         } | null = null;
         if (isFileSystemAPISupported()) {
           try {
@@ -151,7 +131,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
                     write: (data: Blob) => Promise<void>;
                     close: () => Promise<void>;
                   }>;
-                  getParent?: () => Promise<unknown>;
                 }>;
               }
             ).showSaveFilePicker!({
@@ -184,7 +163,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
         setState((prev) => ({ ...prev, progress: 90 }));
 
         if (fileHandle?.createWritable) {
-          await saveLastDirectory(fileHandle);
           const writable = await fileHandle.createWritable();
           await writable.write(blob);
           await writable.close();
