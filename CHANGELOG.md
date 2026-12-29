@@ -632,6 +632,7 @@
 - Desktop app: an AppImage in a folder you can't write to links to the download instead of failing to update
 - In the list of all tabs, the X closes the tab instead of opening it, and the list stays open so you can close several in a row
 - An `ssh-mldsa44-ed25519` key or host key now says the key type is not supported yet, instead of failing with an unclear error
+- Files no longer shows an older folder or keeps loading forever after changing folders quickly or after a reconnect
 
 ### Removed
 

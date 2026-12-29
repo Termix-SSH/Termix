@@ -1,19 +1,21 @@
-import { invokeAction } from "@/app-api";
-import { runAdaptiveBackgroundTask } from "@/lib/adaptive-resource-budget";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
-import { getDirectorySizes } from "./api/properties-api";
 import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
-import { type HostDiskInfo } from "./disk-info";
 import { filterAndSortFiles } from "./file-list.ts";
-import { runWithConcurrency } from "./local-transfer-utils";
-import { createDirectoryPrefetch } from "./lib/directory-prefetch";
 import {
   invalidateCachedFileList,
   peekCachedFileList,
 } from "./lib/file-list-request-cache";
+import { readListError } from "./lib/list-error";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";
+import { useFolderNavigation } from "./useFolderNavigation";
+import { useFolderSizes } from "./useFolderSizes";
+import { useHostDiskInfo } from "./useHostDiskInfo";
+import { useListingPrefetch } from "./useListingPrefetch";
+
+const RECONNECT_DELAYS = [1000, 2000, 3000, 5000, 5000];
+const REFRESH_DEBOUNCE_MS = 500;
 
 export function useFilesDirectory(
   stateActions: ReturnType<typeof useFilesState>,
@@ -23,9 +25,8 @@ export function useFilesDirectory(
     sshSessionIdRef,
     paneVisibleRef,
     directoryPrefetchRef,
-    isVisible,
-    prefetchListing,
     sshSessionId,
+    currentPath,
     currentPathRef,
     foregroundDirectoryLoadsRef,
     isFtp,
@@ -49,71 +50,18 @@ export function useFilesDirectory(
     setIsReconnecting,
     initialLoadDoneRef,
     pathChangeTimerRef,
-    navIndex,
-    setNavIndex,
-    externalPath,
-    onPathChange,
-    currentPath,
-    navHistory,
-    paneRootRef,
     setLastRefreshTime,
     lastRefreshTime,
-    setDiskInfo,
     searchQuery,
     searchScope,
     sortBy,
     sortOrder,
   } = stateActions;
   const { ensureSSHConnection, handleCloseWithError } = sessionActions;
+  useListingPrefetch(stateActions);
+  useHostDiskInfo(stateActions);
+  const dirSizes = useFolderSizes(files, sshSessionId, isFtp);
 
-  useEffect(() => {
-    const scheduler = createDirectoryPrefetch({
-      read: (path) => {
-        const sessionId = sshSessionIdRef.current;
-        return sessionId && paneVisibleRef.current
-          ? listSSHFiles(sessionId, path, { prefetch: true })
-          : Promise.resolve();
-      },
-      isCached: (path) => {
-        const sessionId = sshSessionIdRef.current;
-        return (
-          !sessionId || peekCachedFileList(sessionId, path, 5_000) !== null
-        );
-      },
-      run: (task) =>
-        paneVisibleRef.current &&
-        runAdaptiveBackgroundTask("network", "directory-list", task),
-    });
-    scheduler.setForeground(true);
-    directoryPrefetchRef.current = scheduler;
-    return () => {
-      scheduler.dispose();
-      directoryPrefetchRef.current = null;
-    };
-  }, [directoryPrefetchRef, paneVisibleRef, sshSessionIdRef]);
-
-  useEffect(() => {
-    directoryPrefetchRef.current?.setForeground(true);
-    if (
-      !isVisible ||
-      prefetchListing?.sessionId !== sshSessionId ||
-      prefetchListing?.path !== currentPathRef.current ||
-      foregroundDirectoryLoadsRef.current > 0
-    )
-      return;
-    directoryPrefetchRef.current?.setForeground(false);
-    directoryPrefetchRef.current?.predict(
-      prefetchListing.path,
-      prefetchListing.files,
-    );
-  }, [
-    prefetchListing,
-    sshSessionId,
-    isVisible,
-    currentPathRef,
-    directoryPrefetchRef,
-    foregroundDirectoryLoadsRef,
-  ]);
   const closed = useRef(false);
   useEffect(() => {
     closed.current = false;
@@ -122,35 +70,80 @@ export function useFilesDirectory(
     };
   }, []);
 
-  const [dirSizes, setDirSizes] = useState<Record<string, number | null>>({});
+  const reconnecting = useRef(false);
+  const latestLoad = useRef<
+    ((path: string, forceRefresh?: boolean) => Promise<boolean>) | null
+  >(null);
 
-  // Folder sizes arrive in the background; undefined = pending, null = unavailable.
-  useEffect(() => {
-    setDirSizes({});
-    if (!sshSessionId || isFtp) return;
-    const dirs = files
-      .filter((f) => f.type === "directory")
-      .map((f) => f.path)
-      // Sizes in the root folder would read the whole system.
-      .filter((p) => p.lastIndexOf("/") > 0);
-    if (dirs.length === 0) return;
-    let cancelled = false;
-    const chunks: string[][] = [];
-    for (let i = 0; i < dirs.length; i += 10)
-      chunks.push(dirs.slice(i, i + 10));
-    void runWithConcurrency(chunks, 2, async (chunk) => {
-      const sizes = await getDirectorySizes(sshSessionId, chunk, {
-        listing: true,
-      }).catch(() => ({}) as Record<string, number>);
-      const settled = Object.fromEntries(
-        chunk.map((p) => [p, sizes[p] ?? null]),
+  /**
+   * Connects again after a drop, one try at a time, then reads whatever folder
+   * is on screen by then.
+   */
+  const reconnect = async (reason: string, forceRefresh: boolean) => {
+    if (reconnecting.current) return;
+    reconnecting.current = true;
+    try {
+      for (const delay of RECONNECT_DELAYS) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        if (closed.current) return;
+        try {
+          await ensureSSHConnection();
+        } catch {
+          continue;
+        }
+        setIsReconnecting(false);
+        void latestLoad.current?.(currentPathRef.current, forceRefresh);
+        return;
+      }
+      setIsReconnecting(false);
+      handleCloseWithError(
+        t("fileManager.failedToLoadDirectory") + ": " + reason,
       );
-      if (!cancelled) setDirSizes((prev) => ({ ...prev, ...settled }));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [files, sshSessionId, isFtp]);
+    } finally {
+      reconnecting.current = false;
+    }
+  };
+
+  const askForSudo = (path: string, failed: boolean) => {
+    const previousPath = lastSuccessfulPathRef.current;
+    lastPathChangeRef.current = previousPath;
+    setCurrentPath((current) => (current === path ? previousPath : current));
+    if (!sudoDialogOpen) {
+      setPendingSudoOperation({ type: "navigate", path });
+      setSudoDialogOpen(true);
+    }
+    toast.error(
+      t(failed ? "fileManager.sudoAuthFailed" : "fileManager.permissionDenied"),
+    );
+  };
+
+  const onListFailed = (
+    error: unknown,
+    path: string,
+    forceRefresh: boolean,
+  ) => {
+    const failure = readListError(error);
+    if (failure.needsSudo) {
+      askForSudo(path, failure.sudoFailed);
+    } else if (failure.connectionLost) {
+      if (!currentHost) return;
+      setIsReconnecting(true);
+      setIsLoading(false);
+      currentLoadingPathRef.current = "";
+      void reconnect(failure.message, forceRefresh);
+    } else {
+      // Shown in place of the list, so a folder that failed never looks
+      // empty, on the first load too.
+      setFiles([]);
+      setListError(failure.message);
+      if (!initialLoadDoneRef.current) return;
+      toast.error(
+        failure.denied
+          ? t("fileManager.permissionDenied")
+          : t("fileManager.failedToLoadDirectory") + ": " + failure.message,
+      );
+    }
+  };
 
   const loadDirectory = useCallback(
     async (path: string, forceRefresh = false): Promise<boolean> => {
@@ -166,6 +159,7 @@ export function useFilesDirectory(
       try {
         if (path.includes("$") || path.startsWith("~")) {
           resolvedPath = await resolveSSHPath(sshSessionId, path);
+          if (directoryRequestRef.current !== requestId) return false;
           if (resolvedPath !== path) {
             setCurrentPath(resolvedPath);
             lastPathChangeRef.current = resolvedPath;
@@ -204,7 +198,7 @@ export function useFilesDirectory(
           path: listedPath,
           files,
         });
-        if (listedPath !== resolvedPath) {
+        if (listedPath !== path) {
           setCurrentPath(listedPath);
           setNavHistory((history) =>
             history.map((entry) => (entry === path ? listedPath : entry)),
@@ -216,107 +210,7 @@ export function useFilesDirectory(
         return true;
       } catch (error: unknown) {
         if (directoryRequestRef.current === requestId) {
-          // ApiError has .status directly; raw axios errors have .response.status
-          const apiError = error as {
-            status?: number;
-            code?: string;
-            response?: {
-              status?: number;
-              data?: {
-                needsSudo?: boolean;
-                error?: string;
-                sudoFailed?: boolean;
-                disconnected?: boolean;
-                listFailed?: boolean;
-              };
-            };
-            message?: string;
-          };
-
-          const httpStatus = apiError.status ?? apiError.response?.status;
-
-          if (apiError.response?.data?.needsSudo) {
-            const previousPath = lastSuccessfulPathRef.current;
-            lastPathChangeRef.current = previousPath;
-            setCurrentPath((current) =>
-              current === resolvedPath ? previousPath : current,
-            );
-            if (!sudoDialogOpen) {
-              setPendingSudoOperation({ type: "navigate", path: resolvedPath });
-              setSudoDialogOpen(true);
-            }
-
-            if (apiError.response.data.sudoFailed) {
-              toast.error(t("fileManager.sudoAuthFailed"));
-            } else {
-              toast.error(t("fileManager.permissionDenied"));
-            }
-            return false;
-          }
-
-          const errorMessage =
-            apiError.response?.data?.error || apiError.message || String(error);
-
-          // The host answered, but not with a listing: not a lost connection.
-          const listFailed = apiError.response?.data?.listFailed === true;
-          const isConnectionError =
-            !listFailed &&
-            // 500s from the file manager are SSH channel/session errors
-            (httpStatus === 500 ||
-              httpStatus === 503 ||
-              apiError.response?.data?.disconnected === true ||
-              errorMessage?.includes("channel open failure") ||
-              errorMessage?.includes("open failed") ||
-              errorMessage?.includes("SSH connection not established") ||
-              errorMessage?.includes("SSH session") ||
-              errorMessage?.toLowerCase().includes("not connected"));
-
-          if (isConnectionError && sshSessionId && currentHost) {
-            setIsReconnecting(true);
-            setIsLoading(false);
-            currentLoadingPathRef.current = "";
-
-            void (async () => {
-              const delays = [1000, 2000, 3000, 5000, 5000];
-              for (let attempt = 0; attempt < delays.length; attempt++) {
-                await new Promise((r) => setTimeout(r, delays[attempt]));
-                if (closed.current) return;
-                try {
-                  await ensureSSHConnection();
-                  setIsReconnecting(false);
-                  loadDirectory(resolvedPath, forceRefresh);
-                  return;
-                } catch {
-                  // keep retrying
-                }
-              }
-              setIsReconnecting(false);
-              handleCloseWithError(
-                t("fileManager.failedToLoadDirectory") + ": " + errorMessage,
-              );
-            })();
-
-            return false;
-          }
-          if (!isConnectionError) {
-            // Shown in place of the list, so a folder that failed never
-            // looks empty, on the first load too.
-            setFiles([]);
-            setListError(errorMessage);
-          }
-          if (!isConnectionError && initialLoadDoneRef.current) {
-            const isPermissionDenied =
-              httpStatus === 403 ||
-              errorMessage?.toLowerCase().includes("permission denied") ||
-              errorMessage?.toLowerCase().includes("eacces");
-            if (isPermissionDenied) {
-              toast.error(t("fileManager.permissionDenied"));
-            } else {
-              toast.error(
-                t("fileManager.failedToLoadDirectory") + ": " + errorMessage,
-              );
-            }
-          }
+          onListFailed(error, resolvedPath, forceRefresh);
         }
         return false;
       } finally {
@@ -334,6 +228,8 @@ export function useFilesDirectory(
     [sshSessionId, keepSelection, t, sudoDialogOpen, currentHost],
   );
 
+  latestLoad.current = loadDirectory;
+
   const debouncedLoadDirectory = useCallback(
     (path: string, force?: boolean) => {
       if (pathChangeTimerRef.current) {
@@ -350,138 +246,10 @@ export function useFilesDirectory(
     [sshSessionId, loadDirectory, lastPathChangeRef, pathChangeTimerRef],
   );
 
-  const navigateTo = useCallback(
-    (path: string) => {
-      directoryPrefetchRef.current?.setForeground(
-        path !== currentPathRef.current,
-      );
-      directoryRequestRef.current += 1;
-      const cached = sshSessionId
-        ? peekCachedFileList(sshSessionId, path)
-        : null;
-      if (cached) setFiles(cached.files);
-      setIsLoading(!!sshSessionId && !cached);
-      setCurrentPath(path);
-      setNavHistory((prev) => {
-        const next = [...prev.slice(0, navIndex + 1), path];
-        setNavIndex(next.length - 1);
-        return next;
-      });
-    },
-    [
-      navIndex,
-      sshSessionId,
-      currentPathRef,
-      directoryPrefetchRef,
-      directoryRequestRef,
-      setCurrentPath,
-      setFiles,
-      setIsLoading,
-      setNavHistory,
-      setNavIndex,
-    ],
+  const { navigateTo, goBack, goForward, goUp } = useFolderNavigation(
+    stateActions,
+    loadDirectory,
   );
-
-  useEffect(() => {
-    if (!externalPath || externalPath.path === currentPathRef.current) return;
-    navigateTo(externalPath.path);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new external path should move the view
-  }, [externalPath]);
-
-  const onPathChangeRef = useRef(onPathChange);
-  onPathChangeRef.current = onPathChange;
-  useEffect(() => {
-    onPathChangeRef.current?.(currentPath);
-  }, [currentPath]);
-
-  const goBack = useCallback(() => {
-    if (navIndex > 0) {
-      directoryPrefetchRef.current?.setForeground(true);
-      directoryRequestRef.current += 1;
-      const newIndex = navIndex - 1;
-      const path = navHistory[newIndex];
-      const cached = sshSessionId
-        ? peekCachedFileList(sshSessionId, path)
-        : null;
-      if (cached) setFiles(cached.files);
-      setIsLoading(!!sshSessionId && !cached);
-      setNavIndex(newIndex);
-      setCurrentPath(path);
-    }
-  }, [
-    navIndex,
-    navHistory,
-    sshSessionId,
-    directoryPrefetchRef,
-    directoryRequestRef,
-    setCurrentPath,
-    setFiles,
-    setIsLoading,
-    setNavIndex,
-  ]);
-
-  const goForward = useCallback(() => {
-    if (navIndex < navHistory.length - 1) {
-      directoryPrefetchRef.current?.setForeground(true);
-      directoryRequestRef.current += 1;
-      const newIndex = navIndex + 1;
-      const path = navHistory[newIndex];
-      const cached = sshSessionId
-        ? peekCachedFileList(sshSessionId, path)
-        : null;
-      if (cached) setFiles(cached.files);
-      setIsLoading(!!sshSessionId && !cached);
-      setNavIndex(newIndex);
-      setCurrentPath(path);
-    }
-  }, [
-    navIndex,
-    navHistory,
-    sshSessionId,
-    directoryPrefetchRef,
-    directoryRequestRef,
-    setCurrentPath,
-    setFiles,
-    setIsLoading,
-    setNavIndex,
-  ]);
-
-  useEffect(() => {
-    const ownsMouseNavigation = (event: MouseEvent) =>
-      paneVisibleRef.current &&
-      (event.button === 3 || event.button === 4) &&
-      event.target instanceof Node &&
-      !!paneRootRef.current?.contains(event.target);
-    const handleMouseNavigation = (event: MouseEvent) => {
-      if (!ownsMouseNavigation(event)) return;
-      event.preventDefault();
-      if (event.button === 3) goBack();
-      else goForward();
-    };
-    const preventBrowserMouseNavigation = (event: MouseEvent) => {
-      if (ownsMouseNavigation(event)) event.preventDefault();
-    };
-
-    // Capture runs before Termix's own handler, which then sees the click
-    // was claimed and leaves tab back and forward alone.
-    window.addEventListener("mouseup", handleMouseNavigation, true);
-    window.addEventListener("auxclick", preventBrowserMouseNavigation, true);
-    return () => {
-      window.removeEventListener("mouseup", handleMouseNavigation, true);
-      window.removeEventListener(
-        "auxclick",
-        preventBrowserMouseNavigation,
-        true,
-      );
-    };
-  }, [goBack, goForward, paneRootRef, paneVisibleRef]);
-
-  const goUp = useCallback(() => {
-    if (currentPath === "/") return;
-    const parent =
-      currentPath.substring(0, currentPath.lastIndexOf("/")) || "/";
-    navigateTo(parent);
-  }, [currentPath, navigateTo]);
 
   useEffect(() => {
     if (sshSessionId && currentPath) {
@@ -513,8 +281,6 @@ export function useFilesDirectory(
   );
   const handleRefreshDirectory = useCallback(() => {
     const now = Date.now();
-    const DEBOUNCE_MS = 500;
-
     // Mutations must always drop stale snapshots, even when the read is throttled.
     if (sshSessionId) invalidateCachedFileList(sshSessionId, currentPath);
     const sessionAtSchedule = sshSessionId;
@@ -533,13 +299,13 @@ export function useFilesDirectory(
       loadDirectory(currentPath, true);
     };
 
-    if (now - lastRefreshTime < DEBOUNCE_MS) {
+    if (now - lastRefreshTime < REFRESH_DEBOUNCE_MS) {
       // Trailing forced read so the post-mutation listing is never skipped.
       if (refreshTrailingTimerRef.current)
         clearTimeout(refreshTrailingTimerRef.current);
       refreshTrailingTimerRef.current = setTimeout(
         run,
-        DEBOUNCE_MS - (now - lastRefreshTime),
+        REFRESH_DEBOUNCE_MS - (now - lastRefreshTime),
       );
       return;
     }
@@ -576,32 +342,6 @@ export function useFilesDirectory(
     window.addEventListener("file-manager:refresh", handler);
     return () => window.removeEventListener("file-manager:refresh", handler);
   }, [currentHost?.id, handleRefreshDirectory]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setDiskInfo(null);
-    if (currentHost?.id) {
-      // Undefined while the host-metrics plugin is off: no disk bar then.
-      invokeAction("host-metrics.disk", currentHost.id) // plugin-id-ok: disk usage action from Host Metrics
-        .then((result) => {
-          if (cancelled) return;
-          const disk = result as HostDiskInfo | null | undefined;
-          if (disk?.percent != null && disk.usedHuman && disk.totalHuman) {
-            setDiskInfo({
-              usedHuman: disk.usedHuman,
-              totalHuman: disk.totalHuman,
-              percent: disk.percent,
-              mount: disk.mount ?? null,
-              filesystems: disk.filesystems ?? [],
-            });
-          }
-        })
-        .catch(() => {});
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [currentHost?.id, lastRefreshTime, setDiskInfo]);
 
   const filteredFiles = useMemo(
     // A wider search has its own results, so the folder stays whole.

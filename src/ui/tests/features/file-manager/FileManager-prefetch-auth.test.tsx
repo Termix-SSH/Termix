@@ -1115,3 +1115,114 @@ it("asks who to log in as on a host saved with $ask", async () => {
   await tick();
   expect(mocks.connect).toHaveBeenCalled();
 });
+
+describe("FileManager fast folder changes", () => {
+  const entry = (folder: string): FileItem => ({
+    name: "only",
+    path: `${folder}/only`,
+    type: "file",
+  });
+  const listing = (path: string) => ({
+    data: { path, files: [entry(path)] },
+  });
+
+  /** Every listing waits until the test answers it. */
+  async function slowListings() {
+    const waiting = new Map<
+      string,
+      { resolve: (value: unknown) => void; reject: (error: unknown) => void }
+    >();
+    render(<FileManager initialHost={host} compact />);
+    await tick();
+    mocks.get.mockImplementation(
+      (_url, { params }) =>
+        new Promise((resolve, reject) => {
+          waiting.set(params.path, { resolve, reject });
+        }),
+    );
+    const go = async (path: string) => {
+      await act(async () => toolbar().navigateTo(path));
+      await tick();
+    };
+    const answer = async (path: string) => {
+      await act(async () => waiting.get(path)!.resolve(listing(path)));
+      await tick();
+    };
+    return { waiting, go, answer };
+  }
+
+  it("shows the last folder when answers arrive out of order", async () => {
+    const { go, answer } = await slowListings();
+    await go("/fast/a");
+    await go("/fast/b");
+    await go("/fast/c");
+    await answer("/fast/c");
+    await answer("/fast/a");
+    await answer("/fast/b");
+    expect(toolbar().currentPath).toBe("/fast/c");
+    expect(grid().files).toEqual([entry("/fast/c")]);
+    expect(grid().isLoading).toBe(false);
+  });
+
+  it("still loads a folder picked again while it is loading", async () => {
+    const { go, answer } = await slowListings();
+    await go("/again/a");
+    await go("/again/a");
+    await answer("/again/a");
+    expect(grid().files).toEqual([entry("/again/a")]);
+    expect(grid().isLoading).toBe(false);
+  });
+
+  it("loads the folder gone back to before it was ever asked for", async () => {
+    const { go, answer } = await slowListings();
+    await go("/quick/a");
+    await answer("/quick/a");
+    invalidateCachedFileList(String(host.id), "/quick/a");
+    await act(async () => toolbar().navigateTo("/quick/b"));
+    await act(async () => toolbar().goBack());
+    await tick();
+    await answer("/quick/a");
+    expect(toolbar().currentPath).toBe("/quick/a");
+    expect(grid().files).toEqual([entry("/quick/a")]);
+    expect(grid().isLoading).toBe(false);
+  });
+
+  it("stays in the folder picked while a lost connection was retried", async () => {
+    const { waiting, go, answer } = await slowListings();
+    await go("/drop/a");
+    await act(async () =>
+      waiting.get("/drop/a")!.reject({
+        response: { status: 503, data: { disconnected: true } },
+      }),
+    );
+    await go("/drop/b");
+    await answer("/drop/b");
+    waiting.delete("/drop/a");
+    await tick(1000);
+    await tick();
+    expect(waiting.has("/drop/a")).toBe(false);
+    if (waiting.has("/drop/b")) await answer("/drop/b");
+    expect(toolbar().currentPath).toBe("/drop/b");
+    expect(grid().files).toEqual([entry("/drop/b")]);
+  });
+
+  it("does not jump back once a typed ~ path is resolved", async () => {
+    let resolved!: (value: unknown) => void;
+    const { go, answer } = await slowListings();
+    const slow = mocks.get.getMockImplementation()!;
+    mocks.get.mockImplementation((url, config) =>
+      url === "/resolvePath"
+        ? new Promise((resolve) => {
+            resolved = resolve;
+          })
+        : slow(url, config),
+    );
+    await go("~/old");
+    await go("/tilde/new");
+    await answer("/tilde/new");
+    await act(async () => resolved({ data: { resolvedPath: "/home/alice/old" } }));
+    await tick();
+    expect(toolbar().currentPath).toBe("/tilde/new");
+    expect(grid().files).toEqual([entry("/tilde/new")]);
+  });
+});
