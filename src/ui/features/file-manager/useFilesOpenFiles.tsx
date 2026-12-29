@@ -285,6 +285,15 @@ export function useFilesOpenFiles(
       return;
     }
 
+    if (file.type === "link" && file.linkBroken) {
+      toast.error(
+        t("fileManager.links.brokenLink", {
+          target: file.linkTarget ?? file.name,
+        }),
+      );
+      return;
+    }
+
     if (file.type === "link") {
       await handleSymlinkClick(file);
       return;

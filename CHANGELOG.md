@@ -648,6 +648,7 @@
 - Clear all recent files removes all of them, not only the five shown
 - Dragging a box over files picks only the ones it covers, and the box stays in view after scrolling
 - A compress or extract that fails partway now shows the files it did create
+- Opening a link that leads nowhere says so instead of showing a command error
 
 ### Removed
 
