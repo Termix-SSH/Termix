@@ -57,7 +57,7 @@ async function recordHostUse(userId: string, hostId: number): Promise<void> {
  *       500:
  *         description: Failed to get uptime.
  */
-router.get("/uptime", authenticateJWT, async (req: Request, res: Response) => {
+router.get("/uptime", authenticateJWT, async (_req: Request, res: Response) => {
   try {
     const uptimeMs = Date.now() - serverStartTime;
     const uptimeSeconds = Math.floor(uptimeMs / 1000);

@@ -56,7 +56,7 @@ export async function featureContextOf(
       hostValuesFor: async (userId: string, hostId?: number) =>
         hostId === undefined
           ? {
-              ...(await ctx.settings.getAll("host", null)),
+              ...(await ctx.settings.getAll("host")),
               ...(await ctx.settings.getAll("user", userId)),
             }
           : ctx.settings.getAll("host", hostId),

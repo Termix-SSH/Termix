@@ -30,7 +30,7 @@ export function registerHealthRoutes(app: Express): void {
    *                   type: string
    *                   example: ok
    */
-  app.get("/health", (req, res) => {
+  app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
 

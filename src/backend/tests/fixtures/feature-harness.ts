@@ -415,7 +415,7 @@ export async function startFeature(
 
   const app = express();
   app.use(express.json());
-  app.use((req, res, next) => {
+  app.use((req, _res, next) => {
     const user = req.header("x-test-user");
     if (!user) return next();
     (req as typeof req & { userId?: string }).userId = user;
