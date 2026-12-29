@@ -1,11 +1,13 @@
 import type { Credential } from "@/types/ui-types";
 import { shellQuote } from "@/types/shell-quote";
 
-export type CredentialKind = "password" | "key" | "certificate";
+export type CredentialKind = "password" | "key" | "certificate" | "ask";
 
 /** What a credential logs in with, for the Kind column. */
 export function kindOf(credential: Credential): CredentialKind {
-  if (credential.type !== "key") return "password";
+  if (credential.type !== "key") {
+    return credential.hasPassword === false ? "ask" : "password";
+  }
   return credential.certPublicKey ? "certificate" : "key";
 }
 

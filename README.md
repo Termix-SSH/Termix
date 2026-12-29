@@ -164,6 +164,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 ### Credentials and logins to hosts
 
 - Saved passwords, keys and certificates, a key and password generator, and a test against a host
+- A saved login can hold just a user name, so the password is asked when you connect
 - Change a password or key on many hosts at once, with the old login kept until the new one works
 - Warnings for weak keys and reused passwords, and reminders to change them
 - Logins read from 1Password, Bitwarden, Vaultwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud

@@ -59,7 +59,10 @@ export function useLoginCredentials(active: boolean): CredentialChoice[] {
           if (cancelled) return;
           setList(
             mapCredentials(raw)
-              .filter((item) => item.type === "password")
+              .filter(
+                (item) =>
+                  item.type === "password" && item.hasPassword !== false,
+              )
               .map((item) => ({
                 id: String(item.id),
                 name: item.name ?? "",

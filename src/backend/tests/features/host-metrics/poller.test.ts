@@ -36,6 +36,7 @@ function host(id: number): MetricsHost {
     port: 22,
     username: "root",
     authType: "password",
+    password: "pw",
     connectionType: "ssh",
   } as MetricsHost;
 }
@@ -252,6 +253,22 @@ describe("MetricsPoller", () => {
     await flush();
 
     expect(collectMetrics).not.toHaveBeenCalled();
+  });
+
+  it("never tries a host with no saved password, so nothing loops", async () => {
+    const { poller, timers, samples } = setup([7], { get: () => undefined });
+    const resolve = poller.resolve.bind(poller);
+    vi.spyOn(poller, "resolve").mockImplementation(async (...args) => ({
+      ...(await resolve(...args))!,
+      password: undefined,
+    }));
+
+    poller.registerViewer(7, "viewer-a", "user-1");
+    await flush();
+
+    expect(collectMetrics).not.toHaveBeenCalled();
+    expect(samples).toEqual([]);
+    expect(timers.filter((timer) => !timer.stopped)).toEqual([]);
   });
 
   it("uses the host's own interval over the admin one", async () => {

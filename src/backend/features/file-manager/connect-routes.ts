@@ -24,6 +24,7 @@ import {
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
 import { accessRefusalBody } from "../../hosts/connect-policy.js";
+import { loginPromptFor } from "../../hosts/connect/login-prompt.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
@@ -172,7 +173,7 @@ export function registerConnectRoute(
    *                 description: The password or key was typed at a login prompt, so it beats the saved credential.
    *     responses:
    *       200:
-   *         description: SSH connection established, or requires TOTP or a browser sign-in.
+   *         description: SSH connection established, or requires TOTP, a password (status auth_required) or a browser sign-in.
    *       400:
    *         description: Missing required parameters or invalid SSH key format.
    *       401:
@@ -436,12 +437,8 @@ export function registerConnectRoute(
 
     if (prepared.outcome.status !== "ready") {
       const outcome = prepared.outcome;
-      if (
-        outcome.status === "error" &&
-        outcome.code === "passphrase-required"
-      ) {
-        return res.json({ status: "passphrase_required", connectionLogs });
-      }
+      const prompt = loginPromptFor(outcome);
+      if (prompt) return res.json({ ...prompt, connectionLogs });
       fileLogger.warn("File manager SSH auth could not be prepared", {
         operation: "file_connect",
         sessionId,

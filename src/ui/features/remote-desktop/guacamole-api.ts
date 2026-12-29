@@ -143,6 +143,8 @@ interface GuacamoleTokenResponse {
   limits?: SessionLimits;
   /** Why a host with Wake before connecting could not be woken. */
   wakeProblem?: string;
+  /** The saved credential has no password. There is no token. */
+  needsLogin?: { username: string; domain: string };
 }
 
 const WAKE_POLL_MS = 3_000;
@@ -198,6 +200,8 @@ export async function getGuacamoleTokenFromHost(
   wake?: { onWaking: () => void; stale: () => boolean },
   gateway?: GatewayRequest,
   h264?: boolean,
+  /** The caller shows a login prompt when the reply is needsLogin. */
+  canAsk?: boolean,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -215,6 +219,7 @@ export async function getGuacamoleTokenFromHost(
         `/connect-host/${targetHostId}`,
         {
           canWait: true,
+          ...(canAsk ? { canAsk: true } : {}),
           ...(protocol ? { protocol } : {}),
           ...(tabInstanceId ? { tabInstanceId } : {}),
           ...(promptedCredentials?.username

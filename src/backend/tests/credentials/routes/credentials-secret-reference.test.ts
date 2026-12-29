@@ -142,6 +142,57 @@ function send(method: string, path: string, body: unknown) {
   });
 }
 
+describe("a credential with only a user name", () => {
+  it("is saved with no secret and says so", async () => {
+    const response = await send("POST", "", {
+      name: "ask me",
+      authType: "password",
+      username: "deploy",
+    });
+
+    expect(response.status).toBe(201);
+    expect(h.created[0]).toMatchObject({
+      authType: "password",
+      username: "deploy",
+      password: null,
+      key: null,
+    });
+    expect(await response.json()).toMatchObject({ hasPassword: false });
+  });
+
+  it.each([
+    ["nothing at all", { authType: "password" }],
+    ["a blank user name", { authType: "password", username: "  " }],
+    ["no key for a key login", { authType: "key", username: "deploy" }],
+  ])("is refused with %s", async (_case, body) => {
+    const response = await send("POST", "", { name: "x", ...body });
+
+    expect(response.status).toBe(400);
+    expect(h.created).toEqual([]);
+  });
+
+  it("is edited without ever getting a secret", async () => {
+    h.existing = {
+      id: 1,
+      userId: "u1",
+      name: "ask me",
+      authType: "password",
+      username: "deploy",
+      password: null,
+    };
+
+    const response = await send("PUT", "/1", {
+      name: "ask me",
+      username: "other",
+    });
+
+    expect(response.status).toBe(200);
+    expect(h.updated[0].username).toBe("other");
+    expect(h.updated[0].password).toBeUndefined();
+    expect(await response.json()).toMatchObject({ hasPassword: false });
+  });
+});
+
 describe("removing the key of a credential", () => {
   it("forgets every stored copy of it", async () => {
     h.existing = {

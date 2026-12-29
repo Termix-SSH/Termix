@@ -20,7 +20,8 @@ export interface CredentialEdit {
 export function storedFor(credential: Credential | null): StoredSecrets {
   if (!credential) return NO_SECRETS;
   return {
-    hasPassword: credential.type === "password",
+    // An older server does not say, so go by the kind.
+    hasPassword: credential.hasPassword ?? credential.type === "password",
     hasKey: credential.type === "key",
     hasKeyPassword: false,
     keyReference: credential.secretRefs?.key,

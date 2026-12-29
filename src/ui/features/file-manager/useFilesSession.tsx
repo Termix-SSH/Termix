@@ -11,6 +11,7 @@ import { canOpenFiles, filesSessionId } from "./host-settings";
 import { hostLogin } from "./connect-login";
 import { needsUsername } from "./lib/ask-username";
 import { getErrorMessage } from "@/lib/error-message";
+import { authDialogReasonFor } from "@/ssh/dialogs/auth-reason";
 import { asHttpError } from "./lib/http-error";
 import { reconnectHost } from "./reconnect-host";
 import type { useFilesState } from "./useFilesState";
@@ -234,7 +235,7 @@ export function useFilesSession(
       setTotpSessionId(sessionId);
       setTotpPrompt(wants.prompt || t("fileManager.verificationCodePrompt"));
     } else if (wants?.status === "auth_required") {
-      setAuthDialogReason(wants.reason || reason);
+      setAuthDialogReason(authDialogReasonFor(wants.reason, reason));
       setShowAuthDialog(true);
     } else if (wants?.status === "passphrase_required") {
       setShowPassphraseDialog(true);

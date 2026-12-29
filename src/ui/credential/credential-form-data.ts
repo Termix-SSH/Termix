@@ -87,6 +87,16 @@ export function credentialToForm(
   };
 }
 
+/** Saved like this it holds no secret, so connecting asks for the password. */
+export function asksForPassword(
+  form: CredentialForm,
+  stored: StoredSecrets,
+): boolean {
+  if (form.key.trim() || stored.hasKey) return false;
+  if (form.passwordChanged) return !form.password;
+  return !stored.hasPassword && !form.password;
+}
+
 /** Problems that stop a save, as translation keys. */
 export function credentialFormErrors(
   form: CredentialForm,
@@ -94,11 +104,9 @@ export function credentialFormErrors(
 ): { name?: string; secret?: string } {
   const errors: { name?: string; secret?: string } = {};
   if (!form.name.trim()) errors.name = "hosts.credentialNameRequired";
-  const hasKey = !!form.key.trim() || stored.hasKey;
-  const hasPassword = form.passwordChanged
-    ? !!form.password
-    : stored.hasPassword || !!form.password;
-  if (!hasKey && !hasPassword) errors.secret = "hosts.credentialAuthRequired";
+  if (asksForPassword(form, stored) && !form.username.trim()) {
+    errors.secret = "hosts.credentialAuthRequired";
+  }
   return errors;
 }
 

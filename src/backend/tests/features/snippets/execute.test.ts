@@ -243,6 +243,17 @@ describe("POST /execute", () => {
       "Cannot authenticate to root@10.0.0.5: its stored credentials are missing or unusable",
     ],
     [
+      "no saved password",
+      sshError("This host needs a password and none is saved", {
+        name: "SshConnectError",
+        code: "missing-secret",
+        outcome: { askable: true },
+      }),
+      422,
+      "SSH_AUTH_FAILED",
+      "root@10.0.0.5: This host needs a password and none is saved",
+    ],
+    [
       "connection refused",
       sshError("connect ECONNREFUSED 10.0.0.5:22", {
         code: "ECONNREFUSED",

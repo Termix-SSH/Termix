@@ -70,6 +70,7 @@ import { ShieldIcon } from "@/components/icons";
 import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
 import { asksForFactor } from "@/auth/step-up.ts";
 import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
+import { loginToSend, useAskedLogin } from "./use-asked-login.ts";
 import {
   RustdeskLoginPrompt,
   type RustdeskPrompt,
@@ -385,6 +386,11 @@ const GuacamoleAppInner = React.forwardRef<
   const [promptedCredentials, setPromptedCredentials] =
     useState<PromptedLogin | null>(null);
   const [promptOpen, setPromptOpen] = useState(needsCredentialPrompt);
+  const {
+    setAsked: setAskedLogin,
+    asks: asksLogin,
+    prefill: loginPrefill,
+  } = useAskedLogin(needsCredentialPrompt, hostConfig.domain);
   // RustDesk says it needs a password or a code only after it answered.
   const [rustdeskPrompt, setRustdeskPrompt] = useState<RustdeskPrompt | null>(
     null,
@@ -555,7 +561,7 @@ const GuacamoleAppInner = React.forwardRef<
             hostId,
             resolvedOrigin,
             protocol,
-            promptedCredentials ?? (password ? { password } : undefined),
+            loginToSend(promptedCredentials, password),
             hostConfig.syncId,
             tabId,
             choices,
@@ -563,8 +569,15 @@ const GuacamoleAppInner = React.forwardRef<
             wake,
             gateway,
             h264,
+            true,
           );
     if (stale()) return false;
+    if (result?.needsLogin) {
+      setAskedLogin(result.needsLogin);
+      setPromptedCredentials(null);
+      setPromptOpen(true);
+      return false;
+    }
     if (result) {
       if (result.wakeProblem) {
         addLog({
@@ -600,6 +613,7 @@ const GuacamoleAppInner = React.forwardRef<
     openScreen,
     addLog,
     t,
+    setAskedLogin,
   ]);
 
   const tokenRetry = useConnectionRetry({
@@ -651,7 +665,7 @@ const GuacamoleAppInner = React.forwardRef<
       setError(null);
       setToken(null);
       setIsDisplayReady(false);
-      if (needsCredentialPrompt && !keepLogin) {
+      if (asksLogin && !keepLogin) {
         setPromptedCredentials(null);
         setPromptOpen(true);
         return;
@@ -660,7 +674,7 @@ const GuacamoleAppInner = React.forwardRef<
       tokenRetryRef.current.reset();
       tokenRetryRef.current.retryNow();
     },
-    [needsCredentialPrompt, clearLogs],
+    [asksLogin, clearLogs],
   );
 
   reconnectRef.current = () => handleReconnect();
@@ -723,7 +737,7 @@ const GuacamoleAppInner = React.forwardRef<
       <Pane className="relative h-full w-full">
         <RemoteLoginPrompt
           host={hostName}
-          domain={hostConfig.domain}
+          {...loginPrefill}
           onSubmit={(login) => {
             setPromptedCredentials(login);
             setPromptOpen(false);

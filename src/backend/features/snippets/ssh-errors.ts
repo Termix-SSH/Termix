@@ -38,6 +38,14 @@ export function classifySshError(
       error: `Authentication failed for ${target}`,
     };
   }
+  // Nothing saved to sign in with. Core's text names what is missing.
+  if ((err as { outcome?: { askable?: boolean } }).outcome?.askable) {
+    return {
+      status: 422,
+      code: "SSH_AUTH_FAILED",
+      error: `${target}: ${err.message}`,
+    };
+  }
   if (err.name === "SshConnectError") {
     return {
       status: 422,

@@ -145,6 +145,20 @@ describe("host create without authType", () => {
     expect(await storedAuthType(res.body.id)).toBe("password");
   });
 
+  it("saves a user name with no password, to be asked when connecting", async () => {
+    const res = await request(app)
+      .post("/host/db/host")
+      .send({ ...base, authType: "password" });
+    expect(res.status).toBe(200);
+    expect(await storedAuthType(res.body.id)).toBe("password");
+    const [row] = await ctx.drizzle
+      .select({ password: hosts.password, username: hosts.username })
+      .from(hosts)
+      .where(eq(hosts.id, res.body.id));
+    expect(row.username).toBe("root");
+    expect(row.password).toBeFalsy();
+  });
+
   it("rejects a body that says nothing about authentication", async () => {
     const res = await request(app).post("/host/db/host").send(base);
     expect(res.status).toBe(400);

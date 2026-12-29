@@ -221,6 +221,7 @@ export type HostTestResult =
         | "host-key"
         | "new-key"
         | "jump-host"
+        | "no-secret"
         | "other";
     };
 

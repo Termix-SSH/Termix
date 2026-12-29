@@ -28,6 +28,20 @@ import {
 import { isNonEmptyString } from "../../utils/values.js";
 import { isReminder } from "../../../types/credential-health.js";
 
+/** Without a password, Termix asks for one when connecting. */
+function missingSecretError(
+  authType: string,
+  login: { username?: unknown; password?: unknown; key?: unknown },
+): string | null {
+  if (authType === "key" && !login.key) {
+    return "SSH key is required for key authentication";
+  }
+  const empty = !login.password && !isNonEmptyString(login.username);
+  return authType === "password" && empty
+    ? "A user name or a password is required"
+    : null;
+}
+
 export function registerCredentialCreateRoutes(router: Router) {
   /**
    * @openapi
@@ -131,27 +145,19 @@ export function registerCredentialCreateRoutes(router: Router) {
       }
 
       try {
-        if (authType === "password" && !password) {
-          authLogger.warn("Password required for password authentication", {
+        const refused = missingSecretError(authType, {
+          username,
+          password,
+          key,
+        });
+        if (refused) {
+          authLogger.warn(refused, {
             operation: "credential_create",
             userId,
             name,
             authType,
           });
-          return res.status(400).json({
-            error: "Password is required for password authentication",
-          });
-        }
-        if (authType === "key" && !key) {
-          authLogger.warn("SSH key required for key authentication", {
-            operation: "credential_create",
-            userId,
-            name,
-            authType,
-          });
-          return res
-            .status(400)
-            .json({ error: "SSH key is required for key authentication" });
+          return res.status(400).json({ error: refused });
         }
         const plainPassword =
           authType === "password" && password ? password : null;

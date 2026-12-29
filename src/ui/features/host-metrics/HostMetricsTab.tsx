@@ -99,6 +99,8 @@ interface HostMetricsProps {
   onClose?: () => void;
 }
 
+const noticeFor = (show: boolean, title: string) => (show ? { title } : null);
+
 function HostMetricsInner({
   hostConfig,
   isVisible = true,
@@ -120,6 +122,8 @@ function HostMetricsInner({
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [totpRequired, setTotpRequired] = React.useState(false);
   const [passphraseRequired, setPassphraseRequired] = React.useState(false);
+  // No password saved, and this tab has nowhere to type one.
+  const [loginMissing, setLoginMissing] = React.useState(false);
   const keyPasswordRef = React.useRef<string | undefined>(undefined);
   const [totpSessionId, setTotpSessionId] = React.useState<string | null>(null);
   const [totpPrompt, setTotpPrompt] = React.useState<string>("");
@@ -496,6 +500,8 @@ function HostMetricsInner({
       result?.connectionLogs?.forEach((log) =>
         addLog(log as ConnectionLogPayload),
       );
+      setLoginMissing(result.status === "password_required");
+      if (result.status === "password_required") return false;
       if (result.status === "passphrase_required") {
         if (keyPasswordRef.current) {
           toast.error(t("hostMetrics.incorrectPassphrase"));
@@ -816,6 +822,10 @@ function HostMetricsInner({
           {metricsEnabled && !totpRequired && (
             <ConnectionScreen
               status={showOffline ? "error" : connectionStatus}
+              unavailable={noticeFor(
+                loginMissing,
+                t("hostMetrics.needsPassword"),
+              )}
               host={currentHostConfig?.name || currentHostConfig?.ip}
               message={t("hostMetrics.connecting")}
               detail={

@@ -33,7 +33,8 @@ async function preparePassword(
     return {
       status: "error",
       code: "missing-secret",
-      message: "Password authentication requested but no password provided",
+      message: "This host needs a password and none is saved",
+      askable: true,
     };
   }
   // Forced keyboard-interactive answers the password prompt from the same
@@ -55,7 +56,8 @@ async function prepareKey(
     return {
       status: "error",
       code: "missing-secret",
-      message: "SSH key authentication requested but no key provided",
+      message: "This host needs an SSH key and none is saved",
+      askable: true,
     };
   }
 
@@ -178,7 +180,8 @@ const credentialProvider: SshAuthProvider = {
       if (keyText(expanded.key).trim()) {
         return prepareKey(config, expanded, env);
       }
-      if (expanded.password) return preparePassword(config, expanded, env);
+      // With no password saved this says one is needed.
+      return preparePassword(config, expanded, env);
     }
     return {
       status: "error",

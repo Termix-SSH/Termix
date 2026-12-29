@@ -7,11 +7,8 @@ import {
 } from "../../hosts/typed-address.js";
 import type { Request, Response, Router } from "express";
 import { isServerOwnedSetting, VIEW_ONLY_SETTING } from "./token-service.js";
-import {
-  buildRdpSettings,
-  rdpGraphics,
-  resolveRdpDomain,
-} from "./rdp-settings.js";
+import { buildRdpSettings, rdpGraphics } from "./rdp-settings.js";
+import { sessionLogin } from "./login-choice.js";
 import { LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
 import {
   DEFAULT_PORT,
@@ -431,6 +428,9 @@ export function registerConnectRoutes(
    *                 type: string
    *               promptedDomain:
    *                 type: string
+   *               canAsk:
+   *                 type: boolean
+   *                 description: The client can show a login prompt. When the saved credential has no password, the reply is needsLogin and it asks again with the prompted fields.
    *               promptedCode:
    *                 type: string
    *                 description: RustDesk only. The device's two factor code.
@@ -463,7 +463,7 @@ export function registerConnectRoutes(
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
    *     responses:
    *       200:
-   *         description: The token, the id to look the session up by, and limits (copy, download, upload, drive) that say what the session may do.
+   *         description: The token, the id to look the session up by, and limits (copy, download, upload, drive) that say what the session may do. Or needsLogin, with the user name and domain to ask a password for.
    *       202:
    *         description: The host was sent a wake packet and is not up yet. Ask again in a few seconds.
    *       400:
@@ -534,22 +534,10 @@ export function registerConnectRoutes(
           await rememberCertificate(ctx, hostId, gateway, answers.certificate);
         }
 
-        const promptForLogin =
-          protocol === "rdp" && target.auth.authType === "none";
         const isRustdesk = protocol === "rustdesk";
-        const username = promptForLogin
-          ? String(body.promptedUsername || "")
-          : target.auth.username;
-        // A RustDesk device says itself when it wants another password.
-        const password =
-          promptForLogin || (isRustdesk && body.promptedPassword)
-            ? String(body.promptedPassword || "")
-            : target.auth.password;
-        const domain = resolveRdpDomain(
-          target.auth.authType,
-          body.promptedDomain,
-          target.auth.fields.domain ?? "",
-        );
+        const login = sessionLogin(protocol, target.auth, body);
+        if ("ask" in login) return res.json({ needsLogin: login.ask });
+        const { username, password, domain } = login;
 
         let hostname = target.host.ip;
         let port =

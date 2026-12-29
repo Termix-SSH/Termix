@@ -21,6 +21,7 @@ import {
   pickResolvedPassword,
   pickResolvedUsername,
   expandExternalUsername,
+  loginKind,
 } from "./credential-username.js";
 import type { SSHHost } from "../../types/index.js";
 
@@ -266,11 +267,11 @@ async function resolveStoredHost(
             cred.username,
             host.overrideCredentialUsername,
           );
-          host.authType = host.key
-            ? "key"
-            : host.password
-              ? "password"
-              : "none";
+          host.authType = loginKind(
+            host.key,
+            host.password,
+            cred.authType as string | null,
+          );
         }
       } catch (e) {
         sshLogger.warn("Failed to resolve credential for host", {
@@ -293,7 +294,7 @@ async function resolveStoredHost(
     host.keyType = deviceLogin.keyType;
     host.certPublicKey = deviceLogin.certPublicKey || null;
     host.username = deviceLogin.username || host.username;
-    host.authType = host.key ? "key" : host.password ? "password" : "none";
+    host.authType = loginKind(host.key, host.password, deviceLogin.authType);
     host.credentialId = null;
     host.loginLent = false;
   }
@@ -386,7 +387,7 @@ async function resolveRecipientSshAuth(
       host.keyType = credential.keyType;
       host.certPublicKey = credential.certPublicKey || null;
       host.username = credential.username || host.username;
-      host.authType = host.key ? "key" : host.password ? "password" : "none";
+      host.authType = loginKind(host.key, host.password, credential.authType);
       return "recipient-override";
     }
 
@@ -405,7 +406,7 @@ async function resolveRecipientSshAuth(
           sharedAuth.username,
           host.overrideCredentialUsername,
         );
-        host.authType = host.key ? "key" : host.password ? "password" : "none";
+        host.authType = loginKind(host.key, host.password, sharedAuth.authType);
         return "shared-snapshot";
       }
     }

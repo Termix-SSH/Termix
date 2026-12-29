@@ -24,6 +24,13 @@ describe("kindOf", () => {
       "certificate",
     );
   });
+
+  it("says when there is no password to sign in with", () => {
+    expect(kindOf(make({ type: "password", hasPassword: false }))).toBe("ask");
+    expect(kindOf(make({ type: "password", hasPassword: true }))).toBe(
+      "password",
+    );
+  });
 });
 
 describe("filterCredentials", () => {

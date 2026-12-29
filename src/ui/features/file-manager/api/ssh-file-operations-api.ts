@@ -62,7 +62,7 @@ type ConnectErrorResponse = {
 interface SSHConnectResult {
   success?: boolean;
   status?: string;
-  reason?: "timeout" | "no_keyboard" | "auth_failed";
+  reason?: string;
   requires_totp?: boolean;
   requires_browser_sign_in?: boolean;
   sessionId?: string;

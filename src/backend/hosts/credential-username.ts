@@ -35,6 +35,19 @@ export function pickResolvedPassword(
   return undefined;
 }
 
+/**
+ * How a saved login signs in. A password login with nothing saved is still
+ * one, so connecting asks for the password.
+ */
+export function loginKind(
+  key: unknown,
+  password: unknown,
+  savedType: string | null | undefined,
+): "key" | "password" | "none" {
+  if (key) return "key";
+  return password || savedType === "password" ? "password" : "none";
+}
+
 const USERNAME_PLACEHOLDER = /\$external\.username/g;
 
 /**

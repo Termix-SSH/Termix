@@ -8,5 +8,6 @@ export const TEST_REASONS: Record<string, string> = {
   "host-key": "hostEditor.test.hostKey",
   "new-key": "hostEditor.test.newKey",
   "jump-host": "hostEditor.test.jumpHost",
+  "no-secret": "hostEditor.test.noSecret",
   other: "hostEditor.test.other",
 };

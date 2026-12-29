@@ -414,7 +414,10 @@ export function createTunnelManager(ctx: FeatureContext) {
     } catch (error) {
       connecting.delete(name);
       const message = getErrorMessage(error, "Failed to create tunnel");
-      const errorType = classifyTunnelError(message);
+      const errorType = classifyTunnelError(
+        message,
+        (error as { code?: string }).code,
+      );
       log.error(
         `Tunnel ${name} failed to connect: ${message}`,
         error instanceof Error ? error : undefined,

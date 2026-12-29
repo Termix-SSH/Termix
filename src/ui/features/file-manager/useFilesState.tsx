@@ -5,6 +5,7 @@ import type { UndoAction } from "./file-manager-types";
 import { usePluginUiPreferences, useSettings, useTranslation } from "@/app-api";
 import { useConfirm } from "@/components/surface/surface-hooks.ts";
 import { useConnectionLog } from "@/components/connection/use-connection-log";
+import type { AuthDialogReason } from "@/ssh/dialogs/auth-reason";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useWindowManager } from "@/features/file-manager/components/window-context.ts";
@@ -146,9 +147,8 @@ export function useFilesState({
   const [browserSignInLabel, setBrowserSignInLabel] = useState<string>("");
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [askFactor, setAskFactor] = useState(false);
-  const [authDialogReason, setAuthDialogReason] = useState<
-    "no_keyboard" | "auth_failed" | "timeout"
-  >("no_keyboard");
+  const [authDialogReason, setAuthDialogReason] =
+    useState<AuthDialogReason>("no_keyboard");
   const [showPassphraseDialog, setShowPassphraseDialog] = useState(false);
   const [hostKeyChanged, setHostKeyChanged] = useState(false);
   const [pinnedFiles, setPinnedFiles] = useState<Set<string>>(new Set());

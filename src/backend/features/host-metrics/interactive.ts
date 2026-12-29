@@ -126,9 +126,15 @@ export async function startInteractive(
         },
       };
     }
+    // The stats tab cannot ask, so it says so once and stops retrying.
+    const needsLogin = outcome.status === "error" && !!outcome.askable;
     return {
       status: 400,
-      body: { error: outcome.message, connectionLogs: logs },
+      body: {
+        error: outcome.message,
+        connectionLogs: logs,
+        ...(needsLogin ? { status: "password_required" } : {}),
+      },
     };
   }
 

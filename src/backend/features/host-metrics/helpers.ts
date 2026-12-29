@@ -15,16 +15,21 @@ export type MetricsHost = SshConnectHost & {
 };
 
 /**
- * Metrics run over SSH. The auth type has to work unattended, unless the
- * person already opened a session from the tab that polling can reuse.
+ * Metrics run over SSH. The login has to work unattended, unless the person
+ * already opened a session from the tab that polling can reuse.
  */
 export async function supportsMetrics(
-  host: Pick<MetricsHost, "connectionType" | "enableSsh" | "authType">,
+  host: Pick<
+    MetricsHost,
+    "connectionType" | "enableSsh" | "authType" | "password"
+  >,
   ssh: Pick<FeatureSsh, "supportsBackground">,
   hasSession: () => boolean = () => false,
 ): Promise<boolean> {
   const connectionType = host.connectionType || "ssh";
   if (connectionType !== "ssh" && host.enableSsh !== true) return false;
+  // With no password saved only a person can sign in, so polling would fail.
+  if (host.authType === "password" && !host.password) return hasSession();
   return (
     (await ssh.supportsBackground(host.authType || "none")) || hasSession()
   );

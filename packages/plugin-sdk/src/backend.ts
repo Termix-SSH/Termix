@@ -1897,6 +1897,8 @@ export type PluginSshAuthOutcome =
       requestTab?: string;
       /** For access-required: "verify" when that tab asks for a second factor. */
       requestKind?: string;
+      /** For missing-secret: typing a password at a prompt would fix it. */
+      askable?: boolean;
     }
   | {
       /** Try once more with these config changes. */

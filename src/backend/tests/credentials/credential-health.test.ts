@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { findCredentialHealth } from "../../credentials/credential-health.js";
+import { credentialBlock } from "../../credentials/change/eligible.js";
 import { ageUpdate } from "../../database/repositories/credential-repository.js";
 import {
   certificateFacts,
@@ -160,6 +161,19 @@ describe("findCredentialHealth", () => {
     expect(
       findCredentialHealth([credential(1)], hosts.slice(0, 2), dataKey),
     ).toEqual({});
+  });
+
+  it("never calls an empty password weak or reused", () => {
+    const empty = credential(1, { password: null });
+    const hosts = [{ credentialId: 1 }, { credentialId: 1 }, typed("")];
+    expect(findCredentialHealth([empty], hosts, dataKey)).toEqual({});
+  });
+
+  it("blocks changing a password that is not saved", () => {
+    const saved = { authType: "password", username: "deploy", password: null };
+    expect(
+      credentialBlock(saved as Parameters<typeof credentialBlock>[0]),
+    ).toBe("empty");
   });
 
   it("leaves out hosts and credentials that are someone else's", () => {

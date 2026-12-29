@@ -2,6 +2,7 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { sshLogger } from "../logging/logger.js";
 import { findUsableCredential } from "./usable-credential.js";
 import {
+  loginKind,
   pickResolvedPassword,
   pickResolvedUsername,
 } from "./credential-username.js";
@@ -104,12 +105,11 @@ export async function resolveHostCredentials(
                     ownerAuthShared: !!host.shareSshAuth,
                   },
             },
-            authType:
-              credential.key || credential.privateKey
-                ? "key"
-                : credential.password
-                  ? "password"
-                  : "none",
+            authType: loginKind(
+              credential.key || credential.privateKey,
+              credential.password,
+              credential.authType,
+            ),
             username: credential.username || recipientHost.username,
             password: credential.password,
             key: credential.privateKey || credential.key,
@@ -149,11 +149,11 @@ export async function resolveHostCredentials(
                   ownerAuthShared: true,
                 },
               },
-              authType: sharedAuth.key
-                ? "key"
-                : sharedAuth.password
-                  ? "password"
-                  : "none",
+              authType: loginKind(
+                sharedAuth.key,
+                sharedAuth.password,
+                sharedAuth.authType,
+              ),
               username: resolvedUsername,
               password: sharedAuth.password,
               key: sharedAuth.key,

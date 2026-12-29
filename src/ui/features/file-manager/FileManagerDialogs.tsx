@@ -3,6 +3,7 @@ import type { NameConflict, ConflictChoice } from "./lib/name-conflicts";
 import type { FileItem, SSHHost } from "./host-types";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
 import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
+import type { AuthDialogReason } from "@/ssh/dialogs/auth-reason";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
 import { PermissionsDialog } from "./components/PermissionsDialog.tsx";
 import { CompressDialog } from "./components/CompressDialog.tsx";
@@ -28,7 +29,7 @@ type FileManagerDialogsProps = {
   handleBrowserSignInOpenUrl: () => void;
   currentHost: SSHHost | null;
   showAuthDialog: boolean;
-  authDialogReason: "no_keyboard" | "auth_failed" | "timeout";
+  authDialogReason: AuthDialogReason;
   handleAuthDialogSubmit: (credentials: {
     password?: string;
     sshKey?: string;

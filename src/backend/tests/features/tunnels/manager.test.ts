@@ -256,6 +256,24 @@ describe("failures and stops", () => {
     });
   });
 
+  it("does not retry a login with no saved password", async () => {
+    const { mock } = setup();
+    const connect = vi.spyOn(mock.ctx.ssh, "connect").mockRejectedValue(
+      Object.assign(new Error("This host needs a password and none is saved"), {
+        code: "missing-secret",
+      }),
+    );
+
+    await manager!.connect(config({ retryInterval: 10 }));
+    await new Promise((done) => setTimeout(done, 60));
+
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(manager!.statuses.get(config().name)).toMatchObject({
+      status: "failed",
+      reason: "This host needs a password and none is saved",
+    });
+  });
+
   it("alerts once when a tunnel fails and emits an event", async () => {
     const { mock } = setup();
     vi.spyOn(mock.ctx.ssh, "connect").mockRejectedValue(

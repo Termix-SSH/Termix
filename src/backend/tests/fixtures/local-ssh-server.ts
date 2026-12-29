@@ -251,10 +251,11 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
 /**
  * Starts the server. home is where relative SFTP paths and exec start. Two
  * servers on one machine share /tmp, so each can get its own folder for it.
+ * With a password, only that password signs in.
  */
 export async function startLocalSshServer(
   home: string,
-  options: { privateTmp?: string } = {},
+  options: { privateTmp?: string; password?: string } = {},
 ): Promise<LocalSshServer> {
   const tmp = options.privateTmp;
   hostKey ??= utils.generateKeyPairSync("ed25519").private;
@@ -267,7 +268,14 @@ export async function startLocalSshServer(
     clients.add(client);
     client.on("close", () => clients.delete(client));
     client.on("error", () => {});
-    client.on("authentication", (auth) => auth.accept());
+    client.on("authentication", (auth) => {
+      const wanted = options.password;
+      if (wanted === undefined) return auth.accept();
+      if (auth.method === "password" && auth.password === wanted) {
+        return auth.accept();
+      }
+      auth.reject(["password"]);
+    });
     client.on("ready", () => {
       // Without it every SFTP reply waits on a delayed ACK, 40 ms or more.
       (client as unknown as { setNoDelay(on: boolean): void }).setNoDelay(true);

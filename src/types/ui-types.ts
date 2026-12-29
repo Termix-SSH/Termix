@@ -131,6 +131,8 @@ export type Credential = {
   name: string;
   username: string;
   type: "password" | "key";
+  /** False when connecting asks for the password. */
+  hasPassword?: boolean;
   value?: string;
   password?: string;
   publicKey?: string;

@@ -47,6 +47,7 @@ import {
   type CredentialEdit,
 } from "./credential-edit-shape";
 import {
+  asksForPassword,
   credentialFormErrors,
   credentialPayload,
   credentialToForm,
@@ -289,6 +290,10 @@ export function CredentialForm({
 
   const keptHint = (has: boolean) =>
     !isNew && has ? t("credentials.savedLeaveEmpty") : undefined;
+  const passwordHint = () =>
+    asksForPassword(form, kept)
+      ? t("credentials.asksForPassword")
+      : keptHint(stored.hasPassword);
 
   const errorCount = [errors.name, errors.secret].filter(Boolean).length;
 
@@ -480,7 +485,7 @@ export function CredentialForm({
             <FormRow
               label={t("hosts.password")}
               htmlFor={ids.pass}
-              hint={keptHint(stored.hasPassword)}
+              hint={passwordHint()}
               error={touched && errors.secret ? t(errors.secret) : undefined}
             >
               <div className="flex gap-2">

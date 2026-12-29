@@ -1,6 +1,11 @@
 import type { TunnelConfig, TunnelErrorType } from "./types.js";
 
-export function classifyTunnelError(errorMessage: string): TunnelErrorType {
+export function classifyTunnelError(
+  errorMessage: string,
+  code?: string,
+): TunnelErrorType {
+  // Nothing saved to sign in with: trying again cannot help.
+  if (code === "missing-secret") return "AUTHENTICATION_FAILED";
   if (!errorMessage) return "UNKNOWN";
 
   const message = errorMessage.toLowerCase();

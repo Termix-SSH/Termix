@@ -36,6 +36,7 @@ function setup(
     access?: boolean;
     metricsEnabled?: boolean;
     authType?: string;
+    password?: string;
   } = {},
 ) {
   const rows = options.rows ?? [
@@ -100,6 +101,7 @@ function setup(
           port: 22,
           username: "root",
           authType: options.authType ?? "password",
+          password: "password" in options ? options.password : "secret",
           connectionType: "ssh",
         }) as never,
       settingsFor: async () => ({
@@ -178,6 +180,7 @@ describe("HealthScheduler", () => {
     ["the owner lost access", { access: false }],
     ["metrics are off for the host", { metricsEnabled: false }],
     ["the host needs an interactive login", { authType: "totp" }],
+    ["the host has no saved password", { password: undefined }],
   ])("skips a host when %s", async (_label, options) => {
     const { scheduler, record, connections } = setup(options);
     scheduler.start();

@@ -220,6 +220,7 @@
 - The Guests tab of a Proxmox cluster shows this node's guests, or the whole cluster
 - Middle click closes a tab in the list of all tabs, open sessions, open hosts in the sidebar, the open connections in the bottom bar and the Connections page. Delete does the same from the keyboard
 - Settings, Layout can hide the refresh button and the close button on tabs, so more tabs fit. The tab menu, middle click and shortcuts still do both
+- A saved login can hold just a user name. Termix asks for the password when you connect, and the list marks it Asks you
 
 ### Changed
 

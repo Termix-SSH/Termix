@@ -62,7 +62,7 @@ export type SSHConnectionError = Error & {
   code?: string;
   label?: string;
   status?: string;
-  reason?: "no_keyboard" | "auth_failed" | "timeout";
+  reason?: string;
   /** With host_key_changed: no key saved for the host yet, or it differs. */
   hostKey?: "unverified" | "changed";
 };

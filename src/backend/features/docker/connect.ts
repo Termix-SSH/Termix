@@ -23,7 +23,11 @@ import {
 } from "../shared/host-key-refusal.js";
 import { accessRefusalBody } from "../../hosts/connect-policy.js";
 import type { FeatureContext } from "../types.js";
-import type { SshConnectHost } from "../../hosts/connect/types.js";
+import type {
+  SshAuthOutcome,
+  SshConnectHost,
+} from "../../hosts/connect/types.js";
+import { loginPromptFor } from "../../hosts/connect/login-prompt.js";
 
 const WINDOWS_CHECK_MS = 5000;
 
@@ -326,8 +330,7 @@ export async function startConnect(
         const message = getErrorMessage(error, "SSH connection failed");
         if (pending.abandoned) return;
 
-        const outcome = (error as { outcome?: Record<string, unknown> })
-          .outcome;
+        const outcome = (error as { outcome?: SshAuthOutcome }).outcome;
         if (outcome?.status === "interaction-required") {
           logs.push(connectionLog("error", "docker_auth", message));
           pending.emit({
@@ -343,15 +346,15 @@ export async function startConnect(
           });
           return;
         }
-        if (
-          (outcome?.status === "error" &&
-            outcome.code === "passphrase-required") ||
-          /SSH key is encrypted/i.test(message)
-        ) {
+        const prompt = outcome && loginPromptFor(outcome);
+        if (prompt || /SSH key is encrypted/i.test(message)) {
           logs.push(connectionLog("info", "docker_auth", message));
           pending.emit({
             status: 200,
-            body: { status: "passphrase_required", connectionLogs: logs },
+            body: {
+              ...(prompt ?? { status: "passphrase_required" }),
+              connectionLogs: logs,
+            },
           });
           return;
         }

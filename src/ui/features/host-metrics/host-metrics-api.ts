@@ -43,7 +43,7 @@ interface ConnectionLogEntry {
 
 interface StartMetricsResult {
   success: boolean;
-  status?: "passphrase_required";
+  status?: "passphrase_required" | "password_required";
   requires_totp?: boolean;
   sessionId?: string;
   prompt?: string;
@@ -127,6 +127,10 @@ export function createHostMetricsApi(api: PluginApiClient) {
         ).data;
       } catch (error) {
         const body = bodyOf(error);
+        // Not a failure to retry: nothing is saved to sign in with.
+        if (body?.status === "password_required") {
+          return body as unknown as StartMetricsResult;
+        }
         if (body?.connectionLogs) {
           const wrapped = new Error(
             String(body.error || body.message || "Failed to start metrics"),

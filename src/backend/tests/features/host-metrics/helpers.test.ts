@@ -13,7 +13,7 @@ describe("supportsMetrics", () => {
   it("supports plain ssh hosts", async () => {
     expect(
       await supportsMetrics(
-        { connectionType: "ssh", authType: "password" },
+        { connectionType: "ssh", authType: "password", password: "pw" },
         ssh,
       ),
     ).toBe(true);
@@ -21,6 +21,13 @@ describe("supportsMetrics", () => {
 
   it("defaults missing connectionType to ssh", async () => {
     expect(await supportsMetrics({ authType: "key" }, ssh)).toBe(true);
+  });
+
+  it("leaves a host with no saved password to the person", async () => {
+    const host = { connectionType: "ssh", authType: "password" };
+    expect(await supportsMetrics(host, ssh)).toBe(false);
+    // A session they opened themselves can still be read.
+    expect(await supportsMetrics(host, ssh, () => true)).toBe(true);
   });
 
   it("rejects remote desktop only hosts", async () => {
@@ -34,7 +41,12 @@ describe("supportsMetrics", () => {
   it("accepts a remote desktop host that also has ssh on", async () => {
     expect(
       await supportsMetrics(
-        { connectionType: "rdp", enableSsh: true, authType: "password" },
+        {
+          connectionType: "rdp",
+          enableSsh: true,
+          authType: "password",
+          password: "pw",
+        },
         ssh,
       ),
     ).toBe(true);

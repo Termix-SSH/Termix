@@ -13,6 +13,10 @@ import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const { utils: ssh2Utils } = ssh2Pkg;
 
+function promptFixes(askable: boolean | undefined, authType: string) {
+  return askable || authType === "password" || authType === "key";
+}
+
 export async function prepareConnectConfig(
   c: TerminalConnection,
   a: ConnectAttempt,
@@ -110,7 +114,7 @@ export async function prepareConnectConfig(
     if (
       outcome.status === "error" &&
       outcome.code === "missing-secret" &&
-      (a.effectiveAuthType === "password" || a.effectiveAuthType === "key")
+      promptFixes(outcome.askable, a.effectiveAuthType)
     ) {
       a.sendLog("auth", "error", outcome.message);
       c.isAwaitingAuthCredentials = true;

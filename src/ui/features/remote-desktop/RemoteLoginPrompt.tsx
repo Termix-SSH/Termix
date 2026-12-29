@@ -15,18 +15,20 @@ export interface PromptedLogin {
 /** The login a host asks for on each connect, inside the session pane. */
 export function RemoteLoginPrompt({
   host,
+  username: savedUsername,
   domain,
   onSubmit,
   onCancel,
 }: {
   host: string;
+  username?: string;
   domain?: string;
   onSubmit: (login: PromptedLogin) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(savedUsername ?? "");
   const [password, setPassword] = useState("");
   const [domainDraft, setDomainDraft] = useState(domain ?? "");
   const formId = `${id}-form`;
@@ -59,7 +61,7 @@ export function RemoteLoginPrompt({
         <FormRow label={t("hosts.guac.username")} htmlFor={`${id}-user`}>
           <Input
             id={`${id}-user`}
-            autoFocus
+            autoFocus={!savedUsername}
             autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -75,6 +77,7 @@ export function RemoteLoginPrompt({
         <FormRow label={t("hosts.guac.password")} htmlFor={`${id}-password`}>
           <PasswordInput
             id={`${id}-password`}
+            autoFocus={!!savedUsername}
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

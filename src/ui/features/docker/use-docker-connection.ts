@@ -2,6 +2,10 @@ import React from "react";
 import { toast } from "sonner";
 import { logActivity, useConnectionRetry, useTranslation } from "@/app-api";
 import { useConnectionLog } from "@/components/connection/use-connection-log";
+import {
+  authDialogReasonFor,
+  type AuthDialogReason,
+} from "@/ssh/dialogs/auth-reason";
 import { DockerApiError, useDockerApi, type ConnectResult } from "./docker-api";
 import { hostTitle, type DockerHost, type DockerValidation } from "./types";
 
@@ -55,9 +59,7 @@ export function useDockerConnection({
   const [connecting, setConnecting] = React.useState(false);
   const [validating, setValidating] = React.useState(false);
   const [prompt, setPrompt] = React.useState<DockerPrompt | null>(null);
-  const [auth, setAuth] = React.useState<
-    "no_keyboard" | "auth_failed" | "timeout" | null
-  >(null);
+  const [auth, setAuth] = React.useState<AuthDialogReason | null>(null);
   const [askPassphrase, setAskPassphrase] = React.useState(false);
   const [askFactor, setAskFactor] = React.useState(false);
   const triedPassphrase = React.useRef(false);
@@ -146,7 +148,7 @@ export function useDockerConnection({
       return;
     }
     if (result.status === "auth_required") {
-      setAuth(result.reason === "no_keyboard" ? "no_keyboard" : "auth_failed");
+      setAuth(authDialogReasonFor(result.reason, "auth_failed"));
       return;
     }
     setPrompt(null);

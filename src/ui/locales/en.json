@@ -224,8 +224,10 @@
     "kind": {
       "password": "Password",
       "key": "Key",
-      "certificate": "Certificate"
+      "certificate": "Certificate",
+      "ask": "Asks you"
     },
+    "asksForPassword": "Termix asks for the password when connecting.",
     "deployNewKey": "The host key is not trusted yet. Connect to the host once to check it, then try again.",
     "sectionGeneral": "General",
     "typedHere": "Typed here",
@@ -658,7 +660,7 @@
     "credentialCreated": "Credential created",
     "failedToSaveCredential": "Failed to save credential",
     "credentialNameRequired": "Please enter a name for the credential",
-    "credentialAuthRequired": "Add a password, an SSH key, or both",
+    "credentialAuthRequired": "Add a user name, a password or an SSH key",
     "createCredentialFromHostBtn": "Create credential",
     "createCredentialFromHostDesc": "Create a reusable, shareable credential entry prefilled with this host's current username, password, and/or SSH key.",
     "pinned": "Pinned",
@@ -7718,6 +7720,7 @@
         "hostMetrics": "Host metrics"
       },
       "hostMetrics": {
+        "needsPassword": "This host needs a password and none is saved",
         "collecting": "Collecting data...",
         "cpu": "CPU",
         "memory": "Memory",
@@ -11591,6 +11594,7 @@
       "unreachable": "Could not reach the server.",
       "hostKey": "The server's host key was not accepted.",
       "jumpHost": "Could not connect through the jump host.",
+      "noSecret": "No password or key is saved, so the login was not tried. Termix asks for it when you connect.",
       "other": "The connection failed.",
       "newKey": "The host answered. Its key is not trusted yet, so the login was not tried. You check the key when you first connect."
     },

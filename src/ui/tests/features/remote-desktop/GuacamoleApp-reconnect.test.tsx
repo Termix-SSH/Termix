@@ -247,3 +247,28 @@ describe("a recorded session", () => {
     expect(state.markFailed).not.toHaveBeenCalled();
   });
 });
+
+describe("a saved login with no password", () => {
+  it("asks once with the user name filled in, then connects", async () => {
+    state.token.mockResolvedValueOnce({
+      needsLogin: { username: "deploy", domain: "corp" },
+    });
+    render(<GuacamoleApp hostId="1" protocol="rdp" />);
+    const password = await screen.findByLabelText("hosts.guac.password");
+    expect(
+      (screen.getByLabelText("hosts.guac.username") as HTMLInputElement).value,
+    ).toBe("deploy");
+    expect(state.token).toHaveBeenCalledTimes(1);
+    expect(state.markFailed).not.toHaveBeenCalled();
+
+    fireEvent.change(password, { target: { value: "typed" } });
+    fireEvent.click(screen.getByText("remoteDesktop.connect"));
+
+    expect(await screen.findByTestId("display")).toBeTruthy();
+    expect(state.token.mock.calls[1]).toContainEqual({
+      username: "deploy",
+      password: "typed",
+      domain: "corp",
+    });
+  });
+});

@@ -18,6 +18,7 @@ export type TestFailure =
   | "host-key"
   | "new-key"
   | "jump-host"
+  | "no-secret"
   | "other";
 
 export type TestResult = { ok: true } | { ok: false; reason: TestFailure };
@@ -32,6 +33,9 @@ export function classifyTestError(error: unknown): TestFailure {
   const code = String((error as { code?: unknown })?.code ?? "");
   const message = getErrorMessage(error);
   if (error instanceof SshConnectError) {
+    // Nothing was tried. A person gets asked when connecting.
+    const { outcome } = error;
+    if (outcome?.status === "error" && outcome.askable) return "no-secret";
     if (code === "missing-secret" || code.endsWith("-required")) return "auth";
   }
   if (/authentication methods failed/i.test(message)) return "auth";

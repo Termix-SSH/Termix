@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  asksForPassword,
   credentialFormErrors,
   credentialPayload,
   credentialToForm,
@@ -71,11 +72,30 @@ describe("reminder and certificate", () => {
 });
 
 describe("credentialFormErrors", () => {
-  it("needs a name and a password or key", () => {
+  it("needs a name and a user name, password or key", () => {
     expect(credentialFormErrors(emptyCredentialForm(), NO_SECRETS)).toEqual({
       name: "hosts.credentialNameRequired",
       secret: "hosts.credentialAuthRequired",
     });
+  });
+
+  it("takes a user name alone and asks for the password later", () => {
+    const form = { ...emptyCredentialForm(), name: "x", username: "deploy" };
+
+    expect(credentialFormErrors(form, NO_SECRETS)).toEqual({});
+    expect(asksForPassword(form, NO_SECRETS)).toBe(true);
+    expect(credentialPayload(form, NO_SECRETS, false)).toMatchObject({
+      authType: "password",
+      username: "deploy",
+    });
+    expect(asksForPassword({ ...form, password: "pw" }, NO_SECRETS)).toBe(
+      false,
+    );
+    expect(asksForPassword({ ...form, key: "a key" }, NO_SECRETS)).toBe(false);
+    expect(asksForPassword(form, { ...NO_SECRETS, hasKey: true })).toBe(false);
+    expect(asksForPassword(form, { ...NO_SECRETS, hasPassword: true })).toBe(
+      false,
+    );
   });
 
   it("counts a stored secret as there", () => {

@@ -56,6 +56,8 @@ class JumpHostChainError extends Error {
     message: string,
     readonly hopIndex: number,
     readonly totalHops: number,
+    /** "missing-secret" when the hop has no password or key saved. */
+    readonly code?: string,
   ) {
     super(message);
     this.name = "JumpHostChainError";
@@ -154,6 +156,7 @@ export async function createJumpHostChain(
           `Jump host ${i + 1}/${totalHops}: ${built.outcome.message}`,
           i,
           totalHops,
+          built.outcome.status === "error" ? built.outcome.code : undefined,
         );
       }
       const connectConfig = built.config;

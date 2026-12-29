@@ -38,6 +38,13 @@ export class UpkeepError extends Error {
   }
 }
 
+/** A login with no password saved says so, not that the host is gone. */
+function signInProblem(error: unknown): never {
+  const { code, message } = error as { code?: unknown; message?: string };
+  if (code === "missing-secret") throw new UpkeepError("failed", message);
+  throw error;
+}
+
 interface RunOptions {
   /** As root, with this password when sudo wants one. */
   root?: boolean;
@@ -66,21 +73,27 @@ export function createHostShell(
 ): HostShell {
   return {
     platform: (host) =>
-      ssh.withConnection(host, CONNECTION, (client) =>
-        detectHostPlatform(client),
-      ),
+      ssh
+        .withConnection(host, CONNECTION, (client) =>
+          detectHostPlatform(client),
+        )
+        .catch(signInProblem),
     posix: (host, script, { root, password, timeoutMs }) => {
       const { command, stdin } = root
         ? posixRootScript(script, password || sudoPasswordOf(host))
         : posixScript(script);
-      return ssh.withConnection(host, CONNECTION, (client) =>
-        execCommand(client, command, timeoutMs, stdin),
-      );
+      return ssh
+        .withConnection(host, CONNECTION, (client) =>
+          execCommand(client, command, timeoutMs, stdin),
+        )
+        .catch(signInProblem);
     },
     powerShell: (host, script, timeoutMs) =>
-      ssh.withConnection(host, CONNECTION, (client) =>
-        execPowerShell(client, script, timeoutMs),
-      ),
+      ssh
+        .withConnection(host, CONNECTION, (client) =>
+          execPowerShell(client, script, timeoutMs),
+        )
+        .catch(signInProblem),
     drop: (hostId) => ssh.dropPooled(CONNECTION.pool, hostId),
   };
 }

@@ -10,10 +10,11 @@ import {
 import { KeyIcon, UploadIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/textarea";
+import type { AuthDialogReason } from "./auth-reason";
 
 interface SSHAuthDialogProps {
   isOpen: boolean;
-  reason: "no_keyboard" | "auth_failed" | "timeout";
+  reason: AuthDialogReason;
   onSubmit: (credentials: {
     password?: string;
     sshKey?: string;
