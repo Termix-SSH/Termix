@@ -324,7 +324,8 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
       expect(shared).toBeLessThan(4.8);
       expect((await jobs.get("user-1", transferId))?.speedLimit).toBeNull();
       expect(await jobs.setSpeedLimit("user-1", transferId, MB)).toBe(true);
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      // What was let through at the old speed drains first, slower under load.
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
       expect(await speed(2_000)).toBeLessThan(1.6);
       expect(await jobs.setSpeedLimit("user-1", transferId, 0)).toBe(true);
       const done = await waitForTransfer(transferId);
