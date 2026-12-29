@@ -72,6 +72,8 @@ export function useFilesArchive(
       const errorMessage = getErrorMessage(error, String(error));
 
       toast.error(`${t("fileManager.extractFailed")}: ${errorMessage}`);
+      // A failed run can still leave files behind.
+      handleRefreshDirectory();
     }
   }
 
@@ -115,6 +117,8 @@ export function useFilesArchive(
     } catch (error: unknown) {
       const errorMessage = getErrorMessage(error, String(error));
       toast.error(`${t("fileManager.compressFailed")}: ${errorMessage}`);
+      // zip reports a failure even when it wrote most of the archive.
+      handleRefreshDirectory();
     }
   }
   return { handleExtractArchive, handleOpenCompressDialog, handleCompress };

@@ -647,6 +647,7 @@
 - The folder tree in Files no longer mixes up folders with similar paths, and a folder opened with the arrow keys lists what is in it
 - Clear all recent files removes all of them, not only the five shown
 - Dragging a box over files picks only the ones it covers, and the box stays in view after scrolling
+- A compress or extract that fails partway now shows the files it did create
 
 ### Removed
 
