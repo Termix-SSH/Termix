@@ -2,8 +2,10 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { errorCode, errorMessage } =
-  require("../../../../electron/error-text.cjs");
+const {
+  errorCode,
+  errorMessage,
+} = require("../../../../electron/error-text.cjs");
 
 describe("reading what a catch block caught", () => {
   it("takes the message of an error or anything shaped like one", () => {
