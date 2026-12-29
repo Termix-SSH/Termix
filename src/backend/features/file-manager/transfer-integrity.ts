@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { createFileReadStream } from "./download-stream.js";
 import { TransferStalledError } from "./transfer-errors.js";
 
 type SFTPWrapper = import("ssh2").SFTPWrapper;
@@ -19,23 +20,22 @@ async function hashSftpFile(
   shouldAbort: () => boolean = () => false,
   createAbortError: () => Error = () => new Error("Transfer cancelled"),
 ): Promise<string> {
-  const stream = sftp.createReadStream(path);
+  const stream = await createFileReadStream(sftp, path);
   const hash = createHash("sha256");
-  const stalled = setTimeout(
-    () => stream.destroy(new TransferStalledError()),
-    STALL_MS,
-  );
+  let stalled: ReturnType<typeof setTimeout> | undefined;
 
   try {
-    for await (const chunk of stream) {
-      if (shouldAbort()) {
-        const error = createAbortError();
-        stream.destroy(error);
-        throw error;
-      }
-      hash.update(chunk);
-      stalled.refresh();
-    }
+    // Rejects from the timer itself: a silent server never ends the stream.
+    await new Promise<void>((resolve, reject) => {
+      stalled = setTimeout(() => reject(new TransferStalledError()), STALL_MS);
+      stream.on("data", (chunk: Buffer) => {
+        if (shouldAbort()) return reject(createAbortError());
+        hash.update(chunk);
+        stalled?.refresh();
+      });
+      stream.on("end", resolve);
+      stream.on("error", reject);
+    });
   } finally {
     clearTimeout(stalled);
     // Closing the handle can fail once the session ends; the hash is done by then.

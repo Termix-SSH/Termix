@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import type { SFTPWrapper } from "ssh2";
 import { shellQuote } from "../../../types/shell-quote.js";
+import { createFileReadStream } from "./download-stream.js";
 
 export type Algorithm = "sha256" | "sha1" | "md5";
 
@@ -45,18 +46,21 @@ export function parseChecksum(
 }
 
 /** Reads the whole file over SFTP and hashes it here. */
-export function checksumOverSftp(
+export async function checksumOverSftp(
   sftp: SFTPWrapper,
   file: string,
   algorithm: Algorithm,
   signal: AbortSignal,
   onBytes: (read: number) => void,
 ): Promise<string> {
+  const stream = await createFileReadStream(sftp, file);
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash(algorithm);
-    const stream = sftp.createReadStream(file);
     let read = 0;
-    const stop = () => stream.destroy(new Error("Cancelled"));
+    const stop = () => {
+      stream.destroy();
+      reject(new Error("Cancelled"));
+    };
     signal.addEventListener("abort", stop, { once: true });
     const end = () => signal.removeEventListener("abort", stop);
     stream.on("data", (chunk: Buffer) => {

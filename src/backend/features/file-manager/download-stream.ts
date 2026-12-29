@@ -3,6 +3,7 @@ import type { SFTPWrapper } from "ssh2";
 import {
   promisifySftpClose,
   promisifySftpOpen,
+  promisifySftpStat,
   SFTP_OPEN_READ,
 } from "./sftp-promisify.js";
 
@@ -101,7 +102,23 @@ export function createDownloadStream(
     } finally {
       // Settle all reads before closing the shared handle after an error.
       await Promise.allSettled(window);
-      await promisifySftpClose(sftp, handle);
+      // Everything is read by now, so a failed close changes nothing.
+      await promisifySftpClose(sftp, handle).catch(() => {});
     }
   }
+}
+
+/**
+ * A whole file, with many reads in flight. sftp.createReadStream waits for each
+ * read, which is slow on a far host.
+ */
+export async function createFileReadStream(
+  sftp: SFTPWrapper,
+  path: string,
+): Promise<Readable> {
+  const { size } = await promisifySftpStat(sftp, path);
+  // Files under /proc say 0 and still have content.
+  return size > 0
+    ? createDownloadStream(sftp, path, size)
+    : sftp.createReadStream(path);
 }
