@@ -454,6 +454,10 @@ describe("LocalFilePane", () => {
 
     const input = screen.getByDisplayValue("notes.txt");
     fireEvent.change(input, { target: { value: "renamed.txt" } });
+    // An Enter that picks a word from an input method does not save yet.
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(input).toBeInTheDocument();
+    expect(api.localFs.rename).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Enter" });
 
     await waitFor(() =>
@@ -597,6 +601,89 @@ describe("LocalFilePane", () => {
     expect(JSON.parse(dataTransfer.getData("text/plain"))).toEqual({
       type: "local_files",
       paths: [`${HOME}/notes.txt`],
+    });
+  });
+
+  describe("keys on the rows", () => {
+    const open = async () => {
+      const api = installElectronApi();
+      render(
+        <SurfaceScope>
+          <LocalFilePane onRemoteItemsDropped={vi.fn()} />
+        </SurfaceScope>,
+      );
+      await waitFor(() =>
+        expect(screen.getByDisplayValue(HOME)).toBeInTheDocument(),
+      );
+      const grid = screen.getByRole("grid");
+      const press = (key: string, more: object = {}) =>
+        fireEvent.keyDown(grid, { key, ...more });
+      const picked = () =>
+        grid.querySelectorAll('[aria-selected="true"]').length;
+      return { api, press, picked };
+    };
+
+    it("Enter opens the picked folder and Backspace goes back up", async () => {
+      const { api, press } = await open();
+      press("ArrowDown");
+      press("Enter");
+      await waitFor(() =>
+        expect(api.localFs.list).toHaveBeenLastCalledWith(`${HOME}/projects`),
+      );
+      await waitFor(() =>
+        expect(
+          screen.getByDisplayValue(`${HOME}/projects`),
+        ).toBeInTheDocument(),
+      );
+      press("Backspace");
+      await waitFor(() =>
+        expect(api.localFs.list).toHaveBeenLastCalledWith(HOME),
+      );
+    });
+
+    it("Alt and arrow up goes to the parent folder", async () => {
+      const { api, press } = await open();
+      press("ArrowUp", { altKey: true });
+      await waitFor(() =>
+        expect(api.localFs.list).toHaveBeenLastCalledWith("/Users"),
+      );
+    });
+
+    it("F2 renames the one picked item", async () => {
+      const { press } = await open();
+      press("End");
+      press("F2");
+      expect(
+        screen.getByRole("textbox", { name: "fileManager.newNameFor" }),
+      ).toBeInTheDocument();
+    });
+
+    it.each([
+      ["Delete", {}],
+      ["Backspace", { ctrlKey: true }],
+      ["Backspace", { metaKey: true }],
+    ])("%s %o asks before trashing", async (key, more) => {
+      const { press } = await open();
+      press("End");
+      press(key, more);
+      expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    });
+
+    it("Ctrl+A picks everything shown and Escape drops it", async () => {
+      const { press, picked } = await open();
+      press("a", { ctrlKey: true });
+      expect(picked()).toBe(entries.length);
+      press("Escape");
+      expect(picked()).toBe(0);
+    });
+
+    it("F5 lists the folder again", async () => {
+      const { api, press } = await open();
+      const before = api.localFs.list.mock.calls.length;
+      press("F5");
+      await waitFor(() =>
+        expect(api.localFs.list.mock.calls.length).toBe(before + 1),
+      );
     });
   });
 });

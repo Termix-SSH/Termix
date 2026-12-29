@@ -167,7 +167,6 @@
   "src/ui/features/file-manager/sync/plan.ts > walk > level: 26",
   "src/ui/features/file-manager/useFilesClipboard.tsx > useFilesClipboard > transferItems: 27",
   "src/ui/features/file-manager/useFilesDelete.tsx > useFilesDelete > afterBulkDelete: 27",
-  "src/ui/features/file-manager/useLocalFilePane.tsx > useLocalFilePane > handleKeyDown: 32",
   "src/ui/features/homepage/dialogs/WidgetEditDialog.tsx > WidgetEditDialog > renderForm: 30",
   "src/ui/features/host-metrics/HostMetricsTab.tsx > HostMetricsInner: 67",
   "src/ui/features/host-metrics/SummaryViews.tsx > createDashboardRowValue > useDashboardRowValue: 30",

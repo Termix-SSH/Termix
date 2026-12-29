@@ -187,6 +187,11 @@ describe("remote file rename", () => {
     expect(screen.queryByText(file.permissions!)).not.toBeInTheDocument();
     const input = screen.getByRole("textbox");
     fireEvent.change(input, { target: { value: "renamed.txt" } });
+    // Keys that drive an input method must not save or drop the name.
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(onRename).not.toHaveBeenCalled();
+    expect(input).toHaveValue("renamed.txt");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onRename).toHaveBeenCalledWith(file, "renamed.txt");
     rerender(<FileManagerGrid {...props} />);

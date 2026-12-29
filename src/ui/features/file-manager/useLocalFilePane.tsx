@@ -596,74 +596,73 @@ export function useLocalFilePane({
     .some((item) => item.index === activeIndex);
   useFocusBack(scrollRef, !!creating || !!renaming);
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    // Inline editors handle their own keys.
-    if ((event.target as HTMLElement).tagName === "INPUT") return;
-    const targets = selectedEntries();
+  /** Moves to another row, or stretches the selection to it. */
+  const moveBy = (step: number, stretch: boolean) => {
     const last = visibleEntries.length - 1;
-    const step = event.altKey
-      ? undefined
-      : ({
-          ArrowDown: 1,
-          ArrowUp: -1,
-          ...pageSteps(event.currentTarget as HTMLElement, last + 1, 1),
-        }[event.key] as number | undefined);
-    if (
-      (event.target as HTMLElement).closest("button") &&
-      (event.key === "Enter" || event.key === " ")
-    )
-      return;
-    if (step !== undefined && last >= 0) {
-      event.preventDefault();
-      const next =
-        activeIndex < 0 ? 0 : Math.max(0, Math.min(last, activeIndex + step));
-      const from = visibleEntries.findIndex((e) => e.path === anchorPath);
-      const anchor = event.shiftKey && from >= 0 ? from : next;
-      setSelected(
-        new Set(
-          visibleEntries
-            .slice(Math.min(anchor, next), Math.max(anchor, next) + 1)
-            .map((e) => e.path),
-        ),
-      );
-      setAnchorPath(visibleEntries[anchor].path);
-      setCursor(visibleEntries[next].path);
-      virtualizer.scrollToIndex(next, { align: "auto" });
-    } else if (
-      parentPath &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      (event.key === "Backspace" || (event.altKey && event.key === "ArrowUp"))
-    ) {
-      event.preventDefault();
-      goUp();
-    } else if (event.key === "Enter" && targets.length === 1) {
-      event.preventDefault();
-      openEntry(targets[0]);
-    } else if (event.key === "F2" && targets.length === 1) {
-      event.preventDefault();
-      startRename(targets[0]);
-    } else if (
-      (event.key === "Delete" ||
-        (event.key === "Backspace" && (event.metaKey || event.ctrlKey))) &&
-      targets.length > 0
-    ) {
-      event.preventDefault();
-      trashEntries(targets);
-    } else if (event.key === "F5") {
-      event.preventDefault();
-      refresh();
-    } else if (event.key === "Escape") {
-      setSelected(new Set());
-      setAnchorPath(null);
-    } else if (
-      shortcutKey(event) === "a" &&
-      (event.metaKey || event.ctrlKey) &&
-      visibleEntries.length > 0
-    ) {
-      event.preventDefault();
-      setSelected(new Set(visibleEntries.map((e) => e.path)));
+    const next =
+      activeIndex < 0 ? 0 : Math.max(0, Math.min(last, activeIndex + step));
+    const from = visibleEntries.findIndex((e) => e.path === anchorPath);
+    const anchor = stretch && from >= 0 ? from : next;
+    setSelected(
+      new Set(
+        visibleEntries
+          .slice(Math.min(anchor, next), Math.max(anchor, next) + 1)
+          .map((e) => e.path),
+      ),
+    );
+    setAnchorPath(visibleEntries[anchor].path);
+    setCursor(visibleEntries[next].path);
+    virtualizer.scrollToIndex(next, { align: "auto" });
+  };
+
+  const clearSelection = () => {
+    setSelected(new Set());
+    setAnchorPath(null);
+  };
+
+  /** What a key does here, or nothing when that is not possible. */
+  const keyAction = (event: React.KeyboardEvent): (() => void) | undefined => {
+    const targets = selectedEntries();
+    const one = targets.length === 1 ? targets[0] : undefined;
+    const mod = event.metaKey || event.ctrlKey;
+    const trash = targets.length > 0 ? () => trashEntries(targets) : undefined;
+    const up = parentPath && !mod ? goUp : undefined;
+    const actions: Record<string, (() => void) | undefined> = {
+      ArrowUp: event.altKey ? up : undefined,
+      Backspace: mod ? trash : up,
+      Delete: trash,
+      Enter: one && (() => openEntry(one)),
+      F2: one && (() => startRename(one)),
+      F5: refresh,
+    };
+    if (mod && shortcutKey(event) === "a" && visibleEntries.length > 0) {
+      return () => setSelected(new Set(visibleEntries.map((e) => e.path)));
     }
+    return actions[event.key];
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    const target = event.target as HTMLElement;
+    // Inline editors handle their own keys, and buttons their own press.
+    if (target.tagName === "INPUT") return;
+    const press = event.key === "Enter" || event.key === " ";
+    if (press && target.closest("button")) return;
+    if (event.key === "Escape") return clearSelection();
+
+    const count = visibleEntries.length;
+    const steps: Record<string, number> = {
+      ArrowDown: 1,
+      ArrowUp: -1,
+      ...pageSteps(event.currentTarget as HTMLElement, count, 1),
+    };
+    const step = event.altKey ? undefined : steps[event.key];
+    const action =
+      step !== undefined && count > 0
+        ? () => moveBy(step, event.shiftKey)
+        : keyAction(event);
+    if (!action) return;
+    event.preventDefault();
+    action();
   };
 
   const showPaneOverlay = dropTarget?.kind === "pane";

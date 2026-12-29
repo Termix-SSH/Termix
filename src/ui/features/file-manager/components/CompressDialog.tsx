@@ -84,7 +84,7 @@ export function CompressDialog({
             onChange={(e) => setArchiveName(e.target.value)}
             placeholder={t("fileManager.enterArchiveName")}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 handleCompress();
               }

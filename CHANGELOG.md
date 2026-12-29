@@ -635,6 +635,7 @@
 - Files no longer shows an older folder or keeps loading forever after changing folders quickly or after a reconnect
 - The right-click menu in Files no longer shows keyboard shortcuts that did nothing
 - Open terminal on a file in the top folder of a host starts in that folder, not the home folder
+- Pressing Enter to pick a word while typing a Chinese, Japanese or Korean file name no longer saves the name early
 
 ### Removed
 

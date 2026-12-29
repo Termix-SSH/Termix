@@ -133,6 +133,8 @@ function useNameEntry(
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Enter and Escape also drive the input method while it composes a word.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter") {
       e.preventDefault();
       // Stop the global grid Enter-to-open shortcut firing after the input unmounts.

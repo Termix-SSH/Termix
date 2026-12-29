@@ -155,6 +155,7 @@ export function LocalFileList({ pane }: { pane: LocalPane }) {
               value={newEntryName}
               onChange={(e) => setNewEntryName(e.target.value)}
               onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
                 if (e.key === "Enter") void submitNewEntry();
                 if (e.key === "Escape") {
                   setCreating(null);
@@ -263,6 +264,7 @@ export function LocalFileList({ pane }: { pane: LocalPane }) {
                         }
                         onKeyDown={(e) => {
                           e.stopPropagation();
+                          if (e.nativeEvent.isComposing) return;
                           if (e.key === "Enter") void submitRename();
                           if (e.key === "Escape") setRenaming(null);
                         }}
