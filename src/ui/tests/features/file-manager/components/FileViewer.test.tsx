@@ -35,3 +35,65 @@ describe("FileViewer markdown editing", () => {
     expect(onSave).toHaveBeenCalledWith("# changed");
   });
 });
+
+describe("what the viewer shows", () => {
+  const big = {
+    name: "core.dump",
+    path: "/core.dump",
+    type: "file" as const,
+    size: 60 * 1024 * 1024,
+  };
+
+  it("asks before opening a big file of unknown type as text", () => {
+    const { getByText, queryByText } = render(
+      <FileViewer file={big} content="abc" savedContent="abc" />,
+    );
+    expect(getByText("fileManager.largeFileWarning")).toBeInTheDocument();
+    expect(queryByText("abc")).toBeNull();
+    fireEvent.click(getByText("fileManager.openAsText"));
+    expect(getByText("abc")).toBeInTheDocument();
+  });
+
+  it("says it cannot show the file after the question is declined", () => {
+    const onDownload = vi.fn();
+    const { getByText } = render(
+      <FileViewer
+        file={big}
+        content="abc"
+        savedContent="abc"
+        onDownload={onDownload}
+      />,
+    );
+    fireEvent.click(getByText("common.cancel"));
+    expect(getByText("fileManager.cannotPreviewType")).toBeInTheDocument();
+    fireEvent.click(getByText("fileManager.downloadFile"));
+    expect(onDownload).toHaveBeenCalled();
+  });
+
+  it("offers save and revert only for a change, and keeps the text size", () => {
+    const onSave = vi.fn();
+    const onRevert = vi.fn();
+    const file = { name: "a.txt", path: "/a.txt", type: "file" as const };
+    const view = render(
+      <FileViewer file={file} content="one" savedContent="one" isEditable />,
+    );
+    expect(view.queryByText("common.save")).toBeNull();
+    fireEvent.click(view.getByLabelText("fileManager.increaseFontSize"));
+    expect(view.getByText("15px")).toBeInTheDocument();
+    expect(localStorage.getItem("fileManagerEditorFontSize")).toBe("15");
+    view.rerender(
+      <FileViewer
+        file={file}
+        content="two"
+        savedContent="one"
+        isEditable
+        onSave={onSave}
+        onRevert={onRevert}
+      />,
+    );
+    fireEvent.click(view.getByText("common.save"));
+    fireEvent.click(view.getByText("fileManager.revert"));
+    expect(onSave).toHaveBeenCalled();
+    expect(onRevert).toHaveBeenCalled();
+  });
+});

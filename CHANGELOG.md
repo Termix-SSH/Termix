@@ -637,6 +637,7 @@
 - Open terminal on a file in the top folder of a host starts in that folder, not the home folder
 - Pressing Enter to pick a word while typing a Chinese, Japanese or Korean file name no longer saves the name early
 - A file that cannot be reloaded in the editor says why, instead of showing {{error}}
+- A save from the external editor now shows in the built-in editor, so typing there no longer undoes it
 
 ### Removed
 

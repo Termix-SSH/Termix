@@ -336,7 +336,10 @@ export function FileDocument({
         if (event.type !== "editor-saved" || event.editId !== result.editId) {
           return;
         }
-        void latestSave.current(String(event.content));
+        // The built-in editor holds its own text, so it has to take it again.
+        void latestSave
+          .current(String(event.content))
+          .then(() => setResetKey((key) => key + 1));
       });
 
       externalEditorRef.current = {

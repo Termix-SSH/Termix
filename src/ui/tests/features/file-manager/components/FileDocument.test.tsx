@@ -29,6 +29,20 @@ vi.mock("@/app-api", async (importOriginal) => ({
       values?.error ? `${key} ${values.error}` : key,
   }),
 }));
+const editor = vi.hoisted(() => ({
+  saved: null as null | ((event: Record<string, unknown>) => void),
+}));
+vi.mock("@/features/file-manager/lib/local-events", () => ({
+  subscribeLocalEvents: (handler: (event: Record<string, unknown>) => void) => {
+    editor.saved = handler;
+    return () => {};
+  },
+}));
+vi.mock("@/features/file-manager/api/client", () => ({
+  fileManagerApi: () => ({
+    post: async () => ({ data: { success: true, editId: "e1" } }),
+  }),
+}));
 vi.mock("@/features/file-manager/SudoPasswordDialog", () => ({
   SudoPasswordDialog: () => null,
 }));
@@ -38,6 +52,8 @@ interface ViewerProps {
   savedContent: string;
   onContentChange: (value: string) => void;
   onRevert: () => Promise<void>;
+  onOpenExternal: () => Promise<void>;
+  resetKey: number;
 }
 let viewer: ViewerProps | null = null;
 vi.mock("@/features/file-manager/components/FileViewer", () => ({
@@ -183,6 +199,19 @@ describe("FileDocument", () => {
 describe("FileDocument in a desktop frame", () => {
   afterEach(() => {
     delete (window as { IS_ELECTRON?: boolean }).IS_ELECTRON;
+  });
+
+  it("shows what the external editor saved in the built-in editor", async () => {
+    (window as { IS_ELECTRON?: boolean }).IS_ELECTRON = true;
+    await open();
+    const before = viewer!.resetKey;
+    await act(() => viewer!.onOpenExternal());
+    await act(async () =>
+      editor.saved!({ type: "editor-saved", editId: "e1", content: "new" }),
+    );
+    await waitFor(() => expect(viewer!.savedContent).toBe("new"));
+    // The viewer keeps its own copy of the text until this moves.
+    expect(viewer!.resetKey).toBeGreaterThan(before);
   });
 
   it("offers the external editor without window.electronAPI", async () => {
