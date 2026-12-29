@@ -641,6 +641,7 @@
 - Picking folders for Copy to host quickly no longer shows the list of another folder or host
 - Dragging a link to a folder into the local pane copies the folder instead of failing
 - Run in Files works on a script whose name has spaces or other special characters
+- The name typed for a new archive no longer resets on its own, and compressing a dot file suggests its name
 
 ### Removed
 

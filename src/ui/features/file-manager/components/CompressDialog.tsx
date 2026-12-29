@@ -24,16 +24,15 @@ export function CompressDialog({
   const [archiveName, setArchiveName] = useState("");
   const [format, setFormat] = useState("zip");
 
+  // A string, since the list is a new array on every render of the screen.
+  const suggested =
+    fileNames.length === 1
+      ? fileNames[0].replace(/(?<=.)\.[^/.]+$/, "")
+      : "archive";
+
   useEffect(() => {
-    if (open && fileNames.length > 0) {
-      if (fileNames.length === 1) {
-        const baseName = fileNames[0].replace(/\.[^/.]+$/, "");
-        setArchiveName(baseName);
-      } else {
-        setArchiveName("archive");
-      }
-    }
-  }, [open, fileNames]);
+    if (open) setArchiveName(suggested);
+  }, [open, suggested]);
 
   const handleCompress = () => {
     if (!archiveName.trim()) return;
