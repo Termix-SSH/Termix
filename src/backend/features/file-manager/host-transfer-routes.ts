@@ -11,11 +11,60 @@ import {
   previewArchiveTransferMethod,
 } from "./transfer-engine.js";
 import { requestTransferCancel } from "./transfer-cancel.js";
-import { type HostTransferDeps } from "./transfer-state.js";
+import type { HostTransferDeps, TransferRequest } from "./transfer-state.js";
 import type { FeatureContext } from "../types.js";
 
+import { isEntryName, isFullPath } from "./open-session.js";
+import { isWindowsSftpPath } from "../shared/sftp-paths.js";
+import { isRootOnlyPath } from "./transfer-host-utils.js";
+import { basename, normalizeSftpPath } from "./transfer-paths.js";
 import type { SessionStore } from "./session-store.js";
 import { createTransferConnections } from "./transfer-connections.js";
+
+/** A picked item that can be copied, and above all removed, by its name. */
+function readSourcePath(value: unknown): string | null {
+  if (
+    !isFullPath(value) &&
+    !(typeof value === "string" && isWindowsSftpPath(value))
+  )
+    return null;
+  const path = normalizeSftpPath(value);
+  if (isRootOnlyPath(path) || !isEntryName(basename(path))) return null;
+  return path;
+}
+
+/** The body both transfer routes take, or null when something is missing. */
+function readTransferBody(
+  body: Record<string, unknown>,
+): Omit<TransferRequest, "userId"> | null {
+  const { sourceSessionId, destSessionId, destPath, methodPreference } = body;
+  const picked: unknown[] = Array.isArray(body.sourcePaths)
+    ? body.sourcePaths
+    : [];
+  const sourcePaths = picked
+    .map(readSourcePath)
+    .filter((path) => path !== null);
+  if (
+    !sourceSessionId ||
+    !destSessionId ||
+    typeof destPath !== "string" ||
+    !destPath ||
+    destPath.includes("\0") ||
+    sourcePaths.length === 0 ||
+    sourcePaths.length < picked.length
+  )
+    return null;
+  return {
+    sourceSessionId: String(sourceSessionId),
+    destSessionId: String(destSessionId),
+    sourcePaths: [...new Set(sourcePaths)],
+    destPath: normalizeSftpPath(destPath),
+    methodPreference:
+      methodPreference === "tar" || methodPreference === "item_sftp"
+        ? methodPreference
+        : "auto",
+  };
+}
 
 export function registerHostTransferRoutes(
   app: Express,
@@ -60,43 +109,19 @@ export function registerHostTransferRoutes(
    *       400: { description: Missing parameters. }
    */
   app.post("/transferMethodPreview", async (req, res) => {
-    const {
-      sourceSessionId,
-      destSessionId,
-      sourcePaths,
-      destPath,
-      methodPreference,
-    } = req.body;
-    if (
-      !sourceSessionId ||
-      !destSessionId ||
-      !destPath ||
-      !sourcePaths ||
-      !Array.isArray(sourcePaths) ||
-      sourcePaths.length === 0
-    ) {
+    const body = readTransferBody(req.body);
+    if (!body)
       return res.status(400).json({ error: "Missing required parameters" });
-    }
     try {
-      const userId = ctx.currentActor();
       const preview = await previewArchiveTransferMethod(hostTransferDeps, {
-        sourceSessionId,
-        destSessionId,
-        sourcePaths,
-        destPath,
-        methodPreference:
-          methodPreference === "tar" || methodPreference === "item_sftp"
-            ? methodPreference
-            : "auto",
-        userId: userId ?? "",
+        ...body,
+        userId: ctx.currentActor() ?? "",
       });
       res.json(preview);
     } catch (err) {
       fileLogger.error("Failed to preview transfer method", err, {
         operation: "host_transfer",
-        sourceSessionId,
-        destSessionId,
-        sourcePaths,
+        ...body,
       });
       res.status(500).json({ error: "Failed to preview method" });
     }
@@ -131,27 +156,11 @@ export function registerHostTransferRoutes(
    *       500: { description: The transfer could not start. }
    */
   app.post("/transferToHost", async (req, res) => {
-    const {
-      sourceSessionId,
-      sourcePaths,
-      destSessionId,
-      destPath,
-      move,
-      methodPreference,
-      parallelSegmentCount: parallelSegmentCountRaw,
-    } = req.body;
+    const body = readTransferBody(req.body);
     const userId = ctx.currentActor();
-
-    if (
-      !sourceSessionId ||
-      !destSessionId ||
-      !destPath ||
-      !sourcePaths ||
-      !Array.isArray(sourcePaths) ||
-      sourcePaths.length === 0
-    ) {
+    if (!body)
       return res.status(400).json({ error: "Missing required parameters" });
-    }
+    const { sourceSessionId, destSessionId } = body;
 
     const sourceSession = sshSessions[sourceSessionId];
     const destSession = sshSessions[destSessionId];
@@ -172,22 +181,15 @@ export function registerHostTransferRoutes(
     scheduleSessionCleanup(destSessionId);
 
     try {
-      const rawParallel = Number(parallelSegmentCountRaw);
+      const rawParallel = Number(req.body.parallelSegmentCount);
       const parallelSegmentCount = Number.isFinite(rawParallel)
         ? Math.max(1, Math.min(8, Math.floor(rawParallel)))
         : undefined;
 
       const { transferId } = startHostTransfer(hostTransferDeps, {
-        sourceSessionId,
-        sourcePaths,
-        destSessionId,
-        destPath,
-        move: !!move,
+        ...body,
+        move: !!req.body.move,
         userId,
-        methodPreference:
-          methodPreference === "tar" || methodPreference === "item_sftp"
-            ? methodPreference
-            : "auto",
         parallelSegmentCount,
       });
 
@@ -195,9 +197,7 @@ export function registerHostTransferRoutes(
     } catch (err) {
       fileLogger.error("Failed to start host transfer", err, {
         operation: "host_transfer",
-        sourceSessionId,
-        destSessionId,
-        sourcePaths,
+        ...body,
       });
       res.status(500).json({ error: "Failed to start transfer" });
     }

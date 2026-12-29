@@ -1,10 +1,8 @@
+import type { SSHSession } from "./session.js";
 import {
-  type SSHSessionLike,
   updateTransfer,
   activeTransfers,
-  type TransferProgress,
   createTransferShouldAbort,
-  finalizeTransfer,
 } from "./transfer-state.js";
 import {
   type DirectTransferEndpoint,
@@ -21,8 +19,6 @@ import {
 } from "./transfer-tuning.js";
 import {
   execCommand,
-  ensureDestDirectory,
-  ensureDestParentForFile,
   type TransferReconnectContext,
   type TransferSides,
 } from "./transfer-sessions.js";
@@ -30,14 +26,9 @@ import { randomUUID } from "crypto";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { performance } from "node:perf_hooks";
 import { transferFileData } from "./transfer-copy-segments.js";
-import { promisifySftpStat } from "./sftp-promisify.js";
-import { scanSourcePathsForRouting } from "./transfer-source-scan.js";
-import { type FileWorkItem, collectFileWorkItems } from "./transfer-scan.js";
-import {
-  verifyTransferredFile,
-  deleteSourcePathsAfterSuccess,
-  SourceCleanupError,
-} from "./transfer-verify.js";
+import type { TransferResult } from "./transfer-methods.js";
+import { throughStage, type TransferPlan } from "./transfer-stage.js";
+import { verifyTransferredFile } from "./transfer-verify.js";
 import { computeTransferMbPerSec } from "./transfer-stats.js";
 import { TransferCancelledError } from "./transfer-errors.js";
 import { pluginCtx } from "./plugin-ctx.js";
@@ -54,8 +45,8 @@ const directRouteCache = new ExpiringMap<{
 }>(DIRECT_ROUTE_CACHE_MS);
 
 function getDirectEndpoint(
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  sourceSession: SSHSession,
+  destSession: SSHSession,
 ): DirectTransferEndpoint | null {
   if (
     !sourceSession.ip ||
@@ -76,15 +67,15 @@ function getDirectEndpoint(
 }
 
 function directRouteKey(
-  sourceSession: SSHSessionLike,
+  sourceSession: SSHSession,
   endpoint: DirectTransferEndpoint,
 ): string {
   return `${sourceSession.username ?? ""}@${sourceSession.ip}->${endpoint.username}@${endpoint.host}:${endpoint.port}`;
 }
 
 export function transferProfileKey(
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  sourceSession: SSHSession,
+  destSession: SSHSession,
   userId: string,
 ): string {
   return `${userId}:${sourceSession.username ?? ""}@${sourceSession.ip ?? "local"}:${sourceSession.port ?? 22}->${destSession.username ?? ""}@${destSession.ip ?? "local"}:${destSession.port ?? 22}`;
@@ -193,146 +184,95 @@ async function benchmarkTransferRoutes(
   }
 }
 
+/** Copies with rsync from host to host when that is faster than the relay. */
 export async function tryAdaptiveDirectTransfer(
-  reconnect: TransferReconnectContext,
+  plan: TransferPlan,
   sides: TransferSides,
-  sourcePaths: string[],
-  destPath: string,
-  move: boolean,
-): Promise<TransferProgress | null> {
+  totalBytes: number,
+): Promise<TransferResult | "skipped" | "failed"> {
+  const { reconnect, roots, scan } = plan;
   const { deps, transferId, profileKey } = reconnect;
-  const { sourceSession, destSession, sourceSftp } = sides;
+  const { sourceSession, destSession } = sides;
   const endpoint = getDirectEndpoint(sourceSession, destSession);
-  if (!endpoint) return null;
+  if (!endpoint || !shouldBenchmarkDirectTransfer(totalBytes)) return "skipped";
 
   // The hosts talk to each other there, out of reach of the speed limit.
   const flow = speedLimits.flow(reconnect.userId, transferId);
   const limited = await flow.limited();
   flow.close();
-  if (limited) return null;
-
-  const firstStats = await promisifySftpStat(sourceSftp, sourcePaths[0]);
-  const destIsDirectory = sourcePaths.length > 1 || firstStats.isDirectory();
-  const summary = await scanSourcePathsForRouting(
-    sourceSftp,
-    sourcePaths,
-    transferId,
-  );
-  if (!shouldBenchmarkDirectTransfer(summary.totalBytes)) return null;
+  if (limited) return "skipped";
 
   const route = await benchmarkTransferRoutes(reconnect, sides, endpoint);
-  if (!route.useDirect) return null;
-  if (destIsDirectory) {
-    await ensureDestDirectory(deps, destSession, destPath);
-  } else {
-    await ensureDestParentForFile(deps, destSession, destPath);
-  }
+  if (!route.useDirect) return "skipped";
 
+  const recordOutcome = (failed: boolean) => {
+    if (profileKey)
+      recordDirectRouteOutcome(
+        profileKey,
+        failed,
+        Date.now(),
+        DIRECT_ROUTE_CACHE_MS,
+      );
+  };
   updateTransfer(transferId, {
     method: "direct_rsync",
     phase: "transferring",
     bytesTransferred: 0,
-    totalBytes: summary.totalBytes,
+    totalBytes,
   });
   const transferStart = performance.now();
   let outputBuffer = "";
 
   try {
-    const result = await execCommand(
-      deps,
-      sourceSession,
-      buildDirectRsyncCommand(endpoint, sourcePaths, destPath, destIsDirectory),
-      {
-        shouldAbort: createTransferShouldAbort(transferId),
-        onOutput: (chunk) => {
-          outputBuffer = `${outputBuffer}${chunk.toString()}`.slice(-2048);
-          const matches = [...outputBuffer.matchAll(/([\d,]+)\s+(\d+)%/g)];
-          const last = matches.at(-1);
-          if (!last) return;
-          const bytes = Number(last[1].replace(/,/g, ""));
-          if (Number.isFinite(bytes)) {
-            updateTransfer(transferId, {
-              bytesTransferred: Math.min(bytes, summary.totalBytes),
-            });
-          }
+    await throughStage(plan, async ({ files, at }) => {
+      const result = await execCommand(
+        deps,
+        sourceSession,
+        buildDirectRsyncCommand(
+          endpoint,
+          roots.map(({ sourcePath }) => sourcePath),
+          files,
+          true,
+        ),
+        {
+          shouldAbort: createTransferShouldAbort(transferId),
+          onOutput: (chunk) => {
+            outputBuffer = `${outputBuffer}${chunk.toString()}`.slice(-2048);
+            const matches = [...outputBuffer.matchAll(/([\d,]+)\s+(\d+)%/g)];
+            const bytes = Number(matches.at(-1)?.[1].replace(/,/g, ""));
+            if (Number.isFinite(bytes))
+              updateTransfer(transferId, { bytesTransferred: bytes });
+          },
         },
-      },
-    );
-    if (result.code !== 0) {
-      throw new Error(result.stderr || "Direct rsync transfer failed");
-    }
-
-    const workItems: FileWorkItem[] = [];
-    if (destIsDirectory) {
-      for (const sourcePath of sourcePaths) {
-        workItems.push(
-          ...(await collectFileWorkItems(sourceSftp, sourcePath, destPath)),
-        );
-      }
-    } else {
-      workItems.push({
-        sourcePath: sourcePaths[0],
-        destPath,
-        mode: firstStats.mode,
-        size: firstStats.size,
-      });
-    }
-    for (const item of workItems) {
-      await verifyTransferredFile(reconnect, item.sourcePath, item.destPath);
-    }
-    if (move) await deleteSourcePathsAfterSuccess(reconnect, sourcePaths);
-
-    const transferMs = performance.now() - transferStart;
-    if (profileKey) {
-      recordDirectRouteOutcome(
-        profileKey,
-        false,
-        Date.now(),
-        DIRECT_ROUTE_CACHE_MS,
       );
-    }
-    return finalizeTransfer(transferId, {
+      if (result.code !== 0)
+        throw new Error(result.stderr || "Direct rsync transfer failed");
+      for (const { kind, sourcePath } of scan.entries)
+        if (kind === "file")
+          await verifyTransferredFile(reconnect, sourcePath, at(sourcePath));
+    });
+    recordOutcome(false);
+    const transferMs = performance.now() - transferStart;
+    return {
       status: "success",
       phase: "verifying",
-      bytesTransferred: summary.totalBytes,
-      sourceDeleted: move,
-      integrityVerified: true,
+      bytesTransferred: totalBytes,
       timings: {
         ...activeTransfers.get(transferId)?.timings,
         transferMs,
-        transferBytes: summary.totalBytes,
-        endToEndMbPerSec: computeTransferMbPerSec(
-          summary.totalBytes,
-          transferMs,
-        ),
+        transferBytes: totalBytes,
+        endToEndMbPerSec: computeTransferMbPerSec(totalBytes, transferMs),
       },
-    });
+    };
   } catch (error) {
-    if (
-      error instanceof TransferCancelledError ||
-      error instanceof SourceCleanupError
-    )
-      throw error;
+    if (error instanceof TransferCancelledError) throw error;
     pluginCtx().log.warn(
       `Direct transfer failed, falling back to relay: ${transferId} (${getErrorMessage(error, "Direct transfer failed")})`,
     );
-    if (profileKey) {
-      recordDirectRouteOutcome(
-        profileKey,
-        true,
-        Date.now(),
-        DIRECT_ROUTE_CACHE_MS,
-      );
-    }
+    recordOutcome(true);
     directRouteCache.set(directRouteKey(sourceSession, endpoint), {
       useDirect: false,
     });
-    updateTransfer(transferId, {
-      method: undefined,
-      phase: "transferring",
-      bytesTransferred: 0,
-      integrityVerified: false,
-    });
-    return null;
+    return "failed";
   }
 }

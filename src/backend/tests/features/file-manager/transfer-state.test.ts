@@ -11,17 +11,17 @@ import { setPluginCtx } from "../../../features/file-manager/plugin-ctx.js";
 import {
   activeTransfers,
   activeXferControls,
-  buildCleanupPaths,
   cancelRequestedTransfers,
   createTransferShouldAbort,
   failedProgressPatch,
   finalizeTransfer,
   pauseGates,
   throwIfCancelled,
-  trackDestArtifact,
   updateTransfer,
 } from "../../../features/file-manager/transfer-state.js";
-import { deleteSourcePathsAfterSuccess } from "../../../features/file-manager/transfer-verify.js";
+import { madeBy } from "../../../features/file-manager/transfer-made.js";
+import { scanSource } from "../../../features/file-manager/transfer-scan.js";
+import { removeSource } from "../../../features/file-manager/transfer-verify.js";
 
 const NOW = 1_000_000_000;
 
@@ -73,11 +73,11 @@ describe("transfer progress", () => {
   });
 
   it("offers a retry only when something was written", () => {
-    const snapshot = { requestSnapshot: { sourcePaths: [] } } as never;
-    expect(failedProgressPatch(snapshot, {}).retryable).toBe(false);
-    expect(
-      failedProgressPatch(snapshot, { bytesTransferred: 5 }).retryable,
-    ).toBe(true);
+    const snapshot = { transferId: "t", requestSnapshot: { sourcePaths: [] } };
+    const retryable = (more = {}) =>
+      failedProgressPatch({ ...snapshot, ...more } as never, {}).retryable;
+    expect(retryable()).toBe(false);
+    expect(retryable({ bytesTransferred: 5 })).toBe(true);
   });
 
   it("keeps the confirmed bytes after an error and drops them after success", () => {
@@ -87,24 +87,6 @@ describe("transfer progress", () => {
     expect(confirmedBytes("t", "/d/a")).toBe(50);
     finalizeTransfer("t", { status: "success" });
     expect(confirmedBytes("t", "/d/a")).toBe(0);
-  });
-});
-
-describe("what cleanup may remove", () => {
-  it("removes only the files the copy made when it knows them", () => {
-    add({ method: "item_sftp", destPath: "/dst", sourcePaths: ["/src/a"] });
-    trackDestArtifact("t", "/dst/a/one");
-    trackDestArtifact("t", "/dst/a/one");
-    expect(buildCleanupPaths(state())).toEqual(["/dst/a/one"]);
-  });
-
-  it("never names the destination folder itself for a folder copy", () => {
-    add({
-      method: "item_sftp",
-      destPath: "/dst",
-      sourcePaths: ["/src/a", "/src/b"],
-    });
-    expect(buildCleanupPaths(state())).toEqual(["/dst/a", "/dst/b"]);
   });
 });
 
@@ -159,6 +141,7 @@ describe("cancel", () => {
 
   it("ends a copy that does not react", () => {
     add({ bytesTransferred: 10 });
+    madeBy("t").parts.add("/d/.a.termix-part");
     requestTransferCancel("t", "u");
     vi.advanceTimersByTime(8000);
     expect(state()).toMatchObject({
@@ -173,18 +156,23 @@ describe("cancel", () => {
 describe("removing the source of a move", () => {
   it("does not claim the source is gone when a delete fails", async () => {
     add({ moveRequested: true });
+    const file = { isFile: () => true, mode: 0o644, size: 1, mtime: 1 };
     const sftp = {
-      lstat: (_path: string, cb: (err: Error) => void) =>
+      stat: (_path: string, cb: (err: null, stats: object) => void) =>
+        cb(null, file),
+      lstat: (_path: string, cb: (err: null, stats: object) => void) =>
+        cb(null, { ...file, isSymbolicLink: () => false }),
+      unlink: (_path: string, cb: (err: Error) => void) =>
         cb(Object.assign(new Error("denied"), { code: 3 })),
     };
     const deps = {
       openDedicatedTransferSession: async () => ({}),
       getSessionSftp: async () => sftp,
     };
+    const roots = [{ sourcePath: "/src/a", destPath: "/dst/a" }];
+    const scan = await scanSource(sftp as never, roots);
     await expect(
-      deleteSourcePathsAfterSuccess({ deps, transferId: "t" } as never, [
-        "/src/a",
-      ]),
+      removeSource({ deps, transferId: "t" } as never, roots, scan),
     ).rejects.toThrow("Could not finish removing the source");
     expect(state().sourceDeleted).toBeUndefined();
   });

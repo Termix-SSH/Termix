@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import path from "node:path";
 import type { Express, Response } from "express";
 import type { SFTPWrapper, Stats } from "ssh2";
@@ -11,9 +10,8 @@ import {
   isSftpUnavailable,
   type SSHSession,
 } from "./session.js";
-import { sftpLink, type LinkCalls } from "./sftp-link.js";
+import { linkCalls, replaceLink, sftpLink } from "./sftp-link.js";
 import { call, toolSession, type ToolDeps } from "./tool-session.js";
-import { replaceFile } from "./upload-parts.js";
 
 /** Where a link should point, as chosen: from its folder or from "/". */
 function linkTarget(folder: string, target: string, relative: boolean): string {
@@ -40,33 +38,6 @@ async function linkByShell(
     `sh -c ${shellQuote(replace ? `[ -L ${shellQuote(link)} ] && ${command}` : `[ ! -e ${shellQuote(link)} ] && ${command}`)}`,
   );
   if (result.code !== 0) throw new Error(result.stderr || "ln failed");
-}
-
-const linkCalls = (sftp: SFTPWrapper): LinkCalls => ({
-  symlink: (target, link) =>
-    call<void>((done) => sftp.symlink(target, link, done)),
-  readlink: (link) => call<string>((done) => sftp.readlink(link, done)),
-  exists: (file) =>
-    call<Stats>((done) => sftp.lstat(file, done)).then(
-      () => true,
-      () => false,
-    ),
-  unlink: (file) => call<void>((done) => sftp.unlink(file, done)),
-});
-
-async function replaceLink(
-  sftp: SFTPWrapper,
-  target: string,
-  link: string,
-): Promise<void> {
-  const temp = `${link}.termix-${crypto.randomBytes(6).toString("hex")}`;
-  await sftpLink(linkCalls(sftp), target, temp);
-  try {
-    await replaceFile(sftp, temp, link);
-  } catch (error) {
-    await call<void>((done) => sftp.unlink(temp, done)).catch(() => {});
-    throw error;
-  }
 }
 
 async function writeLink(

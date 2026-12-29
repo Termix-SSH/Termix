@@ -4,7 +4,12 @@
  * link is read back and made the other way round when it came out wrong.
  */
 
-export interface LinkCalls {
+import { randomBytes } from "node:crypto";
+import type { SFTPWrapper, Stats } from "ssh2";
+import { call } from "./sftp-promisify.js";
+import { replaceFile } from "./upload-parts.js";
+
+interface LinkCalls {
   symlink(target: string, link: string): Promise<void>;
   readlink(path: string): Promise<string>;
   exists(path: string): Promise<boolean>;
@@ -41,4 +46,32 @@ export async function sftpLink(
     await removeSwapped();
   }
   throw failure ?? new Error("Could not write the link");
+}
+
+export const linkCalls = (sftp: SFTPWrapper): LinkCalls => ({
+  symlink: (target, link) =>
+    call<void>((done) => sftp.symlink(target, link, done)),
+  readlink: (link) => call<string>((done) => sftp.readlink(link, done)),
+  exists: (file) =>
+    call<Stats>((done) => sftp.lstat(file, done)).then(
+      () => true,
+      () => false,
+    ),
+  unlink: (file) => call<void>((done) => sftp.unlink(file, done)),
+});
+
+/** Swaps a link or file for a link, in one step where the server can. */
+export async function replaceLink(
+  sftp: SFTPWrapper,
+  target: string,
+  link: string,
+): Promise<void> {
+  const temp = `${link}.termix-${randomBytes(6).toString("hex")}`;
+  await sftpLink(linkCalls(sftp), target, temp);
+  try {
+    await replaceFile(sftp, temp, link);
+  } catch (error) {
+    await call<void>((done) => sftp.unlink(temp, done)).catch(() => {});
+    throw error;
+  }
 }

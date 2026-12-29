@@ -7,7 +7,7 @@ export const SFTP_OPEN_WRITE = SFTP_OPEN_CREATE | 0x00000010;
 export const SFTP_OPEN_WRITE_RESUME = 0x00000001 | 0x00000002 | 0x00000008;
 
 /** Turns one ssh2 callback call into a promise. */
-function call<T = void>(
+export function call<T = void>(
   run: (done: (err?: Error | null, value?: T) => void) => void,
 ): Promise<T> {
   return new Promise((resolve, reject) => {

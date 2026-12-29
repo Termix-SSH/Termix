@@ -107,12 +107,13 @@ export async function answerWithCommand(
   };
   const timer =
     timeout && setTimeout(() => refuse(408, timeout.error), timeout.ms);
+  session.activeOperations++;
   try {
     const { code, stdout, stderr } = await runMaybeSudo(session, command);
-    if (stderr.includes("Permission denied")) {
-      refuse(403, `Permission denied: ${answer.denied}`);
-    } else if (code === 0 || stdout.includes("SUCCESS")) {
+    if (code === 0 || stdout.includes("SUCCESS")) {
       if (!res.headersSent) res.json(answer.success);
+    } else if (stderr.includes("Permission denied")) {
+      refuse(403, `Permission denied: ${answer.denied}`);
     } else {
       ctx.log.error(`${answer.label}: exit ${code}: ${stderr.trim()}`);
       refuse(422, `Command failed: ${stderr}`, `${answer.failed}: ${stderr}`);
@@ -121,6 +122,8 @@ export async function answerWithCommand(
     ctx.log.error(answer.label, error as Error);
     sendRemoteFailure(res, answer.label, error);
   } finally {
+    session.activeOperations--;
+    session.lastActive = Date.now();
     clearTimeout(timer);
   }
 }

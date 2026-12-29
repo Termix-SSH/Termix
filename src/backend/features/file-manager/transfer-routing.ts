@@ -17,7 +17,6 @@ const INCOMPRESSIBLE_EXT =
   /\.(zip|gz|bz2|xz|7z|rar|tar|tgz|jpg|jpeg|png|gif|webp|mp3|mp4|mkv|avi|mov|wmv|iso|dmg|deb|rpm|pdf|db|sqlite|wasm|vmdk|qcow2)$/i;
 
 const GB = 1024 * 1024 * 1024;
-const MB = 1024 * 1024;
 
 function isLikelyIncompressiblePath(path: string): boolean {
   return INCOMPRESSIBLE_EXT.test(path);
@@ -55,84 +54,6 @@ function effectiveIncompressibleRatio(summary: TransferScanSummary): number {
   return summary.sampledIncompressibleRatio ?? summary.incompressibleRatio;
 }
 
-/**
- * Choose tar vs per-item SFTP for directory / multi-file transfers.
- * Single-file stream transfers bypass this entirely.
- */
-export function resolveArchiveTransferMethod(
-  preference: TransferMethodPreference,
-  summary: TransferScanSummary,
-  sourcePlatform: TransferPlatform,
-  destPlatform: TransferPlatform,
-  sourceHasTar: boolean,
-  destHasTar: boolean,
-): "tar" | "item_sftp" {
-  if (sourcePlatform === "windows" || destPlatform === "windows") {
-    return "item_sftp";
-  }
-
-  if (preference === "item_sftp") {
-    return "item_sftp";
-  }
-
-  if (preference === "tar") {
-    return sourceHasTar && destHasTar ? "tar" : "item_sftp";
-  }
-
-  // auto
-  if (!sourceHasTar || !destHasTar) {
-    return "item_sftp";
-  }
-
-  const { fileCount, totalBytes, largestFileBytes } = summary;
-  const incompressibleRatio = effectiveIncompressibleRatio(summary);
-
-  if (fileCount === 0) {
-    return "item_sftp";
-  }
-
-  if (fileCount === 1 && largestFileBytes >= 2 * GB) {
-    return "item_sftp";
-  }
-
-  // Multi-item sets with a large file: tar only when data is likely compressible
-  // (mostly video/zip → per-file SFTP is simpler and avoids pack/unpack time).
-  if (
-    fileCount > 1 &&
-    largestFileBytes >= 2 * GB &&
-    totalBytes >= 500 * MB &&
-    incompressibleRatio < 0.7
-  ) {
-    return "tar";
-  }
-
-  if (fileCount === 1 && largestFileBytes >= 5 * GB) {
-    return "item_sftp";
-  }
-
-  if (totalBytes >= 10 * GB && incompressibleRatio >= 0.5) {
-    return "item_sftp";
-  }
-
-  if (incompressibleRatio >= 0.85) {
-    return "item_sftp";
-  }
-
-  if (fileCount >= 100) {
-    return "tar";
-  }
-
-  if (fileCount >= 20 && totalBytes >= 50 * MB && incompressibleRatio < 0.5) {
-    return "tar";
-  }
-
-  if (fileCount > 5 && incompressibleRatio < 0.7) {
-    return "tar";
-  }
-
-  return "item_sftp";
-}
-
 type ArchiveTransferReasonKey =
   | "user_item_sftp"
   | "user_tar"
@@ -144,62 +65,55 @@ type ArchiveTransferReasonKey =
   | "auto_many_files"
   | "auto_default";
 
-/** i18n key suffix under transfer.methodReason.* */
-export function getArchiveTransferReasonKey(
-  preference: TransferMethodPreference,
-  resolvedMethod: "tar" | "item_sftp",
-  summary: TransferScanSummary,
-  sourcePlatform: TransferPlatform,
-  destPlatform: TransferPlatform,
-  sourceHasTar: boolean,
-  destHasTar: boolean,
-): ArchiveTransferReasonKey {
-  if (preference === "item_sftp") return "user_item_sftp";
-  if (preference === "tar") {
-    return sourceHasTar && destHasTar ? "user_tar" : "tar_unavailable";
-  }
+export interface ArchiveTransferChoice {
+  method: "tar" | "item_sftp";
+  /** i18n key suffix under transfer.methodReason.* */
+  reason: ArchiveTransferReasonKey;
+}
 
-  if (sourcePlatform === "windows" || destPlatform === "windows") {
-    return "windows_host";
-  }
-  if (!sourceHasTar || !destHasTar) {
-    return "tar_unavailable";
-  }
+const tar = (reason: ArchiveTransferReasonKey): ArchiveTransferChoice => ({
+  method: "tar",
+  reason,
+});
+const items = (reason: ArchiveTransferReasonKey): ArchiveTransferChoice => ({
+  method: "item_sftp",
+  reason,
+});
 
+/** What the sizes and file types say, on hosts that both have tar. */
+function chooseBySize(summary: TransferScanSummary): ArchiveTransferChoice {
   const { fileCount, totalBytes, largestFileBytes } = summary;
-  const incompressibleRatio = effectiveIncompressibleRatio(summary);
+  const incompressible = effectiveIncompressibleRatio(summary);
 
+  if (fileCount <= 1)
+    return items(
+      largestFileBytes >= 2 * GB
+        ? "auto_single_large_in_archive"
+        : "auto_default",
+    );
+  // With a large file tar only pays off when the data gets smaller.
+  if (largestFileBytes >= 2 * GB && incompressible < 0.7)
+    return tar("auto_multi_large");
   if (
-    fileCount > 1 &&
-    largestFileBytes >= 2 * GB &&
-    totalBytes >= 500 * MB &&
-    incompressibleRatio < 0.7
-  ) {
-    return "auto_multi_large";
-  }
+    incompressible >= 0.85 ||
+    (totalBytes >= 10 * GB && incompressible >= 0.5)
+  )
+    return items("auto_many_incompressible");
+  if (fileCount >= 100 || (fileCount > 5 && incompressible < 0.7))
+    return tar("auto_many_files");
+  return items("auto_default");
+}
 
-  if (fileCount === 1 && largestFileBytes >= 2 * GB) {
-    return "auto_single_large_in_archive";
-  }
-
-  if (totalBytes >= 10 * GB && incompressibleRatio >= 0.5) {
-    return "auto_many_incompressible";
-  }
-  if (incompressibleRatio >= 0.85) {
-    return "auto_many_incompressible";
-  }
-
-  if (
-    fileCount >= 100 ||
-    (fileCount >= 20 && totalBytes >= 50 * MB && incompressibleRatio < 0.5) ||
-    (fileCount > 5 && incompressibleRatio < 0.7)
-  ) {
-    return "auto_many_files";
-  }
-
-  if (resolvedMethod === "tar") {
-    return "auto_many_files";
-  }
-
-  return "auto_default";
+/** Choose tar or one file at a time for a folder or several items. */
+export function chooseArchiveMethod(
+  preference: TransferMethodPreference,
+  summary: TransferScanSummary,
+  platforms: TransferPlatform[],
+  bothHaveTar: boolean,
+): ArchiveTransferChoice {
+  if (preference === "item_sftp") return items("user_item_sftp");
+  if (preference === "auto" && platforms.includes("windows"))
+    return items("windows_host");
+  if (!bothHaveTar) return items("tar_unavailable");
+  return preference === "tar" ? tar("user_tar") : chooseBySize(summary);
 }

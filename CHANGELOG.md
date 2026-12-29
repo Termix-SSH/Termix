@@ -618,6 +618,10 @@
 - Changing permissions with three digits keeps setuid, setgid and sticky, and the list shows them
 - Making or unpacking an archive in Files never replaces a file with the same name, leaves no half made archive on a full disk, and says when only some files could not be read
 - A download from Files that is cut off half way fails instead of saving a shorter file as complete
+- Copying to another host keeps the old file until the new one is complete, and a failed or cancelled copy no longer removes files that were there before
+- Moving a folder to another host brings its links and empty folders along, and the source stays when something could not be copied or changed meanwhile
+- Copying or moving a file onto itself through two hosts that are the same machine is refused
+- Moving a big file to another disk in Files no longer stops after a minute
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
 - Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test

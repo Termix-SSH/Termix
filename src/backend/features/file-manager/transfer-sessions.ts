@@ -1,9 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import {
-  type HostTransferDeps,
-  type SSHSessionLike,
-  type SFTPWrapper,
-} from "./transfer-state.js";
+import { type HostTransferDeps, type SFTPWrapper } from "./transfer-state.js";
+import type { SSHSession } from "./session.js";
 import { pluginCtx } from "./plugin-ctx.js";
 import {
   type TransferPlatform,
@@ -30,8 +27,8 @@ export interface TransferReconnectContext {
 
 /** Both ends of a transfer, as they are connected right now. */
 export interface TransferSides {
-  sourceSession: SSHSessionLike;
-  destSession: SSHSessionLike;
+  sourceSession: SSHSession;
+  destSession: SSHSession;
   sourceSftp: SFTPWrapper;
   destSftp: SFTPWrapper;
 }
@@ -93,7 +90,7 @@ export async function dropTransferSides(
 
 export async function detectTransferPlatform(
   deps: HostTransferDeps,
-  session: SSHSessionLike,
+  session: SSHSession,
   pathHints: string[] = [],
 ): Promise<TransferPlatform> {
   if (session.transferPlatform) return session.transferPlatform;
@@ -150,7 +147,7 @@ export async function detectTransferPlatform(
 
 export function execCommand(
   deps: HostTransferDeps,
-  session: SSHSessionLike,
+  session: SSHSession,
   command: string,
   options: {
     shouldAbort?: () => boolean;
@@ -192,11 +189,11 @@ export function execCommand(
         stderr += data.toString();
         options.onOutput?.(data);
       });
-      stream.on("close", (code: number) => {
+      stream.on("close", (code: number | null) => {
         if (settled) return;
         settled = true;
         if (abortTimer) clearInterval(abortTimer);
-        resolve({ code: code ?? 0, stderr });
+        resolve({ code: code ?? -1, stderr });
       });
       stream.on("error", (streamErr: Error) => {
         if (settled) return;
@@ -210,7 +207,7 @@ export function execCommand(
 
 export async function checkTarAvailable(
   deps: HostTransferDeps,
-  session: SSHSessionLike,
+  session: SSHSession,
 ): Promise<boolean> {
   const platform = await detectTransferPlatform(deps, session);
   if (platform === "windows") return false;
@@ -225,20 +222,21 @@ export async function checkTarAvailable(
 
 export async function ensureDestDirectory(
   deps: HostTransferDeps,
-  destSession: SSHSessionLike,
+  destSession: SSHSession,
   dirPath: string,
-  created: Set<string> = new Set(),
+  onMade?: (path: string) => void,
 ): Promise<void> {
   const destSftp = await deps.getSessionSftp(destSession);
-  await ensureDirectoryTreeSftp(destSftp, dirPath, created);
+  await ensureDirectoryTreeSftp(destSftp, dirPath, new Set(), onMade);
 }
 
 export async function ensureDestParentForFile(
   deps: HostTransferDeps,
-  destSession: SSHSessionLike,
+  destSession: SSHSession,
   filePath: string,
+  onMade?: (path: string) => void,
 ): Promise<void> {
   const parent = dirname(filePath);
   if (!parent || isRootOnlyPath(parent)) return;
-  await ensureDestDirectory(deps, destSession, parent);
+  await ensureDestDirectory(deps, destSession, parent, onMade);
 }

@@ -33,14 +33,16 @@ export function isPartName(name: string): boolean {
 }
 
 /** Most file systems allow 255 bytes per name, so long names are cut. */
-function partPathFor(target: string): string {
+function partPathFor(target: string, id?: string): string {
   const cut = target.lastIndexOf("/") + 1;
+  if (id) return `${target.slice(0, cut)}.${id}${PART_SUFFIX}`;
   let name = target.slice(cut);
   while (Buffer.byteLength(name) > 200) name = [...name].slice(0, -1).join("");
   return `${target.slice(0, cut)}.${name}.${randomBytes(6).toString("hex")}${PART_SUFFIX}`;
 }
 
-const lstat = (sftp: SFTPWrapper, path: string) =>
+/** Looks at a link itself. Null when nothing is there. */
+export const lstatOrNull = (sftp: SFTPWrapper, path: string) =>
   new Promise<Stats | null>((resolve, reject) =>
     sftp.lstat(path, (error, stats) => {
       const code = (error as { code?: unknown } | undefined)?.code;
@@ -64,12 +66,18 @@ export interface PartTarget {
 export async function createPart(
   sftp: SFTPWrapper,
   requested: string,
-  options: { overwrite: boolean; uploadRoot?: string },
-): Promise<PartTarget> {
+  options: {
+    overwrite: boolean;
+    uploadRoot?: string;
+    /** Goes on with the part of this id, or makes it with this mode. */
+    resume?: { id: string; mode: number };
+  },
+): Promise<PartTarget & { replaces: boolean }> {
+  const { resume } = options;
   if (options.uploadRoot)
     await assertNoLinksBelow(sftp, options.uploadRoot, requested, "file");
   let target = requested;
-  let existing = await lstat(sftp, target);
+  let existing = await lstatOrNull(sftp, target);
   if (existing && !options.overwrite) throw new NameTakenError();
   if (existing?.isSymbolicLink()) {
     // The link stays and the file behind it is replaced, like a plain write.
@@ -78,7 +86,7 @@ export async function createPart(
         error ? reject(new NoPartError()) : resolve(real),
       ),
     );
-    existing = await lstat(sftp, target);
+    existing = await lstatOrNull(sftp, target);
   }
   if (existing && !existing.isFile()) throw new NoPartError();
 
@@ -95,12 +103,12 @@ export async function createPart(
     await promisifySftpClose(sftp, handle).catch(() => {});
   }
 
-  const part = partPathFor(target);
+  const part = partPathFor(target, resume?.id);
   const handle = await promisifySftpOpen(
     sftp,
     part,
-    SFTP_OPEN_CREATE | SFTP_OPEN_EXCLUSIVE,
-    existing ? existing.mode & 0o600 : 0o666,
+    resume ? SFTP_OPEN_CREATE : SFTP_OPEN_CREATE | SFTP_OPEN_EXCLUSIVE,
+    existing ? existing.mode & 0o600 : (resume?.mode ?? 0o666),
   ).catch((error) => {
     // No room to make a file here, though writing over one may still work.
     if (existing) throw new NoPartError();
@@ -125,7 +133,7 @@ export async function createPart(
     throw new NoPartError();
   }
   await promisifySftpClose(sftp, handle).catch(() => {});
-  return { part, target };
+  return { part, target, replaces: existing !== null };
 }
 
 /** Removes a part file, later when the connection is gone. */
@@ -141,7 +149,7 @@ export async function partSize(
   sftp: SFTPWrapper,
   part: string,
 ): Promise<number | null> {
-  const stats = await lstat(sftp, part);
+  const stats = await lstatOrNull(sftp, part);
   return stats?.isFile() ? stats.size : null;
 }
 
@@ -165,7 +173,7 @@ export async function renameToFree(
   from: string,
   to: string,
 ): Promise<void> {
-  if (await lstat(sftp, to)) {
+  if (await lstatOrNull(sftp, to)) {
     // Another case of the same name is the item itself on some disks.
     if (from === to || from.toLowerCase() !== to.toLowerCase())
       throw new NameTakenError("A file with this name exists");
@@ -190,14 +198,14 @@ export async function placePart(
 ): Promise<void> {
   if (options.uploadRoot)
     await assertNoLinksBelow(sftp, options.uploadRoot, target, "file");
-  const existing = await lstat(sftp, target);
+  const existing = await lstatOrNull(sftp, target);
   if (existing && !options.overwrite) throw new NameTakenError();
   if (existing && !existing.isFile())
     throw new UploadGuardError(`File and folder name conflict at: ${target}`);
   if (existing) {
     // Writing or a new owner can clear bits set when the part was made.
     const mode = existing.mode & 0o7777;
-    const now = await lstat(sftp, part);
+    const now = await lstatOrNull(sftp, part);
     if (now && (now.mode & 0o7777) !== mode)
       await promisifySftpChmod(sftp, part, mode).catch(() => {});
   }
@@ -208,7 +216,7 @@ export async function placePart(
       return;
     } catch (error) {
       // Someone made that name while this ran.
-      if (!(await lstat(sftp, target).catch(() => null))) throw error;
+      if (!(await lstatOrNull(sftp, target).catch(() => null))) throw error;
       if (!options.overwrite) throw new NameTakenError();
     }
   }

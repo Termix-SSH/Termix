@@ -84,6 +84,8 @@ export interface SSHSession {
   port?: number;
   username?: string;
   transferDedicated?: boolean;
+  /** Found out once, for host to host copies. */
+  transferPlatform?: "windows" | "unix";
   transferId?: string;
   browseSessionId?: string;
   scpLegacy?: boolean;

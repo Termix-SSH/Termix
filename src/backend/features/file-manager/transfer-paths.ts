@@ -11,21 +11,28 @@ export function inferPlatformFromPath(path: string): TransferPlatform | null {
   return null;
 }
 
+/** On Unix a backslash is just a character in a name. */
+function withSlashes(path: string): string {
+  return path.startsWith("/") && !/^\/[A-Za-z]:/.test(path)
+    ? path
+    : path.replace(/\\/g, "/");
+}
+
 export function normalizeSftpPath(path: string): string {
-  const normalized = trimEnd(path.replace(/\\/g, "/"));
+  const normalized = trimEnd(withSlashes(path));
   if (!normalized) return path.startsWith("/") ? "/" : ".";
   return normalized.replace(/([^:])\/+/g, "$1/");
 }
 
 export function basename(path: string): string {
-  const normalized = trimEnd(path.replace(/\\/g, "/"));
+  const normalized = trimEnd(withSlashes(path));
   const idx = normalized.lastIndexOf("/");
   if (idx < 0) return normalized;
   return normalized.substring(idx + 1) || normalized;
 }
 
 export function dirname(path: string): string {
-  const normalized = trimEnd(path.replace(/\\/g, "/"));
+  const normalized = trimEnd(withSlashes(path));
   if (!normalized) return normalized;
 
   const idx = normalized.lastIndexOf("/");
@@ -37,21 +44,6 @@ export function dirname(path: string): string {
     return parent;
   }
   return parent || "/";
-}
-
-export function joinPath(base: string, ...parts: string[]): string {
-  let result = base.replace(/\\/g, "/");
-  for (const part of parts) {
-    if (!part) continue;
-    const segment = part.replace(/\\/g, "/").replace(/^\/+/, "");
-    if (!segment) continue;
-    if (result.endsWith("/")) {
-      result += segment;
-    } else {
-      result = `${result}/${segment}`;
-    }
-  }
-  return normalizeSftpPath(result);
 }
 
 interface PathSegments {
@@ -114,23 +106,9 @@ export function buildPathFromSegments(
   return slice.length ? `${root}/${slice.join("/")}` : root;
 }
 
-export function pathsOverlap(source: string, dest: string): boolean {
-  const norm = (p: string) => {
-    const n = normalizeSftpPath(p).toLowerCase();
-    return n || (isWindowsSftpPath(p) ? p : "/");
-  };
-  const s = norm(source);
-  const d = norm(dest);
-  const sep = "/";
-  return s === d || s.startsWith(`${d}${sep}`) || d.startsWith(`${s}${sep}`);
-}
-
-export function getWorkingDir(paths: string[]): string {
-  if (paths.length === 0) return "/";
-  const parents = paths.map((p) => dirname(p));
-  const first = parents[0];
-  if (parents.every((p) => p === first)) {
-    return first;
-  }
-  return first;
+/** True when `path` is `folder` or below it. */
+export function isAtOrBelow(path: string, folder: string): boolean {
+  const at = normalizeSftpPath(path);
+  const base = normalizeSftpPath(folder);
+  return at === base || at.startsWith(base === "/" ? "/" : `${base}/`);
 }

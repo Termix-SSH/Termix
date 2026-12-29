@@ -333,8 +333,6 @@ export function registerFileEntryRoutes(
    *         description: Missing required parameters or SSH connection not established.
    *       403:
    *         description: Permission denied.
-   *       408:
-   *         description: Move operation timed out.
    *       422:
    *         description: The host refused it, the answer says why.
    *       500:
@@ -375,6 +373,7 @@ export function registerFileEntryRoutes(
       }
     }
 
+    // To another disk this copies first, which can take long, so no time limit.
     await answerWithCommand(
       ctx,
       res,
@@ -385,10 +384,6 @@ export function registerFileEntryRoutes(
         failed: "Move failed",
         denied: `Cannot move ${oldPath}. Check file permissions.`,
         success,
-        timeout: {
-          ms: 60_000,
-          error: "Move operation timed out. SSH connection may be unstable.",
-        },
       },
     );
   });

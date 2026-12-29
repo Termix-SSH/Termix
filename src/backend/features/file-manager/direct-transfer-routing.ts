@@ -73,7 +73,7 @@ export function buildDirectRsyncCommand(
   const target = shellQuote(`${targetHost}:${targetPath}`);
 
   return [
-    "rsync -a --partial --append-verify --protect-args --info=progress2",
+    "rsync -a --protect-args --info=progress2",
     `-e ${shellQuote(sshTransport)}`,
     "--",
     sources,

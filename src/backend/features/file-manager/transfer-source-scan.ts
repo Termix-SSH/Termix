@@ -1,32 +1,27 @@
-import { type SFTPWrapper, throwIfCancelled } from "./transfer-state.js";
-import { collectFileWorkItems, readSftpSample } from "./transfer-scan.js";
+import type { SFTPWrapper } from "ssh2";
+import { readSftpSample, type TransferEntry } from "./transfer-scan.js";
 import {
   buildTransferScanSummary,
   estimateIncompressibleSample,
+  type TransferScanSummary,
 } from "./transfer-routing.js";
 
-export async function scanSourcePathsForRouting(
+/** Sizes and a taste of the biggest files, to pick the fastest way. */
+export async function summarizeScan(
   sftp: SFTPWrapper,
-  sourcePaths: string[],
-  transferId: string,
-) {
-  const scanItems: Array<{ sourcePath: string; size: number }> = [];
-  for (const sourcePath of sourcePaths) {
-    throwIfCancelled(transferId);
-    const work = await collectFileWorkItems(sftp, sourcePath, "/");
-    scanItems.push(
-      ...work.map((w) => ({ sourcePath: w.sourcePath, size: w.size })),
-    );
-  }
-  const summary = buildTransferScanSummary(scanItems);
-  const candidates = [...scanItems]
+  entries: TransferEntry[],
+  checkpoint: () => void = () => {},
+): Promise<TransferScanSummary> {
+  const files = entries.filter((entry) => entry.kind === "file");
+  const summary = buildTransferScanSummary(files);
+  const candidates = files
     .filter((item) => item.size > 0)
     .sort((a, b) => b.size - a.size)
     .slice(0, 3);
   let sampledBytes = 0;
   let sampledIncompressibleBytes = 0;
   for (const item of candidates) {
-    throwIfCancelled(transferId);
+    checkpoint();
     try {
       const sample = await readSftpSample(sftp, item.sourcePath, item.size);
       sampledBytes += sample.length;

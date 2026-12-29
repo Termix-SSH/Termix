@@ -1,11 +1,11 @@
 import {
   buildPathFromSegments,
-  joinPath,
   normalizeSftpPath,
   splitPathSegments,
 } from "./transfer-paths.js";
 import { isRootOnlyPath } from "./transfer-host-utils.js";
 import {
+  promisifySftpChmod,
   promisifySftpMkdir,
   promisifySftpReaddir,
   promisifySftpRmdir,
@@ -19,6 +19,7 @@ export async function ensureDirectoryTreeSftp(
   sftp: SFTPWrapper,
   dirPath: string,
   created: Set<string> = new Set(),
+  onMade?: (path: string) => void,
 ): Promise<void> {
   const normalized = normalizeSftpPath(dirPath);
   if (!normalized || isRootOnlyPath(normalized)) return;
@@ -32,6 +33,7 @@ export async function ensureDirectoryTreeSftp(
 
     try {
       await promisifySftpMkdir(sftp, current, 0o755);
+      onMade?.(current);
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
       if (code !== "EEXIST") {
@@ -45,6 +47,20 @@ export async function ensureDirectoryTreeSftp(
     }
     created.add(current);
   }
+}
+
+/** What is in a folder. A name that is not one name is refused. */
+export async function listFolder(
+  sftp: SFTPWrapper,
+  path: string,
+): Promise<Array<{ filename: string; attrs: import("ssh2").Stats }>> {
+  const entries = await promisifySftpReaddir(sftp, path);
+  const listed = entries.filter(
+    ({ filename }) => filename !== "." && filename !== "..",
+  );
+  if (listed.some(({ filename }) => !filename || filename.includes("/")))
+    throw new Error(`The host sent a name that can't be used in ${path}`);
+  return listed;
 }
 
 export async function deletePathSftp(
@@ -62,11 +78,11 @@ export async function deletePathSftp(
   }
 
   if (stats.isDirectory()) {
-    const entries = await promisifySftpReaddir(sftp, path);
-    for (const entry of entries) {
-      if (entry.filename === "." || entry.filename === "..") continue;
-      await deletePathSftp(sftp, joinPath(path, entry.filename));
-    }
+    // A copied read only folder has to be opened up before it can be emptied.
+    if ((stats.mode & 0o700) !== 0o700)
+      await promisifySftpChmod(sftp, path, 0o700).catch(() => {});
+    for (const { filename } of await listFolder(sftp, path))
+      await deletePathSftp(sftp, `${path}/${filename}`);
     await promisifySftpRmdir(sftp, path);
     return;
   }

@@ -79,8 +79,11 @@ export async function openTransferFileHandles(
     destSftp,
     destPath,
     resume ? SFTP_OPEN_WRITE_RESUME : SFTP_OPEN_WRITE,
-    0o666,
-  );
+    0o600,
+  ).catch(async (error) => {
+    await promisifySftpClose(sourceSftp, srcHandle).catch(() => {});
+    throw error;
+  });
 
   return {
     sourceSftp,
@@ -191,6 +194,10 @@ export async function runFastSftpCopy(
       }
       if (options.shouldAbort?.()) {
         fail(new TransferCancelledError());
+        return;
+      }
+      if (nb === 0) {
+        fail(new Error("The source got shorter while it was copied"));
         return;
       }
 
