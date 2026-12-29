@@ -2,8 +2,9 @@ export function isExecutableFile(
   permissions: string,
   fileName: string,
 ): boolean {
-  const hasExecutePermission =
-    permissions[3] === "x" || permissions[6] === "x" || permissions[9] === "x";
+  const hasExecutePermission = [3, 6, 9].some((at) =>
+    ["x", "s", "t"].includes(permissions[at]),
+  );
 
   const scriptExtensions = [
     ".sh",
@@ -41,16 +42,25 @@ export function modeToPermissions(mode: number): string {
   const type = mode & S_IFMT;
   const prefix = type === S_IFDIR ? "d" : type === S_IFLNK ? "l" : "-";
 
+  // Like ls: the special bits share the place of x.
+  const run = (bit: number, special: number, letter: string) =>
+    mode & special
+      ? mode & bit
+        ? letter
+        : letter.toUpperCase()
+      : mode & bit
+        ? "x"
+        : "-";
   const perms = [
     mode & 0o400 ? "r" : "-",
     mode & 0o200 ? "w" : "-",
-    mode & 0o100 ? "x" : "-",
+    run(0o100, 0o4000, "s"),
     mode & 0o040 ? "r" : "-",
     mode & 0o020 ? "w" : "-",
-    mode & 0o010 ? "x" : "-",
+    run(0o010, 0o2000, "s"),
     mode & 0o004 ? "r" : "-",
     mode & 0o002 ? "w" : "-",
-    mode & 0o001 ? "x" : "-",
+    run(0o001, 0o1000, "t"),
   ].join("");
 
   return prefix + perms;

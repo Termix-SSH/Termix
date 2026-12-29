@@ -1,13 +1,17 @@
 import {
+  promisifySftpLstat,
   promisifySftpMkdir,
   promisifySftpReaddir,
   promisifySftpStat,
   promisifySftpUnlink,
   promisifySftpRmdir,
 } from "./sftp-promisify.js";
+import { saveOverSftp } from "./save-file.js";
 import type { FeatureContext } from "../types.js";
 
 const DEFAULT_DIR_MODE = 0o755;
+/** Read into memory, so there has to be an end. */
+const MAX_READ_BYTES = 256 * 1024 * 1024;
 
 /** What other plugins get from ctx.services.get("files.sftp", {userId}). */
 export interface FilesService {
@@ -48,10 +52,16 @@ async function withServiceSftp<T>(
       new Promise<T>((resolve, reject) => {
         client.sftp(async (err, sftp) => {
           if (err) return reject(err);
+          // Pending calls get the error themselves.
+          sftp.on("error", () => {});
+          sftp.on("close", () => reject(new Error("The connection was lost")));
           try {
             resolve(await fn(sftp));
           } catch (error) {
             reject(error);
+          } finally {
+            // The connection is shared and allows only so many channels.
+            sftp.end();
           }
         });
       }),
@@ -77,21 +87,18 @@ export function createFilesService(ctx: FeatureContext): FilesService {
       });
     },
 
-    async read(hostId, path, maxBytes) {
+    async read(hostId, path, maxBytes = MAX_READ_BYTES) {
       return withServiceSftp(
         ctx,
         hostId,
         (sftp) =>
           new Promise<string>((resolve, reject) => {
             const chunks: Buffer[] = [];
-            const stream = sftp.createReadStream(
-              path,
-              maxBytes === undefined ? undefined : { end: maxBytes },
-            );
+            const stream = sftp.createReadStream(path, { end: maxBytes });
             stream.on("data", (chunk: Buffer) => chunks.push(chunk));
             stream.on("end", () => {
               const content = Buffer.concat(chunks);
-              if (maxBytes !== undefined && content.length > maxBytes) {
+              if (content.length > maxBytes) {
                 reject(new Error(`File exceeds ${maxBytes} bytes`));
                 return;
               }
@@ -103,16 +110,8 @@ export function createFilesService(ctx: FeatureContext): FilesService {
     },
 
     async write(hostId, path, content) {
-      await withServiceSftp(
-        ctx,
-        hostId,
-        (sftp) =>
-          new Promise<void>((resolve, reject) => {
-            const stream = sftp.createWriteStream(path, { flags: "w" });
-            stream.on("close", () => resolve());
-            stream.on("error", reject);
-            stream.end(content, "utf8");
-          }),
+      await withServiceSftp(ctx, hostId, (sftp) =>
+        saveOverSftp(sftp, path, Buffer.from(content, "utf8")),
       );
     },
 
@@ -129,7 +128,8 @@ export function createFilesService(ctx: FeatureContext): FilesService {
 
     async delete(hostId, path) {
       await withServiceSftp(ctx, hostId, async (sftp) => {
-        const stats = await promisifySftpStat(sftp, path);
+        // A link to a folder is removed itself.
+        const stats = await promisifySftpLstat(sftp, path);
         if (stats.isDirectory()) {
           await promisifySftpRmdir(sftp, path);
         } else {

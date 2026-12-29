@@ -42,5 +42,8 @@ export const isEntryName = (name: unknown): name is string =>
   name !== ".." &&
   !/[/\0]/.test(name);
 
+export const isFullPath = (value: unknown): value is string =>
+  typeof value === "string" && value.startsWith("/") && !value.includes("\0");
+
 export const joinPath = (folder: string, name: string): string =>
   folder.endsWith("/") ? folder + name : `${folder}/${name}`;

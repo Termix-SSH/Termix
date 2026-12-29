@@ -82,8 +82,8 @@ describe("copyItem", () => {
         overwrite,
       });
       expect(result.body.targetPath).toBe("/target/a (1)");
-      expect(commands[0]).toContain(
-        overwrite === true ? "cp -r --remove-destination -T --" : "mv -nT --",
+      expect(commands[0]).toMatch(
+        overwrite === true ? / '1'$/ : / '\/target\/a \(1\)' 'copy' '0'$/,
       );
     },
   );
@@ -114,7 +114,9 @@ describe("copyItem", () => {
       targetDir: "/home/a",
     });
     expect(result.status).toBe(200);
-    expect(commands[0]).toContain("mv -nT --");
+    expect(commands[0]).toMatch(
+      /'\/home\/a\/dir' '\/home\/a\/dir[^']*' 'copy' '0'$/,
+    );
   });
 
   it("answers with the error when cp fails without output", async () => {

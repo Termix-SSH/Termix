@@ -175,7 +175,9 @@ export async function startLiveHost(): Promise<LiveHost> {
     authType: "password",
     password: "secret",
   };
-  const server = await startServer({ sshHosts: [host] });
+  const server = await startServer({
+    sshHosts: [host, { ...host, id: 2, username: "$ask" }],
+  });
   const post: LiveHost["post"] = (route, body = {}, method = "POST") =>
     server.request(method, route, { body: { sessionId: "s1", ...body } });
   const connect = async () => {

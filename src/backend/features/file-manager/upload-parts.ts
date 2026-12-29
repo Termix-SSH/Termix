@@ -5,6 +5,7 @@ import {
   promisifySftpClose,
   promisifySftpFstat,
   promisifySftpOpen,
+  promisifySftpReaddir,
   promisifySftpRename,
   promisifySftpUnlink,
   SFTP_OPEN_CREATE,
@@ -144,6 +145,27 @@ const replace = (sftp: SFTPWrapper, from: string, to: string) =>
       reject(error as Error);
     }
   });
+
+/**
+ * Renames to a name that is still free. Not every server refuses to replace
+ * what is there, so this looks first.
+ */
+export async function renameToFree(
+  sftp: SFTPWrapper,
+  from: string,
+  to: string,
+): Promise<void> {
+  if (await lstat(sftp, to)) {
+    // Another case of the same name is the item itself on some disks.
+    if (from === to || from.toLowerCase() !== to.toLowerCase())
+      throw new NameTakenError("A file with this name exists");
+    const cut = to.lastIndexOf("/") + 1;
+    const entries = await promisifySftpReaddir(sftp, to.slice(0, cut) || ".");
+    if (entries.some((entry) => entry.filename === to.slice(cut)))
+      throw new NameTakenError("A file with this name exists");
+  }
+  await promisifySftpRename(sftp, from, to);
+}
 
 /** Gives a complete part file its real name, with the right mode and time. */
 export async function placePart(

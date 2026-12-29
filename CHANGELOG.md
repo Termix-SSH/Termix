@@ -613,6 +613,9 @@
 - Copies between hosts no longer sit at 100% for a long time while the copy is checked, and checksums read from a far host are much faster
 - Open in terminal in Files goes to the right folder on Synology, where SFTP and the shell use different paths
 - Saving a file or uploading over one keeps the old file until the new one is complete, also when the disk is full, the connection drops or the upload is cancelled
+- Copying or moving over a file keeps the old one until the copy is complete, and a move to another disk only removes the source after the copy was checked. This also works on macOS and BSD hosts
+- Renaming and moving never replaces a file that has the new name, whatever the server does
+- Changing permissions with three digits keeps setuid, setgid and sticky, and the list shows them
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
 - Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test

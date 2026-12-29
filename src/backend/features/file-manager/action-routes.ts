@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { promisifySftpChmod } from "./sftp-promisify.js";
+import { promisifySftpChmod, promisifySftpStat } from "./sftp-promisify.js";
 import { getSessionSftp, isSftpUnavailable } from "./session.js";
 import { answerWithCommand, runCommand } from "./exec-collected.js";
 import { isEntryName, openSession, type SessionDeps } from "./open-session.js";
@@ -8,6 +8,14 @@ import { canRetryWithSudo } from "./sudo-write-stream.js";
 import { trimEnd } from "./trim.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { shellQuote } from "../../../types/shell-quote.js";
+
+/** Like the SFTP way: three digits leave setuid, setgid and sticky alone. */
+function chmodCommand(path: string, permissions: string): string {
+  const file = shellQuote(path);
+  if (permissions.length === 4)
+    return `chmod -- ${permissions} ${file} && echo "SUCCESS"`;
+  return `f=${file}; k=; [ -u "$f" ] && k=u+s; [ -g "$f" ] && k="$k\${k:+,}g+s"; [ -k "$f" ] && k="$k\${k:+,}+t"; chmod -- ${permissions} "$f" && { [ -z "$k" ] || chmod -- "$k" "$f"; } && echo "SUCCESS"`;
+}
 
 export function registerFileActionRoutes(
   app: Express,
@@ -220,6 +228,7 @@ export function registerFileActionRoutes(
    *                 type: string
    *               permissions:
    *                 type: string
+   *                 description: Octal digits. Three keep setuid, setgid and sticky as they are, four set them.
    *     responses:
    *       200:
    *         description: Permissions changed successfully.
@@ -233,7 +242,8 @@ export function registerFileActionRoutes(
    *         description: Failed to change permissions.
    */
   app.post("/changePermissions", async (req, res) => {
-    const { sessionId, path, permissions } = req.body;
+    const { sessionId, path } = req.body;
+    const permissions = String(req.body.permissions ?? "");
     const session = openSession(
       deps,
       sessionId,
@@ -244,14 +254,13 @@ export function registerFileActionRoutes(
     if (!path) {
       return res.status(400).json({ error: "File path is required" });
     }
-    if (!permissions || !/^\d{3,4}$/.test(permissions)) {
+    if (!/^[0-7]{3,4}$/.test(permissions)) {
       return res.status(400).json({
         error: "Valid permissions required (e.g., 755, 644)",
       });
     }
     scheduleSessionCleanup(sessionId);
 
-    const octalPerms = permissions.slice(-3);
     const success = {
       success: true,
       message: "Permissions changed successfully",
@@ -261,7 +270,11 @@ export function registerFileActionRoutes(
     try {
       const sftp = await getSessionSftp(session);
       sftpOpened = true;
-      await promisifySftpChmod(sftp, path, Number.parseInt(octalPerms, 8));
+      let mode = Number.parseInt(permissions, 8);
+      // Three digits say nothing about setuid, setgid and sticky.
+      if (permissions.length === 3)
+        mode |= (await promisifySftpStat(sftp, path)).mode & 0o7000;
+      await promisifySftpChmod(sftp, path, mode);
       return res.json(success);
     } catch (error) {
       if (
@@ -278,7 +291,7 @@ export function registerFileActionRoutes(
       ctx,
       res,
       session,
-      `chmod -- ${octalPerms} ${shellQuote(path)} && echo "SUCCESS"`,
+      chmodCommand(path, permissions),
       {
         label,
         failed: label,

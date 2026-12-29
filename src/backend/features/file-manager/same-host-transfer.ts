@@ -1,7 +1,7 @@
 import { jobs } from "../../jobs/jobs.js";
 import { buildTransferCommand } from "./operation-commands.js";
 import { execBuffer, getSessionSftp, type SSHSession } from "./session.js";
-import { promisifySftpRename } from "./sftp-promisify.js";
+import { renameToFree } from "./upload-parts.js";
 import { trimEnd } from "./trim.js";
 
 interface TransferItem {
@@ -39,11 +39,7 @@ async function transferOne(
 ) {
   if (operation === "move" && !item.overwrite) {
     try {
-      await promisifySftpRename(
-        await getSessionSftp(session),
-        item.source,
-        target,
-      );
+      await renameToFree(await getSessionSftp(session), item.source, target);
       return true;
     } catch {
       // Cross-filesystem moves need the shell fallback.

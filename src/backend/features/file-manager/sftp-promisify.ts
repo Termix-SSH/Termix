@@ -20,6 +20,10 @@ type Stats = import("ssh2").Stats;
 export const promisifySftpStat = (sftp: SFTPWrapper, path: string) =>
   call<Stats>((done) => sftp.stat(path, done));
 
+/** Looks at a link itself. */
+export const promisifySftpLstat = (sftp: SFTPWrapper, path: string) =>
+  call<Stats>((done) => sftp.lstat(path, done));
+
 export const promisifySftpFstat = (sftp: SFTPWrapper, handle: Buffer) =>
   call<Stats>((done) => sftp.fstat(handle, done));
 

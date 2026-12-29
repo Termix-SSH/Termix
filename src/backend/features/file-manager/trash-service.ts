@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import type { SFTPWrapper, Stats } from "ssh2";
+import { trimEnd } from "./trim.js";
 import { sftpWithin } from "./session.js";
 
 interface TrashItem {
@@ -18,6 +19,8 @@ const TRASH_DIR = ".termix-trash";
 const ID_PATTERN = /^[0-9a-f-]{36}$/i;
 const SFTP_CALL_TIMEOUT_MS = 30_000;
 const LIST_AT_ONCE = 16;
+/** A note this young may belong to an item still on its way. */
+const MOVING_MS = 60 * 60_000;
 
 function call<T>(
   run: (done: (error: Error | null | undefined, value: T) => void) => void,
@@ -165,6 +168,8 @@ async function findTrashPaths(sftp: SFTPWrapper): Promise<TrashDirs> {
     ensureDirectory(sftp, files),
     ensureDirectory(sftp, info),
   ]);
+  // What people deleted is nobody else's business.
+  await call<void>((done) => sftp.chmod(root, 0o700, done)).catch(() => {});
   return { root, files, info };
 }
 
@@ -208,8 +213,10 @@ async function readStoredItem(
 
 export async function moveToTrash(
   sftp: SFTPWrapper,
-  itemPath: string,
+  requestedPath: string,
 ): Promise<TrashItem> {
+  // With a slash at the end a link would be followed.
+  const itemPath = trimEnd(requestedPath);
   const dirs = await trashPaths(sftp);
   if (!isSafeTrashSource(itemPath, dirs.root)) {
     throw new Error("This path cannot be moved to trash");
@@ -227,15 +234,15 @@ export async function moveToTrash(
     size: itemStat.size,
   };
 
-  await rename(sftp, itemPath, trashPath);
+  // The note comes first: without it nobody finds the item in the trash.
+  const infoPath = path.posix.join(dirs.info, `${id}.json`);
   try {
-    await writeFile(
-      sftp,
-      path.posix.join(dirs.info, `${id}.json`),
-      JSON.stringify(item),
-    );
+    await writeFile(sftp, infoPath, JSON.stringify(item));
+    await rename(sftp, itemPath, trashPath);
   } catch (error) {
-    await rename(sftp, trashPath, itemPath).catch(() => {});
+    // A lost answer may hide that the item did move.
+    if (!(await itemExists(sftp, trashPath).catch(() => true)))
+      await unlink(sftp, infoPath).catch(() => {});
     throw error;
   }
   return publicItem(item);
@@ -305,7 +312,8 @@ export async function listTrash(
         }
         if (await itemExists(sftp, item.trashPath))
           items.push(publicItem(item));
-        else await unlink(sftp, path.posix.join(dirs.info, entry.filename));
+        else if (Date.now() - new Date(item.deletedAt).getTime() > MOVING_MS)
+          await unlink(sftp, path.posix.join(dirs.info, entry.filename));
       } catch {
         // Ignore corrupt metadata without exposing arbitrary paths to deletion.
       }

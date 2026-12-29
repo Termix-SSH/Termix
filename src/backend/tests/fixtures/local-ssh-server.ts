@@ -36,6 +36,8 @@ export interface LocalSshServer {
   faults: SshFaults;
   /** A channel to the agent the last client forwarded, like a program there gets. */
   openAgent: () => Promise<Duplex>;
+  /** How many clients are signed in. */
+  connections: () => number;
   /** Cuts every connection but the first ones, like a link that drops. */
   drop: (keep?: number) => number;
   close: () => Promise<void>;
@@ -48,6 +50,10 @@ export interface SshFaults {
   onWrite?: (path: string) => void;
   /** Fails a rename to a path this returns true for. */
   refuseRename?: (to: string) => boolean;
+  /** Renames over what is there, as some servers do. */
+  renameReplaces?: boolean;
+  /** New logins get no SFTP. */
+  noSftp?: boolean;
   /** Exec answers like a login that may only use SFTP. */
   noShell?: boolean;
   /** Shell put in front of every command. */
@@ -240,7 +246,8 @@ function serveSftp(
   sftp.on("RENAME", (reqid, from, to) =>
     attempt(reqid, () => {
       if (faults.refuseRename?.(full(to))) throw new Error("refused");
-      if (fs.existsSync(full(to))) throw new Error("target exists");
+      if (!faults.renameReplaces && fs.existsSync(full(to)))
+        throw new Error("target exists");
       fs.renameSync(full(from), full(to));
       ok(reqid);
     }),
@@ -318,7 +325,10 @@ export async function startLocalSshServer(
           forwarding = client;
           accept?.();
         });
-        session.on("sftp", (accept) => serveSftp(accept(), home, faults, tmp));
+        session.on("sftp", (accept, reject) => {
+          if (faults.noSftp) return void reject?.();
+          serveSftp(accept(), home, faults, tmp);
+        });
         session.on("exec", (accept, _reject, info) => {
           const stream = accept();
           commands.push(info.command);
@@ -390,6 +400,7 @@ export async function startLocalSshServer(
           protocol.x11 = x11;
         }
       }),
+    connections: () => clients.size,
     drop: (keep = 0) => {
       const cut = [...clients].slice(keep);
       for (const client of cut) client.end();

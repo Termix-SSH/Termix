@@ -3,6 +3,7 @@ import {
   sftpPathToLocalPath,
 } from "../shared/sftp-paths.js";
 import { powerShellQuote, shellQuote } from "../../../types/shell-quote.js";
+import { trimEnd } from "./trim.js";
 import { powerShellCommand } from "../../hosts/commands.js";
 
 interface DeleteCommand {
@@ -10,43 +11,91 @@ interface DeleteCommand {
   commandWithSuccess: string;
 }
 
-/** Never let cp/mv interpret an existing destination as a containing folder. */
+/**
+ * Copies or moves $1 to $2. What is at $2 stays until the new one is complete:
+ * everything is copied to a private name beside it first, and renamed over.
+ * $3 is copy or move, $4 is 1 when $2 may be replaced.
+ */
+const TRANSFER_SCRIPT = `
+export LC_ALL=C
+trap "" HUP PIPE
+s=$1 t=$2 op=$3 over=$4
+no() { echo "$1" >&2; exit 1; }
+there() { [ -e "$1" ] || [ -L "$1" ]; }
+folder() { [ -d "$1" ] && [ ! -L "$1" ]; }
+p=\${t%/*}; [ -n "$p" ] || p=/
+there "$s" || no "The source is gone"
+if there "$t"; then
+  [ "$over" = 1 ] || no "Destination already exists; choose Overwrite or Keep both"
+  if [ -L "$t" ] || [ "$s" -ef "$t" ] || { [ -d "$s" ] && [ ! -d "$t" ]; } || { [ ! -d "$s" ] && [ -d "$t" ]; } || { [ $op = move ] && [ -d "$t" ]; }; then
+    no "Cannot overwrite this item type, a link, the source itself, or an existing move directory; choose Keep both"
+  fi
+fi
+if folder "$s"; then
+  sd=$(cd -P -- "$s" && pwd -P) && td=$(cd -P -- "$p" && pwd -P) || no "Cannot resolve the source or destination folder"
+  case "$td/" in "$sd"/*) no "Cannot copy or move a folder into itself";; esac
+  if [ -d "$t" ]; then
+    tt=$(cd -P -- "$t" && pwd -P) || exit 1
+    case "$sd/" in "$tt"/*) no "Cannot copy a folder onto a folder that contains it";; esac
+  fi
+fi
+# BSD has no -T. There only the check above keeps things out of a folder.
+T=; if mv --help 2>&1 | grep -q -e -T; then T=T; fi
+tmp=$p/.termix-copy-$$
+there "$tmp" && no "Temporary copy path already exists"
+fail() { rm -rf -- "$tmp"; no "$1"; }
+merge() {
+  for e in "$1"/* "$1"/.[!.]* "$1"/..?*; do
+    there "$e" || continue
+    n=$2/\${e##*/}
+    if folder "$e" && folder "$n"; then merge "$e" "$n" || return 1; continue; fi
+    if folder "$n" || { folder "$e" && there "$n"; }; then echo "$n: a folder and a file share this name" >&2; return 1; fi
+    [ -n "$T" ] || [ ! -L "$n" ] || rm -f -- "$n"
+    mv -f$T -- "$e" "$n" || return 1
+  done
+}
+publish() {
+  if folder "$t"; then merge "$tmp" "$t" && rm -rf -- "$tmp"
+  elif [ "$over" = 1 ]; then mv -f$T -- "$tmp" "$t"
+  else mv -n$T -- "$tmp" "$t"; fi && ! there "$tmp" || fail "Destination already exists or the copy failed"
+}
+contents() {
+  if folder "$1"; then ( cd -- "$1" && { find . -type f -exec wc -c {} + | grep -v " total$"; find . ! -type f; } | sort | cksum )
+  elif [ -L "$1" ]; then ls -ld -- "$1" | sed "s/.* -> //"
+  else wc -c < "$1"; fi
+}
+device() { stat -c %d -- "$1" 2>/dev/null || stat -f %d -- "$1" 2>/dev/null; }
+if [ $op = copy ]; then
+  cp -R$T -- "$s" "$tmp" || fail "The copy failed"
+  publish
+  echo COPY_SUCCESS
+  exit
+fi
+from=$(device "$s"); to=$(device "$p")
+if [ -n "$from" ] && [ "$from" = "$to" ]; then
+  if [ "$over" = 1 ]; then mv -f$T -- "$s" "$t"; else mv -n$T -- "$s" "$t"; fi && ! there "$s" || no "The move failed"
+else
+  # Some disks can not keep owners.
+  cp -a$T -- "$s" "$tmp" 2>/dev/null || { rm -rf -- "$tmp"; cp -R$T -- "$s" "$tmp"; } || fail "The copy failed, nothing was moved"
+  [ "$(contents "$s")" = "$(contents "$tmp")" ] || fail "The source changed during the move, nothing was moved"
+  publish
+  rm -rf -- "$s" || no "Everything was copied, but the source could not be removed"
+fi
+echo SUCCESS`;
+
+/** Prints COPY_SUCCESS or SUCCESS at the end when it worked. */
 export function buildTransferCommand(
   operation: "copy" | "move",
   sourcePath: string,
   targetPath: string,
   overwrite: boolean,
 ): string {
-  const source = shellQuote(sourcePath);
-  const target = shellQuote(targetPath);
-  const refuse = (message: string) => `echo '${message}' >&2; exit 1;`;
-  const differentTypes = `{ [ -d ${source} ] && [ ! -d ${target} ]; } || { [ ! -d ${source} ] && [ -d ${target} ]; }`;
-  const unsafeOverwrite = [
-    `[ -L ${target} ]`,
-    `[ ${source} -ef ${target} ]`,
-    differentTypes,
-    ...(operation === "move" ? [`[ -d ${target} ]`] : []),
-  ].join(" || ");
-  const guard = overwrite
-    ? `if ${unsafeOverwrite}; then ${refuse("Cannot overwrite this item type, a link, the source itself, or an existing move directory; choose Keep both")} fi;`
-    : refuse("Destination already exists; choose Overwrite or Keep both");
-  const slash = targetPath.lastIndexOf("/");
-  const parent = shellQuote(slash > 0 ? targetPath.slice(0, slash) : "/");
-  // Refuse overlapping trees in either direction, including through aliases.
-  const intoSelf = `if [ -d ${source} ]; then sd=$(cd -P -- ${source} && pwd -P) && td=$(cd -P -- ${parent} && pwd -P) || { echo 'Cannot resolve the source or destination folder' >&2; exit 1; }; case "$td/" in "$sd"/*) echo 'Cannot copy or move a folder into itself' >&2; exit 1;; esac; if [ -d ${target} ]; then tt=$(cd -P -- ${target} && pwd -P) || exit 1; case "$sd/" in "$tt"/*) echo 'Cannot copy a folder onto a folder that contains it' >&2; exit 1;; esac; fi; fi; `;
-  const prefix = `if [ -e ${target} ] || [ -L ${target} ]; then ${guard} fi; ${intoSelf}`;
-  // shortcut: requires cp/mv with -T and -n; add a checked alternative for BSD hosts.
-  if (operation === "move") {
-    return `${prefix}mv -${overwrite ? "f" : "n"}T -- ${source} ${target} && [ ! -e ${source} ] && [ ! -L ${source} ] && echo "SUCCESS"`;
-  }
-  // --remove-destination replaces nested links instead of writing through them.
-  if (overwrite) {
-    return `${prefix}cp -r --remove-destination -T -- ${source} ${target} && echo "COPY_SUCCESS"`;
-  }
-  // cp -n and mv -n exit 0 when the target appears mid-way, so copy to a
-  // private sibling, publish it with a no-clobber mv and prove the temp is gone.
-  const tmp = `${target}.termix-copy-$$`;
-  return `${prefix}tmp=${tmp}; if [ -e "$tmp" ] || [ -L "$tmp" ]; then echo 'Temporary copy path already exists' >&2; exit 1; fi; if cp -r -T -- ${source} "$tmp" && mv -nT -- "$tmp" ${target} && [ ! -e "$tmp" ] && [ ! -L "$tmp" ]; then echo "COPY_SUCCESS"; else rm -rf -- "$tmp"; echo 'Destination already exists or the copy failed' >&2; exit 1; fi`;
+  // With a slash at the end a link would be followed.
+  const source = trimEnd(sourcePath);
+  const target = trimEnd(targetPath);
+  if (!source || !target) return "echo 'Not a file or folder' >&2; exit 1";
+  const args = [source, target, operation, overwrite ? "1" : "0"];
+  return `sh -c ${shellQuote(TRANSFER_SCRIPT)} sh ${args.map(shellQuote).join(" ")}`;
 }
 
 export function buildDeleteCommand(

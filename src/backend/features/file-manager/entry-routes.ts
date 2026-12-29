@@ -15,7 +15,6 @@ import {
 import {
   promisifySftpClose,
   promisifySftpOpen,
-  promisifySftpRename,
   SFTP_OPEN_CREATE,
 } from "./sftp-promisify.js";
 import { ensureDirectoryTreeSftp } from "./transfer-sftp-dir.js";
@@ -25,6 +24,7 @@ import {
   UploadGuardError,
 } from "./upload-guard.js";
 import { canRetryWithSudo } from "./sudo-write-stream.js";
+import { NameTakenError, renameToFree } from "./upload-parts.js";
 import { buildTransferCommand } from "./operation-commands.js";
 
 import { sendRemoteFailure } from "./error-message.js";
@@ -63,6 +63,10 @@ export function registerFileEntryRoutes(
       if (answerIfSessionLost(session, error, res)) return false;
       if (!opened && !session.usedSftp && isSftpUnavailable(error)) return true;
       if (canRetryWithSudo(session, error)) return true;
+      if (error instanceof NameTakenError) {
+        res.status(409).json({ error: error.message });
+        return false;
+      }
       const denied = (error as { code?: number })?.code === 3;
       res
         .status(denied ? 403 : 409)
@@ -253,6 +257,8 @@ export function registerFileEntryRoutes(
    *         description: Missing required parameters or SSH connection not established.
    *       403:
    *         description: Permission denied.
+   *       409:
+   *         description: The new name is taken, or the host refused it.
    *       422:
    *         description: The host refused it, the answer says why.
    *       500:
@@ -281,7 +287,7 @@ export function registerFileEntryRoutes(
     };
     const label = "Failed to rename item";
     const useShell = await trySftp(session, res, label, async (sftp) => {
-      await promisifySftpRename(sftp, oldPath, newPath);
+      await renameToFree(sftp, oldPath, newPath);
       return success;
     });
     if (!useShell) return;
@@ -361,7 +367,7 @@ export function registerFileEntryRoutes(
     if (overwrite !== true) {
       try {
         const sftp = await getSessionSftp(session);
-        await promisifySftpRename(sftp, oldPath, newPath);
+        await renameToFree(sftp, oldPath, newPath);
         return res.json(success);
       } catch (error) {
         if (answerIfSessionLost(session, error, res)) return;

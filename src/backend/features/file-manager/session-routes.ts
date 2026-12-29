@@ -2,6 +2,7 @@ import type { Express } from "express";
 import type { FeatureContext } from "../types.js";
 
 import { openSession } from "./open-session.js";
+import { ensureSessionAlive } from "./session.js";
 import type { SessionStore } from "./session-store.js";
 
 export function registerSessionRoutes(
@@ -123,14 +124,13 @@ export function registerSessionRoutes(
     session.lastActive = Date.now();
     scheduleSessionCleanup(sessionId);
 
-    if (session.sftp && !session.sftpPending) {
-      try {
-        await new Promise<void>((resolve, reject) => {
-          session.sftp!.stat("/", (err) => (err ? reject(err) : resolve()));
-        });
-      } catch {
-        session.sftp = undefined;
-      }
+    try {
+      // A host without SFTP has nothing to ask.
+      if (session.sftp) await ensureSessionAlive(session);
+    } catch {
+      return res
+        .status(400)
+        .json({ error: "SSH connection was lost", connected: false });
     }
 
     res.json({

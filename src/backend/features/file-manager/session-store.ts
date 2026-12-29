@@ -25,6 +25,9 @@ type SessionLogin = Pick<
   | "scpLegacy"
 > & { userId: string };
 
+const IDLE_MS = 30 * 60_000;
+const CLOSE_RETRY_MS = 60_000;
+
 /** The open SSH sessions of the file manager and the logins that wait for a code. */
 export function createSessionStore(ctx: FeatureContext) {
   const fileLogger = createLogger(ctx.log);
@@ -34,41 +37,38 @@ export function createSessionStore(ctx: FeatureContext) {
     Object.create(null);
   countSessions("file_manager", () => Object.keys(sshSessions).length);
 
-  function cleanupSession(sessionId: string) {
-    const session = sshSessions[sessionId];
-    if (!session) return;
+  /** Ends a session, once whatever still runs on it is done. */
+  function closeSession(sessionId: string, session: SSHSession) {
+    clearTimeout(session.timeout);
     if (session.activeOperations > 0) {
-      fileLogger.warn(
-        `Deferring session cleanup for ${sessionId} - ${session.activeOperations} active operations`,
-        {
-          operation: "cleanup_deferred",
-          sessionId,
-          activeOperations: session.activeOperations,
-        },
+      session.timeout = setTimeout(
+        () => closeSession(sessionId, session),
+        CLOSE_RETRY_MS,
       );
-      scheduleSessionCleanup(sessionId);
       return;
     }
     try {
-      if (session.sftp) {
-        session.sftp.end();
-        session.sftp = undefined;
-      }
+      session.sftp?.end();
     } catch {
-      // expected
+      // Already gone.
     }
+    session.sftp = undefined;
     endQuietly(session.client);
-    clearTimeout(session.timeout);
-    delete sshSessions[sessionId];
+    if (sshSessions[sessionId] === session) delete sshSessions[sessionId];
+  }
+
+  function cleanupSession(sessionId: string) {
+    const session = sshSessions[sessionId];
+    if (session) closeSession(sessionId, session);
   }
 
   function scheduleSessionCleanup(sessionId: string) {
     const session = sshSessions[sessionId];
     if (!session) return;
-    if (session.timeout) clearTimeout(session.timeout);
+    clearTimeout(session.timeout);
     session.timeout = setTimeout(
-      () => cleanupSession(sessionId),
-      30 * 60 * 1000,
+      () => closeSession(sessionId, session),
+      IDLE_MS,
     );
   }
 
@@ -86,7 +86,10 @@ export function createSessionStore(ctx: FeatureContext) {
   }, 60000);
   ctx.disposables.add(() => clearInterval(pendingSweep));
   ctx.disposables.add(() => {
-    for (const sessionId of Object.keys(sshSessions)) cleanupSession(sessionId);
+    for (const [sessionId, session] of Object.entries(sshSessions)) {
+      session.activeOperations = 0;
+      closeSession(sessionId, session);
+    }
   });
 
   function verifySessionOwnership(
@@ -134,6 +137,8 @@ export function createSessionStore(ctx: FeatureContext) {
       activeOperations: 0,
       channelOpener: new ChannelOpenSerializer(),
     };
+    // A new login under the same id must not leave the old one open.
+    cleanupSession(sessionId);
     sshSessions[sessionId] = session;
     scheduleSessionCleanup(sessionId);
     // Open SFTP now so the first listing does not pay for it; fallbacks stay lazy.

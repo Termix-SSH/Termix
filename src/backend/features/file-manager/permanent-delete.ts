@@ -9,6 +9,7 @@ import {
   type SSHSession,
 } from "./session.js";
 import { promisifySftpUnlink } from "./sftp-promisify.js";
+import { trimEnd } from "./trim.js";
 import { removeTree } from "./trash-service.js";
 import { buildDeleteCommand } from "./operation-commands.js";
 import { isWindowsSftpPath } from "../shared/sftp-paths.js";
@@ -68,10 +69,12 @@ async function runPosixGroup(
 /** Permanently removes paths with per-path results. */
 export async function removePermanently(
   session: SSHSession,
-  items: RemoveItem[],
+  requested: RemoveItem[],
   shouldStop: () => boolean = () => false,
 ): Promise<RemoveResult[]> {
-  const results: RemoveResult[] = items.map((x) => ({ path: x.path }));
+  const results: RemoveResult[] = requested.map((x) => ({ path: x.path }));
+  // With a slash at the end a link would be followed.
+  const items = requested.map((x) => ({ ...x, path: trimEnd(x.path) }));
   const posix: number[] = [];
   const windows: number[] = [];
   items.forEach((x, i) => {

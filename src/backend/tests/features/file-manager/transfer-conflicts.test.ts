@@ -5,6 +5,8 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
+  readlinkSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -51,6 +53,19 @@ function run(
     { encoding: "utf8" },
   );
 }
+
+/** Shell that puts programs in front of the real ones. */
+function fakes(target: string, programs: Record<string, string>) {
+  const bin = mkdtempSync(join(target, "..", "bin-"));
+  for (const [name, script] of Object.entries(programs))
+    writeFileSync(join(bin, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  return `export PATH='${bin}':"$PATH"; `;
+}
+/** Temporary copies next to the target. */
+const temps = (target: string) =>
+  readdirSync(join(target, "..")).filter((name) =>
+    name.startsWith(".termix-copy-"),
+  );
 
 // These are real GNU cp/mv checks in disposable local directories, not SSH proof.
 describe.skipIf(!existsSync(bash))("copy/move conflict safety", () => {
@@ -177,43 +192,125 @@ describe.skipIf(!existsSync(bash))("copy/move conflict safety", () => {
   it("refuses an occupied temporary copy path without changing it", () => {
     const { source, target } = fixture();
     writeFileSync(source, "new");
-    const posixTarget = target.replaceAll("\\", "/");
+    const dir = join(target, "..").replaceAll("\\", "/");
+    // exec keeps the process id, which is in the name.
     const result = run(
       "copy",
       source,
       target,
       false,
-      `tmp='${posixTarget}'.termix-copy-$$; echo keep > "$tmp"; `,
+      `echo keep > '${dir}'/.termix-copy-$$; exec `,
     );
     expect(result.status).not.toBe(0);
-    expect(result.stdout).not.toContain("COPY_SUCCESS");
     expect(result.stderr).toContain("Temporary copy path already exists");
     expect(existsSync(target)).toBe(false);
-    const remaining = spawnSync(bash, [
-      "-c",
-      `cat '${posixTarget}'.termix-copy-*`,
-    ]);
-    expect(remaining.stdout.toString().trim()).toBe("keep");
+    const [left] = temps(target);
+    expect(readFileSync(join(dir, left), "utf8").trim()).toBe("keep");
   });
 
   it("no-clobber copy keeps a target that appears after the check and reports failure", () => {
     const { source, target } = fixture();
     writeFileSync(source, "new");
-    const posixTarget = target.replaceAll("\\", "/");
     const result = run(
       "copy",
       source,
       target,
       false,
-      `cp() { command cp "$@"; echo late > '${posixTarget}'; }; `,
+      fakes(target, {
+        cp: `/bin/cp "$@"; echo late > '${target}'`,
+      }),
     );
     expect(result.status).not.toBe(0);
     expect(result.stdout).not.toContain("COPY_SUCCESS");
     expect(readFileSync(target, "utf8").trim()).toBe("late");
-    expect(
-      spawnSync(bash, ["-c", `ls '${posixTarget}'.termix-copy-* 2>/dev/null`])
-        .stdout.length,
-    ).toBe(0);
+    expect(temps(target)).toEqual([]);
+  });
+
+  const onLinux = it.skipIf(process.platform !== "linux");
+  /** The target's folder looks like another disk. */
+  const OTHER_DISK = `case "$4" in */source) echo 1;; *) echo 2;; esac`;
+  const FULL_DISK = `for a; do :; done; echo half > "$a"; exit 1`;
+
+  onLinux.each(["copy", "move"] as const)(
+    "%s keeps the old file and the source on a full disk",
+    (operation) => {
+      const { source, target } = fixture();
+      writeFileSync(source, "new");
+      writeFileSync(target, "old");
+      const before = fakes(target, { stat: OTHER_DISK, cp: FULL_DISK });
+      const result = run(operation, source, target, true, before);
+      expect(result.status).not.toBe(0);
+      expect(readFileSync(target, "utf8")).toBe("old");
+      expect(readFileSync(source, "utf8")).toBe("new");
+      expect(temps(target)).toEqual([]);
+    },
+  );
+
+  onLinux("merging folders loses nothing on a full disk", () => {
+    const { source, target } = fixture();
+    mkdirSync(source);
+    mkdirSync(target);
+    writeFileSync(join(source, "a"), "new");
+    writeFileSync(join(target, "a"), "old");
+    const cp = `for a; do :; done; mkdir "$a"; echo half > "$a/a"; exit 1`;
+    const result = run("copy", source, target, true, fakes(target, { cp }));
+    expect(result.status).not.toBe(0);
+    expect(readFileSync(join(target, "a"), "utf8")).toBe("old");
+  });
+
+  onLinux("moves a folder to another disk with links and modes", () => {
+    const { source, target } = fixture();
+    mkdirSync(join(source, "empty"), { recursive: true });
+    writeFileSync(join(source, "run me"), "x", { mode: 0o750 });
+    symlinkSync("/nowhere", join(source, "link"));
+    const before = fakes(target, { stat: OTHER_DISK });
+    const result = run("move", source, target, false, before);
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(source)).toBe(false);
+    expect(existsSync(join(target, "empty"))).toBe(true);
+    expect(lstatSync(join(target, "run me")).mode & 0o777).toBe(0o750);
+    expect(readlinkSync(join(target, "link"))).toBe("/nowhere");
+  });
+
+  onLinux("keeps the source when something was added to it meanwhile", () => {
+    const { source, target } = fixture();
+    mkdirSync(source);
+    writeFileSync(join(source, "a"), "a");
+    const before = fakes(target, {
+      stat: OTHER_DISK,
+      cp: `/bin/cp "$@"; echo b > '${source}/b'`,
+    });
+    const result = run("move", source, target, false, before);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("nothing was moved");
+    expect(existsSync(target)).toBe(false);
+    expect(readFileSync(join(source, "b"), "utf8")).toBe("b\n");
+  });
+
+  onLinux("works without -T, as on BSD", () => {
+    const strict = (name: string) =>
+      `case "$1" in --help|*T*) exit 1;; esac; exec /bin/${name} "$@"`;
+    for (const operation of ["copy", "move"] as const) {
+      const { source, target } = fixture();
+      writeFileSync(source, "new");
+      writeFileSync(target, "old");
+      const before = fakes(target, { mv: strict("mv"), cp: strict("cp") });
+      const result = run(operation, source, target, true, before);
+      expect(result.status, result.stderr).toBe(0);
+      expect(readFileSync(target, "utf8")).toBe("new");
+    }
+  });
+
+  onLinux("moves a link itself, also with a slash at its end", () => {
+    const { source, target } = fixture();
+    const folder = join(source, "..", "folder");
+    mkdirSync(folder);
+    writeFileSync(join(folder, "keep"), "keep");
+    symlinkSync(folder, source);
+    const result = run("move", `${source}/`, target);
+    expect(result.status, result.stderr).toBe(0);
+    expect(lstatSync(target).isSymbolicLink()).toBe(true);
+    expect(readFileSync(join(folder, "keep"), "utf8")).toBe("keep");
   });
 
   // Needs real symlinks (not available to every Windows account).

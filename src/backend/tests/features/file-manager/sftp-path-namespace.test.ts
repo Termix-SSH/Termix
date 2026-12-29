@@ -35,6 +35,8 @@ function setup(shellHome = "/home/luke", sharedDirectory = false) {
       sftpFiles.delete(from);
       done();
     },
+    lstat: (path: string, done: (err: unknown, stats?: unknown) => void) =>
+      sftpFiles.has(path) ? done(null, { mode: 0o644 }) : done({ code: 2 }),
     stat: (path: string, done: (err: null, stats: unknown) => void) =>
       done(null, { size: sftpFiles.get(path)!.length, isFile: () => true }),
     createReadStream: (path: string) =>

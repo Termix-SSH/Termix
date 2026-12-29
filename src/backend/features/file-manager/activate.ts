@@ -39,7 +39,9 @@ import { registerHostTransferRoutes } from "./host-transfer-routes.js";
 import { registerSyncRoutes } from "./sync-routes.js";
 import { registerTaskRoutes } from "./task-routes.js";
 import { HostTasks } from "./tasks.js";
-import { registerToolRoutes } from "./tool-routes.js";
+import { registerChecksumRoute } from "./checksum-routes.js";
+import { registerLinkRoutes } from "./link-routes.js";
+import { registerTreeRoutes } from "./tree-routes.js";
 import { registerHexRoutes } from "./hex-routes.js";
 import { registerResumableUploadRoutes } from "./resumable-upload-routes.js";
 import { limitFromSetting, speedLimits } from "./speed-limit.js";
@@ -186,7 +188,9 @@ export async function activate(ctx: FeatureContext) {
   ctx.disposables.add(() => tasks.stopAll());
   registerTaskRoutes(app, { ctx, sshSessions, tasks });
   registerSyncRoutes(app, { ctx, sshSessions, tasks });
-  registerToolRoutes(app, { ctx, sshSessions });
+  registerTreeRoutes(app, { ctx, sshSessions });
+  registerLinkRoutes(app, { ctx, sshSessions });
+  registerChecksumRoute(app, { ctx, sshSessions });
   registerHexRoutes(app, { ctx, sshSessions, tasks });
 
   registerRemoteRoutes(app, ctx, ftpProtocol, tasks);

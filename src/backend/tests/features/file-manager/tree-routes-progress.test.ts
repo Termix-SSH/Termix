@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { registerToolRoutes } from "../../../features/file-manager/tool-routes.js";
+import { registerTreeRoutes } from "../../../features/file-manager/tree-routes.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
 
 const m = vi.hoisted(() => ({ update: vi.fn() }));
@@ -38,7 +38,7 @@ function changeTree(body: Record<string, unknown>) {
     get: vi.fn(),
     post: (path: string, handler: Handler) => routes.set(path, handler),
   } as unknown as Express;
-  registerToolRoutes(app, {
+  registerTreeRoutes(app, {
     ctx: {
       currentActor: () => "u",
       log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
@@ -52,7 +52,7 @@ function changeTree(body: Record<string, unknown>) {
       } as SSHSession,
     },
     verifySessionOwnership: () => true,
-  } as unknown as Parameters<typeof registerToolRoutes>[1]);
+  } as unknown as Parameters<typeof registerTreeRoutes>[1]);
   return new Promise<unknown>((resolve) => {
     const res = {
       status: () => res,

@@ -33,8 +33,12 @@ function fakeSftp() {
     lstat: vi.fn((target: string, done: (e?: Error, v?: unknown) => void) => {
       calls.push("lstat");
       const found = stats(target);
-      done(found ? undefined : new Error("ENOENT"), found ?? undefined);
+      done(
+        found ? undefined : Object.assign(new Error("ENOENT"), { code: 2 }),
+        found ?? undefined,
+      );
     }),
+    chmod: vi.fn((_p: string, _mode: number, done: () => void) => done()),
     mkdir: vi.fn((target: string, done: (e?: Error) => void) => {
       calls.push("mkdir");
       dirs.add(target);
@@ -122,7 +126,7 @@ describe("trash", () => {
   });
 
   it("leaves an item on another filesystem where it is", async () => {
-    const { sftp, files, calls } = fakeSftp();
+    const { sftp, files } = fakeSftp();
     // SFTP rename cannot cross filesystems; servers answer with a bare failure.
     (sftp as unknown as { rename: unknown }).rename = vi.fn(
       (_from: string, _to: string, done: (e?: Error) => void) =>
@@ -131,8 +135,8 @@ describe("trash", () => {
     const results = await moveManyToTrash(sftp, ["/home/me/a.txt"], 1);
     expect(results).toEqual([{ path: "/home/me/a.txt", error: "Failure" }]);
     expect(files.has("/home/me/a.txt")).toBe(true);
-    expect(calls).not.toContain("writeFile");
-    expect(calls).not.toContain("unlink");
+    // No note about it stays in the trash either.
+    expect([...files.keys()]).toEqual(["/home/me/a.txt"]);
   });
 
   it("finds the trash folders once per channel", async () => {
@@ -146,9 +150,9 @@ describe("trash", () => {
 
     expect(calls.filter((call) => call === "realpath")).toHaveLength(0);
     expect(calls.filter((call) => call === "mkdir")).toHaveLength(0);
-    // lstat, rename and the metadata write.
+    // lstat, the metadata write and the rename.
     expect(calls.length).toBeLessThan(first);
-    expect(calls).toEqual(["lstat", "rename", "writeFile"]);
+    expect(calls).toEqual(["lstat", "writeFile", "rename"]);
   });
 
   it("lists what was moved", async () => {
