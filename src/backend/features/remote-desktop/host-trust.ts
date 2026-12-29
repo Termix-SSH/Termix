@@ -30,10 +30,11 @@ export async function hostTrust(
   ctx: FeatureContext,
   hostId: number,
   name: string,
-  stored: unknown,
+  settings: { rdpIgnoreCert?: unknown; rdpCertificates?: unknown },
   body: Record<string, unknown>,
 ): Promise<Record<string, string>> {
-  const saved = fingerprints(stored);
+  if (settings.rdpIgnoreCert) return {};
+  const saved = fingerprints(settings.rdpCertificates);
   const answers = fingerprints(body.hostCertificates);
   const added = Object.keys(answers).filter(
     (key) => saved[key] !== answers[key],

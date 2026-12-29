@@ -630,15 +630,13 @@ export function registerConnectRoutes(
                 ...guacConfig,
                 ...rdpGraphics(body, guacConfig),
                 ...rdpMicrophone(body, guacConfig),
-                ...(settings.rdpIgnoreCert
-                  ? {}
-                  : await hostTrust(
-                      ctx,
-                      hostId,
-                      target.host.ip,
-                      settings.rdpCertificates,
-                      body,
-                    )),
+                ...(await hostTrust(
+                  ctx,
+                  hostId,
+                  target.host.ip,
+                  settings,
+                  body,
+                )),
               },
             }),
             termixMeta,

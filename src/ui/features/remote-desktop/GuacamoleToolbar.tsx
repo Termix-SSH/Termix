@@ -427,12 +427,21 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     () =>
       sendCombo(...keys);
 
+  /** Items that are one button and nothing else. */
+  const plainRuns: Partial<Record<string, () => void>> = {
+    paste,
+    typeClipboard: () => void typeClipboard(),
+    logoff: () => void signOut(),
+  };
+
   /** What one bar item does, as entries. */
   const entriesOf = (item: ToolbarItemInfo): Entry[] => {
     const label = t(item.titleKey);
     const one = (entry: Partial<Entry>): Entry[] => [
       { key: item.id, label, icon: item.icon, ...entry },
     ];
+    const run = plainRuns[item.id];
+    if (run) return one({ run });
     switch (item.id) {
       case "viewOnly":
         return one({
@@ -474,10 +483,6 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
             run: () => displayRef.current?.selectDisplay(monitor.index),
           })),
         });
-      case "paste":
-        return one({ run: paste });
-      case "typeClipboard":
-        return one({ run: () => void typeClipboard() });
       case "screenshot":
         return one({
           children: [
@@ -501,8 +506,6 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
               : []),
           ],
         });
-      case "logoff":
-        return one({ run: () => void signOut() });
       case "record":
         return one({
           label: t(
