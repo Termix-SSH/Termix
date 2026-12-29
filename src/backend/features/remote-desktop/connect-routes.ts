@@ -13,6 +13,7 @@ import {
   rdpMicrophone,
 } from "./rdp-settings.js";
 import { sessionLogin } from "./login-choice.js";
+import { hostTrust } from "./host-trust.js";
 import { LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
 import {
   DEFAULT_PORT,
@@ -468,6 +469,14 @@ export function registerConnectRoutes(
    *               canUseMicrophone:
    *                 type: boolean
    *                 description: RDP only. The client can send its microphone. Without it a host with the microphone on connects without one.
+   *               hostCertificates:
+   *                 type: object
+   *                 additionalProperties:
+   *                   type: string
+   *                 description: RDP only. SHA-256 fingerprints of the host certificates the person trusted, by host name. Saved on the host when the caller may edit it.
+   *               canCheckCertificate:
+   *                 type: boolean
+   *                 description: RDP only. The client asks about a host certificate no authority signed. Without it such a certificate is refused, unless it was trusted before.
    *               canWait:
    *                 type: boolean
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
@@ -621,6 +630,15 @@ export function registerConnectRoutes(
                 ...guacConfig,
                 ...rdpGraphics(body, guacConfig),
                 ...rdpMicrophone(body, guacConfig),
+                ...(settings.rdpIgnoreCert
+                  ? {}
+                  : await hostTrust(
+                      ctx,
+                      hostId,
+                      target.host.ip,
+                      settings.rdpCertificates,
+                      body,
+                    )),
               },
             }),
             termixMeta,

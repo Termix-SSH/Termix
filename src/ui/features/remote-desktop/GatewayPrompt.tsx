@@ -31,7 +31,7 @@ function Detail({
   );
 }
 
-/** Asks about the RD Gateway's certificate, or shows its message. */
+/** Asks about a certificate, or shows the RD Gateway's message. */
 export function GatewayPrompt({
   question,
   onAccept,
@@ -45,6 +45,7 @@ export function GatewayPrompt({
   const certificate = question.kind === "certificate";
   const changed = certificate && question.changed;
   const title = !certificate ? "consent" : changed ? "changed" : "untrusted";
+  const texts = `remoteDesktop.${certificate && question.ofHost ? "certificate" : "gateway"}`;
   return (
     <PanePrompt
       open
@@ -57,7 +58,7 @@ export function GatewayPrompt({
           <ShieldCheckIcon className="size-icon" />
         )
       }
-      title={t(`remoteDesktop.gateway.${title}Title`)}
+      title={t(`${texts}.${title}Title`)}
       description={<span className="font-mono">{question.gateway}</span>}
       onCancel={onCancel}
       actions={
@@ -74,7 +75,7 @@ export function GatewayPrompt({
       {certificate ? (
         <div className="flex flex-col gap-3">
           <p className={changed ? "text-error" : "text-fg-dim"}>
-            {t(`remoteDesktop.gateway.${title}Description`)}
+            {t(`${texts}.${title}Description`)}
           </p>
           <Detail
             label={t("remoteDesktop.gateway.fingerprint")}

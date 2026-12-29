@@ -37,7 +37,7 @@ export function withGateway(
     : rest;
 }
 
-const digest = (value: unknown): string => {
+export const digest = (value: unknown): string => {
   const text = typeof value === "string" ? value.trim().toLowerCase() : "";
   return /^[0-9a-f]{64}$/.test(text) ? text : "";
 };
@@ -87,20 +87,37 @@ export async function rememberCertificate(
   gateway: GatewayAddress,
   fingerprint: string,
 ): Promise<void> {
-  if (!fingerprint || hostLock(hostId)) return;
-  if (!(await ctx.hosts.checkAccess(hostId, "edit")).hasAccess) return;
+  if (!fingerprint || !(await mayKeep(ctx, hostId))) return;
   const stored = (await ctx.settings.getAll("host", hostId))[TRUSTED_KEY];
   if (trustedCertificate(stored, gateway) === fingerprint) return;
-  await ctx.settings.setHost(hostId, TRUSTED_KEY, {
-    gateway: nameOf(gateway),
-    fingerprint,
+  await keepTrust(ctx, hostId, {
+    key: TRUSTED_KEY,
+    value: { gateway: nameOf(gateway), fingerprint },
+    action: "rdp_gateway_certificate_trusted",
+    name: nameOf(gateway),
   });
+}
+
+export async function mayKeep(
+  ctx: FeatureContext,
+  hostId: number,
+): Promise<boolean> {
+  if (hostLock(hostId)) return false;
+  return (await ctx.hosts.checkAccess(hostId, "edit")).hasAccess;
+}
+
+export async function keepTrust(
+  ctx: FeatureContext,
+  hostId: number,
+  trust: { key: string; value: unknown; action: string; name: string },
+): Promise<void> {
+  await ctx.settings.setHost(hostId, trust.key, trust.value);
   await touchHost(hostId);
   await ctx.audit.record({
-    action: "rdp_gateway_certificate_trusted",
+    action: trust.action,
     resourceType: "host",
     resourceId: String(hostId),
-    resourceName: nameOf(gateway),
+    resourceName: trust.name,
     success: true,
   });
 }

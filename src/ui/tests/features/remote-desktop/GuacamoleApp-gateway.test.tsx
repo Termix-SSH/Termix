@@ -192,6 +192,29 @@ describe("RD Gateway questions", () => {
     ).toBeTruthy();
   });
 
+  it("keeps each host certificate a farm asks about", async () => {
+    await open();
+    const ofHost = (name: string) => ({
+      ...certificate,
+      ofHost: true,
+      gateway: name,
+    });
+    act(() => state.ask!(ofHost("node-1")));
+    expect(
+      screen.getByText("remoteDesktop.certificate.untrustedTitle"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText("remoteDesktop.gateway.trust"));
+    await screen.findByTestId("display");
+    act(() => state.ask!(ofHost("node-2")));
+    fireEvent.click(screen.getByText("remoteDesktop.gateway.trust"));
+    await screen.findByTestId("display");
+    expect(gateway(2).certificate).toBeUndefined();
+    expect(gateway(2).hosts).toEqual({
+      "node-1": certificate.fingerprint,
+      "node-2": certificate.fingerprint,
+    });
+  });
+
   it("ends the session when the person says no", async () => {
     await open();
     act(() => state.ask!(certificate));
@@ -260,6 +283,8 @@ describe("parseGatewayQuestion", () => {
       certificate,
     );
     expect(parseGatewayQuestion(JSON.stringify(consent))).toEqual(consent);
+    const own = { ...certificate, ofHost: true };
+    expect(parseGatewayQuestion(JSON.stringify(own))).toEqual(own);
     for (const junk of [undefined, "", "{", "null", '"x"', '{"kind":"other"}'])
       expect(parseGatewayQuestion(junk)).toBeNull();
     expect(parseGatewayQuestion('{"kind":"certificate"}')).toBeNull();

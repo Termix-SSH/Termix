@@ -5611,6 +5611,12 @@
           "reason": "Problem",
           "trust": "Trust and connect",
           "accept": "Accept and connect"
+        },
+        "certificate": {
+          "untrustedTitle": "Check the certificate of this host",
+          "untrustedDescription": "No authority this server knows vouches for it. That is normal for a Windows computer that made its own. If you trust it, Termix remembers it and only asks again when it changes.",
+          "changedTitle": "The certificate of this host changed",
+          "changedDescription": "This is not the certificate you trusted before. Windows makes a new one now and then, but someone may also be in between. Compare the fingerprint with the one on the host."
         }
       },
       "hosts": {
@@ -5981,6 +5987,9 @@
           },
           "rdpGatewayCertificate": {
             "label": "Trusted RD Gateway certificate"
+          },
+          "rdpCertificates": {
+            "label": "Trusted certificates of this host"
           },
           "enableToolbar": {
             "label": "Remote desktop toolbar",

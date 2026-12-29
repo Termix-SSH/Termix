@@ -1,7 +1,9 @@
-/** What the engine asks before it goes through an RD Gateway. */
+/** What the engine asks about an RD Gateway or the host's own certificate. */
 export type GatewayQuestion =
   | {
       kind: "certificate";
+      /** The certificate is the RDP host's own, and `gateway` is that host. */
+      ofHost?: true;
       gateway: string;
       fingerprint: string;
       subject: string;
@@ -22,6 +24,8 @@ export type GatewayQuestion =
 export interface GatewayAnswers {
   certificate?: string;
   consent?: string;
+  /** Trusted fingerprints by host name. A farm has more than one server. */
+  hosts?: Record<string, string>;
 }
 
 export function parseGatewayQuestion(
@@ -37,6 +41,7 @@ export function parseGatewayQuestion(
   if (raw?.kind === "certificate" && text("fingerprint"))
     return {
       kind: "certificate",
+      ...(raw.ofHost === true ? { ofHost: true } : {}),
       gateway: text("gateway"),
       fingerprint: text("fingerprint"),
       subject: text("subject"),
@@ -60,7 +65,10 @@ export function acceptQuestion(
   answers: GatewayAnswers,
   question: GatewayQuestion,
 ): GatewayAnswers {
-  return question.kind === "certificate"
-    ? { ...answers, certificate: question.fingerprint }
-    : { ...answers, consent: question.digest };
+  if (question.kind === "consent")
+    return { ...answers, consent: question.digest };
+  const { fingerprint, gateway, ofHost } = question;
+  return ofHost
+    ? { ...answers, hosts: { ...answers.hosts, [gateway]: fingerprint } }
+    : { ...answers, certificate: fingerprint };
 }

@@ -48,7 +48,7 @@ interface ProtocolAuthInput {
 }
 
 /** Protocol id to its new login, or null to remove it. */
-type ProtocolAuthPatch = Map<string, ProtocolAuthInput | null>;
+export type ProtocolAuthPatch = Map<string, ProtocolAuthInput | null>;
 
 /** A login ready to hand to the program that connects. */
 interface ResolvedProtocolLogin {

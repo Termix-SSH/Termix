@@ -23,8 +23,12 @@ import { kerberosRequest } from "./kdc.js";
 import { normalizeKdcUrl } from "./kdc-url.js";
 import { gatewayOptions } from "./gateway/options.js";
 import { connectGateway } from "./gateway/tunnel.js";
-import { GatewayQuestionError } from "./gateway/certificate.js";
+import {
+  GatewayQuestionError,
+  type GatewayQuestion,
+} from "./gateway/certificate.js";
 import { GatewayError } from "./gateway/packets.js";
+import { HOST_CAN_ASK, hostCheck } from "./host-certificate.js";
 import { RdpClipboard, type ClipboardRequest } from "./clipboard.js";
 import {
   MAX_MONITORS,
@@ -215,14 +219,17 @@ export function retryWithLegacyTls(
   );
 }
 
-/** Only when the user turned off certificate checks, and only once. */
+/**
+ * Once, and not in a strict check. Certificates Windows makes itself lack
+ * that use, and the key exchange still proves the server has the key.
+ */
 export function retryWithRsaKeyExchange(
   error: Error,
-  verify: boolean,
+  strict: boolean,
   alreadyTried: boolean,
 ): boolean {
   return (
-    !verify && !alreadyTried && /KEY_USAGE_BIT_INCORRECT/.test(error.message)
+    !strict && !alreadyTried && /KEY_USAGE_BIT_INCORRECT/.test(error.message)
   );
 }
 
@@ -629,12 +636,12 @@ export class RdpClient implements RemoteClient, PixelSource {
     const raw = this.raw;
     if (!raw) return;
     const s = this.host.settings;
-    const hostname = this.redirect?.host ?? s.get("hostname");
-    const verify = !s.bool("ignore-cert");
+    const check = hostCheck(s, this.redirect?.host);
+    const { name: hostname, strict } = check;
     raw.off("data", this.onPlainData);
     const secure = tls.connect({
       socket: raw,
-      rejectUnauthorized: verify,
+      rejectUnauthorized: strict,
       ...(net.isIP(hostname)
         ? { host: hostname }
         : { servername: hostname, host: hostname }),
@@ -651,7 +658,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     secure.on("error", (error: Error) => {
       if (this.stopped || this.reconnecting) return;
       if (!this.connected) {
-        if (retryWithRsaKeyExchange(error, verify, this.rsaKeyExchange)) {
+        if (retryWithRsaKeyExchange(error, strict, this.rsaKeyExchange)) {
           this.rsaKeyExchange = true;
           this.host.log(
             "warn",
@@ -670,9 +677,9 @@ export class RdpClient implements RemoteClient, PixelSource {
           return;
         }
         this.host.fail(
-          verify && /KEY_USAGE_BIT_INCORRECT/.test(error.message)
+          strict && /KEY_USAGE_BIT_INCORRECT/.test(error.message)
             ? "The server certificate is not made for signing. Turn on Ignore certificate errors for this host, or make a new RDP certificate on the server"
-            : verify
+            : strict
               ? `The server certificate was refused: ${error.message}`
               : `TLS failed: ${error.message}`,
           Status.UPSTREAM_ERROR,
@@ -683,6 +690,11 @@ export class RdpClient implements RemoteClient, PixelSource {
       let key: Buffer;
       try {
         const cert = secure.getPeerX509Certificate() as crypto.X509Certificate;
+        const question = check.question(secure, cert);
+        if (question) {
+          this.refuseCertificate(question);
+          return;
+        }
         const spki = cert.publicKey.export({ type: "spki", format: "der" });
         key = subjectPublicKey(spki);
       } catch (error) {
@@ -695,6 +707,15 @@ export class RdpClient implements RemoteClient, PixelSource {
       this.rdp?.tls_done(key);
       this.pump();
     });
+  }
+
+  /** Nothing was sent to the host yet, so no login has left. */
+  private refuseCertificate(question: GatewayQuestion): void {
+    if (this.host.settings.bool(HOST_CAN_ASK)) this.host.ask(question);
+    this.host.fail(
+      "The server certificate is not the one that was trusted, or nobody vouches for it",
+      Status.UPSTREAM_ERROR,
+    );
   }
 
   private write(data: Uint8Array): void {

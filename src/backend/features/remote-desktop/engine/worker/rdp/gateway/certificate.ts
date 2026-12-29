@@ -3,9 +3,11 @@ import type tls from "node:tls";
 import { Status } from "../../../protocol.js";
 import { GatewayError } from "./packets.js";
 
-/** What the person is shown before they trust a gateway's certificate. */
+/** What the person is shown before they trust a gateway or host certificate. */
 interface CertificateQuestion {
   kind: "certificate";
+  /** The certificate is the RDP host's own, and `gateway` is that host. */
+  ofHost?: true;
   gateway: string;
   fingerprint: string;
   subject: string;
@@ -26,7 +28,7 @@ interface ConsentQuestion {
 
 export type GatewayQuestion = CertificateQuestion | ConsentQuestion;
 
-/** The gateway waits for a yes from the person. */
+/** The gateway or host waits for a yes from the person. */
 export class GatewayQuestionError extends GatewayError {
   constructor(
     message: string,
@@ -84,9 +86,31 @@ export function channelBinding(certificate: Buffer): Buffer {
 const short = (value: string | undefined) => (value ?? "").slice(0, 300);
 
 /**
- * Passes a certificate a known CA signed for this name, or the one the person
- * confirmed. Anything else is a question for them.
+ * What to ask about a certificate. Null when a known CA signed it for this
+ * name, or when it is the one the person confirmed.
  */
+export function certificateQuestion(
+  socket: tls.TLSSocket,
+  certificate: crypto.X509Certificate,
+  gateway: string,
+  trusted: string,
+): CertificateQuestion | null {
+  if (socket.authorized) return null;
+  const found = fingerprint(certificate.raw);
+  if (trusted === found) return null;
+  return {
+    kind: "certificate",
+    gateway,
+    fingerprint: found,
+    subject: short(certificate.subject),
+    issuer: short(certificate.issuer),
+    validTo: short(certificate.validTo),
+    reason: short(String(socket.authorizationError ?? "unknown")),
+    changed: trusted !== "",
+  };
+}
+
+/** The gateway's certificate, once it is trusted. Asks when it is not. */
 export function checkCertificate(
   socket: tls.TLSSocket,
   gateway: string,
@@ -95,24 +119,12 @@ export function checkCertificate(
   const certificate = socket.getPeerX509Certificate();
   if (!certificate)
     throw new GatewayError("The RD Gateway sent no certificate");
-  const raw = Buffer.from(certificate.raw);
-  if (socket.authorized) return raw;
-  const found = fingerprint(raw);
-  if (trusted && trusted === found) return raw;
-  const reason = String(socket.authorizationError ?? "unknown");
+  const question = certificateQuestion(socket, certificate, gateway, trusted);
+  if (!question) return Buffer.from(certificate.raw);
   throw new GatewayQuestionError(
-    trusted
+    question.changed
       ? "The RD Gateway's certificate is not the one that was trusted before"
-      : `The RD Gateway's certificate is not trusted: ${reason}`,
-    {
-      kind: "certificate",
-      gateway,
-      fingerprint: found,
-      subject: short(certificate.subject),
-      issuer: short(certificate.issuer),
-      validTo: short(certificate.validTo),
-      reason: short(reason),
-      changed: trusted !== "",
-    },
+      : `The RD Gateway's certificate is not trusted: ${question.reason}`,
+    question,
   );
 }

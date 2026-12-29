@@ -32,6 +32,10 @@ import {
   GATEWAY_DIAL_HOST,
   GATEWAY_DIAL_PORT,
 } from "../../../features/remote-desktop/engine/worker/rdp/gateway/settings.js";
+import {
+  HOST_CAN_ASK,
+  HOST_CERTIFICATES,
+} from "../../../features/remote-desktop/engine/worker/rdp/host-certificate.js";
 import { recording } from "../../fixtures/recording.js";
 import {
   setWakeOnLan,
@@ -1029,6 +1033,63 @@ describe("the engine", () => {
       "termix-h264": "always",
     });
     expect(await setting({ h264: true })).toBeUndefined();
+  });
+
+  describe("the RDP host's certificate", () => {
+    const FINGERPRINT = "d".repeat(64);
+
+    const connect = async (body: Record<string, unknown> = {}) => {
+      const response = await server!.request("POST", "/connect-host/7", {
+        protocol: "rdp",
+        ...body,
+      });
+      expect(response.status).toBe(200);
+      return openToken(response.body.token)?.connection.settings ?? {};
+    };
+    const saved = async () =>
+      (await server!.mock.ctx.settings.getAll("host", 7)).rdpCertificates;
+
+    beforeEach(async () => {
+      server = await start({ protocolTargets: { "7:rdp": target() } });
+      await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    });
+
+    it("keeps what the person trusted, next to what was there", async () => {
+      expect(await connect()).not.toHaveProperty(HOST_CAN_ASK);
+      const first = await connect({
+        canCheckCertificate: true,
+        hostCertificates: { "DC-1": FINGERPRINT, "dc-2": "not one" },
+      });
+      expect(first).toMatchObject({
+        [HOST_CAN_ASK]: "true",
+        [HOST_CERTIFICATES]: JSON.stringify({ "dc-1": FINGERPRINT }),
+      });
+      await connect({ hostCertificates: { "dc-2": FINGERPRINT } });
+      expect(await saved()).toEqual({
+        "dc-1": FINGERPRINT,
+        "dc-2": FINGERPRINT,
+      });
+      expect((await connect())[HOST_CERTIFICATES]).toContain("dc-1");
+    });
+
+    it("trusts it for one session when the person can't edit the host", async () => {
+      vi.spyOn(server!.mock.ctx.hosts, "checkAccess").mockImplementation(
+        async (_id, level) =>
+          ({ hasAccess: level !== "edit", isOwner: false }) as never,
+      );
+      const settings = await connect({
+        hostCertificates: { "dc-1": FINGERPRINT },
+      });
+      expect(settings[HOST_CERTIFICATES]).toContain(FINGERPRINT);
+      expect(await saved()).toBeUndefined();
+    });
+
+    it("is left out with Ignore certificate on", async () => {
+      await server!.mock.ctx.settings.setHost(7, "rdpIgnoreCert", true);
+      expect(await connect({ canCheckCertificate: true })).not.toHaveProperty(
+        HOST_CAN_ASK,
+      );
+    });
   });
 
   describe("RD Gateway", () => {

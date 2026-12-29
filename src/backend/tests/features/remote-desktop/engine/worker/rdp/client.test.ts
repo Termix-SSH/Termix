@@ -499,7 +499,7 @@ describe("certificates without the Digital Signature use", () => {
   const key = fs.readFileSync(new URL("no-signature-key.pem", dir));
   const cert = fs.readFileSync(new URL("no-signature-cert.pem", dir));
 
-  it("retries once, and only with certificate checks off", () => {
+  it("retries once, and not when the check is strict", () => {
     const error = new Error(
       "error:1000012e:SSL routines:KEY_USAGE_BIT_INCORRECT",
     );

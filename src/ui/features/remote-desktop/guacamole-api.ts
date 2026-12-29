@@ -92,6 +92,15 @@ function gatewayParams(request?: GatewayRequest): Record<string, unknown> {
   };
 }
 
+/** The host certificates the person trusted. Quick Connect checks none. */
+function hostCheckParams(request?: GatewayRequest): Record<string, unknown> {
+  if (!request) return {};
+  return {
+    canCheckCertificate: true,
+    ...(request.hosts ? { hostCertificates: request.hosts } : {}),
+  };
+}
+
 interface GuacamoleTokenRequest {
   protocol: Protocol;
   hostname: string;
@@ -241,6 +250,7 @@ export async function getGuacamoleTokenFromHost(
           ...(choices?.sound === false ? { sound: false } : {}),
           ...rustdeskParams(rustdesk),
           ...gatewayParams(gateway),
+          ...hostCheckParams(gateway),
           ...(h264 ? { h264: true } : {}),
           ...(microphone ? { canUseMicrophone: true } : {}),
         },

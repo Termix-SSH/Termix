@@ -507,6 +507,15 @@ export const manifest: PluginManifest = {
             defaultable: false,
           },
           {
+            // Set when someone trusts the host's own certificate.
+            key: "rdpCertificates",
+            type: "json",
+            labelKey: "settings.host.rdpCertificates.label",
+            default: {},
+            hidden: true,
+            defaultable: false,
+          },
+          {
             key: "enableToolbar",
             type: "boolean",
             labelKey: "settings.host.enableToolbar.label",

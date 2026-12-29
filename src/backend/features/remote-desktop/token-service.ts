@@ -6,6 +6,7 @@ import {
   TYPED_SERVERS_SETTING,
 } from "./engine/worker/remote.js";
 import { GATEWAY_SETTING_PREFIX } from "./engine/worker/rdp/gateway/settings.js";
+import { HOST_CHECK_PREFIX } from "./engine/worker/rdp/host-certificate.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
 interface TokenLogger {
@@ -98,6 +99,7 @@ export function isServerOwnedSetting(key: string): boolean {
     key === "reverse-connect" ||
     key === "listen-timeout" ||
     key.startsWith(GATEWAY_SETTING_PREFIX) ||
+    key.startsWith(HOST_CHECK_PREFIX) ||
     key === DIAL_ADDRESS_SETTING ||
     key === H264_SETTING ||
     key === MICROPHONE_SETTING ||
