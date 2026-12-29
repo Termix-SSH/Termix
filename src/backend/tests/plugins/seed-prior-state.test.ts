@@ -4,7 +4,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 
 const db = vi.hoisted(() => ({
   rows: new Map<string, Record<string, unknown>>(),
@@ -41,7 +41,7 @@ vi.mock("../../plugins/signers.js", () => ({
   noteSignerChanges: async () => {},
 }));
 
-const { registerLoadedPlugins } = await import("../../plugins/index.js");
+const { registerLoadedPlugins } = await import("../../plugins/activation.js");
 const { pluginWasOff, clearPluginWasOff } =
   await import("../../features/prior-state.js");
 

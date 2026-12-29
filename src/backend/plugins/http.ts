@@ -99,8 +99,7 @@ export function unregisterPluginHttp(pluginId: string): void {
 /**
  * Whether the plugin is currently running.
  *
- * Injected rather than imported so this module does not depend on the loader,
- * which imports ctx.ts, which would close a cycle.
+ * Injected rather than imported, since the loader sits above this module.
  */
 type IsEnabled = (pluginId: string) => boolean;
 

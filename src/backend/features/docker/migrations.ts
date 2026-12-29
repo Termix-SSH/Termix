@@ -1,4 +1,4 @@
-import type { FeatureMigrations } from "../types.js";
+import type { FeatureMigrations } from "../migrations.js";
 
 /** SQL for tables.ts, generated with the SDK ddl helpers. */
 export const migrations: FeatureMigrations = {

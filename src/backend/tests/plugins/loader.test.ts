@@ -12,7 +12,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import { PluginLoader, type LoadedPlugin } from "../../plugins/loader.js";
+import { PluginLoader } from "../../plugins/loader.js";
+import { type LoadedPlugin } from "../../plugins/loaded.js";
 import {
   assertBundledUpdate,
   isRetiredLook,

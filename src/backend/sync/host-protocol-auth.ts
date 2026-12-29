@@ -9,11 +9,11 @@ import type { HostProtocolLogin } from "../database/repositories/host-protocol-a
 import { createCurrentHostProtocolAuthRepository } from "../database/repositories/factory.js";
 import {
   fromPortableLogin,
-  listProtocolLogins,
   replaceProtocolLogins,
   resolveRecipientProtocolLogin,
   toPortableLogins,
 } from "../hosts/protocol-auth/protocol-auth.js";
+import { listProtocolLogins } from "../hosts/protocol-auth/logins.js";
 import { findHostProtocol } from "../hosts/protocol-auth/registry.js";
 import { syncLogger } from "../logging/logger.js";
 import { credentialStorageAllowed } from "../hosts/credential-storage.js";

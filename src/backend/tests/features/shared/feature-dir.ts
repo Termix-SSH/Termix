@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { FeatureMigrations } from "../../../features/types.js";
+import type { FeatureMigrations } from "../../../features/migrations.js";
 
 /**
  * A plugin shaped folder (manifest.json and migrations/sqlite) written from a

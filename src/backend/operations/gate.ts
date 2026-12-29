@@ -30,7 +30,7 @@ import {
 import { keyGrantAllowsHost, type ApiKeyGrant } from "./key-scopes.js";
 import { withLimits } from "./limits.js";
 import { emitOperationEvent } from "./events.js";
-import { dropResourceCache, dropServerSignals } from "./resources.js";
+import { dropServerSignals, dropResourceCache } from "./resource-cache.js";
 import { loadOperationHost, type OperationHost } from "./hosts.js";
 import { runAsActor, type ActorOrigin } from "../plugins/actor.js";
 import { hasCapability } from "../plugins/permissions.js";
@@ -53,6 +53,7 @@ import type {
   OperationRunRecord,
 } from "../database/repositories/operation-repository.js";
 import { getErrorMessage } from "../utils/error-message.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 
 const MAX_OUTPUT = 32_000;
 const DEFAULT_TIMEOUT_MS = 300_000;
@@ -174,8 +175,7 @@ function errorText(error: unknown): string {
 }
 
 async function loadedPlugin(pluginId: string) {
-  const { getPluginRuntime } = await import("../plugins/index.js");
-  return getPluginRuntime().loader.get(pluginId);
+  return loadedPlugins().get(pluginId);
 }
 
 async function usernameOf(userId: string): Promise<string> {

@@ -26,7 +26,7 @@ const records = [
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginRepository: () => ({ listAll: async () => records }),
 }));
-vi.mock("../../plugins/index.js", () => ({
+vi.mock("../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({
     loader: {
       list: () => [],

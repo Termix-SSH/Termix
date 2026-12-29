@@ -133,7 +133,7 @@ vi.mock("../../../rbac/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../plugins/index.js", () => ({
+vi.mock("../../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({
     loader: {
       list: () => [],
@@ -156,6 +156,8 @@ vi.mock("../../../plugins/index.js", () => ({
           : undefined),
     },
   }),
+}));
+vi.mock("../../../plugins/activation.js", () => ({
   activatePlugin: vi.fn(),
   deactivatePlugin: vi.fn(),
 }));

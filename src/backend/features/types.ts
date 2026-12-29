@@ -31,13 +31,13 @@ import type {
   PluginSyncProvider,
   PluginWebSocketHandler,
   PluginWebSocketOptions,
+  SyncEntityRegistration,
 } from "../plugins/sdk/backend.js";
 import type { PluginTableDefinition } from "../plugins/sdk/db.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { RawUpgradeHandler } from "../plugins/ws.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PortableDatabase } from "../database/repositories/database-context.js";
-import type { SyncEntityRegistration } from "../plugins/sdk/backend.js";
 import type { OwnAuditEntry } from "../plugins/audit-calls.js";
 import type { CoreSyncEntityOptions } from "../plugins/sync-registry.js";
 import type { createOwnKv, createOwnSecrets } from "../plugins/own-api.js";
@@ -52,24 +52,9 @@ import type {
 import type { FeatureAuth } from "./auth.js";
 import type { FeatureSsh } from "./ssh.js";
 
-/** Migration SQL per dialect, the same text the plugin shipped as files. */
-export type FeatureMigrations = Record<
-  DatabaseDialect,
-  ReadonlyArray<{ id: string; sql: string }>
->;
-
 export interface BuiltInFeatureModule {
   start(ctx: FeatureContext): void | Promise<void>;
   stop?(): void | Promise<void>;
-}
-
-export interface BuiltInFeature {
-  manifest: PluginManifest;
-  migrations?: FeatureMigrations;
-  /** Imported only when the feature starts. */
-  load: () => Promise<BuiltInFeatureModule>;
-  /** Turns itself off when its plugin was off or missing before the upgrade. */
-  keepsPluginOff?: boolean;
 }
 
 export interface FeatureLog {

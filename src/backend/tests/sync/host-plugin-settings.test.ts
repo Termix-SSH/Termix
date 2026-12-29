@@ -16,8 +16,10 @@ const h = vi.hoisted(() => ({
   pending: new Map<number, Record<string, Record<string, unknown>>>(),
 }));
 
-vi.mock("../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => h.manifests,
+}));
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async (ids: number[]) =>
     new Map(ids.map((id) => [id, h.visible ?? {}])),
   visibleHostPluginSettings: (

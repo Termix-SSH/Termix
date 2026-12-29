@@ -1,5 +1,5 @@
 import type { Express, RequestHandler } from "express";
-import { getPluginRuntime } from "../plugins/index.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 import { databaseLogger } from "../logging/logger.js";
 import { getLocalVersion } from "../utils/app-version.js";
 import {
@@ -49,8 +49,8 @@ export function registerVersionRoutes(
       return res.status(404).json({ error: "Not found" });
     }
     try {
-      const plugins = getPluginRuntime()
-        .loader.list()
+      const plugins = loadedPlugins()
+        .list()
         .map((plugin) => ({
           id: plugin.id,
           dir: plugin.dir,

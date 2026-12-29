@@ -6,13 +6,13 @@ import semver from "semver";
 import { pluginLogger } from "../../logging/logger.js";
 import { mayRunInSafeMode } from "../safe-mode.js";
 import {
-  activatePlugin,
-  deactivatePlugin,
-  getPluginRuntime,
-  registerLoadedPlugins,
   unloadPlugin,
-} from "../index.js";
-import type { LoadedPlugin } from "../loader.js";
+  registerLoadedPlugins,
+  deactivatePlugin,
+  activatePlugin,
+} from "../activation.js";
+import { getPluginRuntime } from "../runtime.js";
+import type { LoadedPlugin } from "../loaded.js";
 import { getPluginsDir } from "../paths.js";
 import {
   downloadRelease,

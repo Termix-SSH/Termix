@@ -13,6 +13,7 @@ import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { listEntities } from "../../plugins/sync-registry.js";
 import { coreTimers } from "../../schedule/timers.js";
 import { syncLogger } from "../../logging/logger.js";
+import { onSyncedRowsChanged } from "../changed.js";
 import { registerCoreSyncEntities } from "../entities.js";
 import { createResolvers, loadWireRows } from "../store.js";
 import { allocateSeq, listRecords, putRecords, recordKey } from "../records.js";
@@ -195,6 +196,8 @@ export function markChanged(): void {
   dirtyUsers.clear();
   scheduleReconcile();
 }
+
+onSyncedRowsChanged(markChanged);
 
 /**
  * Something was written for a single user. Advances only that user's

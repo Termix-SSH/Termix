@@ -5,7 +5,8 @@
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { BuiltInFeature } from "./types.js";
+import type { PluginManifest } from "../plugins/manifest.js";
+import type { FeatureMigrations } from "./migrations.js";
 import { manifest as acmeSsl } from "./acme-ssl/manifest.js";
 import { manifest as alerts } from "./alerts/manifest.js";
 import { migrations as alertsMigrations } from "./alerts/migrations.js";
@@ -66,179 +67,152 @@ import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
 import { manifest as tunnels } from "./tunnels/manifest.js";
 import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
 
+export interface BuiltInFeature {
+  manifest: PluginManifest;
+  migrations?: FeatureMigrations;
+  /** Turns itself off when its plugin was off or missing before the upgrade. */
+  keepsPluginOff?: boolean;
+}
+
+/** In start order. The code of each one is in modules.ts. */
 export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: acmeSsl,
-    load: () => import("./acme-ssl/index.js"),
     keepsPluginOff: true,
   },
   // First, so no session starts before it can be recorded.
   {
     manifest: sessionRecording,
     migrations: sessionRecordingMigrations,
-    load: () => import("./session-recording/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: alerts,
     migrations: alertsMigrations,
-    load: () => import("./alerts/index.js"),
   },
   {
     manifest: auditTools,
-    load: () => import("./audit-tools/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: classicLayout,
-    load: () => import("./classic-layout/index.js"),
   },
   {
     manifest: classicThemes,
-    load: () => import("./classic-themes/index.js"),
   },
   {
     manifest: cloudProviders,
     migrations: cloudProvidersMigrations,
-    load: () => import("./cloud-providers/index.js"),
   },
   {
     manifest: docker,
     migrations: dockerMigrations,
-    load: () => import("./docker/index.js"),
   },
   {
     manifest: fileManager,
     migrations: fileManagerMigrations,
-    load: () => import("./file-manager/index.js"),
   },
   {
     manifest: homepage,
     migrations: homepageMigrations,
-    load: () => import("./homepage/index.js"),
   },
   {
     manifest: hostMetrics,
     migrations: hostMetricsMigrations,
-    load: () => import("./host-metrics/index.js"),
   },
   {
     manifest: hostStatus,
     migrations: hostStatusMigrations,
-    load: () => import("./host-status/index.js"),
   },
   {
     manifest: importExport,
-    load: () => import("./import-export/index.js"),
   },
   {
     manifest: ldap,
     migrations: ldapMigrations,
-    load: () => import("./ldap/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: loginSecurity,
-    load: () => import("./login-security/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: opkssh,
     migrations: opksshMigrations,
-    load: () => import("./opkssh/index.js"),
   },
   {
     manifest: proxmox,
     migrations: proxmoxMigrations,
-    load: () => import("./proxmox/index.js"),
   },
   {
     manifest: remoteDesktop,
-    load: () => import("./remote-desktop/index.js"),
   },
   {
     manifest: secretSources,
     migrations: secretSourcesMigrations,
-    load: () => import("./secret-sources/index.js"),
   },
   {
     manifest: serial,
-    load: () => import("./serial/index.js"),
   },
   {
     manifest: sessionSharing,
     migrations: sessionSharingMigrations,
-    load: () => import("./session-sharing/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: snippets,
     migrations: snippetsMigrations,
-    load: () => import("./snippets/index.js"),
   },
   {
     manifest: sso,
     migrations: ssoMigrations,
-    load: () => import("./sso/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: sshTerminal,
     migrations: sshTerminalMigrations,
-    load: () => import("./ssh-terminal/index.js"),
   },
   {
     manifest: stepCa,
     migrations: stepCaMigrations,
-    load: () => import("./step-ca/index.js"),
   },
   {
     manifest: sync,
     migrations: syncMigrations,
-    load: () => import("./sync/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: tailscale,
-    load: () => import("./tailscale/index.js"),
   },
   {
     manifest: telemetry,
-    load: () => import("./telemetry/index.js"),
     keepsPluginOff: true,
   },
   {
     manifest: totp,
     migrations: totpMigrations,
-    load: () => import("./totp/index.js"),
   },
   {
     manifest: tunnels,
     migrations: tunnelsMigrations,
-    load: () => import("./tunnels/index.js"),
   },
   {
     manifest: vault,
     migrations: vaultMigrations,
-    load: () => import("./vault/index.js"),
   },
   {
     manifest: wakeOnLan,
     migrations: wakeOnLanMigrations,
-    load: () => import("./wake-on-lan/index.js"),
   },
   {
     manifest: warpgate,
-    load: () => import("./warpgate/index.js"),
   },
   {
     manifest: webauthn,
     migrations: webauthnMigrations,
-    load: () => import("./webauthn/index.js"),
   },
   {
     manifest: webEndpoint,
-    load: () => import("./web-endpoint/index.js"),
   },
 ];
 

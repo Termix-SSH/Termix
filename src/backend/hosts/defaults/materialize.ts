@@ -27,7 +27,8 @@ import {
   type HostDefaultsLevel,
   type ResolvedHostDefault,
 } from "../../../types/host-defaults.js";
-import { hostSettingsPlugins } from "../host-plugin-settings.js";
+import { syncedRowsChanged } from "../../sync/changed.js";
+import { hostSettingsPlugins } from "../host-settings-plugins.js";
 import { notifySettingChange } from "../../plugins/settings.js";
 import { databaseLogger } from "../../logging/logger.js";
 import {
@@ -295,12 +296,7 @@ async function afterHostsChanged(
   changed: Array<{ row: HostRow; plan: HostPlan }>,
 ): Promise<void> {
   if (changed.length === 0) return;
-  try {
-    const { markChanged } = await import("../../sync/server/feed.js");
-    markChanged();
-  } catch {
-    // Sync is not loaded in every context.
-  }
+  syncedRowsChanged();
 
   const { pluginEvents, TOPICS } = await import("../../plugins/events.js");
   const notified = new Map<string, unknown>();

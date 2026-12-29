@@ -6,11 +6,11 @@
 import type { PluginPlugins } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability } from "./permissions.js";
+import { loadedPlugins } from "./loaded.js";
 
 export async function listInstalledPlugins() {
-  const { getPluginRuntime } = await import("./index.js");
-  return getPluginRuntime()
-    .loader.list()
+  return loadedPlugins()
+    .list()
     .map((plugin) => ({
       id: plugin.id,
       version: plugin.manifest.version,

@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pluginLogger } from "../../logging/logger.js";
-import { getPluginRuntime } from "../../plugins/index.js";
+import { loadedPlugins } from "../../plugins/loaded.js";
 import { getDownloadsDir } from "../../plugins/registry-index.js";
 import { loadOfflinePackages, type OfflinePackage } from "./offline.js";
 import { readRecord, updateRecord, type OldPluginEntry } from "./record.js";
@@ -127,7 +127,7 @@ export async function restoreOne(
   const { bringBackPlugin } = await import("../../plugins/manage.js");
   let change: Partial<OldPluginEntry>;
   try {
-    const live = getPluginRuntime().loader.get(pluginId);
+    const live = loadedPlugins().get(pluginId);
     const result =
       live?.state === "active"
         ? { version: live.manifest.version, state: "active" }

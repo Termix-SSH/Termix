@@ -13,14 +13,13 @@ const db = vi.hoisted(() => ({
   defaults: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 vi.mock("../../../plugins/events.js", () => ({
   TOPICS: { hostUpdated: "host.updated" },
   pluginEvents: { emit: () => {} },
 }));
-vi.mock("../../../sync/server/feed.js", () => ({ markChanged: () => {} }));
 vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHost: async () => {} }),

@@ -28,7 +28,9 @@ import {
   setRevocationList,
 } from "./revocation-state.js";
 import { trustRoots, verifyChainSignature } from "./trust.js";
-import type { LoadedPlugin } from "./loader.js";
+import type { LoadedPlugin } from "./loaded.js";
+import { activatePlugin, deactivatePlugin } from "./activation.js";
+import { getPluginRuntime } from "./runtime.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 const TIERS: ChainTier[] = ["official", "community"];
@@ -194,8 +196,6 @@ export async function applyRevocations(): Promise<{
   stopped: string[];
   restored: string[];
 }> {
-  const { getPluginRuntime, deactivatePlugin, activatePlugin } =
-    await import("./index.js");
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
   const { sendCoreAlert } = await import("../notify/core-notify.js");
@@ -344,7 +344,6 @@ export async function upgradeLegacySignatures(
 
 async function runTrustCheck(): Promise<void> {
   const changed = await fetchRevocations();
-  const { getPluginRuntime } = await import("./index.js");
   const plugins = getPluginRuntime().loader.list();
   const upgraded = await upgradeLegacySignatures(plugins);
   if (upgraded.length > 0) {

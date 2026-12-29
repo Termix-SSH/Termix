@@ -36,13 +36,11 @@ vi.mock("../../plugins/trust.js", async (importActual) => {
 
 const runtime = vi.hoisted(() => ({ fail: new Set<string>() }));
 
-vi.mock("../../features/runtime.js", () => ({
-  startBuiltInFeature: async (manifest: { id: string }) => {
-    if (runtime.fail.has(manifest.id)) throw new Error("could not open table");
-    const { createPluginHandle } = await import("../../plugins/ctx.js");
-    return createPluginHandle(manifest.id, { activate: () => undefined });
-  },
-}));
+const startFeature = async (manifest: { id: string }) => {
+  if (runtime.fail.has(manifest.id)) throw new Error("could not open table");
+  const { createPluginHandle } = await import("../../plugins/ctx.js");
+  return createPluginHandle(manifest.id, { activate: () => undefined });
+};
 
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginStorageRepository: () => ({
@@ -110,7 +108,7 @@ afterEach(() => {
 describe("built-in features in the loader", () => {
   it("lists every built-in with its version, loaded from core", async () => {
     setup();
-    const loader = new PluginLoader();
+    const loader = new PluginLoader({ startFeature });
     const loaded = await loader.loadAll();
 
     for (const { manifest } of BUILT_IN_FEATURES) {
@@ -131,7 +129,7 @@ describe("built-in features in the loader", () => {
     createFixturePlugin({ id: "webauthn", root: userDir });
     createFixturePlugin({ id: "notes", root: userDir });
 
-    const loader = new PluginLoader();
+    const loader = new PluginLoader({ startFeature });
     await loader.loadAll();
 
     expect(loader.get("totp")?.source).toBe("builtin");
@@ -151,7 +149,7 @@ describe("built-in features in the loader", () => {
     const { userDir } = setup();
     const file = await signedArtifact(userDir, "host-status", "99.0.0");
 
-    const loader = new PluginLoader();
+    const loader = new PluginLoader({ startFeature });
     await loader.loadAll();
 
     const plugin = loader.get("host-status");
@@ -164,7 +162,7 @@ describe("built-in features in the loader", () => {
   it("refuses a built-in id from a folder or the shipped copy", async () => {
     const { userDir } = setup();
     const fixture = createFixturePlugin({ id: "totp", root: userDir });
-    const loader = new PluginLoader();
+    const loader = new PluginLoader({ startFeature });
 
     await expect(loader.load(fixture.dir, "user")).rejects.toBeInstanceOf(
       BuiltInFeatureIdError,
@@ -178,7 +176,7 @@ describe("built-in features in the loader", () => {
     const { bundled } = setup();
     createFixturePlugin({ id: "notes", root: bundled });
     runtime.fail.add("totp");
-    const loader = new PluginLoader();
+    const loader = new PluginLoader({ startFeature });
     await loader.loadAll();
 
     const result = await loader.activateAll(["totp", "webauthn", "notes"]);

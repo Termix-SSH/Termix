@@ -19,7 +19,7 @@ vi.mock("../../../plugins/settings.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllSettings: async () => ({ ...db.stored }),
 }));
-vi.mock("../../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [manifest],
 }));
 

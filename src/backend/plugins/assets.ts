@@ -17,7 +17,7 @@ import {
   DEFAULT_LOCALES_DIR,
   type PluginManifest,
 } from "@termix-ssh/plugin-sdk/manifest";
-import type { LoadedPlugin } from "./loader.js";
+import type { LoadedPlugin } from "./loaded.js";
 
 type AssetPlugin = Pick<LoadedPlugin, "id" | "dir" | "manifest"> &
   Partial<Pick<LoadedPlugin, "state" | "source">>;

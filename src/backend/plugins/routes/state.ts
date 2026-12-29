@@ -7,7 +7,7 @@ import {
   createCurrentPluginPermissionGrantRepository,
   createCurrentPluginRepository,
 } from "../../database/repositories/factory.js";
-import { getPluginRuntime } from "../index.js";
+import { getPluginRuntime } from "../runtime.js";
 import { mayRunInSafeMode } from "../safe-mode.js";
 import { invalidatePluginPermissionCache } from "../permissions.js";
 import { isLinkedDesktop } from "../manage.js";

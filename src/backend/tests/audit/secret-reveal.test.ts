@@ -60,11 +60,13 @@ vi.mock("../../hosts/host-normalizers.js", async (actual) => ({
 vi.mock("../../hosts/protocol-auth/registry.js", () => ({
   findHostProtocol: (id: string) => (id === "vnc" ? { id } : undefined),
 }));
-vi.mock("../../hosts/protocol-auth/protocol-auth.js", () => ({
+vi.mock("../../hosts/protocol-auth/logins.js", () => ({
   listProtocolLogins: async () => [
     { protocol: "vnc", password: "s3cret-value-1" },
   ],
   listProtocolLoginsForHosts: async () => new Map(),
+}));
+vi.mock("../../hosts/protocol-auth/protocol-auth.js", () => ({
   toPortableLogins: () => [],
 }));
 vi.mock("../../plugins/user-data.js", () => ({

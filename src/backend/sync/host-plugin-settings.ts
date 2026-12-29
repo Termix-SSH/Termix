@@ -15,11 +15,13 @@ import { canWriteSettingField } from "../plugins/settings-access.js";
 import { databaseLogger } from "../logging/logger.js";
 import type { DefaultOverrides } from "../../types/host-defaults.js";
 import {
-  hostSettingsPlugins,
   loadHostPluginSettings,
   visibleHostPluginSettings,
-  type HostPluginSettings,
 } from "../hosts/host-plugin-settings.js";
+import {
+  hostSettingsPlugins,
+  type HostPluginSettings,
+} from "../hosts/host-settings-plugins.js";
 import { applyPersonalHostValues } from "../hosts/defaults/personal.js";
 import {
   deletePendingHostSettings,

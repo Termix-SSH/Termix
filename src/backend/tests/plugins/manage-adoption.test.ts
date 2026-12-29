@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import * as tar from "tar";
 import { createFixturePlugin } from "./fixture-plugin.js";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 import { setTrustRootsForTests } from "../../plugins/trust.js";
 import {
   clearRevocationLists,
@@ -147,9 +147,15 @@ vi.mock("../../plugins/registry-index.js", async (importOriginal) => {
   };
 });
 
-vi.mock("../../plugins/index.js", async () => {
+vi.mock("../../plugins/runtime.js", async () => {
   const { PluginLoader } = await import("../../plugins/loader.js");
   const loader = new PluginLoader();
+  return { getPluginRuntime: () => ({ loader }) };
+});
+
+vi.mock("../../plugins/activation.js", async () => {
+  const { getPluginRuntime } = await import("../../plugins/runtime.js");
+  const { loader } = getPluginRuntime();
   const seed = async (plugins: LoadedPlugin[]) => {
     for (const plugin of plugins) {
       if (db.rows.has(plugin.id)) {
@@ -175,7 +181,6 @@ vi.mock("../../plugins/index.js", async () => {
     }
   };
   return {
-    getPluginRuntime: () => ({ loader }),
     activatePlugin: (id: string) => loader.activate(id),
     deactivatePlugin: (id: string) => loader.deactivate(id),
     registerLoadedPlugins: seed,
@@ -187,7 +192,7 @@ vi.mock("../../plugins/index.js", async () => {
   };
 });
 
-const { getPluginRuntime } = await import("../../plugins/index.js");
+const { getPluginRuntime } = await import("../../plugins/runtime.js");
 const manage = await import("../../plugins/manage.js");
 
 const roots: string[] = [];
@@ -246,7 +251,7 @@ async function boot() {
   const { loader } = getPluginRuntime();
   await manage.applyStoredPluginChoices(loader);
   const loaded = await loader.loadAll();
-  const { registerLoadedPlugins } = await import("../../plugins/index.js");
+  const { registerLoadedPlugins } = await import("../../plugins/activation.js");
   await registerLoadedPlugins(loaded);
   for (const plugin of loaded) {
     if (db.rows.get(plugin.id)?.state === "enabled") {

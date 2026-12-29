@@ -28,10 +28,10 @@ import {
   secretFieldKeys,
 } from "../hosts/protocol-auth/registry.js";
 import { syncLogger } from "../logging/logger.js";
-import { getPluginRuntime } from "../plugins/index.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { singletonSyncId, type ResolveSyncId } from "./wire.js";
-import { listProtocolLoginsForHosts } from "../hosts/protocol-auth/protocol-auth.js";
+import { listProtocolLoginsForHosts } from "../hosts/protocol-auth/logins.js";
 import type { HostProtocolLogin } from "../database/repositories/host-protocol-auth-repository.js";
 import { strongerGrant } from "../database/repositories/rbac-access-repository.js";
 import { parseDefaultOverrides } from "../../types/host-defaults.js";
@@ -478,8 +478,8 @@ async function dropInvalidParent(userId: string, hostId: number) {
 
 function activeManifests(): PluginManifest[] {
   try {
-    return getPluginRuntime()
-      .loader.list()
+    return loadedPlugins()
+      .list()
       .filter((plugin) => plugin.state === "active" && plugin.manifest)
       .map((plugin) => plugin.manifest as PluginManifest);
   } catch {

@@ -28,7 +28,7 @@ import {
 } from "./adopt.js";
 import { signalProcess, type Owner } from "./signal.js";
 import { createOomTracker, exitCodeFor, stopMessage } from "./exit.js";
-import { readMemoryLimit } from "../memory.js";
+import { readMemoryLimit } from "../memory-limit.js";
 import { preferOomKill } from "../oom-score.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";

@@ -5,7 +5,7 @@ import { runAsActor } from "../actor.js";
 import type { Request, RequestHandler, Response, Router } from "express";
 import { databaseLogger } from "../../logging/logger.js";
 import { createCurrentPluginRepository } from "../../database/repositories/factory.js";
-import { getPluginRuntime } from "../index.js";
+import { getPluginRuntime } from "../runtime.js";
 import {
   declaredFields,
   findField,

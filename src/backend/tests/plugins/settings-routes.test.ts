@@ -134,7 +134,7 @@ const MANIFEST: PluginManifest = {
   },
 } as PluginManifest;
 
-vi.mock("../../plugins/index.js", () => ({
+vi.mock("../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({
     loader: {
       get: (id: string) =>

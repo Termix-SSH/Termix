@@ -7,15 +7,15 @@
 
 import { pluginLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
+import { loadedPlugins } from "./loaded.js";
 
 const FIRST_CHECK_MS = 2 * 60_000;
 const CHECK_EVERY_MS = 6 * 60 * 60_000;
 
 export async function runPluginAutoUpdate(): Promise<void> {
-  const { getPluginRuntime } = await import("./index.js");
   if (
-    !getPluginRuntime()
-      .loader.list()
+    !loadedPlugins()
+      .list()
       .some((plugin) => plugin.source !== "builtin")
   )
     return;

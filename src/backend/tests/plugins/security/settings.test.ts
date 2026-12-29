@@ -71,12 +71,10 @@ vi.mock("../../../crypto/system-secret-crypto.js", () => ({
   decryptSystemSecret: async (stored: string) =>
     Buffer.from(stored.slice("sysenc:v1:".length), "base64").toString("utf8"),
 }));
-vi.mock("../../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({
-    loader: {
-      list: () =>
-        state.manifests.map((manifest) => ({ state: "active", manifest })),
-    },
+vi.mock("../../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({
+    list: () =>
+      state.manifests.map((manifest) => ({ state: "active", manifest })),
   }),
 }));
 vi.mock("../../../plugins/registry.js", () => ({

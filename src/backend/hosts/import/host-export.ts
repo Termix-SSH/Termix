@@ -4,10 +4,8 @@ import {
 } from "../../database/repositories/factory.js";
 import { hostTerminalExport } from "../host-normalizers.js";
 import { loadHostPluginSettings } from "../host-plugin-settings.js";
-import {
-  listProtocolLoginsForHosts,
-  toPortableLogins,
-} from "../protocol-auth/protocol-auth.js";
+import { toPortableLogins } from "../protocol-auth/protocol-auth.js";
+import { listProtocolLoginsForHosts } from "../protocol-auth/logins.js";
 import { findHostProtocol } from "../protocol-auth/registry.js";
 import { resolveHostCredentials } from "../resolve-host-credentials.js";
 import {

@@ -2,73 +2,71 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const settings = new Map<string, unknown>();
 
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({
-    loader: {
-      list: () => [
-        {
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({
+    list: () => [
+      {
+        id: "docker",
+        dir: "/nowhere",
+        state: "active",
+        official: true,
+        manifest: {
           id: "docker",
-          dir: "/nowhere",
-          state: "active",
-          official: true,
-          manifest: {
-            id: "docker",
-            name: "Docker",
-            version: "1.0.0",
-            contributes: {
-              operations: {
-                actions: [
-                  {
-                    id: "docker.restart",
-                    titleKey: "ops.restart",
-                    scope: "host",
-                    risk: "change",
-                    when: { settings: { enableDocker: true } },
-                  },
-                  {
-                    id: "docker.list",
-                    titleKey: "ops.list",
-                    scope: "host",
-                    risk: "read",
-                  },
-                  {
-                    id: "docker.prune-all",
-                    titleKey: "ops.pruneAll",
-                    scope: "server",
-                    risk: "destructive",
-                    when: { settings: { enableDocker: true } },
-                  },
-                ],
-              },
+          name: "Docker",
+          version: "1.0.0",
+          contributes: {
+            operations: {
+              actions: [
+                {
+                  id: "docker.restart",
+                  titleKey: "ops.restart",
+                  scope: "host",
+                  risk: "change",
+                  when: { settings: { enableDocker: true } },
+                },
+                {
+                  id: "docker.list",
+                  titleKey: "ops.list",
+                  scope: "host",
+                  risk: "read",
+                },
+                {
+                  id: "docker.prune-all",
+                  titleKey: "ops.pruneAll",
+                  scope: "server",
+                  risk: "destructive",
+                  when: { settings: { enableDocker: true } },
+                },
+              ],
             },
           },
         },
-        {
+      },
+      {
+        id: "host-status",
+        dir: "/nowhere",
+        state: "active",
+        source: "builtin",
+        manifest: {
           id: "host-status",
-          dir: "/nowhere",
-          state: "active",
-          source: "builtin",
-          manifest: {
-            id: "host-status",
-            name: "Host Status",
-            version: "27.1.0",
-            contributes: {
-              operations: {
-                actions: [
-                  {
-                    id: "host-status.check",
-                    titleKey: "operations.check.title",
-                    scope: "host",
-                    risk: "read",
-                    surfaces: { assistant: true },
-                  },
-                ],
-              },
+          name: "Host Status",
+          version: "27.1.0",
+          contributes: {
+            operations: {
+              actions: [
+                {
+                  id: "host-status.check",
+                  titleKey: "operations.check.title",
+                  scope: "host",
+                  risk: "read",
+                  surfaces: { assistant: true },
+                },
+              ],
             },
           },
         },
-      ],
-    },
+      },
+    ],
   }),
 }));
 

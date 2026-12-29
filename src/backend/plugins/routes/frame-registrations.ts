@@ -3,7 +3,7 @@ import express, { type Request, type Response } from "express";
 import { databaseLogger } from "../../logging/logger.js";
 import { AuthManager } from "../../auth/auth-manager.js";
 import { createCurrentFrameRegistrationRepository } from "../../database/repositories/factory.js";
-import { getPluginRuntime } from "../index.js";
+import { getPluginRuntime } from "../runtime.js";
 import {
   MAX_ENTRIES,
   cleanEntry,

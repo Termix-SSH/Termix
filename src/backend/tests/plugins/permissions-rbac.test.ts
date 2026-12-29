@@ -256,8 +256,9 @@ describe("namespace escalation is refused", () => {
       },
     });
 
-    const { resetPluginRuntime, getPluginRuntime, activatePlugin } =
-      await import("../../plugins/index.js");
+    const { resetPluginRuntime, getPluginRuntime } =
+      await import("../../plugins/runtime.js");
+    const { activatePlugin } = await import("../../plugins/activation.js");
     resetPluginRuntime();
     const loader = getPluginRuntime().loader;
 
@@ -369,11 +370,11 @@ describe("role defaults apply exactly once", () => {
 
   async function registerOnce() {
     const { resetPluginRuntime, getPluginRuntime } =
-      await import("../../plugins/index.js");
+      await import("../../plugins/runtime.js");
     resetPluginRuntime();
     loader = getPluginRuntime().loader;
     const plugin = await loader.load(fixture.dir);
-    const { activatePlugin } = await import("../../plugins/index.js");
+    const { activatePlugin } = await import("../../plugins/activation.js");
     await activatePlugin(plugin.id);
   }
 

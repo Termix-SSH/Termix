@@ -10,7 +10,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listOwnedBy: async () => rows.owned,
   }),
 }));
-vi.mock("../../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 

@@ -182,7 +182,7 @@ vi.mock("../../plugins/host-status-provider.js", () => ({
     },
   },
 }));
-vi.mock("../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [
     {
       id: "metrics",
@@ -190,6 +190,8 @@ vi.mock("../../hosts/host-plugin-settings.js", () => ({
     },
     { id: "noswitch", contributes: { settings: { host: { fields: [] } } } },
   ],
+}));
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async (hostIds: number[]) =>
     new Map(
       hostIds.map((id) => [

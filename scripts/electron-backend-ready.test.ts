@@ -73,6 +73,7 @@ function runBoot(env: Record<string, string>) {
     "./credentials/secret-reminders.js": { startSecretReminders: noop },
     "./credentials/change/runs.js": { startCredentialChanges: noop },
     "./plugins/index.js": { initializePlugins },
+    "./features/runtime.js": { startBuiltInFeature: async () => {} },
     "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
     "./hosts/sources/schedule.js": { startHostSourceSchedule: noop },
     "./trash/schedule.js": { startTrashExpiry: noop },

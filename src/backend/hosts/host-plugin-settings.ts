@@ -23,14 +23,15 @@ import {
   coerceSettingValue,
   validateSettingValue,
 } from "../plugins/sdk/settings.js";
-import { getPluginRuntime } from "../plugins/index.js";
 import { consume } from "../plugins/registry.js";
 import { sshLogger } from "../logging/logger.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
 import { isRecord } from "../utils/values.js";
 import { getErrorMessage } from "../utils/error-message.js";
-
-export type HostPluginSettings = Record<string, Record<string, unknown>>;
+import {
+  hostSettingsPlugins,
+  type HostPluginSettings,
+} from "./host-settings-plugins.js";
 
 /**
  * Marks a host changed after one of its plugin settings did, so remote sync,
@@ -45,27 +46,6 @@ export async function touchHost(hostId: number): Promise<void> {
     );
   } catch {
     // Only a sync hint; the setting itself is already saved.
-  }
-}
-
-/**
- * Enabled plugins that declare host-scope settings, with their manifests. One
- * that is still starting counts: it may read its hosts' settings right there.
- */
-export function hostSettingsPlugins(): PluginManifest[] {
-  try {
-    const { loader } = getPluginRuntime();
-    return loader
-      .list()
-      .filter(({ state }) => state === "active" || state === "activating")
-      .map((plugin) => plugin.manifest)
-      .filter(
-        (manifest): manifest is PluginManifest =>
-          !!manifest && !!manifest.contributes?.settings?.host,
-      );
-  } catch {
-    // The runtime is not up in every context that renders a host.
-    return [];
   }
 }
 

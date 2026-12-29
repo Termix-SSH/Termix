@@ -31,7 +31,7 @@ import pluginRoutes from "../plugins/routes/plugins.js";
 import pluginCoreRoutes from "../plugins/routes/plugin-core-routes.js";
 import frameRegistrationRoutes from "../plugins/routes/frame-registrations.js";
 import { createPluginAssetsRouter } from "../plugins/assets.js";
-import { getPluginRuntime } from "../plugins/index.js";
+import { getPluginRuntime } from "../plugins/runtime.js";
 import { createCorsMiddleware } from "../http/cors-config.js";
 import { embeddedHostGuard, isEmbeddedBackend } from "../http/embedded-host.js";
 import { createCompressionMiddleware } from "../http/compression-config.js";

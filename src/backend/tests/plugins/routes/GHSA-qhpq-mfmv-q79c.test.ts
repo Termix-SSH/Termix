@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 
-vi.mock("../../../plugins/index.js", () => ({
+vi.mock("../../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({
     loader: {
       list: () => [],

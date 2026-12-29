@@ -6,19 +6,19 @@
  * an audit row in the owner's name.
  */
 
-import type {
-  PluginHostCreateInput,
-  PluginHostJumpHost,
-  PluginHostRecord,
-  PluginHostShareGrant,
-  PluginHostShareLevel,
-  PluginHostShareResult,
-  PluginHostUpdateInput,
-  PluginShareableRole,
-  PluginShareableUser,
-  PluginShareTarget,
+import {
+  type PluginHostCreateInput,
+  type PluginHostJumpHost,
+  type PluginHostRecord,
+  type PluginHostShareGrant,
+  type PluginHostShareLevel,
+  type PluginHostShareResult,
+  type PluginHostUpdateInput,
+  type PluginShareableRole,
+  type PluginShareableUser,
+  type PluginShareTarget,
+  PLUGIN_HOST_INPUT_KEYS,
 } from "../plugins/sdk/backend.js";
-import { PLUGIN_HOST_INPUT_KEYS } from "../plugins/sdk/backend.js";
 import { actingUser } from "../plugins/actor.js";
 import type { AuditCall } from "../plugins/audit-calls.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
@@ -273,7 +273,7 @@ async function foldPluginEnable(
 ): Promise<Record<string, Record<string, unknown>>> {
   const ids = Object.keys(pluginEnable);
   if (ids.length === 0) return settings;
-  const { hostSettingsPlugins } = await import("./host-plugin-settings.js");
+  const { hostSettingsPlugins } = await import("./host-settings-plugins.js");
   const running = hostSettingsPlugins();
   const out = { ...settings };
   for (const pluginId of ids) {

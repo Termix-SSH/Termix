@@ -23,8 +23,10 @@ vi.mock("../../../hosts/host-normalizers.js", () => ({
 vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
-vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
+vi.mock("../../../hosts/protocol-auth/logins.js", () => ({
   listProtocolLoginsForHosts: async () => new Map(),
+}));
+vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
   toPortableLogins: () => ({
     rdp: {
       authType: "credential",

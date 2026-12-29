@@ -55,8 +55,8 @@ vi.mock("../../database/repositories/factory.js", () => ({
 vi.mock("../../hosts/defaults/overrides.js", () => ({
   changeHostOverrides: async () => {},
 }));
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({ loader: { list: () => loaded } }),
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({ list: () => loaded }),
 }));
 
 vi.mock("../../crypto/system-secret-crypto.js", () => ({

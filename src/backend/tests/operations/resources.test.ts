@@ -16,10 +16,8 @@ vi.mock("../../operations/registry.js", () => ({
     action: { id, hostAccess: "view", when: { settings: { on: true } } },
   }),
 }));
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({
-    loader: { get: () => ({ manifest: { id: "demo" } }) },
-  }),
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({ get: () => ({ manifest: { id: "demo" } }) }),
 }));
 vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {

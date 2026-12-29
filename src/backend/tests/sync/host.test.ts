@@ -30,7 +30,7 @@ vi.mock("../../utils/app-version.js", () => ({
   getLocalVersion: () => "26.10.3",
 }));
 vi.mock("../../notify/core-notify.js", () => ({ sendCoreAlert: vi.fn() }));
-vi.mock("../../plugins/index.js", () => ({ getPluginRuntime: vi.fn() }));
+vi.mock("../../plugins/loaded.js", () => ({ loadedPlugins: vi.fn() }));
 vi.mock("../../plugins/sync-registry.js", () => ({
   getEntity: mocks.getEntity,
   listEntities: () => [{ type: "hosts", owner: "core", order: 10 }],

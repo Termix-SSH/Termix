@@ -45,9 +45,13 @@ vi.mock("../../features/list.js", () => ({
             postgres: [],
             mysql: [],
           },
-          load: async () => ({ start: state.start, stop: state.stop }),
         }
       : undefined,
+}));
+vi.mock("../../features/modules.js", () => ({
+  FEATURE_MODULES: {
+    sample: async () => ({ start: state.start, stop: state.stop }),
+  },
 }));
 
 import { startBuiltInFeature } from "../../features/runtime.js";

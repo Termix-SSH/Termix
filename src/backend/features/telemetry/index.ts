@@ -1,4 +1,4 @@
-import { getPluginRuntime } from "../../plugins/index.js";
+import { loadedPlugins } from "../../plugins/loaded.js";
 import type { FeatureContext } from "../types.js";
 import { activate } from "./activate.js";
 
@@ -7,8 +7,8 @@ export async function start(ctx: FeatureContext): Promise<void> {
   await activate(ctx, {
     pluginWasOff,
     pluginTabs: () =>
-      getPluginRuntime()
-        .loader.list()
+      loadedPlugins()
+        .list()
         .flatMap(({ manifest }) =>
           (manifest.contributes?.tabs ?? []).map(({ id }) => id),
         ),

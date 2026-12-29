@@ -59,7 +59,7 @@ const gracefulShutdown = createShutdown(
           SHUTDOWN_DATABASE_RESERVE_MS,
       ),
       run: async () => {
-        const { shutdownPlugins } = await import("./plugins/index.js");
+        const { shutdownPlugins } = await import("./plugins/runtime.js");
         await shutdownPlugins();
       },
     },
@@ -356,7 +356,7 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     // The local desktop app has no login to guard.
     if (!embedded) {
       const { setLoginRulesCheck } = await import("./auth/policy.js");
-      const { loginRulesStarted } = await import("./plugins/index.js");
+      const { loginRulesStarted } = await import("./plugins/runtime.js");
       setLoginRulesCheck(loginRulesStarted);
     }
 
@@ -441,7 +441,9 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     // server.
     await startPart("Plugin runtime", async () => {
       const { initializePlugins } = await import("./plugins/index.js");
+      const { startBuiltInFeature } = await import("./features/runtime.js");
       const loaded = await initializePlugins({
+        startFeature: startBuiltInFeature,
         freshInstall,
         onListed: announcePluginsListed,
       });

@@ -4,8 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
 import { pluginLogger } from "../../logging/logger.js";
-import { deactivatePlugin, getPluginRuntime } from "../index.js";
-import type { LoadedPlugin } from "../loader.js";
+import { deactivatePlugin } from "../activation.js";
+import { getPluginRuntime } from "../runtime.js";
+import type { LoadedPlugin } from "../loaded.js";
 import { getPluginDataDir, getUnpackedPluginsDir } from "../paths.js";
 import {
   OFFICIAL_REGISTRY_ID,

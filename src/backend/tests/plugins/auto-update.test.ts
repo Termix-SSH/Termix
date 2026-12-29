@@ -5,9 +5,7 @@ const manage = vi.hoisted(() => ({
   updateAllPlugins: vi.fn(),
 }));
 const list = vi.hoisted(() => vi.fn());
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({ loader: { list } }),
-}));
+vi.mock("../../plugins/loaded.js", () => ({ loadedPlugins: () => ({ list }) }));
 const syncCounts = vi.hoisted(() => vi.fn());
 vi.mock("../../plugins/download-counts.js", () => ({
   syncDownloadCounts: syncCounts,

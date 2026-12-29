@@ -1,11 +1,7 @@
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import type { Collected } from "./linux.js";
 
-export {
-  collectUnix,
-  readSample,
-  type CollectorTarget,
-} from "./linux.js";
+export { collectUnix, readSample, type CollectorTarget } from "./linux.js";
 export { collectBsd } from "./bsd.js";
 export type CollectedMetrics = Omit<Collected, "swap"> & {
   cpu: ServerMetrics["cpu"];

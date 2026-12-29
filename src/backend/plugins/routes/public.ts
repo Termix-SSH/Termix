@@ -3,7 +3,7 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
 import { databaseLogger } from "../../logging/logger.js";
-import { getPluginRuntime } from "../index.js";
+import { getPluginRuntime } from "../runtime.js";
 import { describePluginFrontend } from "../assets.js";
 import { readViewGrant } from "../web-view-grants.js";
 import {

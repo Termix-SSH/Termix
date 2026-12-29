@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 
 const records = [
   { id: "notes", state: "enabled", manifestJson: "{}" },
@@ -29,8 +29,9 @@ vi.mock("../../plugins/signers.js", () => ({
   noteSignerChanges: async () => {},
 }));
 
-const { getPluginRuntime, initializePlugins, resetPluginRuntime } =
-  await import("../../plugins/index.js");
+const { getPluginRuntime, resetPluginRuntime } =
+  await import("../../plugins/runtime.js");
+const { initializePlugins } = await import("../../plugins/index.js");
 
 function plugin(id: string): LoadedPlugin {
   return {

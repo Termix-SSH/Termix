@@ -48,8 +48,8 @@ vi.mock("../../../database/repositories/factory.js", () => ({
 vi.mock("../../../plugins/manage.js", () => ({
   bringBackPlugin: (...args: unknown[]) => h.bringBack(...args),
 }));
-vi.mock("../../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({ loader: { get: (id: string) => h.live.get(id) } }),
+vi.mock("../../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({ get: (id: string) => h.live.get(id) }),
 }));
 vi.mock("../../../plugins/registry-index.js", () => ({
   getDownloadsDir: () => h.downloads,

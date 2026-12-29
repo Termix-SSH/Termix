@@ -26,6 +26,7 @@ import { whenSettings } from "./hosts.js";
 import { getAction } from "./registry.js";
 import { qualifyPermission, type PluginManifest } from "../plugins/manifest.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 
 interface CatalogPlugin {
   id: string;
@@ -157,9 +158,8 @@ function localizedField(field: OperationField, strings: Strings): CatalogField {
 }
 
 async function runningPlugins(): Promise<CatalogPlugin[]> {
-  const { getPluginRuntime } = await import("../plugins/index.js");
-  return getPluginRuntime()
-    .loader.list()
+  return loadedPlugins()
+    .list()
     .filter((plugin) => plugin.state === "active")
     .map((plugin) => ({
       id: plugin.id,

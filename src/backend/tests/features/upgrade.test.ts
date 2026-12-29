@@ -44,7 +44,7 @@ import { runAsActor } from "../../plugins/actor.js";
 import { getDb } from "../../database/db/connection.js";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { BUILT_IN_FEATURES } from "../../features/list.js";
-import type { FeatureMigrations } from "../../features/types.js";
+import type { FeatureMigrations } from "../../features/migrations.js";
 import { manifest as totpManifest } from "../../features/totp/manifest.js";
 import { migrations as totpMigrations } from "../../features/totp/migrations.js";
 import { manifest as webauthnManifest } from "../../features/webauthn/manifest.js";

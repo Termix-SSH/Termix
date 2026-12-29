@@ -7,12 +7,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { sql } from "drizzle-orm";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 import { isRetiredLookRecord } from "../../plugins/install-checks.js";
 import { isBuiltInFeatureId } from "../../features/list.js";
 import { getPluginDataDir } from "../../plugins/paths.js";
-import { resolveDatabaseDialect } from "../../database/db/dialect.js";
-import type { DatabaseDialect } from "../../database/db/dialect.js";
+import {
+  resolveDatabaseDialect,
+  type DatabaseDialect,
+} from "../../database/db/dialect.js";
 import type { PluginRecord } from "../../database/repositories/plugin-repository.js";
 import { pluginLogger } from "../../logging/logger.js";
 import { upgradedFrom } from "../before-upgrade.js";

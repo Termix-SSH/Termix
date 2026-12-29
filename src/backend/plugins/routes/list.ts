@@ -7,7 +7,7 @@ import {
   createCurrentPluginPermissionGrantRepository,
   createCurrentPluginRepository,
 } from "../../database/repositories/factory.js";
-import { getPluginRuntime } from "../index.js";
+import { getPluginRuntime } from "../runtime.js";
 import { isRetiredLookRecord } from "../install-checks.js";
 import {
   isLegacyPluginApi,

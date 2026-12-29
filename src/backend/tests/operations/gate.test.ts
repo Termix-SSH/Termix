@@ -70,8 +70,8 @@ vi.mock("../../plugins/manifest.js", () => ({
   qualifyPermission: (pluginId: string, name: string) =>
     name.startsWith(`${pluginId}.`) ? name : `${pluginId}.${name}`,
 }));
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({ loader: { get: () => state.plugin } }),
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({ get: () => state.plugin }),
 }));
 vi.mock("../../plugins/host-status-provider.js", () => ({
   hostStatus: { get: () => null },

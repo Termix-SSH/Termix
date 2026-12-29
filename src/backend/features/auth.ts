@@ -41,7 +41,7 @@ import type {
   SshAuthProvider,
   SshConnectHost,
 } from "../hosts/connect/types.js";
-import type { FeatureContext } from "./types.js";
+import type { PluginManifest } from "../plugins/manifest.js";
 
 /** A decision whose browser round is named after the handler by core. */
 export type FeatureKeyboardInteractiveDecision =
@@ -66,11 +66,18 @@ export interface FeatureKeyboardInteractiveHandler {
   ) => boolean;
 }
 
+/** The part of a feature's context this needs. */
+interface FeatureOwner {
+  readonly id: string;
+  readonly manifest: PluginManifest;
+  readonly disposables: {
+    add(dispose: () => void | Promise<void>, label?: string): void;
+  };
+}
+
 export type FeatureAuth = ReturnType<typeof createFeatureAuth>;
 
-export function createFeatureAuth(
-  ctx: Pick<FeatureContext, "id" | "manifest" | "disposables">,
-) {
+export function createFeatureAuth(ctx: FeatureOwner) {
   const id = ctx.id;
   const contributes = ctx.manifest.contributes?.auth ?? {};
   const listed = (list: string[] | undefined, entry: string, field: string) => {

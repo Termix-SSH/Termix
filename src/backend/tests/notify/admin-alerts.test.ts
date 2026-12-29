@@ -6,8 +6,8 @@ const plugins: Array<{ id: string; manifest: { capabilities: string[] } }> = [];
 vi.mock("../../notify/core-notify.js", () => ({
   sendCoreAlert: (...args: unknown[]) => sendCoreAlert(...args),
 }));
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({ loader: { list: () => plugins } }),
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({ list: () => plugins }),
 }));
 
 import {

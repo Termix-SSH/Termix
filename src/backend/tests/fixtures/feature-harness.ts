@@ -29,8 +29,8 @@ import {
 import type {
   BuiltInFeatureModule,
   FeatureContext,
-  FeatureMigrations,
 } from "../../features/types.js";
+import type { FeatureMigrations } from "../../features/migrations.js";
 
 /** What the swapped core modules remember, reset by each startFeature. */
 export const featureCoreMocks = {

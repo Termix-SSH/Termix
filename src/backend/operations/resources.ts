@@ -10,25 +10,23 @@
  */
 
 import { ConcurrentLimiter } from "../utils/limiter.js";
-import type { ResourceListResult } from "../plugins/sdk/operations.js";
+import {
+  type ResourceListResult,
+  matchesWhen,
+} from "../plugins/sdk/operations.js";
 import { RESOURCE_FRESH_MS } from "./constants.js";
 import { coalesce, MAX_RUNNING } from "./limits.js";
 import { getAction } from "./registry.js";
-import { matchesWhen } from "../plugins/sdk/operations.js";
 import { whenSettings } from "./hosts.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { loadProbeTargets } from "../plugins/ctx-probe.js";
+import { loadedPlugins } from "../plugins/loaded.js";
+import { cache, cacheKey, remember, SERVER } from "./resource-cache.js";
 
 type HostReadState =
   "ok" | "loading" | "offline" | "error" | "no-access" | "not-applicable";
-
-interface CacheEntry {
-  value: unknown;
-  error?: string;
-  fetchedAt: number;
-}
 
 interface HostRead<T> {
   hostId: number;
@@ -36,51 +34,6 @@ interface HostRead<T> {
   value?: T;
   error?: string;
   fetchedAt?: string;
-}
-
-const cache = new Map<string, CacheEntry>();
-const MAX_ENTRIES = 20_000;
-
-function stableSerialize(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  if (typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => stableSerialize(item)).join(",")}]`;
-  }
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter(([, v]) => v !== undefined)
-    .sort(([a], [b]) => a.localeCompare(b));
-  if (entries.length === 0) return "";
-  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableSerialize(v)}`).join(",")}}`;
-}
-
-function cacheKey(
-  userId: string,
-  actionId: string,
-  hostId: number,
-  input?: Record<string, unknown>,
-): string {
-  const inputKey = stableSerialize(input);
-  return inputKey
-    ? `${userId}|${actionId}|${inputKey}|${hostId}`
-    : `${userId}|${actionId}|${hostId}`;
-}
-
-/** After a change, the next read of this host goes back to the host. */
-export function dropResourceCache(hostId: number): void {
-  const suffix = `|${hostId}`;
-  for (const key of cache.keys()) {
-    if (key.endsWith(suffix)) cache.delete(key);
-  }
-}
-
-function remember(key: string, entry: CacheEntry): void {
-  if (cache.size >= MAX_ENTRIES) {
-    const oldest = cache.keys().next().value;
-    if (oldest) cache.delete(oldest);
-  }
-  cache.delete(key);
-  cache.set(key, entry);
 }
 
 function isOffline(hostId: number): boolean {
@@ -181,10 +134,7 @@ export async function readAcrossHosts<T>(
   const registration = getAction(options.actionId);
   if (!registration) return [];
   const { action } = registration;
-  const { getPluginRuntime } = await import("../plugins/index.js");
-  const manifest = getPluginRuntime().loader.get(
-    registration.pluginId,
-  )?.manifest;
+  const manifest = loadedPlugins().get(registration.pluginId)?.manifest;
   if (!manifest) return [];
 
   const scope = options.scope ?? createReadScope();
@@ -268,15 +218,6 @@ export async function readAcrossHosts<T>(
     start();
   }
   return reads.filter((read): read is HostRead<T> => read !== null);
-}
-
-const SERVER = "server";
-
-/** After a change to a server wide resource, its signals read again. */
-export function dropServerSignals(): void {
-  for (const key of cache.keys()) {
-    if (key.endsWith(`|${SERVER}`)) cache.delete(key);
-  }
 }
 
 /**

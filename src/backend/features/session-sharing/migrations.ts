@@ -1,4 +1,4 @@
-import type { FeatureMigrations } from "../types.js";
+import type { FeatureMigrations } from "../migrations.js";
 
 /**
  * 0001 is the plugin's file, word for word, so its checksum matches. The

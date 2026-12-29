@@ -17,26 +17,24 @@ vi.mock("../../plugins/permissions.js", async () => {
   };
 });
 
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({
-    loader: {
-      list: () => [
-        {
-          id: "alpha",
-          source: "bundled",
-          state: "active",
-          manifest: { version: "1.2.0" },
-          dir: "/secret/path",
-          lastError: "boom",
-        },
-        {
-          id: "beta",
-          source: "user",
-          state: "stopped",
-          manifest: { version: "0.1.0" },
-        },
-      ],
-    },
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({
+    list: () => [
+      {
+        id: "alpha",
+        source: "bundled",
+        state: "active",
+        manifest: { version: "1.2.0" },
+        dir: "/secret/path",
+        lastError: "boom",
+      },
+      {
+        id: "beta",
+        source: "user",
+        state: "stopped",
+        manifest: { version: "0.1.0" },
+      },
+    ],
   }),
 }));
 

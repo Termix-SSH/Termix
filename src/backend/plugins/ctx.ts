@@ -55,13 +55,9 @@ import { createPluginPlugins } from "./ctx-plugins.js";
 import { createPluginUsers } from "./ctx-users.js";
 import { provideDiagnosticsSection } from "../diagnostics/sections.js";
 import { createPluginCredentials } from "./ctx-credentials.js";
+import { loadedPlugins, type PluginHandle } from "./loaded.js";
 
 export type { PluginModule };
-
-export interface PluginHandle {
-  module: PluginModule;
-  bag: DisposableBag;
-}
 
 export function createPluginHandle(
   pluginId: string,
@@ -236,19 +232,13 @@ export function createPluginContext(
   };
 }
 
-/**
- * Feeds a route or socket error into the loader's error budget.
- *
- * Lazily imported: index.ts owns the loader and imports this module, so a
- * static import here would close the cycle.
- */
+/** Feeds a route or socket error into the loader's error budget. */
 async function reportRuntimeError(
   pluginId: string,
   error: unknown,
 ): Promise<void> {
   try {
-    const { getPluginRuntime } = await import("./index.js");
-    await getPluginRuntime().loader.reportError(pluginId, error);
+    await loadedPlugins().reportError(pluginId, error);
   } catch {
     // The budget is a safety net, not a dependency of serving a request.
   }

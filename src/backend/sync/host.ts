@@ -16,7 +16,7 @@ import { AuthManager } from "../auth/auth-manager.js";
 import { getLocalVersion } from "../utils/app-version.js";
 import { syncLogger } from "../logging/logger.js";
 import { sendCoreAlert } from "../notify/core-notify.js";
-import { getPluginRuntime } from "../plugins/index.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 import {
   getEntity,
   listEntities,
@@ -90,10 +90,23 @@ import {
   remoteJson,
 } from "./client/http.js";
 import { applyElectronProxyConfig } from "./client/electron-proxy.js";
-import { lastRemotePlugins, mirrorPlugins } from "./client/plugins.js";
 import { defaultDeviceName, desktopConnectionOrigin } from "./client/device.js";
 import { setAuthCookie, clearAuthCookie } from "../auth/session-cookie.js";
 import { getErrorMessage } from "../utils/error-message.js";
+
+type PluginMirror = Pick<PluginSyncHost["plugins"], "mirror" | "lastRemote">;
+
+let mirror: PluginMirror | null = null;
+
+/** Copying plugins needs the plugin runtime, so the sync feature hands it in. */
+export function setPluginMirror(next: PluginMirror): void {
+  mirror = next;
+}
+
+function pluginMirror(): PluginMirror {
+  if (!mirror) throw new Error("Device sync has not started");
+  return mirror;
+}
 
 function entityOf(type: string): RegisteredSyncEntity {
   const entity = getEntity(type);
@@ -224,7 +237,7 @@ async function listPluginsForDesktop() {
     granted.set(grant.pluginId, own);
   }
   const plugins = [];
-  for (const plugin of getPluginRuntime().loader.list()) {
+  for (const plugin of loadedPlugins().list()) {
     plugins.push({
       id: plugin.id,
       name: plugin.manifest.name,
@@ -248,8 +261,8 @@ async function sendPackage(
   target: unknown,
 ): Promise<boolean> {
   const res = target as Response;
-  const plugin = getPluginRuntime()
-    .loader.list()
+  const plugin = loadedPlugins()
+    .list()
     .find((candidate) => candidate.id === pluginId);
   if (!plugin || (plugin.source !== "user" && !plugin.artifact)) return false;
   const artifact = plugin.artifact ?? "";
@@ -563,11 +576,11 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
     plugins: {
       listForDesktop: listPluginsForDesktop as never,
       sendPackage,
-      mirror: (link) => mirrorPlugins(link as never),
-      lastRemote: () => lastRemotePlugins() as never,
+      mirror: (link) => pluginMirror().mirror(link),
+      lastRemote: () => pluginMirror().lastRemote(),
       localNames: () => {
         const names = new Map<string, string>();
-        for (const plugin of getPluginRuntime().loader.list()) {
+        for (const plugin of loadedPlugins().list()) {
           names.set(plugin.id, plugin.manifest.name);
         }
         return names;

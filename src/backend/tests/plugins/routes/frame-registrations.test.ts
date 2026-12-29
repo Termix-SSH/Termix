@@ -55,7 +55,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     },
   }),
 }));
-vi.mock("../../../plugins/index.js", () => ({
+vi.mock("../../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({
     loader: { get: (id: string) => (state.installed.has(id) ? {} : null) },
   }),

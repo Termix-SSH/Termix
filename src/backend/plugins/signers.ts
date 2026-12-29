@@ -4,7 +4,7 @@
  * the same as a stolen key being used, so it is always worth a look.
  */
 
-import type { LoadedPlugin } from "./loader.js";
+import type { LoadedPlugin } from "./loaded.js";
 import { pluginLogger } from "../logging/logger.js";
 import { COMMUNITY_PLUGIN_KEYS, TRUSTED_PLUGIN_KEYS } from "./trust.js";
 import { getErrorMessage } from "../utils/error-message.js";

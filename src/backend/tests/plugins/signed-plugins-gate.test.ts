@@ -10,7 +10,8 @@ import os from "node:os";
 import path from "node:path";
 import * as tar from "tar";
 import { createFixturePlugin } from "./fixture-plugin.js";
-import { PluginLoader, type LoadedPlugin } from "../../plugins/loader.js";
+import { PluginLoader } from "../../plugins/loader.js";
+import { type LoadedPlugin } from "../../plugins/loaded.js";
 
 const testKey = vi.hoisted(() => ({
   privateKey: null as crypto.KeyObject | null,

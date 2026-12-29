@@ -33,6 +33,7 @@ import {
   secretFieldKeys,
   type DeclaredHostProtocol,
 } from "./registry.js";
+import { ownerKey } from "./logins.js";
 import type { ProtocolAuthSummary } from "./summary.js";
 const PROTOCOL_AUTH_TYPES = ["direct", "credential", "none"] as const;
 type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
@@ -68,12 +69,6 @@ export class ProtocolAuthWriteError extends Error {
 }
 
 /** The owner's data key; throws while it is locked. */
-function ownerKey(ownerId: string): Buffer {
-  const dek = DataCrypto.getUserDataKey(ownerId);
-  if (!dek) throw new Error(`The data key of ${ownerId} is locked`);
-  return dek;
-}
-
 function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
@@ -415,32 +410,6 @@ export async function replaceProtocolLogins(
   for (const row of await repository.listRowsForHost(hostId)) {
     if (!keep.has(row.protocol)) await repository.delete(hostId, row.protocol);
   }
-}
-
-/** Every login of a host, decrypted with its owner's key. */
-export async function listProtocolLogins(
-  hostId: number,
-  ownerId: string,
-): Promise<HostProtocolLogin[]> {
-  const dek = ownerKey(ownerId);
-  return createCurrentHostProtocolAuthRepository().listForHost(hostId, dek);
-}
-
-/** listProtocolLogins for many hosts of one owner, in one query. */
-export async function listProtocolLoginsForHosts(
-  hostIds: number[],
-  ownerId: string,
-): Promise<Map<number, HostProtocolLogin[]>> {
-  const dek = ownerKey(ownerId);
-  const result = new Map<number, HostProtocolLogin[]>();
-  for (const row of await createCurrentHostProtocolAuthRepository().listRowsForHosts(
-    hostIds,
-  )) {
-    const logins = result.get(row.hostId) ?? [];
-    logins.push(decryptProtocolLogin(row, dek));
-    result.set(row.hostId, logins);
-  }
-  return result;
 }
 
 function summarize(

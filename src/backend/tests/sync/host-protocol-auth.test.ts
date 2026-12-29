@@ -12,6 +12,13 @@ const state = vi.hoisted(() => ({
   recipient: new Map<string, Record<string, unknown> | Error>(),
 }));
 
+vi.mock("../../hosts/protocol-auth/logins.js", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../../hosts/protocol-auth/logins.js")
+  >()),
+  listProtocolLogins: async () => state.logins,
+}));
+
 vi.mock(
   "../../hosts/protocol-auth/protocol-auth.js",
   async (importOriginal) => {
@@ -21,7 +28,6 @@ vi.mock(
       >();
     return {
       ...actual,
-      listProtocolLogins: async () => state.logins,
       resolveRecipientProtocolLogin: async (
         _host: unknown,
         _userId: string,

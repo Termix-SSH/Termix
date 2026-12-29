@@ -18,13 +18,13 @@ import {
 } from "../../plugins/sdk/manifest.js";
 import { syncLogger } from "../../logging/logger.js";
 import { sendCoreAlert } from "../../notify/core-notify.js";
+import { setPluginEnabled } from "../../plugins/index.js";
 import {
-  getPluginRuntime,
-  installPluginArtifact,
-  registerLoadedPlugins,
-  setPluginEnabled,
   unloadPlugin,
-} from "../../plugins/index.js";
+  registerLoadedPlugins,
+  installPluginArtifact,
+} from "../../plugins/activation.js";
+import { getPluginRuntime } from "../../plugins/runtime.js";
 import { getPluginsDir } from "../../plugins/paths.js";
 import { isDeviceOffPlugin } from "./device-plugins.js";
 import { readArtifactManifest } from "../../plugins/artifact-manifest.js";
@@ -32,7 +32,7 @@ import {
   isLocallyTrustedPluginKey,
   setSyncedRegistryKeys,
 } from "../../plugins/registries.js";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 import {
   createCurrentPluginPermissionGrantRepository,
   createCurrentPluginRepository,

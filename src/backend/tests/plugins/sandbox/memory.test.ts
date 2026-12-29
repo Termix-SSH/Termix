@@ -17,10 +17,10 @@ import {
   buildMemoryReport,
   checkMemoryOnce,
   currentMemoryReport,
-  readMemoryLimit,
   resetMemoryAlerts,
   type PluginMemoryReport,
 } from "../../../plugins/sandbox/memory.js";
+import { readMemoryLimit } from "../../../plugins/sandbox/memory-limit.js";
 
 const GB = 1024 * 1024 * 1024;
 const MB = 1024 * 1024;

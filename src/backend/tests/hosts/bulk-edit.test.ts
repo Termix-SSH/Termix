@@ -83,8 +83,10 @@ vi.mock("../../hosts/defaults/recompute.js", () => ({
   recompute: async () => {},
 }));
 vi.mock("../../hosts/defaults/service.js", () => ({}));
-vi.mock("../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [state.manifest],
+}));
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   setHostPluginEnabled: async () => "ok",
   touchHost: async () => {},
 }));

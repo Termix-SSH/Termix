@@ -196,8 +196,9 @@ describe("role defaults", () => {
         contributes: { permissions: [permission("run", ["user"])] },
       },
     });
-    const { resetPluginRuntime, getPluginRuntime, activatePlugin } =
-      await import("../../../plugins/index.js");
+    const { resetPluginRuntime, getPluginRuntime } =
+      await import("../../../plugins/runtime.js");
+    const { activatePlugin } = await import("../../../plugins/activation.js");
     resetPluginRuntime();
     const loader = getPluginRuntime().loader;
     try {
@@ -234,8 +235,9 @@ describe("role defaults", () => {
         contributes: { permissions: [permission("run", ["user"])] },
       },
     });
-    const { resetPluginRuntime, getPluginRuntime, activatePlugin } =
-      await import("../../../plugins/index.js");
+    const { resetPluginRuntime, getPluginRuntime } =
+      await import("../../../plugins/runtime.js");
+    const { activatePlugin } = await import("../../../plugins/activation.js");
     resetPluginRuntime();
     const loader = getPluginRuntime().loader;
     try {

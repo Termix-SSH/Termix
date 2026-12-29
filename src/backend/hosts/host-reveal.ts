@@ -3,7 +3,7 @@ import { createCurrentHostResolutionRepository } from "../database/repositories/
 import { resolveHostCredentials } from "./resolve-host-credentials.js";
 import { canRevealCredential } from "./usable-credential.js";
 import { transformHostResponse } from "./host-normalizers.js";
-import { listProtocolLogins } from "./protocol-auth/protocol-auth.js";
+import { listProtocolLogins } from "./protocol-auth/logins.js";
 
 const permissionManager = PermissionManager.getInstance();
 

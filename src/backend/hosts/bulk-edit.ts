@@ -12,8 +12,11 @@ import {
   type BulkEditResult,
 } from "../../types/bulk-edit.js";
 import { CORE_NAMESPACE } from "../../types/host-defaults.js";
-import { logAudit, getAuditUsername } from "../audit/audit-logger.js";
-import type { getRequestMeta } from "../audit/audit-logger.js";
+import {
+  logAudit,
+  getAuditUsername,
+  type getRequestMeta,
+} from "../audit/audit-logger.js";
 import { createCurrentHostDefaultsRepository } from "../database/repositories/factory.js";
 import type { HostRow } from "../database/repositories/host-defaults-repository.js";
 import { sshLogger } from "../logging/logger.js";
@@ -39,7 +42,8 @@ import {
   type DefaultsContext,
 } from "./defaults/index.js";
 import { changeHostOverrides } from "./defaults/overrides.js";
-import { hostSettingsPlugins, touchHost } from "./host-plugin-settings.js";
+import { touchHost } from "./host-plugin-settings.js";
+import { hostSettingsPlugins } from "./host-settings-plugins.js";
 import { saveHostEdit } from "./host-update.js";
 import { assertHostsUnlocked, HostLockedError } from "./locks.js";
 import { findUsableCredential } from "./usable-credential.js";

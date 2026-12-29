@@ -1,7 +1,7 @@
 // The registry listing merged with what is installed here.
 
 import semver from "semver";
-import { getPluginRuntime } from "../index.js";
+import { getPluginRuntime } from "../runtime.js";
 import {
   OFFICIAL_REGISTRY_ID,
   canRunRelease,

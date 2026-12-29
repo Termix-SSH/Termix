@@ -3,11 +3,8 @@
 import { isBuiltInFeatureId } from "../../features/list.js";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  deactivatePlugin,
-  getPluginRuntime,
-  registerLoadedPlugins,
-} from "../index.js";
+import { registerLoadedPlugins, deactivatePlugin } from "../activation.js";
+import { getPluginRuntime } from "../runtime.js";
 import { getPluginDataDir } from "../paths.js";
 import { type PluginChannel } from "../registry-index.js";
 import {

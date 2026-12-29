@@ -39,14 +39,13 @@ const manifest = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../../hosts/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [manifest],
 }));
 vi.mock("../../../plugins/events.js", () => ({
   TOPICS: { hostUpdated: "host.updated" },
   pluginEvents: { emit: (...args: unknown[]) => db.events.push(args) },
 }));
-vi.mock("../../../sync/server/feed.js", () => ({ markChanged: () => {} }));
 vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHost: async () => {} }),

@@ -5,13 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { pluginLogger } from "../../logging/logger.js";
 import {
-  deactivatePlugin,
-  getPluginRuntime,
-  registerLoadedPlugins,
   unloadPlugin,
-} from "../index.js";
+  registerLoadedPlugins,
+  deactivatePlugin,
+} from "../activation.js";
+import { getPluginRuntime } from "../runtime.js";
 import { LEGACY_COMMUNITY_ERROR, isLegacyPlugin } from "../isolation.js";
-import type { LoadedPlugin } from "../loader.js";
+import type { LoadedPlugin } from "../loaded.js";
 import { getUnpackedPluginsDir } from "../paths.js";
 import {
   getDownloadsDir,

@@ -71,7 +71,7 @@ vi.mock("../../../sync/client/http.js", () => ({
   remoteFetch: state.fetch,
   remoteJson: vi.fn(),
 }));
-vi.mock("../../../plugins/index.js", () => ({
+vi.mock("../../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({
     loader: {
       get: (id: string) => state.loaded.get(id),
@@ -79,14 +79,18 @@ vi.mock("../../../plugins/index.js", () => ({
       loadBundled: state.loadBundled,
     },
   }),
+}));
+vi.mock("../../../plugins/activation.js", () => ({
   installPluginArtifact: state.install,
   registerLoadedPlugins: vi.fn(async () => {}),
+  unloadPlugin: vi.fn(async (id: string) => {
+    state.loaded.delete(id);
+  }),
+}));
+vi.mock("../../../plugins/index.js", () => ({
   setPluginEnabled: vi.fn(async (id: string, on: boolean) => {
     if (on) state.enabled.add(id);
     else state.enabled.delete(id);
-  }),
-  unloadPlugin: vi.fn(async (id: string) => {
-    state.loaded.delete(id);
   }),
 }));
 

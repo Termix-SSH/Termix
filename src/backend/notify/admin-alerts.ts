@@ -7,6 +7,7 @@
 
 import { onAuditEntry, type AuditHookEntry } from "../audit/audit-hooks.js";
 import { sendCoreAlert } from "./core-notify.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 
 const BATCH_MS = 3000;
 const MAX_LINES = 20;
@@ -32,9 +33,8 @@ function target(entry: AuditHookEntry): string {
 /** Whether a running or installed plugin can change how people sign in. */
 async function isSignInPlugin(pluginId: string): Promise<boolean> {
   try {
-    const { getPluginRuntime } = await import("../plugins/index.js");
-    const plugin = getPluginRuntime()
-      .loader.list()
+    const plugin = loadedPlugins()
+      .list()
       .find((item) => item.id === pluginId);
     return !!plugin?.manifest.capabilities.some((capability) =>
       SIGN_IN_CAPABILITIES.includes(capability),

@@ -15,7 +15,7 @@ import { FieldCrypto } from "../crypto/field-crypto.js";
 import { sharedHostSecretRecordId } from "../crypto/sealed-record-ids.js";
 import { databaseLogger } from "../logging/logger.js";
 import { findUsableCredential } from "../hosts/usable-credential.js";
-import { listProtocolLogins } from "../hosts/protocol-auth/protocol-auth.js";
+import { listProtocolLogins } from "../hosts/protocol-auth/logins.js";
 
 export interface SharedSecretData {
   username?: string;

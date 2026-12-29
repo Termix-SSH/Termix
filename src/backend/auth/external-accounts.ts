@@ -4,8 +4,7 @@
  * by the built-in login features and ctx.auth.
  */
 
-import { LoginMethodError } from "../plugins/sdk/backend.js";
-import type { PluginAuth } from "../plugins/sdk/backend.js";
+import { LoginMethodError, type PluginAuth } from "../plugins/sdk/backend.js";
 import type { AuditCall } from "../plugins/audit-calls.js";
 import { getLoginMethod } from "./registry.js";
 
@@ -27,8 +26,7 @@ export function createExternalAccounts({
       if (!method || method.pluginId !== id) {
         throw new Error(`${id} has no registered login method "${methodId}"`);
       }
-      const { handleRedirectCallback } =
-        await import("./routes/auth-routes.js");
+      const { handleRedirectCallback } = await import("./redirect-login.js");
       await handleRedirectCallback(method, req as never, res as never);
     },
 

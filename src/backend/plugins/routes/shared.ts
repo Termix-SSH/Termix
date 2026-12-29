@@ -126,7 +126,8 @@ registerHoldKind("plugin_grant", {
     invalidatePluginPermissionCache(pluginId);
     // Restart it so anything it set up at start sees the new access.
     if (record.state === "enabled") {
-      const { deactivatePlugin, activatePlugin } = await import("../index.js");
+      const { deactivatePlugin, activatePlugin } =
+        await import("../activation.js");
       await deactivatePlugin(pluginId).catch(() => undefined);
       await activatePlugin(pluginId);
     }

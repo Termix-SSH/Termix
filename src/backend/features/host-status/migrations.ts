@@ -1,4 +1,4 @@
-import type { FeatureMigrations } from "../types.js";
+import type { FeatureMigrations } from "../migrations.js";
 
 export const migrations: FeatureMigrations = {
   sqlite: [

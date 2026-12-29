@@ -37,7 +37,7 @@ export async function describePlugins(): Promise<{
 }> {
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
-  const { getPluginRuntime } = await import("../plugins/index.js");
+  const { getPluginRuntime } = await import("../plugins/runtime.js");
   const { getSandboxSupervisor } =
     await import("../plugins/sandbox/supervisor.js");
 

@@ -20,7 +20,7 @@ const { HostProtocolAuthRepository } =
 const { TestSqliteDatabase } =
   await import("../../database/repositories/test-support.js");
 const { listProtocolLogins, listProtocolLoginsForHosts } =
-  await import("../../../hosts/protocol-auth/protocol-auth.js");
+  await import("../../../hosts/protocol-auth/logins.js");
 
 let db: InstanceType<typeof TestSqliteDatabase>;
 

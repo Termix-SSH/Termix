@@ -10,13 +10,17 @@
  * the same reach as core. None runs any more; it waits for an update.
  */
 
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import {
-  type PluginHandle,
   createPluginHandle,
   createPluginContext,
   disposePluginHandle,
 } from "./ctx.js";
+import type { LoadedPlugin, PluginHandle, PluginSource } from "./loaded.js";
+import {
+  type PluginManifest,
+  parseManifest,
+  isTermixCompatible,
+} from "./manifest.js";
 import {
   type KeyTier,
   requireSignedPlugins,
@@ -55,7 +59,6 @@ import {
   builtInFeatureDir,
 } from "../features/list.js";
 import path from "node:path";
-import { parseManifest, isTermixCompatible } from "./manifest.js";
 import { getLocalVersion } from "../utils/app-version.js";
 import { recordConflict } from "./conflicts.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
@@ -71,46 +74,9 @@ import { waitForRequirements } from "./service-registry.js";
 import { withTimeout } from "../utils/with-timeout.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
-type PluginState =
-  | "loaded"
-  | "activating"
-  | "active"
-  | "stopping"
-  | "stopped"
-  | "blocked"
-  | "failed";
-
-/** "builtin" is a feature that is part of core and runs in its process. */
-export type PluginSource = "bundled" | "user" | "builtin";
-
 /** Defaults for the runtime error budget. Both are configurable. */
 const DEFAULT_ERROR_THRESHOLD = 5;
 const DEFAULT_ERROR_WINDOW_MS = 60_000;
-
-export interface LoadedPlugin {
-  id: string;
-  dir: string;
-  source: PluginSource;
-  manifest: PluginManifest;
-  state: PluginState;
-  handle: PluginHandle | null;
-  lastError: string | null;
-  /** Timestamps of recent runtime errors, trimmed to the window. */
-  errorTimestamps: number[];
-  /**
-   * The .tmxplug this copy was unpacked from. Set for user plugins and for a
-   * signed update that replaced a bundled plugin.
-   */
-  artifact?: string;
-  /** Key id that signed the artifact, when a trusted key signed it. */
-  signedBy?: string;
-  /** Which set of keys that key belongs to. */
-  signedTier?: KeyTier;
-  /** Root key that certified the signing key, for chain signatures. */
-  signedRoot?: string;
-  /** Set while the plugin runs in its own process. */
-  sandboxed?: boolean;
-}
 
 export { LEGACY_COMMUNITY_ERROR, LEGACY_OFFICIAL_ERROR } from "./isolation.js";
 
@@ -127,6 +93,10 @@ interface SkippedPlugin {
   error: string;
 }
 
+export type FeatureStarter = (
+  manifest: PluginManifest,
+) => Promise<PluginHandle>;
+
 interface PluginLoaderOptions {
   errorThreshold?: number;
   errorWindowMs?: number;
@@ -134,6 +104,8 @@ interface PluginLoaderOptions {
   onFailed?: (plugin: LoadedPlugin) => void;
   /** True for a loaded plugin that is still due to start (boot queue). */
   isStarting?: (pluginId: string) => boolean;
+  /** Starts a feature built into core. */
+  startFeature?: FeatureStarter;
 }
 
 /** What can still be said about a plugin folder that failed to load. */
@@ -772,8 +744,9 @@ export class PluginLoader {
     plugin.state = "activating";
     plugin.lastError = null;
     try {
-      const { startBuiltInFeature } = await import("../features/runtime.js");
-      plugin.handle = await startBuiltInFeature(plugin.manifest);
+      const start = this.options.startFeature;
+      if (!start) throw new Error("This loader starts no built-in features");
+      plugin.handle = await start(plugin.manifest);
       plugin.state = "active";
       plugin.errorTimestamps = [];
       if (!this.activationOrder.includes(plugin.id)) {

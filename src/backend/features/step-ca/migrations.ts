@@ -1,4 +1,4 @@
-import type { FeatureMigrations } from "../types.js";
+import type { FeatureMigrations } from "../migrations.js";
 
 /** The plugin's migration files, word for word, so their checksums match. */
 export const migrations: FeatureMigrations = {

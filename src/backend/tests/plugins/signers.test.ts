@@ -22,7 +22,7 @@ vi.mock("../../notify/core-notify.js", () => ({
 
 import { noteSignerChanges, recordSigners } from "../../plugins/signers.js";
 import { TRUSTED_PLUGIN_KEYS } from "../../plugins/trust.js";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 
 function plugin(id: string, signedBy?: string, signedTier = "official") {
   return {

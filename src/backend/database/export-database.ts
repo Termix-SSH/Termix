@@ -1,9 +1,7 @@
 import Database from "better-sqlite3";
 import { writeHostDefaultsToExport } from "../hosts/defaults/user-export.js";
-import {
-  listProtocolLoginsForHosts,
-  toPortableLogins,
-} from "../hosts/protocol-auth/protocol-auth.js";
+import { toPortableLogins } from "../hosts/protocol-auth/protocol-auth.js";
+import { listProtocolLoginsForHosts } from "../hosts/protocol-auth/logins.js";
 import { writeUserPluginTables } from "../plugins/user-data.js";
 import { selectExportableSettings } from "./export-settings.js";
 import {

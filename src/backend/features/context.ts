@@ -75,7 +75,7 @@ import {
   sendNotification,
 } from "../plugins/ctx-notify.js";
 import { grantPageView } from "../plugins/web-view-grants.js";
-import type { PluginHandle } from "../plugins/ctx.js";
+import type { PluginHandle } from "../plugins/loaded.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { FeatureContext, FeatureLog } from "./types.js";
 import { getErrorMessage } from "../utils/error-message.js";
