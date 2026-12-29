@@ -45,13 +45,14 @@ function restorePlace(saved, workAreas) {
     width: Math.max(MIN_WIDTH, Math.min(width, area.width)),
     height: Math.max(MIN_HEIGHT, Math.min(height, area.height)),
     maximized: saved.maximized === true,
+    fullScreen: saved.fullScreen === true,
   };
 }
 
 /**
  * The window's place to save. Normal bounds keep the size it had before it
  * was maximized or put in full screen.
- * @param {Pick<import("electron").BrowserWindow, "getNormalBounds" | "isMaximized">} win
+ * @param {Pick<import("electron").BrowserWindow, "getNormalBounds" | "isMaximized" | "isFullScreen">} win
  * @returns {import("./types").WindowPlace}
  */
 function placeOf(win) {
@@ -62,6 +63,7 @@ function placeOf(win) {
     width: bounds.width,
     height: bounds.height,
     maximized: win.isMaximized(),
+    fullScreen: win.isFullScreen(),
   };
 }
 

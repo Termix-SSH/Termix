@@ -17,7 +17,14 @@ describe("window place", () => {
         { x: 2000, y: 50, width: 1000, height: 700, maximized: false },
         screens,
       ),
-    ).toEqual({ x: 2000, y: 50, width: 1000, height: 700, maximized: false });
+    ).toEqual({
+      x: 2000,
+      y: 50,
+      width: 1000,
+      height: 700,
+      maximized: false,
+      fullScreen: false,
+    });
   });
 
   it("keeps the window maximized", () => {
@@ -26,6 +33,15 @@ describe("window place", () => {
         { x: 10, y: 10, width: 1200, height: 800, maximized: true },
         screens,
       )?.maximized,
+    ).toBe(true);
+  });
+
+  it("keeps the window in full screen", () => {
+    expect(
+      restorePlace(
+        { x: 10, y: 10, width: 1200, height: 800, fullScreen: true },
+        screens,
+      )?.fullScreen,
     ).toBe(true);
   });
 
@@ -61,6 +77,7 @@ describe("window place", () => {
     const win = {
       getNormalBounds: () => ({ x: 5, y: 6, width: 1100, height: 750 }),
       isMaximized: () => true,
+      isFullScreen: () => true,
     };
     expect(placeOf(win)).toEqual({
       x: 5,
@@ -68,6 +85,7 @@ describe("window place", () => {
       width: 1100,
       height: 750,
       maximized: true,
+      fullScreen: true,
     });
   });
 });

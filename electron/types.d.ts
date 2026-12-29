@@ -45,6 +45,7 @@ export interface WindowPlace {
   width: number;
   height: number;
   maximized: boolean;
+  fullScreen: boolean;
 }
 
 export type UpdateMode = "automatic" | "prompt" | "never";

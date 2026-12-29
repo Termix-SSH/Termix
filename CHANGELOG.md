@@ -62,7 +62,7 @@
 - Edit on the dashboard and on Host metrics turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
 - Your links show each site's icon and whether it answers
 - Host metrics has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
-- The desktop app opens where you last closed it, at the same size and on the same screen
+- The desktop app opens where you last closed or quit it, at the same size, on the same screen, and maximized or full screen if it was
 - Beta builds ask once, two days in, how the beta is going, with a link to send feedback
 - Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
 - Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, RustDesk, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
@@ -401,7 +401,6 @@
 
 ### Fixed
 
-- The desktop app remembers the window size and position when you quit from the tray or the macOS menu bar
 - Docker works on Windows hosts whose SSH shell is PowerShell
 - A container shell uses the full window size from the start. A size sent while Docker was still opening the shell got lost, so long lines wrapped in the wrong place
 - White, green, yellow and cyan text, like what you type in PowerShell, is readable in terminals with the light look

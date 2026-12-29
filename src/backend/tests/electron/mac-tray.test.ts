@@ -171,6 +171,7 @@ describe("the tray", () => {
     expect(h.settings.getDesktopSettings().windowPlace).toEqual({
       ...h.window.getNormalBounds(),
       maximized: false,
+      fullScreen: false,
     });
     expect(h.state.isQuitting).toBe(true);
     expect(h.electron.app.quit).toHaveBeenCalledOnce();

@@ -9,6 +9,7 @@ import {
 
 const {
   createMainWindow,
+  saveWindowPlace,
   desktopUserAgent,
   isExternalLinkUrl,
   isMonitorWindow,
@@ -87,6 +88,54 @@ describe("the main window", () => {
       settings: { windowPlace: { ...place, x: 9000, y: 9000 } },
     });
     expect(away.window.options).not.toMatchObject({ x: 9000 });
+  });
+
+  const shaped = {
+    x: 40,
+    y: 50,
+    width: 900,
+    height: 700,
+    maximized: true,
+    fullScreen: true,
+  };
+
+  it("goes back to full screen", () => {
+    const { window } = harness({ settings: { windowPlace: shaped } });
+    expect(window.maximize).toHaveBeenCalledOnce();
+    expect(window.setFullScreen).toHaveBeenCalledWith(true);
+  });
+
+  it("starts in the tray without showing, and keeps the shape it had", () => {
+    const { electron, desktopSettings, ...deps } = harness({
+      settings: { windowPlace: shaped },
+      // macOS: no minimize, the Dock brings it back.
+      platform: "darwin",
+    });
+    FakeWindow.made.length = 0;
+    createMainWindow({ electron, desktopSettings, ...deps })({ hidden: true });
+    const [window] = FakeWindow.made;
+    expect(window.maximize).not.toHaveBeenCalled();
+    expect(window.setFullScreen).not.toHaveBeenCalled();
+
+    // Quit from the tray before it was ever shown.
+    saveWindowPlace(window, desktopSettings, deps.log);
+    expect(desktopSettings.getDesktopSettings().windowPlace).toMatchObject({
+      maximized: true,
+      fullScreen: true,
+    });
+
+    window.emit("focus");
+    window.emit("focus");
+    expect(window.maximize).toHaveBeenCalledOnce();
+    expect(window.setFullScreen).toHaveBeenCalledOnce();
+  });
+
+  it("saves its place when Windows shuts down", () => {
+    const { window, desktopSettings } = harness({});
+    window.emit("session-end");
+    expect(desktopSettings.getDesktopSettings().windowPlace).toMatchObject(
+      window.getNormalBounds(),
+    );
   });
 
   it("only allows what the page needs", () => {

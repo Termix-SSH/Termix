@@ -117,7 +117,14 @@ describe("desktop quit with active connections", () => {
     const app = harness();
     app.window.emit("close", { preventDefault: vi.fn() });
     expect(app.saveDesktopSettings).toHaveBeenCalledWith({
-      windowPlace: { x: 1, y: 2, width: 900, height: 700, maximized: false },
+      windowPlace: {
+        x: 1,
+        y: 2,
+        width: 900,
+        height: 700,
+        maximized: false,
+        fullScreen: false,
+      },
     });
   });
   it("quits on close on GNOME, which has no tray to come back from", () => {

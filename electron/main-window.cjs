@@ -100,6 +100,32 @@ function openWindow({ mainWindow }) {
 }
 
 /**
+ * What a window that started hidden still has to become. Maximize and full
+ * screen would show it, so they wait for the first time it gets focus.
+ * @type {WeakMap<object, Pick<import("./types").WindowPlace, "maximized" | "fullScreen">>}
+ */
+const waiting = new WeakMap();
+
+/**
+ * @param {import("electron").BrowserWindow} window
+ * @param {import("./types").WindowPlace | null} place
+ * @param {boolean} hidden
+ */
+function restoreShape(window, place, hidden) {
+  if (!place) return;
+  const { maximized, fullScreen } = place;
+  if (!maximized && !fullScreen) return;
+  const apply = () => {
+    waiting.delete(window);
+    if (maximized) window.maximize();
+    if (fullScreen) window.setFullScreen(true);
+  };
+  if (!hidden) return apply();
+  waiting.set(window, { maximized, fullScreen });
+  window.once("focus", apply);
+}
+
+/**
  * @param {import("electron").BrowserWindow | null} window
  * @param {Pick<import("./types").DesktopSettingsStore, "saveDesktopSettings">} desktopSettings
  * @param {import("./types").Log} log
@@ -107,7 +133,9 @@ function openWindow({ mainWindow }) {
 function saveWindowPlace(window, desktopSettings, log) {
   if (!window) return;
   try {
-    desktopSettings.saveDesktopSettings({ windowPlace: placeOf(window) });
+    desktopSettings.saveDesktopSettings({
+      windowPlace: { ...placeOf(window), ...waiting.get(window) },
+    });
   } catch (error) {
     log("Could not save the window place:", String(error));
   }
@@ -227,6 +255,10 @@ function createMainWindow({
         onHidden();
       }
     });
+    // Windows signs out or shuts down without closing the window.
+    window.on("session-end", () =>
+      saveWindowPlace(window, desktopSettings, log),
+    );
     window.on("closed", () => {
       // A moved tab's window never outlives the app's own.
       for (const popout of state.popouts) {
@@ -341,7 +373,7 @@ function createMainWindow({
       show: !hidden,
     });
     state.mainWindow = window;
-    if (place?.maximized) window.maximize();
+    restoreShape(window, place, hidden);
     if (!isMac) window.setMenuBarVisibility(false);
 
     const { webContents: contents } = window;
