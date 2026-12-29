@@ -21,10 +21,10 @@ export function registerImportRoute(
   authenticateJWT: RequestHandler,
 ): void {
   const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
+    destination: (_req, _file, cb) => {
       cb(null, uploadsDir());
     },
-    filename: (req, file, cb) => {
+    filename: (_req, _file, cb) => {
       cb(null, `${Date.now()}-${randomUUID()}.sqlite`);
     },
   });
@@ -35,7 +35,7 @@ export function registerImportRoute(
       fileSize: 1024 * 1024 * 1024,
       files: 1,
     },
-    fileFilter: (req, file, cb) => {
+    fileFilter: (_req, file, cb) => {
       if (
         file.originalname.endsWith(".termix-export.sqlite") ||
         file.originalname.endsWith(".sqlite")

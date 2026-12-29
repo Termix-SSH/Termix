@@ -303,7 +303,7 @@ function rewriteBooleanLiterals(statement: string): string {
 
       const rewritten = values.replace(
         /\(([^()]*)\)/g,
-        (row, inner: string) => {
+        (_row, inner: string) => {
           const parts = splitValues(inner);
           return `(${parts
             .map((v, i) =>

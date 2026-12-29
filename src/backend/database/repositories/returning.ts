@@ -40,6 +40,15 @@ import {
  */
 
 /**
+ * `and()` is typed as maybe empty. A write with no condition would reach every
+ * row, so it is refused.
+ */
+function required(condition: SQL | undefined): SQL {
+  if (!condition) throw new Error("Refusing to write without a condition");
+  return condition;
+}
+
+/**
  * What `.set()` accepts: a column's own type, or a SQL expression in its place,
  * `updatedAt: sql`CURRENT_TIMESTAMP`` is the common one here.
  */
@@ -51,9 +60,10 @@ export async function updateReturning<T extends SQLiteTable>(
   context: DatabaseContext,
   table: T,
   values: UpdateValues<T>,
-  where: SQL,
+  condition: SQL | undefined,
 ): Promise<T["$inferSelect"][]> {
   const db = context.drizzle;
+  const where = required(condition);
 
   if (supportsReturning(context.dialect)) {
     // The cast resolves a conditional in drizzle's return type that TypeScript
@@ -86,9 +96,10 @@ export async function updateReturning<T extends SQLiteTable>(
 export async function deleteReturning<T extends SQLiteTable>(
   context: DatabaseContext,
   table: T,
-  where: SQL,
+  condition: SQL | undefined,
 ): Promise<T["$inferSelect"][]> {
   const db = context.drizzle;
+  const where = required(condition);
 
   if (supportsReturning(context.dialect)) {
     return db.delete(table).where(where).returning() as Promise<

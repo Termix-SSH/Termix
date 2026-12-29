@@ -208,7 +208,8 @@ export class CredentialRepository {
       .from(sshCredentials)
       .where(eq(sshCredentials.userId, userId));
 
-    return [...new Set(rows.map((row) => row.folder).filter(Boolean))].sort();
+    const folders = rows.flatMap((row) => (row.folder ? [row.folder] : []));
+    return [...new Set(folders)].sort();
   }
 
   async renameFolder(

@@ -15,12 +15,10 @@ interface MigrationResult {
 }
 
 export class DatabaseMigration {
-  private dataDir: string;
   private unencryptedDbPath: string;
   private encryptedDbPath: string;
 
   constructor(dataDir: string) {
-    this.dataDir = dataDir;
     this.unencryptedDbPath = path.join(dataDir, "db.sqlite");
     this.encryptedDbPath = `${this.unencryptedDbPath}.encrypted`;
   }
