@@ -5,6 +5,7 @@ import { PropertiesWindow } from "./components/PropertiesWindow.tsx";
 import { TerminalWindow } from "./components/TerminalWindow.tsx";
 import { getShellPath } from "./api/properties-api";
 import type { FileItem } from "./host-types";
+import { runCommand } from "./lib/run-command";
 import { shortcutKey } from "./lib/shortcut-key";
 import type { useFilesEdit } from "./useFilesEdit";
 import type { useFilesState } from "./useFilesState";
@@ -183,8 +184,7 @@ export function useFilesWindows(
     const fileDir = await shellPath(
       file.path.substring(0, file.path.lastIndexOf("/")),
     );
-    const fileName = file.name;
-    const executeCmd = `./${fileName}`;
+    const executeCmd = runCommand(file.name);
 
     const windowCount = Date.now() % 10;
     const offsetX = 250 + windowCount * 40;
