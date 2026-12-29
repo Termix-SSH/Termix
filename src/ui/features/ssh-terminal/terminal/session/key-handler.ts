@@ -37,6 +37,17 @@ const only = (
   e.shiftKey === !!mods.shift &&
   e.metaKey === !!mods.meta;
 
+/** Ctrl with a letter, in whichever way the program listens. */
+function sendControlKey(s: SessionBase, key: string, code: string): void {
+  const event = new KeyboardEvent("keydown", { key, code, ctrlKey: true });
+  if (s.kitty?.handleKeyDown(event)) {
+    // The real key up has Alt down, so the release goes out now.
+    s.kitty.handleKeyUp(event);
+    return;
+  }
+  s.sendUserInput(String.fromCharCode(key.charCodeAt(0) - 96));
+}
+
 /** Runs a custom keybinding. True when used, "pass" to leave the key to the shell. */
 function runCustomBinding(s: SessionBase, e: KeyboardEvent): "pass" | boolean {
   const term = s.term;
@@ -194,12 +205,12 @@ export function createKeyHandler(s: SessionBase) {
       return false;
     }
 
-    // Browser shortcuts the shell should get as control keys. With the kitty
-    // protocol on, the program gets the key itself below.
-    if (only(e, { ctrl: true, alt: true }) && !s.kitty?.flags()) {
+    // The browser keeps Ctrl+W, T, N and Q, so Ctrl+Alt stands in for them,
+    // also for a program that asked for kitty keys.
+    if (only(e, { ctrl: true, alt: true })) {
       const key = e.key.toLowerCase();
       if (["w", "t", "n", "q"].includes(key)) {
-        s.sendUserInput(String.fromCharCode(key.charCodeAt(0) - 96));
+        sendControlKey(s, key, e.code);
         return take(e);
       }
     }

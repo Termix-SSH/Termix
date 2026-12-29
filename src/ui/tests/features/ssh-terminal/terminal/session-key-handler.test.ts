@@ -211,6 +211,21 @@ describe("terminal key handler", () => {
     expect(input).toHaveBeenCalledWith("\x17");
   });
 
+  it("sends them as Ctrl keys to a program that asked for kitty keys", () => {
+    const { s, input, handler } = setUp();
+    const down = vi.fn((_event: KeyboardEvent) => true);
+    const up = vi.fn();
+    s.kitty = { flags: () => 1, handleKeyDown: down, handleKeyUp: up } as never;
+
+    expect(handler(key("q", "KeyQ", { ctrlKey: true, altKey: true }))).toBe(
+      false,
+    );
+    const sent = down.mock.calls[0][0];
+    expect([sent.key, sent.ctrlKey, sent.altKey]).toEqual(["q", true, false]);
+    expect(up).toHaveBeenCalledWith(sent);
+    expect(input).not.toHaveBeenCalled();
+  });
+
   it("gives other keys to completion, then the shell", () => {
     const { s, handler } = setUp();
     const complete = vi
