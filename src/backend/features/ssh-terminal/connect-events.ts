@@ -190,6 +190,9 @@ export async function onConnectionError(
   }
 
   if (followUp?.status === "retry") {
+    const client = c.sshConn;
+    // The tab closed while the provider decided: nobody to connect for.
+    if (!client) return;
     a.authRetries++;
     a.sendLog("auth", "info", followUp.message);
     c.sshLogger.info("Retrying SSH auth with provider changes", {
@@ -209,7 +212,7 @@ export async function onConnectionError(
     // ssh2's connect() ends an open socket and reconnects on close, keeping
     // every listener attached, so the same client can be reused here.
     a.isAuthRetrying = true;
-    c.sshConn.connect(a.connectConfig);
+    client.connect(a.connectConfig);
     return;
   }
 
