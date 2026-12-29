@@ -1,4 +1,4 @@
-import type { Router, Response } from "express";
+import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   createCurrentFolderAccessRepository,
@@ -72,8 +72,8 @@ export function registerFolderShareRoutes(router: Router): void {
     "/folder/share",
     authenticateJWT,
     permissionManager.requirePermission("hosts.share"),
-    async (req: AuthenticatedRequest, res: Response) => {
-      const userId = req.userId!;
+    async (req: Request, res: Response) => {
+      const userId = (req as AuthenticatedRequest).userId;
       const { folder } = req.body ?? {};
 
       if (!isNonEmptyString(folder)) {
@@ -222,7 +222,7 @@ export function registerFolderShareRoutes(router: Router): void {
   router.get(
     "/folder/access",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const folder = String(req.query.folder ?? "");
       if (!isNonEmptyString(folder)) {
         return res.status(400).json({ error: "folder is required" });
@@ -230,7 +230,7 @@ export function registerFolderShareRoutes(router: Router): void {
       try {
         res.json({
           rules: await createCurrentFolderAccessRepository().listForFolder(
-            req.userId!,
+            (req as AuthenticatedRequest).userId,
             folder,
           ),
         });
@@ -270,30 +270,43 @@ export function registerFolderShareRoutes(router: Router): void {
   router.delete(
     "/folder/access/:id",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const ruleId = parseInt(String(req.params.id), 10);
       if (isNaN(ruleId)) {
         return res.status(400).json({ error: "Invalid rule ID" });
       }
       try {
         const repository = createCurrentFolderAccessRepository();
-        const rule = await repository.findById(ruleId, req.userId!);
+        const rule = await repository.findById(
+          ruleId,
+          (req as AuthenticatedRequest).userId,
+        );
         if (!rule) {
           return res.status(404).json({ error: "Rule not found" });
         }
-        await repository.deleteById(ruleId, req.userId!);
+        await repository.deleteById(
+          ruleId,
+          (req as AuthenticatedRequest).userId,
+        );
 
         let removedFromHosts = 0;
         if (req.query.fromHosts === "true") {
           const hosts =
             await createCurrentHostFolderRepository().listHostsInFolder(
-              req.userId!,
+              (req as AuthenticatedRequest).userId,
               rule.folder,
             );
           const access = createCurrentRbacAccessRepository();
           for (const host of hosts) {
             if (hostLock(host.id)) continue;
-            if (!(await canManageHostSharing(req.userId!, host.id)).allowed)
+            if (
+              !(
+                await canManageHostSharing(
+                  (req as AuthenticatedRequest).userId,
+                  host.id,
+                )
+              ).allowed
+            )
               continue;
             let changed = false;
             const entries = await access.listHostAccess(host.id);

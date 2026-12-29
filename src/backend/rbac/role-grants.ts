@@ -1,4 +1,5 @@
 // Rules and side effects of giving or taking away a role.
+import type { Request } from "express";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import {
   getAuditUsername,
@@ -49,13 +50,13 @@ export function parseRolePermissions(raw: string | null): string[] {
 
 /** One audit line per role change, so admins hear about them. */
 export async function auditRoleChange(
-  req: AuthenticatedRequest,
+  req: Request,
   action: string,
   roleId: number,
   roleName: string,
   details: Record<string, unknown> = {},
 ): Promise<void> {
-  const userId = req.userId!;
+  const userId = (req as AuthenticatedRequest).userId;
   const { ipAddress, userAgent } = getRequestMeta(req);
   await logAudit({
     userId,

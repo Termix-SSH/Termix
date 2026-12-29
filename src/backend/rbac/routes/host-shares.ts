@@ -1,4 +1,4 @@
-import type { Router, Response } from "express";
+import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   createCurrentHostResolutionRepository,
@@ -76,10 +76,10 @@ export function registerHostShareRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("hosts.share"),
     requireUnlockedHost,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const hostId = parseInt(id, 10);
-      const userId = req.userId!;
+      const userId = (req as AuthenticatedRequest).userId;
 
       if (isNaN(hostId)) {
         return res.status(400).json({ error: "Invalid host ID" });
@@ -272,12 +272,12 @@ export function registerHostShareRoutes(router: Router): void {
     "/host/:id/access/:accessId",
     authenticateJWT,
     requireUnlockedHost,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const accessIdParam = String(req.params.accessId);
       const hostId = parseInt(id, 10);
       const accessId = parseInt(accessIdParam, 10);
-      const userId = req.userId!;
+      const userId = (req as AuthenticatedRequest).userId;
 
       if (isNaN(hostId) || isNaN(accessId)) {
         return res.status(400).json({ error: "Invalid ID" });
@@ -396,12 +396,12 @@ export function registerHostShareRoutes(router: Router): void {
     "/host/:id/access/:accessId",
     authenticateJWT,
     requireUnlockedHost,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const accessIdParam = String(req.params.accessId);
       const hostId = parseInt(id, 10);
       const accessId = parseInt(accessIdParam, 10);
-      const userId = req.userId!;
+      const userId = (req as AuthenticatedRequest).userId;
 
       if (isNaN(hostId) || isNaN(accessId)) {
         return res.status(400).json({ error: "Invalid ID" });
@@ -467,10 +467,10 @@ export function registerHostShareRoutes(router: Router): void {
   router.get(
     "/host/:id/access",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const hostId = parseInt(id, 10);
-      const userId = req.userId!;
+      const userId = (req as AuthenticatedRequest).userId;
 
       if (isNaN(hostId)) {
         return res.status(400).json({ error: "Invalid host ID" });
@@ -516,8 +516,8 @@ export function registerHostShareRoutes(router: Router): void {
   router.get(
     "/shared-hosts",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const userId = req.userId!;
+    async (req: Request, res: Response) => {
+      const userId = (req as AuthenticatedRequest).userId;
 
       try {
         const roleIds =

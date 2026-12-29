@@ -48,7 +48,7 @@ export interface HostAccessInfo {
 
 /** What the roles of an account add up to. */
 function rolePermissions(
-  user: Parameters<typeof isActiveAdmin>[0] & { id?: string },
+  user: (Parameters<typeof isActiveAdmin>[0] & { id?: string }) | null,
   records: Array<{ roleName: string; permissions: string | null }>,
 ): string[] {
   // A disabled account holds nothing.

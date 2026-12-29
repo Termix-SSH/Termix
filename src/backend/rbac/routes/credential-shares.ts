@@ -1,4 +1,4 @@
-import type { Router, Response } from "express";
+import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   getAuditUsername,
@@ -42,10 +42,10 @@ export function registerCredentialShareRoutes(router: Router): void {
     "/credential/:id/share",
     authenticateJWT,
     permissionManager.requirePermission("credentials.share"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const credentialId = parseInt(id, 10);
-      const userId = req.userId!;
+      const userId = (req as AuthenticatedRequest).userId;
       if (isNaN(credentialId)) {
         return res.status(400).json({ error: "Invalid credential ID" });
       }
@@ -140,7 +140,7 @@ export function registerCredentialShareRoutes(router: Router): void {
   router.get(
     "/credential/:id/access",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const credentialId = parseInt(id, 10);
       if (isNaN(credentialId)) {
@@ -148,7 +148,7 @@ export function registerCredentialShareRoutes(router: Router): void {
       }
       try {
         const sharing = await canManageCredentialSharing(
-          req.userId!,
+          (req as AuthenticatedRequest).userId,
           credentialId,
         );
         if (!sharing.allowed) {
@@ -195,7 +195,7 @@ export function registerCredentialShareRoutes(router: Router): void {
   router.delete(
     "/credential/:id/access/:accessId",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const credentialId = parseInt(String(req.params.id), 10);
       const accessId = parseInt(String(req.params.accessId), 10);
       if (isNaN(credentialId) || isNaN(accessId)) {
@@ -203,7 +203,7 @@ export function registerCredentialShareRoutes(router: Router): void {
       }
       try {
         const sharing = await canManageCredentialSharing(
-          req.userId!,
+          (req as AuthenticatedRequest).userId,
           credentialId,
         );
         if (!sharing.allowed) {

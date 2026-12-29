@@ -1,4 +1,4 @@
-import type { Router, Response } from "express";
+import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { createCurrentRoleRepository } from "../../database/repositories/factory.js";
 import { databaseLogger } from "../../logging/logger.js";
@@ -33,7 +33,7 @@ export function registerRoleRoutes(router: Router): void {
   router.get(
     "/roles",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (_req: Request, res: Response) => {
       try {
         const rolesList = (await createCurrentRoleRepository().listRoles()).map(
           ({ permissions, ...role }) => ({
@@ -87,7 +87,7 @@ export function registerRoleRoutes(router: Router): void {
     "/roles",
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const { name, displayName, description } = req.body;
 
       if (!isNonEmptyString(name) || !isNonEmptyString(displayName)) {
@@ -181,7 +181,7 @@ export function registerRoleRoutes(router: Router): void {
     "/roles/:id",
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const roleId = parseInt(id, 10);
       const { displayName, description, permissions } = req.body;
@@ -242,7 +242,12 @@ export function registerRoleRoutes(router: Router): void {
           const added = (permissions as string[]).filter(
             (perm) => !held.has(perm),
           );
-          if (!(await canGrantPermissions(req.userId!, added))) {
+          if (
+            !(await canGrantPermissions(
+              (req as AuthenticatedRequest).userId,
+              added,
+            ))
+          ) {
             return res.status(403).json({
               error: "You can only grant permissions you have yourself",
               code: "PERMISSION_NOT_HELD",
@@ -313,7 +318,7 @@ export function registerRoleRoutes(router: Router): void {
   router.get(
     "/permissions/catalog",
     authenticateJWT,
-    async (_req: AuthenticatedRequest, res: Response) => {
+    async (_req: Request, res: Response) => {
       res.json({ catalog: getPermissionCatalog() });
     },
   );
@@ -339,8 +344,8 @@ export function registerRoleRoutes(router: Router): void {
   router.get(
     "/permissions/me",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const userId = req.userId!;
+    async (req: Request, res: Response) => {
+      const userId = (req as AuthenticatedRequest).userId;
       try {
         // isAdmin travels with the list because hasPermission() falls back to it
         // on the deny path. Without it the UI would hide things from an admin
@@ -390,7 +395,7 @@ export function registerRoleRoutes(router: Router): void {
     "/roles/:id",
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const roleId = parseInt(id, 10);
 

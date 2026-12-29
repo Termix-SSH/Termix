@@ -1,4 +1,4 @@
-import type { Router, Response } from "express";
+import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   createCurrentRoleRepository,
@@ -38,7 +38,7 @@ export function registerRoleMemberRoutes(router: Router): void {
     "/roles/:id/members",
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const id = String(req.params.id);
       const roleId = parseInt(id, 10);
 
@@ -103,9 +103,9 @@ export function registerRoleMemberRoutes(router: Router): void {
     "/users/:userId/roles",
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const targetUserId = String(req.params.userId);
-      const currentUserId = req.userId!;
+      const currentUserId = (req as AuthenticatedRequest).userId;
 
       try {
         const { roleId } = req.body;
@@ -224,7 +224,7 @@ export function registerRoleMemberRoutes(router: Router): void {
     "/users/:userId/roles/:roleId",
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const targetUserId = String(req.params.userId);
       const roleIdParam = String(req.params.roleId);
       const roleId = parseInt(roleIdParam, 10);
@@ -254,7 +254,7 @@ export function registerRoleMemberRoutes(router: Router): void {
         });
         databaseLogger.info("Role removed from user", {
           operation: "rbac_role_remove",
-          adminId: req.userId!,
+          adminId: (req as AuthenticatedRequest).userId,
           targetUserId,
           roleId,
         });
@@ -299,9 +299,9 @@ export function registerRoleMemberRoutes(router: Router): void {
   router.get(
     "/users/:userId/roles",
     authenticateJWT,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       const targetUserId = String(req.params.userId);
-      const currentUserId = req.userId!;
+      const currentUserId = (req as AuthenticatedRequest).userId;
 
       if (
         targetUserId !== currentUserId &&

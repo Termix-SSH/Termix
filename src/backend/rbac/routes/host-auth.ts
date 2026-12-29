@@ -60,7 +60,7 @@ export function registerSharedHostAuthRoutes(router: Router): void {
     requireDataAccess,
     async (req: Request, res: Response) => {
       try {
-        const userId = (req as AuthenticatedRequest).userId!;
+        const userId = (req as AuthenticatedRequest).userId;
         const hostId = Number.parseInt(String(req.params.hostId), 10);
         const protocol = req.params.protocol;
         const { credentialId } = req.body;
@@ -129,7 +129,7 @@ export function registerSharedHostAuthRoutes(router: Router): void {
     requireDataAccess,
     async (req: Request, res: Response) => {
       try {
-        const userId = (req as AuthenticatedRequest).userId!;
+        const userId = (req as AuthenticatedRequest).userId;
         const hostId = Number.parseInt(String(req.params.hostId), 10);
         const protocol = req.params.protocol;
 
@@ -186,7 +186,7 @@ export function registerSharedHostAuthRoutes(router: Router): void {
     requireDataAccess,
     async (req: Request, res: Response) => {
       try {
-        const userId = (req as AuthenticatedRequest).userId!;
+        const userId = (req as AuthenticatedRequest).userId;
         const protocol = req.params.protocol;
         const folder = folderParam(req.query.folder);
         if (!folder) return res.status(400).json({ error: "Invalid folder" });
@@ -248,7 +248,7 @@ export function registerSharedHostAuthRoutes(router: Router): void {
     requireDataAccess,
     async (req: Request, res: Response) => {
       try {
-        const userId = (req as AuthenticatedRequest).userId!;
+        const userId = (req as AuthenticatedRequest).userId;
         const protocol = req.params.protocol;
         const folder = folderParam(req.body?.folder);
         const credentialId = req.body?.credentialId ?? null;

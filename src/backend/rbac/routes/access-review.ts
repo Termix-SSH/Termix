@@ -1,5 +1,4 @@
-import type { Router, Response } from "express";
-import type { AuthenticatedRequest } from "../../../types/index.js";
+import type { Request, Router, Response } from "express";
 import { createCurrentAccessReviewRepository } from "../../database/repositories/factory.js";
 import { attachmentHeader } from "../../http/content-disposition.js";
 import { databaseLogger } from "../../logging/logger.js";
@@ -56,7 +55,7 @@ export function registerAccessReviewRoutes(router: Router): void {
     "/access-review",
     authenticateJWT,
     permissionManager.requirePermission("admin.users.view"),
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const query = req.query ?? {};
         const kind =
