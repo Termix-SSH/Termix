@@ -1,3 +1,4 @@
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import { Button } from "@/components/button";
 import { ComponentSlot } from "@/shell/ActionSlot";
@@ -5,8 +6,8 @@ import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { ActionRow } from "@/components/pane";
 import { SyncIcon } from "@/components/icons";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
-import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.js";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
+import { useConnectionLog } from "@/components/connection/use-connection-log";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { connectionTarget } from "@/components/connection/connection-status";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";
@@ -826,7 +827,11 @@ function HostMetricsInner({
               onManualRetry={metricsRetry.retryNow}
               onEditHost={onEditHost}
               onOpenTerminal={onOpenTerminal}
-              hostId={currentHostConfig?.id}
+              noAnswerAction={
+                !!currentHostConfig?.id && (
+                  <WakeButton hostId={currentHostConfig.id} />
+                )
+              }
             />
           )}
         </div>

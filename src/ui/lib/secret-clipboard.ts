@@ -1,4 +1,4 @@
-import { copyCount, noteCopy } from "./clipboard";
+import { copyCount, noteCopy } from "@/lib/clipboard-copies";
 
 /**
  * Takes a copied password off the browser's clipboard after a while. Loaded

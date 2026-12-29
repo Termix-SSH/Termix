@@ -21,8 +21,8 @@ const ldap = {
   put: vi.fn(),
   delete: vi.fn(),
 };
-vi.mock("@/lib/plugin-transport", async (original) => {
-  const real = await original<typeof import("@/lib/plugin-transport")>();
+vi.mock("@/api/plugin-transport", async (original) => {
+  const real = await original<typeof import("@/api/plugin-transport")>();
   return {
     ...real,
     createPluginApi: (id: string) =>

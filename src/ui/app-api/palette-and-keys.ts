@@ -1,7 +1,38 @@
 import type { IconComponent, PluginHostRecord } from "./hosts.js";
 import type { ShellApi, PluginTabRecord } from "./shell.js";
-import type { KeybindingAction, KeyCombo } from "./bridge.js";
 import type { ComponentType } from "react";
+
+/** A key combination a user bound in Appearance > Keybindings. */
+interface KeyCombo {
+  key: string;
+  isCode: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  shift: boolean;
+  meta: boolean;
+}
+
+/**
+ * The shell's own actions (nextTab, previousTab, openCommandPalette,
+ * reconnectSession) or one a plugin declared in contributes.keybindingActions.
+ */
+type KeybindingActionType = string;
+
+/** A bound action: its type plus the parameters its declaration lists. */
+export interface KeybindingAction {
+  type: KeybindingActionType;
+  [param: string]: unknown;
+}
+
+export interface CustomKeybinding {
+  id: string;
+  combo: KeyCombo;
+  action: KeybindingAction;
+  enabled: boolean;
+  overridesDefaultId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface PaletteEntryContribution {
   id: string;

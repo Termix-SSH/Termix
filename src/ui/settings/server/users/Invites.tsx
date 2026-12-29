@@ -10,7 +10,7 @@ import { Switch } from "@/components/switch";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { copyToClipboard } from "@/lib/clipboard";
 import { roleLabel } from "@/lib/role-label";
-import type { Role } from "@/main-axios";
+import type { Role } from "@/api/types";
 import {
   createUserInvite,
   inviteLink,

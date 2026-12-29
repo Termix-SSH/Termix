@@ -38,11 +38,11 @@ vi.mock("@/features/sync/sync/ElectronLoginForm", () => ({
   ElectronLoginForm: () => null,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@/lib/linked-server", async (importOriginal) => ({
+vi.mock("@/api/linked-server", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   notifySyncChanged: vi.fn(),
 }));
-vi.mock("@/lib/hosts-request-cache", async (importOriginal) => ({
+vi.mock("@/api/hosts-request-cache", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   invalidateServerStatusCache: vi.fn(),
 }));

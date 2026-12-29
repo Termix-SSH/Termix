@@ -1,8 +1,8 @@
+import { noteCopy } from "@/lib/clipboard-copies";
 import type {
   IClipboardProvider,
   ClipboardSelectionType,
 } from "@xterm/addon-clipboard";
-import { noteCopy } from "./clipboard";
 
 export class RobustClipboardProvider implements IClipboardProvider {
   private pendingWrite: string | null = null;

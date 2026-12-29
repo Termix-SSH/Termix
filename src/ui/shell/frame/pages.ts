@@ -21,8 +21,8 @@ import {
   listRegisteredRailItems,
   type RailItemDef,
 } from "@/sidebar/rail-items";
-import { getTabType, useTabTypes } from "@/shell/tab-registry";
-import { hasFeatureFrontend } from "@/features";
+import { getTabType, useTabTypes } from "@/registry/tab-registry";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import { useInterfaceDefaults } from "@/shell/interface-defaults";
 import { usePinnedPages, usePinnedPagesSet } from "@/shell/layout/use-layout";

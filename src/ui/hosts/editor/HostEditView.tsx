@@ -21,19 +21,19 @@ import { SectionCard, SectionColumns } from "@/components/section-card";
 import { CardIconContext } from "@/components/card-icon-context";
 import { TabStrip } from "@/components/tab-strip";
 import { HostDataItems } from "@/components/data-view/DataSlot";
-import { HostDefaultsContext } from "@/lib/host-defaults";
+import { HostDefaultsContext } from "@/contexts/host-defaults";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { HostShareModal } from "@/hosts/HostShareModal";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import {
   hostEditorToolbarItemsFor,
   useHostEditorToolbarItems,
-} from "@/sidebar/host-contributions";
-import { useHostProtocols } from "@/sidebar/host-protocols";
+} from "@/registry/host-contributions";
+import { useHostProtocols } from "@/registry/host-protocols";
 import {
   useHostEditorSections,
   type HostEditorSectionDef,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import type { HostDraft } from "@/app-api";
 import type { HostDefaultsTarget } from "@/api/host-defaults-api";
 import type { SSHHost } from "@/types";

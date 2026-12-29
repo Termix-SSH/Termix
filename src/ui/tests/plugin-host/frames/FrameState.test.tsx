@@ -7,7 +7,7 @@ const shell = vi.hoisted(() => ({
   reveal: null as ((id: string) => void) | null,
 }));
 
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   usePluginStore: () => ({
     records: new Map([
       ["one", { summary: { frontendIsolation: shell.frontendIsolation } }],

@@ -1,9 +1,9 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import type { LookResponse } from "@/api/look-api";
 import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { CSSProperties } from "react";
 import type { PluginApiClient, TranslateFn, SlotContribution } from "@/app-api";
 import type { LogEntry } from "@/types/connection-log";
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type {
   TerminalAppearance,
   TerminalBehavior,

@@ -1,4 +1,4 @@
-import { noteCopy } from "@/lib/clipboard";
+import { noteCopy } from "@/lib/clipboard-copies";
 
 /**
  * Puts text from the remote session on the local clipboard. The async

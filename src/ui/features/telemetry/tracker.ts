@@ -1,6 +1,6 @@
 import type { TermixApp } from "@/app-api";
-import { hasFeatureFrontend } from "@/features";
-import { getTabType } from "@/shell/tab-registry";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
+import { getTabType } from "@/registry/tab-registry";
 
 const FLUSH_INTERVAL_MS = 5 * 60 * 1000;
 

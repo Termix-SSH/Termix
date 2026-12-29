@@ -26,7 +26,7 @@ vi.mock("@/look/theme-choice", () => ({
 vi.mock("@/look/use-look-theme", () => ({
   useChooseTheme: () => m.chooseTheme,
 }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: m.current }),
 }));

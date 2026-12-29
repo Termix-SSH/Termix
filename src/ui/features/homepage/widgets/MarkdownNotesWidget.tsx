@@ -5,7 +5,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { MarkdownNotesConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { updateHomepageItem } from "../api.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 
 /** Bold, italic and code. The text itself is never read as HTML. */
 function inlineFormat(text: string): ReactNode {

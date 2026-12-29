@@ -1,3 +1,4 @@
+import type { StatusTone } from "@/components/status-tone";
 import { formatDateTime } from "@/lib/format";
 import { updateText } from "../update-text";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/button";
 import { Textarea } from "@/components/textarea";
 import { Facts, StatStrip, type Fact } from "@/components/facts";
-import { StatusBadge, StatusDot, type StatusTone } from "@/components/status";
+import { StatusBadge, StatusDot } from "@/components/status";
 import { List, ListRow } from "@/components/list";
 import { ServerIcon, PencilIcon } from "@/components/icons";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
@@ -18,17 +19,17 @@ import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
   runHostAction,
   type HostActionDef,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import { flatShape } from "@/edit-conflict/merge";
 import { saveMerged } from "@/edit-conflict/save";
 import { useConflict } from "@/edit-conflict/use-conflict";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { CustomFieldValue } from "@/hosts/CustomFieldValue";
-import { createPluginApi } from "@/lib/plugin-transport";
-import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
-import { sshHostApi } from "@/main-axios";
+import { createPluginApi } from "@/api/plugin-transport";
+import { invalidateHostsAndStatusCaches } from "@/api/hosts-request-cache";
+import { sshHostApi } from "@/api/client";
 import type { TabHandle } from "@/app-api";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
+import type { TabShellCallbacks } from "@/registry/tab-registry";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics";
 import type { HostSourceLink } from "@/types/host-sources";
 import type { Host } from "@/types/ui-types";

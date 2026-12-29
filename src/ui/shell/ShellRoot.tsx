@@ -2,7 +2,7 @@ import { lazy, Suspense, useLayoutEffect } from "react";
 import { attachAccountJobs } from "@/jobs";
 import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
-import { ServerStatusProvider } from "@/lib/ServerStatusContext";
+import { ServerStatusProvider } from "@/contexts/ServerStatusContext";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { FirstRun } from "@/first-run/FirstRun";
 import { DesktopUpdateToasts } from "@/shell/DesktopUpdateToasts";

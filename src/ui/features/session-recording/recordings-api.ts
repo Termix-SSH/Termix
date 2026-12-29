@@ -1,4 +1,4 @@
-import { createPluginApi, pluginFetch } from "@/lib/plugin-transport";
+import { createPluginApi, pluginFetch } from "@/api/plugin-transport";
 import type {
   Recording,
   RecordingIndex,

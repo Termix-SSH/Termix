@@ -1,4 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 
 export async function getLogLevel(): Promise<{ level: string }> {
   try {

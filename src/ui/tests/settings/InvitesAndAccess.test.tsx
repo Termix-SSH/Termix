@@ -47,8 +47,8 @@ const api = vi.hoisted(() => ({
   getUserList: vi.fn(async () => ({ users: [] })),
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/api/user-management-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/user-management-api")>()),
   getUserList: api.getUserList,
 }));
 vi.mock("@/api/user-lifecycle-api", async (importOriginal) => ({

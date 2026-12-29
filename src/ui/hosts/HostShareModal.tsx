@@ -6,6 +6,11 @@ import {
   type FolderAccessRule,
   getRoles,
   type ShareTarget,
+  getHostAccess,
+  shareHost,
+  shareFolder,
+  updateHostAccess,
+  revokeHostAccess,
 } from "@/api/rbac-api";
 import { SectionCard } from "@/components/section-card";
 import { ListCard } from "@/components/list";
@@ -21,16 +26,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import {
-  getHostAccess,
-  shareHost,
-  shareFolder,
-  updateHostAccess,
-  revokeHostAccess,
-  getUserList,
-  getUserInfo,
-  type AccessRecord,
-} from "@/main-axios";
+import { getUserList } from "@/api/user-management-api";
+import { getUserInfo } from "@/api/auth-api";
+import type { AccessRecord } from "@/api/types";
 import { type SharePermissionLevel, type Host } from "@/types/ui-types";
 import { Select } from "@/components/select";
 import { roleLabel } from "@/lib/role-label";

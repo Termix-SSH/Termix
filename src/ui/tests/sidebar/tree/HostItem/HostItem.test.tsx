@@ -31,7 +31,7 @@ const {
   preloadTabSurfaceMock: vi.fn(),
   hostBadgesMock: vi.fn<
     () => ReturnType<
-      typeof import("@/sidebar/host-contributions").useHostBadges
+      typeof import("@/registry/host-contributions").useHostBadges
     >
   >(() => []),
 }));
@@ -41,7 +41,7 @@ vi.mock("@/shell/tabUtils", async (importOriginal) => ({
   markTabSurfaceUsed: markTabSurfaceUsedMock,
   preloadTabSurface: preloadTabSurfaceMock,
 }));
-vi.mock("@/sidebar/host-contributions", async (importOriginal) => ({
+vi.mock("@/registry/host-contributions", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostBadges: hostBadgesMock,
 }));
@@ -59,8 +59,8 @@ vi.mock("@/hooks/use-status-color-scheme", async (importOriginal) => ({
   useStatusColorScheme: () => "accent",
   getStatusClasses: () => "",
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/credentials-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/credentials-api")>()),
   getHostPassword: vi.fn(),
 }));
 

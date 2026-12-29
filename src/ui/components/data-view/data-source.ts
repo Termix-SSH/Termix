@@ -1,4 +1,4 @@
-import type { DataValue } from "./data-value";
+import type { DataValue } from "@/registry/data-value";
 
 /** One contribution's values for a row, as a slot draws them. */
 export interface ShownValue {

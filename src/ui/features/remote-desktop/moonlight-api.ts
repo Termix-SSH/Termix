@@ -2,9 +2,9 @@ import { isElectron } from "@/lib/electron";
 import {
   resolveConnectionOrigin,
   type ConnectionOrigin,
-} from "@/lib/connection-origin";
-import { pluginHttpUrl } from "@/lib/plugin-transport";
-import { resolveRemoteHostId } from "@/lib/remote-server-api";
+} from "@/api/connection-origin";
+import { pluginHttpUrl } from "@/api/plugin-transport";
+import { resolveRemoteHostId } from "@/api/remote-server-api";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import { apiError, guacamoleApi } from "./guacamole-api";
 import { PLUGIN_ID } from "./host-remote";

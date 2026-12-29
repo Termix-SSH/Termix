@@ -1,5 +1,5 @@
 import { desktopBridge } from "@/lib/desktop-bridge";
-import { isElectron } from "@/main-axios";
+import { isElectron } from "@/lib/electron";
 import { tokenColor } from "@/theme/token-color";
 import { useEffect } from "react";
 import { cleanColor } from "@/theme/theme-file";

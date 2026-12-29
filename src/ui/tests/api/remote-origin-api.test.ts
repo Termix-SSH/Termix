@@ -4,11 +4,11 @@ import type { InternalAxiosRequestConfig } from "axios";
 const linked = vi.hoisted(() => ({
   session: null as { serverUrl: string; token: string } | null,
 }));
-vi.mock("@/lib/linked-server", () => ({
+vi.mock("@/api/linked-server", () => ({
   getLinkedSession: async () => linked.session,
 }));
 
-import { createRemoteOriginApiInstance } from "@/api/client";
+import { createRemoteOriginApiInstance } from "@/api/remote-server-api";
 
 function withAdapter() {
   const api = createRemoteOriginApiInstance("/plugin-api/tunnels");

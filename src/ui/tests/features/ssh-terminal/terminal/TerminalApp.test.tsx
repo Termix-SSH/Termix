@@ -13,7 +13,7 @@ vi.mock("../../../../features/ssh-terminal/terminal/Terminal", () => ({
   },
 }));
 
-vi.mock("@/components/standalone-window", () => ({
+vi.mock("@/auth/standalone-window", () => ({
   StandaloneWindow: ({
     children,
   }: {

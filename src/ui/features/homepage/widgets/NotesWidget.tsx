@@ -6,7 +6,7 @@ import {
   type NotesConfig,
   type WidgetComponentProps,
 } from "../types.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 
 function NotesWidget({ widget, config }: WidgetComponentProps<NotesConfig>) {
   const { t } = useTranslation();

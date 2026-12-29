@@ -1,11 +1,12 @@
-import type { AsyncFn } from "./frame-plugins";
+import type { FrameFit } from "@/plugin-host/frames/slot-fit";
 import { useEffect, useMemo, type ComponentType } from "react";
 import { isWireComponent, type WireComponent } from "@/plugin-frame/protocol";
-import { mayCallHandle } from "./frame-connection";
-import type { FrameFit } from "./PluginFrameView";
+import { mayCallHandle } from "./frame-grants";
 import { FramedView, SlotFramedView } from "./framed-view";
 import { setFrameMeta } from "./frame-meta";
 import { setTabHandleOwner } from "./tab-handle-owners";
+
+export type AsyncFn = (...args: unknown[]) => Promise<unknown>;
 
 const views = new Map<string, ComponentType<Record<string, unknown>>>();
 

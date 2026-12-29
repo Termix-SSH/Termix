@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyUiFont } from "../../lib/theme";
+import { applyUiFont } from "@/theme/saved-choices";
 
 describe("applyUiFont", () => {
   beforeEach(() => {

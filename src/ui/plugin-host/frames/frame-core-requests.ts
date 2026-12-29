@@ -1,10 +1,10 @@
-import type { FrameConnection } from "./frame-connection";
+import type { FrameConnection } from "@/plugin-host/frames/frame-connection-types";
 import { summaryOf, invokableBy, recentlyUsed } from "./frame-grants";
 import { addNetwork } from "@/diagnostics/store";
 import { redactUrl } from "@/diagnostics/redact";
-import { authApi } from "@/main-axios";
-import { getSlotContributions } from "@/shell/action-registry";
-import { listExtensions } from "../extension-registry";
+import { authApi } from "@/api/client";
+import { getSlotContributions } from "@/registry/action-registry";
+import { listExtensions } from "@/registry/extension-registry";
 import { getPluginComponent } from "../component-registry";
 import {
   checkCoreRequest,
@@ -16,7 +16,7 @@ import {
   copyCoreResponse,
   isCacheableCoreRead,
   type CachedCoreResponse,
-} from "./core-read-cache";
+} from "@/api/core-read-cache";
 
 export async function coreRequest(
   connection: FrameConnection,

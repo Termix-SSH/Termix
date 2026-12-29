@@ -7,7 +7,7 @@ import {
 } from "@/app-api";
 
 import { PluginComponent } from "@/plugin-host/component-registry";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { registerWidget } from "./WidgetRegistry";
 import type { SshTerminalConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";

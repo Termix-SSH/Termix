@@ -3,9 +3,10 @@
  * slot's owner declares) and keeps a `fallback` element out of the frame.
  */
 
+import type { FrameFit } from "@/plugin-host/frames/slot-fit";
 import { useSyncExternalStore } from "react";
-import { subscribeToActionRegistry } from "@/shell/action-registry";
-import { PluginFrameView, type FrameFit } from "./PluginFrameView";
+import { subscribeToActionRegistry } from "@/registry/action-registry";
+import { PluginFrameView } from "./PluginFrameView";
 import { resolveSlotFit, splitFallback } from "./slot-fit";
 
 function useSlotFit(slotId: string): FrameFit {

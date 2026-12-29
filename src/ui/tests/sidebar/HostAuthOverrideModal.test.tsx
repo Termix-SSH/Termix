@@ -27,12 +27,12 @@ vi.mock("@/api/credentials-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getCredentials: api.getCredentials,
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/rbac-api")>()),
   getHostAuthOverride: api.getHostAuthOverride,
   setHostAuthOverride: api.setHostAuthOverride,
 }));
-vi.mock("@/lib/remote-server-api", async (importOriginal) => ({
+vi.mock("@/api/remote-server-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getConnectedRemoteApi: vi.fn(async () => remote),
 }));

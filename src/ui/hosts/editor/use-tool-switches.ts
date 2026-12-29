@@ -2,9 +2,16 @@ import { pluginName } from "@/lib/plugin-i18n";
 import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { ToolSwitch } from "@/hosts/editor/tool-switches";
 import { featureSettings } from "@/lib/feature-settings";
 import type { HostFormState } from "@/hosts/editor/use-host-form";
+
+/** One tool a host can have on or off, kept in its feature's host settings. */
+export interface ToolSwitch {
+  pluginId: string;
+  key: string;
+  label: string;
+  defaultOn: boolean;
+}
 
 // Short names and order for the built-in tools; others use their own name.
 const TOOL_NAMES: Record<string, string> = {

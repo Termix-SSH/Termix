@@ -1,3 +1,4 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +7,6 @@ import { hostIdOf, onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { onConnectItem } from "@/lib/connect-requests";
 import { onAddHostLink } from "@/lib/add-host-link";
 import { openHostLink } from "@/hosts/link/link-draft";
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
 
 // Each link opens a host once, even when a remount replays it.
 const handled = new WeakSet<object>();

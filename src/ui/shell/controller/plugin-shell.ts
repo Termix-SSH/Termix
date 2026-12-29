@@ -1,3 +1,4 @@
+import { toPluginHostRecord } from "@/plugin-host/host-record";
 import { useMemo } from "react";
 import type {
   PluginHostRecord,
@@ -7,11 +8,10 @@ import type {
 import { usePermissions } from "@/hooks/use-permissions";
 import { useBranding } from "@/contexts/branding";
 import { useRailItems } from "@/sidebar/rail-items";
-import { usePanels } from "@/shell/panel-registry";
-import { useTabTypes } from "@/shell/tab-registry";
-import { useRegisteredDashboardCards as useDashboardCards } from "@/dashboard/dashboard-cards-registry";
+import { usePanels } from "@/registry/panel-registry";
+import { useTabTypes } from "@/registry/tab-registry";
+import { useRegisteredDashboardCards as useDashboardCards } from "@/registry/dashboard-cards-registry";
 import type { TabSplitAction } from "@/shell/split/split-tabs";
-import { toPluginHostRecord } from "@/plugin-host/bridge";
 import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { useShellSnapshot } from "./shell-store";
 

@@ -7,8 +7,10 @@ const api = vi.hoisted(() => ({
   getUserPreferences: vi.fn(async () => ({ storageMode: "local" })),
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/host-sidebar-preferences-api", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/api/host-sidebar-preferences-api")
+  >()),
   getHostSidebarPreferences: api.getHostSidebarPreferences,
   saveHostSidebarPreferences: api.saveHostSidebarPreferences,
 }));

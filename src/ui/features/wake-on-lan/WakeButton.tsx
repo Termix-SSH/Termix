@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { ZapIcon } from "@/components/icons";
-import { useShellHosts } from "@/plugin-host/shell-bridge";
+import { useShellHosts } from "@/registry/shell-bridge";
 import { canWake, wakeHost } from "./wake";
 
 /** Wake, on the view of a host that is off. Nothing without a MAC address. */

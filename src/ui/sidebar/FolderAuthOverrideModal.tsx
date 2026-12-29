@@ -3,18 +3,17 @@ import { Select } from "@/components/select";
 import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { getCredentials } from "@/api/credentials-api";
+import { getFolderAuthOverride, setFolderAuthOverride } from "@/api/rbac-api";
 import {
-  getFolderAuthOverride,
   getFolderDeviceAuth,
-  setFolderAuthOverride,
   setFolderDeviceAuth,
-} from "@/main-axios";
+} from "@/api/ssh-host-management-api";
 import type { AuthOverrideProtocol } from "@/types/auth-protocols";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { isElectron } from "@/lib/electron";
 import { type Credential, type Host } from "@/types/ui-types";
 import { mapCredentials } from "@/sidebar/HostManagerData";
-import { getConnectedRemoteApi } from "@/lib/remote-server-api";
+import { getConnectedRemoteApi } from "@/api/remote-server-api";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";

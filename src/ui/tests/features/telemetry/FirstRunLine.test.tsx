@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const transport = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   createPluginApi: () => ({ get: transport.get }),
 }));
 

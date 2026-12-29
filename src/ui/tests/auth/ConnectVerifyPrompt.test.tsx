@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
 }));
 const remote = vi.hoisted(() => ({ api: null as unknown }));
 vi.mock("@/api/auth-methods-api", () => api);
-vi.mock("@/lib/remote-server-api", () => ({
+vi.mock("@/api/remote-server-api", () => ({
   getConnectedRemoteApi: async () => remote.api,
 }));
 vi.mock("react-i18next", () => ({
@@ -24,7 +24,7 @@ vi.mock("react-i18next", () => ({
 
 const { ConnectVerifyPrompt } = await import("@/auth/StepUpPrompt");
 const { asksForFactor } = await import("@/auth/step-up");
-const { registerSecondFactor } = await import("@/plugin-host/auth-registry");
+const { registerSecondFactor } = await import("@/registry/auth-registry");
 
 function Totp({ verify }: SecondFactorUIProps) {
   return <button onClick={() => void verify({ code: "1" })}>send code</button>;

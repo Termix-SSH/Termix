@@ -6,7 +6,7 @@ import {
   listHostProtocols,
   protocolPort,
   type HostProtocols,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 import {
   HOST_PROTOCOL_SECRET_KEPT,
   type HostProtocolAuthForm,

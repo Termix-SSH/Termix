@@ -1,5 +1,5 @@
 import type { SearchAddon, ISearchOptions } from "@xterm/addon-search";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { themeColors } from "./terminal-options";
 
 /** Find in this terminal. The search addon loads the first time it opens. */
@@ -8,7 +8,7 @@ export class TerminalSearch {
   private loading: Promise<SearchAddon | null> | null = null;
   private disposeResults: (() => void) | null = null;
 
-  constructor(private readonly s: TerminalSession) {}
+  constructor(private readonly s: SessionBase) {}
 
   private load(): Promise<SearchAddon | null> {
     if (this.addon) return Promise.resolve(this.addon);

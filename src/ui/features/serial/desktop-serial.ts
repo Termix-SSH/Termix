@@ -1,4 +1,4 @@
-import { pluginWsUrl } from "@/lib/plugin-transport";
+import { pluginWsUrl } from "@/api/plugin-transport";
 import { readRecording } from "@/features/session-recording/live";
 import type { SerialErrorCode, SerialPortEntry } from "@/types/serial/settings";
 import type { SerialDevice, SerialFailure } from "./device";

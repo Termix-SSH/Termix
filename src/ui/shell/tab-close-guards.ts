@@ -1,4 +1,4 @@
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 
 type Confirm = (options: ConfirmOptions) => Promise<boolean>;
 type Guard = (confirm?: Confirm) => boolean | Promise<boolean>;

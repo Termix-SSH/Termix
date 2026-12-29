@@ -1,6 +1,7 @@
+import type { StatusTone } from "@/components/status-tone";
 import React from "react";
 import { useTranslation } from "@/app-api";
-import { StatusBadge, type StatusTone } from "@/components/status";
+import { StatusBadge } from "@/components/status";
 import { containerStateLabel } from "@/features/docker/containers/state-label";
 
 /** A container or service state as a pill, with the same words everywhere. */

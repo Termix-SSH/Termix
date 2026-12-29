@@ -1,4 +1,4 @@
-import type { DeviceLogin } from "@/main-axios";
+import type { DeviceLogin } from "@/api/ssh-host-management-api";
 import { useState, useEffect } from "react";
 
 /** A shared host's or folder's login kept on this desktop. */

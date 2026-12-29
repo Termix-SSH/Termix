@@ -7,7 +7,7 @@ import { Input } from "@/components/input";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Textarea } from "@/components/textarea";
-import { HostPicker } from "@/components/host-picker";
+import { HostPicker } from "./HostPicker";
 import type { AskConflict } from "@/edit-conflict/save";
 import { useConflict } from "@/edit-conflict/use-conflict";
 import {

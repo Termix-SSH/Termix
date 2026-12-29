@@ -1,5 +1,5 @@
 import { pluginsChanged } from "@/lib/change-events";
-import { rbacApi } from "@/main-axios";
+import { rbacApi } from "@/api/client";
 
 export type OldPluginStatus = "waiting" | "back" | "off" | "failed" | "retired";
 

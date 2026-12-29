@@ -1,9 +1,5 @@
-import type { Terminal } from "@xterm/xterm";
-import type { ConnectionDetails } from "@/types/connection-details";
-import type { FitAddon } from "@xterm/addon-fit";
-import { createStore, type Store } from "./store";
+import { SessionBase } from "./session-base";
 import {
-  INITIAL_STATE,
   type SessionEnv,
   type SessionProps,
   type SessionState,
@@ -20,7 +16,6 @@ import {
   saveCommandToHistory,
   subscribeCommandHistory,
 } from "../../terminal-api";
-import { createUploadedPathInput } from "../terminal-image-path";
 import { getNextTerminalFontSize } from "../../look/terminal-font-zoom";
 import { DEFAULT_TERMINAL_CONFIG } from "../../look/terminal-themes";
 import { saveFontSize } from "../font-size-storage";
@@ -31,14 +26,9 @@ import {
   readFontSizeOverride,
 } from "./terminal-options";
 import * as connection from "./connection";
-import type { RememberedTmuxSession } from "../tmux-reattach";
-import type { FullCopy } from "../tmux-full-copy";
-import type { ShellTracker } from "../shell/shell-tracker";
-import type { KittyKeyboard } from "../keyboard/kitty-keyboard";
-import type { HighlightLayer } from "../../look/highlight-layer";
 import { activeHighlightRules } from "../../../../../types/ssh-terminal/terminal-settings";
 import { watchHighlights } from "../../terminal-tools/watch/watch-store";
-import type { TerminalHandle, TerminalHostConfig } from "../terminal-types";
+import type { TerminalHandle } from "../terminal-types";
 import type {
   TerminalSessionMessage,
   TerminalSlotApi,
@@ -46,7 +36,6 @@ import type {
 import { mirrorTypedInput } from "../../terminal-tools/broadcast/broadcast-store";
 import { noteWatchInput } from "../../terminal-tools/watch/watch-store";
 import { logActivity } from "@/app-api";
-import type { CustomKeybinding } from "@/types/keybindings";
 
 type Timer = ReturnType<typeof setTimeout>;
 /** Longest the canvas stays hidden while it waits for its redraw. */
@@ -57,14 +46,7 @@ const REPAINT_WAIT_MS = 250;
  * that keeps them in step. No React in here, so the session lives on while
  * its view re-renders, moves to another pane or sits in a hidden tab.
  */
-export class TerminalSession {
-  readonly store: Store<SessionState> = createStore(INITIAL_STATE);
-  props: SessionProps;
-  env: SessionEnv;
-  term: Terminal | null = null;
-  fitAddon: FitAddon | null = null;
-  element: HTMLElement | null = null;
-  ws: WebSocket | null = null;
+export class TerminalSession extends SessionBase {
   readonly handle: TerminalHandle;
   readonly slotApi: TerminalSlotApi;
   readonly output: OutputPipeline;
@@ -72,87 +54,18 @@ export class TerminalSession {
   readonly autocomplete: Autocomplete;
   readonly search: TerminalSearch;
   readonly zmodem: ZmodemLink;
-  /** What the shell says about its commands and folder. */
-  shell: ShellTracker | null = null;
-  /** The kitty keyboard protocol, while the terminal is open. */
-  kitty: KittyKeyboard | null = null;
-  highlights: HighlightLayer | null = null;
-  readonly uploadedPath = createUploadedPathInput();
-
-  // Connection flags. Each guards one of the many ways a socket can end.
-  keepScrollback = false;
-  sessionEnded = false;
-  wasDisconnectedBySSH = false;
-  shouldNotReconnect = false;
-  isReconnecting = false;
-  connecting = false;
-  wasConnected = false;
-  wasSessionExpired = false;
-  disposed = false;
-  /** Set by a manual disconnect or unmount; stops every automatic reconnect. */
-  stopped = false;
-  isAttachingSession = false;
-  connectedAt = 0;
-  reconnectAttempts = 0;
-  attemptId = 0;
+  props: SessionProps;
+  env: SessionEnv;
   sessionId: string | null;
   pendingRestoredSessionId: string | null;
-  askedUsername: string | null = null;
-  sessionOrigin: "local" | "remote" = "local";
-  currentHostConfig: TerminalHostConfig | null = null;
-
-  tmuxSessionName: string | null = null;
-  tmuxReattach: RememberedTmuxSession | null = null;
-  tmuxCopyHintShown = false;
-  fullCopy: FullCopy | null = null;
-  captureRequest: { id: number; selection: string } | null = null;
-
-  reconnectTimer: Timer | null = null;
-  connectTimer: Timer | null = null;
-  mfaTimer: Timer | null = null;
-  browserSignInTimer: Timer | null = null;
-  browserCheckTimer: Timer | null = null;
-  pingTimer: ReturnType<typeof setInterval> | null = null;
-  notifyTimer: Timer | null = null;
-  pongReceived = true;
-  delayId = 0;
-  readonly delayWaiters = new Map<number, (sshMs: number | null) => void>();
-  readonly detailsWaiters = new Map<
-    number,
-    (details: ConnectionDetails | null) => void
-  >();
-  cwdWaiters: Array<(path: string) => void> = [];
-  fillWaiters: Array<(ok: boolean) => void> = [];
-  inputDisposable: { dispose(): void } | null = null;
-
-  readonly outputListeners = new Set<(data: string) => void>();
-  readonly sessionListeners = new Set<
-    (message: TerminalSessionMessage) => void
-  >();
-  connectTimeoutHolds = 0;
-  lastParticipants: TerminalSessionMessage | null = null;
-  connectMessages: TerminalSessionMessage[] | null = null;
-  sessionSeq = 0;
-
-  lastCommand = "";
-  outputTail = "";
-  passwordInput = false;
-  suppressMirror = false;
-  passwordPromptShown = false;
-  passwordPromptBuffer = "";
-
-  lastSentSize: { cols: number; rows: number } | null = null;
-  pendingSize: { cols: number; rows: number } | null = null;
-  lastFittedSize: { cols: number; rows: number } | null = null;
-  isFitting = false;
   fontSize: number;
-  customKeybindings: CustomKeybinding[] = [];
   private activityLogged = false;
   private activityLogging = false;
   private teardown: Array<() => void> = [];
   private autoConnectQueued = false;
 
   constructor(props: SessionProps, env: SessionEnv) {
+    super();
     this.props = props;
     this.env = env;
     this.sessionId = null;

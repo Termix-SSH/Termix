@@ -1,5 +1,5 @@
 import { isElectron } from "@/lib/electron";
-import { createPluginApi, pluginApiFor } from "@/lib/plugin-transport";
+import { createPluginApi, pluginApiFor } from "@/api/plugin-transport";
 import type {
   ActiveShare,
   CreatedShare,

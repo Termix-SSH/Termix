@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { installTouchSelection } from "./touch-selection";
 import { confirmPaste, sessionClipboard } from "./clipboard";
 import { openFilesAtCwd } from "./session-handle";
@@ -26,12 +26,12 @@ import { installTouchWheelCoordinator } from "../touch-wheel-coordinator";
 import { loadTouchInputSettings } from "../touch-input-settings-store";
 import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
 
-function tmuxName(s: TerminalSession): string | null | undefined {
+function tmuxName(s: SessionBase): string | null | undefined {
   return s.tmuxSessionName ?? s.props.tmuxSession;
 }
 
 /** Zoom, fast scroll, tmux history scroll, and no page scroll past the end. */
-export function installWheel(s: TerminalSession): () => void {
+export function installWheel(s: SessionBase): () => void {
   const term = s.term;
   if (!term) return () => {};
   let pixels = 0;
@@ -93,7 +93,7 @@ export function installWheel(s: TerminalSession): () => void {
 }
 
 /** Select all inside tmux only reaches the screen; ask tmux for the rest. */
-function watchSelection(s: TerminalSession): () => void {
+function watchSelection(s: SessionBase): () => void {
   const term = s.term;
   if (!term) return () => {};
   const sub = term.onSelectionChange(() => {
@@ -123,7 +123,7 @@ function watchSelection(s: TerminalSession): () => void {
 
 /** Every DOM listener on the terminal box. Returns the undo. */
 export function installDomEvents(
-  s: TerminalSession,
+  s: SessionBase,
   element: HTMLElement,
 ): () => void {
   const term = s.term;

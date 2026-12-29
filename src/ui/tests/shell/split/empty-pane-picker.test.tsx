@@ -9,7 +9,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 import { EmptyPanePicker } from "@/shell/split/EmptyPanePicker";
-import { registerHostAction } from "@/sidebar/host-contributions";
+import { registerHostAction } from "@/registry/host-contributions";
 
 const undo: Array<() => void> = [];
 afterEach(() => {

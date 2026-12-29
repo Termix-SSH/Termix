@@ -1,7 +1,10 @@
 import type { SSHHostData } from "@/types";
 import type { Host } from "@/types/ui-types";
-import type { HostProtocolDef } from "./host-protocols";
-import { hostActionsFor, type HostActionDef } from "./host-contributions";
+import type { HostProtocolDef } from "@/registry/host-protocols";
+import {
+  hostActionsFor,
+  type HostActionDef,
+} from "@/registry/host-contributions";
 
 type QuickConnectInput = Pick<
   Host,

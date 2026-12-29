@@ -18,7 +18,7 @@ import { FieldControl } from "./SettingsFields";
 import {
   getSettingsComponent,
   useSettingsComponents,
-} from "./settings-components";
+} from "@/registry/settings-components";
 import { isFieldShown } from "./settings-fields-util";
 import { Advanced, Block, Muted, PlaceLoading, SettingRow } from "./parts";
 import { anchorOf } from "./places";

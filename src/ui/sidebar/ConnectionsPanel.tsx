@@ -1,14 +1,15 @@
 import { useConfirm } from "@/components/surface/surface-hooks";
-import { getTabType, isPersistentTabType } from "@/shell/tab-registry";
+import { getTabType, isPersistentTabType } from "@/registry/tab-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
+
+import { tabIcon } from "@/shell/tabUtils";
 import {
+  getSessionTimeoutMinutes,
   getActiveSessions,
   deleteOpenTab,
   type ActiveSessionInfo,
   type OpenTabRecord,
-} from "@/main-axios";
-import { tabIcon } from "@/shell/tabUtils";
-import { getSessionTimeoutMinutes } from "@/api/open-tabs-api";
+} from "@/api/open-tabs-api";
 import { type Tab, type TabType } from "@/types/ui-types";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/panel-layout";

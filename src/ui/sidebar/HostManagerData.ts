@@ -1,4 +1,4 @@
-import type { SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 import type { Host, Credential } from "@/types/ui-types";
 
 type RawSSHHost = SSHHostWithStatus & {

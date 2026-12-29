@@ -43,8 +43,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/auth-api")>()),
   getUserInfo: async () => ({ is_admin: true }),
 }));
 vi.mock("@/api/dashboard-api", async (importOriginal) => ({

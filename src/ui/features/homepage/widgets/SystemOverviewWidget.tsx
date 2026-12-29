@@ -4,7 +4,7 @@ import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { SystemOverviewConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { getDatabaseHealth, getVersionInfo } from "@/api/system-status-api";
 import { getUptime } from "@/api/dashboard-api";
 import { runVisibleInterval } from "@/lib/visible-interval";

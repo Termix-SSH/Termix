@@ -6,8 +6,8 @@ const api = vi.hoisted(() => ({
     data: { url: `https://page.example.test/?from=${encodeURIComponent(url)}` },
   })),
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: { get: api.get },
 }));
 

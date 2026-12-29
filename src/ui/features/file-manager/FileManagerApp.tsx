@@ -1,6 +1,6 @@
 import React from "react";
 import { FileManager } from "./FilesScreen.tsx";
-import { StandaloneWindow } from "@/components/standalone-window";
+import { StandaloneWindow } from "@/auth/standalone-window";
 
 interface FileManagerAppProps {
   hostId?: string;

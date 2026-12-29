@@ -41,10 +41,10 @@ vi.mock("@/lib/adaptive-polling", () => ({
     return () => {};
   },
 }));
-vi.mock("@/lib/connection-origin", () => ({
+vi.mock("@/api/connection-origin", () => ({
   resolveConnectionOrigin: async () => remote.origin,
 }));
-vi.mock("@/lib/remote-server-api", () => ({
+vi.mock("@/api/remote-server-api", () => ({
   resolveRemoteHostId: async () => remote.remoteId,
 }));
 

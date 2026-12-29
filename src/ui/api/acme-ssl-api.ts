@@ -1,4 +1,4 @@
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 import type { TlsStatus } from "@/api/tls-api";
 
 const ID = "acme-ssl";

@@ -1,9 +1,10 @@
 /** Plain names for core's own permissions. */
 
 import type { PluginSummary } from "@/api/plugins-api";
-import type { PermissionCatalogEntry } from "@/main-axios";
-import type { PermissionSection } from "@/settings/server/users/PermissionEditor";
+import type { PermissionCatalogEntry } from "@/api/rbac-api";
 import { pluginKey } from "@/lib/plugin-i18n";
+
+export type PermissionSection = "core" | "features" | "plugins";
 
 const CORE_PERMISSION_NAMES: Record<string, string> = {
   "hosts.view": "settings.users.perm.hostsView",

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LINE_SETTINGS } from "@/types/serial/settings";
 
 const mocks = vi.hoisted(() => ({ wsUrl: vi.fn() }));
-vi.mock("@/lib/plugin-transport", () => ({ pluginWsUrl: mocks.wsUrl }));
+vi.mock("@/api/plugin-transport", () => ({ pluginWsUrl: mocks.wsUrl }));
 
 import {
   desktopSerialDevice,

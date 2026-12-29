@@ -5,7 +5,7 @@ import { IconButton, AddButton } from "@/components/button";
 import {
   HostDefaultBadge,
   DefaultsOnly as HostDefaultField,
-} from "@/lib/host-defaults-context";
+} from "@/components/host-default-badge";
 import { Input } from "@/components/input";
 import { SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";

@@ -11,7 +11,7 @@ import {
   applyRailOrder,
   moveRailItem,
 } from "@/sidebar/rail-items";
-import { resetPanels } from "@/shell/panel-registry";
+import { resetPanels } from "@/registry/panel-registry";
 
 afterEach(() => {
   resetRegisteredRailItems();

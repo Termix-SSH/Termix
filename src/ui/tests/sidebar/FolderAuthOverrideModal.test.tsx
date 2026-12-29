@@ -6,8 +6,8 @@ import { type Host } from "@/types/ui-types";
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/rbac-api")>()),
   getFolderAuthOverride: api.get,
   setFolderAuthOverride: api.put,
 }));

@@ -3,12 +3,11 @@ import { Select } from "@/components/select";
 import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { getCredentials } from "@/api/credentials-api";
+import { getHostAuthOverride, setHostAuthOverride } from "@/api/rbac-api";
 import {
-  getHostAuthOverride,
   getHostDeviceAuth,
-  setHostAuthOverride,
   setHostDeviceAuth,
-} from "@/main-axios";
+} from "@/api/ssh-host-management-api";
 import { isElectron } from "@/lib/electron";
 import { type Credential, type Host } from "@/types/ui-types";
 import {
@@ -16,7 +15,7 @@ import {
   type AuthOverrideProtocol,
 } from "@/types/auth-protocols";
 import { mapCredentials } from "@/sidebar/HostManagerData";
-import { getConnectedRemoteApi } from "@/lib/remote-server-api";
+import { getConnectedRemoteApi } from "@/api/remote-server-api";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";

@@ -1,3 +1,4 @@
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
@@ -16,7 +17,7 @@ import { Button } from "@/components/button";
 import { ArrowLeftIcon, XIcon } from "@/components/icons";
 import { ActionRow, Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 
 import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
@@ -394,7 +395,10 @@ function FileManagerContent(props: FileManagerProps) {
           onOpenTerminal={
             props.onOpenTerminalTab && (() => props.onOpenTerminalTab?.(""))
           }
-          hostId={hostKeyChanged ? undefined : currentHost.id}
+          noAnswerAction={
+            !hostKeyChanged &&
+            !!currentHost.id && <WakeButton hostId={currentHost.id} />
+          }
         />
       </div>
     );
@@ -998,7 +1002,9 @@ function FileManagerContent(props: FileManagerProps) {
           onOpenTerminal={
             props.onOpenTerminalTab && (() => props.onOpenTerminalTab?.(""))
           }
-          hostId={currentHost.id}
+          noAnswerAction={
+            !!currentHost.id && <WakeButton hostId={currentHost.id} />
+          }
         />
       )}
     </div>

@@ -20,7 +20,7 @@ import { Select } from "@/components/select";
 import { getBasePath } from "@/lib/base-path";
 import { copyToClipboard } from "@/lib/clipboard";
 import { isElectron } from "@/lib/electron";
-import { getLinkedServerUrl } from "@/lib/linked-server";
+import { getLinkedServerUrl } from "@/api/linked-server";
 import type {
   ActiveShare,
   SharePermission,

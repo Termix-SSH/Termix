@@ -1,4 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 
 /** Hosts with their folders, or credentials. */
 export type TrashArea = "hosts" | "credentials";

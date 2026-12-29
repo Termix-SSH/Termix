@@ -1,6 +1,6 @@
 import "@xterm/xterm/css/xterm.css";
 import { forwardRef, useImperativeHandle } from "react";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
 import type { TerminalHandle } from "./terminal-types";
 import type { SessionProps } from "./session/session-types";
 import { SessionView } from "./view/SessionView";

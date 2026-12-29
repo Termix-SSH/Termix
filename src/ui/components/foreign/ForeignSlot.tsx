@@ -12,7 +12,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { foreignTargetOf, getForeignRuntime } from "./foreign-runtime";
+import { foreignTargetOf, getForeignRuntime } from "@/registry/foreign-runtime";
 import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 const InteractiveContext = createContext(true);

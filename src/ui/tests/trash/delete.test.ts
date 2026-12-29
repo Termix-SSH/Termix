@@ -1,5 +1,5 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Credential, Host } from "@/types/ui-types";
 
 const m = vi.hoisted(() => ({
@@ -24,11 +24,11 @@ vi.mock("@/api/trash-api", () => ({
   getTrash: m.days,
   restoreTrash: m.restore,
 }));
-vi.mock("@/main-axios", () => ({
-  deleteSSHHost: m.host,
+vi.mock("@/api/ssh-host-management-api", () => ({ deleteSSHHost: m.host }));
+vi.mock("@/api/credentials-api", () => ({
   deleteAllHostsInFolder: m.folder,
+  deleteCredential: m.credential,
 }));
-vi.mock("@/api/credentials-api", () => ({ deleteCredential: m.credential }));
 vi.mock("@/lib/change-events", () => ({
   hostsChanged: { notify: m.hostsChanged },
   credentialsChanged: { notify: m.credentialsChanged },

@@ -11,23 +11,19 @@ import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-hooks";
-import {
-  changePassword,
-  deleteAccount,
-  getUserInfo,
-  getUserRoles,
-  logoutUser,
-  type UserInfo,
-} from "@/main-axios";
+import { changePassword, getUserInfo, logoutUser } from "@/api/auth-api";
+import { getUserRoles } from "@/api/rbac-api";
+import type { UserInfo } from "@/api/types";
 import {
   apiKeyAddresses,
   deleteMyApiKey,
   getMyApiKeys,
   type ApiKey,
+  deleteAccount,
 } from "@/api/user-management-api";
 import { isElectron } from "@/lib/electron";
 import { roleLabel } from "@/lib/role-label";
-import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
+import { useLoginMethods, useSecondFactors } from "@/registry/auth-registry";
 import { updateMyProfile } from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
 import { CopiedPasswords } from "./CopiedPasswords";

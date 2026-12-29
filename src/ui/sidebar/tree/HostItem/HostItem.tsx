@@ -15,18 +15,18 @@ import {
   useHostContextMenuItems,
   useHostStatusIndicators,
   type HostActionDef,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import { rem } from "@/lib/rem";
 import {
   enabledHostProtocols,
   passwordCopyProtocol,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { getHostPassword } from "@/main-axios";
+import { getHostPassword } from "@/api/credentials-api";
 import { type Host, type TabType } from "@/types/ui-types";
 import {
   type HostDensity,
@@ -53,8 +53,8 @@ import {
   recordHostActionPreference,
 } from "@/lib/local-adaptive-preferences";
 import { HostDataItems } from "@/components/data-view/DataSlot";
-import { shell } from "@/plugin-host/shell-bridge";
-import { type TabShellCallbacks } from "@/shell/tab-registry";
+import { shell } from "@/registry/shell-bridge";
+import { type TabShellCallbacks } from "@/registry/tab-registry";
 import { useSplitTargets } from "@/shell/split/split-targets";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import {

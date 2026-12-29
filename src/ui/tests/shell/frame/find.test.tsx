@@ -50,13 +50,13 @@ vi.mock("@/shell/frame/pages", () => ({
     { id: "hosts", label: "frame.allHosts", group: "core", tabType: "hosts" },
   ],
 }));
-vi.mock("@/sidebar/host-contributions", () => ({
+vi.mock("@/registry/host-contributions", () => ({
   useHostActions: () => [],
   hostActionsFor: () => [],
   defaultConnectAction: () => undefined,
   runHostAction: vi.fn(),
 }));
-vi.mock("@/shell/palette-registry", () => ({
+vi.mock("@/registry/palette-registry", () => ({
   usePaletteEntries: () => [],
   usePaletteGroups: () => [{ id: "snippets", titleKey: "Snippets" }],
   loadPaletteGroup: async () => [
@@ -69,7 +69,7 @@ vi.mock("@/shell/palette-registry", () => ({
 vi.mock("@/api/dashboard-api", () => ({
   getRecentActivity: m.activity,
 }));
-vi.mock("@/lib/activity-types", () => ({
+vi.mock("@/registry/activity-types", () => ({
   activityTarget: () => ({ tab: "terminal" }),
 }));
 vi.mock("@/hosts/editor/host-permissions", () => ({

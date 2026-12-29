@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { isElectron } from "@/lib/electron";
 
@@ -9,7 +9,7 @@ export interface SessionClipboard {
 }
 
 /** Clipboard calls that say why they failed. */
-export function sessionClipboard(s: TerminalSession): SessionClipboard {
+export function sessionClipboard(s: SessionBase): SessionClipboard {
   return {
     writeTextToClipboard: async (text) => {
       const ok = await copyToClipboard(text);
@@ -27,7 +27,7 @@ export function sessionClipboard(s: TerminalSession): SessionClipboard {
 }
 
 export async function confirmPaste(
-  s: TerminalSession,
+  s: SessionBase,
   text: string,
 ): Promise<boolean> {
   if (!/[\r\n]/.test(text) || s.term?.modes.bracketedPasteMode) return true;

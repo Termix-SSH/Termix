@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ContainerIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { DockerWidgetEditForm } from "./DockerWidgetEditForm";
 import {
   GRID_SIZE,

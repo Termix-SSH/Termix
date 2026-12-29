@@ -5,7 +5,7 @@ import type {
   JobText,
   PublicJob,
 } from "../../types/jobs/types.js";
-import type { UserEventsClient } from "@/lib/user-events";
+import type { UserEventsClient } from "@/api/user-events";
 
 /** A job in this window: from the server, or local work like an upload. */
 export interface ClientJob extends PublicJob {

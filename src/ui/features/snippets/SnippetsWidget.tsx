@@ -1,10 +1,11 @@
+import { DEFAULT_MAX } from "@/features/snippets/homepage";
 import { useEffect, useMemo, useState } from "react";
 import { CopyIcon, ZapIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { List, ListRow, ListRowAction } from "@/components/list";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { LoadingState } from "@/components/loading-state";
 import { copyToClipboard } from "@/lib/clipboard";
 import type {
@@ -14,7 +15,6 @@ import type {
 } from "./homepage";
 import { createSnippetsApi } from "./snippets-api";
 import type { Snippet } from "./types";
-import { DEFAULT_MAX } from "./snippets-widget";
 
 export function SnippetsWidget({
   widget,

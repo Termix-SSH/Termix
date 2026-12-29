@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const theme = vi.hoisted(() => ({ setLookPreview: vi.fn() }));
 
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => theme,
 }));

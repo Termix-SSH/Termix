@@ -46,13 +46,13 @@ vi.mock("@xterm/xterm", () => ({
 vi.mock("@/features/ssh-terminal/terminal/terminal-renderers", () => ({
   loadRendererAddons: () => ({ dispose: vi.fn() }),
 }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   pluginWsUrl: (...args: unknown[]) => {
     m.wsUrl(...args);
     return Promise.resolve(m.url);
   },
 }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ mode: "dark" }),
 }));

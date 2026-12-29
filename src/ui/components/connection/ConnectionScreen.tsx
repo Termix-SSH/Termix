@@ -7,8 +7,7 @@ import { Button } from "@/components/button";
 import { PencilIcon, SyncIcon, TerminalIcon } from "@/components/icons";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { ConnectionLog } from "@/components/connection/ConnectionLog";
-import { useOptionalConnectionLog } from "@/ssh/connection-log/use-connection-log";
-import { WakeButton } from "@/features/wake-on-lan/WakeButton";
+import { useOptionalConnectionLog } from "@/components/connection/use-connection-log";
 import { useSurfaceClose } from "@/components/surface/surface-hooks";
 import {
   connectionReason,
@@ -59,8 +58,8 @@ export interface ConnectionScreenProps {
   onEditHost?: () => void;
   /** Offered first when the host's key has to be checked in a terminal. */
   onOpenTerminal?: () => void;
-  /** Offers Wake when the host did not answer and has a MAC address. */
-  hostId?: string | number;
+  /** Shown only when the host did not answer, like Wake. */
+  noAnswerAction?: React.ReactNode;
   /** Headline when it was up and dropped, like connection.lost. */
   disconnectedMessage?: string;
   /** Overrides closing the tab this sits in. False hides the button. */
@@ -89,7 +88,7 @@ export function ConnectionScreen({
   onManualRetry,
   onEditHost,
   onOpenTerminal,
-  hostId,
+  noAnswerAction,
   disconnectedMessage,
   onClose,
   extraActions,
@@ -243,9 +242,7 @@ export function ConnectionScreen({
                   {t("connection.editHost")}
                 </Button>
               )}
-              {failed && !!hostId && !(code && ANSWERED.has(code)) && (
-                <WakeButton hostId={hostId} />
-              )}
+              {failed && !(code && ANSWERED.has(code)) && noAnswerAction}
               {stopped && extraActions}
               {close && (
                 <Button variant="ghost" className="ms-auto" onClick={close}>

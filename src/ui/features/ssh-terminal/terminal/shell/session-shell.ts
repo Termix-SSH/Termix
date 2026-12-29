@@ -5,25 +5,25 @@ import {
   noteCommandEnd,
 } from "../../terminal-tools/watch/watch-store";
 import { applyTerminalPadding } from "../terminal-padding";
-import type { TerminalSession } from "../session/terminal-session";
+import type { SessionBase } from "../session/session-base";
 import { MARK_GUTTER } from "./command-marks";
 import { markLabel } from "./describe-command";
 import { nextMarkView } from "./mark-view";
 import { ShellTracker } from "./shell-tracker";
 
 /** Reserved up front where marks will come, so the text does not move later. */
-export function markGutter(s: TerminalSession): number {
+export function markGutter(s: SessionBase): number {
   const { shellIntegration, autoTmux } = s.env.config;
   const expected = shellIntegration === "auto" && !autoTmux && !s.props.link;
   return expected || s.shell?.marked ? MARK_GUTTER : 0;
 }
 
-function hostName(s: TerminalSession): string {
+function hostName(s: SessionBase): string {
   const { name, ip } = s.props.hostConfig;
   return name || ip;
 }
 
-function onMessage(s: TerminalSession, text: string): void {
+function onMessage(s: SessionBase, text: string): void {
   if (s.env.config.programNotifications === false) return;
   if (s.props.isVisible && !isWindowAway()) return;
   toast.info(s.t("terminalTools.programMessage", { host: hostName(s) }), {
@@ -37,7 +37,7 @@ function onMessage(s: TerminalSession, text: string): void {
 }
 
 export function createSessionShell(
-  s: TerminalSession,
+  s: SessionBase,
   term: Terminal,
 ): ShellTracker {
   return new ShellTracker(term, {

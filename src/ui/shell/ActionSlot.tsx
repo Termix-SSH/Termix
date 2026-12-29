@@ -1,8 +1,11 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { invokeAction, type SlotContribution } from "@/shell/action-registry";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import {
+  invokeAction,
+  type SlotContribution,
+} from "@/registry/action-registry";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
 
 /** Runs a slot button: in a plugin frame through the shell. */

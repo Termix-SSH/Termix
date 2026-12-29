@@ -4,13 +4,13 @@ import {
   IconGlyph,
   type IconGlyphSize,
 } from "@/components/data-view/DataValues";
-import type { DataValue } from "@/components/data-view/data-value";
+import type { DataValue } from "@/registry/data-value";
 import { OsLogo } from "@/components/os-logo";
 import { HostIconEl } from "@/components/host-icon";
 import { isHostIcon } from "@/components/host-icon-ids";
 import { osLogoId, useHostOs } from "@/hosts/host-os";
 import { cn } from "@/lib/utils";
-import { hostIconsFor, useHostIcons } from "./host-contributions";
+import { hostIconsFor, useHostIcons } from "@/registry/host-contributions";
 
 type IconValue = Extract<DataValue, { shape: "icon" }>;
 

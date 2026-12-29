@@ -9,7 +9,7 @@ import {
 
 import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
 import { isValidTimezone } from "../clock-timezone";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { formatDate, formatTime } from "@/lib/format";
 
 function ClockWidget({ widget, config }: WidgetComponentProps<ClockConfig>) {

@@ -4,7 +4,7 @@ import { BellSlashIcon } from "@/components/icons";
 import {
   registerFolderMenuItem,
   type HostBadgeDef,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import {
   useMutedHost,
   useMuteRequest,

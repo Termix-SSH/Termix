@@ -3,15 +3,15 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { FontSizeId, ThemeId } from "@/types/ui-types";
 import { resetPermissionsCache } from "@/hooks/use-permissions";
-import { applyAccentColor, applyFontSize } from "@/lib/theme";
+import { applyAccentColor, applyFontSize } from "@/theme/saved-choices";
 import { setUiFont } from "@/theme/ui-font";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
+import { getUserInfo } from "@/api/auth-api";
 import {
-  getUserInfo,
   getUserPreferences,
   saveUserPreferences,
   type UserPreferences,
-} from "@/main-axios";
+} from "@/api/open-tabs-api";
 import { dbHealthMonitor } from "@/lib/db-health-monitor";
 import { isElectron } from "@/lib/electron";
 import { changeAppLanguage, consumeLoginLanguage } from "@/i18n/i18n";

@@ -6,7 +6,7 @@ import {
   useEffect,
   useCallback,
 } from "react";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 
 /**
  * For menus, popovers and drag previews: while the element is on screen,

@@ -5,7 +5,7 @@
  * sends it with the user's login. Nothing else is reachable.
  */
 
-import type { WebSocketConnectionTarget } from "@/lib/connection-origin";
+import type { WebSocketConnectionTarget } from "@/api/connection-origin";
 import { isElectron } from "@/lib/electron";
 import { websocketAuthProtocols } from "@/lib/ws-auth";
 

@@ -4,17 +4,12 @@ import { ToolsIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/components/checkbox";
 import { SectionCard } from "@/components/section-card";
-import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
+import {
+  DefaultsOnly,
+  HostDefaultBadge,
+} from "@/components/host-default-badge";
 import type { HostFormState } from "./use-host-form";
-import { toolOn } from "@/hosts/editor/use-tool-switches";
-
-/** One tool a host can have on or off, kept in its feature's host settings. */
-export interface ToolSwitch {
-  pluginId: string;
-  key: string;
-  label: string;
-  defaultOn: boolean;
-}
+import { type ToolSwitch, toolOn } from "@/hosts/editor/use-tool-switches";
 
 function setTool(state: HostFormState, tool: ToolSwitch, on: boolean) {
   state.updateForm(patchFeatureSettings(tool.pluginId, { [tool.key]: on }));

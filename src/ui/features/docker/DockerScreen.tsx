@@ -1,10 +1,11 @@
 import React from "react";
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { useHost, useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
@@ -320,7 +321,7 @@ function DockerScreenInner({
           onManualRetry={retry.retryNow}
           onEditHost={onEditHost}
           onOpenTerminal={onOpenTerminal}
-          hostId={current.id}
+          noAnswerAction={<WakeButton hostId={current.id} />}
           onClose={onClose ?? undefined}
         />
         {prompts}

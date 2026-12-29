@@ -1,7 +1,7 @@
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { HostOnly } from "@/lib/host-defaults-context";
+import { HostOnly } from "@/components/host-default-badge";
 import { getLoginRules } from "@/api/login-security-api";
 import type { HostFormState } from "./use-host-form";
 import { SwitchField } from "./fields";

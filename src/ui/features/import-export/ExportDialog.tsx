@@ -3,7 +3,7 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { SearchBox } from "@/components/search-box";
 import { FormFooter, FormRow } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
-import { usePluginStore } from "@/plugin-host/plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 import { ButtonGroup } from "@/components/button";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import {
@@ -13,7 +13,7 @@ import {
   ServerIcon,
 } from "@/components/icons";
 import { Checkbox } from "@/components/checkbox";
-import { type SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";

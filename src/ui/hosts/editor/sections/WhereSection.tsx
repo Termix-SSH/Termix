@@ -11,8 +11,8 @@ import {
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { SectionCard } from "@/components/section-card";
-import { HostOnly } from "@/lib/host-defaults-context";
-import { useHostProtocols } from "@/sidebar/host-protocols";
+import { HostOnly } from "@/components/host-default-badge";
+import { useHostProtocols } from "@/registry/host-protocols";
 import { FolderPathPicker } from "@/hosts/FolderPathPicker";
 import { HostParentPicker } from "@/hosts/HostParentPicker";
 import type { Host } from "@/types/ui-types";

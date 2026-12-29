@@ -6,7 +6,7 @@ import { FormPage } from "@/components/form-page";
 import { PlayIcon } from "@/components/icons";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { kit } from "@/components/kit-looks";
-import { HostPicker } from "@/components/host-picker";
+import { HostPicker } from "./HostPicker";
 import type { Snippet } from "./types";
 
 const NAMES_SHOWN = 8;

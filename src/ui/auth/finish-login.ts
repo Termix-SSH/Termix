@@ -8,7 +8,7 @@ import {
 import { handOffToApp, pendingAppReturn } from "@/lib/app-return";
 import { getCurrentToken, getUserInfo } from "@/api/auth-api";
 import type { LoginResponse, SecondFactorRef } from "@/api/auth-methods-api";
-import { clearDesktopManualLogout, storeAuth } from "./session";
+import { clearDesktopManualLogout, storeAuth } from "@/lib/stored-login";
 import { LoginPageError } from "./login-errors";
 
 export interface SignedIn {

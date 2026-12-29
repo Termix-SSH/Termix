@@ -3,7 +3,7 @@ import type { PluginSummary } from "@/api/plugins-api";
 import type { ValueText } from "@/edit-conflict/EditConflictView";
 import type { SshAuthTypeOption } from "@/hooks/useSshAuthProviders";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { listHostProtocols } from "@/sidebar/host-protocols";
+import { listHostProtocols } from "@/registry/host-protocols";
 import type { Host } from "@/types/ui-types";
 import { hostEditShape, splitPart, type HostEdit } from "./host-edit-shape";
 import type { CredentialOption } from "./quick-created-credential";

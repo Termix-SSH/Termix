@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { applyFontSize } from "@/lib/theme";
+import { applyFontSize } from "@/theme/saved-choices";
 
 import { switchStorageMode } from "@/settings/you/storage-mode";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";

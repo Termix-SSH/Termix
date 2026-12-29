@@ -1,4 +1,4 @@
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { Toaster as Sonner } from "sonner";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";

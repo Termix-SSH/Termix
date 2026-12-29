@@ -37,7 +37,7 @@ import {
   hostActionsFor,
   runHostAction,
   useHostActions,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Host, Tab } from "@/types/ui-types";
 import { useShellController } from "@/shell/controller/shell-context";
@@ -48,10 +48,10 @@ import {
   toggleCompanion,
   useCompanionDefs,
   useCompanionState,
-} from "../terminal-side-list";
+} from "@/registry/companion-registry";
 import { ActionSlot, ComponentSlot } from "../ActionSlot";
-import { invokeAction } from "../action-registry";
-import { getTabType } from "../tab-registry";
+import { invokeAction } from "@/registry/action-registry";
+import { getTabType } from "@/registry/tab-registry";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
 import { TabMenuItems, TabSlotItems } from "./TabMenu";

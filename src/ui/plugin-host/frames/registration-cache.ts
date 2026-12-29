@@ -11,7 +11,7 @@
  * browser or device starts warm. Answers and values stay in this browser.
  */
 
-import { authApi } from "@/main-axios";
+import { authApi } from "@/api/client";
 import { isElectron } from "@/lib/electron";
 
 interface CachedRegistration {

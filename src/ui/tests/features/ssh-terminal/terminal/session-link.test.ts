@@ -6,7 +6,7 @@ import { uploadImage } from "../../../../features/ssh-terminal/terminal/session/
 import { fixture } from "./session-fixture";
 
 const pluginWsUrl = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/plugin-transport", async (importOriginal) => ({
+vi.mock("@/api/plugin-transport", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   pluginWsUrl,
 }));

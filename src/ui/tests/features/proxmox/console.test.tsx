@@ -12,7 +12,7 @@ const m = vi.hoisted(() => ({
   })),
   post: vi.fn(),
 }));
-vi.mock("@/lib/plugin-transport", () => ({ pluginWsUrl: m.wsUrl }));
+vi.mock("@/api/plugin-transport", () => ({ pluginWsUrl: m.wsUrl }));
 vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

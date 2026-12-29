@@ -3,7 +3,8 @@ import { lazyPart } from "@/lib/lazy-part";
 import { useEffect, useState, type ComponentType } from "react";
 import { CloudIcon, DownloadIcon, UploadIcon } from "@/components/icons";
 import { notifyHostsChanged, type TermixApp } from "@/app-api";
-import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
+import { getSSHHosts } from "@/api/ssh-host-management-api";
+import type { SSHHostWithStatus } from "@/api/types";
 
 // Screens load when first drawn.
 const AppImportView = lazyPart(() =>

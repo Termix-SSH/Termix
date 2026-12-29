@@ -14,10 +14,7 @@ import {
   parseSerialOptions,
   resetSerialBridge,
 } from "@/plugin-host/frames/serial-bridge";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 
 const summary = (id: string, capabilities: string[]): PluginSummary =>

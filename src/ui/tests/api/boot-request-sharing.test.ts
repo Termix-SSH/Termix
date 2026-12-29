@@ -14,15 +14,6 @@ vi.mock("@/api/client", () => ({
     throw error;
   },
 }));
-vi.mock("@/main-axios", () => ({
-  authApi: {
-    get: (...a: unknown[]) => get(...a),
-    put: (...a: unknown[]) => put(...a),
-  },
-  handleApiError: (error: unknown) => {
-    throw error;
-  },
-}));
 
 const { getUserInfo } = await import("@/api/auth-api");
 const { getUiPreferences, saveUiPreferences, forgetUiPreferences } =

@@ -26,7 +26,7 @@ import {
   type LoginResponse,
   type SecondFactorRef,
 } from "@/api/auth-methods-api";
-import { useLoginMethods } from "@/plugin-host/auth-registry";
+import { useLoginMethods } from "@/registry/auth-registry";
 import {
   finishLogin,
   handOffLogin,
@@ -44,7 +44,7 @@ import { RegisterForm } from "./RegisterForm";
 import { ResetPassword } from "./ResetPassword";
 import { RestoringSignIn } from "./RestoringSignIn";
 import { SecondFactorStep } from "./SecondFactorStep";
-import { markFirstRun, storeAuth, takeSessionEnded } from "./session";
+import { markFirstRun, storeAuth, takeSessionEnded } from "@/lib/stored-login";
 import { startRedirectLogin } from "./redirect-login";
 import {
   finishUrlLogin,

@@ -11,7 +11,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTabs: () => tabs,
   useHosts: () => ({ hosts: [shop], loaded: true }),
 }));
-vi.mock("@/shell/tab-registry", () => ({
+vi.mock("@/registry/tab-registry", () => ({
   getTabType: (id: string) => ({ singleton: id === "session-logs" }),
 }));
 

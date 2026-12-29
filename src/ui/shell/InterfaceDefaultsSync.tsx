@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
+import { applyPresetSideEffects } from "@/settings/apply-ui-preset";
 import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { usePluginUiPreferences } from "@/app-api";
 import { useInterfaceDefaults } from "./interface-defaults";

@@ -2,7 +2,7 @@ import { wait } from "@/lib/wait";
 import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { AlertItem } from "../../../types/alerts/types.js";
-import type { UserEventsClient } from "@/lib/user-events";
+import type { UserEventsClient } from "@/api/user-events";
 
 interface AlertsStoreDeps {
   /** Core's one event stream; the alerts topic rides on it. */

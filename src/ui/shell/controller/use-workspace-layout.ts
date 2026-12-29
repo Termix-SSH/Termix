@@ -10,7 +10,7 @@ import {
 } from "@/shell/shell-layout";
 import { addSplitTab, makeSplitTab } from "@/shell/split/split-tabs";
 import { listPanes } from "@/shell/split/split-tree";
-import { setShellLayoutProvider } from "@/plugin-host/shell-bridge";
+import { setShellLayoutProvider } from "@/registry/shell-bridge";
 import { useSplitLabel, type TabsState } from "./use-tabs";
 import type { ShellRegions } from "./types";
 

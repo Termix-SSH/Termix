@@ -1,6 +1,6 @@
 import { pluginsChanged } from "@/lib/change-events";
 import { asLocalJob } from "@/jobs";
-import { rbacApi } from "@/main-axios";
+import { rbacApi } from "@/api/client";
 import {
   createTtlRequestCache,
   type TtlRequestCache,

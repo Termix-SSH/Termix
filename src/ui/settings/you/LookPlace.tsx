@@ -2,7 +2,11 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { applyFontSize, normalizeFontSize, FONT_SIZES } from "@/lib/theme";
+import {
+  applyFontSize,
+  normalizeFontSize,
+  FONT_SIZES,
+} from "@/theme/saved-choices";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
 import { LANGUAGES } from "@/i18n/languages";
 import type { FontSizeId } from "@/types/ui-types";

@@ -10,7 +10,7 @@ import type {
   WidgetComponentProps,
 } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 
 const ENGINE_URLS: Record<SearchEngine, string> = {
   google: "https://www.google.com/search?q={q}",

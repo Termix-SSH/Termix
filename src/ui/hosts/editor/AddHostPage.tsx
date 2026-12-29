@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { KeyIcon, ServerIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { ShortFormLayout } from "@/components/layouts/layouts";
-import { HostDefaultsContext } from "@/lib/host-defaults";
+import { HostDefaultsContext } from "@/contexts/host-defaults";
 import {
   MANAGE_REQUEST_EVENT,
   peekManageRequest,
@@ -15,8 +15,8 @@ import {
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
-import { useHostProtocols } from "@/sidebar/host-protocols";
-import { useHostEditorSections } from "@/sidebar/HostManagerTabs";
+import { useHostProtocols } from "@/registry/host-protocols";
+import { useHostEditorSections } from "@/registry/host-editor-sections";
 import type { SSHHost } from "@/types";
 import { HostTestLine } from "./host-test";
 import { useHostTest } from "@/hosts/editor/use-host-test";

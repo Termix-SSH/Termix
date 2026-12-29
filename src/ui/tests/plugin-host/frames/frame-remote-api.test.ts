@@ -13,8 +13,8 @@ const linked = vi.hoisted(() => ({
   value: null as { serverUrl: string; token: string } | null,
 }));
 
-vi.mock("@/lib/linked-server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/linked-server")>()),
+vi.mock("@/api/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/linked-server")>()),
   getLinkedSession: async () => linked.value,
 }));
 

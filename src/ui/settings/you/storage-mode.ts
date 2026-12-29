@@ -1,6 +1,6 @@
 import { readLocalJson } from "@/lib/local-storage";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
-import { applyFontSize } from "@/lib/theme";
+import { applyFontSize } from "@/theme/saved-choices";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
 import { setDateFormatPrefs } from "@/lib/format";
 import { parseDateFormat } from "@/types/date-format";

@@ -38,12 +38,15 @@ const api = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/admin-user-data-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/admin-user-data-api")>()),
   adminGetUserHosts: api.adminGetUserHosts,
   adminDeleteUserHost: api.adminDeleteUserHost,
   adminGetUserCredentials: api.adminGetUserCredentials,
   adminDeleteUserCredential: api.adminDeleteUserCredential,
+}));
+vi.mock("@/api/user-management-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/user-management-api")>()),
   adminResetUserPassword: api.adminResetUserPassword,
   adminExportUserData: api.adminExportUserData,
   getSessions: api.getSessions,
@@ -54,6 +57,9 @@ vi.mock("@/main-axios", async (importOriginal) => ({
   deleteApiKey: api.deleteApiKey,
   deleteUser: api.deleteUser,
   getUserList: api.getUserList,
+}));
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/rbac-api")>()),
   getUserRoles: api.getUserRoles,
   assignRoleToUser: api.assignRoleToUser,
   removeRoleFromUser: api.removeRoleFromUser,

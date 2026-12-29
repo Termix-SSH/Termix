@@ -1,4 +1,4 @@
-import { usePluginStore } from "@/plugin-host/plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 import { withPluginContext } from "@/plugin-host/scope";
 import { useLookState } from "@/look/theme-choice";
 import { useLookTheme } from "@/look/use-look-theme";

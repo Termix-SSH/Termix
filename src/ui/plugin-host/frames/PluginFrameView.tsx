@@ -1,3 +1,7 @@
+import type { FrameConnection } from "@/plugin-host/frames/frame-connection-types";
+import { frameUrl } from "@/plugin-host/frames/frame-url";
+import type { FrameControl } from "@/plugin-host/frames/foreign-views";
+import type { FrameFit } from "@/plugin-host/frames/slot-fit";
 import { kit } from "@/components/kit-looks";
 /**
  * One plugin view in a sandboxed frame. The frame gets an opaque origin
@@ -16,7 +20,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { usePluginStore } from "../plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
@@ -25,11 +29,7 @@ import { type EditingWidth } from "@/components/surface/surface-scope";
 import { useSurfaceClose } from "@/components/surface/surface-hooks";
 import { useSurfaceCover } from "@/components/surface/surface-hooks";
 import { useSurfaceKind } from "@/components/surface/surface-hooks";
-import {
-  connectFrame,
-  frameUrl,
-  type FrameConnection,
-} from "./frame-connection";
+import { connectFrame } from "./frame-connection";
 import { useStableProps } from "@/plugin-frame/stable-props";
 import { LoadingState } from "@/components/loading-state";
 import { FrameNotResponding } from "./FrameNotResponding";
@@ -42,21 +42,6 @@ const SHOWN_GRACE_MS = 2_000;
 const STUCK_MS = 20_000;
 
 type Size = { width: number; height: number };
-
-/**
- * fill: takes the box it is given. content: full width, as tall as the
- * view. inline: as wide and tall as the view, for a toolbar button.
- * bar: as wide as the view and as tall as the bar it sits in, for a button
- * that fills a tab bar. overlay: fills the box, see-through, and only takes clicks while the view
- * draws something.
- */
-export type FrameFit = "fill" | "content" | "inline" | "bar" | "overlay";
-
-/** What the shell can do with a view it placed. */
-export interface FrameControl {
-  /** Focuses the view's first or last control. */
-  focusEdge: (edge: "first" | "last") => void;
-}
 
 interface PluginFrameViewProps {
   pluginId: string;

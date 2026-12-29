@@ -1,11 +1,12 @@
-import { handleApiError, sshHostApi } from "@/main-axios";
+import { handleApiError, sshHostApi } from "@/api/client";
+import type { SSHHostWithStatus } from "@/api/types";
 import type { BulkEditChanges, BulkEditResponse } from "@/types/bulk-edit";
 import type { SSHHost, SSHHostData } from "@/types/index";
-import type { SSHHostWithStatus } from "@/main-axios";
+
 import {
   getCachedSSHHosts,
   invalidateHostsAndStatusCaches,
-} from "@/lib/hosts-request-cache";
+} from "@/api/hosts-request-cache";
 
 async function loadSSHHostsFromApi(): Promise<SSHHost[]> {
   const hostsResponse = await sshHostApi.get("/db/host");

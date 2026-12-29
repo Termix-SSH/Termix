@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentType } from "react";
 import type { PluginSummary } from "@/api/plugins-api";
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: {
     post: vi.fn(async (_url: string, body?: { ids: string[] }) => ({
       data: {
@@ -23,34 +23,33 @@ import {
 import { resetFrameConnections } from "@/plugin-host/frames/frame-connection";
 import { resetRegistrationCache } from "@/plugin-host/frames/registration-cache";
 import { getFrameValue } from "@/plugin-host/frames/frame-values";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
-import { getPanel, resetPanels } from "@/shell/panel-registry";
-import { getRegisteredDashboardCard } from "@/dashboard/dashboard-cards-registry";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
+import { getPanel, resetPanels } from "@/registry/panel-registry";
+import { getRegisteredDashboardCard } from "@/registry/dashboard-cards-registry";
 import {
   invokeAction,
   registerAction,
   registerSlotContribution,
-} from "@/shell/action-registry";
-import { listHostActions } from "@/sidebar/host-contributions";
-import { listCompanionDefs } from "@/shell/terminal-side-list";
+} from "@/registry/action-registry";
+import { listCompanionDefs } from "@/registry/companion-registry";
 import {
   getHostEditorSection,
   resetHostEditorSections,
   subscribeHostEditorSections,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import { FramePort } from "@/plugin-frame/rpc";
 import { FRAME_CHANNEL, type FrameMessage } from "@/plugin-frame/protocol";
 import { act, render } from "@testing-library/react";
 import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import { dataRowsFor, resetDataRows } from "@/plugin-host/frames/data-rows";
-import { listHostStatusIndicators } from "@/sidebar/host-contributions";
+import {
+  listHostActions,
+  listHostStatusIndicators,
+} from "@/registry/host-contributions";
 import { resetDataWatches } from "@/plugin-host/frames/data-watches";
 import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
-import { dataReporter } from "@/components/data-view/data-reporter";
+import { dataReporter } from "@/registry/data-reporter";
 
 const summary = {
   id: "gizmo",

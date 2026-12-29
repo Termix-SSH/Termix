@@ -1,7 +1,38 @@
-import type { connectSSH } from "./api/ssh-file-operations-api";
 import type { SSHHost } from "./host-types";
 
-type ConnectConfig = Parameters<typeof connectSSH>[1];
+export interface QuickFilesLogin {
+  protocol: string;
+  username?: string;
+  password?: string;
+  fields?: Record<string, string>;
+}
+
+export interface ConnectConfig {
+  hostId?: number;
+  /** Names the host across a sync pair; hostId only names it locally. */
+  syncId?: string | null;
+  ip: string;
+  port: number;
+  username: string;
+  password?: string;
+  sshKey?: string;
+  keyPassword?: string;
+  authType?: string;
+  credentialId?: number;
+  userId?: string;
+  forceKeyboardInteractive?: boolean;
+  useSocks5?: boolean;
+  socks5Host?: string;
+  socks5Port?: number;
+  socks5Username?: string;
+  socks5Password?: string;
+  socks5ProxyChain?: unknown;
+  jumpHosts?: Array<{ hostId: number }>;
+  /** The host's own choice; unset follows the desktop default. */
+  connectionOrigin?: "local" | "remote" | null;
+  /** A Quick Connect login for FTP, WebDAV or SMB; never saved. */
+  quickLogin?: QuickFilesLogin;
+}
 
 /** Where a host is and how to sign in there, as `connectSSH` wants it. */
 export function hostLogin(host: SSHHost): ConnectConfig {

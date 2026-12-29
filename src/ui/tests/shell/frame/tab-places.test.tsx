@@ -6,9 +6,13 @@ import {
   type RenderedPluginApp,
 } from "../../../../backend/plugins/sdk/testing";
 import type { Host, Tab } from "@/types/ui-types";
-import { hasFeatureFrontend, importFeatureFrontend } from "@/features";
+import "@/features";
+import {
+  hasFeatureFrontend,
+  importFeatureFrontend,
+} from "@/registry/feature-frontends";
 import { AppsIcon } from "@/components/icons";
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import { tabIconComponent } from "@/shell/tabUtils";
 import {
   pagesLeftBehind,

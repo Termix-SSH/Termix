@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getHostPolicy, type HostPolicy } from "@/main-axios";
+import { getHostPolicy, type HostPolicy } from "@/api/ssh-host-management-api";
 
 const OPEN: HostPolicy = { manualCreate: true };
 

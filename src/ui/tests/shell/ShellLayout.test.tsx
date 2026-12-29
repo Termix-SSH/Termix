@@ -8,7 +8,7 @@ vi.mock("@/look/theme-choice", () => ({
   useLookState: () => ({ loaded: look.loaded, response: null }),
 }));
 vi.mock("@/look/use-look-theme", () => ({ useLookTheme: () => undefined }));
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   usePluginStore: () => ({ settled: store.settled }),
 }));
 vi.mock("@/shell/frame/AppFrame", () => ({

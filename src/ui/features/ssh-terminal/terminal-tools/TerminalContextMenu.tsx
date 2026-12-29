@@ -1,3 +1,4 @@
+import type { ToolEntry } from "@/features/ssh-terminal/terminal/terminal-types";
 import {
   CopyIcon,
   PasteIcon,
@@ -18,7 +19,6 @@ import {
 } from "@/components/dropdown-menu";
 import { useTranslation } from "@/app-api";
 import { ToolsMenuItems } from "./ToolsMenu";
-import { type ToolEntry } from "./tool-entries";
 
 export interface TerminalMenuActions {
   hasSelection: boolean;

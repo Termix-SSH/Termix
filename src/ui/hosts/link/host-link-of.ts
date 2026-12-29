@@ -1,4 +1,4 @@
-import { enabledHostProtocols, protocolPort } from "@/sidebar/host-protocols";
+import { enabledHostProtocols, protocolPort } from "@/registry/host-protocols";
 import type { HostLink } from "@/types/host-link";
 import type { Host } from "@/types/ui-types";
 

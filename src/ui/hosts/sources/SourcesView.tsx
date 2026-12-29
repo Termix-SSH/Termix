@@ -1,3 +1,4 @@
+import type { StatusTone } from "@/components/status-tone";
 import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
-import { StatusDot, type StatusTone } from "@/components/status";
+import { StatusDot } from "@/components/status";
 import { SubPage } from "@/components/sub-page";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";

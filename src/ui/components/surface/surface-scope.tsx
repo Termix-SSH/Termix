@@ -11,7 +11,7 @@ import {
 import type React from "react";
 import { createPortal } from "react-dom";
 import { ForeignOccluder } from "@/components/foreign/ForeignSlot";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { PanelShell } from "@/components/panel-layout";
@@ -24,6 +24,8 @@ import {
   PROMPT_PRIMARY_BUTTON,
 } from "./prompt-styles";
 import {
+  type SurfaceKind,
+  type ConfirmOptions,
   ScopeContext,
   type ScopeValue,
 } from "@/components/surface/surface-hooks";
@@ -35,32 +37,6 @@ import { keepTabInside, usePromptFocus } from "./use-prompt-focus";
  */
 
 export type EditingWidth = boolean | "wide";
-export type SurfaceKind = "panel" | "tab" | "pane";
-
-export interface ConfirmOptions {
-  title: string;
-  description?: React.ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  /** Red confirm button. Defaults to true, since most confirms delete. */
-  destructive?: boolean;
-  /**
-   * A checkbox under the description, like "Delete permanently". onChange
-   * hears every change, so read its last value once the answer is yes.
-   * Termix 26.11.3; older versions draw no checkbox.
-   */
-  checkbox?: ConfirmCheckbox;
-}
-
-interface ConfirmCheckbox {
-  label: string;
-  checked?: boolean;
-  onChange?: (checked: boolean) => void;
-  /** Used instead of the description while it is ticked. */
-  checkedDescription?: React.ReactNode;
-  /** Used instead of the confirm label while it is ticked. */
-  checkedConfirmLabel?: string;
-}
 
 interface PendingConfirm extends ConfirmOptions {
   id: number;

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const get = vi.fn();
 const put = vi.fn();
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/client", () => ({
   authApi: { get, put },
   handleApiError: (error: unknown) => {
     throw error;

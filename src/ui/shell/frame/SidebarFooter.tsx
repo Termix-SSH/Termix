@@ -30,7 +30,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { lockApp, useAppLock } from "@/lib/app-lock";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeGroups } from "@/settings/appearance/appearance-controls";
@@ -39,7 +39,7 @@ import { ComponentSlot } from "../ActionSlot";
 import { useShellController } from "@/shell/controller/shell-context";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
-import { JobsIndicator } from "@/jobs/JobsButton";
+import { JobsIndicator } from "@/shell/frame/JobsButton";
 import { PageMenu } from "./PageMenu";
 import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { historyCompletesTab, isTabKeyEvent } from "../terminal-key-event";
 
 interface CoreDims {
@@ -24,7 +24,7 @@ export class Autocomplete {
   private ghostText = "";
   private suppressed = false;
 
-  constructor(private readonly s: TerminalSession) {}
+  constructor(private readonly s: SessionBase) {}
 
   private enabled(): boolean {
     return (

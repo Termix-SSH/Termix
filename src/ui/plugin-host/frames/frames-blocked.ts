@@ -6,10 +6,10 @@
  * login form) can only come from such a proxy.
  */
 
+import { frameUrl } from "@/plugin-host/frames/frame-url";
 import { toast } from "sonner";
 import i18n from "@/i18n/i18n";
 import { docsUrl } from "@/lib/docs";
-import { frameUrl } from "./frame-connection";
 
 // The title of core's frame page (frame.html at the repo root).
 const FRAME_PAGE_MARK = "<title>Termix plugin</title>";

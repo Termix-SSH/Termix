@@ -13,6 +13,8 @@
  * and every plugin bundle.
  */
 
+export type { TranslateFn } from "./app.js";
+export type { KeybindingAction } from "./palette-and-keys.js";
 export type { HostSshOptions } from "../../types/ssh-options.js";
 export type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
 export { HOST_PROTOCOL_SECRET_KEPT } from "./hosts.js";
@@ -75,11 +77,9 @@ export type {
 export type { PluginApiClient, TermixApp, FrontendModule } from "./app.js";
 export { __setPluginHost } from "./bridge.js";
 export type {
-  TranslateFn,
   SettingsScope,
   SettingsState,
   PluginHostBridge,
-  KeybindingAction,
 } from "./bridge.js";
 export {
   useTranslation,

@@ -2,7 +2,7 @@ import { ServerIcon } from "@/components/icons";
 import { useTranslation, useHost, useHostStatus } from "@/app-api";
 
 import { DataSlot } from "@/components/data-view/DataSlot";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { registerWidget } from "./WidgetRegistry";
 import type {
   HostStatusConfig,

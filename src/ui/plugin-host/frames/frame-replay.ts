@@ -4,9 +4,9 @@
  * and hooks read the values it sends.
  */
 
+import { toPluginHostRecord } from "@/plugin-host/host-record";
 import { useEffect } from "react";
 import type { PluginHostRecord } from "@/app-api";
-import { toPluginHostRecord } from "../bridge";
 import { addDataRow } from "./data-rows";
 import { useFrameValue } from "./frame-values";
 import {

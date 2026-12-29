@@ -1,6 +1,6 @@
 import * as React from "react";
 import { isElectron } from "@/lib/electron";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { useFrameState } from "@/plugin-frame/frame-store";
 
 const MOBILE_BREAKPOINT = 768;

@@ -3,15 +3,13 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
-import type { PermissionCatalogEntry } from "@/main-axios";
+import type { PermissionCatalogEntry } from "@/api/rbac-api";
 import type { PluginSummary } from "@/api/plugins-api";
 import {
   groupName,
   permissionName,
   sortCatalog,
 } from "@/settings/server/users/permission-names";
-
-export type PermissionSection = "core" | "features" | "plugins";
 
 function Group({
   entry,

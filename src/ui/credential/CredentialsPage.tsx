@@ -51,7 +51,7 @@ import {
   MANAGE_REQUEST_EVENT,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { declareActionSlot, invokeAction } from "@/shell/action-registry";
+import { declareActionSlot, invokeAction } from "@/registry/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/shell-context";
 import { mapCredentials } from "@/sidebar/HostManagerData";

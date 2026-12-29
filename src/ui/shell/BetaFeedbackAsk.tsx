@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
-import { betaAsk } from "@/shell/beta-ask";
+import { type AskState, betaAsk } from "@/shell/beta-ask";
 
 const KEY = "termix-beta-ask";
-export type AskState = { base: string; firstSeen: number; asked: boolean };
 
 export function BetaFeedbackAsk() {
   const { t } = useTranslation();

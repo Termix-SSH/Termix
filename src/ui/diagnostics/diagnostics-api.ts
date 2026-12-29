@@ -1,4 +1,4 @@
-import { authApi, getBackendUrl } from "@/main-axios";
+import { authApi, getBackendUrl } from "@/api/client";
 
 export interface RequestInfoResponse {
   version: string | null;

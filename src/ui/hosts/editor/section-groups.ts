@@ -1,4 +1,4 @@
-import type { HostEditorSectionDef } from "@/sidebar/HostManagerTabs";
+import type { HostEditorSectionDef } from "@/registry/host-editor-sections";
 
 /** The core items in the Edit host list, in the order they show. */
 const CORE_GROUPS = [

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
+import "@/features";
 import { withPluginScope } from "@/plugin-host/scope";
 
 vi.mock("react-i18next", () => ({

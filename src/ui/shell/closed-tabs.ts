@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 import { createId } from "@/lib/create-id";
 import { createListeners } from "@/lib/listeners";
 import type { Tab, TabType } from "@/types/ui-types";
-import { isSessionTabType } from "./tab-registry";
+import { isSessionTabType } from "@/registry/tab-registry";
 
 export const CLOSED_TAB_LIMIT = 10;
 

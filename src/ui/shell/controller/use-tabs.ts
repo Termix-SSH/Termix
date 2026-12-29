@@ -1,3 +1,4 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import { HOST_USED_EVENT } from "@/sidebar/use-smart-folders";
 import {
   createRef,
@@ -17,23 +18,22 @@ import { clusterGroups, setGroupFolded } from "../tab-groups";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { TabHandle } from "@/app-api";
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Host, Tab, TabType } from "@/types/ui-types";
 import {
   addOpenTab,
-  createSSHHost,
   deleteOpenTab,
   getActiveSessions,
   getOpenTabs,
   patchOpenTab,
   type OpenTabRecord,
   type UserPreferences,
-} from "@/main-axios";
+} from "@/api/open-tabs-api";
+import { createSSHHost } from "@/api/ssh-host-management-api";
 import { createId } from "@/lib/create-id";
 import { quickConnectHostToPayload } from "@/sidebar/quick-connect-host";
 import { rememberLastHost } from "@/lib/device-extras";
 import { railItemLabel } from "@/sidebar/rail-items";
-import { resolveHostTabType } from "@/lib/host-connection-tabs";
+import { resolveHostTabType } from "@/registry/host-connection-tabs";
 import { reconnectDisconnectedTabs } from "@/shell/reconnect-tabs";
 import {
   rememberClosedTab,
@@ -46,7 +46,7 @@ import {
   getTabType,
   isPersistentTabType,
   isSessionTabType,
-} from "@/shell/tab-registry";
+} from "@/registry/tab-registry";
 import {
   requestFromLegacyEvent,
   requestManage,
@@ -60,10 +60,7 @@ import {
   serializeSplitTabs,
 } from "@/shell/split/split-tabs";
 import { findPane } from "@/shell/split/split-tree";
-import {
-  notifyShellReady,
-  notifyTabsChanged,
-} from "@/plugin-host/shell-bridge";
+import { notifyShellReady, notifyTabsChanged } from "@/registry/shell-bridge";
 import {
   OPEN_PLUGINS_EVENT,
   OPEN_PLUGIN_SETTINGS_EVENT,

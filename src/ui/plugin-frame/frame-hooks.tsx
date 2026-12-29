@@ -8,19 +8,11 @@
 import { sameValue } from "@/lib/values";
 import { memo, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useFrameState } from "./frame-store";
-import { getHooks, subscribeHooks } from "@/plugin-frame/hook-registry";
-
-export interface HookSpec {
-  key: string;
-  use: (...args: never[]) => unknown;
-  /** Called once per host with that host, as useDot is. */
-  perHost?: boolean;
-  /**
-   * Called once per row the shell shows right now (state.dataRows[key]),
-   * with the owner's context and the row key, as data slot hooks are.
-   */
-  perRow?: boolean;
-}
+import {
+  type HookSpec,
+  getHooks,
+  subscribeHooks,
+} from "@/plugin-frame/hook-registry";
 
 function useSpecs(): HookSpec[] {
   return useSyncExternalStore(subscribeHooks, getHooks, getHooks);

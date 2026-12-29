@@ -14,8 +14,8 @@ const wake = vi.hoisted(() => vi.fn());
 vi.mock("@/shell/controller/shell-context", () => ({
   useShellController: () => shell.value,
 }));
-vi.mock("@/lib/browser-push", () => push);
-vi.mock("@/shell/action-registry", () => ({
+vi.mock("@/api/browser-push", () => push);
+vi.mock("@/registry/action-registry", () => ({
   listActions: () => actions.list,
   invokeAction: actions.invoke,
 }));

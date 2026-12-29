@@ -5,7 +5,7 @@ import { SlidersIcon } from "@/components/icons";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
+import { useOpenSettingsPage } from "@/hooks/use-open-settings-page";
 import { createAlertsApi } from "./api";
 import { ChannelsView } from "./ChannelsView";
 import { HistoryView } from "./HistoryView";

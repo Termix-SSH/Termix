@@ -7,7 +7,8 @@ import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import { manifest } from "../../../../backend/features/serial/manifest.js";
 import * as serial from "@/features/serial";
 import strings from "@/locales/en.json";
-import { hasFeatureFrontend } from "@/features";
+import "@/features";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
 
 let rendered: RenderedPluginApp | null = null;
 afterEach(async () => {

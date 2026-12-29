@@ -1,6 +1,6 @@
 import { requestManage } from "@/manage/manage-requests";
 import { KNOWN_HOSTS_PAGE } from "@/hosts/known-hosts/page-id";
-import { activityTarget } from "@/lib/activity-types";
+import { activityTarget } from "@/registry/activity-types";
 import {
   getRecentActivity,
   type RecentActivityItem,
@@ -18,7 +18,7 @@ import {
   hostActionsFor,
   runHostAction,
   useHostActions,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import {
   filterPaletteItems,
   loadPaletteGroup,
@@ -26,7 +26,7 @@ import {
   usePaletteEntries,
   usePaletteGroups,
   type PaletteItemDef,
-} from "@/shell/palette-registry";
+} from "@/registry/palette-registry";
 import { useShellController } from "@/shell/controller/shell-context";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
@@ -48,7 +48,7 @@ import {
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
 import { useClosedTabs } from "@/shell/closed-tabs";
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 
 type IconComponent = ComponentType<{ className?: string; size?: number }>;
 

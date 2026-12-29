@@ -18,7 +18,7 @@ import {
   toggleComment,
 } from "@codemirror/commands";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { useTranslation } from "react-i18next";
 import { Pane } from "@/components/pane";
 import { lintExtension } from "@/components/editor-lint/extension";

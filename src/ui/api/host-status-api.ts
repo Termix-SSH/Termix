@@ -1,14 +1,12 @@
 import axios, { type AxiosRequestConfig } from "axios";
-import {
-  handleApiError,
-  getRemoteCoreApi,
-  isElectron,
-  sshHostApi,
-} from "@/main-axios";
-import type { ServerStatus } from "@/main-axios";
-import { getCachedServerStatuses } from "@/lib/hosts-request-cache";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { getLinkedSession } from "@/lib/linked-server";
+import { handleApiError, sshHostApi } from "@/api/client";
+import { getRemoteCoreApi } from "@/api/remote-server-api";
+import { isElectron } from "@/lib/electron";
+import type { ServerStatus } from "@/api/types";
+
+import { getCachedServerStatuses } from "@/api/hosts-request-cache";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
+import { getLinkedSession } from "@/api/linked-server";
 import type { SSHHost } from "@/types/index";
 
 // Core's host status checks (/host/status). On a linked desktop, hosts that

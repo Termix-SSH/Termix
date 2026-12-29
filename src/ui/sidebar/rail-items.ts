@@ -11,8 +11,8 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { isElectron } from "@/lib/electron";
 import { createRegistry } from "@/lib/registry";
-import { getPanel } from "@/shell/panel-registry";
-import { getTabType } from "@/shell/tab-registry";
+import { getPanel } from "@/registry/panel-registry";
+import { getTabType } from "@/registry/tab-registry";
 
 /**
  * The one list of navigation destinations. Everything that shows or names a

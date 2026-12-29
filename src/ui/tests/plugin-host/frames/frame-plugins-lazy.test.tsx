@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/auth-api")>()),
   getUserInfo: vi.fn(async () => ({ userId: "u1", username: "u" })),
+}));
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: {
     post: vi.fn(async (_url: string, body?: { ids: string[] }) => ({
       data: {
@@ -36,14 +39,11 @@ import {
   writeCachedPlugin,
 } from "@/plugin-host/frames/registration-cache";
 import { getFrameValue } from "@/plugin-host/frames/frame-values";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
-import { getPanel, resetPanels } from "@/shell/panel-registry";
-import { invokeAction } from "@/shell/action-registry";
-import { listHostActions } from "@/sidebar/host-contributions";
-import { resetCompanions } from "@/shell/terminal-side-list";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
+import { getPanel, resetPanels } from "@/registry/panel-registry";
+import { invokeAction } from "@/registry/action-registry";
+import { listHostActions } from "@/registry/host-contributions";
+import { resetCompanions } from "@/registry/companion-registry";
 import { FramePort } from "@/plugin-frame/rpc";
 import { FRAME_CHANNEL, type FrameMessage } from "@/plugin-frame/protocol";
 

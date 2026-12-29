@@ -1,5 +1,5 @@
 import type { AgentSignAnswer } from "../../../../../types/ssh-terminal/agent-prompts";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import {
   clearBrowserCheck,
   clearBrowserSignIn,
@@ -10,7 +10,7 @@ import { safeSignInUrl } from "../terminal-helpers";
 
 /** What the sign in prompts send back. Same messages as before. */
 
-export function submitMfa(s: TerminalSession, code: string): void {
+export function submitMfa(s: SessionBase, code: string): void {
   const mfa = s.state.mfa;
   if (!mfa || !s.ws) return;
   const push = mfa.mode === "push";
@@ -28,29 +28,29 @@ export function submitMfa(s: TerminalSession, code: string): void {
   dismissMfaPrompt(s);
 }
 
-export function cancelMfa(s: TerminalSession): void {
+export function cancelMfa(s: SessionBase): void {
   dismissMfaPrompt(s);
   s.props.onClose?.();
 }
 
-export function continueBrowserSignIn(s: TerminalSession): void {
+export function continueBrowserSignIn(s: SessionBase): void {
   const signIn = s.state.browserSignIn;
   if (!signIn || !s.ws) return;
   s.send({ type: `${signIn.id}_auth_continue`, data: {} });
   clearBrowserSignIn(s);
 }
 
-export function cancelBrowserSignIn(s: TerminalSession): void {
+export function cancelBrowserSignIn(s: SessionBase): void {
   clearBrowserSignIn(s);
   s.props.onClose?.();
 }
 
-export function openBrowserSignIn(s: TerminalSession): void {
+export function openBrowserSignIn(s: SessionBase): void {
   const url = safeSignInUrl(s.state.browserSignIn?.url);
   if (url) window.open(url, "_blank", "noopener,noreferrer");
 }
 
-export function openBrowserCheck(s: TerminalSession): void {
+export function openBrowserCheck(s: SessionBase): void {
   const check = s.state.browserCheck;
   const url = safeSignInUrl(check?.url);
   if (!check || !url) return;
@@ -59,7 +59,7 @@ export function openBrowserCheck(s: TerminalSession): void {
 }
 
 /** Gives up on the check: the server is still holding the connection. */
-export function cancelBrowserCheck(s: TerminalSession): void {
+export function cancelBrowserCheck(s: SessionBase): void {
   clearBrowserCheck(s);
   s.shouldNotReconnect = true;
   s.ws?.close();
@@ -67,7 +67,7 @@ export function cancelBrowserCheck(s: TerminalSession): void {
 }
 
 function reconnectWithCredentials(
-  s: TerminalSession,
+  s: SessionBase,
   credentials: { password?: string; sshKey?: string; keyPassword?: string },
 ): boolean {
   const term = s.term;
@@ -89,7 +89,7 @@ function reconnectWithCredentials(
 }
 
 export function submitAuth(
-  s: TerminalSession,
+  s: SessionBase,
   credentials: { password?: string; sshKey?: string; keyPassword?: string },
 ): void {
   if (
@@ -103,21 +103,21 @@ export function submitAuth(
   }
 }
 
-export function submitPassphrase(s: TerminalSession, passphrase: string): void {
+export function submitPassphrase(s: SessionBase, passphrase: string): void {
   if (reconnectWithCredentials(s, { keyPassword: passphrase })) {
     s.set({ passphrase: false, isConnecting: true });
   }
 }
 
 export function cancelAuthPrompt(
-  s: TerminalSession,
+  s: SessionBase,
   which: "authDialog" | "passphrase",
 ): void {
   s.set(which === "authDialog" ? { authDialog: null } : { passphrase: false });
   s.props.onClose?.();
 }
 
-export function answerHostKey(s: TerminalSession, accept: boolean): void {
+export function answerHostKey(s: SessionBase, accept: boolean): void {
   if (s.ws) {
     s.ws.send(
       JSON.stringify({
@@ -134,7 +134,7 @@ export function answerHostKey(s: TerminalSession, accept: boolean): void {
 }
 
 export function answerAgentQuestion(
-  s: TerminalSession,
+  s: SessionBase,
   id: string,
   answer: AgentSignAnswer,
 ): void {
@@ -142,7 +142,7 @@ export function answerAgentQuestion(
   closeAgentQuestion(s, id);
 }
 
-export function pickTmuxSession(s: TerminalSession, name: string): void {
+export function pickTmuxSession(s: SessionBase, name: string): void {
   const picked = s.state.tmuxPicker?.find((item) => item.name === name);
   s.tmuxReattach = picked
     ? { name: picked.name, created: picked.created }
@@ -155,13 +155,13 @@ export function pickTmuxSession(s: TerminalSession, name: string): void {
   setTimeout(() => s.term?.focus(), 50);
 }
 
-export function newTmuxSession(s: TerminalSession): void {
+export function newTmuxSession(s: SessionBase): void {
   s.set({ tmuxPicker: null });
   s.send({ type: "tmux_attach", data: { sessionName: "" } });
   setTimeout(() => s.term?.focus(), 50);
 }
 
-export function cancelTmuxPicker(s: TerminalSession): void {
+export function cancelTmuxPicker(s: SessionBase): void {
   s.tmuxReattach = null;
   s.set({ tmuxPicker: null });
 }

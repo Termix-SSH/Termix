@@ -1,3 +1,4 @@
+import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
@@ -11,7 +12,7 @@ import { Toaster } from "@/components/sonner";
 import { Spinner } from "@/components/spinner";
 import { ReportLink } from "@/diagnostics/ReportLink";
 import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
-import { ServerStatusProvider } from "@/lib/ServerStatusContext";
+import { ServerStatusProvider } from "@/contexts/ServerStatusContext";
 import { fetchGuestViews, startPluginRuntime } from "@/plugin-host/loader";
 import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
@@ -22,7 +23,7 @@ import {
   appViewFor,
   standaloneViewFor,
   useTabTypes,
-} from "@/shell/tab-registry";
+} from "@/registry/tab-registry";
 import { holdAppViewLink } from "@/shell/controller/use-app-view-link";
 
 function FullscreenApp() {
@@ -90,7 +91,9 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
         await keepDesktopToken();
         // Plugin views (metrics, Docker, remote desktop) register their
         // full-screen component when their plugin starts.
-        await startPluginRuntime().catch(() => {});
+        await startPluginRuntime({ afterSync: syncHostFeatureTabs }).catch(
+          () => {},
+        );
         if (!cancelled) setReady(true);
       })
       .catch(() => {

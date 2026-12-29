@@ -2,7 +2,7 @@ import type { EditShape } from "@/edit-conflict/merge";
 import {
   listHostProtocols,
   type HostProtocols,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 import {
   CORE_NAMESPACE,
   findCoreHostDefault,

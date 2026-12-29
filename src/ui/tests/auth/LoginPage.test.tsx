@@ -127,11 +127,11 @@ import {
   isFirstRunMarked,
   markDesktopManualLogout,
   markSessionEnded,
-} from "../../auth/session";
+} from "@/lib/stored-login";
 import {
   registerLoginMethod,
   registerSecondFactor,
-} from "@/plugin-host/auth-registry";
+} from "@/registry/auth-registry";
 
 declare global {
   interface Window {

@@ -16,18 +16,19 @@ import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   adminExportUserData,
   adminResetUserPassword,
-  assignRoleToUser,
   deleteApiKey,
   getApiKeys,
-  getUserRoles,
   isAdminHoldTicket,
   makeUserAdmin,
   removeAdminStatus,
-  removeRoleFromUser,
   type ApiKey,
-  type Role,
-  type UserRole,
-} from "@/main-axios";
+} from "@/api/user-management-api";
+import {
+  assignRoleToUser,
+  getUserRoles,
+  removeRoleFromUser,
+} from "@/api/rbac-api";
+import type { Role, UserRole } from "@/api/types";
 import {
   getUserSecondFactors,
   resetUserSecondFactors,

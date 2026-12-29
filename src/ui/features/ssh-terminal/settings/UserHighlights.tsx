@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { PaintbrushIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { useSettings, useTranslation } from "@/app-api";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { HighlightRules } from "./HighlightRules";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
 import {

@@ -1,4 +1,4 @@
-import { type ComponentType } from "react";
+import type { ToolEntry } from "@/features/ssh-terminal/terminal/terminal-types";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -25,14 +25,6 @@ import { linesToText } from "./buffer-lines";
 import { downloadText, outputFileName } from "./save-output";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
-
-export interface ToolEntry {
-  key: string;
-  label: string;
-  icon?: ComponentType<{ className?: string }>;
-  group: "session" | "find" | "output" | "fix" | "keys";
-  run: () => void;
-}
 
 interface ToolContext {
   /** Tab id. Embedded terminals have none, so they can't join a broadcast. */

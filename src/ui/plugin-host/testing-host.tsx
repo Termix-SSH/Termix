@@ -20,15 +20,15 @@ import i18n from "@/i18n/i18n";
 import { createFrameApp } from "@/plugin-frame/frame-app";
 import { encode } from "@/plugin-frame/wire";
 import type { PluginSummary } from "@/api/plugins-api";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/look/theme-provider";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import {
   getTabType,
   listTabTypes,
   type TabShellCallbacks,
-} from "@/shell/tab-registry";
-import { getPanel, listPanels } from "@/shell/panel-registry";
+} from "@/registry/tab-registry";
+import { getPanel, listPanels } from "@/registry/panel-registry";
 import { listRegisteredRailItems } from "@/sidebar/rail-items";
 import {
   hostActionsFor,
@@ -36,60 +36,63 @@ import {
   listHostBadges,
   listHostEditorToolbarItems,
   listHostStatusIndicators,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
-import type { DataValue } from "@/components/data-view/data-value";
-import { listHostProtocols } from "@/sidebar/host-protocols";
+import type { DataValue } from "@/registry/data-value";
+import { listHostProtocols } from "@/registry/host-protocols";
 import {
   getHostEditorSection,
   hostEditorSectionList,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import {
   getRegisteredDashboardCard,
   registeredDashboardCardList,
-} from "@/dashboard/dashboard-cards-registry";
+} from "@/registry/dashboard-cards-registry";
 import {
   getSettingsComponent,
   listSettingsComponents,
-} from "@/settings/settings-components";
+} from "@/registry/settings-components";
 import {
   getActionSlot,
   getSlotContributions,
   listActions,
   registerSlotContribution as addSlotContribution,
-} from "@/shell/action-registry";
-import { listPaletteGroups, loadPaletteGroup } from "@/shell/palette-registry";
+} from "@/registry/action-registry";
+import {
+  listPaletteGroups,
+  loadPaletteGroup,
+} from "@/registry/palette-registry";
 import {
   listKeybindingActions,
   listKeybindingDefaults,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
 import {
   getLoginMethodUI,
   getSecondFactorUI,
   listLoginMethodUIs,
   listSecondFactorUIs,
-} from "./auth-registry";
+} from "@/registry/auth-registry";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import type { Host, Tab } from "@/types/ui-types";
 import { createPluginApp } from "./app";
 import { installPluginHostBridge, setPluginApiForTesting } from "./bridge";
 import { setRemoteServerUrlForTesting } from "./desktop";
-import { setPluginSummaries, setFrontendState } from "./plugin-store";
+import { setPluginSummaries, setFrontendState } from "@/registry/plugin-store";
 import {
   notifyShellReady,
   resetShellBridge,
   setShellCallbacks,
   setShellHosts,
   setShellLayoutProvider,
-} from "./shell-bridge";
+} from "@/registry/shell-bridge";
 import { PluginViewPlaceholder } from "./PluginViewPlaceholder";
 import { resolveLayoutTabTarget } from "@/shell/shell-layout";
 import {
   getExtension,
   listExtensions,
   registerExtension as addExtension,
-} from "./extension-registry";
+} from "@/registry/extension-registry";
 import { registerPluginComponent } from "./component-registry";
 import { onboardingSteps } from "@/plugin-host/onboarding-registry";
 import {
@@ -663,28 +666,25 @@ export async function renderPlugin(
 export {
   registerHostAction,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
-export { registerHostProtocol } from "@/sidebar/host-protocols";
+} from "@/registry/host-contributions";
+export { registerHostProtocol } from "@/registry/host-protocols";
 export {
   declareActionSlot,
   registerAction,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 export { trackTabHandle } from "@/shell/tab-handles";
 export {
   registerKeybindingAction,
   registerKeybindingDefault,
   resetKeybindingRegistry,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
 export { LOCAL_ADAPTIVE_PREFERENCES_KEY } from "@/lib/local-adaptive-preferences";
 export { HostPluginSections } from "@/settings/HostPluginSections";
 export {
   registerDashboardCard,
   resetDashboardCards,
-} from "@/dashboard/dashboard-cards-registry";
-export {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+} from "@/registry/dashboard-cards-registry";
+export { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 export { setPermissionsForTesting } from "@/hooks/use-permissions";

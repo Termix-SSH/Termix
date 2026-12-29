@@ -16,7 +16,7 @@ import {
 import { BookmarkIcon, CircleSlashIcon } from "@/components/icons";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { hostsChanged } from "@/lib/change-events";
-import { bulkUpdateSSHHosts } from "@/main-axios";
+import { bulkUpdateSSHHosts } from "@/api/ssh-host-management-api";
 import { TAG_COLORS, tagColor } from "@/theme/tag-colors";
 import type { Host } from "@/types/ui-types";
 

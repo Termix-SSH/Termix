@@ -1,3 +1,4 @@
+import { toHostRecord, toPluginHostRecord } from "@/plugin-host/host-record";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 
@@ -10,12 +11,8 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   getPluginHostSettings,
 }));
 
-import {
-  pluginHostBridge,
-  toHostRecord,
-  toPluginHostRecord,
-} from "@/plugin-host/bridge";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+import { pluginHostBridge } from "@/plugin-host/bridge";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
 
 afterEach(cleanup);
@@ -122,8 +119,8 @@ describe("toHostRecord", () => {
 
 describe("useTheme", () => {
   it("reports the mode of the shown theme", async () => {
-    const { ThemeProvider } = await import("@/components/theme-provider");
-    const { useTheme: useAppTheme } = await import("@/components/use-theme");
+    const { ThemeProvider } = await import("@/look/theme-provider");
+    const { useTheme: useAppTheme } = await import("@/look/use-theme");
     const { createElement } = await import("react");
     let setTheme: ((id: string) => void) | null = null;
     const { result } = renderHook(

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { getRoles } from "@/api/rbac-api";
-import type { Role } from "@/main-axios";
+import type { Role } from "@/api/types";
 import { usePermissions } from "@/hooks/use-permissions";
 import {
   getAdminHostBypass,

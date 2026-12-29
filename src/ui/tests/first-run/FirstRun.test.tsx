@@ -65,7 +65,7 @@ vi.mock("@/first-run/RestoreBackup", () => ({
 }));
 
 import { FirstRun } from "@/first-run/FirstRun";
-import { isFirstRunMarked, markFirstRun } from "@/auth/session";
+import { isFirstRunMarked, markFirstRun } from "@/lib/stored-login";
 
 beforeEach(() => {
   sessionStorage.clear();

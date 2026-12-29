@@ -61,7 +61,7 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark" }),
 }));
@@ -76,7 +76,7 @@ vi.mock("@/lib/clipboard-provider", () => ({
     dispose() {}
   },
 }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   pluginWsUrl: async () => ({ url: "ws://local", protocols: [] }),
 }));
 vi.mock("@/lib/electron", () => ({

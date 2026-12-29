@@ -1,4 +1,4 @@
-import { authApi } from "@/main-axios";
+import { authApi } from "@/api/client";
 import type { CommunityChoice, ThemeFile } from "@/theme/theme-file";
 import type { Density } from "@/theme/tokens";
 

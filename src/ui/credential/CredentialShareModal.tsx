@@ -19,7 +19,9 @@ import {
   type CredentialPermissionLevel,
   type ShareTarget,
 } from "@/api/rbac-api";
-import { getUserInfo, getUserList, type AccessRecord } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
+import { getUserList } from "@/api/user-management-api";
+import type { AccessRecord } from "@/api/types";
 import { type Credential } from "@/types/ui-types";
 import { getErrorMessage } from "@/lib/error-message";
 import { roleLabel } from "@/lib/role-label";

@@ -7,8 +7,11 @@ import {
 } from "@/lib/app-keyboard-shortcuts";
 import { isElectron } from "@/lib/electron";
 import { lockApp } from "@/lib/app-lock";
-import { getUserPreferences } from "@/main-axios";
-import { parseCustomKeybindings } from "@/api/open-tabs-api";
+
+import {
+  parseCustomKeybindings,
+  getUserPreferences,
+} from "@/api/open-tabs-api";
 import {
   eventMatchesCombo,
   findMatchingKeybinding,
@@ -23,10 +26,10 @@ import {
   listKeybindingDefaults,
   SHELL_KEYBINDING_ACTION_IDS,
   runKeybindingAction,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
 import { setCustomShortcuts } from "@/shell/shortcut-keys";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
-import { toggleCompanion } from "@/shell/terminal-side-list";
+import { toggleCompanion } from "@/registry/companion-registry";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
 import { getTabJumpDigit, isMacPlatform } from "@/lib/tab-jump-hotkey";
 import type { TabsState } from "./use-tabs";

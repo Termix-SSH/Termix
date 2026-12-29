@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
   applyPresetSideEffects: vi.fn(async () => {}),
 }));
 
-vi.mock("@/lib/apply-ui-preset", async (importOriginal) => ({
+vi.mock("@/settings/apply-ui-preset", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   applyPresetSideEffects: state.applyPresetSideEffects,
 }));

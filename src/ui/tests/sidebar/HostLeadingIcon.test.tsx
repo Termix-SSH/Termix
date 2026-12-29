@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
-import { registerHostIcon } from "@/sidebar/host-contributions";
-import { dataReporter } from "@/components/data-view/data-reporter";
-import { parseDataValue } from "@/components/data-view/data-value";
+import { registerHostIcon } from "@/registry/host-contributions";
+import { dataReporter } from "@/registry/data-reporter";
+import { parseDataValue } from "@/registry/data-value";
 import type { Host } from "@/types/ui-types";
 import { rememberHostOs, resetHostOs } from "@/hosts/host-os";
 

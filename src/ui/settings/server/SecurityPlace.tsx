@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
 import { getHttpsSettings, updateHttpsSettings } from "@/api/settings-api";
 import {
   getCredentialStorage,

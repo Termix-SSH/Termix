@@ -1,7 +1,7 @@
 import { hostsChanged } from "@/lib/change-events";
 import { ActionSlot } from "@/shell/ActionSlot";
 import { resetHostToDefaults } from "@/api/host-defaults-api";
-import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { PluginIcon as SlotIcon } from "@/shell/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
 import { type usePluginHostSections } from "@/settings/use-plugin-host-sections";
@@ -11,9 +11,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { bulkUpdateSSHHosts } from "@/main-axios";
+import { bulkUpdateSSHHosts } from "@/api/ssh-host-management-api";
 import { type Host, type TabType } from "@/types/ui-types";
-import { resolveHostTabType } from "@/lib/host-connection-tabs";
+import { resolveHostTabType } from "@/registry/host-connection-tabs";
 import { useTranslation } from "@/app-api";
 import {
   ChevronDownIcon,

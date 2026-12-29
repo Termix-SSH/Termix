@@ -1,4 +1,4 @@
-import type { Role } from "@/main-axios";
+import type { Role } from "@/api/types";
 
 export function rolePermissions(role: Role): string[] {
   if (Array.isArray(role.permissions)) return role.permissions;

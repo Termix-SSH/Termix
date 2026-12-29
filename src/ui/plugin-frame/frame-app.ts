@@ -21,13 +21,16 @@ import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import i18n from "@/i18n/i18n";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { withPluginScope } from "@/plugin-host/scope";
-import { registerExtension as registerOwnExtension } from "@/plugin-host/extension-registry";
+import { registerExtension as registerOwnExtension } from "@/registry/extension-registry";
 import { resolvePluginPermission } from "@/plugin-host/bridge";
 import { hasPermission } from "@/hooks/use-permissions";
 import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
-import { type HookSpec } from "./frame-hooks";
-import { addHook, removeHook } from "@/plugin-frame/hook-registry";
+import {
+  type HookSpec,
+  addHook,
+  removeHook,
+} from "@/plugin-frame/hook-registry";
 import { getFrameState, subscribeFrameState } from "./frame-store";
 import { isElectron } from "@/lib/electron";
 

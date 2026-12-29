@@ -7,7 +7,7 @@ import type {
   WorkspaceTabSnapshot,
 } from "@/types/ui-types";
 import { createId } from "@/lib/create-id";
-import { getTabType } from "./tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import { isSplitTab, restoreSplitState } from "./split/split-tabs";
 import { listPanes, mapTabIds } from "./split/split-tree";
 

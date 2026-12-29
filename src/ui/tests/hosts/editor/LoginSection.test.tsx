@@ -43,8 +43,10 @@ const defaultsEditor = vi.hoisted(() => ({ on: false }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => translation }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/main-axios", () => api);
-vi.mock("@/plugin-host/auth-registry", () => ({
+vi.mock("@/api/admin-user-data-api", () => api);
+vi.mock("@/api/credentials-api", () => api);
+vi.mock("@/api/auth-api", () => api);
+vi.mock("@/registry/auth-registry", () => ({
   useSshAuthEditors: () => auth.editors,
 }));
 vi.mock("@/hooks/useSshAuthProviders", () => ({
@@ -55,7 +57,7 @@ vi.mock("@/hooks/useSshAuthProviders", () => ({
       auth.providers.find((option) => option.type === type),
   }),
 }));
-vi.mock("@/lib/host-defaults-context", async (importOriginal) => ({
+vi.mock("@/components/host-default-badge", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   HostOnly: ({ children }: { children: React.ReactNode }) =>
     defaultsEditor.on ? null : <>{children}</>,

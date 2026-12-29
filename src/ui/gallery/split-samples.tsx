@@ -27,7 +27,7 @@ import {
   swapPanes,
   toggleZoom,
 } from "@/shell/split/split-tree";
-import { registerHostAction } from "@/sidebar/host-contributions";
+import { registerHostAction } from "@/registry/host-contributions";
 import type { Host, Tab } from "@/types/ui-types";
 import { Section, type GalleryOpen } from "./component-sections";
 

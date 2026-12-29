@@ -6,7 +6,7 @@ const api = vi.hoisted(() => ({
   sessions: vi.fn(async () => [{}, {}]),
   uptime: vi.fn(async () => ({ formatted: "1d" })),
 }));
-vi.mock("@/main-axios", async (original) => ({
+vi.mock("@/api/auth-api", async (original) => ({
   ...(await original<object>()),
   getUserInfo: api.user,
 }));
@@ -34,7 +34,7 @@ vi.mock("@/lib/server-status", async (original) => ({
 }));
 
 import { useDashboardData } from "@/dashboard/dashboard-data";
-import { setShellHosts } from "@/plugin-host/shell-bridge";
+import { setShellHosts } from "@/registry/shell-bridge";
 import type { Host } from "@/types/ui-types";
 
 beforeEach(() => {

@@ -6,7 +6,7 @@ import { Input } from "@/components/input";
 import { FormActions } from "@/components/form-row";
 import { UploadIcon } from "@/components/icons";
 import { useBranding } from "@/contexts/branding";
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 import { getBranding, type BrandingSettings } from "@/api/settings-api";
 import {
   BRANDING_LOGO_ACCEPT,

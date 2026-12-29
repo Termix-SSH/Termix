@@ -10,8 +10,8 @@ const push = vi.hoisted(() => ({
 const api = vi.hoisted(() => ({ post: vi.fn() }));
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 
-vi.mock("@/lib/browser-push", () => push);
-vi.mock("@/lib/plugin-transport", () => ({ createPluginApi: () => api }));
+vi.mock("@/api/browser-push", () => push);
+vi.mock("@/api/plugin-transport", () => ({ createPluginApi: () => api }));
 vi.mock("sonner", () => ({ toast }));
 
 import { SettingsContext } from "@/settings/context";

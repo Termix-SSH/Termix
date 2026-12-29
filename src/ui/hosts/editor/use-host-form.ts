@@ -2,12 +2,8 @@ import { hostsChanged } from "@/lib/change-events";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-  adminCreateUserHost,
-  adminUpdateUserHost,
-  createSSHHost,
-  updateSSHHost,
-} from "@/main-axios";
+import { createSSHHost, updateSSHHost } from "@/api/ssh-host-management-api";
+import type { SSHHostWithStatus } from "@/api/types";
 import {
   getHostDefaultsLevel,
   previewHostDefaultsLevel,
@@ -18,21 +14,25 @@ import {
   type HostDefaultsTarget,
 } from "@/api/host-defaults-api";
 import { updatePluginHostSettings } from "@/api/plugins-api";
-import { getHostForEdit } from "@/api/admin-user-data-api";
+import {
+  getHostForEdit,
+  adminCreateUserHost,
+  adminUpdateUserHost,
+} from "@/api/admin-user-data-api";
 import { mergeEdits } from "@/edit-conflict/merge";
 import { saveMerged } from "@/edit-conflict/save";
 import { useConflict } from "@/edit-conflict/use-conflict";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
-import type { SSHHostWithStatus } from "@/main-axios";
+
 import { useConfirm } from "@/components/surface/surface-hooks";
-import type { HostDefaultsContextValue } from "@/lib/host-defaults-context";
+import type { HostDefaultsContextValue } from "@/contexts/host-defaults";
 import { useEditorDefaultKeys } from "@/sidebar/host-defaults/catalog";
 import {
   hostProtocolFlags,
   withProtocolSettings,
   type HostProtocols,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 import type { ResolvedHostDefault } from "@/types/host-defaults";
 import type { SSHHost } from "@/types";
 import type { Host } from "@/types/ui-types";

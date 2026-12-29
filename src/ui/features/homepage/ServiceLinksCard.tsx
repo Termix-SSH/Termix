@@ -12,7 +12,7 @@ import { Input } from "@/components/input";
 import { StatusDot } from "@/components/status";
 import { LinkIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 import type { ServiceLinkRecord } from "./types.js";
 import {
   isValidServiceLinkUrl,

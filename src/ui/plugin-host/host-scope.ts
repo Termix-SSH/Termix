@@ -1,4 +1,4 @@
-import { shellHost } from "./shell-bridge";
+import { shellHost } from "@/registry/shell-bridge";
 
 type SettingsBag = Record<string, Record<string, unknown> | undefined>;
 type HostLike = { id: string | number; pluginSettings?: SettingsBag };

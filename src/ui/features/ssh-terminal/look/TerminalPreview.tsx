@@ -1,6 +1,6 @@
 import { drawnThemeId } from "@/look/theme-registry";
 import { resolveTermixThemeColors } from "./terminal-theme";
-import { useTheme as useAppTheme } from "@/components/use-theme";
+import { useTheme as useAppTheme } from "@/look/use-theme";
 import { resolveTerminalFontFamily } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 

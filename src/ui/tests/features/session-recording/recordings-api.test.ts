@@ -6,7 +6,7 @@ const post = vi.hoisted(() => vi.fn());
 const put = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
 const pluginFetch = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   createPluginApi: () => ({ get, post, put, delete: remove }),
   pluginFetch,
 }));

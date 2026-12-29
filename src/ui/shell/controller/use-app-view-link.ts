@@ -1,6 +1,9 @@
 import { useEffect } from "react";
-import { getTabType, useTabTypes } from "@/shell/tab-registry";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
+import {
+  getTabType,
+  useTabTypes,
+  type TabShellCallbacks,
+} from "@/registry/tab-registry";
 
 /**
  * A `?view=` link that a tab claims with `appViews` opens the app instead of

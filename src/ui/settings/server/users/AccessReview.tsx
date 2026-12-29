@@ -5,7 +5,8 @@ import { Button, IconButton } from "@/components/button";
 import { DownloadIcon, SyncIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
-import { getUserList, type Role } from "@/main-axios";
+import { getUserList } from "@/api/user-management-api";
+import type { Role } from "@/api/types";
 import { roleLabel } from "@/lib/role-label";
 import {
   downloadAccessReviewCsv,

@@ -1,4 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 
 /**
  * Admin allowlists of private addresses that outbound requests may reach, one

@@ -2,7 +2,7 @@ import React from "react";
 import { Terminal } from "./Terminal";
 import { tmuxAttachCommand } from "./tmux-attach-command";
 import { CommandHistoryProvider } from "./command-history/CommandHistoryContext";
-import { StandaloneWindow } from "@/components/standalone-window";
+import { StandaloneWindow } from "@/auth/standalone-window";
 import { PopoutTerminal } from "./PopoutTerminal";
 
 interface TerminalAppProps {

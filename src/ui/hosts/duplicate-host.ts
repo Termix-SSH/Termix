@@ -2,7 +2,7 @@ import { hostsChanged } from "@/lib/change-events";
 import type { Host } from "@/types/ui-types";
 import type { SSHHostData } from "@/types";
 import { updatePluginHostSettings } from "@/api/plugins-api";
-import { createSSHHost } from "@/main-axios";
+import { createSSHHost } from "@/api/ssh-host-management-api";
 import { toast } from "sonner";
 export async function duplicateHost(
   host: Host,

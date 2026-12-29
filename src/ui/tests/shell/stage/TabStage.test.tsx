@@ -2,22 +2,27 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useEffect, useState } from "react";
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/auth-api", () => ({
   getUserInfo: vi.fn(async () => ({ is_admin: false })),
+}));
+vi.mock("@/api/open-tabs-api", () => ({
   getUserPreferences: vi.fn(async () => ({ reopenTabsOnLogin: false })),
   saveUserPreferences: vi.fn(async () => {}),
-  getSSHHosts: vi.fn(async () => []),
-  getSSHFolders: vi.fn(async () => []),
   getOpenTabs: vi.fn(async () => []),
   getActiveSessions: vi.fn(async () => []),
   addOpenTab: vi.fn(async () => {}),
   deleteOpenTab: vi.fn(async () => {}),
   patchOpenTab: vi.fn(async () => {}),
+}));
+vi.mock("@/api/ssh-host-management-api", () => ({
+  getSSHHosts: vi.fn(async () => []),
   createSSHHost: vi.fn(async () => ({})),
 }));
+vi.mock("@/api/credentials-api", () => ({
+  getSSHFolders: vi.fn(async () => []),
+}));
 
-import type { TabRenderProps } from "@/shell/tab-registry";
-import { registerTabType } from "@/shell/tab-registry";
+import { type TabRenderProps, registerTabType } from "@/registry/tab-registry";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";

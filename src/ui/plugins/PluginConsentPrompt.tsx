@@ -3,7 +3,7 @@ import { AlertIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Facts } from "@/components/panel-layout";
 import { PanePrompt } from "@/components/surface/surface-scope";
-import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { CapabilityRow } from "./plugin-bits";
 import { capabilityRisk, orderByRisk, type PluginEntry } from "./plugin-model";
 

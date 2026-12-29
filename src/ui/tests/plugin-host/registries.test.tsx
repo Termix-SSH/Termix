@@ -21,22 +21,22 @@ import {
   listHostActions,
   defaultConnectAction,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
-import { resolveHostTabType } from "@/lib/host-connection-tabs";
+} from "@/registry/host-contributions";
+import { resolveHostTabType } from "@/registry/host-connection-tabs";
 import {
   makeHostSshSubTabs,
   makeHostTabs,
   resetHostEditorSections,
-} from "@/sidebar/HostManagerTabs";
-import { resetPaletteEntries } from "@/shell/palette-registry";
+} from "@/registry/host-editor-sections";
+import { resetPaletteEntries } from "@/registry/palette-registry";
 import { resetRegisteredRailItems } from "@/sidebar/rail-items";
-import { appViewFor, resetTabTypes } from "@/shell/tab-registry";
-import { resetPanels } from "@/shell/panel-registry";
-import { resetDashboardCards } from "@/dashboard/dashboard-cards-registry";
-import { resetExtensions } from "@/plugin-host/extension-registry";
-import { resetSettingsComponents } from "@/settings/settings-components";
-import { resetActionRegistry } from "@/shell/action-registry";
-import { resetPluginStore } from "@/plugin-host/plugin-store";
+import { appViewFor, resetTabTypes } from "@/registry/tab-registry";
+import { resetPanels } from "@/registry/panel-registry";
+import { resetDashboardCards } from "@/registry/dashboard-cards-registry";
+import { resetExtensions } from "@/registry/extension-registry";
+import { resetSettingsComponents } from "@/registry/settings-components";
+import { resetActionRegistry } from "@/registry/action-registry";
+import { resetPluginStore } from "@/registry/plugin-store";
 import { SettingsFieldRow } from "@/settings/SettingsFields";
 import type { Host } from "@/types/ui-types";
 

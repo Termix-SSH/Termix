@@ -24,10 +24,15 @@ import {
   type Placement,
   type Rect,
 } from "./foreign-placement";
-import type { FrameControl } from "./PluginFrameView";
 import { foreignAnchorOf, subscribeForeignAnchors } from "./foreign-anchors";
 import type { WebPlace } from "./granted-web-view";
 import type { PartEntry } from "./foreign-items";
+
+/** What the shell can do with a view it placed. */
+export interface FrameControl {
+  /** Focuses the view's first or last control. */
+  focusEdge: (edge: "first" | "last") => void;
+}
 
 /** Lists and views one consumer frame may hold at once. */
 const MAX_LISTS = 100;

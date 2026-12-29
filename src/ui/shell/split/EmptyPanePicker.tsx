@@ -22,12 +22,12 @@ import { kit } from "@/components/kit-looks";
 import { address } from "@/hosts/host-columns";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { tabIcon } from "@/shell/tabUtils";
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import {
   hostActionsFor,
   useHostActions,
   type HostActionDef,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import type { Host, Tab } from "@/types/ui-types";
 import { tabLabel } from "@/shell/split/tab-label";
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { type Host, type HostFolder } from "@/types/ui-types";
 import { SidebarTree } from "@/sidebar/tree/SidebarTree";
 
-vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
+vi.mock("@/registry/host-connection-tabs", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveHostTabType: () => "terminal",
 }));

@@ -11,13 +11,9 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("@/features/wake-on-lan/WakeButton", () => ({
-  WakeButton: ({ hostId }: { hostId: number }) => <i>wake {hostId}</i>,
-}));
-
 import { ConnectionScreen } from "../../../components/connection/ConnectionScreen";
-import { ConnectionLogProvider } from "../../../ssh/connection-log/ConnectionLogContext";
-import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
+import { useConnectionLog } from "@/components/connection/use-connection-log";
 import { SurfaceScope } from "../../../components/surface/surface-scope";
 import { useEffect } from "react";
 import type { LogEntry } from "@/types/connection-log";
@@ -311,18 +307,23 @@ describe("ConnectionScreen", () => {
     expect(screen.getByText("nothing here")).toBeTruthy();
   });
 
-  it("offers to wake a host that did not answer, not one that did", () => {
+  it("shows the no answer action only for a host that did not answer", () => {
     const show = (props: object) => {
       cleanup();
-      render(<ConnectionScreen status="error" hostId={7} {...props} />);
-      return screen.queryByText("wake 7") !== null;
+      render(
+        <ConnectionScreen
+          status="error"
+          noAnswerAction={<i>wake</i>}
+          {...props}
+        />,
+      );
+      return screen.queryByText("wake") !== null;
     };
     expect(show({ errorDetail: "connect ETIMEDOUT 10.0.0.1:22" })).toBe(true);
     expect(show({ errorDetail: "connect EHOSTUNREACH" })).toBe(true);
     expect(show({ errorDetail: "connect ECONNREFUSED" })).toBe(false);
     expect(show({ errorDetail: "Authentication failed" })).toBe(false);
     expect(show({ status: "connecting" })).toBe(false);
-    expect(show({ hostId: undefined })).toBe(false);
   });
 
   it("offers a terminal first when the host key has to be checked", () => {

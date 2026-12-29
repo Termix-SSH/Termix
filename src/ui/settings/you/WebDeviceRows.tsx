@@ -10,8 +10,8 @@ import {
   enableBrowserAlerts,
   pushProblem,
   type PushChoices,
-} from "@/lib/browser-push";
-import { createPluginApi } from "@/lib/plugin-transport";
+} from "@/api/browser-push";
+import { createPluginApi } from "@/api/plugin-transport";
 import {
   setKeepScreenOn,
   useKeepScreenOn,

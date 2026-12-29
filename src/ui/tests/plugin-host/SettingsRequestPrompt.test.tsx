@@ -56,7 +56,7 @@ const { default: SettingsRequestPrompt } =
   await import("@/plugin-host/SettingsRequestPrompt");
 const { PluginSettingsValidationError } = await import("@/api/plugins-api");
 const { resetPluginStore, setPluginSummaries } =
-  await import("@/plugin-host/plugin-store");
+  await import("@/registry/plugin-store");
 
 /** As the shell mounts it. */
 function SettingsRequestPromptHost() {

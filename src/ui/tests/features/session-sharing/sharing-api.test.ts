@@ -8,7 +8,7 @@ const m = vi.hoisted(() => ({
   delete: vi.fn(),
 }));
 vi.mock("@/lib/electron", () => ({ isElectron: () => m.desktop }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   createPluginApi: () => ({}),
   pluginApiFor: (id: string, origin: string) => {
     m.origins.push([id, origin]);

@@ -1,8 +1,8 @@
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 import type { Host } from "@/types/ui-types";
 import type { LinkedHostDraft } from "@/hosts/link/link-draft";
-import type { HostActionDef } from "./host-contributions";
-import { listHostProtocols, protocolPort } from "./host-protocols";
+import type { HostActionDef } from "@/registry/host-contributions";
+import { listHostProtocols, protocolPort } from "@/registry/host-protocols";
 
 /** What the person turned on for one request. All off at first. */
 export interface RequestChoices {

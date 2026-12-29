@@ -7,14 +7,15 @@ import { Input } from "@/components/input";
 import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
 import { ListCard, ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-hooks";
+import { notifyPermissionsChanged } from "@/hooks/use-permissions";
 import {
   createRole,
   deleteRole,
   getPermissionsCatalog,
   updateRole,
   type PermissionCatalogEntry,
-  type Role,
-} from "@/main-axios";
+} from "@/api/rbac-api";
+import type { Role } from "@/api/types";
 import { roleLabel } from "@/lib/role-label";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { SettingRow } from "../../parts";
@@ -124,6 +125,9 @@ export function Roles({
     setSaving(true);
     try {
       await updateRole(role.id, { permissions });
+      // The editing admin may hold this role, so re-read our own grants
+      // rather than leaving gated UI stale until the next reload.
+      notifyPermissionsChanged();
       setRoles((list) =>
         list.map((entry) =>
           entry.id === role.id ? { ...entry, permissions } : entry,

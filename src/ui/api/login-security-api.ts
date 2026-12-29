@@ -1,4 +1,4 @@
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 
 export interface LoginRules {
   /** 0 when nobody is signed out for being idle. */

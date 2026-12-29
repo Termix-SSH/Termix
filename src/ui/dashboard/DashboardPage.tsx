@@ -16,12 +16,12 @@ import { ActionRow, Pane } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { type TabType, type Host } from "@/types/ui-types";
-import { resetRecentActivity } from "@/main-axios";
+import { resetRecentActivity } from "@/api/dashboard-api";
 
 import {
   getRegisteredDashboardCard,
   useRegisteredDashboardCards,
-} from "@/dashboard/dashboard-cards-registry";
+} from "@/registry/dashboard-cards-registry";
 import { useServerStatusMeta } from "@/lib/server-status";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/card";

@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { TerminalPreview } from "@/features/ssh-terminal/look/TerminalPreview";
 
 const shown = vi.hoisted(() => ({ theme: "dark", mode: "dark" }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => shown,
 }));

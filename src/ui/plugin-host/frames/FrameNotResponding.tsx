@@ -2,7 +2,7 @@ import { kit } from "@/components/kit-looks";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { pluginName } from "@/lib/plugin-i18n";
-import { usePluginStore } from "../plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 
 /** Takes the place of a plugin page that never started. */
 export function FrameNotResponding({

@@ -2,11 +2,11 @@ import { pluginsChanged } from "@/lib/change-events";
 import type { ResourceKey } from "i18next";
 import type { FrontendModule, PluginManifest } from "@/app-api";
 import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
-import { importFeatureFrontend } from "@/features";
+import { importFeatureFrontend } from "@/registry/feature-frontends";
 import { setGuestRuntime } from "./guest-runtime";
 import { getPlugins, type PluginSummary } from "@/api/plugins-api";
 import { seedInstalledPlugins } from "@/hooks/use-installed-plugins";
-import { getBackendUrl } from "@/main-axios";
+import { getBackendUrl } from "@/api/client";
 import { createPluginApp, type PluginAppHandle } from "./app";
 import { installPluginHostBridge, resetCurrentUserCache } from "./bridge";
 import {
@@ -15,8 +15,7 @@ import {
   markPluginsSettled,
   setFrontendState,
   setPluginSummaries,
-} from "./plugin-store";
-import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
+} from "@/registry/plugin-store";
 import { reportFrameFailure } from "./frames/frame-failures";
 import { dropFrameToken } from "./frames/frame-token";
 
@@ -55,6 +54,7 @@ let queue: Promise<void> = Promise.resolve();
 let deps: PluginLoaderDeps | null = null;
 let started = false;
 let guestMode = false;
+let afterSync: ((plugins: PluginSummary[]) => void) | undefined;
 /** Background frames still starting; boot waits on these. */
 const booting = new Set<Promise<void>>();
 
@@ -381,9 +381,7 @@ async function reconcile(summaries: PluginSummary[]): Promise<void> {
   }
   await activateConcurrently(order.filter((s) => !waiting.has(s.id)));
   scheduleStartingRetry(waiting.size > 0);
-  // After activation, so a plugin that registered its own host editor
-  // section is not given a second, generated one.
-  syncHostFeatureTabs(summaries);
+  afterSync?.(summaries);
 }
 
 function isStarting(summary: PluginSummary): boolean {
@@ -617,11 +615,13 @@ export async function startPreLoginPlugins(
 /**
  * Starts the runtime. Idempotent. `guest` is for anonymous pages (shared
  * session links): only plugins declaring contributes.guest load, from the
- * public list, and nothing is refetched on focus.
+ * public list, and nothing is refetched on focus. `afterSync` runs after
+ * every sync, once the plugins on the list are active.
  */
 export function startPluginRuntime(
-  options: { guest?: boolean } = {},
+  options: { guest?: boolean; afterSync?: typeof afterSync } = {},
 ): Promise<void> {
+  if (options.afterSync) afterSync = options.afterSync;
   installPluginHostBridge();
   installLocaleResolver();
   if (options.guest) {
@@ -662,6 +662,7 @@ export async function resetPluginLoader(): Promise<void> {
   await stopPluginRuntime();
   deps = null;
   guestMode = false;
+  afterSync = undefined;
   setGuestRuntime(false);
   queue = Promise.resolve();
   failedVersions.clear();

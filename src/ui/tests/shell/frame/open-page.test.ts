@@ -9,11 +9,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/manage/manage-requests", () => ({
   requestManage: mocks.requestManage,
 }));
-vi.mock("@/shell/tab-registry", () => ({
+vi.mock("@/registry/tab-registry", () => ({
   getTabType: (type: string) =>
     type === "terminal" ? { id: "terminal", commandTarget: true } : undefined,
 }));
-vi.mock("@/shell/terminal-side-list", () => ({
+vi.mock("@/registry/companion-registry", () => ({
   listCompanionDefs: () => [
     { id: "snippets", pluginId: undefined },
     { id: "notes.notes", pluginId: "notes" },

@@ -1,7 +1,10 @@
 import { t } from "i18next";
-import { deleteCredential } from "@/api/credentials-api";
+import {
+  deleteCredential,
+  deleteAllHostsInFolder,
+} from "@/api/credentials-api";
 import type { TrashArea } from "@/api/trash-api";
-import { deleteAllHostsInFolder, deleteSSHHost } from "@/main-axios";
+import { deleteSSHHost } from "@/api/ssh-host-management-api";
 import type { Credential, Host } from "@/types/ui-types";
 import type { Confirm } from "./delete-flow";
 

@@ -7,7 +7,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { PluginHostRecord, TermixApp } from "@/app-api";
-import { hasFeatureFrontend } from "@/features";
+import "@/features";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
 
 const mocks = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -20,16 +21,16 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("@/lib/electron", () => ({ isElectron: () => mocks.desktop }));
-vi.mock("@/lib/connection-origin", () => ({
+vi.mock("@/api/connection-origin", () => ({
   resolveConnectionOrigin: async () => mocks.origin,
 }));
-vi.mock("@/lib/remote-server-api", () => ({
+vi.mock("@/api/remote-server-api", () => ({
   resolveRemoteHostId: async () => mocks.remoteId,
 }));
 
 import { activate } from "@/features/wake-on-lan";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
-import { setShellHosts } from "@/plugin-host/shell-bridge";
+import { setShellHosts } from "@/registry/shell-bridge";
 
 const nas = (values: object = { macAddress: "01:23:45:67:89:ab" }) =>
   ({

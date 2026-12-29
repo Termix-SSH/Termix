@@ -1,11 +1,11 @@
+import type { ToolEntry } from "@/features/ssh-terminal/terminal/terminal-types";
 import { recordControl } from "@/features/session-recording/live";
 import type { ConnectionDetails } from "@/types/connection-details";
 import { shareAction } from "@/features/session-sharing/sharing-store";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { kittyFromLegacy } from "../keyboard/kitty-encode";
 import type { TerminalHandle, TerminalToolView } from "../terminal-types";
 import type { TerminalOverlayProps, TerminalSlotApi } from "../terminal-slots";
-import type { ToolEntry } from "../../terminal-tools/tool-entries";
 import { confirmPaste } from "./clipboard";
 import { fillPasswordAtPrompt } from "./password-fill";
 import { pasteClipboardImage, pickImage, uploadDroppedFiles } from "./uploads";
@@ -24,7 +24,7 @@ import {
   ZoomOutIcon,
 } from "@/components/icons";
 
-function requestCwd(s: TerminalSession): Promise<string | null> {
+function requestCwd(s: SessionBase): Promise<string | null> {
   const socket = s.ws;
   if (!socket || socket.readyState !== WebSocket.OPEN) {
     return Promise.resolve(null);
@@ -44,7 +44,7 @@ function requestCwd(s: TerminalSession): Promise<string | null> {
 }
 
 /** Ctrl+click and the menu: files at the shell's directory. */
-export function openFilesAtCwd(s: TerminalSession): void {
+export function openFilesAtCwd(s: SessionBase): void {
   const folder = s.shell?.folder();
   if (folder) {
     s.props.onOpenFileManager?.(folder);
@@ -54,12 +54,12 @@ export function openFilesAtCwd(s: TerminalSession): void {
 }
 
 /** Where a copy of this terminal should start. Null for its usual folder. */
-async function movedTo(s: TerminalSession): Promise<string | null> {
+async function movedTo(s: SessionBase): Promise<string | null> {
   if (!s.shell?.knowsFolders()) return null;
   return s.shell.folder() === null ? requestCwd(s) : s.shell.movedTo();
 }
 
-function measureDelay(s: TerminalSession): Promise<number | undefined> {
+function measureDelay(s: SessionBase): Promise<number | undefined> {
   const ws = s.ws;
   if (!s.state.isConnected || ws?.readyState !== WebSocket.OPEN) {
     return Promise.resolve(undefined);
@@ -81,9 +81,7 @@ function measureDelay(s: TerminalSession): Promise<number | undefined> {
   });
 }
 
-function connectionDetails(
-  s: TerminalSession,
-): Promise<ConnectionDetails | null> {
+function connectionDetails(s: SessionBase): Promise<ConnectionDetails | null> {
   const ws = s.ws;
   if (!s.state.isConnected || ws?.readyState !== WebSocket.OPEN) {
     return Promise.resolve(null);
@@ -102,7 +100,7 @@ function connectionDetails(
   });
 }
 
-export function openToolView(s: TerminalSession, view: TerminalToolView): void {
+export function openToolView(s: SessionBase, view: TerminalToolView): void {
   if (view === "find" || view === "findAll") {
     s.search.open(view === "findAll");
   } else if (view === "watch") {
@@ -126,7 +124,7 @@ export function openToolView(s: TerminalSession, view: TerminalToolView): void {
   }
 }
 
-function zoomTools(s: TerminalSession): ToolEntry[] {
+function zoomTools(s: SessionBase): ToolEntry[] {
   return [
     {
       key: "zoomIn",
@@ -146,7 +144,7 @@ function zoomTools(s: TerminalSession): ToolEntry[] {
 }
 
 /** Session entries for the tools menu, only while connected to a host or line. */
-export function extraTools(s: TerminalSession): ToolEntry[] {
+export function extraTools(s: SessionBase): ToolEntry[] {
   const { isConnected, isTmuxAttached, recording } = s.state;
   const { host, link } = s.props;
   if (!isConnected) return [];
@@ -225,7 +223,7 @@ export function extraTools(s: TerminalSession): ToolEntry[] {
 }
 
 /** What "terminal.toolbar" and "terminal.sidePanel" contributions get. */
-export function createSlotApi(s: TerminalSession): TerminalSlotApi {
+export function createSlotApi(s: SessionBase): TerminalSlotApi {
   return {
     get host() {
       return s.props.host;
@@ -255,7 +253,7 @@ export function createSlotApi(s: TerminalSession): TerminalSlotApi {
 
 /** What "terminal.overlay" contributions (sign-in helpers) get. */
 export function createOverlayProps(
-  s: TerminalSession,
+  s: SessionBase,
   backgroundColor: string,
 ): TerminalOverlayProps {
   return {
@@ -302,7 +300,7 @@ export function createOverlayProps(
 }
 
 /** The ref API other parts of the app drive the terminal with. */
-export function createSessionHandle(s: TerminalSession): TerminalHandle {
+export function createSessionHandle(s: SessionBase): TerminalHandle {
   return {
     disconnect: () => s.disconnect(),
     reconnect: () => s.reconnect(),

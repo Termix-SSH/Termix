@@ -3,8 +3,8 @@ import {
   ENROLLMENT_SLOT,
   useLoginMethods,
   useSecondFactors,
-} from "@/plugin-host/auth-registry";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+} from "@/registry/auth-registry";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
 
 import { kit } from "@/components/kit-looks";

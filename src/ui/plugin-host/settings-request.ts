@@ -10,7 +10,7 @@ import {
   type PluginSummary,
 } from "@/api/plugins-api";
 import { createListeners } from "@/lib/listeners";
-import { getPluginStoreState } from "./plugin-store";
+import { getPluginStoreState } from "@/registry/plugin-store";
 import {
   applyListEdits,
   asList,

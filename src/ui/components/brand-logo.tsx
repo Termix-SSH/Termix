@@ -1,4 +1,4 @@
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { useBranding } from "@/contexts/branding";
 import { brandIconHref } from "@/contexts/branding";
 import { getBasePath } from "@/lib/base-path";

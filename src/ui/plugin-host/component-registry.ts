@@ -5,7 +5,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 
 /**
  * Components a plugin offers other code by id, through app.registerComponent.

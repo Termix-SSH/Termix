@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { coreGroupOf, editorGroups } from "@/hosts/editor/section-groups";
-import type { HostEditorSectionDef } from "@/sidebar/HostManagerTabs";
+import type { HostEditorSectionDef } from "@/registry/host-editor-sections";
 
 function section(
   id: string,

@@ -21,11 +21,11 @@ vi.mock("@/hooks/useSshAuthProviders", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useSshAuthProviders: () => ({ providers: authMocks.providers }),
 }));
-vi.mock("@/plugin-host/auth-registry", async (importOriginal) => ({
+vi.mock("@/registry/auth-registry", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useSshAuthEditors: () => authMocks.editors,
 }));
-vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
+vi.mock("@/registry/plugin-store", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginStore: () => ({ settled: authMocks.settled }),
 }));
@@ -80,15 +80,15 @@ vi.mock("@/app-api", async (importOriginal) => {
       await factory((async () => ({ ...merged })) as never),
     );
   }
-  const { useExtensions } = await import("@/plugin-host/extension-registry");
+  const { useExtensions } = await import("@/registry/extension-registry");
   merged.useExtensions = useExtensions;
   return merged;
 });
 
 import { QuickConnectPanel } from "@/sidebar/QuickConnectPanel";
-import { registerExtension } from "@/plugin-host/extension-registry";
+import { registerExtension } from "@/registry/extension-registry";
 import { QUICK_CONNECT_POINT } from "@/sidebar/quick-connect-forms";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import {
   registerHostAction,
   resetHostContributions,

@@ -72,7 +72,7 @@ vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => true,
 }));
-vi.mock("@/shell/tab-registry", async (importOriginal) => ({
+vi.mock("@/registry/tab-registry", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isSessionTabType: (type: string) => type === "terminal",
 }));

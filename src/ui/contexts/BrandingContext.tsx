@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { getBranding, type BrandingSettings } from "@/api/settings-api";
-import { useTheme } from "@/components/use-theme.ts";
+import { useTheme } from "@/look/use-theme";
 import {
   BRANDING_ICON_SELECTORS,
   captureDefaultIconHrefs,

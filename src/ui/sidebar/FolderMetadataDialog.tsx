@@ -16,7 +16,7 @@ import {
   IconPicker,
 } from "@/components/folder-style";
 import { getCredentials } from "@/api/credentials-api";
-import { useDesktopLinked } from "@/lib/linked-server";
+import { useDesktopLinked } from "@/api/linked-server";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
 import { useTranslation } from "@/app-api";
 import type * as React from "react";

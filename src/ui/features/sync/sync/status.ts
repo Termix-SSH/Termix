@@ -5,7 +5,7 @@ import {
 } from "@/lib/change-events";
 import { createListeners } from "@/lib/listeners";
 import { isElectron } from "@/lib/electron";
-import { notifySyncChanged } from "@/lib/linked-server";
+import { notifySyncChanged } from "@/api/linked-server";
 import { getSyncStatus, type SyncStatus } from "./api";
 
 /**

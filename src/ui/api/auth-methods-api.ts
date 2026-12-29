@@ -3,8 +3,8 @@ import {
   handleApiError,
   markUserAuthenticated,
   TRUST_TOKEN_KEY,
-  type AuthResponse,
-} from "@/main-axios";
+} from "@/api/client";
+import type { AuthResponse } from "@/api/types";
 
 /** A field the login screen draws for a plugin's method or factor. */
 export interface LoginField {

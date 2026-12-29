@@ -25,7 +25,7 @@ vi.mock("@/features/file-manager/api/client", () => ({
   downloadFromServer: client.downloadFromServer,
   isFtpSession: () => false,
 }));
-vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+vi.mock("@/api/connection-origin", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveConnectionOrigin: vi.fn(async () => "remote"),
 }));

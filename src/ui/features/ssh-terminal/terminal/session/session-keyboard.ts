@@ -1,11 +1,11 @@
+import { onTyped } from "@/features/ssh-terminal/terminal/session/typed-input";
 import type { Terminal } from "@xterm/xterm";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { KittyKeyboard } from "../keyboard/kitty-keyboard";
-import { onTyped } from "./connection";
 
 /** The kitty keyboard protocol for a session, unless the host turned it off. */
 export function createSessionKeyboard(
-  s: TerminalSession,
+  s: SessionBase,
   term: Terminal,
 ): KittyKeyboard {
   return new KittyKeyboard(term, {

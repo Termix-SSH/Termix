@@ -13,7 +13,7 @@ import {
   SectionCard,
   SettingRow,
 } from "@/components/section-card";
-import { HostDefaultBadge } from "@/lib/host-defaults-context";
+import { HostDefaultBadge } from "@/components/host-default-badge";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
@@ -46,7 +46,7 @@ import {
 } from "../../../../types/ssh-terminal/terminal-settings";
 import { invalidateTerminalClientSettings } from "../terminal-settings";
 import { MAX_TERMINAL_PADDING } from "../terminal/terminal-padding";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
 import { HostHighlightsCard } from "./HostHighlightsCard";
 

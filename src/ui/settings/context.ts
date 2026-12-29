@@ -1,6 +1,6 @@
 import * as React from "react";
-import type { UserPreferences } from "@/main-axios";
-import { saveUserPreferences } from "@/api/open-tabs-api";
+
+import { saveUserPreferences, type UserPreferences } from "@/api/open-tabs-api";
 import type { Host } from "@/types/ui-types";
 import type { Viewer } from "./places";
 

@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { renderTabContent } from "@/shell/tabUtils";
-import { registerPanel, resetPanels } from "@/shell/panel-registry";
+import { registerPanel, resetPanels } from "@/registry/panel-registry";
 import {
   registerTabType,
   resetTabTypes,
   type TabShellCallbacks,
-} from "@/shell/tab-registry";
+} from "@/registry/tab-registry";
 import {
   promotableIds,
   registerRailItem,

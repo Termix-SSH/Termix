@@ -1,3 +1,4 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import { t } from "i18next";
 import { toast } from "sonner";
 import {
@@ -6,7 +7,6 @@ import {
   type TrashArea,
   type TrashNote,
 } from "@/api/trash-api";
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import { credentialsChanged, hostsChanged } from "@/lib/change-events";
 
 export type Confirm = (options: ConfirmOptions) => Promise<boolean>;

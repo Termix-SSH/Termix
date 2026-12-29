@@ -36,12 +36,12 @@ import {
   getPluginRecord,
   getPluginStoreState,
   resetPluginStore,
-} from "@/plugin-host/plugin-store";
+} from "@/registry/plugin-store";
 import {
   resetRegisteredRailItems,
   visibleRailItems,
 } from "@/sidebar/rail-items";
-import { getTabType, resetTabTypes } from "@/shell/tab-registry";
+import { getTabType, resetTabTypes } from "@/registry/tab-registry";
 import i18n from "@/i18n/i18n";
 import { resetLook } from "@/look/theme-choice";
 import { getTheme } from "@/look/theme-registry";

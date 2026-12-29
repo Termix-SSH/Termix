@@ -8,22 +8,24 @@ const sshHostApiMock = vi.hoisted(() => ({
 }));
 const resolveConnectionOriginMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/client", () => ({
   sshHostApi: sshHostApiMock,
-  getRemoteCoreApi: () => remoteCoreApiMock,
-  isElectron: () => true,
   handleApiError: vi.fn(),
 }));
+vi.mock("@/api/remote-server-api", () => ({
+  getRemoteCoreApi: () => remoteCoreApiMock,
+}));
+vi.mock("@/lib/electron", () => ({ isElectron: () => true }));
 
-vi.mock("@/lib/hosts-request-cache", () => ({
+vi.mock("@/api/hosts-request-cache", () => ({
   getCachedServerStatuses: (loader: () => Promise<unknown>) => loader(),
 }));
 
-vi.mock("@/lib/connection-origin", () => ({
+vi.mock("@/api/connection-origin", () => ({
   resolveConnectionOrigin: resolveConnectionOriginMock,
 }));
 
-vi.mock("@/lib/linked-server", () => ({
+vi.mock("@/api/linked-server", () => ({
   getLinkedSession: async () => ({
     serverUrl: "https://termix.example.test",
     token: "t",

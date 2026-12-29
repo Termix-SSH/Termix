@@ -10,7 +10,7 @@ import {
   PROMPT_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import { getPluginStoreState } from "./plugin-store";
+import { getPluginStoreState } from "@/registry/plugin-store";
 import {
   saveSettingsRequest,
   settleSettingsRequest,

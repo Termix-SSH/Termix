@@ -1,3 +1,4 @@
+import type { ToolEntry } from "@/features/ssh-terminal/terminal/terminal-types";
 import { Fragment } from "react";
 import { TypographyIcon } from "@/components/icons";
 import {
@@ -9,7 +10,7 @@ import {
 } from "@/components/dropdown-menu";
 
 import { useTranslation } from "@/app-api";
-import { buildToolEntries, type ToolEntry } from "./tool-entries";
+import { buildToolEntries } from "./tool-entries";
 
 function Item({ entry }: { entry: ToolEntry }) {
   return (

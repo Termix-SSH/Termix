@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getHostSidebarPreferences,
   saveHostSidebarPreferences,
-} from "@/main-axios";
+} from "@/api/host-sidebar-preferences-api";
 import { getUserPreferences } from "@/api/open-tabs-api";
 import {
   defaultHostSidebarPreferences,

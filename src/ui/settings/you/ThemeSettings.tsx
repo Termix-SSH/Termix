@@ -23,7 +23,7 @@ import {
   TrashIcon,
   UploadIcon,
 } from "@/components/icons";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { useUiFont } from "@/theme/ui-font";
 import {
   addServerTheme,

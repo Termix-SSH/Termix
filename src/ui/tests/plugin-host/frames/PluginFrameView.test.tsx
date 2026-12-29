@@ -15,7 +15,7 @@ const frames = vi.hoisted(() => ({
   connects: 0,
 }));
 
-vi.mock("@/plugin-host/frames/frame-connection", () => ({
+vi.mock("@/plugin-host/frames/frame-url", () => ({
   frameUrl: (id: string, params: Record<string, string | undefined>) =>
     `/plugin-assets/${id}/_frame/?${new URLSearchParams(
       Object.entries(params).filter(([, v]) => v !== undefined) as [
@@ -23,6 +23,9 @@ vi.mock("@/plugin-host/frames/frame-connection", () => ({
         string,
       ][],
     )}`,
+}));
+
+vi.mock("@/plugin-host/frames/frame-connection", () => ({
   connectFrame: (
     _el: HTMLIFrameElement,
     _id: string,
@@ -43,7 +46,7 @@ vi.mock("@/plugin-host/frames/frame-connection", () => ({
     };
   },
 }));
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   usePluginStore: () => ({
     records: new Map([["docker", { summary: { assetVersion: "7" } }]]),
   }),

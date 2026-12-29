@@ -1,3 +1,4 @@
+import { networkRates } from "@/features/host-metrics/cards/network-rates";
 import { formatBytes, formatRate } from "@/lib/format";
 import { useRef, type ReactNode } from "react";
 import { Sparkline } from "@/components/charts";
@@ -5,7 +6,6 @@ import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { loadTextColor } from "../process-view";
 import { liveDomain } from "@/features/host-metrics/cards/live-domain.js";
-import { networkRates } from "@/features/host-metrics/cards/summary-render.js";
 
 /**
  * A live card on a host's Overview: the number big, one line under it and a

@@ -44,7 +44,7 @@ vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => m.desktop,
 }));
-vi.mock("@/lib/linked-server", () => ({
+vi.mock("@/api/linked-server", () => ({
   getLinkedServerUrl: async () => "https://linked.example/",
 }));
 vi.mock("sonner", () => ({ toast: { success: m.success, error: m.error } }));

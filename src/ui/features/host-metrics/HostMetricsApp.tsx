@@ -1,4 +1,4 @@
-import { StandaloneWindow } from "@/components/standalone-window";
+import { StandaloneWindow } from "@/auth/standalone-window";
 import React from "react";
 import { HostMetricsTab } from "./HostMetricsTab";
 

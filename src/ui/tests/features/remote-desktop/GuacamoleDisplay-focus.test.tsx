@@ -96,7 +96,7 @@ vi.mock("@/lib/base-path", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getBasePath: () => "",
 }));
-vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+vi.mock("@/api/connection-origin", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveConnectionOrigin: async () => "remote",
 }));

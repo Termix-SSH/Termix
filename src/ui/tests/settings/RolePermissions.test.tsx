@@ -15,7 +15,8 @@ import { Roles } from "@/settings/server/users/Roles";
 vi.mock("@/hooks/use-installed-plugins", () => ({
   useInstalledPlugins: () => [],
 }));
-import { type PermissionCatalogEntry, type Role } from "@/main-axios";
+import type { PermissionCatalogEntry } from "@/api/rbac-api";
+import type { Role } from "@/api/types";
 
 const api = vi.hoisted(() => ({
   getPermissionsCatalog: vi.fn(),
@@ -28,11 +29,14 @@ const api = vi.hoisted(() => ({
   revokeSession: vi.fn(async () => ({})),
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/rbac-api")>()),
   getPermissionsCatalog: api.getPermissionsCatalog,
   updateRole: api.updateRole,
   deleteRole: api.deleteRole,
+}));
+vi.mock("@/api/user-management-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/user-management-api")>()),
   getSessions: api.getSessions,
   revokeSession: api.revokeSession,
 }));

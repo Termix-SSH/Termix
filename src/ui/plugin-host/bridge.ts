@@ -1,16 +1,14 @@
+import { toPluginHostRecord } from "@/plugin-host/host-record";
 import { hostsChanged } from "@/lib/change-events";
 import { readLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
-import {
-  enabledHostProtocols,
-  listHostProtocols,
-} from "@/sidebar/host-protocols";
-import { useHostActions } from "@/sidebar/host-contributions";
-import { tabTypeForActivity, useTabTypes } from "@/shell/tab-registry";
-import { useCompanionDefs } from "@/shell/terminal-side-list";
-import { getExtension, useExtensions } from "./extension-registry";
+import { enabledHostProtocols } from "@/registry/host-protocols";
+import { useHostActions } from "@/registry/host-contributions";
+import { tabTypeForActivity, useTabTypes } from "@/registry/tab-registry";
+import { useCompanionDefs } from "@/registry/companion-registry";
+import { getExtension, useExtensions } from "@/registry/extension-registry";
 import { useTranslation as useI18nTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -18,13 +16,12 @@ import {
   type ExtensionContribution,
   type HostActionContribution,
   type PluginHostBridge,
-  type PluginHostRecord,
   type SettingsScope,
   type SettingsState,
 } from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useTheme } from "@/components/use-theme";
-import { createPluginApi, pluginApiFor } from "@/lib/plugin-transport";
+import { useTheme } from "@/look/use-theme";
+import { createPluginApi, pluginApiFor } from "@/api/plugin-transport";
 import {
   getPluginAdminSettings,
   getPluginHostSettings,
@@ -34,7 +31,8 @@ import {
   updatePluginHostSettings,
   updatePluginUserSettings,
 } from "@/api/plugins-api";
-import { getCookie, getUserInfo, setCookie } from "@/main-axios";
+import { getCookie, setCookie } from "@/api/client";
+import { getUserInfo } from "@/api/auth-api";
 import { logActivity } from "@/api/dashboard-api";
 import { getCredentials, getHostPassword } from "@/api/credentials-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
@@ -43,21 +41,21 @@ import {
   parseCustomKeybindings,
   patchOpenTab,
 } from "@/api/open-tabs-api";
-import { runKeybindingAction } from "@/shell/keybinding-registry";
-import { usePluginScope } from "./scope";
+import { runKeybindingAction } from "@/registry/keybinding-registry";
+import { usePluginScope } from "@/contexts/plugin-scope";
 import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
-import { knownPluginIds, usePluginStore } from "./plugin-store";
+import { knownPluginIds, usePluginStore } from "@/registry/plugin-store";
 import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { UiPluginPresets } from "@/types/ui-preferences";
-import { tabsApi, useShellHosts } from "./shell-bridge";
-import { invokeAction } from "@/shell/action-registry";
+import { tabsApi, useShellHosts } from "@/registry/shell-bridge";
+import { invokeAction } from "@/registry/action-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { usePluginComponent } from "./component-registry";
 import { usePluginShell } from "@/shell/controller/plugin-shell";
 import { useOptionalHostStatusEntry } from "@/lib/server-status";
 import { getLiveHostStatus } from "@/lib/server-status";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 
 /**
  * Core permission groups, mirroring RESERVED_PERMISSION_PREFIXES in the SDK
@@ -167,83 +165,6 @@ const SETTINGS_WRITERS: Record<
   host: (pluginId, values, hostId) =>
     updatePluginHostSettings(pluginId, hostId!, values),
 };
-
-/** Both host shapes the shell holds: its own list and the API's. */
-type ShellHost = Omit<
-  Partial<PluginHostRecord>,
-  "id" | "port" | "parentHostId"
-> & {
-  id: string | number;
-  port: number;
-  parentHostId?: string | number | null;
-};
-
-/**
- * The shell's host as the SDK types it. Copied field by field, so a core
- * field reaches plugins only once it is part of PluginHostRecord.
- */
-export function toHostRecord(host: ShellHost): PluginHostRecord {
-  return {
-    id: String(host.id),
-    name: host.name ?? "",
-    ip: host.ip ?? "",
-    port: host.port,
-    username: host.username,
-    folder: host.folder,
-    tags: host.tags,
-    pin: host.pin,
-    notes: host.notes,
-    customFields: host.customFields,
-    syncId: host.syncId,
-    parentHostId: host.parentHostId == null ? null : String(host.parentHostId),
-    authType: host.authType,
-    credentialId: host.credentialId,
-    overrideCredentialUsername: host.overrideCredentialUsername,
-    hasPassword: host.hasPassword,
-    hasSudoPassword: host.hasSudoPassword,
-    connectionType: host.connectionType,
-    connectionOrigin: host.connectionOrigin,
-    enableSsh: host.enableSsh,
-    sshPort: host.sshPort,
-    jumpHosts: host.jumpHosts?.map((jump) => ({ hostId: jump.hostId })),
-    statusCheckEnabled: host.statusCheckEnabled,
-    statusCheckInterval: host.statusCheckInterval,
-    sshOptions: host.sshOptions,
-    pluginSettings: host.pluginSettings,
-    protocolAuth: host.protocolAuth,
-    quickConnectLogin: host.quickConnectLogin,
-    quickConnectSavable: host.quickConnectSavable,
-    instanceId: host.instanceId,
-    status: host.status,
-    online: host.online,
-    isShared: host.isShared,
-    permissionLevel: host.permissionLevel,
-    sharedExpiresAt: host.sharedExpiresAt,
-    ownerUsername: host.ownerUsername,
-    authOverrides: host.authOverrides,
-    sharedCopy: host.sharedCopy,
-    localOnly: host.localOnly,
-  };
-}
-
-/** The host as one plugin sees it: only that plugin's settings. */
-export function toPluginHostRecord(
-  host: ShellHost,
-  pluginId: string | null,
-): PluginHostRecord {
-  const record = toHostRecord(host);
-  const own = pluginId ? host.pluginSettings?.[pluginId] : undefined;
-  record.pluginSettings = own && pluginId ? { [pluginId]: own } : {};
-  // A quick connect login is only for the plugin whose protocol it opens.
-  const login = record.quickConnectLogin as { protocol?: unknown } | undefined;
-  if (login) {
-    const owner = listHostProtocols().find(
-      (entry) => entry.id === login.protocol,
-    )?.pluginId;
-    if (!pluginId || owner !== pluginId) delete record.quickConnectLogin;
-  }
-  return record;
-}
 
 /**
  * A single plugin page (the mobile web view) also shows other plugins'

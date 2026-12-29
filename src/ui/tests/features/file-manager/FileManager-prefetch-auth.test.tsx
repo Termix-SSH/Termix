@@ -116,16 +116,19 @@ vi.mock("@/components/panel-layout", async (importOriginal) => ({
   PanelShell: ({ children }: React.PropsWithChildren) => children,
 }));
 vi.mock(
-  "@/ssh/connection-log/ConnectionLogContext",
+  "@/components/connection/ConnectionLogContext",
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     ConnectionLogProvider: ({ children }: React.PropsWithChildren) => children,
   }),
 );
-vi.mock("@/ssh/connection-log/use-connection-log", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
-}));
+vi.mock(
+  "@/components/connection/use-connection-log",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
+  }),
+);
 vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ConnectionScreen: () => null,

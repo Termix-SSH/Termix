@@ -4,8 +4,8 @@ import {
   renderWithApp,
   type RenderedPluginApp,
 } from "../../../backend/plugins/sdk/testing";
-import { resetActionRegistry } from "@/shell/action-registry";
-import { resetPluginStore } from "@/plugin-host/plugin-store";
+import { resetActionRegistry } from "@/registry/action-registry";
+import { resetPluginStore } from "@/registry/plugin-store";
 import {
   onboardingSteps,
   SECTION_POSITION,

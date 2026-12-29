@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { DashboardIcon } from "@/components/icons";
 import { ToolTab } from "@/components/frame-kit";
-import { hostActionsFor, useHostActions } from "@/sidebar/host-contributions";
+import { hostActionsFor, useHostActions } from "@/registry/host-contributions";
 import type { Tab } from "@/types/ui-types";
 import { useShellController } from "@/shell/controller/shell-context";
 import { hostToolLayout } from "../frame/tool-tabs";

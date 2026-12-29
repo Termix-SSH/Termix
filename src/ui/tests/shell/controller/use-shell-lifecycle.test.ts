@@ -7,9 +7,10 @@ const api = vi.hoisted(() => ({
 }));
 const electron = vi.hoisted(() => ({ isElectron: vi.fn(() => true) }));
 
-vi.mock("@/main-axios", () => api);
+vi.mock("@/api/auth-api", () => api);
+vi.mock("@/api/open-tabs-api", () => api);
 vi.mock("@/lib/electron", () => electron);
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({}),
 }));

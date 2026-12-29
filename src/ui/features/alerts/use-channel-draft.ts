@@ -1,3 +1,4 @@
+import type { Draft } from "@/features/alerts/channel-fields";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
 import type {
@@ -6,7 +7,7 @@ import type {
   WeeklyWindow,
 } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
-import { EMPTY, configFrom, draftFrom, type Draft } from "./channel-config";
+import { EMPTY, configFrom, draftFrom } from "./channel-config";
 
 export interface ChannelDraftState extends Draft {
   enabled: boolean;

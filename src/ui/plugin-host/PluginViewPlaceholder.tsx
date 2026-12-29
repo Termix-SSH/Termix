@@ -5,8 +5,11 @@ import { LoadingState } from "@/components/loading-state";
 import { usePermissions } from "@/hooks/use-permissions";
 import { pluginName } from "@/lib/plugin-i18n";
 import { OPEN_PLUGINS_EVENT, openPluginDetail } from "@/plugins/open-plugins";
-import { usePluginStore } from "./plugin-store";
-import { unregisteredViewStatus, type ViewKind } from "./view-ownership";
+import { usePluginStore } from "@/registry/plugin-store";
+import {
+  unregisteredViewStatus,
+  type ViewKind,
+} from "@/registry/view-ownership";
 
 /**
  * Stands in for a tab, panel or card whose plugin is not running.

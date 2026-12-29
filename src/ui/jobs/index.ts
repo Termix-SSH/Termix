@@ -1,5 +1,5 @@
-import { authApi } from "@/main-axios";
-import { userEventsClient } from "@/lib/user-events";
+import { authApi } from "@/api/client";
+import { userEventsClient } from "@/api/user-events";
 import type { PublicJob } from "../../types/jobs/types.js";
 import {
   createJobsStore,

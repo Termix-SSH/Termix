@@ -10,11 +10,13 @@ import { EmptyState } from "@/components/empty-state";
 
 import {
   bulkUpdateSSHHosts,
+  reorderSSHHosts,
+} from "@/api/ssh-host-management-api";
+import {
   renameFolder,
   updateFolderMetadata,
-  reorderSSHHosts,
   reorderFolders,
-} from "@/main-axios";
+} from "@/api/credentials-api";
 import { deleteHostFolder, deleteHosts } from "@/trash/delete";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
 import {
@@ -23,7 +25,7 @@ import {
   type HostRowFields,
   type HostTrayTrigger,
 } from "@/types/host-sidebar-preferences";
-import { resolveHostTabType } from "@/lib/host-connection-tabs";
+import { resolveHostTabType } from "@/registry/host-connection-tabs";
 import { LoadingState } from "@/components/loading-state";
 import { useTabs, useTranslation } from "@/app-api";
 import { requestBulkEdit, requestShare } from "@/hosts/page-requests";

@@ -4,7 +4,7 @@ import type { Tab, TabType } from "@/types/ui-types";
 import { getActiveSessions, type OpenTabRecord } from "@/api/open-tabs-api";
 import type { TabHandle } from "@/app-api";
 import { useTabHandlesVersion } from "../tab-handles";
-import { getTabType } from "../tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import { useShellController } from "@/shell/controller/shell-context";
 
 export interface ConnectionState {

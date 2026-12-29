@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/status";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsCompact } from "@/hooks/use-media-query";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { cn } from "@/lib/utils";
 import { BetaBadge, SourceBadge, UnverifiedBadge } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";

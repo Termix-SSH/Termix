@@ -1,5 +1,5 @@
 import { type Host, type HostFolder } from "@/types/ui-types";
-import { useFolderMenuItems } from "@/sidebar/host-contributions";
+import { useFolderMenuItems } from "@/registry/host-contributions";
 import { useTranslation } from "@/app-api";
 import {
   FileDirectoryOpenFillIcon,

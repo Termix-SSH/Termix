@@ -6,6 +6,11 @@
  * port; every call it makes is checked here before anything happens.
  */
 
+import type {
+  FrameEvents,
+  FrameConnection,
+} from "@/plugin-host/frames/frame-connection-types";
+import { frameBaseUrl } from "@/plugin-host/frames/frame-url";
 import { hostsChanged } from "@/lib/change-events";
 import { isHttpUrl } from "@/lib/values";
 import {
@@ -21,7 +26,6 @@ import { openDiagnostics } from "@/diagnostics/open-diagnostics";
 import { toast } from "sonner";
 import { onDeepLink } from "@/lib/deep-links";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
-import { getBackendUrl } from "@/main-axios";
 import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
 import i18n from "@/i18n/i18n";
 import {
@@ -33,17 +37,17 @@ import {
 import { FramePort } from "@/plugin-frame/rpc";
 import { decodeHostIconValue } from "./host-icons";
 import { answersPending } from "./answer-pending";
-import { knownPluginIds, noteMissingCall } from "../plugin-store";
-import { shell, shellHost } from "../shell-bridge";
-import { getTabType } from "@/shell/tab-registry";
-import { toggleCompanion } from "@/shell/terminal-side-list";
+import { knownPluginIds, noteMissingCall } from "@/registry/plugin-store";
+import { shell, shellHost } from "@/registry/shell-bridge";
+import { getTabType } from "@/registry/tab-registry";
+import { toggleCompanion } from "@/registry/companion-registry";
 import {
   hostActionsFor,
   listHostActions,
   runHostAction,
-} from "@/sidebar/host-contributions";
-import { invokeAction, isActionPrivate } from "@/shell/action-registry";
-import { runKeybindingAction } from "@/shell/keybinding-registry";
+} from "@/registry/host-contributions";
+import { invokeAction, isActionPrivate } from "@/registry/action-registry";
+import { runKeybindingAction } from "@/registry/keybinding-registry";
 import { patchOpenTab } from "@/api/open-tabs-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import type { Tab } from "@/types/ui-types";
@@ -60,8 +64,8 @@ import {
   remoteFrameRequest,
   type RemoteFrameRequest,
 } from "./frame-remote-api";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
+import { resolveRemoteHostId } from "@/api/remote-server-api";
 import { remoteServerUrl } from "../desktop";
 import { dataRowsFor, onDataRowsChange } from "./data-rows";
 import {
@@ -104,31 +108,6 @@ import {
   removeForeignList,
   setForeignProps,
 } from "./foreign-views";
-export { mayInvokeAction, handleForFrame, mayCallHandle } from "./frame-grants";
-
-export interface FrameEvents {
-  /** A view's current props, sent with its boot data. */
-  getProps?: () => Record<string, unknown>;
-  onEvent?: (name: string, data: unknown) => void;
-  /** An event still in wire form; true when it was handled. */
-  onRaw?: (name: string, data: unknown) => boolean;
-  onReady?: () => void;
-  onFailed?: (message: string) => void;
-  /** The frame called the shell. */
-  onCall?: () => void;
-}
-
-export interface FrameConnection {
-  pluginId: string;
-  role: FrameRole;
-  key?: string;
-  iframe: HTMLIFrameElement;
-  port: FramePort | null;
-  events: FrameEvents;
-  /** Last time the user pressed a key or clicked in the frame, or triggered one of its actions from the shell. */
-  lastInteraction: number;
-  close: () => void;
-}
 
 const connections = new Set<FrameConnection>();
 let listening = false;
@@ -136,34 +115,6 @@ let listening = false;
 /** A tab a plugin may close or patch: one of its own tab types. */
 function ownsTabType(pluginId: string, type: unknown): boolean {
   return typeof type === "string" && getTabType(type)?.pluginId === pluginId;
-}
-
-/** The server root as a frame reaches it, like https://host/base. */
-export function frameBaseUrl(): string {
-  // Resolve against the origin, never the page URL. A page can carry a route, a
-  // query like ?success=true after a login redirect, or a hash, and none of
-  // those belong in a frame URL: the frame would request the app shell instead
-  // of /plugin-assets/... and never start.
-  const { origin, href } = window.location;
-  const url = new URL(
-    getBackendUrl("") || "/",
-    origin === "null" ? href : origin,
-  );
-  url.search = "";
-  url.hash = "";
-  return url.href.replace(/\/+$/, "");
-}
-
-/** Where a frame page loads from. */
-export function frameUrl(
-  pluginId: string,
-  hash: Record<string, string | undefined>,
-): string {
-  const params = new URLSearchParams();
-  for (const [name, value] of Object.entries(hash)) {
-    if (value !== undefined) params.set(name, value);
-  }
-  return `${frameBaseUrl()}/plugin-assets/${encodeURIComponent(pluginId)}/_frame/frame.html#${params.toString()}`;
 }
 
 function onMessage(event: MessageEvent) {
@@ -651,7 +602,7 @@ async function handleCall(
       return;
     }
     case "tabs.applyLayout": {
-      const { tabsApi } = await import("../shell-bridge");
+      const { tabsApi } = await import("@/registry/shell-bridge");
       const [layout, options] = args;
       return tabsApi.applyLayout(
         layout as { version: number },

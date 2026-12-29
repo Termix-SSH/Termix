@@ -1,6 +1,6 @@
 import { AppsIcon } from "@/components/icons";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
-import { shell } from "@/plugin-host/shell-bridge";
+import { shell } from "@/registry/shell-bridge";
 import { DashboardView } from "@/dashboard/DashboardView";
 import { ServiceLinksCard } from "./ServiceLinksCard";
 import { setHomepageApi } from "./api";

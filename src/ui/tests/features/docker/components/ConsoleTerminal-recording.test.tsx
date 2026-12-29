@@ -16,7 +16,7 @@ const m = vi.hoisted(() => ({
 vi.mock("sonner", () => ({
   toast: { error: m.toast, success: vi.fn(), warning: vi.fn() },
 }));
-vi.mock("@/lib/plugin-transport", async (importOriginal) => ({
+vi.mock("@/api/plugin-transport", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   pluginWsUrl: async () => ({ url: "ws://x/console", protocols: [] }),
 }));

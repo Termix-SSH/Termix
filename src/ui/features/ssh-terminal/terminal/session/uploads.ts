@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import {
   buildFileUploadFormData,
   buildImageUploadFormData,
@@ -26,7 +26,7 @@ function uploadErrorMessage(error: unknown, fallback: string): string {
  * the path. The path is typed at the prompt.
  */
 async function upload(
-  s: TerminalSession,
+  s: SessionBase,
   route: "/image-upload" | "/file-upload",
   form: FormData,
   keys: { done: string; notPasted: string; failed: string },
@@ -63,7 +63,7 @@ async function upload(
 }
 
 export async function uploadImage(
-  s: TerminalSession,
+  s: SessionBase,
   file: File,
   source: TerminalImageUploadSource,
 ): Promise<void> {
@@ -85,7 +85,7 @@ export async function uploadImage(
 }
 
 /** A dropped file that is not an image goes up as it is. */
-async function uploadFile(s: TerminalSession, file: File): Promise<void> {
+async function uploadFile(s: SessionBase, file: File): Promise<void> {
   if (file.size > TERMINAL_UPLOAD_MAX_BYTES) {
     toast.error(s.t("terminal.fileTooLarge", { name: file.name }));
     return;
@@ -103,7 +103,7 @@ async function uploadFile(s: TerminalSession, file: File): Promise<void> {
 
 /** One at a time, so the paths are typed in drop order. */
 export async function uploadDroppedFiles(
-  s: TerminalSession,
+  s: SessionBase,
   files: File[],
 ): Promise<void> {
   for (const file of files) {
@@ -113,7 +113,7 @@ export async function uploadDroppedFiles(
 }
 
 /** The Upload image menu entry: pick a picture from this device. */
-export function pickImage(s: TerminalSession): void {
+export function pickImage(s: SessionBase): void {
   if (s.state.uploading) return;
   const input = document.createElement("input");
   input.type = "file";
@@ -156,7 +156,7 @@ async function toPng(blob: Blob, type: string): Promise<File> {
 }
 
 /** The Paste image menu entry. */
-export async function pasteClipboardImage(s: TerminalSession): Promise<void> {
+export async function pasteClipboardImage(s: SessionBase): Promise<void> {
   const t = s.t;
   if (!navigator.clipboard?.read) {
     toast.error(t("terminal.imageClipboardUnavailable"));
@@ -180,7 +180,7 @@ export async function pasteClipboardImage(s: TerminalSession): Promise<void> {
 }
 
 /** Drag and drop on the terminal box. */
-export function dropHandlers(s: TerminalSession) {
+export function dropHandlers(s: SessionBase) {
   return createTerminalImageDropHandlers({
     uploadFiles: (files) => void uploadDroppedFiles(s, files),
     rejectFolders: () => toast.error(s.t("terminal.fileDropFolder")),

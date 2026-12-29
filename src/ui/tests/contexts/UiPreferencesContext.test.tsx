@@ -8,7 +8,8 @@ const api = vi.hoisted(() => ({
   getUserPreferences: vi.fn(async () => ({ storageMode: "local" })),
 }));
 
-vi.mock("@/main-axios", () => api);
+vi.mock("@/api/ui-preferences-api", () => api);
+vi.mock("@/api/open-tabs-api", () => api);
 
 import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
 import { useAreaPreferences } from "@/contexts/ui-preferences";

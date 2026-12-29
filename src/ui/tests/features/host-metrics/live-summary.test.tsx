@@ -1,3 +1,4 @@
+import { networkRates } from "@/features/host-metrics/cards/network-rates";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics";
@@ -11,7 +12,6 @@ vi.mock("@/app-api", () => ({
 }));
 
 import { renderLiveSummary } from "@/features/host-metrics/cards/summary-render";
-import { networkRates } from "@/features/host-metrics/cards/summary-render";
 
 const histories = {
   ts: [],

@@ -4,7 +4,7 @@ import { SearchBox } from "@/components/search-box";
 import {
   enabledHostProtocols,
   useHostProtocols,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { usePluginHostSections } from "@/settings/use-plugin-host-sections";
@@ -22,7 +22,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
+import { getSSHHosts } from "@/api/ssh-host-management-api";
+import type { SSHHostWithStatus } from "@/api/types";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
 import { useServerStatus } from "@/lib/server-status";
 import { pluginName } from "@/lib/plugin-i18n";
@@ -61,7 +62,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import { SidebarTree, isFolder } from "./tree";
-import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
+import { useOpenSettingsPage } from "@/hooks/use-open-settings-page";
 import { sortHostTree, type SortKey } from "./host-sort";
 import { withLiveStatus } from "./live-host-status";
 import { useHostSidebarPreferences } from "./tree/hooks/useHostSidebarPreferences";

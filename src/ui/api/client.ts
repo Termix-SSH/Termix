@@ -6,22 +6,17 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 import { getBasePath } from "@/lib/base-path";
-import { markSessionEnded } from "@/auth/session";
+import { markSessionEnded } from "@/lib/stored-login";
 import { isElectron, localBackendPort } from "@/lib/electron";
 import { clearTermixSessionStorage } from "@/lib/session-storage";
 import { apiLogger, authLogger, type LogContext } from "@/lib/frontend-logger";
 import { dbHealthMonitor } from "@/lib/db-health-monitor";
 import { getDeviceId } from "@/lib/device-id";
 import { APP_CHALLENGE_HEADER, pendingAppChallenge } from "@/lib/app-return";
-import {
-  clearCoreReadCache,
-  noteCoreRequest,
-} from "@/plugin-host/frames/core-read-cache";
+import { clearCoreReadCache, noteCoreRequest } from "@/api/core-read-cache";
 
 import type { EmbeddedFrameWindow } from "@/lib/embedded-frame";
 import { desktopBridge } from "@/lib/desktop-bridge";
-
-export { isElectron };
 
 export const TRUST_TOKEN_KEY = "termixTrustToken";
 
@@ -318,54 +313,6 @@ export function getBackendUrl(path: string): string {
     : `http://${host}:${BACKEND_PORT}${path}`;
 }
 
-// hostApi below always points at the embedded local backend. When a host's
-// connection origin resolves to "remote" (see src/ui/lib/connection-origin.ts),
-// the backend that holds that host's live session is the connected remote
-// server instead, so calls for that host must follow it there.
-//
-// These instances look up the linked server and its session on every
-// request, so linking or unlinking needs no reload.
-
-export function createRemoteOriginApiInstance(path: string): AxiosInstance {
-  const instance = axios.create({
-    headers: { "Content-Type": "application/json" },
-    timeout: 30000,
-  });
-
-  instance.interceptors.request.use(
-    async (config: InternalAxiosRequestConfig) => {
-      const { getLinkedSession } = await import("@/lib/linked-server");
-      const linked = await getLinkedSession();
-      // Nothing is linked, so fail here instead of asking a made up address.
-      if (!linked) {
-        throw new ApiError(
-          "No server configured. Please configure a Termix server first.",
-          0,
-          "NO_SERVER_CONFIGURED",
-        );
-      }
-      config.baseURL = `${linked.serverUrl}${path}`;
-
-      config.headers.set("X-Electron-App", "true");
-      config.headers.set("Authorization", `Bearer ${linked.token}`);
-      return config;
-    },
-  );
-
-  return instance;
-}
-
-let remoteCoreApi: AxiosInstance | null = null;
-
-/** The linked server's core routes, unprefixed. */
-export function getRemoteCoreApi(): AxiosInstance {
-  if (!remoteCoreApi) {
-    remoteCoreApi = createRemoteOriginApiInstance("");
-  }
-  return remoteCoreApi;
-}
-
-/** Hosts, their folders and their status. */
 export const hostApi = createApiInstance(getBackendUrl("/host"), "HOST");
 /** The same one, under the name most callers use. */
 export const sshHostApi = hostApi;

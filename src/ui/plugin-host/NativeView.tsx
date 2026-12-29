@@ -7,8 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import { createId } from "@/lib/create-id";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
-import { usePluginScope } from "./scope";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
+import { usePluginScope } from "@/contexts/plugin-scope";
 import { embeddedViewCoordinator } from "./embedded-view-coordinator";
 import { embeddedViewApi, overlayOpen } from "@/plugin-host/native-view-api";
 

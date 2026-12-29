@@ -35,7 +35,7 @@ import {
   type CompanionDef,
   type CompanionDefaults,
   type CompanionSide,
-} from "./terminal-side-list";
+} from "@/registry/companion-registry";
 
 const DEFAULT_BOTTOM_SIZE = 280;
 const MIN_SIZE = 200;

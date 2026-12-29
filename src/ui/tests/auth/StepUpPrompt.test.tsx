@@ -31,7 +31,7 @@ vi.mock("react-i18next", () => ({
 
 const { StepUpPromptHost } = await import("@/auth/StepUpPrompt");
 const { requestStepUp } = await import("@/auth/step-up");
-const { registerSecondFactor } = await import("@/plugin-host/auth-registry");
+const { registerSecondFactor } = await import("@/registry/auth-registry");
 
 function Totp({ verify, cancel }: SecondFactorUIProps) {
   return (

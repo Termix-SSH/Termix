@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button } from "@/components/button";
 import { useUiPreferencesContext } from "@/contexts/ui-preferences";
-import { applyPresetSideEffects } from "@/lib/apply-ui-preset";
+import { applyPresetSideEffects } from "@/settings/apply-ui-preset";
 import { pluginName } from "@/lib/plugin-i18n";
-import { usePluginStore } from "@/plugin-host/plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 import {
   UI_AREA_KEYS,
   type UiAreaKey,

@@ -1,3 +1,4 @@
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { watchGuacamoleConnectionId } from "./guacamole-session-id";
 import React, {
   useState,
@@ -29,14 +30,14 @@ import {
   useTabs,
   logActivity,
 } from "@/app-api";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
-import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.ts";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
+import { useConnectionLog } from "@/components/connection/use-connection-log";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import {
   resolveConnectionOrigin,
   type ConnectionOrigin,
-} from "@/lib/connection-origin";
+} from "@/api/connection-origin";
 import {
   PLUGIN_ID,
   hostRemoteOptions,
@@ -827,7 +828,9 @@ const GuacamoleAppInner = React.forwardRef<
             handleReconnect();
           }}
           onEditHost={accessTab ? undefined : onEditHost}
-          hostId={accessTab ? undefined : hostId}
+          noAnswerAction={
+            !accessTab && !!hostId && <WakeButton hostId={hostId} />
+          }
           onClose={closeTab}
           extraActions={
             accessTab ? (
@@ -968,7 +971,7 @@ const GuacamoleAppInner = React.forwardRef<
               errorDetail={connectionError}
               onManualRetry={() => handleReconnect()}
               onEditHost={onEditHost}
-              hostId={hostId}
+              noAnswerAction={!!hostId && <WakeButton hostId={hostId} />}
               onClose={closeTab}
             />
           )}

@@ -27,8 +27,8 @@ const mocks = vi.hoisted(() => ({
     },
   })),
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: { request: mocks.request, post: mocks.post },
 }));
 vi.mock("@/auth/step-up", async (importOriginal) => ({
@@ -58,18 +58,18 @@ import {
   getPluginRecord,
   resetPluginStore,
   setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+} from "@/registry/plugin-store";
 import {
   resetSharedState,
   setSharedState,
   setTabActivator,
 } from "@/plugin-host/frames/frame-state";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 import {
   resetShellBridge,
   setShellCallbacks,
   setShellHosts,
-} from "@/plugin-host/shell-bridge";
+} from "@/registry/shell-bridge";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 import { FN_METHOD } from "@/plugin-frame/rpc";
 

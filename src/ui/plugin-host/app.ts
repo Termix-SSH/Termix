@@ -1,9 +1,10 @@
+import { toPluginHostRecord } from "@/plugin-host/host-record";
 import { createDisposerBag } from "./disposer-bag";
 import { useEffect, type ComponentType } from "react";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
 import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
-import { dataReporter } from "@/components/data-view/data-reporter";
-import type { DataShape } from "@/components/data-view/data-value";
+import { dataReporter } from "@/registry/data-reporter";
+import type { DataShape } from "@/registry/data-value";
 import type { Tab } from "@/types/ui-types";
 import type { PluginManifest, TermixApp } from "@/app-api";
 import {
@@ -11,19 +12,22 @@ import {
   type PluginContributions,
 } from "@/api/plugins-api";
 import { registerRailItem } from "@/sidebar/rail-items";
-import { registerTabType, type TabRenderProps } from "@/shell/tab-registry";
+import { registerTabType, type TabRenderProps } from "@/registry/tab-registry";
 import {
   registerCompanionDef,
   registerCompanionLayoutDef,
   toggleCompanion,
   type CompanionDefaults,
   type CompanionRenderProps,
-} from "@/shell/terminal-side-list";
-import { registerPanel, type PanelRenderProps } from "@/shell/panel-registry";
+} from "@/registry/companion-registry";
+import {
+  registerPanel,
+  type PanelRenderProps,
+} from "@/registry/panel-registry";
 import {
   registerHostEditorSection,
   type HostEditorSectionRenderProps,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import {
   registerHostAction,
   registerHostBadge,
@@ -31,39 +35,39 @@ import {
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
   registerHostContextMenuItem,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import {
   registerPaletteEntry,
   registerPaletteGroup,
   type PaletteItemDef,
-} from "@/shell/palette-registry";
+} from "@/registry/palette-registry";
 import {
   registerKeybindingAction,
   registerKeybindingDefault,
   type KeybindingEditorProps,
-} from "@/shell/keybinding-registry";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+} from "@/registry/keybinding-registry";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import {
   registerHostSection,
   type HostSectionRenderProps,
-} from "@/shell/host-sections";
+} from "@/registry/host-sections";
 import {
   hostTreeChildrenReporter,
   registerHostTreeChildren,
-} from "@/shell/host-tree-children";
+} from "@/registry/host-tree-children";
 import {
   registerDashboardCard,
   type DashboardCardRenderProps,
-} from "@/dashboard/dashboard-cards-registry";
-import { registerExtension } from "./extension-registry";
-import { registerSettingsComponent } from "@/settings/settings-components";
+} from "@/registry/dashboard-cards-registry";
+import { registerExtension } from "@/registry/extension-registry";
+import { registerSettingsComponent } from "@/registry/settings-components";
 import {
   declareActionSlot,
   invokeAction,
   registerAction,
   registerSlotContribution,
-} from "@/shell/action-registry";
-import { pluginApiFor, pluginFetch, pluginWsUrl } from "@/lib/plugin-transport";
+} from "@/registry/action-registry";
+import { pluginApiFor, pluginFetch, pluginWsUrl } from "@/api/plugin-transport";
 import { registerPluginComponent } from "./component-registry";
 import {
   onboardingSteps,
@@ -75,13 +79,9 @@ import {
   registerLoginMethod,
   registerSecondFactor,
   registerSshAuthEditor,
-} from "./auth-registry";
-import {
-  pluginHostBridge,
-  resolvePluginPermission,
-  toPluginHostRecord,
-} from "./bridge";
-import { shell, shellHost, tabsApi } from "./shell-bridge";
+} from "@/registry/auth-registry";
+import { pluginHostBridge, resolvePluginPermission } from "./bridge";
+import { shell, shellHost, tabsApi } from "@/registry/shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "./desktop";
 import { isElectron } from "@/lib/electron";
 import {
@@ -95,7 +95,7 @@ import {
   scopeHostCallback,
   scopeHostFields,
 } from "./host-scope";
-import { manifestDeclares, type ViewKind } from "./view-ownership";
+import { manifestDeclares, type ViewKind } from "@/registry/view-ownership";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";

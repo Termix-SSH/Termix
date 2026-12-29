@@ -50,7 +50,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     callbacks: { editHost: m.editHost },
   }),
 }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   createPluginApi: (plugin: string) => ({
     get: async (path: string, config?: { params?: unknown }) => {
       m.calls.push({ plugin, path, params: config?.params });
@@ -62,8 +62,8 @@ vi.mock("@/lib/plugin-transport", () => ({
     },
   }),
 }));
-vi.mock("@/main-axios", () => ({ sshHostApi: { patch: m.patch } }));
-vi.mock("@/lib/hosts-request-cache", () => ({
+vi.mock("@/api/client", () => ({ sshHostApi: { patch: m.patch } }));
+vi.mock("@/api/hosts-request-cache", () => ({
   invalidateHostsAndStatusCaches: vi.fn(),
 }));
 vi.mock("@/hooks/use-permissions", () => ({
@@ -88,7 +88,7 @@ vi.mock("@/lib/server-status", async (importOriginal) => ({
   useHostStatus: () => m.status,
   useHostKeyChanged: () => m.reason === "host_key_changed",
 }));
-vi.mock("@/sidebar/host-contributions", () => ({
+vi.mock("@/registry/host-contributions", () => ({
   useHostActions: () => m.tools,
   hostActionsFor: (tools: unknown) => tools,
   runHostAction: m.run,

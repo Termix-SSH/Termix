@@ -1,7 +1,7 @@
-import type { FrameConnection } from "./frame-connection";
+import type { FrameConnection } from "@/plugin-host/frames/frame-connection-types";
 import type { PluginSummary } from "@/api/plugins-api";
-import { getPluginStoreState } from "../plugin-store";
-import { getActionOwner, isActionPrivate } from "@/shell/action-registry";
+import { getPluginStoreState } from "@/registry/plugin-store";
+import { getActionOwner, isActionPrivate } from "@/registry/action-registry";
 import { hasUserActivation } from "./user-activation";
 import { manifestUses } from "./foreign-policy";
 import { tabHandleOwner } from "./tab-handle-owners";

@@ -7,16 +7,16 @@ import {
   fireEvent,
 } from "@testing-library/react";
 import type { Tab } from "@/types/ui-types";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
-import { type ActiveSessionInfo } from "@/main-axios";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
+import type { ActiveSessionInfo } from "@/api/open-tabs-api";
 
 const mainAxios = vi.hoisted(() => ({
   getActiveSessions: vi.fn(async () => [] as ActiveSessionInfo[]),
   deleteOpenTab: vi.fn(async () => {}),
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/open-tabs-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/open-tabs-api")>()),
   getActiveSessions: mainAxios.getActiveSessions,
   deleteOpenTab: mainAxios.deleteOpenTab,
 }));

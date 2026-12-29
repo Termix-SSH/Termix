@@ -8,7 +8,7 @@ import {
   invalidateSshAuthProviders,
   useSshAuthProviders,
 } from "@/hooks/useSshAuthProviders";
-import { registerSshAuthEditor } from "@/plugin-host/auth-registry";
+import { registerSshAuthEditor } from "@/registry/auth-registry";
 
 function summary(type: string, extra: Record<string, unknown> = {}) {
   return {

@@ -14,7 +14,7 @@ import {
   type DesktopUpdateMode,
   type DesktopUpdateState,
 } from "@/lib/desktop-updates";
-import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
+import { invalidateServerStatusCache } from "@/api/hosts-request-cache";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { AppLockBlock } from "./AppLockBlock";
 import { WebDeviceRows } from "./WebDeviceRows";

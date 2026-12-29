@@ -6,7 +6,8 @@ import {
 } from "../../../../backend/plugins/sdk/testing";
 import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import { manifest as manifestJson } from "../../../../backend/features/proxmox/manifest.js";
-import { hasFeatureFrontend } from "@/features";
+import "@/features";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
 import strings from "@/locales/en.json";
 
 const toast = vi.hoisted(() => vi.fn());

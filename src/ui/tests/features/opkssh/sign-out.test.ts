@@ -9,10 +9,10 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("sonner", () => ({ toast: mocks.toast }));
 vi.mock("@/lib/electron", () => ({ isElectron: () => mocks.desktop }));
-vi.mock("@/lib/connection-origin", () => ({
+vi.mock("@/api/connection-origin", () => ({
   resolveConnectionOrigin: async () => mocks.origin,
 }));
-vi.mock("@/lib/remote-server-api", () => ({
+vi.mock("@/api/remote-server-api", () => ({
   resolveRemoteHostId: async () => mocks.remoteId,
 }));
 

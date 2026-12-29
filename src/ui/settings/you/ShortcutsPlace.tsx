@@ -18,7 +18,7 @@ import {
 import {
   useKeybindingActions,
   useKeybindingDefaults,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
 import type {
   CustomKeybinding,
   KeybindingAction,

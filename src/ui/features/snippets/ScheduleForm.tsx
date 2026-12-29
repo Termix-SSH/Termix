@@ -6,7 +6,7 @@ import { Button, ButtonGroup } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { FormPage } from "@/components/form-page";
 import { ErrorLine, FormRow } from "@/components/form-row";
-import { HostPicker } from "@/components/host-picker";
+import { HostPicker } from "./HostPicker";
 import { Input } from "@/components/input";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";

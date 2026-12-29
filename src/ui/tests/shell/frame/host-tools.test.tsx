@@ -72,7 +72,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     callbacks: { openRailView: vi.fn() },
   }),
 }));
-vi.mock("@/sidebar/host-contributions", () => ({
+vi.mock("@/registry/host-contributions", () => ({
   useHostActions: () => [],
   hostActionsFor: () => [
     {
@@ -92,14 +92,14 @@ vi.mock("@/sidebar/host-contributions", () => ({
   ],
   runHostAction: vi.fn(),
 }));
-vi.mock("@/shell/action-registry", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shell/action-registry")>()),
+vi.mock("@/registry/action-registry", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/registry/action-registry")>()),
   invokeAction: m.invoke,
 }));
 vi.mock("@/hooks/use-action-slot", () => ({
   useActionSlot: (slotId: string) => (slotId === "tab.menu" ? m.menuItems : []),
 }));
-vi.mock("@/features", () => ({
+vi.mock("@/registry/feature-frontends", () => ({
   hasFeatureFrontend: (id: string) => !id.startsWith("plugin-"),
 }));
 vi.mock("@/shell/ActionSlot", () => ({
@@ -112,7 +112,7 @@ vi.mock("@/shell/ActionSlot", () => ({
     props: { lists: { id: string }[] };
   }) => <span data-testid={`slot-${slotId}`} data-lists={props.lists.length} />,
 }));
-vi.mock("@/shell/terminal-side-list", () => ({
+vi.mock("@/registry/companion-registry", () => ({
   useCompanionDefs: () => [{ id: "snippets.snippets", titleKey: "Snippets" }],
   companionApplies: () => true,
   companionKey: (tab: { id: string }) => tab.id,
@@ -129,13 +129,13 @@ vi.mock("@/shell/frame/open-page", () => ({
 vi.mock("@/hosts/editor/host-permissions", () => ({
   canOpenHostEditor: () => true,
 }));
-vi.mock("@/shell/tab-registry", async (importOriginal) => ({
+vi.mock("@/registry/tab-registry", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getTabType: (type: string) =>
     type === "terminal" ? { titleKey: "Terminal" } : undefined,
 }));
 
-import { runHostAction } from "@/sidebar/host-contributions";
+import { runHostAction } from "@/registry/host-contributions";
 import { HostTools } from "@/shell/frame/HostTools";
 
 function openMore() {

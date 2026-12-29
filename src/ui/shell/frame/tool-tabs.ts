@@ -1,4 +1,4 @@
-import type { HostActionDef } from "@/sidebar/host-contributions";
+import type { HostActionDef } from "@/registry/host-contributions";
 import type { Host, Tab } from "@/types/ui-types";
 
 /** Tools that come first in the row, in this order. The rest follow. */

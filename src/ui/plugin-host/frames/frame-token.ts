@@ -4,10 +4,10 @@
  * the same moment (every frame on a page load) share one request.
  */
 
-import { authApi } from "@/main-axios";
-import type { WebSocketConnectionTarget } from "@/lib/connection-origin";
+import { authApi } from "@/api/client";
+import type { WebSocketConnectionTarget } from "@/api/connection-origin";
 import { isElectron } from "@/lib/electron";
-import { getLinkedSession } from "@/lib/linked-server";
+import { getLinkedSession } from "@/api/linked-server";
 import { websocketAuthProtocols } from "@/lib/ws-auth";
 
 interface Token {

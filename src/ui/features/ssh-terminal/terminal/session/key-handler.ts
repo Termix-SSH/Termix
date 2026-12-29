@@ -1,4 +1,4 @@
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { sessionClipboard } from "./clipboard";
 import { getAndroidHardwareKeySequence } from "../android-hardware-keyboard";
 import { handleTerminalClipboardKeyEvent } from "../terminal-clipboard";
@@ -38,10 +38,7 @@ const only = (
   e.metaKey === !!mods.meta;
 
 /** Runs a custom keybinding. True when used, "pass" to leave the key to the shell. */
-function runCustomBinding(
-  s: TerminalSession,
-  e: KeyboardEvent,
-): "pass" | boolean {
+function runCustomBinding(s: SessionBase, e: KeyboardEvent): "pass" | boolean {
   const term = s.term;
   if (!term) return false;
   const matched = findMatchingKeybinding(e, s.customKeybindings);
@@ -86,7 +83,7 @@ function runCustomBinding(
  * matters: custom bindings first, then search, platform keys, app
  * shortcuts, zoom, clipboard, then history completion.
  */
-export function createKeyHandler(s: TerminalSession) {
+export function createKeyHandler(s: SessionBase) {
   const clipboard = sessionClipboard(s);
   const take = (e: KeyboardEvent) => {
     e.preventDefault();

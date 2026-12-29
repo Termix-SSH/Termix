@@ -5,12 +5,13 @@ const api = vi.hoisted(() => ({
   getSSHHosts: vi.fn(),
   getSSHFolders: vi.fn(async () => []),
 }));
-vi.mock("@/main-axios", () => api);
+vi.mock("@/api/ssh-host-management-api", () => api);
+vi.mock("@/api/credentials-api", () => api);
 
 const events = vi.hoisted(() => ({
   handlers: new Map<string, (data: unknown) => void>(),
 }));
-vi.mock("@/lib/user-events", () => ({
+vi.mock("@/api/user-events", () => ({
   userEventsClient: () => ({
     on: (event: string, handler: (data: unknown) => void) => {
       events.handlers.set(event, handler);

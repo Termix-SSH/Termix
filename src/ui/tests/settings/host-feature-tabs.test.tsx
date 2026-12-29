@@ -21,7 +21,7 @@ import {
   getHostEditorSection,
   registerHostEditorSection,
   resetHostEditorSections,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import {
   HostFeatureFields,
   HostPluginSections,

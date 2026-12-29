@@ -2,8 +2,8 @@ import * as React from "react";
 import { Button } from "@/components/button";
 import { ShieldIcon } from "@/components/icons";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
-import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
+import { useConnectionLog } from "@/components/connection/use-connection-log";
 import type { LogEntry } from "@/types/connection-log";
 import { Section } from "./component-sections";
 

@@ -16,10 +16,10 @@ import {
   type SecondFactorRef,
 } from "@/api/auth-methods-api";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { getConnectedRemoteApi } from "@/lib/remote-server-api";
+import { getConnectedRemoteApi } from "@/api/remote-server-api";
 import { PluginSecondFactorView } from "./PluginLoginParts";
 import { canDrawSecondFactor } from "@/auth/second-factor-kinds";
-import { useSecondFactors } from "@/plugin-host/auth-registry";
+import { useSecondFactors } from "@/registry/auth-registry";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { PROMPT_BUTTON } from "@/components/surface/prompt-styles";
 import { Segmented } from "@/components/panel-layout";

@@ -1,5 +1,5 @@
-import { handleApiError, sshHostApi } from "@/main-axios";
-import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
+import { handleApiError, sshHostApi } from "@/api/client";
+import { invalidateHostsAndStatusCaches } from "@/api/hosts-request-cache";
 import type {
   HostDefaultsLevel,
   ResolvedHostDefault,

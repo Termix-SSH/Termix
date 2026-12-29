@@ -4,11 +4,8 @@ import {
   getActionSlot,
   invokeAction,
   type SlotContribution,
-} from "@/shell/action-registry";
-import {
-  parseDataValue,
-  type DataValue,
-} from "@/components/data-view/data-value";
+} from "@/registry/action-registry";
+import { parseDataValue, type DataValue } from "@/registry/data-value";
 import type { ShownValue } from "@/components/data-view/data-source";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 

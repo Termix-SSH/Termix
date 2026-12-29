@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import type { Host, Tab } from "@/types/ui-types";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
+import type { TabShellCallbacks } from "@/registry/tab-registry";
 import { renderTabContent } from "@/shell/tabUtils";
-import { withShellHost } from "@/plugin-host/shell-bridge";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { withShellHost } from "@/registry/shell-bridge";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { LoadingState } from "@/components/loading-state";
 
 interface HostTabEmbedProps {

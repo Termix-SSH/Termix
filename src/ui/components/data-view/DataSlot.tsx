@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { getActionSlot } from "@/shell/action-registry";
-import type { HostBadgeDef } from "@/sidebar/host-contributions";
+import { getActionSlot } from "@/registry/action-registry";
+import type { HostBadgeDef } from "@/registry/host-contributions";
 import type { Host } from "@/types/ui-types";
 import { DataValues, type DataLayout } from "./DataValues";
-import { parseDataValue } from "./data-value";
+import { parseDataValue } from "@/registry/data-value";
 import { getFrameDataSource, type ShownValue } from "./data-source";
 import { runOwnAction } from "@/components/data-view/data-slot-values";
 import {

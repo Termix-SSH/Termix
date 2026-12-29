@@ -15,7 +15,7 @@ import { Input } from "@/components/input";
 import { getBasePath } from "@/lib/base-path";
 import { copyToClipboard } from "@/lib/clipboard";
 import { isElectron } from "@/lib/electron";
-import { getLinkedServerUrl } from "@/lib/linked-server";
+import { getLinkedServerUrl } from "@/api/linked-server";
 import { appHostLink, webHostLink } from "@/types/host-link";
 import type { Host } from "@/types/ui-types";
 import { hostLinkOf } from "./host-link-of";

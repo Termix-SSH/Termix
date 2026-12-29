@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const get = vi.hoisted(() => vi.fn());
-vi.mock("@/main-axios", () => ({ authApi: { get }, handleApiError: vi.fn() }));
+vi.mock("@/api/client", () => ({ authApi: { get }, handleApiError: vi.fn() }));
 
 import {
   getLoginMethods,

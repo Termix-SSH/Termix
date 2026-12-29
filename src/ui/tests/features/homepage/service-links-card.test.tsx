@@ -19,7 +19,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   usePluginApi: () => api,
 }));
-vi.mock("@/lib/plugin-transport", async (importOriginal) => ({
+vi.mock("@/api/plugin-transport", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   createPluginApi: () => ({
     get: vi.fn(async () => {

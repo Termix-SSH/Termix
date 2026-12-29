@@ -6,14 +6,14 @@ import {
   cleanup,
   fireEvent,
 } from "@testing-library/react";
-import { type SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 
 const api = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
 }));
 
-vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
+vi.mock("@/registry/plugin-store", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginStore: () => ({
     loaded: true,

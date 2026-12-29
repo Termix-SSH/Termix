@@ -18,7 +18,7 @@ const toast = vi.hoisted(() => ({
   message: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/main-axios", async (original) => ({
+vi.mock("@/api/auth-api", async (original) => ({
   ...(await original<object>()),
   getUserInfo: async () => ({ userId: "u1", username: "a", is_admin: true }),
 }));

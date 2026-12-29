@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
   fail: false,
   offline: new Set<number>(),
 }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   createPluginApi: () => ({
     get: async () => {
       if (m.fail) throw new Error("offline");

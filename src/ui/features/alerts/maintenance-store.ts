@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { wait } from "@/lib/wait";
 import { createListeners } from "@/lib/listeners";
-import type { UserEventsClient } from "@/lib/user-events";
+import type { UserEventsClient } from "@/api/user-events";
 import type { MutedHost } from "../../../types/alerts/types.js";
 
 /** What the mute dialog was opened for. Empty asks in the dialog. */

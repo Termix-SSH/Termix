@@ -16,11 +16,11 @@ import {
   getTabType,
   type TabShellCallbacks,
   type TabTypeDef,
-} from "./tab-registry";
+} from "@/registry/tab-registry";
 import { listRegisteredRailItems, RAIL_ITEMS } from "@/sidebar/rail-items";
 import { pluginIcon } from "@/shell/plugin-icon-component";
 import { pageIcon } from "./frame/pages";
-import { getPanel, type PanelDef } from "./panel-registry";
+import { getPanel, type PanelDef } from "@/registry/panel-registry";
 import { TerminalSideList } from "./TerminalSideList";
 import {
   markAdaptiveResourceUsed,

@@ -6,10 +6,10 @@ import {
 } from "@/app-api";
 import { EmptyState } from "@/components/empty-state";
 import { FormRow } from "@/components/form-row";
-import { StandaloneWindow } from "@/components/standalone-window";
+import { StandaloneWindow } from "@/auth/standalone-window";
 import { ArrowSwitchIcon } from "@/components/icons";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { hostTunnelsEnabled } from "./host-tunnels";
 import { TunnelsScreen } from "./TunnelsScreen";
 

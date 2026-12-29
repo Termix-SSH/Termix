@@ -22,7 +22,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { useShellController } from "@/shell/controller/shell-context";
 import { useHostKeyChanged, useHostStatus } from "@/lib/server-status";
-import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
+import { useHostActions, hostActionsFor } from "@/registry/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { HostShareModal } from "@/hosts/HostShareModal";
 import type { Host } from "@/types/ui-types";

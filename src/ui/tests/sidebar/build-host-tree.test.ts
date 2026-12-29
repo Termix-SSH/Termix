@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildHostTree } from "../../sidebar/build-host-tree.js";
-import type { SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 import type { Host, HostFolder } from "@/types/ui-types";
 
 function isFolder(item: Host | HostFolder): item is HostFolder {

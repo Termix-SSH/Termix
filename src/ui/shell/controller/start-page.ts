@@ -1,4 +1,4 @@
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 
 /**
  * The page to open after sign in, or null to stay on the dashboard. Only

@@ -1,8 +1,9 @@
+import { armConnectTimer } from "@/features/ssh-terminal/terminal/session/connect-timer";
 import { toast } from "sonner";
 import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { LogEntry } from "@/types/connection-log";
 import type { ConnectionDetails } from "@/types/connection-details";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
 import type { FlowAcker } from "../flow-ack";
 import { maybeOfferPasswordFill } from "./password-fill";
@@ -11,7 +12,6 @@ import {
   recordingRefusal,
 } from "@/features/session-recording/live";
 import { shouldRunPostConnect } from "../post-connect";
-import { armConnectTimer } from "./connection";
 import { rememberTmuxSession } from "../tmux-reattach";
 import {
   isAtPasswordPrompt as isWaitingAtPasswordPrompt,
@@ -57,7 +57,7 @@ export const BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
 const CHECK_REQUIRED = "_check_required";
 const CHECK_COMPLETED = "_check_completed";
 
-function onAgentQuestion(s: TerminalSession, question: AgentSignQuestion) {
+function onAgentQuestion(s: SessionBase, question: AgentSignQuestion) {
   s.set({ agentQuestions: [...s.state.agentQuestions, question] });
   if (s.props.isVisible && !document.hidden) return;
   const { name, ip } = s.props.hostConfig;
@@ -67,7 +67,7 @@ function onAgentQuestion(s: TerminalSession, question: AgentSignQuestion) {
   });
 }
 
-export function closeAgentQuestion(s: TerminalSession, id: unknown): void {
+export function closeAgentQuestion(s: SessionBase, id: unknown): void {
   const { agentQuestions } = s.state;
   if (!agentQuestions.some((question) => question.id === id)) return;
   toast.dismiss(id as string);
@@ -77,19 +77,19 @@ export function closeAgentQuestion(s: TerminalSession, id: unknown): void {
 }
 
 /** Closes the MFA prompt and stops its timer. */
-export function dismissMfaPrompt(s: TerminalSession): void {
+export function dismissMfaPrompt(s: SessionBase): void {
   if (s.mfaTimer) clearTimeout(s.mfaTimer);
   s.mfaTimer = null;
   if (s.state.mfa) s.set({ mfa: null });
 }
 
-export function clearBrowserSignIn(s: TerminalSession): void {
+export function clearBrowserSignIn(s: SessionBase): void {
   if (s.browserSignInTimer) clearTimeout(s.browserSignInTimer);
   s.browserSignInTimer = null;
   s.set({ browserSignIn: null });
 }
 
-export function clearBrowserCheck(s: TerminalSession): void {
+export function clearBrowserCheck(s: SessionBase): void {
   if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
   s.browserCheckTimer = null;
   if (s.state.browserCheck) s.set({ browserCheck: null });
@@ -99,7 +99,7 @@ export function clearBrowserCheck(s: TerminalSession): void {
  * `<type>_check_required`: the server holds the handshake until the user
  * passes a check in a browser, then sends `<type>_check_completed`.
  */
-function onBrowserCheck(s: TerminalSession, msg: Msg, type: string): void {
+function onBrowserCheck(s: SessionBase, msg: Msg, type: string): void {
   const current = s.state.browserCheck;
   s.set({
     browserCheck: {
@@ -122,7 +122,7 @@ function onBrowserCheck(s: TerminalSession, msg: Msg, type: string): void {
 }
 
 function showMfa(
-  s: TerminalSession,
+  s: SessionBase,
   prompt: string,
   mode: MfaMode,
   isPassword: boolean,
@@ -137,7 +137,7 @@ function showMfa(
   }, timeout);
 }
 
-function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
+function onData(s: SessionBase, msg: Msg, acker: FlowAcker): void {
   const term = s.term;
   if (!term) return;
   if (typeof msg.data !== "string") {
@@ -172,7 +172,7 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
 }
 
 /** Ends the session with a reason that trying again does not change. */
-function stopFor(s: TerminalSession, message: string): void {
+function stopFor(s: SessionBase, message: string): void {
   s.keepScrollback = false;
   s.setError(message);
   s.set({ isConnecting: false });
@@ -180,7 +180,7 @@ function stopFor(s: TerminalSession, message: string): void {
   s.ws?.close();
 }
 
-function onError(s: TerminalSession, msg: Msg): void {
+function onError(s: SessionBase, msg: Msg): void {
   const refused = recordingRefusal(msg);
   const message: string =
     refused || msg.message || s.t("terminal.unknownError");
@@ -224,7 +224,7 @@ function onError(s: TerminalSession, msg: Msg): void {
   s.set({ isConnecting: false });
 }
 
-function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
+function onConnected(s: SessionBase, msg: Msg, ws: WebSocket): void {
   dismissMfaPrompt(s);
   clearBrowserCheck(s);
   s.connectedAt = Date.now();
@@ -250,10 +250,7 @@ function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
 }
 
 /** Env exports, the startup snippet and auto mosh, on a brand new shell only. */
-async function runPostConnect(
-  s: TerminalSession,
-  ws: WebSocket,
-): Promise<void> {
+async function runPostConnect(s: SessionBase, ws: WebSocket): Promise<void> {
   const hc = s.props.hostConfig;
   const send = (data: string) => {
     if (ws.readyState === WebSocket.OPEN) {
@@ -285,7 +282,7 @@ async function runPostConnect(
   if (config.autoMosh) send(config.moshCommand + "\n");
 }
 
-function onDisconnected(s: TerminalSession, msg: Msg): void {
+function onDisconnected(s: SessionBase, msg: Msg): void {
   clearBrowserCheck(s);
   s.wasDisconnectedBySSH = true;
   s.shouldNotReconnect = true;
@@ -316,7 +313,7 @@ function onDisconnected(s: TerminalSession, msg: Msg): void {
   }
 }
 
-function onPasswordRequired(s: TerminalSession, msg: Msg): void {
+function onPasswordRequired(s: SessionBase, msg: Msg): void {
   const prompt: string = msg.prompt || "";
   // The backend says whether this is a confirm only push. A desktop app can be
   // linked to a server from before 27.1, which may not, so fall back to the
@@ -338,7 +335,7 @@ function onPasswordRequired(s: TerminalSession, msg: Msg): void {
   );
 }
 
-function onBrowserSignIn(s: TerminalSession, msg: Msg, type: string): void {
+function onBrowserSignIn(s: SessionBase, msg: Msg, type: string): void {
   s.set({
     browserSignIn: {
       id: type.slice(0, -"_auth_required".length),
@@ -355,7 +352,7 @@ function onBrowserSignIn(s: TerminalSession, msg: Msg, type: string): void {
   }, BROWSER_SIGN_IN_TIMEOUT_MS);
 }
 
-function onSessionAttached(s: TerminalSession, msg: Msg): void {
+function onSessionAttached(s: SessionBase, msg: Msg): void {
   s.isAttachingSession = false;
   s.wasConnected = true;
   s.connecting = false;
@@ -386,7 +383,7 @@ function onSessionAttached(s: TerminalSession, msg: Msg): void {
   });
 }
 
-function onTmuxAttached(s: TerminalSession, msg: Msg): void {
+function onTmuxAttached(s: SessionBase, msg: Msg): void {
   const name = typeof msg.sessionName === "string" ? msg.sessionName : "";
   s.tmuxSessionName = name || "(active)";
   s.tmuxReattach = rememberTmuxSession(s.tmuxReattach, name, msg.created);
@@ -401,7 +398,7 @@ function onTmuxAttached(s: TerminalSession, msg: Msg): void {
   });
 }
 
-function patchTabSession(s: TerminalSession, sessionId: string | null): void {
+function patchTabSession(s: SessionBase, sessionId: string | null): void {
   const instanceId = s.props.hostConfig.instanceId;
   if (!instanceId) return;
   patchOpenTab(instanceId, { backendSessionId: sessionId }).catch(() => {});
@@ -409,7 +406,7 @@ function patchTabSession(s: TerminalSession, sessionId: string | null): void {
 
 /** One server message. Same order and meaning as the old component. */
 export function handleSocketMessage(
-  s: TerminalSession,
+  s: SessionBase,
   msg: Msg,
   ws: WebSocket,
   acker: FlowAcker,

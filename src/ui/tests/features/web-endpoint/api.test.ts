@@ -11,15 +11,15 @@ vi.mock("@/lib/electron", async (original) => ({
   ...(await original<object>()),
   isElectron: () => env.electron,
 }));
-vi.mock("@/lib/connection-origin", async (original) => ({
+vi.mock("@/api/connection-origin", async (original) => ({
   ...(await original<object>()),
   resolveConnectionOrigin: async () => env.origin,
 }));
-vi.mock("@/lib/plugin-transport", async (original) => ({
+vi.mock("@/api/plugin-transport", async (original) => ({
   ...(await original<object>()),
   pluginHttpUrl: async () => env.root,
 }));
-vi.mock("@/lib/remote-server-api", async (original) => ({
+vi.mock("@/api/remote-server-api", async (original) => ({
   ...(await original<object>()),
   resolveRemoteHostId: async () => env.remoteId,
 }));

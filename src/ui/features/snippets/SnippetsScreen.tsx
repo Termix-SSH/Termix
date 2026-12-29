@@ -1,4 +1,4 @@
-import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
+import { useOpenSettingsPage } from "@/hooks/use-open-settings-page";
 import { useEffect, useRef, useState } from "react";
 import {
   useHosts,

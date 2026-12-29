@@ -15,7 +15,7 @@ vi.mock("@/api/user-management-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   createApiKey: createApiKeyMock,
 }));
-vi.mock("@/plugin-host/shell-bridge", async (importOriginal) => ({
+vi.mock("@/registry/shell-bridge", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   shell: { openRailView: vi.fn() },
 }));
@@ -24,7 +24,7 @@ vi.mock("@/i18n/i18n", async (importOriginal) => ({
   changeAppLanguage: vi.fn(),
   normalizeLanguageCode: (code: string) => code,
 }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark", setTheme: vi.fn() }),
 }));

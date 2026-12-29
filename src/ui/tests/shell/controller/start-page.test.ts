@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 import { startPageToOpen } from "@/shell/controller/start-page";
 
 const Empty = () => null;

@@ -1,10 +1,11 @@
+import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
 import { pluginsChanged } from "@/lib/change-events";
 import {
   getEmbeddedServerFailure,
   waitForEmbeddedPlugins,
 } from "@/lib/embedded-server-status";
 import { startPluginRuntime, stopPluginRuntime } from "@/plugin-host/loader";
-import { resetShellBridge } from "@/plugin-host/shell-bridge";
+import { resetShellBridge } from "@/registry/shell-bridge";
 import { loadLook, refreshLook, resetLook } from "@/look/theme-choice";
 import { preloadPermissions } from "@/hooks/use-permissions";
 import { getUserPreferences } from "@/api/open-tabs-api";
@@ -12,7 +13,7 @@ import {
   forgetUiPreferences,
   getUiPreferences,
 } from "@/api/ui-preferences-api";
-import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
+import { invalidateHostsAndStatusCaches } from "@/api/hosts-request-cache";
 import { resetInstalledPluginsCache } from "@/hooks/use-installed-plugins";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import { forgetPluginUserSettings } from "@/api/plugins-api";
@@ -67,7 +68,9 @@ export async function loadApp(): Promise<UiPreferences | null> {
     if (state === "failed") throw new EmbeddedServerGone();
     if (state === "pending") void refreshOnceListed(appSession);
   });
-  const plugins = listed.then(() => startPluginRuntime().catch(() => {}));
+  const plugins = listed.then(() =>
+    startPluginRuntime({ afterSync: syncHostFeatureTabs }).catch(() => {}),
+  );
   const [, , , , preferences] = await Promise.all([
     plugins,
     preloadPermissions(),

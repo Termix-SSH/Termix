@@ -17,8 +17,8 @@ import {
   adminDeleteUserHost,
   adminGetUserCredentials,
   adminGetUserHosts,
-  type SSHHostWithStatus,
-} from "@/main-axios";
+} from "@/api/admin-user-data-api";
+import type { SSHHostWithStatus } from "@/api/types";
 import type { Credential, Host } from "@/types/ui-types";
 import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
 import { CredentialForm } from "@/credential/CredentialForm";

@@ -7,7 +7,7 @@ import {
   takeClosedTab,
   withoutSecrets,
 } from "@/shell/closed-tabs";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 import type { Host, Tab } from "@/types/ui-types";
 
 const host = { id: "7", name: "web" } as unknown as Host;

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { usePluginUiPreferences } from "@/app-api";
-import { actionOrder, useHostActions } from "@/sidebar/host-contributions";
+import { actionOrder, useHostActions } from "@/registry/host-contributions";
 import type {
   HostClickBehavior,
   HostDensity,

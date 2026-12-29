@@ -6,7 +6,7 @@ import type { Host } from "@/types/ui-types";
 vi.mock("@/components/data-view/DataSlot", () => ({
   DataSlot: ({ slotId }: { slotId: string }) => <span>{slotId}</span>,
 }));
-vi.mock("@/lib/host-connection-tabs", () => ({
+vi.mock("@/registry/host-connection-tabs", () => ({
   getDefaultConnectionTab: () => "terminal",
 }));
 const drawn = vi.hoisted(() => vi.fn());

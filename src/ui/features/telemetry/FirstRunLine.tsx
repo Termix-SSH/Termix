@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Switch } from "@/components/switch";
 import { updatePluginAdminSettings } from "@/api/plugins-api";
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 import type { TelemetryStatus } from "./StatusSetting";
 
 /** The one line a new install sees about usage stats, with its off switch. */

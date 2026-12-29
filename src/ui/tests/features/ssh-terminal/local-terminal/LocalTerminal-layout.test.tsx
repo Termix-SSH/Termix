@@ -13,7 +13,7 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark" }),
 }));

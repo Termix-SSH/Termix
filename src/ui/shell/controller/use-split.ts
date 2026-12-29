@@ -11,11 +11,12 @@ import {
 } from "@/components/icons";
 import type { TabHandle } from "@/app-api";
 import type { Host } from "@/types/ui-types";
-import type { HostActionDef } from "@/sidebar/host-contributions";
 import { createId } from "@/lib/create-id";
-import { registerPaletteEntry } from "@/shell/palette-registry";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
-import { runHostAction } from "@/sidebar/host-contributions";
+import { registerPaletteEntry } from "@/registry/palette-registry";
+import {
+  type HostActionDef,
+  runHostAction,
+} from "@/registry/host-contributions";
 import type { SplitViewActions } from "@/shell/split/SplitView";
 import type { PickHostTarget } from "@/shell/split/EmptyPanePicker";
 import {
@@ -75,7 +76,7 @@ import {
   setSplitOpener,
   type SplitOpenTarget,
 } from "@/shell/split/split-targets";
-import { useTabTypes } from "@/shell/tab-registry";
+import { type TabShellCallbacks, useTabTypes } from "@/registry/tab-registry";
 import { useSplitLabel, type TabsState } from "./use-tabs";
 import type { ShellSplit } from "./types";
 

@@ -5,7 +5,7 @@ import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { ImageWidgetConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { useRemoteImage } from "@/lib/remote-image";
 
 const FIT_MAP = {

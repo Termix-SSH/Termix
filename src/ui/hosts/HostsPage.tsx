@@ -55,7 +55,7 @@ import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/shell-context";
-import { bulkUpdateSSHHosts } from "@/main-axios";
+import { bulkUpdateSSHHosts } from "@/api/ssh-host-management-api";
 import { deleteHosts } from "@/trash/delete";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { toast } from "sonner";

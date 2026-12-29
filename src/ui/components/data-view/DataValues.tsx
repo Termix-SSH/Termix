@@ -3,7 +3,12 @@ import type { CSSProperties, ReactNode } from "react";
 import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 import { cn } from "@/lib/utils";
-import type { DataBar, DataStat, DataTone, DataValue } from "./data-value";
+import type {
+  DataBar,
+  DataStat,
+  DataTone,
+  DataValue,
+} from "@/registry/data-value";
 
 /**
  * "row": items side by side, each a small column (host rows). "stack": one

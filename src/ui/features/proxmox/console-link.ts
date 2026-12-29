@@ -1,4 +1,4 @@
-import { pluginWsUrl } from "@/lib/plugin-transport";
+import { pluginWsUrl } from "@/api/plugin-transport";
 import {
   readRecording,
   recordingRefusal,

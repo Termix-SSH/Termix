@@ -4,7 +4,7 @@ const authApi = vi.hoisted(() => ({
   post: vi.fn(),
   patch: vi.fn(),
 }));
-vi.mock("@/main-axios", () => ({ authApi }));
+vi.mock("@/api/client", () => ({ authApi }));
 import { addOpenTab, patchOpenTab } from "../../api/open-tabs-api";
 const tab = {
   id: "instance",

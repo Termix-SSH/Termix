@@ -5,7 +5,7 @@ import {
   challengeSecondFactor,
   type SecondFactorRef,
 } from "@/api/auth-methods-api";
-import { useSecondFactors } from "@/plugin-host/auth-registry";
+import { useSecondFactors } from "@/registry/auth-registry";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { PluginSecondFactorView, type ShowError } from "./PluginLoginParts";
 import { canDrawSecondFactor, factorsToShow } from "@/auth/second-factor-kinds";

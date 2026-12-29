@@ -11,22 +11,24 @@ import { useHostLinks } from "./use-host-links";
 import { useAppViewLink } from "./use-app-view-link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
-import { type ConfirmOptions } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import {
+  type ConfirmOptions,
+  useConfirm,
+} from "@/components/surface/surface-hooks";
 import type { Host, TabType } from "@/types/ui-types";
 import { openPageWith, closePageWith } from "@/shell/frame/open-page";
 import { MANAGE_REQUEST_EVENT, requestManage } from "@/manage/manage-requests";
 import { routeManageRequest } from "@/hosts/editor/route-request";
 import { useRailItems } from "@/sidebar/rail-items";
-import { usePanels } from "@/shell/panel-registry";
+import { usePanels } from "@/registry/panel-registry";
 import {
   getTabType,
   useTabTypes,
   type TabShellCallbacks,
-} from "@/shell/tab-registry";
+} from "@/registry/tab-registry";
 import { pluginsBooted } from "@/plugin-host/loader";
-import { usePluginStore } from "@/plugin-host/plugin-store";
-import { setShellCallbacks } from "@/plugin-host/shell-bridge";
+import { usePluginStore } from "@/registry/plugin-store";
+import { setShellCallbacks } from "@/registry/shell-bridge";
 import { createTabStageStore } from "@/shell/stage/tab-stage-store";
 import { useRegions } from "./use-regions";
 import { useHostList } from "./use-hosts";

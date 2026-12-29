@@ -23,19 +23,16 @@ import {
   type ForeignConsumerRef,
 } from "@/plugin-host/frames/foreign-views";
 import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import {
   declareActionSlot,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 import {
   registerExtension,
   resetExtensions,
-} from "@/plugin-host/extension-registry";
+} from "@/registry/extension-registry";
 import { setSharedState } from "@/plugin-host/frames/frame-state";
 import { setForeignAnchor } from "@/plugin-host/frames/foreign-anchors";
 

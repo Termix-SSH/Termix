@@ -1,6 +1,14 @@
-import type { ToolEntry } from "../terminal-tools/tool-entries";
+import type { ComponentType } from "react";
 import type { ConnectionDetails } from "@/types/connection-details";
 import type { HostSshOptions } from "@/app-api";
+
+export interface ToolEntry {
+  key: string;
+  label: string;
+  icon?: ComponentType<{ className?: string }>;
+  group: "session" | "find" | "output" | "fix" | "keys";
+  run: () => void;
+}
 
 export interface TerminalHostConfig {
   id?: number;

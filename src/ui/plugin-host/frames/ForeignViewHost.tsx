@@ -9,12 +9,12 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { useExtensions } from "../extension-registry";
+import { useExtensions } from "@/registry/extension-registry";
 import { usePluginComponent } from "../component-registry";
-import { shell, shellHost } from "../shell-bridge";
+import { shell, shellHost } from "@/registry/shell-bridge";
 import { HostTabEmbed } from "@/shell/HostTabEmbed";
-import { getTabType } from "@/shell/tab-registry";
-import { hostActionsFor, listHostActions } from "@/sidebar/host-contributions";
+import { getTabType } from "@/registry/tab-registry";
+import { hostActionsFor, listHostActions } from "@/registry/host-contributions";
 import { getSharedState, onSharedStateChange } from "./frame-state";
 
 import { PluginFrameView } from "./PluginFrameView";

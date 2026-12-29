@@ -1,5 +1,6 @@
-import { authApi, handleApiError, type UserInfo } from "@/main-axios";
-import { getConnectedRemoteApi } from "@/lib/remote-server-api";
+import { authApi, handleApiError } from "@/api/client";
+import type { UserInfo } from "@/api/types";
+import { getConnectedRemoteApi } from "@/api/remote-server-api";
 export { getPasswordResetAllowed } from "./auth-api";
 import type { PasswordRules } from "./auth-api";
 

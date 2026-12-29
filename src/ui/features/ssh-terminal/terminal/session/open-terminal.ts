@@ -3,7 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { MultiLineWebLinksAddon } from "../terminal-links";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { initialOptions, loadFonts } from "./terminal-options";
 import { createKeyHandler } from "./key-handler";
 import { createSessionKeyboard } from "./session-keyboard";
@@ -27,7 +27,7 @@ const TEXTAREA_ATTRIBUTES: Record<string, string> = {
   "data-enable-grammarly": "false",
 };
 
-function onLinkClick(s: TerminalSession, event: MouseEvent, uri: string) {
+function onLinkClick(s: SessionBase, event: MouseEvent, uri: string) {
   const url =
     uri.startsWith("http://") || uri.startsWith("https://")
       ? uri
@@ -43,7 +43,7 @@ function onLinkClick(s: TerminalSession, event: MouseEvent, uri: string) {
   }
 }
 
-function watchKeybindings(s: TerminalSession): () => void {
+function watchKeybindings(s: SessionBase): () => void {
   let cancelled = false;
   const load = () => {
     getCustomKeybindings()
@@ -64,10 +64,7 @@ function watchKeybindings(s: TerminalSession): () => void {
 }
 
 /** Creates xterm in the element with its addons and listeners. */
-export function openTerminal(
-  s: TerminalSession,
-  element: HTMLElement,
-): () => void {
+export function openTerminal(s: SessionBase, element: HTMLElement): () => void {
   const term = new Terminal(initialOptions(s));
   const fit = new FitAddon();
   const clipboardProvider = new RobustClipboardProvider();

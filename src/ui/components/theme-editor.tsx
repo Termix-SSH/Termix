@@ -15,7 +15,7 @@ import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { cn } from "@/lib/utils";
 import { lowContrastPairs } from "@/theme/contrast";
 import {

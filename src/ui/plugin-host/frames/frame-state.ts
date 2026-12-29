@@ -4,11 +4,11 @@
  * cut down to the receiving plugin's own settings.
  */
 
+import { toPluginHostRecord } from "@/plugin-host/host-record";
 import { sameValue } from "@/lib/values";
 import { createListeners } from "@/lib/listeners";
 import type { FrameState } from "@/plugin-frame/protocol";
 import { isElectron } from "@/lib/electron";
-import { toPluginHostRecord } from "../bridge";
 import { dataRowsFor } from "./data-rows";
 
 type SharedState = Omit<FrameState, "hosts"> & {

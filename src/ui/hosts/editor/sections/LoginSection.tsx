@@ -16,23 +16,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { HostOnly } from "@/lib/host-defaults-context";
+import { HostOnly } from "@/components/host-default-badge";
 import {
   PluginComponent,
   usePluginComponent,
 } from "@/plugin-host/component-registry";
 import { isSecretManagerReference } from "@/lib/secret-reference";
-import { useSshAuthEditors } from "@/plugin-host/auth-registry";
+import { useSshAuthEditors } from "@/registry/auth-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { SshAuthProviderFields } from "@/hosts/SshAuthProviderFields";
 import {
   adminCreateUserCredential,
   adminGetHostPassword,
-  createCredential,
-  getHostPassword,
-  getUserInfo,
-} from "@/main-axios";
+} from "@/api/admin-user-data-api";
+import { createCredential, getHostPassword } from "@/api/credentials-api";
+import { getUserInfo } from "@/api/auth-api";
 import type { Host } from "@/types/ui-types";
 import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
 import type { HostAuthType } from "../host-form-data";

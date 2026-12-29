@@ -1,3 +1,4 @@
+import type { HistoryPoint } from "@/features/host-metrics/cards/performance-history";
 import { LineChart, type LineChartSeries } from "@/components/charts/LineChart";
 import { Sparkline } from "@/components/charts";
 import { useTranslation } from "@/app-api";
@@ -11,10 +12,6 @@ import {
   formatPerformanceValue,
   usePerformanceHistory,
 } from "@/features/host-metrics/cards/performance-history.js";
-export type HistoryPoint = {
-  ts: string;
-  values: Record<string, number | null>;
-};
 function DetailGrid({
   title,
   data,

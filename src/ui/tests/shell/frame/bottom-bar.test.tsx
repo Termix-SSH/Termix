@@ -60,7 +60,7 @@ vi.mock("@/lib/server-status", async (importOriginal) => ({
 vi.mock("@/features/sync/sync/use-sync-status", () => ({
   useSyncTone: () => "ok",
 }));
-vi.mock("@/jobs/JobsButton", () => ({
+vi.mock("@/shell/frame/JobsButton", () => ({
   JobsButton: ({ phone }: { phone?: boolean }) =>
     phone ? <span>phone jobs</span> : null,
 }));

@@ -14,7 +14,10 @@ const api = vi.hoisted(() => ({
   patchOpenTab: vi.fn(async () => {}),
   createSSHHost: vi.fn(async () => ({})),
 }));
-vi.mock("@/main-axios", () => api);
+vi.mock("@/api/auth-api", () => api);
+vi.mock("@/api/open-tabs-api", () => api);
+vi.mock("@/api/ssh-host-management-api", () => api);
+vi.mock("@/api/credentials-api", () => api);
 
 const toast = vi.hoisted(() =>
   Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), info: vi.fn() }),
@@ -24,13 +27,10 @@ vi.mock("sonner", () => ({ toast }));
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
-import { resetShellBridge } from "@/plugin-host/shell-bridge";
-import {
-  markPluginsSettled,
-  resetPluginStore,
-} from "@/plugin-host/plugin-store";
-import { usePaletteEntries } from "@/shell/palette-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
+import { resetShellBridge } from "@/registry/shell-bridge";
+import { markPluginsSettled, resetPluginStore } from "@/registry/plugin-store";
+import { usePaletteEntries } from "@/registry/palette-registry";
 import { isSplitTab, type SplitTab } from "@/shell/split/split-tabs";
 import { listPanes, MAX_PANES } from "@/shell/split/split-tree";
 import { openInSplit } from "@/shell/split/split-targets";

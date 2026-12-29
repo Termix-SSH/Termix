@@ -1,9 +1,9 @@
 import { Component, Suspense, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { hasFeatureFrontend } from "@/features";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
 import { pluginName } from "@/lib/plugin-i18n";
-import { getPluginRecord } from "@/plugin-host/plugin-store";
-import { PluginScopeContext } from "@/plugin-host/plugin-scope-context";
+import { getPluginRecord } from "@/registry/plugin-store";
+import { PluginScopeContext } from "@/contexts/plugin-scope";
 
 function CrashNotice({
   pluginId,

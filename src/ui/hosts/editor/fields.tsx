@@ -7,7 +7,10 @@ import { PlusIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
-import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
+import {
+  DefaultsOnly,
+  HostDefaultBadge,
+} from "@/components/host-default-badge";
 
 export interface ChoiceOption {
   value: string;

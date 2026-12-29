@@ -51,9 +51,13 @@ import type {
   SecondFactorContribution,
   SerialApi,
 } from "./sign-in.js";
-import type { TranslateFn } from "./bridge.js";
 import type { ComponentType } from "react";
 import type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
+
+export type TranslateFn = (
+  key: string,
+  options?: Record<string, unknown> | string,
+) => string;
 
 /** The subset of axios a plugin uses, rooted at /plugin-api/<id>/. */
 export interface PluginApiClient {

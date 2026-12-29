@@ -52,7 +52,7 @@ vi.mock("@/sidebar/rail-items", () => ({
   ],
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "system" }),
 }));

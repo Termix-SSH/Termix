@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/badge";
-import { statusTone } from "@/components/status-tone";
-
-export type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
+import { type StatusTone, statusTone } from "@/components/status-tone";
 
 const DOT: Record<StatusTone, string> = {
   ok: "bg-ok",

@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
 }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   pluginFetch: m.fetch,
   createPluginApi: () => ({ get: m.get, post: m.post }),
 }));

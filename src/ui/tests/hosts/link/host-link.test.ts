@@ -14,7 +14,7 @@ import {
   draftProtocolFlags,
 } from "@/hosts/editor/host-form-data";
 import { draftOwnKeys } from "@/hosts/editor/form-mapping";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import { takePendingManageRequest } from "@/manage/manage-requests";
 import type { Host } from "@/types/ui-types";
 

@@ -1,8 +1,31 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
-import type {
-  SurfaceKind,
-  ConfirmOptions,
-} from "@/components/surface/surface-scope";
+
+export type SurfaceKind = "panel" | "tab" | "pane";
+
+export interface ConfirmOptions {
+  title: string;
+  description?: React.ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  /** Red confirm button. Defaults to true, since most confirms delete. */
+  destructive?: boolean;
+  /**
+   * A checkbox under the description, like "Delete permanently". onChange
+   * hears every change, so read its last value once the answer is yes.
+   * Termix 26.11.3; older versions draw no checkbox.
+   */
+  checkbox?: ConfirmCheckbox;
+}
+
+interface ConfirmCheckbox {
+  label: string;
+  checked?: boolean;
+  onChange?: (checked: boolean) => void;
+  /** Used instead of the description while it is ticked. */
+  checkedDescription?: React.ReactNode;
+  /** Used instead of the confirm label while it is ticked. */
+  checkedConfirmLabel?: string;
+}
 
 export interface ScopeValue {
   kind: SurfaceKind;

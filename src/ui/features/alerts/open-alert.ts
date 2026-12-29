@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useHosts, useTabs } from "@/app-api";
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import type { AlertItem } from "../../../types/alerts/types.js";
 
 /**

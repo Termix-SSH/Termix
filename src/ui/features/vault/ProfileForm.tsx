@@ -15,7 +15,7 @@ import {
   type SignerKind,
 } from "./types";
 import { apiErrorMessage } from "@/lib/error-message";
-import { profilePayload } from "@/features/vault/profile-payload";
+import { type Form, profilePayload } from "@/features/vault/profile-payload";
 
 const ADDRESS_PLACEHOLDER: Record<SignerKind, string> = {
   vault: "https://vault:8200",
@@ -28,23 +28,6 @@ const KEY_TYPES = [
   { value: "ecdsa-sha2-nistp256", label: "ECDSA P-256" },
   { value: "ssh-rsa", label: "RSA 4096" },
 ];
-
-export type Form = {
-  name: string;
-  provider: SignerKind;
-  vaultAddr: string;
-  vaultNamespace: string;
-  oidcMount: string;
-  oidcRole: string;
-  sshMount: string;
-  sshRole: string;
-  validPrincipals: string;
-  keyType: string;
-  fingerprint: string;
-  provisioner: string;
-  requireUsernamePrincipal: boolean;
-  shared: boolean;
-};
 
 type TextKey = {
   [K in keyof Form]: Form[K] extends string ? K : never;

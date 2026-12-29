@@ -1,9 +1,9 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import type { MutableRefObject } from "react";
 import type { TabHandle } from "@/app-api";
-import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Host, HostFolder, Tab, TabType } from "@/types/ui-types";
-import type { OpenTabRecord, UserPreferences } from "@/main-axios";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
+import type { OpenTabRecord, UserPreferences } from "@/api/open-tabs-api";
+import type { TabShellCallbacks } from "@/registry/tab-registry";
 import type { SplitViewActions } from "@/shell/split/SplitView";
 import type {
   NewTabOption,
@@ -15,7 +15,7 @@ import type {
   SplitTab,
   TabSplitAction,
 } from "@/shell/split/split-tabs";
-import type { HostActionDef } from "@/sidebar/host-contributions";
+import type { HostActionDef } from "@/registry/host-contributions";
 
 interface DockRegion {
   view: string;

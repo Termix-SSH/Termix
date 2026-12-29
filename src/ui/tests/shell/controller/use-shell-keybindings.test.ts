@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, renderHook } from "@testing-library/react";
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/open-tabs-api", () => ({
   getUserPreferences: vi.fn(async () => ({})),
 }));
 
@@ -11,7 +11,7 @@ import {
   registerCompanionDef,
   resetCompanions,
   resetCompanionStates,
-} from "@/shell/terminal-side-list";
+} from "@/registry/companion-registry";
 
 afterEach(cleanup);
 

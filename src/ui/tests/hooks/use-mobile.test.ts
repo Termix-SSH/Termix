@@ -54,8 +54,7 @@ describe("useIsMobile", () => {
 
 describe("useIsMobile in a plugin frame", () => {
   it("follows the shell, not the frame's own width", async () => {
-    const { setForeignRuntime } =
-      await import("@/components/foreign/foreign-runtime");
+    const { setForeignRuntime } = await import("@/registry/foreign-runtime");
     const { setFrameState, resetFrameState } =
       await import("@/plugin-frame/frame-store");
     setViewport(400);

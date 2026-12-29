@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { PulseIcon } from "@/components/icons";
 import { useTranslation, activityTarget } from "@/app-api";
 
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import {
   getRecentActivity,
   type RecentActivityItem,

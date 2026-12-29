@@ -1,4 +1,4 @@
-import { type StatusTone } from "@/components/status";
+import type { StatusTone } from "@/components/status-tone";
 type EnvLine =
   { kind: "kv"; key: string; value: string } | { kind: "raw"; text: string };
 

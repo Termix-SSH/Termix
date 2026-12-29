@@ -14,8 +14,8 @@ import { ShieldIcon } from "@/components/icons";
 import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
-import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
-import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
+import { ConnectionLogProvider } from "@/components/connection/ConnectionLogContext";
+import { useConnectionLog } from "@/components/connection/use-connection-log";
 import type { RemoteApiError } from "./guacamole-api";
 import { GuacamoleToolbar } from "./GuacamoleToolbar";
 import {

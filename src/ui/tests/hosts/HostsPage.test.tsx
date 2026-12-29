@@ -60,7 +60,7 @@ vi.mock("@/hooks/use-permissions", () => ({
 vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: true }),
 }));
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/ssh-host-management-api", () => ({
   bulkUpdateSSHHosts: m.bulk,
 }));
 vi.mock("@/trash/delete", () => ({ deleteHosts: m.remove }));

@@ -54,7 +54,7 @@ vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => state.desktop,
 }));
-vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+vi.mock("@/api/connection-origin", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveConnectionOrigin: async () => "remote",
 }));
@@ -63,20 +63,23 @@ vi.mock("@/plugin-host/desktop", async (importOriginal) => ({
   remoteServerUrl: async () => null,
 }));
 vi.mock(
-  "@/ssh/connection-log/ConnectionLogContext",
+  "@/components/connection/ConnectionLogContext",
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     ConnectionLogProvider: ({ children }: { children: React.ReactNode }) =>
       children,
   }),
 );
-vi.mock("@/ssh/connection-log/use-connection-log", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useConnectionLog: () => ({
-    addLog: state.addLog,
-    clearLogs: state.clearLogs,
+vi.mock(
+  "@/components/connection/use-connection-log",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useConnectionLog: () => ({
+      addLog: state.addLog,
+      clearLogs: state.clearLogs,
+    }),
   }),
-}));
+);
 vi.mock("@/components/connection/ConnectionScreen", () => ({
   ConnectionScreen: ({
     status,

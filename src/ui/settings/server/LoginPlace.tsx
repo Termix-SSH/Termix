@@ -6,12 +6,8 @@ import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
 import {
   getExternalAutoProvision,
-  getPasswordLoginAllowed,
   getPasswordResetAllowed,
-  getPasswordRules,
-  getRegistrationAllowed,
   getSecondFactorAfterExternalLogin,
-  getSessionTimeout,
   isAdminHoldTicket,
   updateExternalAutoProvision,
   updatePasswordLoginAllowed,
@@ -19,8 +15,13 @@ import {
   updatePasswordRules,
   updateRegistrationAllowed,
   updateSecondFactorAfterExternalLogin,
-  updateSessionTimeout,
-} from "@/main-axios";
+} from "@/api/user-management-api";
+import {
+  getPasswordLoginAllowed,
+  getPasswordRules,
+  getRegistrationAllowed,
+} from "@/api/auth-api";
+import { getSessionTimeout, updateSessionTimeout } from "@/api/settings-api";
 import {
   getExternalSignupApproval,
   updateExternalSignupApproval,

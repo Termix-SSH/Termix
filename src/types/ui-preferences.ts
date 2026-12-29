@@ -155,7 +155,7 @@ const SIMPLE_HIDDEN_RAIL_TABS = CORE_HIDEABLE_RAIL_VIEWS.filter(
   (view) => !SIMPLE_RAIL_VISIBLE.includes(view),
 );
 
-/** Dashboard card ids, mirroring DASHBOARD_CARDS in ui/lib/theme.ts. */
+/** Dashboard card ids. */
 const BALANCED_DASHBOARD_CARDS = [
   "fleet",
   "hosts",

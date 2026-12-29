@@ -18,15 +18,15 @@ import {
   createQuickConnectHost,
   quickConnectTargets,
 } from "@/sidebar/quick-connect-host";
-import { useHostProtocols } from "@/sidebar/host-protocols";
+import { useHostProtocols } from "@/registry/host-protocols";
 import { Select } from "@/components/select";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
-import { useSshAuthEditors } from "@/plugin-host/auth-registry";
+import { useSshAuthEditors } from "@/registry/auth-registry";
 import {
   useHostActions,
   type HostActionDef,
-} from "@/sidebar/host-contributions";
-import { usePluginStore } from "@/plugin-host/plugin-store";
+} from "@/registry/host-contributions";
+import { usePluginStore } from "@/registry/plugin-store";
 import { LoadingState } from "@/components/loading-state";
 import { TerminalIcon } from "@/components/icons";
 import { useExtensions, useTranslation } from "@/app-api";

@@ -13,7 +13,7 @@ import {
 } from "@/components/dropdown-menu";
 import { type Host, type TabType } from "@/types/ui-types";
 import { type AuthOverrideProtocol } from "@/types/auth-protocols";
-import { type TabShellCallbacks } from "@/shell/tab-registry";
+import { type TabShellCallbacks } from "@/registry/tab-registry";
 import {
   openInSplit,
   type SplitOpenTarget,
@@ -25,7 +25,7 @@ import { useTranslation } from "@/app-api";
 import {
   type HostActionDef,
   type useHostContextMenuItems,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { pluginIcon } from "@/shell/plugin-icon-component";
 import { HostColorMenu } from "@/shell/frame/HostColorMenu";

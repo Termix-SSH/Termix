@@ -6,8 +6,8 @@ import {
   ExtrasSection,
   JumpHostsField,
 } from "@/hosts/editor/sections/ExtrasSection";
-import { ToolsSection, type ToolSwitch } from "@/hosts/editor/tool-switches";
-import { toolOn } from "@/hosts/editor/use-tool-switches";
+import { ToolsSection } from "@/hosts/editor/tool-switches";
+import { type ToolSwitch, toolOn } from "@/hosts/editor/use-tool-switches";
 import { createHostEditorForm } from "@/hosts/editor/host-form-data";
 import type { HostFormState } from "@/hosts/editor/use-host-form";
 import type { Host } from "@/types/ui-types";
@@ -24,12 +24,14 @@ vi.mock("@/app-api", async (importOriginal) => ({
     throw new Error("No plugin scope in the core host editor");
   },
 }));
-vi.mock("@/main-axios", () => ({ getSSHFolders: () => Promise.resolve([]) }));
+vi.mock("@/api/credentials-api", () => ({
+  getSSHFolders: () => Promise.resolve([]),
+}));
 vi.mock("@/api/host-tags-api", () => ({
   getHostTags: () => Promise.resolve([]),
 }));
-vi.mock("@/lib/linked-server", () => ({ useDesktopLinked: () => false }));
-vi.mock("@/sidebar/host-protocols", () => ({
+vi.mock("@/api/linked-server", () => ({ useDesktopLinked: () => false }));
+vi.mock("@/registry/host-protocols", () => ({
   useHostProtocols: () => [
     { settingKey: "enableRdp", titleKey: "RDP" },
     { settingKey: "enableVnc", titleKey: "VNC" },

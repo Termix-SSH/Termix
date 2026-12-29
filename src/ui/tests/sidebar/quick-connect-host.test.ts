@@ -4,7 +4,7 @@ import {
   quickConnectHostToPayload,
   quickConnectTargets,
 } from "../../sidebar/quick-connect-host";
-import type { HostActionDef } from "../../sidebar/host-contributions";
+import type { HostActionDef } from "@/registry/host-contributions";
 
 describe("quick connect host", () => {
   afterEach(() => vi.restoreAllMocks());

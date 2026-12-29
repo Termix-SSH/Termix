@@ -16,6 +16,9 @@
  * subscriptions started in activate) always run.
  */
 
+import type { AsyncFn } from "@/plugin-host/frames/frame-views";
+import type { FrameConnection } from "@/plugin-host/frames/frame-connection-types";
+import { frameUrl } from "@/plugin-host/frames/frame-url";
 import { retryDelay } from "@/lib/wait";
 import {
   hashText,
@@ -39,15 +42,11 @@ import { isWireFn, type WireComponent } from "@/plugin-frame/protocol";
 import { decode } from "@/plugin-frame/wire";
 import { decodeHostIconValue } from "./host-icons";
 import { answerAsked, answerDone } from "./answer-pending";
-import { getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
 import { isElectron } from "@/lib/electron";
 import { loadMyPermissions } from "@/hooks/use-permissions";
 import { createPluginApp, type PluginAppHandle } from "../app";
-import {
-  connectFrame,
-  frameUrl,
-  type FrameConnection,
-} from "./frame-connection";
+import { connectFrame } from "./frame-connection";
 import { SANDBOX } from "./PluginFrameView";
 import { FRAME_ALLOW } from "./frame-allow";
 import { clearFrameValues, getFrameValue, setFrameValue } from "./frame-values";
@@ -67,7 +66,6 @@ export {
   COLD_LINGER_MS,
   resetFrameSlots,
 } from "./frame-slots";
-export { useFrameHandle } from "./frame-views";
 
 const START_TIMEOUT_MS = 20_000;
 const MEMO_LIMIT = 500;
@@ -109,8 +107,6 @@ interface FramedPlugin {
    */
   ready: Promise<void>;
 }
-
-export type AsyncFn = (...args: unknown[]) => Promise<unknown>;
 
 /**
  * Redraws from every frame share one timer, so answers that land together

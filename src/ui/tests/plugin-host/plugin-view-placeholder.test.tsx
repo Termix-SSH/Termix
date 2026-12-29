@@ -10,7 +10,7 @@ vi.mock("@/hooks/use-permissions", () => ({
 }));
 
 const { resetPluginStore, setPluginSummaries } =
-  await import("@/plugin-host/plugin-store");
+  await import("@/registry/plugin-store");
 const { PluginViewPlaceholder } =
   await import("@/plugin-host/PluginViewPlaceholder");
 const { OPEN_PLUGINS_EVENT, takePendingPluginDetail } =

@@ -1,5 +1,16 @@
 import { createListeners } from "@/lib/listeners";
-import type { HookSpec } from "@/plugin-frame/frame-hooks";
+
+export interface HookSpec {
+  key: string;
+  use: (...args: never[]) => unknown;
+  /** Called once per host with that host, as useDot is. */
+  perHost?: boolean;
+  /**
+   * Called once per row the shell shows right now (state.dataRows[key]),
+   * with the owner's context and the row key, as data slot hooks are.
+   */
+  perRow?: boolean;
+}
 
 const specs = new Map<string, HookSpec>();
 const listeners = createListeners();

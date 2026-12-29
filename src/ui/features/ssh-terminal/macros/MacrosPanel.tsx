@@ -36,7 +36,7 @@ import {
   inputSessionsSnapshot,
   subscribeSessions,
 } from "../session-registry";
-import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
+import { useOpenSettingsPage } from "@/hooks/use-open-settings-page";
 
 /**
  * Macros: a saved series of steps typed into the terminal the user is

@@ -20,7 +20,7 @@ vi.mock("@/hooks/useSshAuthProviders", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useSshAuthProviders: () => ({ providers: [] }),
 }));
-vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
+vi.mock("@/registry/plugin-store", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginStore: () => ({ settled: true }),
 }));
@@ -28,7 +28,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { QuickConnectPanel } from "@/sidebar/QuickConnectPanel";
 import { savedHostsFor } from "@/sidebar/connect-request";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import { takePendingManageRequest } from "@/manage/manage-requests";
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 import {

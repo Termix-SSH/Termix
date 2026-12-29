@@ -1,6 +1,6 @@
 import { LinkServerDialog } from "@/features/sync/sync/LinkServerDialog";
 import { setSyncStatus } from "@/features/sync/sync/status";
-import { notifySyncChanged } from "@/lib/linked-server";
+import { notifySyncChanged } from "@/api/linked-server";
 import { withPluginScope } from "@/plugin-host/scope";
 
 // Outside the Sync page the dialog still needs the sync scope for its strings.

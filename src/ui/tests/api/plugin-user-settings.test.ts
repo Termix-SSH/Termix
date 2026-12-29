@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 const rbacApi = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
-vi.mock("@/main-axios", () => ({ rbacApi }));
+vi.mock("@/api/client", () => ({ rbacApi }));
 
 import {
   forgetPluginUserSettings,

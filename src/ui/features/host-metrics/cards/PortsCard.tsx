@@ -1,3 +1,4 @@
+import type { Protocol } from "@/features/host-metrics/cards/filter-ports";
 import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { SearchBox } from "@/components/search-box";
@@ -11,8 +12,6 @@ import { useMemo, useState } from "react";
 import { PlugIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { filterPorts } from "@/features/host-metrics/cards/filter-ports.js";
-
-export type Protocol = "all" | "tcp" | "udp";
 
 function formatAddress(addr: string) {
   return addr === "0.0.0.0" || addr === "*" || addr === "::" ? "*" : addr;

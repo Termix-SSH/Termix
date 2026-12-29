@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
-import type { HistoryPoint } from "@/features/host-metrics/cards/PerformanceDetails";
 import { formatBytes, formatNumber, splitDuration } from "@/lib/format";
+
+export type HistoryPoint = {
+  ts: string;
+  values: Record<string, number | null>;
+};
 
 export function appendPerformanceHistory(
   history: HistoryPoint[],

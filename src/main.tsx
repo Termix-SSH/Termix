@@ -1,5 +1,6 @@
 import "@/diagnostics/install-page";
 import "@/lib/install-strict-csp";
+import "@/features";
 import { addError } from "@/diagnostics/store";
 import { prepareClientCacheVersion } from "@/lib/client-cache-version";
 import { TitleBar, TITLE_BAR_OFFSET } from "@/shell/TitleBar";
@@ -15,7 +16,7 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import "./ui/index.css";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/look/theme-provider";
 import "./ui/i18n/i18n";
 import { useDirection } from "@/i18n/direction";
 import { Direction } from "radix-ui";
@@ -32,13 +33,17 @@ import {
   getStoredAuth,
   markDesktopManualLogout,
   storeAuth,
-} from "@/auth/session";
+} from "@/lib/stored-login";
 import { getUserInfo, keepDesktopToken, logoutUser } from "@/api/auth-api";
 import {
   SECOND_FACTOR_SETUP,
   needsSecondFactorSetup,
 } from "@/auth/second-factor-setup";
-import { applyAccentColor, applyFontSize, applyUiFont } from "@/lib/theme";
+import {
+  applyAccentColor,
+  applyFontSize,
+  applyUiFont,
+} from "@/theme/saved-choices";
 import { installElectronWheelZoomGuard } from "@/lib/electron-wheel-zoom";
 import type { FontSizeId, UiFontId } from "@/types/ui-types";
 import type { UiPreferences } from "@/types/ui-preferences";
@@ -48,7 +53,7 @@ import { Spinner } from "@/components/spinner";
 import { ReportLink } from "@/diagnostics/ReportLink";
 import { diagnosticsRequested } from "@/diagnostics/open-diagnostics";
 import { DiagnosticsHost } from "@/diagnostics/DiagnosticsHost";
-import { enableShellEventStream } from "@/lib/user-events";
+import { enableShellEventStream } from "@/api/user-events";
 
 import { kit } from "@/components/kit-looks";
 import { lazyPart } from "@/lib/lazy-part";
@@ -244,7 +249,7 @@ function App() {
     // Ends the session on the server too. A login method may send the
     // browser on, such as to the identity provider's sign out page.
     if (options?.manual && !isElectron()) {
-      void import("@/lib/browser-push")
+      void import("@/api/browser-push")
         .then((push) => push.dropSubscription())
         .catch(() => {});
     }

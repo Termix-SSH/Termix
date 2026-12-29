@@ -1,20 +1,10 @@
-import {
-  isValidElement,
-  Suspense,
-  useContext,
-  type ComponentType,
-} from "react";
+import { isValidElement, Suspense, type ComponentType } from "react";
 import { Puzzle } from "lucide-react";
 import { scopeHostFields } from "./host-scope";
 import { WRAPPED_ICON } from "@/plugin-frame/wire";
 import { frameMetaOf, setFrameMeta } from "./frames/frame-meta";
 import { IconBoundary, PluginScope } from "@/plugin-host/scope-boundaries";
-import { PluginScopeContext } from "@/plugin-host/plugin-scope-context";
-
-/** The plugin whose component is rendering, or null in core UI. */
-export function usePluginScope(): string | null {
-  return useContext(PluginScopeContext);
-}
+import { PluginScopeContext } from "@/contexts/plugin-scope";
 
 /**
  * Wraps a plugin's component once, at registration, so every place the shell

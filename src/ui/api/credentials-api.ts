@@ -1,4 +1,4 @@
-import { authApi, handleApiError, sshHostApi } from "@/main-axios";
+import { authApi, handleApiError, sshHostApi } from "@/api/client";
 import type { SSHFolder } from "@/types/index";
 import type { CredentialHealth } from "@/types/credential-health";
 import type { HostTestResult } from "@/api/ssh-host-management-api";
@@ -7,7 +7,7 @@ import {
   getCachedSSHFolders,
   invalidateSSHFoldersCache,
   invalidateHostsAndStatusCaches,
-} from "@/lib/hosts-request-cache";
+} from "@/api/hosts-request-cache";
 
 export async function getCredentials(): Promise<
   Record<string, unknown>[] | Record<string, unknown>

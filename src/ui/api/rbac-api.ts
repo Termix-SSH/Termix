@@ -1,16 +1,11 @@
 import i18n from "i18next";
-import {
-  handleApiError,
-  rbacApi,
-  type AccessRecord,
-  type Role,
-  type UserRole,
-} from "@/main-axios";
+import { handleApiError, rbacApi } from "@/api/client";
+import type { AccessRecord, Role, UserRole } from "@/api/types";
 import type { AuthOverrideProtocol } from "@/types/auth-protocols";
 import {
   getConnectedRemoteApi,
   resolveRemoteHostId,
-} from "@/lib/remote-server-api";
+} from "@/api/remote-server-api";
 
 async function getSharingTarget(hostId: number, syncId?: string | null) {
   const api = await getConnectedRemoteApi();
@@ -66,13 +61,6 @@ export async function updateRole(
 ): Promise<{ role: Role }> {
   try {
     const response = await rbacApi.put(`/rbac/roles/${roleId}`, roleData);
-    if (roleData.permissions) {
-      // The editing admin may hold this role, so re-read our own grants
-      // rather than leaving gated UI stale until the next reload.
-      const { notifyPermissionsChanged } =
-        await import("@/hooks/use-permissions");
-      notifyPermissionsChanged();
-    }
     return response.data;
   } catch (error) {
     throw handleApiError(error, "update role");

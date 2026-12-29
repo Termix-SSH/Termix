@@ -1,11 +1,11 @@
+import { onTyped } from "@/features/ssh-terminal/terminal/session/typed-input";
 import type {
   TerminalLink,
   TerminalLinkConnection,
   TerminalLinkEvents,
 } from "@/types/ssh-terminal/terminal-link";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import { handleSocketMessage } from "./socket-messages";
-import { onTyped } from "./connection";
 
 const NO_ACKS = { drawn: () => {}, dispose: () => {} };
 
@@ -15,7 +15,7 @@ const NO_ACKS = { drawn: () => {}, dispose: () => {} };
  * protocol has no meaning on a plain line.
  */
 export function connectLink(
-  s: TerminalSession,
+  s: SessionBase,
   link: TerminalLink,
   size: { cols: number; rows: number },
 ): void {

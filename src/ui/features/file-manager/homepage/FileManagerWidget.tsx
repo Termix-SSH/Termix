@@ -1,7 +1,7 @@
 import { SearchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHost } from "@/app-api";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import type {
   FileManagerWidgetConfig,
   WidgetComponentProps,

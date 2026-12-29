@@ -14,9 +14,12 @@ const { getUserInfo, getMyApiKeys, getApiKeys, getUserRoles } = vi.hoisted(
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/auth-api")>()),
   getUserInfo,
+}));
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/rbac-api")>()),
   getUserRoles,
 }));
 vi.mock("@/api/user-management-api", async (importOriginal) => ({

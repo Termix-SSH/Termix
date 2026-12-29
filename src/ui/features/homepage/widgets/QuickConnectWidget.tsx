@@ -16,7 +16,7 @@ import type {
 import { GRID_SIZE } from "../types.js";
 
 import { quickConnectTargets } from "../quick-connect-targets.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { StatusDot } from "@/components/status";
 import { LoadingState } from "@/components/loading-state";
 

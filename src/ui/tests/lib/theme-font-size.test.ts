@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyFontSize } from "@/lib/theme";
+import { applyFontSize } from "@/theme/saved-choices";
 
 type ElectronWindow = { electronAPI?: unknown };
 

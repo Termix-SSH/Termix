@@ -5,7 +5,7 @@ import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
   HostDefaultBadge,
   DefaultsOnly as HostDefaultField,
-} from "@/lib/host-defaults-context";
+} from "@/components/host-default-badge";
 import { Select } from "@/components/select";
 import { useTranslation } from "@/app-api";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";

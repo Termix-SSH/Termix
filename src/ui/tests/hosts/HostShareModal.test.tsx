@@ -43,23 +43,26 @@ vi.mock("@/app-api", async (importOriginal) => {
   }
   return merged;
 });
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  getHostAccess: vi.fn(async () => ({ accessList: [] })),
+vi.mock("@/api/user-management-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/user-management-api")>()),
   getUserList: vi.fn(async () => ({
     users: [
       { userId: "me", username: "admin" },
       { userId: "u2", username: "bob" },
     ],
   })),
+}));
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/auth-api")>()),
   getUserInfo: vi.fn(async () => ({ userId: "me", username: "admin" })),
+}));
+vi.mock("@/api/rbac-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getHostAccess: vi.fn(async () => ({ accessList: [] })),
   shareHost: vi.fn(),
   shareFolder: vi.fn(),
   updateHostAccess: vi.fn(),
   revokeHostAccess: vi.fn(),
-}));
-vi.mock("@/api/rbac-api", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
   getFolderAccess: vi.fn(async () => ({
     rules: [
       {
@@ -129,7 +132,7 @@ it("shares every selected host with the same recipient", async () => {
   fireEvent.click(await screen.findByText("bob"));
   fireEvent.click(screen.getByText("hosts.sharing.shareWithCount"));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
-  const { shareHost } = await import("@/main-axios");
+  const { shareHost } = await import("@/api/rbac-api");
   for (const id of [12, 13])
     expect(shareHost).toHaveBeenCalledWith(
       id,

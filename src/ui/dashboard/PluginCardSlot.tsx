@@ -3,9 +3,9 @@ import { type TabType } from "@/types/ui-types";
 import {
   getRegisteredDashboardCard,
   useRegisteredDashboardCards,
-} from "@/dashboard/dashboard-cards-registry";
+} from "@/registry/dashboard-cards-registry";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
-import { shell } from "@/plugin-host/shell-bridge";
+import { shell } from "@/registry/shell-bridge";
 
 /**
  * A plugin's card, or a placeholder that keeps the slot while its plugin is

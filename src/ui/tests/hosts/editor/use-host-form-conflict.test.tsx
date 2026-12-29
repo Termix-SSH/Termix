@@ -11,13 +11,15 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("sonner", () => ({ toast: h.toast }));
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/admin-user-data-api", () => ({
+  getHostForEdit: h.load,
   adminCreateUserHost: vi.fn(),
   adminUpdateUserHost: vi.fn(),
+}));
+vi.mock("@/api/ssh-host-management-api", () => ({
   createSSHHost: vi.fn(),
   updateSSHHost: h.update,
 }));
-vi.mock("@/api/admin-user-data-api", () => ({ getHostForEdit: h.load }));
 vi.mock("@/api/host-defaults-api", () => ({
   resolveHostDefaults: vi.fn(async () => ({})),
 }));

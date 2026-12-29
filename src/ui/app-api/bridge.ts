@@ -1,19 +1,18 @@
 import type { PluginHostRecord, IconComponent } from "./hosts.js";
 import type { ShellController, TabsApi } from "./shell.js";
-import type { PluginApiClient } from "./app.js";
+import type { TranslateFn, PluginApiClient } from "./app.js";
 import type {
   SlotContribution,
   CompanionInfo,
   ExtensionContribution,
 } from "./views.js";
 import type { HostActionContribution } from "./contributions.js";
-import type { KeybindingRunContext } from "./palette-and-keys.js";
+import type {
+  KeybindingAction,
+  CustomKeybinding,
+  KeybindingRunContext,
+} from "./palette-and-keys.js";
 import type { ComponentType } from "react";
-
-export type TranslateFn = (
-  key: string,
-  options?: Record<string, unknown> | string,
-) => string;
 
 export interface CurrentUser {
   userId: string;
@@ -106,38 +105,6 @@ export interface PluginHostBridge {
     values: Record<string, unknown>;
     set: (key: string, value: unknown) => void;
   };
-}
-
-/** A key combination a user bound in Appearance > Keybindings. */
-export interface KeyCombo {
-  key: string;
-  isCode: boolean;
-  ctrl: boolean;
-  alt: boolean;
-  shift: boolean;
-  meta: boolean;
-}
-
-/**
- * The shell's own actions (nextTab, previousTab, openCommandPalette,
- * reconnectSession) or one a plugin declared in contributes.keybindingActions.
- */
-type KeybindingActionType = string;
-
-/** A bound action: its type plus the parameters its declaration lists. */
-export interface KeybindingAction {
-  type: KeybindingActionType;
-  [param: string]: unknown;
-}
-
-export interface CustomKeybinding {
-  id: string;
-  combo: KeyCombo;
-  action: KeybindingAction;
-  enabled: boolean;
-  overridesDefaultId?: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 /** Core calls a plugin frontend makes for the signed-in user. */

@@ -3,7 +3,7 @@ import { lastHostId } from "@/lib/device-extras";
 import { takeOpenLink, type OpenLink } from "@/lib/open-link";
 import { isElectron } from "@/lib/electron";
 import { useWakeLock } from "@/lib/wake-lock";
-import { invokeAction, listActions } from "@/shell/action-registry";
+import { invokeAction, listActions } from "@/registry/action-registry";
 import { useShellController } from "./controller/shell-context";
 
 /**
@@ -47,7 +47,7 @@ export default function DeviceExtras() {
     if (link) actRef.current(link);
     if (isElectron() || !("serviceWorker" in navigator)) return;
 
-    void import("@/lib/browser-push")
+    void import("@/api/browser-push")
       .then((push) => push.refreshBrowserAlerts())
       .catch(() => {});
 

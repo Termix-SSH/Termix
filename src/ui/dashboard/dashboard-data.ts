@@ -3,17 +3,21 @@ import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
 import { appendTile } from "@/components/card-grid/layout";
 import { useUiPreferencesContext } from "@/contexts/ui-preferences";
-import { releaseUrlFrom, getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
 import {
   getUptime,
   getRecentActivity,
   type RecentActivityItem,
 } from "@/api/dashboard-api";
-import { getVersionInfo, getDatabaseHealth } from "@/api/system-status-api";
+import {
+  getVersionInfo,
+  getDatabaseHealth,
+  releaseUrlFrom,
+} from "@/api/system-status-api";
 import { getCredentials } from "@/api/credentials-api";
 import { isElectron } from "@/lib/electron";
 import { useServerStatus } from "@/lib/server-status";
-import { useShellHosts } from "@/plugin-host/shell-bridge";
+import { useShellHosts } from "@/registry/shell-bridge";
 import { withLiveHostStatus } from "@/sidebar/live-host-status";
 import type { ServerFacts } from "./core-cards";
 import type { GridCard } from "./dashboard-layout";

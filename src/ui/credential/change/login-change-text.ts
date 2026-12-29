@@ -1,6 +1,6 @@
+import type { StatusTone } from "@/components/status-tone";
 import { ApiError } from "@/api/client";
 import { TEST_REASONS } from "@/lib/host-test-reasons";
-import type { StatusTone } from "@/components/status";
 import type { LoginChangeHost } from "@/api/login-change-api";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;

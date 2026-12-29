@@ -49,8 +49,8 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+vi.mock("@/api/ssh-host-management-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/ssh-host-management-api")>()),
   getSSHHosts: vi.fn(async () => []),
 }));
 

@@ -1,3 +1,4 @@
+import { onTyped } from "../../../../features/ssh-terminal/terminal/session/typed-input";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -14,15 +15,15 @@ vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => mocks.electron,
 }));
-vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+vi.mock("@/api/connection-origin", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveConnectionOrigin: async () => mocks.origin,
 }));
-vi.mock("@/lib/plugin-transport", async (importOriginal) => ({
+vi.mock("@/api/plugin-transport", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   pluginWsUrl: async () => mocks.wsUrl,
 }));
-vi.mock("@/lib/remote-server-api", async (importOriginal) => ({
+vi.mock("@/api/remote-server-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   hydrateLocalSharedHostAuth: mocks.hydrate,
 }));
@@ -388,11 +389,11 @@ describe("typing", () => {
   it("sends keys and mirrors them", async () => {
     const { f, ws } = await opened();
     const mirror = vi.spyOn(f.session, "mirrorInput");
-    connection.onTyped(f.session, ws as never, "l");
+    onTyped(f.session, ws as never, "l");
     expect(ws.sent.at(-1)).toEqual({ type: "input", data: "l" });
     expect(mirror).toHaveBeenCalledWith("l");
     ws.readyState = 3;
-    connection.onTyped(f.session, ws as never, "s");
+    onTyped(f.session, ws as never, "s");
     expect(ws.sent.at(-1)).toEqual({ type: "input", data: "l" });
   });
 
@@ -400,14 +401,13 @@ describe("typing", () => {
     const { f, ws } = await opened();
     f.session.props = { ...f.session.props, onOpenFileInEditor: vi.fn() };
     const send = vi.spyOn(f.session, "send");
-    for (const ch of "termix /etc/hosts")
-      connection.onTyped(f.session, ws as never, ch);
-    connection.onTyped(f.session, ws as never, "\r");
+    for (const ch of "termix /etc/hosts") onTyped(f.session, ws as never, ch);
+    onTyped(f.session, ws as never, "\r");
     expect(send).toHaveBeenCalledWith({
       type: "open_file_in_editor",
       path: "/etc/hosts",
     });
-    connection.onTyped(f.session, ws as never, "\r");
+    onTyped(f.session, ws as never, "\r");
     expect(ws.sent.at(-1)).toEqual({ type: "input", data: "\r" });
   });
 
@@ -417,8 +417,8 @@ describe("typing", () => {
       .spyOn(f.session, "reconnectAfterEnd")
       .mockImplementation(() => {});
     f.session.sessionEnded = true;
-    connection.onTyped(f.session, ws as never, "x");
-    connection.onTyped(f.session, ws as never, "\r");
+    onTyped(f.session, ws as never, "x");
+    onTyped(f.session, ws as never, "\r");
     expect(again).toHaveBeenCalledTimes(1);
   });
 });

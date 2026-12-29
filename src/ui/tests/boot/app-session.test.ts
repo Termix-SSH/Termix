@@ -19,10 +19,10 @@ vi.mock("@/plugin-host/loader", () => ({
   startPluginRuntime: () => Promise.resolve(),
   stopPluginRuntime: () => Promise.resolve(),
 }));
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   settledPromise: () => Promise.resolve(),
 }));
-vi.mock("@/plugin-host/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
+vi.mock("@/registry/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
 vi.mock("@/look/theme-choice", () => ({
   loadLook: () => Promise.resolve(),
   refreshLook: () => Promise.resolve(true),
@@ -42,7 +42,7 @@ vi.mock("@/api/ssh-host-management-api", () => ({
   getSSHHosts: m.getSSHHosts,
 }));
 vi.mock("@/api/credentials-api", () => ({ getSSHFolders: m.getSSHFolders }));
-vi.mock("@/lib/hosts-request-cache", () => ({
+vi.mock("@/api/hosts-request-cache", () => ({
   invalidateHostsAndStatusCaches: m.invalidateHosts,
 }));
 vi.mock("@/hooks/use-installed-plugins", () => ({

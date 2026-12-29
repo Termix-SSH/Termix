@@ -34,15 +34,15 @@ import {
   CORE_REPO_URL,
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
-import { getStoredAuth } from "@/auth/session";
-import { getUserInfo } from "@/main-axios";
+import { getStoredAuth } from "@/lib/stored-login";
+import { getUserInfo } from "@/api/auth-api";
 import { getPlugins } from "@/api/plugins-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import {
   getPluginStoreState,
   setPluginSummaries,
   usePluginStore,
-} from "@/plugin-host/plugin-store";
+} from "@/registry/plugin-store";
 import { DIAGNOSTICS_MENU_CLASS } from "./open-diagnostics";
 import { isElectron } from "@/lib/electron";
 import {

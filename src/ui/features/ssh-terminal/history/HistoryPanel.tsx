@@ -29,7 +29,7 @@ import {
   hostSetting,
   type HistoryEntry,
 } from "../terminal-api";
-import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
+import { useOpenSettingsPage } from "@/hooks/use-open-settings-page";
 import { HistoryNotices } from "./HistoryNotices";
 import { HISTORY_TIMES, useHistory, type HistoryTime } from "./use-history";
 

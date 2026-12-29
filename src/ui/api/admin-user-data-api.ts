@@ -1,4 +1,4 @@
-import { authApi, handleApiError, sshHostApi } from "@/main-axios";
+import { authApi, handleApiError, sshHostApi } from "@/api/client";
 import type { SSHHost, SSHHostData } from "@/types/index";
 
 // Wrappers over the regular data-plane endpoints that act on another user's

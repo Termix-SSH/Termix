@@ -2,10 +2,10 @@ import type { PluginApiClient, PluginHostRecord, TermixApp } from "@/app-api";
 import {
   resolveConnectionOrigin,
   type ConnectionOrigin,
-} from "@/lib/connection-origin";
+} from "@/api/connection-origin";
 import { isElectron } from "@/lib/electron";
-import { pluginHttpUrl } from "@/lib/plugin-transport";
-import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { pluginHttpUrl } from "@/api/plugin-transport";
+import { resolveRemoteHostId } from "@/api/remote-server-api";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import { PLUGIN_ID, TAB_TYPE } from "./pages";
 

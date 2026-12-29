@@ -9,9 +9,9 @@ import {
   registerAction,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
-import { dataReporter } from "@/components/data-view/data-reporter";
-import { resetHostContributions } from "@/sidebar/host-contributions";
+} from "@/registry/action-registry";
+import { dataReporter } from "@/registry/data-reporter";
+import { resetHostContributions } from "@/registry/host-contributions";
 
 afterEach(() => {
   resetActionRegistry();

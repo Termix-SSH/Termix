@@ -1,5 +1,6 @@
 import type { ListeningPort } from "@/types/host-metrics/metrics";
-import type { Protocol } from "@/features/host-metrics/cards/PortsCard";
+
+export type Protocol = "all" | "tcp" | "udp";
 
 export function filterPorts(
   ports: ListeningPort[],

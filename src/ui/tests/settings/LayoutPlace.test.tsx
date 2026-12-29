@@ -29,8 +29,8 @@ vi.mock("@/components/panel-layout", () => ({
     </select>
   ),
 }));
-vi.mock("@/sidebar/host-contributions", () => ({ listHostActions: () => [] }));
-vi.mock("@/shell/tab-registry", () => ({ useTabTypes: () => [] }));
+vi.mock("@/registry/host-contributions", () => ({ listHostActions: () => [] }));
+vi.mock("@/registry/tab-registry", () => ({ useTabTypes: () => [] }));
 const layoutApi = vi.hoisted(() => ({ setLayout: vi.fn() }));
 const prefs = vi.hoisted(() => ({
   userPrefs: { reopenTabsOnLogin: false } as Record<string, unknown>,

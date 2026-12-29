@@ -19,8 +19,8 @@ import {
   getUserList,
   revokeAllUserSessions,
   revokeSession,
-  type Role,
-} from "@/main-axios";
+} from "@/api/user-management-api";
+import type { Role } from "@/api/types";
 import type { Host } from "@/types/ui-types";
 import { Block, Muted, PlaceBody } from "../../parts";
 import { LoginHistory } from "../LoginHistory";

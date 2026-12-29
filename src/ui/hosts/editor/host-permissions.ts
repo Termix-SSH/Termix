@@ -7,7 +7,7 @@ import {
   listHostProtocols,
   protocolEnabled,
   type HostProtocolDef,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 
 const LEVEL_RANK: Record<SharePermissionLevel, number> = {
   connect: 1,

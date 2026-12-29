@@ -1,4 +1,4 @@
-import { authApi } from "@/main-axios";
+import { authApi } from "@/api/client";
 import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 import type { CustomKeybinding } from "@/types/keybindings";
 

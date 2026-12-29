@@ -7,7 +7,7 @@ import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePermissions } from "@/hooks/use-permissions";
 import { formatDateTime } from "@/lib/format";
-import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { AfterUpdateSection } from "./AfterUpdate";
 import { BrowseSection } from "./BrowseSection";
 import { InstalledSection } from "./InstalledSection";

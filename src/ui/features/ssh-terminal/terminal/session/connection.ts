@@ -1,7 +1,8 @@
+import { armConnectTimer } from "@/features/ssh-terminal/terminal/session/connect-timer";
+import { onTyped } from "@/features/ssh-terminal/terminal/session/typed-input";
 import { retryDelay } from "@/lib/wait";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import {
-  CONNECT_TIMEOUT_MS,
   MAX_RECONNECT_ATTEMPTS,
   PING_INTERVAL_MS,
   QUICK_EXIT_MS,
@@ -19,13 +20,13 @@ import {
   asksForUsername,
   recentUsernames as readRecentUsernames,
 } from "@/lib/ask-username";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { pluginWsUrl } from "@/lib/plugin-transport";
-import { hydrateLocalSharedHostAuth } from "@/lib/remote-server-api";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
+import { pluginWsUrl } from "@/api/plugin-transport";
+import { hydrateLocalSharedHostAuth } from "@/api/remote-server-api";
 import { isElectron } from "@/lib/electron";
 
 /** Connects a visible tab that is not connected and has nothing pending. */
-export function autoConnect(s: TerminalSession): void {
+export function autoConnect(s: SessionBase): void {
   const term = s.term;
   const st = s.state;
   if (!term || s.stopped || !s.props.isVisible) return;
@@ -48,7 +49,7 @@ export function autoConnect(s: TerminalSession): void {
   );
 }
 
-export function attemptReconnection(s: TerminalSession): void {
+export function attemptReconnection(s: SessionBase): void {
   if (
     s.stopped ||
     s.shouldNotReconnect ||
@@ -102,7 +103,7 @@ export function attemptReconnection(s: TerminalSession): void {
 }
 
 export async function connectToHost(
-  s: TerminalSession,
+  s: SessionBase,
   cols: number,
   rows: number,
 ): Promise<void> {
@@ -178,7 +179,7 @@ export async function connectToHost(
 }
 
 function listen(
-  s: TerminalSession,
+  s: SessionBase,
   ws: WebSocket,
   cols: number,
   rows: number,
@@ -220,33 +221,8 @@ function listen(
   });
 }
 
-export function armConnectTimer(s: TerminalSession): void {
-  s.clearConnectTimer();
-  s.connectTimer = setTimeout(() => {
-    const st = s.state;
-    if (
-      !st.isConnected &&
-      !st.mfa &&
-      s.connectTimeoutHolds === 0 &&
-      !st.connectionError
-    ) {
-      s.term?.clear();
-      const message = s.t("terminal.connectionTimeout");
-      s.setError(message);
-      s.log({ type: "error", stage: "connection", message });
-      s.ws?.close();
-      if (s.reconnectAttempts > 0) {
-        s.attemptReconnection();
-      } else {
-        s.set({ isConnecting: false });
-        s.shouldNotReconnect = true;
-      }
-    }
-  }, CONNECT_TIMEOUT_MS);
-}
-
 export function onOpen(
-  s: TerminalSession,
+  s: SessionBase,
   ws: WebSocket,
   cols: number,
   rows: number,
@@ -330,43 +306,7 @@ export function onOpen(
   }, PING_INTERVAL_MS);
 }
 
-/** Keys and pastes from xterm. */
-export function onTyped(
-  s: TerminalSession,
-  ws: WebSocket,
-  data: string,
-  /** What a key encoded for the kitty protocol types in plain terms. */
-  typed = data,
-): void {
-  if (s.sessionEnded) {
-    if (typed === "\r") s.reconnectAfterEnd();
-    return;
-  }
-  if (ws.readyState !== WebSocket.OPEN) return;
-  s.uploadedPath.userTyped(typed);
-  const term = s.term;
-  if ((typed === "\r" || typed === "\n") && s.props.onOpenFileInEditor) {
-    const match = s.tracker.command.trim().match(/^termix\s+(.+)$/);
-    if (match) {
-      s.tracker.track(typed);
-      s.autocomplete.clearSuggestion();
-      term?.write("\r\n");
-      s.send({ type: "open_file_in_editor", path: match[1].trim() });
-      return;
-    }
-  }
-  s.tracker.track(typed);
-  const predicted = s.output.alternateScreen
-    ? ""
-    : s.output.localEcho?.handleInput(typed);
-  if (predicted) term?.write(predicted);
-  s.autocomplete.onTyped(typed);
-  s.shell?.noteInput(typed);
-  ws.send(JSON.stringify({ type: "input", data }));
-  s.mirrorInput(typed);
-}
-
-export function onClose(s: TerminalSession, event: CloseEvent): void {
+export function onClose(s: SessionBase, event: CloseEvent): void {
   s.inputDisposable?.dispose();
   s.inputDisposable = null;
   s.connecting = false;
@@ -445,7 +385,7 @@ export function onClose(s: TerminalSession, event: CloseEvent): void {
 }
 
 /** Reconnect from the error line, the menu or another tool. */
-export function reconnect(s: TerminalSession): void {
+export function reconnect(s: SessionBase): void {
   s.stopped = false;
   s.shouldNotReconnect = false;
   s.isReconnecting = false;
@@ -464,7 +404,7 @@ export function reconnect(s: TerminalSession): void {
 }
 
 /** Enter after the shell ended starts a new one in the same tab. */
-export function reconnectAfterEnd(s: TerminalSession): void {
+export function reconnectAfterEnd(s: SessionBase): void {
   const term = s.term;
   if (!term) return;
   s.stopped = false;
@@ -482,7 +422,7 @@ export function reconnectAfterEnd(s: TerminalSession): void {
 }
 
 /** Closes the tab when the shell ends, unless it should stay to show output. */
-export function endSession(s: TerminalSession): void {
+export function endSession(s: SessionBase): void {
   // A shell that ends right away is a refusal (a gateway, a forced
   // command): keep its message on screen.
   const quickExit = Date.now() - s.connectedAt < QUICK_EXIT_MS;
@@ -496,7 +436,7 @@ export function endSession(s: TerminalSession): void {
   );
 }
 
-export function disconnect(s: TerminalSession): void {
+export function disconnect(s: SessionBase): void {
   s.stopped = true;
   s.shouldNotReconnect = true;
   s.isReconnecting = false;
@@ -509,7 +449,7 @@ export function disconnect(s: TerminalSession): void {
 
 /** The $ask username prompt was answered. */
 export function submitUsername(
-  s: TerminalSession,
+  s: SessionBase,
   name: string,
   remember: (name: string) => void,
 ): void {
@@ -522,6 +462,6 @@ export function submitUsername(
   void s.connectToHost(term.cols, term.rows);
 }
 
-export function recentUsernames(s: TerminalSession): string[] {
+export function recentUsernames(s: SessionBase): string[] {
   return readRecentUsernames(s.props.hostConfig.id);
 }

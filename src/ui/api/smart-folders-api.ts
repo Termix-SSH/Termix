@@ -1,4 +1,4 @@
-import { hostApi } from "@/main-axios";
+import { hostApi } from "@/api/client";
 import type { SmartFolder, SmartFolderRules } from "@/types/smart-folders";
 
 export interface HostUsage {

@@ -1,4 +1,4 @@
-import { pluginFetch, pluginWsUrl } from "@/lib/plugin-transport";
+import { pluginFetch, pluginWsUrl } from "@/api/plugin-transport";
 import type { SessionRecording } from "@/types/session-recording/live";
 import { readRecording } from "./live";
 

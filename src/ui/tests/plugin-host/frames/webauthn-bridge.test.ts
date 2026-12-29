@@ -36,10 +36,7 @@ import {
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
 import { resetWebAuthnBridge } from "@/plugin-host/frames/webauthn-bridge";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 
 const summary = (id: string, capabilities: string[]): PluginSummary =>

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ fetch: vi.fn(), wsUrl: vi.fn() }));
-vi.mock("@/lib/plugin-transport", () => ({
+vi.mock("@/api/plugin-transport", () => ({
   pluginFetch: m.fetch,
   pluginWsUrl: m.wsUrl,
 }));

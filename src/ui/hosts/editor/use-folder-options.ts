@@ -1,6 +1,6 @@
 import { hostsChanged } from "@/lib/change-events";
 import { useEffect, useMemo, useState } from "react";
-import { getSSHFolders } from "@/main-axios";
+import { getSSHFolders } from "@/api/credentials-api";
 import type { Host } from "@/types/ui-types";
 
 function useFolderMeta() {

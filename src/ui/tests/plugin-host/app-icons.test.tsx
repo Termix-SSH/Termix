@@ -12,8 +12,8 @@ import {
 import {
   listHostActions,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
-import { listHostProtocols } from "@/sidebar/host-protocols";
+} from "@/registry/host-contributions";
+import { listHostProtocols } from "@/registry/host-protocols";
 
 const MANIFEST = {
   id: "fixture",

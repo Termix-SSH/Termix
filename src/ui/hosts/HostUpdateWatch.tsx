@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 import { getLiveHostStatus } from "@/lib/server-status";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { hostHasMetrics } from "@/features/host-metrics/host-filter";

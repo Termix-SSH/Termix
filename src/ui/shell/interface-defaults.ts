@@ -1,6 +1,7 @@
 import { createListeners } from "@/lib/listeners";
 import { useEffect, useState } from "react";
-import { getUserInfo, getUserRoles } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
+import { getUserRoles } from "@/api/rbac-api";
 import { usePluginApi } from "@/app-api";
 
 export type InterfacePreset = "simple" | "balanced" | "advanced";

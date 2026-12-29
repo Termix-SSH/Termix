@@ -5,8 +5,8 @@
  * file never sits in memory. The frame keeps its tight sandbox.
  */
 
-import { authApi } from "@/main-axios";
-import { frameBaseUrl } from "./frame-connection";
+import { frameBaseUrl } from "@/plugin-host/frames/frame-url";
+import { authApi } from "@/api/client";
 import { desktopBridge } from "@/lib/desktop-bridge";
 
 const MAX_NAME_LENGTH = 200;

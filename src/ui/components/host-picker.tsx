@@ -1,25 +1,17 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
-import { useHosts } from "@/app-api";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { FileDirectoryIcon, ServerIcon } from "@/components/icons";
 import { List, ListGroup, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
-import { folderState, groupHosts } from "@/components/host-groups";
-
-export interface PickerHost {
-  id: number;
-  name: string;
-  ip: string;
-  folder: string;
-}
-
-export interface HostGroup {
-  folder: string;
-  hosts: PickerHost[];
-}
+import {
+  folderState,
+  groupHosts,
+  type HostGroup,
+  type PickerHost,
+} from "@/components/host-groups";
 
 interface HostPickerProps {
   value: number[];
@@ -60,12 +52,6 @@ function Gap({ rows, rowPx }: { rows: number; rowPx: number }) {
   return rows > 0 ? (
     <div aria-hidden className="shrink-0" style={{ height: rows * rowPx }} />
   ) : null;
-}
-
-/** The host picker over the signed in user's hosts. */
-export function HostPicker(props: HostPickerProps) {
-  const { hosts } = useHosts();
-  return <HostPickerView hosts={hosts} {...props} />;
 }
 
 /**

@@ -37,9 +37,12 @@ vi.mock("@/api/rbac-api", () => ({
     ],
   }),
 }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/auth-api")>()),
   getUserInfo: async () => ({ userId: "me" }),
+}));
+vi.mock("@/api/user-management-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/user-management-api")>()),
   getUserList: async () => ({
     users: [
       { userId: "me", username: "current user" },

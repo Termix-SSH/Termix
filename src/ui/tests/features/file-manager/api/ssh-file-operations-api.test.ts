@@ -31,7 +31,7 @@ vi.mock("@/features/file-manager/api/client", () => ({
   downloadFromServer: streaming.downloadFromServer,
   isFtpSession: (sessionId: string) => sessionId.includes("ftp"),
 }));
-vi.mock("@/lib/connection-origin", async (importOriginal) => ({
+vi.mock("@/api/connection-origin", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveConnectionOrigin: vi.fn(),
 }));
@@ -69,7 +69,7 @@ import {
   getFileListEpoch,
 } from "@/features/file-manager/lib/file-list-request-cache";
 import { setSessionOrigin } from "@/features/file-manager/api/client";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
 
 it("passes an explicit refresh through to the backend", async () => {
   vi.mocked(getCachedFileList).mockImplementationOnce(

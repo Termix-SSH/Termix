@@ -1,4 +1,4 @@
-import type { AskState } from "@/shell/BetaFeedbackAsk";
+export type AskState = { base: string; firstSeen: number; asked: boolean };
 
 /**
  * Beta builds ask for feedback once per coming version, two days after the

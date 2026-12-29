@@ -11,28 +11,28 @@ import type {
   FrontendPluginModule,
   RenderWithAppOptions,
 } from "../../backend/plugins/sdk/testing";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/look/theme-provider";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { createFrameXhr } from "@/plugin-frame/net";
 import { checkCoreRequest } from "./frames/frame-policy";
-import { getTabType, listTabTypes } from "@/shell/tab-registry";
-import { getPanel, listPanels } from "@/shell/panel-registry";
+import { getTabType, listTabTypes } from "@/registry/tab-registry";
+import { getPanel, listPanels } from "@/registry/panel-registry";
 import {
   getHostEditorSection,
   hostEditorSectionList,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import {
   getRegisteredDashboardCard,
   registeredDashboardCardList,
-} from "@/dashboard/dashboard-cards-registry";
+} from "@/registry/dashboard-cards-registry";
 import {
   getSettingsComponent,
   listSettingsComponents,
-} from "@/settings/settings-components";
-import { getSlotContributions } from "@/shell/action-registry";
-import { listCompanionDefs } from "@/shell/terminal-side-list";
-import { listHostSections } from "@/shell/host-sections";
-import { listExtensions } from "./extension-registry";
+} from "@/registry/settings-components";
+import { getSlotContributions } from "@/registry/action-registry";
+import { listCompanionDefs } from "@/registry/companion-registry";
+import { listHostSections } from "@/registry/host-sections";
+import { listExtensions } from "@/registry/extension-registry";
 import { getPluginComponent } from "./component-registry";
 import { onboardingSteps } from "@/plugin-host/onboarding-registry";
 import type { Host, Tab } from "@/types/ui-types";

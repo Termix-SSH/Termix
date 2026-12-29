@@ -5,9 +5,9 @@ import {
   buildOriginWsUrl,
   resolveConnectionOrigin,
   type ConnectionOrigin,
-} from "@/lib/connection-origin";
+} from "@/api/connection-origin";
 import { getBasePath } from "@/lib/base-path";
-import { pluginWsUrl } from "@/lib/plugin-transport";
+import { pluginWsUrl } from "@/api/plugin-transport";
 import { isElectron } from "@/lib/electron";
 import { getGuacamoleDisplaySize } from "./guacamole-display-size.ts";
 import type { Protocol } from "./host-remote";

@@ -9,7 +9,7 @@ import {
   clearDesktopManualLogout,
   hasDesktopManualLogout,
   storeAuth,
-} from "./session";
+} from "@/lib/stored-login";
 import type { SignedIn } from "./finish-login";
 
 /**

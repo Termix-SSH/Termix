@@ -1,11 +1,12 @@
 import { hostsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Host, HostFolder } from "@/types/ui-types";
-import { getSSHFolders, getSSHHosts } from "@/main-axios";
-import { userEventsClient } from "@/lib/user-events";
+import { getSSHFolders } from "@/api/credentials-api";
+import { getSSHHosts } from "@/api/ssh-host-management-api";
+import { userEventsClient } from "@/api/user-events";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { buildHostTree } from "@/sidebar/build-host-tree";
-import { setShellHosts } from "@/plugin-host/shell-bridge";
+import { setShellHosts } from "@/registry/shell-bridge";
 import { setHostColors } from "@/sidebar/host-colors";
 
 /** The saved hosts and their folder tree, kept fresh on change events. */

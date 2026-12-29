@@ -16,7 +16,7 @@ import {
   createUserEventsClient,
   hasShellEventStream,
   userEventsClient,
-} from "@/lib/user-events";
+} from "@/api/user-events";
 import { createAlertsApi } from "./api";
 import { createMaintenanceStore } from "./maintenance-store";
 import { registerMaintenance } from "./muted-host";

@@ -1,4 +1,4 @@
-import { createPluginApi } from "@/lib/plugin-transport";
+import { createPluginApi } from "@/api/plugin-transport";
 
 /** What a directory's settings hold, minus the bind password. */
 export interface DirectoryConfig {

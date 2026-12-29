@@ -1,4 +1,21 @@
-import type { Form } from "@/features/vault/ProfileForm";
+import type { SignerKind } from "./types";
+
+export type Form = {
+  name: string;
+  provider: SignerKind;
+  vaultAddr: string;
+  vaultNamespace: string;
+  oidcMount: string;
+  oidcRole: string;
+  sshMount: string;
+  sshRole: string;
+  validPrincipals: string;
+  keyType: string;
+  fingerprint: string;
+  provisioner: string;
+  requireUsernamePrincipal: boolean;
+  shared: boolean;
+};
 
 /** The body POST and PUT /profiles take; a step-ca one has no signer roles. */
 export function profilePayload(form: Form, canShare: boolean) {

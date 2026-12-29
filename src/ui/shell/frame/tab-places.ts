@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { Tab } from "@/types/ui-types";
-import { isSessionTabType } from "../tab-registry";
+import { isSessionTabType } from "@/registry/tab-registry";
 import { hasTabCloseGuard } from "../tab-close-guards";
 import { isSplitTab } from "../split/split-tabs";
 

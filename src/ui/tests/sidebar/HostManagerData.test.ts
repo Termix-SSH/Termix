@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
 
 describe("sshHostToHost", () => {

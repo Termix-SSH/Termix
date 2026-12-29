@@ -26,7 +26,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { tabIcon } from "@/shell/tabUtils";
-import { isSessionTabType } from "@/shell/tab-registry";
+import { isSessionTabType } from "@/registry/tab-registry";
 import { isElectron } from "@/lib/electron";
 import { cn } from "@/lib/utils";
 import { kit } from "@/components/kit-looks";

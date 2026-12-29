@@ -1,28 +1,6 @@
-import type {
-  ChannelDetail,
-  ChannelType,
-} from "../../../types/alerts/types.js";
+import type { Draft } from "@/features/alerts/channel-fields";
+import type { ChannelDetail } from "../../../types/alerts/types.js";
 import { CHANNEL_FORMS } from "./channel-fields";
-
-export interface Draft {
-  name: string;
-  type: ChannelType;
-  url: string;
-  method: "POST" | "PUT";
-  headers: string;
-  bodyTemplate: string;
-  topic: string;
-  token: string;
-  chatId: string;
-  userKey: string;
-  roomId: string;
-  username: string;
-  avatarUrl: string;
-  to: string;
-  allowPrivateNetwork: boolean;
-  /** A mobile channel's config as saved, sent back unchanged. */
-  mobile: Record<string, unknown>;
-}
 
 export const EMPTY: Draft = {
   name: "",

@@ -9,8 +9,8 @@ import {
   getPollingEnvironmentMultiplier,
   runAdaptivePolling,
 } from "@/lib/adaptive-polling";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
+import { resolveRemoteHostId } from "@/api/remote-server-api";
 import type { DataResult } from "@/app-api";
 import { liveIntervalMs, useLiveMetrics } from "./live-metrics";
 

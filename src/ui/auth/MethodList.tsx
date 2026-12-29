@@ -1,5 +1,5 @@
 import type { PublicLoginMethod } from "@/api/auth-methods-api";
-import { useLoginMethods } from "@/plugin-host/auth-registry";
+import { useLoginMethods } from "@/registry/auth-registry";
 import { PluginLoginMethodView, type ShowError } from "./PluginLoginParts";
 
 export interface MethodActions {

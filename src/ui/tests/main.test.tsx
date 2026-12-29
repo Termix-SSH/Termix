@@ -60,7 +60,7 @@ vi.mock("@/i18n/i18n", () => ({}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/look/theme-provider", () => ({
   ThemeProvider: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/contexts/BrandingContext", () => ({
@@ -112,7 +112,7 @@ vi.mock("@/auth/LoginPage", () => {
   );
   return { LoginPage, default: LoginPage };
 });
-vi.mock("@/auth/session", () => ({
+vi.mock("@/lib/stored-login", () => ({
   getStoredAuth: mocks.getStoredAuth,
   clearStoredAuth: vi.fn(),
   storeAuth: vi.fn(),
@@ -131,17 +131,17 @@ vi.mock("@/plugin-host/loader", () => ({
   stopPluginRuntime: vi.fn(async () => {}),
   pluginsBooted: async () => {},
 }));
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   settledPromise: async () => {},
 }));
-vi.mock("@/plugin-host/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
+vi.mock("@/registry/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
 vi.mock("@/plugin-host/frames/FrameState", () => ({
   FrameState: () => <div>frame state</div>,
 }));
 vi.mock("@/shell/controller/use-hosts", () => ({
   useHostList: mocks.useHostList,
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
+vi.mock("@/contexts/ServerStatusContext", () => ({
   ServerStatusProvider: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/hooks/use-permissions", () => ({
@@ -150,7 +150,7 @@ vi.mock("@/hooks/use-permissions", () => ({
 vi.mock("@/api/open-tabs-api", () => ({
   getUserPreferences: async () => undefined,
 }));
-vi.mock("@/shell/tab-registry", () => ({
+vi.mock("@/registry/tab-registry", () => ({
   standaloneViewFor: mocks.standaloneViewFor,
   appViewFor: mocks.appViewFor,
   useTabTypes: () => [],

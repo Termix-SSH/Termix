@@ -68,7 +68,7 @@ vi.mock("@/look/use-look-theme", () => ({
   chooseAccent: m.chooseAccent,
   chooseUiFont: m.chooseUiFont,
 }));
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ theme: m.current, accent: m.accent }),
 }));

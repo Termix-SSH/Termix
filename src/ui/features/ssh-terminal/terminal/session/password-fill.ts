@@ -1,4 +1,4 @@
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import type { PasswordFillResult } from "../terminal-types";
 import {
   isPasswordPrompt as endsInPasswordPrompt,
@@ -8,7 +8,7 @@ import {
 import { getHostPassword } from "@/app-api";
 
 async function resolvePasswordForPrompt(
-  s: TerminalSession,
+  s: SessionBase,
   isSudoPrompt: boolean,
 ): Promise<string | undefined> {
   const hc = s.props.hostConfig;
@@ -34,7 +34,7 @@ async function resolvePasswordForPrompt(
 
 /** Asks the backend to type the saved password at the waiting prompt. */
 function requestServerFill(
-  s: TerminalSession,
+  s: SessionBase,
   isSudoPrompt: boolean,
 ): Promise<boolean> {
   const socket = s.ws;
@@ -60,7 +60,7 @@ function requestServerFill(
   });
 }
 
-function findSuHost(s: TerminalSession, suUser: string) {
+function findSuHost(s: SessionBase, suUser: string) {
   const ip = s.props.hostConfig.ip;
   return s.env.savedHosts.find(
     (saved) =>
@@ -72,7 +72,7 @@ function findSuHost(s: TerminalSession, suUser: string) {
 
 /** Watches output for a password prompt and offers to fill it once. */
 export function maybeOfferPasswordFill(
-  s: TerminalSession,
+  s: SessionBase,
   strippedData: string,
 ): void {
   const config = s.env.config;
@@ -114,7 +114,7 @@ export function maybeOfferPasswordFill(
   })();
 }
 
-function offerPasswordFill(s: TerminalSession, isSudoPrompt: boolean): void {
+function offerPasswordFill(s: SessionBase, isSudoPrompt: boolean): void {
   const t = s.t;
   void s.env
     .confirm({
@@ -145,7 +145,7 @@ function offerPasswordFill(s: TerminalSession, isSudoPrompt: boolean): void {
  * offered only when the host turns this on and a saved host with the same
  * address logs in as that user.
  */
-function offerSuPasswordFill(s: TerminalSession, suUser: string): void {
+function offerSuPasswordFill(s: SessionBase, suUser: string): void {
   if (!s.env.config.suPasswordAutoFill || s.passwordPromptShown) return;
   const match = findSuHost(s, suUser);
   if (!match) return;
@@ -181,7 +181,7 @@ function offerSuPasswordFill(s: TerminalSession, suUser: string): void {
  * in as that user, never the login password.
  */
 export async function fillPasswordAtPrompt(
-  s: TerminalSession,
+  s: SessionBase,
 ): Promise<PasswordFillResult> {
   if (!s.passwordInput) return "no-prompt";
   if (s.props.link) return "no-password";

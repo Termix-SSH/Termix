@@ -1,5 +1,5 @@
 import axios from "axios";
-import { sshHostApi } from "@/main-axios";
+import { sshHostApi } from "@/api/client";
 import type {
   HostSourceInfo,
   HostSourceLink,

@@ -5,7 +5,7 @@ import { BellIcon } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { RailBadge } from "@/shell/frame/RailBadge";
 import type { RailItemDef } from "@/sidebar/rail-items";
-import { usePanels } from "../panel-registry";
+import { usePanels } from "@/registry/panel-registry";
 import { useShellController } from "@/shell/controller/shell-context";
 
 /**

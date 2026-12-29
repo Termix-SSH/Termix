@@ -1,6 +1,6 @@
 import { GraphIcon } from "@/components/icons";
 import { trendText } from "@/components/charts/chart-text";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { useEffect, useState, useRef } from "react";

@@ -1,8 +1,8 @@
 import { toast } from "sonner";
 import type { PluginHostRecord, TermixApp } from "@/app-api";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
 import { isElectron } from "@/lib/electron";
-import { resolveRemoteHostId } from "@/lib/remote-server-api";
+import { resolveRemoteHostId } from "@/api/remote-server-api";
 
 /** Forgets the saved sign-in, so the next connection asks for a new one. */
 export async function signOut(

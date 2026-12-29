@@ -3,7 +3,7 @@ import {
   getSshAuthProviders,
   type SshAuthProviderSummary,
 } from "@/api/auth-methods-api";
-import { useSshAuthEditors } from "@/plugin-host/auth-registry";
+import { useSshAuthEditors } from "@/registry/auth-registry";
 
 /** Shown until the server answers, so the editor does not jump. */
 const BUILTIN_TYPES = ["password", "key", "credential", "agent", "none"];

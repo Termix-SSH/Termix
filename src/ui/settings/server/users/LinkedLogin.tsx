@@ -5,11 +5,11 @@ import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { useConfirm } from "@/components/surface/surface-hooks";
+import { getUserList } from "@/api/user-management-api";
 import {
-  getUserList,
   linkExternalToPasswordAccount,
   unlinkExternalFromPasswordAccount,
-} from "@/main-axios";
+} from "@/api/external-account-api";
 import { type AdminUser } from "./shared";
 import { toAdminUser } from "@/settings/server/users/admin-user";
 import { apiErrorMessage } from "@/lib/error-message";

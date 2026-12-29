@@ -55,9 +55,19 @@ const plugins = vi.hoisted(() => ({
 }));
 const slotInvoke = vi.hoisted(() => vi.fn());
 
-vi.mock("@/main-axios", async (importOriginal) => ({
+vi.mock("@/api/ssh-host-management-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  ...api,
+  bulkUpdateSSHHosts: api.bulkUpdateSSHHosts,
+  deleteSSHHost: api.deleteSSHHost,
+  reorderSSHHosts: api.reorderSSHHosts,
+  getHostPolicy: api.getHostPolicy,
+}));
+vi.mock("@/api/credentials-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  renameFolder: api.renameFolder,
+  updateFolderMetadata: api.updateFolderMetadata,
+  deleteAllHostsInFolder: api.deleteAllHostsInFolder,
+  reorderFolders: api.reorderFolders,
 }));
 // The dialog and the toast have their own test.
 vi.mock("i18next", async (importOriginal) => ({
@@ -84,7 +94,7 @@ vi.mock("@/hosts/page-requests", () => ({
     shareRequest.current = request;
   },
 }));
-vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
+vi.mock("@/registry/host-connection-tabs", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveHostTabType: (host: Host) =>
     host.name === "no-tab" ? null : "terminal",

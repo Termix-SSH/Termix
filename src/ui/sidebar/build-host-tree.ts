@@ -1,4 +1,4 @@
-import type { SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 import type { HostFolder } from "@/types/ui-types";
 import { sshHostToHost } from "./HostManagerData";
 

@@ -148,23 +148,6 @@ function smallIcons() {
 }
 
 /**
- * main-axios.ts only passes on names from the api files. Marked as doing
- * nothing itself, a file that takes one name from it no longer pulls in all
- * of them.
- */
-function skipUnusedApis() {
-  return {
-    name: "termix-skip-unused-apis",
-    apply: "build" as const,
-    transform(_code: string, id: string) {
-      return slashes(id).endsWith("/src/ui/main-axios.ts")
-        ? { moduleSideEffects: false }
-        : null;
-    },
-  };
-}
-
-/**
  * The desktop loads index.html from file://, where a header can't be set, so
  * its build carries the policy as a meta tag. Server builds get it from the
  * response header, and a second copy in the page breaks behind proxies that
@@ -227,7 +210,6 @@ export default defineConfig({
     localeSplit(),
     smallIcons(),
     pluginIconFiles(),
-    skipUnusedApis(),
   ],
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(

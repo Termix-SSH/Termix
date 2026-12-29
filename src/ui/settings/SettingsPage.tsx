@@ -7,14 +7,14 @@ import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 import { Block, PlaceBody, PlaceLoading } from "./parts";
 import { PlaceDocsContext } from "@/settings/parts-context";
 import { EmptyState } from "@/components/empty-state";
-import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { CardIconContext } from "@/components/card-icon-context";
 import { pluginName } from "@/lib/plugin-i18n";
 import { isElectron } from "@/lib/electron";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { usePagePins } from "@/shell/frame/pages";
-import type { UserPreferences } from "@/main-axios";
+import type { UserPreferences } from "@/api/open-tabs-api";
 import type { Host } from "@/types/ui-types";
 import { hasSettingsPage } from "./settings-fields-util";
 import {

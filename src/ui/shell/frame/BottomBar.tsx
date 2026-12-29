@@ -33,7 +33,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { ComponentSlot } from "../ActionSlot";
 import { useLayout } from "../layout/use-layout";
 import { useSyncTone } from "@/features/sync/sync/use-sync-status";
-import { JobsButton } from "@/jobs/JobsButton";
+import { JobsButton } from "@/shell/frame/JobsButton";
 import { frontTab } from "./open-page";
 import { setToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 import { subscribeTunnelStatuses } from "@/features/tunnels/api";

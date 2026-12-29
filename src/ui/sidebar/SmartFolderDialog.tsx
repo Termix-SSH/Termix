@@ -30,7 +30,7 @@ import {
   type SmartRule,
   type SmartRuleField,
 } from "@/types/smart-folders";
-import { useHostProtocols } from "./host-protocols";
+import { useHostProtocols } from "@/registry/host-protocols";
 import { OS_NAMES } from "./smart-folders";
 import {
   blankDraft,

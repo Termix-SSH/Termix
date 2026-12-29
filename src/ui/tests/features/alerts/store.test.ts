@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createAlertsStore } from "@/features/alerts/store";
 import { shouldPopUp } from "@/features/alerts/popups";
-import { createUserEventsClient } from "@/lib/user-events";
+import { createUserEventsClient } from "@/api/user-events";
 import {
   configFrom,
   draftFrom,

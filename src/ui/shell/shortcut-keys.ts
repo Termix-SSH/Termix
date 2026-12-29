@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { comboKeys } from "@/lib/keybinding-match";
 import { createListeners } from "@/lib/listeners";
 import type { CustomKeybinding } from "@/types/keybindings";
-import { useKeybindingDefaults } from "./keybinding-registry";
+import { useKeybindingDefaults } from "@/registry/keybinding-registry";
 
 let custom: readonly CustomKeybinding[] = [];
 const listeners = createListeners();

@@ -1,3 +1,4 @@
+import type { StatusTone } from "@/components/status-tone";
 import { formatDateTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
@@ -11,7 +12,7 @@ import { ErrorLine } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
 import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
-import { StatusBadge, type StatusTone } from "@/components/status";
+import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
 import type {
   HostRun,

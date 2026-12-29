@@ -5,7 +5,7 @@
 import { deviceTimeZone } from "@/lib/format";
 import { describeEnvironment } from "@/lib/issue-url";
 import { isElectron } from "@/lib/electron";
-import { getPluginStoreState } from "@/plugin-host/plugin-store";
+import { getPluginStoreState } from "@/registry/plugin-store";
 import { redactText } from "./redact";
 
 function storageKeys(storage: Storage | undefined): Record<string, number> {

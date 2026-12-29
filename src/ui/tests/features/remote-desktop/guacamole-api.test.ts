@@ -14,7 +14,7 @@ const resolveRemoteHostIdMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/electron", () => ({
   isElectron: isElectronMock,
 }));
-vi.mock("@/lib/remote-server-api", () => ({
+vi.mock("@/api/remote-server-api", () => ({
   resolveRemoteHostId: resolveRemoteHostIdMock,
 }));
 

@@ -1,3 +1,4 @@
+import { noteCopy, copyCount } from "@/lib/clipboard-copies";
 import type { DesktopClipboard } from "@/types/desktop-bridge";
 import { readLocal, saveLocal } from "./local-storage";
 
@@ -15,17 +16,6 @@ export function clearAfter(): number {
 
 export function setClearAfter(seconds: number): void {
   saveLocal(CLEAR_KEY, String(seconds));
-}
-
-let copies = 0;
-
-/** Every copy Termix makes counts, so clearing a password never eats a later one. */
-export function noteCopy(): void {
-  copies += 1;
-}
-
-export function copyCount(): number {
-  return copies;
 }
 
 /**

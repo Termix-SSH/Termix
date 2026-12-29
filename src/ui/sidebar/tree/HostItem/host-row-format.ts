@@ -2,7 +2,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import {
   passwordCopyProtocol,
   enabledHostProtocols,
-} from "@/sidebar/host-protocols";
+} from "@/registry/host-protocols";
 import { type Host } from "@/types/ui-types";
 import {
   defaultHostRowFields,

@@ -22,7 +22,7 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => () => Promise.resolve(true),
 }));
-vi.mock("@/components/host-picker", () => ({
+vi.mock("@/features/snippets/HostPicker", () => ({
   HostPicker: ({ onChange }: { onChange: (ids: number[]) => void }) => (
     <button onClick={() => onChange([1])}>pick-web</button>
   ),

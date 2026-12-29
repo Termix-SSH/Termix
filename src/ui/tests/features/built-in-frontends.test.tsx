@@ -9,15 +9,19 @@ vi.mock("@/api/look-api", () => ({
 }));
 
 import type { PluginSummary } from "@/api/plugins-api";
-import { hasFeatureFrontend, importFeatureFrontend } from "@/features";
+import "@/features";
+import {
+  hasFeatureFrontend,
+  importFeatureFrontend,
+} from "@/registry/feature-frontends";
 import { featureStrings } from "@/i18n/i18n";
 import {
   configurePluginLoader,
   resetPluginLoader,
   syncPlugins,
 } from "@/plugin-host/loader";
-import { resetPluginStore } from "@/plugin-host/plugin-store";
-import { getSecondFactorUI } from "@/plugin-host/auth-registry";
+import { resetPluginStore } from "@/registry/plugin-store";
+import { getSecondFactorUI } from "@/registry/auth-registry";
 import { resetLook } from "@/look/theme-choice";
 import en from "@/locales/en.json";
 

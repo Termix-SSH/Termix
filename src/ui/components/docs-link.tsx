@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { docsUrl, type DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
-import { usePluginScope } from "@/plugin-host/scope";
+import { usePluginScope } from "@/contexts/plugin-scope";
 import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 
 interface DocsLinkProps {

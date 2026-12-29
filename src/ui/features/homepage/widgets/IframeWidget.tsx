@@ -5,7 +5,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { IframeConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { NativeView } from "@/plugin-host/NativeView";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { openEmbeddedPage } from "../api.js";
 
 function IframeWidget({

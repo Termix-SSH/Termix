@@ -1,4 +1,14 @@
-import type { HostGroup, PickerHost } from "@/components/host-picker";
+export interface PickerHost {
+  id: number;
+  name: string;
+  ip: string;
+  folder: string;
+}
+
+export interface HostGroup {
+  folder: string;
+  hosts: PickerHost[];
+}
 
 /** Hosts grouped by folder, hosts with no folder first, both by name. */
 export function groupHosts(

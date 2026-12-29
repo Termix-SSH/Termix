@@ -4,7 +4,7 @@ import { FormRow } from "@/components/form-row";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { useTranslation } from "@/app-api";
-import type { QuickConnectField } from "@/sidebar/host-protocols";
+import type { QuickConnectField } from "@/registry/host-protocols";
 
 /** The extra rows a protocol asks for in Quick Connect, like an SMB share. */
 export function QuickConnectFields({

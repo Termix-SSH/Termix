@@ -1,3 +1,8 @@
+import {
+  handleForFrame,
+  mayCallHandle,
+  mayInvokeAction,
+} from "@/plugin-host/frames/frame-grants";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
@@ -99,38 +104,32 @@ const linked = vi.hoisted(() => {
     }),
   };
 });
-vi.mock("@/lib/linked-server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/linked-server")>()),
+vi.mock("@/api/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/linked-server")>()),
   getLinkedSession: linked.session,
   getLinkedServerUrl: async () => (await linked.session())?.serverUrl ?? null,
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: { request: mocks.request, post: mocks.post },
 }));
 
 import {
   connectFrame,
-  handleForFrame,
-  mayCallHandle,
-  mayInvokeAction,
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
 import { dropFrameToken } from "@/plugin-host/frames/frame-token";
 import { createRequire } from "node:module";
 import { setTabHandleOwner } from "@/plugin-host/frames/tab-handle-owners";
 import { setGuestRuntime } from "@/plugin-host/guest-runtime";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import {
   declareActionSlot,
   registerAction,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 import { resetForeignViews } from "@/plugin-host/frames/foreign-views";
 import {
   resetSharedState,
@@ -138,7 +137,7 @@ import {
   setTabActivator,
 } from "@/plugin-host/frames/frame-state";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
-import { getRemoteCoreApi } from "@/main-axios";
+import { getRemoteCoreApi } from "@/api/remote-server-api";
 
 const summary = (
   id: string,
@@ -1038,9 +1037,9 @@ describe("frame permissions", () => {
 describe("host actions for a frame", () => {
   it("says which apply to a host and runs one only after a click", async () => {
     const { registerHostAction, resetHostContributions } =
-      await import("@/sidebar/host-contributions");
+      await import("@/registry/host-contributions");
     const { setShellCallbacks, setShellHosts, resetShellBridge } =
-      await import("@/plugin-host/shell-bridge");
+      await import("@/registry/shell-bridge");
     const openTab = vi.fn();
     setShellCallbacks({ openTab } as never);
     setShellHosts([{ id: 7, name: "box" } as never]);

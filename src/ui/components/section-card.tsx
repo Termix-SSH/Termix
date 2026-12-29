@@ -1,5 +1,8 @@
 import { Badge } from "@/components/badge";
-import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
+import {
+  DefaultsOnly,
+  HostDefaultBadge,
+} from "@/components/host-default-badge";
 import { createContext, useContext, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDownIcon, ChevronRightIcon } from "@/components/icons";

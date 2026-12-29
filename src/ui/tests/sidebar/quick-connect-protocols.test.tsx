@@ -5,9 +5,13 @@ import {
   renderWithApp,
   type RenderedPluginApp,
 } from "../../../backend/plugins/sdk/testing";
-import { hasFeatureFrontend, importFeatureFrontend } from "@/features";
-import { listHostProtocols } from "@/sidebar/host-protocols";
-import { listHostActions } from "@/sidebar/host-contributions";
+import "@/features";
+import {
+  hasFeatureFrontend,
+  importFeatureFrontend,
+} from "@/registry/feature-frontends";
+import { listHostProtocols } from "@/registry/host-protocols";
+import { listHostActions } from "@/registry/host-contributions";
 import {
   createQuickConnectHost,
   quickConnectTargets,

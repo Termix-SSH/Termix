@@ -1,20 +1,21 @@
 import {
   requireHost,
-  type TranslateFn,
   type SettingsScope,
   type SettingsState,
   type HostStatusInfo,
   type CurrentUser,
   type ToastApi,
   type PluginCoreApi,
-  type CustomKeybinding,
-  type KeybindingAction,
   type ActivityTargetInfo,
 } from "./bridge.js";
 import type { PluginHostRecord } from "./hosts.js";
 import type { ShellController, TabsApi } from "./shell.js";
-import type { KeybindingRunContext } from "./palette-and-keys.js";
-import type { PluginApiClient } from "./app.js";
+import type {
+  CustomKeybinding,
+  KeybindingAction,
+  KeybindingRunContext,
+} from "./palette-and-keys.js";
+import type { TranslateFn, PluginApiClient } from "./app.js";
 import type { SlotContribution, ExtensionContribution } from "./views.js";
 import type { HostActionContribution } from "./contributions.js";
 import type { ComponentType } from "react";

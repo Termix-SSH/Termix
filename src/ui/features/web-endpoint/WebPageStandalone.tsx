@@ -1,5 +1,5 @@
 import type { PluginHostRecord, StandaloneViewProps } from "@/app-api";
-import { StandaloneWindow } from "@/components/standalone-window";
+import { StandaloneWindow } from "@/auth/standalone-window";
 import { WebPageTab } from "./WebPageTab";
 
 /** One page in a browser tab of its own (?view=web-endpoint). */

@@ -1,4 +1,4 @@
-import type { StatusTone } from "@/components/status";
+export type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
 
 /** The tone for a state word like "running" or "failed". Unknown words are idle. */
 export function statusTone(state: string | null | undefined): StatusTone {

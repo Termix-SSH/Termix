@@ -16,9 +16,11 @@ import {
   InlineView,
   PanePrompt,
   SurfaceScope,
-  type ConfirmOptions,
 } from "@/components/surface/surface-scope";
-import { useConfirm } from "@/components/surface/surface-hooks";
+import {
+  type ConfirmOptions,
+  useConfirm,
+} from "@/components/surface/surface-hooks";
 
 afterEach(cleanup);
 

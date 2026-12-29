@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const rbacApi = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 const announce = vi.hoisted(() => vi.fn());
 
-vi.mock("@/main-axios", () => ({ rbacApi }));
+vi.mock("@/api/client", () => ({ rbacApi }));
 vi.mock("@/lib/change-events", () => ({
   pluginsChanged: { notify: announce },
 }));

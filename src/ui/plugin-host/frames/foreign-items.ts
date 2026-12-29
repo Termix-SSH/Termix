@@ -4,16 +4,16 @@
  * turns into a placeholder. The real components stay on this side.
  */
 
+import type { FrameFit } from "@/plugin-host/frames/slot-fit";
 import type { ComponentType } from "react";
 import i18n from "@/i18n/i18n";
-import type { SlotContribution } from "@/shell/action-registry";
-import type { RegisteredExtension } from "../extension-registry";
+import type { SlotContribution } from "@/registry/action-registry";
+import type { RegisteredExtension } from "@/registry/extension-registry";
 import {
   iconToWire,
   isComponentObject,
   isReactElement,
 } from "@/plugin-frame/wire";
-import type { FrameFit } from "./PluginFrameView";
 import { extensionFit } from "./slot-fit";
 
 export interface PartEntry {

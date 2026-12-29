@@ -1,6 +1,7 @@
+import type { QuickFilesLogin } from "@/features/file-manager/connect-login";
 import { isLoginProtocol } from "../lib/file-protocol";
 import { asksForFactor } from "@/auth/step-up";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
 import { fileLogger } from "@/lib/frontend-logger";
 import axios from "axios";
 import { fileProtocol } from "../host-settings";
@@ -92,41 +93,9 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
 
 const quickLogins = new Map<string, QuickFilesLogin>();
 
-export interface QuickFilesLogin {
-  protocol: string;
-  username?: string;
-  password?: string;
-  fields?: Record<string, string>;
-}
-
 export async function connectSSH(
   sessionId: string,
-  config: {
-    hostId?: number;
-    /** Names the host across a sync pair; hostId only names it locally. */
-    syncId?: string | null;
-    ip: string;
-    port: number;
-    username: string;
-    password?: string;
-    sshKey?: string;
-    keyPassword?: string;
-    authType?: string;
-    credentialId?: number;
-    userId?: string;
-    forceKeyboardInteractive?: boolean;
-    useSocks5?: boolean;
-    socks5Host?: string;
-    socks5Port?: number;
-    socks5Username?: string;
-    socks5Password?: string;
-    socks5ProxyChain?: unknown;
-    jumpHosts?: Array<{ hostId: number }>;
-    /** The host's own choice; unset follows the desktop default. */
-    connectionOrigin?: "local" | "remote" | null;
-    /** A Quick Connect login for FTP, WebDAV or SMB; never saved. */
-    quickLogin?: QuickFilesLogin;
-  },
+  config: ConnectConfig,
 ): Promise<SSHConnectResult> {
   const { connectionOrigin, quickLogin: given, ...rest } = config;
   // Reconnects from the editor or diff view pass only the host, so the
@@ -698,7 +667,7 @@ export async function downloadSSHFolder(
   return "done";
 }
 
-import { hostLogin } from "../connect-login";
+import { hostLogin, type ConnectConfig } from "../connect-login";
 import { deleteSSHItem } from "./ssh-file-mutations";
 export * from "./ssh-file-mutations";
 

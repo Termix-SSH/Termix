@@ -1,7 +1,7 @@
 import type { PluginApiClient, TermixApp } from "@/app-api";
 import { isElectron } from "@/lib/electron";
-import { resolveRemoteHostId } from "@/lib/remote-server-api";
-import { type ConnectionOrigin } from "@/lib/connection-origin";
+import { resolveRemoteHostId } from "@/api/remote-server-api";
+import { type ConnectionOrigin } from "@/api/connection-origin";
 import { recordingRefusal } from "@/features/session-recording/live";
 import { type Protocol } from "./host-remote";
 import type { GatewayAnswers } from "./gateway-question";

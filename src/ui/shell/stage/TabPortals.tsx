@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { setPageTitle } from "@/lib/page-title";
 import { tabLabel } from "@/shell/split/tab-label";
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import { renderTabContent } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";
 import {

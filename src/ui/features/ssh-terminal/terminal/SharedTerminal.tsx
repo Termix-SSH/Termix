@@ -3,9 +3,9 @@ import { useLookState } from "@/look/theme-choice";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
 import { Terminal } from "@xterm/xterm";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { readRecording } from "@/features/session-recording/live";
-import { pluginWsUrl } from "@/lib/plugin-transport";
+import { pluginWsUrl } from "@/api/plugin-transport";
 import type { SharedViewerProps } from "@/types/session-sharing/viewer";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
 import {

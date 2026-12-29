@@ -22,7 +22,7 @@ import {
   createTerminalContextMenuHandler,
   createTerminalSelectionMouseUpHandler,
 } from "../terminal/terminal-clipboard";
-import { useTheme } from "@/components/use-theme";
+import { useTheme } from "@/look/use-theme";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import {
@@ -32,7 +32,7 @@ import {
 } from "@/features/session-recording/live";
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
 import type { SessionRecording } from "@/types/session-recording/live";
-import { pluginWsUrl } from "@/lib/plugin-transport";
+import { pluginWsUrl } from "@/api/plugin-transport";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { isElectron } from "@/lib/electron";
 import { resolveTermixThemeColors } from "../look/terminal-theme";

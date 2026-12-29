@@ -22,7 +22,7 @@ import { isRedactedSecret, type PluginSettingsField } from "@/api/plugins-api";
 import {
   getSettingsComponent,
   useSettingsComponents,
-} from "./settings-components";
+} from "@/registry/settings-components";
 import { listEntries } from "./settings-fields-util";
 
 interface SettingsFieldProps {

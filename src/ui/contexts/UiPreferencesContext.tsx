@@ -7,11 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  getUiPreferences,
-  saveUiPreferences,
-  getUserPreferences,
-} from "@/main-axios";
+import { getUiPreferences, saveUiPreferences } from "@/api/ui-preferences-api";
+import { getUserPreferences } from "@/api/open-tabs-api";
 import {
   defaultUiPreferences,
   resolveArea,

@@ -14,7 +14,7 @@ import { isFieldShown } from "@/settings/settings-fields-util";
 import {
   registerSettingsComponent,
   resetSettingsComponents,
-} from "@/settings/settings-components";
+} from "@/registry/settings-components";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({

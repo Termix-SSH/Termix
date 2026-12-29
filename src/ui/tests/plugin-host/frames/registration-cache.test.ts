@@ -6,7 +6,7 @@ const server = vi.hoisted(() => ({
   put: vi.fn(),
   delete: vi.fn(),
 }));
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/client", () => ({
   authApi: { get: server.get, put: server.put, delete: server.delete },
 }));
 

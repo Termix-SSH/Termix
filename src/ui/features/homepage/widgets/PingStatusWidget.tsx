@@ -4,7 +4,7 @@ import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { PingStatusConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { WidgetTitle } from "@/lib/widget-title";
+import { WidgetTitle } from "@/components/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { StatusDot } from "@/components/status";
 

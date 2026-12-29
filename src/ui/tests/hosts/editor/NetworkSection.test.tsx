@@ -18,7 +18,7 @@ const env = vi.hoisted(() => ({ electron: false }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => translation }));
 vi.mock("@/lib/electron", () => ({ isElectron: () => env.electron }));
-vi.mock("@/sidebar/host-protocols", () => ({
+vi.mock("@/registry/host-protocols", () => ({
   useHostProtocols: () => [
     { id: "x", connectionOriginNoteKey: "note.x" },
     { id: "y" },

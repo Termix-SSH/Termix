@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
-import { usePluginStore } from "../plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 
 const FrameStateSync = lazy(() =>
   import("./FrameStateSync").then((m) => ({ default: m.FrameStateSync })),

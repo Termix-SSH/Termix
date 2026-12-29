@@ -14,13 +14,13 @@ import { StatStrip } from "@/components/facts";
 import { StatusDot } from "@/components/status";
 import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { activityTarget } from "@/lib/activity-types";
+import { activityTarget } from "@/registry/activity-types";
 import {
   defaultConnectAction,
   hostActionsFor,
   listHostActions,
-} from "@/sidebar/host-contributions";
-import { getDefaultConnectionTab } from "@/lib/host-connection-tabs";
+} from "@/registry/host-contributions";
+import { getDefaultConnectionTab } from "@/registry/host-connection-tabs";
 import { parseServerTime } from "@/lib/server-time";
 import { type RecentActivityItem } from "@/api/dashboard-api";
 import { type Host, type TabType } from "@/types/ui-types";

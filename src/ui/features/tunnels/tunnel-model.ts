@@ -1,5 +1,5 @@
+import type { StatusTone } from "@/components/status-tone";
 import type { PluginHostRecord } from "@/app-api";
-import type { StatusTone } from "@/components/status";
 import type {
   TunnelConnection,
   TunnelStatus,

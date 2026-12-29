@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   prefs: {} as Record<string, unknown>,
 }));
 
-vi.mock("@/components/use-theme", async (importOriginal) => ({
+vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTheme: () => ({ accent: "#e5484d" }),
 }));
@@ -32,7 +32,7 @@ vi.mock("@/api/ui-preferences-api", () => ({
   getUiPreferences: vi.fn(async () => m.prefs),
   saveUiPreferences: vi.fn(async () => undefined),
 }));
-vi.mock("@/features", () => ({
+vi.mock("@/registry/feature-frontends", () => ({
   hasFeatureFrontend: (id: string) => !["notes", "wiki"].includes(id),
 }));
 vi.mock("@/sidebar/rail-items", () => {
@@ -52,7 +52,7 @@ vi.mock("@/sidebar/rail-items", () => {
     useRailItems: () => items,
   };
 });
-vi.mock("@/shell/tab-registry", () => {
+vi.mock("@/registry/tab-registry", () => {
   const types = [
     {
       id: "wiki",

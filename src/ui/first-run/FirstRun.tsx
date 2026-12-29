@@ -12,7 +12,7 @@ import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
 import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
-import { clearFirstRun, isFirstRunMarked } from "@/auth/session";
+import { clearFirstRun, isFirstRunMarked } from "@/lib/stored-login";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";
 import { useInertOutside } from "@/lib/use-inert-outside";
 import { lazyPart } from "@/lib/lazy-part";

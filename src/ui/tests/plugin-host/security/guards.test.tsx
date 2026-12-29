@@ -8,7 +8,7 @@ import {
   resetPluginLoader,
   syncPlugins,
 } from "@/plugin-host/loader";
-import { getPluginRecord, resetPluginStore } from "@/plugin-host/plugin-store";
+import { getPluginRecord, resetPluginStore } from "@/registry/plugin-store";
 import { guardCallback, withIconBoundary } from "@/plugin-host/scope";
 import {
   resetRegisteredRailItems,
@@ -17,7 +17,7 @@ import {
 import {
   listHostActions,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 
 function summary(id: string): PluginSummary {
   return {

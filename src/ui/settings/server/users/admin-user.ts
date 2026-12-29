@@ -1,4 +1,4 @@
-import type { UserInfo } from "@/main-axios";
+import type { UserInfo } from "@/api/types";
 import type { AdminUser } from "@/settings/server/users/shared";
 
 /** A user list row as the admin screens use it. */

@@ -43,7 +43,7 @@ import {
   resetActionRegistry,
   getSlotContributions,
   unregisterSlotContribution,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 
 const SLOT = "terminal.toolbar";
 const ACTION = "ai.openWithContext";
@@ -308,7 +308,7 @@ describe("action registry", () => {
 
   it("resolves quietly when a contribution points at a missing action", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { invokeAction } = await import("@/shell/action-registry");
+    const { invokeAction } = await import("@/registry/action-registry");
 
     await expect(invokeAction("nobody.home")).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();

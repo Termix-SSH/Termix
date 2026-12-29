@@ -1,5 +1,5 @@
 import type { Tab } from "@/types/ui-types";
-import { getTabType } from "@/shell/tab-registry";
+import { getTabType } from "@/registry/tab-registry";
 import { findPane } from "@/shell/split/split-tree";
 import { isSplitTab } from "@/shell/split/split-tabs";
 import {
@@ -7,7 +7,7 @@ import {
   companionKey,
   listCompanionDefs,
   patchCompanionState,
-} from "@/shell/terminal-side-list";
+} from "@/registry/companion-registry";
 import { pageTabType } from "./pages";
 
 /** The tab the user works in: the active one, or the focused pane of a split. */

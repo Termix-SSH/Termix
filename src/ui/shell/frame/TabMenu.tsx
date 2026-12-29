@@ -40,8 +40,8 @@ import { PluginIcon } from "@/shell/plugin-icon";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Tab } from "@/types/ui-types";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { hasFeatureFrontend } from "@/features";
-import { invokeAction } from "../action-registry";
+import { hasFeatureFrontend } from "@/registry/feature-frontends";
+import { invokeAction } from "@/registry/action-registry";
 import { useClosedTabs } from "../closed-tabs";
 import { popoutTarget } from "../popout";
 import { useShortcutKeys } from "../shortcut-keys";
@@ -50,7 +50,7 @@ import { HostColorMenu } from "./HostColorMenu";
 import { canJoinSplit, isSplitTab } from "../split/split-tabs";
 import { askGroupName, groupNames } from "../tab-groups";
 import { MAX_PANES } from "../split/split-tree";
-import { getTabType, isSessionTabType } from "../tab-registry";
+import { getTabType, isSessionTabType } from "@/registry/tab-registry";
 
 const PARTS = {
   context: {

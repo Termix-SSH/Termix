@@ -1,4 +1,4 @@
-import { StandaloneWindow } from "@/components/standalone-window";
+import { StandaloneWindow } from "@/auth/standalone-window";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import React from "react";
 import { DockerScreen } from "./DockerScreen";

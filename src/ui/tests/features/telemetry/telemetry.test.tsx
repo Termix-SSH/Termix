@@ -4,6 +4,7 @@ import {
   renderWithApp,
   type RenderedPluginApp,
 } from "../../../../backend/plugins/sdk/testing";
+import "@/features";
 import type { PluginApiClient, TermixApp } from "@/app-api";
 import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/telemetry/index";

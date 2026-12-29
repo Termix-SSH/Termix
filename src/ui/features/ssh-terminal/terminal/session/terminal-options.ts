@@ -1,6 +1,6 @@
 import { setLigatures } from "../../look/ligatures";
 import type { ITerminalOptions, ITheme } from "@xterm/xterm";
-import type { TerminalSession } from "./terminal-session";
+import type { SessionBase } from "./session-base";
 import type { SessionEnv, TerminalConfig } from "./session-types";
 import {
   DEFAULT_TERMINAL_CONFIG,
@@ -33,7 +33,7 @@ export function effectiveConfig(
   };
 }
 
-export function fontSizeKey(s: TerminalSession): string | null {
+export function fontSizeKey(s: SessionBase): string | null {
   const hc = s.props.hostConfig;
   return fontSizeStorageKey(hc.syncId ?? hc.id);
 }
@@ -42,7 +42,7 @@ export function fontSizeKey(s: TerminalSession): string | null {
  * Ctrl+/- and Ctrl+wheel zoom is saved per host and wins over the set size,
  * until the set size itself changes.
  */
-export function readFontSizeOverride(s: TerminalSession): number | null {
+export function readFontSizeOverride(s: SessionBase): number | null {
   try {
     return readFontSize(localStorage, fontSizeKey(s), s.env.config.fontSize);
   } catch {
@@ -62,11 +62,11 @@ export function themeColorsFor(
   );
 }
 
-export function themeColors(s: TerminalSession) {
+export function themeColors(s: SessionBase) {
   return themeColorsFor(s.env, s.props.previewTheme);
 }
 
-function xtermTheme(s: TerminalSession): ITheme {
+function xtermTheme(s: SessionBase): ITheme {
   const c = themeColors(s);
   return {
     background: s.env.config.backgroundImage ? "transparent" : c.background,
@@ -98,7 +98,7 @@ function reducedMotion(): boolean {
   return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-function sharedOptions(s: TerminalSession): ITerminalOptions {
+function sharedOptions(s: SessionBase): ITerminalOptions {
   const config = s.env.config;
   return {
     // The cursor blink is the one animation left; it stops with reduced motion.
@@ -119,7 +119,7 @@ function sharedOptions(s: TerminalSession): ITerminalOptions {
 }
 
 /** Options for a new xterm, set before it opens. */
-export function initialOptions(s: TerminalSession): ITerminalOptions {
+export function initialOptions(s: SessionBase): ITerminalOptions {
   s.fontSize = readFontSizeOverride(s) ?? s.env.config.fontSize;
   return {
     ...sharedOptions(s),
@@ -131,14 +131,14 @@ export function initialOptions(s: TerminalSession): ITerminalOptions {
   };
 }
 
-export function loadFonts(s: TerminalSession): Promise<void> {
+export function loadFonts(s: SessionBase): Promise<void> {
   return ensureTerminalFontsLoaded(
     s.env.config.fontFamily || TERMINAL_FONTS[0].value,
   );
 }
 
 /** Settings, theme or preview changed: update xterm in place, no flash. */
-export function applyTerminalOptions(s: TerminalSession): void {
+export function applyTerminalOptions(s: SessionBase): void {
   const term = s.term;
   if (!term) return;
   void loadFonts(s).then(() => repaintTerminal(term));

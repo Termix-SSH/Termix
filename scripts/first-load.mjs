@@ -54,7 +54,7 @@ function resolveImport(root, from, spec) {
 
 /**
  * Files one file imports, not counting import(). A file that only passes on
- * exports, like main-axios.ts, counts for just the names taken from it.
+ * exports counts for just the names taken from it.
  */
 function importsOf(root, file, passesOn) {
   const found = [];

@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getHostPolicy = vi.hoisted(() => vi.fn());
-vi.mock("@/main-axios", () => ({
-  getHostPolicy,
-}));
+vi.mock("@/api/ssh-host-management-api", () => ({ getHostPolicy }));
 
 const { loadHostPolicy, resetHostPolicy } =
   await import("@/hosts/use-host-policy");

@@ -4,9 +4,9 @@ import {
   subscribeToActionRegistry,
   getActionPermission,
   type SlotContribution,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 import { usePermissions } from "@/hooks/use-permissions";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 
 /**
  * The contributions in a slot that the current user may actually see.

@@ -6,7 +6,7 @@ import {
   makeHostTabs,
   registerHostEditorSection,
   resetHostEditorSections,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 
 const FAKE_TAB_ID = "__test_plugin_host_editor_tab__";
 
