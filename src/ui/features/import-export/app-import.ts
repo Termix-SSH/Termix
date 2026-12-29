@@ -164,16 +164,21 @@ async function unpack(
   return [bytes];
 }
 
+/** Parts of a synced XPipe vault that hold no hosts and would fill the limit. */
+const NOT_READ =
+  /(^|\/)\.git\/|(^|\/)(stores|categories)\/[^/]+\/state\.json$|(^|\/)(\.xpipe|storage)\/icons\//;
+
 export async function readImportFiles(
   files: Iterable<File>,
 ): Promise<Array<{ name: string; content: string }>> {
   const out: Array<{ name: string; content: string }> = [];
   let total = 0;
   for (const file of files) {
-    if (total + file.size > MAX_TOTAL_BYTES) throw new ImportTooLargeError();
     const relative = (file as File & { webkitRelativePath?: string })
       .webkitRelativePath;
     const name = relative || file.name;
+    if (NOT_READ.test(name)) continue;
+    if (total + file.size > MAX_TOTAL_BYTES) throw new ImportTooLargeError();
     const bytes = new Uint8Array(await file.arrayBuffer());
     for (const part of await unpack(name, bytes, MAX_TOTAL_BYTES - total)) {
       total += part.length;

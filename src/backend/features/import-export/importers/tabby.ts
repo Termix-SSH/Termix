@@ -5,7 +5,6 @@
  */
 
 import { createDecipheriv, createHash, pbkdf2Sync } from "node:crypto";
-import { load as loadYaml } from "js-yaml";
 import { proxyCommandHops } from "../../../hosts/import/ssh-config.js";
 import {
   attachKey,
@@ -17,6 +16,7 @@ import {
   type ParseOutput,
   type SkippedEntry,
 } from "./types.js";
+import { readYaml } from "./yaml.js";
 
 type Node = Record<string, unknown>;
 
@@ -36,17 +36,6 @@ const list = (value: unknown): Node[] =>
 
 const str = (value: unknown): string =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
-
-export function readYaml(text: string): Node {
-  try {
-    return node(loadYaml(text, { maxAliases: 1000 }));
-  } catch (error) {
-    throw new ImportFormatError(
-      "unreadable",
-      `The file is not valid YAML: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`,
-    );
-  }
-}
 
 interface Vault {
   config: Node;

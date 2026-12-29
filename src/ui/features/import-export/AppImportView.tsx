@@ -166,9 +166,9 @@ export function AppImportView({
   const skipped = result?.notImported ?? preview?.skipped ?? [];
   const warnings = result?.warnings ?? preview?.warnings ?? [];
   const commands = warnings.filter((w) => w.code === "proxyCommand");
-  // A Tabby config with a vault reads without it, but with fewer logins.
+  // Tabby and Nexterm read without their key, but with fewer logins.
   const lockedVault = warnings.some(
-    (w) => w.code === "vault" && w.name === "Vault",
+    (w) => w.code === "secretKey" || (w.code === "vault" && w.name === "Vault"),
   );
 
   const skipText = (entry: Preview["skipped"][number]) =>

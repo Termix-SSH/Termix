@@ -10,7 +10,7 @@ import {
   words,
   type SshConfigHop,
 } from "../../../hosts/import/ssh-config.js";
-import { readYaml } from "./tabby.js";
+import { readYaml } from "./yaml.js";
 import {
   attachKey,
   portOf,

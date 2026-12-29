@@ -1,7 +1,13 @@
+import {
+  looksLikeActiveDirectory,
+  parseActiveDirectory,
+} from "./active-directory.js";
 import { looksLikeAsbru, parseAsbru } from "./asbru.js";
 import { looksLikeCsv, parseCsvHosts } from "./csv.js";
+import { looksLikeGuacamole, parseGuacamole } from "./guacamole.js";
 import { looksLikeMobaXterm, parseMobaXterm } from "./mobaxterm.js";
 import { looksLikeMremoteng, parseMremoteng } from "./mremoteng.js";
+import { looksLikeNexterm, parseNexterm } from "./nexterm.js";
 import { looksLikeRdp, parseRdpFiles } from "./rdp.js";
 import { looksLikePutty, parsePutty } from "./putty.js";
 import { looksLikeRemmina, parseRemmina } from "./remmina.js";
@@ -13,6 +19,7 @@ import {
 } from "./securecrt.js";
 import { looksLikeSshConfig, parseSshConfigFiles } from "./sshconfig.js";
 import { looksLikeTabby, parseTabby } from "./tabby.js";
+import { looksLikeXpipe, parseXpipe } from "./xpipe.js";
 import {
   APP_FORMATS,
   ImportFormatError,
@@ -30,6 +37,13 @@ export * from "./types.js";
  * loosest check comes last.
  */
 const IMPORTERS: Record<AppFormat, Importer> = {
+  guacamole: { looksLike: looksLikeGuacamole, parse: parseGuacamole },
+  nexterm: { looksLike: looksLikeNexterm, parse: parseNexterm },
+  xpipe: { looksLike: looksLikeXpipe, parse: parseXpipe },
+  activedirectory: {
+    looksLike: looksLikeActiveDirectory,
+    parse: parseActiveDirectory,
+  },
   royalts: { looksLike: looksLikeRoyalTs, parse: parseRoyalTs },
   mremoteng: { looksLike: looksLikeMremoteng, parse: parseMremoteng },
   securecrt: {
@@ -123,6 +137,10 @@ export function toTermixRow(
     ...(!ssh && username ? { [`${type}User`]: username } : {}),
     ...(!ssh && host.password ? { [`${type}Password`]: host.password } : {}),
     ...(host.domain ? { rdpDomain: host.domain } : {}),
+    ...(host.rdpSecurity ? { rdpSecurity: host.rdpSecurity } : {}),
+    ...(host.rdpIgnoreCert === undefined
+      ? {}
+      : { rdpIgnoreCert: host.rdpIgnoreCert }),
     ...(host.guacamoleConfig ? { guacamoleConfig: host.guacamoleConfig } : {}),
     enableSsh: ssh,
     enableTerminal: ssh,

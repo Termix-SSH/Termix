@@ -13,6 +13,18 @@ import {
   type ParseOutput,
 } from "../../../features/import-export/importers/index.js";
 import { fuzz, hostile } from "../../fuzz/harness.js";
+import {
+  batchCsv,
+  batchJson,
+  batchYaml,
+  computers,
+  dump,
+  inPlace,
+  NEXTERM_KEY,
+  stored,
+  userMapping,
+  vault,
+} from "./app-sources.samples.js";
 
 const lines = (...all: string[]) => all.join("\n");
 
@@ -151,9 +163,49 @@ const samples: Record<AppFormat, string[]> = {
       "  User root",
     ),
   ],
+  guacamole: [
+    userMapping,
+    batchJson,
+    batchYaml,
+    batchCsv,
+    dump("guacamole-mysql"),
+    dump("guacamole-pg"),
+  ],
+  nexterm: [dump("nexterm-sqlite"), dump("nexterm-mysql")],
+  xpipe: vault
+    .filter((file) => /(store|category)\.json$/.test(file.name))
+    .map((file) => file.content),
+  activedirectory: [computers],
 };
 
 const words: Partial<Record<AppFormat, string[]>> = {
+  guacamole: [
+    "INSERT INTO guacamole_connection VALUES(",
+    "COPY guacamole_connection_parameter FROM stdin;\n",
+    "replace(",
+    "_binary ",
+    "\\.",
+    "'",
+    "<authorize>",
+    "&a ",
+    "*a ",
+  ],
+  nexterm: [
+    "INSERT INTO entries VALUES(",
+    '"jumpHosts":[1,2]',
+    "X'00'",
+    "0x",
+    "),(",
+    "'",
+  ],
+  xpipe: [
+    '"ref":"i1"',
+    '"gateway":"s1"',
+    '"associatedHost":"s2"',
+    '"secrets":[]',
+    '"type":"sshConfigString"',
+  ],
+  activedirectory: ["OU=", "\\,", "\\C3", '"', ",", "\r\n"],
   securecrt: [
     '<key name="x">',
     "</key>",
@@ -209,7 +261,7 @@ function sound({ hosts, skipped }: ParseOutput): void {
       assert(Number.isInteger(hop) && hosts[hop], "a jump to no host");
     }
     for (const value of Object.values(host.guacamoleConfig ?? {})) {
-      assert.strictEqual(typeof value, "string");
+      assert(["string", "boolean"].includes(typeof value));
     }
     toTermixRow(host, "root");
   }
@@ -219,6 +271,21 @@ function sound({ hosts, skipped }: ParseOutput): void {
 function beside(format: AppFormat, text: string): ImportFile[] {
   const key = { name: "id", content: "-----BEGIN OPENSSH PRIVATE KEY-----\n" };
   const first = { name: "config", content: text };
+  // A vault is read by where each file sits.
+  if (format === "xpipe") {
+    return [
+      vault[0],
+      ...stored("s1", "fuzzed", text),
+      ...stored("s2", "other", {
+        type: "ssh",
+        host: "h",
+        gateway: "s1",
+        identity: inPlace({}),
+      }),
+      { name: "storage/stores/s3/entry.json", content: text },
+      { name: "storage/stores/s3/store.json", content: text },
+    ];
+  }
   if (format !== "remmina") return [first, key];
   const at = text.indexOf("[remmina_pref]");
   if (at < 0) {
@@ -248,6 +315,9 @@ for (const format of Object.keys(samples) as AppFormat[]) {
       sound(parseApp(format, files));
       if (format === "mremoteng" || format === "tabby") {
         sound(parseApp(format, files, password));
+      }
+      if (format === "nexterm") {
+        sound(parseApp(format, files, NEXTERM_KEY));
       }
     },
   });

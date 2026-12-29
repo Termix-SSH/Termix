@@ -121,6 +121,7 @@
 - Import .rdp files. An RD Gateway comes along from them and from mRemoteNG, Royal TS and Remmina
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
+- Import from another app also reads Apache Guacamole (user-mapping.xml, batch import files and database dumps), Nexterm database dumps, XPipe vault folders and an Active Directory computer list made on Windows. It lists what could not come over
 - SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over
 - Export SSH hosts as an SSH config with their jump hosts, and with private key files if you ask for them
 - Disk cards show how many inodes are used next to the space

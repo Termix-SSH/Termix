@@ -48,6 +48,9 @@ export interface ParsedHost {
   hops?: number[];
   /** Only there because another host jumps through it. */
   implied?: boolean;
+  /** RDP security mode, and whether a self signed certificate is let through. */
+  rdpSecurity?: string;
+  rdpIgnoreCert?: boolean;
   /** RDP options, like an RD Gateway, under the names a host keeps them. */
   guacamoleConfig?: Record<string, string | boolean>;
 }
@@ -98,12 +101,44 @@ export function folderParts(path: string, separators = /[\\/]/): string[] {
     .filter(Boolean);
 }
 
+const MAX_FOLDER_DEPTH = 32;
+
+type Folders = Map<string, { name: string; parent: string }>;
+
+/** A folder's id and its parents', outermost first. A loop ends the chain. */
+export function folderChain(id: string, folders: Folders): string[] {
+  const chain: string[] = [];
+  const seen = new Set<string>();
+  let next = id;
+  while (folders.has(next) && !seen.has(next) && seen.size < MAX_FOLDER_DEPTH) {
+    seen.add(next);
+    chain.unshift(next);
+    next = folders.get(next)!.parent;
+  }
+  return chain;
+}
+
+/** The names along a folder's chain. */
+export function folderPath(id: string, folders: Folders): string[] {
+  return folderChain(id, folders)
+    .map((step) => folders.get(step)!.name.trim())
+    .filter(Boolean);
+}
+
 /** "user@host" in a host field, as PuTTY and others allow. */
 export function splitUserHost(host: string): { user: string; host: string } {
   const at = host.lastIndexOf("@");
   return at > 0
     ? { user: host.slice(0, at), host: host.slice(at + 1) }
     : { user: "", host };
+}
+
+/** A Windows "DOMAIN\\user" login keeps the two apart. */
+export function splitDomain(host: ParsedHost): void {
+  const slash = host.username.indexOf("\\");
+  if (slash <= 0) return;
+  host.domain = host.username.slice(0, slash);
+  host.username = host.username.slice(slash + 1);
 }
 
 /** The text of a picked key file that a path in the import points at. */

@@ -109,7 +109,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Edit, move, tag or share many hosts at once, and host defaults for the server, a folder or yourself
 - Jump hosts, SOCKS and HTTP proxies, and port knocking
 - Quick connect to a server without saving it
-- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru, CSV and .rdp files, and export to an SSH config
+- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru, Apache Guacamole, Nexterm, XPipe, Active Directory, CSV and .rdp files, and export to an SSH config
 - Hosts from Proxmox VE, AWS, Azure, Google Cloud, DigitalOcean, Hetzner, Linode, Vultr, Oracle Cloud, Scaleway, UpCloud, Tailscale and Headscale, kept in sync
 - A network scan that finds SSH, RDP and VNC machines and adds the ones you pick
 - A connection check that says in plain words why a host can't be reached
