@@ -690,6 +690,8 @@ export function createFrameApp(host: FrameAppHost): {
     requestSettingsChange: (request) =>
       host.call("settings.request", request) as Promise<SettingsChangeResult>,
 
+    settingsChangeFeatures: { listEdits: true },
+
     openDiagnostics: (options) => {
       void host.call("diagnostics.open", options ?? {}).catch(() => {});
     },

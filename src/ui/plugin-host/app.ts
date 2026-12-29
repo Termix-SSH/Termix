@@ -840,6 +840,8 @@ export function createPluginApp(
     requestSettingsChange: (request) =>
       requestSettingsChange(pluginId, request),
 
+    settingsChangeFeatures: { listEdits: true },
+
     downloadFromApi: (path, options) =>
       import("./frames/download-link").then((m) =>
         m.startPluginDownload(pluginId, path, options?.fileName),

@@ -1277,6 +1277,25 @@ onClose })` (needs `device:serial`, call it from a click in your frame) opens th
   else if (!result.cancelled) showProblem(result.errors, result.error);
   ```
 
+  To add or remove single items of a `list`, `multiselect` or `json` list field without sending the whole list,
+  which you may not be able to read, put them in `edits` (when `app.settingsChangeFeatures?.listEdits` is true; an
+  older core refuses a request without `values`). Core adds each item that is not there yet and removes every item
+  equal to one in `remove`, comparing items as JSON with sorted object keys. It makes the edit again on the value it
+  reads just before it saves, so an item someone added while the prompt was open stays. The prompt shows only the
+  added and removed items and how many others stay; a whole new list in `values` is shown the same way. A key can
+  be in `values` or `edits`, not both. An edit of a field that holds no list is refused without a prompt.
+
+  ```ts
+  if (app.settingsChangeFeatures?.listEdits) {
+    await app.requestSettingsChange?.({
+      plugin: "vault",
+      scope: "admin",
+      edits: { allowedPaths: { add: ["kv/apps/*"], remove: ["kv/old/*"] } },
+      reason: "Step 3 needs Termix to read the app secrets",
+    });
+  }
+  ```
+
 - No new modal dialogs. Ask with `useConfirm()`, open views in place with `InlineView`, and use
   `PanePrompt` for small prompts. A confirm can carry `checkbox: { label, checked?, onChange?, checkedDescription?,
 checkedConfirmLabel? }` (Termix 26.11.3): keep the last `onChange` value and use it once the answer is yes.

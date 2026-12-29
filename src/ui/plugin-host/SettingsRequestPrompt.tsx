@@ -1,12 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  isRedactedSecret,
-  PluginSettingsValidationError,
-  updatePluginAdminSettings,
-  updatePluginUserSettings,
-  type PluginSettingsField,
-} from "@/api/plugins-api";
+import { isRedactedSecret, type PluginSettingsField } from "@/api/plugins-api";
 import { pluginKey, pluginName } from "@/lib/plugin-i18n";
 import { cn } from "@/lib/utils";
 import { PanePrompt } from "@/components/surface/surface-scope";
@@ -18,10 +12,17 @@ import {
 } from "@/components/surface/prompt-styles";
 import { getPluginStoreState } from "./plugin-store";
 import {
-  errorText,
+  saveSettingsRequest,
   settleSettingsRequest,
   type PendingSettingsRequest,
 } from "./settings-request";
+import {
+  asList,
+  diffLists,
+  itemKey,
+  takesListEdit,
+  type ListDiff,
+} from "./settings-list-edits";
 
 const ARM_MS = 500;
 
@@ -96,6 +97,45 @@ function shownValue(
   return String(value);
 }
 
+/** One item of a list field, as one line of text. */
+function itemText(
+  t: Translate,
+  pluginId: string,
+  field: PluginSettingsField,
+  item: unknown,
+): string {
+  if (field.type === "multiselect") {
+    const found = field.options?.find((entry) => entry.value === item);
+    if (found) {
+      return t(pluginKey(pluginId, found.labelKey), {
+        defaultValue: String(item),
+      });
+    }
+  }
+  if (typeof item === "string") return item;
+  return JSON.stringify(hideSecretKeys(item, field.secretKeys ?? [])) ?? "";
+}
+
+/**
+ * What changes in a list field, when the value now and the new one are both
+ * lists: an edit, or a whole new list for a list, multiselect or JSON field.
+ * `same`: the same items in the same order, also when the value now is
+ * still the text a textarea saved.
+ */
+function listChange(
+  field: PluginSettingsField,
+  now: unknown,
+  next: unknown,
+): { diff: ListDiff; same: boolean } | null {
+  if (!takesListEdit(field) || !Array.isArray(next)) return null;
+  const before = asList(field, now);
+  if (!before) return null;
+  return {
+    diff: diffLists(before, next),
+    same: itemKey(before) === itemKey(next),
+  };
+}
+
 function sameValue(
   field: PluginSettingsField,
   now: unknown,
@@ -138,26 +178,7 @@ export default function SettingsRequestPrompt({
 
   async function apply() {
     setSaving(true);
-    try {
-      const saved =
-        scope === "admin"
-          ? await updatePluginAdminSettings(target.id, request.values)
-          : await updatePluginUserSettings(target.id, request.values);
-      // Only what was asked: the plugin learns nothing else about the target.
-      const values = Object.fromEntries(
-        Object.keys(request.values).map((key) => [key, saved[key]]),
-      );
-      settleSettingsRequest({ ok: true, values });
-    } catch (error) {
-      if (error instanceof PluginSettingsValidationError) {
-        settleSettingsRequest({ ok: false, errors: error.errors });
-      } else {
-        settleSettingsRequest({
-          ok: false,
-          error: errorText(error, "Could not save the plugin's settings"),
-        });
-      }
-    }
+    settleSettingsRequest(await saveSettingsRequest(request));
   }
 
   const cancel = () => {
@@ -216,33 +237,31 @@ export default function SettingsRequestPrompt({
             </div>
           )}
           <ul className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
-            {Object.entries(request.values).map(([key, next]) => {
+            {Object.entries(request.next).map(([key, next]) => {
               const field = request.fields.find((entry) => entry.key === key)!;
               const now = request.now[key];
               const same = sameValue(field, now, next);
+              const change = listChange(field, now, next);
+              if (change) {
+                return (
+                  <ListFieldChange
+                    key={key}
+                    pluginId={target.id}
+                    field={field}
+                    now={now}
+                    next={next}
+                    same={same || change.same}
+                    change={change.diff}
+                  />
+                );
+              }
               return (
                 <li
                   key={key}
                   className="flex flex-col gap-1"
                   data-settings-request-field={key}
                 >
-                  <p className="flex flex-wrap items-center gap-x-2">
-                    <span className="font-strong text-foreground">
-                      {field.labelKey
-                        ? t(pluginKey(target.id, field.labelKey), {
-                            defaultValue: key,
-                          })
-                        : key}
-                    </span>
-                    <span className="font-mono text-muted-foreground">
-                      {key}
-                    </span>
-                    {same && (
-                      <span className="text-muted-foreground">
-                        {t("plugins.settingsRequest.noChange")}
-                      </span>
-                    )}
-                  </p>
+                  <FieldTitle pluginId={target.id} field={field} same={same} />
                   <ValueLine
                     label={t("plugins.settingsRequest.now")}
                     text={shownValue(t, target.id, field, now, "now")}
@@ -264,6 +283,149 @@ export default function SettingsRequestPrompt({
         </div>
       </PanePrompt>
     </div>
+  );
+}
+
+function FieldTitle({
+  pluginId,
+  field,
+  same,
+}: {
+  pluginId: string;
+  field: PluginSettingsField;
+  same: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <p className="flex flex-wrap items-center gap-x-2">
+      <span className="font-strong text-foreground">
+        {field.labelKey
+          ? t(pluginKey(pluginId, field.labelKey), {
+              defaultValue: field.key,
+            })
+          : field.key}
+      </span>
+      <span className="font-mono text-muted-foreground">{field.key}</span>
+      {same && (
+        <span className="text-muted-foreground">
+          {t("plugins.settingsRequest.noChange")}
+        </span>
+      )}
+    </p>
+  );
+}
+
+/**
+ * A list field shows only what changes: a line per added and per removed
+ * item, and how many others stay. Show all opens both whole lists.
+ */
+function ListFieldChange({
+  pluginId,
+  field,
+  now,
+  next,
+  same,
+  change,
+}: {
+  pluginId: string;
+  field: PluginSettingsField;
+  now: unknown;
+  next: unknown;
+  same: boolean;
+  change: ListDiff;
+}) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const listId = useId();
+  const reordered =
+    !same && change.added.length === 0 && change.removed.length === 0;
+  return (
+    <li className="flex flex-col gap-1" data-settings-request-field={field.key}>
+      <FieldTitle pluginId={pluginId} field={field} same={same} />
+      {!same && (
+        <ul className="flex flex-col font-mono" data-settings-request-diff>
+          {change.added.map((item, index) => (
+            <ItemLine
+              key={`+${index}`}
+              sign="+"
+              label={t("plugins.settingsRequest.added")}
+              text={itemText(t, pluginId, field, item)}
+            />
+          ))}
+          {change.removed.map((item, index) => (
+            <ItemLine
+              key={`-${index}`}
+              sign="-"
+              label={t("plugins.settingsRequest.removed")}
+              text={itemText(t, pluginId, field, item)}
+            />
+          ))}
+        </ul>
+      )}
+      {reordered && (
+        <p className="text-muted-foreground">
+          {t("plugins.settingsRequest.orderChanges")}
+        </p>
+      )}
+      {!same && !reordered && change.kept > 0 && (
+        <p className="text-muted-foreground" data-settings-request-kept>
+          {t("plugins.settingsRequest.othersKept", { count: change.kept })}
+        </p>
+      )}
+      <button
+        type="button"
+        className="self-start text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+        aria-expanded={all}
+        aria-controls={listId}
+        onClick={() => setAll((open) => !open)}
+        data-settings-request-show-all
+      >
+        {all
+          ? t("plugins.settingsRequest.hideAll")
+          : t("plugins.settingsRequest.showAll")}
+      </button>
+      {all && (
+        <div id={listId} className="flex flex-col gap-1">
+          <ValueLine
+            label={t("plugins.settingsRequest.now")}
+            text={shownValue(t, pluginId, field, now, "now")}
+            muted
+          />
+          {!same && (
+            <ValueLine
+              label={t("plugins.settingsRequest.new")}
+              text={shownValue(t, pluginId, field, next, "new")}
+            />
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function ItemLine({
+  sign,
+  label,
+  text,
+}: {
+  sign: "+" | "-";
+  label: string;
+  text: string;
+}) {
+  return (
+    <li
+      className={cn(
+        "grid grid-cols-[1rem_1fr] gap-1",
+        sign === "+" ? "text-foreground" : "text-muted-foreground",
+      )}
+      data-settings-request-item={sign === "+" ? "added" : "removed"}
+    >
+      <span aria-hidden>{sign}</span>
+      <span className="sr-only">{label}</span>
+      <span className={cn("break-all", sign === "-" && "line-through")}>
+        {text}
+      </span>
+    </li>
   );
 }
 

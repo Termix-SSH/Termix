@@ -666,6 +666,10 @@ something are under "What stays stable" there.
 - `app.session.reload`: `() => Promise<boolean>`
 - `app.session.signOut`: `() => Promise<void>`
 
+### app.settingsChangeFeatures
+
+- `app.settingsChangeFeatures.listEdits`: `?boolean`. True on a core whose requestSettingsChange takes `edits`; an older core refuses a request without `values`.
+
 ### app.stepUp
 
 - `app.stepUp`: `?() => Promise<boolean>`. Asks the person to prove a second factor in a prompt the shell owns, so the plugin never sees the code.

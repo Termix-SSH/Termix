@@ -212,8 +212,7 @@
     "settings.request": {
       "in": ["object"],
       "out": "object",
-      "afterClick": true,
-      "coreOnly": true
+      "afterClick": true
     },
     "openUrl": {
       "in": ["string"],

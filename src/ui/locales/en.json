@@ -2369,7 +2369,14 @@
       "secretKept": "Kept as it is",
       "secretCleared": "Cleared",
       "asYou": "Termix saves them as you, with your permissions.",
-      "apply": "Apply"
+      "apply": "Apply",
+      "added": "Added:",
+      "removed": "Removed:",
+      "othersKept_one": "{{count}} other item does not change",
+      "othersKept_other": "{{count}} other items do not change",
+      "orderChanges": "Only the order changes",
+      "showAll": "Show all",
+      "hideAll": "Show less"
     }
   },
   "communityThemes": {
