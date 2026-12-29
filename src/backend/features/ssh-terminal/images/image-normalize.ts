@@ -27,7 +27,7 @@ export class ImageNormalizeError extends Error {
   constructor(
     readonly code: "IMAGE_FORMAT_UNSUPPORTED" | "IMAGE_DECODE_FAILED",
     message: string,
-    readonly cause?: unknown,
+    override readonly cause?: unknown,
   ) {
     super(message);
     this.name = "ImageNormalizeError";

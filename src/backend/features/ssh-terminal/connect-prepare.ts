@@ -16,7 +16,7 @@ const { utils: ssh2Utils } = ssh2Pkg;
 export async function prepareConnectConfig(
   c: TerminalConnection,
   a: ConnectAttempt,
-): Promise<boolean> {
+): Promise<SshConnectHost | null> {
   a.effectiveAuthType =
     a.resolvedCredentials.authType ||
     (a.resolvedCredentials.key
@@ -32,10 +32,10 @@ export async function prepareConnectConfig(
         message: "No valid authentication method provided",
       }),
     );
-    return false;
+    return null;
   }
 
-  a.connectTarget = {
+  const target = {
     ...(a.resolvedHostData ?? {}),
     id: a.serverHostId ?? a.id,
     ip: a.ip,
@@ -63,8 +63,9 @@ export async function prepareConnectConfig(
     socks5ProxyChain: a.hostConfig.socks5ProxyChain,
     portKnockSequence: a.hostConfig.portKnockSequence,
   } as SshConnectHost;
+  a.connectTarget = target;
 
-  a.built = await c.ctx.ssh.prepare(a.connectTarget, {
+  a.built = await c.ctx.ssh.prepare(target, {
     purpose: "terminal",
     profile: "terminal",
     client: c.sshConn,
@@ -87,7 +88,7 @@ export async function prepareConnectConfig(
           hostId: a.id,
         }),
       );
-      return false;
+      return null;
     }
     if (outcome.status === "error" && outcome.code === "passphrase-required") {
       a.sendLog(
@@ -103,7 +104,7 @@ export async function prepareConnectConfig(
           message: outcome.message,
         }),
       );
-      return false;
+      return null;
     }
     // A host set to password or key with nothing saved: ask for it.
     if (
@@ -121,7 +122,7 @@ export async function prepareConnectConfig(
           message: outcome.message,
         }),
       );
-      return false;
+      return null;
     }
     if (
       outcome.status === "error" &&
@@ -139,7 +140,7 @@ export async function prepareConnectConfig(
           hostId: a.id,
         }),
       );
-      return false;
+      return null;
     }
     c.sshLogger.error("SSH auth could not be prepared", {
       operation: "terminal_auth_prepare",
@@ -149,7 +150,7 @@ export async function prepareConnectConfig(
     });
     a.sendLog("auth", "error", outcome.message);
     c.ws.send(JSON.stringify({ type: "error", message: outcome.message }));
-    return false;
+    return null;
   }
 
   if (a.hostConfig.sshOptions?.agentForwarding) {
@@ -193,5 +194,5 @@ export async function prepareConnectConfig(
       ),
     );
   }
-  return true;
+  return target;
 }

@@ -8,6 +8,7 @@ import {
 } from "./cloudflare-tunnel.js";
 import { cleanupAuthState } from "./socket-auth.js";
 
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 import type {
   ConnectAttempt,
   TerminalConnection,
@@ -16,13 +17,13 @@ import type {
 export async function openTransportAndConnect(
   c: TerminalConnection,
   a: ConnectAttempt,
+  target: SshConnectHost,
 ): Promise<boolean> {
-  a.proxyChain = Array.isArray(a.connectTarget.socks5ProxyChain)
-    ? a.connectTarget.socks5ProxyChain
+  a.proxyChain = Array.isArray(target.socks5ProxyChain)
+    ? target.socks5ProxyChain
     : [];
   a.viaProxy =
-    !!a.connectTarget.useSocks5 &&
-    (!!a.connectTarget.socks5Host || a.proxyChain.length > 0);
+    !!target.useSocks5 && (!!target.socks5Host || a.proxyChain.length > 0);
 
   // A jump host asking for TOTP or input uses the same messages as the
   // target host, answered through totp_response / password_response.
@@ -68,10 +69,7 @@ export async function openTransportAndConnect(
   };
 
   try {
-    if (
-      a.cloudflareTunnelEnabled &&
-      c.deps.cloudflareClaims?.(a.connectTarget.id)
-    ) {
+    if (a.cloudflareTunnelEnabled && c.deps.cloudflareClaims?.(target.id)) {
       a.sendLog(
         "handshake",
         "info",
@@ -97,16 +95,12 @@ export async function openTransportAndConnect(
       a.connectConfig.sock = cfStream;
     }
 
-    a.transport = await c.ctx.ssh.openTransport(
-      a.connectTarget,
-      a.connectConfig,
-      {
-        // Resolved above, or deliberately left to the jump host.
-        resolveDns: false,
-        log: (level, message) => a.sendLog("handshake", level, message),
-        prompt: a.jumpHostPrompt,
-      },
-    );
+    a.transport = await c.ctx.ssh.openTransport(target, a.connectConfig, {
+      // Resolved above, or deliberately left to the jump host.
+      resolveDns: false,
+      log: (level, message) => a.sendLog("handshake", level, message),
+      prompt: a.jumpHostPrompt,
+    });
   } catch (error) {
     c.sshLogger.error("SSH transport failed", error, {
       operation: "ssh_transport",

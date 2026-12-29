@@ -2,12 +2,7 @@ import type { UploadKit } from "./routes-uploads.js";
 import type { TerminalRouteDeps } from "./routes.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-import {
-  type Request,
-  type RequestHandler,
-  type Response,
-  type Router,
-} from "express";
+import { type Request, type Response, type Router } from "express";
 import { randomUUID } from "crypto";
 import { readImageStorageSettings } from "./settings.js";
 import { exceedsNormalizedImageSize } from "./images/image-utils.js";
@@ -24,7 +19,6 @@ import {
 export function registerImageUploadRoute(
   router: Router,
   { ctx, log }: TerminalRouteDeps,
-  json: RequestHandler,
   kit: UploadKit,
 ): void {
   /**

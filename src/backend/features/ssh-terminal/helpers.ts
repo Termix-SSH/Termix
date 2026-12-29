@@ -65,7 +65,7 @@ export class MemoryAgent extends BaseAgent {
     cb(null, [this.key]);
   }
 
-  getStream(cb: GetStreamCallback): void {
+  override getStream(cb: GetStreamCallback): void {
     const protocol = new AgentProtocol(false);
 
     protocol.on("identities", (request) => {

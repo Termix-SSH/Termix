@@ -27,7 +27,7 @@ export class TerminalImageStorageError extends Error {
   constructor(
     readonly code: TerminalImageStorageErrorCode,
     message: string,
-    readonly cause?: unknown,
+    override readonly cause?: unknown,
   ) {
     super(message);
     this.name = "TerminalImageStorageError";
@@ -202,12 +202,12 @@ export const REMOTE_IMAGE_DIR = "/tmp/termix-images";
 export interface ImageSftpClient {
   realpath?: (
     remotePath: string,
-    callback: (error: Error | undefined, absolutePath: string) => void,
+    callback: (error: Error | null | undefined, absolutePath: string) => void,
   ) => void;
   mkdir(
     dir: string,
-    attrsOrCallback: { mode?: number } | ((err?: Error) => void),
-    callback?: (err?: Error) => void,
+    attrsOrCallback: { mode?: number } | ((err?: Error | null) => void),
+    callback?: (err?: Error | null) => void,
   ): void;
   createWriteStream(
     remotePath: string,
@@ -216,28 +216,34 @@ export interface ImageSftpClient {
   stat?: (
     dir: string,
     callback: (
-      error: Error | undefined,
+      error: Error | null | undefined,
       attrs?: { mode?: number; mtime?: number },
     ) => void,
   ) => void;
   lstat?: (
     dir: string,
     callback: (
-      error: Error | undefined,
+      error: Error | null | undefined,
       attrs?: { mode?: number; mtime?: number },
     ) => void,
   ) => void;
   chmod?: (
     dir: string,
     mode: number,
-    callback: (error?: Error) => void,
+    callback: (error?: Error | null) => void,
   ) => void;
   readdir?: (
     dir: string,
-    callback: (error: Error | undefined, entries: ImageSftpEntry[]) => void,
+    callback: (
+      error: Error | null | undefined,
+      entries: ImageSftpEntry[],
+    ) => void,
   ) => void;
-  unlink?: (remotePath: string, callback: (error?: Error) => void) => void;
-  rmdir?: (dir: string, callback: (error?: Error) => void) => void;
+  unlink?: (
+    remotePath: string,
+    callback: (error?: Error | null) => void,
+  ) => void;
+  rmdir?: (dir: string, callback: (error?: Error | null) => void) => void;
   end?: () => void;
 }
 

@@ -86,7 +86,7 @@ export async function onKeyboardInteractive(
   name: string,
   instructions: string,
   instructionsLang: string,
-  prompts: Array<{ prompt: string; echo: boolean }>,
+  prompts: import("ssh2").Prompt[],
   finish: (responses: string[]) => void,
 ) {
   if (a.connectionTimeout) {

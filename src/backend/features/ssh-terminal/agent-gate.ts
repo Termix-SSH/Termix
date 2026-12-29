@@ -276,7 +276,7 @@ export class AskingAgent extends BaseAgent {
     else this.inner.sign(key, data, options, cb);
   }
 
-  getStream(cb: GetStreamCallback): void {
+  override getStream(cb: GetStreamCallback): void {
     const { inner } = this;
     if (typeof inner.getStream !== "function") {
       cb(new Error("The agent can't be forwarded"));

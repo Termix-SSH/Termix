@@ -146,7 +146,7 @@ export class FilteredAgent extends BaseAgent {
     });
   }
 
-  getStream(cb: GetStreamCallback): void {
+  override getStream(cb: GetStreamCallback): void {
     if (typeof this.inner.getStream !== "function") {
       return cb(new Error("Agent does not support forwarding."));
     }

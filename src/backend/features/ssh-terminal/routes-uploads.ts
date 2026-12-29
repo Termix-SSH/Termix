@@ -150,7 +150,7 @@ export function registerUploadRoutes(
 ): void {
   const kit = createUploadKit(deps);
 
-  registerImageUploadRoute(router, deps, json, kit);
+  registerImageUploadRoute(router, deps, kit);
 
   registerFileUploadRoutes(router, deps, json, kit);
 }

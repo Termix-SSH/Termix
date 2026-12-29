@@ -372,9 +372,10 @@ export async function loadServerHost(
     }
   }
 
+  const tunnelHostId = a.serverHostId;
   a.tunnel = await resolveTunnelSettings(
-    a.serverHostId != null
-      ? (key) => c.ctx.settings.getHost(a.serverHostId, key)
+    tunnelHostId != null
+      ? (key) => c.ctx.settings.getHost(tunnelHostId, key)
       : null,
     (a.hostConfig as Record<string, unknown>).pluginSettings,
   );

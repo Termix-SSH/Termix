@@ -40,7 +40,7 @@ export function validateUserSettings(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   if (values.macros === undefined || values.macros === null) return errors;
-  let macros = values.macros;
+  let macros: unknown = values.macros;
   if (typeof macros === "string") {
     try {
       macros = JSON.parse(macros);

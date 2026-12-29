@@ -179,7 +179,7 @@ export interface ConnectAttempt {
     message: string,
     details?: Record<string, unknown>,
   ) => void;
-  pendingConn: SSHClientType | null;
+  pendingConn: SSHClientType;
   onConnectionTimeout: () => void;
   connectionTimeout: NodeJS.Timeout;
   bannerHoldPending: boolean;
