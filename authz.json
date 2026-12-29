@@ -4699,6 +4699,40 @@
       },
       "destructive": true
     },
+    "POST /plugin-api/host-metrics/upkeep/check/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "host"
+      },
+      "body": {
+        "updates": false
+      }
+    },
+    "POST /plugin-api/host-metrics/upkeep/runs": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "body": {
+        "action": "restart",
+        "hostIds": ["{{host}}"]
+      },
+      "destructive": true,
+      "note": "Checks edit access on every host before it starts"
+    },
+    "GET /plugin-api/host-metrics/upkeep/runs/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "allowed": "any",
+      "note": "Runs live in memory per user; any other id answers 404"
+    },
     "GET /plugin-api/host-metrics/host-metrics/managers/top-memory/:id": {
       "access": "user",
       "permission": "host-metrics.use",

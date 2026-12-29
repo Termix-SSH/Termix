@@ -10,6 +10,7 @@ import {
 } from "../../../types/alerts/types.js";
 import { hostIdOf, type Delivery } from "./delivery.js";
 import { mapLimit } from "../../utils/limiter.js";
+import { outagePlanned } from "../../hosts/maintenance.js";
 import type { Maintenance } from "./maintenance.js";
 import type { AlertsRepository } from "./repository.js";
 import type { AlertStream } from "./stream.js";
@@ -108,7 +109,9 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
     }
     const hostId = hostIdOf(context);
     const muted =
-      hostId !== null && !!(await maintenance.mutedBy(hostId, Date.now()));
+      hostId !== null &&
+      (outagePlanned(hostId) ||
+        !!(await maintenance.mutedBy(hostId, Date.now())));
     if (
       dedupeKey &&
       (await repository.hasUnreadWithKey(userId, dedupeKey, muted))

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { planOutage } from "../../../hosts/maintenance.js";
 import { addChannel, startServer, type TestServer } from "./helpers";
 
 const core = vi.hoisted(() => ({
@@ -173,6 +174,22 @@ describe("a muted host", () => {
     });
     await after(s, 61);
     expect(sentTo(s)).toEqual([]);
+  });
+
+  it("is quiet while someone restarts the host, and reports it if it stays down", async () => {
+    const s = await start();
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    planOutage(1, Date.now() + 15 * 60_000);
+    try {
+      await deliver(s);
+      await after(s, 14);
+      expect(sentTo(s)).toEqual([]);
+      expect((await inbox(s)).unread).toBe(0);
+      await after(s, 2);
+      expect(sentTo(s)).toEqual(["ops"]);
+    } finally {
+      planOutage(1, null);
+    }
   });
 
   it("sends what is still down once the window is ended early", async () => {

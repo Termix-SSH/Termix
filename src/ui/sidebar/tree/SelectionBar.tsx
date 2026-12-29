@@ -210,6 +210,9 @@ export function SelectionBar({
         <ActionSlot
           slotId="hosts.selectionActions"
           context={() => [Array.from(selectedHostIds)]}
+          when={{
+            hosts: allHosts.filter((h) => selectedHostIds.has(String(h.id))),
+          }}
           renderItem={(contribution, invoke) => (
             <button
               className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}

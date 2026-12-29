@@ -13,6 +13,7 @@ import {
 import { deliverToChannels } from "./send.js";
 import { dropGone, removeBrowser } from "./browsers.js";
 import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
+import { outagePlanned } from "../../hosts/maintenance.js";
 import type { Maintenance } from "./maintenance.js";
 import type { AlertsRepository, DeliverableChannel } from "./repository.js";
 import {
@@ -87,7 +88,11 @@ export function createDelivery(deps: DeliveryDeps) {
 
   async function muted(item: AlertItem): Promise<boolean> {
     const hostId = hostIdOf(item.context);
-    return hostId !== null && !!(await maintenance.mutedBy(hostId, clock()));
+    if (hostId === null) return false;
+    return (
+      outagePlanned(hostId, clock()) ||
+      !!(await maintenance.mutedBy(hostId, clock()))
+    );
   }
 
   async function enabledChannels(

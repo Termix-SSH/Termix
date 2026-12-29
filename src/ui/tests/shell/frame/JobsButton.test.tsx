@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   act: vi.fn(async () => undefined),
   openSingletonTab: vi.fn(),
   setSpeed: vi.fn(async () => undefined),
+  invokeAction: vi.fn(async () => undefined),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -14,6 +15,10 @@ vi.mock("react-i18next", () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
       opts ? `${key} ${JSON.stringify(opts)}` : key,
   }),
+}));
+vi.mock("@/registry/action-registry", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  invokeAction: m.invokeAction,
 }));
 vi.mock("@/jobs/index", () => ({
   useAppJobs: () => m.jobs,
@@ -137,6 +142,19 @@ describe("jobs in the bottom bar", () => {
     const [first, second] = m.openSingletonTab.mock.calls.map((c) => c[1].data);
     expect(second).toEqual(link.data);
     expect(second).not.toBe(first);
+  });
+
+  it("runs the action a job links to", () => {
+    const link = {
+      tabType: "",
+      action: "host-metrics.upkeepRun",
+      data: { runId: "r" },
+    };
+    m.jobs = [job("a", { link })];
+    render(<JobsButton />);
+    fireEvent.click(screen.getAllByRole("button")[0]);
+    fireEvent.click(screen.getByText("frame.open"));
+    expect(m.invokeAction).toHaveBeenCalledWith(link.action, link.data);
   });
 
   it("shows nothing when no job runs", () => {

@@ -9,6 +9,7 @@ import { AlertIcon, SyncIcon } from "@/components/icons";
 import { jobsStore, type ClientJob } from "@/jobs";
 import { jobDetail, jobTitle } from "@/jobs/job-text";
 import { useBarJobs } from "@/jobs/use-bar-jobs";
+import { invokeAction } from "@/registry/action-registry";
 import { useShellController } from "@/shell/controller/shell-context";
 
 const JobSpeed = lazy(() => import("./JobSpeed"));
@@ -66,7 +67,8 @@ function JobsMenu({
     const host = hosts.list.find((h) => Number(h.id) === link.hostId);
     // A new object, so a tab that is open already sees the second click too.
     const data = link.data && { ...link.data };
-    if (host) callbacks.openTab(host, link.tabType, { data });
+    if (link.action) void invokeAction(link.action, data);
+    else if (host) callbacks.openTab(host, link.tabType, { data });
     else if (!link.hostId) callbacks.openSingletonTab(link.tabType, { data });
     menu.setOpen(false);
   };

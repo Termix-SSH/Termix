@@ -1,11 +1,5 @@
 import { actorOr401 } from "../shared/requests.js";
-import {
-  type NextFunction,
-  type Request,
-  type RequestHandler,
-  type Response,
-  type Router,
-} from "express";
+import { type Request, type RequestHandler, type Router } from "express";
 import type { PluginHostShareLevel } from "../../plugins/sdk/backend.js";
 import {
   defaultLayoutFromWidgets,
@@ -29,6 +23,7 @@ import { registerOperations } from "./operations.js";
 import {
   AccessDeniedError,
   editAccessDenied,
+  validateHostId,
 } from "./managers/route-helpers.js";
 import {
   dashboardHealth,
@@ -39,6 +34,7 @@ import { sqlTimestamp } from "./repository.js";
 import { sessionKey } from "./sessions.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
 import { registerHistoryExportRoutes } from "./history-export.js";
+import { registerUpkeepRoutes } from "./upkeep/routes.js";
 import { registerTransferRoutes } from "./transfer.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -51,14 +47,6 @@ const RANGE_OFFSETS: Record<string, number> = {
   "7d": 7 * 24 * 60 * 60 * 1000,
   "30d": 30 * 24 * 60 * 60 * 1000,
 };
-
-function validateHostId(req: Request, res: Response, next: NextFunction) {
-  const id = Number(req.params.id);
-  if (!id || !Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ error: "Invalid host ID" });
-  }
-  next();
-}
 
 /** The cards a viewer says it shows. Undefined when it does not say. */
 function readNeeds(body: unknown): MetricsNeeds | undefined {
@@ -819,6 +807,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   };
 
   registerOperations(ctx, repository);
+  registerUpkeepRoutes(router, deps);
 
   registerManagerRoutes(router, {
     runAction: (actionId, options) => ctx.operations.run(actionId, options),

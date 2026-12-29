@@ -30,6 +30,7 @@ import {
 import { createHealthSummaryStore } from "./health-summary";
 import { HOST_PAGE_CARD_LABELS, HOST_PAGE_CARDS } from "./host-page-cards";
 import { lazyPart } from "@/lib/lazy-part";
+import { registerUpkeep } from "./upkeep/register";
 
 // The charts load only when a metrics tab opens.
 const HostMetricsTab = lazy(() =>
@@ -130,7 +131,10 @@ export async function activate(app: TermixApp): Promise<void> {
     { permission: "use" },
   );
 
-  if (allowed) registerCompare(app, metricsApi);
+  if (allowed) {
+    registerCompare(app, metricsApi);
+    registerUpkeep(app);
+  }
 
   app.registerTab("host-metrics", MetricsTab, {
     icon: ServerIcon,

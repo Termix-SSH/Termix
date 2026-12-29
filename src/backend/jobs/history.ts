@@ -71,10 +71,13 @@ export async function writeJobEnd(
   }
 }
 
-/** A failed job started again under the same id. */
-export async function writeJobReopen(id: string): Promise<void> {
+/** A failed job started again under the same id, or one a restart cut off. */
+export async function writeJobReopen(
+  id: string,
+  from: "failed" | "interrupted" = "failed",
+): Promise<void> {
   try {
-    await createCurrentOperationRepository().updateRunFrom(id, "failed", {
+    await createCurrentOperationRepository().updateRunFrom(id, from, {
       status: "running",
       finishedAt: null,
     });

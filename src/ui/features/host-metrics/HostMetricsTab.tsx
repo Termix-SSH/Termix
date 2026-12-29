@@ -1,3 +1,4 @@
+import { UpkeepMenu } from "./upkeep/UpkeepMenu";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import { Button } from "@/components/button";
@@ -747,6 +748,7 @@ function HostMetricsInner({
                         >
                           <SyncIcon />
                         </Button>
+                        <UpkeepMenu host={currentHostConfig} />
                       </>
                     )
                   }

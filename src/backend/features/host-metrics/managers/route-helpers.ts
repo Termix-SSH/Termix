@@ -1,5 +1,5 @@
 import { ElevationError } from "../../../hosts/commands.js";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import type { Client } from "ssh2";
 import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
 import { sendFailure } from "../../shared/responses.js";
@@ -81,4 +81,16 @@ export function guardedHandler(
       return sendFailure(res, error, "Operation failed");
     }
   };
+}
+
+export function validateHostId(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const id = Number(req.params.id);
+  if (!id || !Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Invalid host ID" });
+  }
+  next();
 }

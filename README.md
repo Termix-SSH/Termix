@@ -150,6 +150,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 ### Stats and alerts
 
 - CPU, memory, disks, network, GPU, temperature, ports, firewall, logins and waiting updates
+- Install waiting updates, restart and shut down, on one or many hosts
 - Health checks, charts that compare hosts, CSV export and online history with outages
 - Alert rules with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
 - Alerts for failed logins, changed host keys and full disks

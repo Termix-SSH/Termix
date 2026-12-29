@@ -67,6 +67,8 @@
 - Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
 - Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, RustDesk, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
+- Install waiting updates on one or several hosts, from the host menu, Host metrics or the Hosts page. See the list first, take all or only the security updates, and follow each host in a job that goes on when the connection drops. Works with apt, dnf, yum, zypper, pacman, apk, FreeBSD pkg and Windows Update
+- Restart or shut down one or several hosts. A restart waits until the host answers again, and planned ones send no offline alert
 - A Secret manager choice on hosts and credentials, with sources added under Credentials and items picked from a list
 - LDAP and Active Directory sign in on every install, set up in the same list as single sign-on under Server, Login. A test says whether the connection, TLS, the bind or the search failed, and StartTLS and your own CA certificate are supported. Existing directories and linked accounts keep working
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile

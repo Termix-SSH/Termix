@@ -90,6 +90,27 @@ export function posixScript(
   };
 }
 
+/**
+ * Runs a script as root in plain `sh`, for hosts with no bash. Root logins
+ * and passwordless sudo skip the password. It goes the same way as in
+ * `posixScript`, and is never in argv. With none, sudo says why it refuses,
+ * which `SUDO_REFUSED_RE` finds in stderr.
+ */
+export function posixRootScript(
+  script: string,
+  password = "",
+): { command: string; stdin: string } {
+  const run = `sh -c "$TERMIX_R"`;
+  return posixScript(
+    `TERMIX_R=${shellQuote(script)}
+if [ "$(id -u)" = 0 ]; then unset TERMIX_PW; exec ${run}
+elif [ -z "$TERMIX_PW" ] || sudo -n true 2>/dev/null; then unset TERMIX_PW; exec ${SUDO} ${run}
+else printf '%s\\n' "$TERMIX_PW" | sudo -k -S -p '' env PATH="$PATH" ${ENV} ${run}; exit $?
+fi`,
+    password,
+  );
+}
+
 const SCRIPT_END = "__TERMIX_END_OF_SCRIPT__";
 
 /**

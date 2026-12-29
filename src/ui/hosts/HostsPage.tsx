@@ -512,6 +512,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                 <ActionSlot
                   slotId="hosts.selectionActions"
                   context={() => [chosen.map(keyOf)]}
+                  when={{ hosts: chosen }}
                   renderItem={(item, invoke) => {
                     const Icon = item.icon ?? DownloadIcon;
                     return (

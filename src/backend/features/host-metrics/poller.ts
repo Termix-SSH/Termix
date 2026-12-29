@@ -562,6 +562,19 @@ export class MetricsPoller {
     }
   }
 
+  /** Reads the update state now, after updates or a restart. */
+  async refreshUpdates(host: MetricsHost): Promise<UpdateStatus | null> {
+    const settings = await this.settingsFor(host.id);
+    if (!settings.metricsEnabled) return null;
+    const read = () =>
+      collectMetrics(this.deps, host, settings, new Set(["updates"]));
+    this.state.facts.restarted(host.id);
+    // The first sample of a host leaves the update check out.
+    const updates = (await read()).updates ?? (await read()).updates;
+    await this.keepUpdates(host.id, updates);
+    return updates ?? null;
+  }
+
   /** Uses the saved update check until it is too old. */
   private async loadUpdates(hostId: number): Promise<void> {
     const facts = this.state.facts.get(hostId);

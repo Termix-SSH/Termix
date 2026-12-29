@@ -17,6 +17,8 @@ export interface JobText {
 export interface JobLink {
   tabType: string;
   hostId?: number;
+  /** Runs this app action with `data` instead of opening the tab. */
+  action?: string;
   data?: Record<string, unknown>;
 }
 

@@ -8237,6 +8237,88 @@
         "health": {
           "title": "Health checks"
         }
+      },
+      "upkeep": {
+        "menu": {
+          "label": "Updates and power",
+          "updates": "Install updates",
+          "restart": "Restart host",
+          "shutdown": "Shut down host"
+        },
+        "host": "Host",
+        "note": "Note",
+        "hosts_one": "{{count}} host",
+        "hosts_other": "{{count}} hosts",
+        "startFailed": "It could not be started",
+        "updates": {
+          "title": "Install updates",
+          "checking": "Looking for updates...",
+          "none": "No updates are waiting",
+          "install_one": "Install {{count}} update",
+          "install_other": "Install {{count}} updates",
+          "package": "Package",
+          "from": "Installed",
+          "to": "New",
+          "new": "Not installed yet",
+          "security": "Security",
+          "onlySecurity": "Security updates only",
+          "packagesOf": "Updates for {{host}}",
+          "kernel": "This includes a new kernel, which needs a restart after: {{names}}",
+          "self": "Termix seems to run on this host and may restart while it updates. The update goes on: {{names}}",
+          "held_one": "{{count}} more is held back by the package manager and stays as it is",
+          "held_other": "{{count}} more are held back by the package manager and stay as they are"
+        },
+        "power": {
+          "restart": {
+            "title_one": "Restart {{name}}?",
+            "title_other": "Restart {{count}} hosts?",
+            "hint": "Everything that runs there stops until the host is back. No offline alert goes out while it restarts.",
+            "confirm_one": "Restart host",
+            "confirm_other": "Restart {{count}} hosts",
+            "started_one": "Restarting {{name}}",
+            "started_other": "Restarting {{count}} hosts",
+            "self": "Termix seems to run on this host and will be gone until it is back: {{names}}"
+          },
+          "shutdown": {
+            "title_one": "Shut down {{name}}?",
+            "title_other": "Shut down {{count}} hosts?",
+            "hint": "Termix can't turn a host on again, unless Wake-on-LAN is set up for it.",
+            "confirm_one": "Shut down host",
+            "confirm_other": "Shut down {{count}} hosts",
+            "started_one": "Shutting down {{name}}",
+            "started_other": "Shutting down {{count}} hosts",
+            "self": "Termix seems to run on this host and will be gone too: {{names}}"
+          }
+        },
+        "sudo": {
+          "needed": "sudo asks for a password on: {{names}}",
+          "wrong": "That password was refused. openSUSE asks for the root password by default",
+          "label": "Sudo password",
+          "use": "Use password",
+          "hint": "Used only this time and never saved. To save one, edit the host."
+        },
+        "run": {
+          "loadFailed": "The result could not be loaded",
+          "gone": "The details are gone, because Termix restarted since then",
+          "result": "Result",
+          "time": "Time",
+          "again": "Try again",
+          "outputOf": "Output of {{host}}",
+          "noOutput": "No output yet",
+          "title": {
+            "updates": "Installing updates",
+            "restart": "Restarting",
+            "shutdown": "Shutting down"
+          },
+          "state": {
+            "waiting": "Waiting",
+            "running": "Running",
+            "reconnecting": "Reconnecting",
+            "ok": "Done",
+            "failed": "Failed",
+            "skipped": "Skipped"
+          }
+        }
       }
     },
     "import-export": {
@@ -11234,7 +11316,18 @@
       "desktopUpdate": "Downloading Termix {{version}}",
       "credentialChange": "Changing the login {{name}} on hosts",
       "syncing": "Syncing with {{name}}",
-      "snippetScheduledRun": "Scheduled run of {{name}}"
+      "snippetScheduledRun": "Scheduled run of {{name}}",
+      "upkeep": {
+        "updates": "Installing updates on {{name}}",
+        "updatesMany_one": "Installing updates on {{count}} host",
+        "updatesMany_other": "Installing updates on {{count}} hosts",
+        "restart": "Restarting {{name}}",
+        "restartMany_one": "Restarting {{count}} host",
+        "restartMany_other": "Restarting {{count}} hosts",
+        "shutdown": "Shutting down {{name}}",
+        "shutdownMany_one": "Shutting down {{count}} host",
+        "shutdownMany_other": "Shutting down {{count}} hosts"
+      }
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",
@@ -11271,7 +11364,31 @@
       "syncFailed": "The sync stopped before it was done. Run it again to go on.",
       "syncDeletesFailed_one": "{{count}} item could not be deleted",
       "syncDeletesFailed_other": "{{count}} items could not be deleted",
-      "snippetScheduleFailed": "{{reason}}"
+      "snippetScheduleFailed": "{{reason}}",
+      "upkeep": {
+        "reconnecting": "Waiting for the host to answer again",
+        "failedOn": "Failed on {{failed}} of {{total}} hosts",
+        "back": "Back after {{seconds}} seconds",
+        "restartNeeded_one": "Done. {{count}} host needs a restart",
+        "restartNeeded_other": "Done. {{count}} hosts need a restart",
+        "problem": {
+          "password": "sudo asks for a password and none is saved for this host",
+          "wrong_password": "The sudo password was refused",
+          "not_allowed": "This login may not do that. It needs root or sudo on the host",
+          "unsupported": "Termix can't do this on this system",
+          "image": "This system is updated as one image, which Termix can't do",
+          "unreachable": "The host did not answer",
+          "busy": "Something else is running on this host already",
+          "not_started": "The update did not start",
+          "cut_off": "The update was cut off before it was done. Check the host before you try again",
+          "lost": "The host did not answer again. The update may have gone on there",
+          "not_restarted": "The host was told to restart, but it is still running",
+          "not_back": "The host did not come back in time",
+          "still_on": "The host was told to shut down, but it is still on",
+          "termix_restarted": "Not started, because Termix restarted",
+          "failed": "It did not work"
+        }
+      }
     },
     "left": {
       "seconds_one": "{{count}} second left",
