@@ -432,11 +432,13 @@ export function registerSsoRoutes(
     }
 
     let issuer: string | null = null;
+    let clientIds: string[] = [];
     try {
       const parts = logoutToken.split(".");
       if (parts.length === 3) {
         const claims = JSON.parse(Buffer.from(parts[1], "base64").toString());
         issuer = typeof claims.iss === "string" ? claims.iss : null;
+        clientIds = [claims.aud].flat();
       }
     } catch {
       issuer = null;
@@ -447,7 +449,7 @@ export function registerSsoRoutes(
     }
 
     try {
-      const provider = await store.resolveByIssuer(issuer);
+      const provider = await store.resolveByIssuer(issuer, clientIds);
       if (!provider) {
         ctx.log.warn(`Back-channel logout for unknown issuer ${issuer}`);
         res.status(400).json({ error: "unknown issuer" });

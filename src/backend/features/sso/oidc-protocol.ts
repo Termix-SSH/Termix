@@ -13,6 +13,9 @@ import { limitResponse } from "../../utils/read-limited.js";
 /** Discovery, keys, tokens, user info and SAML metadata are all small. */
 const MAX_SSO_RESPONSE_BYTES = 4 * 1024 * 1024;
 
+/** How far the provider's clock and this server's may be apart. */
+const CLOCK_DRIFT_SECONDS = 60;
+
 const BACKCHANNEL_LOGOUT_EVENT =
   "http://schemas.openid.net/event/backchannel-logout";
 
@@ -403,29 +406,51 @@ export async function verifyOIDCToken(
     );
   }
 
-  const { decodeProtectedHeader, importJWK, jwtVerify } = await import("jose");
-  const header = decodeProtectedHeader(idToken);
-  const keyId = header.kid;
-
-  const publicKey = jwks.keys.find(
-    (key: Record<string, unknown>) => key.kid === keyId,
-  );
-  if (!publicKey) {
-    throw new Error(
-      `No matching public key found for key ID: ${keyId}. Available keys: ${jwks.keys.map((k: Record<string, unknown>) => k.kid).join(", ")}`,
-    );
-  }
-
-  const algorithm =
-    typeof publicKey.alg === "string" ? publicKey.alg : header.alg;
-  const key = await importJWK(publicKey, algorithm);
-
-  const { payload } = await jwtVerify(idToken, key, {
+  return checkSignedToken(idToken, jwks.keys as Record<string, unknown>[], {
     issuer: possibleIssuers,
     audience: clientId,
+    clockTolerance: CLOCK_DRIFT_SECONDS,
   });
+}
 
-  return payload;
+/** Checks a token against the provider's published signing keys. */
+async function checkSignedToken(
+  token: string,
+  keys: Record<string, unknown>[],
+  expected: { issuer: string[]; audience: string; clockTolerance: number },
+): Promise<Record<string, unknown>> {
+  const { decodeProtectedHeader, errors, importJWK, jwtVerify } =
+    await import("jose");
+  const header = decodeProtectedHeader(token);
+  const signing = keys.filter(
+    (key) => key.use === undefined || key.use === "sig",
+  );
+  // A provider with one key may leave the key id out of its tokens.
+  const candidates = header.kid
+    ? signing.filter((key) => key.kid === header.kid)
+    : signing;
+
+  let failure: unknown = new Error(
+    `No matching public key found for key ID: ${header.kid}. Available keys: ${keys.map((key) => key.kid).join(", ")}`,
+  );
+  for (const candidate of candidates) {
+    try {
+      const algorithm =
+        typeof candidate.alg === "string" ? candidate.alg : header.alg;
+      const key = await importJWK(candidate, algorithm);
+      return (await jwtVerify(token, key, expected)).payload;
+    } catch (error) {
+      failure = error;
+      // The signature was right, so another key can't change the answer.
+      if (
+        error instanceof errors.JWTClaimValidationFailed ||
+        error instanceof errors.JWTExpired
+      ) {
+        break;
+      }
+    }
+  }
+  throw failure;
 }
 
 const GOOGLE_DEFAULTS = {

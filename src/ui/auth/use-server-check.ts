@@ -14,12 +14,11 @@ const STARTING_TRIES = 5;
  * account. Right after an update the first answers can fail, so it keeps
  * asking and moves on by itself once the server is back.
  */
-export function useServerCheck(enabled: boolean) {
+export function useServerCheck() {
   const [state, setState] = useState<ServerState>("checking");
   const [setupRequired, setSetupRequired] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const attempt = (tries: number) => {
@@ -46,7 +45,7 @@ export function useServerCheck(enabled: boolean) {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [enabled]);
+  }, []);
 
   return { state, setupRequired };
 }

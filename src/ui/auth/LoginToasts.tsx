@@ -1,0 +1,39 @@
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+
+const ERROR_TOAST = "login-error";
+const ENDED_TOAST = "session-ended";
+
+/**
+ * What used to sit as text above the form shows as toasts: the session that
+ * ended, a notice like a reset password, and the last error.
+ */
+export function LoginToasts({
+  sessionEnded,
+  notice,
+  error,
+}: {
+  sessionEnded: boolean;
+  notice: string | null;
+  error: string | null;
+}) {
+  const { t } = useTranslation();
+  useEffect(() => {
+    if (sessionEnded) {
+      toast.info(t("errors.sessionExpiredLogin"), { id: ENDED_TOAST });
+    }
+  }, [sessionEnded, t]);
+  useEffect(() => {
+    if (notice) toast.success(notice, { id: "login-notice" });
+  }, [notice]);
+  useEffect(() => {
+    if (!error) {
+      toast.dismiss(ERROR_TOAST);
+      return;
+    }
+    toast.dismiss(ENDED_TOAST);
+    toast.error(error, { id: ERROR_TOAST });
+  }, [error]);
+  return null;
+}

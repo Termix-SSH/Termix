@@ -24,6 +24,7 @@ import {
 } from "./auth-request.js";
 import { applyAdminImpersonation } from "./admin-impersonation.js";
 import { refuseAdminAddress } from "../http/allowed-addresses.js";
+import { isSecureRequest } from "../http/security-headers.js";
 import { handleApiKeyAuth } from "./api-key-auth.js";
 import { coreTimers } from "../schedule/timers.js";
 import { SessionTokens } from "./session-tokens.js";
@@ -59,7 +60,7 @@ class AuthManager extends SessionTokens {
   ) {
     return {
       httpOnly: true,
-      secure: req.secure || req.headers["x-forwarded-proto"] === "https",
+      secure: isSecureRequest(req),
       sameSite: "lax" as const,
       maxAge: maxAge,
       path: "/",
@@ -69,7 +70,7 @@ class AuthManager extends SessionTokens {
   getClearCookieOptions(req: RequestWithHeaders) {
     return {
       httpOnly: true,
-      secure: req.secure || req.headers["x-forwarded-proto"] === "https",
+      secure: isSecureRequest(req),
       sameSite: "lax" as const,
       path: "/",
     };

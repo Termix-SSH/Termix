@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { LoginPageError, loginErrorText } from "@/auth/login-errors";
+import {
+  LoginPageError,
+  loginErrorText,
+  redirectErrorText,
+} from "@/auth/login-errors";
 
 const t = (key: string, opts?: Record<string, unknown>) =>
   opts?.count !== undefined ? `${key}:${opts.count}` : key;
@@ -67,8 +71,32 @@ describe("loginErrorText", () => {
     expect(loginErrorText(apiError(400, {}), t)).toBe("x");
   });
 
+  it("has its own text for a wrong reset code", () => {
+    const wrong = apiError(400, { error: "x", code: "RESET_CODE_INVALID" });
+    expect(loginErrorText(wrong, t)).toBe("auth.errors.wrongResetCode");
+  });
+
   it("uses a page error's own text, or the fallback", () => {
     expect(loginErrorText(new LoginPageError("Own text"), t)).toBe("Own text");
     expect(loginErrorText(new LoginPageError(""), t, "fb")).toBe("fb");
+  });
+});
+
+describe("redirectErrorText", () => {
+  it("explains the codes a redirect login can come back with", () => {
+    for (const [code, key] of [
+      ["registration_disabled", "messages.registrationDisabled"],
+      ["user_not_allowed", "messages.userNotAllowed"],
+      ["external_login_required", "auth.externalLoginRequired"],
+      ["account_pending", "auth.accountPending"],
+    ]) {
+      expect(redirectErrorText(code, t)).toBe(key);
+    }
+  });
+
+  it("never shows the text a link brought along", () => {
+    for (const text of ["Call 555 1234 to unlock", "constructor", undefined]) {
+      expect(redirectErrorText(text, t)).toBe("errors.externalAuthFailed");
+    }
   });
 });

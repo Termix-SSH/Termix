@@ -15,20 +15,10 @@ export function parseSecondFactorIds(value: string | null): SecondFactorRef[] {
   return ids.map((id) => ({ id, pluginId: "", labelKey: "" }));
 }
 
-/** Error codes a redirect login can come back with, and their texts. */
-const ERROR_KEYS: Record<string, string> = {
-  registration_disabled: "messages.registrationDisabled",
-  user_not_allowed: "messages.userNotAllowed",
-  account_disabled: "auth.accountDisabled",
-  account_pending: "auth.accountPending",
-  address_not_allowed: "auth.addressNotAllowed",
-  second_factor_unavailable: "auth.secondFactorUnavailable",
-};
-
 export type UrlLogin =
   | { kind: "none" }
   | { kind: "second-factor"; tempToken: string; factors: SecondFactorRef[] }
-  | { kind: "error"; key: string | null; code: string }
+  | { kind: "error"; code: string }
   | { kind: "success"; token: string | null };
 
 function cleanUrl(): void {
@@ -49,7 +39,7 @@ export function readUrlLogin(search = window.location.search): UrlLogin {
   const error = params.get("error");
   if (error) {
     cleanUrl();
-    return { kind: "error", key: ERROR_KEYS[error] ?? null, code: error };
+    return { kind: "error", code: error };
   }
   if (params.get("success")) {
     return { kind: "success", token: params.get("token") };

@@ -204,12 +204,17 @@ export function createProviderStore(
     },
 
     /** The provider a back-channel logout token's issuer belongs to. */
-    async resolveByIssuer(issuer: string): Promise<ResolvedProvider | null> {
+    /** Two providers can share an issuer; the client id tells them apart. */
+    async resolveByIssuer(
+      issuer: string,
+      clientIds: string[] = [],
+    ): Promise<ResolvedProvider | null> {
       const target = normalizeIssuer(issuer);
       const env = getOidcConfigFromEnv();
       const envMatches =
-        !!env?.issuer_url && normalizeIssuer(env.issuer_url) === target;
-      if (envMatches && isEnvOverrideEnabled()) return envProvider(env!);
+        env?.issuer_url && normalizeIssuer(env.issuer_url) === target;
+      if (envMatches && isEnvOverrideEnabled()) return envProvider(env);
+      const found: ResolvedProvider[] = [];
       for (const row of await listRows()) {
         if (!row.enabled) continue;
         const resolved = await resolveRow(row);
@@ -217,10 +222,15 @@ export function createProviderStore(
           resolved.config.issuer_url &&
           normalizeIssuer(resolved.config.issuer_url) === target
         ) {
-          return resolved;
+          found.push(resolved);
         }
       }
-      return envMatches ? envProvider(env!) : null;
+      if (envMatches) found.push(envProvider(env));
+      return (
+        found.find((one) => clientIds.includes(one.config.client_id)) ??
+        found[0] ??
+        null
+      );
     },
 
     async create(input: {

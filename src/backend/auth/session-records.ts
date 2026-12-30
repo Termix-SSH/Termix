@@ -101,7 +101,7 @@ export class SessionRecords {
         const ref = parseExternalSession(row.ref);
         if (!ref) return false;
         if (sid ? ref.sid !== sid : ref.sub !== sub) return false;
-        return providerId == null || ref.providerId === providerId;
+        return providerId === undefined || ref.providerId === providerId;
       });
       const matchedIds = matched.map((row) => row.id);
 

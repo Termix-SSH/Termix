@@ -38,7 +38,10 @@ const CODE_IN_LOG =
   "If the user exists, a password reset code has been generated. Check docker logs for the code.";
 const CODE_BY_EMAIL =
   "If the user exists and has an email address, a reset code is on its way. Without an address the code is in the server log.";
-const BAD_RESET_CODE = "Invalid or expired reset code";
+const BAD_RESET_CODE = {
+  error: "Invalid or expired reset code",
+  code: "RESET_CODE_INVALID",
+};
 
 type PasswordResetOutcome =
   | { status: "reset"; dataWiped: false }
@@ -246,9 +249,7 @@ export function registerUserPasswordResetRoutes(
           username,
           remainingAttempts,
         });
-        return res
-          .status(400)
-          .json({ error: BAD_RESET_CODE, remainingAttempts });
+        return res.status(400).json({ ...BAD_RESET_CODE, remainingAttempts });
       }
 
       loginRateLimiter.resetResetCodeAttempts(triesName);
@@ -314,7 +315,7 @@ export function registerUserPasswordResetRoutes(
     try {
       const user = await createCurrentUserRepository().findByUsername(username);
       if (!user || !(await isResetTokenValid(user.id, tempToken))) {
-        return res.status(400).json({ error: BAD_RESET_CODE });
+        return res.status(400).json(BAD_RESET_CODE);
       }
       const userId = user.id;
 

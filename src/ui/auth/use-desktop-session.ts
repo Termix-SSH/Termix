@@ -25,10 +25,7 @@ export type DesktopPhase = "waiting" | "signed-out" | "declined" | "failed";
  * can take a long time on a cold start, so a connection error is retried
  * for as long as it may still be booting. A login form is never shown.
  */
-export function useDesktopSession(
-  enabled: boolean,
-  onSignedIn: (user: SignedIn) => void,
-) {
+export function useDesktopSession(onSignedIn: (user: SignedIn) => void) {
   const [phase, setPhase] = useState<DesktopPhase>(() =>
     hasDesktopManualLogout() ? "signed-out" : "waiting",
   );
@@ -38,7 +35,7 @@ export function useDesktopSession(
   signedIn.current = onSignedIn;
 
   useEffect(() => {
-    if (!enabled || phase !== "waiting") return;
+    if (phase !== "waiting") return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const retryUnlessGone = async () => {
@@ -77,7 +74,7 @@ export function useDesktopSession(
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [enabled, phase, tries]);
+  }, [phase, tries]);
 
   const continueLocal = () => {
     clearDesktopManualLogout();

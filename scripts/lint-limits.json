@@ -76,8 +76,6 @@
   "src/types/layout-settings.ts > readValue: 27",
   "src/types/snippets/field-quote.ts > positionAfter: 40",
   "src/ui/api/client.ts > toApiError: 32",
-  "src/ui/auth/LoginPage.tsx > LoginPage: 42",
-  "src/ui/auth/login-errors.ts > loginErrorText: 33",
   "src/ui/components/card.tsx > Card: 37",
   "src/ui/components/list.tsx > ListRow: 54",
   "src/ui/components/table.tsx > Table > items.map callback: 37",

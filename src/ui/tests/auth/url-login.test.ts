@@ -46,13 +46,11 @@ describe("readUrlLogin", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("maps known error codes and keeps unknown ones", () => {
+  it("reads an error code", () => {
     expect(readUrlLogin("?error=account_pending")).toEqual({
       kind: "error",
-      key: "auth.accountPending",
       code: "account_pending",
     });
-    expect(readUrlLogin("?error=weird")).toMatchObject({ key: null });
   });
 
   it("reads success and nothing", () => {

@@ -21,7 +21,7 @@ export async function startRedirectLogin(
   instanceId: string | undefined,
   rememberMe: boolean,
   handlers: Pick<FinishHandlers, "secondFactor">,
-  texts: { badUrl: string; failed: string },
+  texts: { badUrl: string; failed: (error: unknown) => string },
 ): Promise<void> {
   const callbackPort = 17832 + Math.floor(Math.random() * 100);
   const desktopTarget = isInElectronWebView() ? desktopParentTarget() : null;
@@ -65,7 +65,7 @@ export async function startRedirectLogin(
       );
       return;
     }
-    throw new LoginPageError(result.error || texts.failed);
+    throw new LoginPageError(texts.failed(result.error));
   }
   const appReturn = isEmbeddedAuthFrame() ? null : pendingAppReturn();
   const authUrl = await startLoginRedirect(methodId, {

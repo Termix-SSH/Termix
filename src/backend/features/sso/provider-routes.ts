@@ -38,6 +38,23 @@ const URL_FIELDS = [
   "end_session_url",
 ] as const;
 
+/** Whether a kept client secret would go to another server than before. */
+function movesSecret(
+  type: string,
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+): boolean {
+  if (!before.client_secret) return false;
+  const origin = (config: Record<string, unknown>) => {
+    const { token_url } = applyProviderDefaults(
+      config as unknown as OidcConfig,
+      type,
+    );
+    return isHttpUrl(token_url) ? new URL(token_url).origin : "";
+  };
+  return origin(before) !== origin(after);
+}
+
 /** Adding and changing providers, for people with sso.manage. */
 export function registerProviderRoutes(
   router: Router,
@@ -398,7 +415,7 @@ export function registerProviderRoutes(
    * /plugin-api/sso/providers/{id}:
    *   put:
    *     summary: Update an SSO provider
-   *     description: Changes a provider. Config fields are merged over the stored ones; an empty client secret keeps the stored secret. legacyCallback false moves it to the new redirect URI. Needs sso.manage.
+   *     description: Changes a provider. Config fields are merged over the stored ones; an empty client secret keeps the stored secret, unless the token URL moves to another server. legacyCallback false moves it to the new redirect URI. Needs sso.manage.
    *     tags:
    *       - SSO
    *     parameters:
@@ -446,10 +463,15 @@ export function registerProviderRoutes(
         const incoming = { ...(config as Record<string, unknown>) };
         if (!incoming.client_secret) delete incoming.client_secret;
         if (!incoming.saml_sp_private_key) delete incoming.saml_sp_private_key;
-        const merged = {
-          ...(await store.parseConfig(row.config)),
-          ...incoming,
-        };
+        const stored = await store.parseConfig(row.config);
+        const merged = { ...stored, ...incoming };
+        if (!incoming.client_secret && movesSecret(row.type, stored, merged)) {
+          res.status(400).json({
+            error:
+              "Type the client secret again to use it with another token address",
+          });
+          return;
+        }
         const invalid = validate(
           row.type as SsoProviderType,
           applyProviderDefaults(merged as unknown as OidcConfig, row.type),

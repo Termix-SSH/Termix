@@ -39,7 +39,7 @@ const START: LoginFacts = {
 };
 
 /** What this server allows on its login page, asked once. */
-export function useLoginFacts(enabled: boolean) {
+export function useLoginFacts() {
   const [facts, setFacts] = useState<LoginFacts>(START);
   const patch = useCallback(
     (next: Partial<LoginFacts>) => setFacts((old) => ({ ...old, ...next })),
@@ -47,7 +47,6 @@ export function useLoginFacts(enabled: boolean) {
   );
 
   useEffect(() => {
-    if (!enabled) return;
     getRegistrationAllowed()
       .then((res) => patch({ registrationAllowed: res.allowed }))
       .catch(() => {});
@@ -73,7 +72,7 @@ export function useLoginFacts(enabled: boolean) {
     void startLoginPlugins()
       .catch(() => {})
       .finally(() => patch({ pluginsLoading: false }));
-  }, [enabled, patch]);
+  }, [patch]);
 
   const reloadMethods = useCallback(() => {
     void getLoginMethods()

@@ -1233,6 +1233,7 @@
     "errors": {
       "wrongLogin": "Wrong username or password",
       "wrongCode": "That code did not work. Try again.",
+      "wrongResetCode": "That reset code is wrong or too old. Check it, or ask for a new one.",
       "stepExpired": "This sign in took too long. Start again.",
       "tooMany": "Too many tries. Wait a moment and try again.",
       "tooManyWait_one": "Too many tries. Try again in {{count}} minute.",
@@ -1301,7 +1302,7 @@
     "failedExternalLogin": "Failed to start external sign-in",
     "silentSigninExternalUnavailable": "Silent sign-in was requested, but no external sign-in is set up.",
     "failedUserInfo": "Failed to get user info after login",
-    "externalAuthFailed": "External sign-in failed",
+    "externalAuthFailed": "Sign in did not work. Try again. If it keeps failing, ask an admin to look at the server log.",
     "invalidAuthUrl": "Invalid authorization URL received from backend",
     "requiredField": "This field is required",
     "minLength": "Minimum length is {{min}}",

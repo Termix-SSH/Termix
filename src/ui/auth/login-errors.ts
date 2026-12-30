@@ -24,7 +24,48 @@ const CODE_KEYS: Record<string, string> = {
   account_pending: "auth.accountPending",
   address_not_allowed: "auth.addressNotAllowed",
   ADDRESS_NOT_ALLOWED: "auth.addressNotAllowed",
+  registration_disabled: "messages.registrationDisabled",
+  user_not_allowed: "messages.userNotAllowed",
+  RESET_CODE_INVALID: "auth.errors.wrongResetCode",
 };
+
+/** The text for an error code from the server, or null for one not known. */
+function codeText(code: unknown, t: Translate): string | null {
+  return typeof code === "string" && Object.hasOwn(CODE_KEYS, code)
+    ? t(CODE_KEYS[code])
+    : null;
+}
+
+/**
+ * The text for a redirect login that came back with an error. Anyone can
+ * write a link with their own error in it, so an unknown one is never shown.
+ */
+export function redirectErrorText(error: unknown, t: Translate): string {
+  return codeText(error, t) ?? t("errors.externalAuthFailed");
+}
+
+/** A 4xx answer from a login method says what is wrong (LDAP down, ...). */
+function serverText(err: ErrorShape): string | null {
+  const text = err.response?.data?.error;
+  if (typeof text === "string" && text) return text;
+  return (err.name === "ApiError" && err.message) || null;
+}
+
+function tooManyText(remainingTime: unknown, t: Translate): string {
+  const seconds = Number(remainingTime);
+  if (!Number.isFinite(seconds) || seconds <= 0)
+    return t("auth.errors.tooMany");
+  return t("auth.errors.tooManyWait", {
+    count: Math.max(1, Math.ceil(seconds / 60)),
+  });
+}
+
+function isOffline(err: ErrorShape): boolean {
+  return (
+    ["ERR_NETWORK", "NETWORK_ERROR", "ECONNABORTED"].includes(err.code ?? "") ||
+    /network|timeout|fetch/i.test(err.message ?? "")
+  );
+}
 
 /**
  * The line shown under a login form for a failed request. A wrong name and
@@ -41,32 +82,13 @@ export function loginErrorText(
   const err = (error ?? {}) as ErrorShape;
   const data = err.response?.data;
   const status = err.response?.status ?? err.status;
-  const rawCode = data?.code ?? err.code;
-  const code = typeof rawCode === "string" ? rawCode : "";
-  if (CODE_KEYS[code]) return t(CODE_KEYS[code]);
-  const refused = refusedPasswordText(error, t);
-  if (refused) return refused;
-  if (status === 429) {
-    const seconds = Number(data?.remainingTime);
-    if (Number.isFinite(seconds) && seconds > 0) {
-      return t("auth.errors.tooManyWait", {
-        count: Math.max(1, Math.ceil(seconds / 60)),
-      });
-    }
-    return t("auth.errors.tooMany");
-  }
+  const known =
+    codeText(data?.code ?? err.code, t) ?? refusedPasswordText(error, t);
+  if (known) return known;
+  if (status === 429) return tooManyText(data?.remainingTime, t);
   if (status === 401) return t(wrongKey);
-  if (!err.response && !status) {
-    const offline =
-      err.code === "ERR_NETWORK" ||
-      err.code === "NETWORK_ERROR" ||
-      err.code === "ECONNABORTED" ||
-      /network|timeout|fetch/i.test(err.message ?? "");
-    return t(offline ? "auth.errors.noServer" : fallbackKey);
-  }
+  if (!err.response && !status)
+    return t(isOffline(err) ? "auth.errors.noServer" : fallbackKey);
   if (status && status >= 500) return t(fallbackKey);
-  // A login plugin's 4xx answer says what is wrong (LDAP down, ...).
-  if (typeof data?.error === "string" && data.error) return data.error;
-  if (err.name === "ApiError" && err.message) return err.message;
-  return t(fallbackKey);
+  return serverText(err) ?? t(fallbackKey);
 }
