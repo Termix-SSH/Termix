@@ -113,7 +113,6 @@
   "src/ui/features/tunnels/tunnel-draft.ts > tunnelFrom: 31",
   "src/ui/features/vault/ProfileForm.tsx > toForm: 29",
   "src/ui/features/web-endpoint/WebPageTab.tsx > OpenPage: 59",
-  "src/ui/hosts/HostsPage.tsx > HostsPage: 53",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
   "src/ui/plugin-host/frames/foreign-views.ts > mountForeignView: 30",
