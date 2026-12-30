@@ -924,6 +924,7 @@
     "failedToDeleteCount_one": "Failed to delete {{count}} host",
     "failedToDeleteCount_other": "Failed to delete {{count}} hosts",
     "duplicatedHost": "Duplicated \"{{name}}\"",
+    "duplicatedHostPartly": "Cloned {{name}}, but some feature settings could not be copied",
     "failedToDuplicateHost": "Failed to duplicate host",
     "updatedCount_one": "Updated {{count}} host",
     "updatedCount_other": "Updated {{count}} hosts",
