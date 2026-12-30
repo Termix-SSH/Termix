@@ -114,6 +114,22 @@ export function idleExpired(session: {
   return idleMs > session.idleTimeout * 1000;
 }
 
+/** Whether a login still counts, for a ticket that was made with it earlier. */
+export async function sessionIsOpen(
+  sessionId: string,
+  userId: string,
+): Promise<boolean> {
+  const store = storeOverride ?? defaultStore();
+  const row = (await store.findSessions([sessionId])).at(0);
+  return (
+    !!row &&
+    row.userId === userId &&
+    !row.restriction &&
+    new Date(row.expiresAt).getTime() > Date.now() &&
+    !idleExpired(row)
+  );
+}
+
 const IDLE_ACTIVITY_INTERVAL_MS = 5_000;
 
 /**

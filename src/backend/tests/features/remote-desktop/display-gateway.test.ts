@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDisplayGateway } from "../../../features/remote-desktop/display-gateway.js";
 import type { ShareVisit } from "../../../features/session-sharing/visits.js";
-import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
+import {
+  GuacamoleTokenService,
+  type TokenLogin,
+} from "../../../features/remote-desktop/token-service.js";
 
 describe("createDisplayGateway", () => {
-  function setup() {
-    const tokens = new GuacamoleTokenService();
+  function setup(login?: TokenLogin) {
+    const tokens = new GuacamoleTokenService(undefined, Date.now, () => login);
+    const tieToLogin = vi.fn(async () => true);
     const engine = { handleUpgrade: vi.fn() };
     const admitViewer = vi.fn<(ticket: string) => Promise<ShareVisit | null>>(
       async () => null,
@@ -14,6 +18,7 @@ describe("createDisplayGateway", () => {
       tokens,
       engine,
       admitViewer,
+      tieToLogin,
     });
     const socket = {
       write: vi.fn(),
@@ -21,7 +26,7 @@ describe("createDisplayGateway", () => {
       on: vi.fn(),
       off: vi.fn(),
     };
-    return { tokens, engine, gateway, socket, admitViewer };
+    return { tokens, engine, gateway, socket, admitViewer, tieToLogin };
   }
 
   const request = (token: string) =>
@@ -72,5 +77,40 @@ describe("createDisplayGateway", () => {
     await vi.waitFor(() => expect(engine.handleUpgrade).toHaveBeenCalled());
     expect(admitViewer).toHaveBeenLastCalledWith("ticket");
     expect(engine.handleUpgrade.mock.calls[0][4]).toBe(right);
+  });
+
+  it("opens a display only while the login its token was made with counts", async () => {
+    const login = { userId: "user-1", sessionId: "s-1" };
+    const { tokens, gateway, socket, engine, tieToLogin } = setup(login);
+    const go = () =>
+      gateway(
+        request(tokens.createRdpToken("h", "u", "p")),
+        socket as never,
+        Buffer.alloc(0),
+      );
+
+    tieToLogin.mockResolvedValueOnce(false);
+    go();
+    await vi.waitFor(() => expect(socket.destroy).toHaveBeenCalledOnce());
+    expect(engine.handleUpgrade).not.toHaveBeenCalled();
+
+    go();
+    await vi.waitFor(() => expect(engine.handleUpgrade).toHaveBeenCalled());
+    expect(tieToLogin).toHaveBeenLastCalledWith(
+      login,
+      expect.anything(),
+      socket,
+    );
+  });
+
+  it("leaves a share's ticket to the share", () => {
+    const { tokens } = setup({ userId: "user-1", sessionId: "s-1" });
+    const open = (token: string) => tokens.verifyToken(token);
+    expect(
+      open(tokens.createJoinToken("$a", false, "t"))?.login,
+    ).toBeUndefined();
+    expect(open(tokens.createJoinToken("$a", false))?.login?.sessionId).toBe(
+      "s-1",
+    );
   });
 });

@@ -5,6 +5,7 @@ import {
   SHARE_TICKET_SETTING,
   type GuacamoleToken,
   type GuacamoleTokenService,
+  type TokenLogin,
 } from "./token-service.js";
 
 type Upgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => void;
@@ -26,6 +27,12 @@ export function createDisplayGateway(deps: {
   engine: { handleUpgrade: TokenUpgrade };
   /** Trades a shared session's ticket for a place in it. */
   admitViewer: (ticket: string) => Promise<ShareVisit | null>;
+  /** Ends the display with the login it was made for. False when that is over. */
+  tieToLogin: (
+    login: TokenLogin,
+    request: IncomingMessage,
+    socket: Duplex,
+  ) => Promise<boolean>;
 }): Upgrade {
   const refuse = (socket: Duplex) => {
     try {
@@ -36,7 +43,8 @@ export function createDisplayGateway(deps: {
     socket.destroy();
   };
 
-  const admit = async (token: GuacamoleToken, ticket: unknown) => {
+  const admit = async (token: GuacamoleToken) => {
+    const ticket = token.connection.settings[SHARE_TICKET_SETTING];
     if (typeof ticket !== "string") return null;
     const visit = await deps.admitViewer(ticket);
     if (visit?.sessionId === token.connection.join) return visit;
@@ -55,22 +63,26 @@ export function createDisplayGateway(deps: {
       return;
     }
     const { join, settings } = token.connection;
-    if (!join || !(SHARE_TICKET_SETTING in settings)) {
+    const shared = !!join && SHARE_TICKET_SETTING in settings;
+    if (!shared && !token.login) {
       deps.engine.handleUpgrade(request, socket, head, token, null);
       return;
     }
     // Nothing else listens until the upgrade goes on.
     const ignore = () => {};
     socket.on("error", ignore);
-    admit(token, settings[SHARE_TICKET_SETTING])
-      .then((visit) => {
-        if (!visit) {
-          refuse(socket);
-          return;
-        }
-        socket.off("error", ignore);
-        deps.engine.handleUpgrade(request, socket, head, token, visit);
-      })
-      .catch(() => refuse(socket));
+    const enter = async () => {
+      const visit = shared ? await admit(token) : null;
+      const allowed = shared
+        ? visit !== null
+        : !token.login || (await deps.tieToLogin(token.login, request, socket));
+      if (!allowed) {
+        refuse(socket);
+        return;
+      }
+      socket.off("error", ignore);
+      deps.engine.handleUpgrade(request, socket, head, token, visit);
+    };
+    enter().catch(() => refuse(socket));
   };
 }

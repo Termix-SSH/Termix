@@ -1,5 +1,6 @@
 import path from "node:path";
 import { GuacamoleTokenService } from "./token-service.js";
+import { currentLogin, tieToLogin } from "./token-login.js";
 import { RemoteSessions } from "./sessions.js";
 import { BuiltinEngine, setDriveRoot } from "./engine/index.js";
 import { createDisplayGateway } from "./display-gateway.js";
@@ -27,7 +28,7 @@ export async function activate(ctx: FeatureContext) {
   // Drive folders stay where the plugin kept them.
   const dataDir = await ctx.files.dataDir();
   setDriveRoot(path.join(dataDir, "rdp-drive"));
-  const tokens = new GuacamoleTokenService(log);
+  const tokens = new GuacamoleTokenService(log, Date.now, currentLogin);
   const sessions = new RemoteSessions();
   ctx.disposables.add(() => sessions.clear());
   registerOperations(ctx, sessions);
@@ -73,6 +74,7 @@ export async function activate(ctx: FeatureContext) {
     tokens,
     engine,
     admitViewer,
+    tieToLogin,
   });
   ctx.ws.upgrade(
     "/display",

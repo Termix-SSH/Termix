@@ -58,6 +58,13 @@ export interface TermixGuacMeta {
 
 type TokenOwner = Pick<GuacamoleToken, "userId" | "protocol">;
 
+/** What the person was signed in with when the token was made. */
+export interface TokenLogin {
+  userId: string;
+  sessionId?: string;
+  apiKeyId?: string;
+}
+
 export interface GuacamoleToken {
   connection: GuacamoleConnectionSettings;
   termixMeta?: TermixGuacMeta;
@@ -65,6 +72,8 @@ export interface GuacamoleToken {
   userId?: string;
   /** What it really is, when the connection is plain "vnc" underneath. */
   protocol?: "ard";
+  /** The token ends with this login, and so does the display it opens. */
+  login?: TokenLogin;
   /** When the token stops opening displays, in ms since the epoch. */
   exp?: number;
 }
@@ -107,6 +116,9 @@ export function isServerOwnedSetting(key: string): boolean {
   );
 }
 
+const ticketOf = (token: GuacamoleToken) =>
+  token.connection.settings?.[SHARE_TICKET_SETTING];
+
 const silentLogger: TokenLogger = { warn: () => {}, error: () => {} };
 
 /**
@@ -122,6 +134,7 @@ export class GuacamoleTokenService {
   constructor(
     private readonly log: TokenLogger = silentLogger,
     private readonly now: () => number = Date.now,
+    private readonly login: () => TokenLogin | undefined = () => undefined,
   ) {}
 
   encryptToken(tokenObject: GuacamoleToken): string {
@@ -132,7 +145,12 @@ export class GuacamoleTokenService {
     const sealed = Buffer.concat([
       iv,
       cipher.update(
-        JSON.stringify({ ...tokenObject, exp: this.now() + TOKEN_TTL_MS }),
+        JSON.stringify({
+          ...tokenObject,
+          // A ticket stands for its share, which is checked on its own.
+          login: ticketOf(tokenObject) ? undefined : this.login(),
+          exp: this.now() + TOKEN_TTL_MS,
+        }),
         "utf8",
       ),
       cipher.final(),
