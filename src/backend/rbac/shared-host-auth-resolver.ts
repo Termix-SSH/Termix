@@ -181,34 +181,8 @@ export async function resolveRecipientSharedHostAuthentication(
       let secret = stored
         ? (stored.ownerSecrets.get(hostId) ?? null)
         : await secretsManager.getSecretForUser(hostId, userId, protocol);
-
-      if (
-        !secret &&
-        (needsLogin || protocol !== "ssh") &&
-        DataCrypto.getUserDataKey(host.userId)
-      ) {
-        // No copy yet, most often because the share was made while this
-        // person was signed out. Making one takes the owner's key.
-        const hostAccessId = await findActiveHostAccessId(hostId, userId);
-        if (hostAccessId !== null) {
-          const ownerId =
-            await createCurrentHostResolutionRepository().findHostOwnerId(
-              hostId,
-            );
-          if (ownerId) {
-            await secretsManager.snapshotForUser(
-              hostAccessId,
-              hostId,
-              userId,
-              ownerId,
-            );
-            secret = await secretsManager.getSecretForUser(
-              hostId,
-              userId,
-              protocol,
-            );
-          }
-        }
+      if (!secret && (needsLogin || protocol !== "ssh")) {
+        secret = await copyOwnerLogin(host.userId, hostId, userId, protocol);
       }
 
       if (secret) {
@@ -235,6 +209,27 @@ export async function resolveRecipientSharedHostAuthentication(
   }
 
   return { source: needsLogin ? "required" : "secretless" };
+}
+
+/**
+ * No copy yet, most often because the share was made while this person was
+ * signed out. Making one takes the owner's key.
+ */
+async function copyOwnerLogin(
+  hostUserId: string,
+  hostId: number,
+  userId: string,
+  protocol: AuthOverrideProtocol,
+): Promise<SharedSecretData | null> {
+  if (!DataCrypto.getUserDataKey(hostUserId)) return null;
+  const hostAccessId = await findActiveHostAccessId(hostId, userId);
+  if (hostAccessId === null) return null;
+  const ownerId =
+    await createCurrentHostResolutionRepository().findHostOwnerId(hostId);
+  if (!ownerId) return null;
+  const secretsManager = SharedHostSecretsManager.getInstance();
+  await secretsManager.snapshotForUser(hostAccessId, hostId, userId, ownerId);
+  return secretsManager.getSecretForUser(hostId, userId, protocol);
 }
 
 /** The grant id for this user's access to the host, direct or via a role. */

@@ -69,7 +69,6 @@
   "src/backend/plugins/ws.ts > handlePluginUpgrade: 27",
   "src/backend/preferences/user-preferences.ts > pickPreferences: 45",
   "src/backend/rbac/shared-host-auth-resolver.ts > resolveRecipientSharedHostAuthentication: 28",
-  "src/backend/rbac/shared-host-secrets-manager.ts > SharedHostSecretsManager > collectProtocolSnapshots: 34",
   "src/backend/server-backup/move-database.ts > moveDatabase: 28",
   "src/backend/server-backup/schedule.ts > saveSchedule: 29",
   "src/backend/starter.ts > self-called function: 28",

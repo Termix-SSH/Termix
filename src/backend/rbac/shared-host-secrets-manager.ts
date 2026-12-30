@@ -71,6 +71,51 @@ function parseFields(
   return legacyDomain ? { domain: legacyDomain } : undefined;
 }
 
+/** The owner's SSH login for the people the host is shared with. */
+async function sshSnapshot(
+  host: HostResolutionHostRecord,
+  ownerId: string,
+): Promise<ProtocolSnapshot | null> {
+  if (!sshEnabled(host) || !host.shareSshAuth) return null;
+  if (host.credentialId) {
+    const credential = await findUsableCredential(host.credentialId, ownerId);
+    if (!credential) return null;
+    return {
+      protocol: "ssh",
+      sourceType: "credential",
+      originalCredentialId: host.credentialId,
+      data: {
+        username: credential.username || undefined,
+        authType: credential.authType,
+        password: credential.password || undefined,
+        key: credential.privateKey || credential.key || undefined,
+        keyPassword: credential.keyPassword || undefined,
+        keyType: credential.keyType || undefined,
+        fields: credential.certPublicKey
+          ? { certPublicKey: credential.certPublicKey }
+          : undefined,
+      },
+    };
+  }
+  const saved =
+    (host.authType === "password" && host.password) ||
+    (host.authType === "key" && host.key);
+  if (!saved) return null;
+  return {
+    protocol: "ssh",
+    sourceType: "inline",
+    originalCredentialId: null,
+    data: {
+      username: host.username || undefined,
+      authType: host.authType,
+      password: host.password || undefined,
+      key: host.key || undefined,
+      keyPassword: host.keyPassword || undefined,
+      keyType: host.keyType || undefined,
+    },
+  };
+}
+
 // Per-recipient copies of connection secrets, re-encrypted under the
 // recipient's DEK. SSH authentication is copied only when the host owner
 // explicitly opts in; recipient-owned credential overrides remain separate.
@@ -398,51 +443,8 @@ class SharedHostSecretsManager {
     host: HostResolutionHostRecord,
     ownerId: string,
   ): Promise<ProtocolSnapshot[]> {
-    const snapshots: ProtocolSnapshot[] = [];
-
-    if (sshEnabled(host) && host.shareSshAuth) {
-      if (host.credentialId) {
-        const credential = await findUsableCredential(
-          host.credentialId,
-          ownerId,
-        );
-        if (credential) {
-          snapshots.push({
-            protocol: "ssh",
-            sourceType: "credential",
-            originalCredentialId: host.credentialId,
-            data: {
-              username: credential.username || undefined,
-              authType: credential.authType,
-              password: credential.password || undefined,
-              key: credential.privateKey || credential.key || undefined,
-              keyPassword: credential.keyPassword || undefined,
-              keyType: credential.keyType || undefined,
-              fields: credential.certPublicKey
-                ? { certPublicKey: credential.certPublicKey }
-                : undefined,
-            },
-          });
-        }
-      } else if (
-        (host.authType === "password" && host.password) ||
-        (host.authType === "key" && host.key)
-      ) {
-        snapshots.push({
-          protocol: "ssh",
-          sourceType: "inline",
-          originalCredentialId: null,
-          data: {
-            username: host.username || undefined,
-            authType: host.authType,
-            password: host.password || undefined,
-            key: host.key || undefined,
-            keyPassword: host.keyPassword || undefined,
-            keyType: host.keyType || undefined,
-          },
-        });
-      }
-    }
+    const ssh = await sshSnapshot(host, ownerId);
+    const snapshots: ProtocolSnapshot[] = ssh ? [ssh] : [];
 
     for (const login of await listProtocolLogins(host.id, ownerId)) {
       const fields = { ...login.fields, ...login.secretFields };
