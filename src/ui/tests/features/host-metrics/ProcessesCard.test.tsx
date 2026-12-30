@@ -15,10 +15,12 @@ const h = vi.hoisted(() => ({
   managerPost: vi.fn(),
   copy: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
+  host: null as null | Record<string, unknown>,
 }));
 
 vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (k: string) => k }),
+  useHost: () => h.host,
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -69,10 +71,33 @@ beforeEach(() => {
   h.toast.success.mockReset();
   h.toast.error.mockReset();
   h.copy.mockReset();
+  h.host = null;
 });
 afterEach(cleanup);
 
 describe("ProcessesCard", () => {
+  it.each([
+    ["view", false],
+    ["edit", true],
+  ])("offers signals on a %s share: %s", async (permissionLevel, offered) => {
+    h.host = { id: 4, enableSsh: true, isShared: true, permissionLevel };
+    render(<ProcessesCard hostId={4} metrics={metrics([p("5", "1", "a")])} />);
+    fireEvent.keyDown(
+      within(screen.getAllByRole("row")[1]).getByRole("button", {
+        name: "common.moreActions",
+      }),
+      { key: "Enter" },
+    );
+    await screen.findByRole("menuitem", {
+      name: "hostMetrics.process.copyPid",
+    });
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "hostMetrics.process.signal.KILL",
+      }) !== null,
+    ).toBe(offered);
+  });
+
   it("says in its question that the host is marked", async () => {
     setCarefulHosts([{ id: 4, name: "prod", careful: true }]);
     render(<ProcessesCard hostId={4} metrics={metrics([p("5", "1", "a")])} />);

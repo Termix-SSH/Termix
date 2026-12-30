@@ -16,8 +16,9 @@ import {
   StopIcon,
   XCircleIcon,
 } from "@/components/icons";
-import { useTranslation } from "@/app-api";
+import { useTranslation, useHost } from "@/app-api";
 import { useHostMetricsApi } from "../host-metrics-api";
+import { canMaintain } from "../upkeep/upkeep-hosts";
 import {
   type Proc,
   type ProcColumn,
@@ -80,8 +81,12 @@ export function ProcessesCard({
   const [view, setView] = useState<"list" | "tree">("list");
   const send = useProcessSignal(hostId);
   const active = sort ?? DEFAULT_SORT;
-  // Windows has no signals to send.
-  const signals = metrics?.system?.platform === "windows" ? [] : SIGNALS;
+  const host = useHost(hostId ?? undefined);
+  // Windows has no signals to send, and sending one needs edit access.
+  const signals =
+    metrics?.system?.platform === "windows" || (host && !canMaintain(host))
+      ? []
+      : SIGNALS;
   const rows = useMemo(
     () =>
       viewProcesses(

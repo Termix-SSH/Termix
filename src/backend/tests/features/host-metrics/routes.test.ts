@@ -414,6 +414,15 @@ describe("manager access", () => {
     expect(response.status).not.toBe(403);
   });
 
+  it("says a share without a login needs one, not that the host is gone", async () => {
+    server = await startServer();
+    connectOnly(server);
+    server.mock.ctx.ssh.resolveHost = async () => null;
+    const response = await server.request("POST", "/metrics/start/7");
+    expect(response.status).toBe(403);
+    expect(response.body.error).toContain("no login for this shared host");
+  });
+
   it("gives the plain error to someone with no access at all", async () => {
     server = await startServer();
     server.mock.ctx.hosts.checkAccess = async () => ({

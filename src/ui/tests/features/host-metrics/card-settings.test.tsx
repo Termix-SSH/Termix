@@ -31,6 +31,7 @@ vi.mock("@/features/host-metrics/host-metrics-api", () => ({
   useHostMetricsApi: () => api,
 }));
 vi.mock("@/app-api", () => ({
+  useHost: () => null,
   useSettings: () => ({ values: { temperatureUnit: "celsius" } }),
   useTranslation: () => ({
     t: (key: string, values: Record<string, unknown> = {}) => {

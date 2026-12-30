@@ -31,6 +31,7 @@ import {
   type DashboardHealth,
 } from "./managers/health.js";
 import { sqlTimestamp } from "./repository.js";
+import { HOST_LOGIN_REQUIRED_MESSAGE } from "../shared/host-identity.js";
 import { sessionKey } from "./sessions.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
 import { registerHistoryExportRoutes } from "./history-export.js";
@@ -260,6 +261,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Host not found.
    *       409:
    *         description: The host key is not trusted yet or has changed.
+   *       403:
+   *         description: The host was shared without a login and you have none of your own for it.
    *       500:
    *         description: Failed to start metrics collection.
    */
@@ -270,14 +273,13 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     try {
       const host = await poller.resolve(id, userId);
       if (!host) {
-        return res.status(404).json({
-          error: "Host not found",
+        // Someone with access and no host here has been given no login.
+        const shared = await canConnect(id);
+        const message = shared ? HOST_LOGIN_REQUIRED_MESSAGE : "Host not found";
+        return res.status(shared ? 403 : 404).json({
+          error: message,
           connectionLogs: [
-            {
-              type: "error",
-              stage: "stats_connecting",
-              message: "Host not found",
-            },
+            { type: "error", stage: "stats_connecting", message },
           ],
         });
       }
