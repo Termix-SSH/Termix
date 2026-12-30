@@ -195,7 +195,8 @@ export function RowEndButtons({
   const menu = !!frame?.menuButton && !selectionMode;
   if (!close && !menu && !canMove) return null;
   return (
-    <span className="ms-auto flex shrink-0 items-center">
+    // Two auto margins would share the room and leave the first one midway.
+    <span className="ms-auto flex shrink-0 items-center [.ms-auto~&]:ms-0">
       {close && (
         <RowEndButton
           data-testid="host-close"

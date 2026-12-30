@@ -102,13 +102,16 @@ export function FolderName({
   breadcrumb: string | null;
 }) {
   return (
-    <span className="min-w-0 flex-1 truncate">
+    <span className="flex min-w-0 flex-1 items-baseline gap-1">
+      {/* The parent path gives up its room first, never the folder's name. */}
       {breadcrumb && (
-        <span className="text-small text-fg-dim truncate me-1">
+        <span className="min-w-0 truncate text-small text-fg-dim">
           {breadcrumb} /
         </span>
       )}
-      <span className="text-normal font-strong text-fg">{name}</span>
+      <span className="max-w-full shrink-0 truncate text-normal font-strong text-fg">
+        {name}
+      </span>
     </span>
   );
 }

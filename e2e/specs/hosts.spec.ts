@@ -167,3 +167,60 @@ test("a host saved as a template starts a new host with the same setup", async (
   expect(now.rest).toEqual(was.rest);
   expect([was.hasPassword, now.hasPassword]).toEqual([true, false]);
 });
+
+test("a deep folder keeps its own name in the sidebar", async ({ page }) => {
+  if (test.info().retry) await renew(fresh);
+  const api = await Api.login(fresh);
+  const parents = ["E2E first floor", "E2E second floor", "E2E third floor"];
+  await api.call("POST", "/host/db/host", {
+    name: "E2E deep",
+    ip: target.host,
+    port: 22,
+    username: "e2e",
+    authType: "password",
+    password: "e2e",
+    folder: [...parents, "Rack 9"].join(" / "),
+  });
+  await signIn(page, fresh);
+  const tree = page.locator("aside");
+  for (const name of parents)
+    await tree.getByText(name, { exact: true }).click();
+
+  const leaf = tree.getByText("Rack 9", { exact: true });
+  await expect(leaf).toBeVisible();
+  // The path before it is what gets cut off.
+  const clipped = await leaf.evaluate(
+    (name) =>
+      name.getBoundingClientRect().right >
+      (name.parentElement as HTMLElement).getBoundingClientRect().right + 1,
+  );
+  expect(clipped).toBe(false);
+});
+
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("a host row keeps its buttons together at the end", async ({ page }) => {
+    if (test.info().retry) await renew(fresh);
+    const api = await Api.login(fresh);
+    await api.call("POST", "/host/db/host", {
+      name: "ph",
+      ip: target.host,
+      port: 22,
+      username: "e2e",
+      authType: "password",
+      password: "e2e",
+    });
+    await signIn(page, fresh);
+    const row = page.getByRole("treeitem", { name: /^ph(,|$)/ });
+    const arrow = await row
+      .getByRole("button", { name: "Expand actions" })
+      .boundingBox();
+    const menu = await row.getByTestId("host-menu-button").boundingBox();
+    expect(menu!.x - (arrow!.x + arrow!.width)).toBeLessThan(8);
+  });
+});
