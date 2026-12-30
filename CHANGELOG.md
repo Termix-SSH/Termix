@@ -430,6 +430,11 @@
 ### Fixed
 
 - Ctrl+V and the Paste button work in Telnet
+- A terminal through a jump host asks to accept the key of a new jump host, instead of failing until you opened that host on its own
+- A terminal keeps its screen while the connection is gone, keeps trying for 5 minutes instead of 1, and starts a new shell under the old output when the server was restarted
+- A big paste into a program no longer fills the command history with thousands of lines
+- A link a program names itself in the terminal asks with the same question as other links, and follows the same setting
+- A new shell after a dropped connection no longer starts inside the screen of the vim or htop that was open
 - A host made on a linked desktop with RDP, VNC, Telnet or a file protocol on keeps it on after syncing to the server
 - Switching a saved login from a key to a password no longer keeps signing in with the old key
 - A password typed after a saved login fails is now the one used to sign in, in terminals and files

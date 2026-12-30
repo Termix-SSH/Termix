@@ -131,7 +131,8 @@ export async function createJumpHostChain(
       clients.push(jumpClient);
       jumpClient.once("close", closeChain);
 
-      const readyTimeoutMs = 60000;
+      // A person may be reading the host key question.
+      const readyTimeoutMs = prompt?.hostKeySocket ? 120000 : 60000;
 
       // Each hop goes through the same pipeline as the target, so hops get
       // every auth type, not just password, key and agent.

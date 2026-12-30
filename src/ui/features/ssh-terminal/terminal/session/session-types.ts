@@ -195,7 +195,8 @@ export const INITIAL_STATE: SessionState = {
   dragOver: false,
 };
 
-export const MAX_RECONNECT_ATTEMPTS = 8;
+/** Every 8 seconds, so about 5 minutes. */
+export const MAX_RECONNECT_ATTEMPTS = 40;
 /** A shell that ends sooner than this after connecting keeps its tab open. */
 export const QUICK_EXIT_MS = 5000;
 export const CONNECT_TIMEOUT_MS = 35000;

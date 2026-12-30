@@ -1,3 +1,4 @@
+import { MAX_RECONNECT_ATTEMPTS } from "../../../../features/ssh-terminal/terminal/session/session-types";
 import { onTyped } from "../../../../features/ssh-terminal/terminal/session/typed-input";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -173,7 +174,7 @@ describe("attemptReconnection", () => {
 
   it("gives up after the last attempt", () => {
     const f = setup();
-    f.session.reconnectAttempts = 8;
+    f.session.reconnectAttempts = MAX_RECONNECT_ATTEMPTS;
     connection.attemptReconnection(f.session);
     expect(f.session.shouldNotReconnect).toBe(true);
     expect(f.session.state.showDisconnected).toBe(true);

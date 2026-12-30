@@ -7,6 +7,8 @@ const ECHO_WAIT_MS = 3_000;
 /** After the echo, how long the shell has to say that the command started. */
 const START_WAIT_MS = 1_000;
 const MAX_ECHO = 64 * 1024;
+/** A paste with more lines than this is mostly text, not commands. */
+const MAX_PENDING = 50;
 
 /**
  * Steps through an escape sequence: CSI (ESC [ ... final byte), SS3
@@ -150,6 +152,7 @@ export class CommandTracker {
   }
 
   private submit(line: string): void {
+    if (this.pending.length >= MAX_PENDING) return;
     // One line at a time: a paste of several is not matched to the screen.
     const alone = this.pending.length === 0 && !this.starting;
     const readsScreen = alone && this.options.readsScreen?.() === true;

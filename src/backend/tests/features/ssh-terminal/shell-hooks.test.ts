@@ -93,6 +93,12 @@ describe("the hook", () => {
     },
   );
 
+  it("leaves the history of a zsh that keeps no history file", () => {
+    const line = typedHook("zsh", "n0");
+    expect(line).toContain("if [[ ! -o hist_ignore_space ]]");
+    expect(line).toContain("|| unset HISTFILE");
+  });
+
   it("is picked by the program a local shell starts", () => {
     expect(hookForProgram("/bin/bash")).toBe("bash");
     expect(hookForProgram("/opt/homebrew/bin/fish")).toBe("fish");

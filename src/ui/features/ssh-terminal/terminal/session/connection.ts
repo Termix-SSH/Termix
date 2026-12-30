@@ -1,4 +1,8 @@
-import { armConnectTimer } from "@/features/ssh-terminal/terminal/session/connect-timer";
+import type { Terminal } from "@xterm/xterm";
+import {
+  armConnectTimer,
+  clearUnlessKept,
+} from "@/features/ssh-terminal/terminal/session/connect-timer";
 import { onTyped } from "@/features/ssh-terminal/terminal/session/typed-input";
 import { retryDelay } from "@/lib/wait";
 import type { SessionBase } from "./session-base";
@@ -41,6 +45,8 @@ export function autoConnect(s: SessionBase): void {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       if (s.disposed || s.stopped) return;
+      // The lost connection was noticed meanwhile, and its retry is planned.
+      if (s.isReconnecting || s.reconnectTimer !== null) return;
       s.fitTerminal();
       if (term.cols > 0 && term.rows > 0) {
         s.scheduleNotify(term.cols, term.rows);
@@ -72,9 +78,10 @@ export function attemptReconnection(s: SessionBase): void {
     return;
   }
   s.isReconnecting = true;
-  if (!s.isAttachingSession && !s.keepScrollback) s.term?.clear();
+  clearUnlessKept(s);
   s.reconnectAttempts++;
-  s.set({ reconnectAttempt: s.reconnectAttempts });
+  s.setError(null);
+  s.set({ isConnecting: true, reconnectAttempt: s.reconnectAttempts });
   s.log({
     type: "info",
     stage: "connection",
@@ -96,7 +103,7 @@ export function attemptReconnection(s: SessionBase): void {
     }
     const term = s.term;
     if (term) {
-      if (!s.isAttachingSession && !s.keepScrollback) term.clear();
+      clearUnlessKept(s);
       void s.connectToHost(term.cols, term.rows);
     }
     s.isReconnecting = false;
@@ -235,9 +242,24 @@ function listen(
     s.connecting = false;
     s.set({ isConnected: false, isConnecting: false });
     s.setError(s.t("terminal.websocketError"));
-    s.term?.clear();
+    clearUnlessKept(s);
     s.stopPing();
     dismissSocketPrompts(s);
+  });
+}
+
+/**
+ * A fresh shell starts on the normal screen with no modes a dead vim or tmux
+ * left on. With `under`, its first prompt goes below the output that stayed.
+ */
+function readyForNewShell(term: Terminal, under: boolean): void {
+  term.write("\x1b[!p\x1b[?9;1000;1002;1003;1006;1016l", () => {
+    // Asked only when needed: on the normal screen it moves the cursor.
+    if (term.buffer.active.type === "alternate") term.write("\x1b[?1049l");
+    if (!under) return;
+    term.write("", () => {
+      if (term.buffer.active.cursorX > 0) term.write("\r\n");
+    });
   });
 }
 
@@ -283,9 +305,7 @@ export function onOpen(
     );
   } else {
     s.isAttachingSession = false;
-    // clear() preserves mouse modes from a dead tmux client. A fresh
-    // shell must opt in again; keep scrollback and live attaches intact.
-    term?.write("\x1b[?9;1000;1002;1003;1006;1016l");
+    if (term) readyForNewShell(term, s.keepScrollback);
     const p = s.props;
     ws.send(
       JSON.stringify({

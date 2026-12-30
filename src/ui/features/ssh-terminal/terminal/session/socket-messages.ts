@@ -62,6 +62,9 @@ function onData(s: SessionBase, msg: Msg, { acker }: MessageSource): void {
   } else {
     s.times?.beforeReplay();
     const redraw = () => {
+      // The replay has everything again, so it takes the place of the old
+      // screen instead of landing under it.
+      term.write("\x1b[0m\x1b[r\x1b[H\x1b[2J\x1b[3J");
       if (s.shell) s.shell.writeReplay(write);
       else write();
     };
@@ -293,6 +296,8 @@ function onSessionExpired(s: SessionBase): void {
   s.isAttachingSession = false;
   s.sessionId = null;
   s.wasSessionExpired = true;
+  // What the lost session printed stays above the new one.
+  if (s.reconnectAttempts > 0) s.keepScrollback = true;
   patchTabSession(s, null);
   s.ws?.close();
 }

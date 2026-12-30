@@ -106,6 +106,15 @@ describe("CommandTracker", () => {
     expect(saved()).toContain("one");
   });
 
+  it("saves only the first lines of a big paste", () => {
+    const lines = Array.from({ length: 5_000 }, (_, i) => `line ${i}`);
+    tracker.track(lines.join("\r") + "\r");
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(50);
+    tracker.output(lines.join("\r\n") + "\r\n");
+    vi.advanceTimersByTime(10_000);
+    expect(saved()).toEqual(lines.slice(0, 50));
+  });
+
   it("does not follow a full-screen app or a password prompt", () => {
     options.isFullScreen = () => true;
     type("ihello");

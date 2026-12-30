@@ -29,10 +29,7 @@ const TEXTAREA_ATTRIBUTES: Record<string, string> = {
 };
 
 function onLinkClick(s: SessionBase, event: MouseEvent, uri: string) {
-  const url =
-    uri.startsWith("http://") || uri.startsWith("https://")
-      ? uri
-      : `https://${uri}`;
+  const url = /^https?:\/\//i.test(uri) ? uri : `https://${uri}`;
   const behavior = s.env.config.linkClickBehavior;
   const modifier = event.ctrlKey || event.metaKey;
   // A plain click is left alone so it can select text.
@@ -77,6 +74,10 @@ export function openTerminal(s: SessionBase, element: HTMLElement): () => void {
   term.loadAddon(
     new MultiLineWebLinksAddon((event, uri) => onLinkClick(s, event, uri)),
   );
+  // Links a program names itself (OSC 8). xterm lets only web addresses by.
+  term.options.linkHandler = {
+    activate: (event, uri) => onLinkClick(s, event, uri),
+  };
   term.unicode.activeVersion = "11";
 
   element.setAttribute("translate", "no");

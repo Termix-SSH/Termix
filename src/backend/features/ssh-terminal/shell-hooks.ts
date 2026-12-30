@@ -87,9 +87,10 @@ const ZSH = [
   // Without hist_ignore_space the line is in the history already. Shells that
   // share their history also wrote it to the file, so zsh writes that again
   // without it. Then the list starts over from the file.
-  "if [[ -n $HISTFILE && ! -o hist_ignore_space ]]; then __tmx_h=$HISTFILE; HISTFILE=;",
-  'if [[ -o share_history || -o inc_append_history || -o inc_append_history_time ]]; then __tmx_w() { setopt local_options no_hist_ignore_all_dups; local HISTORY_IGNORE="*__tmx_p*"; fc -ap "$__tmx_h" 999999 999999; fc -W; }; __tmx_w; unfunction __tmx_w; fi;',
-  'fc -p "$__tmx_h" $HISTSIZE $SAVEHIST; unset __tmx_h; fi',
+  // With no file the list starts over empty.
+  "if [[ ! -o hist_ignore_space ]]; then __tmx_h=$HISTFILE; HISTFILE=;",
+  'if [[ -n $__tmx_h ]] && [[ -o share_history || -o inc_append_history || -o inc_append_history_time ]]; then __tmx_w() { setopt local_options no_hist_ignore_all_dups; local HISTORY_IGNORE="*__tmx_p*"; fc -ap "$__tmx_h" 999999 999999; fc -W; }; __tmx_w; unfunction __tmx_w; fi;',
+  'fc -p "$__tmx_h" $HISTSIZE $SAVEHIST; [[ -n $__tmx_h ]] || unset HISTFILE; unset __tmx_h; fi',
 ].join(" ");
 
 const FISH = [

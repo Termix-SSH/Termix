@@ -101,6 +101,14 @@ describe("terminal DNS with a relayed host", () => {
       expect(FakeSshClient.instances.at(-1)?.connectConfig).toBeTruthy(),
     );
     expect(openTransport).toHaveBeenCalledTimes(1);
+    // A jump host with a new key asks on the terminal's own socket.
+    expect(openTransport.mock.calls[0]).toEqual([
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({
+        prompt: expect.objectContaining({ hostKeySocket: ws }),
+      }),
+    ]);
     expect(ws.messages().some((m) => m.type === "error")).toBe(false);
     terminal.closeAll();
   });

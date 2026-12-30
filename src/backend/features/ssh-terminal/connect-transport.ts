@@ -25,8 +25,10 @@ import type {
 function jumpHostPrompts(
   c: TerminalConnection,
   a: ConnectAttempt,
-): PluginSshPromptChannel {
+): PluginSshPromptChannel & { hostKeySocket: TerminalConnection["ws"] } {
   return {
+    // A jump host nobody trusted yet asks here too.
+    hostKeySocket: c.ws,
     ask: (request) =>
       new Promise((resolve) => {
         if (

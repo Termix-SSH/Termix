@@ -124,6 +124,17 @@ afterEach(() => {
 });
 
 describe("opening a session", () => {
+  it("asks before opening a link a program names itself, like any link", () => {
+    const { s } = openSession();
+    const event = new MouseEvent("click");
+    s.term!.options.linkHandler!.activate(
+      event,
+      "HTTPS://example.org/a",
+      {} as never,
+    );
+    expect(s.state.linkDialog).toBe("HTTPS://example.org/a");
+  });
+
   it("creates xterm with its addons, keybindings and history", async () => {
     const { s, element } = openSession();
     expect(s.term).not.toBeNull();

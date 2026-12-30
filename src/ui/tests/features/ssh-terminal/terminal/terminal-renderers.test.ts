@@ -92,4 +92,22 @@ describe("loadRendererAddons", () => {
     state.contextLoss?.();
     expect(state.webglDisposed).toBe(1);
   });
+
+  it("gives its WebGL context back at once when the terminal closes", () => {
+    const loseContext = vi.fn();
+    const drawn = document.createElement("canvas");
+    drawn.getContext = vi.fn(() => ({
+      getExtension: () => ({ loseContext }),
+    })) as never;
+    const picture = document.createElement("canvas");
+    picture.getContext = vi.fn(() => null) as never;
+    const element = document.createElement("div");
+    element.append(drawn, picture);
+    const addons = loadRendererAddons({ ...fakeTerminal(), element } as never, {
+      gpuRendering: true,
+      inlineImages: true,
+    });
+    addons.dispose();
+    expect(loseContext).toHaveBeenCalledTimes(1);
+  });
 });

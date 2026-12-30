@@ -98,7 +98,9 @@ export function SessionView({
               visibility: st.fitted && !st.repainting ? "visible" : "hidden",
             }}
             onClick={() => {
-              if (!props.splitScreen) session.term?.focus();
+              // The click that opened a link leaves the focus to its question.
+              if (!props.splitScreen && !session.state.linkDialog)
+                session.term?.focus();
             }}
           />
           <TerminalConnection

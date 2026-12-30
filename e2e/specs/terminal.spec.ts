@@ -63,3 +63,29 @@ test("two lines from the command box run in the shell", async ({ page }) => {
   await expect(box).toHaveCount(0);
   await expect(input).toBeFocused();
 });
+
+test("the question about a link takes the keyboard and gives it back", async ({
+  page,
+}) => {
+  await openHost(page, HOSTS.ssh, "Terminal");
+  const input = page.getByRole("textbox", { name: "Terminal input" });
+  await expect(input).toBeAttached();
+  await expect(page.getByText(/E2E server connected/)).toBeVisible();
+  await input.focus();
+  await page.keyboard.type(
+    "clear; printf '\\033]8;;https://example.org/osc\\033\\\\%s\\033]8;;\\033\\\\\\n' $(printf 'link%.0s' $(seq 40))\n",
+  );
+  // Links are found under the pointer, so it moves until one is there.
+  const screen = page.locator(".xterm-screen");
+  await expect(async () => {
+    await screen.hover({ position: { x: 120, y: 40 } });
+    await screen.hover({ position: { x: 80, y: 8 } });
+    await expect(screen).toHaveClass(/xterm-cursor-pointer/, { timeout: 500 });
+  }).toPass();
+  await screen.click({ position: { x: 80, y: 8 } });
+  const question = page.getByRole("dialog", { name: "Open link" });
+  await expect(question).toContainText("https://example.org/osc");
+  await page.keyboard.press("Escape");
+  await expect(question).toHaveCount(0);
+  await expect(input).toBeFocused();
+});
