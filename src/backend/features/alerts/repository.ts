@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { FeatureDatabase } from "../types.js";
 import { channelRepository, type Sealer } from "./channel-repository.js";
 import { itemRepository } from "./item-repository.js";
+import { problemRepository } from "./problem-repository.js";
 import { ruleRepository } from "./rule-repository.js";
 import {
   channels as channelsDef,
@@ -37,6 +38,7 @@ export async function createAlertsRepository(
   return {
     ...channelRepository(db, secrets, rules.listRules),
     ...itemRepository(db),
+    ...problemRepository(db),
     ...rules,
 
     /** A user's data was wiped: nothing of theirs stays. */
