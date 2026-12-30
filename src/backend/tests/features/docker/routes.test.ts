@@ -173,10 +173,24 @@ describe("docker routes", () => {
       "GET",
       "/containers/s1/abc123/logs?tail=50&since=2026-01-01T00:00:00Z",
     );
-    expect(logs.body).toEqual({ success: true, logs: "line one\nline two\n" });
+    expect(logs.body).toEqual({
+      success: true,
+      logs: "line one\nline two\n",
+      truncated: false,
+    });
     expect(server.client.commands.at(-1)).toContain(
       "logs abc123 --tail 50 --since 2026-01-01T00:00:00Z 2>&1",
     );
+
+    await server.request("GET", "/containers/s1/abc123/logs?tail=all");
+    expect(server.client.commands.at(-1)).toContain("logs abc123 2>&1");
+
+    server.client.reply(/ logs gone/, {
+      stdout: "Error response from daemon: No such container: gone",
+      code: 1,
+    });
+    const gone = await server.request("GET", "/containers/s1/gone/logs");
+    expect(gone.status).toBe(404);
 
     server.client.reply(/ stats abc123/, {
       stdout:

@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "@/app-api";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { useDockerApi } from "../docker-api";
-import { LogPane } from "../components/LogPane";
+import { LogPane, type LogRequest } from "../components/LogPane";
 
 // Radix selects need a value, so "all services" gets its own.
 const ALL = "__all";
@@ -24,13 +24,11 @@ export function StackLogs({
   const [service, setService] = React.useState(initialService);
   React.useEffect(() => setService(initialService), [initialService]);
   const load = React.useCallback(
-    async (options: { tail?: number }) =>
-      (
-        await docker.stackLogs(sessionId, name, {
-          service: service || undefined,
-          tail: options.tail,
-        })
-      ).logs,
+    (options: LogRequest) =>
+      docker.stackLogs(sessionId, name, {
+        service: service || undefined,
+        tail: options.tail,
+      }),
     [docker, sessionId, name, service],
   );
   return (

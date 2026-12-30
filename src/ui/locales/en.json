@@ -6185,6 +6185,8 @@
         "logsCopied_other": "Copied {{count}} lines",
         "failedToCopyLogs": "Failed to copy logs",
         "allLogs": "All logs",
+        "logsTooLarge": "These logs are very large, so the oldest lines were left out.",
+        "logsNewestShown": "Only the newest {{count}} lines are shown. Copy and Download have them all.",
         "noLogsMatching": "No logs matching \"{{query}}\"",
         "noLogsAvailable": "No logs available",
         "noContainersFound": "No containers found",

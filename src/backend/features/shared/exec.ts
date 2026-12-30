@@ -15,6 +15,8 @@ export interface ExecResult {
   stderr: string;
   code: number;
   exceededLimit?: boolean;
+  /** `keepNewest` left out the start of stdout. */
+  dropped?: boolean;
 }
 
 export interface ExecOptions {
@@ -22,6 +24,14 @@ export interface ExecOptions {
   stdin?: string;
   /** Stops reading and closes the channel once stdout grows past this. */
   maxStdoutBytes?: number;
+  /** Past the limit, keep the end of stdout instead of failing. */
+  keepNewest?: boolean;
+}
+
+/** The last `max` bytes, from the start of a line. */
+function newest(data: Buffer, max: number): Buffer {
+  const end = data.subarray(data.length - max);
+  return end.subarray(end.indexOf("\n") + 1);
 }
 
 /**
@@ -33,7 +43,7 @@ export function collectExec(
   command: string,
   options: ExecOptions = {},
 ): Promise<ExecResult> {
-  const { stdin, maxStdoutBytes } = options;
+  const { stdin, maxStdoutBytes, keepNewest } = options;
   return new Promise((resolve) => {
     open(command, (err, stream) => {
       if (err) {
@@ -45,6 +55,15 @@ export function collectExec(
       let stdoutBytes = 0;
       let stderr = "";
       let settled = false;
+      let dropped = false;
+
+      const collected = () => {
+        const all = Buffer.concat(stdoutChunks);
+        if (!keepNewest || maxStdoutBytes === undefined) return all;
+        if (all.length <= maxStdoutBytes) return all;
+        dropped = true;
+        return newest(all, maxStdoutBytes);
+      };
 
       const finish = (
         code: number,
@@ -52,10 +71,12 @@ export function collectExec(
       ) => {
         if (settled) return;
         settled = true;
+        const stdout = collected();
         resolve({
-          stdout: Buffer.concat(stdoutChunks),
+          stdout,
           stderr,
           code,
+          ...(dropped ? { dropped } : {}),
           ...extra,
         });
       };
@@ -63,13 +84,27 @@ export function collectExec(
       stream.on("data", (chunk: Buffer) => {
         if (settled) return;
         stdoutBytes += chunk.length;
-        if (maxStdoutBytes !== undefined && stdoutBytes > maxStdoutBytes) {
+        if (
+          !keepNewest &&
+          maxStdoutBytes !== undefined &&
+          stdoutBytes > maxStdoutBytes
+        ) {
           stderr = `Command output exceeds ${maxStdoutBytes} bytes`;
           finish(1, { exceededLimit: true });
           stream.close();
           return;
         }
         stdoutChunks.push(chunk);
+        // Chunks that fall wholly before the part being kept are let go.
+        while (
+          keepNewest &&
+          maxStdoutBytes !== undefined &&
+          stdoutBytes - stdoutChunks[0].length >= maxStdoutBytes
+        ) {
+          stdoutBytes -= stdoutChunks[0].length;
+          stdoutChunks.shift();
+          dropped = true;
+        }
       });
       stream.stderr.on("data", (chunk: Buffer) => {
         if (stderr.length < MAX_STDERR) stderr += chunk.toString();

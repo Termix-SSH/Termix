@@ -952,15 +952,18 @@ export function registerStacks(
     if (service && !SERVICE_RE.test(service)) {
       return res.status(400).json({ error: "Invalid service" });
     }
-    const tail = Math.min(
-      Math.max(Math.floor(Number(req.query.tail)) || 500, 1),
-      5000,
-    );
+    const tail =
+      req.query.tail === "all"
+        ? "all"
+        : Math.min(
+            Math.max(Math.floor(Number(req.query.tail)) || 500, 1),
+            5000,
+          );
     try {
-      const logs = await sessions.run(session, async () => {
+      const read = await sessions.run(session, async () => {
         const layout = await layoutOf(session, root, name);
         const managed = await isManaged(session, layout);
-        const result = await runCommand(
+        return sessions.logs(
           session,
           stackCommand(
             session,
@@ -970,9 +973,8 @@ export function registerStacks(
             `logs --no-color --timestamps --tail ${tail}${service ? ` ${service}` : ""}`,
           ),
         );
-        return result.output;
       });
-      res.json({ success: true, logs });
+      res.json({ success: true, ...read });
     } catch (error) {
       fail(res, "Failed to load logs", error, { name });
     }

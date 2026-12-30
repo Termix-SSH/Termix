@@ -1,6 +1,6 @@
 import React from "react";
 import { useDockerApi } from "../docker-api";
-import { LogPane } from "./LogPane";
+import { LogPane, type LogRequest } from "./LogPane";
 
 /** A container's logs. */
 export function LogViewer({
@@ -14,8 +14,7 @@ export function LogViewer({
 }): React.ReactElement {
   const docker = useDockerApi();
   const load = React.useCallback(
-    async (options: { tail?: number; timestamps: boolean }) =>
-      (await docker.logs(sessionId, containerId, options)).logs,
+    (options: LogRequest) => docker.logs(sessionId, containerId, options),
     [docker, sessionId, containerId],
   );
   return (

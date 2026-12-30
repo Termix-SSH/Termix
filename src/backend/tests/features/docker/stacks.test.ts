@@ -251,6 +251,8 @@ describe("stack routes", () => {
       "/stacks/s1/blog/logs?service=app&tail=50",
     );
     expect(logs.body.logs).toContain("hello");
+    await server!.request("GET", "/stacks/s1/blog/logs?tail=all");
+    expect(server!.client.commands.at(-1)).toContain("--tail all");
     expect(
       server!.client.commands.some((c) => c.includes("--tail 50 app")),
     ).toBe(true);

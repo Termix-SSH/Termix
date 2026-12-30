@@ -21,6 +21,13 @@ import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/lib/error-message";
 
 const FOLLOW_MS = 3000;
+// More lines than this make the page crawl. Copy and download keep them all.
+const RENDER_LINES = 5000;
+
+export interface LogRequest {
+  tail: number | "all";
+  timestamps: boolean;
+}
 
 function tone(line: string): string {
   if (/\b(?:ERROR|FATAL|error|fatal)\b/.test(line)) return "text-error";
@@ -42,7 +49,7 @@ export function LogPane({
   start,
   failedKey,
 }: {
-  load: (options: { tail?: number; timestamps: boolean }) => Promise<string>;
+  load: (options: LogRequest) => Promise<{ logs: string; truncated?: boolean }>;
   fileName: string;
   tails: number[];
   defaultTail: number;
@@ -65,17 +72,26 @@ export function LogPane({
   const box = React.useRef<HTMLDivElement>(null);
   const stick = React.useRef(true);
   const asked = React.useRef(0);
+  const waiting = React.useRef(false);
+  const shownText = React.useRef<string | null>(null);
+  const [truncated, setTruncated] = React.useState(false);
 
   const fetchLogs = React.useCallback(async () => {
     const ask = ++asked.current;
+    waiting.current = true;
     setLoading(true);
     try {
-      const text = await load({
-        tail: tail === "all" ? undefined : Number(tail),
+      const read = await load({
+        tail: tail === "all" ? "all" : Number(tail),
         timestamps,
       });
       if (ask !== asked.current) return;
-      setLines(text.split("\n").filter(Boolean));
+      setTruncated(!!read.truncated);
+      // Following mostly gets the same text back, which needs no new render.
+      if (read.logs !== shownText.current) {
+        shownText.current = read.logs;
+        setLines(read.logs.split("\n").filter(Boolean));
+      }
     } catch (error) {
       if (ask !== asked.current) return;
       setLines((current) => current ?? []);
@@ -84,13 +100,17 @@ export function LogPane({
         id: failedKey,
       });
     }
+    waiting.current = false;
     setLoading(false);
   }, [load, tail, timestamps, failedKey, t]);
 
   React.useEffect(() => {
     void fetchLogs();
     if (!follow) return;
-    return runVisibleInterval(() => void fetchLogs(), FOLLOW_MS);
+    return runVisibleInterval(() => {
+      // Asking again would throw away the answer a slow host is still sending.
+      if (!waiting.current) void fetchLogs();
+    }, FOLLOW_MS);
   }, [fetchLogs, follow]);
 
   const all = lines ?? [];
@@ -100,11 +120,13 @@ export function LogPane({
   const visible = needle
     ? kept.filter((line) => line.toLowerCase().includes(needle))
     : kept;
+  const drawn =
+    visible.length > RENDER_LINES ? visible.slice(-RENDER_LINES) : visible;
 
   React.useLayoutEffect(() => {
     const node = box.current;
     if (node && stick.current) node.scrollTop = node.scrollHeight;
-  }, [visible.length, lines]);
+  }, [drawn.length, lines]);
 
   const download = () => {
     const url = URL.createObjectURL(
@@ -255,6 +277,14 @@ export function LogPane({
             }}
             className="thin-scrollbar min-h-0 flex-1 overflow-auto p-2 font-mono text-small"
           >
+            {truncated && (
+              <div className="text-fg-dim">{t("docker.logsTooLarge")}</div>
+            )}
+            {drawn.length < visible.length && (
+              <div className="text-fg-dim">
+                {t("docker.logsNewestShown", { count: drawn.length })}
+              </div>
+            )}
             {visible.length === 0 ? (
               <span className="text-fg-dim">
                 {needle
@@ -262,7 +292,7 @@ export function LogPane({
                   : t("docker.noLogsAvailable")}
               </span>
             ) : (
-              visible.map((line, index) => (
+              drawn.map((line, index) => (
                 <div
                   key={index}
                   className={cn("whitespace-pre-wrap break-all", tone(line))}

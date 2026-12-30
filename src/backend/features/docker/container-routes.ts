@@ -390,10 +390,10 @@ export function registerContainerRoutes(
     command += " 2>&1";
 
     try {
-      const logs = await sessions.run(session, () =>
-        sessions.exec(session, command),
+      const read = await sessions.run(session, () =>
+        sessions.logs(session, command),
       );
-      res.json({ success: true, logs });
+      res.json({ success: true, ...read });
     } catch (error) {
       if (notFound(error)) {
         return res.status(404).json({

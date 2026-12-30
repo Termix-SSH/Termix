@@ -192,7 +192,7 @@ function createDockerApi(api: PluginApiClient) {
       containerId: string,
       options?: DockerLogOptions,
     ) =>
-      call<{ logs: string }>("load container logs", () =>
+      call<{ logs: string; truncated?: boolean }>("load container logs", () =>
         api.get(`/containers/${sessionId}/${containerId}/logs`, {
           params: options,
         }),
@@ -458,9 +458,9 @@ function createDockerApi(api: PluginApiClient) {
     stackLogs: (
       sessionId: string,
       name: string,
-      options?: { service?: string; tail?: number },
+      options?: { service?: string; tail?: number | "all" },
     ) =>
-      call<{ logs: string }>("load stack logs", () =>
+      call<{ logs: string; truncated?: boolean }>("load stack logs", () =>
         api.get(`/stacks/${sessionId}/${name}/logs`, { params: options }),
       ),
   };

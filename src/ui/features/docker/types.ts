@@ -32,7 +32,7 @@ export interface DockerStats {
 }
 
 export interface DockerLogOptions {
-  tail?: number;
+  tail?: number | "all";
   timestamps?: boolean;
   since?: string;
   until?: string;

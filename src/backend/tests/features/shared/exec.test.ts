@@ -34,6 +34,22 @@ function opener(script: (stream: ReturnType<typeof fakeChannel>) => void) {
 }
 
 describe("collectExec", () => {
+  it("keeps the newest whole lines of long output when asked to", async () => {
+    const { open, stream } = opener((s) => {
+      for (let index = 0; index < 100; index++) {
+        s.emit("data", Buffer.from(`line ${index}\n`));
+      }
+      s.emit("close", 0);
+    });
+    const result = await collectExec(open, "logs", {
+      maxStdoutBytes: 20,
+      keepNewest: true,
+    });
+    expect(result.stdout.toString()).toBe("line 98\nline 99\n");
+    expect(result).toMatchObject({ code: 0, dropped: true });
+    expect(stream.close).not.toHaveBeenCalled();
+  });
+
   it("collects stdout, stderr and the exit code", async () => {
     const { open, commands } = opener((s) => {
       s.emit("data", Buffer.from("he"));

@@ -2,6 +2,9 @@ import type { Client } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import { MAX_OUTPUT_BYTES, prepareExec, type DockerCli } from "./docker-cli.js";
+
+/** Logs have no end, so only the newest part of them is read. */
+export const MAX_LOG_BYTES = 8 * 1024 * 1024;
 import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
 import { countSessions } from "../../metrics/registry.js";
@@ -48,10 +51,36 @@ export interface DockerSessions {
   /** Runs `fn` with the session marked busy, so idle cleanup waits. */
   run: <T>(session: DockerSession, fn: () => Promise<T>) => Promise<T>;
   exec: (session: DockerSession, command: string) => Promise<string>;
+  /** Like `exec`, keeping only the newest of a long log. */
+  logs: (
+    session: DockerSession,
+    command: string,
+  ) => Promise<{ logs: string; truncated: boolean }>;
   setPending: (id: string, entry: PendingEntry) => void;
   getPending: (id: string) => PendingEntry | undefined;
   clearPending: (id: string) => void;
   closeAll: () => void;
+}
+
+async function collect(
+  client: Client,
+  command: string,
+  cli: DockerCli | undefined,
+  limit: { maxStdoutBytes: number; keepNewest?: boolean },
+) {
+  const run = prepareExec(cli, command);
+  const result = await collectExec(
+    (cmd, callback) =>
+      client.exec(cmd, (err, stream) => callback(err ?? undefined, stream)),
+    run.command,
+    { ...limit, ...(run.stdin ? { stdin: run.stdin } : {}) },
+  );
+  if (result.code !== 0) {
+    // A command run with 2>&1 says why on stdout.
+    const said = result.stderr || result.stdout.toString().trim().slice(-2000);
+    throw new Error(said || `Command exited with code ${result.code}`);
+  }
+  return result;
 }
 
 /**
@@ -63,20 +92,22 @@ export async function execOnClient(
   command: string,
   cli?: DockerCli,
 ): Promise<string> {
-  const run = prepareExec(cli, command);
-  const result = await collectExec(
-    (cmd, callback) =>
-      client.exec(cmd, (err, stream) => callback(err ?? undefined, stream)),
-    run.command,
-    {
-      maxStdoutBytes: MAX_OUTPUT_BYTES,
-      ...(run.stdin ? { stdin: run.stdin } : {}),
-    },
-  );
-  if (result.code !== 0) {
-    throw new Error(result.stderr || `Command exited with code ${result.code}`);
-  }
+  const result = await collect(client, command, cli, {
+    maxStdoutBytes: MAX_OUTPUT_BYTES,
+  });
   return result.stdout.toString();
+}
+
+export async function logsOnClient(
+  client: Client,
+  command: string,
+  cli?: DockerCli,
+): Promise<{ logs: string; truncated: boolean }> {
+  const result = await collect(client, command, cli, {
+    maxStdoutBytes: MAX_LOG_BYTES,
+    keepNewest: true,
+  });
+  return { logs: result.stdout.toString(), truncated: !!result.dropped };
 }
 
 export function createDockerSessions(
@@ -117,6 +148,26 @@ export function createDockerSessions(
     },
     { id: "pending-sweep" },
   );
+
+  /** Runs a command and writes a failed one to the log. */
+  const reported = async <T>(
+    session: DockerSession,
+    command: string,
+    work: () => Promise<T>,
+  ): Promise<T> => {
+    const started = Date.now();
+    try {
+      return await work();
+    } catch (error) {
+      log.warn("Docker command failed", {
+        hostId: session.hostId,
+        command: command.match(/(?:\bdocker|\bpodman|') (\S+)/)?.[1],
+        durationMs: Date.now() - started,
+        error: getErrorMessage(error),
+      });
+      throw error;
+    }
+  };
 
   return {
     add: (session) => {
@@ -173,20 +224,15 @@ export function createDockerSessions(
       }
     },
 
-    exec: async (session, command) => {
-      const started = Date.now();
-      try {
-        return await execOnClient(session.client, command, session.cli);
-      } catch (error) {
-        log.warn("Docker command failed", {
-          hostId: session.hostId,
-          command: command.match(/(?:\bdocker|\bpodman|') (\S+)/)?.[1],
-          durationMs: Date.now() - started,
-          error: getErrorMessage(error),
-        });
-        throw error;
-      }
-    },
+    exec: (session, command) =>
+      reported(session, command, () =>
+        execOnClient(session.client, command, session.cli),
+      ),
+
+    logs: (session, command) =>
+      reported(session, command, () =>
+        logsOnClient(session.client, command, session.cli),
+      ),
 
     setPending: (id, entry) => {
       const existing = pending.get(id);
