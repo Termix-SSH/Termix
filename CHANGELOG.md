@@ -493,6 +493,7 @@
 - Plugins in the desktop app load their shared packages when a folder above the app has a package.json file
 - Cancel in the desktop app's certificate question no longer picks a certificate when there are more than eight
 - The Windows or Command key works in VNC sessions to Linux, instead of arriving as Alt and Shift
+- Emoji and other rare characters survive copy, paste and file names in remote desktop sessions
 - A two finger drag on a touch screen scrolls a VNC, ARD or RustDesk desktop that is not zoomed in
 - Choosing an external editor says when the choice could not be saved
 - Saving remote files to the desktop keeps empty files and accepts any file extension

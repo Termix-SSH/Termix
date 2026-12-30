@@ -780,7 +780,7 @@ export const GuacamoleDisplay = forwardRef<
 
     client.onargv = (stream, _mimetype, name) => {
       if (name !== RUSTDESK_DISPLAYS_ARGUMENT) return;
-      readRustdeskDisplays(stream, Guacamole.StringReader, (displays) => {
+      readRustdeskDisplays(stream, (displays) => {
         if (clientRef.current === client) onDisplaysRef.current?.(displays);
       });
     };

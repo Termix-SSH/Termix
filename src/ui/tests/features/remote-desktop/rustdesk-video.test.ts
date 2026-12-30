@@ -1,3 +1,4 @@
+import Guacamole from "guacamole-common-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   readRustdeskDisplays,
@@ -214,17 +215,10 @@ describe("rustdeskVideoPlayer", () => {
 describe("readRustdeskDisplays", () => {
   const read = (...chunks: string[]) => {
     const onDisplays = vi.fn();
-    class Reader {
-      ontext: ((text: string) => void) | null = null;
-      onend: (() => void) | null = null;
-      constructor() {
-        queueMicrotask(() => {
-          for (const chunk of chunks) this.ontext?.(chunk);
-          this.onend?.();
-        });
-      }
-    }
-    readRustdeskDisplays(stream() as never, Reader as never, onDisplays);
+    const input = new Guacamole.InputStream({} as never, 1);
+    readRustdeskDisplays(input, onDisplays);
+    for (const chunk of chunks) input.onblob?.(btoa(chunk));
+    input.onend?.();
     return onDisplays;
   };
 

@@ -1,4 +1,5 @@
-import Guacamole from "guacamole-common-js";
+import type Guacamole from "guacamole-common-js";
+import { readText, writeText } from "./guacamole-text.ts";
 import { isNonLatinLetter } from "./guacamole-meta-key.ts";
 import { NOTHING, readTransfer, type LocalPaste } from "./local-paste.ts";
 
@@ -10,13 +11,8 @@ const SHIFT_LEFT_KEYSYM = 0xffe1;
 const INSERT_KEYSYM = 0xff63;
 const V_KEYSYM = 0x76;
 
-interface ClipboardOutputStream {
-  sendBlob(data: string): void;
-  sendEnd(): void;
-}
-
 export interface GuacamoleClipboardClient {
-  createClipboardStream(mimetype: string): ClipboardOutputStream;
+  createClipboardStream(mimetype: string): Guacamole.OutputStream;
   sendKeyEvent(pressed: number, keysym: number): void;
 }
 
@@ -54,10 +50,7 @@ export function pasteTextToRemote(
   pressedKeys: Readonly<Record<number, boolean>> = {},
   useInsert = false,
 ): void {
-  const stream = client.createClipboardStream("text/plain");
-  const writer = new Guacamole.StringWriter(stream);
-  writer.sendText(text);
-  writer.sendEnd();
+  writeText(client.createClipboardStream("text/plain"), text);
   sendPasteKeys(client, modifier, pressedKeys, useInsert);
 }
 
@@ -207,20 +200,10 @@ export function readRemoteText(
   mimetype: string,
   done: (text: string) => void,
 ): void {
-  if (mimetype !== "text/plain") return;
-  const reader = new Guacamole.StringReader(stream);
-  let data = "";
-  reader.ontext = (text: string) => {
-    data += text;
-  };
-  reader.onend = () => done(data);
+  if (mimetype === "text/plain") readText(stream, done);
 }
 
 /** Puts text on the remote's clipboard. */
 export function sendRemoteText(client: Guacamole.Client, text: string): void {
-  const writer = new Guacamole.StringWriter(
-    client.createClipboardStream("text/plain"),
-  );
-  writer.sendText(text);
-  writer.sendEnd();
+  writeText(client.createClipboardStream("text/plain"), text);
 }

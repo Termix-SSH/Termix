@@ -1,4 +1,5 @@
 import { base64ToBytes } from "@/lib/base64";
+import { readText } from "./guacamole-text.ts";
 import type Guacamole from "guacamole-common-js";
 
 /** What the built-in engine sends RustDesk video as; matches the worker. */
@@ -169,20 +170,14 @@ export interface RustdeskDisplays {
 /** The monitor list the engine sends as an argv stream. */
 export function readRustdeskDisplays(
   stream: Guacamole.InputStream,
-  StringReader: typeof Guacamole.StringReader,
   onDisplays: (displays: RustdeskDisplays) => void,
 ): void {
-  const reader = new StringReader(stream);
-  let text = "";
-  reader.ontext = (chunk) => {
-    text += chunk;
-  };
-  reader.onend = () => {
+  readText(stream, (text) => {
     try {
       const parsed = JSON.parse(text) as RustdeskDisplays;
       if (Array.isArray(parsed.list)) onDisplays(parsed);
     } catch {
       // Ignore a bad list.
     }
-  };
+  });
 }

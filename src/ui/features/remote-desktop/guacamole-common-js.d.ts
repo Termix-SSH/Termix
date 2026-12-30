@@ -230,6 +230,7 @@ declare module "guacamole-common-js" {
     }
 
     class InputStream {
+      constructor(client: Client, index: number);
       onblob: ((data: string) => void) | null;
       onend: (() => void) | null;
       sendAck(message: string, code: number): void;
@@ -241,16 +242,10 @@ declare module "guacamole-common-js" {
       sendEnd(): void;
     }
 
-    class StringReader {
+    class ArrayBufferReader {
       constructor(stream: InputStream);
-      ontext: ((text: string) => void) | null;
+      ondata: ((data: ArrayBuffer) => void) | null;
       onend: (() => void) | null;
-    }
-
-    class StringWriter {
-      constructor(stream: OutputStream);
-      sendText(text: string): void;
-      sendEnd(): void;
     }
 
     class ArrayBufferWriter {

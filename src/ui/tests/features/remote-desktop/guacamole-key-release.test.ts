@@ -117,10 +117,11 @@ describe("remote keyboard focus loss", () => {
 });
 
 describe("remote keyboard on a Mac", () => {
-  it("sends the browser's Meta key as Super on ARD only", () => {
+  it("sends the browser's Meta key as Super on ARD and VNC, not RDP", () => {
     for (const [protocol, sent] of [
       ["ard", 0xffeb],
-      ["vnc", 0xffe7],
+      ["vnc", 0xffeb],
+      ["rdp", 0xffe7],
     ] as const) {
       const display = document.createElement("div");
       display.tabIndex = 0;

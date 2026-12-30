@@ -4,6 +4,7 @@
  * the names below come from too.
  */
 import Guacamole from "guacamole-common-js";
+import { writeText } from "./guacamole-text.ts";
 import type { LocalFile } from "./local-paste.ts";
 
 /** Tells the owner's page what the session can do. */
@@ -169,13 +170,11 @@ export class SessionClipboard {
       };
       const timer = setTimeout(() => done("timeout"), OFFER_WAIT_MS);
       this.answers.set(id, done);
-      const writer = new Guacamole.StringWriter(
+      writeText(
         this.client.createArgumentValueStream(
           "application/json",
           OFFER_ARGUMENT,
         ),
-      );
-      writer.sendText(
         JSON.stringify({
           id,
           files: files.map(({ path, file }) => ({
@@ -186,7 +185,6 @@ export class SessionClipboard {
           })),
         }),
       );
-      writer.sendEnd();
     });
   }
 

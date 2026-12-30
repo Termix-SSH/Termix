@@ -1,4 +1,5 @@
 import Guacamole from "guacamole-common-js";
+import { readText } from "./guacamole-text.ts";
 import { saveFile } from "@/lib/save-file";
 
 // The bundled Guacamole runtime exposes Client.createFileStream(), but the
@@ -96,16 +97,14 @@ export async function listDirectory(
       () => reject(new Error(`Timed out reading ${path}`)),
       REQUEST_TIMEOUT_MS,
     );
-    const reader = new Guacamole.StringReader(stream);
-    let text = "";
-    reader.ontext = (chunk: string) => {
-      text += chunk;
-      stream.sendAck("OK", Guacamole.Status.Code.SUCCESS);
-    };
-    reader.onend = () => {
-      clearTimeout(timeout);
-      resolve(text);
-    };
+    readText(
+      stream,
+      (text) => {
+        clearTimeout(timeout);
+        resolve(text);
+      },
+      () => stream.sendAck("OK", Guacamole.Status.Code.SUCCESS),
+    );
     // The server sends nothing until the stream is acknowledged.
     stream.sendAck("OK", Guacamole.Status.Code.SUCCESS);
   });

@@ -1,4 +1,5 @@
-import Guacamole from "guacamole-common-js";
+import type Guacamole from "guacamole-common-js";
+import { writeText } from "./guacamole-text.ts";
 
 /** Sets a named value on the session, like the monitor to show. */
 export function sendArgument(
@@ -6,9 +7,5 @@ export function sendArgument(
   name: string,
   value: string,
 ) {
-  const writer = new Guacamole.StringWriter(
-    client.createArgumentValueStream("text/plain", name),
-  );
-  writer.sendText(value);
-  writer.sendEnd();
+  writeText(client.createArgumentValueStream("text/plain", name), value);
 }

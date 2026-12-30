@@ -73,7 +73,7 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
     default: {
       Client,
       Keyboard,
-      StringWriter: original.StringWriter,
+      ArrayBufferWriter: original.ArrayBufferWriter,
       Mouse: original.Mouse,
       Status,
       WebSocketTunnel: class {
