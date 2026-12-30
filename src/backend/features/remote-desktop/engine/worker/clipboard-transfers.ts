@@ -143,6 +143,7 @@ export class ClipboardTransfers {
       this.log("info", "A copied picture is too large to send", {
         bytes: png.length,
       });
+      this.out.to(this.owner, encode(FILES_OPCODE, "", "[]", "picture"));
       return;
     }
     // A newer picture takes the place of one still on its way.

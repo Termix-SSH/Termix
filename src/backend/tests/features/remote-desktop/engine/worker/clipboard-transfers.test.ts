@@ -17,6 +17,7 @@ beforeAll(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+const PICTURE_LIMIT = 64 * 1024 * 1024;
 const PNG = Buffer.concat([
   Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
   Buffer.from("rest"),
@@ -162,6 +163,17 @@ describe("copied in the session", () => {
     expect((await receive("owner", args[0])).equals(PNG)).toBe(true);
     expect(got("owner", "end").at(-1)?.args).toEqual([args[0]]);
     expect(got("guest", "clipboard")).toEqual([]);
+  });
+
+  it("a picture over the limit is refused with the reason", () => {
+    const { host, got } = setup();
+    host.transfers?.remotePicture(Buffer.alloc(PICTURE_LIMIT + 1));
+    expect(got("owner", "clipboard")).toEqual([]);
+    expect(got("owner", "termix-clipboard-files")[0].args).toEqual([
+      "",
+      "[]",
+      "picture",
+    ]);
   });
 
   it("files are listed, and read in parts as the page takes them", async () => {

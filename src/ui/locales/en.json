@@ -5447,6 +5447,7 @@
           "notTaken": "The session did not take the files",
           "pictureFailed": "Could not copy the picture",
           "pictureTooLarge": "The picture is too large to paste",
+          "pictureTooLargeOut": "The picture copied in the session is too large to bring here",
           "pictureUnreadable": "Could not read the picture",
           "pictureWaiting": "A picture was copied in the session",
           "tooLarge": "Together the files are over 1 GB. Copy fewer at a time.",

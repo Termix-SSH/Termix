@@ -170,35 +170,54 @@ function createClientFileStream(
   );
 }
 
+/**
+ * Each block waits for the server's answer, so the library's 6 KB ones make a
+ * big upload over a slow line crawl.
+ */
+const UPLOAD_BLOCK = 64 * 1024;
+
+/** The writer takes its block size when it is made. */
+function blockWriter(stream: Guacamole.OutputStream): Guacamole.BlobWriter {
+  const sizes = Guacamole.ArrayBufferWriter;
+  const usual = sizes.DEFAULT_BLOB_LENGTH;
+  sizes.DEFAULT_BLOB_LENGTH = UPLOAD_BLOCK;
+  const writer = new Guacamole.BlobWriter(stream);
+  sizes.DEFAULT_BLOB_LENGTH = usual;
+  return writer;
+}
+
 function writeUpload(
   stream: Guacamole.OutputStream,
   file: File,
   onProgress?: (sent: number, total: number) => void,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const writer = new Guacamole.BlobWriter(stream);
-
-    // A rejected blob stops the writer without firing onerror or oncomplete;
-    // only the error ack reports it, so without this the upload hangs forever.
-    writer.onack = (status: Guacamole.Status) => {
-      if (status.isError()) {
-        reject(
-          new Error(
-            status.message || `Server refused the upload of ${file.name}`,
-          ),
-        );
-      }
+    const refused = (status: Guacamole.Status) =>
+      reject(
+        new Error(
+          status.message || `Server refused the upload of ${file.name}`,
+        ),
+      );
+    // The first answer is to the open. The writer would take it for a block's
+    // answer, and could end the file before all of it was sent.
+    stream.onack = (opened) => {
+      if (opened.isError()) return refused(opened);
+      const writer = blockWriter(stream);
+      // A rejected blob stops the writer without firing onerror or oncomplete;
+      // only the error ack reports it, so without this the upload hangs forever.
+      writer.onack = (status: Guacamole.Status) => {
+        if (status.isError()) refused(status);
+      };
+      writer.onerror = () => reject(new Error(`Failed to upload ${file.name}`));
+      writer.onprogress = (_blob: Blob, offset: number) =>
+        onProgress?.(offset, file.size);
+      writer.oncomplete = () => {
+        writer.sendEnd();
+        onProgress?.(file.size, file.size);
+        resolve();
+      };
+      writer.sendBlob(file);
     };
-    writer.onerror = () => reject(new Error(`Failed to upload ${file.name}`));
-    writer.onprogress = (_blob: Blob, offset: number) =>
-      onProgress?.(offset, file.size);
-    writer.oncomplete = () => {
-      writer.sendEnd();
-      onProgress?.(file.size, file.size);
-      resolve();
-    };
-
-    writer.sendBlob(file);
   });
 }
 

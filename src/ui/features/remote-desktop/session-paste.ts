@@ -100,6 +100,13 @@ export async function pasteInto(
   keys();
 }
 
+/** Says why something copied in the session did not come over. */
+export function refusalKey(reason: string): string {
+  if (reason === "count") return "remoteDesktop.clipboard.tooManyOut";
+  if (reason === "picture") return "remoteDesktop.clipboard.pictureTooLargeOut";
+  return "remoteDesktop.clipboard.tooLargeOut";
+}
+
 /** Copies a picture from the session here, or says how to get it. */
 export async function keepPicture(
   png: Blob,

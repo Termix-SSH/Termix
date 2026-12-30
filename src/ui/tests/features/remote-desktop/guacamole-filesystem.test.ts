@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import Guacamole from "guacamole-common-js";
 import {
   describeUploadError,
   downloadFile,
   listDirectory,
+  uploadFileToClient,
 } from "@/features/remote-desktop/guacamole-filesystem";
 
 const t = (key: string) => `#${key}`;
@@ -79,5 +81,47 @@ describe("reading from the server", () => {
     const { blob, filename } = await downloadFile(fs as never, "/a.txt");
     expect(filename).toBe("a.txt");
     expect(blob.size).toBe(5);
+  });
+});
+
+describe("uploading", () => {
+  // Answers the open late and each block at once, as a real server can.
+  function fakeUpload(opened = true) {
+    const blocks: number[] = [];
+    const answer = (ok: boolean) =>
+      stream.onack?.({ isError: () => !ok } as Guacamole.Status);
+    const stream = {
+      sendBlob(data: string) {
+        blocks.push(atob(data).length);
+        setTimeout(() => answer(true));
+      },
+      sendEnd: vi.fn(),
+    } as unknown as Guacamole.OutputStream;
+    const client = {
+      createFileStream: () => {
+        setTimeout(() => answer(opened), 20);
+        return stream;
+      },
+    } as unknown as Parameters<typeof uploadFileToClient>[0];
+    return { client, stream, blocks };
+  }
+
+  it("sends the whole file in big blocks once the server opened it", async () => {
+    const usual = Guacamole.ArrayBufferWriter.DEFAULT_BLOB_LENGTH;
+    const { client, stream, blocks } = fakeUpload();
+
+    await uploadFileToClient(client, new File(["x".repeat(100_000)], "big"));
+
+    expect(blocks).toEqual([65536, 34464]);
+    expect(stream.sendEnd).toHaveBeenCalledOnce();
+    expect(Guacamole.ArrayBufferWriter.DEFAULT_BLOB_LENGTH).toBe(usual);
+  });
+
+  it("sends nothing when the server refuses the file", async () => {
+    const { client, blocks } = fakeUpload(false);
+    await expect(
+      uploadFileToClient(client, new File(["x"], "no")),
+    ).rejects.toThrow("refused");
+    expect(blocks).toEqual([]);
   });
 });

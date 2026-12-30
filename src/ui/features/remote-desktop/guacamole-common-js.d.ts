@@ -249,6 +249,7 @@ declare module "guacamole-common-js" {
     }
 
     class ArrayBufferWriter {
+      static DEFAULT_BLOB_LENGTH: number;
       constructor(stream: OutputStream);
       sendData(data: ArrayBuffer | ArrayBufferView): void;
       sendEnd(): void;

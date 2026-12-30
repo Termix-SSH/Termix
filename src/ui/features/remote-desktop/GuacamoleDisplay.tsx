@@ -34,7 +34,12 @@ import {
   readSessionOptions,
   SessionClipboard,
 } from "./session-clipboard.ts";
-import { keepPicture, offerFiles, pasteInto } from "./session-paste.ts";
+import {
+  keepPicture,
+  offerFiles,
+  pasteInto,
+  refusalKey,
+} from "./session-paste.ts";
 import {
   getGuacamoleDisplaySize,
   measureWhenShown,
@@ -558,14 +563,7 @@ export const GuacamoleDisplay = forwardRef<
         options.clipboard &&
         new SessionClipboard(client, options.clipboard, {
           onFiles: (copied) => onCopiedFilesRef.current?.(copied),
-          onRefused: (reason) =>
-            toast.error(
-              t(
-                reason === "count"
-                  ? "remoteDesktop.clipboard.tooManyOut"
-                  : "remoteDesktop.clipboard.tooLargeOut",
-              ),
-            ),
+          onRefused: (reason) => toast.error(t(refusalKey(reason))),
           onPicture: (png) => {
             void keepPicture(png, clipboardSyncRef.current, t);
           },
