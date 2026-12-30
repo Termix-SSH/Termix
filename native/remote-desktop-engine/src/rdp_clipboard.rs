@@ -6,12 +6,66 @@ use ironrdp::cliprdr::pdu::{
 };
 use ironrdp::cliprdr::{CliprdrClient, CliprdrSvcMessages};
 use ironrdp::pdu::PduResult;
+use ironrdp_svc::SvcProcessor as _;
 
 use super::*;
-use crate::clipboard::{bitmap_to_png, picture_formats, png_to_bitmap, Asked, ClipEvent, RemoteFormats};
+use crate::bitmap::to_png;
+use crate::clipboard::{picture_formats, png_to_bitmap, Asked, ClipEvent, RemoteFormats};
 
 /// Paste requests left unanswered before new ones wait for the server.
 const MAX_ASKED: usize = 32;
+
+/// The most the session may copy at once. A larger copy, like a huge picture,
+/// would fill the session's memory before it is even here.
+const MAX_COPY: u32 = 128 * 1024 * 1024;
+/// A paste request answered with "failed".
+const REFUSED: [u8; 8] = [5, 0, 2, 0, 0, 0, 0, 0];
+
+/// What to do with one frame from the server.
+#[derive(Debug, PartialEq)]
+pub(super) enum Copy {
+    Take,
+    Drop,
+    /// The last part of a copy that was dropped.
+    Dropped,
+}
+
+/// Watches the parts of clipboard messages for a copy that is too large.
+pub(super) struct CopyLimit {
+    channel: Option<u16>,
+    dropping: bool,
+}
+
+impl CopyLimit {
+    pub(super) fn new(channel: Option<u16>) -> Self {
+        Self { channel, dropping: false }
+    }
+
+    pub(super) fn check(&mut self, frame: &[u8]) -> Copy {
+        let Ok(data) = ironrdp_pdu::mcs::decode_send_data_indication(frame) else {
+            return Copy::Take;
+        };
+        let Some((header, _)) = data.user_data.split_first_chunk::<8>() else {
+            return Copy::Take;
+        };
+        if Some(data.channel_id) != self.channel {
+            return Copy::Take;
+        }
+        // The whole length in the first four bytes, then the first and last flags.
+        let [a, b, c, d, flags, ..] = *header;
+        if flags & 1 != 0 {
+            self.dropping = u32::from_le_bytes([a, b, c, d]) > MAX_COPY;
+        }
+        if !self.dropping {
+            Copy::Take
+        } else if flags & 2 == 0 {
+            Copy::Drop
+        } else {
+            self.dropping = false;
+            Copy::Dropped
+        }
+    }
+}
 
 /// What this side has on its clipboard for the session.
 #[derive(Default)]
@@ -134,6 +188,23 @@ impl RdpClient {
 }
 
 impl RdpClient {
+    /// Whether the frame belongs to a copy that is too large to take.
+    pub(super) fn drops_copy(&mut self, session: &mut Session, frame: &[u8]) -> bool {
+        match session.copies.check(frame) {
+            Copy::Take => return false,
+            Copy::Drop => {}
+            Copy::Dropped => {
+                if let Some(cliprdr) = session.stage.get_svc_processor_mut::<CliprdrClient>() {
+                    let _ = cliprdr.process(&REFUSED);
+                }
+                let e = obj("log");
+                set(&e, "message", "a copy in the session is too large to fetch");
+                self.events.push(e.into());
+            }
+        }
+        true
+    }
+
     /// Runs one clipboard call and sends what it answers with.
     fn cliprdr(
         &mut self,
@@ -199,9 +270,9 @@ impl RdpClient {
             return;
         }
         if has.dib {
-            self.ask(ClipboardFormatId::CF_DIB, Asked::Dib);
+            self.ask(ClipboardFormatId::CF_DIB, Asked::Picture);
         } else if has.dibv5 {
-            self.ask(ClipboardFormatId::CF_DIBV5, Asked::DibV5);
+            self.ask(ClipboardFormatId::CF_DIBV5, Asked::Picture);
         }
     }
 
@@ -253,8 +324,8 @@ impl RdpClient {
                     set(&e, "text", text);
                     e
                 }
-                ClipEvent::Picture(data, v5) => {
-                    let Some(png) = bitmap_to_png(&data, v5) else {
+                ClipEvent::Picture(data) => {
+                    let Some(png) = to_png(&data) else {
                         let e = obj("log");
                         set(&e, "message", format!("could not read a copied picture of {} bytes", data.len()));
                         self.events.push(e.into());
@@ -351,6 +422,48 @@ mod tests {
         assert_eq!(d.relative_path.as_deref(), Some("photos\\2026"));
         assert_eq!(d.file_size, Some(7));
         assert_eq!(d.last_write_time, None);
+    }
+
+    #[test]
+    fn a_copy_that_is_too_large_is_dropped_whole() {
+        let frame = |channel_id, length: u32, flags: u32| {
+            let mut user_data = [length.to_le_bytes(), flags.to_le_bytes()].concat();
+            user_data.extend_from_slice(b"part");
+            let data = ironrdp_pdu::mcs::SendDataIndication { initiator_id: 1002, channel_id, user_data: user_data.into() };
+            ironrdp_core::encode_vec(&X224(data)).unwrap()
+        };
+        let mut limit = CopyLimit::new(Some(1005));
+        let huge = MAX_COPY + 1;
+        assert_eq!(limit.check(&frame(1005, huge, 1)), Copy::Drop);
+        assert_eq!(limit.check(&frame(1005, huge, 0)), Copy::Drop);
+        // Another channel goes on in between.
+        assert_eq!(limit.check(&frame(1004, huge, 3)), Copy::Take);
+        assert_eq!(limit.check(&frame(1005, huge, 2)), Copy::Dropped);
+        assert_eq!(limit.check(&frame(1005, MAX_COPY, 1)), Copy::Take);
+        assert_eq!(limit.check(&frame(1005, MAX_COPY, 2)), Copy::Take);
+        assert_eq!(limit.check(&[3, 0, 0, 4]), Copy::Take);
+        assert_eq!(CopyLimit::new(None).check(&frame(1005, huge, 3)), Copy::Take);
+    }
+
+    #[test]
+    fn a_refused_copy_counts_as_an_answer() {
+        use crate::clipboard::{ClipboardBackend, SharedClip};
+        use ironrdp::cliprdr::pdu::*;
+        let state = SharedClip::default();
+        let mut channel = CliprdrClient::new(Box::new(ClipboardBackend::new(Arc::clone(&state))));
+        let sent = |pdu: ClipboardPdu<'_>| ironrdp_core::encode_vec(&pdu).unwrap();
+        let capabilities = Capabilities::new(ClipboardProtocolVersion::V2, ClipboardGeneralCapabilityFlags::all());
+        for pdu in [
+            ClipboardPdu::Capabilities(capabilities),
+            ClipboardPdu::MonitorReady,
+            ClipboardPdu::FormatListResponse(FormatListResponse::Ok),
+        ] {
+            channel.process(&sent(pdu)).unwrap();
+        }
+        state.lock().unwrap().asked.push_back(Asked::Picture);
+        assert!(channel.initiate_paste(ClipboardFormatId::CF_DIB).is_ok());
+        channel.process(&REFUSED).unwrap();
+        assert!(state.lock().unwrap().asked.is_empty());
     }
 
     #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]

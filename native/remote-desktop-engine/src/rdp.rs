@@ -180,6 +180,7 @@ struct Session {
     image: DecodedImage,
     factory: ironrdp::connector::connection_activation::ConnectionActivationFactory,
     reactivation: Option<ConnectionActivationSequence>,
+    copies: clipboard::CopyLimit,
 }
 
 impl Session {
@@ -1041,6 +1042,7 @@ impl RdpClient {
             return;
         }
         let image = DecodedImage::new(PixelFormat::RgbA32, result.desktop_size.width, result.desktop_size.height);
+        let copies = result.static_channels.get_channel_id_by_type::<ironrdp::cliprdr::CliprdrClient>();
         let stage = ActiveStageBuilder {
             static_channels: result.static_channels,
             user_channel_id: result.user_channel_id,
@@ -1061,6 +1063,7 @@ impl RdpClient {
             image,
             factory: result.activation_factory,
             reactivation: None,
+            copies: clipboard::CopyLimit::new(copies),
         }));
     }
 
@@ -1082,6 +1085,10 @@ impl RdpClient {
         let frame: Vec<u8> = self.inbuf.drain(..info.length).collect();
         if info.action == ironrdp::pdu::Action::X224 && self.redirected(&frame) {
             return false;
+        }
+        if info.action == ironrdp::pdu::Action::X224 && self.drops_copy(&mut session, &frame) {
+            self.phase = Phase::Active(session);
+            return true;
         }
         let Session { stage, image, .. } = &mut *session;
         let previous_size = (image.width(), image.height());
@@ -1144,6 +1151,10 @@ impl RdpClient {
                         return false;
                     }
                     let frame: Vec<u8> = self.inbuf.drain(..info.length).collect();
+                    if self.drops_copy(&mut session, &frame) {
+                        self.phase = Phase::Active(session);
+                        return true;
+                    }
                     let Session { stage, image, .. } = &mut *session;
                     match stage.process(image, info.action, &frame) {
                         Ok(outputs) => {

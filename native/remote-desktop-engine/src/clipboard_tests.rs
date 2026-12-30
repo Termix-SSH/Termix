@@ -26,12 +26,13 @@ fn a_picture_survives_both_bitmap_kinds() {
     let source = png(5, 3);
     for (format, v5) in [(ClipboardFormatId::CF_DIB, false), (ClipboardFormatId::CF_DIBV5, true)] {
         let bitmap = png_to_bitmap(&source, format).unwrap();
-        let back = bitmap_to_png(&bitmap, v5).unwrap();
-        assert_eq!(png_to_bitmap(&back, format).unwrap(), bitmap);
+        assert_eq!(bitmap[0], if v5 { 124 } else { 40 });
+        let back = crate::bitmap::to_png(&bitmap).unwrap();
+        let again = crate::bitmap::to_png(&png_to_bitmap(&back, format).unwrap());
+        assert_eq!(again.unwrap(), back);
     }
     assert!(png_to_bitmap(&source, ClipboardFormatId::CF_UNICODETEXT).is_none());
     assert!(png_to_bitmap(b"not a picture", ClipboardFormatId::CF_DIB).is_none());
-    assert!(bitmap_to_png(&[40, 0, 0, 0, 1], false).is_none());
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
@@ -57,13 +58,13 @@ fn says_what_the_server_copied() {
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn pairs_answers_with_what_was_asked() {
     let (mut backend, state) = backend();
-    state.lock().unwrap().asked.extend([Asked::Files, Asked::Dib, Asked::Text]);
+    state.lock().unwrap().asked.extend([Asked::Files, Asked::Picture, Asked::Text]);
     // A refused file list still counts as an answer.
     backend.on_format_data_response(OwnedFormatDataResponse::new_error());
     backend.on_format_data_response(FormatDataResponse::new_data(vec![1, 2, 3]));
     backend.on_format_data_response(OwnedFormatDataResponse::new_unicode_string("hi"));
     let state = state.lock().unwrap();
     assert!(state.asked.is_empty());
-    assert!(matches!(&state.events[0], ClipEvent::Picture(data, false) if data == &[1, 2, 3]));
+    assert!(matches!(&state.events[0], ClipEvent::Picture(data) if data == &[1, 2, 3]));
     assert!(matches!(&state.events[1], ClipEvent::Text(text) if text == "hi"));
 }

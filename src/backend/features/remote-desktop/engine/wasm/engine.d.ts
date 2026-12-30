@@ -38,6 +38,11 @@ export class RdpClient {
   free(): void;
   [Symbol.dispose](): void;
   /**
+   * Changes the monitors while connected. False when the server can't, so
+   * the caller reconnects with them in the first settings instead.
+   */
+  set_monitors(monitors_json: string): boolean;
+  /**
    * Text from the browser's clipboard, offered to the server.
    */
   clipboard_set(text: string): void;
@@ -63,11 +68,6 @@ export class RdpClient {
    * A PNG from the browser's clipboard, offered to the server.
    */
   clipboard_set_picture(png: Uint8Array): void;
-  /**
-   * Changes the monitors while connected. False when the server can't, so
-   * the caller reconnects with them in the first settings instead.
-   */
-  set_monitors(monitors_json: string): boolean;
   encode_png(x: number, y: number, w: number, h: number): Uint8Array;
   /**
    * The browser drew this frame, so the server may send more.

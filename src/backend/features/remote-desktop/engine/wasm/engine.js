@@ -433,6 +433,18 @@ export class RdpClient {
         wasm.__wbg_rdpclient_free(ptr, 0);
     }
     /**
+     * Changes the monitors while connected. False when the server can't, so
+     * the caller reconnects with them in the first settings instead.
+     * @param {string} monitors_json
+     * @returns {boolean}
+     */
+    set_monitors(monitors_json) {
+        const ptr0 = passStringToWasm0(monitors_json, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rdpclient_set_monitors(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
+    }
+    /**
      * Text from the browser's clipboard, offered to the server.
      * @param {string} text
      */
@@ -491,18 +503,6 @@ export class RdpClient {
         const ptr0 = passArray8ToWasm0(png, wasm.__wbindgen_export_1);
         const len0 = WASM_VECTOR_LEN;
         wasm.rdpclient_clipboard_set_picture(this.__wbg_ptr, ptr0, len0);
-    }
-    /**
-     * Changes the monitors while connected. False when the server can't, so
-     * the caller reconnects with them in the first settings instead.
-     * @param {string} monitors_json
-     * @returns {boolean}
-     */
-    set_monitors(monitors_json) {
-        const ptr0 = passStringToWasm0(monitors_json, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.rdpclient_set_monitors(this.__wbg_ptr, ptr0, len0);
-        return ret !== 0;
     }
     /**
      * @param {number} x

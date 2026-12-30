@@ -521,9 +521,7 @@ fn clipboard_bitmaps() {
         .map(|format| crate::clipboard::png_to_bitmap(&picture_png(), format).unwrap())
         .collect();
     fuzz("clipboard-bitmap", &samples, None, |input| {
-        for v5 in [false, true] {
-            crate::clipboard::bitmap_to_png(input, v5);
-        }
+        crate::bitmap::to_png(input);
     });
 }
 

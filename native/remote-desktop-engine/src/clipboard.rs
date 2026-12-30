@@ -25,8 +25,7 @@ pub struct RemoteFormats {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Asked {
     Text,
-    Dib,
-    DibV5,
+    Picture,
     Files,
 }
 
@@ -40,7 +39,7 @@ pub enum ClipEvent {
     /// Text the server sent.
     Text(String),
     /// A picture the server sent, still a DIB or DIBV5.
-    Picture(Vec<u8>, bool),
+    Picture(Vec<u8>),
     /// The files the server has, and the lock that keeps them readable.
     Files(Vec<FileDescriptor>, Option<u32>),
     /// Part of a remote file. None when it could not be read.
@@ -90,22 +89,11 @@ pub fn picture_formats() -> Vec<ClipboardFormat> {
 
 /// A PNG as the bitmap Windows asked for.
 pub fn png_to_bitmap(png: &[u8], format: ClipboardFormatId) -> Option<Vec<u8>> {
-    if format == ClipboardFormatId::CF_DIBV5 {
-        ironrdp_cliprdr_format::bitmap::png_to_cf_dibv5(png).ok()
-    } else if format == ClipboardFormatId::CF_DIB {
-        ironrdp_cliprdr_format::bitmap::png_to_cf_dib(png).ok()
-    } else {
-        None
+    let v5 = format == ClipboardFormatId::CF_DIBV5;
+    if !v5 && format != ClipboardFormatId::CF_DIB {
+        return None;
     }
-}
-
-/// A bitmap from Windows as PNG.
-pub fn bitmap_to_png(data: &[u8], v5: bool) -> Option<Vec<u8>> {
-    if v5 {
-        ironrdp_cliprdr_format::bitmap::dibv5_to_png(data).ok()
-    } else {
-        ironrdp_cliprdr_format::bitmap::dib_to_png(data).ok()
-    }
+    crate::bitmap::from_png(png, v5)
 }
 
 impl_as_any!(ClipboardBackend);
@@ -166,8 +154,7 @@ impl CliprdrBackend for ClipboardBackend {
                     self.push(ClipEvent::Text(text));
                 }
             }
-            Some(Asked::Dib) => self.push(ClipEvent::Picture(response.data().to_vec(), false)),
-            Some(Asked::DibV5) => self.push(ClipEvent::Picture(response.data().to_vec(), true)),
+            Some(Asked::Picture) => self.push(ClipEvent::Picture(response.data().to_vec())),
             Some(Asked::Files) | None => {}
         }
     }

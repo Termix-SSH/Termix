@@ -1,6 +1,7 @@
 //! The Termix remote desktop engine core: an RDP client on IronRDP and the
 //! image encoders every protocol shares.
 
+mod bitmap;
 mod clipboard;
 mod codec;
 mod drive;
