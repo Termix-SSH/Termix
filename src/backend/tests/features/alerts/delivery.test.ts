@@ -412,3 +412,46 @@ describe("quiet hours and summaries", () => {
     }
   });
 });
+
+const BACK = {
+  title: "web is back online",
+  severity: "success" as const,
+  category: "host-status.online",
+  context: { hostId: 1, hostName: "web", resolvesKey: "host-status:1" },
+};
+
+describe("a recovery", () => {
+  it("goes where the trouble went, once", async () => {
+    const s = await start();
+    await rule(s, {
+      channelIds: [await hook(s, "ops")],
+      repeatMinutes: 10,
+      repeatCount: 3,
+    });
+    await deliver(s);
+    await deliver(s, BACK);
+    expect(sentTo(s)).toEqual(["ops", "ops"]);
+    expect(lastBody(s).title).toBe("web is back online");
+    await after(s, 30);
+    expect(sentTo(s)).toHaveLength(2);
+  });
+
+  it("is not pushed for trouble nobody was told about", async () => {
+    const s = await start();
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    await deliver(s, BACK);
+    expect(sentTo(s)).toEqual([]);
+    expect((await inbox(s)).items).toHaveLength(1);
+  });
+
+  it("arrives even when a maintenance window began in between", async () => {
+    const s = await start();
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    await deliver(s);
+    await s.request("POST", "/maintenance", {
+      body: { hostId: 1, minutes: 60 },
+    });
+    await deliver(s, BACK);
+    expect(sentTo(s)).toEqual(["ops", "ops"]);
+  });
+});

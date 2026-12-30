@@ -475,6 +475,25 @@ export async function createAlertsRepository(
       }
     },
 
+    /** The open alert about a trouble that the person was told of. */
+    async heardProblem(userId: string, key: string): Promise<AlertItem | null> {
+      const drizzle = db.client();
+      const [row] = await drizzle
+        .select()
+        .from(items)
+        .where(
+          and(
+            eq(items.userId, userId),
+            eq(items.problemKey, key),
+            eq(items.resolved, false),
+            eq(items.muted, false),
+          ),
+        )
+        .orderBy(desc(items.id))
+        .limit(1);
+      return row ? toItem(row) : null;
+    },
+
     /** Marks the problem over for whoever has an alert about it. */
     async resolveEverywhere(key: string): Promise<void> {
       const drizzle = db.client();

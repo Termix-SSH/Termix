@@ -177,31 +177,44 @@ export function createDelivery(deps: DeliveryDeps) {
     return results;
   }
 
+  async function rulesFor(userId: string, alerts: AlertItem[]) {
+    return (await repository.listRules(userId)).filter(
+      (rule) =>
+        rule.enabled &&
+        alerts.some(
+          (alert) =>
+            severityRank(alert.severity) >= severityRank(rule.minSeverity) &&
+            matchesCategory(rule.match, alert.category),
+        ),
+    );
+  }
+
   /**
    * A new alert, or one let out of a maintenance window. `channelIds` are the
-   * ones the sender named on top of the user's rules.
+   * ones the sender named on top of the user's rules. A recovery is given the
+   * `problem` it ends, and goes where that went.
    */
   async function route(
     userId: string,
     item: AlertItem,
     channelIds: number[],
+    problem?: AlertItem | null,
   ): Promise<DeliveryResult[]> {
-    const rules = (await repository.listRules(userId)).filter(
-      (rule) =>
-        rule.enabled &&
-        severityRank(item.severity) >= severityRank(rule.minSeverity) &&
-        matchesCategory(rule.match, item.category),
-    );
-    const wanted = [...channelIds, ...rules.flatMap((r) => r.channelIds)];
-    const channels = await enabledChannels(userId, wanted);
+    const rules = await rulesFor(userId, problem ? [item, problem] : [item]);
+    const channels = await enabledChannels(userId, [
+      ...channelIds,
+      ...rules.flatMap((r) => r.channelIds),
+      ...(problem?.deliveries ?? []).map((sent) => sent.channelId),
+    ]);
     const now = clock();
     const plan = routeAlert({
       now,
       step: "new",
-      severity: item.severity,
+      severity: problem?.severity ?? item.severity,
       muted: !!item.muted,
       channels,
-      rules,
+      // Nobody needs reminding that something is fine again.
+      rules: typeof item.context?.resolvesKey === "string" ? [] : rules,
     });
     if (plan.muted) {
       await timed.hold(userId, item.id, "maintenance", [null, ...channelIds]);

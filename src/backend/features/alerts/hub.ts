@@ -104,11 +104,16 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
     // Sources name a trouble, and its recovery, so one can close the other.
     const resolves = clip(context?.resolvesKey, 255) || null;
     const problemKey = resolves ?? (clip(context?.problemKey, 255) || null);
+    // A recovery follows the alert about the trouble, wherever that one went.
+    const heard = resolves
+      ? await repository.heardProblem(userId, resolves)
+      : null;
     if (problemKey) {
       await repository.closeProblem(userId, problemKey, !!resolves);
     }
     const hostId = hostIdOf(context);
     const muted =
+      !heard &&
       hostId !== null &&
       (outagePlanned(hostId) ||
         !!(await maintenance.mutedBy(hostId, Date.now())));
@@ -148,6 +153,7 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
       userId,
       item,
       (notification.channelIds ?? []).filter(Number.isInteger),
+      heard,
     );
     for (const sent of deliveries) {
       if (sent.ok) result.delivered++;
