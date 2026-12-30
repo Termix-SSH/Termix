@@ -145,6 +145,13 @@ describe("export", () => {
     expect(lines[2]).toMatch(/\+00:00,20,100$/);
   });
 
+  it("keeps percentages short", async () => {
+    server = await startServer();
+    insert(7, Date.now() - 60_000, 3.5786572159873993);
+    const res = await fetchText("/metrics/export/7?metrics=cpu&days=1");
+    expect(res.trim().split("\r\n")[1]).toMatch(/,3\.6$/);
+  });
+
   it("refuses someone without access, and bad input", async () => {
     server = await startServer();
     onlyOwner();

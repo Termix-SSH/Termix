@@ -54,7 +54,8 @@ function valueOf(
   previous: MetricsHistoryRow | null,
 ): number | null {
   const raw = row[COLUMN[metric]] ?? null;
-  if (!isNetMetric(metric)) return raw;
+  if (!isNetMetric(metric))
+    return raw === null ? null : Math.round(raw * 10) / 10;
   if (!previous) return null;
   const rate = netRate(
     previous[COLUMN[metric]],
