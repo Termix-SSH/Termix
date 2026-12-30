@@ -152,6 +152,17 @@ describe("resolveDesktopAutoSessionUser", () => {
     );
   });
 
+  it("skips a turned off account while another one is left", () => {
+    const off = makeUser({
+      id: "off",
+      isAdmin: true,
+      disabledAt: "2026-01-01",
+    });
+    const other = makeUser({ id: "other" });
+    expect(resolveDesktopAutoSessionUser([off, other], "off")).toBe(other);
+    expect(resolveDesktopAutoSessionUser([off])).toBe(off);
+  });
+
   it("returns the sole local user regardless of having a real password", () => {
     const user = makeUser({ passwordHash: "$2a$10$realbcryptvaluehere" });
     expect(resolveDesktopAutoSessionUser([user])).toBe(user);

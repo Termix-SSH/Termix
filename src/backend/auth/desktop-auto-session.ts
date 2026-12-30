@@ -111,9 +111,11 @@ export function isNativeTokenExportRequest(req: Request): boolean {
  * returns null when there are users.
  */
 export function resolveDesktopAutoSessionUser(
-  allUsers: UserRecord[],
+  everyone: UserRecord[],
   preferredId?: string | null,
 ): UserRecord | null {
+  const enabled = everyone.filter((user) => !user.disabledAt);
+  const allUsers = enabled.length > 0 ? enabled : everyone;
   if (allUsers.length === 0) return null;
   if (allUsers.length === 1) return allUsers[0];
 

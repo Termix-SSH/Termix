@@ -303,7 +303,11 @@ async function freeUsername(
   return `${wanted}-${nanoid(10)}`;
 }
 
-async function createUser(identity: ExternalIdentity): Promise<UserRecord> {
+/** Null when it had to be the first account and someone else was quicker. */
+async function createUser(
+  identity: ExternalIdentity,
+  onlyAsFirst: boolean,
+): Promise<UserRecord | null> {
   const users = createCurrentUserRepository();
   const id = nanoid();
   const created = await users.createFirstSsoUser({
@@ -312,6 +316,10 @@ async function createUser(identity: ExternalIdentity): Promise<UserRecord> {
     passwordHash: "",
     isAdmin: !!adminFromIdentity(identity),
   });
+  if (onlyAsFirst && !created.isFirstUser) {
+    await users.delete(id);
+    return null;
+  }
 
   try {
     const assigned = await createCurrentRoleRepository().assignRoleNameToUser({
@@ -334,11 +342,18 @@ async function createUser(identity: ExternalIdentity): Promise<UserRecord> {
 
   try {
     await AuthManager.getInstance().registerUser(id);
-  } catch (encryptionError) {
+    // Without its sign in nobody could ever use the account.
+    await createCurrentUserAuthRepository().linkIdentity({
+      userId: id,
+      providerId: identity.provider,
+      subject: identity.subject,
+      email: identity.email,
+    });
+  } catch (setupError) {
     await users.delete(id);
     authLogger.error(
-      "Failed to set up a provisioned user's encryption, user removed",
-      encryptionError,
+      "Failed to set up a provisioned user, user removed",
+      setupError,
       { operation: "external_user_create_failed", userId: id },
     );
     throw new LoginMethodError(
@@ -348,49 +363,71 @@ async function createUser(identity: ExternalIdentity): Promise<UserRecord> {
     );
   }
 
-  await createCurrentUserAuthRepository().linkIdentity({
-    userId: id,
-    providerId: identity.provider,
-    subject: identity.subject,
-    email: identity.email,
-  });
-
   return created.user;
+}
+
+async function assertMayProvision(identity: ExternalIdentity): Promise<void> {
+  if (!isAllowed(identity)) {
+    authLogger.warn("External user not in the allowed list", {
+      operation: "external_user_not_allowed",
+      provider: identity.provider,
+    });
+    throw new LoginMethodError("User not allowed", 403, "user_not_allowed");
+  }
+  if (!(await isExternalProvisioningAllowed())) {
+    authLogger.warn("External sign-in refused, provisioning is off", {
+      operation: "external_registration_disabled",
+      provider: identity.provider,
+    });
+    throw new LoginMethodError(
+      "You have no Termix account yet. Ask an admin to turn on Auto-create external accounts.",
+      403,
+      "registration_disabled",
+    );
+  }
+}
+
+async function provisionUser(identity: ExternalIdentity): Promise<UserRecord> {
+  if ((await createCurrentUserRepository().countAll()) === 0) {
+    const first = await createUser(identity, true);
+    if (first) return first;
+  }
+  await assertMayProvision(identity);
+  const user = await createUser(identity, false);
+  if (!user) throw new Error("The account could not be made");
+  return isApprovalRequired()
+    ? markPendingApproval(user, identity.provider)
+    : user;
+}
+
+// One new account at a time: the same person signing in from two tabs at once
+// gets one account, not two.
+let lastNewAccount: Promise<unknown> = Promise.resolve();
+function findOrCreateUser(
+  identity: ExternalIdentity,
+): Promise<{ user: UserRecord; isNew: boolean }> {
+  const work = async () => {
+    const known =
+      (await findLinkedUser(identity)) ?? (await claimManagedAccount(identity));
+    return known
+      ? { user: known, isNew: false }
+      : { user: await provisionUser(identity), isNew: true };
+  };
+  const mine = lastNewAccount.then(work, work);
+  lastNewAccount = mine;
+  return mine;
 }
 
 export async function findOrProvisionExternalUser(
   identity: ExternalIdentity,
 ): Promise<UserRecord> {
-  let user =
-    (await findLinkedUser(identity)) ?? (await claimManagedAccount(identity));
+  const linked = await findLinkedUser(identity);
+  const found = linked
+    ? { user: linked, isNew: false }
+    : await findOrCreateUser(identity);
+  let { user } = found;
 
-  if (!user) {
-    const isFirstUser = (await createCurrentUserRepository().countAll()) === 0;
-    if (!isFirstUser) {
-      if (!isAllowed(identity)) {
-        authLogger.warn("External user not in the allowed list", {
-          operation: "external_user_not_allowed",
-          provider: identity.provider,
-        });
-        throw new LoginMethodError("User not allowed", 403, "user_not_allowed");
-      }
-      if (!(await isExternalProvisioningAllowed())) {
-        authLogger.warn("External sign-in refused, provisioning is off", {
-          operation: "external_registration_disabled",
-          provider: identity.provider,
-        });
-        throw new LoginMethodError(
-          "You have no Termix account yet. Ask an admin to turn on Auto-create external accounts.",
-          403,
-          "registration_disabled",
-        );
-      }
-    }
-    user = await createUser(identity);
-    if (!isFirstUser && isApprovalRequired()) {
-      user = await markPendingApproval(user, identity.provider);
-    }
-  } else {
+  if (!found.isNew) {
     if (!isAllowed(identity)) {
       authLogger.warn("External user not in the allowed list", {
         operation: "external_user_not_allowed_existing",

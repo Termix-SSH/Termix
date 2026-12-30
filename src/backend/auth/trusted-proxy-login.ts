@@ -19,6 +19,9 @@ import { adminAddressRefused } from "../http/allowed-addresses.js";
 import { recordLogin } from "./login-history.js";
 import { syncSharedCredentialsForUserRoles } from "./session-issuer.js";
 import { evaluateAuthPolicy } from "./policy.js";
+import { assertAccountEnabled } from "./login-pipeline.js";
+import { LoginMethodError } from "./types.js";
+import { emitInternalEvent } from "../hosts/internal-events.js";
 
 const authManager = AuthManager.getInstance();
 
@@ -52,6 +55,12 @@ export async function loginProxyUser(
   }
   if (!userRecord) {
     return { status: 403, error: "Proxy user must already exist" };
+  }
+  try {
+    assertAccountEnabled(userRecord);
+  } catch (error) {
+    if (!(error instanceof LoginMethodError)) throw error;
+    return { status: error.status, error: error.message };
   }
   if (await adminAddressRefused(req, userRecord.id)) {
     return {
@@ -138,6 +147,15 @@ export async function loginProxyUser(
     success: true,
   });
   await recordLogin(req, userRecord.id, { methodId: "proxy", success: true });
+  emitInternalEvent("user_login", userRecord.id, undefined, {
+    username: userRecord.username,
+    ipAddress,
+    userAgent,
+    methodId: "proxy",
+    deviceType: deviceInfo.type,
+    deviceInfo: deviceInfo.deviceInfo,
+    restricted: false,
+  });
   authLogger.success("Trusted proxy login successful", {
     operation: "trusted_proxy_login",
     userId: userRecord.id,

@@ -217,7 +217,7 @@ function assertMethodAllowedFor(
 }
 
 /** Refuses an account that is turned off or still waiting for approval. */
-function assertAccountEnabled(user: {
+export function assertAccountEnabled(user: {
   disabledAt?: string | null;
   disabledReason?: string | null;
 }): void {

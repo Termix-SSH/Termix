@@ -750,6 +750,40 @@ describe("external identities", () => {
     });
   });
 
+  it("makes one account when the same person signs in twice at once", async () => {
+    const both = await Promise.all(
+      [1, 2].map(() =>
+        runLogin(fakeRequest() as never, external, {
+          methodId: "oidc",
+          rememberMe: false,
+        }),
+      ),
+    );
+    expect(both.map((result) => result.kind)).toEqual(["session", "session"]);
+    expect(h.state.users.size).toBe(1);
+    expect(h.state.identities).toHaveLength(1);
+  });
+
+  it("applies the rules when someone else became the first user meanwhile", async () => {
+    addUser({ id: "someone", username: "someone" });
+    let asked = false;
+    Object.defineProperty(h.state.users, "size", {
+      get: () => {
+        if (asked) return 1;
+        asked = true;
+        return 0;
+      },
+    });
+    await expect(
+      runLogin(fakeRequest() as never, external, {
+        methodId: "oidc",
+        rememberMe: false,
+      }),
+    ).rejects.toMatchObject({ code: "registration_disabled" });
+    expect([...h.state.users.keys()]).toEqual(["someone"]);
+    expect(h.state.identities).toEqual([]);
+  });
+
   it("refuses a new user when provisioning is off, and one outside the allowed list", async () => {
     addUser({ id: "someone", username: "someone" });
     await expect(

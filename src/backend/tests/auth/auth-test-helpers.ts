@@ -218,6 +218,12 @@ export function fakeFactory(state: AuthState) {
         );
         state.roles.push({ userId: input.userId, roleName: input.addRoleName });
       },
+      findRoleByName: async (name: string) =>
+        name === "admin" ||
+        name === "user" ||
+        state.roles.some((role) => role.roleName === name)
+          ? { id: roleIdFor(name), name }
+          : null,
       listRoles: async () =>
         [
           ...new Set(["admin", "user", ...state.roles.map((r) => r.roleName)]),
