@@ -129,9 +129,11 @@ export function consoleCommand(
   cli: DockerCli,
   args: string,
   size: { cols: number; rows: number },
+  isWindows = false,
 ): { command: string; pty: boolean; stdin: string | null } {
-  if (cli.sudo !== "password" || !cli.sudoPassword) {
-    return { command: containerCommand(cli, args), pty: true, stdin: null };
+  if (isWindows || cli.sudo !== "password" || !cli.sudoPassword) {
+    const command = containerCommand(cli, args, isWindows);
+    return { command, pty: true, stdin: null };
   }
   const cols = Math.max(20, Math.min(500, Math.floor(size.cols) || 80));
   const rows = Math.max(5, Math.min(300, Math.floor(size.rows) || 24));

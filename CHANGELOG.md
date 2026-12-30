@@ -476,6 +476,8 @@
 - Saving a host no longer clears its proxy password
 - Updating a stopped Docker Compose container no longer starts it
 - Docker logs set to All logs show all of them, not only the last 100 lines
+- The container console opens on Windows Docker hosts and finds bash in images that have no `which`
+- A container console that cannot start no longer keeps its SSH connection open
 - Docker connects again on its own after a server restart or a long time in the background
 - Docker says why the containers could not be listed instead of showing none
 - A Docker stack that cannot be read says why and offers to try again instead of loading for ever

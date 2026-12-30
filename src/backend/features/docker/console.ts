@@ -17,6 +17,7 @@ import {
 } from "./docker-cli.js";
 import { readDockerHostSettings, withSudoPassword } from "./host-settings.js";
 import { CONTAINER_ID_RE } from "./helpers.js";
+import { detectWindows } from "./connect.js";
 import {
   HOST_ADDRESS_MISMATCH_MESSAGE,
   HOST_NOT_ON_THIS_SERVER_MESSAGE,
@@ -54,14 +55,21 @@ interface ConsoleSession {
   runtime: ContainerRuntime;
 }
 
+/** A console's container and where its commands run. */
+interface Target {
+  client: Client;
+  cli: DockerCli;
+  containerId: string;
+  isWindows: boolean;
+}
+
 /** What a docker command prints, or nothing when it fails. */
 function outputOf(
-  client: Client,
-  cli: DockerCli,
+  { client, cli, isWindows }: Target,
   command: string,
 ): Promise<string> {
   return new Promise((resolve) => {
-    const run = prepareExec(cli, containerCommand(cli, command));
+    const run = prepareExec(cli, containerCommand(cli, command, isWindows));
     client.exec(run.command, (err, stream) => {
       if (err) return resolve("");
       if (run.stdin) stream.write(run.stdin);
@@ -79,44 +87,135 @@ function outputOf(
   });
 }
 
-async function shellExists(
-  client: Client,
-  cli: DockerCli,
-  containerId: string,
-  shell: string,
-): Promise<boolean> {
-  return !!(await outputOf(client, cli, `exec ${containerId} which ${shell}`));
+/** Asked of the container's own sh, since many images have no `which`. */
+async function shellExists(target: Target, shell: string): Promise<boolean> {
+  const test = `test -x /bin/${shell} && echo yes`;
+  return !!(await outputOf(
+    target,
+    `exec ${target.containerId} /bin/sh -c "${test}"`,
+  ));
 }
 
 /** The name people know the container by, its short id when that fails. */
-async function containerName(
-  client: Client,
-  cli: DockerCli,
-  containerId: string,
-): Promise<string> {
+async function containerName(target: Target): Promise<string> {
   const name = await outputOf(
-    client,
-    cli,
-    `inspect --format '{{.Name}}' ${containerId}`,
+    target,
+    `inspect --format '{{.Name}}' ${target.containerId}`,
   );
   // Windows cmd keeps the quotes.
   return (
-    name.replace(/^'?\/?|'$/g, "").slice(0, 128) || containerId.slice(0, 12)
+    name.replace(/^'?\/?|'$/g, "").slice(0, 128) ||
+    target.containerId.slice(0, 12)
   );
 }
 
 async function pickShell(
-  client: Client,
-  cli: DockerCli,
-  containerId: string,
+  target: Target,
   requested: string | undefined,
 ): Promise<string> {
-  if (requested && (await shellExists(client, cli, containerId, requested)))
-    return requested;
+  if (requested && (await shellExists(target, requested))) return requested;
   for (const shell of ["bash", "sh", "ash"]) {
-    if (await shellExists(client, cli, containerId, shell)) return shell;
+    if (await shellExists(target, shell)) return shell;
   }
   return "sh";
+}
+
+interface ConnectRequest {
+  hostId: number;
+  syncId: string | null;
+  hostIp: unknown;
+  containerId: string;
+  shell: string | undefined;
+  cols: number;
+  rows: number;
+}
+
+/** What the page asked to open, or why that is refused. */
+function readConnect(data: unknown): ConnectRequest | string {
+  const payload = asObject(data);
+  const hostConfig = asObject(payload.hostConfig);
+  const hostId = Number(hostConfig.id);
+  const containerId = asString(payload.containerId);
+  const shell = asString(payload.shell) || undefined;
+  if (!hostId || !containerId) {
+    return "Host configuration and container ID are required";
+  }
+  if (!CONTAINER_ID_RE.test(containerId)) return "Invalid container ID";
+  if (shell && !SHELLS.includes(shell)) return "Invalid shell";
+  return {
+    hostId,
+    syncId: typeof hostConfig.syncId === "string" ? hostConfig.syncId : null,
+    hostIp: hostConfig.ip,
+    containerId,
+    shell,
+    cols: toTerminalDimension(payload.cols) || 80,
+    rows: toTerminalDimension(payload.rows) || 24,
+  };
+}
+
+/** The host and its Docker settings, or why no console opens there. */
+async function findHost(
+  ctx: FeatureContext,
+  log: FeatureLogger,
+  { hostId, syncId, hostIp }: ConnectRequest,
+  userId: string,
+) {
+  // syncId names the host on both sides of a sync pair; the numeric id only
+  // names it in the database the client is displaying.
+  const host = await ctx.ssh.resolveHost(hostId, {
+    syncId,
+    allowMissingLogin: true,
+  });
+  if (host?.loginRequired === true) return HOST_LOGIN_REQUIRED_MESSAGE;
+  if (!host) {
+    return syncId ? HOST_NOT_ON_THIS_SERVER_MESSAGE : "Host not found";
+  }
+  if (!syncId && hostAddressMismatch(hostIp, host.ip)) {
+    log.error("Refusing Docker console: host id resolves elsewhere", {
+      hostId,
+      userId,
+    });
+    return HOST_ADDRESS_MISMATCH_MESSAGE;
+  }
+  const settings = await readDockerHostSettings(ctx, host.id);
+  if (!settings.enabled) {
+    return "Docker is not enabled for this host. Enable it in Host Settings.";
+  }
+  return { host, settings };
+}
+
+/** Passes what the shell prints to the page and sends sizes it missed. */
+function relayShell(
+  stream: ClientChannel,
+  current: ConsoleSession,
+  send: (message: object) => void,
+  { isCurrent, end }: { isCurrent: () => boolean; end: () => void },
+) {
+  // Buffers split multi-byte UTF-8 sequences across chunks.
+  const decoder = new StringDecoder("utf-8");
+  stream.once("data", () => {
+    setTimeout(() => {
+      current.listens = true;
+      if (!current.size || !isCurrent()) return;
+      const { cols, rows } = current.size;
+      stream.setWindow(rows, cols, rows, cols);
+    }, LISTENS_MS);
+  });
+  stream.on("data", (chunk: Buffer) => {
+    const text = decoder.write(chunk);
+    if (!text) return;
+    current.recorder?.output(text);
+    send({ type: "output", data: text });
+  });
+  stream.stderr.on("data", () => {});
+  stream.stderr.on("error", () => {});
+  stream.on("error", (error: Error) => {
+    send({ type: "error", message: `Console error: ${error.message}` });
+  });
+  stream.on("close", () => {
+    send({ type: "disconnected", message: "Console session ended" });
+    if (isCurrent()) end();
+  });
 }
 
 /**
@@ -178,6 +277,76 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
     };
     live.add(shutdown);
 
+    /** Picks a shell, starts the recording and runs it. */
+    const openShell = async (
+      current: ConsoleSession,
+      target: Target,
+      request: ConnectRequest,
+      hostName: string,
+    ) => {
+      const isCurrent = () => session === current;
+      const { shell, cols, rows, containerId } = request;
+      const [shellToUse, name] = await Promise.all([
+        pickShell(target, shell),
+        containerName(target),
+      ]);
+      if (!isCurrent()) return;
+
+      const recorder = await recordSocketTerminal(
+        {
+          hostId: current.hostId,
+          target: `${name} on ${hostName}`,
+          userId,
+          protocol: "docker",
+          cols,
+          rows,
+        },
+        send,
+        () => {
+          if (isCurrent()) endSession();
+        },
+      );
+      if (!recorder) return;
+      if (!isCurrent()) return void recorder.end();
+      current.recorder = recorder;
+
+      const run = consoleCommand(
+        target.cli,
+        `exec -it ${containerId} /bin/${shellToUse}`,
+        { cols, rows },
+        target.isWindows,
+      );
+      target.client.exec(
+        run.command,
+        run.pty ? { pty: { term: "xterm-256color", cols, rows } } : {},
+        (err, stream) => {
+          if (err) {
+            send({
+              type: "error",
+              message: `Failed to start console: ${err.message}`,
+            });
+            if (isCurrent()) endSession();
+            return;
+          }
+          if (!isCurrent()) {
+            stream.end();
+            return;
+          }
+          current.stream = stream;
+          if (run.stdin) stream.write(run.stdin);
+          relayShell(stream, current, send, { isCurrent, end: endSession });
+          send({
+            type: "connected",
+            data: {
+              shell: shellToUse,
+              requestedShell: shell,
+              shellChanged: !!shell && shell !== shellToUse,
+            },
+          });
+        },
+      );
+    };
+
     const connect = async (data: unknown) => {
       const myAttempt = ++attempt;
       if (!connection.isDataUnlocked()) {
@@ -187,73 +356,23 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
         });
         return;
       }
-      const payload = asObject(data);
-      const hostConfig = asObject(payload.hostConfig);
-      const hostId = Number(hostConfig.id);
-      const syncId =
-        typeof hostConfig.syncId === "string" ? hostConfig.syncId : null;
-      const containerId = asString(payload.containerId);
-      const shell = asString(payload.shell) || undefined;
-      const cols = toTerminalDimension(payload.cols) || 80;
-      const rows = toTerminalDimension(payload.rows) || 24;
-
-      if (!hostId || !containerId) {
-        send({
-          type: "error",
-          message: "Host configuration and container ID are required",
-        });
+      const request = readConnect(data);
+      if (typeof request === "string") {
+        send({ type: "error", message: request });
         return;
       }
-      if (!CONTAINER_ID_RE.test(containerId)) {
-        send({ type: "error", message: "Invalid container ID" });
-        return;
-      }
-      if (shell && !SHELLS.includes(shell)) {
-        send({ type: "error", message: "Invalid shell" });
-        return;
-      }
+      const { hostId, containerId } = request;
 
       endSession();
+      let opened: ConsoleSession | null = null;
 
       try {
-        // syncId names the host on both sides of a sync pair; the numeric
-        // id only names it in the database the client is displaying.
-        const host = await ctx.ssh.resolveHost(hostId, {
-          syncId,
-          allowMissingLogin: true,
-        });
-        if (host?.loginRequired === true) {
-          send({ type: "error", message: HOST_LOGIN_REQUIRED_MESSAGE });
+        const found = await findHost(ctx, log, request, userId);
+        if (typeof found === "string") {
+          send({ type: "error", message: found });
           return;
         }
-        if (!host) {
-          send({
-            type: "error",
-            message: syncId
-              ? HOST_NOT_ON_THIS_SERVER_MESSAGE
-              : "Host not found",
-          });
-          return;
-        }
-        if (!syncId && hostAddressMismatch(hostConfig.ip, host.ip)) {
-          log.error("Refusing Docker console: host id resolves elsewhere", {
-            hostId,
-            userId,
-          });
-          send({ type: "error", message: HOST_ADDRESS_MISMATCH_MESSAGE });
-          return;
-        }
-
-        const settings = await readDockerHostSettings(ctx, host.id);
-        if (!settings.enabled) {
-          send({
-            type: "error",
-            message:
-              "Docker is not enabled for this host. Enable it in Host Settings.",
-          });
-          return;
-        }
-
+        const { host, settings } = found;
         const { client, dispose } = await ctx.ssh.connect(host, {
           purpose: "docker-console",
           profile: "stream",
@@ -274,94 +393,17 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
           containerId,
           runtime: settings.runtime,
         };
-        session = current;
+        session = opened = current;
 
-        const cli = await withSudoPassword(ctx, settings.cli, host.id, host);
-        const [shellToUse, name] = await Promise.all([
-          pickShell(client, cli, containerId, shell),
-          containerName(client, cli, containerId),
+        const [cli, isWindows] = await Promise.all([
+          withSudoPassword(ctx, settings.cli, host.id, host),
+          detectWindows(client),
         ]);
-        if (session !== current) return;
-
-        const recorder = await recordSocketTerminal(
-          {
-            hostId: host.id,
-            target: `${name} on ${host.name || host.ip}`,
-            userId,
-            protocol: "docker",
-            cols,
-            rows,
-          },
-          send,
-          () => {
-            if (session === current) endSession();
-          },
-        );
-        if (!recorder) return;
-        if (session !== current) return void recorder.end();
-        current.recorder = recorder;
-
-        const run = consoleCommand(
-          cli,
-          `exec -it ${containerId} /bin/${shellToUse}`,
-          { cols, rows },
-        );
-        client.exec(
-          run.command,
-          run.pty ? { pty: { term: "xterm-256color", cols, rows } } : {},
-          (err, stream) => {
-            if (err) {
-              send({
-                type: "error",
-                message: `Failed to start console: ${err.message}`,
-              });
-              return;
-            }
-            if (session !== current) {
-              stream.end();
-              return;
-            }
-            current.stream = stream;
-            if (run.stdin) stream.write(run.stdin);
-
-            // Buffers split multi-byte UTF-8 sequences across chunks.
-            const decoder = new StringDecoder("utf-8");
-            stream.once("data", () => {
-              setTimeout(() => {
-                current.listens = true;
-                if (!current.size || session !== current) return;
-                const { cols, rows } = current.size;
-                stream.setWindow(rows, cols, rows, cols);
-              }, LISTENS_MS);
-            });
-            stream.on("data", (chunk: Buffer) => {
-              const text = decoder.write(chunk);
-              if (!text) return;
-              recorder.output(text);
-              send({ type: "output", data: text });
-            });
-            stream.stderr.on("data", () => {});
-            stream.stderr.on("error", () => {});
-            stream.on("error", (streamErr: Error) => {
-              send({
-                type: "error",
-                message: `Console error: ${streamErr.message}`,
-              });
-            });
-            stream.on("close", () => {
-              send({ type: "disconnected", message: "Console session ended" });
-              if (session === current) endSession();
-            });
-
-            send({
-              type: "connected",
-              data: {
-                shell: shellToUse,
-                requestedShell: shell,
-                shellChanged: !!shell && shell !== shellToUse,
-              },
-            });
-          },
+        await openShell(
+          current,
+          { client, cli, containerId, isWindows },
+          request,
+          `${host.name || host.ip}`,
         );
       } catch (error) {
         log.error("Failed to connect to container", error, {
@@ -372,6 +414,8 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
           type: "error",
           message: getErrorMessage(error, "Failed to connect to container"),
         });
+        // Nothing will run on this login, so it does not stay open.
+        if (opened && session === opened) endSession();
       }
     };
 

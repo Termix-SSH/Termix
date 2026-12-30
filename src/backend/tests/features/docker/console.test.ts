@@ -46,7 +46,7 @@ class FakeSocket extends EventEmitter {
 function consoleClient() {
   const shells: FakeStream[] = [];
   const client = new FakeClient([
-    [/which bash/, { stdout: "/bin/bash\n" }],
+    [/test -x \/bin\/bash/, { stdout: "yes\n" }],
     [/exec -it abc123 \/bin\/bash/, (stream) => shells.push(stream)],
   ]);
   return { client, shells };
@@ -219,6 +219,51 @@ describe("docker console", () => {
     expect(String(socket.sent[0].message)).toMatch(/Host mismatch/);
   });
 
+  const open = {
+    type: "connect",
+    data: {
+      hostConfig: { id: 7, ip: "10.0.0.7" },
+      containerId: "abc123",
+      shell: "bash",
+    },
+  };
+
+  it("closes the login when the console cannot start", async () => {
+    const { client } = consoleClient();
+    const exec = client.exec.bind(client);
+    client.exec = ((...args: Parameters<typeof exec>) => {
+      if (!args[0].includes("exec -it")) return exec(...args);
+      const callback = args[2] as (err: Error) => void;
+      callback(new Error("no channel"));
+      return client;
+    }) as typeof client.exec;
+    const mock = await activated(client);
+    disposals.push(...mock.disposals);
+    const socket = await openConsole(mock);
+    socket.message(open);
+    await until(() => client.ended);
+    expect(socket.sent.find((m) => m.type === "error")?.message).toMatch(
+      /no channel/,
+    );
+  });
+
+  it("speaks to a Windows host without the Linux command prefix", async () => {
+    const shells: FakeStream[] = [];
+    const client = new FakeClient([
+      [/cmd \/c ver/, { stdout: "Microsoft Windows [Version 10.0]" }],
+      [/test -x \/bin\/bash/, { stdout: "yes\n" }],
+      [/exec -it abc123 \/bin\/bash/, (stream) => shells.push(stream)],
+    ]);
+    const mock = await activated(client);
+    disposals.push(...mock.disposals);
+    const socket = await openConsole(mock);
+    socket.message(open);
+    await until(() => socket.sent.some((m) => m.type === "connected"));
+    const docker = client.commands.filter((c) => c.includes("abc123"));
+    expect(docker.length).toBeGreaterThan(0);
+    for (const command of docker) expect(command).not.toContain("PATH=");
+  });
+
   it("refuses a host with Docker switched off", async () => {
     const mock = await activated(consoleClient().client);
     disposals.push(...mock.disposals);
@@ -285,7 +330,7 @@ describe("docker console", () => {
         recording.policy = { on: true, required: false, typedKeys: false };
         const client = new FakeClient([
           [/inspect --format '{{.Name}}' abc123/, { stdout }],
-          [/which bash/, { stdout: "/bin/bash\n" }],
+          [/test -x \/bin\/bash/, { stdout: "yes\n" }],
         ]);
         await connect(client);
         await until(() => recording.made.length === 1);

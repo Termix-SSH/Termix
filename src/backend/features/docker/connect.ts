@@ -35,7 +35,7 @@ const WINDOWS_CHECK_MS = 5000;
  * Whether the host is Windows, judged by `ver`. It goes through cmd because
  * PowerShell, a common SSH shell there, has no `ver` of its own.
  */
-function detectWindows(client: Client): Promise<boolean> {
+export function detectWindows(client: Client): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(false), WINDOWS_CHECK_MS);
     const done = (value: boolean) => {
