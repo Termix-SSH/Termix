@@ -307,6 +307,7 @@ export interface DockerNetwork {
   name: string;
   driver: string;
   builtIn: boolean;
+  inUse?: boolean;
 }
 
 export type ResourceKind = "image" | "volume" | "network";

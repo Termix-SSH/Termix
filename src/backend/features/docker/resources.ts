@@ -1,3 +1,4 @@
+import { sendFailure } from "../shared/responses.js";
 import type { Request, Response, Router } from "express";
 import { containerCommand } from "./container-runtime.js";
 import { asDockerJob } from "./jobs.js";
@@ -47,11 +48,14 @@ interface NetworkRow {
   name: string;
   driver: string;
   builtIn: boolean;
+  /** A container is attached to it, so a prune leaves it. */
+  inUse?: boolean;
 }
 
 export const resourceArgs = {
   images: () => `image ls --format ${IMAGE_FORMAT}`,
   containerImages: () => `ps -a --format ${CONTAINER_IMAGE_FORMAT}`,
+  containerNetworks: () => `ps -a --format "{{.Networks}}"`,
   volumes: () => `volume ls --format ${VOLUME_FORMAT}`,
   danglingVolumes: () =>
     `volume ls --filter dangling=true --format "{{.Name}}"`,
@@ -147,12 +151,19 @@ export function parseVolumes(output: string, dangling: string): VolumeRow[] {
 // Networks the runtime makes itself and won't remove.
 const BUILT_IN_NETWORKS = new Set(["bridge", "host", "none", "podman"]);
 
-export function parseNetworks(output: string): NetworkRow[] {
+export function parseNetworks(
+  output: string,
+  containerNetworks?: string,
+): NetworkRow[] {
+  const used = new Set(
+    containerNetworks?.split(/[\r\n,]+/).map((name) => name.trim()),
+  );
   return lines(output).map(([id = "", name = "", driver = ""]) => ({
     id,
     name,
     driver,
     builtIn: BUILT_IN_NETWORKS.has(name),
+    ...(containerNetworks === undefined ? {} : { inUse: used.has(name) }),
   }));
 }
 
@@ -353,7 +364,7 @@ export function registerResourceRoutes(
         log.error(`Failed to list Docker ${what}`, error, {
           hostId: session.hostId,
         });
-        res.status(500).json({ error: `Failed to list ${what}` });
+        sendFailure(res, error, `Failed to list ${what}`);
       }
     };
 
@@ -454,7 +465,10 @@ export function registerResourceRoutes(
   router.get(
     "/networks/:sessionId",
     list("networks", async (session) =>
-      parseNetworks(await run(session, resourceArgs.networks())),
+      parseNetworks(
+        await run(session, resourceArgs.networks()),
+        await run(session, resourceArgs.containerNetworks()),
+      ),
     ),
   );
 

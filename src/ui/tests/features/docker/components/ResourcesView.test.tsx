@@ -37,8 +37,17 @@ const api = vi.hoisted(() => ({
 vi.mock("@/features/docker/docker-api", () => ({
   useDockerApi: () => api,
 }));
+const confirm = vi.hoisted(() =>
+  vi.fn(async (_options: { description?: unknown }) => false),
+);
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => confirm,
+}));
 
+import { CanChangeContext } from "@/features/docker/can-change";
 import { ResourcesView } from "@/features/docker/resources/ResourcesView";
+import { prunable } from "@/features/docker/resources/resource-rows";
 
 // Radix scrolls the open select to its item; jsdom has no scrolling.
 Element.prototype.scrollIntoView ??= () => {};
@@ -95,5 +104,58 @@ describe("ResourcesView", () => {
     await waitFor(() =>
       expect(window.history.state?.termixSubPage).toBeUndefined(),
     );
+  });
+});
+
+describe("what a prune says before it removes", () => {
+  it("names the unused networks and leaves the runtime's own", async () => {
+    confirm.mockClear();
+    api.listNetworks.mockResolvedValueOnce([
+      { id: "aa", name: "bridge", driver: "bridge", builtIn: true },
+      { id: "bb", name: "app", driver: "bridge", builtIn: false, inUse: true },
+      { id: "cc", name: "old", driver: "bridge", builtIn: false, inUse: false },
+    ] as never);
+    render(<ResourcesView sessionId="s1" section="networks" nav={null} />);
+    await screen.findByText("old");
+    fireEvent.click(screen.getByText("docker.resources.prune"));
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    const shown = render(
+      <>{confirm.mock.calls[0][0].description as React.ReactNode}</>,
+    );
+    expect(shown.container.textContent).toBe("old");
+  });
+
+  it("names unused images and skips one kept for going back", () => {
+    const image = (id: string, repository: string, inUse: boolean) => ({
+      id,
+      repository,
+      tag: "1",
+      size: "1MB",
+      created: "",
+      inUse,
+    });
+    expect(
+      prunable("images", {
+        images: [
+          image("a", "nginx", true),
+          image("b", "redis", false),
+          image("c", "web", false),
+          image("c", "termix-rollback/web", false),
+        ],
+        volumes: [],
+        networks: [],
+      }),
+    ).toEqual(["redis:1"]);
+  });
+
+  it("offers no add, prune or remove to someone who may only look", async () => {
+    render(
+      <CanChangeContext.Provider value={false}>
+        <ResourcesView sessionId="s1" section="images" nav={null} />
+      </CanChangeContext.Provider>,
+    );
+    await screen.findByText("redis");
+    expect(screen.queryByText("docker.resources.prune")).toBeNull();
+    expect(screen.queryByText("docker.resources.image.add")).toBeNull();
   });
 });

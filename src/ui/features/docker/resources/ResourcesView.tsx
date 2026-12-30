@@ -1,12 +1,11 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { FormFooter } from "@/components/form-row";
 import { Button, IconButton } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
 import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import { EmptyState } from "@/components/empty-state";
-import { ErrorLine, FormRow } from "@/components/form-row";
+import { ErrorLine } from "@/components/form-row";
 import {
   CodeSquareIcon,
   ContainerIcon,
@@ -15,7 +14,6 @@ import {
   SyncIcon,
   TrashIcon,
 } from "@/components/icons";
-import { Input } from "@/components/input";
 import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -25,8 +23,6 @@ import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
-import { emptyLogin, toLoginChoice } from "../registry/login";
-import { LoginFields } from "../registry/LoginFields";
 import { RegistryLogins } from "../registry/RegistryLogins";
 import type {
   DockerImage,
@@ -35,8 +31,15 @@ import type {
   ResourceKind,
 } from "../types";
 import { useDockerPolling } from "../use-docker-polling";
-
-type ResourceSection = "images" | "volumes" | "networks";
+import { useCanChange } from "../can-change";
+import { AddResource } from "./AddResource";
+import {
+  COLUMN_IDS,
+  resourceRows,
+  type ResourceSection,
+  type Row,
+} from "./resource-rows";
+import { usePrune } from "./use-prune";
 
 const KIND: Record<ResourceSection, ResourceKind> = {
   images: "image",
@@ -44,21 +47,7 @@ const KIND: Record<ResourceSection, ResourceKind> = {
   networks: "network",
 };
 
-const NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
-const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._\-/:@]{0,254}$/;
-const SUBNET_RE = /^[0-9a-fA-F:.]+\/\d{1,3}$/;
-const DRIVERS = ["bridge", "overlay", "macvlan", "ipvlan"] as const;
-
-type Row = {
-  key: string;
-  /** What the remove and inspect actions get. */
-  target: string;
-  /** Values by column id. */
-  values: Record<string, string>;
-  search: string;
-  inUse: boolean | null;
-  removable: boolean;
-};
+const MONO = new Set(["id", "mountpoint", "tag"]);
 
 interface ResourcesViewProps {
   sessionId: string;
@@ -81,6 +70,7 @@ export function ResourcesView({
   const { t } = useTranslation();
   const docker = useDockerApi();
   const { confirm } = useCarefulConfirm();
+  const canChange = useCanChange();
   const isMobile = useIsMobile();
   const kind = KIND[section];
   const [images, setImages] = React.useState<DockerImage[]>([]);
@@ -92,19 +82,12 @@ export function ResourcesView({
   const [filter, setFilter] = React.useState("all");
   const [busy, setBusy] = React.useState<string | null>(null);
   const [creating, setCreating] = React.useState(false);
-  const [saving, setSaving] = React.useState(false);
-  const [form, setForm] = React.useState({
-    name: "",
-    driver: "bridge",
-    subnet: "",
-  });
   const [inspecting, setInspecting] = React.useState<{
     name: string;
     data: unknown;
   } | null>(null);
   const signatureRef = React.useRef("");
   const [logins, setLogins] = React.useState(false);
-  const [login, setLogin] = React.useState(() => emptyLogin());
 
   const refresh = React.useCallback(async () => {
     try {
@@ -138,67 +121,15 @@ export function ResourcesView({
     stablePollsPerStep: 3,
   });
 
-  const rows: Row[] = React.useMemo(() => {
-    if (section === "images") {
-      return images.map((image) => {
-        const named = image.repository && image.repository !== "<none>";
-        const label = named
-          ? `${image.repository}:${image.tag}`
-          : image.id.slice(0, 12);
-        return {
-          key: image.id + label,
-          target:
-            named && image.tag !== "<none>" ? label : image.id.slice(0, 12),
-          values: {
-            repository: named
-              ? image.repository
-              : t("docker.resources.untagged"),
-            tag: image.tag,
-            id: image.id.slice(0, 12),
-            size: image.size,
-            created: image.created,
-          },
-          search: `${image.repository} ${image.tag} ${image.id}`,
-          inUse: image.inUse,
-          removable: true,
-        };
-      });
-    }
-    if (section === "volumes") {
-      return volumes.map((volume) => ({
-        key: volume.name,
-        target: volume.name,
-        values: {
-          name: volume.name,
-          driver: volume.driver,
-          mountpoint: volume.mountpoint,
-        },
-        search: volume.name,
-        inUse: volume.inUse,
-        removable: true,
-      }));
-    }
-    return networks.map((network) => ({
-      key: network.id,
-      target: network.name,
-      values: {
-        name: network.name,
-        driver: network.driver,
-        id: network.id.slice(0, 12),
-      },
-      search: `${network.name} ${network.id}`,
-      inUse: null,
-      removable: !network.builtIn,
-    }));
-  }, [images, networks, section, t, volumes]);
+  const resources = React.useMemo(
+    () => ({ images, volumes, networks }),
+    [images, volumes, networks],
+  );
+  const rows = React.useMemo(
+    () => resourceRows(section, resources, t),
+    [resources, section, t],
+  );
 
-  const MONO = new Set(["id", "mountpoint", "tag"]);
-  const ids =
-    section === "images"
-      ? ["repository", "tag", "id", "size", "created"]
-      : section === "volumes"
-        ? ["name", "driver", "mountpoint"]
-        : ["name", "driver", "id"];
   const HEADER: Record<string, string> = {
     repository: t("docker.resources.repository"),
     tag: t("docker.resources.tag"),
@@ -210,7 +141,7 @@ export function ResourcesView({
     mountpoint: t("docker.resources.mountpoint"),
   };
   const columns: TableColumn<Row>[] = [
-    ...ids.map((id, index): TableColumn<Row> => ({
+    ...COLUMN_IDS[section].map((id, index): TableColumn<Row> => ({
       id,
       header: HEADER[id],
       width: index === 0 ? 240 : 140,
@@ -282,87 +213,14 @@ export function ResourcesView({
     });
   };
 
-  // Named volumes get a question of their own that lists them. Podman and
-  // old Docker would otherwise remove them with the unnamed ones.
-  const pruneVolumes = async () => {
-    const unused = volumes.filter((volume) => !volume.inUse);
-    const anonymous = unused.filter((volume) =>
-      /^[0-9a-f]{64}$/.test(volume.name),
-    );
-    const named = unused
-      .filter((volume) => !anonymous.includes(volume))
-      .map((volume) => volume.name);
-    const run = async (
-      which: "unnamed-volumes" | "named-volumes",
-      names?: string[],
-    ) => {
-      setBusy("prune");
-      try {
-        const result = await docker.pruneDisk(sessionId, which, names);
-        toast.success(
-          t("docker.disk.removed", { count: result.removed.length }),
-        );
-        void refresh();
-      } catch (err) {
-        toast.error(getErrorMessage(err, t("docker.disk.pruneFailed")));
-      } finally {
-        setBusy(null);
-      }
-    };
-    if (
-      anonymous.length > 0 &&
-      (await confirm({
-        title: t("docker.disk.confirm.unnamed-volumes", {
-          count: anonymous.length,
-        }),
-        confirmLabel: t("docker.resources.prune"),
-        cancelLabel: t("common.cancel"),
-      }))
-    ) {
-      await run("unnamed-volumes");
-    }
-    if (
-      named.length > 0 &&
-      (await confirm({
-        title: t("docker.disk.confirm.named-volumes", { count: named.length }),
-        description: (
-          <ul className="max-h-list overflow-auto font-mono text-small text-fg">
-            {named.map((name) => (
-              <li key={name} className="break-all">
-                {name}
-              </li>
-            ))}
-          </ul>
-        ),
-        confirmLabel: t("docker.resources.prune"),
-        cancelLabel: t("common.cancel"),
-      }))
-    ) {
-      await run("named-volumes", named);
-    }
-    if (anonymous.length === 0 && named.length === 0) {
-      toast.info(t("docker.disk.nothing"));
-    }
-  };
-
-  const prune = () => {
-    // Windows hosts have no disk use, so they keep the plain prune.
-    if (kind === "volume" && onCreateContainer) return void pruneVolumes();
-    void confirm({
-      title: t(`docker.resources.${kind}.confirmPrune`),
-      confirmLabel: t("docker.resources.prune"),
-      cancelLabel: t("common.cancel"),
-    }).then((ok) => {
-      if (!ok) return;
-      if (kind === "image") {
-        void runAction("prune-images", { all: true }, "prune");
-      } else if (kind === "volume") {
-        void runAction("prune-volumes", {}, "prune");
-      } else {
-        void runAction("prune-networks", {}, "prune");
-      }
-    });
-  };
+  const { prune, pruning } = usePrune({
+    sessionId,
+    section,
+    resources,
+    listsVolumes: !!onCreateContainer,
+    onDone: () => void refresh(),
+    runAction,
+  });
 
   const inspect = async (row: Row) => {
     try {
@@ -373,52 +231,25 @@ export function ResourcesView({
     }
   };
 
-  const formValid =
-    kind === "image"
-      ? IMAGE_RE.test(form.name)
-      : NAME_RE.test(form.name) &&
-        (kind !== "network" || !form.subnet || SUBNET_RE.test(form.subnet));
-
-  const create = async () => {
-    setSaving(true);
-    const ok =
-      kind === "image"
-        ? await runAction(
-            "pull-image",
-            { image: form.name.trim(), login: toLoginChoice(login) },
-            "create",
-          )
-        : kind === "volume"
-          ? await runAction("create-volume", { name: form.name }, "create")
-          : await runAction(
-              "create-network",
-              {
-                name: form.name,
-                driver: form.driver,
-                subnet: form.subnet.trim() || undefined,
-              },
-              "create",
-            );
-    setSaving(false);
-    if (ok) {
-      setCreating(false);
-      setForm({ name: "", driver: "bridge", subnet: "" });
-      setLogin(emptyLogin());
-    }
-  };
-
   return (
     <>
       <TableLayout
         actions={
           <>
             {nav}
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              {t(`docker.resources.${kind}.add`)}
-            </Button>
-            <Button busy={busy === "prune"} onClick={prune}>
-              {t("docker.resources.prune")}
-            </Button>
+            {canChange && (
+              <>
+                <Button variant="primary" onClick={() => setCreating(true)}>
+                  {t(`docker.resources.${kind}.add`)}
+                </Button>
+                <Button
+                  busy={pruning || busy === "prune"}
+                  onClick={() => void prune()}
+                >
+                  {t("docker.resources.prune")}
+                </Button>
+              </>
+            )}
             {kind === "image" && onCreateContainer && (
               <Button onClick={() => setLogins(true)}>
                 {t("docker.registry.title")}
@@ -493,7 +324,7 @@ export function ResourcesView({
               icon: <CodeSquareIcon />,
               onSelect: () => void inspect(row),
             },
-            ...(row.removable
+            ...(row.removable && canChange
               ? [
                   {
                     id: "remove",
@@ -523,85 +354,13 @@ export function ResourcesView({
           }
         />
       </TableLayout>
-      <InlineView
+      <AddResource
+        kind={kind}
         open={creating}
         onOpenChange={setCreating}
-        title={t(`docker.resources.${kind}.add`)}
-        footer={
-          <FormFooter
-            onCancel={() => setCreating(false)}
-            onSave={() => void create()}
-            saveLabel={t(`docker.resources.${kind}.save`)}
-            cancelLabel={t("common.cancel")}
-            saving={saving}
-            disabled={!formValid}
-          />
-        }
-      >
-        <div className="flex flex-col gap-3 p-4">
-          <FormRow
-            label={
-              kind === "image"
-                ? t("docker.resources.image.ref")
-                : t("docker.name")
-            }
-            htmlFor="docker-resource-name"
-            hint={
-              kind === "image" ? t("docker.resources.image.refHint") : undefined
-            }
-          >
-            <Input
-              id="docker-resource-name"
-              autoFocus
-              value={form.name}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, name: event.target.value }))
-              }
-              placeholder={kind === "image" ? "nginx:latest" : "app-data"}
-              spellCheck={false}
-              className="font-mono"
-            />
-          </FormRow>
-          {kind === "image" && onCreateContainer && (
-            <LoginFields value={login} onChange={setLogin} />
-          )}
-          {kind === "network" && (
-            <>
-              <FormRow label={t("docker.resources.driver")}>
-                <ToolbarSelect
-                  value={form.driver}
-                  onChange={(driver) =>
-                    setForm((current) => ({ ...current, driver }))
-                  }
-                  label={t("docker.resources.driver")}
-                  options={DRIVERS.map((driver) => ({
-                    value: driver,
-                    label: driver,
-                  }))}
-                />
-              </FormRow>
-              <FormRow
-                label={t("docker.resources.network.subnet")}
-                htmlFor="docker-network-subnet"
-              >
-                <Input
-                  id="docker-network-subnet"
-                  value={form.subnet}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      subnet: event.target.value,
-                    }))
-                  }
-                  placeholder="10.20.0.0/24"
-                  spellCheck={false}
-                  className="font-mono"
-                />
-              </FormRow>
-            </>
-          )}
-        </div>
-      </InlineView>
+        offersLogin={!!onCreateContainer}
+        runAction={runAction}
+      />
       {kind === "image" && (
         <RegistryLogins
           sessionId={sessionId}

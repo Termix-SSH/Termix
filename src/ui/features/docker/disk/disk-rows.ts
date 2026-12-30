@@ -97,3 +97,25 @@ export function diskRows(usage: DiskUsage): DiskRow[] {
       : []),
   ];
 }
+
+/** The names of what a prune of this kind removes. */
+export function doomed(usage: DiskUsage, kind: PruneKind): string[] {
+  const images = unusedImages(usage);
+  const nameOf = (image: DiskImage) =>
+    image.repository === "<none>"
+      ? image.id
+      : `${image.repository}:${image.tag}`;
+  if (kind === "containers") {
+    return usage.containers
+      .filter((item) => !item.running)
+      .map((item) => item.name);
+  }
+  if (kind === "dangling-images") {
+    return images.filter((image) => image.repository === "<none>").map(nameOf);
+  }
+  if (kind === "unused-images") return images.map(nameOf);
+  if (kind === "build-cache") return [];
+  return unusedVolumes(usage, kind === "named-volumes").map(
+    (volume) => volume.name,
+  );
+}

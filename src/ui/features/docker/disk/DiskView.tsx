@@ -17,7 +17,9 @@ import { getErrorMessage } from "@/lib/error-message";
 import { formatBytes } from "@/lib/format";
 import type { DiskUsage } from "@/types/docker-disk";
 import { useDockerApi } from "../docker-api";
-import { diskRows, unusedVolumes, type DiskRow } from "./disk-rows";
+import { diskRows, doomed, type DiskRow } from "./disk-rows";
+import { NameList } from "../components/NameList";
+import { useCanChange } from "../can-change";
 
 interface Item {
   key: string;
@@ -70,6 +72,7 @@ export function DiskView({
   const { t } = useTranslation();
   const docker = useDockerApi();
   const { confirm } = useCarefulConfirm();
+  const canChange = useCanChange();
   const isMobile = useIsMobile();
   const [usage, setUsage] = React.useState<DiskUsage | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -98,29 +101,22 @@ export function DiskView({
 
   const prune = async (row: DiskRow) => {
     if (!usage) return;
-    // Named volumes hold data someone chose to keep, so they are listed.
-    const names =
-      row.kind === "named-volumes"
-        ? unusedVolumes(usage, true).map((volume) => volume.name)
-        : undefined;
+    const names = doomed(usage, row.kind);
     const ok = await confirm({
       title: t(`docker.disk.confirm.${row.kind}`, { count: row.unused }),
-      description: names ? (
-        <ul className="max-h-list overflow-auto font-mono text-small text-fg">
-          {names.map((name) => (
-            <li key={name} className="break-all">
-              {name}
-            </li>
-          ))}
-        </ul>
-      ) : undefined,
+      description: names.length ? <NameList names={names} /> : undefined,
       confirmLabel: t("docker.disk.prune"),
       cancelLabel: t("common.cancel"),
     });
     if (!ok) return;
     setBusy(row.kind);
     try {
-      const result = await docker.pruneDisk(sessionId, row.kind, names);
+      // Named volumes hold data someone chose to keep, so only these go.
+      const result = await docker.pruneDisk(
+        sessionId,
+        row.kind,
+        row.kind === "named-volumes" ? names : undefined,
+      );
       toast.success(
         result.freed
           ? t("docker.disk.freed", { size: result.freed })
@@ -134,21 +130,22 @@ export function DiskView({
     }
   };
 
-  const pruneButton = (row: DiskRow) => (
-    <Button
-      // No box inside a row: its lines would double the row's.
-      variant="ghost"
-      className="text-fg"
-      busy={busy === row.kind}
-      disabled={!!busy || row.unused === 0}
-      onClick={(event) => {
-        event.stopPropagation();
-        void prune(row);
-      }}
-    >
-      {t("docker.disk.prune")}
-    </Button>
-  );
+  const pruneButton = (row: DiskRow) =>
+    canChange && (
+      <Button
+        // No box inside a row: its lines would double the row's.
+        variant="ghost"
+        className="text-fg"
+        busy={busy === row.kind}
+        disabled={!!busy || row.unused === 0}
+        onClick={(event) => {
+          event.stopPropagation();
+          void prune(row);
+        }}
+      >
+        {t("docker.disk.prune")}
+      </Button>
+    );
 
   const size = (bytes: number) => formatBytes(bytes);
   const columns: TableColumn<DiskRow>[] = [

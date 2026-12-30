@@ -246,6 +246,7 @@
 
 ### Changed
 
+- Docker cleanup names what it will remove before it removes it
 - Import a Termix file is one entry on the Hosts page, with a switch to replace hosts you already have
 - Import from another app also takes SSH config, and its summary says how many hosts were already here
 - Opening an alert about a host opens the tool on that host, and alerts name their source like the rest of the app
@@ -474,6 +475,9 @@
 - Saving a host no longer clears its proxy password
 - Updating a stopped Docker Compose container no longer starts it
 - Docker logs set to All logs show all of them, not only the last 100 lines
+- Docker connects again on its own after a server restart or a long time in the background
+- Docker says why the containers could not be listed instead of showing none
+- A Docker host shared to connect or view no longer offers buttons that only fail
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
 - Open tabs follow when their host is renamed
 - The metrics chart widget shows network speed instead of the total bytes since the host started
