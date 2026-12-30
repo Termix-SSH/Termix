@@ -111,6 +111,7 @@ export function FolderItem({
   const drag = useFolderRowDrag({
     path,
     virtual,
+    foreign: model.foreign,
     arrangeMode,
     draggedHostIds,
     onMoveHostsToFolder,

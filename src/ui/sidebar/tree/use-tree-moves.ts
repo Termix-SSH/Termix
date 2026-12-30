@@ -9,7 +9,7 @@ import {
   bulkUpdateSSHHosts,
   reorderSSHHosts,
 } from "@/api/ssh-host-management-api";
-import { canEditHost } from "@/hosts/editor/host-permissions";
+import { canMoveHost } from "@/hosts/editor/host-permissions";
 import { hostsChanged } from "@/lib/change-events";
 import type { Host, HostFolder } from "@/types/ui-types";
 import { planReorder, renumberSiblings } from "../reorder-utils";
@@ -47,9 +47,9 @@ export function useTreeMoves({
   allHosts: Host[];
 }) {
   const { t } = useTranslation();
-  const mayEdit = (hostId: string) => {
+  const mayMove = (hostId: string) => {
     const host = hostsById.get(hostId);
-    return !host || canEditHost(host);
+    return !host || canMoveHost(host);
   };
   const failed = (message: string) => {
     toast.error(t(message));
@@ -109,7 +109,7 @@ export function useTreeMoves({
    */
   const dropHostOnFolder = async (hostId: string, folder: string) => {
     if (folder.startsWith("__group__:")) return;
-    if (!mayEdit(hostId)) {
+    if (!mayMove(hostId)) {
       toast.error(t("hosts.failedToMoveHosts"));
       return;
     }
@@ -156,7 +156,7 @@ export function useTreeMoves({
       } else {
         const hostId = afterKind(draggedKey);
         if (plan.movedTo !== null) {
-          if (!mayEdit(hostId)) {
+          if (!mayMove(hostId)) {
             toast.error(t("hosts.failedToMoveHosts"));
             return;
           }

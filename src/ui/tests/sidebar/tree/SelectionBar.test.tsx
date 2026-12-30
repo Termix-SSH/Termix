@@ -64,6 +64,13 @@ const host = (id: string, extra: Partial<Host> = {}) =>
 const own = host("1");
 const viewOnly = host("2", { isShared: true, permissionLevel: "view" });
 
+const plugin = {
+  id: "docker",
+  name: "Docker",
+  contributes: { settings: { host: { enableKey: "enabled" } } },
+};
+const sharedEdit = host("4", { isShared: true, permissionLevel: "edit" });
+
 function bar(allHosts: Host[]) {
   return (
     <SelectionBar
@@ -71,7 +78,7 @@ function bar(allHosts: Host[]) {
       setSelectedHostIds={() => {}}
       allHosts={allHosts}
       allFolderPaths={[]}
-      hostSettingPlugins={[]}
+      hostSettingPlugins={[plugin as never]}
       onMoveHostsToFolder={() => {}}
       onOpenTab={() => {}}
       onToggleSelectionMode={() => {}}
@@ -109,6 +116,29 @@ describe("SelectionBar", () => {
     expect(screen.queryByText("hosts.deleteSelected")).toBeNull();
     rerender(bar([own]));
     expect(screen.getByText("hosts.deleteSelected")).toBeTruthy();
+  });
+
+  it("leaves moving and feature switches to the owner", async () => {
+    bulkUpdate.mockResolvedValue({ failed: 0 });
+    const disabled = (name: string) =>
+      (screen.getByRole("button", { name }) as HTMLButtonElement).disabled;
+    const { rerender } = render(bar([sharedEdit]));
+    expect(disabled("hosts.moveMenu")).toBe(true);
+    expect(disabled("hosts.featuresMenu")).toBe(true);
+    expect(disabled("bulkEdit.menu")).toBe(false);
+
+    rerender(bar([viewOnly]));
+    expect(disabled("bulkEdit.menu")).toBe(true);
+
+    rerender(bar([own, sharedEdit]));
+    expect(disabled("hosts.moveMenu")).toBe(false);
+    fireEvent.click(
+      screen.getByRole("button", { name: "hosts.enablePluginFeature" }),
+    );
+    await waitFor(() => expect(toasts.success).toHaveBeenCalled());
+    expect(bulkUpdate).toHaveBeenCalledWith([1], {
+      pluginEnable: { docker: true },
+    });
   });
 
   it("shows each action with its own icon", () => {

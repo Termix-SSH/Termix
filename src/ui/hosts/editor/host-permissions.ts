@@ -45,9 +45,14 @@ export function canOpenHostEditor(host: Host): boolean {
   return canEditHost(host) || isLockedHost(host);
 }
 
-/** Pins and order stay the user's own on a managed host. */
+/** Pins and order are the owner's, on a managed host too. */
 export function canArrangeHost(host: Host): boolean {
-  return canEditHost(host) || isLockedHost(host);
+  return !host.isShared;
+}
+
+/** Only the owner says which folder or parent a host is in. */
+export function canMoveHost(host: Host): boolean {
+  return !host.isShared && !isLockedHost(host);
 }
 
 export function canShareHost(host: Host): boolean {

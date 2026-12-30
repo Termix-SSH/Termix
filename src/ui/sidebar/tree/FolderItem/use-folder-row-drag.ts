@@ -3,6 +3,8 @@ import { useState, type DragEvent } from "react";
 interface FolderDragOptions {
   path: string;
   virtual: boolean;
+  /** Only holds hosts someone else shared. */
+  foreign?: boolean;
   arrangeMode: boolean;
   draggedHostIds: string[] | null;
   onMoveHostsToFolder: (hostIds: string[], targetPath: string) => void;
@@ -28,6 +30,7 @@ const claim = (event: DragEvent) => {
 export function useFolderRowDrag({
   path,
   virtual,
+  foreign,
   arrangeMode,
   draggedHostIds,
   onMoveHostsToFolder,
@@ -39,7 +42,7 @@ export function useFolderRowDrag({
   onReorderHoverChange,
 }: FolderDragOptions) {
   const [dragOver, setDragOver] = useState(false);
-  const canDrag = arrangeMode && !virtual;
+  const canDrag = arrangeMode && !virtual && !foreign;
   // Hosts land IN the folder; the header's own top and bottom edges reorder it
   // among its siblings.
   const takesDrop = !virtual && (!!draggedHostIds || !!onMoveFolderInto);

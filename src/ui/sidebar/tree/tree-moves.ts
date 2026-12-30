@@ -1,4 +1,4 @@
-import { canEditHost } from "@/hosts/editor/host-permissions";
+import { canMoveHost } from "@/hosts/editor/host-permissions";
 import type { Host, HostFolder } from "@/types/ui-types";
 import {
   buildReorderRows,
@@ -14,7 +14,7 @@ export function movableHosts(
 ): string[] {
   return ids.filter((id) => {
     const host = hostsById.get(id);
-    return !host || canEditHost(host);
+    return !host || canMoveHost(host);
   });
 }
 

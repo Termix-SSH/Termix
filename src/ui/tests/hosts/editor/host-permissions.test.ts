@@ -4,6 +4,7 @@ import {
   canArrangeHost,
   canDeleteHost,
   canEditHost,
+  canMoveHost,
   canOpenHostEditor,
   canShareHost,
 } from "@/hosts/editor/host-permissions";
@@ -48,6 +49,18 @@ describe("host permissions", () => {
 
     expect(canEditHost(host)).toBe(true);
     expect(canShareHost(host)).toBe(true);
+  });
+  it("leaves the place of a shared host to its owner", () => {
+    for (const level of [
+      "connect",
+      "view",
+      "edit",
+      "manage",
+    ] as SharePermissionLevel[]) {
+      expect(canMoveHost(sharedHost(level))).toBe(false);
+      expect(canArrangeHost(sharedHost(level))).toBe(false);
+    }
+    expect(canMoveHost(ownHost())).toBe(true);
   });
   it("never lets a recipient delete a shared host", () => {
     for (const level of [

@@ -23,7 +23,11 @@ import {
   UndoIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
-import { canDeleteHost, canEditHost } from "@/hosts/editor/host-permissions";
+import {
+  canDeleteHost,
+  canEditHost,
+  canMoveHost,
+} from "@/hosts/editor/host-permissions";
 import { kit } from "@/components/kit-looks";
 
 type HostSections = ReturnType<typeof usePluginHostSections>;
@@ -61,6 +65,12 @@ export function SelectionBar({
   const picked = allHosts.filter((h) => selectedHostIds.has(String(h.id)));
   // Hosts shared to view or connect are left out of a change, not sent to fail.
   const editableIds = picked.filter(canEditHost).map((h) => Number(h.id));
+  // Moving and the feature switches are the owner's alone.
+  const ownIds = picked.filter(canMoveHost).map((h) => Number(h.id));
+  // A lock still leaves personal settings open to the bulk form.
+  const canBulkEdit = picked.some((h) =>
+    canEditHost({ ...h, lock: undefined }),
+  );
   const change = async (
     run: () => Promise<{ failed?: number } | void>,
     done: string,
@@ -101,7 +111,7 @@ export function SelectionBar({
           <DropdownMenuTrigger asChild>
             <button
               className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-              disabled={editableIds.length === 0}
+              disabled={ownIds.length === 0}
             >
               {t("hosts.featuresMenu")} <ChevronDownIcon className="size-3" />
             </button>
@@ -114,10 +124,10 @@ export function SelectionBar({
                   onClick={() =>
                     void change(
                       () =>
-                        bulkUpdateSSHHosts(editableIds, {
+                        bulkUpdateSSHHosts(ownIds, {
                           pluginEnable: { [plugin.id]: value },
                         }),
-                      t("hosts.updatedCount", { count: editableIds.length }),
+                      t("hosts.updatedCount", { count: ownIds.length }),
                     )
                   }
                 >
@@ -177,7 +187,7 @@ export function SelectionBar({
           <DropdownMenuTrigger asChild>
             <button
               className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-              disabled={selectedHostIds.size === 0}
+              disabled={ownIds.length === 0}
             >
               {t("hosts.moveMenu")} <ChevronDownIcon className="size-3" />
             </button>
@@ -206,7 +216,7 @@ export function SelectionBar({
         </DropdownMenu>
         <button
           className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-          disabled={selectedHostIds.size === 0}
+          disabled={!canBulkEdit}
           onClick={() => {
             onBulkEdit(Array.from(selectedHostIds));
             setSelectedHostIds(new Set());
