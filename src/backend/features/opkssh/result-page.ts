@@ -153,7 +153,10 @@ function translations(): Record<string, Partial<Strings>> {
   return found;
 }
 
-export function renderResultPage(options: ResultPageOptions, nonce: string): string {
+export function renderResultPage(
+  options: ResultPageOptions,
+  nonce: string,
+): string {
   const { ok, detail, requestId } = options;
   const strings: Strings = { ...FALLBACK, ...resultStrings("en") };
   const boot = {
