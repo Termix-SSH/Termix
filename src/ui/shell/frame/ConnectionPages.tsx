@@ -75,7 +75,7 @@ export function ConnectionsPage() {
           tabs.setBackground((prev) => prev.filter((r) => r.id !== recordId));
         }}
         onRenameTab={tabs.rename}
-        onReorderTabs={tabs.setList}
+        onReorderTabs={tabs.reorder}
       />
     </Suspense>
   );

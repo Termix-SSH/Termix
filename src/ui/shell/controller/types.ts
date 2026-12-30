@@ -57,6 +57,16 @@ export interface OpenTabOptions {
   forceNewTab?: boolean;
   /** Connects again when the tab is already open and not connected. */
   retry?: boolean;
+  /** Only adds it, for a caller that arranges the tabs itself. */
+  background?: boolean;
+}
+
+export interface MultiInstanceOptions {
+  host?: Host;
+  data?: Record<string, unknown>;
+  label?: string;
+  /** Only adds it, for a caller that arranges the tabs itself. */
+  background?: boolean;
 }
 
 export interface RestoreTarget {
@@ -85,7 +95,6 @@ interface ShellTabs {
   setActive: (id: string) => void;
   /** Puts a tab in a named group, or takes it out with null. */
   setGroup: (tabId: string, group: string | null) => void;
-  setList: (next: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   reorder: (topLevel: Tab[]) => void;
   open: (
     host: Host,
@@ -99,11 +108,9 @@ interface ShellTabs {
     host?: Host,
     data?: Record<string, unknown>,
     label?: string,
+    background?: boolean,
   ) => string | undefined;
-  openMultiInstance: (
-    type: TabType,
-    options?: { host?: Host; data?: Record<string, unknown>; label?: string },
-  ) => string;
+  openMultiInstance: (type: TabType, options?: MultiInstanceOptions) => string;
   connectHost: (host: Host, type?: TabType, options?: OpenTabOptions) => void;
   close: (id: string) => Promise<void>;
   rename: (id: string, label: string) => void;

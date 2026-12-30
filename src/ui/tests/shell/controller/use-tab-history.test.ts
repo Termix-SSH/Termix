@@ -22,12 +22,6 @@ describe("TabHistory", () => {
     history.record("x");
     expect(history.entries).toEqual(["a", "x"]);
   });
-
-  it("picks the most recent open tab after a close", () => {
-    const history = new TabHistory();
-    for (const id of ["a", "b", "c"]) history.record(id);
-    expect(history.recent("c", (id) => id !== "b")).toBe("a");
-  });
 });
 
 describe("useTabHistory", () => {

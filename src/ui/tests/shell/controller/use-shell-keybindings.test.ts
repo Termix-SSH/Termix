@@ -7,6 +7,13 @@ vi.mock("@/api/open-tabs-api", () => ({
 
 import { useShellKeybindings } from "@/shell/controller/use-shell-keybindings";
 import {
+  createTabsStore,
+  initialTabs,
+  dashboardTab,
+  type TabsStore,
+} from "@/shell/controller/tabs-state";
+import type { Tab } from "@/types/ui-types";
+import {
   getCompanionState,
   registerCompanionDef,
   resetCompanions,
@@ -19,6 +26,45 @@ function regions(open = true, setOpen = vi.fn()) {
   return { left: { view: "hosts", open, setOpen } };
 }
 
+const splitActions = {
+  navigate: () => false,
+  zoomFocused: () => false,
+  splitActive: vi.fn(),
+};
+
+/** Home plus these tabs, the last one in front. */
+function storeWith(
+  ...tabs: { id: string; type: string; host?: object }[]
+): TabsStore {
+  const store = createTabsStore(initialTabs(dashboardTab("Home")));
+  for (const { id, type, host } of tabs) {
+    store.dispatch({
+      type: "open",
+      tab: { id, instanceId: id, type, host, openedAt: 0 } as Tab,
+      naming: { by: "title", title: id },
+      now: 0,
+    });
+  }
+  return store;
+}
+
+function mount(tabsState: Record<string, unknown>, dock = regions()): void {
+  renderHook(() =>
+    useShellKeybindings({
+      tabsState: {
+        store: storeWith(),
+        setActiveTabId: vi.fn(),
+        closeActiveTab: () => {},
+        ...tabsState,
+      },
+      regions: dock,
+      palette: { setOpen: vi.fn() },
+      splitActions,
+      toggleFullscreen: () => {},
+    } as never),
+  );
+}
+
 const ctrlShiftE = () =>
   new KeyboardEvent("keydown", { code: "KeyE", ctrlKey: true, shiftKey: true });
 
@@ -26,29 +72,15 @@ describe("useShellKeybindings", () => {
   function setup(open: boolean) {
     const setOpen = vi.fn();
     const setActiveTabId = vi.fn();
-    const recent = vi.fn(() => "terminal-1");
-    renderHook(() =>
-      useShellKeybindings({
-        tabsState: {
-          tabsRef: { current: [] },
-          activeTabIdRef: { current: "dashboard" },
-          setActiveTabId,
-          closeActiveTabRef: { current: () => {} },
-          tabHistory: { recent },
-        },
-        regions: regions(open, setOpen),
-        palette: { setOpen: vi.fn() },
-        splitActionsRef: { current: null },
-        toggleFullscreen: () => {},
-      } as never),
-    );
-    return { setOpen, setActiveTabId, recent };
+    const store = storeWith({ id: "terminal-1", type: "terminal" });
+    store.dispatch({ type: "activate", id: "dashboard" });
+    mount({ store, setActiveTabId }, regions(open, setOpen));
+    return { setOpen, setActiveTabId };
   }
 
   it("Ctrl+Shift+E goes back to the tab that was in front before", () => {
-    const { setOpen, setActiveTabId, recent } = setup(true);
+    const { setOpen, setActiveTabId } = setup(true);
     window.dispatchEvent(ctrlShiftE());
-    expect(recent).toHaveBeenCalledWith("dashboard");
     expect(setActiveTabId).toHaveBeenCalledWith("terminal-1");
     expect(setOpen).not.toHaveBeenCalled();
   });
@@ -60,6 +92,36 @@ describe("useShellKeybindings", () => {
     expect(setActiveTabId).not.toHaveBeenCalled();
   });
 
+  it("Ctrl+Shift+brackets go round the tabs", () => {
+    const setActiveTabId = vi.fn();
+    const store = storeWith(
+      { id: "a", type: "files" },
+      { id: "b", type: "files" },
+    );
+    mount({ store, setActiveTabId });
+    const press = (code: string) =>
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { code, ctrlKey: true, shiftKey: true }),
+      );
+    press("BracketRight");
+    expect(setActiveTabId).toHaveBeenLastCalledWith("dashboard");
+    press("BracketLeft");
+    expect(setActiveTabId).toHaveBeenLastCalledWith("a");
+  });
+
+  it("Alt+1 jumps to the first tab after home", () => {
+    const setActiveTabId = vi.fn();
+    const store = storeWith(
+      { id: "a", type: "files" },
+      { id: "b", type: "files" },
+    );
+    mount({ store, setActiveTabId });
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "1", code: "Digit1", altKey: true }),
+    );
+    expect(setActiveTabId).toHaveBeenCalledWith("a");
+  });
+
   describe("Ctrl+Shift+L", () => {
     afterEach(() => {
       resetCompanions();
@@ -68,21 +130,7 @@ describe("useShellKeybindings", () => {
 
     function setupSideList(type: string) {
       registerCompanionDef({ id: "history", component: () => null });
-      renderHook(() =>
-        useShellKeybindings({
-          tabsState: {
-            tabsRef: { current: [{ id: "t1", type, host: { id: 1 } }] },
-            activeTabIdRef: { current: "t1" },
-            setActiveTabId: vi.fn(),
-            closeActiveTabRef: { current: () => {} },
-            tabHistory: { recent: vi.fn() },
-          },
-          regions: regions(),
-          palette: { setOpen: vi.fn() },
-          splitActionsRef: { current: null },
-          toggleFullscreen: () => {},
-        } as never),
-      );
+      mount({ store: storeWith({ id: "t1", type, host: { id: 1 } }) });
     }
     const ctrlShiftL = () =>
       new KeyboardEvent("keydown", {
@@ -116,20 +164,7 @@ describe("useShellKeybindings", () => {
       (window as unknown as { IS_ELECTRON?: boolean }).IS_ELECTRON = true;
       vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
       const closeActiveTab = vi.fn();
-      renderHook(() =>
-        useShellKeybindings({
-          tabsState: {
-            tabsRef: { current: [] },
-            activeTabIdRef: { current: "dashboard" },
-            setActiveTabId: vi.fn(),
-            closeActiveTabRef: { current: closeActiveTab },
-          },
-          regions: regions(),
-          palette: { setOpen: vi.fn() },
-          splitActionsRef: { current: null },
-          toggleFullscreen: () => {},
-        } as never),
-      );
+      mount({ closeActiveTab });
       return closeActiveTab;
     }
 

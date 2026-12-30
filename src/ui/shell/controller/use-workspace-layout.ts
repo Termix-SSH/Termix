@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from "react";
+import { useEffect, type MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import type { WorkspacePayload, WorkspaceTabSnapshot } from "@/types/ui-types";
@@ -13,11 +13,12 @@ import {
 } from "@/shell/shell-layout";
 import { canCloseTab } from "@/shell/tab-close-guards";
 import { setGroupFolded } from "@/shell/tab-groups";
-import { arrangeOpened, captureTabs, openableHere } from "@/shell/workspace";
-import { addSplitTab, makeSplitTab } from "@/shell/split/split-tabs";
+import { captureTabs, openableHere } from "@/shell/workspace";
+import { makeSplitTab } from "@/shell/split/split-tabs";
 import { listPanes } from "@/shell/split/split-tree";
 import { setShellLayoutProvider } from "@/registry/shell-bridge";
 import { useSplitLabel, type TabsState } from "./use-tabs";
+import { HOME_ID } from "./tabs-state";
 import type { ShellRegions } from "./types";
 
 /** The name a tab gets back. One named after its host follows the host. */
@@ -37,23 +38,13 @@ export function useWorkspaceLayout(
 ) {
   const { t } = useTranslation();
   const splitLabel = useSplitLabel();
-  const {
-    tabs,
-    activeTabId,
-    tabsReady,
-    tabsRef,
-    activeTabIdRef,
-    hostsRef,
-    setTabs,
-    setActiveTabId,
-    suppressPaneTargetRef,
-    pendingPaneTargetRef,
-  } = tabsState;
+  const { store, tabsReady } = tabsState;
 
   function buildWorkspacePayload(): WorkspacePayload {
+    const { tabs, activeId } = store.get();
     return buildLayoutPayload({
       tabs,
-      activeTabId,
+      activeTabId: activeId,
       sidebar: {
         left: {
           view: regions.left.view,
@@ -76,110 +67,115 @@ export function useWorkspaceLayout(
   ): Promise<{ skipped: string[] }> {
     if (replace) {
       // Tear down the current arrangement the same way an individual tab close does.
-      for (const tab of [...tabsRef.current]) {
+      for (const tab of store.get().tabs) {
         tabsState.doCloseTab(tab.id);
       }
     }
-    // Tabs reopened here must not be pulled into a pane of the old layout.
-    suppressPaneTargetRef.current = true;
-    pendingPaneTargetRef.current = null;
-    try {
-      const slotIdToNewTabId = new Map<string, string>();
-      const skippedTabs: string[] = [];
+    // Tabs are added in the background so none is pulled into a pane of the
+    // old layout, and the one in front is picked at the end.
+    store.dispatch({ type: "aim", aim: null });
+    const slotIdToNewTabId = new Map<string, string>();
+    const skippedTabs: string[] = [];
 
-      for (const snapshot of payload.tabs) {
-        const target = resolveLayoutTabTarget(snapshot, hostsRef.current);
-
-        if (target.kind === "skip") {
-          skippedTabs.push(snapshot.hostNameSnapshot || snapshot.label);
-          continue;
-        }
-
-        if (target.kind === "singleton") {
-          const newTabId = tabsState.openSingletonTab(
-            snapshot.type,
-            undefined,
-            target.host,
-            snapshotData(snapshot),
-          );
-          slotIdToNewTabId.set(snapshot.slotId, newTabId ?? snapshot.type);
-          continue;
-        }
-
-        if (target.kind === "host") {
-          const newTabId = tabsState.openTab(
-            target.host,
-            snapshot.type,
-            {
-              instanceId: createId(),
-              restoredSessionId: null,
-              savedLabel: nameToRestore(snapshot),
-            },
-            { data: snapshotData(snapshot) },
-          );
-          slotIdToNewTabId.set(snapshot.slotId, newTabId);
-        }
-      }
-
-      const splitIdBySlotId = new Map<string, string>();
-      const splitIdByTabId = new Map<string, string>();
-      let firstSplitId: string | null = null;
-      resolveLayoutSplits(payload, slotIdToNewTabId).forEach((saved, index) => {
-        const splitTab = makeSplitTab(
-          createId(),
-          saved.label || name || splitLabel(index + 1),
-          saved.split,
-        );
-        if (saved.slotId) splitIdBySlotId.set(saved.slotId, splitTab.id);
-        for (const pane of listPanes(saved.split.root)) {
-          if (pane.tabId) splitIdByTabId.set(pane.tabId, splitTab.id);
-        }
-        firstSplitId ??= splitTab.id;
-        setTabs((prev) => addSplitTab(prev, splitTab));
-      });
-
-      const tabIdBySlot = new Map([...slotIdToNewTabId, ...splitIdBySlotId]);
-      setTabs((prev) => arrangeOpened(prev, payload, tabIdBySlot));
-
-      // A tab that now sits in a split is shown through its split.
-      const shownAs = (tabId: string | undefined) =>
-        tabId && (splitIdByTabId.get(tabId) ?? tabId);
-      const [firstOpened] = slotIdToNewTabId.values();
-      setActiveTabId(
-        (payload.activeSlotId &&
-          shownAs(tabIdBySlot.get(payload.activeSlotId))) ||
-          firstSplitId ||
-          shownAs(firstOpened) ||
-          (replace ? "dashboard" : activeTabIdRef.current),
+    for (const snapshot of payload.tabs) {
+      const target = resolveLayoutTabTarget(
+        snapshot,
+        tabsState.hostsRef.current,
       );
 
-      // Older payloads predate the sidebar field, so leave the docks alone then.
-      const sidebar = payload.sidebar;
-      if (sidebar) {
-        if (sidebar.left.view) {
-          regions.left.setView(
-            sidebar.left.view === "split-screen" ? "hosts" : sidebar.left.view,
-          );
-        }
-        regions.left.setOpen(sidebar.left.open);
-        if (sidebar.left.width) regions.left.setWidth(sidebar.left.width);
-
-        const right = sidebar.right.open ? sidebar.right.view : null;
-        regions.right.setView(
-          right && rightDockableIds().includes(right) ? right : null,
-        );
-        if (sidebar.right.width) regions.right.setWidth(sidebar.right.width);
+      if (target.kind === "skip") {
+        skippedTabs.push(snapshot.hostNameSnapshot || snapshot.label);
+        continue;
       }
 
-      return { skipped: skippedTabs };
-    } finally {
-      suppressPaneTargetRef.current = false;
+      if (target.kind === "singleton") {
+        const newTabId = tabsState.openSingletonTab(
+          snapshot.type,
+          undefined,
+          target.host,
+          snapshotData(snapshot),
+          undefined,
+          true,
+        );
+        slotIdToNewTabId.set(snapshot.slotId, newTabId ?? snapshot.type);
+        continue;
+      }
+
+      if (target.kind === "host") {
+        const newTabId = tabsState.openTab(
+          target.host,
+          snapshot.type,
+          {
+            instanceId: createId(),
+            restoredSessionId: null,
+            savedLabel: nameToRestore(snapshot),
+          },
+          { data: snapshotData(snapshot), background: true },
+        );
+        slotIdToNewTabId.set(snapshot.slotId, newTabId);
+      }
     }
+
+    const splitIdBySlotId = new Map<string, string>();
+    const splitIdByTabId = new Map<string, string>();
+    let firstSplitId: string | null = null;
+    resolveLayoutSplits(payload, slotIdToNewTabId).forEach((saved, index) => {
+      const splitTab = makeSplitTab(
+        createId(),
+        saved.label || name || splitLabel(index + 1),
+        saved.split,
+      );
+      if (saved.slotId) splitIdBySlotId.set(saved.slotId, splitTab.id);
+      for (const pane of listPanes(saved.split.root)) {
+        if (pane.tabId) splitIdByTabId.set(pane.tabId, splitTab.id);
+      }
+      firstSplitId ??= splitTab.id;
+      store.dispatch({
+        type: "splitAdd",
+        split: splitTab,
+        background: true,
+      });
+    });
+
+    const tabIdBySlot = new Map([...slotIdToNewTabId, ...splitIdBySlotId]);
+    store.dispatch({ type: "arrange", payload, tabIdBySlot });
+
+    // A tab that now sits in a split is shown through its split.
+    const shownAs = (tabId: string | undefined) =>
+      tabId && (splitIdByTabId.get(tabId) ?? tabId);
+    const [firstOpened] = slotIdToNewTabId.values();
+    const front =
+      (payload.activeSlotId &&
+        shownAs(tabIdBySlot.get(payload.activeSlotId))) ||
+      firstSplitId ||
+      shownAs(firstOpened) ||
+      (replace ? HOME_ID : null);
+    if (front) store.dispatch({ type: "activate", id: front });
+
+    // Older payloads predate the sidebar field, so leave the docks alone then.
+    const sidebar = payload.sidebar;
+    if (sidebar) {
+      if (sidebar.left.view) {
+        regions.left.setView(
+          sidebar.left.view === "split-screen" ? "hosts" : sidebar.left.view,
+        );
+      }
+      regions.left.setOpen(sidebar.left.open);
+      if (sidebar.left.width) regions.left.setWidth(sidebar.left.width);
+
+      const right = sidebar.right.open ? sidebar.right.view : null;
+      regions.right.setView(
+        right && rightDockableIds().includes(right) ? right : null,
+      );
+      if (sidebar.right.width) regions.right.setWidth(sidebar.right.width);
+    }
+
+    return { skipped: skippedTabs };
   }
 
   /** Whether everything open may close. Asks once about live sessions. */
   async function mayCloseAll(name: string): Promise<boolean> {
-    const open = tabsRef.current;
+    const open = store.get().tabs;
     const live = await Promise.all(
       open.map(
         (tab) =>
@@ -205,17 +201,13 @@ export function useWorkspaceLayout(
     return true;
   }
 
-  // Closing works on the tabs of the last render, and questions take a while.
-  const applyRef = useRef(applyLayout);
-  applyRef.current = applyLayout;
-
   async function openWorkspace(
     saved: WorkspacePayload,
     { name, replace }: { name: string; replace: boolean },
   ): Promise<{ skipped: string[] } | null> {
     if (replace && !(await mayCloseAll(name))) return null;
     const { payload, skipped } = openableHere(saved);
-    const applied = await applyRef.current(payload, name, replace);
+    const applied = await applyLayout(payload, name, replace);
     for (const group of new Set(
       [...payload.tabs, ...(payload.splits ?? [])].map((tab) => tab.group),
     )) {
@@ -231,7 +223,7 @@ export function useWorkspaceLayout(
         applyLayout(layout as WorkspacePayload, options?.name ?? ""),
       capture: () =>
         tabsReady
-          ? captureTabs(tabsRef.current, activeTabIdRef.current)
+          ? captureTabs(store.get().tabs, store.get().activeId)
           : Promise.resolve(null),
       open: openWorkspace,
     });

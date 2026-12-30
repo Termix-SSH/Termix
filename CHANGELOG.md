@@ -503,6 +503,9 @@
 - A Docker host shared to connect or view no longer offers buttons that only fail
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
 - Open tabs follow when their host is renamed
+- Two tabs of one host no longer get the same number after one of them was closed
+- A tab that opens while you drag another in the tab bar no longer disappears
+- A new tab order or group is saved even when another tab change follows right away
 - The metrics chart widget shows network speed instead of the total bytes since the host started
 - OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path and behind more than one proxy
 - Two-step login with a security key only turns on once a key works on the address you use, and can always be turned off again

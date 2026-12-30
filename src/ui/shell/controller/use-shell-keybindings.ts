@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import type { TabHandle } from "@/app-api";
 import {
   createCommandPaletteShortcutMatcher,
   isCloseTabKey,
@@ -33,25 +32,98 @@ import { toggleCompanion } from "@/registry/companion-registry";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
 import { getTabJumpDigit, isMacPlatform } from "@/lib/tab-jump-hotkey";
 import type { TabsState } from "./use-tabs";
-import type { SplitActions } from "./use-split";
+import type { SplitActions } from "./split-actions";
+import { recentTab, topLevelTabs, workingTabId } from "./tabs-state";
 import type { ShellPalette, ShellRegions } from "./types";
+
+type Tabs = Pick<TabsState, "store" | "setActiveTabId">;
+
+/** The next or previous tab in the bar, going round at the ends. */
+function stepTab({ store, setActiveTabId }: Tabs, offset: 1 | -1): void {
+  const { tabs, activeId } = store.get();
+  const open = topLevelTabs(tabs);
+  if (open.length < 2) return;
+  const index = open.findIndex((tab) => tab.id === activeId);
+  setActiveTabId(open[(index + offset + open.length) % open.length].id);
+}
+
+/** Ctrl+Shift+L opens or closes the side list of the active terminal. */
+function toggleSideList({ store }: Tabs, event: KeyboardEvent): void {
+  const { tabs, activeId } = store.get();
+  const tab = tabs.find((item) => item.id === activeId);
+  if (tab?.type !== "terminal" && tab?.type !== "local-terminal") return;
+  event.preventDefault();
+  toggleCompanion(tab);
+}
+
+/**
+ * The Ctrl+Shift shortcuts: fullscreen, side list, splitting (backslash and
+ * minus), pane zoom (Enter) and tab cycling (brackets). True when taken.
+ */
+function runCtrlShiftHotkey(
+  e: KeyboardEvent,
+  tabs: Tabs,
+  splits: SplitActions,
+  toggleFullscreen: MutableRefObject<() => void>,
+): boolean {
+  if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey) return false;
+  switch (e.code) {
+    case "KeyF":
+      e.preventDefault();
+      toggleFullscreen.current();
+      return true;
+    case "KeyL":
+      toggleSideList(tabs, e);
+      return true;
+    case "Backslash":
+    case "Minus":
+      e.preventDefault();
+      splits.splitActive(e.code === "Backslash" ? "right" : "bottom");
+      return true;
+    case "Enter":
+      if (!splits.zoomFocused()) return false;
+      e.preventDefault();
+      return true;
+    case "BracketRight":
+    case "BracketLeft":
+      e.preventDefault();
+      stepTab(tabs, e.code === "BracketRight" ? 1 : -1);
+      return true;
+    default:
+      return false;
+  }
+}
+
+/**
+ * Cmd+1..9 on macOS, Alt+1..9 elsewhere: jump directly to the tab at that
+ * position. The home tab has its own button, so the count starts after it.
+ */
+function jumpToTab(e: KeyboardEvent, { store, setActiveTabId }: Tabs): void {
+  const digit = getTabJumpDigit(e);
+  if (digit === null) return;
+  const tab = topLevelTabs(store.get().tabs).filter(
+    (t) => t.type !== "dashboard",
+  )[digit - 1];
+  if (!tab) return;
+  e.preventDefault();
+  setActiveTabId(tab.id);
+}
 
 /** Every shell-wide shortcut: custom bindings, palette, panes and tabs. */
 export function useShellKeybindings({
   tabsState,
   regions,
   palette,
-  splitActionsRef,
+  splitActions,
   toggleFullscreen,
 }: {
   tabsState: TabsState;
   regions: ShellRegions;
   palette: ShellPalette;
-  splitActionsRef: MutableRefObject<SplitActions | null>;
+  splitActions: SplitActions;
   toggleFullscreen: () => void;
 }) {
-  const { tabsRef, activeTabIdRef, setActiveTabId, closeActiveTabRef } =
-    tabsState;
+  const { store, setActiveTabId, closeActiveTab } = tabsState;
   const globalKeybindingsRef = useRef<CustomKeybinding[]>([]);
   const toggleFullscreenRef = useRef(toggleFullscreen);
   toggleFullscreenRef.current = toggleFullscreen;
@@ -84,10 +156,8 @@ export function useShellKeybindings({
         return;
       }
       if (type === "reconnectSession") {
-        const tabId = tabsState.focusedSessionTabId();
-        if (!tabId) return;
-        const termRef = tabsState.terminalRefs.current.get(tabId);
-        (termRef?.current as TabHandle | null)?.reconnect?.();
+        const tabId = workingTabId(store.get());
+        if (tabId) tabsState.handleFor(tabId)?.reconnect?.();
         return;
       }
       if (type === "lockApp") {
@@ -102,16 +172,7 @@ export function useShellKeybindings({
         regions.left.setOpen((open) => !open);
         return;
       }
-      const currentTabs = tabsRef.current.filter(
-        (tab) => !tab.parentSplitTabId,
-      );
-      if (currentTabs.length < 2) return;
-      const index = currentTabs.findIndex(
-        (tab) => tab.id === activeTabIdRef.current,
-      );
-      const offset = type === "nextTab" ? 1 : -1;
-      const next = (index + offset + currentTabs.length) % currentTabs.length;
-      setActiveTabId(currentTabs[next].id);
+      stepTab(tabsState, type === "nextTab" ? 1 : -1);
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -173,12 +234,11 @@ export function useShellKeybindings({
     const handle = (event: KeyboardEvent) => {
       if (event.defaultPrevented || !isCloseTabKey(event)) return;
       event.preventDefault();
-      closeActiveTabRef.current();
+      closeActiveTab();
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs
-  }, []);
+  }, [closeActiveTab]);
 
   const [commandPaletteShortcutEnabled, setCommandPaletteShortcutEnabled] =
     useState<boolean>(() => {
@@ -220,7 +280,7 @@ export function useShellKeybindings({
         current.left.setOpen(true);
         return;
       }
-      const previous = tabsState.tabHistory.recent(activeTabIdRef.current);
+      const previous = recentTab(store.get(), store.get().activeId);
       if (previous) setActiveTabId(previous);
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -233,81 +293,17 @@ export function useShellKeybindings({
   // without going through synthetic DOM events (which are unreliable).
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
-        if (e.code === "KeyF") {
-          e.preventDefault();
-          toggleFullscreenRef.current();
-          return;
-        }
-        // Ctrl+Shift+L opens or closes the side list of the active terminal.
-        if (e.code === "KeyL") {
-          const tab = tabsRef.current.find(
-            (item) => item.id === activeTabIdRef.current,
-          );
-          if (tab?.type === "terminal" || tab?.type === "local-terminal") {
-            e.preventDefault();
-            toggleCompanion(tab);
-          }
-          return;
-        }
+      if (runCtrlShiftHotkey(e, tabsState, splitActions, toggleFullscreenRef)) {
+        return;
       }
-
-      // Ctrl+Shift+\ splits right, Ctrl+Shift+- splits down, Ctrl+Shift+Enter
-      // zooms the focused pane.
-      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
-        if (e.code === "Backslash" || e.code === "Minus") {
-          e.preventDefault();
-          splitActionsRef.current?.splitActive(
-            e.code === "Backslash" ? "right" : "bottom",
-          );
-          return;
-        }
-        if (e.code === "Enter" && splitActionsRef.current?.zoomFocused()) {
-          e.preventDefault();
-          return;
-        }
-      }
-
-      // Alt+Arrow (Cmd+Option+Arrow on macOS) moves between panes of the active split
+      // Alt+Arrow (Cmd+Option+Arrow on macOS) moves between panes of the
+      // active split.
       const paneDirection = getPaneNavDirection(e);
-      if (paneDirection && splitActionsRef.current?.navigate(paneDirection)) {
+      if (paneDirection && splitActions.navigate(paneDirection)) {
         e.preventDefault();
         return;
       }
-
-      // Cmd+1..9 on macOS, Alt+1..9 elsewhere: jump directly to the tab at that
-      // position. The home tab has its own button, so the count starts after it.
-      const tabDigit = getTabJumpDigit(e);
-      if (tabDigit !== null) {
-        const currentTabs = tabsRef.current.filter(
-          (tab) => !tab.parentSplitTabId && tab.type !== "dashboard",
-        );
-        const index = tabDigit - 1;
-        if (index < currentTabs.length) {
-          e.preventDefault();
-          setActiveTabId(currentTabs[index].id);
-        }
-        return;
-      }
-
-      // Ctrl+Shift+] / Ctrl+Shift+[: cycle through open tabs (] = next, [ = previous)
-      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
-        if (e.code === "BracketRight" || e.code === "BracketLeft") {
-          e.preventDefault();
-          const currentTabs = tabsRef.current.filter(
-            (tab) => !tab.parentSplitTabId,
-          );
-          if (currentTabs.length < 2) return;
-          const currentId = activeTabIdRef.current;
-          const idx = currentTabs.findIndex((t) => t.id === currentId);
-          const next =
-            e.code === "BracketRight"
-              ? (idx + 1) % currentTabs.length
-              : (idx - 1 + currentTabs.length) % currentTabs.length;
-          setActiveTabId(currentTabs[next].id);
-          return;
-        }
-      }
+      jumpToTab(e, tabsState);
     };
 
     globalShortcutHandler.current = handleKeyDown;
@@ -316,8 +312,8 @@ export function useShellKeybindings({
       globalShortcutHandler.current = null;
       window.removeEventListener("keydown", handleKeyDown);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the tab functions are stable, a new object each render would re-add the listener
+  }, [splitActions]);
 
   useEffect(() => {
     const handler = () => {

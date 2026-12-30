@@ -246,19 +246,19 @@ export function ShellControllerProvider({
   );
 
   // Resize all terminals in panes + active terminal when split mode or sidebar changes
-  const resizeAllTerminals = useCallback(() => {
-    const id = requestAnimationFrame(() => {
-      tabs.forEach((tab) => {
-        if (!tab.terminalRef) return;
-        const ref = tab.terminalRef.current;
-        ref?.fit?.();
-        ref?.notifyResize?.();
-      });
-    });
-    return id;
-  }, [tabs]);
+  const { store } = tabsState;
+  const resizeAllTerminals = useCallback(
+    () =>
+      requestAnimationFrame(() => {
+        for (const tab of store.get().tabs) {
+          tab.terminalRef?.current?.fit?.();
+          tab.terminalRef?.current?.notifyResize?.();
+        }
+      }),
+    [store],
+  );
 
-  const { split, splitShapeKey, splitActionsRef } = useSplit({
+  const { split, splitShapeKey, splitActions } = useSplit({
     tabsState,
     isMobile,
     paneEls: stageStore.paneEls,
@@ -302,7 +302,7 @@ export function ShellControllerProvider({
     tabsState,
     regions,
     palette,
-    splitActionsRef,
+    splitActions,
     toggleFullscreen: lifecycle.toggleAppFullscreen,
   });
 
@@ -331,7 +331,6 @@ export function ShellControllerProvider({
       setBackground: tabsState.setBackgroundTabRecords,
       setActive: tabsState.setActiveTabId,
       setGroup: tabsState.setTabGroup,
-      setList: tabsState.setTabs,
       reorder: tabsState.reorderTopLevelTabs,
       open: tabsState.openTab,
       openSingleton: tabsState.openSingletonTab,

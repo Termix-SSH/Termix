@@ -321,11 +321,7 @@ describe("ShellControllerProvider", () => {
     act(() => {
       id = shell!.tabs.openMultiInstance("notes", { data: { at: 1 } });
     });
-    act(() =>
-      shell!.tabs.setList((tabs) =>
-        tabs.map((tab) => (tab.id === id ? { ...tab, group: "ops" } : tab)),
-      ),
-    );
+    act(() => shell!.tabs.setGroup(id, "ops"));
     // A hostless page is only remembered when it holds a session.
     registerTabType({
       id: "notes",

@@ -31,15 +31,6 @@ export class TabHistory {
     }
     return null;
   }
-
-  /** The most recent open tab other than `except`, for picking a tab after a close. */
-  recent(except: string, isOpen: (id: string) => boolean): string | null {
-    for (let i = this.entries.length - 1; i >= 0; i--) {
-      const id = this.entries[i];
-      if (id !== except && isOpen(id)) return id;
-    }
-    return null;
-  }
 }
 
 function browserIndex(state: unknown): number | null {
@@ -110,10 +101,5 @@ export function useTabHistory({
 
   const back = useCallback(() => window.history.back(), []);
   const forward = useCallback(() => window.history.forward(), []);
-  const recent = useCallback(
-    (except: string) => historyRef.current.recent(except, isOpenRef.current),
-    [],
-  );
-
-  return { back, forward, recent };
+  return { back, forward };
 }
