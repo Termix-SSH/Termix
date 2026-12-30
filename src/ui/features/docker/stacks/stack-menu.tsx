@@ -12,14 +12,18 @@ import {
 import type { RowAction } from "@/components/row-actions";
 import type { StackActions } from "./use-stack-actions";
 
+// These need the compose file, which only Termix's own stacks have.
+const NEEDS_FILES = ["redeploy", "pull"];
+
 /** The menu next to Deploy. */
 export function stackMenu(
   t: TranslateFn,
   { run, runAsked, ask }: StackActions,
   paused: boolean,
   busy: boolean,
+  managed: boolean,
 ): RowAction[] {
-  return [
+  const items: RowAction[] = [
     {
       id: "restart",
       label: t("docker.restart"),
@@ -72,4 +76,7 @@ export function stackMenu(
       onSelect: () => void ask("destroy"),
     },
   ];
+  return managed
+    ? items
+    : items.filter((item) => !NEEDS_FILES.includes(item.id));
 }

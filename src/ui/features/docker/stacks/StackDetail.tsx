@@ -242,6 +242,9 @@ export function StackDetail({
     />
   );
   const isBusy = busy !== null;
+  // A stack from outside Termix has no compose file here, so it can only start.
+  const managed = data?.managed !== false;
+  const primary = managed ? "deploy" : "start";
 
   return (
     <SubPage
@@ -266,13 +269,19 @@ export function StackDetail({
             <Button
               variant="primary"
               disabled={isBusy}
-              busy={busy === "deploy"}
-              onClick={() => void actions.runAsked("deploy")}
+              busy={busy === primary}
+              onClick={() => void actions.runAsked(primary)}
             >
-              {t("docker.stacks.deploy")}
+              {managed ? t("docker.stacks.deploy") : t("docker.start")}
             </Button>
             <RowMenuButton
-              actions={stackMenu(t, actions, data?.state === "paused", isBusy)}
+              actions={stackMenu(
+                t,
+                actions,
+                data?.state === "paused",
+                isBusy,
+                managed,
+              )}
             />
           </>
         )

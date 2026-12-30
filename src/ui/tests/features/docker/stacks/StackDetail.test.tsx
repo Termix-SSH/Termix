@@ -515,6 +515,19 @@ describe("StackDetail", () => {
       screen.queryByRole("tab", { name: "docker.stacks.compose" }),
     ).toBeNull();
     expect(screen.getByText("menu:unpause")).toBeTruthy();
+    // No compose file: nothing that would need one.
+    expect(screen.queryByText("menu:redeploy")).toBeNull();
+    expect(screen.queryByText("menu:pull")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "docker.stacks.deploy" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "docker.start" }));
+    await waitFor(() =>
+      expect(mocks.docker.stackAction).toHaveBeenCalledWith("s1", "app", {
+        action: "start",
+        service: undefined,
+      }),
+    );
     tab("docker.consoleTab");
     expect(screen.getByText("docker.stacks.noRunning")).toBeTruthy();
   });
