@@ -220,6 +220,8 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
   const { session, target, helperImage, canWrite } = options;
   let closed = false;
   const trees = new Map<string, { until: number; tree: TarTree }>();
+  /** Folders being copied out now, so two askers share one copy. */
+  const reading = new Map<string, Promise<TarTree>>();
 
   const docker = (args: string) => containerCommand(session.cli, args);
 
@@ -324,6 +326,19 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
       const found = cached.tree.get(rel);
       if (found) return toItems(cached.tree, root, rel, dir, found);
     }
+    let read = reading.get(dir);
+    if (!read) {
+      const started = copyTree(dir).finally(() => {
+        if (reading.get(dir) === started) reading.delete(dir);
+      });
+      reading.set(dir, started);
+      read = started;
+    }
+    const tree = await read;
+    return toItems(tree, dir, "", dir, tree.get("") ?? new Map());
+  };
+
+  const copyTree = async (dir: string): Promise<TarTree> => {
     const base = inHelper(dir).replace(/\/$/, "");
     const ttl = (await running()) ? LIVE_TTL_MS : STOPPED_TTL_MS;
     const tree = await readCopy(
@@ -337,7 +352,7 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
         target.kind === "image" ? Number.MAX_SAFE_INTEGER : Date.now() + ttl,
       tree,
     });
-    return toItems(tree, dir, "", dir, tree.get("") ?? new Map());
+    return tree;
   };
 
   const toItems = (
@@ -393,6 +408,7 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
       );
     }
     trees.clear();
+    reading.clear();
   };
 
   /** The entry at a path, or null when there is none. */

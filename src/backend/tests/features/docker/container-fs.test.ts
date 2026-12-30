@@ -133,6 +133,21 @@ describe("container files", () => {
     expect(commands[0]).toContain("exec");
   });
 
+  it("copies an image out once when two listings ask together", async () => {
+    const archive = tarOf([
+      { path: "./", type: "Directory" },
+      { path: "./etc/", type: "Directory" },
+    ]);
+    const { fs, commands } = files([[/ cp /, say(archive)]], {
+      kind: "image",
+      name: "debian:12",
+    });
+    const [first, second] = await Promise.all([fs.list("."), fs.list("/")]);
+    expect(first.map((i) => i.name)).toEqual(["etc"]);
+    expect(second).toEqual(first);
+    expect(commands.filter((c) => / cp /.test(c))).toHaveLength(1);
+  });
+
   it("copies the folder out when there is no shell or it is stopped", async () => {
     const archive = tarOf([
       { path: "./", type: "Directory" },
