@@ -231,6 +231,8 @@ const GuacamoleAppInner = React.forwardRef<
   const [viewOnly, setViewOnly] = useState(false);
   // The server says on connect whether it can switch.
   const [viewOnlySupported, setViewOnlySupported] = useState(false);
+  // A reconnect is a new session that knows nothing of it.
+  const wantsViewOnly = useRef(false);
   const [recording, setRecording] = useState<SessionRecording | null>(null);
   const [sidePanel, setSidePanel] = useState<RemoteSidePanelState | null>(null);
 
@@ -619,7 +621,10 @@ const GuacamoleAppInner = React.forwardRef<
       onToggleFileBrowser={() => setFileBrowserOpen((open) => !open)}
       viewOnly={viewOnly}
       viewOnlySupported={viewOnlySupported}
-      onViewOnly={(on) => displayRef.current?.setViewOnly(on)}
+      onViewOnly={(on) => {
+        wantsViewOnly.current = on;
+        displayRef.current?.setViewOnly(on);
+      }}
       recordingState={recording}
       host={hostName}
       limits={limits}
@@ -695,6 +700,7 @@ const GuacamoleAppInner = React.forwardRef<
             autoReconnects.current = 0;
             setConnectionError(null);
             setIsDisplayReady(true);
+            if (wantsViewOnly.current) displayRef.current?.setViewOnly(true);
           }}
           onViewOnlyChange={(on) => {
             setViewOnlySupported(true);

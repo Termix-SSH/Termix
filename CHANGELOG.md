@@ -510,6 +510,7 @@
 - The Windows or Command key works in VNC sessions to Linux, instead of arriving as Alt and Shift
 - Emoji and other rare characters survive copy, paste and file names in remote desktop sessions
 - Remote desktop sound that the browser held back no longer plays all at once on the first click
+- View only stays on when a remote desktop session reconnects
 - A two finger drag on a touch screen scrolls a VNC, ARD or RustDesk desktop that is not zoomed in
 - Choosing an external editor says when the choice could not be saved
 - Saving remote files to the desktop keeps empty files and accepts any file extension

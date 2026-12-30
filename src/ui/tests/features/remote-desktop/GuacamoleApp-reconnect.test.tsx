@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
   token: vi.fn(),
   reset: vi.fn(),
   markFailed: vi.fn(),
+  setViewOnly: vi.fn(),
   addLog: vi.fn(),
   clearLogs: vi.fn(),
 }));
@@ -90,30 +91,66 @@ vi.mock("@/features/remote-desktop/guacamole-api", async (original) => ({
   getGuacamoleTokenFromHost: state.token,
   getGuacamoleToken: vi.fn(),
 }));
-vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", () => ({
-  GuacamoleDisplay: ({
-    onLost,
-    onConnect,
-    onRecording,
-    connectionConfig,
-  }: {
-    connectionConfig: { connectionOrigin: string };
-    onLost: () => void;
-    onConnect: () => void;
-    onRecording: (state: { active: boolean; required: boolean }) => void;
-  }) => (
-    <div data-testid="display" data-origin={connectionConfig.connectionOrigin}>
-      <button onClick={onConnect}>Connected</button>
-      <button onClick={onLost}>Lose session</button>
-      <button onClick={() => onRecording({ active: true, required: false })}>
-        Record
-      </button>
-    </div>
-  ),
-}));
+vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", async () => {
+  const { forwardRef, useImperativeHandle } = await import("react");
+  return {
+    GuacamoleDisplay: forwardRef(function FakeDisplay(
+      {
+        onLost,
+        onConnect,
+        onRecording,
+        onViewOnlyChange,
+        connectionConfig,
+      }: {
+        connectionConfig: { connectionOrigin: string };
+        onLost: () => void;
+        onConnect: () => void;
+        onRecording: (state: { active: boolean; required: boolean }) => void;
+        onViewOnlyChange: (on: boolean) => void;
+      },
+      ref,
+    ) {
+      useImperativeHandle(ref, () => ({
+        setViewOnly: state.setViewOnly,
+        disconnect: () => {},
+        isConnected: () => true,
+      }));
+      return (
+        <div
+          data-testid="display"
+          data-origin={connectionConfig.connectionOrigin}
+        >
+          <button
+            onClick={() => {
+              onViewOnlyChange(false);
+              onConnect();
+            }}
+          >
+            Connected
+          </button>
+          <button onClick={onLost}>Lose session</button>
+          <button
+            onClick={() => onRecording({ active: true, required: false })}
+          >
+            Record
+          </button>
+        </div>
+      );
+    }),
+  };
+});
 vi.mock("@/features/remote-desktop/GuacamoleToolbar.tsx", () => ({
-  GuacamoleToolbar: ({ onDisconnect }: { onDisconnect?: () => void }) => (
-    <button onClick={onDisconnect}>End session</button>
+  GuacamoleToolbar: ({
+    onDisconnect,
+    onToggleViewOnly,
+  }: {
+    onDisconnect?: () => void;
+    onToggleViewOnly?: () => void;
+  }) => (
+    <>
+      <button onClick={onDisconnect}>End session</button>
+      <button onClick={onToggleViewOnly}>View only</button>
+    </>
   ),
 }));
 vi.mock("@/features/remote-desktop/GuacamoleFileBrowser.tsx", () => ({
@@ -270,5 +307,17 @@ describe("a saved login with no password", () => {
       password: "typed",
       domain: "corp",
     });
+  });
+});
+
+describe("View only", () => {
+  it("stays on over a reconnect", async () => {
+    await connect();
+    fireEvent.click(screen.getByText("View only"));
+    expect(state.setViewOnly).toHaveBeenLastCalledWith(true);
+    state.setViewOnly.mockClear();
+    fireEvent.click(screen.getByText("Lose session"));
+    fireEvent.click(await screen.findByText("Connected"));
+    expect(state.setViewOnly).toHaveBeenCalledExactlyOnceWith(true);
   });
 });
