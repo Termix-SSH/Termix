@@ -7,6 +7,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 
 import { StackServices } from "@/features/docker/stacks/StackServices";
+import { CanChangeContext } from "@/features/docker/can-change";
 import type { StackService } from "@/features/docker/types";
 
 afterEach(cleanup);
@@ -56,6 +57,26 @@ describe("StackServices", () => {
     ).toEqual([true, true, false]);
     fireEvent.click(buttons("docker.consoleTab")[2]);
     expect(onConsole).toHaveBeenCalledWith("web");
+  });
+
+  it("offers only logs and a shell to someone who may not change", () => {
+    render(
+      <CanChangeContext.Provider value={false}>
+        <StackServices
+          names={["web"]}
+          services={[service("web", "running")]}
+          busy={null}
+          onRun={vi.fn()}
+          onLogs={vi.fn()}
+          onConsole={vi.fn()}
+        />
+      </CanChangeContext.Provider>,
+    );
+    for (const label of ["docker.start", "docker.stop", "docker.restart"]) {
+      expect(screen.queryByRole("button", { name: label })).toBeNull();
+    }
+    expect(buttons("docker.logs")).toHaveLength(1);
+    expect(buttons("docker.consoleTab")).toHaveLength(1);
   });
 
   it("holds the buttons while something runs", () => {

@@ -13,11 +13,13 @@ export function ComposeEditor({
   onChange,
   onSave,
   placeholder,
+  readOnly,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSave?: () => void;
   placeholder: string;
+  readOnly?: boolean;
 }): React.ReactElement {
   return (
     <div
@@ -38,6 +40,7 @@ export function ComposeEditor({
           onFocus={() => {}}
           onBlur={() => {}}
           fontSize={13}
+          readOnly={readOnly}
         />
       </React.Suspense>
     </div>

@@ -43,6 +43,7 @@ interface CodeEditorProps {
   /** Puts the cursor on this line and scrolls to it, once per lineNonce. */
   line?: number;
   lineNonce?: number;
+  readOnly?: boolean;
 }
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
@@ -58,6 +59,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       fontSize = 14,
       line,
       lineNonce,
+      readOnly,
     },
     ref,
   ) {
@@ -197,6 +199,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         extensions={extensions}
         theme={mode === "dark" ? oneDark : "light"}
         placeholder={placeholder}
+        readOnly={readOnly}
         className="h-full"
         basicSetup={{
           lineNumbers: true,

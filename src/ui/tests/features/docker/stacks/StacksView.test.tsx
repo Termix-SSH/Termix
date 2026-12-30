@@ -88,6 +88,7 @@ vi.mock("@/api/credentials-api", () => ({
 }));
 
 import { StacksView } from "@/features/docker/stacks/StacksView";
+import { CanChangeContext } from "@/features/docker/can-change";
 
 const stacks = [
   { name: "web", state: "running", running: 2, total: 2, managed: true },
@@ -118,6 +119,25 @@ beforeEach(() => {
   mocks.docker.listStacks.mockResolvedValue({ stacks, root: "/opt/stacks" });
 });
 afterEach(cleanup);
+
+describe("StacksView for someone who may not change", () => {
+  it("has no button for a new stack", async () => {
+    mocks.docker.listStacks.mockResolvedValue({ root: "/opt", stacks });
+    render(
+      <CanChangeContext.Provider value={false}>
+        <StacksView
+          sessionId="s1"
+          host={{ id: 1, name: "box" } as never}
+          nav={<span>nav</span>}
+        />
+      </CanChangeContext.Provider>,
+    );
+    await poll();
+    expect(
+      screen.queryByRole("button", { name: "docker.stacks.new" }),
+    ).toBeNull();
+  });
+});
 
 describe("compose stacks list", () => {
   it("lists stacks and filters by state and name", async () => {

@@ -31,6 +31,7 @@ import { EMPTY_GIT_FORM } from "@/features/docker/stacks/git-form";
 import { nameFromUrl } from "./git-credentials";
 import { COMPOSE_TEMPLATE, STACK_NAME_RE } from "./stack-utils";
 import { useDockerPolling } from "../use-docker-polling";
+import { useCanChange } from "../can-change";
 
 type StackFilter = "all" | "running" | "stopped" | "issues" | "idle";
 
@@ -51,6 +52,7 @@ export function StacksView({
   const isMobile = useIsMobile();
   const docker = useDockerApi();
   const saveCheck = useSaveCheck();
+  const canChange = useCanChange();
   const [stacks, setStacks] = React.useState<StackSummary[]>([]);
   const [root, setRoot] = React.useState("");
   const [loaded, setLoaded] = React.useState(false);
@@ -260,12 +262,14 @@ export function StacksView({
         actions={
           <>
             {nav}
-            <AddButton
-              variant="primary"
-              compact={isMobile}
-              label={t("docker.stacks.new")}
-              onClick={() => setCreating(true)}
-            />
+            {canChange && (
+              <AddButton
+                variant="primary"
+                compact={isMobile}
+                label={t("docker.stacks.new")}
+                onClick={() => setCreating(true)}
+              />
+            )}
           </>
         }
         end={

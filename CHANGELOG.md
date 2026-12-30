@@ -478,6 +478,7 @@
 - Docker logs set to All logs show all of them, not only the last 100 lines
 - Docker connects again on its own after a server restart or a long time in the background
 - Docker says why the containers could not be listed instead of showing none
+- A Docker stack that cannot be read says why and offers to try again instead of loading for ever
 - A Docker host shared to connect or view no longer offers buttons that only fail
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
 - Open tabs follow when their host is renamed

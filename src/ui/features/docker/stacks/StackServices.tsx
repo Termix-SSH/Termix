@@ -12,6 +12,7 @@ import {
 import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useCanChange } from "../can-change";
 import type { StackAction, StackService } from "../types";
 import { stackTone } from "./stack-utils";
 import { containerStateLabel } from "@/features/docker/containers/state-label";
@@ -39,6 +40,7 @@ export function StackServices({
 }): React.ReactElement {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const canChange = useCanChange();
   const rows: Row[] = names.map((service) => ({
     service,
     item: services.find((entry) => entry.service === service),
@@ -98,7 +100,7 @@ export function StackServices({
               const running = row.item?.state === "running";
               return (
                 <span className="flex items-center justify-end">
-                  {running ? (
+                  {!canChange ? null : running ? (
                     <IconButton
                       label={t("docker.stop")}
                       disabled={isBusy}
@@ -117,13 +119,15 @@ export function StackServices({
                       <PlayIcon />
                     </IconButton>
                   )}
-                  <IconButton
-                    label={t("docker.restart")}
-                    disabled={isBusy || !row.item}
-                    onClick={() => onRun("restart", row.service)}
-                  >
-                    <SyncIcon />
-                  </IconButton>
+                  {canChange && (
+                    <IconButton
+                      label={t("docker.restart")}
+                      disabled={isBusy || !row.item}
+                      onClick={() => onRun("restart", row.service)}
+                    >
+                      <SyncIcon />
+                    </IconButton>
+                  )}
                   <IconButton
                     label={t("docker.logs")}
                     onClick={() => onLogs(row.service)}
@@ -154,7 +158,7 @@ export function StackServices({
       openOnClick={isMobile}
       rowActions={(row) => {
         const running = row.item?.state === "running";
-        return [
+        const changes = [
           {
             id: running ? "stop" : "start",
             label: running ? t("docker.stop") : t("docker.start"),
@@ -177,10 +181,13 @@ export function StackServices({
             disabled: isBusy,
             onSelect: () => onRun("pull", row.service),
           },
+        ];
+        return [
+          ...(canChange ? changes : []),
           {
             id: "logs",
             label: t("docker.logs"),
-            separator: true,
+            separator: canChange,
             onSelect: () => onLogs(row.service),
           },
           {

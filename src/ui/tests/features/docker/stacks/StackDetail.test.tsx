@@ -152,6 +152,7 @@ vi.mock("@/features/docker/stacks/GitView", () => ({
 import { CarefulHostContext } from "@/components/surface/careful-confirm";
 import { setCarefulHosts } from "@/lib/careful-hosts";
 import { StackDetail } from "@/features/docker/stacks/StackDetail";
+import { CanChangeContext } from "@/features/docker/can-change";
 
 function stack(over: Record<string, unknown> = {}) {
   return {
@@ -249,7 +250,47 @@ describe("StackDetail on a marked host", () => {
   });
 });
 
+describe("StackDetail for someone who may not change", () => {
+  it("shows the compose file but no env, saving or actions", async () => {
+    mocks.docker.getStack.mockResolvedValue(
+      stack({ env: null, git: { checkUpdates: false } }),
+    );
+    render(
+      <CanChangeContext.Provider value={false}>
+        <StackDetail
+          sessionId="s1"
+          name="app"
+          host={{ id: 1, name: "box" } as never}
+          onBack={onBack}
+          onChanged={onChanged}
+        />
+      </CanChangeContext.Provider>,
+    );
+    await screen.findByText("services:web,db");
+    expect(screen.queryByText("docker.stacks.deploy")).toBeNull();
+    expect(screen.queryByText("menu:stop")).toBeNull();
+    expect(screen.queryByRole("tab", { name: "docker.stacks.env" })).toBeNull();
+    expect(
+      screen.queryByRole("tab", { name: "docker.stacks.git.tab" }),
+    ).toBeNull();
+    tab("docker.stacks.compose");
+    expect(screen.getByText("docker.stacks.history.open")).toBeTruthy();
+    expect(screen.queryByText("docker.stacks.validate")).toBeNull();
+    expect(screen.queryByText("common.save")).toBeNull();
+    fireEvent.click(screen.getByText("editor-save"));
+    expect(mocks.docker.saveStackFile).not.toHaveBeenCalled();
+  });
+});
+
 describe("StackDetail", () => {
+  it("says why a stack did not load and tries again", async () => {
+    mocks.docker.getStack.mockRejectedValueOnce(Error("boom"));
+    mount();
+    fireEvent.click(await screen.findByText("connection.retry"));
+    await screen.findByText("services:web,db");
+    expect(screen.queryByText("boom")).toBeNull();
+  });
+
   it("shows a Git stack's repository and offers to deploy after a pull", async () => {
     mocks.docker.getStack.mockResolvedValue(
       stack({ git: { checkUpdates: true, updateAvailable: true } }),
