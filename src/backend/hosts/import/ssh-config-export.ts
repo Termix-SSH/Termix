@@ -60,6 +60,26 @@ function jumpIds(row: Row): number[] {
     : [];
 }
 
+/** Null for a name that could mean something else in the file. */
+function userValue(user: string): string | null {
+  if (!user) return "";
+  if (!USER.test(user) || user.includes("${")) return null;
+  return /[ \\]/.test(user) ? `"${user.replaceAll("\\", "\\\\")}"` : user;
+}
+
+/** The options of a host that ssh has a keyword for. */
+function optionLines(ssh: Row): [string, string | number][] {
+  const lines: [string, string | number][] = [];
+  if (ssh.agentForwarding === true) lines.push(["ForwardAgent", "yes"]);
+  const interval = positive(ssh.keepaliveInterval);
+  if (interval) lines.push(["ServerAliveInterval", interval]);
+  const max = positive(ssh.keepaliveCountMax);
+  if (max) lines.push(["ServerAliveCountMax", max]);
+  if (ssh.ipFamily === "ipv4") lines.push(["AddressFamily", "inet"]);
+  if (ssh.ipFamily === "ipv6") lines.push(["AddressFamily", "inet6"]);
+  return lines;
+}
+
 export function renderSshConfig(
   hosts: Row[],
   options: { hostIds?: number[]; includeKeys?: boolean } = {},
@@ -138,17 +158,9 @@ export function renderSshConfig(
     set("HostName", address.replaceAll("%", "%%"));
     set("Port", positive(row.port) ?? 22);
 
-    const user = text(row.username);
-    if (user) {
-      if (!USER.test(user) || user.includes("${")) {
-        note("The user name can't be written here");
-      } else {
-        set(
-          "User",
-          /[ \\]/.test(user) ? `"${user.replaceAll("\\", "\\\\")}"` : user,
-        );
-      }
-    }
+    const user = userValue(text(row.username));
+    if (user) set("User", user);
+    else if (user === null) note("The user name can't be written here");
 
     if (row.authType === "key") {
       set("IdentityFile", `~/.ssh/${KEY_FOLDER}/${alias}`);
@@ -162,14 +174,9 @@ export function renderSshConfig(
       }
     }
 
-    const ssh = (row.sshOptions ?? {}) as Row;
-    if (ssh.agentForwarding === true) set("ForwardAgent", "yes");
-    const interval = positive(ssh.keepaliveInterval);
-    if (interval) set("ServerAliveInterval", interval);
-    const max = positive(ssh.keepaliveCountMax);
-    if (max) set("ServerAliveCountMax", max);
-    if (ssh.ipFamily === "ipv4") set("AddressFamily", "inet");
-    if (ssh.ipFamily === "ipv6") set("AddressFamily", "inet6");
+    for (const [key, value] of optionLines((row.sshOptions ?? {}) as Row)) {
+      set(key, value);
+    }
 
     const jumps = jumpIds(row);
     if (jumps.length) {

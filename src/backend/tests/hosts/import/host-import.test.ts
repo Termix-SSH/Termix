@@ -369,6 +369,61 @@ describe("runBulkImport", () => {
     expect(mocks.create.mock.calls[0][1]).toMatchObject({ credentialId: 7 });
   });
 
+  it("never signs in with some other credential when the row's own is not here", async () => {
+    mocks.credentials.mockResolvedValue([{ id: 3, name: "Other" }]);
+    mocks.findCredential.mockResolvedValue(null);
+    mocks.create
+      .mockResolvedValueOnce({ id: 11 })
+      .mockResolvedValueOnce({ id: 12 });
+    const row = { ...good, authType: "credential", credentialId: 99 };
+    const result = await runBulkImport("u1", {
+      hosts: [{ ...row }, { ...row, ip: "192.0.2.2", password: "own" }],
+    });
+    expect(result).toMatchObject({ success: 2, failed: 0 });
+    expect(result.errors).toEqual([
+      "Host 1: its saved login is not one of yours, so it has none yet",
+    ]);
+    expect(mocks.create.mock.calls[0][1]).toMatchObject({
+      authType: "password",
+      credentialId: null,
+      password: null,
+    });
+    expect(mocks.create.mock.calls[1][1]).toMatchObject({
+      authType: "password",
+      credentialId: null,
+      password: "own",
+    });
+  });
+
+  it("leaves what the file does not mention alone when overwriting", async () => {
+    mocks.list.mockResolvedValue([
+      { id: 12, ip: "192.0.2.1", port: 22, username: "alice", jumpHosts: null },
+    ]);
+    mocks.update.mockResolvedValue({ id: 12 });
+    mocks.findCredential.mockResolvedValue(null);
+    await runBulkImport("u1", {
+      hosts: [
+        { ...good, notes: "new", authType: "credential", credentialId: 99 },
+      ],
+      overwrite: true,
+    });
+    const written = mocks.update.mock.calls[0][2];
+    expect(written).toMatchObject({ notes: "new", ip: "192.0.2.1" });
+    for (const column of [
+      "authType",
+      "credentialId",
+      "password",
+      "key",
+      "folder",
+      "tags",
+      "pin",
+      "socks5Host",
+      "sshOptions",
+    ]) {
+      expect(written).not.toHaveProperty(column);
+    }
+  });
+
   it("stores an old alias type as the type it stands for", async () => {
     const prepare = async () => ({ status: "ready" as const });
     const off = [
@@ -425,6 +480,27 @@ describe("runSshConfigImport", () => {
     mocks.create.mockResolvedValueOnce({ id: 31 });
     const result = await runSshConfigImport("u1", { content: config });
     expect(result).toMatchObject({ success: 1, createdHostIds: [31] });
+  });
+
+  it("keeps the login and folder of a host it overwrites", async () => {
+    mocks.list.mockResolvedValue([
+      { id: 12, ip: "192.0.2.9", port: 22, username: "bob", jumpHosts: null },
+    ]);
+    mocks.update.mockResolvedValue({ id: 12 });
+    for (const more of ["", "  IdentityFile ~/.ssh/id_ed25519\n"]) {
+      mocks.update.mockClear();
+      const result = await runSshConfigImport("u1", {
+        content: `${config}  AddressFamily inet6\n${more}`,
+        overwrite: true,
+      });
+      expect(result).toMatchObject({ updated: 1, failed: 0 });
+      const written = mocks.update.mock.calls[0][2];
+      expect(written).toMatchObject({ name: "web", ip: "192.0.2.9" });
+      expect(JSON.parse(written.sshOptions)).toEqual({ ipFamily: "ipv6" });
+      expect(written).not.toHaveProperty("authType");
+      expect(written).not.toHaveProperty("password");
+      expect(written).not.toHaveProperty("folder");
+    }
   });
 
   it("stores ProxyJump as the id of the imported jump host", async () => {

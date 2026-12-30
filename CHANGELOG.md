@@ -767,6 +767,11 @@
 - A broken widget only takes down its own tile, not the dashboard
 - The weather, image, system overview and ping widgets recover properly after a failed request
 - One host with a damaged jump host, proxy or port knocking list no longer keeps the whole host list from loading
+- Importing over hosts you already have keeps what the file says nothing about, so an SSH config no longer clears logins, folders and tags
+- An imported host whose saved login is not on this server no longer gets another one of your saved logins
+- An SSH config import reads AddressFamily
+- An SSH key in the encrypted PKCS#8 format can be saved with its passphrase
+- Turning status checks on or off for many hosts at once takes effect right away
 - A host shared with a certificate login signs in with the certificate for the people it is shared with, and so does Quick Connect with a saved certificate login
 
 ### Removed

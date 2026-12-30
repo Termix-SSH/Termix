@@ -125,7 +125,7 @@ export function toTermixRow(
     port: host.port,
     username,
     folder: host.folder.join(FOLDER_SEPARATOR) || undefined,
-    tags: host.tags,
+    tags: host.tags.length > 0 ? host.tags : undefined,
     notes: host.notes || undefined,
     connectionType: type,
     authType: ssh ? authTypeOf(host) : host.password ? "password" : "none",

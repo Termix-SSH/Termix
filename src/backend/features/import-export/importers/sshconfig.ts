@@ -1,6 +1,9 @@
 /** An OpenSSH client config, with the key files picked along with it. */
 
-import { parseSshConfig } from "../../../hosts/import/ssh-config.js";
+import {
+  parseSshConfig,
+  sshConfigOptions,
+} from "../../../hosts/import/ssh-config.js";
 import {
   attachKey,
   folderParts,
@@ -51,18 +54,9 @@ export function parseSshConfigFiles(files: ImportFile[]): ParseOutput {
       notes: "",
       connectionType: "ssh",
       hops: entry.hops,
+      ...sshConfigOptions(entry),
     };
     if (entry.implied) host.implied = true;
-    const sshOptions = {
-      ...(entry.forwardAgent ? { agentForwarding: true } : {}),
-      ...(entry.serverAliveInterval
-        ? { keepaliveInterval: entry.serverAliveInterval }
-        : {}),
-      ...(entry.serverAliveCountMax
-        ? { keepaliveCountMax: entry.serverAliveCountMax }
-        : {}),
-    };
-    if (Object.keys(sshOptions).length) host.sshOptions = sshOptions;
     if (entry.identityFile && entry.identityFile !== "none") {
       attachKey(host, files, entry.identityFile, warnings);
     }

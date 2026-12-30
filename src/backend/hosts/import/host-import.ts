@@ -79,6 +79,8 @@ interface BulkImportInput {
   usernameOptional?: Set<unknown>;
   /** False matches existing hosts on address, port and username alone. */
   matchJumps?: boolean;
+  /** For files of other apps, which often name a login without its secret. */
+  loginOptional?: boolean;
 }
 
 /** One host of a file whose hosts jump through each other. */
@@ -343,31 +345,27 @@ function hostKey(
   return `${host.ip}:${host.port}:${host.username || ""}:${chain}`;
 }
 
-/** Points the row at a credential this user has. Throws when there is none. */
-async function swapInOwnCredential(
-  run: ImportRun,
-  host: ImportedHost,
-): Promise<void> {
-  // The host is refused without one, the same as in the host editor.
-  if (!host.credentialId) {
-    throw new Error("credentialId required for credential authentication");
-  }
-  const repository = createCurrentCredentialRepository();
-  if (await repository.findByIdForUser(run.userId, host.credentialId)) return;
-  const [fallback] = await repository.listByUserId(run.userId);
-  if (fallback) {
-    host.credentialId = fallback.id;
-  } else if (isNonEmptyString(host.key)) {
-    host.authType = "key";
-    host.credentialId = undefined;
-  } else if (isNonEmptyString(host.password)) {
-    host.authType = "password";
-    host.credentialId = undefined;
-  } else {
-    throw new Error(
-      `credentialId ${host.credentialId} not found and no fallback credential available`,
+/**
+ * Whether the row brings a login. A credential of another account is not one:
+ * its id means nothing here, so the row falls back to its own key or password.
+ */
+async function readLogin(run: ImportRun, host: ImportedHost): Promise<boolean> {
+  if (host.authType === "credential") {
+    // The host is refused without one, the same as in the host editor.
+    if (!host.credentialId) {
+      throw new Error("credentialId required for credential authentication");
+    }
+    const found = await createCurrentCredentialRepository().findByIdForUser(
+      run.userId,
+      host.credentialId,
     );
+    if (found) return true;
+    host.credentialId = undefined;
+    host.authType = isNonEmptyString(host.key) ? "key" : "password";
+    return isNonEmptyString(host.key) || isNonEmptyString(host.password);
   }
+  if (!run.input.loginOptional) return host.authType !== undefined;
+  return isNonEmptyString(host.key) || isNonEmptyString(host.password);
 }
 
 /** A file without these leaves an overwritten host's own alone. */
@@ -377,6 +375,81 @@ function fieldsInFile({ customFields, careful }: ImportedHost) {
       ? {}
       : { customFields: storedCustomFields(customFields) }),
     ...(careful === undefined ? {} : { careful: asBoolean(careful) }),
+  };
+}
+
+const LOGIN_COLUMNS = [
+  "authType",
+  "credentialId",
+  "password",
+  "key",
+  "keyPassword",
+  "keyType",
+];
+
+/** Columns that are read from fields with another name. */
+const COLUMN_FIELDS: Record<string, string[]> = {
+  sshOptions: ["sshOptions", "terminalConfig"],
+  statusCheckEnabled: ["statusCheckEnabled", "statsConfig"],
+  statusCheckInterval: ["statusCheckInterval", "statsConfig"],
+  name: ["name", "label"],
+  folder: ["folder", "group", "parentHostId"],
+};
+const ALWAYS_WRITTEN = new Set([
+  "userId",
+  "connectionType",
+  "ip",
+  "port",
+  "username",
+  "updatedAt",
+]);
+
+/** What an overwritten host keeps: whatever the file says nothing about. */
+function keepUnmentioned(
+  columns: Record<string, unknown>,
+  sent: Record<string, unknown>,
+  hasLogin: boolean,
+): void {
+  for (const column of Object.keys(columns)) {
+    if (ALWAYS_WRITTEN.has(column)) continue;
+    if (LOGIN_COLUMNS.includes(column)) {
+      if (!hasLogin) delete columns[column];
+      continue;
+    }
+    const fields = COLUMN_FIELDS[column] ?? [column];
+    if (fields.every((field) => sent[field] === undefined)) {
+      delete columns[column];
+    }
+  }
+}
+
+function importedLogin(host: ImportedHost, isSsh: boolean) {
+  const withKey = isSsh && host.authType === "key";
+  const withPassword = !isSsh || host.authType === "password";
+  return {
+    authType: isSsh
+      ? canonicalSshAuthType(host.authType || "password")
+      : "password",
+    credentialId:
+      isSsh && host.authType === "credential" ? host.credentialId : null,
+    password: (withPassword && host.password) || null,
+    key: (withKey && host.key) || null,
+    keyPassword: (withKey && host.keyPassword) || null,
+    keyType: withKey ? host.keyType || "auto" : null,
+  };
+}
+
+const jsonOrNull = (value: unknown) => (value ? JSON.stringify(value) : null);
+
+function importedProxy(host: ImportedHost) {
+  return {
+    useSocks5: host.useSocks5 ? 1 : 0,
+    socks5Host: host.socks5Host || null,
+    socks5Port: host.socks5Port || null,
+    socks5Username: host.socks5Username || null,
+    socks5Password: host.socks5Password || null,
+    socks5ProxyChain: jsonOrNull(host.socks5ProxyChain),
+    portKnockSequence: jsonOrNull(host.portKnockSequence),
   };
 }
 
@@ -390,9 +463,6 @@ function importedColumns(
 ): Record<string, unknown> {
   const connectionType = host.connectionType || "ssh";
   const isSsh = connectionType === "ssh";
-  const json = (value: unknown) => (value ? JSON.stringify(value) : null);
-  const withKey = isSsh && host.authType === "key";
-  const withPassword = !isSsh || host.authType === "password";
   return {
     userId,
     connectionType,
@@ -406,7 +476,7 @@ function importedColumns(
     username,
     pin: host.pin || false,
     sudoPassword: host.sudoPassword || null,
-    jumpHosts: json(jumpHosts),
+    jumpHosts: jsonOrNull(jumpHosts),
     ...importedStatusCheck(host as Record<string, unknown>),
     // A 2.8 export carries these inside terminalConfig.
     sshOptions:
@@ -418,27 +488,11 @@ function importedColumns(
     notes: host.notes || null,
     ...fieldsInFile(host),
     ...normalizeHostLookFields(host as Record<string, unknown>),
-    useSocks5: host.useSocks5 ? 1 : 0,
-    socks5Host: host.socks5Host || null,
-    socks5Port: host.socks5Port || null,
-    socks5Username: host.socks5Username || null,
-    socks5Password: host.socks5Password || null,
-    socks5ProxyChain: json(host.socks5ProxyChain),
-    portKnockSequence: json(host.portKnockSequence),
+    ...importedProxy(host),
     overrideCredentialUsername: host.overrideCredentialUsername ? 1 : 0,
     enableSsh: host.enableSsh ?? isSsh,
-    ...(!isSsh && isValidPort(host.sshPort) && Number.isInteger(host.sshPort)
-      ? { sshPort: host.sshPort }
-      : {}),
-    authType: isSsh
-      ? canonicalSshAuthType(host.authType || "password")
-      : "password",
-    credentialId:
-      isSsh && host.authType === "credential" ? host.credentialId : null,
-    password: (withPassword && host.password) || null,
-    key: (withKey && host.key) || null,
-    keyPassword: (withKey && host.keyPassword) || null,
-    keyType: withKey ? host.keyType || "auto" : null,
+    ...(!isSsh && isValidPort(host.sshPort) ? { sshPort: host.sshPort } : {}),
+    ...importedLogin(host, isSsh),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -487,33 +541,45 @@ async function saveImported(
   return existingId;
 }
 
+/** What a row needs before anything is looked up. Returns its username. */
+function checkRow(run: ImportRun, { host, exportId }: ImportEntry): string {
+  const connectionType = host.connectionType || "ssh";
+  const { authType, credentialAlias } = host;
+  // A share export names its credential by alias; the id in it belongs to the
+  // account it came from.
+  if (
+    connectionType === "ssh" &&
+    authType === "credential" &&
+    credentialAlias
+  ) {
+    const byAlias = run.credentials.get(credentialAlias.toLowerCase());
+    if (byAlias || !host.credentialId) host.credentialId = byAlias;
+  }
+  if (!isNonEmptyString(host.ip) || !isValidPort(host.port)) {
+    throw new Error("Missing required fields (ip, port)");
+  }
+  const username =
+    importedHostUsername(connectionType, authType, host.username) ??
+    (run.input.usernameOptional?.has(exportId) ? "" : null);
+  if (username === null) {
+    throw new Error("Username required for SSH connections");
+  }
+  return username;
+}
+
 /**
  * Imports one row and returns the host it wrote, null when it left one alone.
  * Throws with the reason when the row can't be used.
  */
 async function importRow(
   run: ImportRun,
-  { host, exportId }: ImportEntry,
+  entry: ImportEntry,
 ): Promise<number | null> {
+  const { host, exportId, index } = entry;
   const { userId, input, importedIds, results } = run;
   const connectionType = host.connectionType || "ssh";
   const isSsh = connectionType === "ssh";
-  // A share export names its credential by alias; the id in it belongs to the
-  // account it came from.
-  if (isSsh && host.authType === "credential" && host.credentialAlias) {
-    const byAlias = run.credentials.get(host.credentialAlias.toLowerCase());
-    if (byAlias || !host.credentialId) host.credentialId = byAlias;
-  }
-
-  if (!isNonEmptyString(host.ip) || !isValidPort(host.port)) {
-    throw new Error("Missing required fields (ip, port)");
-  }
-  const username =
-    importedHostUsername(connectionType, host.authType, host.username) ??
-    (input.usernameOptional?.has(exportId) ? "" : null);
-  if (username === null) {
-    throw new Error("Username required for SSH connections");
-  }
+  const username = checkRow(run, entry);
 
   // Remap first: the key compares database ids.
   const jumpHosts = remapImportedJumpHosts(host.jumpHosts, importedIds);
@@ -534,9 +600,8 @@ async function importRow(
       `Invalid authType. Must be one of ${[...run.knownAuthTypes].join(", ")}`,
     );
   }
-  if (isSsh && host.authType === "credential") {
-    await swapInOwnCredential(run, host);
-  }
+  const asked = host.authType;
+  const hasLogin = !isSsh || (await readLogin(run, host));
 
   const body = host as Record<string, unknown>;
   const columns = importedColumns(
@@ -546,7 +611,13 @@ async function importRow(
     jumpHosts,
     remapImportedParentHost(host.parentHostId, importedIds),
   );
+  if (existingId !== undefined) keepUnmentioned(columns, entry.sent, hasLogin);
   const id = await saveImported(run, existingId, columns, body);
+  if (asked === "credential" && !hasLogin && existingId === undefined) {
+    results.errors.push(
+      `Host ${index + 1}: its saved login is not one of yours, so it has none yet`,
+    );
+  }
   // Counted right away: a failure below leaves the host there, to jump through
   // or to roll back.
   if (exportId !== undefined) importedIds.set(exportId, id);
@@ -717,6 +788,7 @@ export async function runGraphImport(
     atomic: input.atomic,
     matchJumps: input.matchJumps,
     maxHosts: hosts.length,
+    loginOptional: true,
     knownIds: new Map(
       [...existing].map(([index, host]) => [index + 1, host.id]),
     ),

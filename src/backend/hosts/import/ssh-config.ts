@@ -34,6 +34,7 @@ export interface SshConfigHost {
   forwardAgent?: boolean;
   serverAliveInterval?: number;
   serverAliveCountMax?: number;
+  ipFamily?: "ipv4" | "ipv6";
   /** Direct jumps, first hop first, as indexes into the host list. */
   hops: number[];
   /** Not a Host of the file: only there because another host jumps to it. */
@@ -210,6 +211,7 @@ const KEYWORDS = new Set([
   "forwardagent",
   "serveraliveinterval",
   "serveralivecountmax",
+  "addressfamily",
   "proxy",
 ]);
 
@@ -379,6 +381,89 @@ function isNetcat(command: string[]): boolean {
   return args.join(" ") === "%h %p";
 }
 
+/** What the options of an ssh command say about the hop it makes. */
+interface HopOptions {
+  own: Partial<SshConfigHop>;
+  /** From -J: the jumps in front of it. */
+  before: SshConfigHop[];
+  /** -W %h:%p, so nothing has to run on the hop. */
+  forwards: boolean;
+}
+
+/** One "-o Key=value". False when the command can't be read as a jump. */
+function readSshOption(options: HopOptions, text: string): boolean {
+  const match = /^\s*([^\s=]+)(?:\s*=\s*|\s+)(.*)$/.exec(text);
+  if (!match) return false;
+  const key = match[1].toLowerCase();
+  const { own } = options;
+  if (NESTING_OPTIONS.includes(key) || key === "hostname") return false;
+  if (key === "user") own.user ??= match[2];
+  if (key === "port") own.port ??= portNumber(match[2]);
+  if (key === "identityfile") own.identityFile ??= match[2];
+  return key === "proxyjump" ? readSshFlag(options, "J", match[2]) : true;
+}
+
+/** One flag with a value. False when the command can't be read as a jump. */
+function readSshFlag(
+  options: HopOptions,
+  flag: string,
+  value: string,
+): boolean {
+  const { own } = options;
+  switch (flag) {
+    case "W":
+      options.forwards = value === "%h:%p" || value === "[%h]:%p";
+      return options.forwards;
+    case "F":
+      return value === "none" || value === "/dev/null";
+    case "p":
+      own.port ??= portNumber(value);
+      return true;
+    case "l":
+      own.user ??= value;
+      return true;
+    case "i":
+      own.identityFile ??= value;
+      return true;
+    case "J": {
+      const hops = parseJumpList(value);
+      if (hops) options.before.push(...hops);
+      return !!hops;
+    }
+    case "o":
+      return readSshOption(options, value);
+    default:
+      return true;
+  }
+}
+
+/** Reads the flags of an ssh command. Null when one can't be a plain jump. */
+function readSshArguments(args: string[]) {
+  const options: HopOptions = { own: {}, before: [], forwards: false };
+  let destination: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--") continue;
+    if (!arg.startsWith("-") || arg.length === 1) {
+      if (destination !== undefined) {
+        return { ...options, destination, remote: args.slice(i) };
+      }
+      destination = arg;
+      continue;
+    }
+    for (let j = 1; j < arg.length; j++) {
+      if (SSH_FLAGS.includes(arg[j])) continue;
+      if (!SSH_OPTIONS_WITH_VALUE.includes(arg[j])) return null;
+      const value = arg.slice(j + 1) || args[++i];
+      if (value === undefined || !readSshFlag(options, arg[j], value)) {
+        return null;
+      }
+      break;
+    }
+  }
+  return { ...options, destination, remote: [] };
+}
+
 /**
  * The jumps behind "ssh -W %h:%p jump" and "ssh jump nc %h %p". Null for
  * anything else. The command is only read, never run.
@@ -390,64 +475,12 @@ export function proxyCommandHops(command: string): SshConfigHop[] | null {
   if (args[0] === "exec") args.shift();
   if (!/^(?:.*[/\\])?ssh(?:\.exe)?$/i.test(args.shift() ?? "")) return null;
 
-  let destination: string | undefined;
-  let remote: string[] = [];
-  let forwards = false;
-  const before: SshConfigHop[] = [];
-  const own: Partial<SshConfigHop> = {};
-
-  const option = (flag: string, value: string): boolean => {
-    if (flag === "W") {
-      forwards = value === "%h:%p" || value === "[%h]:%p";
-      return forwards;
-    }
-    if (flag === "F") return value === "none" || value === "/dev/null";
-    if (flag === "p") own.port ??= portNumber(value);
-    if (flag === "l") own.user ??= value;
-    if (flag === "i") own.identityFile ??= value;
-    if (flag === "J") {
-      const hops = parseJumpList(value);
-      if (!hops) return false;
-      before.push(...hops);
-    }
-    if (flag === "o") {
-      const match = /^\s*([^\s=]+)(?:\s*=\s*|\s+)(.*)$/.exec(value);
-      if (!match) return false;
-      const key = match[1].toLowerCase();
-      if (NESTING_OPTIONS.includes(key)) return false;
-      if (key === "user") own.user ??= match[2];
-      if (key === "port") own.port ??= portNumber(match[2]);
-      if (key === "identityfile") own.identityFile ??= match[2];
-      if (key === "hostname") return false;
-      if (key === "proxyjump") return option("J", match[2]);
-    }
-    return true;
-  };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    if (arg === "--") continue;
-    if (arg.startsWith("-") && arg.length > 1) {
-      for (let j = 1; j < arg.length; j++) {
-        if (SSH_FLAGS.includes(arg[j])) continue;
-        if (!SSH_OPTIONS_WITH_VALUE.includes(arg[j])) return null;
-        const value = arg.slice(j + 1) || args[++i];
-        if (value === undefined || !option(arg[j], value)) return null;
-        break;
-      }
-    } else if (destination === undefined) {
-      destination = arg;
-    } else {
-      remote = args.slice(i);
-      break;
-    }
-  }
-
-  if (!destination) return null;
+  const read = readSshArguments(args);
+  if (!read?.destination) return null;
+  const { own, before, forwards, remote } = read;
   if (forwards ? remote.length > 0 : !isNetcat(remote)) return null;
-  const hop = parseHop(destination);
-  if (!hop) return null;
-  if (own.user?.includes("%")) return null;
+  const hop = parseHop(read.destination);
+  if (!hop || own.user?.includes("%")) return null;
   return [
     ...before,
     {
@@ -483,6 +516,9 @@ function draft(
   if (interval) out.serverAliveInterval = interval;
   const count = seconds("serveralivecountmax");
   if (count) out.serverAliveCountMax = count;
+  const family = value("addressfamily")?.toLowerCase();
+  if (family === "inet") out.ipFamily = "ipv4";
+  if (family === "inet6") out.ipFamily = "ipv6";
   return out;
 }
 
@@ -615,6 +651,7 @@ export function sshConfigOptions(host: SshConfigHost): {
     ...(host.serverAliveCountMax
       ? { keepaliveCountMax: host.serverAliveCountMax }
       : {}),
+    ...(host.ipFamily ? { ipFamily: host.ipFamily } : {}),
   };
   return Object.keys(options).length ? { sshOptions: options } : {};
 }

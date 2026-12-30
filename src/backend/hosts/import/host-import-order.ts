@@ -13,6 +13,8 @@ export function prepareHostImports(
 ) {
   const hosts = input.map((value, index) => ({
     host: normalizeImportedHost(value),
+    /** The row as sent, to tell what the file says nothing about. */
+    sent: value,
     index,
     exportId: value.exportId ?? value.id,
   }));
