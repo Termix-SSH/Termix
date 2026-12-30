@@ -108,6 +108,5 @@
   "src/ui/plugins/plugin-model.ts > mergePlugins: 90",
   "src/ui/settings/FeatureFields.tsx > FeatureFields: 26",
   "src/ui/settings/server/AutoCertificate.tsx > AutoCertificate: 38",
-  "src/ui/settings/server/Tls.tsx > Tls: 36",
-  "src/ui/shell/frame/FrameSidebar.tsx > FrameSidebar: 36"
+  "src/ui/settings/server/Tls.tsx > Tls: 36"
 ]

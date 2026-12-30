@@ -14,9 +14,10 @@ vi.mock("@/api/host-defaults-api", async (original) => ({
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => false }),
 }));
-vi.mock("@/shell/controller/shell-context", () => ({
-  useShellController: () => ({ hosts: { list: [] } }),
-}));
+vi.mock("@/shell/controller/shell-context", async () => {
+  const { mockShellContext } = await import("../../shell/mock-shell");
+  return mockShellContext(() => ({ hosts: { list: [] } }));
+});
 vi.mock("@/manage/manage-requests", () => ({
   MANAGE_REQUEST_EVENT: "manage",
   takeManageRequest: () => ({

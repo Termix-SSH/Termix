@@ -5,7 +5,9 @@ import type { Tab } from "@/types/ui-types";
 const api = vi.hoisted(() => ({
   getOpenTabs: vi.fn(async () => []),
   getActiveSessions: vi.fn(async () => []),
-  patchOpenTab: vi.fn(async () => {}),
+  patchOpenTab: vi.fn<(id: string, patch: unknown) => Promise<void>>(
+    async () => {},
+  ),
   deleteOpenTab: vi.fn(async () => {}),
 }));
 vi.mock("@/api/open-tabs-api", () => api);

@@ -40,7 +40,7 @@ export function dashboardTab(label: string): Tab {
 }
 
 /** The pane the next opened tab should fill, and until when that holds. */
-export interface PaneAim {
+interface PaneAim {
   splitTabId: string;
   paneId: string;
   until: number;
@@ -56,7 +56,7 @@ export interface TabsModel {
   splitsRestored: boolean;
 }
 
-export type TabNaming =
+type TabNaming =
   /** After its host, numbered when the host has several of one type. */
   | { by: "host"; name: string; label?: string; custom?: string }
   /** A tab that opens fresh every time, numbered by type. */
@@ -111,12 +111,12 @@ export function initialTabs(home: Tab): TabsModel {
 const NUMBER = / \((\d+)\)$/;
 
 /** The label without its "(2)". */
-export function bareLabel(label: string): string {
+function bareLabel(label: string): string {
   return label.replace(NUMBER, "");
 }
 
 /** A tab named after its host follows a rename. A name the user gave stays. */
-export function renamedLabel(tab: Tab, host: Host): string {
+function renamedLabel(tab: Tab, host: Host): string {
   const number = NUMBER.exec(tab.label)?.[0] ?? "";
   const named = tab.label.slice(0, tab.label.length - number.length);
   return !tab.customLabel && named === tab.host?.name
