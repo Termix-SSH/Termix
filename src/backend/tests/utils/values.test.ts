@@ -6,6 +6,7 @@ import {
   asPort,
   isNonEmptyString,
   isPlain,
+  parseArray,
   parseObject,
 } from "../../utils/values.js";
 
@@ -29,6 +30,14 @@ describe("values of unknown shape", () => {
     expect(parseObject('{"a":1}')).toEqual({ a: 1 });
     expect(parseObject("[1]")).toBeUndefined();
     expect(parseObject("nope")).toBeUndefined();
+  });
+
+  it("reads lists, also from JSON text", () => {
+    expect(parseArray([1])).toEqual([1]);
+    expect(parseArray('[{"hostId":1}]')).toEqual([{ hostId: 1 }]);
+    expect(parseArray("[broken")).toEqual([]);
+    expect(parseArray('{"a":1}')).toEqual([]);
+    expect(parseArray(null)).toEqual([]);
   });
 
   it("reads ports and older yes or no values", () => {

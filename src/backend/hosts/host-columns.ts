@@ -19,9 +19,12 @@ type ProtocolAuthPatch = ReturnType<typeof readProtocolAuthPayload>;
 type BuiltColumns =
   { columns: Record<string, unknown>; authType: unknown } | { error: string };
 
+function jsonColumn(value: unknown): string | null {
+  return value ? JSON.stringify(value) : null;
+}
+
 const NO_KEY = { key: null, keyPassword: null, keyType: null };
 
-/** What a new host and an edit read from the request body in the same way. */
 /** Switches a client may leave out, which keeps what is stored. */
 function switchesIn(hostData: Record<string, unknown>) {
   const { localOnly, careful } = hostData;
@@ -31,6 +34,18 @@ function switchesIn(hostData: Record<string, unknown>) {
   };
 }
 
+function proxyColumns(hostData: Record<string, unknown>) {
+  return {
+    useSocks5: hostData.useSocks5 ? 1 : 0,
+    socks5Host: hostData.socks5Host || null,
+    socks5Port: hostData.socks5Port || null,
+    socks5Username: hostData.socks5Username || null,
+    socks5Password: hostData.socks5Password || null,
+    socks5ProxyChain: jsonColumn(hostData.socks5ProxyChain),
+  };
+}
+
+/** What a new host and an edit read from the request body in the same way. */
 function commonColumns(
   hostData: Record<string, unknown>,
   protocolAuthPatch: ProtocolAuthPatch,
@@ -38,7 +53,6 @@ function commonColumns(
   const { ip, port, tags, jumpHosts, connectionOrigin } = hostData;
   const username =
     hostData.username || firstProtocolUsername(protocolAuthPatch);
-  const json = (value: unknown) => (value ? JSON.stringify(value) : null);
   const custom = customFieldColumn(hostData.customFields);
   if (custom.error !== undefined) return { error: custom.error };
 
@@ -59,22 +73,15 @@ function commonColumns(
       statusCheckInterval: normalizeStatusInterval(
         hostData.statusCheckInterval,
       ),
-      forceKeyboardInteractive: hostData.forceKeyboardInteractive
-        ? "true"
-        : "false",
+      forceKeyboardInteractive: String(!!hostData.forceKeyboardInteractive),
       notes: hostData.notes || null,
-      useSocks5: hostData.useSocks5 ? 1 : 0,
-      socks5Host: hostData.socks5Host || null,
-      socks5Port: hostData.socks5Port || null,
-      socks5Username: hostData.socks5Username || null,
-      socks5Password: hostData.socks5Password || null,
-      socks5ProxyChain: json(hostData.socks5ProxyChain),
+      ...proxyColumns(hostData),
       connectionOrigin:
         connectionOrigin === "local" || connectionOrigin === "remote"
           ? connectionOrigin
           : null,
       ...switchesIn(hostData),
-      portKnockSequence: json(hostData.portKnockSequence),
+      portKnockSequence: jsonColumn(hostData.portKnockSequence),
       ...normalizeProtocolEnableFields(hostData),
       ...normalizeHostLookFields(hostData),
       sshPort: hostData.sshPort || port || 22,

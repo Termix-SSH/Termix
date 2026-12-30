@@ -6,9 +6,12 @@ import { hostLock } from "./locks.js";
 import { sshPortOf } from "./defaults/core-columns.js";
 import { secretReferences } from "./secret-references.js";
 import { parseCustomFields } from "../../types/custom-fields.js";
+import { parseArray } from "../utils/values.js";
 
 export function isValidPort(port: unknown): port is number {
-  return typeof port === "number" && port > 0 && port <= 65535;
+  return (
+    Number.isInteger(port) && (port as number) > 0 && (port as number) <= 65535
+  );
 }
 
 export function isOptionalBoolean(
@@ -552,7 +555,7 @@ export function transformHostResponse(
     shareSshAuth: !!host.shareSshAuth,
     enableSsh: !!host.enableSsh,
     sshPort: sshPortOf(host) ?? 22,
-    jumpHosts: host.jumpHosts ? JSON.parse(host.jumpHosts as string) : [],
+    jumpHosts: parseArray(host.jumpHosts),
     // Moved into a plugin's host settings; its hostPayloadLegacy puts it
     // back for 2.8 clients.
     quickActions: undefined,
@@ -564,12 +567,8 @@ export function transformHostResponse(
         : null,
     ...hostTerminalExport(host),
     forceKeyboardInteractive: host.forceKeyboardInteractive === "true",
-    socks5ProxyChain: host.socks5ProxyChain
-      ? JSON.parse(host.socks5ProxyChain as string)
-      : [],
-    portKnockSequence: host.portKnockSequence
-      ? JSON.parse(host.portKnockSequence as string)
-      : [],
+    socks5ProxyChain: parseArray(host.socks5ProxyChain),
+    portKnockSequence: parseArray(host.portKnockSequence),
     defaultOverrides: parseDefaultOverrides(host.defaultOverrides),
     customFields: parseCustomFields(host.customFields),
   };

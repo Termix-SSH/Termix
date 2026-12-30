@@ -6,6 +6,7 @@ import {
   createCurrentHostRepository,
   createCurrentHostDefaultsRepository,
 } from "../database/repositories/factory.js";
+import type { HostRow } from "../database/repositories/host-defaults-repository.js";
 import {
   logAudit,
   getAuditUsername,
@@ -74,12 +75,70 @@ function keepOwnerAuthPrivate(
   return null;
 }
 
+type Refusal = { status: number; error: string };
+
+/** Why a shared editor may not save this, or null. Drops what stays put. */
+async function refuseSharedEdit(
+  userId: string,
+  ownerId: string,
+  hostId: number,
+  hostData: Record<string, unknown>,
+  columns: Record<string, unknown>,
+): Promise<Refusal | null> {
+  const error =
+    keepOwnerAuthPrivate(hostData, columns) ??
+    (await sharedEditRefusal(userId, ownerId, hostId, columns));
+  if (error) return { status: 403, error };
+  // Where a host sits decides its defaults and shares, so it stays put.
+  delete columns.folder;
+  delete columns.parentHostId;
+  return null;
+}
+
+/**
+ * A host is read without its proxy password, so an edit that leaves it out
+ * for the same proxy keeps the stored one.
+ */
+function keepProxyPassword(
+  columns: Record<string, unknown>,
+  stored: HostRow | undefined,
+): void {
+  if (
+    stored &&
+    columns.useSocks5 &&
+    !columns.socks5Password &&
+    (columns.socks5Host ?? null) === (stored.socks5Host ?? null) &&
+    Number(columns.socks5Port) === Number(stored.socks5Port) &&
+    (columns.socks5Username ?? null) === (stored.socks5Username ?? null)
+  ) {
+    delete columns.socks5Password;
+  }
+}
+
+/** The logins for other protocols to write, or why they can't be. */
+async function planProtocolLogins(
+  ownerId: string,
+  hostId: number,
+  patch: ReturnType<typeof readProtocolAuthPayload>,
+  isOwner: boolean,
+): Promise<{ plan: PlannedProtocolAuth | null } | Refusal> {
+  if (!patch) return { plan: null };
+  try {
+    return {
+      plan: await planProtocolAuthWrite(ownerId, hostId, patch, { isOwner }),
+    };
+  } catch (error) {
+    if (!(error instanceof ProtocolAuthWriteError)) throw error;
+    return { status: error.status, error: error.message };
+  }
+}
+
 /** Saves an edit for the owner or a shared editor, with the audit row. */
 export async function saveHostEdit({
   userId,
-  hostId,
+  hostId: hostIdText,
   hostData,
-  columns: sshDataObj,
+  columns,
   protocolAuthPatch,
   requestMeta,
   batch,
@@ -95,180 +154,110 @@ export async function saveHostEdit({
    * after the last one.
    */
   batch?: DefaultsContext;
-}): Promise<
-  { status: number; error: string } | { host: Record<string, unknown> }
-> {
-  const { name, ip } = hostData;
-  const accessInfo = await permissionManager.canAccessHost(
+}): Promise<Refusal | { host: Record<string, unknown> }> {
+  const hostId = Number(hostIdText);
+  const { hasAccess, isOwner } = await permissionManager.canAccessHost(
     userId,
-    Number(hostId),
+    hostId,
     "edit",
   );
-
-  if (!accessInfo.hasAccess) {
+  if (!hasAccess) {
     sshLogger.warn("User does not have permission to update host", {
       operation: "host_update",
-      hostId: parseInt(hostId),
+      hostId,
       userId,
     });
     return { status: 403, error: "Access denied" };
   }
 
-  const hostRecord =
-    await createCurrentHostResolutionRepository().findHostUpdateState(
-      Number(hostId),
-    );
-
-  if (!hostRecord) {
-    sshLogger.warn("Host not found for update", {
-      operation: "host_update",
-      hostId: parseInt(hostId),
-      userId,
-    });
-    return { status: 404, error: "Host not found" };
-  }
-
+  const hosts = createCurrentHostResolutionRepository();
+  const hostRecord = await hosts.findHostUpdateState(hostId);
+  if (!hostRecord) return { status: 404, error: "Host not found" };
   const ownerId = hostRecord.userId;
-  if (typeof sshDataObj.socks5ProxyChain === "string") {
-    sshDataObj.socks5ProxyChain = keepProxyChainPasswords(
-      sshDataObj.socks5ProxyChain,
+
+  if (typeof columns.socks5ProxyChain === "string") {
+    columns.socks5ProxyChain = keepProxyChainPasswords(
+      columns.socks5ProxyChain,
       hostRecord.socks5ProxyChain,
     );
   }
-
-  if (!accessInfo.isOwner) {
-    const refused = keepOwnerAuthPrivate(hostData, sshDataObj);
-    if (refused) return { status: 403, error: refused };
-    const notTheirs = await sharedEditRefusal(
+  if (!isOwner) {
+    const refused = await refuseSharedEdit(
       userId,
       ownerId,
-      Number(hostId),
-      sshDataObj,
+      hostId,
+      hostData,
+      columns,
     );
-    if (notTheirs) return { status: 403, error: notTheirs };
-    // Where a host sits decides its defaults and shares, so it stays put.
-    delete sshDataObj.folder;
-    delete sshDataObj.parentHostId;
+    if (refused) return refused;
   }
-
-  let protocolAuthPlan: PlannedProtocolAuth | null = null;
-  if (protocolAuthPatch) {
-    try {
-      protocolAuthPlan = await planProtocolAuthWrite(
-        ownerId,
-        Number(hostId),
-        protocolAuthPatch,
-        { isOwner: accessInfo.isOwner },
-      );
-    } catch (error) {
-      if (error instanceof ProtocolAuthWriteError) {
-        return { status: error.status, error: error.message };
-      }
-      throw error;
-    }
-  }
-
-  const terminalFieldsError = await mergeStoredSshOptions(
-    sshDataObj,
-    hostData,
-    Number(hostId),
+  const logins = await planProtocolLogins(
     ownerId,
-    accessInfo.isOwner,
+    hostId,
+    protocolAuthPatch,
+    isOwner,
   );
-  if (terminalFieldsError) {
-    return { status: 400, error: terminalFieldsError };
-  }
+  if ("error" in logins) return logins;
+  const optionsError = await mergeStoredSshOptions(
+    columns,
+    hostData,
+    hostId,
+    ownerId,
+    isOwner,
+  );
+  if (optionsError) return { status: 400, error: optionsError };
 
-  const storedRow = (
-    await createCurrentHostDefaultsRepository().listHosts({
-      hostIds: [Number(hostId)],
-    })
-  )[0];
-  // A host is read without its proxy password, so an edit that leaves it out
-  // for the same proxy keeps the stored one.
-  if (
-    storedRow &&
-    sshDataObj.useSocks5 &&
-    !sshDataObj.socks5Password &&
-    (sshDataObj.socks5Host ?? null) === (storedRow.socks5Host ?? null) &&
-    Number(sshDataObj.socks5Port) === Number(storedRow.socks5Port) &&
-    (sshDataObj.socks5Username ?? null) === (storedRow.socks5Username ?? null)
-  ) {
-    delete sshDataObj.socks5Password;
-  }
-  sshDataObj.defaultOverrides = JSON.stringify(
+  const [stored] = await createCurrentHostDefaultsRepository().listHosts({
+    hostIds: [hostId],
+  });
+  keepProxyPassword(columns, stored);
+  columns.defaultOverrides = JSON.stringify(
     await applyHostDefaultsToWrite({
       ownerId,
-      hostId: Number(hostId),
-      columns: sshDataObj,
+      hostId,
+      columns,
       body: hostData,
-      stored: storedRow,
-      lockedKeys: accessInfo.isOwner ? [] : ["auth"],
+      stored,
+      lockedKeys: isOwner ? [] : ["auth"],
       context: batch,
     }),
   );
 
   await createCurrentHostRepository().updateEncryptedForUser(
     ownerId,
-    Number(hostId),
-    sshDataObj,
+    hostId,
+    columns,
   );
   if (!batch) {
-    await applyDefaultsAfterHostWrite(Number(hostId), {
-      moved: hostMoved(sshDataObj, storedRow),
+    await applyDefaultsAfterHostWrite(hostId, {
+      moved: hostMoved(columns, stored),
       ownerId,
     });
   }
-  if (protocolAuthPlan) {
-    await applyProtocolAuthPlan(ownerId, Number(hostId), protocolAuthPlan);
-  }
+  if (logins.plan) await applyProtocolAuthPlan(ownerId, hostId, logins.plan);
+  // A partial write that leaves the folder alone still follows its rules.
+  const folder = columns.folder === undefined ? stored?.folder : columns.folder;
+  await followHostWrite(ownerId, hostId, folder as string | null | undefined);
 
-  await followHostWrite(
-    ownerId,
-    Number(hostId),
-    // A partial write that leaves the folder alone still follows its rules.
-    (sshDataObj.folder === undefined
-      ? storedRow?.folder
-      : sshDataObj.folder) as string | null | undefined,
-  );
-
-  const updatedHost =
-    await createCurrentHostResolutionRepository().findHostById(
-      Number(hostId),
-      ownerId,
-    );
-
-  if (!updatedHost) {
-    sshLogger.warn("Updated host not found after update", {
-      operation: "host_update",
-      hostId: parseInt(hostId),
-      userId,
-    });
-    return { status: 404, error: "Host not found after update" };
-  }
-
-  const baseHost = transformHostResponse(updatedHost);
-
-  const resolvedHost =
-    (await resolveHostCredentials(baseHost, userId)) || baseHost;
+  const updated = await hosts.findHostById(hostId, ownerId);
+  if (!updated) return { status: 404, error: "Host not found after update" };
   databaseLogger.success("SSH host updated", {
     operation: "host_update_success",
     userId,
-    hostId: parseInt(hostId),
+    hostId,
   });
-
-  const { ipAddress: uhIp, userAgent: uhUa } = requestMeta;
   await logAudit({
     userId,
     username: await getAuditUsername(userId),
     action: "update_host",
     resourceType: "host",
-    resourceId: hostId,
-    resourceName: String(name ?? ip),
-    ipAddress: uhIp,
-    userAgent: uhUa,
+    resourceId: hostIdText,
+    resourceName: String(hostData.name ?? hostData.ip),
+    ipAddress: requestMeta.ipAddress,
+    userAgent: requestMeta.userAgent,
     success: true,
   });
-
-  return { host: resolvedHost };
+  return {
+    host: await resolveHostCredentials(transformHostResponse(updated), userId),
+  };
 }

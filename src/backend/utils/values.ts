@@ -34,6 +34,19 @@ export function parseObject(value: unknown): Values | undefined {
   return isRecord(parsed) ? parsed : undefined;
 }
 
+/** A list, also when it was stored as JSON text. Empty when it is neither. */
+export function parseArray(value: unknown): unknown[] {
+  let parsed = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  return Array.isArray(parsed) ? parsed : [];
+}
+
 export function asString(value: unknown): string {
   return typeof value === "string" ? value : "";
 }

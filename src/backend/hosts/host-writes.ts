@@ -28,6 +28,7 @@ import { pluginLogger } from "../logging/logger.js";
 import { assertHostsUnlocked, assertManualCreateAllowed } from "./locks.js";
 import { parseSshOptions } from "./ssh-options.js";
 import { getErrorMessage } from "../utils/error-message.js";
+import { isRecord, parseArray } from "../utils/values.js";
 
 function asNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
@@ -41,16 +42,7 @@ function asFlag(value: unknown, fallback: boolean): boolean {
 }
 
 function parseJumpHosts(value: unknown): PluginHostJumpHost[] {
-  let list = value;
-  if (typeof list === "string") {
-    try {
-      list = JSON.parse(list);
-    } catch {
-      return [];
-    }
-  }
-  if (!Array.isArray(list)) return [];
-  return list
+  return parseArray(value)
     .map((entry) => asNumber((entry as { hostId?: unknown })?.hostId))
     .filter((hostId): hostId is number => hostId !== null)
     .map((hostId) => ({ hostId }));
@@ -117,6 +109,87 @@ const inputKeysComplete: [
   : never = true;
 void inputKeysComplete;
 
+/** Columns a write takes as they are. */
+const PLAIN_COLUMNS = [
+  "name",
+  "ip",
+  "port",
+  "username",
+  "authType",
+  "credentialId",
+  "overrideCredentialUsername",
+  "connectionType",
+  "folder",
+  "pin",
+  "notes",
+  "enableSsh",
+  "sshPort",
+  "statusCheckEnabled",
+  "statusCheckInterval",
+] as const;
+const SECRET_COLUMNS = [
+  "password",
+  "key",
+  "keyPassword",
+  "keyType",
+  "sudoPassword",
+] as const;
+
+/** An object a write may leave out, or an error that says what it must be. */
+function optionalObject(
+  value: unknown,
+  problem: string,
+): Record<string, unknown> | null {
+  if (value === undefined || value === null) return null;
+  if (!isRecord(value)) throw new PluginHostInputError(problem);
+  return value;
+}
+
+function parentHostIdOf(parent: number | null): number | null {
+  if (parent !== null && !(Number.isInteger(parent) && parent > 0)) {
+    throw new PluginHostInputError("parentHostId must be a host id or null");
+  }
+  return parent;
+}
+
+function tagsColumn(tags: PluginHostUpdateInput["tags"]): unknown {
+  if (!Array.isArray(tags)) return tags;
+  return tags
+    .map((tag) => String(tag).trim())
+    .filter(Boolean)
+    .join(",");
+}
+
+function toColumns(input: PluginHostUpdateInput): Record<string, unknown> {
+  const row: Record<string, unknown> = {};
+  for (const key of PLAIN_COLUMNS) {
+    if (input[key] !== undefined) row[key] = input[key];
+  }
+  const { jumpHosts, sshOptions, forceKeyboardInteractive } = input;
+  if (input.tags !== undefined) row.tags = tagsColumn(input.tags);
+  if (input.parentHostId !== undefined) {
+    row.parentHostId = parentHostIdOf(input.parentHostId);
+  }
+  if (jumpHosts !== undefined) {
+    row.jumpHosts = jumpHosts && JSON.stringify(parseJumpHosts(jumpHosts));
+  }
+  if (sshOptions !== undefined) {
+    row.sshOptions = sshOptions && JSON.stringify(parseSshOptions(sshOptions));
+  }
+  if (forceKeyboardInteractive !== undefined) {
+    row.forceKeyboardInteractive = String(!!forceKeyboardInteractive);
+  }
+  for (const key of SECRET_COLUMNS) {
+    const value = input[key];
+    if (value === undefined) continue;
+    if (value !== null && typeof value !== "string") {
+      throw new PluginHostInputError(`${key} must be a string`);
+    }
+    row[key] = value || null;
+  }
+  return row;
+}
+
 /**
  * The ssh_data columns for a create or update, plus the host settings to
  * write afterwards. Refuses any key PluginHostCreateInput does not list, so a
@@ -136,132 +209,38 @@ function toHostWrite(input: PluginHostUpdateInput): {
       `ctx.hosts does not take ${unknown.join(", ")}; host settings go in pluginSettings, keyed by the plugin that declares them`,
     );
   }
-  const row: Record<string, unknown> = {};
-  const set = (key: string, value: unknown) => {
-    if (value !== undefined) row[key] = value;
-  };
-  set("name", input.name);
-  set("ip", input.ip);
-  set("port", input.port);
-  set("username", input.username);
-  set("authType", input.authType);
-  set("credentialId", input.credentialId);
-  set("overrideCredentialUsername", input.overrideCredentialUsername);
-  set("connectionType", input.connectionType);
-  set(
-    "tags",
-    Array.isArray(input.tags)
-      ? input.tags
-          .map((tag) => String(tag).trim())
-          .filter(Boolean)
-          .join(",")
-      : input.tags,
+  const row = toColumns(input);
+  const protocolAuth = optionalObject(
+    input.protocolAuth,
+    "protocolAuth must map protocol ids to their logins",
   );
-  set("folder", input.folder);
-  if (input.parentHostId !== undefined) {
-    const parent = input.parentHostId;
-    if (
-      parent !== null &&
-      (typeof parent !== "number" || !Number.isInteger(parent) || parent <= 0)
-    ) {
-      throw new PluginHostInputError("parentHostId must be a host id or null");
-    }
-    row.parentHostId = parent;
-  }
-  set("pin", input.pin);
-  set("notes", input.notes);
-  set(
-    "jumpHosts",
-    input.jumpHosts === undefined
-      ? undefined
-      : input.jumpHosts === null
-        ? null
-        : JSON.stringify(parseJumpHosts(input.jumpHosts)),
-  );
-  set("enableSsh", input.enableSsh);
-  set("sshPort", input.sshPort);
-  set("statusCheckEnabled", input.statusCheckEnabled);
-  set("statusCheckInterval", input.statusCheckInterval);
-  set(
-    "forceKeyboardInteractive",
-    input.forceKeyboardInteractive === undefined
-      ? undefined
-      : input.forceKeyboardInteractive
-        ? "true"
-        : "false",
-  );
-  set(
-    "sshOptions",
-    input.sshOptions === undefined
-      ? undefined
-      : input.sshOptions === null
-        ? null
-        : JSON.stringify(parseSshOptions(input.sshOptions)),
-  );
-  for (const key of [
-    "password",
-    "key",
-    "keyPassword",
-    "keyType",
-    "sudoPassword",
-  ] as const) {
-    const value = input[key];
-    if (value !== undefined && value !== null && typeof value !== "string") {
-      throw new PluginHostInputError(`${key} must be a string`);
-    }
-    set(key, value === undefined ? undefined : value || null);
-  }
-
-  let protocolAuth: Record<string, unknown> | null = null;
-  if (input.protocolAuth !== undefined && input.protocolAuth !== null) {
-    if (
-      typeof input.protocolAuth !== "object" ||
-      Array.isArray(input.protocolAuth)
-    ) {
-      throw new PluginHostInputError(
-        "protocolAuth must map protocol ids to their logins",
-      );
-    }
-    protocolAuth = input.protocolAuth as Record<string, unknown>;
-  }
 
   const settings: Record<string, Record<string, unknown>> = {};
-  if (input.pluginSettings !== undefined && input.pluginSettings !== null) {
-    if (
-      typeof input.pluginSettings !== "object" ||
-      Array.isArray(input.pluginSettings)
-    ) {
+  const byPlugin = optionalObject(
+    input.pluginSettings,
+    "pluginSettings must map plugin ids to their host settings",
+  );
+  for (const [pluginId, values] of Object.entries(byPlugin ?? {})) {
+    if (!isRecord(values)) {
       throw new PluginHostInputError(
-        "pluginSettings must map plugin ids to their host settings",
+        `pluginSettings.${pluginId} must be an object`,
       );
     }
-    for (const [pluginId, values] of Object.entries(input.pluginSettings)) {
-      if (!values || typeof values !== "object" || Array.isArray(values)) {
-        throw new PluginHostInputError(
-          `pluginSettings.${pluginId} must be an object`,
-        );
-      }
-      settings[pluginId] = values;
-    }
+    settings[pluginId] = values;
   }
+
   const pluginEnable: Record<string, boolean> = {};
-  if (input.pluginEnable !== undefined && input.pluginEnable !== null) {
-    if (
-      typeof input.pluginEnable !== "object" ||
-      Array.isArray(input.pluginEnable)
-    ) {
+  const switches = optionalObject(
+    input.pluginEnable,
+    "pluginEnable must map plugin ids to true or false",
+  );
+  for (const [pluginId, enabled] of Object.entries(switches ?? {})) {
+    if (typeof enabled !== "boolean") {
       throw new PluginHostInputError(
-        "pluginEnable must map plugin ids to true or false",
+        `pluginEnable.${pluginId} must be true or false`,
       );
     }
-    for (const [pluginId, enabled] of Object.entries(input.pluginEnable)) {
-      if (typeof enabled !== "boolean") {
-        throw new PluginHostInputError(
-          `pluginEnable.${pluginId} must be true or false`,
-        );
-      }
-      pluginEnable[pluginId] = enabled;
-    }
+    pluginEnable[pluginId] = enabled;
   }
   return { row, settings, protocolAuth, pluginEnable };
 }

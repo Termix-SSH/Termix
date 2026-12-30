@@ -127,6 +127,7 @@ describe("isValidPort", () => {
     expect(isValidPort(65536)).toBe(false);
     expect(isValidPort(-1)).toBe(false);
     expect(isValidPort("22")).toBe(false);
+    expect(isValidPort(22.5)).toBe(false);
   });
 });
 
@@ -275,6 +276,21 @@ describe("stripSensitiveFields", () => {
 });
 
 describe("transformHostResponse", () => {
+  it("still answers for a host with damaged lists", () => {
+    expect(
+      transformHostResponse({
+        id: 1,
+        jumpHosts: "[broken",
+        socks5ProxyChain: "{",
+        portKnockSequence: "null",
+      }),
+    ).toMatchObject({
+      jumpHosts: [],
+      socks5ProxyChain: [],
+      portKnockSequence: [],
+    });
+  });
+
   it("parses tags and coerces flags to booleans", () => {
     const result = transformHostResponse({
       tags: "a,b,c",

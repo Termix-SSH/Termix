@@ -766,6 +766,8 @@
 - A dashboard card with a very long name is no longer lost after a reload
 - A broken widget only takes down its own tile, not the dashboard
 - The weather, image, system overview and ping widgets recover properly after a failed request
+- One host with a damaged jump host, proxy or port knocking list no longer keeps the whole host list from loading
+- A host shared with a certificate login signs in with the certificate for the people it is shared with, and so does Quick Connect with a saved certificate login
 
 ### Removed
 

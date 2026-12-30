@@ -45,6 +45,10 @@ vi.mock("../../hosts/usable-credential.js", () => ({
     null,
 }));
 
+vi.mock("../../crypto/data-crypto.js", () => ({
+  DataCrypto: { getUserDataKey: () => Buffer.alloc(32) },
+}));
+
 vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (params: Record<string, unknown>) => {
     state.auditCalls.push(params);
