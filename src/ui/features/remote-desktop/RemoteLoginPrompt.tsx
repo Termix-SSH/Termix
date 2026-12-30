@@ -17,12 +17,15 @@ export function RemoteLoginPrompt({
   host,
   username: savedUsername,
   domain,
+  withDomain,
   onSubmit,
   onCancel,
 }: {
   host: string;
   username?: string;
   domain?: string;
+  /** Only RDP logins have a domain. */
+  withDomain?: boolean;
   onSubmit: (login: PromptedLogin) => void;
   onCancel: () => void;
 }) {
@@ -67,13 +70,15 @@ export function RemoteLoginPrompt({
             onChange={(e) => setUsername(e.target.value)}
           />
         </FormRow>
-        <FormRow label={t("hosts.guac.domain")} htmlFor={`${id}-domain`}>
-          <Input
-            id={`${id}-domain`}
-            value={domainDraft}
-            onChange={(e) => setDomainDraft(e.target.value)}
-          />
-        </FormRow>
+        {withDomain && (
+          <FormRow label={t("hosts.guac.domain")} htmlFor={`${id}-domain`}>
+            <Input
+              id={`${id}-domain`}
+              value={domainDraft}
+              onChange={(e) => setDomainDraft(e.target.value)}
+            />
+          </FormRow>
+        )}
         <FormRow label={t("hosts.guac.password")} htmlFor={`${id}-password`}>
           <PasswordInput
             id={`${id}-password`}

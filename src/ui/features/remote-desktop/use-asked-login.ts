@@ -5,7 +5,11 @@ import type { PromptedLogin } from "./RemoteLoginPrompt";
  * The login prompt, when the host asks on each connect or the server says the
  * saved login has no password.
  */
-export function useAskedLogin(always: boolean, hostDomain: string | undefined) {
+export function useAskedLogin(
+  always: boolean,
+  hostDomain: string | undefined,
+  withDomain: boolean,
+) {
   const [asked, setAsked] = useState<{
     username: string;
     domain: string;
@@ -13,7 +17,11 @@ export function useAskedLogin(always: boolean, hostDomain: string | undefined) {
   return {
     setAsked,
     asks: always || !!asked,
-    prefill: { username: asked?.username, domain: asked?.domain || hostDomain },
+    prefill: {
+      username: asked?.username,
+      domain: asked?.domain || hostDomain,
+      withDomain,
+    },
   };
 }
 

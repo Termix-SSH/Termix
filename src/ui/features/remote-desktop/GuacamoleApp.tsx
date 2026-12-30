@@ -264,7 +264,11 @@ const GuacamoleAppInner = React.forwardRef<
     setAsked: setAskedLogin,
     asks: asksLogin,
     prefill: loginPrefill,
-  } = useAskedLogin(needsCredentialPrompt, hostConfig.domain);
+  } = useAskedLogin(
+    needsCredentialPrompt,
+    hostConfig.domain,
+    resolvedProtocolForConnect === "rdp",
+  );
   // RustDesk says it needs a password or a code only after it answered.
   const [rustdeskPrompt, setRustdeskPrompt] = useState<RustdeskPrompt | null>(
     null,
