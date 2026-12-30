@@ -18,6 +18,7 @@ import { resetInstalledPluginsCache } from "@/hooks/use-installed-plugins";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
 import { forgetPluginUserSettings } from "@/api/plugins-api";
 import { getSSHFolders } from "@/api/credentials-api";
+import { forThisDevice } from "@/contexts/ui-preferences";
 import type { UiPreferences } from "@/types/ui-preferences";
 
 export { getEmbeddedServerFailure };
@@ -76,7 +77,9 @@ export async function loadApp(): Promise<UiPreferences | null> {
     preloadPermissions(),
     getUserPreferences().catch(() => undefined),
     listed.then(() => loadLook()),
-    getUiPreferences().catch(() => null),
+    getUiPreferences()
+      .then(forThisDevice)
+      .catch(() => null),
   ]);
   return preferences;
 }

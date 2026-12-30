@@ -297,3 +297,25 @@ describe("onboarding state", () => {
     );
   });
 });
+
+describe("settings kept on this device", () => {
+  const kept = { ...defaultUiPreferences(), preset: "simple" };
+
+  async function loadedPreset(storageMode: string) {
+    localStorage.setItem("uiPreferences", JSON.stringify(kept));
+    api.getUserPreferences.mockResolvedValue({ storageMode });
+    const { result } = renderHook(() => useUiPreferencesContext(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current?.loaded).toBe(true));
+    return result.current?.preferences.preset;
+  }
+
+  it("are not replaced by the server's copy on load", async () => {
+    expect(await loadedPreset("local")).toBe("simple");
+  });
+
+  it("give way to the account's copy when settings follow the account", async () => {
+    expect(await loadedPreset("cloud")).toBe("balanced");
+  });
+});

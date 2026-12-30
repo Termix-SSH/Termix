@@ -1,6 +1,9 @@
 import { createContext, useContext } from "react";
+import { getUserPreferences } from "@/api/open-tabs-api";
+import { readLocalJson } from "@/lib/local-storage";
 import {
   PRESETS,
+  sanitizeUiPreferences,
   type UiAreaKey,
   type UiAreaPreferences,
   type UiPluginPresets,
@@ -8,6 +11,25 @@ import {
   type UiPreset,
 } from "@/types/ui-preferences";
 import type { OverviewLayouts } from "@/types/overview-layout";
+
+export const UI_PREFERENCES_KEY = "uiPreferences";
+
+export function readCachedUiPreferences(): UiPreferences | null {
+  const saved = readLocalJson(UI_PREFERENCES_KEY);
+  return saved ? sanitizeUiPreferences(saved) : null;
+}
+
+/**
+ * The server's copy, or this browser's while personal settings are kept here.
+ * Only onboarding is saved to the server then, so it still comes from there.
+ */
+export async function forThisDevice(
+  remote: UiPreferences,
+): Promise<UiPreferences> {
+  const user = await getUserPreferences().catch(() => null);
+  const kept = user?.storageMode === "local" ? readCachedUiPreferences() : null;
+  return kept ? { ...kept, onboarding: remote.onboarding } : remote;
+}
 
 export interface UiPreferencesContextValue {
   preferences: UiPreferences;

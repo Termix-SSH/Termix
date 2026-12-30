@@ -1,4 +1,4 @@
-import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
+import { saveLocalJson } from "@/lib/local-storage";
 import {
   useCallback,
   useEffect,
@@ -23,17 +23,14 @@ import {
 import { mergeSeen } from "@/types/onboarding";
 import type { OverviewLayouts } from "@/types/overview-layout";
 import {
+  forThisDevice,
+  readCachedUiPreferences,
+  UI_PREFERENCES_KEY,
   UiPreferencesContext,
   type UiPreferencesContextValue,
 } from "@/contexts/ui-preferences";
 
 const SAVE_DEBOUNCE_MS = 500;
-const LS_KEY = "uiPreferences";
-
-function readCache(): UiPreferences | null {
-  const saved = readLocalJson(LS_KEY);
-  return saved ? sanitizeUiPreferences(saved) : null;
-}
 
 /**
  * App-wide interface preset and per-area overrides. Cached in localStorage for
@@ -54,7 +51,7 @@ export function UiPreferencesProvider({
   initial?: UiPreferences | null;
 }) {
   const [preferences, setPreferences] = useState<UiPreferences>(
-    () => initial ?? readCache() ?? defaultUiPreferences(),
+    () => initial ?? readCachedUiPreferences() ?? defaultUiPreferences(),
   );
   const [loaded, setLoaded] = useState(!!initial);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -62,16 +59,17 @@ export function UiPreferencesProvider({
 
   useEffect(() => {
     if (initial) {
-      saveLocalJson(LS_KEY, initial);
+      saveLocalJson(UI_PREFERENCES_KEY, initial);
       return;
     }
     let cancelled = false;
 
     getUiPreferences()
+      .then(forThisDevice)
       .then((remote) => {
         if (cancelled) return;
         setPreferences(remote);
-        saveLocalJson(LS_KEY, remote);
+        saveLocalJson(UI_PREFERENCES_KEY, remote);
       })
       .catch(() => {
         /* keep cache/default */
@@ -179,7 +177,7 @@ export function UiPreferencesProvider({
     ) => {
       setPreferences((prev) => {
         const next = sanitizeUiPreferences(mutate(prev));
-        saveLocalJson(LS_KEY, next);
+        saveLocalJson(UI_PREFERENCES_KEY, next);
         return next;
       });
       queueSave(patch);

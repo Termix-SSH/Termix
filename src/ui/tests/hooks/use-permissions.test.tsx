@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const api = vi.hoisted(() => ({ getMyPermissions: vi.fn() }));
 vi.mock("@/api/rbac-api", () => api);
 
-import { resetPermissionsCache, usePermissions } from "@/hooks/use-permissions";
+import {
+  notifyPermissionsChanged,
+  resetPermissionsCache,
+  usePermissions,
+} from "@/hooks/use-permissions";
 
 afterEach(() => {
   resetPermissionsCache();
@@ -22,5 +26,24 @@ describe("a failed permission lookup", () => {
     renderHook(() => usePermissions());
     await waitFor(() => expect(first.result.current.isAdmin).toBe(true));
     expect(api.getMyPermissions).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("grants that change while a lookup runs", () => {
+  it("ends with the newer answer", async () => {
+    let answerOld: (value: unknown) => void = () => {};
+    api.getMyPermissions.mockImplementationOnce(
+      () => new Promise((resolve) => (answerOld = resolve)),
+    );
+    const { result } = renderHook(() => usePermissions());
+    await waitFor(() => expect(api.getMyPermissions).toHaveBeenCalled());
+
+    api.getMyPermissions.mockResolvedValue({ permissions: [], isAdmin: false });
+    notifyPermissionsChanged();
+    answerOld({ permissions: [], isAdmin: true });
+
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    await new Promise((done) => setTimeout(done, 20));
+    expect(result.current.isAdmin).toBe(false);
   });
 });

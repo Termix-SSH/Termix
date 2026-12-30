@@ -444,6 +444,7 @@
 
 ### Fixed
 
+- Settings kept on this device, like a rearranged host overview, are no longer lost on reload
 - Sorting the host list also sorts the hosts nested under another host
 - Cloning a host copies all its settings, such as the connection settings, environment variables and proxy, and says so when some could not be copied
 - Saving a change to a host that signs in with a key or a credential no longer removes the password saved on it

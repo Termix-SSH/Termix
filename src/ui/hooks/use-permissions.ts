@@ -29,9 +29,11 @@ function load(): Promise<CachedPermissions> {
   if (cache) return Promise.resolve(cache);
   if (inFlight) return inFlight;
 
-  inFlight = import("@/api/rbac-api")
+  const request: Promise<CachedPermissions> = import("@/api/rbac-api")
     .then(({ getMyPermissions }) => getMyPermissions())
     .then((result) => {
+      // Asked before the grants changed: the newer request has the answer.
+      if (inFlight !== request) return load();
       cache = {
         permissions: result.permissions ?? [],
         isAdmin: !!result.isAdmin,
@@ -51,10 +53,11 @@ function load(): Promise<CachedPermissions> {
       return { permissions: [], isAdmin: false };
     })
     .finally(() => {
-      inFlight = null;
+      if (inFlight === request) inFlight = null;
     });
+  inFlight = request;
 
-  return inFlight;
+  return request;
 }
 
 /** The same answer usePermissions().has gives, for code outside a component. */
@@ -82,6 +85,7 @@ export function preloadPermissions(): Promise<void> {
 
 export function notifyPermissionsChanged(): void {
   cache = null;
+  inFlight = null;
   window.dispatchEvent(new Event(PERMISSIONS_CHANGED_EVENT));
 }
 
