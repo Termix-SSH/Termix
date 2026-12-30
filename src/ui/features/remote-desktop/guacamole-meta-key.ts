@@ -210,8 +210,8 @@ function needsPhysicalKey(protocol: Protocol, keysym: number): boolean {
 /**
  * The key code to send for a key the browser pressed. guacamole-common-js
  * reports the browser's Meta key (Command on a Mac, Windows on a PC) as
- * Meta_L, which a Mac ignores as a modifier: Cmd+C arrives as a plain c. A Mac
- * reads Super_L as Command, so an ARD session sends that instead.
+ * Meta_L. A Linux VNC desktop reads that as Alt and a Mac ignores it, so VNC
+ * and ARD sessions send Super_L, which both read as the key that was pressed.
  *
  * With Option held the browser has already applied the local layout (Option+2
  * is @ on a Spanish Mac). An ARD session sends Option plus the physical key
@@ -231,10 +231,12 @@ export function remoteKeysym(
     if (!down) rightAltSentAs = null;
     return sent;
   }
-  if (protocol !== "ard" && protocol !== "rdp") return keysym;
-  if (protocol === "ard") {
+  if (protocol === "vnc" || protocol === "ard") {
     if (keysym === META_LEFT) return SUPER_LEFT;
     if (keysym === META_RIGHT) return SUPER_RIGHT;
+  }
+  if (protocol !== "ard" && protocol !== "rdp") return keysym;
+  if (protocol === "ard") {
     // Right Option arrives as AltGr, which a Mac does not know.
     const option = keysym === ALT_GRAPH && rightAltIsPlain ? ALT_RIGHT : keysym;
     if (option === ALT_LEFT || option === ALT_RIGHT) {

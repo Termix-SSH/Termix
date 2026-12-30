@@ -68,8 +68,14 @@ describe("remoteKeysym", () => {
     expect(remoteKeysym("ard", 0xffe9)).toBe(0xffe9);
   });
 
+  it("sends a VNC desktop the Super key, which Linux does not read as Alt", () => {
+    expect(remoteKeysym("vnc", 0xffe7)).toBe(0xffeb);
+    expect(remoteKeysym("vnc", 0xffe8, false)).toBe(0xffec);
+    expect(remoteKeysym("vnc", 0xffe9)).toBe(0xffe9);
+  });
+
   it("leaves every other protocol alone", () => {
-    for (const protocol of ["rdp", "vnc", "telnet", undefined] as const) {
+    for (const protocol of ["rdp", "telnet", undefined] as const) {
       expect(remoteKeysym(protocol, 0xffe7)).toBe(0xffe7);
       expect(remoteKeysym(protocol, 0xffe8)).toBe(0xffe8);
     }
