@@ -268,7 +268,7 @@ export function registerUserPasswordResetRoutes(
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
         return res.status(400).json({
-          error: "No reset code found for this user",
+          error: "Invalid reset code",
           remainingAttempts:
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
