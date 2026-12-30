@@ -37,6 +37,8 @@ export interface TestServer {
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
   ) => Promise<{ status: number; body: any }>;
+  /** Every route as "METHOD /path", sorted. */
+  routes: () => string[];
   close: () => Promise<void>;
 }
 
@@ -61,7 +63,6 @@ export async function startServer(
 
   let router: Router | null = null;
   const mock = createMockCtx({
-    sandbox: true,
     pluginId: manifest.id,
     manifest,
     capabilities: manifest.capabilities,
@@ -103,6 +104,17 @@ export async function startServer(
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
     },
+    routes: () =>
+      router!.stack
+        .flatMap(({ route }) =>
+          route
+            ? route.stack.map(
+                ({ method }) => `${method.toUpperCase()} ${route.path}`,
+              )
+            : [],
+        )
+        .filter((route, at, all) => all.indexOf(route) === at)
+        .sort(),
     async close() {
       await new Promise<void>((resolve) => server.close(() => resolve()));
       db.close();

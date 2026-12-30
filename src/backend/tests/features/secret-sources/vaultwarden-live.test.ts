@@ -21,7 +21,6 @@ const live = describe.skipIf(!URL_);
 
 async function setUp() {
   const mock = createMockCtx({
-    sandbox: true,
     pluginId: manifest.id,
     manifest,
     capabilities: manifest.capabilities,

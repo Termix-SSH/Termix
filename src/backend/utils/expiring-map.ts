@@ -47,6 +47,13 @@ export class ExpiringMap<V, K = string> {
       .map((entry) => entry.value);
   }
 
+  /** Drops what expired, for values that must not wait for the next set. */
+  sweep(now = Date.now()): void {
+    for (const [key, entry] of this.entries) {
+      if (entry.expiresAt <= now) this.entries.delete(key);
+    }
+  }
+
   delete(key: K): boolean {
     return this.entries.delete(key);
   }

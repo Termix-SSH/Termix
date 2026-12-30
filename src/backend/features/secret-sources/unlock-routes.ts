@@ -7,6 +7,8 @@ import type { UnlockInput } from "./bitwarden/vault-sessions.js";
 import { VaultLoginError } from "./bitwarden/vault-client.js";
 import { credentialGuard, errorMessage } from "./route-helpers.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
+import { clearExternalSecretCache } from "../../hosts/external-secrets.js";
 
 const UNLOCK_LIMIT = 10;
 const UNLOCK_WINDOW_MS = 15 * 60_000;
@@ -52,7 +54,7 @@ export function registerUnlockRoutes(
   repository: SecretSourceRepository,
 ): void {
   const { ctx, tokenStore, sessions } = deps;
-  const failures = new Map<string, number[]>();
+  const failures = new ExpiringMap<number[]>(UNLOCK_WINDOW_MS);
   const requireCredentials = credentialGuard(ctx);
   const allowedPrivateHosts = async () =>
     parseAllowlist(await ctx.settings.get<string>("privateEndpoints"));
@@ -235,8 +237,8 @@ export function registerUnlockRoutes(
         const twoFactor =
           error instanceof VaultLoginError ? error.twoFactor : null;
         if (!known) ctx.log.warn(`Vault unlock failed: ${message}`);
-        // Asking for a code is not a wrong guess.
-        if (!twoFactor) failures.set(key, [...recent, now]);
+        // Asking for a code or a server that is down is not a wrong guess.
+        if (known && !twoFactor) failures.set(key, [...recent, now]);
         await audit(false);
         res.status(400).json({
           error: known ? message : "Could not reach the server",
@@ -275,6 +277,7 @@ export function registerUnlockRoutes(
         const found = await perUserSource(req, res);
         if (!found) return;
         await sessions.clear(found.source.id, found.userId);
+        clearExternalSecretCache();
         res.json({ success: true });
       } catch (error) {
         ctx.log.error("Failed to lock the vault", error);

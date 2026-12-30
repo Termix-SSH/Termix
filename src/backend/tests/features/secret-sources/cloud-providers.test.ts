@@ -17,6 +17,7 @@ import {
 import { signV4 } from "../../../network/cloud-sign-in.js";
 import {
   azureKeyVaultProvider,
+  azureVaultScope,
   parseAzureReference,
 } from "../../../features/secret-sources/providers/azure-key-vault.js";
 import {
@@ -202,6 +203,16 @@ describe("AWS Secrets Manager", () => {
 describe("Azure Key Vault", () => {
   const vault = "https://my-vault.vault.azure.net";
   const creds = { tenantId: "tenant-1", clientId: "app", clientSecret: "pw" };
+
+  it("asks for a token of the cloud the vault is in", () => {
+    expect(azureVaultScope(vault)).toBe("https://vault.azure.net/.default");
+    expect(azureVaultScope("https://v.vault.azure.cn")).toBe(
+      "https://vault.azure.cn/.default",
+    );
+    expect(azureVaultScope("https://v.vault.usgovcloudapi.net")).toBe(
+      "https://vault.usgovcloudapi.net/.default",
+    );
+  });
 
   function azure(extra: (url: string) => Response | null = () => null) {
     return fake((url, init) => {

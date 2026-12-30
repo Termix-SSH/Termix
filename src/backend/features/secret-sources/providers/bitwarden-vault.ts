@@ -6,6 +6,7 @@ import {
 } from "./bitwarden-cli.js";
 import { bitwardenEndpoints } from "./bitwarden-sm.js";
 import {
+  ANSWER_TIMEOUT_MS,
   FETCH_TIMEOUT_MS,
   PickPathError,
   type ProviderSource,
@@ -64,6 +65,7 @@ export const bitwardenVaultProvider: SecretProvider<BitwardenCliReference> = {
       `${bitwardenEndpoints(source.baseUrl).api}/config`,
       {
         timeoutMs: FETCH_TIMEOUT_MS,
+        signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
         allowPrivateHosts: source.allowedPrivateHosts,
       },
     );

@@ -1,4 +1,9 @@
-import type { OpenVault, SymmetricKey, VaultCipher } from "./types.js";
+import type {
+  OpenVault,
+  SymmetricKey,
+  VaultCipher,
+  VaultSync,
+} from "./types.js";
 import { decryptEncString } from "../providers/bitwarden-sm.js";
 import { bitwardenPickItem, UUID } from "../providers/bitwarden-cli.js";
 import { matchesSearch, type PickItem } from "../providers/types.js";
@@ -16,8 +21,19 @@ export interface DecryptedItem {
   name: string;
 }
 
+/** Kept as long as the sync they came from, since a big vault takes a while. */
+const readItems = new WeakMap<VaultSync, DecryptedItem[]>();
+
 /** Every item the account can read, each with the key for its fields. */
 export function decryptItems(vault: OpenVault): DecryptedItem[] {
+  const known = readItems.get(vault.sync);
+  if (known) return known;
+  const items = openItems(vault);
+  readItems.set(vault.sync, items);
+  return items;
+}
+
+function openItems(vault: OpenVault): DecryptedItem[] {
   const userKey = symmetricKey(vault.userKey);
   const orgKeys = new Map<string, SymmetricKey>();
   const organizations = vault.sync.profile?.organizations ?? [];

@@ -108,7 +108,8 @@ function registerResolver(
     async (userId, raw) => {
       const { reference, sourceId } = splitSourceHint(raw);
       const ref = parse(reference);
-      if (!ref) throw new Error(`Invalid secret reference: ${reference}`);
+      // A password that only looks like a reference must not end up in a log.
+      if (!ref) throw new Error(`Invalid secret reference for ${scheme}://`);
 
       const source = await pickSecretSource(
         repository,

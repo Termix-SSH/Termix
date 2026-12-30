@@ -15,7 +15,7 @@ const connect = (source: ProviderSource): ConnectSource => ({
   allowedPrivateHosts: source.allowedPrivateHosts,
 });
 
-/** 1Password Connect. op://<vault>/<item>/<field> */
+/** 1Password Connect. op://<vault>/<item>[/<section>]/<field> */
 export const onePasswordProvider: SecretProvider<SecretReference> = {
   kind: "onepassword-connect",
   scheme: "op",

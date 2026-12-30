@@ -34,6 +34,8 @@ export interface SecretProvider<Ref = unknown> {
     source: ProviderSource,
     query: PickQuery,
   ) => Promise<PickItem[]>;
+  /** Drops what it keeps in memory, when a source is changed or deleted. */
+  forget?: () => void;
   /** The fields of one item, where an item holds more than one secret. */
   listFields?: (
     fetch: PluginFetch,

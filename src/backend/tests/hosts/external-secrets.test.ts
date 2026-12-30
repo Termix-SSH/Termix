@@ -56,6 +56,47 @@ describe("external secret references", () => {
     expect(resolver).toHaveBeenCalledTimes(2);
   });
 
+  it("asks once for a reference several hosts need at the same time", async () => {
+    let answer = (_value: string) => {};
+    const resolver = vi.fn(
+      () => new Promise<string>((resolve) => (answer = resolve)),
+    );
+    const both = Promise.all([
+      resolveSecretReference("alice", "op://v/i/f", { resolver }),
+      resolveSecretReference("alice", "op://v/i/f", { resolver }),
+    ]);
+    answer("s3cret");
+    expect(await both).toEqual(["s3cret", "s3cret"]);
+    expect(resolver).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not keep an answer that was asked for before the cache was cleared", async () => {
+    let answer = (_value: string) => {};
+    const slow = resolveSecretReference("alice", "op://v/i/f", {
+      resolver: () => new Promise<string>((resolve) => (answer = resolve)),
+    });
+    clearExternalSecretCache();
+    answer("old");
+    expect(await slow).toBe("old");
+    const resolver = vi.fn(async () => "new");
+    expect(
+      await resolveSecretReference("alice", "op://v/i/f", { resolver }),
+    ).toBe("new");
+  });
+
+  it("tries again after a failed lookup", async () => {
+    const resolver = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValueOnce("s3cret");
+    await expect(
+      resolveSecretReference("alice", "op://v/i/f", { resolver }),
+    ).rejects.toThrow("down");
+    expect(
+      await resolveSecretReference("alice", "op://v/i/f", { resolver }),
+    ).toBe("s3cret");
+  });
+
   it("fails clearly when no plugin resolves the scheme", async () => {
     await expect(
       resolveSecretReference("bob", "op://v/i/f", {}),

@@ -1,5 +1,7 @@
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
 import {
+  ANSWER_TIMEOUT_MS,
+  FETCH_TIMEOUT_MS,
   matchesSearch,
   pickItem,
   PickPathError,
@@ -18,22 +20,28 @@ import {
 export interface SecretReference {
   vault: string;
   item: string;
+  /** Only when the reference names one. */
+  section?: string;
   field: string;
 }
 
-const FETCH_TIMEOUT_MS = 10_000;
 /** What Connect uses for vault and item ids. */
 const ID = /^[A-Za-z0-9_-]+$/;
 
-/** op://<vault>/<item>/<field>  (a trailing ?query, as in ?ssh-format=openssh, is ignored) */
+/** op://<vault>/<item>[/<section>]/<field>  (a trailing ?query, as in ?ssh-format=openssh, is ignored) */
 export function parseSecretReference(raw: string): SecretReference | null {
-  const match = /^op:\/\/([^/]+)\/([^/]+)\/([^/?]+)(?:\?.*)?$/.exec(raw.trim());
+  const match = /^op:\/\/([^?]+)(?:\?.*)?$/i.exec(raw.trim());
   if (!match) return null;
   try {
-    const [, vault, item, field] = match.map((part) =>
-      decodeURIComponent(part),
-    );
-    return { vault, item, field };
+    const parts = match[1].split("/").map(decodeURIComponent);
+    if (parts.some((part) => !part)) return null;
+    if (parts.length === 3) {
+      const [vault, item, field] = parts;
+      return { vault, item, field };
+    }
+    if (parts.length !== 4) return null;
+    const [vault, item, section, field] = parts;
+    return { vault, item, section, field };
   } catch {
     return null;
   }
@@ -55,6 +63,7 @@ async function connectGet<T>(
     method: "GET",
     headers: { Authorization: `Bearer ${source.token}` },
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: source.allowedPrivateHosts,
   });
   if (!response.ok) {
@@ -66,7 +75,7 @@ async function connectGet<T>(
 }
 
 function eqFilter(value: string): string {
-  return encodeURIComponent(`title eq "${value.replace(/"/g, '\\"')}"`);
+  return encodeURIComponent(`title eq "${value.replace(/["\\]/g, "\\$&")}"`);
 }
 
 interface ConnectVault {
@@ -83,6 +92,7 @@ interface ConnectField {
   purpose?: string;
   type?: string;
   value?: string;
+  section?: { id?: string; label?: string };
 }
 
 /** Reachability + token validity: the vault list needs a valid token. */
@@ -136,7 +146,13 @@ export async function resolveConnectReference(
     `/v1/vaults/${encodeURIComponent(vault.id)}/items/${encodeURIComponent(summary.id)}`,
   );
   const wanted = ref.field.toLowerCase();
-  const fields = item.fields ?? [];
+  const section = ref.section?.toLowerCase();
+  const fields = (item.fields ?? []).filter(
+    (f) =>
+      !section ||
+      f.section?.id?.toLowerCase() === section ||
+      f.section?.label?.toLowerCase() === section,
+  );
   const byId = fields.find((f) => f.id === ref.field);
   const field =
     byId ??
@@ -147,7 +163,7 @@ export async function resolveConnectReference(
         (wanted === "private key" && f.id === "private_key") ||
         (wanted === "private_key" && f.label?.toLowerCase() === "private key"),
     );
-  if (!field || field.value === undefined) {
+  if (!field?.value) {
     throw new Error(
       `1Password field "${ref.field}" not found on "${ref.item}"`,
     );

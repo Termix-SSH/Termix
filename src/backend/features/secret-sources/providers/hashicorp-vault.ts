@@ -1,4 +1,6 @@
 import {
+  ANSWER_TIMEOUT_MS,
+  FETCH_TIMEOUT_MS,
   credentialFields,
   isDotSegment,
   matchesSearch,
@@ -101,7 +103,8 @@ async function readKv(
 ): Promise<Record<string, unknown> | null> {
   const response = await fetch(url, {
     headers,
-    timeoutMs: 10_000,
+    timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: source.allowedPrivateHosts,
   });
   if (response.status === 404) return null;
@@ -115,7 +118,7 @@ async function readKv(
  * KV v2 keeps secrets under <mount>/data/<path> and lists them under
  * <mount>/metadata/<path>; v1 does both at <mount>/<path>. A token that may
  * only use a v1 path is refused on the v2 one, so a 403 there still tries v1
- * before giving up.
+ * before giving up. The other way round it is a v2 secret that is gone.
  */
 async function kvData(
   fetch: PluginFetch,
@@ -133,18 +136,21 @@ async function kvData(
     );
     return (answer?.data as Record<string, unknown> | undefined) ?? null;
   };
+  const isRefusal = (error: unknown) =>
+    error instanceof Error && error.message.endsWith("HTTP 403");
   let refused: unknown = null;
   try {
     const v2 = await get(mount, mode === "list" ? "metadata" : "data", path);
     const data = mode === "list" ? v2 : v2?.data;
     if (data) return data as Record<string, unknown>;
   } catch (error) {
-    if (!(error instanceof Error) || !error.message.endsWith("HTTP 403")) {
-      throw error;
-    }
+    if (!isRefusal(error)) throw error;
     refused = error;
   }
-  const v1 = await get(mount, path);
+  const v1 = await get(mount, path).catch((error: unknown) => {
+    if (refused || !isRefusal(error)) throw error;
+    return null;
+  });
   // A namespaced token lookup answers like a v1 secret. Never hand that out.
   if (v1 && Object.values(v1).includes(token)) return null;
   if (!v1 && refused) throw refused;

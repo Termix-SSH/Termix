@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
+import { coreTimers } from "../../../schedule/timers.js";
+import { ExpiringMap } from "../../../utils/expiring-map.js";
 import { readBodyLimited } from "../../../utils/read-limited.js";
 import type { KeepassEntry } from "../keepass/read-file.js";
 import {
@@ -71,12 +73,9 @@ const fieldName = (field: string): string =>
     : field;
 
 /** Opened files, so a page of hosts does not download and unlock each time. */
-const opened = new Map<
-  string,
-  { entries: Promise<KeepassEntry[]>; at: number }
->();
+const opened = new ExpiringMap<Promise<KeepassEntry[]>>(CACHE_MS, MAX_CACHED);
+coreTimers.every(60_000, () => opened.sweep());
 
-/** Test seam. */
 export function clearKeepassCache(): void {
   opened.clear();
 }
@@ -133,17 +132,12 @@ function open(
       ]),
     )
     .digest("hex");
-  const now = Date.now();
-  for (const [other, { at }] of opened) {
-    if (now - at >= CACHE_MS) opened.delete(other);
-  }
   const cached = opened.get(key);
-  if (cached) return cached.entries;
-  if (opened.size >= MAX_CACHED) opened.delete(opened.keys().next().value!);
+  if (cached) return cached;
   const entries = download(fetch, source);
-  opened.set(key, { entries, at: now });
+  opened.set(key, entries);
   entries.catch(() => {
-    if (opened.get(key)?.entries === entries) opened.delete(key);
+    if (opened.get(key) === entries) opened.delete(key);
   });
   return entries;
 }
@@ -165,6 +159,7 @@ export const keepassProvider: SecretProvider<KeepassReference> = {
   kind: "keepass",
   scheme: "kdbx",
   needsCredential: true,
+  forget: clearKeepassCache,
   parseReference: parseKeepassReference,
   async resolve(fetch, source, { groups, title, field }) {
     const entry = findEntry(await open(fetch, source), groups, title);

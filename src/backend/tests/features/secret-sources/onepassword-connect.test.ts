@@ -22,6 +22,14 @@ describe("1Password secret references", () => {
         "op://Infra/deploy key/private key?ssh-format=openssh",
       ),
     ).toEqual({ vault: "Infra", item: "deploy key", field: "private key" });
+    expect(parseSecretReference("op://Infra/db/admin/password")).toEqual({
+      vault: "Infra",
+      item: "db",
+      section: "admin",
+      field: "password",
+    });
+    expect(parseSecretReference("op://a/b/c/d/e")).toBeNull();
+    expect(parseSecretReference("op://a//c")).toBeNull();
     expect(parseSecretReference("op://Infra/only-two")).toBeNull();
     expect(parseSecretReference("https://x")).toBeNull();
     expect(parseSecretReference("op://Infra/%E0%A4%A/password")).toBeNull();
@@ -89,6 +97,51 @@ describe("resolveConnectReference", () => {
       { vault: "Infra", item: "prod-db", field: "password" },
     );
     expect(value).toBe("s3cret");
+  });
+
+  it("reads the field of the named section, and escapes names in the filter", async () => {
+    const fields = [
+      {
+        id: "a",
+        label: "password",
+        value: "root",
+        section: { id: "s1", label: "Root" },
+      },
+      {
+        id: "b",
+        label: "password",
+        value: "admin",
+        section: { id: "s2", label: "Admin" },
+      },
+      { id: "c", label: "empty", value: "" },
+    ];
+    const fetch = vi.fn(async (url: string) => {
+      const { pathname } = new URL(url);
+      if (pathname === "/v1/vaults")
+        return jsonResponse([{ id: "vid", name: 'a\\"b' }]);
+      if (pathname.endsWith("/items"))
+        return jsonResponse([{ id: "iid", title: "db" }]);
+      return jsonResponse({ fields });
+    });
+    const source = {
+      baseUrl: "https://connect.internal",
+      token: "tok",
+      allowedPrivateHosts: [],
+    };
+    const read = (section: string | undefined, field: string) =>
+      resolveConnectReference(fetch as unknown as PluginFetch, source, {
+        vault: 'a\\"b',
+        item: "db",
+        section,
+        field,
+      });
+    expect(await read("admin", "password")).toBe("admin");
+    expect(await read("s1", "password")).toBe("root");
+    await expect(read("other", "password")).rejects.toThrow(/not found/);
+    await expect(read(undefined, "empty")).rejects.toThrow(/not found/);
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.get("filter")).toBe(
+      'title eq "a\\\\\\"b"',
+    );
   });
 
   it("fails clearly when the vault is not found", async () => {

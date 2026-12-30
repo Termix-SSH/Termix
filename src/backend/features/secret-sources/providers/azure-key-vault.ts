@@ -37,6 +37,15 @@ export function parseAzureReference(raw: string): AzureReference | null {
   return { name, version };
 }
 
+/** Each Azure cloud has its own vault address, and tokens are for that one. */
+export function azureVaultScope(baseUrl: string): string {
+  const host = new URL(baseUrl).hostname.toLowerCase();
+  const cloud = ["vault.azure.cn", "vault.usgovcloudapi.net"].find((name) =>
+    host.endsWith(`.${name}`),
+  );
+  return `https://${cloud ?? "vault.azure.net"}/.default`;
+}
+
 async function signIn(
   fetch: PluginFetch,
   source: ProviderSource,
@@ -52,7 +61,7 @@ async function signIn(
     clientId,
     clientSecret,
     authority,
-    scope: "https://vault.azure.net/.default",
+    scope: azureVaultScope(source.baseUrl),
   });
   const result = await requestJson<{ access_token?: string }>(
     fetch,

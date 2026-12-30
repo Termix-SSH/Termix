@@ -20,12 +20,15 @@ import {
   referenceFailure,
 } from "./route-helpers.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { clearExternalSecretCache } from "../../hosts/external-secrets.js";
 
 function validBaseUrl(raw: unknown): string | null {
   if (!isNonEmptyString(raw)) return null;
   try {
     const url = new URL(raw.trim());
     if (!["http:", "https:"].includes(url.protocol)) return null;
+    // Everyone the source is shared with sees the address.
+    if (url.username || url.password) return null;
     return url.toString().replace(/(?<!\/)\/+$/, "");
   } catch {
     return null;
@@ -133,7 +136,15 @@ export function registerSecretSourceRoutes(
           baseUrl: url,
           shared: shared === true,
         });
-        if (isNonEmptyString(token)) await tokenStore.set(id, token.trim());
+        if (isNonEmptyString(token)) {
+          try {
+            await tokenStore.set(id, token.trim());
+          } catch (error) {
+            await repository.deleteById(id);
+            throw error;
+          }
+        }
+        clearExternalSecretCache();
         await ctx.audit.record({
           action: "secret_source_create",
           resourceType: "secret_source",
@@ -186,6 +197,9 @@ export function registerSecretSourceRoutes(
         if (baseUrl !== undefined && !url) {
           return res.status(400).json({ error: "baseUrl must be http(s)" });
         }
+        if (name !== undefined && !isNonEmptyString(name)) {
+          return res.status(400).json({ error: "name must not be empty" });
+        }
         if (shared === true && !source.shared && !(await isAdmin())) {
           return res
             .status(403)
@@ -199,14 +213,16 @@ export function registerSecretSourceRoutes(
         if (isNonEmptyString(token)) {
           await tokenStore.set(source.id, token.trim());
         }
-        if (
-          url &&
-          url !== source.baseUrl &&
-          providerForKind(source.kind)?.perUser
-        ) {
+        const provider = providerForKind(source.kind);
+        if (provider?.perUser) {
           // Sessions belong to the old server.
-          await sessions.clearAll(source.id);
+          if (url && url !== source.baseUrl) await sessions.clearAll(source.id);
+          else if (source.shared && shared === false) {
+            await sessions.clearAll(source.id, userId);
+          }
         }
+        provider?.forget?.();
+        clearExternalSecretCache();
         res.json({ success: true });
       } catch (error) {
         ctx.log.error("Failed to update secret source", error);
@@ -249,9 +265,10 @@ export function registerSecretSourceRoutes(
         }
         await repository.deleteById(source.id);
         await tokenStore.clear(source.id);
-        if (providerForKind(source.kind)?.perUser) {
-          await sessions.clearAll(source.id);
-        }
+        const provider = providerForKind(source.kind);
+        if (provider?.perUser) await sessions.forget(source.id);
+        provider?.forget?.();
+        clearExternalSecretCache();
         await ctx.audit.record({
           action: "secret_source_delete",
           resourceType: "secret_source",

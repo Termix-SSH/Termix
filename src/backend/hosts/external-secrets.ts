@@ -1,6 +1,7 @@
 import { awaitSecretResolver } from "./connect/secret-resolver-registry.js";
 import { ConnectPolicyError } from "./connect-policy.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
+import { coreTimers } from "../schedule/timers.js";
 
 /**
  * Expands "<scheme>://..." references ("op://vault/item/field" for 1Password
@@ -31,9 +32,15 @@ const REFERENCE_PATTERN = /^([a-z][a-z0-9+.-]*):\/\//i;
 const CACHE_TTL_MS = 60_000;
 const cache = new ExpiringMap<string>(CACHE_TTL_MS);
 
-/** Test seam. */
+/** Lookups on their way, so a page of hosts asks the manager once. */
+const pending = new Map<string, Promise<string>>();
+
+coreTimers.every(CACHE_TTL_MS, () => cache.sweep());
+
+/** After a vault is locked or a source changed, so nothing old is used. */
 export function clearExternalSecretCache(): void {
   cache.clear();
+  pending.clear();
 }
 
 export function isSecretReference(value: unknown): value is string {
@@ -86,9 +93,19 @@ export async function resolveSecretReference(
   const cached = cache.get(cacheKey, now());
   if (cached !== undefined) return cached;
 
-  const value = await (deps.resolver ?? defaultResolver)(userId, reference);
-  cache.set(cacheKey, value, { now: now() });
-  return value;
+  const waiting = pending.get(cacheKey);
+  if (waiting) return waiting;
+  const lookup = (deps.resolver ?? defaultResolver)(userId, reference);
+  pending.set(cacheKey, lookup);
+  // Not kept when the cache was cleared while it ran.
+  const isCurrent = () => pending.get(cacheKey) === lookup;
+  try {
+    const value = await lookup;
+    if (isCurrent()) cache.set(cacheKey, value, { now: now() });
+    return value;
+  } finally {
+    if (isCurrent()) pending.delete(cacheKey);
+  }
 }
 
 /** Replaces every reference in the host's login fields, in place. */

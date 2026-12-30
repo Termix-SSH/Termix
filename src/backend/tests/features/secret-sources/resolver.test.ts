@@ -28,7 +28,6 @@ async function setUp(fetchMock: ReturnType<typeof vi.fn>) {
   }
 
   const mock = createMockCtx({
-    sandbox: true,
     pluginId: manifest.id,
     manifest,
     capabilities: manifest.capabilities,

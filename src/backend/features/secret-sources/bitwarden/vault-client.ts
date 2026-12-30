@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import { bitwardenEndpoints } from "../providers/bitwarden-sm.js";
-import { FETCH_TIMEOUT_MS } from "../providers/types.js";
+import { ANSWER_TIMEOUT_MS, FETCH_TIMEOUT_MS } from "../providers/types.js";
 import { readTextLimited } from "../../../utils/read-limited.js";
 import {
   makeMasterKey,
@@ -44,6 +44,8 @@ export class VaultLoginError extends Error {
   constructor(
     message: string,
     readonly twoFactor: number[] | null = null,
+    /** The server's answer, when it refused with one. */
+    readonly status: number | null = null,
   ) {
     super(message);
     this.name = "VaultLoginError";
@@ -149,6 +151,7 @@ async function token(
     },
     body: new URLSearchParams(form).toString(),
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: target.allowedPrivateHosts,
   });
   const body = await readJson(response);
@@ -165,7 +168,11 @@ async function token(
       str(body.error_description) ??
       str(body.message) ??
       `HTTP ${response.status}`;
-    throw new VaultLoginError(`Sign in failed: ${detail}`);
+    throw new VaultLoginError(
+      `Sign in failed: ${detail}`,
+      null,
+      response.status,
+    );
   }
   return parseTokenAnswer(body);
 }
@@ -189,6 +196,7 @@ async function prelogin(
     headers: { ...clientHeaders(), "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: target.allowedPrivateHosts,
   });
   if (!response.ok) {
@@ -347,13 +355,21 @@ export async function fetchSync(
   const response = await fetch(`${api}/sync?excludeDomains=true`, {
     headers: { ...clientHeaders(), Authorization: `Bearer ${accessToken}` },
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: target.allowedPrivateHosts,
   });
-  if (response.status === 401) throw new VaultLoginError("Session expired");
+  if (response.status === 401) {
+    throw new VaultLoginError("Session expired", null, 401);
+  }
   if (!response.ok) {
     throw new Error(`Bitwarden sync failed: HTTP ${response.status}`);
   }
-  return (await readJson(response)) as unknown as VaultSync;
+  const sync = (await readJson(response)) as unknown as VaultSync;
+  // An empty vault still has the list. Without it every item would look gone.
+  if (!Array.isArray(sync.ciphers)) {
+    throw new Error("Bitwarden sync gave an answer that is not a vault");
+  }
+  return sync;
 }
 
 export function newDeviceId(): string {

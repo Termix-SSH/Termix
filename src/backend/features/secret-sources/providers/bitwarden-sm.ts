@@ -6,6 +6,7 @@ import {
 } from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import {
+  credentialFields,
   matchesSearch,
   pickItem,
   referenceParts,
@@ -143,10 +144,10 @@ async function login(
     "accesstoken",
     "sm-access-token",
   );
-  const payload = JSON.parse(
+  const { encryptionKey = "" } = credentialFields(
     decryptEncString(result.encrypted_payload, tokenKey).toString("utf8"),
-  ) as { encryptionKey?: string };
-  const orgKey = Buffer.from(payload.encryptionKey ?? "", "base64");
+  );
+  const orgKey = Buffer.from(encryptionKey, "base64");
   if (orgKey.length !== 64) throw new Error("Bitwarden gave an unusable key");
   return {
     accessToken: result.access_token,

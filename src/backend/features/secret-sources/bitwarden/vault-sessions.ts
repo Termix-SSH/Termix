@@ -1,5 +1,7 @@
 import { credentialFields } from "../providers/types.js";
 import type { FeatureContext } from "../../types.js";
+import { ExpiringMap } from "../../../utils/expiring-map.js";
+import { oneAtATime } from "../../../utils/limiter.js";
 import {
   fetchSync,
   loginWithApiKey,
@@ -110,40 +112,76 @@ function parseSession(raw: string | null): StoredSession | null {
 }
 
 export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
-  const tokens = new Map<string, { token: string; expiresAt: number }>();
-  const syncs = new Map<string, { sync: VaultSync; at: number }>();
-  const sso = new Map<
-    string,
-    { state: string; verifier: string; expiresAt: number }
-  >();
+  const tokens = new ExpiringMap<string>(0);
+  const syncs = new ExpiringMap<VaultSync>(SYNC_TTL_MS);
+  const sso = new ExpiringMap<{ state: string; verifier: string }>(SSO_TTL_MS);
+  ctx.schedule.every(60_000, () => {
+    for (const map of [tokens, syncs, sso]) map.sweep(now());
+  });
   const slot = (sourceId: string, userId: string) => `${sourceId}:${userId}`;
+
+  /**
+   * One change at a time per vault: a refresh token works once, and a lock
+   * must not be undone by an open that was still running.
+   */
+  const inTurn = <T>(sourceId: string, userId: string, job: () => Promise<T>) =>
+    oneAtATime(`vault-session:${slot(sourceId, userId)}`, job);
 
   async function read(
     sourceId: string,
     userId: string,
   ): Promise<StoredSession | null> {
-    const session = parseSession(
+    return parseSession(
       await ctx.asUser(userId, () => ctx.secrets.get(secretKey(sourceId))),
     );
-    if (session && session.expiresAt <= now()) {
-      await clear(sourceId, userId);
-      return null;
-    }
-    return session;
   }
+
+  const isOver = (session: StoredSession | null) =>
+    !!session && session.expiresAt <= now();
 
   async function users(sourceId: string): Promise<string[]> {
     const list = await ctx.kv.get(`sessions:${sourceId}`);
     return Array.isArray(list) ? list.map(String) : [];
   }
 
-  async function clear(sourceId: string, userId: string): Promise<void> {
+  function changeUsers(
+    sourceId: string,
+    change: (list: string[]) => string[],
+  ): Promise<void> {
+    return oneAtATime(`vault-users:${sourceId}`, async () => {
+      const list = change(await users(sourceId));
+      if (list.length > 0) await ctx.kv.set(`sessions:${sourceId}`, list);
+      else await ctx.kv.delete(`sessions:${sourceId}`);
+    });
+  }
+
+  /** Forgets a session. Only inside the vault's turn. */
+  async function drop(sourceId: string, userId: string): Promise<void> {
     tokens.delete(slot(sourceId, userId));
     syncs.delete(slot(sourceId, userId));
+    sso.delete(slot(sourceId, userId));
     await ctx.asUser(userId, () => ctx.secrets.delete(secretKey(sourceId)));
-    const rest = (await users(sourceId)).filter((id) => id !== userId);
-    if (rest.length > 0) await ctx.kv.set(`sessions:${sourceId}`, rest);
-    else await ctx.kv.delete(`sessions:${sourceId}`);
+    await changeUsers(sourceId, (list) => list.filter((id) => id !== userId));
+  }
+
+  const clear = (sourceId: string, userId: string): Promise<void> =>
+    inTurn(sourceId, userId, () => drop(sourceId, userId));
+
+  async function clearAll(sourceId: string, except?: string): Promise<void> {
+    for (const userId of await users(sourceId)) {
+      if (userId === except) continue;
+      try {
+        await clear(sourceId, userId);
+      } catch (error) {
+        ctx.log.error("Failed to lock a vault", error);
+      }
+    }
+  }
+
+  /** The server ended the session: the person signs in again. */
+  async function ended(sourceId: string, userId: string): Promise<never> {
+    await drop(sourceId, userId);
+    throw new UnlockRequiredError();
   }
 
   async function deviceId(sourceId: string, userId: string): Promise<string> {
@@ -163,8 +201,8 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
     session: StoredSession,
     target: VaultTarget,
   ): Promise<string> {
-    const cached = tokens.get(slot(source.id, userId));
-    if (cached && cached.expiresAt > now() + 60_000) return cached.token;
+    const cached = tokens.get(slot(source.id, userId), now());
+    if (cached) return cached;
     let answer: TokenAnswer;
     try {
       if (session.apiKey) {
@@ -182,13 +220,15 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
           session.refreshToken,
         );
       } else {
-        throw new VaultLoginError("Session expired");
+        return await ended(source.id, userId);
       }
     } catch (error) {
-      if (error instanceof VaultLoginError) {
-        // The server ended the session: sign in again.
-        await clear(source.id, userId);
-        throw new UnlockRequiredError();
+      // A busy or broken server says nothing about the session.
+      if (
+        error instanceof VaultLoginError &&
+        [400, 401, 403].includes(error.status ?? 0)
+      ) {
+        return ended(source.id, userId);
       }
       throw error;
     }
@@ -198,11 +238,16 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
         refreshToken: answer.refreshToken,
       });
     }
-    tokens.set(slot(source.id, userId), {
-      token: answer.accessToken,
-      expiresAt: now() + answer.expiresIn * 1000,
-    });
+    keepToken(source.id, userId, answer);
     return answer.accessToken;
+  }
+
+  /** Until a minute before it runs out. */
+  function keepToken(sourceId: string, userId: string, answer: TokenAnswer) {
+    tokens.set(slot(sourceId, userId), answer.accessToken, {
+      ttlMs: answer.expiresIn * 1000 - 60_000,
+      now: now(),
+    });
   }
 
   async function write(
@@ -213,24 +258,68 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
     await ctx.asUser(userId, () =>
       ctx.secrets.set(secretKey(sourceId), JSON.stringify(session)),
     );
-    const list = await users(sourceId);
-    if (!list.includes(userId)) {
-      await ctx.kv.set(`sessions:${sourceId}`, [...list, userId]);
-    }
+    await changeUsers(sourceId, (list) =>
+      list.includes(userId) ? list : [...list, userId],
+    );
+  }
+
+  async function openNow(
+    source: SessionSource,
+    userId: string,
+    target: VaultTarget,
+  ): Promise<OpenVault> {
+    const session = await read(source.id, userId);
+    if (!session || isOver(session)) return ended(source.id, userId);
+    const key = slot(source.id, userId);
+    const userKey = Buffer.from(session.userKey, "base64");
+    const cached = syncs.get(key, now());
+    if (cached) return { sync: cached, userKey };
+    const load = async () =>
+      fetchSync(
+        ctx.fetch,
+        target,
+        await accessToken(source, userId, session, target),
+      );
+    const isRefused = (error: unknown) =>
+      error instanceof VaultLoginError && error.status === 401;
+    const sync = await load().catch((error: unknown) => {
+      if (!isRefused(error)) throw error;
+      // The kept token may have been ended early. Try once with a new one.
+      tokens.delete(key);
+      return load().catch((again: unknown) => {
+        if (isRefused(again)) return ended(source.id, userId);
+        throw again;
+      });
+    });
+    syncs.set(key, sync, { now: now() });
+    return { sync, userKey };
   }
 
   return {
     clear,
 
-    /** Locks a source for everyone, when it is deleted or moved. */
-    async clearAll(sourceId: string): Promise<void> {
-      for (const userId of await users(sourceId)) {
-        await clear(sourceId, userId);
+    /** Locks a source for everyone, when it is moved or no longer shared. */
+    clearAll,
+
+    /** Forgets everything about a deleted source. */
+    async forget(sourceId: string): Promise<void> {
+      await clearAll(sourceId);
+      for (const key of await ctx.kv.list()) {
+        if (key.startsWith(`device:${sourceId}:`)) await ctx.kv.delete(key);
       }
     },
 
     async status(sourceId: string, userId: string): Promise<SessionStatus> {
-      const session = await read(sourceId, userId);
+      let session = await read(sourceId, userId);
+      if (isOver(session)) {
+        session = null;
+        await inTurn(sourceId, userId, async () => {
+          // It may have been unlocked again in the meantime.
+          if (isOver(await read(sourceId, userId))) {
+            await drop(sourceId, userId);
+          }
+        });
+      }
       return {
         unlocked: !!session,
         email: session?.email ?? null,
@@ -240,43 +329,17 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
     },
 
     /** The user's vault, synced at most every 30 seconds. */
-    async open(
-      source: SessionSource,
-      userId: string,
-      target: VaultTarget,
-    ): Promise<OpenVault> {
-      const session = await read(source.id, userId);
-      if (!session) throw new UnlockRequiredError();
-      const userKey = Buffer.from(session.userKey, "base64");
-      const cached = syncs.get(slot(source.id, userId));
-      if (cached && cached.at + SYNC_TTL_MS > now()) {
-        return { sync: cached.sync, userKey };
-      }
-      const token = await accessToken(source, userId, session, target);
-      let sync: VaultSync;
-      try {
-        sync = await fetchSync(ctx.fetch, target, token);
-      } catch (error) {
-        if (!(error instanceof VaultLoginError)) throw error;
-        tokens.delete(slot(source.id, userId));
-        sync = await fetchSync(
-          ctx.fetch,
-          target,
-          await accessToken(source, userId, session, target),
-        );
-      }
-      syncs.set(slot(source.id, userId), { sync, at: now() });
-      return { sync, userKey };
-    },
+    open: (source: SessionSource, userId: string, target: VaultTarget) =>
+      inTurn(source.id, userId, () => openNow(source, userId, target)),
 
     /** The address to start an SSO sign in at. */
     startSso(source: SessionSource, userId: string): string {
       const start = startSso(source.baseUrl, ssoIdentifier(source.credential));
-      sso.set(slot(source.id, userId), {
-        state: start.state,
-        verifier: start.verifier,
-        expiresAt: now() + SSO_TTL_MS,
-      });
+      sso.set(
+        slot(source.id, userId),
+        { state: start.state, verifier: start.verifier },
+        { now: now() },
+      );
       return start.url;
     },
 
@@ -307,8 +370,8 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
           input.clientSecret.trim(),
         );
       } else {
-        const pending = sso.get(slot(source.id, userId));
-        if (!pending || pending.expiresAt <= now()) {
+        const pending = sso.get(slot(source.id, userId), now());
+        if (!pending) {
           throw new VaultLoginError("Start the SSO sign in again");
         }
         const code = ssoCodeFrom(input.redirect, pending.state);
@@ -341,11 +404,10 @@ export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
             : null,
         expiresAt: now() + sessionHours(source.credential) * 3_600_000,
       };
-      await write(source.id, userId, session);
-      syncs.delete(slot(source.id, userId));
-      tokens.set(slot(source.id, userId), {
-        token: answer.accessToken,
-        expiresAt: now() + answer.expiresIn * 1000,
+      await inTurn(source.id, userId, async () => {
+        await write(source.id, userId, session);
+        syncs.delete(slot(source.id, userId));
+        keepToken(source.id, userId, answer);
       });
       return {
         unlocked: true,

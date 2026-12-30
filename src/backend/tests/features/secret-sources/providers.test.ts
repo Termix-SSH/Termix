@@ -144,6 +144,20 @@ describe("HashiCorp Vault", () => {
     expect(fetch.mock.calls[2][1].headers["X-Vault-Token"]).toBe("t1");
   });
 
+  it("says a deleted KV v2 secret is gone when the v1 path is refused", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: { data: null } }, 404))
+      .mockResolvedValueOnce(json({}, 403));
+    await expect(
+      vaultProvider.resolve(
+        fetch as never,
+        source(JSON.stringify({ token: "t" })),
+        parseVaultReference("vault://secret/gone#password")!,
+      ),
+    ).rejects.toThrow('"secret/gone" not found');
+  });
+
   it("reads KV v1 when the token is refused on the v2 path", async () => {
     const fetch = vi
       .fn()

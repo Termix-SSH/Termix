@@ -1,26 +1,12 @@
 import { Worker } from "node:worker_threads";
 import type { KeepassEntry, KeepassInput } from "./read-file.js";
 import type { KeepassAnswer } from "./worker.js";
+import { ConcurrentLimiter } from "../../../utils/limiter.js";
 
 /** Opening a normal file takes about a second. */
 const TIMEOUT_MS = 30_000;
 /** Each one may need the memory its key derivation asks for. */
-const MAX_AT_ONCE = 2;
-
-let running = 0;
-const waiting: Array<() => void> = [];
-
-async function turn(): Promise<void> {
-  if (running < MAX_AT_ONCE) running++;
-  else await new Promise<void>((resolve) => waiting.push(resolve));
-}
-
-/** Hands the turn to whoever waits, or gives it back. */
-function done(): void {
-  const next = waiting.shift();
-  if (next) next();
-  else running--;
-}
+const atOnce = new ConcurrentLimiter(2);
 
 function startWorker(input: KeepassInput): Worker {
   return new Worker(new URL("./worker.js", import.meta.url), {
@@ -38,7 +24,7 @@ export async function openKeepassFile(
   start: (input: KeepassInput) => Worker = startWorker,
   timeoutMs = TIMEOUT_MS,
 ): Promise<KeepassEntry[]> {
-  await turn();
+  const done = await atOnce.acquire();
   let worker: Worker | undefined;
   let timer: NodeJS.Timeout | undefined;
   try {
