@@ -18,7 +18,7 @@ import {
 } from "@/shell/controller/tabs-state";
 import { registerTabType } from "@/registry/tab-registry";
 
-const unregister = registerTabType({
+registerTabType({
   id: "notes",
   component: () => null,
   persistent: true,
@@ -69,6 +69,36 @@ describe("useTabPersistence", () => {
       tabOrder: 0,
       tabGroup: null,
     });
-    unregister?.();
+  });
+
+  it("saves only the tabs a change moved", async () => {
+    const store = createTabsStore(initialTabs(dashboardTab("Home")));
+    const hosts: never[] = [];
+    vi.useFakeTimers();
+    const { rerender } = renderHook(
+      ({ tabs }: { tabs: Tab[] }) =>
+        useTabPersistence({
+          store,
+          tabs,
+          splitsRestored: false,
+          hosts,
+          hostsLoaded: true,
+          userPrefs: {} as never,
+          userPrefsLoaded: true,
+          pluginsSettled: true,
+          layoutDeps: [],
+        }),
+      { initialProps: { tabs: [tab("a"), tab("b"), tab("c")] } },
+    );
+    await act(async () => {});
+    act(() => void vi.advanceTimersByTime(600));
+    api.patchOpenTab.mockClear();
+
+    rerender({ tabs: [tab("a"), tab("c"), tab("b")] });
+    act(() => void vi.advanceTimersByTime(600));
+    expect(api.patchOpenTab.mock.calls.map((call) => call[0])).toEqual([
+      "c",
+      "b",
+    ]);
   });
 });

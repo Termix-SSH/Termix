@@ -168,6 +168,8 @@ export function useTabPersistence({
 
   // Debounced: when the tab order or a group changes, save both.
   const orderKeyRef = useRef("");
+  // What was last saved per tab, so a change sends only the tabs it moved.
+  const savedPlaces = useRef(new Map<string, string>());
   useEffect(() => {
     if (!tabsReady) return;
     const persistable = tabs.filter((tab) => isPersistentTabType(tab.type));
@@ -177,11 +179,17 @@ export function useTabPersistence({
     if (orderKey === orderKeyRef.current) return;
     const timer = setTimeout(() => {
       orderKeyRef.current = orderKey;
+      const saved = savedPlaces.current;
+      const open = new Set(persistable.map((tab) => tab.instanceId));
+      for (const id of saved.keys()) if (!open.has(id)) saved.delete(id);
       persistable.forEach((tab, i) => {
+        const place = `${i} ${tab.group ?? ""}`;
+        if (saved.get(tab.instanceId) === place) return;
+        saved.set(tab.instanceId, place);
         patchOpenTab(tab.instanceId, {
           tabOrder: i,
           tabGroup: tab.group ?? null,
-        }).catch(() => {});
+        }).catch(() => saved.delete(tab.instanceId));
       });
     }, 500);
     return () => clearTimeout(timer);
