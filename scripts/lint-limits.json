@@ -118,7 +118,6 @@
   "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection > quickCreate: 26",
   "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection: 76",
   "src/ui/hosts/scan/ScanView.tsx > ScanView: 38",
-  "src/ui/hosts/sources/SourceForm.tsx > SourceForm: 82",
   "src/ui/hosts/sources/SourcesView.tsx > SourcesView: 29",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
