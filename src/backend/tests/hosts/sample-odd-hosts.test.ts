@@ -150,3 +150,21 @@ describe("sign ins on a host without last", () => {
     expect(readLogins({ LAST: "" }).noRecords).toBeUndefined();
   });
 });
+
+describe("disk percent", () => {
+  it("is the one df shows, without the blocks reserved for root", () => {
+    // df says 100% here: nothing is left for anyone but root.
+    const full = readDisk(
+      {
+        DF: "/dev/sda1 ext4 1000 950 0 100% /",
+        DFI: "/dev/sda1 1000 131 869 14% /",
+      },
+      {},
+    );
+    expect(full.percent).toBe(100);
+    expect(full.inodesPercent).toBe(14);
+
+    const some = readDisk({ DF: "/dev/sda1 ext4 630 82 520 14% /" }, {});
+    expect(some.percent).toBe(14);
+  });
+});

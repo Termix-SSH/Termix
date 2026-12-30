@@ -323,11 +323,6 @@ export interface MonitoredMount {
   label?: string;
 }
 
-function toFixedNum(n: number | null | undefined, digits = 2): number | null {
-  if (typeof n !== "number" || !Number.isFinite(n)) return null;
-  return Number(n.toFixed(digits));
-}
-
 /**
  * Parses `df -T -P` style output: Filesystem, Type, then the size columns,
  * with Mounted-on last. Pseudo filesystems are left out.
@@ -364,6 +359,11 @@ function dfHuman(bytes: number): string {
   return `${text}${units[unit]}`;
 }
 
+/** A share like the percent column of `df`: of what can be used, rounded up. */
+function dfPercent(used: number, usable: number): number {
+  return Math.max(0, Math.min(100, Math.ceil((used * 100) / usable)));
+}
+
 /** Adds the inode counts of a `df -iP` to the filesystems it lists. */
 export function withInodes(
   filesystems: DiskFilesystem[],
@@ -384,7 +384,7 @@ export function withInodes(
       ...fs,
       inodesTotal: count.total,
       inodesUsed: count.used,
-      inodesPercent: toFixedNum((count.used / count.total) * 100, 0),
+      inodesPercent: dfPercent(count.used, count.total),
     };
   });
 }
@@ -448,13 +448,17 @@ export function buildFilesystemList(
         ? humanRows?.[index]
         : humanRows?.find((h) => h.mount === row.mount);
       const percent = Number.isFinite(usedBytes)
-        ? Math.max(0, Math.min(100, (usedBytes / totalBytes) * 100))
+        ? dfPercent(
+            usedBytes,
+            // Without the blocks reserved for root, which nobody else gets.
+            usedBytes + availableBytes || totalBytes,
+          )
         : null;
       return {
         filesystem: row.filesystem,
         type: row.type,
         mount: row.mount,
-        percent: toFixedNum(percent, 0),
+        percent,
         usedHuman: human(usedBytes, humanRow?.parts[3]),
         totalHuman: human(totalBytes, humanRow?.parts[2]),
         availableHuman: human(availableBytes, humanRow?.parts[4]),

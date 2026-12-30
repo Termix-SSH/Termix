@@ -66,7 +66,7 @@ describe("parseDfLines", () => {
   it("filters out pseudo filesystems", () => {
     const output =
       "tmpfs tmpfs 8000 0 8000 0% /dev/shm\n" +
-      "overlay overlay 100 50 50 50% /\n" +
+      "overlay overlay 100 50 50 50% /var/lib/docker/overlay2/a/merged\n" +
       "/dev/sda1 ext4 100 50 50 50% /mnt/data\n";
     const rows = parseDfLines(output);
     expect(rows).toHaveLength(1);

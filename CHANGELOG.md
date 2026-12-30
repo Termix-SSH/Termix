@@ -729,6 +729,7 @@
 - A network share that stopped answering no longer empties the disk card in host stats
 - A host with more than ten health checks no longer reports healthy ones as failed
 - Disk use of a container shows its root disk instead of a file mounted into it
+- Disk percent in host stats matches df, so a disk that is full for everyone but root shows 100%
 - A host whose password expired asks you for the new one, instead of getting the saved password again
 - Saving a Docker stack file keeps its permissions, and a new .env file is only readable by its owner
 - Docker stacks made outside Termix show Start instead of Deploy, Redeploy and Pull, which always failed
