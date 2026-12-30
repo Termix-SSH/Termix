@@ -34,7 +34,7 @@ describe("a live sessions card", () => {
     card();
     fireEvent.click(await screen.findByText("Web box"));
     expect(get).toHaveBeenCalledWith("/live-sessions");
-    expect(openTab).toHaveBeenCalledWith(expect.anything(), "vnc");
+    expect(openTab).toHaveBeenCalledWith(expect.anything(), "ard");
   });
 
   it("shows the empty text when the list can't be read", async () => {
