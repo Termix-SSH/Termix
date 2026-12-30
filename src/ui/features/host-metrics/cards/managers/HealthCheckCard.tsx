@@ -84,6 +84,12 @@ function typePatch(
 const hasDetail = (check: HealthCheck) =>
   check.type === "script" || check.type === "disk";
 
+/** One charted number, in what the check measures. */
+function chartText(check: HealthCheck, value: number): string {
+  if (!hasDetail(check)) return `${Math.round(value)}ms`;
+  return `${value}${check.type === "disk" ? "%" : (check.unit ?? "")}`;
+}
+
 /** The numbers to chart for a check: latency, or a script's value. */
 function chartValues(check: HealthCheck, rows: HistoryRow[]): number[] {
   if (!hasDetail(check)) return rows.map((h) => h.latencyMs ?? 0);
@@ -559,7 +565,7 @@ export function HealthCheckCard({
                     data={chart}
                     height={28}
                     showLastDot={false}
-                    format={(ms) => `${Math.round(ms)}ms`}
+                    format={(value) => chartText(check, value)}
                   />
                 )}
               </div>

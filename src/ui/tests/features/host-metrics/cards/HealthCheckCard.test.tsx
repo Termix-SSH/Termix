@@ -26,7 +26,10 @@ vi.mock("@/features/host-metrics/cards/managers/useManagerData", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, params?: object) =>
+      params ? [key, ...Object.values(params)].join(" ") : key,
+  }),
   initReactI18next: { type: "3rdParty", init: () => {} },
 }));
 
@@ -47,6 +50,23 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("HealthCheckCard", () => {
+  it("reads a disk chart in percent, not milliseconds", () => {
+    const row = { checkId: "d", ts: "2026-12-01 00:00:00", ok: true };
+    m.data = {
+      checks: [
+        { id: "d", name: "root", type: "disk", target: "/", kind: "space" },
+      ],
+      results: [],
+      history: [
+        { ...row, latencyMs: null, detail: "40%" },
+        { ...row, latencyMs: null, detail: "41%" },
+      ],
+    };
+    render(<HealthCheckCard hostId={3} />);
+    const label = screen.getByRole("img").getAttribute("aria-label");
+    expect(label).toBe("common.chartTrend 40% 40% 41%");
+  });
+
   it("turns a check into a disk check with limits and saves it", async () => {
     render(<HealthCheckCard hostId={3} />);
     fireEvent.click(screen.getByText("common.edit"));
