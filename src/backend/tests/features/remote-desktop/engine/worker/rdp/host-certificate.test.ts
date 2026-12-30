@@ -102,6 +102,7 @@ describe("the RDP host's certificate", () => {
     const { asked, failed } = await connect({});
     expect(asked).toBeUndefined();
     expect(failed).toMatch(/certificate was refused/);
+    expect(failed).not.toContain("--use-system-ca");
   });
 
   it("is not looked at with Ignore certificate on", async () => {

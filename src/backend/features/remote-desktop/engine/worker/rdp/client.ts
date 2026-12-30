@@ -712,7 +712,8 @@ export class RdpClient implements RemoteClient, PixelSource {
     if (strict)
       message = /KEY_USAGE_BIT_INCORRECT/.test(error.message)
         ? "The server certificate is not made for signing. Turn on Ignore certificate errors for this host, or make a new RDP certificate on the server"
-        : `The server certificate was refused: ${error.message}`;
+        : // Node adds a tip for its own command line after a semicolon.
+          `The server certificate was refused: ${error.message.split(";")[0]}`;
     this.host.fail(message, Status.UPSTREAM_ERROR);
   }
 
