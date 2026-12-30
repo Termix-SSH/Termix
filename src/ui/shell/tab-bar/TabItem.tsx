@@ -30,12 +30,29 @@ function WithMenu({
   onRename?: () => void;
   children: ReactNode;
 }) {
+  const renamed = useRef(false);
   if (tab.type === "dashboard") return <>{children}</>;
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent>
-        <TabMenuItems tab={tab} menu="context" onRename={onRename} />
+      <ContextMenuContent
+        // The closing menu would take focus from the name field.
+        onCloseAutoFocus={(event) => {
+          if (renamed.current) event.preventDefault();
+          renamed.current = false;
+        }}
+      >
+        <TabMenuItems
+          tab={tab}
+          menu="context"
+          onRename={
+            onRename &&
+            (() => {
+              renamed.current = true;
+              onRename();
+            })
+          }
+        />
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -108,7 +125,7 @@ function RenameInput({
   const [value, setValue] = useState(initial);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    // After the closing menu has put focus back.
+    // After the closing menu has let go of focus.
     const timer = setTimeout(() => input.current?.focus(), 0);
     return () => clearTimeout(timer);
   }, []);
@@ -121,8 +138,14 @@ function RenameInput({
       onChange={(e) => setValue(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== "Escape") return;
+        e.preventDefault();
+        // The field goes away, so focus goes back to its tab.
+        const beside = e.currentTarget.parentElement;
+        const own = beside?.querySelector<HTMLElement>("[role=tab]");
         if (e.key === "Enter") commit();
-        else if (e.key === "Escape") onDone(null);
+        else onDone(null);
+        setTimeout(() => own?.focus(), 0);
       }}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}

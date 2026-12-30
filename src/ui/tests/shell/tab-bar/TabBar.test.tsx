@@ -285,6 +285,26 @@ describe("TabBar right click menu", () => {
     expect(onRenameTab).toHaveBeenCalledWith("terminal-1", "db");
   });
 
+  it("leaves the name field focused and gives focus back to the tab", () => {
+    vi.useFakeTimers();
+    const onRenameTab = vi.fn();
+    const view = render(<TabBar {...props({ onRenameTab })} />);
+    fireEvent.contextMenu(view.getByText("web-01"));
+    fireEvent.click(view.getByText("nav.renameTab"));
+    act(() => {
+      vi.runAllTimers();
+    });
+    const input = view.getByLabelText("nav.renameTab");
+    expect(document.activeElement).toBe(input);
+    fireEvent.keyDown(input, { key: "Escape" });
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(onRenameTab).not.toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute("role")).toBe("tab");
+    vi.useRealTimers();
+  });
+
   it("gives the dashboard tab no menu", () => {
     const view = render(<TabBar {...props()} />);
     fireEvent.contextMenu(view.getByLabelText("nav.dashboard"));
