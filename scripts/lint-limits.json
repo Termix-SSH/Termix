@@ -139,7 +139,6 @@
   "src/ui/shell/frame/FrameSidebar.tsx > FrameSidebar: 36",
   "src/ui/shell/frame/find.ts > useFindSections > useMemo callback: 33",
   "src/ui/shell/tab-bar/TabBar.tsx > TabBar > tabs.map callback: 38",
-  "src/ui/sidebar/HostManagerData.ts > sshHostToHost: 33",
   "src/ui/sidebar/QuickConnectPanel.tsx > QuickConnectPanel: 63",
   "src/ui/sidebar/tree/SidebarTree.tsx > SidebarTree > virtualizer.getVirtualItems.map callback: 28",
   "src/ui/sidebar/tree/SidebarTree.tsx > SidebarTree: 49"
