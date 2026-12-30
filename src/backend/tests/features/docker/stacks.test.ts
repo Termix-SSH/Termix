@@ -6,7 +6,7 @@ import {
   parseStackStatus,
   shellQuote,
   stackStateFromServices,
-} from "../../../features/docker/stacks.js";
+} from "../../../hosts/scripts/index.js";
 import { FakeClient } from "./fake-ssh.js";
 import { dockerClient, startServer, type TestServer } from "./server.js";
 import { fakeSftp } from "./fake-sftp.js";
@@ -179,6 +179,25 @@ describe("stack routes", () => {
       env: "A=1\n",
       declaredServices: ["app"],
       state: "running",
+    });
+  });
+
+  it("keeps the env file from someone who may only look", async () => {
+    await ready(
+      new Map([
+        ["/opt/stacks/blog/compose.yaml", "services:\n  app: {}"],
+        ["/opt/stacks/blog/.env", "A=1\n"],
+      ]),
+    );
+    server!.mock.ctx.hosts.checkAccess = (async (
+      _id: number,
+      level: string,
+    ) => ({ hasAccess: level !== "edit" })) as never;
+    const res = await server!.request("GET", "/stacks/s1/blog");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      compose: "services:\n  app: {}",
+      env: null,
     });
   });
 

@@ -1,14 +1,13 @@
 // The history of a stack's files. Compose versions show to anyone who can see
 // the stack; env versions hold secrets and need edit access to the host.
 import type { Request, Response, Router } from "express";
-import type { FeatureContext } from "../types.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import type { FileHistory, VersionKind, VersionOrigin } from "./history.js";
 import { findStackCompose, type StackLayout } from "./layout.js";
 import { getSftp, sftpRead } from "./stack-io.js";
 
 interface Deps {
-  ctx: FeatureContext;
+  canEdit: (session: DockerSession) => Promise<boolean>;
   sessions: DockerSessions;
   history: FileHistory;
   stackSession: (
@@ -41,7 +40,7 @@ interface Deps {
 export function registerHistoryRoutes(
   router: Router,
   {
-    ctx,
+    canEdit,
     sessions,
     history,
     stackSession,
@@ -51,9 +50,6 @@ export function registerHistoryRoutes(
     fail,
   }: Deps,
 ) {
-  const canEdit = async (session: DockerSession) =>
-    (await ctx.hosts.checkAccess(session.hostId, "edit")).hasAccess;
-
   /** The compose and env files on the host now. */
   const currentFiles = async (
     session: DockerSession,

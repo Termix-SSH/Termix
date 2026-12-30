@@ -24,7 +24,7 @@ import {
 import { registryOf } from "./registry.js";
 import type { Rollbacks, Snapshot } from "./rollback.js";
 import type { FeatureContext } from "../types.js";
-import { shellQuote } from "./stacks.js";
+import { shellQuote } from "../../hosts/scripts/index.js";
 import { asDockerJob } from "./jobs.js";
 
 const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}$/;
