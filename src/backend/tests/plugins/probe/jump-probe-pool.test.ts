@@ -44,7 +44,6 @@ describe("JumpProbePool", () => {
     expect(open).toHaveBeenCalledTimes(1);
     expect(client.forwardOut).toHaveBeenCalledTimes(3);
     expect(client.end).not.toHaveBeenCalled();
-    pool.closeAll();
   });
 
   it("keeps chains apart per user and hop list", async () => {
@@ -54,7 +53,6 @@ describe("JumpProbePool", () => {
     await pool.ping([{ hostId: 1 }], "u2", "a", 22);
     await pool.ping([{ hostId: 2 }], "u1", "a", 22);
     expect(open).toHaveBeenCalledTimes(3);
-    pool.closeAll();
   });
 
   it("reports an unreachable target without dropping the chain", async () => {
@@ -64,7 +62,6 @@ describe("JumpProbePool", () => {
     expect(await pool.ping([{ hostId: 1 }], "u1", "a", 22)).toBe(false);
     expect(await pool.ping([{ hostId: 1 }], "u1", "b", 22)).toBe(false);
     expect(open).toHaveBeenCalledTimes(1);
-    pool.closeAll();
   });
 
   it("drops a chain whose hop stops answering", async () => {
@@ -87,7 +84,6 @@ describe("JumpProbePool", () => {
 
     expect(await pool.ping([{ hostId: 1 }], "u1", "a", 22)).toBe(true);
     expect(open).toHaveBeenCalledTimes(2);
-    pool.closeAll();
   });
 
   it("retries a chain that failed to open", async () => {
@@ -98,7 +94,6 @@ describe("JumpProbePool", () => {
     const pool = new JumpProbePool(open);
     expect(await pool.ping([{ hostId: 1 }], "u1", "a", 22)).toBe(false);
     expect(await pool.ping([{ hostId: 1 }], "u1", "a", 22)).toBe(true);
-    pool.closeAll();
   });
 
   it("opens a new chain after the old one closed or sat idle", async () => {
@@ -122,6 +117,5 @@ describe("JumpProbePool", () => {
     expect(second.end).toHaveBeenCalled();
     await pool.ping([{ hostId: 1 }], "u1", "a", 22);
     expect(open).toHaveBeenCalledTimes(3);
-    pool.closeAll();
   });
 });

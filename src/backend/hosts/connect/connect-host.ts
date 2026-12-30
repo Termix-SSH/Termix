@@ -9,11 +9,7 @@
  */
 
 import { Client } from "ssh2";
-import {
-  connectionGeneration,
-  cutSince,
-  trackConnection,
-} from "../open-connections.js";
+import { connectionGeneration, cutSince } from "../open-connections.js";
 import { resolveHostById } from "../host-resolver.js";
 import { ConnectPolicyError } from "../connect-policy.js";
 import { buildConnectConfig } from "./build-connect-config.js";
@@ -210,8 +206,6 @@ export async function connectHost(
         );
         return;
       }
-      const untrack = trackConnection(host.id, dispose);
-      client.once("close", untrack);
       resolve();
     });
 

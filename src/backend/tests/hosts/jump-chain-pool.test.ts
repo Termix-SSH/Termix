@@ -191,7 +191,7 @@ describe("JumpChainPool", () => {
     const hops = [{ hostId: 7 }];
 
     const pending = pool.acquire(hops, "u1");
-    pool.invalidate(hops, "u1");
+    pool.invalidateHost(hops[0].hostId);
 
     // A new acquire can immediately start without waiting for the invalidated one
     const freshLease = await pool.acquire(hops, "u1");

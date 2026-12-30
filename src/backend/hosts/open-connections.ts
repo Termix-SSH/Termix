@@ -1,14 +1,21 @@
 /**
  * Connections core holds open to each host, so a connect policy can end
- * them when its answer changes (a grant ran out, the host went to sleep).
- * Fed where core opens a connection: connectHost, the transport socket a
- * sandboxed plugin's own client runs over, and the SSH relay.
+ * them when its answer changes (a grant ran out, the host went to sleep), and
+ * so a share that ended takes its open sessions along. Fed by every client the
+ * connect pipeline prepares, the transport socket a sandboxed plugin's own
+ * client runs over, and the SSH relay.
  *
  * A per host generation covers the race with a connection still in its
  * handshake: one that started before a disconnect ends itself once ready.
  */
 
-const open = new Map<number, Set<() => void>>();
+interface OpenConnection {
+  end: () => void;
+  /** Who it runs as, when known. */
+  userId?: string;
+}
+
+const open = new Map<number, Set<OpenConnection>>();
 const generations = new Map<number, number>();
 
 function validId(hostId: unknown): hostId is number {
@@ -31,20 +38,25 @@ export function cutSince(hostId: unknown, generation: number): boolean {
  * Tracks an open connection. `end` closes it. Returns the function that
  * stops tracking, called from the connection's own close.
  */
-export function trackConnection(hostId: unknown, end: () => void): () => void {
+export function trackConnection(
+  hostId: unknown,
+  end: () => void,
+  userId?: string,
+): () => void {
   if (!validId(hostId)) return () => {};
+  const connection: OpenConnection = { end, userId };
   let set = open.get(hostId);
   if (!set) {
     set = new Set();
     open.set(hostId, set);
   }
-  set.add(end);
+  set.add(connection);
   let done = false;
   return () => {
     if (done) return;
     done = true;
     const current = open.get(hostId);
-    current?.delete(end);
+    current?.delete(connection);
     if (current && current.size === 0) open.delete(hostId);
   };
 }
@@ -55,9 +67,12 @@ export function endHostConnections(hostId: unknown): number {
   generations.set(hostId, (generations.get(hostId) ?? 0) + 1);
   const set = open.get(hostId);
   open.delete(hostId);
-  if (!set) return 0;
+  return set ? endAll(set) : 0;
+}
+
+function endAll(connections: Iterable<OpenConnection>): number {
   let count = 0;
-  for (const end of set) {
+  for (const { end } of connections) {
     try {
       end();
       count += 1;
@@ -66,6 +81,27 @@ export function endHostConnections(hostId: unknown): number {
     }
   }
   return count;
+}
+
+/** The hosts each person is connected to. */
+export function connectedHosts(): Map<string, Set<number>> {
+  const byUser = new Map<string, Set<number>>();
+  for (const [hostId, connections] of open) {
+    for (const { userId } of connections) {
+      if (!userId) continue;
+      const hosts = byUser.get(userId) ?? new Set();
+      byUser.set(userId, hosts.add(hostId));
+    }
+  }
+  return byUser;
+}
+
+/** Ends one person's connections to a host. Resolves to how many. */
+export function endUserConnections(hostId: number, userId: string): number {
+  const theirs = [...(open.get(hostId) ?? [])].filter(
+    (connection) => connection.userId === userId,
+  );
+  return endAll(theirs);
 }
 
 export function openConnectionCount(hostId: number): number {

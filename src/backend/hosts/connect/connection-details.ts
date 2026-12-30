@@ -10,6 +10,12 @@ import type {
   DirectionPair,
 } from "../../../types/connection-details.js";
 import type { SOCKS5Config } from "../../network/socks5-helper.js";
+import { closeClient } from "../close-client.js";
+import {
+  connectionGeneration,
+  cutSince,
+  trackConnection,
+} from "../open-connections.js";
 
 interface Target {
   userId: string;
@@ -44,6 +50,9 @@ interface Entry {
   hostKey: string;
   attempt: string;
   login: string[];
+  /** Tells a cut that came during the login. */
+  generation: number;
+  untrack?: () => void;
   agreed: Omit<ConnectionDetails, "id" | "login" | "hostKeyFingerprint"> | null;
   ready: boolean;
 }
@@ -183,6 +192,7 @@ export function observeConnection(client: Client, target: Target): void {
   const existing = entries.get(client);
   if (existing) {
     existing.target = target;
+    existing.generation = connectionGeneration(target.hostId);
     return;
   }
   const entry: Entry = {
@@ -191,6 +201,7 @@ export function observeConnection(client: Client, target: Target): void {
     hostKey: "",
     attempt: "",
     login: [],
+    generation: connectionGeneration(target.hostId),
     agreed: null,
     ready: false,
   };
@@ -203,8 +214,13 @@ export function observeConnection(client: Client, target: Target): void {
     entry.attempt = "";
     entry.ready = true;
     open.add(entry);
+    const { hostId, userId } = entry.target;
+    if (cutSince(hostId, entry.generation)) return closeClient(client);
+    entry.untrack?.();
+    entry.untrack = trackConnection(hostId, () => closeClient(client), userId);
   });
   client.on("close", () => {
+    entry.untrack?.();
     entry.ready = false;
     open.delete(entry);
   });

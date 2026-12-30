@@ -4,6 +4,7 @@
  * and what is still open closes when the owner stops.
  */
 
+import { createHmac, randomBytes } from "node:crypto";
 import type { Client } from "ssh2";
 import type {
   PluginSshConnectOptions,
@@ -35,6 +36,7 @@ import type {
   SshConnectPurpose,
 } from "./types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { closeClient } from "../close-client.js";
 
 /** A host and the user the connection runs as. */
 export interface HostTarget {
@@ -132,18 +134,48 @@ async function withOrigin(
   };
 }
 
-// Per owner and acting user: a pooled connection skips auth, so a shared
-// host's recipient must never reuse the owner's or another user's. The host id
-// is in it because two hosts can have one address behind different jump hosts.
+const LOGIN_FIELDS = [
+  "authType",
+  "password",
+  "key",
+  "keyPassword",
+  "certPublicKey",
+  "forceKeyboardInteractive",
+  "sshOptions",
+  "jumpHosts",
+  "useSocks5",
+  "socks5Host",
+  "socks5Port",
+  "socks5Username",
+  "socks5Password",
+  "socks5ProxyChain",
+] as const;
+/** New on every start, so a key in a log says nothing about the password. */
+const LOGIN_MARK_KEY = randomBytes(32);
+
+/** Changes with the login or the way to the host, without giving it away. */
+function loginMark(host: SshConnectHost): string {
+  const values = LOGIN_FIELDS.map((field) => {
+    const value = host[field];
+    return Buffer.isBuffer(value) ? value.toString("base64") : (value ?? null);
+  });
+  return createHmac("sha256", LOGIN_MARK_KEY)
+    .update(JSON.stringify(values))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+// Per owner, acting user and login: a pooled connection skips auth, so a
+// shared host's recipient must never reuse the owner's or another user's, and
+// a new password must not go on over the old login. The host id is in it
+// because two hosts can have one address behind different jump hosts.
 export function poolKeyFor(
   owner: string,
   pool: string,
   host: SshConnectHost,
   userId: string,
 ): string {
-  return `${pool}:${owner}:${userId}:${host.userId}:${host.id}:${host.ip}:${host.port}:${host.username}${
-    host.useSocks5 ? `:socks5:${host.socks5Host}:${host.socks5Port}` : ""
-  }`;
+  return `${pool}:${owner}:${userId}:${host.userId}:${host.id}:${host.ip}:${host.port}:${host.username}:${loginMark(host)}`;
 }
 
 /** Throws the way connectHost does when the connect rules refuse. */
@@ -174,19 +206,14 @@ async function assertPooledUseAllowed(
 
 export function createHostConnections({ owner, bag, audit }: Deps) {
   const open = new Set<() => void>();
-  // Pool key -> host id, so dropPooled can find a host's keys after its
-  // address changed.
-  const poolKeys = new Map<string, number>();
+  let pooled = false;
 
   bag.add(async () => {
     for (const dispose of [...open]) dispose();
     open.clear();
-    if (poolKeys.size > 0) {
+    if (pooled) {
       const { connectionPool } = await import("../ssh-connection-pool.js");
-      for (const key of poolKeys.keys()) {
-        connectionPool.clearKeyConnections(key);
-      }
-      poolKeys.clear();
+      connectionPool.clear((scope) => scope.owner === owner);
     }
   }, "SSH connections");
 
@@ -301,13 +328,20 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
       // policy on every use or an expired grant would keep working.
       await assertPooledUseAllowed(owner, host, userId, options);
       const key = poolKeyFor(owner, options.pool, host, userId);
-      poolKeys.set(key, host.id);
+      pooled = true;
       const { withConnection } = await import("../ssh-connection-pool.js");
       return withConnection(
         key,
         async () =>
           (await connect({ host, userId, savedId: host.id }, options)).client,
         fn,
+        {
+          owner,
+          pool: options.pool,
+          userId,
+          hostId: host.id,
+          jumpHostIds: (host.jumpHosts ?? []).map((hop) => hop.hostId),
+        },
       );
     },
 
@@ -332,17 +366,18 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
         throw new Error(errorMessage);
       }
       await audit("ssh_jump_chain", details, { success: true });
-      return { client, dispose: track(client, () => client.end()) };
+      return { client, dispose: track(client, () => closeClient(client)) };
     },
 
     dropPooled: (pool: string, hostId: number): void => {
-      const keys = [...poolKeys.entries()]
-        .filter(([key, id]) => id === hostId && key.startsWith(`${pool}:`))
-        .map(([key]) => key);
-      if (keys.length === 0) return;
-      for (const key of keys) poolKeys.delete(key);
+      if (!pooled) return;
       void import("../ssh-connection-pool.js").then(({ connectionPool }) => {
-        for (const key of keys) connectionPool.clearKeyConnections(key);
+        connectionPool.clear(
+          (scope) =>
+            scope.owner === owner &&
+            scope.pool === pool &&
+            scope.hostId === hostId,
+        );
       });
     },
 
@@ -423,7 +458,7 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
       }
       await audit("ssh_open_transport", describe(host), { success: true });
       const { jumpClient } = opened;
-      if (jumpClient) track(jumpClient, () => jumpClient.end());
+      if (jumpClient) track(jumpClient, () => closeClient(jumpClient));
       return opened;
     },
 

@@ -58,6 +58,8 @@ interface SshFaults {
   noShell?: boolean;
   /** Connections through this host fail, or get no answer. */
   forward?: "refuse" | "silent";
+  /** Open sessions one connection may have, like MaxSessions in sshd. */
+  maxSessions?: number;
   /** Shell put in front of every command. */
   prefix?: string;
 }
@@ -342,8 +344,14 @@ export async function startLocalSshServer(
           channel.pipe(socket).pipe(channel);
         });
       });
-      client.on("session", (acceptSession) => {
+      let sessions = 0;
+      client.on("session", (acceptSession, rejectSession) => {
+        if (sessions >= (faults.maxSessions ?? Infinity)) {
+          return void rejectSession();
+        }
+        sessions += 1;
         const session = acceptSession();
+        session.once("close", () => (sessions -= 1));
         session.on("env", (accept) => accept?.());
         session.on("pty", (accept) => accept?.());
         session.on("auth-agent", (accept) => {

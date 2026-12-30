@@ -1,0 +1,44 @@
+/**
+ * Closes connections that outlived the reason they were opened for: the host
+ * changed or is gone, its person signed out, or a share ended.
+ */
+import { onSessionsEnded } from "../auth/session-ended.js";
+import { pluginEvents, TOPICS } from "../plugins/events.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
+import { coreTimers } from "../schedule/timers.js";
+import { jumpChainPool } from "./jump-chain-pool.js";
+import { connectedHosts, endUserConnections } from "./open-connections.js";
+import { connectionPool } from "./ssh-connection-pool.js";
+
+const ACCESS_CHECK_MS = 30_000;
+
+function hostChanged(payload: unknown): void {
+  const { hostId } = (payload ?? {}) as { hostId?: unknown };
+  if (typeof hostId !== "number") return;
+  connectionPool.retire(
+    (scope) => scope.hostId === hostId || scope.jumpHostIds.includes(hostId),
+  );
+  jumpChainPool.invalidateHost(hostId);
+}
+
+/** Ends sessions on hosts that are no longer shared with their person. */
+export async function endLostAccess(): Promise<number> {
+  const permissions = PermissionManager.getInstance();
+  let ended = 0;
+  for (const [userId, hostIds] of connectedHosts()) {
+    const lost = await permissions.hostsWithoutAccess(userId, [...hostIds]);
+    for (const hostId of lost) ended += endUserConnections(hostId, userId);
+  }
+  return ended;
+}
+
+export function startConnectionUpkeep(): void {
+  pluginEvents.on(TOPICS.hostUpdated, hostChanged);
+  pluginEvents.on(TOPICS.hostDeleted, hostChanged);
+  onSessionsEnded(({ userId }) =>
+    connectionPool.retire((scope) => !userId || scope.userId === userId),
+  );
+  coreTimers.every(ACCESS_CHECK_MS, endLostAccess, {
+    id: "connection-access",
+  });
+}

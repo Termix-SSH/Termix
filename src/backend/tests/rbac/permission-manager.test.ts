@@ -404,6 +404,23 @@ describe("PermissionManager.hostAccessChecker", () => {
   });
 });
 
+describe("PermissionManager.hostsWithoutAccess", () => {
+  const manager = PermissionManager.getInstance();
+
+  it("names the hosts someone lost, and none while the database is away", async () => {
+    accessState.adminIds = new Set();
+    accessState.ownedHostIds = new Set([1]);
+    accessState.visibleGrants = [{ hostId: 2 }];
+    expect(await manager.hostsWithoutAccess("u1", [1, 2, 3])).toEqual([3]);
+
+    accessState.ownedHostIds = null as never;
+    await expect(manager.hostsWithoutAccess("u1", [1])).rejects.toThrow(
+      "database is away",
+    );
+    accessState.ownedHostIds = new Set();
+  });
+});
+
 describe("PermissionManager.usersWithPermission", () => {
   it("matches what hasPermission would say for each account", async () => {
     const role = (userId: string, permission: string, roleName = "ops") => ({

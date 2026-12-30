@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
 import type { Client } from "ssh2";
 import {
+  type PoolScope,
   SSHConnectionPool,
   withConnection,
 } from "../../hosts/ssh-connection-pool.js";
@@ -18,6 +19,17 @@ function deferredClient() {
   client.end = vi.fn();
   client._sock = { destroyed: false, writable: true };
   return { client: client as unknown as Client, promise, resolve };
+}
+
+function scope(overrides: Partial<PoolScope> = {}): PoolScope {
+  return {
+    owner: "docker",
+    pool: "default",
+    userId: "u1",
+    hostId: 1,
+    jumpHostIds: [],
+    ...overrides,
+  };
 }
 
 describe("SSHConnectionPool", () => {
@@ -52,7 +64,7 @@ describe("SSHConnectionPool", () => {
     const factory = vi.fn(() => clients[factoryCalls++].promise);
 
     const requests = Array.from({ length: 3 }, () =>
-      pool.getConnection("new-host", factory),
+      pool.getConnection("new-host", factory, scope()),
     );
     for (const pending of clients) pending.resolve(pending.client);
     const connected = await Promise.all(requests);
@@ -64,7 +76,7 @@ describe("SSHConnectionPool", () => {
     expect(new Set(reused)).toEqual(new Set(connected));
     expect(factory).toHaveBeenCalledTimes(3);
 
-    pool.clearKeyConnections("new-host");
+    pool.clear(() => true);
     for (const pending of clients) {
       expect(pending.client.end).toHaveBeenCalledOnce();
     }
@@ -94,9 +106,13 @@ describe("SSHConnectionPool", () => {
   it("discards a pending connection when its host pool is cleared", async () => {
     const pool = new SSHConnectionPool();
     const pending = deferredClient();
-    const request = pool.getConnection("cleared-host", () => pending.promise);
+    const request = pool.getConnection(
+      "cleared-host",
+      () => pending.promise,
+      scope(),
+    );
 
-    pool.clearKeyConnections("cleared-host");
+    pool.clear(() => true);
     pending.resolve(pending.client);
 
     await expect(request).rejects.toThrow(
@@ -193,6 +209,7 @@ describe("SSHConnectionPool", () => {
         async () => {
           throw resetErr;
         },
+        null,
         pool,
       ),
     ).rejects.toThrow("read ECONNRESET");
@@ -208,6 +225,7 @@ describe("SSHConnectionPool", () => {
           seenClient = client;
           throw new Error("permission denied");
         },
+        null,
         pool,
       ),
     ).rejects.toThrow("permission denied");
@@ -226,6 +244,7 @@ describe("SSHConnectionPool", () => {
         )._sock.writable = false;
         return client;
       },
+      null,
       pool,
     );
     expect(reused).toBe(c2.client);
@@ -236,6 +255,7 @@ describe("SSHConnectionPool", () => {
       "h",
       () => c3.promise,
       async (client) => client,
+      null,
       pool,
     );
     expect(fresh).toBe(c3.client);
@@ -394,6 +414,48 @@ describe("SSHConnectionPool", () => {
 
     pool.releaseConnection("h", b);
     expect(first.client.end).toHaveBeenCalledOnce();
+    pool.destroy();
+  });
+
+  it("keeps only so many unused connections, the newest ones", async () => {
+    vi.useFakeTimers();
+    const pool = new SSHConnectionPool({ maxIdle: 2 });
+    const clients = [];
+    for (const key of ["a", "b", "c"]) {
+      const { client } = deferredClient();
+      clients.push(client);
+      await pool.getConnection(key, async () => client);
+      vi.advanceTimersByTime(10);
+      pool.releaseConnection(key, client);
+    }
+    expect(clients.map((c) => vi.mocked(c.end).mock.calls.length)).toEqual([
+      1, 0, 0,
+    ]);
+    expect(pool.stats()).toEqual({ keys: 2, connections: 2, waiting: 0 });
+    pool.destroy();
+    vi.useRealTimers();
+  });
+
+  it("gives a retired connection to nobody new", async () => {
+    const pool = new SSHConnectionPool();
+    const [busy, coming, fresh] = Array.from({ length: 3 }, deferredClient);
+    await pool.getConnection("host", async () => busy.client, scope());
+    pool.retire(({ userId }) => userId === "u1");
+    expect(busy.client.end).not.toHaveBeenCalled();
+
+    const second = pool.getConnection("host", () => coming.promise, scope());
+    pool.retire(({ hostId }) => hostId === 1);
+    coming.resolve(coming.client);
+    await expect(second).resolves.toBe(coming.client);
+
+    await expect(
+      pool.getConnection("host", async () => fresh.client, scope()),
+    ).resolves.toBe(fresh.client);
+    pool.releaseConnection("host", busy.client);
+    pool.releaseConnection("host", coming.client);
+    expect(busy.client.end).toHaveBeenCalledOnce();
+    expect(coming.client.end).toHaveBeenCalledOnce();
+    expect(fresh.client.end).not.toHaveBeenCalled();
     pool.destroy();
   });
 });

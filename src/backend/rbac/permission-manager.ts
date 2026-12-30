@@ -323,46 +323,7 @@ class PermissionManager {
     userId: string,
   ): Promise<(hostId: number, action?: HostAction) => HostAccessInfo> {
     try {
-      const bypass = (await this.hasAdminBypass(userId))
-        ? this.adminBypassAccess()
-        : null;
-      const owned =
-        await createCurrentHostResolutionRepository().listOwnedHostIds(userId);
-      const roleIds =
-        await createCurrentRoleRepository().listUserRoleIds(userId);
-      const grants = new Map<
-        number,
-        { permissionLevel: string; expiresAt: string | null }
-      >();
-      for (const grant of await createCurrentRbacAccessRepository().listVisibleHostAccessEntries(
-        userId,
-        roleIds,
-      )) {
-        const current = grants.get(grant.hostId);
-        grants.set(
-          grant.hostId,
-          current ? strongerGrant(current, grant) : grant,
-        );
-      }
-
-      return (hostId, action = "connect") => {
-        if (owned.has(hostId)) {
-          return { hasAccess: true, isOwner: true, isShared: false };
-        }
-        const grant = grants.get(hostId);
-        if (!grant) return bypass ?? NO_ACCESS;
-        const level = normalizeSharePermissionLevel(grant.permissionLevel);
-        const enough =
-          action !== "delete" && LEVEL_RANK[level] >= LEVEL_RANK[action];
-        if (!enough && bypass) return bypass;
-        return {
-          hasAccess: enough,
-          isOwner: false,
-          isShared: true,
-          permissionLevel: level,
-          expiresAt: grant.expiresAt,
-        };
-      };
+      return await this.loadHostAccess(userId);
     } catch (error) {
       databaseLogger.error("Failed to check access to a list of hosts", error, {
         operation: "host_access_checker",
@@ -371,6 +332,59 @@ class PermissionManager {
       // Fail closed: showing nothing is safer than showing someone else's hosts.
       return () => NO_ACCESS;
     }
+  }
+
+  private async loadHostAccess(
+    userId: string,
+  ): Promise<(hostId: number, action?: HostAction) => HostAccessInfo> {
+    const bypass = (await this.hasAdminBypass(userId))
+      ? this.adminBypassAccess()
+      : null;
+    const owned =
+      await createCurrentHostResolutionRepository().listOwnedHostIds(userId);
+    const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
+    const grants = new Map<
+      number,
+      { permissionLevel: string; expiresAt: string | null }
+    >();
+    for (const grant of await createCurrentRbacAccessRepository().listVisibleHostAccessEntries(
+      userId,
+      roleIds,
+    )) {
+      const current = grants.get(grant.hostId);
+      grants.set(grant.hostId, current ? strongerGrant(current, grant) : grant);
+    }
+
+    return (hostId, action = "connect") => {
+      if (owned.has(hostId)) {
+        return { hasAccess: true, isOwner: true, isShared: false };
+      }
+      const grant = grants.get(hostId);
+      if (!grant) return bypass ?? NO_ACCESS;
+      const level = normalizeSharePermissionLevel(grant.permissionLevel);
+      const enough =
+        action !== "delete" && LEVEL_RANK[level] >= LEVEL_RANK[action];
+      if (!enough && bypass) return bypass;
+      return {
+        hasAccess: enough,
+        isOwner: false,
+        isShared: true,
+        permissionLevel: level,
+        expiresAt: grant.expiresAt,
+      };
+    };
+  }
+
+  /**
+   * The hosts this user may no longer connect to, to end what is open there.
+   * Throws when the database can't say, so an outage ends nothing.
+   */
+  async hostsWithoutAccess(
+    userId: string,
+    hostIds: number[],
+  ): Promise<number[]> {
+    const access = await this.loadHostAccess(userId);
+    return hostIds.filter((id) => !access(id).hasAccess);
   }
 
   /** The subset of `hostIds` this user may connect to. */

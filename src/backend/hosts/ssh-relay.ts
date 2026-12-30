@@ -152,7 +152,7 @@ async function handleRelay(
     }
     stream.once("error", finish);
     stream.once("close", finish);
-    const untrack = trackConnection((host as { id?: unknown }).id, finish);
+    const untrack = trackConnection(sshHost.id, finish, userId);
     ws.once("close", untrack);
     pipe.once("error", finish);
     stream.pipe(pipe);

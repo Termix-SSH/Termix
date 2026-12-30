@@ -7,8 +7,8 @@ const h = vi.hoisted(() => ({
   factors: [] as Array<{ userId: string; pluginId: string; factorId: string }>,
   actor: undefined as string | undefined,
   cleared: [] as string[],
-  clearedAll: 0,
   pooled: [] as string[],
+  scopes: new Map<string, unknown>(),
   sessionId: undefined as string | undefined,
   revoked: [] as Array<{ userId: string; except?: string }>,
   trustedCleared: [] as string[],
@@ -65,14 +65,19 @@ vi.mock("../../hosts/ssh-connection-pool.js", () => ({
     key: string,
     factory: () => Promise<unknown>,
     fn: (client: unknown) => Promise<unknown>,
+    scope: unknown,
   ) => {
     h.pooled.push(key);
+    h.scopes.set(key, scope);
     return fn(await factory());
   },
   connectionPool: {
-    clearKeyConnections: (key: string) => h.cleared.push(key),
-    clearAllConnections: () => {
-      h.clearedAll += 1;
+    clear: (filter: (scope: unknown) => boolean) => {
+      for (const [key, scope] of h.scopes) {
+        if (!filter(scope)) continue;
+        h.scopes.delete(key);
+        h.cleared.push(key.slice(0, key.lastIndexOf(":")));
+      }
     },
   },
 }));
@@ -176,7 +181,7 @@ beforeEach(() => {
   h.factors = [];
   h.actor = "user-1";
   h.cleared = [];
-  h.clearedAll = 0;
+  h.scopes.clear();
   h.pooled = [];
   h.logins = [];
   h.connectError = null;
@@ -451,7 +456,6 @@ describe("ctx.ssh pooled connections", () => {
     await other.ssh.withConnection(8, { pool: "fleet" }, async () => "b");
     await metrics.bag.disposeAll();
 
-    expect(h.clearedAll).toBe(0);
     expect(h.cleared).toEqual([
       "stats:host-metrics:user-1:user-1:7:10.0.0.7:22:root",
     ]);
@@ -472,7 +476,7 @@ describe("ctx.ssh pooled connections", () => {
       "stats:host-metrics:user-1:user-1:7:10.0.0.7:22:root",
     ]);
 
-    // Dropped keys are forgotten, so deactivate only clears what is left.
+    // Deactivate only clears what is left.
     h.cleared = [];
     await metrics.bag.disposeAll();
     expect(h.cleared).toEqual([

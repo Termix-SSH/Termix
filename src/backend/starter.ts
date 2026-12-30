@@ -467,6 +467,9 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     await startPart("Host source schedule", async () => {
       (await import("./hosts/sources/schedule.js")).startHostSourceSchedule();
     });
+    await startPart("Connection upkeep", async () => {
+      (await import("./hosts/connection-upkeep.js")).startConnectionUpkeep();
+    });
     await startPart("Trash expiry", async () => {
       (await import("./trash/schedule.js")).startTrashExpiry();
     });

@@ -434,6 +434,7 @@
 - The Vault and OpenBao sign in error names the role and redirect address to check
 - Bundled libraries are updated, with security fixes for the HTTP and MySQL ones
 - Hosts that go offline at the same time send one alert, and a host that keeps going up and down sends one and then waits until it settles
+- When a share or role ends or a host is deleted, the SSH sessions the person still had open there close within 30 seconds
 
 ### Fixed
 
@@ -792,6 +793,8 @@
 - Some API answers and routes nothing calls anymore: GET /users/sso-providers, /users/:method/login, /database/restore, /database/migration/status and /database/migration/history, the version field of GET /version (use remoteVersion), recordingPath in recording answers, and the updates key of PUT /plugin-api/snippets/reorder (use snippets)
 - Empty 2.8 columns for RDP, VNC, Telnet and authenticator logins. Each is dropped once its last value has moved
 - Opening encrypted database files made before 26.10. Update to 26.12.2 first
+- Files, Docker and other features use a new password or key right away instead of a connection that is still open with the old one
+- Several features at once on a server that allows few sessions per connection wait for their turn instead of failing with "Channel open failure"
 
 ## 26.12.2
 
