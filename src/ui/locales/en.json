@@ -926,6 +926,7 @@
     "duplicatedHost": "Duplicated \"{{name}}\"",
     "duplicatedHostPartly": "Cloned {{name}}, but some feature settings could not be copied",
     "failedToDuplicateHost": "Failed to duplicate host",
+    "failedToRefreshHosts": "Could not refresh the hosts",
     "updatedCount_one": "Updated {{count}} host",
     "updatedCount_other": "Updated {{count}} hosts",
     "friendlyNameLabel": "Friendly name",

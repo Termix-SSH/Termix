@@ -73,4 +73,18 @@ describe("withLiveStatus", () => {
     expect(flipped[0]).not.toBe(first[0]);
     expect(flipped[1]).toBe(first[1]);
   });
+
+  it("puts live statuses on sub hosts, redoing only their branch", () => {
+    const parent = host(2, { childHosts: [host(1)] });
+    const list = [parent, host(3)];
+    const live = withLiveHostStatus(list, getStatus);
+    expect(live[0].childHosts?.[0]).toMatchObject({ status: "online" });
+    expect(withLiveHostStatus(list, getStatus)[0]).toBe(live[0]);
+    const after = withLiveHostStatus(list, (id) =>
+      id === 1 ? "offline" : getStatus(id),
+    );
+    expect(after[0].childHosts?.[0]).toMatchObject({ status: "offline" });
+    expect(after[0]).not.toBe(live[0]);
+    expect(after[1]).toBe(live[1]);
+  });
 });

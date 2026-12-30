@@ -38,6 +38,8 @@ const smart = vi.hoisted(() => ({
   folders: [] as unknown[],
   remove: vi.fn(async () => {}),
 }));
+const toast = vi.hoisted(() => ({ error: vi.fn(), info: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
 vi.mock("@/api/smart-folders-api", () => ({
   getSmartFolders: async () => smart.folders,
   getHostUsage: async () => [],
@@ -55,6 +57,8 @@ vi.mock("@/api/ssh-host-management-api", async (importOriginal) => ({
 }));
 
 import { HostsPanel } from "@/sidebar/HostsPanel";
+import { getSSHHosts } from "@/api/ssh-host-management-api";
+import { hostsChanged } from "@/lib/change-events";
 
 beforeEach(() => {
   localStorage.setItem(
@@ -251,5 +255,43 @@ describe("HostsPanel", () => {
         key: "Escape",
       });
     }
+  });
+
+  const openMenu = async (name: RegExp) => {
+    fireEvent.pointerDown(screen.getByTitle(name), {
+      button: 0,
+      ctrlKey: false,
+    });
+    await settle();
+  };
+
+  it("says when a refresh could not read the hosts", async () => {
+    renderPanel();
+    await settle();
+    vi.mocked(getSSHHosts).mockRejectedValueOnce(new Error("offline"));
+    await openMenu(/more actions|hosts.moreActions/i);
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /refresh|hosts.refreshBtn2/i }),
+    );
+    await settle();
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringMatching(/could not refresh|failedToRefreshHosts/i),
+    );
+  });
+
+  it("keeps the newest host list when an older read is slower", async () => {
+    let finishOld: (hosts: unknown[]) => void = () => {};
+    vi.mocked(getSSHHosts)
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (finishOld = resolve as never)),
+      )
+      .mockResolvedValueOnce([{ id: 1, tags: ["new-tag"] }] as never);
+    renderPanel();
+    act(() => hostsChanged.notify());
+    await settle();
+    await act(async () => finishOld([{ id: 1, tags: ["old-tag"] }]));
+    await openMenu(/filter hosts|hosts.filterHosts/i);
+    expect(screen.queryByText("new-tag")).toBeTruthy();
+    expect(screen.queryByText("old-tag")).toBeNull();
   });
 });

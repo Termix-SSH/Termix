@@ -33,12 +33,15 @@ const HOST_ORDER: Record<SortKey, (a: Host, b: Host) => number> = {
   manual: byHand,
 };
 
-export function sortHostTree(
-  folder: HostFolder,
+/**
+ * Sorts trees in one order. A folder or host it has already sorted comes back
+ * as the same object, so a change to one host leaves the other rows alone.
+ */
+export function hostTreeSorter(
   key: SortKey,
   pinnedFirst = false,
-): HostFolder {
-  if (key === "default" && !pinnedFirst) return folder;
+): (folder: HostFolder) => HostFolder {
+  if (key === "default" && !pinnedFirst) return (folder) => folder;
 
   const hosts = (a: Host, b: Host) => {
     if (pinnedFirst && !!a.pin !== !!b.pin) return b.pin ? 1 : -1;
@@ -50,23 +53,45 @@ export function sortHostTree(
     if (isFolder(a)) return isFolder(b) ? folders(a, b) : -1;
     return isFolder(b) ? 1 : hosts(a, b);
   };
-  /** A host's sub hosts sort like any other hosts. */
-  const withChildren = (host: Host): Host =>
-    host.childHosts
-      ? {
-          ...host,
-          childHosts: [...host.childHosts].sort(hosts).map(withChildren),
-        }
-      : host;
 
-  return {
-    ...folder,
-    children: [...folder.children]
-      .sort(items)
-      .map((child) =>
-        isFolder(child)
-          ? sortHostTree(child, key, pinnedFirst)
-          : withChildren(child),
-      ),
+  const sortedHosts = new WeakMap<Host, Host>();
+  /** A host's sub hosts sort like any other hosts. */
+  const withChildren = (host: Host): Host => {
+    if (!host.childHosts) return host;
+    let sorted = sortedHosts.get(host);
+    if (!sorted) {
+      sorted = {
+        ...host,
+        childHosts: [...host.childHosts].sort(hosts).map(withChildren),
+      };
+      sortedHosts.set(host, sorted);
+    }
+    return sorted;
   };
+
+  const sortedFolders = new WeakMap<HostFolder, HostFolder>();
+  const sort = (folder: HostFolder): HostFolder => {
+    let sorted = sortedFolders.get(folder);
+    if (!sorted) {
+      sorted = {
+        ...folder,
+        children: [...folder.children]
+          .sort(items)
+          .map((child) =>
+            isFolder(child) ? sort(child) : withChildren(child),
+          ),
+      };
+      sortedFolders.set(folder, sorted);
+    }
+    return sorted;
+  };
+  return sort;
+}
+
+export function sortHostTree(
+  folder: HostFolder,
+  key: SortKey,
+  pinnedFirst = false,
+): HostFolder {
+  return hostTreeSorter(key, pinnedFirst)(folder);
 }
