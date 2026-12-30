@@ -1,3 +1,4 @@
+import { takeQuestion } from "../../../features/ssh-terminal/connection-state.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
@@ -5,7 +6,10 @@ import type {
   PluginKeyboardInteractivePrompt,
   PluginSshHost,
 } from "../../../plugins/sdk/backend.js";
-import { SSHAuthManager } from "../../../features/ssh-terminal/keyboard-prompt.js";
+import {
+  KeyboardPrompts,
+  type KeyboardPromptDeps,
+} from "../../../features/ssh-terminal/keyboard-prompt.js";
 
 /**
  * Stands in for core's classifier (ctx.ssh.classifyKeyboardInteractive),
@@ -64,48 +68,50 @@ function classify(
 
 const log = { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
-/** The manager answers once the classifier's Promise settles. */
+/** A round is answered once the classifier's Promise settles. */
 const flush = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
-function createManager() {
+function createPrompts() {
   const sent: Record<string, unknown>[] = [];
   const ws = {
     send: (data: string) => sent.push(JSON.parse(data)),
   } as never;
-  const manager = new SSHAuthManager({
+  const asked: KeyboardPromptDeps["asked"] = { question: null };
+  const giveUp = vi.fn();
+  const deps: KeyboardPromptDeps = {
     ssh: { classifyKeyboardInteractive: async (...args) => classify(...args) },
     log,
     userId: "user-1",
     ws,
     hostId: 1,
-    isKeyboardInteractive: false,
-    keyboardInteractiveFinish: null,
-    totpPromptSent: false,
-    browserSignInId: null,
-    totpTimeout: null,
-    browserSignInTimeout: null,
-    totpAttempts: 0,
-  });
-  return { manager, sent };
+    asked,
+    isCurrent: () => true,
+    giveUp,
+  };
+  const prompts = new KeyboardPrompts(deps);
+  /** Answers the open question, like the client does. */
+  const answer = (text: string) => takeQuestion(asked)?.answer(text);
+  return { prompts, sent, asked, giveUp, deps, answer };
 }
 
-describe("SSHAuthManager.handleKeyboardInteractive", () => {
+describe("keyboard-interactive prompts", () => {
   beforeEach(() => {
     vi.useRealTimers();
   });
 
   it("routes a TOTP verification prompt to the totp flow", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent } = createPrompts();
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Verification code: ", echo: true }],
-      finish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Verification code: ", echo: true }],
+        finish: finish,
+      },
       { username: "root", authType: "none" },
     );
     await flush();
@@ -125,15 +131,16 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
   });
 
   it("sends a JumpCloud-style push/TOTP menu as a text prompt, not a push confirm", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent, answer } = createPrompts();
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Choose [1] Push, or [2] TOTP: ", echo: true }],
-      finish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Choose [1] Push, or [2] TOTP: ", echo: true }],
+        finish: finish,
+      },
       { username: "root", authType: "none" },
     );
     await flush();
@@ -155,35 +162,37 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
       },
     ]);
 
-    manager.context.keyboardInteractiveFinish?.(["1"]);
+    answer("1");
 
     expect(finish).toHaveBeenCalledWith(["1"]);
   });
 
   it("asks again when a menu choice is followed by a push confirm round", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent, answer } = createPrompts();
     const menuFinish = vi.fn();
     const confirmFinish = vi.fn();
     const host = { username: "root", authType: "none" };
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Choose [1] Push, or [2] TOTP: ", echo: true }],
-      menuFinish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Choose [1] Push, or [2] TOTP: ", echo: true }],
+        finish: menuFinish,
+      },
       host,
     );
     await flush();
-    manager.context.keyboardInteractiveFinish?.(["1"]);
+    answer("1");
     expect(menuFinish).toHaveBeenCalledWith(["1"]);
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Press enter to send Push", echo: true }],
-      confirmFinish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Press enter to send Push", echo: true }],
+        finish: confirmFinish,
+      },
       host,
     );
     await flush();
@@ -203,20 +212,21 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
       },
     ]);
 
-    manager.context.keyboardInteractiveFinish?.([""]);
+    answer("");
     expect(confirmFinish).toHaveBeenCalledWith([""]);
   });
 
   it("silently auto-answers a plain password prompt when a stored password exists", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent } = createPrompts();
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Password: ", echo: false }],
-      finish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Password: ", echo: false }],
+        finish: finish,
+      },
       { username: "root", password: "hunter2", authType: "password" },
     );
     await flush();
@@ -226,15 +236,16 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
   });
 
   it("prompts the user for a push-confirm prompt and accepts an empty response", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent, answer } = createPrompts();
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Press enter to send Push request: ", echo: true }],
-      finish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Press enter to send Push request: ", echo: true }],
+        finish: finish,
+      },
       { username: "root", authType: "none" },
     );
     await flush();
@@ -256,7 +267,7 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
       },
     ]);
 
-    manager.context.keyboardInteractiveFinish?.([""]);
+    answer("");
 
     expect(finish).toHaveBeenCalledWith([""]);
   });
@@ -264,45 +275,49 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
   it("uses a longer timeout for push-style prompts than generic prompts", async () => {
     vi.useFakeTimers();
     try {
-      const { manager, sent } = createManager();
+      const { prompts, giveUp } = createPrompts();
       const finish = vi.fn();
 
-      manager.handleKeyboardInteractive(
-        "",
-        "",
-        "",
-        [{ prompt: "Press enter to send Push request: ", echo: true }],
-        finish,
+      void prompts.handle(
+        {
+          name: "",
+          instructions: "",
+          prompts: [
+            { prompt: "Press enter to send Push request: ", echo: true },
+          ],
+          finish: finish,
+        },
         { username: "root", authType: "none" },
       );
       await flush();
 
       vi.advanceTimersByTime(180001);
-      expect(sent.some((m) => m.type === "error")).toBe(false);
+      expect(giveUp).not.toHaveBeenCalled();
 
       vi.advanceTimersByTime(120000);
-      expect(sent.some((m) => m.type === "error")).toBe(true);
+      expect(giveUp).toHaveBeenCalledOnce();
     } finally {
       vi.useRealTimers();
     }
   });
 
   it("routes a FortiToken prompt to the totp flow instead of the push-confirm flow", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent, answer } = createPrompts();
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [
-        {
-          prompt:
-            "Enter your Token or type 'push' to receive a push notification: ",
-          echo: true,
-        },
-      ],
-      finish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [
+          {
+            prompt:
+              "Enter your Token or type 'push' to receive a push notification: ",
+            echo: true,
+          },
+        ],
+        finish: finish,
+      },
       { username: "root", authType: "none" },
     );
     await flush();
@@ -323,21 +338,23 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
       },
     ]);
 
-    manager.context.keyboardInteractiveFinish?.(["push"]);
+    answer("push");
 
     expect(finish).toHaveBeenCalledWith(["push"]);
   });
 
   it("sends a claimed browser round under its handler's name", async () => {
-    const { manager, sent } = createManager();
+    const { prompts, sent, asked } = createPrompts();
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "Gateway sign-in",
-      "Visit https://gateway.example.com/auth to continue. Security key: AB12",
-      "",
-      [{ prompt: "Press enter once done: ", echo: true }],
-      finish,
+    void prompts.handle(
+      {
+        name: "Gateway sign-in",
+        instructions:
+          "Visit https://gateway.example.com/auth to continue. Security key: AB12",
+        prompts: [{ prompt: "Press enter once done: ", echo: true }],
+        finish: finish,
+      },
       { username: "root", authType: "none" },
     );
     await flush();
@@ -361,12 +378,12 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
           "Visit https://gateway.example.com/auth to continue. Security key: AB12",
       },
     ]);
-    expect(manager.context.browserSignInId).toBe("gateway");
+    expect(asked.question?.signInId).toBe("gateway");
   });
 
   it("waits for a classifier in a plugin process", async () => {
-    const { manager, sent } = createManager();
-    manager.context.ssh = {
+    const { prompts, sent, deps } = createPrompts();
+    deps.ssh = {
       classifyKeyboardInteractive: ((
         round: Parameters<typeof classify>[0],
         host: PluginSshHost,
@@ -374,12 +391,13 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
     };
     const finish = vi.fn();
 
-    manager.handleKeyboardInteractive(
-      "",
-      "",
-      "",
-      [{ prompt: "Password: ", echo: false }],
-      finish,
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Password: ", echo: false }],
+        finish: finish,
+      },
       { username: "root", password: "secret", authType: "password" },
     );
     expect(finish).not.toHaveBeenCalled();
@@ -387,5 +405,80 @@ describe("SSHAuthManager.handleKeyboardInteractive", () => {
 
     expect(finish).toHaveBeenCalledWith(["secret"]);
     expect(sent).toEqual([]);
+  });
+
+  it("asks every question of a round and sends the answers in order", async () => {
+    const { prompts, sent, answer } = createPrompts();
+    const finish = vi.fn();
+    void prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [
+          { prompt: "Employee number: ", echo: true },
+          { prompt: "Password: ", echo: false },
+          { prompt: "Office: ", echo: true },
+        ],
+        finish,
+      },
+      { username: "root", password: "saved", authType: "password" },
+    );
+    await flush();
+    answer("  42 ");
+    expect(finish).not.toHaveBeenCalled();
+    answer("Berlin");
+
+    expect(
+      sent.filter((m) => m.type === "password_required").map((m) => m.prompt),
+    ).toEqual(["Employee number: ", "Office: "]);
+    // What was typed goes out as it is, spaces and all.
+    expect(finish).toHaveBeenCalledWith(["  42 ", "saved", "Berlin"]);
+  });
+
+  it("gives a second code round its own time to be answered", async () => {
+    vi.useFakeTimers();
+    try {
+      const { prompts, sent, answer, asked, giveUp } = createPrompts();
+      const round = () =>
+        prompts.handle(
+          {
+            name: "",
+            instructions: "",
+            prompts: [{ prompt: "Verification code: ", echo: true }],
+            finish: vi.fn(),
+          },
+          { username: "root", authType: "none" },
+        );
+      await round();
+      answer("111111");
+      await round();
+      expect(sent.at(-1)).toEqual({
+        type: "totp_retry",
+        prompt: "Verification code: ",
+      });
+
+      vi.advanceTimersByTime(180_001);
+      expect(giveUp).toHaveBeenCalledOnce();
+      expect(asked.question).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("asks nothing once nobody waits for the login", async () => {
+    const { prompts, sent, deps } = createPrompts();
+    deps.isCurrent = () => false;
+    const finish = vi.fn();
+    await prompts.handle(
+      {
+        name: "",
+        instructions: "",
+        prompts: [{ prompt: "Office: ", echo: true }],
+        finish,
+      },
+      { username: "root", authType: "none" },
+    );
+    expect(sent).toEqual([]);
+    expect(finish).not.toHaveBeenCalled();
   });
 });

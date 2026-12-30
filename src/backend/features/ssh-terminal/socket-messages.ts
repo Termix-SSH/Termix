@@ -17,21 +17,86 @@ import {
   onOpenFileInEditor,
   handleResize,
 } from "./socket-io.js";
-import {
-  onAttachSession,
-  onListSessions,
-  onDisconnect,
-} from "./socket-session.js";
+import { onAttachSession, onListSessions } from "./socket-session.js";
+import { endConnection, sessionOf } from "./connection-state.js";
 import {
   onTotpResponse,
   onPasswordResponse,
   onReconnectWithCredentials,
-  onHostKeyResponse,
   onFillPassword,
   onConnectToHost,
   handleSignInMessage,
 } from "./socket-auth.js";
 import type { ResizeData, TerminalConnection } from "./terminal-connection.js";
+
+type MessageHandler = (
+  c: TerminalConnection,
+  data: unknown,
+) => void | Promise<void>;
+
+const HANDLERS = new Map<string, MessageHandler>([
+  // Flow control only touches this socket's own counters.
+  ["flow_control", (c) => c.sessionManager.enableFlowControl(c.ws)],
+  [
+    "ack",
+    (c, data) => {
+      if (typeof data === "number") c.sessionManager.ack(c.ws, data);
+    },
+  ],
+  [
+    "connectToHost",
+    (c, data) => {
+      noteAgentPrompts(c.ws, data);
+      onConnectToHost(c, data);
+    },
+  ],
+  [
+    "attachSession",
+    (c, data) => {
+      noteAgentPrompts(c.ws, data);
+      onAttachSession(c, data);
+    },
+  ],
+  ["listSessions", onListSessions],
+  ["resize", (c, data) => handleResize(c, data as ResizeData)],
+  ["disconnect", endConnection],
+  ["get_cwd", onGetCwd],
+  ["open_file_in_editor", onOpenFileInEditor],
+  ["input", onInput],
+  [
+    "set_recording",
+    async (c, data) => {
+      if (!c.currentSessionId) return;
+      await c.sessionManager.setRecording(
+        c.currentSessionId,
+        (data as { on?: unknown } | null)?.on === true,
+      );
+    },
+  ],
+  [
+    "agent_sign_answer",
+    (c, data) => sessionOf(c)?.agentPrompts?.answer(c.ws, data),
+  ],
+  ["ping", onPing],
+  ["connection_details", onConnectionDetails],
+  ["fill_password", onFillPassword],
+  ["zinput", onZmodemInput],
+  [
+    "zend",
+    (c) => {
+      if (c.currentSessionId) c.zmodemGates.get(c.currentSessionId)?.end();
+    },
+  ],
+  ["tmux_attach", onTmuxAttach],
+  ["tmux_detach", onTmuxDetach],
+  ["tmux_scroll", onTmuxScroll],
+  ["tmux_capture", onTmuxCapture],
+  ["totp_response", onTotpResponse],
+  ["password_response", onPasswordResponse],
+  ["reconnect_with_credentials", onReconnectWithCredentials],
+  // Answered by core's host key check, which listens on this socket.
+  ["host_key_verification_response", () => {}],
+]);
 
 export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
   if (!c.connection.isDataUnlocked()) {
@@ -60,123 +125,18 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
     return;
   }
 
-  // Flow control only touches this socket's own counters.
-  if (c.handleFlowMessage(c.ws, type, data)) return;
-
   try {
-    switch (type) {
-      case "connectToHost":
-        noteAgentPrompts(c.ws, data);
-        onConnectToHost(c, data);
-        break;
-
-      case "attachSession":
-        noteAgentPrompts(c.ws, data);
-        onAttachSession(c, data);
-        break;
-
-      case "listSessions":
-        onListSessions(c);
-        break;
-
-      case "resize": {
-        const resizeData = data as ResizeData;
-        handleResize(c, resizeData);
-        break;
-      }
-
-      case "disconnect":
-        onDisconnect(c);
-        break;
-
-      case "get_cwd":
-        onGetCwd(c, data);
-        break;
-
-      case "open_file_in_editor":
-        onOpenFileInEditor(c, data);
-        break;
-
-      case "input":
-        onInput(c, data);
-        break;
-
-      case "set_recording":
-        if (c.currentSessionId) {
-          await c.sessionManager.setRecording(
-            c.currentSessionId,
-            (data as { on?: unknown } | null)?.on === true,
-          );
-        }
-        break;
-
-      case "agent_sign_answer":
-        c.sessionManager
-          .getSession(c.currentSessionId)
-          ?.agentPrompts?.answer(c.ws, data);
-        break;
-
-      case "ping":
-        onPing(c, data);
-        break;
-
-      case "connection_details":
-        onConnectionDetails(c, data);
-        break;
-
-      case "fill_password":
-        onFillPassword(c, data);
-        break;
-
-      case "zinput":
-        onZmodemInput(c, data);
-        break;
-
-      case "zend":
-        if (c.currentSessionId) c.zmodemGates.get(c.currentSessionId)?.end();
-        break;
-
-      case "tmux_attach":
-        await onTmuxAttach(c, data);
-        break;
-
-      case "tmux_detach":
-        onTmuxDetach(c);
-        break;
-
-      case "tmux_scroll":
-        onTmuxScroll(c, data);
-        break;
-
-      case "tmux_capture":
-        onTmuxCapture(c, data);
-        break;
-
-      case "totp_response":
-        onTotpResponse(c, data);
-        break;
-
-      case "password_response":
-        onPasswordResponse(c, data);
-        break;
-
-      case "reconnect_with_credentials":
-        onReconnectWithCredentials(c, data);
-        break;
-
-      // Answered by core's host key check, which listens on this socket.
-      case "host_key_verification_response":
-        onHostKeyResponse(c);
-        break;
-
-      default:
-        if (await handleSignInMessage(c, type, data)) break;
-        c.sshLogger.warn("Unknown message type received", {
-          operation: "websocket_message_unknown_type",
-          userId: c.userId,
-          messageType: type,
-        });
+    const handler = HANDLERS.get(type);
+    if (handler) {
+      await handler(c, data);
+      return;
     }
+    if (await handleSignInMessage(c, type, data)) return;
+    c.sshLogger.warn("Unknown message type received", {
+      operation: "websocket_message_unknown_type",
+      userId: c.userId,
+      messageType: type,
+    });
   } catch (error) {
     // A malformed payload must never escape into the process-level
     // unhandledRejection handler, which exits the server.
@@ -196,6 +156,11 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
   }
 }
 
+/** The SSH connection behind the socket, also while it logs in. */
+function clientOf(c: TerminalConnection) {
+  return sessionOf(c)?.sshConn ?? c.attempt?.conn;
+}
+
 /** Answers only the user whose connection it is, so a guest gets nothing. */
 export function onConnectionDetails(
   c: TerminalConnection,
@@ -203,13 +168,11 @@ export function onConnectionDetails(
 ): void {
   const id = (data as { id?: unknown } | null)?.id;
   if (typeof id !== "number") return;
-  const client =
-    c.sessionManager.getSession(c.currentSessionId)?.sshConn ?? c.sshConn;
   c.ws.send(
     JSON.stringify({
       type: "connection_details",
       id,
-      details: connectionDetailsFor(client, c.userId),
+      details: connectionDetailsFor(clientOf(c), c.userId),
     }),
   );
 }
@@ -225,9 +188,7 @@ export function onPing(c: TerminalConnection, data: unknown): void {
     return;
   }
   c.measuringDelay = true;
-  const client =
-    c.sessionManager.getSession(c.currentSessionId)?.sshConn ?? c.sshConn;
-  void measureSshDelay(client).then((sshMs) => {
+  void measureSshDelay(clientOf(c)).then((sshMs) => {
     c.measuringDelay = false;
     if (c.ws.readyState === WebSocket.OPEN)
       c.ws.send(JSON.stringify({ type: "pong", id, sshMs }));

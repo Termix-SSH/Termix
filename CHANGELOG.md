@@ -682,6 +682,14 @@
 - SVG pictures and plain text PDFs open in Files instead of showing an error
 - Files no longer offers SFTP on a host that has SSH turned off
 - Text and links in a PDF sit on the page, not in an empty space below it
+- Closing a terminal tab while it connects no longer leaves a login open on the host
+- A terminal login that asks several questions at once shows all of them, and a question has its full time to be answered
+- A password typed at a terminal login keeps its leading and trailing spaces
+- A terminal opens in the right size when the window changes while it connects
+- Trying a terminal again after a login that could not start no longer says a connection is already in progress
+- Receiving files with sz also works after typing the password for a host
+- A saved password is no longer typed after its prompt is gone
+- A reloaded terminal tab still learns which tmux session it is in
 
 ### Removed
 

@@ -54,18 +54,30 @@ function autoResponses(
   );
 }
 
-/** Puts the user's answer at one index and auto-fills the rest. */
-export function responsesWithAnswer(
+/**
+ * The questions of a round a person has to answer, in the server's order: the
+ * one the round was recognized by, and all no saved password fits.
+ */
+export function questionsToAsk(
   prompts: KeyboardInteractivePrompt[],
-  answerIndex: number,
-  answer: string,
+  recognized: number,
+  password: string | null | undefined,
+): number[] {
+  return [...prompts.keys()].filter(
+    (index) =>
+      index === recognized ||
+      !(password && PASSWORD_PATTERN.test(prompts[index].prompt)),
+  );
+}
+
+/** The person's answers by question, the saved password for the rest. */
+export function responsesWithAnswers(
+  prompts: KeyboardInteractivePrompt[],
+  answers: ReadonlyMap<number, string>,
   password: string | null | undefined,
 ): string[] {
-  return prompts.map((p, index) => {
-    if (index === answerIndex) return answer;
-    if (PASSWORD_PATTERN.test(p.prompt) && password) return password;
-    return "";
-  });
+  const saved = autoResponses(prompts, password);
+  return prompts.map((_, index) => answers.get(index) ?? saved[index]);
 }
 
 type MaybePromise<T> = T | Promise<T>;
@@ -246,8 +258,8 @@ export function createAutoKeyboardInteractiveHandler(
 }
 
 /**
- * The handler for connections with a prompt channel. One question per round;
- * a second TOTP round means the last code was wrong.
+ * The handler for connections with a prompt channel. It asks the questions of
+ * a round one after another; a second TOTP round means the last code was wrong.
  */
 export function createPromptKeyboardInteractiveHandler(
   host: SshConnectHost,
@@ -261,43 +273,38 @@ export function createPromptKeyboardInteractiveHandler(
         { name, instructions, prompts },
         host,
       );
-      switch (decision.kind) {
-        case "auto":
-          return decision.responses;
-        case "browser": {
-          await channel.ask(decision);
-          return prompts.map(() => "");
-        }
-        case "totp": {
-          const answer = await channel.ask({
+      if (decision.kind === "auto") return decision.responses;
+      if (decision.kind === "browser") {
+        await channel.ask(decision);
+        return prompts.map(() => "");
+      }
+      const answers = new Map<number, string>();
+      for (const index of questionsToAsk(
+        prompts,
+        decision.promptIndex,
+        host.password,
+      )) {
+        const { prompt, echo } = prompts[index];
+        const recognized = index === decision.promptIndex;
+        if (recognized && decision.kind === "totp") {
+          const code = await channel.ask({
             kind: "totp",
-            prompt: prompts[decision.promptIndex].prompt,
+            prompt,
             retry: totpAsked,
           });
           totpAsked = true;
-          return responsesWithAnswer(
-            prompts,
-            decision.promptIndex,
-            (answer ?? "").trim(),
-            host.password,
-          );
+          answers.set(index, (code ?? "").trim());
+          continue;
         }
-        case "input": {
-          const prompt = prompts[decision.promptIndex];
-          const answer = await channel.ask({
-            kind: "input",
-            prompt: prompt.prompt,
-            echo: prompt.echo === true,
-            isPush: decision.isPush,
-          });
-          return responsesWithAnswer(
-            prompts,
-            decision.promptIndex,
-            (answer ?? "").trim(),
-            host.password,
-          );
-        }
+        const answer = await channel.ask({
+          kind: "input",
+          prompt,
+          echo: echo === true,
+          isPush: recognized && decision.kind === "input" && decision.isPush,
+        });
+        answers.set(index, answer ?? "");
       }
+      return responsesWithAnswers(prompts, answers, host.password);
     };
 
     ask().then(finish, () => finish(prompts.map(() => "")));

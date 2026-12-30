@@ -58,9 +58,9 @@ describe("onPing", () => {
         readyState: WebSocket.OPEN,
         send: (text: string) => sent.push(JSON.parse(text)),
       },
-      sessionManager: { getSession: () => null },
-      currentSessionId: null,
-      sshConn: client,
+      sessionManager: { getSession: () => ({ sshConn: client }) },
+      currentSessionId: "session-1",
+      attempt: null,
     } as unknown as TerminalConnection;
     return { c, sent };
   }

@@ -24,7 +24,7 @@ describe("ask for username", () => {
 
 describe("connecting to a host that asks", () => {
   const attempt = (typed: string) => {
-    const c = { userId: "u1", ws: { send: vi.fn() }, authState: {} };
+    const c = { userId: "u1", ws: { send: vi.fn() } };
     const a = {
       id: 5,
       hostConfig: {},
@@ -33,6 +33,8 @@ describe("connecting to a host that asks", () => {
       ip: "10.0.0.5",
       port: 22,
       sendLog: vi.fn(),
+      tunnel: { enabled: false },
+      conn: { destroy: vi.fn() },
       connectionTimeout: setTimeout(() => {}, 0),
       resolvedHostData: {
         id: 5,
@@ -41,7 +43,7 @@ describe("connecting to a host that asks", () => {
         authType: "password",
       },
     };
-    return { c, a };
+    return { c: { ...c, attempt: a, question: null }, a };
   };
 
   it("logs in as the typed name with the stored password", async () => {

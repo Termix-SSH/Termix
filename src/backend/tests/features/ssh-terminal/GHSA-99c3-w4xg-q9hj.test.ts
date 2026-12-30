@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createTerminalSocket } from "../../../features/ssh-terminal/terminal-socket.js";
 import { manifest } from "./helpers.js";
-import { FakeSocket, FakeSshClient } from "./socket-fakes.js";
+import { FakeSocket, FakeSshClient, realSessions } from "./socket-fakes.js";
 
 vi.mock("ssh2", async (importOriginal) => {
   const actual = await importOriginal<typeof import("ssh2")>();
@@ -55,19 +55,7 @@ async function connect(hostConfig: Record<string, unknown>) {
   const terminal = createTerminalSocket({
     ctx,
     log: log as never,
-    sessionManager: {
-      createSession: () => "session-1",
-      onTakenOver: vi.fn(),
-      getSession: () => null,
-      destroySession: vi.fn(),
-      setSSHState: vi.fn(),
-      attachWs: vi.fn(),
-      removeParticipant: vi.fn(),
-      detachWs: vi.fn(),
-      bufferInput: vi.fn(),
-      bufferOutput: vi.fn(),
-      broadcast: vi.fn(),
-    } as never,
+    sessionManager: realSessions(),
     getTmux: async () => null,
     admitViewer: async () => null,
   });

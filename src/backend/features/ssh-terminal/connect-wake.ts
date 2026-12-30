@@ -1,5 +1,5 @@
-import { WebSocket } from "ws";
 import { wakeOnLan } from "../wake-on-lan/waker.js";
+import { isCurrent, restartConnectTimer } from "./connection-state.js";
 import type {
   ConnectAttempt,
   TerminalConnection,
@@ -22,7 +22,7 @@ export async function wakeBeforeConnect(
   const target = {
     port: a.resolvedHostData?.port ?? a.port,
     // A tunnel or a proxy answers in place of the host.
-    checkable: !a.cloudflareTunnelEnabled && !a.resolvedHostData?.useSocks5,
+    checkable: !a.tunnel.enabled && !a.resolvedHostData?.useSocks5,
   };
   // The browser stops its own timer while it waits.
   const log = (level: string, message: string, waiting: boolean) =>
@@ -31,10 +31,7 @@ export async function wakeBeforeConnect(
   let waited = false;
   for (;;) {
     const step = await waker.beforeConnect(hostId, target);
-    if (c.ws.readyState !== WebSocket.OPEN || c.sshConn !== a.pendingConn) {
-      clearTimeout(a.connectionTimeout);
-      return false;
-    }
+    if (!isCurrent(c, a)) return false;
     if (step.problem) log("warning", step.problem, false);
     else if (step.waking && !waited) {
       log("info", "Wake packet sent, waiting for the host to answer", true);
@@ -46,9 +43,8 @@ export async function wakeBeforeConnect(
     waited = true;
     clearTimeout(a.connectionTimeout);
     await new Promise((resolve) => setTimeout(resolve, pollMs));
+    if (!isCurrent(c, a)) return false;
   }
-  if (waited) {
-    a.connectionTimeout = setTimeout(a.onConnectionTimeout, 120_000);
-  }
+  if (waited) restartConnectTimer(a);
   return true;
 }

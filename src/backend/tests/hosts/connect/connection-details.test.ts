@@ -249,9 +249,9 @@ describe("connection details", () => {
       ({
         ws: { send },
         userId: user,
-        currentSessionId: null,
-        sshConn: client,
-        sessionManager: { getSession: () => undefined },
+        currentSessionId: "session-1",
+        attempt: null,
+        sessionManager: { getSession: () => ({ sshConn: client }) },
       }) as never;
     onConnectionDetails(socket("alice"), { id: 3 });
     onConnectionDetails(socket("bob"), { id: 4 });

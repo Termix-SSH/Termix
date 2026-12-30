@@ -41,10 +41,12 @@ function setup() {
     createdAt: Date.now(),
     participants: new Map<string, unknown>(),
   };
+  const made = { ...live, id: "session-1", isConnected: false };
+  const sessions = new Map([live, made].map((s) => [s.id, s]));
   const sessionManager = {
-    createSession: () => "session-1",
+    createSession: () => made.id,
     onTakenOver: vi.fn(),
-    getSession: (id: string | null) => (id === live.id ? live : null),
+    getSession: (id: string | null) => sessions.get(id ?? "") ?? null,
     getUserSessions: () => [],
     destroySession: vi.fn(),
     setSSHState: vi.fn(),

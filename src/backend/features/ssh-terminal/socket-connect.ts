@@ -1,9 +1,11 @@
 import ssh2Pkg from "ssh2";
-
-import { SSHAuthManager } from "./keyboard-prompt.js";
 import { readTmuxSessionRef } from "./tmux-attach-plan.js";
-
-import { cleanupAuthState } from "./connection-state.js";
+import {
+  failAttempt,
+  isCurrent,
+  restartConnectTimer,
+  sessionOf,
+} from "./connection-state.js";
 import type {
   ConnectAttempt,
   ConnectToHostData,
@@ -16,52 +18,67 @@ import {
   onBanner,
 } from "./connect-events.js";
 import { onConnectionReady } from "./connect-ready.js";
-import { openTransportAndConnect } from "./connect-transport.js";
+import { openTransport } from "./connect-transport.js";
 import { prepareConnectConfig } from "./connect-prepare.js";
 import { resolveAttemptCredentials, loadServerHost } from "./connect-host.js";
 import { wakeBeforeConnect } from "./connect-wake.js";
+import { KeyboardPrompts } from "./keyboard-prompt.js";
 
 const { Client } = ssh2Pkg;
 
-export async function handleConnectToHost(
+/** What is wrong with the address or login that was sent, or null. */
+function badTarget(host: ConnectToHostData["hostConfig"]): string | null {
+  const filled = (value: unknown) =>
+    typeof value === "string" && value.trim() !== "";
+  if (!filled(host.username)) return "Invalid username provided";
+  if (!filled(host.ip)) return "Invalid IP provided";
+  if (typeof host.port !== "number" || !(host.port > 0)) {
+    return "Invalid port provided";
+  }
+  return null;
+}
+
+function createAttempt(
   c: TerminalConnection,
   data: ConnectToHostData,
-) {
-  const a = {} as ConnectAttempt;
-  a.connectData = data;
-  a.hostConfig = data.hostConfig;
-  a.initialPath = data.initialPath;
-  a.executeCommand = data.executeCommand;
-  a.tmuxAttachSession = data.tmuxAttachSession;
-  a.tmuxReattach = readTmuxSessionRef(data.tmuxReattach);
-  a.id = a.hostConfig.id;
-  a.hostSyncId = a.hostConfig.syncId;
-  a.rawIp = a.hostConfig.ip;
-  a.clientPort = a.hostConfig.port;
-  a.clientUsername = a.hostConfig.username;
-  a.password = a.hostConfig.password;
-  a.key = a.hostConfig.key;
-  a.keyPassword = a.hostConfig.keyPassword;
-  a.keyType = a.hostConfig.keyType;
-  a.authType = a.hostConfig.authType;
-  a.credentialId = a.hostConfig.credentialId;
-  a.clientIp = a.rawIp?.replace(/^\[|\]$/g, "").trim() || a.rawIp;
-  a.ip = a.clientIp;
-  a.port = a.clientPort;
-  a.username = a.clientUsername;
-  c.sshLogger.info("Resolving SSH host configuration", {
-    operation: "terminal_host_resolve",
-    sessionId: c.sessionId,
-    userId: c.userId,
-    hostId: a.id,
-  });
-
-  a.sendLog = (
-    stage: string,
-    level: string,
-    message: string,
-    details?: Record<string, unknown>,
-  ) => {
+): ConnectAttempt {
+  const host = data.hostConfig;
+  const clientIp = host.ip.replace(/^\[|\]$/g, "").trim() || host.ip;
+  const a = {
+    connectData: data,
+    hostConfig: host,
+    initialPath: data.initialPath,
+    executeCommand: data.executeCommand,
+    tmuxAttachSession: data.tmuxAttachSession,
+    tmuxReattach: readTmuxSessionRef(data.tmuxReattach),
+    id: host.id,
+    hostSyncId: host.syncId,
+    clientUsername: host.username,
+    password: host.password,
+    key: host.key,
+    keyPassword: host.keyPassword,
+    keyType: host.keyType,
+    authType: host.authType,
+    credentialId: host.credentialId,
+    clientIp,
+    ip: clientIp,
+    port: host.port,
+    username: host.username,
+    conn: new Client(),
+    ended: false,
+    loggedIn: false,
+    bannerHoldPending: false,
+    authRetries: 0,
+    isAuthRetrying: false,
+    prepared: null,
+    clearOnlineStatus: null,
+    resolvedHostData: null,
+    shellStream: null,
+    jumpClient: null,
+    boundSessionId: null,
+  } as unknown as ConnectAttempt;
+  a.sendLog = (stage, level, message, details) => {
+    if (a.ended) return;
     c.ws.send(
       JSON.stringify({
         type: "connection_log",
@@ -69,58 +86,47 @@ export async function handleConnectToHost(
       }),
     );
   };
-
-  if (
-    !a.username ||
-    typeof a.username !== "string" ||
-    a.username.trim() === ""
-  ) {
-    c.sshLogger.error("Invalid username provided", undefined, {
+  a.onConnectionTimeout = () => {
+    c.sshLogger.error("SSH connection timeout", undefined, {
       operation: "ssh_connect",
       hostId: a.id,
       ip: a.ip,
-    });
-    c.ws.send(
-      JSON.stringify({
-        type: "error",
-        message: "Invalid username provided",
-      }),
-    );
-    return;
-  }
-
-  if (!a.ip || typeof a.ip !== "string" || a.ip.trim() === "") {
-    c.sshLogger.error("Invalid IP provided", undefined, {
-      operation: "ssh_connect",
-      hostId: a.id,
-      username: a.username,
-    });
-    c.ws.send(
-      JSON.stringify({ type: "error", message: "Invalid IP provided" }),
-    );
-    return;
-  }
-
-  if (!a.port || typeof a.port !== "number" || a.port <= 0) {
-    c.sshLogger.error("Invalid port provided", undefined, {
-      operation: "ssh_connect",
-      hostId: a.id,
-      ip: a.ip,
-      username: a.username,
       port: a.port,
+      username: a.username,
     });
-    c.ws.send(
-      JSON.stringify({ type: "error", message: "Invalid port provided" }),
-    );
+    failAttempt(c, a, { type: "error", message: "SSH connection timeout" });
+  };
+  return a;
+}
+
+export async function handleConnectToHost(
+  c: TerminalConnection,
+  data: ConnectToHostData,
+) {
+  const host = data.hostConfig;
+  c.sshLogger.info("Resolving SSH host configuration", {
+    operation: "terminal_host_resolve",
+    userId: c.userId,
+    hostId: host.id,
+  });
+
+  const problem = badTarget(host);
+  if (problem) {
+    c.sshLogger.error(problem, undefined, {
+      operation: "ssh_connect",
+      hostId: host.id,
+      ip: host.ip,
+      port: host.port,
+      username: host.username,
+    });
+    c.ws.send(JSON.stringify({ type: "error", message: problem }));
     return;
   }
 
-  if (c.isConnecting || c.isConnected) {
+  if (c.attempt || sessionOf(c)) {
     c.sshLogger.warn("Connection already in progress or established", {
       operation: "ssh_connect",
-      hostId: a.id,
-      isConnecting: c.isConnecting,
-      isConnected: c.isConnected,
+      hostId: host.id,
     });
     c.ws.send(
       JSON.stringify({
@@ -132,120 +138,69 @@ export async function handleConnectToHost(
     return;
   }
 
-  c.isConnecting = true;
-  c.sshConn = new Client();
-  a.pendingConn = c.sshConn;
+  const a = createAttempt(c, data);
+  c.attempt = a;
+  // Moved on by a wake up, a question or a provider that holds the handshake.
+  restartConnectTimer(a);
+  try {
+    await connect(c, a);
+  } catch (error) {
+    // Given up meanwhile: nobody is waiting for this one.
+    if (!isCurrent(c, a)) return;
+    throw error;
+  }
+}
 
-  a.sendLog("dns", "info", `Starting address resolution of ${a.ip}`);
-  a.sendLog("tcp", "info", `Connecting to ${a.ip} port ${a.port}`);
-
-  a.onConnectionTimeout = () => {
-    if (c.sshConn && c.isConnecting && !c.isConnected) {
-      c.sshLogger.error("SSH connection timeout", undefined, {
-        operation: "ssh_connect",
-        hostId: a.id,
-        ip: a.ip,
-        port: a.port,
-        username: a.username,
-      });
-      c.ws.send(
-        JSON.stringify({
-          type: "error",
-          message: "SSH connection timeout",
-        }),
-      );
-      if (c.currentSessionId) {
-        c.sessionManager.destroySession(c.currentSessionId);
-        c.currentSessionId = null;
-      }
-      cleanupAuthState(c, a.connectionTimeout);
-    }
-  };
-
-  // Reassigned when an auth provider's onBanner holds the connection open
-  // (Tailscale SSH check mode), so the short connect timeout does not tear
-  // down a connection the server is deliberately waiting on.
-  a.connectionTimeout = setTimeout(a.onConnectionTimeout, 120000);
-
-  a.bannerHoldPending = false;
-  a.authRetries = 0;
-  a.isAuthRetrying = false;
-  a.prepared = null;
-  a.connectTarget = null;
-  a.clearOnlineStatus = null;
-
-  a.resolvedHostData = null;
-
-  if (!(await loadServerHost(c, a))) return;
+async function connect(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+): Promise<void> {
+  if (!(await loadServerHost(c, a)) || !isCurrent(c, a)) return;
   if (!(await wakeBeforeConnect(c, a))) return;
-
   // A host saved as "$ask" logs in as whoever the person typed. Only
   // people who can edit the host can save that, so it is their choice.
-  if (!(await resolveAttemptCredentials(c, a))) return;
+  if (!(await resolveAttemptCredentials(c, a)) || !isCurrent(c, a)) return;
 
+  listen(c, a);
+  if (!(await prepareConnectConfig(c, a))) return;
+  if (!(await openTransport(c, a))) return;
+  a.conn.connect(a.connectConfig);
+}
+
+function listen(c: TerminalConnection, a: ConnectAttempt): void {
   // A provider can hold the handshake open pending an out-of-band step
   // (Tailscale SSH check mode delivers its re-auth URL as an auth banner,
   // then blocks while the user logs in via the browser).
-  c.sshConn.on(
+  a.conn.on(
     "banner",
     c.bind((banner: string) => onBanner(c, a, banner)),
   );
-
-  c.sshConn.on(
+  a.conn.on(
     "ready",
     c.bind(() => onConnectionReady(c, a)),
   );
-
-  c.sshConn.on(
+  a.conn.on(
     "error",
     c.bind((err: Error) => onConnectionError(c, a, err)),
   );
-
-  c.sshConn.on(
+  a.conn.on(
     "close",
     c.bind(() => onConnectionClose(c, a)),
   );
-
-  a.sshAuthManager = new SSHAuthManager({
+  a.prompts = new KeyboardPrompts({
     ssh: c.ctx.ssh,
     log: c.sshLogger,
     userId: c.userId,
     ws: c.ws,
     hostId: a.id || 0,
-    isKeyboardInteractive: c.isKeyboardInteractive,
-    keyboardInteractiveFinish: c.keyboardInteractiveFinish,
-    totpPromptSent: c.totpPromptSent,
-    browserSignInId: c.browserSignInId,
-    totpTimeout: c.totpTimeout,
-    browserSignInTimeout: c.browserSignInTimeout,
-    totpAttempts: 0,
+    asked: c,
+    isCurrent: () => isCurrent(c, a),
+    giveUp: (message) => failAttempt(c, a, { type: "error", message }),
   });
-
-  c.sshConn.on(
+  a.conn.on(
     "keyboard-interactive",
-    c.bind(
-      (
-        name: string,
-        instructions: string,
-        instructionsLang: string,
-        prompts: import("ssh2").Prompt[],
-        finish: (responses: string[]) => void,
-      ) =>
-        onKeyboardInteractive(
-          c,
-          a,
-          name,
-          instructions,
-          instructionsLang,
-          prompts,
-          finish,
-        ),
+    c.bind((name, instructions, _lang, prompts, finish) =>
+      onKeyboardInteractive(c, a, { name, instructions, prompts, finish }),
     ),
   );
-
-  const target = await prepareConnectConfig(c, a);
-  if (!target) return;
-
-  if (!(await openTransportAndConnect(c, a, target))) return;
-  c.sshConn.connect(a.connectConfig);
 }

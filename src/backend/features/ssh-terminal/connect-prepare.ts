@@ -2,181 +2,184 @@ import ssh2Pkg, { type BaseAgent } from "ssh2";
 import { AskingAgent } from "./agent-gate.js";
 import { askInSession } from "./session-agent-prompts.js";
 import { MemoryAgent } from "./helpers.js";
-
-import { cleanupAuthState } from "./connection-state.js";
-
+import { failAttempt, isCurrent } from "./connection-state.js";
+import { PASSPHRASE_REQUIRED } from "./connect-events.js";
 import type {
   ConnectAttempt,
   TerminalConnection,
 } from "./terminal-connection.js";
+import type { PluginSshPrepared } from "../../plugins/sdk/backend.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const { utils: ssh2Utils } = ssh2Pkg;
 
-function promptFixes(askable: boolean | undefined, authType: string) {
-  return askable || authType === "password" || authType === "key";
+type NotReady = Exclude<PluginSshPrepared["outcome"], { status: "ready" }>;
+
+function authTypeOf({
+  authType,
+  key,
+  password,
+}: ConnectAttempt["resolvedCredentials"]): string | undefined {
+  if (authType) return authType;
+  if (key) return "key";
+  return password ? "password" : undefined;
 }
 
-export async function prepareConnectConfig(
-  c: TerminalConnection,
-  a: ConnectAttempt,
-): Promise<SshConnectHost | null> {
-  a.effectiveAuthType =
-    a.resolvedCredentials.authType ||
-    (a.resolvedCredentials.key
-      ? "key"
-      : a.resolvedCredentials.password
-        ? "password"
-        : undefined);
-  if (!a.effectiveAuthType) {
-    c.sshLogger.error("No valid authentication method provided");
-    c.ws.send(
-      JSON.stringify({
-        type: "error",
-        message: "No valid authentication method provided",
-      }),
-    );
-    return null;
-  }
-
-  const target = {
+/** The host as it is dialed: the saved one with this connect's login and route. */
+function dialedHost(a: ConnectAttempt, authType: string): SshConnectHost {
+  const { hostConfig, resolvedCredentials: login } = a;
+  return {
     ...(a.resolvedHostData ?? {}),
     id: a.serverHostId ?? a.id,
     ip: a.ip,
     port: a.port,
     username: a.username,
-    userId: a.hostConfig.userId,
-    authType: a.effectiveAuthType,
-    password: a.resolvedCredentials.password,
-    key: a.resolvedCredentials.key,
-    keyPassword: a.resolvedCredentials.keyPassword,
-    keyType: a.resolvedCredentials.keyType,
-    certPublicKey: a.resolvedCredentials.certPublicKey,
+    userId: hostConfig.userId,
+    authType,
+    password: login.password,
+    key: login.key,
+    keyPassword: login.keyPassword,
+    keyType: login.keyType,
+    certPublicKey: login.certPublicKey,
     // An unsaved host's credential is read by core on the server.
     ...(a.resolvedHostData || !a.credentialId
       ? {}
       : { credentialId: a.credentialId }),
-    forceKeyboardInteractive: a.hostConfig.forceKeyboardInteractive,
-    sshOptions: a.hostConfig.sshOptions,
-    jumpHosts: a.hostConfig.jumpHosts,
-    useSocks5: a.hostConfig.useSocks5,
-    socks5Host: a.hostConfig.socks5Host,
-    socks5Port: a.hostConfig.socks5Port,
-    socks5Username: a.hostConfig.socks5Username,
-    socks5Password: a.hostConfig.socks5Password,
-    socks5ProxyChain: a.hostConfig.socks5ProxyChain,
-    portKnockSequence: a.hostConfig.portKnockSequence,
-  } as SshConnectHost;
-  a.connectTarget = target;
+    forceKeyboardInteractive: hostConfig.forceKeyboardInteractive,
+    sshOptions: hostConfig.sshOptions,
+    jumpHosts: hostConfig.jumpHosts,
+    useSocks5: hostConfig.useSocks5,
+    socks5Host: hostConfig.socks5Host,
+    socks5Port: hostConfig.socks5Port,
+    socks5Username: hostConfig.socks5Username,
+    socks5Password: hostConfig.socks5Password,
+    socks5ProxyChain: hostConfig.socks5ProxyChain,
+    portKnockSequence: hostConfig.portKnockSequence,
+  };
+}
 
-  a.built = await c.ctx.ssh.prepare(target, {
+export async function prepareConnectConfig(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+): Promise<boolean> {
+  const authType = authTypeOf(a.resolvedCredentials);
+  if (!authType) {
+    c.sshLogger.error("No valid authentication method provided");
+    failAttempt(c, a, {
+      type: "error",
+      message: "No valid authentication method provided",
+    });
+    return false;
+  }
+  a.target = dialedHost(a, authType);
+
+  const prepared = await c.ctx.ssh.prepare(a.target, {
     purpose: "terminal",
     profile: "terminal",
-    client: c.sshConn,
+    client: a.conn,
     serverHostId: a.serverHostId ?? undefined,
     hostKeySocket: c.ws,
     interactive: true,
     log: (level, message) => a.sendLog("auth", level, message),
   });
-  a.connectConfig = a.built.config;
+  if (!isCurrent(c, a)) return false;
+  a.prepared = prepared;
+  a.connectConfig = prepared.config;
   // DNS was resolved above, and skipped when jump hosts do it instead.
   a.connectConfig.host = a.connectHost;
-  a.prepared = a.built;
+  // The attempt has its own timer, which waits while a person is asked.
+  a.connectConfig.readyTimeout = 0;
 
-  if (a.built.outcome.status !== "ready") {
-    const outcome = a.built.outcome;
-    if (outcome.status === "interaction-required") {
-      c.ws.send(
-        JSON.stringify({
-          type: `${outcome.interaction}_auth_required`,
-          hostId: a.id,
-        }),
-      );
-      return null;
-    }
-    if (outcome.status === "error" && outcome.code === "passphrase-required") {
-      a.sendLog(
-        "auth",
-        "error",
-        "SSH key is encrypted but no passphrase was provided",
-      );
-      c.isAwaitingAuthCredentials = true;
-      cleanupAuthState(c, a.connectionTimeout);
-      c.ws.send(
-        JSON.stringify({
-          type: "passphrase_required",
-          message: outcome.message,
-        }),
-      );
-      return null;
-    }
-    // A host set to password or key with nothing saved: ask for it.
-    if (
-      outcome.status === "error" &&
-      outcome.code === "missing-secret" &&
-      promptFixes(outcome.askable, a.effectiveAuthType)
-    ) {
-      a.sendLog("auth", "error", outcome.message);
-      c.isAwaitingAuthCredentials = true;
-      cleanupAuthState(c, a.connectionTimeout);
-      c.ws.send(
-        JSON.stringify({
-          type: "auth_method_not_available",
-          reason: "missing_secret",
-          message: outcome.message,
-        }),
-      );
-      return null;
-    }
-    if (
-      outcome.status === "error" &&
-      (outcome.code === "access-required" || outcome.code === "access-denied")
-    ) {
-      a.sendLog("auth", "error", outcome.message);
-      cleanupAuthState(c, a.connectionTimeout);
-      c.ws.send(
-        JSON.stringify({
-          type: "access_required",
-          code: outcome.code,
-          message: outcome.message,
-          requestTab: outcome.requestTab ?? null,
-          requestKind: outcome.requestKind ?? null,
-          hostId: a.id,
-        }),
-      );
-      return null;
-    }
-    c.sshLogger.error("SSH auth could not be prepared", {
-      operation: "terminal_auth_prepare",
-      hostId: a.id,
-      authType: a.effectiveAuthType,
-      error: outcome.message,
-    });
-    a.sendLog("auth", "error", outcome.message);
-    c.ws.send(JSON.stringify({ type: "error", message: outcome.message }));
-    return null;
+  if (prepared.outcome.status !== "ready") {
+    tellNotReady(c, a, authType, prepared.outcome);
+    return false;
   }
+  setUpAgentForwarding(c, a);
+  return true;
+}
 
+/** What to show for a login that can't start, and what to ask for it. */
+function tellNotReady(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+  authType: string,
+  outcome: NotReady,
+): void {
+  if (outcome.status === "interaction-required") {
+    failAttempt(c, a, {
+      type: `${outcome.interaction}_auth_required`,
+      hostId: a.id,
+    });
+    return;
+  }
+  const { message } = outcome;
+  const code = outcome.status === "error" ? outcome.code : null;
+  if (code === "passphrase-required") {
+    a.sendLog(
+      "auth",
+      "error",
+      "SSH key is encrypted but no passphrase was provided",
+    );
+    failAttempt(c, a, { ...PASSPHRASE_REQUIRED, message });
+    return;
+  }
+  a.sendLog("auth", "error", message);
+  // A host set to password or key with nothing saved: ask for it.
+  if (
+    outcome.status === "error" &&
+    code === "missing-secret" &&
+    (outcome.askable || authType === "password" || authType === "key")
+  ) {
+    failAttempt(c, a, {
+      type: "auth_method_not_available",
+      reason: "missing_secret",
+      message,
+    });
+    return;
+  }
+  if (
+    outcome.status === "error" &&
+    (code === "access-required" || code === "access-denied")
+  ) {
+    failAttempt(c, a, {
+      type: "access_required",
+      code,
+      message,
+      requestTab: outcome.requestTab ?? null,
+      requestKind: outcome.requestKind ?? null,
+      hostId: a.id,
+    });
+    return;
+  }
+  c.sshLogger.error("SSH auth could not be prepared", {
+    operation: "terminal_auth_prepare",
+    hostId: a.id,
+    authType,
+    error: message,
+  });
+  failAttempt(c, a, { type: "error", message });
+}
+
+function setUpAgentForwarding(c: TerminalConnection, a: ConnectAttempt): void {
+  const config = a.connectConfig;
   if (a.hostConfig.sshOptions?.agentForwarding) {
-    if (a.connectConfig.privateKey) {
-      try {
-        const parsed = ssh2Utils.parseKey(
-          a.connectConfig.privateKey as Buffer,
-          a.connectConfig.passphrase as string | undefined,
-        );
-        if (parsed && !(parsed instanceof Error)) {
-          a.connectConfig.agent = new MemoryAgent(parsed);
-          a.connectConfig.agentForward = true;
-          a.sendLog("auth", "info", "SSH agent forwarding enabled");
-        }
-      } catch {
+    if (config.privateKey) {
+      const parsed = ssh2Utils.parseKey(
+        config.privateKey as Buffer,
+        config.passphrase as string | undefined,
+      );
+      if (parsed instanceof Error) {
         c.sshLogger.warn("Failed to set up agent forwarding", {
           operation: "agent_forward_setup",
           hostId: a.id,
         });
+      } else {
+        config.agent = new MemoryAgent(parsed);
+        config.agentForward = true;
+        a.sendLog("auth", "info", "SSH agent forwarding enabled");
       }
-    } else if (a.connectConfig.agent) {
-      a.connectConfig.agentForward = true;
+    } else if (config.agent) {
+      config.agentForward = true;
       a.sendLog(
         "auth",
         "info",
@@ -185,18 +188,13 @@ export async function prepareConnectConfig(
     }
   }
   // A saved host's own setting counts, whatever the app sent along.
-  const saved = a.resolvedHostData?.sshOptions;
   const ask = a.resolvedHostData
-    ? saved?.agentAsk === true
+    ? a.resolvedHostData.sshOptions?.agentAsk === true
     : a.hostConfig.sshOptions?.agentAsk !== false;
-  if (a.connectConfig.agentForward && ask) {
-    a.connectConfig.agent = new AskingAgent(
-      a.connectConfig.agent as string | BaseAgent,
-      askInSession(
-        c.sessionManager,
-        () => a.boundSessionId ?? c.currentSessionId,
-      ),
+  if (config.agentForward && ask) {
+    config.agent = new AskingAgent(
+      config.agent as string | BaseAgent,
+      askInSession(c.sessionManager, () => a.boundSessionId),
     );
   }
-  return target;
 }

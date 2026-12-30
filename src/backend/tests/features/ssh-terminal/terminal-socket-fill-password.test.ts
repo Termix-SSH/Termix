@@ -84,7 +84,7 @@ async function attach(outputTail: string, owner = "user-1") {
     ws.sent = [];
     return JSON.parse(result).ok as boolean;
   };
-  return { fill, stream, close: () => terminal.closeAll() };
+  return { fill, stream, session, close: () => terminal.closeAll() };
 }
 
 describe("fill_password", () => {
@@ -105,6 +105,15 @@ describe("fill_password", () => {
   it("sends nothing when the terminal is not at a password prompt", async () => {
     const t = await attach("admin@box:~$ cat\r\n");
     expect(await t.fill("sudo")).toBe(false);
+    expect(t.stream.write).not.toHaveBeenCalled();
+    t.close();
+  });
+
+  it("sends nothing when the prompt went away during the lookup", async () => {
+    const t = await attach("[sudo] password for admin: ");
+    const done = t.fill("sudo");
+    t.session.outputTail = "[sudo] password for admin: \r\nadmin@box:~$ ";
+    expect(await done).toBe(false);
     expect(t.stream.write).not.toHaveBeenCalled();
     t.close();
   });

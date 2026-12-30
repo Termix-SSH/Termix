@@ -1,61 +1,43 @@
-import { WebSocket } from "ws";
-import { type Client as SSHClientType } from "ssh2";
+import type { Client as SSHClientType } from "ssh2";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { isRetriableDnsError } from "../../hosts/ssh-dns.js";
 import {
   createCloudflareTunnelStream,
   normalizeCloudflareEndpoint,
 } from "./cloudflare-tunnel.js";
-import { cleanupAuthState } from "./connection-state.js";
-
-import type { SshConnectHost } from "../../hosts/connect/types.js";
+import {
+  askQuestion,
+  failAttempt,
+  isCurrent,
+  restartConnectTimer,
+} from "./connection-state.js";
+import { ANSWER_TIMEOUT_MS } from "./keyboard-prompt.js";
+import type { PluginSshPromptChannel } from "../../plugins/sdk/backend.js";
 import type {
   ConnectAttempt,
   TerminalConnection,
 } from "./terminal-connection.js";
 
-export async function openTransportAndConnect(
+/**
+ * A jump host asking for a code or input uses the same messages as the
+ * target host, answered through totp_response and password_response.
+ */
+function jumpHostPrompts(
   c: TerminalConnection,
   a: ConnectAttempt,
-  target: SshConnectHost,
-): Promise<boolean> {
-  a.proxyChain = Array.isArray(target.socks5ProxyChain)
-    ? target.socks5ProxyChain
-    : [];
-  a.viaProxy =
-    !!target.useSocks5 && (!!target.socks5Host || a.proxyChain.length > 0);
-
-  // A jump host asking for TOTP or input uses the same messages as the
-  // target host, answered through totp_response / password_response.
-  a.jumpHostPrompt = {
+): PluginSshPromptChannel {
+  return {
     ask: (request) =>
       new Promise((resolve) => {
         if (
           (request.kind !== "totp" && request.kind !== "input") ||
-          c.ws.readyState !== WebSocket.OPEN
+          !isCurrent(c, a)
         ) {
           resolve(null);
           return;
         }
-        if (c.totpTimeout) clearTimeout(c.totpTimeout);
-        c.totpTimeout = setTimeout(() => {
-          c.keyboardInteractiveFinish = null;
-          c.totpPromptSent = false;
-          resolve(null);
-        }, 180000);
-        c.keyboardInteractiveFinish = (answers) =>
-          resolve((answers[0] ?? "").trim());
-        if (request.kind === "totp") {
-          c.totpPromptSent = true;
-          a.sendLog("auth", "info", "Jump host TOTP verification required");
-          c.ws.send(
-            JSON.stringify(
-              request.retry
-                ? { type: "totp_retry" }
-                : { type: "totp_required", prompt: request.prompt },
-            ),
-          );
-        } else {
+        clearTimeout(a.connectionTimeout);
+        if (request.kind === "input") {
           c.ws.send(
             JSON.stringify({
               type: "password_required",
@@ -64,67 +46,40 @@ export async function openTransportAndConnect(
               isPush: request.isPush,
             }),
           );
+        } else {
+          a.sendLog("auth", "info", "Jump host TOTP verification required");
+          c.ws.send(
+            JSON.stringify({
+              type: request.retry ? "totp_retry" : "totp_required",
+              prompt: request.prompt,
+            }),
+          );
         }
+        askQuestion(
+          c,
+          {
+            answer: (text) => {
+              restartConnectTimer(a);
+              resolve(text);
+            },
+            cancel: () => resolve(null),
+          },
+          ANSWER_TIMEOUT_MS,
+          () =>
+            failAttempt(c, a, {
+              type: "error",
+              message: "Password verification timeout. Please reconnect.",
+            }),
+        );
       }),
   };
+}
 
-  try {
-    if (a.cloudflareTunnelEnabled && c.deps.cloudflareClaims?.(target.id)) {
-      a.sendLog(
-        "handshake",
-        "info",
-        "Connecting through the host's Cloudflare Zero Trust Tunnel",
-      );
-    } else if (a.cloudflareTunnelEnabled) {
-      const cfEndpoint = normalizeCloudflareEndpoint(
-        a.cfTunnelHostname || a.ip,
-        a.cfTunnelPort || 443,
-      );
-      a.sendLog(
-        "handshake",
-        "info",
-        `Connecting to Cloudflare Zero Trust Tunnel for ${cfEndpoint.hostname}:${cfEndpoint.port}`,
-      );
-      const cfStream = await createCloudflareTunnelStream({
-        hostname: cfEndpoint.hostname,
-        port: cfEndpoint.port,
-        clientId: a.cfTunnelClientId,
-        clientSecret: a.cfTunnelClientSecret,
-        log: (level, message) => a.sendLog("handshake", level, message),
-      });
-      a.connectConfig.sock = cfStream;
-    }
-
-    a.transport = await c.ctx.ssh.openTransport(target, a.connectConfig, {
-      // Resolved above, or deliberately left to the jump host.
-      resolveDns: false,
-      log: (level, message) => a.sendLog("handshake", level, message),
-      prompt: a.jumpHostPrompt,
-    });
-  } catch (error) {
-    c.sshLogger.error("SSH transport failed", error, {
-      operation: "ssh_transport",
-      hostId: a.id,
-      ip: a.ip,
-      port: a.port,
-      cloudflareTunnel: a.cloudflareTunnelEnabled,
-    });
-    c.ws.send(
-      JSON.stringify({
-        type: "error",
-        message:
-          error instanceof Error && error.name === "JumpHostChainError"
-            ? `Failed to connect through jump hosts: ${error.message}`
-            : getErrorMessage(error),
-      }),
-    );
-    if (c.currentSessionId) {
-      c.sessionManager.destroySession(c.currentSessionId);
-      c.currentSessionId = null;
-    }
-    cleanupAuthState(c, a.connectionTimeout);
-    return false;
-  }
+/** Opens what the SSH connection runs over. False when the attempt is over. */
+export async function openTransport(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+): Promise<boolean> {
   // Core may have opened a stream that ssh2 never gets. Close it and
   // ignore its late error, or the error would crash the process.
   a.dropTransport = () => {
@@ -136,70 +91,128 @@ export async function openTransportAndConnect(
       | undefined;
     sock?.on?.("error", () => {});
     sock?.destroy?.();
-    (a.transport.jumpClient as SSHClientType | null)?.end();
+    a.jumpClient?.end();
   };
-  if (a.dnsFailure && a.transport.via === "direct") {
-    const error = a.dnsFailure;
+
+  let via: string;
+  try {
+    if (a.tunnel.enabled) await openCloudflareTunnel(c, a);
+    const transport = await c.ctx.ssh.openTransport(a.target, a.connectConfig, {
+      // Resolved above, or deliberately left to the jump host.
+      resolveDns: false,
+      log: (level, message) => a.sendLog("handshake", level, message),
+      prompt: jumpHostPrompts(c, a),
+    });
+    a.jumpClient = transport.jumpClient as SSHClientType | null;
+    via = transport.via;
+  } catch (error) {
     a.dropTransport();
-    c.sshLogger.error("SSH hostname resolution failed", error, {
-      operation: "terminal_dns_resolve",
+    if (!isCurrent(c, a)) return false;
+    c.sshLogger.error("SSH transport failed", error, {
+      operation: "ssh_transport",
       hostId: a.id,
       ip: a.ip,
       port: a.port,
-      transient: isRetriableDnsError(error),
+      cloudflareTunnel: a.tunnel.enabled,
     });
-    a.sendLog(
-      "dns",
-      "error",
-      `DNS resolution failed for ${a.ip}: ${getErrorMessage(error)}`,
-    );
-    c.ws.send(
-      JSON.stringify({
-        type: "error",
-        message: isRetriableDnsError(error)
-          ? "SSH error: DNS lookup temporarily failed. Check the Docker/container DNS configuration or try again."
-          : "SSH error: Could not resolve hostname from the Termix server container.",
-      }),
-    );
-    if (c.currentSessionId) {
-      c.sessionManager.destroySession(c.currentSessionId);
-      c.currentSessionId = null;
-    }
-    cleanupAuthState(c, a.connectionTimeout);
+    failAttempt(c, a, {
+      type: "error",
+      message:
+        error instanceof Error && error.name === "JumpHostChainError"
+          ? `Failed to connect through jump hosts: ${error.message}`
+          : getErrorMessage(error),
+    });
     return false;
   }
-  if (c.ws.readyState !== WebSocket.OPEN) {
+  if (!isCurrent(c, a)) {
     a.dropTransport();
-    clearTimeout(a.connectionTimeout);
     return false;
   }
-  c.lastJumpClient = a.transport.jumpClient as SSHClientType | null;
 
-  a.viaType = a.cloudflareTunnelEnabled ? "cloudflare_tunnel" : a.transport.via;
+  if (a.dnsFailure && via === "direct") {
+    failForDns(c, a, a.dnsFailure);
+    return false;
+  }
 
-  a.sendLog(
-    "handshake",
-    "info",
-    a.cloudflareTunnelEnabled
-      ? "Starting SSH session over Cloudflare Tunnel"
-      : a.transport.via === "jump"
-        ? "Starting SSH session through jump host" +
-          (a.viaProxy ? " (via proxy)" : "")
-        : a.transport.via === "proxy"
-          ? "Starting SSH session (via proxy)"
-          : "Starting SSH session",
-  );
+  a.sendLog("handshake", "info", startMessage(a, via));
   a.sendLog("auth", "info", `Authenticating as ${a.username}`);
   c.sshLogger.info("Initiating SSH connection", {
     operation: "terminal_ssh_connect_attempt",
-    sessionId: c.sessionId,
     userId: c.userId,
     hostId: a.id,
     ip: a.ip,
     port: a.port,
     username: a.username,
     authType: a.resolvedCredentials.authType,
-    via: a.viaType,
+    via: a.tunnel.enabled ? "cloudflare_tunnel" : via,
   });
   return true;
+}
+
+function startMessage(a: ConnectAttempt, via: string): string {
+  if (a.tunnel.enabled) return "Starting SSH session over Cloudflare Tunnel";
+  if (via === "proxy") return "Starting SSH session (via proxy)";
+  if (via !== "jump") return "Starting SSH session";
+  const { useSocks5, socks5Host, socks5ProxyChain } = a.target;
+  const viaProxy =
+    !!useSocks5 &&
+    (!!socks5Host ||
+      (Array.isArray(socks5ProxyChain) && socks5ProxyChain.length > 0));
+  return `Starting SSH session through jump host${viaProxy ? " (via proxy)" : ""}`;
+}
+
+async function openCloudflareTunnel(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+): Promise<void> {
+  if (c.deps.cloudflareClaims?.(a.target.id)) {
+    a.sendLog(
+      "handshake",
+      "info",
+      "Connecting through the host's Cloudflare Zero Trust Tunnel",
+    );
+    return;
+  }
+  const { hostname, port } = normalizeCloudflareEndpoint(
+    a.tunnel.hostname || a.ip,
+    a.tunnel.port || 443,
+  );
+  a.sendLog(
+    "handshake",
+    "info",
+    `Connecting to Cloudflare Zero Trust Tunnel for ${hostname}:${port}`,
+  );
+  a.connectConfig.sock = await createCloudflareTunnelStream({
+    hostname,
+    port,
+    clientId: a.tunnel.clientId,
+    clientSecret: a.tunnel.clientSecret,
+    log: (level, message) => a.sendLog("handshake", level, message),
+  });
+}
+
+function failForDns(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+  error: unknown,
+): void {
+  const transient = isRetriableDnsError(error);
+  c.sshLogger.error("SSH hostname resolution failed", error, {
+    operation: "terminal_dns_resolve",
+    hostId: a.id,
+    ip: a.ip,
+    port: a.port,
+    transient,
+  });
+  a.sendLog(
+    "dns",
+    "error",
+    `DNS resolution failed for ${a.ip}: ${getErrorMessage(error)}`,
+  );
+  failAttempt(c, a, {
+    type: "error",
+    message: transient
+      ? "SSH error: DNS lookup temporarily failed. Check the Docker/container DNS configuration or try again."
+      : "SSH error: Could not resolve hostname from the Termix server container.",
+  });
 }

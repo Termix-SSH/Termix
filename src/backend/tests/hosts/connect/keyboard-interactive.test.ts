@@ -142,4 +142,22 @@ describe("prompt handler", () => {
     );
     expect(responses).toEqual([""]);
   });
+
+  it("asks for everything the saved password does not answer", async () => {
+    const ask = vi.fn(async ({ prompt }: { prompt?: string }) =>
+      prompt === "Office: " ? " Berlin" : "42",
+    );
+    const listener = createPromptKeyboardInteractiveHandler(host, {
+      ask,
+    } as never);
+    const prompts = [
+      { prompt: "Employee number: ", echo: true },
+      { prompt: "Password: ", echo: false },
+      { prompt: "Office: ", echo: true },
+    ];
+    const responses = await new Promise<string[]>((resolve) =>
+      listener("", "", "", prompts, resolve),
+    );
+    expect(responses).toEqual(["42", "pw", " Berlin"]);
+  });
 });

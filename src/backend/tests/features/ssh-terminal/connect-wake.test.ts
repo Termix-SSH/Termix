@@ -8,19 +8,18 @@ import { wakeBeforeConnect } from "../../../features/ssh-terminal/connect-wake.j
 const ask = vi.fn<(...args: unknown[]) => Promise<WakeStep>>();
 
 function attempt(over: Record<string, unknown> = {}) {
-  const pendingConn = {};
-  const c = { ws: { readyState: 1 }, sshConn: pendingConn };
   const a = {
+    ended: false,
     serverHostId: 5,
     port: 22,
     resolvedHostData: { port: 2222 },
-    cloudflareTunnelEnabled: false,
-    pendingConn,
+    tunnel: { enabled: false },
     sendLog: vi.fn(),
     onConnectionTimeout: vi.fn(),
     connectionTimeout: setTimeout(() => {}, 100_000),
     ...over,
   };
+  const c: { attempt: unknown } = { attempt: a };
   return { c, a, run: () => wakeBeforeConnect(c as never, a as never, 1) };
 }
 const logs = (a: { sendLog: ReturnType<typeof vi.fn> }) =>
@@ -81,7 +80,7 @@ describe("waking a host before its terminal opens", () => {
 
   it("does not wait for a port behind a tunnel or proxy", async () => {
     ask.mockResolvedValue({ waking: false, sent: true });
-    const tunnel = attempt({ cloudflareTunnelEnabled: true });
+    const tunnel = attempt({ tunnel: { enabled: true } });
     await tunnel.run();
     await attempt({ resolvedHostData: { useSocks5: true } }).run();
     expect(ask.mock.calls).toEqual([
@@ -94,7 +93,7 @@ describe("waking a host before its terminal opens", () => {
   it("stops when the tab closes meanwhile", async () => {
     const { c, run } = attempt();
     ask.mockImplementation(async () => {
-      if (ask.mock.calls.length === 2) c.ws.readyState = 3;
+      if (ask.mock.calls.length === 2) c.attempt = null;
       return { waking: true };
     });
     expect(await run()).toBe(false);

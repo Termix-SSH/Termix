@@ -3,23 +3,18 @@ import type { WebSocket } from "ws";
 import type { Client as SSHClientType, ClientChannel } from "ssh2";
 import type {
   HostSshOptions,
+  PluginKeyboardInteractivePrompt,
   PluginSshPrepared,
-  PluginSshPromptChannel,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
 import { type FeatureLogger } from "../shared/logger.js";
-import type {
-  TerminalSession,
-  TerminalSessionManager,
-} from "./session-manager.js";
+import type { TerminalSessionManager } from "./session-manager.js";
 import type { ShareVisit } from "../session-sharing/visits.js";
 import type { TmuxSessionsV1 } from "./services.js";
 import type { TmuxSessionRef } from "./tmux-attach-plan.js";
-import type { StringDecoder } from "node:string_decoder";
 import type { ZmodemGate } from "./zmodem.js";
 import type { ProbedShell } from "./shell-hooks.js";
 import type { X11Display } from "../shared/x11.js";
-import type { SSHAuthManager } from "./keyboard-prompt.js";
 import type { TunnelSettings } from "./cloudflare-tunnel.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
@@ -106,8 +101,32 @@ export type TerminalShared = Pick<
   | "sessionManager"
   | "zmodemGates"
   | "bind"
-  | "handleFlowMessage"
 >;
+
+/** One round of questions a server asks during a login. */
+export interface KeyboardRound {
+  name: string;
+  instructions: string;
+  prompts: PluginKeyboardInteractivePrompt[];
+  finish: (responses: string[]) => void;
+}
+
+/** Asks the person what the server wants to know. */
+export interface LoginPrompts {
+  readonly asked: boolean;
+  readonly codeAsked: boolean;
+  handle(round: KeyboardRound, host: SshConnectHost): Promise<void>;
+}
+
+/** A login question on the person's screen. */
+export interface AuthQuestion {
+  answer: (text: string) => void;
+  /** The handler whose browser round is waiting for "<id>_auth_continue". */
+  signInId?: string;
+  /** Nobody will answer any more. */
+  cancel?: () => void;
+  timer: NodeJS.Timeout;
+}
 
 /** Everything one terminal socket keeps while it is open. */
 export interface TerminalConnection {
@@ -118,35 +137,27 @@ export interface TerminalConnection {
   sessionManager: TerminalSessionManager;
   zmodemGates: Map<string, ZmodemGate>;
   bind: <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => R;
-  handleFlowMessage: (ws: WebSocket, type: string, data: unknown) => boolean;
   connection: PluginWebSocketConnection;
   ws: WebSocket;
   req: IncomingMessage;
-  sessionId: string | undefined;
   urlObj: URL;
   userId: string;
   asSessionOwner: (run: () => Promise<void>) => Promise<void>;
+  /** The session this socket drives, its own or one it attached to. */
   currentSessionId: string | null;
-  sshConn: SSHClientType | null;
-  sshStream: ClientChannel | null;
+  /** The connect this socket works on. */
+  attempt: ConnectAttempt | null;
+  /** What the person is being asked right now. */
+  question: AuthQuestion | null;
   /** A delay check is on its way, so another waits. */
   measuringDelay?: boolean;
-  lastJumpClient: SSHClientType | null;
-  keyboardInteractiveFinish: ((responses: string[]) => void) | null;
-  totpPromptSent: boolean;
-  totpTimeout: NodeJS.Timeout | null;
-  isKeyboardInteractive: boolean;
-  isConnecting: boolean;
-  isConnected: boolean;
-  isCleaningUp: boolean;
-  isShellInitializing: boolean;
-  isDuplicateConnDiscarded: boolean;
-  browserSignInId: string | null;
-  browserSignInTimeout: NodeJS.Timeout | null;
-  isAwaitingAuthCredentials: boolean;
   lastConnectOptions: Pick<
     ConnectToHostData,
-    "initialPath" | "executeCommand" | "tmuxAttachSession" | "tmuxReattach"
+    | "initialPath"
+    | "executeCommand"
+    | "tmuxAttachSession"
+    | "tmuxReattach"
+    | "zmodem"
   >;
   wsAlive: boolean;
   wsPingInterval: NodeJS.Timeout;
@@ -162,8 +173,6 @@ export interface ConnectAttempt {
   tmuxReattach: TmuxSessionRef | undefined;
   id: number;
   hostSyncId: string | null | undefined;
-  rawIp: string;
-  clientPort: number;
   clientUsername: string;
   password: string | undefined;
   key: string | undefined;
@@ -181,14 +190,20 @@ export interface ConnectAttempt {
     message: string,
     details?: Record<string, unknown>,
   ) => void;
-  pendingConn: SSHClientType;
+  conn: SSHClientType;
+  /** Over: failed, given up or its shell closed. Its late events mean nothing. */
+  ended: boolean;
+  /** The host let us in. */
+  loggedIn: boolean;
   onConnectionTimeout: () => void;
   connectionTimeout: NodeJS.Timeout;
   bannerHoldPending: boolean;
   authRetries: number;
   isAuthRetrying: boolean;
   prepared: PluginSshPrepared | null;
-  connectTarget: SshConnectHost | null;
+  /** The host as it is dialed. */
+  target: SshConnectHost;
+  prompts: LoginPrompts;
   clearOnlineStatus: (() => void) | null;
   resolvedHostData:
     | (Record<string, unknown> & {
@@ -221,11 +236,6 @@ export interface ConnectAttempt {
   probedShell: ProbedShell | null;
   x11Display: X11Display | null;
   tunnel: TunnelSettings;
-  cloudflareTunnelEnabled: boolean;
-  cfTunnelHostname: string;
-  cfTunnelPort: number;
-  cfTunnelClientId: string;
-  cfTunnelClientSecret: string;
   resolvedCredentials: {
     username: string;
     password: string | undefined;
@@ -235,32 +245,17 @@ export interface ConnectAttempt {
     authType: string | undefined;
     certPublicKey: string | undefined;
   };
-  authMethodNotAvailable: boolean;
-  connectsViaJumpHosts: boolean;
   connectHost: string;
   dnsFailure: unknown;
-  sshAuthManager: SSHAuthManager;
-  effectiveAuthType: string | undefined;
-  built: PluginSshPrepared;
   connectConfig: Record<string, unknown>;
-  proxyChain: unknown[];
-  viaProxy: boolean;
-  jumpHostPrompt: PluginSshPromptChannel;
-  transport: Awaited<ReturnType<FeatureContext["ssh"]["openTransport"]>>;
-  dropTransport: () => void;
-  viaType: string;
-  hostDisplayName: string;
-  tabInstanceId: string | undefined;
-  createdSession: TerminalSession | null;
-  existingSession: TerminalSession | null;
-  conn: SSHClientType | null;
-  shellCallbackReceived: boolean;
-  shellTimeout: NodeJS.Timeout;
-  shellStream: ClientChannel;
+  /** Closes what the SSH connection runs over and does not close itself. */
+  dropTransport?: () => void;
+  shellTimeout?: NodeJS.Timeout;
+  shellStream: ClientChannel | null;
+  /** The way through jump hosts, closed along with the session. */
+  jumpClient: SSHClientType | null;
+  /** The session made for this connection, from the login on. */
   boundSessionId: string | null;
-  decoder: StringDecoder;
-  zmodem: ZmodemGate;
-  sendText: (data: Buffer) => void;
-  autoTmux: boolean;
-  runPostShellCommands: (delay: number) => void;
+  /** The shell ended while this socket still drove it. */
+  shellEndedHere?: boolean;
 }

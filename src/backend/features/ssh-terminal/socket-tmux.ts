@@ -10,6 +10,7 @@ import {
 } from "./tmux-capture.js";
 
 import { tmuxHandle } from "./tmux-handle.js";
+import { sessionOf } from "./connection-state.js";
 import type { TerminalConnection } from "./terminal-connection.js";
 
 /**
@@ -50,9 +51,7 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
     sessionName: string;
     created?: unknown;
   };
-  const session = c.currentSessionId
-    ? c.sessionManager.getSession(c.currentSessionId)
-    : null;
+  const session = sessionOf(c);
   const tmux = session?.sshStream ? await c.deps.getTmux() : null;
   if (session?.sshStream && tmux) {
     const shell = tmuxHandle(session.sshConn, session.sshStream);
@@ -87,7 +86,7 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
         .catch(() => {});
       const sshConn = session.sshConn;
       if (sshConn) {
-        (async () => {
+        void (async () => {
           const confirmed = await tmux.waitForSession(
             tmuxHandle(sshConn),
             newName,
@@ -107,16 +106,19 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
               created: session.tmuxSessionCreated ?? undefined,
             }),
           );
-        })();
+        })().catch((error) =>
+          c.sshLogger.error("Failed to create a tmux session", error, {
+            operation: "tmux_user_create",
+            hostId: session.hostId,
+          }),
+        );
       }
     }
   }
 }
 
 export function onTmuxDetach(c: TerminalConnection) {
-  const session = c.currentSessionId
-    ? c.sessionManager.getSession(c.currentSessionId)
-    : null;
+  const session = sessionOf(c);
   if (session?.sshConn && session.tmuxSessionName) {
     const tmuxName = session.tmuxSessionName;
     session.sshStream?.write("\x02d");
@@ -138,12 +140,10 @@ export function onTmuxDetach(c: TerminalConnection) {
 
 export function onTmuxScroll(c: TerminalConnection, data: unknown) {
   const scroll = asObject(data);
-  const session = c.currentSessionId
-    ? c.sessionManager.getSession(c.currentSessionId)
-    : null;
+  const session = sessionOf(c);
   const name = asString(scroll.sessionName) || session?.tmuxSessionName;
   const direction = scroll.direction === "down" ? "down" : "up";
-  const conn = session?.sshConn ?? c.sshConn;
+  const conn = session?.sshConn;
   if (!conn || !name || name === "(active)") return;
   conn.exec("sh -s", (err, execStream) => {
     if (err) return;
@@ -156,10 +156,8 @@ export function onTmuxScroll(c: TerminalConnection, data: unknown) {
 export function onTmuxCapture(c: TerminalConnection, data: unknown) {
   const request = asObject(data);
   const requestId = Number(request.requestId) || 0;
-  const session = c.currentSessionId
-    ? c.sessionManager.getSession(c.currentSessionId)
-    : null;
-  const conn = session?.sshConn ?? c.sshConn;
+  const session = sessionOf(c);
+  const conn = session?.sshConn;
   const reply = (text: string | null) => {
     if (c.ws.readyState === c.ws.OPEN)
       c.ws.send(JSON.stringify({ type: "tmux_capture", requestId, text }));

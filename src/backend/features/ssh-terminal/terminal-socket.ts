@@ -30,25 +30,6 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
   const bind = <A extends unknown[], R>(fn: (...args: A) => R) =>
     AsyncResource.bind(fn);
 
-  /**
-   * A tab that says "flow_control" acks what its terminal drew, and the
-   * shell pauses while it is far behind (see applyBackpressure).
-   */
-  const handleFlowMessage = (
-    ws: WebSocket,
-    type: string,
-    data: unknown,
-  ): boolean => {
-    if (type === "flow_control") {
-      sessionManager.enableFlowControl(ws);
-      return true;
-    }
-    if (type === "ack") {
-      if (typeof data === "number") sessionManager.ack(ws, data);
-      return true;
-    }
-    return false;
-  };
   const sockets = new Set<WebSocket>();
 
   function closeAll(): void {
@@ -70,7 +51,6 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     sessionManager,
     zmodemGates,
     bind,
-    handleFlowMessage,
   };
 
   async function handleConnection(
@@ -79,14 +59,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     const c = { ...shared, connection } as TerminalConnection;
     c.ws = c.connection.socket as WebSocket;
     c.req = c.connection.request as IncomingMessage;
-    c.sessionId = undefined;
     sockets.add(c.ws);
     c.ws.once("close", () => sockets.delete(c.ws));
 
     c.ws.on("error", (error) => {
       c.sshLogger.error("WebSocket connection error", error, {
         operation: "ws_error",
-        sessionId: c.sessionId,
       });
     });
 
@@ -118,27 +96,12 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
 
     c.sshLogger.info("Terminal WebSocket connection established", {
       operation: "terminal_ws_connect",
-      sessionId: c.sessionId,
       userId: c.userId,
     });
 
     c.currentSessionId = null;
-    c.sshConn = null;
-    c.sshStream = null;
-    c.lastJumpClient = null;
-    c.keyboardInteractiveFinish = null;
-    c.totpPromptSent = false;
-    c.totpTimeout = null;
-    c.isKeyboardInteractive = false;
-    c.isConnecting = false;
-    c.isConnected = false;
-    c.isCleaningUp = false;
-    c.isShellInitializing = false;
-    c.isDuplicateConnDiscarded = false;
-    // The keyboard-interactive handler whose browser sign-in is pending.
-    c.browserSignInId = null;
-    c.browserSignInTimeout = null;
-    c.isAwaitingAuthCredentials = false;
+    c.attempt = null;
+    c.question = null;
     c.lastConnectOptions = {};
 
     c.wsAlive = true;
@@ -150,9 +113,6 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     // Attached from somewhere else: this socket no longer drives that session.
     c.sessionManager.onTakenOver(c.ws, () => {
       c.currentSessionId = null;
-      c.sshStream = null;
-      c.sshConn = null;
-      c.isConnected = false;
     });
 
     c.wsPingInterval = setInterval(() => {

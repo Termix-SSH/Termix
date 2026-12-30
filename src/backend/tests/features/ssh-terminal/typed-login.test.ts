@@ -14,6 +14,7 @@ async function loginUsed(
     hostConfig: { userTypedLogin: sent.userTypedLogin },
     resolvedHostData: { username: "deploy", ...saved },
     sendLog: vi.fn(),
+    tunnel: { enabled: false },
   } as unknown as Parameters<typeof resolveAttemptCredentials>[1];
   const connection = {
     userId: "user-1",
