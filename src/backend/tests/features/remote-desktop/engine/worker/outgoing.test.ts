@@ -1,8 +1,12 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Parser } from "../../../../../features/remote-desktop/engine/protocol.js";
 import {
   bytesSource,
   FIRST_WINDOW,
+  openFileSource,
   OutgoingFiles,
 } from "../../../../../features/remote-desktop/engine/worker/outgoing.js";
 import type { Output } from "../../../../../features/remote-desktop/engine/worker/output.js";
@@ -104,5 +108,28 @@ describe("OutgoingFiles", () => {
       ["end", "1"],
       ["end", "2"],
     ]);
+  });
+});
+
+describe("openFileSource", () => {
+  it("never touches a file that got its number after it closed", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-outgoing-"));
+    try {
+      const file = path.join(dir, "mine");
+      fs.writeFileSync(file, "mine");
+      const source = openFileSource(fs.openSync(file, "r"), 4);
+      expect(source.read(0, 4).toString()).toBe("mine");
+      source.close?.();
+
+      const readSync = vi.spyOn(fs, "readSync").mockReturnValue(1);
+      const closeSync = vi.spyOn(fs, "closeSync").mockReturnValue();
+      expect(() => source.read(0, 4)).toThrow("closed");
+      source.close?.();
+      expect(readSync).not.toHaveBeenCalled();
+      expect(closeSync).not.toHaveBeenCalled();
+    } finally {
+      vi.restoreAllMocks();
+      fs.rmSync(dir, { recursive: true });
+    }
   });
 });

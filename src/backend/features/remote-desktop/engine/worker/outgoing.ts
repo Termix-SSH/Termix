@@ -30,13 +30,20 @@ export function bytesSource(bytes: Buffer): FileSource {
 
 /** Reads from an open file, so a large one never sits in memory. Closes it. */
 export function openFileSource(fd: number, size: number): FileSource {
+  // A closed file's number soon names another one, maybe another session's.
+  let open = true;
   return {
     size,
     read: (offset, length) => {
+      if (!open) throw new Error("The file is closed");
       const buffer = Buffer.alloc(length);
       return buffer.subarray(0, fs.readSync(fd, buffer, 0, length, offset));
     },
-    close: () => fs.closeSync(fd),
+    close: () => {
+      if (!open) return;
+      open = false;
+      fs.closeSync(fd);
+    },
   };
 }
 
