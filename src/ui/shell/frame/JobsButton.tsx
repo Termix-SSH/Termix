@@ -20,7 +20,7 @@ type JobAction = "pause" | "resume" | "stop" | "seen" | "retry" | "cleanup";
 function useJobsMenu(phone = false) {
   const { t } = useTranslation();
   const state = useBarJobs(phone);
-  const { running, failed, job } = state;
+  const { running, failed, unseen, job } = state;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
   const act = (id: string, action: JobAction) => {
@@ -38,7 +38,7 @@ function useJobsMenu(phone = false) {
         : t("jobs.panel.title");
   const onOpenChange = (value: boolean) => {
     setOpen(value);
-    if (value) for (const j of failed) act(j.id, "seen");
+    if (value) for (const j of unseen) act(j.id, "seen");
   };
   const failedAct = () => setError(true);
   return {
@@ -151,8 +151,8 @@ export function JobsButton({ phone = false }: { phone?: boolean }) {
         <BarButton tone={failed.length ? "error" : undefined}>
           {label}{" "}
           {job &&
-            (job.state === "needs_answer"
-              ? t("jobs.state.needs_answer")
+            (job.state === "needs_answer" || job.state === "stopped"
+              ? t(`jobs.state.${job.state}`)
               : job.state === "done"
                 ? t("jobs.bar.done")
                 : job.percent !== null && `${job.percent}%`)}

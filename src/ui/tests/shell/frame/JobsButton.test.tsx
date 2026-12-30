@@ -104,6 +104,18 @@ describe("jobs in the bottom bar", () => {
     expect(m.act).toHaveBeenCalledWith("a", "stop");
   });
 
+  it("does not call a job the user stopped a failed one", () => {
+    m.jobs = [
+      job("x", { state: "stopped", endedReceivedAt: Date.now() - 1000 }),
+    ];
+    render(<JobsButton />);
+    const button = screen.getByRole("button");
+    expect(button.textContent).toContain("jobs.state.stopped");
+    expect(button.textContent).not.toContain("jobs.bar.failed");
+    fireEvent.click(button);
+    expect(m.act).toHaveBeenCalledWith("x", "seen");
+  });
+
   it("shows all of the reason a job failed", () => {
     const detail = { key: "why" };
     m.jobs = [job("a", { state: "failed", detail }), job("b", { detail })];

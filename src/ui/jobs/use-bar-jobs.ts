@@ -4,7 +4,7 @@ import { barJobs, nextBarChange } from "./job-text";
 
 /**
  * The jobs the bottom bar shows right now, ticking when one should appear or
- * leave. `busy` is true while one runs, just finished or failed unseen.
+ * leave. `busy` is true while one runs, just finished or ended badly unseen.
  */
 export function useBarJobs(phone = false) {
   const jobs = useAppJobs();
@@ -19,17 +19,21 @@ export function useBarJobs(phone = false) {
     );
     return () => window.clearTimeout(timer);
   }, [next]);
-  const { running, recent, failed } = barJobs(jobs, now);
+  const { running, recent, failed: unseen } = barJobs(jobs, now);
+  // A stopped job stays until opened, but it did not fail.
+  const failed = unseen.filter((j) => j.state === "failed");
   const job: ClientJob | undefined =
     failed[0] ??
     running.find((j) => j.state === "needs_answer") ??
     running[0] ??
+    unseen[0] ??
     (phone ? undefined : recent[0]);
   return {
     jobs,
     running,
     failed,
+    unseen,
     job,
-    busy: running.length + recent.length + failed.length > 0,
+    busy: running.length + recent.length + unseen.length > 0,
   };
 }
