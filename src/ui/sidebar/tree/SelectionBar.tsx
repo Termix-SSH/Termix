@@ -23,6 +23,7 @@ import {
   UndoIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
+import { canDeleteHost, canEditHost } from "@/hosts/editor/host-permissions";
 import { kit } from "@/components/kit-looks";
 
 type HostSections = ReturnType<typeof usePluginHostSections>;
@@ -57,6 +58,24 @@ export function SelectionBar({
   const hostSwitchPlugins = hostSettingPlugins.filter(
     (plugin) => !!plugin.contributes?.settings?.host?.enableKey,
   );
+  const picked = allHosts.filter((h) => selectedHostIds.has(String(h.id)));
+  // Hosts shared to view or connect are left out of a change, not sent to fail.
+  const editableIds = picked.filter(canEditHost).map((h) => Number(h.id));
+  const change = async (
+    run: () => Promise<{ failed?: number } | void>,
+    done: string,
+  ) => {
+    try {
+      // A bulk change answers 200 even when some hosts were refused.
+      const result = await run();
+      if (result?.failed) throw new Error("Some hosts were not updated");
+      toast.success(done);
+    } catch {
+      toast.error(t("hosts.bulkUpdateFailed"));
+    }
+    // Part of it may have been saved.
+    hostsChanged.notify();
+  };
 
   return (
     <div className="shrink-0 p-2">
@@ -82,7 +101,7 @@ export function SelectionBar({
           <DropdownMenuTrigger asChild>
             <button
               className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-              disabled={selectedHostIds.size === 0}
+              disabled={editableIds.length === 0}
             >
               {t("hosts.featuresMenu")} <ChevronDownIcon className="size-3" />
             </button>
@@ -92,20 +111,15 @@ export function SelectionBar({
               [true, false].map((value) => (
                 <DropdownMenuItem
                   key={`${plugin.id}:${value}`}
-                  onClick={async () => {
-                    const ids = Array.from(selectedHostIds).map(Number);
-                    try {
-                      await bulkUpdateSSHHosts(ids, {
-                        pluginEnable: { [plugin.id]: value },
-                      });
-                      hostsChanged.notify();
-                      toast.success(
-                        t("hosts.updatedCount", { count: ids.length }),
-                      );
-                    } catch {
-                      toast.error(t("hosts.bulkUpdateFailed"));
-                    }
-                  }}
+                  onClick={() =>
+                    void change(
+                      () =>
+                        bulkUpdateSSHHosts(editableIds, {
+                          pluginEnable: { [plugin.id]: value },
+                        }),
+                      t("hosts.updatedCount", { count: editableIds.length }),
+                    )
+                  }
                 >
                   <PluginIcon name={plugin.icon} className="size-icon me-2" />
                   {t(
@@ -123,7 +137,7 @@ export function SelectionBar({
           <DropdownMenuTrigger asChild>
             <button
               className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-              disabled={selectedHostIds.size === 0}
+              disabled={editableIds.length === 0}
             >
               {t("hostDefaults.resetMenu")}{" "}
               <ChevronDownIcon className="size-3" />
@@ -140,23 +154,18 @@ export function SelectionBar({
             ].map((option) => (
               <DropdownMenuItem
                 key={option.id}
-                onClick={async () => {
-                  const ids = Array.from(selectedHostIds).map(Number);
-                  try {
-                    await resetHostToDefaults(
-                      ids,
-                      option.id === "all"
-                        ? { all: true }
-                        : { namespaces: [option.id] },
-                    );
-                    hostsChanged.notify();
-                    toast.success(
-                      t("hostDefaults.resetDone", { count: ids.length }),
-                    );
-                  } catch {
-                    toast.error(t("hosts.bulkUpdateFailed"));
-                  }
-                }}
+                onClick={() =>
+                  void change(
+                    () =>
+                      resetHostToDefaults(
+                        editableIds,
+                        option.id === "all"
+                          ? { all: true }
+                          : { namespaces: [option.id] },
+                      ),
+                    t("hostDefaults.resetDone", { count: editableIds.length }),
+                  )
+                }
               >
                 <UndoIcon className="size-icon me-2" />
                 {option.label}
@@ -210,9 +219,7 @@ export function SelectionBar({
         <ActionSlot
           slotId="hosts.selectionActions"
           context={() => [Array.from(selectedHostIds)]}
-          when={{
-            hosts: allHosts.filter((h) => selectedHostIds.has(String(h.id))),
-          }}
+          when={{ hosts: picked }}
           renderItem={(contribution, invoke) => (
             <button
               className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
@@ -234,10 +241,7 @@ export function SelectionBar({
           className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
           disabled={selectedHostIds.size === 0}
           onClick={() => {
-            const selectedHosts = allHosts.filter((h) =>
-              selectedHostIds.has(String(h.id)),
-            );
-            for (const host of selectedHosts) {
+            for (const host of picked) {
               const type = resolveHostTabType(host);
               if (type) onOpenTab(host, type);
             }
@@ -248,20 +252,19 @@ export function SelectionBar({
           <TerminalIcon className="size-3" />
           {t("hosts.connectSelected")}
         </button>
-        <button
-          className="text-small text-error hover:text-error px-1 py-1 rounded-control disabled:opacity-40"
-          disabled={selectedHostIds.size === 0}
-          onClick={() => {
-            const picked = allHosts.filter((h) =>
-              selectedHostIds.has(String(h.id)),
-            );
-            void onDelete(picked).then((deleted) => {
-              if (deleted) setSelectedHostIds(new Set());
-            });
-          }}
-        >
-          {t("hosts.deleteSelected")}
-        </button>
+        {picked.every(canDeleteHost) && (
+          <button
+            className="text-small text-error hover:text-error px-1 py-1 rounded-control disabled:opacity-40"
+            disabled={picked.length === 0}
+            onClick={() => {
+              void onDelete(picked).then((deleted) => {
+                if (deleted) setSelectedHostIds(new Set());
+              });
+            }}
+          >
+            {t("hosts.deleteSelected")}
+          </button>
+        )}
         <div className="flex-1" />
         <button
           className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control ${kit.hover}`}
