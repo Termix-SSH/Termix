@@ -84,6 +84,7 @@ function setup(shellHome = "/home/luke", sharedDirectory = false) {
   const deps = {
     ctx: {
       currentActor: () => "owner",
+      disposables: { add: () => {} },
       log: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
     } as unknown as PluginContext,
     sshSessions: sessionsOf({ s: session }),

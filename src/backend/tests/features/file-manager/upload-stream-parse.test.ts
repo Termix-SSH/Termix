@@ -32,6 +32,7 @@ function start(body: string) {
   registerFileContentRoutes(app, {
     ctx: {
       currentActor: () => "user-1",
+      disposables: { add: () => {} },
       log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     } as unknown as PluginContext,
     sshSessions: sessionsOf({ s: { isConnected: true } as SSHSession }),

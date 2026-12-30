@@ -5,10 +5,10 @@ import path from "node:path";
 import { openFileSource, type FileSource } from "../outgoing.js";
 
 /** Jobs that wait for their end together take no more than this. */
-export const MAX_PRINT_BYTES = 512 * 1024 * 1024;
+const MAX_PRINT_BYTES = 512 * 1024 * 1024;
 
 /** A new file only the caller can reach: its name is gone at once. */
-export function openScratchFile(): number {
+function openScratchFile(): number {
   const file = path.join(
     os.tmpdir(),
     `termix-print-${crypto.randomBytes(12).toString("hex")}`,
