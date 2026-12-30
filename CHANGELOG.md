@@ -776,6 +776,7 @@
 - A host shared with a certificate login signs in with the certificate for the people it is shared with, and so does Quick Connect with a saved certificate login
 - Files, Docker and other features use a new password or key right away instead of a connection that is still open with the old one
 - Several features at once on a server that allows few sessions per connection wait for their turn instead of failing with "Channel open failure"
+- A dashboard feed or API card on a private address says so and how to allow it, instead of only failing
 
 ### Removed
 

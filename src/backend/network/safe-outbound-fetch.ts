@@ -243,6 +243,15 @@ export function outboundIdleTimeout(timeoutMs?: number): number {
   return Math.max(timeoutMs ?? 0, DEFAULT_IDLE_TIMEOUT_MS);
 }
 
+/** True when a request was refused for pointing at a private address. */
+export function isPrivateRefusal(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  // undici hides the reason behind "fetch failed".
+  const { cause } = error as { cause?: unknown };
+  const reason = cause instanceof Error ? cause.message : error.message;
+  return /private destinations/i.test(reason);
+}
+
 export async function safeOutboundFetch(
   rawUrl: string,
   options: RequestInit,

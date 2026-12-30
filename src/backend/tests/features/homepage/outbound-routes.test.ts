@@ -43,7 +43,22 @@ describe("outbound routes go through ctx.fetch", () => {
       "GET",
       "/proxy?url=http://127.0.0.1:9999/secret",
     );
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("private_address");
+  });
+
+  it("rss: says when a feed was refused for its private address", async () => {
+    // How it looks when only the name lookup found the address.
+    server = await startServer({
+      fetch: async () => {
+        throw new TypeError("fetch failed", {
+          cause: new Error("Private destinations are not allowed"),
+        });
+      },
+    });
+    const res = await server.request("GET", "/rss?url=http://feed.lan/rss");
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("private_address");
   });
 
   it("proxy: rejects a non-JSON response", async () => {

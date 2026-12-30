@@ -8,6 +8,7 @@ import { WidgetTitle } from "@/components/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 
+import { widgetErrorKey } from "./widget-error.js";
 import { kit } from "@/components/kit-looks";
 import { tokenColor } from "@/theme/token-color";
 function resolvePath(obj: unknown, path: string): unknown {
@@ -46,7 +47,7 @@ function CustomApiWidget({
     jsonPath,
   } = config;
   const [data, setData] = useState<unknown>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const interval = Math.max(10, refreshInterval || 60);
@@ -57,9 +58,9 @@ function CustomApiWidget({
       try {
         const res = await api.get("/proxy", { params: { url, ttl: interval } });
         setData(res.data);
-        setError(false);
-      } catch {
-        setError(true);
+        setError(null);
+      } catch (failure) {
+        setError(widgetErrorKey(failure, "homepage.customApiError"));
       } finally {
         setLoading(false);
       }
@@ -84,8 +85,8 @@ function CustomApiWidget({
   }
   if (error) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-small text-error">
-        {t("homepage.customApiError")}
+      <div className="flex items-center justify-center w-full h-full text-small text-error p-3 text-center">
+        {t(error)}
       </div>
     );
   }

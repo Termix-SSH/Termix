@@ -8,6 +8,7 @@ import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/components/widget-title";
 import { LoadingState } from "@/components/loading-state";
 
+import { widgetErrorKey } from "./widget-error.js";
 import { kit } from "@/components/kit-looks";
 interface RssItem {
   title: string;
@@ -33,7 +34,7 @@ function RssFeedWidget({
   const api = usePluginApi();
   const { feedUrl, maxItems, showDescription } = config;
   const [items, setItems] = useState<RssItem[]>([]);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -42,13 +43,15 @@ function RssFeedWidget({
     const fetchFeed = async () => {
       try {
         setLoading(true);
-        setError(false);
+        setError(null);
         const res = await api.get<RssItem[]>("/rss", {
           params: { url: feedUrl, max: maxItems ?? 10 },
         });
         if (!cancelled) setItems(res.data);
-      } catch {
-        if (!cancelled) setError(true);
+      } catch (failure) {
+        if (!cancelled) {
+          setError(widgetErrorKey(failure, "homepage.rssLoadError"));
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -75,7 +78,7 @@ function RssFeedWidget({
   if (error) {
     return (
       <div className="flex items-center justify-center w-full h-full text-small text-error p-3 text-center">
-        {t("homepage.rssLoadError")}
+        {t(error)}
       </div>
     );
   }

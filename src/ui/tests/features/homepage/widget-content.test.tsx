@@ -150,6 +150,22 @@ describe("homepage widget content", () => {
     expect(await screen.findByText("homepage.rssLoadError")).toBeTruthy();
   });
 
+  it("says when a feed or API is on a private address", async () => {
+    get.mockRejectedValue({
+      response: { data: { code: "private_address" } },
+    });
+    show("rss_feed", { feedUrl: "http://feed.lan/rss" });
+    expect(
+      await screen.findByText("homepage.privateAddressError"),
+    ).toBeTruthy();
+    cleanup();
+    show("custom_api", { url: "http://api.lan", displayMode: "json" });
+    expect(
+      await screen.findByText("homepage.privateAddressError"),
+    ).toBeTruthy();
+    get.mockReset();
+  });
+
   it("ping status shows the code and time, and a failed check", async () => {
     get.mockImplementation(async (_path, options) => {
       if (options.params.url === "https://down") throw new Error("no");

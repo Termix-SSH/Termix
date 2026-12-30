@@ -7,11 +7,17 @@ import {
 } from "../../utils/read-limited.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { isPrivateRefusal } from "../../network/safe-outbound-fetch.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_FAVICON_BYTES = 512 * 1024;
 const MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 const MAX_CACHE_TTL_SECONDS = 24 * 60 * 60;
+/** The widgets tell the user to have the host allowed. */
+const PRIVATE_ADDRESS = {
+  error: "This address is private",
+  code: "private_address",
+};
 
 /**
  * The favicon, RSS, ping and proxy routes all make outbound requests. Every
@@ -154,7 +160,7 @@ export function registerOutboundRoutes(
    *       200:
    *         description: Array of feed items.
    *       400:
-   *         description: Invalid or missing URL.
+   *         description: Invalid or missing URL, or a private address that is not allowed (code private_address).
    *       500:
    *         description: Failed to fetch or parse the feed.
    */
@@ -187,8 +193,9 @@ export function registerOutboundRoutes(
       rssCache.set(feedUrl, items);
 
       res.json(items.slice(0, max));
-    } catch {
+    } catch (err) {
       ctx.log.warn(`Failed to fetch RSS feed ${feedUrl}`);
+      if (isPrivateRefusal(err)) return res.status(400).json(PRIVATE_ADDRESS);
       res.status(500).json({ error: "Failed to fetch feed" });
     }
   });
@@ -300,7 +307,7 @@ export function registerOutboundRoutes(
    *       200:
    *         description: The JSON body returned by the target URL.
    *       400:
-   *         description: Invalid or missing URL, or non-JSON response.
+   *         description: Invalid or missing URL, non-JSON response, or a private address that is not allowed (code private_address).
    *       500:
    *         description: Failed to fetch the target URL.
    */
@@ -346,6 +353,7 @@ export function registerOutboundRoutes(
     } catch (err) {
       const msg = getErrorMessage(err);
       ctx.log.warn(`Proxy fetch failed for ${targetUrl}: ${msg}`);
+      if (isPrivateRefusal(err)) return res.status(400).json(PRIVATE_ADDRESS);
       if (msg.includes("not valid JSON")) {
         return res.status(400).json({ error: "Response is not valid JSON" });
       }

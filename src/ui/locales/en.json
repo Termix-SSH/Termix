@@ -9957,6 +9957,7 @@
         "forecastToday": "Today",
         "forecastTomorrow": "Tmrw",
         "rssLoadError": "Could not load feed",
+        "privateAddressError": "This address is private. An admin can add its host under Allowed private hosts in the Homepage settings.",
         "rssNoItems": "No items",
         "noHostSelected": "No host selected",
         "displayedMetrics": "Displayed metrics",
@@ -10225,7 +10226,7 @@
       "settings": {
         "privateEndpoints": {
           "label": "Allowed private hosts",
-          "description": "Exact private or loopback hostnames/IPs for Ping Status and Custom API widgets. Separate entries with commas or newlines; omit schemes, ports and paths. Empty blocks private destinations."
+          "description": "Exact private or loopback hostnames/IPs for Ping Status, Custom API and RSS Feed widgets. Separate entries with commas or newlines; omit schemes, ports and paths. Empty blocks private destinations."
         },
         "privateCertificateAuthority": {
           "label": "Private certificate authority (PEM)",
