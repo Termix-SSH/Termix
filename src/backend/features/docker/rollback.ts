@@ -152,12 +152,12 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
 
   /**
    * Saves the snapshot when the container now runs another image or is gone.
-   * Else the old tag is dropped again.
+   * Else the old tag is dropped again. True when it was saved.
    */
   const finish = async (
     session: Session,
     snapshot: Snapshot,
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     const now = await run(
       session,
       `inspect --format '{{.Image}}' ${snapshot.name}`,
@@ -170,7 +170,7 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
       if (before?.imageId !== snapshot.imageId) {
         await untag(session, snapshot.tag);
       }
-      return;
+      return false;
     }
     const value: Stored = {
       name: snapshot.name,
@@ -184,6 +184,7 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
     if (before && before.imageId !== snapshot.imageId) {
       await untag(session, rollbackTag(snapshot.name, before.imageId));
     }
+    return true;
   };
 
   /** What this host can go back to. Old ones are dropped on the way. */
@@ -235,9 +236,10 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
     if (tagged.code !== 0) throw new Error(tagged.output.trim());
 
     if (kept.compose) {
+      const flags = kept.running ? "-d" : "--no-start";
       const up = await runCommand(
         session,
-        `${composeBase(session.cli, kept.compose)} up -d --no-deps --force-recreate ${kept.compose.service} 2>&1`,
+        `${composeBase(session.cli, kept.compose)} up ${flags} --no-deps --force-recreate ${kept.compose.service} 2>&1`,
       );
       if (up.code !== 0) throw new Error(up.output.trim());
       const now = await run(session, `inspect --format '{{.Image}}' ${name}`);

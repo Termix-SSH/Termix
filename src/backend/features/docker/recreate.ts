@@ -1,5 +1,6 @@
 // Makes a container again with the same settings and another image.
 import { engineCall } from "./engine-api.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import type { DockerSession } from "./sessions.js";
 
 type Json = Record<string, unknown>;
@@ -176,6 +177,35 @@ export async function imageConfigOf(
 }
 
 /**
+ * Puts the old container back after a failed swap. Each step runs even when
+ * the one before it failed, and says whether the old one is as it was.
+ */
+async function putBack(
+  session: Session,
+  old: ContainerInspect,
+  name: string,
+  created: string,
+  renamed: boolean,
+): Promise<boolean> {
+  const tried = (method: string, at: string) =>
+    engineCall(session, method, at).then(
+      () => true,
+      () => false,
+    );
+  if (created) await tried("DELETE", `/containers/${created}?force=true`);
+  const named =
+    !renamed ||
+    (await tried(
+      "POST",
+      `/containers/${path(old.Id)}/rename?name=${path(name)}`,
+    ));
+  const started =
+    !old.State?.Running ||
+    (await tried("POST", `/containers/${path(old.Id)}/start`));
+  return named && started;
+}
+
+/**
  * Stops the container, makes its replacement under the same name and removes
  * the old one. If anything fails the old one is put back as it was.
  */
@@ -191,16 +221,19 @@ export async function recreateContainer(
       "This container is removed when it stops (--rm), so it can't be made again",
     );
   }
-  const spare = `${name}-termix-old`;
+  // The id keeps an earlier leftover from taking the name.
+  const spare = `${name}-termix-old-${current.Id.slice(0, 6)}`;
   const running = start || current.State?.Running === true;
   await engineCall(session, "POST", `/containers/${path(current.Id)}/stop`);
-  await engineCall(
-    session,
-    "POST",
-    `/containers/${path(current.Id)}/rename?name=${path(spare)}`,
-  );
+  let renamed = false;
   let created = "";
   try {
+    await engineCall(
+      session,
+      "POST",
+      `/containers/${path(current.Id)}/rename?name=${path(spare)}`,
+    );
+    renamed = true;
     const made = (await engineCall(
       session,
       "POST",
@@ -220,20 +253,16 @@ export async function recreateContainer(
       await engineCall(session, "POST", `/containers/${created}/start`);
     }
   } catch (error) {
-    if (created) {
-      await engineCall(session, "DELETE", `/containers/${created}?force=true`);
-    }
-    await engineCall(
-      session,
-      "POST",
-      `/containers/${path(current.Id)}/rename?name=${path(name)}`,
+    if (await putBack(session, current, name, created, renamed)) throw error;
+    throw new Error(
+      `${getErrorMessage(error)}. The old container could not be put back, look for ${renamed ? spare : name} on the host.`,
+      { cause: error },
     );
-    if (current.State?.Running) {
-      await engineCall(session, "POST", `/containers/${current.Id}/start`);
-    }
-    throw error;
   }
-  // Without v=true, so no volume goes with it.
-  await engineCall(session, "DELETE", `/containers/${path(current.Id)}`);
+  // Without v=true, so no volume goes with it. The new one is already in
+  // place, so an old one that stays behind does not fail the update.
+  await engineCall(session, "DELETE", `/containers/${path(current.Id)}`).catch(
+    () => null,
+  );
   return created;
 }

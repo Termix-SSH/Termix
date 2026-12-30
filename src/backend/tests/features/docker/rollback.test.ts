@@ -379,3 +379,185 @@ describe("going back after an update", () => {
     expect(await rollbacks()).toEqual([]);
   });
 });
+
+/** A plain running container whose update goes wrong where `answer` says. */
+async function plainHost(
+  answer: (method: string, path: string) => [number, unknown] | null,
+  inspected: { stdout: string; code?: number } = { stdout: `${NEW}\n` },
+) {
+  let calls: string[] = [];
+  await ready((client) => {
+    client.reply(/ inspect abc123/, {
+      stdout: JSON.stringify([
+        {
+          Name: "/web",
+          Image: OLD,
+          State: { Running: true },
+          Config: { Image: "nginx" },
+        },
+      ]),
+    });
+    client.reply(/image inspect 'nginx' --format/, inspected);
+    client.reply(/ inspect --format '\{\{\.Image\}\}' web/, {
+      stdout: `${OLD}\n`,
+    });
+    calls = engine(client, (method, path) => {
+      const own = answer(method, path);
+      if (own) return own;
+      if (path.startsWith("/images/")) return [200, { Config: IMAGE_CONFIG }];
+      if (path === "/containers/web/json") return [200, container()];
+      if (path.startsWith("/containers/create")) {
+        return [201, { Id: "f".repeat(64) }];
+      }
+      return [204, null];
+    });
+  });
+  const res = await server!.request("POST", "/updates/s1/abc123", {
+    body: { recreate: true },
+  });
+  return { res, calls };
+}
+
+describe("a failed update leaves the old container running", () => {
+  const id = "c".repeat(64);
+  const startOld = `POST /containers/${id}/start`;
+
+  it("does not touch the container when the pull fails", async () => {
+    let calls: string[] = [];
+    await ready((client) => {
+      composeHost(client);
+      client.reply(/ inspect abc123/, {
+        stdout: JSON.stringify([
+          { Name: "/web", Image: OLD, Config: { Image: "nginx" } },
+        ]),
+      });
+      client.reply(/ pull 'nginx'/, { stdout: "no space left", code: 1 });
+      calls = engine(client, () => [204, null]);
+    });
+    const res = await server!.request("POST", "/updates/s1/abc123", {
+      body: { recreate: true },
+    });
+    expect(res.status).toBe(422);
+    expect(res.body.error).toContain("no space left");
+    expect(calls).toEqual([]);
+  });
+
+  it("does not run up when the compose pull fails", async () => {
+    await ready((client) => {
+      composeHost(client);
+      client.reply(/compose .* pull app/, { stdout: "denied", code: 1 });
+    });
+    const res = await server!.request("POST", "/updates/s1/abc123");
+    expect(res.status).toBe(422);
+    expect(argv()).not.toMatch(/ up /);
+    expect(await rollbacks()).toEqual([]);
+  });
+
+  it("puts the old image back when compose cannot start the new one", async () => {
+    await ready((client) => {
+      let current = OLD;
+      composeHost(client);
+      client.reply(/ inspect --format '\{\{\.Image\}\}' web/, (stream) =>
+        stream.finish(`${current}\n`),
+      );
+      client.reply(/compose .* up -d app/, (stream) => {
+        current = NEW;
+        stream.finish("exec format error", 1);
+      });
+      client.reply(/compose .* up -d --no-deps --force-recreate/, (stream) => {
+        current = OLD;
+        stream.finish("back");
+      });
+    });
+    const res = await server!.request("POST", "/updates/s1/abc123");
+    expect(res.status).toBe(422);
+    expect(res.body.error).toContain("exec format error");
+    expect(res.body.error).toContain("back on its old image");
+    expect(argv()).toContain(`image tag '${OLD}' 'nginx:1'`);
+    expect(await rollbacks()).toEqual([]);
+  });
+
+  it("keeps a way back when the old image cannot be started either", async () => {
+    await ready((client) => {
+      let current = OLD;
+      composeHost(client);
+      client.reply(/ inspect --format '\{\{\.Image\}\}' web/, (stream) =>
+        stream.finish(`${current}\n`),
+      );
+      client.reply(/compose .* up -d/, (stream) => {
+        current = NEW;
+        stream.finish("port is already allocated", 1);
+      });
+    });
+    const res = await server!.request("POST", "/updates/s1/abc123");
+    expect(res.body.error).toContain("could not be put back");
+    expect(await rollbacks()).toHaveLength(1);
+  });
+
+  it("leaves a stopped compose service stopped", async () => {
+    await ready((client) => {
+      composeHost(client);
+      client.reply(/ inspect abc123/, {
+        stdout: JSON.stringify([
+          {
+            Name: "/web",
+            Image: OLD,
+            State: { Running: false },
+            Config: { Image: "nginx:1", Labels: LABELS },
+          },
+        ]),
+      });
+    });
+    await server!.request("POST", "/updates/s1/abc123");
+    expect(argv()).toContain("up --no-start app");
+    expect(argv()).not.toContain("up -d app");
+  });
+
+  it("starts it again when it cannot be renamed", async () => {
+    const { res, calls } = await plainHost((_method, path) =>
+      path.includes("/rename") ? [409, { message: "name in use" }] : null,
+    );
+    expect(res.status).toBe(422);
+    expect(res.body.error).toBe("name in use");
+    expect(calls.at(-1)).toBe(startOld);
+    expect(calls).not.toContain("POST /containers/create?name=web");
+  });
+
+  it("starts it again when the new one does not start", async () => {
+    const { res, calls } = await plainHost((_method, path) =>
+      path === `/containers/${"f".repeat(64)}/start`
+        ? [500, { message: "port is already allocated" }]
+        : null,
+    );
+    expect(res.body.error).toBe("port is already allocated");
+    expect(calls.slice(-3)).toEqual([
+      `DELETE /containers/${"f".repeat(64)}?force=true`,
+      `POST /containers/${id}/rename?name=web`,
+      startOld,
+    ]);
+  });
+
+  it("still tries the old one when a recovery step fails", async () => {
+    const { res, calls } = await plainHost((method, path) => {
+      if (path.startsWith("/containers/create")) {
+        return [500, { message: "no such network" }];
+      }
+      if (path.includes("rename?name=web") && !path.includes("termix-old")) {
+        return [500, { message: "busy" }];
+      }
+      return method === "DELETE" ? [500, { message: "busy" }] : null;
+    });
+    expect(calls.at(-1)).toBe(startOld);
+    expect(res.body.error).toContain("no such network");
+    expect(res.body.error).toContain(`web-termix-old-cccccc`);
+  });
+
+  it("does not stop it when the new image cannot be read", async () => {
+    const { res, calls } = await plainHost(() => null, {
+      stdout: "No such image",
+      code: 1,
+    });
+    expect(res.status).toBe(422);
+    expect(calls).toEqual([]);
+  });
+});

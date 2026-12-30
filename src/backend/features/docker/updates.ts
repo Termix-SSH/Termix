@@ -22,7 +22,7 @@ import {
   recreateRequest,
 } from "./recreate.js";
 import { registryOf } from "./registry.js";
-import type { Rollbacks } from "./rollback.js";
+import type { Rollbacks, Snapshot } from "./rollback.js";
 import type { FeatureContext } from "../types.js";
 import { shellQuote } from "./stacks.js";
 import { asDockerJob } from "./jobs.js";
@@ -124,6 +124,27 @@ export function registerUpdates(
   const failed = (output: string) =>
     Object.assign(new Error("Update failed"), { output });
 
+  /**
+   * After compose could not bring the new image up, puts the old one back.
+   * Says what happened, or nothing when the container was not touched.
+   */
+  const undo = async (
+    session: DockerSession,
+    snapshot: Snapshot,
+  ): Promise<string> => {
+    if (!(await rollbacks.finish(session, snapshot))) return "";
+    const back = await rollbacks.restore(session, snapshot.name).catch(() => {
+      log.warn("Could not put the old image back", {
+        hostId: session.hostId,
+        name: snapshot.name,
+      });
+      return false;
+    });
+    return back
+      ? "\nThe container is back on its old image."
+      : "\nThe old image could not be put back.";
+  };
+
   /** Pulls and recreates one compose service, keeping the image it had. */
   const updateService = async (
     session: DockerSession,
@@ -139,24 +160,28 @@ export function registerUpdates(
       choice,
     );
     const snapshot = await rollbacks.prepare(session, details, target);
-    try {
-      const pulled = await runWithLogins(
-        session,
-        logins,
-        (env) =>
-          `${composeBase(session.cli, target, env)} pull ${target.service}`,
-        choice?.keep,
-      );
-      if (pulled.code !== 0) throw failed(pulled.output);
-      const up = await runCommand(
-        session,
-        `${composeBase(session.cli, target)} up -d ${target.service} 2>&1`,
-      );
-      if (up.code !== 0) throw failed(pulled.output + up.output);
-      return pulled.output + up.output;
-    } finally {
-      if (snapshot) await rollbacks.finish(session, snapshot);
+    const pulled = await runWithLogins(
+      session,
+      logins,
+      (env) =>
+        `${composeBase(session.cli, target, env)} pull ${target.service}`,
+      choice?.keep,
+    );
+    // A stopped service gets the new image and stays stopped.
+    const flags = details.State?.Running === false ? "--no-start" : "-d";
+    const up =
+      pulled.code === 0
+        ? await runCommand(
+            session,
+            `${composeBase(session.cli, target)} up ${flags} ${target.service} 2>&1`,
+          )
+        : null;
+    if (up?.code !== 0) {
+      const undone = snapshot ? await undo(session, snapshot) : "";
+      throw failed(pulled.output + (up?.output ?? "") + undone);
     }
+    if (snapshot) await rollbacks.finish(session, snapshot);
+    return pulled.output + up.output;
   };
 
   /** Makes a container compose does not own again, from the pulled image. */
@@ -169,6 +194,8 @@ export function registerUpdates(
       session,
       `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{.Id}}'`)} 2>&1`,
     );
+    // Stop here rather than take a working container down for nothing.
+    if (pulled.code !== 0) throw failed(pulled.output);
     const newId = pulled.output.trim().replace(/^sha256:/, "");
     if (newId === (details.Image ?? "").replace(/^sha256:/, "")) return false;
 
