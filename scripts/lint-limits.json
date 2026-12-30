@@ -43,8 +43,6 @@
   "src/backend/features/snippets/repository.ts > createSnippetRepository > bulkImport: 27",
   "src/backend/features/tunnels/c2s-local/remote.ts > startRemote: 28",
   "src/backend/features/vault/routes.ts > registerRoutes > router.put /profiles/:id callback: 29",
-  "src/backend/hosts/bulk-edit.ts > applyBulkEdit: 36",
-  "src/backend/hosts/bulk-edit.ts > readBulkChanges: 28",
   "src/backend/hosts/host-resolver.ts > resolveStoredHost: 39",
   "src/backend/hosts/import/host-import.ts > importedColumns: 37",
   "src/backend/hosts/import/ssh-config-export.ts > renderSshConfig: 29",

@@ -41,19 +41,24 @@ vi.mock("../../database/repositories/factory.js", () => ({
       state.hosts.filter((host) => hostIds.includes(host.id)),
   }),
 }));
-vi.mock("../../rbac/permission-manager.js", () => ({
-  PermissionManager: {
-    getInstance: () => ({
-      canAccessHost: async (_user: string, id: number, action: string) => {
-        const level = state.access[id];
-        return {
-          hasAccess: !!level && (action === "connect" || level !== "connect"),
-          isOwner: level === "owner",
-        };
-      },
-    }),
-  },
-}));
+vi.mock("../../rbac/permission-manager.js", () => {
+  const accessTo = (id: number, action = "connect") => {
+    const level = state.access[id];
+    return {
+      hasAccess: !!level && (action === "connect" || level !== "connect"),
+      isOwner: level === "owner",
+    };
+  };
+  return {
+    PermissionManager: {
+      getInstance: () => ({
+        canAccessHost: async (_user: string, id: number, action: string) =>
+          accessTo(id, action),
+        hostAccessChecker: async () => accessTo,
+      }),
+    },
+  };
+});
 vi.mock("../../hosts/host-update.js", () => ({
   saveHostEdit: async (input: Saved) => {
     if (input.hostId === "9") throw new Error("disk full: /secret/path");
@@ -130,6 +135,7 @@ const { setHostProtocolSource } =
   await import("../../hosts/protocol-auth/registry.js");
 const { clearHostLocks, provideHostLocks } =
   await import("../../hosts/locks.js");
+const { withEditLock } = await import("../../edits/edit-version.js");
 
 const pass: RequestHandler = (req, _res, next) => {
   (req as unknown as { userId: string }).userId = "me";
@@ -283,6 +289,29 @@ describe("bulk edit", () => {
       ["ssh-terminal", "1", "fontSize", 16],
     ]);
     expect(state.saves).toEqual([]);
+  });
+
+  it("waits for an edit that is being saved, and builds on it", async () => {
+    let finish = () => {};
+    const other = withEditLock(
+      "host:1",
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => {
+            state.hosts[0].sshOptions = JSON.stringify({
+              keepaliveCountMax: 9,
+            });
+            resolve();
+          };
+        }),
+    );
+    const mine = edit([1], { keepaliveInterval: 30 }).expect(200);
+    setTimeout(() => finish(), 100);
+    await Promise.all([other, mine]);
+    expect(JSON.parse(state.saves[0].columns.sshOptions as string)).toEqual({
+      keepaliveCountMax: 9,
+      keepaliveInterval: 30,
+    });
   });
 
   it("refuses bad input before touching a host", async () => {

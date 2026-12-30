@@ -32,6 +32,7 @@ import {
   validateSettingValue,
 } from "../plugins/sdk/settings.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
+import { withEditLock } from "../edits/edit-version.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { isRecord } from "../utils/values.js";
 import { isDefaultableField } from "./defaults/catalog.js";
@@ -110,6 +111,55 @@ export function readBulkHostIds(value: unknown): number[] {
   return [...new Set(value as number[])];
 }
 
+/** The number changes, with the range each may have. */
+const NUMBER_KEYS = {
+  credentialId: [1, Number.MAX_SAFE_INTEGER],
+  port: [1, 65535],
+  keepaliveInterval: [1, 3600],
+  keepaliveCountMax: [1, 100],
+} as const;
+
+function readUsername(value: unknown): string {
+  const username = typeof value === "string" ? value.trim() : "";
+  if (!username || username.length > 255 || /[\u0000-\u001f]/.test(username)) {
+    throw new BulkEditInputError("username must be 1 to 255 characters");
+  }
+  return username;
+}
+
+function readJumpHosts(value: unknown): { hostId: number }[] {
+  if (!Array.isArray(value) || value.length > 10) {
+    throw new BulkEditInputError("jumpHosts must be a list of up to 10 hosts");
+  }
+  return value.map((entry) => ({
+    hostId: wholeNumber(
+      isRecord(entry) ? entry.hostId : undefined,
+      1,
+      Number.MAX_SAFE_INTEGER,
+      "jumpHosts.hostId",
+    ),
+  }));
+}
+
+/** Plugin id to its values, without the plugins that bring none. */
+function readPluginSettings(
+  value: unknown,
+): Record<string, Record<string, unknown>> | undefined {
+  if (!isRecord(value)) {
+    throw new BulkEditInputError("pluginSettings must be an object");
+  }
+  const settings: Record<string, Record<string, unknown>> = {};
+  for (const [pluginId, values] of Object.entries(value)) {
+    if (!isRecord(values)) {
+      throw new BulkEditInputError(
+        `pluginSettings.${pluginId} must be an object`,
+      );
+    }
+    if (Object.keys(values).length > 0) settings[pluginId] = values;
+  }
+  return Object.keys(settings).length > 0 ? settings : undefined;
+}
+
 export function readBulkChanges(value: unknown): BulkEditChanges {
   if (!isRecord(value)) throw new BulkEditInputError("changes is required");
   const unknown = Object.keys(value).filter((key) => !CHANGE_KEYS.has(key));
@@ -117,93 +167,34 @@ export function readBulkChanges(value: unknown): BulkEditChanges {
     throw new BulkEditInputError(`Unknown changes: ${unknown.join(", ")}`);
   }
   const changes: BulkEditChanges = {};
-  if (value.credentialId !== undefined) {
-    changes.credentialId = wholeNumber(
-      value.credentialId,
-      1,
-      Number.MAX_SAFE_INTEGER,
-      "credentialId",
-    );
-  }
-  if (value.username !== undefined) {
-    const username =
-      typeof value.username === "string" ? value.username.trim() : "";
-    if (
-      !username ||
-      username.length > 255 ||
-      /[\u0000-\u001f]/.test(username)
-    ) {
-      throw new BulkEditInputError("username must be 1 to 255 characters");
-    }
-    changes.username = username;
-  }
-  if (value.port !== undefined) {
-    changes.port = wholeNumber(value.port, 1, 65535, "port");
-  }
-  if (value.jumpHosts !== undefined) {
-    const list = Array.isArray(value.jumpHosts) ? value.jumpHosts : null;
-    if (!list || list.length > 10) {
-      throw new BulkEditInputError(
-        "jumpHosts must be a list of up to 10 hosts",
-      );
-    }
-    changes.jumpHosts = list.map((entry) => ({
-      hostId: wholeNumber(
-        isRecord(entry) ? entry.hostId : undefined,
-        1,
-        Number.MAX_SAFE_INTEGER,
-        "jumpHosts.hostId",
-      ),
-    }));
-  }
-  if (value.keepaliveInterval !== undefined) {
-    changes.keepaliveInterval = wholeNumber(
-      value.keepaliveInterval,
-      1,
-      3600,
-      "keepaliveInterval",
-    );
-  }
-  if (value.keepaliveCountMax !== undefined) {
-    changes.keepaliveCountMax = wholeNumber(
-      value.keepaliveCountMax,
-      1,
-      100,
-      "keepaliveCountMax",
-    );
+  for (const key of Object.keys(NUMBER_KEYS) as (keyof typeof NUMBER_KEYS)[]) {
+    if (value[key] === undefined) continue;
+    const [min, max] = NUMBER_KEYS[key];
+    changes[key] = wholeNumber(value[key], min, max, key);
   }
   for (const key of BOOLEAN_KEYS) {
     if (value[key] === undefined) continue;
     if (typeof value[key] !== "boolean") {
       throw new BulkEditInputError(`${key} must be true or false`);
     }
-    changes[key] = value[key] as boolean;
+    changes[key] = value[key];
   }
-  if (value.statusCheckInterval !== undefined) {
+  if (value.username !== undefined) {
+    changes.username = readUsername(value.username);
+  }
+  if (value.jumpHosts !== undefined) {
+    changes.jumpHosts = readJumpHosts(value.jumpHosts);
+  }
+  const { statusCheckInterval } = value;
+  if (statusCheckInterval !== undefined) {
     changes.statusCheckInterval =
-      value.statusCheckInterval === null
+      statusCheckInterval === null
         ? null
-        : wholeNumber(
-            value.statusCheckInterval,
-            5,
-            86400,
-            "statusCheckInterval",
-          );
+        : wholeNumber(statusCheckInterval, 5, 86400, "statusCheckInterval");
   }
   if (value.pluginSettings !== undefined) {
-    if (!isRecord(value.pluginSettings)) {
-      throw new BulkEditInputError("pluginSettings must be an object");
-    }
-    const settings: Record<string, Record<string, unknown>> = {};
-    for (const [pluginId, values] of Object.entries(value.pluginSettings)) {
-      if (!isRecord(values)) {
-        throw new BulkEditInputError(
-          `pluginSettings.${pluginId} must be an object`,
-        );
-      }
-      if (Object.keys(values).length > 0) settings[pluginId] = values;
-    }
-    if (Object.keys(settings).length > 0) changes.pluginSettings = settings;
+    const settings = readPluginSettings(value.pluginSettings);
+    if (settings) changes.pluginSettings = settings;
   }
   if (Object.keys(changes).length === 0) {
     throw new BulkEditInputError("There is nothing to change");
@@ -351,13 +342,172 @@ export function bulkColumns(
   return { columns, body, own };
 }
 
-function fail(
+/** Why one host was left as it is. */
+class HostRefused extends Error {
+  constructor(
+    readonly code: BulkEditFailure,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** What the hosts of one bulk edit share. */
+interface BulkEditRun {
+  userId: string;
+  changes: BulkEditChanges;
+  requestMeta: ReturnType<typeof getRequestMeta>;
+  settings: SettingWrite[];
+  /** Whether anything but plugin settings changes. */
+  hasColumns: boolean;
+  /** Whether a managed host is left alone. */
+  locks: boolean;
+  desktopSettings: Awaited<ReturnType<typeof loadHostPluginSettings>>;
+  defaultsOf: (ownerId: string) => Promise<DefaultsContext>;
+}
+
+function assertEditable(
+  { changes, settings, locks }: BulkEditRun,
+  stored: HostRow,
+  isOwner: boolean,
+): void {
+  if (stored.sharedSource && process.env.ELECTRON_EMBEDDED === "true") {
+    throw new HostRefused(
+      "shared_copy",
+      "This was shared with you and is managed on the server",
+    );
+  }
+  if (changes.jumpHosts?.some((jump) => jump.hostId === stored.id)) {
+    throw new HostRefused("self_jump", "A host can't jump through itself");
+  }
+  if (!isOwner && settings.some((write) => write.ownerOnly)) {
+    throw new HostRefused(
+      "owner_only",
+      "Only the host's owner can change this setting",
+    );
+  }
+  if (locks) assertHostsUnlocked([stored.id]);
+}
+
+async function assertSettingsValid(
+  { userId, settings }: BulkEditRun,
+  hostId: number,
+): Promise<void> {
+  for (const write of settings) {
+    const problems = await runAsActor(userId, "request", () =>
+      validateSettingsSave(
+        write.manifest.id,
+        "host",
+        String(hostId),
+        write.values,
+      ),
+    );
+    const [first] = Object.values(problems);
+    if (first) throw new HostRefused("failed", first);
+  }
+}
+
+/** Saves the host's own columns, and says which core keys became its own. */
+async function saveColumns(
+  run: BulkEditRun,
+  stored: HostRow,
+  isOwner: boolean,
+): Promise<string[]> {
+  const { columns, body, own } = bulkColumns(run.changes, stored, isOwner);
+  const saved = await saveHostEdit({
+    userId: run.userId,
+    hostId: String(stored.id),
+    hostData: { name: stored.name, ip: stored.ip, ...body },
+    columns,
+    protocolAuthPatch: bulkProtocolLogins(
+      run.changes,
+      stored,
+      run.desktopSettings.get(stored.id),
+    ),
+    requestMeta: run.requestMeta,
+    batch: await run.defaultsOf(stored.userId),
+  });
+  if ("error" in saved) {
+    throw new HostRefused(
+      saved.status === 403 ? "owner_only" : "failed",
+      saved.error,
+    );
+  }
+  return own;
+}
+
+/** Saves one host and returns the keys that became its own. */
+async function editHost(
+  run: BulkEditRun,
+  hostId: number,
+  isOwner: boolean,
+): Promise<Array<[string, string]>> {
+  // Read here, so an edit saved a moment ago is not undone.
+  const [stored] = await createCurrentHostDefaultsRepository().listHosts({
+    hostIds: [hostId],
+  });
+  if (!stored) throw new HostRefused("denied", "You can't edit this host");
+  assertEditable(run, stored, isOwner);
+  await assertSettingsValid(run, hostId);
+
+  const keys: Array<[string, string]> = [];
+  if (run.hasColumns) {
+    for (const key of await saveColumns(run, stored, isOwner)) {
+      keys.push([CORE_NAMESPACE, key]);
+    }
+  }
+  for (const { manifest, values } of run.settings) {
+    for (const [key, value] of Object.entries(values)) {
+      const problem = await setSetting(
+        manifest,
+        "host",
+        String(hostId),
+        key,
+        value,
+      );
+      if (problem) throw new Error(problem);
+      keys.push([manifest.id, key]);
+    }
+  }
+  if (run.settings.length > 0) await touchHost(hostId);
+  if (!run.hasColumns) {
+    await logAudit({
+      userId: run.userId,
+      username: await getAuditUsername(run.userId),
+      action: "update_host",
+      resourceType: "host",
+      resourceId: String(hostId),
+      resourceName: stored.name ?? stored.ip ?? String(hostId),
+      ...run.requestMeta,
+      success: true,
+    });
+  }
+  return keys;
+}
+
+/** The answer for a host whose edit threw. */
+function failure(
+  userId: string,
   hostId: number,
   name: string | null,
-  code: BulkEditFailure,
-  error: string,
+  error: unknown,
 ): BulkEditResult {
-  return { hostId, name, ok: false, code, error };
+  const answer = (code: BulkEditFailure, text: string): BulkEditResult => ({
+    hostId,
+    name,
+    ok: false,
+    code,
+    error: text,
+  });
+  if (error instanceof HostRefused) return answer(error.code, error.message);
+  if (error instanceof HostLockedError) return answer("locked", error.message);
+  sshLogger.warn("Bulk edit of a host failed", {
+    operation: "host_bulk_edit",
+    userId,
+    hostId,
+    error: getErrorMessage(error),
+  });
+  return answer("failed", "Could not save this host");
 }
 
 export async function applyBulkEdit({
@@ -376,174 +526,51 @@ export async function applyBulkEdit({
   const hasColumns = Object.keys(changes).some(
     (key) => key !== "pluginSettings",
   );
-  const locks = hasColumns || settings.some((write) => write.shared);
-
-  const rows = new Map(
-    (await createCurrentHostDefaultsRepository().listHosts({ hostIds })).map(
-      (row) => [row.id, row],
-    ),
-  );
-
-  const desktopSettings = await loadHostPluginSettings(
-    [...rows.values()].filter((row) => !row.enableSsh).map((row) => row.id),
-  );
+  const rows = await createCurrentHostDefaultsRepository().listHosts({
+    hostIds,
+  });
+  const names = new Map(rows.map((row) => [row.id, row.name ?? row.ip]));
 
   // Shared hosts belong to others, so there can be more than one owner.
   const contexts = new Map<string, Promise<DefaultsContext>>();
-  const defaultsOf = (ownerId: string) => {
-    let context = contexts.get(ownerId);
-    if (!context) {
-      context = loadDefaultsContext(ownerId);
+  const run: BulkEditRun = {
+    userId,
+    changes,
+    requestMeta,
+    settings,
+    hasColumns,
+    locks: hasColumns || settings.some((write) => write.shared),
+    desktopSettings: await loadHostPluginSettings(
+      rows.filter((row) => !row.enableSsh).map((row) => row.id),
+    ),
+    defaultsOf: (ownerId) => {
+      const context = contexts.get(ownerId) ?? loadDefaultsContext(ownerId);
       contexts.set(ownerId, context);
-    }
-    return context;
+      return context;
+    },
   };
+
+  const accessTo = await permissionManager.hostAccessChecker(userId);
   const results: BulkEditResult[] = [];
   /** Hosts grouped by the keys that became their own, to write them at once. */
   const owned = new Map<string, number[]>();
-
   for (const hostId of hostIds) {
-    const stored = rows.get(hostId);
-    const connect = stored
-      ? await permissionManager.canAccessHost(userId, hostId, "connect")
-      : null;
     // A host the user can't see is never named.
-    const name = connect?.hasAccess
-      ? (stored!.name ?? stored!.ip ?? null)
-      : null;
-    const access = connect?.hasAccess
-      ? await permissionManager.canAccessHost(userId, hostId, "edit")
-      : null;
-    if (!stored || !access?.hasAccess) {
-      results.push(fail(hostId, name, "denied", "You can't edit this host"));
-      continue;
-    }
-    if (stored.sharedSource && process.env.ELECTRON_EMBEDDED === "true") {
-      results.push(
-        fail(
-          hostId,
-          name,
-          "shared_copy",
-          "This was shared with you and is managed on the server",
-        ),
-      );
-      continue;
-    }
-    if (changes.jumpHosts?.some((jump) => jump.hostId === hostId)) {
-      results.push(
-        fail(hostId, name, "self_jump", "A host can't jump through itself"),
-      );
-      continue;
-    }
-    if (!access.isOwner && settings.some((write) => write.ownerOnly)) {
-      results.push(
-        fail(
-          hostId,
-          name,
-          "owner_only",
-          "Only the host's owner can change this setting",
-        ),
-      );
-      continue;
-    }
-
+    const visible = names.has(hostId) && accessTo(hostId).hasAccess;
+    const name = visible ? (names.get(hostId) ?? null) : null;
     try {
-      if (locks) assertHostsUnlocked([hostId]);
-      let rejected: string | undefined;
-      for (const write of settings) {
-        rejected = Object.values(
-          await runAsActor(userId, "request", () =>
-            validateSettingsSave(
-              write.manifest.id,
-              "host",
-              String(hostId),
-              write.values,
-            ),
-          ),
-        )[0];
-        if (rejected) break;
+      const access = accessTo(hostId, "edit");
+      if (!visible || !access.hasAccess) {
+        throw new HostRefused("denied", "You can't edit this host");
       }
-      if (rejected) {
-        results.push(fail(hostId, name, "failed", rejected));
-        continue;
-      }
-
-      const keys: Array<[string, string]> = [];
-      if (hasColumns) {
-        const { columns, body, own } = bulkColumns(
-          changes,
-          stored,
-          access.isOwner,
-        );
-        const saved = await saveHostEdit({
-          userId,
-          hostId: String(hostId),
-          hostData: { name: stored.name, ip: stored.ip, ...body },
-          columns: { ...columns },
-          protocolAuthPatch: bulkProtocolLogins(
-            changes,
-            stored,
-            desktopSettings.get(hostId),
-          ),
-          requestMeta,
-          batch: await defaultsOf(stored.userId),
-        });
-        if ("error" in saved) {
-          results.push(
-            fail(
-              hostId,
-              name,
-              saved.status === 403 ? "owner_only" : "failed",
-              saved.error,
-            ),
-          );
-          continue;
-        }
-        keys.push(...own.map((key): [string, string] => [CORE_NAMESPACE, key]));
-      }
-
-      for (const { manifest, values } of settings) {
-        for (const [key, value] of Object.entries(values)) {
-          const problem = await setSetting(
-            manifest,
-            "host",
-            String(hostId),
-            key,
-            value,
-          );
-          if (problem) throw new Error(problem);
-          keys.push([manifest.id, key]);
-        }
-      }
-      if (settings.length > 0) await touchHost(hostId);
-      if (!hasColumns) {
-        await logAudit({
-          userId,
-          username: await getAuditUsername(userId),
-          action: "update_host",
-          resourceType: "host",
-          resourceId: String(hostId),
-          resourceName: name ?? String(hostId),
-          ...requestMeta,
-          success: true,
-        });
-      }
-
+      const keys = await withEditLock(`host:${hostId}`, () =>
+        editHost(run, hostId, access.isOwner),
+      );
       const group = JSON.stringify(keys);
       owned.set(group, [...(owned.get(group) ?? []), hostId]);
       results.push({ hostId, name, ok: true });
     } catch (error) {
-      if (error instanceof HostLockedError) {
-        results.push(fail(hostId, name, "locked", error.message));
-        continue;
-      }
-      sshLogger.warn("Bulk edit of a host failed", {
-        operation: "host_bulk_edit",
-        userId,
-        hostId,
-        error: getErrorMessage(error),
-      });
-      results.push(fail(hostId, name, "failed", "Could not save this host"));
+      results.push(failure(userId, hostId, name, error));
     }
   }
 
