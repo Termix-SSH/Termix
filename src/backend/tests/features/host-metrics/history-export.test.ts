@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { startServer, type TestServer } from "./server";
 import { createHostMetricsRepository } from "../../../features/host-metrics/repository.js";
 import {
@@ -101,30 +101,34 @@ describe("rates and buckets", () => {
 });
 
 describe("export", () => {
-  it("streams every row once, across pages", async () => {
+  it("writes every row once, a stretch of time at a time", async () => {
     server = await startServer();
-    const now = Date.now();
-    const add = server.db.sqlite.transaction(() => {
-      for (let i = 4500; i > 0; i--) insert(7, now - i * 1000, 1, i);
-    });
-    add();
+    const day = 86_400_000;
+    const to = Date.parse("2026-12-01T00:00:00Z");
+    const from = to - 4 * day;
+    server.db.sqlite.transaction(() => {
+      // Every six hours, so samples sit right on the edges of each day.
+      for (let at = from; at <= to; at += day / 4) insert(7, at, 1);
+    })();
     const repository = createHostMetricsRepository(
       await featureDbOf("host-metrics", server.mock.ctx.db),
     );
-    let csv = "";
-    let chunks = 0;
-    for await (const chunk of csvPages(
-      repository,
-      7,
-      ["cpu"],
-      { from: now - 86_400_000, to: now },
-      "UTC",
-    )) {
-      csv += chunk;
-      chunks++;
-    }
-    expect(chunks).toBeGreaterThan(2);
-    expect(csv.trim().split("\r\n")).toHaveLength(4501);
+    const read = vi.spyOn(repository, "listSamples");
+    const lines = async (span: { from: number; to: number }) => {
+      let csv = "";
+      for await (const chunk of csvPages(repository, 7, ["cpu"], span, "UTC")) {
+        csv += chunk;
+      }
+      const times = csv.trim().split("\r\n").slice(1);
+      expect(new Set(times).size).toBe(times.length);
+      return times.length;
+    };
+    expect(await lines({ from, to })).toBe(17);
+    expect(read).toHaveBeenCalledTimes(5);
+    read.mockClear();
+    // Decades cost no more reads than a few months.
+    expect(await lines({ from: 0, to })).toBe(17);
+    expect(read.mock.calls.length).toBeLessThanOrEqual(101);
   });
 
   it("downloads the chosen metrics with units in the headers", async () => {

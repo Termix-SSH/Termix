@@ -23,9 +23,9 @@ import {
   type MetricsHistoryRow,
 } from "./repository.js";
 
-/** 90 days of one minute samples go out in this many rows at a time. */
-const PAGE_ROWS = 2000;
 const DAY_MS = 86_400_000;
+/** An export reads this many stretches of time at most, so any range is cheap. */
+const MAX_WINDOWS = 100;
 
 const HEADERS: Record<HistoryMetric, string> = {
   cpu: "CPU (%)",
@@ -86,9 +86,13 @@ export function parseSpan(
   return days > 0 && days <= 90 ? { from: now - days * DAY_MS, to: now } : null;
 }
 
-/** The CSV, a page at a time, so a long range never sits in memory whole. */
+/**
+ * The CSV, a stretch of time per chunk, so a long range never sits in memory
+ * whole. Paging by time rather than by row count, because MySQL cannot sort by
+ * its prefix index and would re-read the whole range for every page.
+ */
 export async function* csvPages(
-  repository: Pick<HostMetricsRepository, "pageSamples">,
+  repository: Pick<HostMetricsRepository, "listSamples">,
   hostId: number,
   metrics: HistoryMetric[],
   span: { from: number; to: number },
@@ -96,15 +100,16 @@ export async function* csvPages(
 ): AsyncGenerator<string> {
   yield csvLine(["time", ...metrics.map((metric) => HEADERS[metric])]);
   let previous: MetricsHistoryRow | null = null;
-  let after = "";
-  const to = sqlTimestamp(new Date(span.to));
-  for (;;) {
-    const rows = await repository.pageSamples(
+  const step = Math.max(
+    DAY_MS,
+    Math.ceil((span.to - span.from) / MAX_WINDOWS / 1000) * 1000,
+  );
+  for (let start = span.from; start <= span.to; start += step) {
+    const rows = await repository.listSamples(
       hostId,
-      sqlTimestamp(new Date(span.from)),
-      to,
-      after,
-      PAGE_ROWS,
+      sqlTimestamp(new Date(start)),
+      // Stamps are whole seconds and both ends count.
+      sqlTimestamp(new Date(Math.min(start + step - 1000, span.to))),
     );
     let chunk = "";
     for (const row of rows) {
@@ -115,8 +120,6 @@ export async function* csvPages(
       previous = row;
     }
     if (chunk) yield chunk;
-    if (rows.length < PAGE_ROWS) return;
-    after = rows[rows.length - 1].ts;
   }
 }
 
