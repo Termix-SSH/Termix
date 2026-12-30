@@ -234,6 +234,25 @@ describe("extra monitor windows", () => {
     expect(opened[0]).toMatchObject({ screenX: 5000, screenY: 20 });
     expect(monitors.getState().placesWindows).toBe(true);
   });
+
+  it("do not watch the screens once the session is closed", async () => {
+    const details = Object.assign(new EventTarget(), { screens: [] });
+    const listen = vi.spyOn(details, "addEventListener");
+    let answer = (_: typeof details) => {};
+    vi.stubGlobal(
+      "getScreenDetails",
+      () => new Promise<typeof details>((resolve) => (answer = resolve)),
+    );
+    vi.stubGlobal("navigator", {
+      permissions: { query: async () => ({ state: "granted" }) },
+    });
+    monitors.attach(session);
+    await vi.advanceTimersByTimeAsync(0);
+    monitors.dispose();
+    answer(details);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(listen).not.toHaveBeenCalled();
+  });
 });
 
 it("frames are drawn for a moment after a change", () => {

@@ -7,7 +7,7 @@ import {
   useCallback,
 } from "react";
 import Guacamole from "guacamole-common-js";
-import { bindAudioUnlock } from "./guacamole-audio";
+import { bindAudioUnlock, playAudio } from "./guacamole-audio";
 import { displaySocket } from "./guacamole-display-socket.ts";
 import { UploadIcon } from "@/components/icons";
 import { DropHint } from "@/components/float-line";
@@ -762,9 +762,7 @@ export const GuacamoleDisplay = forwardRef<
         });
       };
 
-    client.onaudio = (stream: Guacamole.InputStream, mimetype: string) => {
-      return Guacamole.AudioPlayer.getInstance(stream, mimetype);
-    };
+    client.onaudio = playAudio;
 
     playVideoStreams({
       client,

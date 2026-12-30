@@ -174,7 +174,10 @@ export function createMonitorWindows() {
         });
         if (known !== "granted") return;
       }
-      screens = await get.call(window);
+      const found = await get.call(window);
+      // The session may have closed while the browser was asking.
+      if (!session) return;
+      screens = found;
       screens.addEventListener("screenschange", publish);
       publish();
     } catch {
