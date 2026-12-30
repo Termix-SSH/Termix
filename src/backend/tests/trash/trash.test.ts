@@ -354,6 +354,25 @@ describe("a deleted folder", () => {
     expect(world.rows("SELECT * FROM trash_items")).toEqual([]);
   });
 
+  run("says which hosts went, like deleting them one by one", async () => {
+    makeFolder();
+    const { pluginEvents, TOPICS } = await import("../../plugins/events.js");
+    const seen: unknown[] = [];
+    const off = [TOPICS.internalEvent, TOPICS.hostDeleted].map((topic) =>
+      pluginEvents.on(topic, (payload) => void seen.push(payload)),
+    );
+    await folders.deleteFolderWithHosts(TEST_USER, "Production / Web");
+    off.forEach((stop) => stop());
+    expect(seen).toHaveLength(4);
+    expect(seen).toContainEqual({ hostId: 3, userId: TEST_USER });
+    expect(seen).toContainEqual({
+      event: "host_deleted",
+      userId: TEST_USER,
+      hostId: 3,
+      details: { name: expect.any(String) },
+    });
+  });
+
   run("joins a folder of that name made since", async () => {
     makeFolder();
     const { trashId } = await folders.deleteFolderWithHosts(

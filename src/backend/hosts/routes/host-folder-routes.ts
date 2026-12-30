@@ -96,9 +96,13 @@ export function registerHostFolderRoutes(
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const { oldName, newName } = req.body;
+      const { oldName, newName } = req.body ?? {};
 
-      if (!isNonEmptyString(userId) || !oldName || !newName) {
+      if (
+        !isNonEmptyString(userId) ||
+        !isNonEmptyString(oldName) ||
+        !isNonEmptyString(newName)
+      ) {
         sshLogger.warn("Invalid data for folder rename");
         return res
           .status(400)
@@ -234,9 +238,9 @@ export function registerHostFolderRoutes(
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const { name, color, icon, credentialId, localOnly } = req.body;
+      const { name, color, icon, credentialId, localOnly } = req.body ?? {};
 
-      if (!isNonEmptyString(userId) || !name) {
+      if (!isNonEmptyString(userId) || !isNonEmptyString(name)) {
         return res.status(400).json({ error: "Folder name is required" });
       }
 

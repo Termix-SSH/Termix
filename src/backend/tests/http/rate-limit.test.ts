@@ -54,6 +54,21 @@ describe("rate limits", () => {
     expect(hit("f", limit, 2)).toBe(10);
   });
 
+  it("stops someone testing connections in a loop", async () => {
+    const server = app();
+    for (const path of ["proxy/test", "host/test", "host/7/test"]) {
+      resetRateLimits();
+      const codes = await flood(server, 31, () =>
+        request(server)
+          .post(`/host/db/${path}`)
+          .set("Authorization", "Bearer one")
+          .send({}),
+      );
+      expect(codes.slice(0, 30).every((code) => code === 200)).toBe(true);
+      expect(codes[30]).toBe(429);
+    }
+  });
+
   it("stops login floods against one account", async () => {
     const server = app();
     const codes = await flood(server, 12, () =>

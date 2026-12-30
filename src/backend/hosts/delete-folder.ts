@@ -5,7 +5,6 @@ import {
   createCurrentSshCredentialUsageRepository,
   createCurrentTrashRepository,
 } from "../database/repositories/factory.js";
-import { sshLogger } from "../logging/logger.js";
 import { recentActivity } from "../plugins/activity-provider.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { deleteRow, selectRows } from "../trash/raw-rows.js";
@@ -15,7 +14,7 @@ import {
   moveToTrash,
   type DeleteOptions,
 } from "../trash/trash.js";
-import { getErrorMessage } from "../utils/error-message.js";
+import { emitInternalEvent } from "./internal-events.js";
 
 /**
  * Deletes a folder, its subfolders and every host in them, as one item in the
@@ -53,16 +52,9 @@ export async function deleteFolderWithHosts(
     throw error;
   }
 
-  try {
-    for (const hostId of hostIds) {
-      pluginEvents.emit(TOPICS.hostDeleted, { hostId, userId });
-    }
-  } catch (err) {
-    sshLogger.warn("Failed to publish host deletion events", {
-      operation: "folder_hosts_delete",
-      folderName,
-      error: getErrorMessage(err),
-    });
+  for (const { id: hostId, name, ip } of hosts) {
+    emitInternalEvent("host_deleted", userId, hostId, { name: name ?? ip });
+    pluginEvents.emit(TOPICS.hostDeleted, { hostId, userId });
   }
   return { deletedCount: hosts.length, trashId };
 }

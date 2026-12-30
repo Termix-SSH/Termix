@@ -15,10 +15,10 @@ interface HostStatusRoutesDeps {
   requireAdmin: RequestHandler;
 }
 
-/** "1,2,3" to a set of ids; undefined means the caller asked for all. */
 /** Set on GET /host/status when no plugin provides host status. */
 const STATUS_OFF_HEADER = "X-Termix-Host-Status";
 
+/** "1,2,3" to a set of ids; undefined means the caller asked for all. */
 export function parseStatusHostIds(value: unknown): Set<number> | null {
   if (value === undefined) return null;
   if (typeof value !== "string") return new Set();

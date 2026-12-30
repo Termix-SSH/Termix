@@ -77,6 +77,7 @@ async function describeLevel(
 
 /** The folder a user may edit defaults for, by id. */
 async function ownedFolder(userId: string, folderId: number) {
+  if (!Number.isInteger(folderId)) return null;
   const folder =
     await createCurrentHostDefaultsRepository().findFolder(folderId);
   return folder && folder.userId === userId ? folder : null;

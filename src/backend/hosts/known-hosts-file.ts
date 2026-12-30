@@ -194,7 +194,9 @@ export async function matchKnownHosts(
   const idsByName = new Map<string, number[]>();
   for (const target of targets) {
     const name = knownHostsName(target.address, target.port);
-    idsByName.set(name, [...(idsByName.get(name) ?? []), target.id]);
+    const ids = idsByName.get(name);
+    if (ids) ids.push(target.id);
+    else idsByName.set(name, [target.id]);
   }
 
   const byTarget = new Map<number, KnownHostEntry[]>();
@@ -231,7 +233,9 @@ export async function matchKnownHosts(
     if (names.size === 0) unmatched++;
     for (const name of names) {
       for (const id of idsByName.get(name)!) {
-        byTarget.set(id, [...(byTarget.get(id) ?? []), entry]);
+        const found = byTarget.get(id);
+        if (found) found.push(entry);
+        else byTarget.set(id, [entry]);
       }
     }
   }

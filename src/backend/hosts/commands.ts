@@ -107,6 +107,8 @@ export function execCommand(
         }
         return;
       }
+      // It came after the time ran out, so nobody waits for it anymore.
+      if (settled) return void _stream.destroy();
 
       stream = _stream;
       stream

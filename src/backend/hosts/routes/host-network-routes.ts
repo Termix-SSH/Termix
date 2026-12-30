@@ -1,12 +1,49 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
+import type { ProxyNode } from "../../../types/index.js";
 import { sshLogger } from "../../logging/logger.js";
+import { testProxyConnectivity } from "../../network/proxy-helper.js";
+import { isNonEmptyString, isRecord } from "../../utils/values.js";
 
 interface HostNetworkRoutesDeps {
   authenticateJWT: RequestHandler;
   requireViewPermission: RequestHandler;
   requireDataAccess: RequestHandler;
   requireCreatePermission: RequestHandler;
+}
+
+const MAX_PROXY_HOPS = 10;
+
+/** A host with a port, and only text in the login fields. */
+function isEndpoint(value: unknown): value is { host: string; port: number } {
+  if (!isRecord(value)) return false;
+  const { host, port, username, password } = value;
+  return (
+    isNonEmptyString(host) &&
+    Number.isInteger(port) &&
+    Number(port) > 0 &&
+    Number(port) < 65536 &&
+    [username, password].every((text) => !text || typeof text === "string")
+  );
+}
+
+/** What a proxy test may use from the request, or null when it makes no sense. */
+function readProxyTest(
+  body: unknown,
+): Parameters<typeof testProxyConnectivity>[0] | null {
+  if (!isRecord(body)) return null;
+  const { singleProxy, proxyChain, testTarget } = body;
+  const chain: unknown[] = Array.isArray(proxyChain) ? proxyChain : [];
+  const single = isEndpoint(singleProxy) ? singleProxy : undefined;
+  const target = isEndpoint(testTarget) ? testTarget : undefined;
+  if (chain.length > MAX_PROXY_HOPS || !chain.every(isEndpoint)) return null;
+  if ((singleProxy && !single) || (testTarget && !target)) return null;
+  if (!single && chain.length === 0) return null;
+  return {
+    singleProxy: single,
+    proxyChain: chain as unknown as ProxyNode[],
+    testTarget: target,
+  };
 }
 
 export function registerHostNetworkRoutes(
@@ -61,7 +98,9 @@ export function registerHostNetworkRoutes(
    *       200:
    *         description: Test result
    *       400:
-   *         description: No proxy given
+   *         description: No proxy given, or one without a host and port
+   *       429:
+   *         description: Too many tests, try again later
    *       500:
    *         description: Proxy connection failed
    */
@@ -72,23 +111,13 @@ export function registerHostNetworkRoutes(
     requireDataAccess,
     async (req: Request, res: Response) => {
       try {
-        const { singleProxy, proxyChain, testTarget } = req.body;
-        if (!singleProxy && !(Array.isArray(proxyChain) && proxyChain.length)) {
+        const test = readProxyTest(req.body);
+        if (!test) {
           return res
             .status(400)
-            .json({ success: false, error: "No proxy configuration provided" });
+            .json({ success: false, error: "No usable proxy configuration" });
         }
-
-        const { testProxyConnectivity } =
-          await import("../../network/proxy-helper.js");
-
-        const result = await testProxyConnectivity({
-          singleProxy,
-          proxyChain,
-          testTarget,
-        });
-
-        res.json(result);
+        res.json(await testProxyConnectivity(test));
       } catch (error) {
         sshLogger.error("Proxy connectivity test failed", error, {
           operation: "proxy_test",
@@ -178,6 +207,8 @@ export function registerHostNetworkRoutes(
    *         description: "{ ok: true } or { ok: false, reason } with reason auth, refused, timeout, dns, unreachable, host-key, host-key-type, jump-host or other"
    *       400:
    *         description: No address given
+   *       429:
+   *         description: Too many tests, try again later
    *       500:
    *         description: The test could not run
    */
@@ -215,6 +246,8 @@ export function registerHostNetworkRoutes(
    *         description: Bad host id
    *       404:
    *         description: Host not found or no access
+   *       429:
+   *         description: Too many tests, try again later
    *       500:
    *         description: The test could not run
    */

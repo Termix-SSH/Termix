@@ -122,6 +122,21 @@ describe("execCommand", () => {
     expect(ended.signals).toEqual(["KILL"]);
   });
 
+  it("closes a channel that opens after the time ran out", async () => {
+    let open = (_error: undefined, _stream: unknown) => {};
+    const client = {
+      exec: (_command: string, _options: unknown, cb: typeof open) => {
+        open = cb;
+      },
+    };
+    await expect(execCommand(client as never, "x", 10)).rejects.toThrow(
+      "Command timeout",
+    );
+    const destroy = vi.fn();
+    open(undefined, Object.assign(new EventEmitter(), { destroy }));
+    expect(destroy).toHaveBeenCalledOnce();
+  });
+
   it("writes stdin and then closes it", async () => {
     const { client, commands } = fakeClient((_c, stdin) => ({
       stdout: `got ${stdin}`,

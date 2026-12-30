@@ -95,6 +95,23 @@ describe("proxy test", () => {
   it("needs a proxy", async () => {
     expect((await post("/db/proxy/test", {})).status).toBe(400);
   });
+
+  it("refuses values of the wrong shape and very long chains", async () => {
+    const proxy = { host: "p", port: 1080 };
+    for (const body of [
+      { singleProxy: "p:1080" },
+      { singleProxy: { host: ["p"], port: 1080 } },
+      { singleProxy: { host: "p", port: 70000 } },
+      { singleProxy: { ...proxy, username: { a: 1 } } },
+      { proxyChain: [proxy, null] },
+      { proxyChain: Array(11).fill(proxy) },
+      { singleProxy: proxy, testTarget: { host: "t" } },
+    ]) {
+      expect((await post("/db/proxy/test", body)).status).toBe(400);
+    }
+    const good = { proxyChain: [proxy, proxy], testTarget: proxy };
+    expect((await post("/db/proxy/test", good)).status).toBe(200);
+  });
 });
 
 describe("host test", () => {

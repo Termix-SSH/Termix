@@ -773,6 +773,8 @@
 - An SSH key in the encrypted PKCS#8 format can be saved with its passphrase
 - Turning status checks on or off for many hosts at once takes effect right away
 - A host shared with a certificate login signs in with the certificate for the people it is shared with, and so does Quick Connect with a saved certificate login
+- Files, Docker and other features use a new password or key right away instead of a connection that is still open with the old one
+- Several features at once on a server that allows few sessions per connection wait for their turn instead of failing with "Channel open failure"
 
 ### Removed
 
@@ -800,8 +802,6 @@
 - Some API answers and routes nothing calls anymore: GET /users/sso-providers, /users/:method/login, /database/restore, /database/migration/status and /database/migration/history, the version field of GET /version (use remoteVersion), recordingPath in recording answers, and the updates key of PUT /plugin-api/snippets/reorder (use snippets)
 - Empty 2.8 columns for RDP, VNC, Telnet and authenticator logins. Each is dropped once its last value has moved
 - Opening encrypted database files made before 26.10. Update to 26.12.2 first
-- Files, Docker and other features use a new password or key right away instead of a connection that is still open with the old one
-- Several features at once on a server that allows few sessions per connection wait for their turn instead of failing with "Channel open failure"
 
 ## 26.12.2
 

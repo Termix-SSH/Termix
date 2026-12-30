@@ -296,6 +296,15 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    // Each one connects to an address the user typed.
+    name: "host-test",
+    methods: ["POST"],
+    path: /^\/host\/db\/(proxy\/test|host\/([^/]+\/)?test)$/,
+    perIp: { max: 120, windowMs: MINUTE },
+    perAccount: { max: 30, windowMs: MINUTE },
+    account: sessionAccount,
+  },
+  {
     // Fetches an address the user typed.
     name: "theme-import",
     methods: ["POST"],

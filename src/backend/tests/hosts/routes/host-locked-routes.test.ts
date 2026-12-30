@@ -124,4 +124,19 @@ describe("routes on locked hosts", () => {
       .expect(200);
     expect(state.renamed).toBe(1);
   });
+
+  it("refuses folder names that are not text", async () => {
+    for (const body of [
+      { oldName: ["Prod"], newName: "Live" },
+      { oldName: "Prod", newName: { a: 1 } },
+      { oldName: "Prod", newName: " " },
+    ]) {
+      await request(app()).put("/folders/rename").send(body).expect(400);
+    }
+    await request(app())
+      .put("/folders/metadata")
+      .send({ name: 7, color: "red" })
+      .expect(400);
+    expect(state.renamed).toBe(0);
+  });
 });
