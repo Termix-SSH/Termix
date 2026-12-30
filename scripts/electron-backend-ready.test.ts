@@ -75,6 +75,7 @@ function runBoot(env: Record<string, string>) {
     "./plugins/index.js": { initializePlugins },
     "./features/runtime.js": { startBuiltInFeature: async () => {} },
     "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
+    "./hosts/connection-upkeep.js": { startConnectionUpkeep: noop },
     "./hosts/sources/schedule.js": { startHostSourceSchedule: noop },
     "./trash/schedule.js": { startTrashExpiry: noop },
     "./server-backup/schedule.js": { startServerBackupSchedule: noop },
