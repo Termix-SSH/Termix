@@ -1,4 +1,5 @@
 import * as React from "react";
+import { inlineSign } from "@/i18n/direction";
 import { cn } from "@/lib/utils";
 
 /**
@@ -70,11 +71,20 @@ export function ToolRow({
   edge = "none",
   className,
   children,
+  onWheel,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { edge?: PaneEdge }) {
   return (
     <Pane
       role="toolbar"
+      // A row too wide for its place scrolls with a plain mouse wheel. Menus
+      // opened from it sit elsewhere in the page and are left alone.
+      onWheel={(event) => {
+        onWheel?.(event);
+        const row = event.currentTarget;
+        if (row.contains(event.target as Node))
+          row.scrollLeft += event.deltaY * inlineSign();
+      }}
       edge={edge}
       className={cn(
         "flex h-tool-row shrink-0 items-center gap-1 overflow-x-auto px-2 scrollbar-none",
