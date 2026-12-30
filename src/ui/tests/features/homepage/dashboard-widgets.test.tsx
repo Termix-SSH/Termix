@@ -25,12 +25,17 @@ vi.mock("@/features/homepage/widgets/load-widgets", () => ({
 }));
 vi.mock("@/features/homepage/widgets/WidgetRegistry", () => ({
   useWidgetTypes: () => [],
-  getWidgetType: () => ({
-    defaultConfig: {},
+  getWidgetType: (id: string) => ({
+    defaultConfig: id === "clock" ? {} : { urls: [] },
     defaultSize: { w: 6, h: 100 },
-    component: () => {
-      throw new Error("broken widget");
-    },
+    component:
+      id === "clock"
+        ? () => {
+            throw new Error("broken widget");
+          }
+        : ({ config }: { config: { urls: string[] } }) => (
+            <span>{config.urls.length} addresses</span>
+          ),
   }),
 }));
 
@@ -74,4 +79,14 @@ it("keeps a widget that throws inside its own tile", async () => {
   await waitFor(() => expect(result.current.ready).toBe(true));
   render(<div>{result.current.render(1, false)}</div>);
   expect(await screen.findByTestId("plugin-crash")).toBeTruthy();
+});
+
+it("gives a widget saved without a setting its default", async () => {
+  api.getHomepageItems.mockResolvedValue([
+    { id: 3, typeId: "ping_status", title: null, config: "{}" },
+  ]);
+  const { result } = renderHook(() => useHomepageWidgets(false));
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  render(<>{result.current.render(3, false)}</>);
+  expect(await screen.findByText("0 addresses")).toBeTruthy();
 });

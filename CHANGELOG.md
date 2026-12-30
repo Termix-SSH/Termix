@@ -608,6 +608,7 @@
 - The dashboard links card says when it could not load instead of looking empty
 - Widget settings let you type a refresh time or item count without it jumping to another number
 - Very long alerts with emoji are no longer cut through the middle of a character
+- Widgets saved without some of their settings show instead of failing
 - Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
 - A server that can't read its `.env` file now stops with a clear message instead of making new keys
 - Signing in no longer reads every saved host and credential each time

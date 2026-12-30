@@ -59,6 +59,20 @@ export function widgetSize(widget: CanvasWidget) {
   );
 }
 
+/**
+ * A widget saved without a setting, like one the API or an older version
+ * made, gets the value a new one would have.
+ */
+function withDefaults(
+  type: ReturnType<typeof getWidgetType>,
+  config: unknown,
+): Record<string, unknown> {
+  return {
+    ...(type?.defaultConfig as Record<string, unknown> | undefined),
+    ...(config as Record<string, unknown>),
+  };
+}
+
 const WidgetTile = withPluginContext(
   FEATURE_ID,
   function WidgetTile({
@@ -75,7 +89,12 @@ const WidgetTile = withPluginContext(
     const { t } = useTranslation(FEATURE_ID);
     // A plugin widget appears once its plugin starts.
     useWidgetTypes();
-    const Widget = getWidgetType(widget.typeId)?.component;
+    const type = getWidgetType(widget.typeId);
+    const Widget = type?.component;
+    const config = useMemo(
+      () => withDefaults(type, widget.config),
+      [type, widget.config],
+    );
     return (
       <Card flush className={editing ? "relative h-full pt-6" : "h-full"}>
         {editing && (
@@ -94,7 +113,7 @@ const WidgetTile = withPluginContext(
           <PluginScope pluginId={FEATURE_ID}>
             <Widget
               widget={widget}
-              config={widget.config as Record<string, unknown>}
+              config={config}
               isReadOnly={editing}
               onConfigUpdate={onConfigUpdate}
             />
@@ -327,7 +346,8 @@ export function useHomepageWidgets(editMode: boolean) {
           void update(widget.id, widget.title, config)
         }
         onSettings={() => {
-          setEditing(widget);
+          const type = getWidgetType(widget.typeId);
+          setEditing({ ...widget, config: withDefaults(type, widget.config) });
           setDialogKey((key) => key + 1);
         }}
       />
