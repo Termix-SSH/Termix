@@ -1,5 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { act, cleanup, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { renderWithApp } from "../../../../backend/plugins/sdk/testing";
 import type { TermixApp } from "@/app-api";
 import { HostEditView } from "@/hosts/editor/HostEditView";
@@ -10,6 +16,60 @@ afterEach(() => {
   dispose?.();
   dispose = null;
   cleanup();
+});
+
+async function renderEditor(draft?: Record<string, unknown>) {
+  const rendered = await renderWithApp(
+    {
+      activate: (given: TermixApp) => {
+        given.registerPanel("editor", () => (
+          <HostEditView host={null} hosts={[]} draft={draft as never} />
+        ));
+      },
+    } as never,
+    {
+      manifest: {
+        contributes: { panels: [{ id: "editor" }], hostEditorSections: [] },
+      } as never,
+    },
+  );
+  rendered.renderPanel("editor");
+  return screen.findByRole("button", { name: /^(Save|common.save)$/ });
+}
+
+describe("Edit host save with errors", () => {
+  const seen: Element[] = [];
+  const watch = () => {
+    seen.length = 0;
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      seen.push(this);
+    });
+  };
+
+  it("scrolls to the missing address and focuses it", async () => {
+    watch();
+    fireEvent.click(await renderEditor());
+    await waitFor(() => expect(seen.length).toBe(1));
+    expect(seen[0].getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(seen[0]);
+  });
+
+  it("opens the closed group that holds the wrong field", async () => {
+    watch();
+    const save = await renderEditor({ ip: "10.0.0.9" });
+    const tab = screen.getByText(/^(Network|hostEditor.group.network)$/);
+    const network = () =>
+      document.querySelector('[data-host-editor-group="network"]');
+    fireEvent.click(tab);
+    fireEvent.change(document.querySelector('[id$="-mac"]')!, {
+      target: { value: "nonsense" },
+    });
+    fireEvent.click(tab);
+    expect(network()).toBeNull();
+    fireEvent.click(save);
+    await waitFor(() => expect(seen.length).toBe(1));
+    expect(network()?.contains(seen[0])).toBe(true);
+  });
 });
 
 describe("Edit host sections", () => {

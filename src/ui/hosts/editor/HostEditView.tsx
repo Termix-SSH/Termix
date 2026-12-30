@@ -1,34 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { FormPage } from "@/components/form-page";
-import { ErrorLine, SectionHeading } from "@/components/form-row";
-import {
-  ArrowSwitchIcon,
-  ContainerIcon,
-  DeviceDesktopIcon,
-  FileDirectoryIcon,
-  GearIcon,
-  GlobeIcon,
-  KeyIcon,
-  LockIcon,
-  PeopleIcon,
-  PulseIcon,
-  SlidersIcon,
-  TerminalIcon,
-} from "@/components/icons";
+import { KeyIcon } from "@/components/icons";
 import { SectionCard, SectionColumns } from "@/components/section-card";
-import { CardIconContext } from "@/components/card-icon-context";
-import { TabStrip } from "@/components/tab-strip";
-import { HostDataItems } from "@/components/data-view/DataSlot";
 import { HostDefaultsContext } from "@/contexts/host-defaults";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { HostShareModal } from "@/hosts/HostShareModal";
-import { useHostPolicy } from "@/hosts/use-host-policy";
-import {
-  hostEditorToolbarItemsFor,
-  useHostEditorToolbarItems,
-} from "@/registry/host-contributions";
 import { useHostProtocols } from "@/registry/host-protocols";
 import {
   useHostEditorSections,
@@ -40,7 +18,6 @@ import type { SSHHost } from "@/types";
 import type { Host } from "@/types/ui-types";
 import { canShareHost } from "./host-permissions";
 import { editorGroups, type EditorGroup } from "./section-groups";
-import { HostTestLine } from "./host-test";
 import { useHostTest } from "@/hosts/editor/use-host-test";
 import { StartFromTemplate } from "@/hosts/templates/StartFromTemplate";
 import { useHostForm, type HostFormState } from "./use-host-form";
@@ -48,14 +25,14 @@ import { useCredentialOptions } from "./use-credential-options";
 import { ToolSwitchesContext } from "./tool-switch-context";
 import { ToolsSection } from "./tool-switches";
 import { useToolSwitches } from "@/hosts/editor/use-tool-switches";
+import { EditorActions, EditorStatus } from "./EditorActions";
+import { EditorNotices } from "./EditorNotices";
+import { errorGroup, useRevealError } from "./reveal-error";
 import { WhereSection } from "./sections/WhereSection";
 import { ExtrasSection } from "./sections/ExtrasSection";
 import { LoginSection } from "./sections/LoginSection";
-import {
-  NetworkSection,
-  SshSessionFields,
-  StatusCheckFields,
-} from "./sections/NetworkSection";
+import { coreFields } from "./core-fields";
+import { GroupCards, ToolSettings } from "./ToolSettings";
 
 const HostConflict = lazy(() => import("./HostConflict"));
 
@@ -99,44 +76,47 @@ const SPLIT_SECTIONS = new Set([
   "telnet",
 ]);
 
-/** Lines above the form: who owns the host and what is locked. */
-function Notices({ host, state }: { host: Host | null; state: HostFormState }) {
-  const { t } = useTranslation();
-  const policy = useHostPolicy();
-  const owner = host?.ownerUsername || "?";
-  const lines: { icon: React.ReactNode; text: string }[] = [];
-  if (policy.credentialStorage === false)
-    lines.push({ icon: <LockIcon />, text: t("admin.credentialStorageOff") });
-  if (state.lock) {
-    lines.push({
-      icon: <LockIcon />,
-      text: t("hosts.managedBanner", { plugin: state.lock.pluginName }),
-    });
-    if (state.lock.note) lines.push({ icon: null, text: state.lock.note });
-  } else if (state.isShared) {
-    lines.push({
-      icon: <PeopleIcon />,
-      text: state.sharedCopy
-        ? t("hosts.sharing.sharedCopyBanner", { owner })
-        : state.readOnly
-          ? t("hosts.sharing.viewOnlyBanner", { owner })
-          : t("hosts.sharing.sharedEditBanner", { owner }),
-    });
-  }
-  if (lines.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-1">
-      {lines.map((line, index) => (
-        <p
-          key={index}
-          className="flex items-start gap-2 text-normal text-fg-dim [&_svg]:size-icon [&_svg]:shrink-0"
-        >
-          {line.icon}
-          <span className="min-w-0">{line.text}</span>
-        </p>
-      ))}
-    </div>
+/** What sits in the main column, the groups below and the tool switches. */
+function useEditorLayout(
+  protocols: HostFormState["protocols"],
+  {
+    ssh,
+    defaultsMode,
+    sections,
+    tools,
+  }: {
+    ssh: boolean;
+    defaultsMode: boolean;
+    sections: HostEditorSectionDef[];
+    tools: ReturnType<typeof useToolSwitches>;
+  },
+) {
+  const pluginProtocols = useHostProtocols();
+  // Without SSH, the first other type's connection and login go up top.
+  const mainSections = useMemo(() => {
+    if (ssh) return [];
+    const on = pluginProtocols.filter((item) => protocols[item.settingKey]);
+    return sections.filter(
+      (section) =>
+        section.group === "top" &&
+        section.defaults !== "only" &&
+        on.some((item) => item.pluginId === section.pluginId) &&
+        (!section.visible || section.visible(protocols)),
+    );
+  }, [ssh, pluginProtocols, protocols, sections]);
+
+  const groups = useMemo(
+    () =>
+      editorGroups(sections, protocols, { defaultsMode }).filter(
+        (group) => !["general", "login", "sharing"].includes(group.id),
+      ),
+    [sections, protocols, defaultsMode],
   );
+  const switches = useMemo(
+    () => new Set(tools.map((tool) => `${tool.pluginId}.${tool.key}`)),
+    [tools],
+  );
+  return { mainSections, groups, switches };
 }
 
 /**
@@ -184,8 +164,6 @@ function HostEditBody({
   const confirm = useConfirm();
   const credentials = useCredentialOptions(adminTargetUserId);
   const sections = useHostEditorSections();
-  const pluginProtocols = useHostProtocols();
-  const toolbarItems = useHostEditorToolbarItems();
   const tools = useToolSwitches();
   const [shareOpen, setShareOpen] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -198,30 +176,18 @@ function HostEditBody({
     onDirtyChange?.(state.dirty);
   }, [state.dirty, onDirtyChange]);
 
-  // Without SSH, the first other type's connection and login go up top.
-  const mainSections = useMemo(() => {
-    if (ssh) return [];
-    const on = pluginProtocols.filter((item) => protocols[item.settingKey]);
-    return sections.filter(
-      (section) =>
-        section.group === "top" &&
-        section.defaults !== "only" &&
-        on.some((item) => item.pluginId === section.pluginId) &&
-        (!section.visible || section.visible(protocols)),
-    );
-  }, [ssh, pluginProtocols, protocols, sections]);
-
-  const groups = useMemo(
-    () =>
-      editorGroups(sections, protocols, { defaultsMode }).filter(
-        (group) => !["general", "login", "sharing"].includes(group.id),
-      ),
-    [sections, protocols, defaultsMode],
+  const { mainSections, groups, switches } = useEditorLayout(protocols, {
+    ssh,
+    defaultsMode,
+    sections,
+    tools,
+  });
+  const [openGroup, setOpenGroup] = useState(() =>
+    initialGroup && groups.some((group) => group.id === initialGroup)
+      ? initialGroup
+      : "",
   );
-  const switches = useMemo(
-    () => new Set(tools.map((tool) => `${tool.pluginId}.${tool.key}`)),
-    [tools],
-  );
+  const { fields, reveal } = useRevealError();
 
   const errorCount = Object.keys(state.errors).length;
   const isNew = !host && !defaultsMode;
@@ -229,6 +195,10 @@ function HostEditBody({
   const save = async (connect: boolean) => {
     if (errorCount > 0) {
       setShowErrors(true);
+      // Some of them are in a group that has to be opened first.
+      const group = errorGroup(state.errors);
+      if (group) setOpenGroup(group);
+      reveal();
       return;
     }
     if (defaultsMode) {
@@ -276,70 +246,20 @@ function HostEditBody({
     );
   };
 
-  const toolbar =
-    host && !defaultsMode ? hostEditorToolbarItemsFor(toolbarItems, host) : [];
-  const testable = !defaultsMode && protocols.enableSsh;
-  const saveDisabled = !isNew && !state.dirty;
-
-  const actions = readOnly ? (
-    toolbar.length > 0 && host && <HostDataItems host={host} items={toolbar} />
-  ) : (
-    <>
-      {canConnect && !defaultsMode && (
-        <Button
-          variant="primary"
-          busy={state.saving}
-          disabled={saveDisabled}
-          onClick={() => void save(true)}
-        >
-          {t("hostEditor.saveAndConnect")}
-        </Button>
-      )}
-      <Button
-        variant={canConnect && !defaultsMode ? "normal" : "primary"}
-        busy={state.saving}
-        disabled={saveDisabled}
-        onClick={() => void save(false)}
-      >
-        {defaultsMode ? t("hostDefaults.save") : t("common.save")}
-      </Button>
-      {testable && (
-        <Button
-          busy={test.testing}
-          disabled={!state.form.ip.trim()}
-          onClick={() => void test.run()}
-        >
-          {t("hostEditor.test.button")}
-        </Button>
-      )}
-      {toolbar.length > 0 && host && (
-        <HostDataItems host={host} items={toolbar} />
-      )}
-    </>
-  );
-
-  const status = (
-    <>
-      {testable && <HostTestLine result={test.result} />}
-      {showErrors && errorCount > 0 && (
-        <ErrorLine>
-          {t("hostEditor.fixErrors", { count: errorCount })}
-        </ErrorLine>
-      )}
-    </>
-  );
-
-  // Defaults have nothing to cancel until something changed.
-  const cancelShown = !!onCancel && (!defaultsMode || state.dirty);
-  const end = cancelShown ? (
-    <Button
-      variant="ghost"
-      disabled={state.saving}
-      onClick={() => void cancel()}
-    >
-      {defaultsMode ? t("hostEditor.discard") : t("common.cancel")}
-    </Button>
-  ) : undefined;
+  const groupCards = (group: EditorGroup) => {
+    const core = coreFields(group.id, state, host, hosts);
+    const list = group.sections.flatMap((section) => {
+      const inMain = mainSections.includes(section);
+      if (inMain && !SPLIT_SECTIONS.has(section.id)) return [];
+      // Its only setting is the switch already on the main form.
+      if (section.id === "tunnels" && switches.has("tunnels.enableTunnel"))
+        return [];
+      if (section.switchOnly && switches.has(section.switchOnly)) return [];
+      return [renderSection(section, { advanced: true, rest: inMain })];
+    });
+    if (!core && list.length === 0) return null;
+    return <GroupCards group={group} core={core} sections={list} />;
+  };
 
   const signIn = ssh ? (
     <SectionCard title={t("hostEditor.signIn")} icon={<KeyIcon />}>
@@ -360,78 +280,77 @@ function HostEditBody({
       <ToolSwitchesContext.Provider value={switches}>
         <FormPage
           title={title}
-          actions={actions}
-          status={status}
-          end={end}
+          actions={
+            <EditorActions
+              host={host}
+              state={state}
+              test={test}
+              canConnect={canConnect}
+              onSave={(connect) => void save(connect)}
+            />
+          }
+          status={
+            <EditorStatus
+              state={state}
+              test={test}
+              errorCount={showErrors ? errorCount : 0}
+            />
+          }
+          end={
+            // Defaults have nothing to cancel until something changed.
+            onCancel && (!defaultsMode || state.dirty) ? (
+              <Button
+                variant="ghost"
+                disabled={state.saving}
+                onClick={() => void cancel()}
+              >
+                {defaultsMode ? t("hostEditor.discard") : t("common.cancel")}
+              </Button>
+            ) : undefined
+          }
           onCancel={onCancel ? () => void cancel() : undefined}
           subPage={subPage}
         >
           {banner}
-          <Notices host={host} state={state} />
-          <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-3">
-            <SectionColumns
-              side={
-                <>
-                  <ToolsSection state={state} tools={tools} />
-                  <ExtrasSection
-                    state={state}
-                    hosts={hosts}
-                    host={host}
-                    onShare={canShare ? () => setShareOpen(true) : undefined}
-                  />
-                </>
-              }
+          <EditorNotices host={host} state={state} />
+          <div ref={fields} className="contents">
+            <fieldset
+              disabled={readOnly}
+              className="flex min-w-0 flex-col gap-3"
             >
-              <WhereSection
-                state={state}
-                hosts={hosts}
-                host={host}
-                showErrors={showErrors}
-                onChange={test.clear}
-                autoFocus={isNew}
-              />
-              {signIn}
-            </SectionColumns>
-          </fieldset>
-          <ToolSettings
-            groups={groups}
-            disabled={readOnly}
-            initialGroup={initialGroup}
-            render={(group) => {
-              const own = coreFields(group.id, state, host, hosts);
-              const list = group.sections.flatMap((section) => {
-                const inMain = mainSections.includes(section);
-                if (inMain && !SPLIT_SECTIONS.has(section.id)) return [];
-                // Its only setting is the switch already on the main form.
-                if (
-                  section.id === "tunnels" &&
-                  switches.has("tunnels.enableTunnel")
-                )
-                  return [];
-                if (section.switchOnly && switches.has(section.switchOnly))
-                  return [];
-                return [
-                  renderSection(section, { advanced: true, rest: inMain }),
-                ];
-              });
-              if (!own && list.length === 0) return null;
-              const GroupIcon = GROUP_ICONS[group.id] ?? SlidersIcon;
-              return (
-                <CardIconContext.Provider value={<GroupIcon />}>
-                  {own && (
-                    <SectionCard
-                      title={t(group.labelKey, {
-                        defaultValue: group.label ?? group.id,
-                      })}
-                    >
-                      {own}
-                    </SectionCard>
-                  )}
-                  {list}
-                </CardIconContext.Provider>
-              );
-            }}
-          />
+              <SectionColumns
+                side={
+                  <>
+                    <ToolsSection state={state} tools={tools} />
+                    <ExtrasSection
+                      state={state}
+                      hosts={hosts}
+                      host={host}
+                      onShare={canShare ? () => setShareOpen(true) : undefined}
+                    />
+                  </>
+                }
+              >
+                <WhereSection
+                  state={state}
+                  hosts={hosts}
+                  host={host}
+                  showErrors={showErrors}
+                  onChange={test.clear}
+                  autoFocus={isNew}
+                />
+                {signIn}
+              </SectionColumns>
+            </fieldset>
+            <ToolSettings
+              groups={groups}
+              open={openGroup}
+              onOpen={setOpenGroup}
+              initialGroup={initialGroup}
+              disabled={readOnly}
+              render={groupCards}
+            />
+          </div>
         </FormPage>
         {state.conflict && (
           <Suspense fallback={null}>
@@ -451,93 +370,5 @@ function HostEditBody({
         )}
       </ToolSwitchesContext.Provider>
     </HostDefaultsContext.Provider>
-  );
-}
-
-/** The header icon of a group's cards when a card names none. */
-const GROUP_ICONS: Record<string, React.ComponentType> = {
-  general: GearIcon,
-  login: KeyIcon,
-  terminal: TerminalIcon,
-  files: FileDirectoryIcon,
-  remote: DeviceDesktopIcon,
-  docker: ContainerIcon,
-  stats: PulseIcon,
-  tunnels: ArrowSwitchIcon,
-  network: GlobeIcon,
-  sharing: PeopleIcon,
-};
-
-/** Core rows of a settings group, the ones no registered section owns. */
-function coreFields(
-  id: string,
-  state: HostFormState,
-  host: Host | null,
-  hosts: Host[],
-): React.ReactNode {
-  const ssh = state.defaultsMode || state.protocols.enableSsh;
-  switch (id) {
-    case "terminal":
-      return ssh ? <SshSessionFields state={state} /> : null;
-    case "stats":
-      return <StatusCheckFields state={state} />;
-    case "network":
-      return <NetworkSection state={state} host={host} hosts={hosts} />;
-    default:
-      return null;
-  }
-}
-
-/**
- * More settings: one button per tool. A button opens that tool's cards in
- * place under the buttons; pressing it again closes them.
- */
-function ToolSettings({
-  groups,
-  initialGroup,
-  disabled,
-  render,
-}: {
-  groups: EditorGroup[];
-  initialGroup?: string;
-  /** View only: the buttons still open, the fields inside can't change. */
-  disabled: boolean;
-  render: (group: EditorGroup) => React.ReactNode;
-}) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(() =>
-    initialGroup && groups.some((group) => group.id === initialGroup)
-      ? initialGroup
-      : "",
-  );
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (open && open === initialGroup) ref.current?.scrollIntoView();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the group the caller opened scrolls into view
-  }, []);
-  const shown = groups.filter((group) => render(group) !== null);
-  if (shown.length === 0) return null;
-  const current = shown.find((group) => group.id === open);
-  return (
-    <div ref={ref} className="flex flex-col gap-3">
-      <SectionHeading title={t("hostEditor.moreSettings")} />
-      <TabStrip
-        tabs={shown.map((group) => ({
-          id: group.id,
-          label: t(group.labelKey, { defaultValue: group.label ?? group.id }),
-        }))}
-        activeTab={current?.id ?? ""}
-        onTabChange={(id) => setOpen((now) => (now === id ? "" : id))}
-      />
-      {current && (
-        <fieldset
-          disabled={disabled}
-          className="flex min-w-0 flex-col gap-3"
-          data-host-editor-group={current.id}
-        >
-          {render(current)}
-        </fieldset>
-      )}
-    </div>
   );
 }
