@@ -1,38 +1,22 @@
-import { useEndSide } from "@/i18n/direction";
-
-import { folderColor } from "@/theme/tag-colors";
+import { useState, type KeyboardEvent } from "react";
+import { useTranslation } from "@/app-api";
+import { ChevronRightIcon, GrabberIcon } from "@/components/icons";
+import { RowContextMenu } from "@/components/row-actions";
+import { lazyPart } from "@/lib/lazy-part";
 import { rem } from "@/lib/rem";
 import type { HostFolder } from "@/types/ui-types";
-import { FolderIconEl } from "@/components/folder-style";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/tooltip";
-import { useTranslation } from "@/app-api";
-import { useState } from "react";
-import {
-  ChevronRightIcon,
-  FilterIcon,
-  GrabberIcon,
-  LockIcon,
-} from "@/components/icons";
-import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
-import { collectAllHosts } from "../visible-rows";
 import { RowMoveMenu } from "../RowMoveMenu";
-import { RowContextMenu } from "@/components/row-actions";
 import { FolderActions } from "./FolderActions";
-import { useFolderActions } from "./use-folder-actions";
-
+import { folderRowClass, folderRowModel } from "./folder-row-model";
 import {
-  authOverrideProtocols,
-  canOverrideHostAuth,
-} from "@/hosts/editor/host-permissions";
-import { lazyPart } from "@/lib/lazy-part";
-import { kit } from "@/components/kit-looks";
-import { CheckboxMark } from "@/components/checkbox";
-import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
+  FolderCount,
+  FolderMark,
+  FolderName,
+  FolderSelectBox,
+  ManagedFolderMark,
+} from "./FolderRowParts";
+import { useFolderActions } from "./use-folder-actions";
+import { useFolderRowDrag } from "./use-folder-row-drag";
 
 const FolderAuthOverrideModal = lazyPart(() =>
   import("@/sidebar/FolderAuthOverrideModal").then(
@@ -108,70 +92,47 @@ export function FolderItem({
   posInSet?: number;
 }) {
   const { t } = useTranslation();
-  const endSide = useEndSide();
-  const total = folderHostCount(folder);
-  const folderHosts = collectAllHosts(folder.children);
-  // The tree puts each host's live status on it.
-  const online = folderHosts.filter(
-    (h) => statusCheckEnabled(h) && h.status === "online",
-  ).length;
-  const [dragOver, setDragOver] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-
-  const folderPath = folder.path ?? folder.name;
-  const isSmart = folder.smartId !== undefined;
-  // Synthetic group headers (group-by tag/status/etc.) are not real folders, so
-  // they can't be edited, deleted, or used as drop targets.
-  const isGroup = folderPath.startsWith("__group__:");
-  // Groups and smart folders are views of hosts that live elsewhere.
-  const virtual = isGroup || isSmart;
-  // Nested folders show their parent path as a muted breadcrumb so depth stays
-  // legible even when a folder is reached via search auto-expand rather than
-  // by manually opening every ancestor.
-  const pathSegments =
-    virtual || !showFolderPaths ? [] : folderPath.split(" / ");
-  const breadcrumb =
-    pathSegments.length > 1 ? pathSegments.slice(0, -1).join(" / ") : null;
-  const sharedHosts = virtual ? [] : folderHosts.filter((h) => h.isShared);
-  const loginProtocols =
-    sharedHosts.length > 0
-      ? authOverrideProtocols().filter((protocol) =>
-          sharedHosts.some((h) => canOverrideHostAuth(h, protocol)),
-        )
-      : [];
-  // It belongs to whoever shared the hosts, so nothing here can change it.
-  const foreign =
-    !virtual &&
-    !folder.saved &&
-    sharedHosts.length > 0 &&
-    sharedHosts.length === folderHosts.length;
-  // A folder whose hosts are all managed by a plugin is managed too.
-  const managedBy =
-    !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
-      ? folderHosts[0].lock?.pluginName
-      : null;
+  const model = folderRowModel(folder, showFolderPaths);
+  const { path, isGroup, virtual, hosts, breadcrumb } = model;
   const actions = useFolderActions({
     folder,
-    hosts: folderHosts,
-    smart: isSmart,
-    managed: !!managedBy,
-    foreign,
+    hosts,
+    smart: model.isSmart,
+    managed: !!model.managedBy,
+    foreign: model.foreign,
     onOpenAllSessions,
     onShareFolder,
     onPersonalLogin:
-      loginProtocols.length > 0 ? () => setLoginOpen(true) : undefined,
+      model.loginProtocols.length > 0 ? () => setLoginOpen(true) : undefined,
     onManageFolder,
     onDeleteFolder,
   });
-  const folderSelected =
-    folderHosts.length > 0 &&
-    folderHosts.every((h) => selectedHostIds.has(h.id));
+  const drag = useFolderRowDrag({
+    path,
+    virtual,
+    arrangeMode,
+    draggedHostIds,
+    onMoveHostsToFolder,
+    onMoveFolderInto,
+    onReorderDrop,
+    onFolderDragStart,
+    onFolderDragEnd,
+    reorderEdge,
+    onReorderHoverChange,
+  });
+  const selected =
+    hosts.length > 0 && hosts.every((h) => selectedHostIds.has(h.id));
+  const toggle = () => !searching && onToggleFolder(path);
 
-  const canDragFolder = arrangeMode && !virtual;
-  // Hosts land IN the folder; the header's own top/bottom edges reorder it
-  // among its siblings.
-  const acceptsHostDrop = !!draggedHostIds && !virtual;
-  const acceptsFolderDrop = !!onMoveFolderInto && !virtual;
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    if (e.key === " " && selectionMode && !isGroup)
+      onToggleSelectFolder(folder);
+    else toggle();
+  };
 
   return (
     <div
@@ -185,196 +146,68 @@ export function FolderItem({
             aria-label={[
               breadcrumb && `${breadcrumb} /`,
               folder.name,
-              t("hosts.folderCount", { online, total }),
+              t("hosts.folderCount", {
+                online: model.online,
+                total: model.total,
+              }),
             ]
               .filter(Boolean)
               .join(" ")}
             aria-level={depth + 1}
             aria-setsize={setSize}
             aria-posinset={posInSet}
-            aria-selected={
-              selectionMode && !isGroup ? folderSelected : undefined
-            }
+            aria-selected={selectionMode && !isGroup ? selected : undefined}
             tabIndex={tabIndex}
-            data-folder-path={virtual ? undefined : folderPath}
+            data-folder-path={virtual ? undefined : path}
             aria-expanded={isOpen}
-            onKeyDown={(e) => {
-              if (e.target !== e.currentTarget) return;
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                if (e.key === " " && selectionMode && !isGroup)
-                  onToggleSelectFolder(folder);
-                else if (!searching) onToggleFolder(folderPath);
-              }
-            }}
-            draggable={canDragFolder}
-            onDragStart={(e) => {
-              if (!canDragFolder) return;
-              e.dataTransfer.effectAllowed = "move";
-              onFolderDragStart?.(folderPath);
-            }}
-            onDragEnd={() => {
-              setDragOver(false);
-              onReorderHoverChange?.(null);
-              onFolderDragEnd?.();
-            }}
-            // The drop zones live on the header, not on the wrapper around the
-            // folder's whole subtree -- measuring the edges against the full
-            // expanded subtree made the before/after split land hundreds of
-            // pixels away from the header the user was actually pointing at.
-            onDragOver={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const offset = e.clientY - rect.top;
-              const band = Math.min(8, rect.height * 0.3);
-              const wantsInto =
-                (acceptsHostDrop || acceptsFolderDrop) &&
-                offset > band &&
-                offset < rect.height - band;
-
-              if (wantsInto) {
-                e.preventDefault();
-                e.stopPropagation();
-                onReorderHoverChange?.(null);
-                setDragOver(true);
-                return;
-              }
-              if (arrangeMode && onReorderDrop && !virtual) {
-                e.preventDefault();
-                e.stopPropagation();
-                setDragOver(false);
-                onReorderHoverChange?.(
-                  offset < rect.height / 2 ? "before" : "after",
-                );
-              }
-            }}
-            onDragLeave={(e) => {
-              if (e.currentTarget === e.target) setDragOver(false);
-            }}
-            onDrop={(e) => {
-              if (dragOver && acceptsFolderDrop) {
-                e.preventDefault();
-                e.stopPropagation();
-                setDragOver(false);
-                onMoveFolderInto?.(folderPath);
-                return;
-              }
-              if (dragOver && acceptsHostDrop && draggedHostIds) {
-                e.preventDefault();
-                e.stopPropagation();
-                setDragOver(false);
-                onMoveHostsToFolder(draggedHostIds, folderPath);
-                return;
-              }
-              if (arrangeMode && onReorderDrop && !virtual && reorderEdge) {
-                e.preventDefault();
-                e.stopPropagation();
-                onReorderDrop(`folder:${folderPath}`, reorderEdge);
-                onReorderHoverChange?.(null);
-              }
-            }}
-            onClick={() => !searching && onToggleFolder(folderPath)}
-            className={`group/folder @container/frow flex h-row items-center gap-2 w-full ps-2 pe-2 text-start pointer-coarse:h-auto pointer-coarse:min-h-touch ${
-              canDragFolder
-                ? "cursor-grab active:cursor-grabbing"
-                : "cursor-pointer"
-            } ${kit.hover} ${
-              isOpen || stripeIndex % 2 === 1 ? kit.groupFill : ""
-            } ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+            onKeyDown={onKeyDown}
+            {...drag.dragProps}
+            onClick={toggle}
+            className={folderRowClass({
+              canDrag: drag.canDrag,
+              shaded: isOpen || stripeIndex % 2 === 1,
+              dropTarget: drag.dragOver,
+              dragging: isDragging,
+            })}
           >
-            {canDragFolder && (
+            {drag.canDrag && (
               <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
             )}
             <ChevronRightIcon
               className={`size-icon shrink-0 text-fg-dim ${isOpen ? "rotate-90" : ""}`}
             />
-            {selectionMode && !isGroup && folderHosts.length > 0 && (
-              <div
-                // The row says whether it is selected, and Space picks it.
-                aria-hidden
-                title={
-                  folderSelected
-                    ? t("hosts.deselectFolder")
-                    : t("hosts.selectFolder")
-                }
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleSelectFolder(folder);
-                }}
-                className="flex shrink-0"
-              >
-                <CheckboxMark checked={folderSelected} />
-              </div>
-            )}
-            {isSmart ? (
-              <FilterIcon className="size-4 shrink-0 text-accent" />
-            ) : (
-              <FolderIconEl
-                icon={folder.icon ?? "folder"}
-                className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
-                style={
-                  folder.color
-                    ? { color: folderColor(folder.color) }
-                    : undefined
-                }
+            {selectionMode && !isGroup && hosts.length > 0 && (
+              <FolderSelectBox
+                checked={selected}
+                onToggle={() => onToggleSelectFolder(folder)}
               />
             )}
-            <span className="min-w-0 flex-1 truncate">
-              {breadcrumb && (
-                <span className="text-small text-fg-dim truncate me-1">
-                  {breadcrumb} /
-                </span>
-              )}
-              <span className="text-normal font-strong text-fg">
-                {folder.name}
-              </span>
-            </span>
-            {managedBy && (
-              <TooltipProvider delayDuration={300}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span
-                      data-testid="folder-managed-marker"
-                      className="shrink-0"
-                    >
-                      <LockIcon className="size-3 text-fg-dim" />
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side={endSide}>
-                    {t("hosts.managedTooltip", { plugin: managedBy })}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+            <FolderMark folder={folder} smart={model.isSmart} />
+            <FolderName name={folder.name} breadcrumb={breadcrumb} />
+            {model.managedBy && (
+              <ManagedFolderMark pluginName={model.managedBy} />
             )}
-            <span
-              aria-hidden
-              className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
-            >
-              <span dir="ltr" className="flex items-center gap-1">
-                {online > 0 && (
-                  <span className="text-fg font-strong">{online}</span>
-                )}
-                <span className="text-fg-dim">/{total}</span>
-              </span>
-            </span>
+            <FolderCount online={model.online} total={model.total} />
             {!isGroup && <FolderActions actions={actions} />}
-            {canDragFolder && !selectionMode && (
+            {drag.canDrag && !selectionMode && (
               <RowMoveMenu
-                rowKey={`folder:${folderPath}`}
+                rowKey={`folder:${path}`}
                 name={folder.name}
                 tabIndex={tabIndex}
               />
             )}
-            {loginProtocols.length > 0 && loginOpen && (
-              <FolderAuthOverrideModal
-                open={loginOpen}
-                onOpenChange={setLoginOpen}
-                folder={folderPath}
-                sampleHost={sharedHosts[0]}
-                protocols={loginProtocols}
-              />
-            )}
           </div>
         </RowContextMenu>
+        {/* Outside the row: a dialog's clicks must not reach it. */}
+        {model.loginProtocols.length > 0 && loginOpen && (
+          <FolderAuthOverrideModal
+            open={loginOpen}
+            onOpenChange={setLoginOpen}
+            folder={path}
+            sampleHost={model.sharedHosts[0]}
+            protocols={model.loginProtocols}
+          />
+        )}
       </div>
     </div>
   );

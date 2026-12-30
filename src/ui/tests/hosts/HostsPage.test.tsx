@@ -86,8 +86,8 @@ vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
   ComponentSlot: () => null,
 }));
-vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
-  HostItem: () => <div>row menu</div>,
+vi.mock("@/sidebar/tree/HostItem/HostMenu", () => ({
+  HostMenu: () => <div>row menu</div>,
 }));
 vi.mock("@/hosts/HostShareModal", () => ({
   HostShareModal: (props: {

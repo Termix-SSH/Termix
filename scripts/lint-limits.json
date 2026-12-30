@@ -145,8 +145,6 @@
   "src/ui/sidebar/HostManagerData.ts > sshHostToHost: 33",
   "src/ui/sidebar/QuickConnectPanel.tsx > QuickConnectPanel: 63",
   "src/ui/sidebar/host-sort.ts > sortHostTree > comparator: 27",
-  "src/ui/sidebar/tree/FolderItem/FolderItem.tsx > FolderItem: 53",
-  "src/ui/sidebar/tree/HostItem/HostItem.tsx > HostItem: 236",
   "src/ui/sidebar/tree/SidebarTree.tsx > SidebarTree > virtualizer.getVirtualItems.map callback: 28",
   "src/ui/sidebar/tree/SidebarTree.tsx > SidebarTree: 49"
 ]

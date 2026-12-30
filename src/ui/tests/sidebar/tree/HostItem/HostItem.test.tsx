@@ -1100,3 +1100,35 @@ describe("HostItem open mark", () => {
     expect(name.getAttribute("data-offline")).toBeNull();
   });
 });
+
+describe("HostItem menu dialogs", () => {
+  it("does not open the host when a dialog from its menu is clicked", async () => {
+    const dispose = registerHostAction({
+      id: "terminal_test",
+      titleKey: "Terminal",
+      icon: (() => null) as never,
+      kind: "connect",
+      tabType: "terminal",
+      when: () => true,
+    });
+    const onOpenTab = vi.fn();
+    try {
+      render(
+        <HostItem
+          host={baseHost}
+          onOpenTab={onOpenTab}
+          onDelete={noop}
+          onDuplicate={noop}
+          isMenuOpen
+        />,
+      );
+      fireEvent.click(screen.getByText("hostTemplates.save"));
+      const dialog = await screen.findByRole("dialog", { hidden: true });
+      fireEvent.click(within(dialog).getByRole("textbox", { hidden: true }));
+      fireEvent.click(dialog);
+      expect(onOpenTab).not.toHaveBeenCalled();
+    } finally {
+      dispose();
+    }
+  });
+});

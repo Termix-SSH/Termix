@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { type HostFolder } from "@/types/ui-types";
 import { FolderItem } from "@/sidebar/tree/FolderItem/FolderItem";
@@ -7,6 +7,14 @@ import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => null,
   statusCheckEnabled: () => true,
+}));
+
+vi.mock("@/sidebar/FolderAuthOverrideModal", () => ({
+  FolderAuthOverrideModal: () => (
+    <div role="dialog">
+      <input aria-label="login" />
+    </div>
+  ),
 }));
 
 const folder = {
@@ -174,5 +182,18 @@ it("opens the folder's own actions on a right click", () => {
   );
   expect(items).toContain("hosts.editFolder");
   expect(items).toContain("hosts.deleteFolder");
+  expect(onToggle).not.toHaveBeenCalled();
+});
+
+it("does not open the folder when its login dialog is clicked", async () => {
+  const shared = {
+    ...folder,
+    children: [{ id: "1", name: "a", isShared: true, enableSsh: true }],
+  } as unknown as HostFolder;
+  const onToggle = renderFolder(vi.fn(), shared);
+  fireEvent.click(
+    document.querySelector('button[title="sharing.folderLogin.action"]')!,
+  );
+  fireEvent.click(await screen.findByRole("textbox", { name: "login" }));
   expect(onToggle).not.toHaveBeenCalled();
 });

@@ -50,7 +50,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/dropdown-menu";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
-import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
+import { HostMenu } from "@/sidebar/tree/HostItem/HostMenu";
 import { ImportHostsButton } from "./ImportHostsButton";
 import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
@@ -714,12 +714,12 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
         }
       />
       {menu && (
-        <HostItem
+        <HostMenu
           key={menu.host.id}
           host={menu.host}
-          menuAnchor={menu.position}
-          isMenuOpen={menu.open}
-          onMenuOpenChange={(open) =>
+          position={menu.position}
+          open={menu.open}
+          onOpenChange={(open) =>
             setMenu((current) => current && { ...current, open })
           }
           onOpenTab={(type, options) =>
