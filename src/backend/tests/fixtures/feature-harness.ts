@@ -129,6 +129,13 @@ export const mockLoginRateLimiter = {
         (featureCoreMocks.failures.get(id) ?? 0) + 1,
       );
     },
+    forgiveAttempt: (ip: string, key: string) => {
+      const id = `${ip}|${key}`;
+      featureCoreMocks.failures.set(
+        id,
+        (featureCoreMocks.failures.get(id) ?? 0) - 1,
+      );
+    },
   },
 };
 

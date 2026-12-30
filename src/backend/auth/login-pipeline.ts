@@ -60,12 +60,21 @@ import {
 } from "./types.js";
 import { recordLogin } from "./login-history.js";
 import { setAuthCookie, clearAuthCookie } from "./session-cookie.js";
+import { onSessionsEnded } from "./session-ended.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
 
 const PENDING_TTL_MS = 10 * 60 * 1000;
 const PENDING_LOGIN_COOKIE = "termix_pending_login";
 
 const pendingLogins = new ExpiringMap<PendingLogin>(PENDING_TTL_MS);
+
+// Signing a user out everywhere, or a new password, ends half done logins too.
+onSessionsEnded(({ userId, sessionId }) => {
+  if (sessionId) return;
+  for (const pending of pendingLogins.values()) {
+    if (!userId || pending.userId === userId) pending.ended = true;
+  }
+});
 
 function pendingKey(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -427,6 +436,8 @@ async function loginUser(
     );
   }
 
+  const rateLimitUsername =
+    context.rateLimitUsername ?? identity.rateLimitUsername;
   const ssoClaims = { externalSession: identity.externalSession ?? null };
 
   if (factors.required.length > 0 && !identity.mfaSatisfied && !skipByDevice) {
@@ -441,6 +452,7 @@ async function loginUser(
       allowRememberDevice: policy.allowRememberDevice,
       maxSessionSeconds: policy.maxSessionSeconds,
       idleTimeoutSeconds: policy.idleTimeoutSeconds,
+      rateLimitUsername,
       ...ssoClaims,
     });
     return {
@@ -461,7 +473,7 @@ async function loginUser(
   const session = await issueSession(req, user, {
     methodId: context.methodId,
     rememberMe,
-    rateLimitUsername: context.rateLimitUsername ?? identity.rateLimitUsername,
+    rateLimitUsername,
     longLivedForApps:
       identity.kind === "external" && policy.allowRememberDevice,
     maxAgeSeconds: policy.maxSessionSeconds,
@@ -531,7 +543,8 @@ export async function readPendingLogin(
   const decoded = await AuthManager.getInstance().verifyJWTToken(token);
   if (!decoded || !decoded.pendingTOTP) return null;
   const pending = pendingLogins.get(pendingKey(token));
-  if (!pending || pending.userId !== decoded.userId) return null;
+  if (!pending || pending.ended || pending.userId !== decoded.userId)
+    return null;
   return { userId: decoded.userId, token, pending };
 }
 
@@ -676,6 +689,7 @@ export async function verifySecondFactorAndRespond(
     externalSession: pending.externalSession ?? null,
     maxAgeSeconds: pending.maxSessionSeconds ?? null,
     idleTimeoutSeconds: pending.idleTimeoutSeconds ?? null,
+    rateLimitUsername: pending.rateLimitUsername,
   });
 
   if (trustToken && isNativeAppRequest(req)) {

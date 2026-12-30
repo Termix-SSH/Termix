@@ -216,6 +216,24 @@ export function createFeatureAuth(ctx: FeatureOwner) {
           await import("../auth/login-rate-limiter.js");
         loginRateLimiter.recordFailedAttempt(ip, ownedRateLimitKey(id, key));
       },
+      /**
+       * Counts a try unless it is locked, in one go. Called before a check, so
+       * tries sent at the same moment count as well.
+       */
+      async begin(ip: string, key: string) {
+        const { loginRateLimiter } =
+          await import("../auth/login-rate-limiter.js");
+        const owned = ownedRateLimitKey(id, key);
+        const lock = loginRateLimiter.isLocked(ip, owned);
+        if (!lock.locked) loginRateLimiter.recordFailedAttempt(ip, owned);
+        return lock;
+      },
+      /** Takes back a try from begin that was not a wrong one. */
+      async forgive(ip: string, key: string) {
+        const { loginRateLimiter } =
+          await import("../auth/login-rate-limiter.js");
+        loginRateLimiter.forgiveAttempt(ip, ownedRateLimitKey(id, key));
+      },
     },
   };
 }

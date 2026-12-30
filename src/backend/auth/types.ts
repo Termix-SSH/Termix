@@ -55,4 +55,8 @@ export interface PendingLogin {
   allowRememberDevice?: boolean;
   maxSessionSeconds?: number | null;
   idleTimeoutSeconds?: number | null;
+  /** The name whose wrong tries this login clears once it is through. */
+  rateLimitUsername?: string;
+  /** Everything of this user was signed out since. */
+  ended?: boolean;
 }

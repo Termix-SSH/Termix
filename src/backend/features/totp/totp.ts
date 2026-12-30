@@ -62,8 +62,34 @@ export function createTotpService(repository: EnrollmentRepository) {
   // twice. Kept in memory: a restart only reopens the current window.
   const lastStep = new Map<string, number>();
 
+  // One check at a time for each user: two requests with the same backup code
+  // would both read it before either had burnt it.
+  const checks = new Map<string, Promise<unknown>>();
+  async function inTurn<T>(userId: string, work: () => Promise<T>): Promise<T> {
+    const before = checks.get(userId) ?? Promise.resolve();
+    const mine = before.then(work, work);
+    checks.set(userId, mine);
+    try {
+      return await mine;
+    } finally {
+      if (checks.get(userId) === mine) checks.delete(userId);
+    }
+  }
+
   async function sealBackupCodes(codes: string[]): Promise<string> {
     return seal(JSON.stringify(codes));
+  }
+
+  async function useBackupCode(userId: string, code: string): Promise<boolean> {
+    const row = await repository.find(userId);
+    const codes = await readBackupCodes(row?.backupCodes ?? null);
+    const index = codes.indexOf(code);
+    if (index === -1) return false;
+    codes.splice(index, 1);
+    await repository.save(userId, {
+      backupCodes: await sealBackupCodes(codes),
+    });
+    return true;
   }
 
   return {
@@ -92,14 +118,7 @@ export function createTotpService(repository: EnrollmentRepository) {
         return true;
       }
 
-      const codes = await readBackupCodes(row.backupCodes);
-      const index = codes.indexOf(code);
-      if (index === -1) return false;
-      codes.splice(index, 1);
-      await repository.save(userId, {
-        backupCodes: await sealBackupCodes(codes),
-      });
-      return true;
+      return inTurn(userId, () => useBackupCode(userId, code));
     },
 
     /** Starts setup with a new secret, replacing any unfinished one. */
@@ -136,9 +155,11 @@ export function createTotpService(repository: EnrollmentRepository) {
 
     async replaceBackupCodes(userId: string): Promise<string[]> {
       const codes = generateBackupCodes();
-      await repository.save(userId, {
-        backupCodes: await sealBackupCodes(codes),
-      });
+      await inTurn(userId, async () =>
+        repository.save(userId, {
+          backupCodes: await sealBackupCodes(codes),
+        }),
+      );
       return codes;
     },
 

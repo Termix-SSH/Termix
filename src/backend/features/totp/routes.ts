@@ -44,7 +44,7 @@ export function registerTotpRoutes(
   ): Promise<boolean | null | "locked"> {
     const ip = req.ip || "unknown";
     const key = `manage:${userId}`;
-    const lock = await auth.loginRateLimit.isLocked(ip, key);
+    const lock = await auth.loginRateLimit.begin(ip, key);
     if (lock.locked) {
       res.status(429).json({
         error: "Too many attempts. Please try again later.",
@@ -53,7 +53,7 @@ export function registerTotpRoutes(
       return "locked";
     }
     const ok = await totp.checkCode(userId, code);
-    if (ok === false) await auth.loginRateLimit.recordFailure(ip, key);
+    if (ok !== false) await auth.loginRateLimit.forgive(ip, key);
     return ok;
   }
 
@@ -180,7 +180,14 @@ export function registerTotpRoutes(
       }
       // Core's policy first, so a refusal leaves nothing half enabled.
       await auth.recordEnrollment(userId, FACTOR_ID);
-      const backupCodes = await totp.activate(userId, pending.secret);
+      let backupCodes: string[];
+      try {
+        backupCodes = await totp.activate(userId, pending.secret);
+      } catch (error) {
+        // Without a saved secret no code could ever pass at the next login.
+        await auth.removeEnrollment(userId, FACTOR_ID);
+        throw error;
+      }
       res.json({
         message: "TOTP enabled successfully",
         backup_codes: backupCodes,
@@ -232,8 +239,9 @@ export function registerTotpRoutes(
         return res.status(400).json({ error: "TOTP is not enabled" });
       }
       if (!ok) return res.status(401).json({ error: "Invalid TOTP code" });
-      await totp.remove(userId);
+      // The secret goes last: enrolled without one would lock them out.
       await auth.removeEnrollment(userId, FACTOR_ID);
+      await totp.remove(userId);
       ctx.log.info(`Two-factor authentication disabled for ${userId}`);
       res.json({ message: "TOTP disabled successfully" });
     } catch (error) {

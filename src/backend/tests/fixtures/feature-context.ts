@@ -38,7 +38,8 @@ function withAccessOf(hosts: { checkAccess: Access }) {
 }
 
 export async function featureContextOf(
-  mock: Pick<MockPluginContext, "ctx">,
+  mock: Pick<MockPluginContext, "ctx"> &
+    Partial<Pick<MockPluginContext, "auth">>,
   {
     savedSchedules,
   }: Pick<
@@ -47,6 +48,29 @@ export async function featureContextOf(
   > = fakeSavedSchedules(),
 ): Promise<FeatureContext> {
   const { ctx } = mock;
+  if (ctx.auth?.loginRateLimit) {
+    const { isLocked, recordFailure } = ctx.auth.loginRateLimit;
+    // The mock answers after one tick, so tries at the same moment queue here.
+    let last: Promise<unknown> = Promise.resolve();
+    Object.assign(ctx.auth.loginRateLimit, {
+      begin: (ip: string, key: string) => {
+        const lock = last.then(async () => {
+          const status = await isLocked(ip, key);
+          if (!status.locked) await recordFailure(ip, key);
+          return status;
+        });
+        last = lock;
+        return lock;
+      },
+      forgive: async (ip: string, key: string) => {
+        const failures = mock.auth?.loginFailures;
+        const id = `${ip}|${key}`;
+        const left = (failures?.get(id) ?? 0) - 1;
+        if (left > 0) failures?.set(id, left);
+        else failures?.delete(id);
+      },
+    });
+  }
   return {
     ...ctx,
     id: ctx.pluginId,

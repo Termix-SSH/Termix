@@ -169,6 +169,32 @@ describe("LDAP sign-in", () => {
     ).rejects.toMatchObject({ status: 429, remainingTime: expect.anything() });
   });
 
+  it("counts tries sent at the same moment", async () => {
+    const { s, id } = await withDirectory({}, { loginAttemptLimit: 3 });
+    const tries = await Promise.allSettled(
+      Array.from({ length: 10 }, () =>
+        s.signIn(id, { username: "bob", password: "nope" }),
+      ),
+    );
+    const statuses = tries.map(
+      (each) => each.status === "rejected" && each.reason.status,
+    );
+    expect(statuses.filter((status) => status === 401)).toHaveLength(3);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(7);
+  });
+
+  it("does not count a right password or a directory that is down", async () => {
+    const { s, id } = await withDirectory({}, { loginAttemptLimit: 1 });
+    await s.signIn(id, { username: "bob", password: "hunter2" });
+    await s.signIn(id, { username: "bob", password: "hunter2" });
+    await directory.close();
+    for (let i = 0; i < 2; i++) {
+      await expect(
+        s.signIn(id, { username: "bob", password: "hunter2" }),
+      ).rejects.toMatchObject({ status: 503 });
+    }
+  });
+
   it.each([
     ["bob)(uid=*", String.raw`(uid=bob\29\28uid=\2a)`],
     ["*", String.raw`(uid=\2a)`],

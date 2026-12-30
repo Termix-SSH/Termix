@@ -55,6 +55,15 @@ class Lockout {
     this.attempts.delete(key);
   }
 
+  /** Takes one try back, and the lock it caused. */
+  forgive(key: string): void {
+    const attempt = this.attempts.get(key);
+    if (!attempt) return;
+    attempt.count--;
+    if (attempt.count < this.limit.tries) attempt.lockedUntil = undefined;
+    if (attempt.count <= 0) this.attempts.delete(key);
+  }
+
   status(key: string): LockStatus {
     const now = Date.now();
     const until = this.attempts.get(key)?.lockedUntil;
@@ -99,6 +108,12 @@ class LoginRateLimiter {
   recordFailedAttempt(ip: string, username?: string): void {
     this.ips.record(clientNetwork(ip));
     if (username) this.usernames.record(username);
+  }
+
+  /** Tries count before the check runs, so a right one is taken back. */
+  forgiveAttempt(ip: string, username?: string): void {
+    this.ips.forgive(clientNetwork(ip));
+    if (username) this.usernames.forgive(username);
   }
 
   resetAttempts(ip: string, username?: string): void {

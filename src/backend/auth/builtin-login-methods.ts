@@ -13,6 +13,7 @@ import { createCurrentUserRepository } from "../database/repositories/factory.js
 import { getPasswordLoginStatus } from "./core-auth.js";
 import { registerLoginMethod, type LoginMethod } from "./registry.js";
 import { recordLogin } from "./login-history.js";
+import type { UserRecord } from "../database/repositories/user-repository.js";
 import { LoginMethodError, type VerifiedIdentity } from "./types.js";
 
 /**
@@ -46,6 +47,15 @@ function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+/** Why a password login is refused, for the log only, or null. */
+function refusalOf(user: UserRecord | null, isMatch: boolean): string | null {
+  if (!user) return "user not found";
+  if (user.isExternal && !user.passwordHash?.trim()) {
+    return "the account only signs in with its provider";
+  }
+  return isMatch ? null : "incorrect password";
+}
+
 export async function verifyPasswordLogin(request: {
   body: Record<string, unknown>;
   ip?: string;
@@ -68,6 +78,13 @@ export async function verifyPasswordLogin(request: {
   const startedAt = Date.now();
   const user = await createCurrentUserRepository().findByUsername(username);
   const triesName = attemptName(username, user?.username);
+  if (!(await getPasswordLoginStatus()).allowed) {
+    throw new LoginMethodError(
+      "Password authentication is currently disabled",
+      403,
+    );
+  }
+
   const lockStatus = loginRateLimiter.isLocked(clientIp, triesName);
   if (lockStatus.locked) {
     authLogger.warn("Login attempt blocked due to rate limiting", {
@@ -83,18 +100,21 @@ export async function verifyPasswordLogin(request: {
     Object.assign(error, { remainingTime: lockStatus.remainingTime });
     throw error;
   }
+  // Counted before the slow check, so tries sent at once count as well.
+  loginRateLimiter.recordFailedAttempt(clientIp, triesName);
 
-  if (!(await getPasswordLoginStatus()).allowed) {
-    throw new LoginMethodError(
-      "Password authentication is currently disabled",
-      403,
-    );
+  let isMatch: boolean;
+  try {
+    isMatch = await verifyPassword(password, user?.passwordHash);
+  } catch (error) {
+    loginRateLimiter.forgiveAttempt(clientIp, triesName);
+    throw error;
   }
 
-  const isMatch = await verifyPassword(password, user?.passwordHash);
-  if (!isMatch) {
+  const refusal = refusalOf(user, isMatch);
+  if (!user || refusal) {
     // Written before the wait, so it does not show in the time taken.
-    if (user) {
+    if (user && !isMatch) {
       await recordLogin(request as never, user.id, {
         methodId: "password",
         success: false,
@@ -102,42 +122,16 @@ export async function verifyPasswordLogin(request: {
       });
     }
     await sleep(Math.max(0, startedAt + FAILED_LOGIN_MS - Date.now()));
-  }
-
-  if (!user) {
-    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
-    authLogger.warn("Login failed: user not found", {
+    authLogger.warn(`Login failed: ${refusal}`, {
       operation: "user_login",
       username,
+      userId: user?.id,
       ip: clientIp,
     });
     throw new LoginMethodError("Invalid username or password", 401);
   }
 
-  if (
-    user.isExternal &&
-    (!user.passwordHash || user.passwordHash.trim() === "")
-  ) {
-    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
-    authLogger.warn("External-only user attempted password login", {
-      operation: "user_login",
-      username,
-      userId: user.id,
-    });
-    throw new LoginMethodError("Invalid username or password", 401);
-  }
-
-  if (!isMatch) {
-    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
-    authLogger.warn("Login failed: incorrect password", {
-      operation: "user_login",
-      username,
-      userId: user.id,
-      ip: clientIp,
-    });
-    throw new LoginMethodError("Invalid username or password", 401);
-  }
-
+  loginRateLimiter.forgiveAttempt(clientIp, triesName);
   await upgradeHash(user, password);
 
   return {

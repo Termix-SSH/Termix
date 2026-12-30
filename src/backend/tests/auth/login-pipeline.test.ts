@@ -99,6 +99,7 @@ const { getPasswordLoginStatus } = await import("../../auth/core-auth.js");
 const { registerLoginMethod, registerSecondFactor } =
   await import("../../auth/registry.js");
 const { loginRateLimiter } = await import("../../auth/login-rate-limiter.js");
+const { sessionsEnded } = await import("../../auth/session-ended.js");
 const { provideAuthPolicy, clearAuthPolicies, SECOND_FACTOR_SETUP } =
   await import("../../auth/policy.js");
 
@@ -295,6 +296,32 @@ describe("password login through the pipeline", () => {
     expect(h.state.audits).toEqual([]);
   });
 
+  it("counts wrong passwords sent at the same moment", async () => {
+    addUser();
+    const tries = await Promise.allSettled(
+      Array.from({ length: 8 }, () =>
+        passwordLogin({ username: "alice", password: "nope" }),
+      ),
+    );
+    const statuses = tries.map(
+      (each) => each.status === "rejected" && each.reason.status,
+    );
+    expect(statuses.filter((status) => status === 401)).toHaveLength(5);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(3);
+  });
+
+  it("lets the right password in on the last try", async () => {
+    addUser();
+    for (let i = 0; i < 4; i++) {
+      await expect(
+        passwordLogin({ username: "alice", password: "nope" }),
+      ).rejects.toMatchObject({ status: 401 });
+    }
+    const res = await passwordLogin({ username: "alice", password: PASSWORD });
+    expect(res.statusCode).toBe(200);
+    expect(loginRateLimiter.getRemainingAttempts("10.0.0.1", "alice")).toBe(5);
+  });
+
   it("refuses a user whose data key does not open with the password", async () => {
     addUser();
     h.manager.authenticateUser.mockResolvedValueOnce(false);
@@ -335,6 +362,58 @@ describe("second factors", () => {
       expiresIn: "10m",
     });
     expect(h.state.audits).toEqual([]);
+  });
+
+  async function finish(tempToken: string) {
+    const req = fakeRequest({
+      body: { temp_token: tempToken, totp_code: TOTP_CODE },
+    });
+    const res = fakeResponse();
+    await verifySecondFactorAndRespond(req as never, res as never, "totp");
+    return res;
+  }
+
+  it("forgets typos in the password once the code was right too", async () => {
+    enrolTotp();
+    await expect(
+      passwordLogin({ username: "alice", password: "nope" }),
+    ).rejects.toMatchObject({ status: 401 });
+    const first = await passwordLogin({
+      username: "alice",
+      password: PASSWORD,
+    });
+    expect(loginRateLimiter.getRemainingAttempts("10.0.0.1", "alice")).toBe(4);
+    await finish((first.body as { temp_token: string }).temp_token);
+    expect(loginRateLimiter.getRemainingAttempts("10.0.0.1", "alice")).toBe(5);
+  });
+
+  it("ends a half done login when the user is signed out everywhere", async () => {
+    enrolTotp();
+    const first = await passwordLogin({
+      username: "alice",
+      password: PASSWORD,
+    });
+    const { temp_token: token } = first.body as { temp_token: string };
+
+    sessionsEnded({ userId: "someone-else" });
+    sessionsEnded({ userId: "u1", sessionId: "one-of-many" });
+    sessionsEnded({ userId: "u1" });
+
+    const res = await finish(token);
+    expect(res.statusCode).toBe(401);
+    expect(res.cookies).toEqual([]);
+  });
+
+  it("keeps a half done login when others are signed out", async () => {
+    enrolTotp();
+    const first = await passwordLogin({
+      username: "alice",
+      password: PASSWORD,
+    });
+    sessionsEnded({ userId: "someone-else" });
+    sessionsEnded({ userId: "u1", sessionId: "one-of-many" });
+    const res = await finish((first.body as { temp_token: string }).temp_token);
+    expect(res.statusCode).toBe(200);
   });
 
   it("finishes the login with a valid code and trusts the device when remembered", async () => {

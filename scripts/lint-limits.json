@@ -33,7 +33,6 @@
   "src/backend/features/import-export/importers/royalts.ts > readDocument: 36",
   "src/backend/features/import-export/importers/tabby.ts > parseTabby: 39",
   "src/backend/features/import-export/s3-backup.ts > createBackups > save: 34",
-  "src/backend/features/ldap/login.ts > createLdapLogin > verify: 43",
   "src/backend/features/session-sharing/routes.ts > registerRoutes > handle share the session callback: 30",
   "src/backend/features/snippets/repository.ts > createSnippetRepository > bulkImport: 27",
   "src/backend/features/tunnels/c2s-local/remote.ts > startRemote: 28",

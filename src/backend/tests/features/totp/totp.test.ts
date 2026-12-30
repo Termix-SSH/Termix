@@ -131,6 +131,20 @@ describe("enrolment", () => {
     expect(row.pending_secret).toBeNull();
   });
 
+  it("leaves nothing enrolled when the secret can't be saved", async () => {
+    server = await startServer();
+    const setup = await server.request("POST", "/setup", { body: {} });
+    server.sqlite.exec(
+      `CREATE TRIGGER no_save BEFORE UPDATE ON p_totp_enrollments
+       BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
+    );
+    const enable = await server.request("POST", "/enable", {
+      body: { totp_code: codeFor(setup.body.secret) },
+    });
+    expect(enable.status).toBe(500);
+    expect(featureCoreMocks.enrollments.has("user-1:totp")).toBe(false);
+  });
+
   it("refuses enable before setup and when already on", async () => {
     server = await startServer();
     expect(
@@ -273,6 +287,19 @@ describe("login", () => {
     });
     expect(locked.status).toBe(429);
     expect(await factor(server).isEnrolled("user-1")).toBe(true);
+  });
+
+  it("accepts a backup code once when it comes twice at the same moment", async () => {
+    server = await startServer();
+    const { backupCodes } = await enrol(server);
+    const both = await Promise.all([
+      factor(server).verify("user-1", { totp_code: backupCodes[0] }),
+      factor(server).verify("user-1", { totp_code: backupCodes[0] }),
+    ]);
+    expect(both.toSorted()).toEqual([false, true]);
+    expect(
+      await factor(server).verify("user-1", { totp_code: backupCodes[1] }),
+    ).toBe(true);
   });
 
   it("accepts each backup code once, typed in any case", async () => {
