@@ -3,9 +3,35 @@ import { type SortKey } from "@/types/host-sidebar-preferences";
 
 export type { SortKey };
 
-function isFolder(item: Host | HostFolder): item is HostFolder {
+type Item = Host | HostFolder;
+
+function isFolder(item: Item): item is HostFolder {
   return "children" in item;
 }
+
+const byName = (a: Item, b: Item) => a.name.localeCompare(b.name);
+
+const byIp = (a: Host, b: Host) =>
+  a.ip.localeCompare(b.ip, undefined, { numeric: true });
+
+/** The order set by hand, then anything never moved, by name. */
+function byHand(a: Item, b: Item) {
+  if (a.sortOrder == null && b.sortOrder == null) return byName(a, b);
+  if (a.sortOrder == null) return 1;
+  if (b.sortOrder == null) return -1;
+  return a.sortOrder - b.sortOrder;
+}
+
+const HOST_ORDER: Record<SortKey, (a: Host, b: Host) => number> = {
+  default: () => 0,
+  "name-asc": byName,
+  "name-desc": (a, b) => byName(b, a),
+  "ip-asc": byIp,
+  "ip-desc": (a, b) => byIp(b, a),
+  "status-online": (a, b) => Number(b.online) - Number(a.online),
+  "status-offline": (a, b) => Number(a.online) - Number(b.online),
+  manual: byHand,
+};
 
 export function sortHostTree(
   folder: HostFolder,
@@ -14,64 +40,33 @@ export function sortHostTree(
 ): HostFolder {
   if (key === "default" && !pinnedFirst) return folder;
 
-  const comparator = (a: Host | HostFolder, b: Host | HostFolder): number => {
-    const aIsFolder = isFolder(a);
-    const bIsFolder = isFolder(b);
-    if (aIsFolder && !bIsFolder) return -1;
-    if (!aIsFolder && bIsFolder) return 1;
-    if (aIsFolder && bIsFolder) {
-      if (key === "manual") {
-        const aOrder = a.sortOrder;
-        const bOrder = b.sortOrder;
-        if (aOrder == null && bOrder == null)
-          return a.name.localeCompare(b.name);
-        if (aOrder == null) return 1;
-        if (bOrder == null) return -1;
-        return aOrder - bOrder;
-      }
-      return a.name.localeCompare(b.name);
-    }
-
-    // The three branches above return for every combination involving a
-    // folder, so both sides are hosts from here on.
-    const hostA = a as Host;
-    const hostB = b as Host;
-
-    if (pinnedFirst && !!hostA.pin !== !!hostB.pin) return hostB.pin ? 1 : -1;
-
-    switch (key) {
-      case "name-asc":
-        return hostA.name.localeCompare(hostB.name);
-      case "name-desc":
-        return hostB.name.localeCompare(hostA.name);
-      case "ip-asc":
-        return hostA.ip.localeCompare(hostB.ip, undefined, { numeric: true });
-      case "ip-desc":
-        return hostB.ip.localeCompare(hostA.ip, undefined, { numeric: true });
-      case "status-online":
-        return Number(hostB.online) - Number(hostA.online);
-      case "status-offline":
-        return Number(hostA.online) - Number(hostB.online);
-      case "manual": {
-        const aOrder = hostA.sortOrder;
-        const bOrder = hostB.sortOrder;
-        if (aOrder == null && bOrder == null)
-          return hostA.name.localeCompare(hostB.name);
-        if (aOrder == null) return 1;
-        if (bOrder == null) return -1;
-        return aOrder - bOrder;
-      }
-      case "default":
-        return 0;
-    }
+  const hosts = (a: Host, b: Host) => {
+    if (pinnedFirst && !!a.pin !== !!b.pin) return b.pin ? 1 : -1;
+    return HOST_ORDER[key](a, b);
   };
+  // Folders come first, by hand or by name.
+  const folders = key === "manual" ? byHand : byName;
+  const items = (a: Item, b: Item) => {
+    if (isFolder(a)) return isFolder(b) ? folders(a, b) : -1;
+    return isFolder(b) ? 1 : hosts(a, b);
+  };
+  /** A host's sub hosts sort like any other hosts. */
+  const withChildren = (host: Host): Host =>
+    host.childHosts
+      ? {
+          ...host,
+          childHosts: [...host.childHosts].sort(hosts).map(withChildren),
+        }
+      : host;
 
   return {
     ...folder,
     children: [...folder.children]
-      .sort(comparator)
+      .sort(items)
       .map((child) =>
-        isFolder(child) ? sortHostTree(child, key, pinnedFirst) : child,
+        isFolder(child)
+          ? sortHostTree(child, key, pinnedFirst)
+          : withChildren(child),
       ),
   };
 }

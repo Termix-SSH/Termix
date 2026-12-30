@@ -141,7 +141,6 @@
   "src/ui/shell/tab-bar/TabBar.tsx > TabBar > tabs.map callback: 38",
   "src/ui/sidebar/HostManagerData.ts > sshHostToHost: 33",
   "src/ui/sidebar/QuickConnectPanel.tsx > QuickConnectPanel: 63",
-  "src/ui/sidebar/host-sort.ts > sortHostTree > comparator: 27",
   "src/ui/sidebar/tree/SidebarTree.tsx > SidebarTree > virtualizer.getVirtualItems.map callback: 28",
   "src/ui/sidebar/tree/SidebarTree.tsx > SidebarTree: 49"
 ]

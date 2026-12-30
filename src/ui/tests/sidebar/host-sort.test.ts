@@ -159,3 +159,23 @@ describe("sortHostTree manual mode", () => {
     expect(names(sortHostTree(tree, "manual"))).toEqual(["sub", "alpha"]);
   });
 });
+
+describe("sortHostTree sub hosts", () => {
+  it("sorts sub hosts at every level like other hosts", () => {
+    const deep = { ...host("parent"), childHosts: [host("c"), host("a")] };
+    const root = {
+      ...host("root"),
+      childHosts: [host("z"), deep, host("b", true)],
+    };
+    const sorted = sortHostTree(
+      { name: "r", children: [root] },
+      "name-asc",
+      true,
+    ).children[0] as Host;
+    expect(sorted.childHosts!.map((h) => h.name)).toEqual(["b", "parent", "z"]);
+    expect(sorted.childHosts![1].childHosts!.map((h) => h.name)).toEqual([
+      "a",
+      "c",
+    ]);
+  });
+});

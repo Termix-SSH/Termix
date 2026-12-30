@@ -439,6 +439,7 @@
 
 ### Fixed
 
+- Sorting the host list also sorts the hosts nested under another host
 - Cloning a host copies all its settings, such as the connection settings, environment variables and proxy, and says so when some could not be copied
 - Saving a change to a host that signs in with a key or a credential no longer removes the password saved on it
 - Checking for Docker updates no longer says all images are up to date when some could not be checked, and names the tool the host is missing
