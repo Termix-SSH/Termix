@@ -8316,7 +8316,8 @@
       "metricsHistory": {
         "download": "RX",
         "upload": "TX",
-        "noData": "No history data available for this time range."
+        "noData": "No history data available for this time range.",
+        "loadFailed": "Couldn't load the history"
       },
       "hosts": {
         "tabHostMetrics": "Host metrics",

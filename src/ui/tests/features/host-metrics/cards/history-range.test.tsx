@@ -21,11 +21,15 @@ vi.mock("@/app-api", () => ({
 }));
 
 function Reader({ name }: { name: string }) {
-  const { range, rows, loading } = useHistoryRange();
+  const { range, rows, loading, failed, reload } = useHistoryRange();
   return (
-    <span data-testid={name}>
-      {range}:{loading ? "loading" : (rows?.length ?? "none")}
-    </span>
+    <>
+      <span data-testid={name}>
+        {range}:{loading ? "loading" : (rows?.length ?? "none")}
+        {failed && " failed"}
+      </span>
+      <button onClick={reload}>reload {name}</button>
+    </>
   );
 }
 
@@ -77,6 +81,24 @@ describe("history range", () => {
     await waitFor(() =>
       expect(screen.getByTestId("a").textContent).toBe("24h:2"),
     );
+  });
+
+  it("asks again when a failed range is retried", async () => {
+    getMetricsHistory.mockRejectedValueOnce(new Error("offline"));
+    localStorage.setItem("hostMetrics.range", "1h");
+    render(
+      <HistoryRangeProvider hostId={4}>
+        <Reader name="a" />
+      </HistoryRangeProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("a").textContent).toBe("1h:none failed"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "reload a" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("a").textContent).toBe("1h:2"),
+    );
+    expect(getMetricsHistory).toHaveBeenCalledTimes(2);
   });
 
   it("stays live without a host", () => {

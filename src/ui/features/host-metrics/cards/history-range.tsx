@@ -40,6 +40,7 @@ export function HistoryRangeProvider({
     rows: MetricsHistoryRow[] | null;
     failed: boolean;
   } | null>(null);
+  const [reloads, setReloads] = useState(0);
   const key = `${hostId}|${range}`;
 
   useEffect(() => {
@@ -57,12 +58,17 @@ export function HistoryRangeProvider({
     };
     // key covers hostId and range.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key covers hostId and range
-  }, [key, getMetricsHistory]);
+  }, [key, reloads, getMetricsHistory]);
 
   const current = result?.key === key ? result : null;
   const setRange = (next: HistoryTab) => {
     setRangeState(next);
     saveLocal(STORE_KEY, next);
+  };
+  // The chart on screen stays until the new rows are in.
+  const reload = () => {
+    if (current?.failed) setResult(null);
+    setReloads((count) => count + 1);
   };
   return (
     <HistoryRangeContext.Provider
@@ -72,6 +78,7 @@ export function HistoryRangeProvider({
         rows: current?.rows ?? null,
         loading: range !== "live" && hostId != null && !current,
         failed: current?.failed ?? false,
+        reload,
       }}
     >
       {children}

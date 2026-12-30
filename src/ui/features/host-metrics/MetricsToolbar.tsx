@@ -7,6 +7,7 @@ import { ComponentSlot } from "@/shell/ActionSlot";
 import { defaultLayoutFromWidgets } from "../../../types/host-metrics/host-metrics.js";
 import type { WidgetType } from "../../../types/host-metrics/stats-widgets.js";
 import { HistoryRangeTabs } from "./cards/history-range";
+import { useHistoryRange } from "./cards/use-history-range";
 import type { MetricsHostConfig } from "./host-config";
 import type { useHostMetricsPreferences } from "./hooks/useHostMetricsPreferences";
 import { UpkeepMenu } from "./upkeep/UpkeepMenu";
@@ -73,6 +74,11 @@ function ViewToolbar({
   onRefresh,
 }: MetricsToolbarProps) {
   const { t } = useTranslation();
+  const history = useHistoryRange();
+  const refresh = () => {
+    onRefresh();
+    if (history.range !== "live") history.reload();
+  };
   return (
     <ActionRow
       end={
@@ -84,7 +90,7 @@ function ViewToolbar({
           <Button
             variant="ghost"
             size="icon"
-            onClick={onRefresh}
+            onClick={refresh}
             busy={isRefreshing}
             title={t("hostMetrics.refresh")}
             aria-label={t("hostMetrics.refresh")}

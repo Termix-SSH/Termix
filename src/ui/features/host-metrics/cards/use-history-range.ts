@@ -9,6 +9,8 @@ export interface HistoryRange {
   rows: MetricsHistoryRow[] | null;
   loading: boolean;
   failed: boolean;
+  /** Asks for the picked range again. */
+  reload: () => void;
 }
 
 export const HistoryRangeContext = createContext<HistoryRange>({
@@ -17,6 +19,7 @@ export const HistoryRangeContext = createContext<HistoryRange>({
   rows: null,
   loading: false,
   failed: false,
+  reload: () => {},
 });
 
 export function useHistoryRange(): HistoryRange {

@@ -39,6 +39,7 @@ export function Facts({
           </dt>
           <dd
             className={cn("min-w-0 flex-1 truncate", fact.mono && "font-mono")}
+            title={typeof fact.value === "string" ? fact.value : undefined}
           >
             {fact.value}
           </dd>

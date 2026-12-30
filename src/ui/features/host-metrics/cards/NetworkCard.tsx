@@ -20,6 +20,7 @@ import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
 import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { ChartMenu } from "../compare/ChartMenu";
+import { HistoryFailed } from "./HistoryChart";
 
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name)) return <BroadcastIcon />;
@@ -73,7 +74,12 @@ export function NetworkCard({
 }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const { range: activeTab, rows, loading } = useHistoryRange();
+  const {
+    range: activeTab,
+    rows,
+    loading,
+    failed,
+  } = useHistoryRange();
 
   const interfaces = (metrics?.network?.interfaces ?? []).filter(
     (i) =>
@@ -169,6 +175,7 @@ export function NetworkCard({
       {activeTab !== "live" && (
         <div className="p-3">
           {loading && <LoadingState compact label={t("common.loading")} />}
+          {failed && <HistoryFailed />}
           {!loading && rows !== null && !hasNetData && (
             <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
               {t("metricsHistory.noData")}
