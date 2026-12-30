@@ -86,7 +86,6 @@
   "src/ui/auth/LoginPage.tsx > LoginPage: 42",
   "src/ui/auth/login-errors.ts > loginErrorText: 33",
   "src/ui/components/card.tsx > Card: 37",
-  "src/ui/components/connection/ConnectionScreen.tsx > ConnectionScreen: 89",
   "src/ui/components/list.tsx > ListRow: 54",
   "src/ui/components/table.tsx > Table > items.map callback: 37",
   "src/ui/components/table.tsx > Table: 39",
