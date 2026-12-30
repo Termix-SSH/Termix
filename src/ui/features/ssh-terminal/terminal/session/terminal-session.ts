@@ -42,6 +42,15 @@ type Timer = ReturnType<typeof setTimeout>;
 /** Longest the canvas stays hidden while it waits for its redraw. */
 const REPAINT_WAIT_MS = 250;
 
+/** Not from a menu, a dialog, or a field someone moved to while connecting. */
+function mayTakeFocus(before: Element | null): boolean {
+  const active = document.activeElement;
+  if (!active) return true;
+  if (active.closest("[role=menu], [role=dialog]")) return false;
+  if (active === before || active.closest(".xterm")) return true;
+  return !active.matches("input, textarea, [contenteditable=true]");
+}
+
 /**
  * One terminal: the xterm instance, its socket to the server and everything
  * that keeps them in step. No React in here, so the session lives on while
@@ -99,7 +108,10 @@ export class TerminalSession extends SessionBase {
         next.isConnecting !== prev.isConnecting
       ) {
         this.queueAutoConnect();
-        if (next.isConnecting !== prev.isConnecting) this.onVisibility();
+        if (next.isConnecting !== prev.isConnecting) {
+          if (next.isConnecting) this.focusedBefore = document.activeElement;
+          this.onVisibility(!next.isConnecting);
+        }
       }
       if (next.isFitted !== prev.isFitted) this.applyOptions();
       prev = next;
@@ -382,7 +394,8 @@ export class TerminalSession extends SessionBase {
   private visibilityTimer: Timer | null = null;
   private wasHidden = false;
   private endRepaint: (() => void) | null = null;
-  onVisibility(): void {
+  private focusedBefore: Element | null = null;
+  onVisibility(justConnected = false): void {
     const term = this.term;
     if (!term || !this.fitAddon) return;
     if (this.visibilityTimer) clearTimeout(this.visibilityTimer);
@@ -402,9 +415,10 @@ export class TerminalSession extends SessionBase {
         const p = this.props;
         if (!p.splitScreen && !this.state.isConnecting && !p.disableAutoFocus) {
           requestAnimationFrame(() => {
-            // Taking the focus would close a menu opened while connecting.
-            if (!document.activeElement?.closest("[role=menu], [role=dialog]"))
-              term.focus();
+            const before = justConnected
+              ? this.focusedBefore
+              : document.activeElement;
+            if (mayTakeFocus(before)) term.focus();
           });
         }
       }

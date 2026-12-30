@@ -187,4 +187,24 @@ describe("focus once connected", () => {
     expect(focus).not.toHaveBeenCalled();
     box.remove();
   });
+
+  it("leaves a field someone moved to while connecting alone", () => {
+    const { s, focus } = connect();
+    const field = document.body.appendChild(document.createElement("input"));
+    field.focus();
+    s.set({ isConnecting: false });
+    vi.advanceTimersByTime(60);
+    expect(focus).not.toHaveBeenCalled();
+    field.remove();
+  });
+
+  it("takes over from the field that opened the terminal", () => {
+    const field = document.body.appendChild(document.createElement("input"));
+    field.focus();
+    const { s, focus } = connect();
+    s.set({ isConnecting: false });
+    vi.advanceTimersByTime(60);
+    expect(focus).toHaveBeenCalled();
+    field.remove();
+  });
 });
