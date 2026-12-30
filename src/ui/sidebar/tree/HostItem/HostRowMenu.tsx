@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "@/app-api";
 import {
@@ -267,6 +268,27 @@ function MenuItems(props: ItemsProps) {
 }
 
 /**
+ * The trigger moves while the menu is open, so Radix cannot give focus back.
+ * This sends it to whatever had it before.
+ */
+function useFocusReturn(open: boolean) {
+  const openedFrom = useRef<Element | null>(null);
+  // Runs before the menu takes focus.
+  useLayoutEffect(() => {
+    if (open) openedFrom.current = document.activeElement;
+  }, [open]);
+  return (event: Event) => {
+    const back = openedFrom.current;
+    // A dialog or a tab the menu opened keeps the focus it took.
+    if (document.activeElement !== document.body) return;
+    if (!(back instanceof HTMLElement) || !back.isConnected) return;
+    if (back === document.body) return;
+    event.preventDefault();
+    back.focus();
+  };
+}
+
+/**
  * A host's menu, from the row's menu button, a right click or the Hosts page.
  */
 export function HostRowMenu({
@@ -285,6 +307,7 @@ export function HostRowMenu({
   triggerClass: string;
 }) {
   const { t } = useTranslation();
+  const returnFocus = useFocusReturn(open);
   const trigger = (
     <button
       title={t("hosts.moreOptions")}
@@ -323,6 +346,7 @@ export function HostRowMenu({
       <DropdownMenuContent
         align="start"
         className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap"
+        onCloseAutoFocus={returnFocus}
       >
         <MenuItems {...items} />
       </DropdownMenuContent>

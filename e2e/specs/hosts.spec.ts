@@ -224,3 +224,26 @@ test.describe("on a phone", () => {
     expect(menu!.x - (arrow!.x + arrow!.width)).toBeLessThan(8);
   });
 });
+
+test("closing a host's menu puts the keyboard back on its row", async ({
+  page,
+}) => {
+  if (test.info().retry) await renew(fresh);
+  const api = await Api.login(fresh);
+  await api.call("POST", "/host/db/host", {
+    name: "kb",
+    ip: target.host,
+    port: 22,
+    username: "e2e",
+    authType: "password",
+    password: "e2e",
+  });
+  await signIn(page, fresh);
+  const row = page.getByRole("treeitem", { name: /^kb(,|$)/ });
+  await row.focus();
+  await page.keyboard.press("Shift+F10");
+  await expect(page.locator("[role=menu]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[role=menu]")).toHaveCount(0);
+  await expect(row).toBeFocused();
+});
