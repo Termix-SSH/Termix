@@ -100,7 +100,8 @@ export class HostStatusService implements PluginHostStatusProvider {
   private readonly inFlight = new Map<number, Promise<void>>();
   private readonly startedUsers = new Set<string>();
   private readonly portResolvers = new Map<string, Set<PortResolver>>();
-  private readonly limiter = new ConcurrentLimiter(20);
+  // A check is one socket, and a thousand hosts must all fit in one interval.
+  private readonly limiter = new ConcurrentLimiter(64);
   // Made in activate. Checks run here, not in the request that started them:
   // a request's actor expires soon after the reply in a plugin process.
   private readonly background = new AsyncResource("host-status-checks");
@@ -127,6 +128,15 @@ export class HostStatusService implements PluginHostStatusProvider {
     this.unsubscribers = [];
     for (const hostId of [...this.polled.keys()]) this.stopPolling(hostId);
     this.startedUsers.clear();
+  }
+
+  /** How many of a person's own hosts are being checked. */
+  checkedFor(ownerUserId: string): number {
+    let count = 0;
+    for (const { target } of this.polled.values()) {
+      if (target.ownerUserId === ownerUserId) count++;
+    }
+    return count;
   }
 
   get(hostId: number): PluginHostStatusEntry | null {

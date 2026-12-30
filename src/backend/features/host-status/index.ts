@@ -1,5 +1,6 @@
 import { provideHostStatus } from "../../plugins/host-status-provider.js";
 import type { FeatureContext } from "../types.js";
+import { ALERT_TICK_MS, StatusAlerter } from "./alerts.js";
 import { createStatusDeps } from "./deps.js";
 import { StatusHistory } from "./history.js";
 import { registerHistoryRoutes } from "./history-routes.js";
@@ -8,13 +9,19 @@ import { registerRoutes } from "./routes.js";
 import { HostStatusService, normalizeInterval } from "./status-service.js";
 
 export async function start(ctx: FeatureContext): Promise<void> {
-  const { deps, setInterval } = createStatusDeps(ctx);
+  const alerter: StatusAlerter = new StatusAlerter(ctx, (owner) =>
+    service.checkedFor(owner),
+  );
+  const { deps, setInterval } = createStatusDeps(ctx, () => alerter);
   setInterval(normalizeInterval(await ctx.settings.get("intervalSeconds")));
 
   const history = new StatusHistory(ctx);
   const service = new HostStatusService({
     ...deps,
-    record: (hostId, state) => history.record(hostId, state),
+    record: (hostId, state) => {
+      history.record(hostId, state);
+      if (state === "paused") void alerter.forget(hostId);
+    },
     remember: (userId, hostIds) => history.remember(userId, hostIds),
   });
   const remove = provideHostStatus(ctx.id, {
@@ -41,10 +48,14 @@ export async function start(ctx: FeatureContext): Promise<void> {
 
   ctx.events.on("host.deleted", (payload) => {
     const { hostId } = payload as { hostId?: number };
-    if (hostId) history.forget(hostId);
+    if (!hostId) return;
+    history.forget(hostId);
+    void alerter.forget(hostId);
   });
   const router = ctx.http.router();
   registerRoutes(router, ctx, service);
   registerHistoryRoutes(router, ctx, history);
+  await alerter.load();
+  ctx.schedule.every(ALERT_TICK_MS, () => alerter.tick());
   await history.start((users) => service.resume(users));
 }

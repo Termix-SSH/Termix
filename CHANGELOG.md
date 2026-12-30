@@ -433,6 +433,7 @@
 - A page a plugin answers from its own address opens with an origin of its own, apart from Termix. The plugin guide says how to give it data
 - The Vault and OpenBao sign in error names the role and redirect address to check
 - Bundled libraries are updated, with security fixes for the HTTP and MySQL ones
+- Hosts that go offline at the same time send one alert, and a host that keeps going up and down sends one and then waits until it settles
 
 ### Fixed
 
@@ -739,6 +740,7 @@
 - Saving a Docker stack file keeps its permissions, and a new .env file is only readable by its owner
 - Docker stacks made outside Termix show Start instead of Deploy, Redeploy and Pull, which always failed
 - The Docker update check asks a registry less often and stops at its rate limit, so large hosts no longer use up Docker Hub's pulls
+- A host that went down or came back while Termix was restarting now sends its alert
 
 ### Removed
 

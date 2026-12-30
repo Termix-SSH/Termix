@@ -140,7 +140,9 @@ describe("routes", () => {
   it("checks nothing for an account that is off", async () => {
     await boot({ targets: [probeTarget(1)] });
     featureCoreMocks.disabledUsers.add("user-1");
-    const { deps } = createStatusDeps(server!.ctx);
+    const { deps } = createStatusDeps(server!.ctx, () => {
+      throw new Error("no alerts here");
+    });
     await expect(deps.loadTargets({ forUser: "user-1" })).rejects.toThrow(
       /account is off/,
     );

@@ -5,7 +5,7 @@ import { tcpPing } from "../../plugins/probe/tcp-ping.js";
 import { probeAllowedHostIds } from "../../hosts/connect-policy.js";
 import { hostSessionStatus } from "../../hosts/host-session-status.js";
 import type { FeatureContext } from "../types.js";
-import { sendStatusAlert } from "./alerts.js";
+import type { StatusAlerter } from "./alerts.js";
 import {
   DEFAULT_STATUS_INTERVAL,
   normalizeInterval,
@@ -51,7 +51,10 @@ function onTopic(
 }
 
 /** Wires the service to core. */
-export function createStatusDeps(ctx: FeatureContext): {
+export function createStatusDeps(
+  ctx: FeatureContext,
+  alerter: () => StatusAlerter,
+): {
   deps: HostStatusDeps;
   setInterval: (seconds: number) => void;
 } {
@@ -92,11 +95,13 @@ export function createStatusDeps(ctx: FeatureContext): {
     globalInterval: () => interval,
     emit: (payload: HostStatusPayload) => {
       pluginEvents.emit("host.status", payload);
-      void sendStatusAlert(ctx, payload).catch((error) =>
-        ctx.log.warn(
-          `Could not send a host status alert: ${getErrorMessage(error)}`,
-        ),
-      );
+      void alerter()
+        .change(payload)
+        .catch((error) =>
+          ctx.log.warn(
+            `Could not send a host status alert: ${getErrorMessage(error)}`,
+          ),
+        );
     },
     warn: (message, error) =>
       ctx.log.warn(
