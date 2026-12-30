@@ -195,6 +195,9 @@ export const GuacamoleDisplay = forwardRef<
   const unwatchAltRef = useRef<(() => void) | null>(null);
   const systemKeysRef = useRef(systemKeyLock());
   const scaleRef = useRef<number>(1);
+  const sendMouseStateRef = useRef<
+    ((state: Guacamole.Mouse.State) => void) | null
+  >(null);
   const fitScaleRef = useRef<number>(1);
   const zoomRef = useRef<number>(1);
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -659,6 +662,7 @@ export const GuacamoleDisplay = forwardRef<
 
     // A view only guest has nothing to send.
     if (viewer !== "watch") {
+      sendMouseStateRef.current = sendMouseState;
       unbindPointerRef.current?.();
       unwatchAltRef.current?.();
       const input = bindDisplayInput({
@@ -866,11 +870,34 @@ export const GuacamoleDisplay = forwardRef<
     rescaleDisplay,
   );
 
+  const scrollRemote = useCallback(
+    (step: -1 | 1, at: { x: number; y: number }) => {
+      const rect = displayElementRef.current?.getBoundingClientRect();
+      const send = sendMouseStateRef.current;
+      if (!rect || !send) return;
+      for (const turning of [true, false]) {
+        send(
+          new Guacamole.Mouse.State(
+            at.x - rect.left,
+            at.y - rect.top,
+            false,
+            false,
+            false,
+            turning && step < 0,
+            turning && step > 0,
+          ),
+        );
+      }
+    },
+    [],
+  );
+
   usePinchZoom(
     { containerRef, displayElementRef, scaleRef, zoomRef, touchGateRef },
     sessionProtocol,
     isReady,
     applyZoom,
+    scrollRemote,
   );
 
   const offerDropped = useCallback(

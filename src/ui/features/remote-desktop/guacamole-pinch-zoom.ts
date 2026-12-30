@@ -10,6 +10,9 @@ import {
   touchMidpoint,
 } from "./guacamole-touch-gestures.ts";
 
+/** How far two fingers move for one step of the remote's scroll wheel. */
+const SCROLL_STEP_PX = 30;
+
 /** RDP sends its own touches, and Telnet is text. */
 const PINCH_PROTOCOLS = new Set(["vnc", "ard", "rustdesk"]);
 
@@ -21,12 +24,17 @@ export interface PinchZoomRefs {
   touchGateRef: RefObject<TouchGestureGate | null>;
 }
 
-/** Two fingers pinch to zoom and pan a VNC, ARD or RustDesk display. */
+/**
+ * Two fingers pinch to zoom and pan a VNC, ARD or RustDesk display. With
+ * nothing to pan, they scroll the remote desktop.
+ */
 export function usePinchZoom(
   refs: PinchZoomRefs,
   protocol: string | undefined,
   isReady: boolean,
   applyZoom: (zoom: number) => number,
+  /** One wheel step (-1 up, 1 down) at a point of the page. */
+  scrollRemote: (step: -1 | 1, at: { x: number; y: number }) => void,
 ): void {
   const { containerRef, displayElementRef, scaleRef, zoomRef, touchGateRef } =
     refs;
@@ -43,6 +51,8 @@ export function usePinchZoom(
       startMid: { x: number; y: number };
       startOffset: { x: number; y: number };
       lastMid: { x: number; y: number };
+      /** Movement not yet turned into wheel steps. */
+      swipe: number;
       kind: "undecided" | "pinch" | "pan";
     };
     let gesture: Gesture | null = null;
@@ -102,6 +112,7 @@ export function usePinchZoom(
         startMid: relative(mid, rect),
         startOffset: measureOffset(),
         lastMid: mid,
+        swipe: 0,
         kind: "undecided",
       };
     };
@@ -162,6 +173,14 @@ export function usePinchZoom(
         return;
       }
       gesture = null;
+    };
+    const swipe = (current: Gesture, mid: { x: number; y: number }) => {
+      current.swipe += mid.y - current.lastMid.y;
+      while (Math.abs(current.swipe) >= SCROLL_STEP_PX) {
+        const step = current.swipe > 0 ? -1 : 1;
+        scrollRemote(step, mid);
+        current.swipe += step * SCROLL_STEP_PX;
+      }
     };
     const onTouchMove = (event: TouchEvent) => {
       const touches = pair(ownTouches(event.touches));
@@ -229,6 +248,11 @@ export function usePinchZoom(
         });
         container.scrollLeft = next.scrollLeft;
         container.scrollTop = next.scrollTop;
+      } else if (
+        container.scrollWidth <= container.clientWidth &&
+        container.scrollHeight <= container.clientHeight
+      ) {
+        swipe(gesture, mid);
       } else {
         const next = scrollAfterPan({
           scrollLeft: container.scrollLeft,
@@ -287,6 +311,7 @@ export function usePinchZoom(
     };
   }, [
     applyZoom,
+    scrollRemote,
     protocol,
     isReady,
     containerRef,
