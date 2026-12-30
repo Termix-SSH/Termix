@@ -28,7 +28,7 @@ import {
   type LevelChangeInput,
 } from "../defaults/service.js";
 import { changeHostOverrides } from "../defaults/overrides.js";
-import { readDefaultsReset } from "./host-bulk-routes.js";
+import { readDefaultsReset } from "../bulk-update.js";
 import { assertHostsUnlocked, sendHostLocked } from "../locks.js";
 
 type HostDefaultsRoutesDeps = {

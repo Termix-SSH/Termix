@@ -77,10 +77,10 @@ vi.mock("../../../hosts/defaults/overrides.js", () => ({
     state.resets.push({ hostIds, change });
   },
 }));
-vi.mock("../../../hosts/routes/host-bulk-routes.js", async () => {
+vi.mock("../../../hosts/bulk-update.js", async () => {
   const actual = await vi.importActual<
-    typeof import("../../../hosts/routes/host-bulk-routes.js")
-  >("../../../hosts/routes/host-bulk-routes.js");
+    typeof import("../../../hosts/bulk-update.js")
+  >("../../../hosts/bulk-update.js");
   return { readDefaultsReset: actual.readDefaultsReset };
 });
 
