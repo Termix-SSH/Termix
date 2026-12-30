@@ -144,8 +144,6 @@
   "src/ui/features/import-export/AppImportView.tsx > AppImportView: 32",
   "src/ui/features/import-export/BackupView.tsx > BackupView: 31",
   "src/ui/features/import-export/BackupView.tsx > formOf: 30",
-  "src/ui/features/remote-desktop/GuacamoleToolbar.tsx > GuacamoleToolbar > entriesOf: 34",
-  "src/ui/features/remote-desktop/GuacamoleToolbar.tsx > GuacamoleToolbar: 41",
   "src/ui/features/remote-desktop/HostEditorMoonlightTab.tsx > HostEditorMoonlightTab: 28",
   "src/ui/features/remote-desktop/MoonlightApp.tsx > MoonlightSession > MoonlightSession: 37",
   "src/ui/features/secret-sources/SecretBrowser.tsx > SecretBrowser: 28",
