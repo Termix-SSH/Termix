@@ -15,6 +15,7 @@ import {
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
 import { createLogger } from "../shared/logger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
 import { PAGE_PATH } from "./moonlight/stream-page.js";
 import { registerOperations } from "./operations.js";
 import {
@@ -75,6 +76,14 @@ export async function activate(ctx: FeatureContext) {
     engine,
     admitViewer,
     tieToLogin,
+    mayConnect: async (userId, hostId) =>
+      (
+        await PermissionManager.getInstance().canAccessHost(
+          userId,
+          hostId,
+          "connect",
+        )
+      ).hasAccess,
   });
   ctx.ws.upgrade(
     "/display",

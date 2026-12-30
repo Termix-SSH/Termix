@@ -10,6 +10,7 @@ describe("createDisplayGateway", () => {
   function setup(login?: TokenLogin) {
     const tokens = new GuacamoleTokenService(undefined, Date.now, () => login);
     const tieToLogin = vi.fn(async () => true);
+    const mayConnect = vi.fn(async () => true);
     const engine = { handleUpgrade: vi.fn() };
     const admitViewer = vi.fn<(ticket: string) => Promise<ShareVisit | null>>(
       async () => null,
@@ -19,6 +20,7 @@ describe("createDisplayGateway", () => {
       engine,
       admitViewer,
       tieToLogin,
+      mayConnect,
     });
     const socket = {
       write: vi.fn(),
@@ -26,7 +28,15 @@ describe("createDisplayGateway", () => {
       on: vi.fn(),
       off: vi.fn(),
     };
-    return { tokens, engine, gateway, socket, admitViewer, tieToLogin };
+    return {
+      tokens,
+      engine,
+      gateway,
+      socket,
+      admitViewer,
+      tieToLogin,
+      mayConnect,
+    };
   }
 
   const request = (token: string) =>
@@ -101,6 +111,40 @@ describe("createDisplayGateway", () => {
       expect.anything(),
       socket,
     );
+  });
+
+  it("opens a saved host only while its token's owner may connect to it", async () => {
+    const { tokens, gateway, socket, engine, mayConnect } = setup();
+    const go = () =>
+      gateway(
+        request(
+          tokens.createRdpToken(
+            "h",
+            "u",
+            "p",
+            {},
+            {
+              termixConnectId: "c-1",
+              hostId: 7,
+              hostName: "h",
+              ownerUserId: "user-1",
+              protocol: "rdp",
+              tabInstanceId: null,
+            },
+          ),
+        ),
+        socket as never,
+        Buffer.alloc(0),
+      );
+
+    mayConnect.mockResolvedValueOnce(false);
+    go();
+    await vi.waitFor(() => expect(socket.destroy).toHaveBeenCalledOnce());
+    expect(engine.handleUpgrade).not.toHaveBeenCalled();
+
+    go();
+    await vi.waitFor(() => expect(engine.handleUpgrade).toHaveBeenCalled());
+    expect(mayConnect).toHaveBeenLastCalledWith("user-1", 7);
   });
 
   it("leaves a share's ticket to the share", () => {

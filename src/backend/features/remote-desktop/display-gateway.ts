@@ -33,6 +33,8 @@ export function createDisplayGateway(deps: {
     request: IncomingMessage,
     socket: Duplex,
   ) => Promise<boolean>;
+  /** The host may have been unshared since the token was made. */
+  mayConnect: (userId: string, hostId: number) => Promise<boolean>;
 }): Upgrade {
   const refuse = (socket: Duplex) => {
     try {
@@ -52,6 +54,17 @@ export function createDisplayGateway(deps: {
     return null;
   };
 
+  const stillAllowed = async (
+    { login, termixMeta: host }: GuacamoleToken,
+    request: IncomingMessage,
+    socket: Duplex,
+  ) => {
+    if (host && !(await deps.mayConnect(host.ownerUserId, host.hostId))) {
+      return false;
+    }
+    return !login || deps.tieToLogin(login, request, socket);
+  };
+
   return (request, socket, head) => {
     const raw = new URL(
       request.url ?? "/",
@@ -64,7 +77,7 @@ export function createDisplayGateway(deps: {
     }
     const { join, settings } = token.connection;
     const shared = !!join && SHARE_TICKET_SETTING in settings;
-    if (!shared && !token.login) {
+    if (!shared && !token.login && !token.termixMeta) {
       deps.engine.handleUpgrade(request, socket, head, token, null);
       return;
     }
@@ -75,7 +88,7 @@ export function createDisplayGateway(deps: {
       const visit = shared ? await admit(token) : null;
       const allowed = shared
         ? visit !== null
-        : !token.login || (await deps.tieToLogin(token.login, request, socket));
+        : await stillAllowed(token, request, socket);
       if (!allowed) {
         refuse(socket);
         return;
