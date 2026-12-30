@@ -207,6 +207,75 @@ describe("ssh2 group1 patch", () => {
   });
 });
 
+describe("ssh2 pty window patch", () => {
+  it("asks for little output ahead for a shell with a screen only", async () => {
+    const { Client, Server, utils } = require("ssh2") as typeof import("ssh2");
+    const windows: number[] = [];
+    const server = new Server(
+      { hostKeys: [utils.generateKeyPairSync("ed25519").private] },
+      (peer) => {
+        peer.on("error", () => {});
+        peer.on("authentication", (auth) => auth.accept());
+        peer.on("session", (accept) => {
+          const session = accept();
+          const open = (start: () => { outgoing: { window: number } }) => {
+            const channel = start();
+            windows.push(channel.outgoing.window);
+            const out = channel as unknown as {
+              write(data: Buffer): void;
+              exit(code: number): void;
+              end(): void;
+            };
+            out.write(Buffer.alloc(1024 * 1024, "y"));
+            out.exit(0);
+            out.end();
+          };
+          session.on("pty", (acceptPty) => acceptPty?.());
+          session.on("shell", (start) => open(start as never));
+          session.on("exec", (start) => open(start as never));
+        });
+      },
+    );
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as { port: number };
+    const conn = new Client();
+    const read = (
+      err: Error | undefined,
+      stream: import("ssh2").ClientChannel,
+    ) =>
+      new Promise<number>((resolve, reject) => {
+        if (err) return reject(err);
+        let bytes = 0;
+        stream.on("data", (chunk: Buffer) => (bytes += chunk.length));
+        stream.on("close", () => resolve(bytes));
+      });
+    try {
+      await new Promise<void>((done, fail) => {
+        conn.on("ready", done).on("error", fail);
+        conn.connect({ host: "127.0.0.1", port, username: "u" });
+      });
+      const sizes: number[] = [];
+      for (const start of [
+        (cb: import("ssh2").ClientCallback) => conn.shell({}, cb),
+        (cb: import("ssh2").ClientCallback) =>
+          conn.exec("x", { pty: true }, cb),
+        (cb: import("ssh2").ClientCallback) => conn.exec("x", cb),
+      ]) {
+        sizes.push(
+          await new Promise<number>((resolve, reject) => {
+            start((err, stream) => read(err, stream).then(resolve, reject));
+          }),
+        );
+      }
+      expect(windows).toEqual([256 * 1024, 256 * 1024, 2 * 1024 * 1024]);
+      expect(sizes).toEqual([1024 * 1024, 1024 * 1024, 1024 * 1024]);
+    } finally {
+      conn.end();
+      server.close();
+    }
+  });
+});
+
 describe("ssh2 security key patch", () => {
   it("parses a security key public blob and keeps it byte for byte", () => {
     const blob = skPublicBlob();

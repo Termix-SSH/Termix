@@ -123,6 +123,7 @@ export abstract class TerminalSessionStore {
     if (!state || !Number.isFinite(chars) || chars <= 0) return;
     state.unacked = Math.max(0, state.unacked - Math.floor(chars));
     state.lastAckAt = Date.now();
+    state.onAck?.();
   }
 
   protected countSent(ws: WebSocket, chars: number): void {
@@ -165,7 +166,9 @@ export abstract class TerminalSessionStore {
     )
       return;
     stream.pause();
-    const timer = setInterval(() => {
+    const owner = this.openOwnerSocket(sessionId);
+    const state = owner ? this.flow.get(owner) : undefined;
+    const resumeWhenDrained = () => {
       const live = this.sessions.get(sessionId);
       if (
         live &&
@@ -174,9 +177,12 @@ export abstract class TerminalSessionStore {
       )
         return;
       clearInterval(timer);
+      if (state) state.onAck = undefined;
       if (live) live.drainTimer = null;
       stream.resume();
-    }, SEND_DRAIN_POLL_MS);
+    };
+    const timer = setInterval(resumeWhenDrained, SEND_DRAIN_POLL_MS);
+    if (state) state.onAck = resumeWhenDrained;
     session.drainTimer = timer;
   }
 

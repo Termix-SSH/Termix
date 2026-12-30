@@ -26,10 +26,11 @@ export const SEND_LOW_WATER_BYTES = 512 * 1024;
 export const SEND_DRAIN_POLL_MS = 50;
 
 // A tab that acks what its terminal drew pauses the shell at this many
-// characters not yet drawn, so a big cat can't swamp the browser.
-export const FLOW_HIGH_WATER_CHARS = 1024 * 1024;
+// characters not yet drawn, so a big cat can't swamp the browser. Ctrl+C only
+// shows once all of them are drawn, so this stays small.
+export const FLOW_HIGH_WATER_CHARS = 256 * 1024;
 
-export const FLOW_LOW_WATER_CHARS = 256 * 1024;
+export const FLOW_LOW_WATER_CHARS = 128 * 1024;
 
 // A tab that stops acking this long no longer holds the shell back.
 export const FLOW_STALL_MS = 60_000;
@@ -37,6 +38,8 @@ export const FLOW_STALL_MS = 60_000;
 export interface FlowState {
   unacked: number;
   lastAckAt: number;
+  /** Lets a paused shell go on as soon as enough was drawn. */
+  onAck?: () => void;
 }
 
 export interface SessionParticipant {

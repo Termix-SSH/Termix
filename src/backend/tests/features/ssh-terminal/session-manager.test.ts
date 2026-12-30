@@ -593,6 +593,32 @@ describe("TerminalSessionManager - backpressure", () => {
     }
   });
 
+  it("holds little undrawn output, and goes on the moment enough was drawn", () => {
+    vi.useFakeTimers();
+    try {
+      const id = sessionManager.createSession("ack-user", 1, "host", 80, 24);
+      sessionManager.getSession(id)!.isConnected = true;
+      const ws = makeFakeWs() as unknown as { bufferedAmount: number };
+      ws.bufferedAmount = 0;
+      sessionManager.attachWs(id, "ack-user", ws as never);
+      sessionManager.enableFlowControl(ws as never);
+      const stream = { pause: vi.fn(), resume: vi.fn() };
+      sessionManager.broadcast(id, { type: "data", data: "y".repeat(300_000) });
+      sessionManager.applyBackpressure(id, stream as never);
+      expect(stream.pause).toHaveBeenCalledTimes(1);
+
+      sessionManager.ack(ws as never, 200_000);
+      expect(stream.resume).toHaveBeenCalledTimes(1);
+      sessionManager.ack(ws as never, 100_000);
+      vi.advanceTimersByTime(200);
+      expect(stream.resume).toHaveBeenCalledTimes(1);
+
+      sessionManager.destroySession(id);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("ignores draw counts for tabs that never asked for flow control", () => {
     const id = sessionManager.createSession("noflow-user", 1, "host", 80, 24);
     sessionManager.getSession(id)!.isConnected = true;

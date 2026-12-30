@@ -5,7 +5,7 @@ import type {
 } from "./terminal-connection.js";
 
 /** How long a connect may take, from the start to the login. */
-export const CONNECT_TIMEOUT_MS = 120_000;
+const CONNECT_TIMEOUT_MS = 120_000;
 
 /** The session this socket drives, or null. */
 export function sessionOf(

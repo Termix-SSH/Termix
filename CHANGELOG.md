@@ -695,6 +695,7 @@
 - Cancelling a terminal while it starts to connect no longer lets it connect anyway
 - A paste over 1 MB reaches the terminal
 - Gboard on Android no longer sends a word twice in the terminal
+- Ctrl+C stops fast output in a terminal right away, instead of after up to a few seconds
 - A host whose password expired asks you for the new one, instead of getting the saved password again
 
 ### Removed

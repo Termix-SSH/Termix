@@ -5,6 +5,7 @@
  * - agent.js: skip the payload of agent requests ssh2 does not know
  * - keyParser.js, agent.js, Protocol.js: FIDO security keys (sk- key types)
  * - crypto.js: send a packet and its MAC in one write
+ * - Channel.js, client.js: a shell with a screen asks for less output ahead
  * - kex.js: group1-sha1 in the desktop app, whose crypto has no modp2 group
  */
 const fs = require("node:fs");
@@ -223,7 +224,131 @@ function patchKexSource(source) {
   );
 }
 
+// A shell's output that is on the way still has to be drawn after Ctrl+C. With
+// ssh2's 2 MB for every channel that takes seconds, so one with a pty gets less.
+const PTY_WINDOW = "256 * 1024; // termix-pty-window";
+
+function patchChannelSource(source) {
+  if (source.includes("maxWindow")) return source;
+  const threshold = "channel.incoming.window <= WINDOW_THRESHOLD";
+  let out = source;
+  for (const [from, to, label] of [
+    [
+      `      highWaterMark: MAX_WINDOW,
+      allowHalfOpen`,
+      `      highWaterMark: info.incoming.maxWindow || MAX_WINDOW,
+      allowHalfOpen`,
+      "channel buffer",
+    ],
+    [
+      `if (this._${threshold})
+        windowAdjust(this._channel);`,
+      "windowAdjust(this._channel);",
+      "stderr window",
+    ],
+    [
+      `if (this.incoming.window <= WINDOW_THRESHOLD)
+        windowAdjust(this);`,
+      "windowAdjust(this);",
+      "channel window",
+    ],
+    [
+      `  const amt = MAX_WINDOW - self.incoming.window;
+  if (amt <= 0)
+    return;`,
+      `  const max = self.incoming.maxWindow || MAX_WINDOW;
+  if (self.incoming.window > max / 2)
+    return;
+  const amt = max - self.incoming.window;`,
+      "window size",
+    ],
+  ]) {
+    out = replaceOnce(out, from, to, label);
+  }
+  return out;
+}
+
+function patchClientSource(source) {
+  if (source.includes(PTY_WINDOW)) return source;
+  const adjust = `          if (channel.incoming.window <= WINDOW_THRESHOLD)
+            windowAdjust(channel);`;
+  if (source.split(adjust).length !== 3) {
+    throw new Error("ssh2 changed (window); review the pty window patch");
+  }
+  let out = source.replaceAll(adjust, "          windowAdjust(channel);");
+  for (const [from, to, label] of [
+    [
+      `function openChannel(self, type, opts, cb) {`,
+      `const PTY_WINDOW = ${PTY_WINDOW}
+
+function openChannel(self, type, opts, cb) {`,
+      "openChannel",
+    ],
+    [
+      `  const initWindow = MAX_WINDOW;
+  const maxPacket = PACKET_SIZE;
+
+  if (typeof opts === 'function') {
+    cb = opts;
+    opts = {};
+  }
+`,
+      `  const maxPacket = PACKET_SIZE;
+
+  if (typeof opts === 'function') {
+    cb = opts;
+    opts = {};
+  }
+  const initWindow = opts.pty ? PTY_WINDOW : MAX_WINDOW;
+`,
+      "openChannel window",
+    ],
+    [
+      `  wrapper.type = type;
+`,
+      `  wrapper.type = type;
+  wrapper.maxWindow = initWindow;
+`,
+      "openChannel wrapper",
+    ],
+    [
+      `              id: info.recipient,
+              window: MAX_WINDOW,`,
+      `              id: info.recipient,
+              window: channel.maxWindow,
+              maxWindow: channel.maxWindow,`,
+      "open confirmation",
+    ],
+    [
+      `    const extraOpts = { allowHalfOpen: (opts.allowHalfOpen !== false) };
+`,
+      `    const extraOpts = {
+      allowHalfOpen: (opts.allowHalfOpen !== false),
+      pty: !!opts.pty
+    };
+`,
+      "exec",
+    ],
+    [
+      `      wndopts = undefined;
+    }
+
+    openChannel(this, 'session', (err, chan) => {`,
+      `      wndopts = undefined;
+    }
+
+    openChannel(this, 'session', { pty: wndopts !== false }, (err, chan) => {`,
+      "shell",
+    ],
+  ]) {
+    out = replaceOnce(out, from, to, label);
+  }
+  return out;
+}
+
 const PATCHES = {
+  "ssh2/lib/Channel.js": patchChannelSource,
+  "ssh2/lib/client.js": patchClientSource,
   "ssh2/lib/agent.js": patchAgentSource,
   "ssh2/lib/protocol/keyParser.js": patchKeyParserSource,
   "ssh2/lib/protocol/Protocol.js": patchProtocolSource,
