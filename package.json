@@ -108,7 +108,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource/fira-code": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/source-code-pro": "^5.3.1",
+    "@fontsource/source-code-pro": "^6.0.0",
     "@peculiar/x509": "^3.1.0",
     "@radix-ui/react-alert-dialog": "^1.2.1",
     "@radix-ui/react-checkbox": "^1.4.1",
