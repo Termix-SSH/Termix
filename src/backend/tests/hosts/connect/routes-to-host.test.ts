@@ -147,7 +147,11 @@ describe("a chain of jump hosts", () => {
         }),
         options,
       ),
-    ).rejects.toMatchObject({ name: "JumpHostChainError", hopIndex: 1 });
+    ).rejects.toMatchObject({
+      name: "JumpHostChainError",
+      hopIndex: 1,
+      message: expect.stringMatching(/^Jump host 2\/2: /),
+    });
     await allClosed();
   });
 
@@ -170,6 +174,69 @@ describe("a chain of jump hosts", () => {
       ),
     ).rejects.toMatchObject({ hopIndex: 1 });
     await allClosed();
+  });
+
+  it("keeps the code of what went wrong at a hop", async () => {
+    await expect(
+      connectHost(
+        host(9, 22, { jumpHosts: [hop(1, await deadPort())] }),
+        options,
+      ),
+    ).rejects.toMatchObject({
+      code: "ECONNREFUSED",
+      message: expect.stringMatching(/^Jump host 1\/1: .*ECONNREFUSED/),
+    });
+  });
+
+  it("ends on the signal while a hop says nothing, and frees all", async () => {
+    const a = await sshServer();
+    const open = new Set<Socket>();
+    const silent = await tcpServer((socket) => {
+      open.add(socket);
+      socket.resume();
+      socket.on("close", () => open.delete(socket));
+    });
+    const giveUp = new AbortController();
+    const connecting = connectHost(
+      host(9, 22, { jumpHosts: [hop(1, a.port), hop(2, silent)] }),
+      { ...options, signal: giveUp.signal },
+    );
+    await vi.waitFor(() => expect(open.size).toBe(1));
+    giveUp.abort(new Error("too slow"));
+    await expect(connecting).rejects.toThrow("too slow");
+    await allClosed();
+    await vi.waitFor(() => expect(open.size).toBe(0));
+  });
+
+  it("ends on the signal while the host itself says nothing", async () => {
+    const a = await sshServer();
+    const open = new Set<Socket>();
+    const silent = await tcpServer((socket) => {
+      open.add(socket);
+      socket.resume();
+      socket.on("close", () => open.delete(socket));
+    });
+    const giveUp = new AbortController();
+    const connecting = connectHost(
+      host(9, silent, { jumpHosts: [hop(1, a.port)] }),
+      { ...options, signal: giveUp.signal },
+    );
+    await vi.waitFor(() => expect(open.size).toBe(1));
+    giveUp.abort(new Error("too slow"));
+    await expect(connecting).rejects.toThrow("too slow");
+    await allClosed();
+    await vi.waitFor(() => expect(open.size).toBe(0));
+  });
+
+  it("opens nothing once the signal has fired", async () => {
+    const a = await sshServer();
+    await expect(
+      connectHost(host(9, 22, { jumpHosts: [hop(1, a.port)] }), {
+        ...options,
+        signal: AbortSignal.abort(new Error("too slow")),
+      }),
+    ).rejects.toThrow("too slow");
+    expect(a.connections()).toBe(0);
   });
 
   it("asks for the code of a hop, and says which one asks", async () => {

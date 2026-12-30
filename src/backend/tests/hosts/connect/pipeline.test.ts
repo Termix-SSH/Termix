@@ -762,6 +762,7 @@ describe("connectHost", () => {
       [{ hostId: 2 }],
       "owner-1",
       prompt,
+      undefined,
     );
     connection.dispose();
   });
@@ -776,6 +777,7 @@ describe("connectHost", () => {
     expect(mocks.createJumpHostChain).toHaveBeenCalledWith(
       [{ hostId: 2 }, { hostId: 3 }],
       "owner-1",
+      undefined,
       undefined,
     );
     expect(jumpClient.forwardOut).toHaveBeenCalledWith(

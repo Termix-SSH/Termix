@@ -29,6 +29,7 @@ import type {
   SshPromptChannel,
 } from "./types.js";
 import { closeClient } from "../close-client.js";
+import { untilAborted } from "./until-aborted.js";
 import type { Duplex } from "node:stream";
 import { explainHostKeyError } from "../unsupported-key.js";
 
@@ -68,8 +69,10 @@ interface ConnectHostOptions {
   keyboardInteractive?: KeyboardInteractiveListener;
   /** Config fields to force, e.g. a longer readyTimeout. */
   overrides?: Partial<MutableConnectConfig>;
-  /** Overall timeout for reaching "ready". Defaults to 30s. */
+  /** Time for the login once the host is reached. Defaults to 30s. */
   timeoutMs?: number;
+  /** Ends the whole attempt when it fires, with what was opened so far. */
+  signal?: AbortSignal;
   /** Use this client instead of a new one. */
   client?: Client;
   transport?: OpenTransportOptions;
@@ -152,14 +155,28 @@ export async function connectHost(
   }
 
   let jumpClient: Client | null = null;
+  // ssh2 may refuse the config before it takes the stream over.
+  const dropTransport = () => {
+    const sock = config.sock as Duplex | undefined;
+    sock?.on?.("error", () => undefined);
+    sock?.destroy?.();
+    closeClient(jumpClient);
+  };
+  const { signal } = options;
   if (options.sock) {
     config.sock = options.sock;
   } else {
-    ({ jumpClient } = await openSshTransport(host, config, {
+    const opening = openSshTransport(host, config, {
       log: options.log,
       prompt: options.prompt,
+      signal,
       ...options.transport,
-    }));
+    }).then((opened) => {
+      jumpClient = opened.jumpClient;
+      // Too late, nobody waits for it anymore.
+      if (signal?.aborted) dropTransport();
+    });
+    await untilAborted(opening, signal);
   }
 
   const keyboardInteractive =
@@ -175,15 +192,8 @@ export async function connectHost(
     closeClient(client);
     closeClient(jumpClient);
   };
-  // ssh2 may refuse the config before it takes the stream over.
-  const dropTransport = () => {
-    const sock = config.sock as Duplex | undefined;
-    sock?.on?.("error", () => undefined);
-    sock?.destroy?.();
-    closeClient(jumpClient);
-  };
 
-  await new Promise<void>((resolve, reject) => {
+  const login = new Promise<void>((resolve, reject) => {
     let settled = false;
     const timeout = setTimeout(() => {
       if (settled) return;
@@ -285,6 +295,12 @@ export async function connectHost(
       }
     }
   });
+  try {
+    await untilAborted(login, signal);
+  } catch (error) {
+    if (signal?.aborted) dispose();
+    throw error;
+  }
 
   return { client, jumpClient, host, config, dispose };
 }

@@ -19,6 +19,7 @@ export type TestFailure =
   | "host-key-type"
   | "new-key"
   | "jump-host"
+  | "proxy"
   | "no-secret"
   | "other";
 
@@ -28,6 +29,13 @@ export type TestResult = { ok: true } | { ok: false; reason: TestFailure };
 export class TestHostNotFoundError extends Error {}
 
 const TEST_TIMEOUT_MS = 15000;
+
+function isJumpHostError(error: Error): boolean {
+  return (
+    error.name === "JumpHostChainError" ||
+    /^failed to (?:connect|forward) through jump host/i.test(error.message)
+  );
+}
 
 /** Turns a connect error into a reason, never passing its text on. */
 export function classifyTestError(error: unknown): TestFailure {
@@ -39,6 +47,10 @@ export function classifyTestError(error: unknown): TestFailure {
     if (outcome?.status === "error" && outcome.askable) return "no-secret";
     if (code === "missing-secret" || code.endsWith("-required")) return "auth";
   }
+  // Its key can be checked by a person. Anything else is the jump host's.
+  const atJumpHost = error instanceof Error && isJumpHostError(error);
+  if (atJumpHost && !code.startsWith("HOST_KEY_")) return "jump-host";
+  if (/^proxy connection failed/i.test(message)) return "proxy";
   if (/authentication methods failed/i.test(message)) return "auth";
   // The host answered, but its key was never checked, so no login was sent.
   if (code === "HOST_KEY_UNVERIFIED") return "new-key";
@@ -47,7 +59,6 @@ export function classifyTestError(error: unknown): TestFailure {
   if (code === "ENOTFOUND" || code === "EAI_AGAIN") return "dns";
   if (code === "EHOSTUNREACH" || code === "ENETUNREACH") return "unreachable";
   if (code === "ETIMEDOUT" || /timed? ?out/i.test(message)) return "timeout";
-  if (code === "jump-host" || /jump host/i.test(message)) return "jump-host";
   if (/no matching host key format/i.test(message)) return "host-key-type";
   if (/host key|fingerprint/i.test(message)) return "host-key";
   return "other";
@@ -125,7 +136,7 @@ async function tryConnect(
       userId,
       purpose: "test",
       profile: "background",
-      timeoutMs: TEST_TIMEOUT_MS,
+      signal: AbortSignal.timeout(TEST_TIMEOUT_MS),
     });
     connection.dispose();
     return { ok: true };

@@ -222,6 +222,7 @@ export type HostTestResult =
         | "host-key-type"
         | "new-key"
         | "jump-host"
+        | "proxy"
         | "no-secret"
         | "other";
     };

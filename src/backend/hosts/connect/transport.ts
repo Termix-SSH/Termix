@@ -59,6 +59,8 @@ export interface OpenTransportOptions {
   /** Looked up already, for a direct connection, in the order to try. */
   addresses?: string[];
   log?: SshAuthLog;
+  /** Closes the jump hosts opened so far when it fires. */
+  signal?: AbortSignal;
 }
 
 interface OpenedTransport {
@@ -70,12 +72,13 @@ async function openThroughJumpHosts(
   host: SshConnectHost,
   config: MutableConnectConfig,
   userId: string,
-  prompt?: SshPromptChannel,
+  { prompt, signal }: OpenTransportOptions,
 ): Promise<OpenedTransport> {
   const jumpClient = await createJumpHostChain(
     host.jumpHosts ?? [],
     userId,
     prompt,
+    signal,
   );
   if (!jumpClient) {
     throw new SshTransportError(
@@ -149,7 +152,7 @@ export async function openSshTransport(
   const jumpUserId = host.userId || "";
   if (host.jumpHosts && host.jumpHosts.length > 0 && jumpUserId) {
     await knock(target);
-    return openThroughJumpHosts(host, config, jumpUserId, options.prompt);
+    return openThroughJumpHosts(host, config, jumpUserId, options);
   }
 
   const proxyConfig = getHostSocks5Config(host);

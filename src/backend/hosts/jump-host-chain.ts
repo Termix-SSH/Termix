@@ -19,6 +19,7 @@ import type {
   SshPromptChannel,
 } from "./connect/types.js";
 import { resolveHostById } from "./host-resolver.js";
+import { explainHostKeyError } from "./unsupported-key.js";
 
 type JumpHostConfig = {
   id: number;
@@ -66,8 +67,9 @@ class JumpHostChainError extends Error {
     readonly totalHops: number,
     /** "missing-secret" when the hop has no password or key saved. */
     readonly code?: string,
+    options?: { cause?: unknown },
   ) {
-    super(message);
+    super(message, options);
     this.name = "JumpHostChainError";
   }
 }
@@ -78,6 +80,8 @@ interface Hop {
   total: number;
   client: SSHClient;
   prompt?: SshPromptChannel;
+  /** True once the chain was closed, so nothing more is opened for it. */
+  isClosed: () => boolean;
 }
 
 /** The first hop is reached from here: through its proxy, or directly. */
@@ -140,12 +144,7 @@ function signInToHop(
   const { client, host, index, total } = hop;
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(
-      () =>
-        reject(
-          new Error(
-            `Timed out waiting for jump host ${index + 1}/${total} to authenticate`,
-          ),
-        ),
+      () => reject(new Error("Timed out waiting for the login")),
       readyTimeoutMs + 5000,
     );
     client.on("ready", () => {
@@ -165,7 +164,7 @@ function signInToHop(
           totalHops: total,
         },
       );
-      reject(error);
+      reject(explainHostKeyError(error));
     });
     client.once("close", () => {
       clearTimeout(timeout);
@@ -225,6 +224,10 @@ async function connectHop(
   } else {
     await routeFirstHop(host, config);
   }
+  if (hop.isClosed()) {
+    (config.sock as Duplex | undefined)?.destroy();
+    throw new Error("Jump host connection closed");
+  }
   await signInToHop(hop, config, config.readyTimeout);
 }
 
@@ -236,6 +239,7 @@ export async function createJumpHostChain(
   jumpHosts: Array<{ hostId: number }>,
   userId: string,
   prompt?: SshPromptChannel,
+  signal?: AbortSignal,
 ): Promise<SSHClient | null> {
   if (!jumpHosts || jumpHosts.length === 0) return null;
   const total = jumpHosts.length;
@@ -266,6 +270,8 @@ export async function createJumpHostChain(
     closed = true;
     for (const client of clients) closeClient(client);
   };
+  signal?.throwIfAborted();
+  signal?.addEventListener("abort", closeChain, { once: true });
 
   for (const [index, host] of hosts.entries()) {
     const client = new SSHClient();
@@ -274,7 +280,7 @@ export async function createJumpHostChain(
     client.once("close", closeChain);
     try {
       await connectHop(
-        { host, index, total, client, prompt },
+        { host, index, total, client, prompt, isClosed: () => closed },
         userId,
         previous,
       );
@@ -284,14 +290,14 @@ export async function createJumpHostChain(
       closeClient(client);
       if (error instanceof JumpHostChainError) throw error;
       throw new JumpHostChainError(
-        getErrorMessage(
-          error,
-          `Jump host ${index + 1} of ${total} failed to connect`,
-        ),
+        `Jump host ${index + 1}/${total}: ${getErrorMessage(error, "Connection failed")}`,
         index,
         total,
+        (error as { code?: string } | null)?.code,
+        { cause: error },
       );
     }
   }
+  signal?.removeEventListener("abort", closeChain);
   return clients[total - 1];
 }

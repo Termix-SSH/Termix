@@ -67,7 +67,6 @@ describe("classifyTestError", () => {
     expect(classifyTestError(err("x", "EAI_AGAIN"))).toBe("dns");
     expect(classifyTestError(err("x", "EHOSTUNREACH"))).toBe("unreachable");
     expect(classifyTestError(err("Timed out while waiting"))).toBe("timeout");
-    expect(classifyTestError(err("x", "jump-host"))).toBe("jump-host");
     expect(classifyTestError(err("Host key does not match"))).toBe("host-key");
     expect(classifyTestError(err("not trusted", "HOST_KEY_UNVERIFIED"))).toBe(
       "new-key",
@@ -76,6 +75,31 @@ describe("classifyTestError", () => {
       "host-key",
     );
     expect(classifyTestError("weird")).toBe("other");
+  });
+
+  it("blames the jump host or proxy, not the server behind it", () => {
+    const atHop = (message: string, code?: string) =>
+      Object.assign(err(`Jump host 2/3: ${message}`, code), {
+        name: "JumpHostChainError",
+      });
+    expect(
+      classifyTestError(atHop("All configured authentication methods failed")),
+    ).toBe("jump-host");
+    expect(classifyTestError(atHop("x", "ECONNREFUSED"))).toBe("jump-host");
+    expect(classifyTestError(atHop("Timed out waiting"))).toBe("jump-host");
+    // A person can look at the key and trust it.
+    expect(classifyTestError(atHop("x", "HOST_KEY_CHANGED"))).toBe("host-key");
+    expect(classifyTestError(atHop("x", "HOST_KEY_UNVERIFIED"))).toBe(
+      "new-key",
+    );
+    expect(
+      classifyTestError(
+        err("Failed to forward through jump host: Connection refused"),
+      ),
+    ).toBe("jump-host");
+    expect(
+      classifyTestError(err("Proxy connection failed: connect ECONNREFUSED")),
+    ).toBe("proxy");
   });
 });
 

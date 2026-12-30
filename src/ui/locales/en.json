@@ -11932,6 +11932,7 @@
       "hostKey": "The server's host key was not accepted.",
       "hostKeyType": "Termix supports none of the server's host key types.",
       "jumpHost": "Could not connect through the jump host.",
+      "proxy": "Could not connect through the proxy.",
       "noSecret": "No password or key is saved, so the login was not tried. Termix asks for it when you connect.",
       "other": "The connection failed.",
       "newKey": "The host answered. Its key is not trusted yet, so the login was not tried. You check the key when you first connect."
