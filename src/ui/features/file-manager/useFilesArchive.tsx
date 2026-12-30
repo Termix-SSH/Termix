@@ -116,7 +116,12 @@ export function useFilesArchive(
       clearSelection();
     } catch (error: unknown) {
       const errorMessage = getErrorMessage(error, String(error));
-      toast.error(`${t("fileManager.compressFailed")}: ${errorMessage}`);
+      // The archive is there, but lacks files that could not be read.
+      const { response } = error as {
+        response?: { data?: { partial?: boolean } };
+      };
+      if (response?.data?.partial) toast.warning(errorMessage);
+      else toast.error(`${t("fileManager.compressFailed")}: ${errorMessage}`);
       // zip reports a failure even when it wrote most of the archive.
       handleRefreshDirectory();
     }

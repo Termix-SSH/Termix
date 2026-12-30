@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useFilesArchive } from "@/features/file-manager/useFilesArchive";
 
@@ -9,7 +10,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/features/file-manager/api/ssh-file-operations-api", () => api);
 vi.mock("sonner", () => ({
-  toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() },
+  toast: { info: vi.fn(), success: vi.fn(), warning: vi.fn(), error: vi.fn() },
 }));
 
 const archive = { name: "a.zip", path: "/srv/a.zip", type: "file" as const };
@@ -50,6 +51,20 @@ describe("useFilesArchive", () => {
     await act(() => result.current.handleCompress("out.zip", "zip"));
 
     expect(handleRefreshDirectory).toHaveBeenCalledOnce();
+  });
+
+  it("does not call an archive that lacks a few files a failure", async () => {
+    api.compressSSHFiles.mockRejectedValue(
+      Object.assign(new Error("some files are missing"), {
+        response: { data: { partial: true } },
+      }),
+    );
+    const { result } = setup();
+
+    await act(() => result.current.handleCompress("out.zip", "zip"));
+
+    expect(toast.warning).toHaveBeenCalledWith("some files are missing");
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it("lists the folder again when extracting fails", async () => {
