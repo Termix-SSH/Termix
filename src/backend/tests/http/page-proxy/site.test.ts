@@ -129,6 +129,15 @@ function expectBoxed(res: Response) {
 }
 
 describe("a site behind a ticket", () => {
+  it("names its own address, which Safari needs in a sandbox", async () => {
+    const { get, base } = await setup(page);
+    const res = await get("/", { headers: FRAME });
+    const csp = res.headers.get("content-security-policy") ?? "";
+    for (const name of ["script-src", "frame-src", "base-uri", "form-action"]) {
+      expect(csp).toContain(`${name} 'self' ${base}`);
+    }
+  });
+
   it("is boxed in on every answer, errors and redirects included", async () => {
     const { get, access, base } = await setup((seen, res) => {
       if (seen.url === "/move") {

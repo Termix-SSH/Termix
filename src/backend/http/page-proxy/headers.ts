@@ -32,27 +32,28 @@ export type PageKind = "page" | "site";
 function pageCsp(origin: string, kind: PageKind = "page"): string {
   const socket = origin.replace(/^http/, "ws");
   const site = kind === "site";
+  // Safari does not match 'self' in a sandboxed page, so the address is there too.
+  const own = `'self' ${origin}`;
   return [
     ["sandbox", ...(site ? SITE_SANDBOX : PAGE_SANDBOX)],
     ["default-src", "'none'"],
     [
       "script-src",
-      "'self'",
+      own,
       "'unsafe-inline'",
       site ? "'unsafe-eval'" : "'wasm-unsafe-eval'",
       "blob:",
     ],
-    ["style-src", "'self'", "'unsafe-inline'"],
-    ["img-src", "'self'", "data:", "blob:"],
-    ["font-src", "'self'", "data:"],
-    ["media-src", "'self'", "data:", "blob:"],
-    // Older Safari does not count a socket as 'self'.
-    ["connect-src", "'self'", socket, "data:", "blob:"],
-    ["worker-src", "'self'", "blob:"],
+    ["style-src", own, "'unsafe-inline'"],
+    ["img-src", own, "data:", "blob:"],
+    ["font-src", own, "data:"],
+    ["media-src", own, "data:", "blob:"],
+    ["connect-src", own, socket, "data:", "blob:"],
+    ["worker-src", own, "blob:"],
     ["object-src", "'none'"],
-    ...(site ? [["frame-src", "'self'", "data:", "blob:"]] : []),
-    ["base-uri", site ? "'self'" : "'none'"],
-    ["form-action", site ? "'self'" : "'none'"],
+    ...(site ? [["frame-src", own, "data:", "blob:"]] : []),
+    ["base-uri", site ? own : "'none'"],
+    ["form-action", site ? own : "'none'"],
     // A site's own frames have a sandboxed parent, which 'self' never matches.
     ...(site ? [] : [["frame-ancestors", "'self'", DESKTOP_APP_ORIGIN]]),
   ]

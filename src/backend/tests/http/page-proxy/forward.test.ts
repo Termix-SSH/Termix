@@ -140,6 +140,25 @@ describe("page HTTP proxy", () => {
     expect(res.headers.get("link")).toContain("ice-server");
   });
 
+  it("names its own address, which Safari needs in a sandbox", async () => {
+    const { page, base } = await setup();
+    const res = await fetch(`${page}/stream.html`);
+    const csp = res.headers.get("content-security-policy") ?? "";
+    for (const name of [
+      "script-src",
+      "style-src",
+      "img-src",
+      "font-src",
+      "media-src",
+      "connect-src",
+      "worker-src",
+    ]) {
+      expect(csp).toContain(`${name} 'self' ${base}`);
+    }
+    expect(csp).toContain("base-uri 'none'");
+    expect(csp).toContain("form-action 'none'");
+  });
+
   it("sandboxes every refusal too", async () => {
     const { page, base, ticket, tickets } = await setup();
     const wrong = await fetch(`${base}/web/guess/stream.html`);
