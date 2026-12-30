@@ -24,6 +24,7 @@ import {
   loginKind,
 } from "./credential-username.js";
 import type { SSHHost } from "../../types/index.js";
+import { parseArray } from "../utils/values.js";
 
 const sshLogger = systemLogger;
 
@@ -160,6 +161,80 @@ export async function hostResolverFor(
   };
 }
 
+async function auditAdminAccess(
+  host: Record<string, unknown>,
+  hostId: number,
+  ownerId: string,
+  userId: string,
+): Promise<void> {
+  try {
+    const admin = await createCurrentUserRepository().findById(userId);
+    void logAudit({
+      userId,
+      username: admin?.username ?? "unknown",
+      action: "admin_connect_host",
+      resourceType: "host",
+      resourceId: String(hostId),
+      resourceName: (host.name as string) || (host.ip as string) || "",
+      details: JSON.stringify({ ownerId }),
+      success: true,
+    });
+  } catch {
+    // never block resolution on audit bookkeeping
+  }
+}
+
+/** Fills in the login of the saved credential a host points at. */
+async function fillOwnerCredential(
+  host: Record<string, unknown>,
+  hostId: number,
+  ownerId: string,
+): Promise<void> {
+  const credentialId = host.credentialId as number | null | undefined;
+  if (!credentialId) return;
+  try {
+    const credential = await findUsableCredential(credentialId, ownerId);
+    if (!credential) return;
+    host.password = pickResolvedPassword(host.password, credential.password);
+    // Prefer the normalised private key; fall back to raw key field
+    host.key = credential.privateKey || credential.key;
+    host.keyPassword = credential.keyPassword;
+    host.keyType = credential.keyType;
+    // CA-signed certificate for cert-based auth
+    host.certPublicKey = credential.certPublicKey || null;
+    host.username = pickResolvedUsername(
+      host.username,
+      credential.username,
+      host.overrideCredentialUsername,
+    );
+    host.authType = loginKind(host.key, host.password, credential.authType);
+  } catch (e) {
+    sshLogger.warn("Failed to resolve credential for host", {
+      operation: "host_resolver_credential",
+      hostId,
+      error: getErrorMessage(e, "Unknown"),
+    });
+  }
+}
+
+/** A login kept on this desktop beats the one synced for a shared host. */
+async function fillDeviceLogin(
+  host: Record<string, unknown>,
+  userId: string,
+): Promise<void> {
+  const login = await resolveDeviceLogin(host, userId, "ssh").catch(() => null);
+  if (!login) return;
+  host.password = login.password;
+  host.key = login.privateKey || login.key;
+  host.keyPassword = login.keyPassword;
+  host.keyType = login.keyType;
+  host.certPublicKey = login.certPublicKey || null;
+  host.username = login.username || host.username;
+  host.authType = loginKind(host.key, host.password, login.authType);
+  host.credentialId = null;
+  host.loginLent = false;
+}
+
 async function resolveStoredHost(
   row: HostResolutionHostRecord,
   ownerId: string,
@@ -173,57 +248,20 @@ async function resolveStoredHost(
 
   // Admin bypass resolves like the owner would; every such access is audited.
   const ownerEquivalent = userId === ownerId || access.isAdminBypass === true;
-
   if (access.isAdminBypass && userId !== ownerId) {
-    try {
-      const admin = await createCurrentUserRepository().findById(userId);
-      void logAudit({
-        userId,
-        username: admin?.username ?? "unknown",
-        action: "admin_connect_host",
-        resourceType: "host",
-        resourceId: String(hostId),
-        resourceName: (host.name as string) || (host.ip as string) || "",
-        details: JSON.stringify({ ownerId }),
-        success: true,
-      });
-    } catch {
-      // never block resolution on audit bookkeeping
-    }
+    await auditAdminAccess(host, hostId, ownerId, userId);
   }
+  // Owner-only operational secrets are never shared.
+  if (!ownerEquivalent) host.sudoPassword = null;
 
-  if (!ownerEquivalent) {
-    // Owner-only operational secrets are never shared.
-    host.sudoPassword = null;
-  }
-
-  // Parse JSON fields
-  if (typeof host.jumpHosts === "string" && host.jumpHosts) {
-    try {
-      host.jumpHosts = JSON.parse(host.jumpHosts as string);
-    } catch {
-      host.jumpHosts = [];
-    }
+  for (const list of ["jumpHosts", "socks5ProxyChain", "portKnockSequence"]) {
+    if (host[list]) host[list] = parseArray(host[list]);
   }
   // Stored as the text "true"/"false"; the string "false" is truthy and would
   // make the password provider skip password auth.
   host.forceKeyboardInteractive =
     String(host.forceKeyboardInteractive) === "true";
   host.sshOptions = parseSshOptions(host.sshOptions);
-  if (typeof host.socks5ProxyChain === "string" && host.socks5ProxyChain) {
-    try {
-      host.socks5ProxyChain = JSON.parse(host.socks5ProxyChain as string);
-    } catch {
-      host.socks5ProxyChain = [];
-    }
-  }
-  if (typeof host.portKnockSequence === "string" && host.portKnockSequence) {
-    try {
-      host.portKnockSequence = JSON.parse(host.portKnockSequence as string);
-    } catch {
-      host.portKnockSequence = [];
-    }
-  }
 
   let sharedAuthResolution: SharedAuthResolution | null | undefined;
   if (!ownerEquivalent) {
@@ -243,61 +281,10 @@ async function resolveStoredHost(
     // The owner lent the login: it connects, but nothing may show it.
     host.loginLent = sharedAuthResolution === "shared-snapshot";
   } else {
-    const effectiveCredentialId = host.credentialId as
-      number | null | undefined;
-
-    if (effectiveCredentialId) {
-      try {
-        const cred = (await findUsableCredential(
-          effectiveCredentialId,
-          ownerId,
-        )) as Record<string, unknown> | null;
-
-        if (cred) {
-          host.password = pickResolvedPassword(host.password, cred.password);
-          // Prefer the normalised private key; fall back to raw key field
-          host.key = (cred.privateKey || cred.key) as string | null;
-          host.keyPassword = cred.keyPassword;
-          host.keyType = cred.keyType;
-          // CA-signed certificate for cert-based auth
-          (host as Record<string, unknown>).certPublicKey =
-            cred.certPublicKey || null;
-          host.username = pickResolvedUsername(
-            host.username,
-            cred.username,
-            host.overrideCredentialUsername,
-          );
-          host.authType = loginKind(
-            host.key,
-            host.password,
-            cred.authType as string | null,
-          );
-        }
-      } catch (e) {
-        sshLogger.warn("Failed to resolve credential for host", {
-          operation: "host_resolver_credential",
-          hostId,
-          error: getErrorMessage(e, "Unknown"),
-        });
-      }
-    }
+    await fillOwnerCredential(host, hostId, ownerId);
   }
 
-  // A login kept on this desktop beats the one synced for a shared host.
-  const deviceLogin = await resolveDeviceLogin(host, userId, "ssh").catch(
-    () => null,
-  );
-  if (deviceLogin) {
-    host.password = deviceLogin.password;
-    host.key = deviceLogin.privateKey || deviceLogin.key;
-    host.keyPassword = deviceLogin.keyPassword;
-    host.keyType = deviceLogin.keyType;
-    host.certPublicKey = deviceLogin.certPublicKey || null;
-    host.username = deviceLogin.username || host.username;
-    host.authType = loginKind(host.key, host.password, deviceLogin.authType);
-    host.credentialId = null;
-    host.loginLent = false;
-  }
+  await fillDeviceLogin(host, userId);
 
   host.username = await expandExternalUsername(
     host.username as string | undefined,
