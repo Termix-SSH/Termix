@@ -180,9 +180,232 @@ async function importHistory(
   result.imported += await repository.importHealth(userId, hostId, health);
 }
 
+interface ExportOptions {
+  from: Date;
+  to: Date;
+  withHistory: boolean;
+  /** Only these hosts, or every host with something to export. */
+  only: Set<number> | null;
+}
+
+/** What the export query asks for, or null when a date makes no sense. */
+function exportOptions(
+  q: Record<string, string | undefined>,
+): ExportOptions | null {
+  const to = q.to ? new Date(q.to) : new Date();
+  const from = q.from
+    ? new Date(q.from)
+    : new Date(to.getTime() - 30 * 86_400_000);
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return null;
+  const only = q.hostIds
+    ? new Set(
+        q.hostIds
+          .split(",")
+          .map(Number)
+          .filter((n) => Number.isInteger(n) && n > 0),
+      )
+    : null;
+  return {
+    from,
+    to,
+    only,
+    withHistory: q.history === "1" || q.history === "true",
+  };
+}
+
+/** A host's stored samples and health results in the range. */
+async function exportHistory(
+  { repository }: RouteDeps,
+  userId: string,
+  hostId: number,
+  { from, to }: ExportOptions,
+  budget: number,
+) {
+  const metrics =
+    budget > 0
+      ? await repository.listSamples(
+          hostId,
+          sqlTimestamp(from),
+          sqlTimestamp(to),
+          budget,
+        )
+      : [];
+  const health = (await repository.listHealth(userId, hostId, MAX_HEALTH_ROWS))
+    .filter((r) => {
+      const t = parseTs(r.ts);
+      return t && t >= from && t <= to;
+    })
+    .reverse();
+  return { metrics, health };
+}
+
+/** The user's layouts, checks and history, host by host. */
+async function exportHosts(
+  deps: RouteDeps,
+  userId: string,
+  options: ExportOptions,
+): Promise<ExportHost[]> {
+  const { ctx, repository } = deps;
+  const hosts = new Map<number, PluginHostSummary>();
+  for (const host of await ctx.hosts.list()) hosts.set(host.id, host);
+  const layouts = new Map(
+    (await repository.listUserLayouts(userId)).map((r) => [r.hostId, r.layout]),
+  );
+  const checks = new Map(
+    (await repository.listUserChecks(userId)).map((r) => [r.hostId, r]),
+  );
+  const ids = new Set<number>([...layouts.keys(), ...checks.keys()]);
+  if (options.withHistory) for (const id of hosts.keys()) ids.add(id);
+
+  const out: ExportHost[] = [];
+  const visible = await ctx.hosts.withAccess(ids);
+  let budget = MAX_HISTORY_ROWS;
+  for (const hostId of [...ids].sort((a, b) => a - b)) {
+    const host = hosts.get(hostId);
+    if (!host || (options.only && !options.only.has(hostId))) continue;
+    if (!visible.has(hostId)) continue;
+    const entry: ExportHost = { match: matchOf(host) };
+    const layout = layouts.get(hostId);
+    if (layout) entry.layout = sanitizeLayout(safeJson(layout)) ?? undefined;
+    const row = checks.get(hostId);
+    if (row) {
+      entry.checks = parseChecks(row.checks);
+      entry.intervalSeconds = row.intervalSeconds || DEFAULT_HEALTH_INTERVAL;
+    }
+    if (options.withHistory) {
+      const history = await exportHistory(
+        deps,
+        userId,
+        hostId,
+        options,
+        budget,
+      );
+      budget -= history.metrics.length;
+      if (history.metrics.length || history.health.length)
+        entry.history = history;
+    }
+    if (entry.layout || entry.checks || entry.history) out.push(entry);
+  }
+  return out;
+}
+
+async function exportTemplates({ repository }: RouteDeps, userId: string) {
+  return (await repository.listTemplates(userId)).flatMap((row) => {
+    const layout = templateLayout(safeJson(row.layout));
+    return layout ? [{ name: row.name, layout }] : [];
+  });
+}
+
+interface ExportFile {
+  hosts: ExportHost[];
+  templates?: Array<{ name?: unknown; layout?: unknown }>;
+}
+
+function isExportFile(data: unknown): data is ExportFile {
+  if (!data || typeof data !== "object") return false;
+  const file = data as Record<string, unknown>;
+  if (file.plugin !== "host-metrics" || file.schema !== EXPORT_SCHEMA)
+    return false;
+  if (!Array.isArray(file.hosts) || file.hosts.length > MAX_TEMPLATE_HOSTS)
+    return false;
+  if (file.templates === undefined) return true;
+  return (
+    Array.isArray(file.templates) && file.templates.length <= MAX_TEMPLATES
+  );
+}
+
+interface ImportRun {
+  userId: string;
+  overwrite: boolean;
+  withHistory: boolean;
+  result: ImportResult;
+  fail: (message: string) => void;
+}
+
+const isHostMatch = (m: HostMatch | undefined): m is HostMatch =>
+  !!m &&
+  typeof m.ip === "string" &&
+  typeof m.username === "string" &&
+  Number.isInteger(m.port);
+
+/** Puts one host of the file onto the host here with the same address. */
+async function importHost(
+  deps: RouteDeps,
+  run: ImportRun,
+  local: PluginHostSummary[],
+  raw: ExportHost,
+): Promise<void> {
+  const { ctx, log } = deps;
+  const { userId, overwrite, result, fail } = run;
+  const m = raw?.match;
+  const label = m ? `${m.username ?? ""}@${m.ip ?? ""}:${m.port ?? ""}` : "?";
+  if (!isHostMatch(m)) return fail(`Invalid host entry ${label}`);
+  const candidates = local.filter((h) => sameAddress(matchOf(h), m));
+  const host = candidates.find((h) => h.name === m.name) ?? candidates[0];
+  const access = host && (await ctx.hosts.checkAccess(host.id, "connect"));
+  if (!host || !access?.hasAccess) {
+    result.skipped++;
+    return;
+  }
+  const item: HostImport = {
+    userId,
+    hostId: host.id,
+    raw,
+    label,
+    overwrite,
+    result,
+    fail,
+  };
+  try {
+    if (raw.layout !== undefined)
+      await importLayout(deps, item, access.isOwner);
+    if (Array.isArray(raw.checks)) await importChecks(deps, item);
+    if (run.withHistory && raw.history) await importHistory(deps, item);
+  } catch (error) {
+    log.error("Host Metrics import failed for a host", error, {
+      operation: "import",
+      hostId: host.id,
+    });
+    fail(`Could not import ${label}`);
+  }
+}
+
+async function importTemplates(
+  { repository }: RouteDeps,
+  { userId, overwrite, result, fail }: ImportRun,
+  templates: NonNullable<ExportFile["templates"]>,
+): Promise<void> {
+  const existing = new Map(
+    (await repository.listTemplates(userId)).map((t) => [t.name, t.id]),
+  );
+  for (const item of templates) {
+    const layout = templateLayout(item?.layout);
+    const name = typeof item?.name === "string" ? item.name.trim() : "";
+    if (!layout || !name || name.length > 100) {
+      fail("Invalid template");
+      continue;
+    }
+    const old = existing.get(name);
+    if (old !== undefined && !overwrite) {
+      result.skipped++;
+      continue;
+    }
+    if (old !== undefined) await repository.deleteTemplate(userId, old);
+    const row = await repository.createTemplate(userId, {
+      name,
+      layout: JSON.stringify(layout),
+    });
+    if (!row) fail(`Too many templates, skipped ${name}`);
+    else {
+      existing.set(name, row.id);
+      result.imported++;
+    }
+  }
+}
+
 /** Export and import of the acting user's layouts, checks, templates and history. */
 export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
-  const { ctx, repository, log } = deps;
+  const { ctx, log } = deps;
 
   /**
    * @openapi
@@ -223,92 +446,20 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
     const userId = actorOr401(ctx, res);
     if (!userId) return;
     try {
-      const q = req.query as Record<string, string | undefined>;
-      const withHistory = q.history === "1" || q.history === "true";
-      const to = q.to ? new Date(q.to) : new Date();
-      const from = q.from
-        ? new Date(q.from)
-        : new Date(to.getTime() - 30 * 86_400_000);
-      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()))
+      const options = exportOptions(
+        req.query as Record<string, string | undefined>,
+      );
+      if (!options)
         return res.status(400).json({ error: "Invalid from/to date format" });
-      const only = q.hostIds
-        ? new Set(
-            q.hostIds
-              .split(",")
-              .map(Number)
-              .filter((n) => Number.isInteger(n) && n > 0),
-          )
-        : null;
-
-      const hosts = new Map<number, PluginHostSummary>();
-      for (const host of await ctx.hosts.list()) hosts.set(host.id, host);
-      const layouts = new Map(
-        (await repository.listUserLayouts(userId)).map((r) => [
-          r.hostId,
-          r.layout,
-        ]),
-      );
-      const checks = new Map(
-        (await repository.listUserChecks(userId)).map((r) => [r.hostId, r]),
-      );
-      const ids = new Set<number>([...layouts.keys(), ...checks.keys()]);
-      if (withHistory) for (const id of hosts.keys()) ids.add(id);
-
-      const out: ExportHost[] = [];
-      const visible = await ctx.hosts.withAccess(ids);
-      let budget = MAX_HISTORY_ROWS;
-      for (const hostId of [...ids].sort((a, b) => a - b)) {
-        const host = hosts.get(hostId);
-        if (!host || (only && !only.has(hostId))) continue;
-        if (!visible.has(hostId)) continue;
-        const entry: ExportHost = { match: matchOf(host) };
-        const layout = layouts.get(hostId);
-        if (layout)
-          entry.layout = sanitizeLayout(safeJson(layout)) ?? undefined;
-        const row = checks.get(hostId);
-        if (row) {
-          entry.checks = parseChecks(row.checks);
-          entry.intervalSeconds =
-            row.intervalSeconds || DEFAULT_HEALTH_INTERVAL;
-        }
-        if (withHistory) {
-          const samples =
-            budget > 0
-              ? await repository.listSamples(
-                  hostId,
-                  sqlTimestamp(from),
-                  sqlTimestamp(to),
-                  budget,
-                )
-              : [];
-          budget -= samples.length;
-          const results = (
-            await repository.listHealth(userId, hostId, MAX_HEALTH_ROWS)
-          )
-            .filter((r) => {
-              const t = parseTs(r.ts);
-              return t && t >= from && t <= to;
-            })
-            .reverse();
-          if (samples.length || results.length)
-            entry.history = { metrics: samples, health: results };
-        }
-        if (entry.layout || entry.checks || entry.history) out.push(entry);
-      }
-      const templates = (await repository.listTemplates(userId)).flatMap(
-        (row) => {
-          const layout = templateLayout(safeJson(row.layout));
-          return layout ? [{ name: row.name, layout }] : [];
-        },
-      );
-
+      const hosts = await exportHosts(deps, userId, options);
+      const templates = await exportTemplates(deps, userId);
       await ctx.audit.record({
         action: "export_host_metrics",
         resourceType: "host-metrics",
         details: JSON.stringify({
-          hosts: out.length,
+          hosts: hosts.length,
           templates: templates.length,
-          history: withHistory,
+          history: options.withHistory,
         }),
         success: true,
         request: req,
@@ -321,7 +472,7 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
           plugin: "host-metrics",
           schema: EXPORT_SCHEMA,
           exportedAt: new Date().toISOString(),
-          hosts: out,
+          hosts,
           templates,
         }),
       );
@@ -365,20 +516,8 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
     const userId = actorOr401(ctx, res);
     if (!userId) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
-    const data = body.data as Record<string, unknown> | undefined;
-    const overwrite = body.overwrite === true;
-    const withHistory = body.history !== false;
-    if (
-      !data ||
-      typeof data !== "object" ||
-      data.plugin !== "host-metrics" ||
-      data.schema !== EXPORT_SCHEMA ||
-      !Array.isArray(data.hosts) ||
-      data.hosts.length > MAX_TEMPLATE_HOSTS ||
-      (data.templates !== undefined &&
-        (!Array.isArray(data.templates) ||
-          data.templates.length > MAX_TEMPLATES))
-    )
+    const data = body.data;
+    if (!isExportFile(data))
       return res.status(400).json({ error: "Not a valid Host Metrics export" });
 
     const result: ImportResult = {
@@ -388,90 +527,20 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
       failed: 0,
       errors: [],
     };
-    const fail = (message: string) => {
-      result.failed++;
-      if (result.errors.length < 50) result.errors.push(message);
+    const run: ImportRun = {
+      userId,
+      overwrite: body.overwrite === true,
+      withHistory: body.history !== false,
+      result,
+      fail: (message) => {
+        result.failed++;
+        if (result.errors.length < 50) result.errors.push(message);
+      },
     };
     try {
       const local = await ctx.hosts.list();
-      for (const raw of data.hosts as ExportHost[]) {
-        const m = raw?.match;
-        const label = m
-          ? `${m.username ?? ""}@${m.ip ?? ""}:${m.port ?? ""}`
-          : "?";
-        if (
-          !m ||
-          typeof m.ip !== "string" ||
-          typeof m.username !== "string" ||
-          !Number.isInteger(m.port)
-        ) {
-          fail(`Invalid host entry ${label}`);
-          continue;
-        }
-        const candidates = local.filter((h) => sameAddress(matchOf(h), m));
-        const host =
-          candidates.find((h) => h.name === m.name) ?? candidates[0] ?? null;
-        if (!host) {
-          result.skipped++;
-          continue;
-        }
-        const access = await ctx.hosts.checkAccess(host.id, "connect");
-        if (!access.hasAccess) {
-          result.skipped++;
-          continue;
-        }
-        const item: HostImport = {
-          userId,
-          hostId: host.id,
-          raw,
-          label,
-          overwrite,
-          result,
-          fail,
-        };
-        try {
-          if (raw.layout !== undefined)
-            await importLayout(deps, item, access.isOwner);
-          if (Array.isArray(raw.checks)) await importChecks(deps, item);
-          if (withHistory && raw.history) await importHistory(deps, item);
-        } catch (error) {
-          log.error("Host Metrics import failed for a host", error, {
-            operation: "import",
-            hostId: host.id,
-          });
-          fail(`Could not import ${label}`);
-        }
-      }
-
-      const existing = new Map(
-        (await repository.listTemplates(userId)).map((t) => [t.name, t.id]),
-      );
-      for (const item of (data.templates ?? []) as Array<{
-        name?: unknown;
-        layout?: unknown;
-      }>) {
-        const layout = templateLayout(item?.layout);
-        const name = typeof item?.name === "string" ? item.name.trim() : "";
-        if (!layout || !name || name.length > 100) {
-          fail("Invalid template");
-          continue;
-        }
-        const old = existing.get(name);
-        if (old !== undefined && !overwrite) {
-          result.skipped++;
-          continue;
-        }
-        if (old !== undefined) await repository.deleteTemplate(userId, old);
-        const row = await repository.createTemplate(userId, {
-          name,
-          layout: JSON.stringify(layout),
-        });
-        if (!row) fail(`Too many templates, skipped ${name}`);
-        else {
-          existing.set(name, row.id);
-          result.imported++;
-        }
-      }
+      for (const raw of data.hosts) await importHost(deps, run, local, raw);
+      await importTemplates(deps, run, data.templates ?? []);
       await ctx.audit.record({
         action: "import_host_metrics",
         resourceType: "host-metrics",

@@ -398,6 +398,35 @@ function keepFacts(
     } satisfies UpdateStatus;
 }
 
+/** Cards that stay empty on this host, and why. */
+function windowsUnavailable(
+  temperature: ReturnType<typeof parse>,
+  sensors: Collected["temperature"],
+  swap: Collected["swap"],
+  { values }: HostFacts,
+): NonNullable<Collected["unavailable"]> {
+  const unavailable: NonNullable<Collected["unavailable"]> = {};
+  if (temperature && !sensors.sensors.length)
+    unavailable.temperature = temperature.refused ? "needs_admin" : "no_sensor";
+  if (values.notes?.login_stats)
+    unavailable.login_stats = values.notes.login_stats;
+  // The page file is only known through WMI.
+  if (!swap && values.wmi === false) unavailable.swap = "needs_admin";
+  return unavailable;
+}
+
+function readWindowsSystem(
+  host: ReturnType<typeof parse>,
+): Collected["system"] {
+  return {
+    hostname: String(host?.hostname ?? "") || null,
+    os: String(host?.os ?? "") || null,
+    kernel: String(host?.kernel ?? "") || null,
+    arch: String(host?.arch ?? "") || null,
+    platform: "windows",
+  };
+}
+
 /** Turns the sections of a Windows sample into the numbers the cards show. */
 function readWindowsSample(
   target: Omit<CollectorTarget, "client">,
@@ -417,16 +446,9 @@ function readWindowsSample(
 
   const base = readSample(target, {}, now);
   const temperature = parse(text.TEMP);
-  const unavailable: NonNullable<Collected["unavailable"]> = {};
   const sensors = readWindowsTemperature(temperature);
-  if (temperature && !sensors.sensors.length)
-    unavailable.temperature = temperature.refused ? "needs_admin" : "no_sensor";
-  if (facts.values.notes?.login_stats)
-    unavailable.login_stats = facts.values.notes.login_stats;
-
   const swap = readSwap(mem);
-  // The page file is only known through WMI.
-  if (!swap && facts.values.wmi === false) unavailable.swap = "needs_admin";
+  const unavailable = windowsUnavailable(temperature, sensors, swap, facts);
 
   return {
     ...base,
@@ -444,13 +466,7 @@ function readWindowsSample(
     swap,
     disk: readDisk(parse(text.DISK), target),
     network: readNetwork(parse(text.NET), target, now),
-    system: {
-      hostname: String(host?.hostname ?? "") || null,
-      os: String(host?.os ?? "") || null,
-      kernel: String(host?.kernel ?? "") || null,
-      arch: String(host?.arch ?? "") || null,
-      platform: "windows",
-    },
+    system: readWindowsSystem(host),
     processes: wantsCard(needs, "processes")
       ? readProcesses(cpu, parse(text.PROC), count(mem?.totalKb))
       : { total: null, running: null, top: [] },

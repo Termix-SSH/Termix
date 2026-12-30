@@ -11,6 +11,7 @@ import {
   type SampleFact,
 } from "../../../hosts/scripts/index.js";
 import type {
+  CardNote,
   CpuDetails,
   MemoryDetails,
   PhysicalDisk,
@@ -570,46 +571,63 @@ function packetFilter(output = ""): FirewallChain | null {
   return chain("pf", status === "Enabled", rules);
 }
 
+interface BsdFirewall {
+  type: FirewallMetrics["type"];
+  chains: FirewallChain[];
+  needsAdmin: boolean;
+}
+
+/** The Application Firewall and PF of a Mac. */
+function readDarwinFirewall(
+  text: Sections,
+  pf: FirewallChain | null,
+): BsdFirewall {
+  const chains: FirewallChain[] = [];
+  let type: FirewallMetrics["type"] = "none";
+  const state = /Firewall is (enabled|disabled)/i.exec(text.ALF ?? "")?.[1];
+  if (state) {
+    chains.push(chain("Application Firewall", state === "enabled"));
+    type = "alf";
+  }
+  if (pf) {
+    chains.push(pf);
+    if (type === "none" || (pf.policy === "ON" && state !== "enabled"))
+      type = "pf";
+  }
+  return { type, chains, needsAdmin: false };
+}
+
+/** PF and ipfw of a FreeBSD host, going by which modules are loaded. */
+function readFreebsdFirewall(
+  text: Sections,
+  pf: FirewallChain | null,
+): BsdFirewall {
+  const chains: FirewallChain[] = [];
+  let type: FirewallMetrics["type"] = "none";
+  const hasPf = lines(text.LOADED).includes("pf");
+  const ipfw = /^ipfw (\d)/m.exec(text.LOADED ?? "")?.[1];
+  if (pf) chains.push(pf);
+  if (ipfw !== undefined) {
+    const rules = /^\d+$/.test(text.IPFW ?? "") ? Number(text.IPFW) : 0;
+    chains.push(chain("ipfw", ipfw === "1", rules || undefined));
+  }
+  if (chains.length) type = pf?.policy === "ON" || !ipfw ? "pf" : "ipfw";
+  // Neither is loaded, so nothing filters.
+  else if (!hasPf && text.LOADED !== undefined) type = "pf";
+  // PF is loaded but only root may ask it.
+  return { type, chains, needsAdmin: !pf && hasPf && !chains.length };
+}
+
 function readBsdFirewall(
   text: Sections,
   platform: BsdPlatform,
 ): { firewall: FirewallMetrics; needsAdmin: boolean } {
-  const chains: FirewallChain[] = [];
-  let type: FirewallMetrics["type"] = "none";
-  let needsAdmin = false;
-  const pf = packetFilter(text.PF);
-  if (platform === "darwin") {
-    const state = /Firewall is (enabled|disabled)/i.exec(text.ALF ?? "")?.[1];
-    if (state) {
-      chains.push(chain("Application Firewall", state === "enabled"));
-      type = "alf";
-    }
-    if (pf) {
-      chains.push(pf);
-      if (type === "none" || (pf.policy === "ON" && state !== "enabled"))
-        type = "pf";
-    }
-  } else {
-    const loaded = lines(text.LOADED);
-    const hasPf = loaded.includes("pf");
-    const ipfw = /^ipfw (\d)/m.exec(text.LOADED ?? "")?.[1];
-    if (pf) chains.push(pf);
-    else if (hasPf) needsAdmin = true;
-    if (ipfw !== undefined) {
-      const rules = /^\d+$/.test(text.IPFW ?? "") ? Number(text.IPFW) : 0;
-      chains.push(chain("ipfw", ipfw === "1", rules || undefined));
-    }
-    if (chains.length) type = pf?.policy === "ON" || !ipfw ? "pf" : "ipfw";
-    // Neither is loaded, so nothing filters.
-    else if (!hasPf && text.LOADED !== undefined) type = "pf";
-  }
+  const read = platform === "darwin" ? readDarwinFirewall : readFreebsdFirewall;
+  const { type, chains, needsAdmin } = read(text, packetFilter(text.PF));
   let status: FirewallMetrics["status"] = "unknown";
   if (type !== "none")
     status = chains.some((c) => c.policy === "ON") ? "active" : "inactive";
-  return {
-    firewall: { type, status, chains },
-    needsAdmin: needsAdmin && !chains.length,
-  };
+  return { firewall: { type, status, chains }, needsAdmin };
 }
 
 interface Adapter {
@@ -895,6 +913,81 @@ function keepFacts(
     facts.values.updates = readUpdates(text, platform, new Date(now));
 }
 
+/** Cards that stay empty on this host, and why. */
+function bsdUnavailable(
+  needs: CollectorTarget["needs"],
+  platform: BsdPlatform,
+  temperature: Collected["temperature"],
+  firewallNote: CardNote | undefined,
+): NonNullable<Collected["unavailable"]> {
+  const unavailable: NonNullable<Collected["unavailable"]> = {};
+  if (wantsCard(needs, "temperature") && !temperature.sensors.length)
+    unavailable.temperature =
+      platform === "darwin" ? "mac_temperature" : "no_sensor";
+  if (firewallNote) unavailable.firewall = firewallNote;
+  return unavailable;
+}
+
+/** The kept list of interfaces only has those the card shows. */
+function addDetails(
+  sample: Collected,
+  result: Parameters<typeof enrichPerformance>[1],
+): void {
+  for (const name of Object.keys(result.adapters ?? {})) {
+    if (!sample.network.interfaces.some((i) => i.name === name))
+      delete result.adapters![name];
+  }
+  enrichPerformance(sample, result);
+}
+
+/** The hardware details of the CPU, memory, disk and network cards. */
+function addBsdDetails(
+  sample: Collected,
+  target: Omit<CollectorTarget, "client">,
+  text: Sections,
+  platform: BsdPlatform,
+  memory: MemoryBytes | null,
+  now: number,
+): void {
+  const { hostId, needs, groups, state } = target;
+  const shown = (group: PerformanceGroup) =>
+    groups.includes(group) && wantsCard(needs, group);
+  const previous = state.rateSamples.performance.get(hostId);
+  if (platform === "darwin") {
+    const { VM, MEMSIZE, IFCONFIG, ...rest } = text;
+    const { SYSCTL, MACDISKS, ...other } = rest;
+    const { result, sample: rates } = parsePerformance(
+      {
+        ...other,
+        ...(shown("cpu") && SYSCTL !== undefined && { SYSCTL }),
+        ...(shown("memory") && VM !== undefined && { VM, MEMSIZE }),
+        ...(shown("disk") && MACDISKS !== undefined && { MACDISKS }),
+        ...(shown("network") && IFCONFIG !== undefined && { IFCONFIG }),
+      },
+      "darwin",
+      previous,
+      now,
+    );
+    state.rateSamples.performance.set(hostId, rates);
+    addDetails(sample, result);
+    return;
+  }
+  const { result, cores } = freebsdDetails(
+    text,
+    memory,
+    readBsdProcesses(text).total,
+    shown,
+    previous?.cpu,
+  );
+  state.rateSamples.performance.set(hostId, {
+    at: now,
+    uptime: sample.uptime.seconds,
+    cpu: cores,
+    disks: {},
+  });
+  addDetails(sample, result);
+}
+
 /** Turns the sections of a sample into the numbers the cards show. */
 function readBsdSample(
   target: Omit<CollectorTarget, "client">,
@@ -902,7 +995,7 @@ function readBsdSample(
   platform: BsdPlatform,
   now = Date.now(),
 ): Collected {
-  const { hostId, needs, groups, state } = target;
+  const { hostId, needs, state } = target;
   const facts = state.facts.get(hostId);
   const seconds = uptimeSeconds(text);
 
@@ -912,13 +1005,13 @@ function readBsdSample(
 
   const memory = memoryBytes(text, platform);
   const processes = readBsdProcesses(text);
-  const unavailable: NonNullable<Collected["unavailable"]> = {};
   const temperature = readBsdTemperature(text.THERMAL);
-  if (wantsCard(needs, "temperature") && !temperature.sensors.length)
-    unavailable.temperature =
-      platform === "darwin" ? "mac_temperature" : "no_sensor";
-  if (facts.values.notes?.firewall)
-    unavailable.firewall = facts.values.notes.firewall;
+  const unavailable = bsdUnavailable(
+    needs,
+    platform,
+    temperature,
+    facts.values.notes?.firewall,
+  );
   const battery = readBsdBattery(text, platform);
 
   const sample: Collected = {
@@ -948,51 +1041,7 @@ function readBsdSample(
     ...(Object.keys(unavailable).length > 0 && { unavailable }),
   };
 
-  const shown = (group: PerformanceGroup) =>
-    groups.includes(group) && wantsCard(needs, group);
-  const previous = state.rateSamples.performance.get(hostId);
-  if (platform === "darwin") {
-    const { VM, MEMSIZE, IFCONFIG, ...rest } = text;
-    const { SYSCTL, MACDISKS, ...other } = rest;
-    const { result, sample: rates } = parsePerformance(
-      {
-        ...other,
-        ...(shown("cpu") && SYSCTL !== undefined && { SYSCTL }),
-        ...(shown("memory") && VM !== undefined && { VM, MEMSIZE }),
-        ...(shown("disk") && MACDISKS !== undefined && { MACDISKS }),
-        ...(shown("network") && IFCONFIG !== undefined && { IFCONFIG }),
-      },
-      "darwin",
-      previous,
-      now,
-    );
-    // The kept list of interfaces only has those the card shows.
-    for (const name of Object.keys(result.adapters ?? {})) {
-      if (!sample.network.interfaces.some((i) => i.name === name))
-        delete result.adapters![name];
-    }
-    state.rateSamples.performance.set(hostId, rates);
-    enrichPerformance(sample, result);
-  } else {
-    const { result, cores } = freebsdDetails(
-      text,
-      memory,
-      processes.total,
-      shown,
-      previous?.cpu,
-    );
-    for (const name of Object.keys(result.adapters ?? {})) {
-      if (!sample.network.interfaces.some((i) => i.name === name))
-        delete result.adapters![name];
-    }
-    state.rateSamples.performance.set(hostId, {
-      at: now,
-      uptime: seconds,
-      cpu: cores,
-      disks: {},
-    });
-    enrichPerformance(sample, result);
-  }
+  addBsdDetails(sample, target, text, platform, memory, now);
   return sample;
 }
 
