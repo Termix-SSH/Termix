@@ -108,7 +108,11 @@ export function execCommand(
         return;
       }
       // It came after the time ran out, so nobody waits for it anymore.
-      if (settled) return void _stream.destroy();
+      if (settled) {
+        if (killOnTimeout) _stream.signal("KILL");
+        _stream.destroy();
+        return;
+      }
 
       stream = _stream;
       stream

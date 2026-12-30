@@ -129,11 +129,13 @@ describe("execCommand", () => {
         open = cb;
       },
     };
-    await expect(execCommand(client as never, "x", 10)).rejects.toThrow(
-      "Command timeout",
-    );
+    await expect(
+      execCommand(client as never, "x", 10, undefined, false, true),
+    ).rejects.toThrow("Command timeout");
     const destroy = vi.fn();
-    open(undefined, Object.assign(new EventEmitter(), { destroy }));
+    const signal = vi.fn();
+    open(undefined, Object.assign(new EventEmitter(), { destroy, signal }));
+    expect(signal).toHaveBeenCalledWith("KILL");
     expect(destroy).toHaveBeenCalledOnce();
   });
 
