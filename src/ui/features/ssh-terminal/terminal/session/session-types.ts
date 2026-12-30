@@ -94,6 +94,8 @@ export interface SessionState {
     mode: MfaMode;
     isPassword: boolean;
     waiting: boolean;
+    /** The last code was wrong. */
+    retry: boolean;
   } | null;
   authDialog: "no_keyboard" | "required" | null;
   passphrase: boolean;

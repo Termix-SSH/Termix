@@ -288,9 +288,90 @@ describe("connectToHost", () => {
     expect(FakeSocket.made).toHaveLength(0);
     expect(f.session.connecting).toBe(false);
   });
+
+  it("opens nothing after a cancel, and reconnects later", async () => {
+    const f = setup();
+    const pending = connection.connectToHost(f.session, 80, 24);
+    connection.disconnect(f.session);
+    await pending;
+    expect(FakeSocket.made).toHaveLength(0);
+    expect(f.session.connecting).toBe(false);
+    connection.reconnect(f.session);
+    await vi.waitFor(() => expect(FakeSocket.made).toHaveLength(1));
+  });
+
+  it("opens one socket when a new try starts before the first is ready", async () => {
+    const f = setup();
+    const first = connection.connectToHost(f.session, 80, 24);
+    connection.reconnect(f.session);
+    await first;
+    await vi.waitFor(() => expect(FakeSocket.made).toHaveLength(1));
+    expect(f.session.connecting).toBe(true);
+  });
+
+  it("shows why it could not start and does not try over and over", async () => {
+    mocks.electron = true;
+    mocks.hydrate.mockRejectedValue(Error("no vault"));
+    const f = setup();
+    f.session.props = { ...f.session.props, isVisible: true };
+    f.session.ws = null;
+    connection.autoConnect(f.session);
+    await vi.waitFor(() =>
+      expect(f.session.state.connectionError).toBe("no vault"),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mocks.hydrate).toHaveBeenCalledTimes(1);
+    mocks.hydrate.mockImplementation(async (hc: unknown) => ({
+      ...(hc as object),
+      key: "k",
+    }));
+  });
 });
 
 describe("the socket", () => {
+  it.each(["close", "error"])("closes the questions on %s", async (end) => {
+    const f = setup();
+    const ws = await connect(f);
+    ws.open();
+    const say = (message: object) =>
+      ws.emit("message", { data: JSON.stringify(message) });
+    say({ type: "totp_required", prompt: "Code" });
+    say({ type: "opkssh_auth_required", kind: "browser" });
+    say({ type: "tailscale_check_required", url: "https://x.test" });
+    say({ type: "host_key_verification_required", data: {} });
+    say({ type: "passphrase_required" });
+    say({ type: "auth_method_not_available" });
+    ws.emit(end, { code: 1006 });
+    expect(f.session.state).toMatchObject({
+      mfa: null,
+      browserSignIn: null,
+      browserCheck: null,
+      hostKey: null,
+      passphrase: false,
+      authDialog: null,
+    });
+    expect(f.session.browserSignInTimer).toBeNull();
+    expect(f.session.browserCheckTimer).toBeNull();
+  });
+
+  it("sends a big paste in parts the server takes", async () => {
+    const f = setup();
+    const ws = await connect(f);
+    ws.open();
+    const text = `${"\x1b".repeat(131071)}😀${"é".repeat(1_000_000)}`;
+    const before = ws.sent.length;
+    onTyped(f.session, ws as unknown as WebSocket, text);
+    f.session.send({ type: "input", data: text });
+    const parts = ws.sent.slice(before);
+    expect(parts.length).toBeGreaterThan(4);
+    for (const part of parts)
+      expect(Buffer.byteLength(JSON.stringify(part))).toBeLessThan(1024 * 1024);
+    expect(parts.map((part) => part.data).join("")).toBe(text + text);
+    expect(
+      parts.some((part) => /^\udc00|[\ud800-\udbff]$/.test(String(part.data))),
+    ).toBe(false);
+  });
+
   it("attaches a restored session", async () => {
     const f = setup({ instanceId: "i1" });
     f.session.pendingRestoredSessionId = "saved";

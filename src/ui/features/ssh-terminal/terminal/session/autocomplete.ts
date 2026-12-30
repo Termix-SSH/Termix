@@ -13,6 +13,11 @@ interface CoreDims {
 const plain = (e: KeyboardEvent) =>
   !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey;
 
+const acceptsGhost = (e: KeyboardEvent) =>
+  e.ctrlKey
+    ? !e.altKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === "f"
+    : (e.key === "ArrowRight" || e.key === "End") && plain(e);
+
 /**
  * History suggestions: the gray ghost text after the cursor and the Tab
  * list. Both stay out of full screen apps, where history means nothing.
@@ -229,65 +234,48 @@ export class Autocomplete {
     }
   }
 
+  /** A key while the list is open. True when the list used it. */
+  private listKey(
+    e: KeyboardEvent,
+    list: NonNullable<SessionBase["state"]["autocomplete"]>,
+  ): boolean {
+    const count = list.suggestions.length;
+    if (e.key === "ArrowDown" || (isTabKeyEvent(e) && plain(e))) {
+      this.setSelected(list.selected < count - 1 ? list.selected + 1 : 0);
+      return true;
+    }
+    if (e.key === "ArrowUp") {
+      this.setSelected(list.selected > 0 ? list.selected - 1 : count - 1);
+      return true;
+    }
+    const picks = e.key === "Enter" && count > 0;
+    if (picks) this.complete(list.suggestions[list.selected], this.listCommand);
+    this.dismissList();
+    return picks || e.key === "Escape";
+  }
+
+  /** The keys that take the ghost text, and Tab. True when used. */
+  private lineKey(e: KeyboardEvent): boolean {
+    if (this.ghostText && acceptsGhost(e)) {
+      this.acceptSuggestion();
+      return true;
+    }
+    if (!isTabKeyEvent(e) || e.ctrlKey || e.altKey || e.metaKey) return false;
+    if (e.shiftKey) this.s.sendUserInput("\x1b[Z");
+    else this.onTab();
+    return true;
+  }
+
   /**
    * The list keys, the ghost text accept keys and Tab. Returns false when
    * the key was used, true to let xterm have it, null when not ours.
    */
   handleKey(e: KeyboardEvent): boolean | null {
-    const stop = () => {
-      e.preventDefault();
-      e.stopPropagation();
-      return false;
-    };
     const list = this.s.state.autocomplete;
-    if (list) {
-      const count = list.suggestions.length;
-      if (e.key === "Escape") {
-        this.dismissList();
-        return stop();
-      }
-      if (e.key === "ArrowDown" || (isTabKeyEvent(e) && plain(e))) {
-        this.setSelected(list.selected < count - 1 ? list.selected + 1 : 0);
-        return stop();
-      }
-      if (e.key === "ArrowUp") {
-        this.setSelected(list.selected > 0 ? list.selected - 1 : count - 1);
-        return stop();
-      }
-      if (e.key === "Enter" && count > 0) {
-        this.complete(list.suggestions[list.selected], this.listCommand);
-        this.dismissList();
-        return stop();
-      }
-      this.dismissList();
-      return true;
-    }
-    const accepts =
-      ((e.key === "ArrowRight" || e.key === "End") && plain(e)) ||
-      (e.ctrlKey &&
-        !e.altKey &&
-        !e.metaKey &&
-        !e.shiftKey &&
-        e.key.toLowerCase() === "f");
-    if (this.ghostText && accepts) {
-      this.acceptSuggestion();
-      return stop();
-    }
-    if (
-      isTabKeyEvent(e) &&
-      e.shiftKey &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !e.metaKey
-    ) {
-      this.s.sendUserInput("\x1b[Z");
-      return stop();
-    }
-    if (isTabKeyEvent(e) && plain(e)) {
-      stop();
-      this.onTab();
-      return false;
-    }
-    return null;
+    const used = list ? this.listKey(e, list) : this.lineKey(e);
+    if (!used) return list ? true : null;
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
   }
 }

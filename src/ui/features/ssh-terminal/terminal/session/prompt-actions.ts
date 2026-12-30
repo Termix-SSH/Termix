@@ -5,7 +5,7 @@ import {
   clearBrowserSignIn,
   closeAgentQuestion,
   dismissMfaPrompt,
-} from "./socket-messages";
+} from "./login-prompts";
 import { safeSignInUrl } from "../terminal-helpers";
 
 /** What the sign in prompts send back. Same messages as before. */
@@ -84,8 +84,7 @@ function reconnectWithCredentials(
       keyPassword: credentials.keyPassword,
     },
   };
-  s.send({ type: "reconnect_with_credentials", data });
-  return true;
+  return s.send({ type: "reconnect_with_credentials", data });
 }
 
 export function submitAuth(

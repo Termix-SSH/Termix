@@ -8,7 +8,8 @@ import {
   QUICK_EXIT_MS,
 } from "./session-types";
 import { connectLink } from "./link";
-import { closeAgentQuestion, handleSocketMessage } from "./socket-messages";
+import { dismissSocketPrompts } from "./login-prompts";
+import { handleSocketMessage } from "./socket-messages";
 import {
   TerminalLocalEcho,
   resolveLocalEchoMode,
@@ -102,6 +103,41 @@ export function attemptReconnection(s: SessionBase): void {
   }, delay);
 }
 
+type ConnectTarget =
+  | { failed: string }
+  | {
+      resolved: NonNullable<Awaited<ReturnType<typeof pluginWsUrl>>>;
+      outbound: TerminalHostConfig;
+    };
+
+/** Which server to ask, and the host to ask it for. */
+async function findTarget(
+  s: SessionBase,
+  hc: TerminalHostConfig,
+): Promise<ConnectTarget> {
+  const origin = isElectron()
+    ? await resolveConnectionOrigin({
+        connectionOrigin: hc.connectionOrigin as
+          "local" | "remote" | null | undefined,
+      })
+    : "local";
+  s.sessionOrigin = origin === "remote" ? "remote" : "local";
+  const resolved = await pluginWsUrl("ssh-terminal", "/terminal", { origin });
+  if (!resolved) return { failed: s.t("errors.remoteServerRequired") };
+  let outbound = hc;
+  if (isElectron() && origin === "local") {
+    try {
+      outbound = await hydrateLocalSharedHostAuth(hc);
+    } catch (error) {
+      return {
+        failed: getErrorMessage(error, s.t("terminal.sharedAuthLoadFailed")),
+      };
+    }
+  }
+  if (s.askedUsername) outbound = { ...outbound, username: s.askedUsername };
+  return { resolved, outbound };
+}
+
 export async function connectToHost(
   s: SessionBase,
   cols: number,
@@ -124,41 +160,26 @@ export async function connectToHost(
     s.reconnectAttempts = 0;
     s.shouldNotReconnect = false;
   }
-  let outbound = hc;
-  const origin = isElectron()
-    ? await resolveConnectionOrigin({
-        connectionOrigin: hc.connectionOrigin as
-          "local" | "remote" | null | undefined,
-      })
-    : "local";
-  s.sessionOrigin = origin === "remote" ? "remote" : "local";
-  const resolved = await pluginWsUrl("ssh-terminal", "/terminal", { origin });
-  if (!resolved) {
+  const attempt = s.attemptId;
+  const target = await findTarget(s, hc).catch((error) => {
+    const message = getErrorMessage(error, s.t("terminal.unknownError"));
+    return { failed: message };
+  });
+  // Another try started meanwhile, and the flags are about that one now.
+  if (attempt !== s.attemptId) return;
+  if (s.disposed || s.stopped) {
+    s.connecting = false;
+    return;
+  }
+  if ("failed" in target) {
+    s.connecting = false;
+    s.shouldNotReconnect = true;
     s.set({ isConnected: false, isConnecting: false });
-    s.setError(s.t("errors.remoteServerRequired"));
-    s.connecting = false;
+    s.setError(target.failed);
+    s.log({ type: "error", stage: "connection", message: target.failed });
     return;
   }
-  if (isElectron() && origin === "local") {
-    try {
-      outbound = await hydrateLocalSharedHostAuth(hc);
-    } catch (error) {
-      const message = getErrorMessage(
-        error,
-        s.t("terminal.sharedAuthLoadFailed"),
-      );
-      s.set({ isConnected: false, isConnecting: false });
-      s.setError(message);
-      s.log({ type: "error", stage: "auth", message });
-      s.connecting = false;
-      return;
-    }
-  }
-  if (s.askedUsername) outbound = { ...outbound, username: s.askedUsername };
-  if (s.disposed) {
-    s.connecting = false;
-    return;
-  }
+  const { resolved, outbound } = target;
   if (s.ws && s.ws.readyState !== WebSocket.CLOSED) {
     s.inputDisposable?.dispose();
     s.inputDisposable = null;
@@ -216,8 +237,7 @@ function listen(
     s.setError(s.t("terminal.websocketError"));
     s.term?.clear();
     s.stopPing();
-    if (s.mfaTimer) clearTimeout(s.mfaTimer);
-    s.mfaTimer = null;
+    dismissSocketPrompts(s);
   });
 }
 
@@ -310,12 +330,9 @@ export function onClose(s: SessionBase, event: CloseEvent): void {
   s.inputDisposable?.dispose();
   s.inputDisposable = null;
   s.connecting = false;
-  for (const question of s.state.agentQuestions)
-    closeAgentQuestion(s, question.id);
+  dismissSocketPrompts(s);
   s.set({ isConnected: false });
   s.stopPing();
-  if (s.mfaTimer) clearTimeout(s.mfaTimer);
-  s.mfaTimer = null;
   s.connectTimeoutHolds = 0;
   s.emitSessionMessage({ type: "session_closed" });
 

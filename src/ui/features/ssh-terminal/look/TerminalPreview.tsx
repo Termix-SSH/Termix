@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { drawnThemeId } from "@/look/theme-registry";
 import { resolveTermixThemeColors } from "./terminal-theme";
 import { useTheme as useAppTheme } from "@/look/use-theme";
@@ -18,6 +19,63 @@ interface TerminalPreviewProps {
   letterSpacing?: number;
   lineHeight?: number;
   customThemeColors?: TerminalThemeColors | null;
+}
+
+type CursorStyle = NonNullable<TerminalPreviewProps["cursorStyle"]>;
+type Part = [text: string, color?: keyof TerminalThemeColors];
+
+const PROMPT: Part[] = [
+  ["deploy@web-01", "green"],
+  [":", "brightBlack"],
+  ["~", "blue"],
+  ["$", "brightBlack"],
+];
+const SAMPLE: Part[][] = [
+  [...PROMPT, [" ls -la"]],
+  [["total 48", "brightBlack"]],
+  [
+    ["drwxr-xr-x", "cyan"],
+    [" 5 deploy deploy 4096 May 1 09:12 ", "brightBlack"],
+    [".", "blue"],
+  ],
+  [
+    ["drwxr-xr-x", "cyan"],
+    [" 3 root root 4096 Apr 15 18:44 ", "brightBlack"],
+    ["..", "blue"],
+  ],
+  [
+    ["-rw-r--r--", "cyan"],
+    [" 1 deploy deploy 220 Apr 15 18:44 ", "brightBlack"],
+    [".bash_logout"],
+  ],
+  [
+    ["-rwxr-xr-x", "cyan"],
+    [" 1 deploy deploy 8192 May 1 08:55 ", "brightBlack"],
+    ["deploy.sh", "green"],
+  ],
+];
+
+function Parts({
+  line,
+  colors,
+}: {
+  line: Part[];
+  colors: TerminalThemeColors | null | undefined;
+}) {
+  return line.map(([text, color], index) => (
+    <span key={index} style={color ? { color: colors?.[color] } : undefined}>
+      {text}
+    </span>
+  ));
+}
+
+function cursorBox(style: CursorStyle, fontSize: number): CSSProperties {
+  const line = "var(--tmx-line-width)";
+  return {
+    width: style === "block" ? "1ch" : line,
+    height: style === "underline" ? line : `${fontSize}px`,
+    verticalAlign: style === "underline" ? "bottom" : "text-bottom",
+  };
 }
 
 export function TerminalPreview({
@@ -49,68 +107,24 @@ export function TerminalPreview({
           color: colors?.foreground || "var(--tmx-fg)",
         }}
       >
-        <div>
-          <span style={{ color: colors?.green }}>deploy@web-01</span>
-          <span style={{ color: colors?.brightBlack }}>:</span>
-          <span style={{ color: colors?.blue }}>~</span>
-          <span style={{ color: colors?.brightBlack }}>$</span>
-          <span> ls -la</span>
-        </div>
-        <div style={{ color: colors?.brightBlack }}>total 48</div>
-        <div>
-          <span style={{ color: colors?.cyan }}>drwxr-xr-x</span>
-          <span style={{ color: colors?.brightBlack }}>
-            {" "}
-            5 deploy deploy 4096 May 1 09:12{" "}
-          </span>
-          <span style={{ color: colors?.blue }}>.</span>
-        </div>
-        <div>
-          <span style={{ color: colors?.cyan }}>drwxr-xr-x</span>
-          <span style={{ color: colors?.brightBlack }}>
-            {" "}
-            3 root root 4096 Apr 15 18:44{" "}
-          </span>
-          <span style={{ color: colors?.blue }}>..</span>
-        </div>
-        <div>
-          <span style={{ color: colors?.cyan }}>-rw-r--r--</span>
-          <span style={{ color: colors?.brightBlack }}>
-            {" "}
-            1 deploy deploy 220 Apr 15 18:44{" "}
-          </span>
-          <span>.bash_logout</span>
-        </div>
-        <div>
-          <span style={{ color: colors?.cyan }}>-rwxr-xr-x</span>
-          <span style={{ color: colors?.brightBlack }}>
-            {" "}
-            1 deploy deploy 8192 May 1 08:55{" "}
-          </span>
-          <span style={{ color: colors?.green }}>deploy.sh</span>
-        </div>
+        {SAMPLE.map((line, row) => (
+          <div key={row}>
+            <Parts line={line} colors={colors} />
+          </div>
+        ))}
         <div className="flex items-center gap-1 mt-0">
-          <span style={{ color: colors?.green }}>deploy@web-01</span>
-          <span style={{ color: colors?.brightBlack }}>:</span>
-          <span style={{ color: colors?.blue }}>~</span>
-          <span style={{ color: colors?.brightBlack }}>$</span>
+          <Parts line={PROMPT} colors={colors} />
           <span> </span>
           <span
             className="inline-block"
             data-motion=""
             style={{
-              width: cursorStyle === "block" ? "1ch" : "var(--tmx-line-width)",
-              height:
-                cursorStyle === "underline"
-                  ? "var(--tmx-line-width)"
-                  : `${fontSize}px`,
+              ...cursorBox(cursorStyle, fontSize),
               background:
                 colors?.cursor || colors?.foreground || "currentColor",
               animation: cursorBlink
                 ? "termPreviewBlink 1s step-end infinite"
                 : "none",
-              verticalAlign:
-                cursorStyle === "underline" ? "bottom" : "text-bottom",
             }}
           />
         </div>

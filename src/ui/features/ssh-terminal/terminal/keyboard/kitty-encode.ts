@@ -193,6 +193,121 @@ function textCode(ev: KeyLike, context: KeyContext): number {
   return ev.key.codePointAt(0)!;
 }
 
+const codePoint = (text: string) => text.codePointAt(0) ?? 0;
+
+/** One key event with what the protocol makes of it. */
+interface KeyEvent {
+  ev: KeyLike;
+  flags: number;
+  context: KeyContext;
+  kind: KeyKind;
+  /** Every key was asked for. */
+  all: boolean;
+  text: boolean;
+  numpad: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  mods: number;
+  /** ":2" for a repeat, ":3" for a release, when events were asked for. */
+  suffix: string;
+}
+
+function eventSuffix(flags: number, kind: KeyKind): string {
+  if (!(flags & EVENT_TYPES) || kind === "press") return "";
+  return kind === "repeat" ? ":2" : ":3";
+}
+
+function describeKey(
+  ev: KeyLike,
+  flags: number,
+  kind: KeyKind,
+  context: KeyContext,
+): KeyEvent {
+  const third = isThirdLevel(ev, context);
+  const ctrl = ev.ctrlKey && !third;
+  const alt = ev.altKey && !third;
+  return {
+    ev,
+    flags,
+    context,
+    kind,
+    all: (flags & ALL_KEYS) !== 0,
+    text: isText(ev.key),
+    numpad: ev.code.startsWith("Numpad"),
+    ctrl,
+    alt,
+    mods:
+      1 +
+      (ev.shiftKey ? 1 : 0) +
+      (alt ? 2 : 0) +
+      (ctrl ? 4 : 0) +
+      (ev.metaKey ? 8 : 0),
+    suffix: eventSuffix(flags, kind),
+  };
+}
+
+/** Keys that stay as they were until a program asks for every key. */
+function staysLegacy(key: KeyEvent): boolean {
+  if (key.all) return false;
+  const { ev, text, ctrl, alt, numpad } = key;
+  if (isThirdLevel(ev, key.context)) return true;
+  if (MODIFIER_NAMES.has(ev.key) || LOCK_NAMES.has(ev.key)) return true;
+  // Text stays text: only Ctrl, Alt and Super make it a key.
+  if (text) return !ctrl && !alt && !ev.metaKey;
+  // So `reset` can still be typed after a program that crashed.
+  return (
+    !numpad &&
+    ["Enter", "Tab", "Backspace"].includes(ev.key) &&
+    (key.kind === "release" || key.mods === 1)
+  );
+}
+
+/** Arrows, Home and End, F1 to F12 and the like keep their old form. */
+function encodeOldKey({ ev, numpad, mods, suffix }: KeyEvent): {
+  sequence: string | null;
+} | null {
+  if (numpad) return null;
+  const letter = LETTER_KEYS.get(ev.key);
+  const tilde = TILDE_KEYS.get(ev.key);
+  if (letter === undefined && tilde === undefined) return null;
+  if (mods === 1 && !suffix) return { sequence: null };
+  return {
+    sequence:
+      letter !== undefined
+        ? `\x1b[1;${mods}${suffix}${letter}`
+        : `\x1b[${tilde};${mods}${suffix}~`,
+  };
+}
+
+/** The number of a key that types nothing, or of any key on the keypad. */
+function functionalCode({ ev, numpad, text }: KeyEvent): number | undefined {
+  if (MODIFIER_NAMES.has(ev.key)) return MODIFIERS.get(ev.code);
+  if (numpad) {
+    return text ? NUMPAD_TEXT.get(ev.code) : NUMPAD_KEYS.get(ev.key);
+  }
+  return FUNCTIONAL.get(ev.key);
+}
+
+/** A text key's number, with its shifted and US layout forms when asked. */
+function textKeyField({ ev, flags, context }: KeyEvent): string {
+  const code = textCode(ev, context);
+  if (!(flags & ALTERNATE_KEYS)) return String(code);
+  const typed = codePoint(ev.key);
+  const shifted = ev.shiftKey && typed !== code ? String(typed) : "";
+  const us = US_KEYS.get(ev.code)?.[0];
+  const layout = us && codePoint(us) !== code ? `:${codePoint(us)}` : "";
+  return shifted || layout ? `${code}:${shifted}${layout}` : String(code);
+}
+
+/** The character typed, when the program asked to get it with the key. */
+function typedField(key: KeyEvent): string | null {
+  const { ev, context } = key;
+  if (!key.all || !(key.flags & ASSOCIATED_TEXT) || !key.text) return null;
+  if (key.kind === "release" || key.ctrl || ev.metaKey) return null;
+  const composes = context.mac && !context.macOptionIsMeta;
+  return key.alt && !composes ? null : String(codePoint(ev.key));
+}
+
 /**
  * The bytes for one key event under the given flags. Null when there is
  * nothing to change: a press is then left to xterm's usual encoding, and a
@@ -209,90 +324,20 @@ export function encodeKittyKey(
   if (["Dead", "Process", "Unidentified", "Compose"].includes(ev.key)) {
     return null;
   }
-  const all = (flags & ALL_KEYS) !== 0;
-  const third = isThirdLevel(ev, context);
-  if (third && !all) return null;
-  const ctrl = ev.ctrlKey && !third;
-  const alt = ev.altKey && !third;
-  const mods =
-    1 +
-    (ev.shiftKey ? 1 : 0) +
-    (alt ? 2 : 0) +
-    (ctrl ? 4 : 0) +
-    (ev.metaKey ? 8 : 0);
-  const event =
-    flags & EVENT_TYPES && kind !== "press"
-      ? kind === "repeat"
-        ? ":2"
-        : ":3"
-      : "";
+  const key = describeKey(ev, flags, kind, context);
+  if (staysLegacy(key)) return null;
+  const old = encodeOldKey(key);
+  if (old) return old.sequence;
 
-  const modifier = MODIFIER_NAMES.has(ev.key);
-  if ((modifier || LOCK_NAMES.has(ev.key)) && !all) return null;
+  const functional = functionalCode(key);
+  const plainText = key.text && !key.numpad;
+  if (functional === undefined && !plainText) return null;
+  const code = functional === undefined ? textKeyField(key) : `${functional}`;
 
-  const numpad = ev.code.startsWith("Numpad");
-  const text = isText(ev.key);
-
-  // Text stays text: only Ctrl, Alt and Super make it a key.
-  if (text && !all && !ctrl && !alt && !ev.metaKey) return null;
-
-  if (!numpad) {
-    const letter = LETTER_KEYS.get(ev.key);
-    const tilde = TILDE_KEYS.get(ev.key);
-    if (letter !== undefined || tilde !== undefined) {
-      if (mods === 1 && !event) return null;
-      return letter !== undefined
-        ? `\x1b[1;${mods}${event}${letter}`
-        : `\x1b[${tilde};${mods}${event}~`;
-    }
-  }
-
-  // Enter, Tab and Backspace stay as they were until every key is asked for,
-  // so `reset` can still be typed after a program that crashed.
-  if (!all && !numpad && ["Enter", "Tab", "Backspace"].includes(ev.key)) {
-    if (kind === "release" || mods === 1) return null;
-  }
-
-  let code: number | undefined;
-  let functional = true;
-  if (modifier) {
-    code = MODIFIERS.get(ev.code);
-  } else if (numpad) {
-    code = text ? NUMPAD_TEXT.get(ev.code) : NUMPAD_KEYS.get(ev.key);
-  } else {
-    code = FUNCTIONAL.get(ev.key);
-    if (code === undefined && text) {
-      code = textCode(ev, context);
-      functional = false;
-    }
-  }
-  if (code === undefined) return null;
-
-  let key = String(code);
-  if (flags & ALTERNATE_KEYS && !functional) {
-    const shifted = ev.shiftKey ? ev.key.codePointAt(0)! : code;
-    const us = US_KEYS.get(ev.code)?.[0].codePointAt(0);
-    const layout = us !== undefined && us !== code ? us : undefined;
-    if (shifted !== code) key += `:${shifted}`;
-    if (layout !== undefined) {
-      key += `${shifted !== code ? ":" : "::"}${layout}`;
-    }
-  }
-
-  const typed =
-    all &&
-    flags & ASSOCIATED_TEXT &&
-    kind !== "release" &&
-    text &&
-    !ctrl &&
-    !ev.metaKey &&
-    (!alt || (context.mac && !context.macOptionIsMeta))
-      ? ev.key.codePointAt(0)!
-      : null;
-
-  const modsField = mods > 1 || event ? `${mods}${event}` : "";
-  if (typed !== null) return `\x1b[${key};${modsField};${typed}u`;
-  return modsField ? `\x1b[${key};${modsField}u` : `\x1b[${key}u`;
+  const mods = key.mods > 1 || key.suffix ? `${key.mods}${key.suffix}` : "";
+  const typed = typedField(key);
+  if (typed !== null) return `\x1b[${code};${mods};${typed}u`;
+  return mods ? `\x1b[${code};${mods}u` : `\x1b[${code}u`;
 }
 
 const CONTROL_PUNCTUATION: Record<string, string> = {

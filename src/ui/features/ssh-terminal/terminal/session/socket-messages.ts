@@ -1,11 +1,22 @@
 import { armConnectTimer } from "@/features/ssh-terminal/terminal/session/connect-timer";
 import { toast } from "sonner";
-import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { LogEntry } from "@/types/connection-log";
 import type { ConnectionDetails } from "@/types/connection-details";
 import type { SessionBase } from "./session-base";
-import type { MfaMode, TmuxSessionInfo } from "./session-types";
+import type { TmuxSessionInfo } from "./session-types";
 import type { FlowAcker } from "../flow-ack";
+import {
+  LOGIN_MESSAGES,
+  onHelperMessage,
+  type MessageHandler,
+  type MessageSource,
+  type Msg,
+} from "./login-messages";
+import {
+  clearBrowserCheck,
+  dismissMfaPrompt,
+  dismissQuestions,
+} from "./login-prompts";
 import { maybeOfferPasswordFill } from "./password-fill";
 import {
   readRecording,
@@ -19,25 +30,6 @@ import {
 } from "../../../../../types/ssh-terminal/password-prompt";
 import { reportPasswordPrompt } from "../../terminal-tools/broadcast/broadcast-store";
 import { invokeAction, patchOpenTab } from "@/app-api";
-import { safeSignInUrl } from "../terminal-helpers";
-
-/**
- * One JSON message from the server. The protocol is shared with Mobile, so
- * keep every field name. A field not listed here needs a type check.
- */
-type Msg = Record<string, unknown> & {
-  type?: string;
-  message?: string;
-  prompt?: string;
-  url?: string;
-  securityKey?: string;
-  path?: string;
-  sessionId?: string;
-  created?: number;
-  tmuxSession?: { name?: unknown; created?: number } | null;
-  newSession?: unknown;
-  data?: unknown;
-};
 
 /** The body of a connection_log message. */
 interface LogData {
@@ -47,97 +39,7 @@ interface LogData {
   details?: Record<string, unknown>;
 }
 
-const PUSH_PROMPT =
-  /press enter.*(push|send)|push notification|authentication by phone/i;
-const MFA_TIMEOUT_MS = 180000;
-const PUSH_TIMEOUT_MS = 300000;
-const BROWSER_SIGN_IN_TIMEOUT_MS = 300000;
-/** As long as the server holds a connection for a browser check. */
-export const BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
-const CHECK_REQUIRED = "_check_required";
-const CHECK_COMPLETED = "_check_completed";
-
-function onAgentQuestion(s: SessionBase, question: AgentSignQuestion) {
-  s.set({ agentQuestions: [...s.state.agentQuestions, question] });
-  if (s.props.isVisible && !document.hidden) return;
-  const { name, ip } = s.props.hostConfig;
-  toast.info(s.t("terminal.agentPrompt.waiting", { host: name || ip }), {
-    duration: question.seconds * 1000,
-    id: question.id,
-  });
-}
-
-export function closeAgentQuestion(s: SessionBase, id: unknown): void {
-  const { agentQuestions } = s.state;
-  if (!agentQuestions.some((question) => question.id === id)) return;
-  toast.dismiss(id as string);
-  s.set({
-    agentQuestions: agentQuestions.filter((question) => question.id !== id),
-  });
-}
-
-/** Closes the MFA prompt and stops its timer. */
-export function dismissMfaPrompt(s: SessionBase): void {
-  if (s.mfaTimer) clearTimeout(s.mfaTimer);
-  s.mfaTimer = null;
-  if (s.state.mfa) s.set({ mfa: null });
-}
-
-export function clearBrowserSignIn(s: SessionBase): void {
-  if (s.browserSignInTimer) clearTimeout(s.browserSignInTimer);
-  s.browserSignInTimer = null;
-  s.set({ browserSignIn: null });
-}
-
-export function clearBrowserCheck(s: SessionBase): void {
-  if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
-  s.browserCheckTimer = null;
-  if (s.state.browserCheck) s.set({ browserCheck: null });
-}
-
-/**
- * `<type>_check_required`: the server holds the handshake until the user
- * passes a check in a browser, then sends `<type>_check_completed`.
- */
-function onBrowserCheck(s: SessionBase, msg: Msg, type: string): void {
-  const current = s.state.browserCheck;
-  s.set({
-    browserCheck: {
-      type,
-      url: safeSignInUrl(msg.url) ?? "",
-      message: typeof msg.message === "string" ? msg.message : "",
-      waiting: current?.type === type ? current.waiting : false,
-    },
-  });
-  // The connect timeout waits while the check is up.
-  s.clearConnectTimer();
-  if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
-  s.browserCheckTimer = setTimeout(() => {
-    s.browserCheckTimer = null;
-    s.set({ browserCheck: null, isConnecting: false });
-    s.setError(s.t("sshAuth.browserCheckTimeout"));
-    s.shouldNotReconnect = true;
-    s.ws?.close();
-  }, BROWSER_CHECK_TIMEOUT_MS);
-}
-
-function showMfa(
-  s: SessionBase,
-  prompt: string,
-  mode: MfaMode,
-  isPassword: boolean,
-  timeout: number,
-): void {
-  s.set({ mfa: { prompt, mode, isPassword, waiting: false } });
-  s.clearConnectTimer();
-  if (s.mfaTimer) clearTimeout(s.mfaTimer);
-  s.mfaTimer = setTimeout(() => {
-    s.set({ mfa: null });
-    s.ws?.close();
-  }, timeout);
-}
-
-function onData(s: SessionBase, msg: Msg, acker: FlowAcker): void {
+function onData(s: SessionBase, msg: Msg, { acker }: MessageSource): void {
   const term = s.term;
   if (!term) return;
   if (typeof msg.data !== "string") {
@@ -190,8 +92,7 @@ function onError(s: SessionBase, msg: Msg): void {
   const message: string =
     refused || msg.message || s.t("terminal.unknownError");
   const lower = message.toLowerCase();
-  dismissMfaPrompt(s);
-  clearBrowserCheck(s);
+  dismissQuestions(s);
   s.log({ type: "error", stage: "connection", message });
   if (refused) {
     stopFor(s, message);
@@ -229,9 +130,8 @@ function onError(s: SessionBase, msg: Msg): void {
   s.set({ isConnecting: false });
 }
 
-function onConnected(s: SessionBase, msg: Msg, ws: WebSocket): void {
-  dismissMfaPrompt(s);
-  clearBrowserCheck(s);
+function onConnected(s: SessionBase, msg: Msg, { ws }: MessageSource): void {
+  dismissQuestions(s);
   s.connectedAt = Date.now();
   s.keepScrollback = false;
   s.wasConnected = true;
@@ -318,43 +218,16 @@ function onDisconnected(s: SessionBase, msg: Msg): void {
   }
 }
 
-function onPasswordRequired(s: SessionBase, msg: Msg): void {
-  const prompt: string = msg.prompt || "";
-  // The backend says whether this is a confirm only push. A desktop app can be
-  // linked to a server from before 27.1, which may not, so fall back to the
-  // prompt text. A menu such as "Choose [1] Push, or [2] TOTP:" needs a text
-  // field instead.
-  const isPush =
-    typeof msg.isPush === "boolean" ? msg.isPush : PUSH_PROMPT.test(prompt);
-  const mode: MfaMode = isPush
-    ? "push"
-    : msg.echo === true
-      ? "menu"
-      : "password";
-  showMfa(
-    s,
-    prompt || s.t("common.password"),
-    mode,
-    true,
-    isPush ? PUSH_TIMEOUT_MS : MFA_TIMEOUT_MS,
-  );
-}
-
-function onBrowserSignIn(s: SessionBase, msg: Msg, type: string): void {
+function onAccessRequired(s: SessionBase, msg: Msg): void {
+  const message: string = msg.message || s.t("terminal.unknownError");
+  dismissMfaPrompt(s);
+  s.log({ type: "error", stage: "auth", message });
   s.set({
-    browserSignIn: {
-      id: type.slice(0, -"_auth_required".length),
-      label: typeof msg.label === "string" ? msg.label : "",
-      url: msg.url || "",
-      code: msg.securityKey || "",
-    },
+    accessRequestTab:
+      typeof msg.requestTab === "string" ? msg.requestTab : null,
+    accessRequestVerify: msg.requestKind === "verify",
   });
-  s.clearConnectTimer();
-  if (s.browserSignInTimer) clearTimeout(s.browserSignInTimer);
-  s.browserSignInTimer = setTimeout(() => {
-    s.set({ browserSignIn: null });
-    s.ws?.close();
-  }, BROWSER_SIGN_IN_TIMEOUT_MS);
+  stopFor(s, message);
 }
 
 function onSessionAttached(s: SessionBase, msg: Msg): void {
@@ -409,7 +282,139 @@ function patchTabSession(s: SessionBase, sessionId: string | null): void {
   patchOpenTab(instanceId, { backendSessionId: sessionId }).catch(() => {});
 }
 
-/** One server message. Same order and meaning as the old component. */
+function onSessionCreated(s: SessionBase, msg: Msg): void {
+  if (!msg.sessionId) return;
+  s.sessionId = msg.sessionId;
+  s.props.onSessionReady?.(msg.sessionId);
+  patchTabSession(s, msg.sessionId);
+}
+
+function onSessionExpired(s: SessionBase): void {
+  s.isAttachingSession = false;
+  s.sessionId = null;
+  s.wasSessionExpired = true;
+  patchTabSession(s, null);
+  s.ws?.close();
+}
+
+/**
+ * Another window has the session now. Taking it straight back makes the two
+ * windows take it from each other forever.
+ */
+function onTakenOver(s: SessionBase): void {
+  const message = s.t("terminal.sessionTakenOver");
+  s.sessionId = null;
+  s.shouldNotReconnect = true;
+  s.set({ isConnected: false, isConnecting: false });
+  s.setError(message);
+  s.log({ type: "warning", stage: "connection", message });
+  s.ws?.close();
+}
+
+function onSessionEnded(s: SessionBase): void {
+  s.wasDisconnectedBySSH = true;
+  s.set({ isConnected: false, isConnecting: false });
+  s.shouldNotReconnect = true;
+  s.endSession();
+}
+
+function onPong(s: SessionBase, msg: Msg): void {
+  s.pongReceived = true;
+  if (typeof msg.id !== "number") return;
+  const waiter = s.delayWaiters.get(msg.id);
+  s.delayWaiters.delete(msg.id);
+  waiter?.(typeof msg.sshMs === "number" ? msg.sshMs : null);
+}
+
+function onDetails(s: SessionBase, msg: Msg): void {
+  if (typeof msg.id !== "number") return;
+  const waiter = s.detailsWaiters.get(msg.id);
+  s.detailsWaiters.delete(msg.id);
+  waiter?.((msg.details as ConnectionDetails | null) ?? null);
+}
+
+function onCwd(s: SessionBase, msg: Msg): void {
+  const waiter = s.cwdWaiters.shift();
+  if (waiter) waiter(msg.path as string);
+  else s.props.onOpenFileManager?.(msg.path as string);
+}
+
+function onTmuxCapture(s: SessionBase, msg: Msg): void {
+  const pending = s.captureRequest;
+  if (!pending || pending.id !== msg.requestId) return;
+  s.captureRequest = null;
+  s.fullCopy =
+    typeof msg.text === "string" && msg.text
+      ? { selection: pending.selection, text: msg.text }
+      : null;
+}
+
+function onTmuxUnavailable(s: SessionBase): void {
+  const message = s.t("terminal.tmuxUnavailable");
+  setTimeout(() => toast.warning(message, { duration: 8000 }), 500);
+  s.log({ type: "warning", stage: "connection", message });
+}
+
+function onTmuxDetached(s: SessionBase): void {
+  s.tmuxSessionName = null;
+  s.tmuxReattach = null;
+  s.set({ isTmuxAttached: false });
+  toast.info(s.t("terminal.tmuxDetached"), { duration: 8000 });
+}
+
+function onLog(s: SessionBase, msg: Msg): void {
+  const data = msg.data as LogData | undefined;
+  if (!data) return;
+  s.log({
+    type: data.level || "info",
+    stage: data.stage || "auth",
+    message: data.message,
+    details: data.details,
+  });
+  // Waking the host takes minutes; the server says when it goes on.
+  if (data.stage !== "wake" || s.state.isConnected) return;
+  if (data.details?.waiting) s.clearConnectTimer();
+  else armConnectTimer(s);
+}
+
+/** Every message by its type. A sign in helper's own go to onHelperMessage. */
+const HANDLERS = new Map<string, MessageHandler>([
+  ...LOGIN_MESSAGES,
+  ["pong", onPong],
+  ["connection_details", onDetails],
+  [
+    "fill_password_result",
+    (s, msg) => s.fillWaiters.shift()?.(msg.ok === true),
+  ],
+  ["data", onData],
+  ["recording", (s, msg) => s.set({ recording: readRecording(msg) })],
+  ["access_required", onAccessRequired],
+  ["error", onError],
+  ["connected", onConnected],
+  ["session_ended", onSessionEnded],
+  ["disconnected", onDisconnected],
+  ["cwd", onCwd],
+  [
+    "open_file_in_editor",
+    (s, msg) => s.props.onOpenFileInEditor?.(msg.path as string),
+  ],
+  ["sessionCreated", onSessionCreated],
+  ["sessionAttached", onSessionAttached],
+  ["sessionExpired", onSessionExpired],
+  ["sessionTakenOver", onTakenOver],
+  ["tmux_capture", onTmuxCapture],
+  [
+    "tmux_sessions_available",
+    (s, msg) => s.set({ tmuxPicker: msg.sessions as TmuxSessionInfo[] }),
+  ],
+  ["tmux_session_created", onTmuxAttached],
+  ["tmux_session_attached", onTmuxAttached],
+  ["tmux_unavailable", onTmuxUnavailable],
+  ["tmux_detached", onTmuxDetached],
+  ["connection_log", onLog],
+]);
+
+/** One server message. */
 export function handleSocketMessage(
   s: SessionBase,
   msg: Msg,
@@ -424,210 +429,8 @@ export function handleSocketMessage(
   if (type !== "data" && type !== "pong") {
     s.emitSessionMessage(msg as Parameters<typeof s.emitSessionMessage>[0]);
   }
-  switch (type) {
-    case "pong": {
-      s.pongReceived = true;
-      if (typeof msg.id === "number") {
-        const waiter = s.delayWaiters.get(msg.id);
-        s.delayWaiters.delete(msg.id);
-        waiter?.(typeof msg.sshMs === "number" ? msg.sshMs : null);
-      }
-      return;
-    }
-    case "connection_details": {
-      if (typeof msg.id !== "number") return;
-      const waiter = s.detailsWaiters.get(msg.id);
-      s.detailsWaiters.delete(msg.id);
-      waiter?.((msg.details as ConnectionDetails | null) ?? null);
-      return;
-    }
-    case "fill_password_result":
-      s.fillWaiters.shift()?.(msg.ok === true);
-      return;
-    case "data":
-      onData(s, msg, acker);
-      return;
-    case "recording":
-      s.set({ recording: readRecording(msg) });
-      return;
-    case "access_required": {
-      const message: string = msg.message || s.t("terminal.unknownError");
-      dismissMfaPrompt(s);
-      s.log({ type: "error", stage: "auth", message });
-      s.keepScrollback = false;
-      s.set({
-        accessRequestTab:
-          typeof msg.requestTab === "string" ? msg.requestTab : null,
-        accessRequestVerify: msg.requestKind === "verify",
-        isConnecting: false,
-      });
-      s.setError(message);
-      s.shouldNotReconnect = true;
-      s.ws?.close();
-      return;
-    }
-    case "error":
-      onError(s, msg);
-      return;
-    case "connected":
-      onConnected(s, msg, ws);
-      return;
-    case "session_ended":
-      s.wasDisconnectedBySSH = true;
-      s.set({ isConnected: false, isConnecting: false });
-      s.shouldNotReconnect = true;
-      s.endSession();
-      return;
-    case "disconnected":
-      onDisconnected(s, msg);
-      return;
-    case "totp_required":
-      showMfa(
-        s,
-        msg.prompt || s.t("terminal.totpCodeLabel"),
-        "totp",
-        false,
-        MFA_TIMEOUT_MS,
-      );
-      return;
-    case "totp_retry": {
-      // The prompt stays while the backend asks for another code.
-      const mfa = s.state.mfa;
-      if (mfa) s.set({ mfa: { ...mfa, waiting: false } });
-      return;
-    }
-    case "password_required":
-      onPasswordRequired(s, msg);
-      return;
-    case "keyboard_interactive_available":
-      s.set({ isConnecting: false });
-      s.clearConnectTimer();
-      return;
-    case "auth_method_not_available":
-      // Any other reason shows the plain "authentication required" text.
-      s.set({
-        authDialog:
-          msg.reason === "missing_secret" ? "required" : "no_keyboard",
-        isConnecting: false,
-      });
-      s.clearConnectTimer();
-      return;
-    case "cwd": {
-      const waiter = s.cwdWaiters.shift();
-      if (waiter) waiter(msg.path as string);
-      else s.props.onOpenFileManager?.(msg.path as string);
-      return;
-    }
-    case "open_file_in_editor":
-      s.props.onOpenFileInEditor?.(msg.path as string);
-      return;
-    case "passphrase_required":
-      s.set({ passphrase: true, isConnecting: false });
-      s.clearConnectTimer();
-      return;
-    case "host_key_verification_required":
-    case "host_key_changed":
-      s.set({
-        hostKey: {
-          scenario: type === "host_key_changed" ? "changed" : "new",
-          data: msg.data as Record<string, unknown>,
-        },
-      });
-      s.clearConnectTimer();
-      return;
-    case "agent_sign_request":
-      onAgentQuestion(s, msg.data as AgentSignQuestion);
-      return;
-    case "agent_sign_done":
-      closeAgentQuestion(s, (msg.data as { id?: unknown } | undefined)?.id);
-      return;
-    case "sessionCreated":
-      if (!msg.sessionId) return;
-      s.sessionId = msg.sessionId;
-      s.props.onSessionReady?.(msg.sessionId);
-      patchTabSession(s, msg.sessionId);
-      return;
-    case "sessionAttached":
-      onSessionAttached(s, msg);
-      return;
-    case "sessionExpired":
-      s.isAttachingSession = false;
-      s.sessionId = null;
-      s.wasSessionExpired = true;
-      patchTabSession(s, null);
-      s.ws?.close();
-      return;
-    case "sessionTakenOver": {
-      // Another window has the session now. Taking it straight back makes
-      // the two windows take it from each other forever.
-      const message = s.t("terminal.sessionTakenOver");
-      s.sessionId = null;
-      s.shouldNotReconnect = true;
-      s.set({ isConnected: false, isConnecting: false });
-      s.setError(message);
-      s.log({ type: "warning", stage: "connection", message });
-      s.ws?.close();
-      return;
-    }
-    case "tmux_capture": {
-      const pending = s.captureRequest;
-      if (pending && pending.id === msg.requestId) {
-        s.captureRequest = null;
-        s.fullCopy =
-          typeof msg.text === "string" && msg.text
-            ? { selection: pending.selection, text: msg.text }
-            : null;
-      }
-      return;
-    }
-    case "tmux_sessions_available":
-      s.set({ tmuxPicker: msg.sessions as TmuxSessionInfo[] });
-      return;
-    case "tmux_session_created":
-    case "tmux_session_attached":
-      onTmuxAttached(s, msg);
-      return;
-    case "tmux_unavailable": {
-      const message = s.t("terminal.tmuxUnavailable");
-      setTimeout(() => toast.warning(message, { duration: 8000 }), 500);
-      s.log({ type: "warning", stage: "connection", message });
-      return;
-    }
-    case "tmux_detached":
-      s.tmuxSessionName = null;
-      s.tmuxReattach = null;
-      s.set({ isTmuxAttached: false });
-      toast.info(s.t("terminal.tmuxDetached"), { duration: 8000 });
-      return;
-    case "connection_log": {
-      const data = msg.data as LogData | undefined;
-      if (data) {
-        s.log({
-          type: data.level || "info",
-          stage: data.stage || "auth",
-          message: data.message,
-          details: data.details,
-        });
-        // Waking the host takes minutes; the server says when it goes on.
-        if (data.stage === "wake" && !s.state.isConnected) {
-          if (data.details?.waiting) s.clearConnectTimer();
-          else armConnectTimer(s);
-        }
-      }
-      return;
-    }
-  }
   if (typeof type !== "string") return;
-  if (msg.kind === "browser" && type.endsWith("_auth_required")) {
-    onBrowserSignIn(s, msg, type);
-    return;
-  }
-  if (type.endsWith(CHECK_REQUIRED) && type.length > CHECK_REQUIRED.length) {
-    onBrowserCheck(s, msg, type.slice(0, -CHECK_REQUIRED.length));
-    return;
-  }
-  if (type.endsWith(CHECK_COMPLETED)) {
-    const checked = type.slice(0, -CHECK_COMPLETED.length);
-    if (s.state.browserCheck?.type === checked) clearBrowserCheck(s);
-  }
+  const handler = HANDLERS.get(type);
+  if (handler) handler(s, msg, { ws, acker });
+  else onHelperMessage(s, msg, type);
 }

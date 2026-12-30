@@ -49,6 +49,11 @@ function TabChunkFallback() {
   );
 }
 
+function savedTmuxSession(tab: TerminalTabRecord): string | undefined {
+  const name = tab.data?.tmuxSession;
+  return typeof name === "string" && name ? name : undefined;
+}
+
 /** The SSH terminal as a tab. */
 export function TerminalTabContent({
   tab: tabRecord,
@@ -90,6 +95,8 @@ export function TerminalTabContent({
     );
   }
 
+  const tmuxSession = savedTmuxSession(tab);
+
   return (
     <Suspense fallback={<TabChunkFallback />}>
       <CommandHistoryProvider>
@@ -108,26 +115,13 @@ export function TerminalTabContent({
               }
               isVisible={isVisible}
               initialPath={tab.data?.initialPath ?? tab.initialFilePath}
-              executeCommand={
-                typeof tab.data?.tmuxSession === "string" &&
-                tab.data.tmuxSession
-                  ? tmuxAttachCommand(tab.data.tmuxSession)
-                  : undefined
-              }
+              executeCommand={tmuxSession && tmuxAttachCommand(tmuxSession)}
               // Ask the backend for a direct attach as well. With Auto tmux on
               // and several sessions on the host it would otherwise show the
               // session picker and never run executeCommand, which stays as
               // the fallback for a backend without the tmux service.
-              tmuxAttachSession={
-                typeof tab.data?.tmuxSession === "string"
-                  ? tab.data.tmuxSession || undefined
-                  : undefined
-              }
-              tmuxSession={
-                typeof tab.data?.tmuxSession === "string"
-                  ? tab.data.tmuxSession || undefined
-                  : undefined
-              }
+              tmuxAttachSession={tmuxSession}
+              tmuxSession={tmuxSession}
               title={label}
               showTitle={false}
               splitScreen={inSplit}
@@ -147,7 +141,7 @@ export function TerminalTabContent({
               isQuickConnect={String(host.id).startsWith("quick-connect-")}
               onSaveQuickConnect={
                 shell.saveQuickConnect && hostRecord?.quickConnectSavable
-                  ? () => shell.saveQuickConnect!(tabRecord, hostRecord!)
+                  ? async () => shell.saveQuickConnect?.(tabRecord, hostRecord)
                   : undefined
               }
               onEditHost={editHostAction(shell, host?.id)}

@@ -207,6 +207,87 @@ function LinkPrompt({ session }: { session: TerminalSession }) {
   );
 }
 
+/** What signing in to the host can ask. */
+function SignInPrompts({
+  session,
+  backgroundColor,
+}: {
+  session: TerminalSession;
+  backgroundColor: string;
+}) {
+  const st = useSessionState(session, (s) => ({
+    mfa: s.mfa,
+    authDialog: s.authDialog,
+    passphrase: s.passphrase,
+    browserSignIn: s.browserSignIn,
+    browserCheck: s.browserCheck,
+  }));
+  const { ip, port, username, name } = session.props.hostConfig;
+  const hostInfo = { ip, port, username, name };
+  return (
+    <>
+      {st.mfa && (
+        <TOTPDialog
+          // Two questions in a row must not share what was typed.
+          key={`${st.mfa.mode}:${st.mfa.prompt}`}
+          isOpen
+          prompt={st.mfa.prompt}
+          mode={st.mfa.mode}
+          waiting={st.mfa.waiting}
+          retry={st.mfa.retry}
+          onSubmit={(code) => prompts.submitMfa(session, code)}
+          onCancel={() => prompts.cancelMfa(session)}
+          backgroundColor={backgroundColor}
+        />
+      )}
+      {st.authDialog && (
+        <SSHAuthDialog
+          isOpen
+          // The dialog shows "authentication required" for any other reason.
+          reason={st.authDialog as "no_keyboard"}
+          onSubmit={(credentials) => prompts.submitAuth(session, credentials)}
+          onCancel={() => prompts.cancelAuthPrompt(session, "authDialog")}
+          hostInfo={hostInfo}
+          backgroundColor={backgroundColor}
+        />
+      )}
+      {st.passphrase && (
+        <PassphraseDialog
+          isOpen
+          onSubmit={(passphrase) =>
+            prompts.submitPassphrase(session, passphrase)
+          }
+          onCancel={() => prompts.cancelAuthPrompt(session, "passphrase")}
+          hostInfo={hostInfo}
+          backgroundColor={backgroundColor}
+        />
+      )}
+      {st.browserSignIn && (
+        <BrowserSignInDialog
+          isOpen
+          label={st.browserSignIn.label}
+          url={st.browserSignIn.url}
+          code={st.browserSignIn.code}
+          onContinue={() => prompts.continueBrowserSignIn(session)}
+          onCancel={() => prompts.cancelBrowserSignIn(session)}
+          onOpenUrl={() => prompts.openBrowserSignIn(session)}
+          backgroundColor={backgroundColor}
+        />
+      )}
+      {st.browserCheck && (
+        <BrowserCheckDialog
+          message={st.browserCheck.message}
+          url={st.browserCheck.url}
+          waiting={st.browserCheck.waiting}
+          onOpenUrl={() => prompts.openBrowserCheck(session)}
+          onCancel={() => prompts.cancelBrowserCheck(session)}
+          backgroundColor={backgroundColor}
+        />
+      )}
+    </>
+  );
+}
+
 /**
  * Everything the terminal asks the user, drawn inside the pane: sign in
  * codes, passwords, host keys, tmux sessions, a username, a key and links.
@@ -224,11 +305,6 @@ export function SessionPrompts({
     askingUsername: s.askingUsername,
     customKeyOpen: s.customKeyOpen,
     linkDialog: s.linkDialog,
-    mfa: s.mfa,
-    authDialog: s.authDialog,
-    passphrase: s.passphrase,
-    browserSignIn: s.browserSignIn,
-    browserCheck: s.browserCheck,
     hostKey: s.hostKey,
     tmuxPicker: s.tmuxPicker,
     agentQuestion: s.agentQuestions[0],
@@ -238,12 +314,6 @@ export function SessionPrompts({
     }),
   }));
   const hc = session.props.hostConfig;
-  const hostInfo = {
-    ip: hc.ip,
-    port: hc.port,
-    username: hc.username,
-    name: hc.name,
-  };
   const hostKeyData = st.hostKey?.data as
     | Omit<
         React.ComponentProps<typeof HostKeyVerificationDialog>,
@@ -263,61 +333,7 @@ export function SessionPrompts({
           onCancel={() => session.set({ accessRequestTab: null })}
         />
       )}
-      {st.mfa && (
-        <TOTPDialog
-          isOpen={!!st.mfa}
-          prompt={st.mfa?.prompt ?? ""}
-          mode={st.mfa?.mode ?? "totp"}
-          waiting={st.mfa?.waiting ?? false}
-          onSubmit={(code) => prompts.submitMfa(session, code)}
-          onCancel={() => prompts.cancelMfa(session)}
-          backgroundColor={backgroundColor}
-        />
-      )}
-      {st.authDialog && (
-        <SSHAuthDialog
-          isOpen={!!st.authDialog}
-          // The dialog shows "authentication required" for any other reason.
-          reason={(st.authDialog ?? "no_keyboard") as "no_keyboard"}
-          onSubmit={(credentials) => prompts.submitAuth(session, credentials)}
-          onCancel={() => prompts.cancelAuthPrompt(session, "authDialog")}
-          hostInfo={hostInfo}
-          backgroundColor={backgroundColor}
-        />
-      )}
-      {st.passphrase && (
-        <PassphraseDialog
-          isOpen={st.passphrase}
-          onSubmit={(passphrase) =>
-            prompts.submitPassphrase(session, passphrase)
-          }
-          onCancel={() => prompts.cancelAuthPrompt(session, "passphrase")}
-          hostInfo={hostInfo}
-          backgroundColor={backgroundColor}
-        />
-      )}
-      {st.browserSignIn && (
-        <BrowserSignInDialog
-          isOpen={!!st.browserSignIn}
-          label={st.browserSignIn?.label ?? ""}
-          url={st.browserSignIn?.url ?? ""}
-          code={st.browserSignIn?.code ?? ""}
-          onContinue={() => prompts.continueBrowserSignIn(session)}
-          onCancel={() => prompts.cancelBrowserSignIn(session)}
-          onOpenUrl={() => prompts.openBrowserSignIn(session)}
-          backgroundColor={backgroundColor}
-        />
-      )}
-      {st.browserCheck && (
-        <BrowserCheckDialog
-          message={st.browserCheck.message}
-          url={st.browserCheck.url}
-          waiting={st.browserCheck.waiting}
-          onOpenUrl={() => prompts.openBrowserCheck(session)}
-          onCancel={() => prompts.cancelBrowserCheck(session)}
-          backgroundColor={backgroundColor}
-        />
-      )}
+      <SignInPrompts session={session} backgroundColor={backgroundColor} />
       {st.hostKey && hostKeyData && (
         <HostKeyVerificationDialog
           isOpen

@@ -690,6 +690,10 @@
 - Receiving files with sz also works after typing the password for a host
 - A saved password is no longer typed after its prompt is gone
 - A reloaded terminal tab still learns which tmux session it is in
+- A wrong two factor code at a terminal login asks for the code again, instead of leaving an empty terminal
+- A sign in question goes away when the connection behind it is gone
+- Cancelling a terminal while it starts to connect no longer lets it connect anyway
+- A paste over 1 MB reaches the terminal
 
 ### Removed
 

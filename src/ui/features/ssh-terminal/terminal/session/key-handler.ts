@@ -90,132 +90,153 @@ function runCustomBinding(s: SessionBase, e: KeyboardEvent): "pass" | boolean {
       });
 }
 
+/** "used" keeps the key from everyone, "leave" only from the shell. */
+type KeyResult = "used" | "leave" | null;
+type KeyStep = (s: SessionBase, e: KeyboardEvent) => KeyResult;
+
+const letter = (e: KeyboardEvent) => e.key.toLowerCase();
+
+const customBinding: KeyStep = (s, e) => {
+  // Bindings never take the keys of an open completion list.
+  if (s.state.autocomplete) return null;
+  const ran = runCustomBinding(s, e);
+  if (ran === "pass") return "leave";
+  return ran ? "used" : null;
+};
+
+const search: KeyStep = (s, e) => {
+  if (s.state.showSearch && e.key === "Escape" && only(e, {})) {
+    s.search.close();
+    return "used";
+  }
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    letter(e) === "f"
+  ) {
+    s.search.open(s.state.searchAll);
+    return "used";
+  }
+  return null;
+};
+
+/** Keys that send something else than xterm would, on Android and a Mac. */
+const platformKey: KeyStep = (s, e) => {
+  const android = navigator.userAgent.includes("Android")
+    ? getAndroidHardwareKeySequence(
+        e,
+        s.term?.modes.applicationCursorKeysMode ?? false,
+        s.env.config.backspaceMode,
+      )
+    : null;
+  const sequence = android || getMacLineNavigationSequence(e);
+  if (sequence) {
+    s.sendUserInput(sequence);
+    return "used";
+  }
+  if (!isMacClearKey(e)) return null;
+  s.term?.clear();
+  return "used";
+};
+
+const dockKey: KeyStep = (s, e) => {
+  if (
+    s.env.dockIds.length === 0 ||
+    !only(e, { ctrl: true, shift: true }) ||
+    letter(e) !== "a"
+  )
+    return null;
+  s.toggleDock();
+  return "used";
+};
+
+const jumpKey: KeyStep = (s, e) => {
+  // With no commands marked the key goes to the shell as before.
+  const jump = commandJumpDirection(e);
+  return jump && s.shell?.marks.jump(jump) ? "used" : null;
+};
+
+/** xterm swallows every keydown, so app shortcuts go to the shell here. */
+const appShortcut: KeyStep = (s, e) => {
+  // In a plugin view there is no handler: the key goes up instead.
+  const app = globalShortcutHandler.current;
+  if (only(e, { ctrl: true, shift: true }) && GLOBAL_CODES.includes(e.code)) {
+    if (app) {
+      e.stopPropagation();
+      app(e);
+    }
+    // Enter only zooms a split pane. With nothing to zoom, a program that
+    // asked for every key gets it.
+    const unused = e.code === "Enter" && !e.defaultPrevented;
+    if (!unused || !s.kitty?.flags()) return "leave";
+  }
+  // Only keep the key when core moved to another pane. Otherwise it goes
+  // to the shell, where Alt+Arrow jumps a word.
+  if (isPaneNavHotkey(e)) {
+    app?.(e);
+    if (e.defaultPrevented) return "used";
+  }
+  if (!isTabJumpHotkey(e)) return null;
+  if (app) {
+    e.stopPropagation();
+    app(e);
+  }
+  return "leave";
+};
+
+const zoomKey: KeyStep = (s, e) => {
+  const zoom = getTerminalFontZoomDirection(e);
+  if (zoom === 0) return null;
+  s.changeFontSize(zoom);
+  return "used";
+};
+
 /**
- * xterm's custom key handler. The order is the old component's, and it
- * matters: custom bindings first, then search, platform keys, app
- * shortcuts, zoom, clipboard, then history completion.
+ * The browser keeps Ctrl+W, T, N and Q, so Ctrl+Alt stands in for them, also
+ * for a program that asked for kitty keys.
+ */
+const browserKey: KeyStep = (s, e) => {
+  const key = letter(e);
+  if (!only(e, { ctrl: true, alt: true }) || !"wtnq".includes(key)) return null;
+  sendControlKey(s, key, e.code);
+  return "used";
+};
+
+/**
+ * xterm's custom key handler. The order matters: custom bindings first, then
+ * search, platform keys, app shortcuts, zoom, clipboard, then history
+ * completion.
  */
 export function createKeyHandler(s: SessionBase) {
   const clipboard = sessionClipboard(s);
-  const take = (e: KeyboardEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    return false;
-  };
+  const clipboardKey: KeyStep = (_session, e) =>
+    s.term && !handleTerminalClipboardKeyEvent(e, s.term, clipboard)
+      ? "leave"
+      : null;
+  const steps = [
+    customBinding,
+    search,
+    platformKey,
+    dockKey,
+    jumpKey,
+    appShortcut,
+    zoomKey,
+    clipboardKey,
+    browserKey,
+  ];
   return (e: KeyboardEvent): boolean => {
-    const term = s.term;
     if (e.type === "keyup") s.kitty?.handleKeyUp(e);
-    if (e.type !== "keydown" || !term) return true;
-
-    // Bindings never take the keys of an open completion list.
-    if (!s.state.autocomplete) {
-      const used = runCustomBinding(s, e);
-      if (used === "pass") return false;
-      if (used) return take(e);
-    }
-
-    if (s.state.showSearch && e.key === "Escape" && only(e, {})) {
-      s.search.close();
-      return take(e);
-    }
-    if (
-      (e.ctrlKey || e.metaKey) &&
-      !e.altKey &&
-      !e.shiftKey &&
-      e.key.toLowerCase() === "f"
-    ) {
-      s.search.open(s.state.searchAll);
-      return take(e);
-    }
-
-    if (navigator.userAgent.includes("Android")) {
-      const sequence = getAndroidHardwareKeySequence(
-        e,
-        term.modes.applicationCursorKeysMode,
-        s.env.config.backspaceMode,
-      );
-      if (sequence) {
-        s.sendUserInput(sequence);
-        return take(e);
-      }
-    }
-
-    if (
-      s.env.dockIds.length > 0 &&
-      only(e, { ctrl: true, shift: true }) &&
-      e.key.toLowerCase() === "a"
-    ) {
-      s.toggleDock();
-      return take(e);
-    }
-    const macLineNav = getMacLineNavigationSequence(e);
-    if (macLineNav) {
-      s.sendUserInput(macLineNav);
-      return take(e);
-    }
-    if (isMacClearKey(e)) {
-      term.clear();
-      return take(e);
-    }
-
-    // With no commands marked the key goes to the shell as before.
-    const jump = commandJumpDirection(e);
-    if (jump && s.shell?.marks.jump(jump)) return take(e);
-
-    // xterm swallows every keydown, so app shortcuts go to the shell here.
-    if (only(e, { ctrl: true, shift: true }) && GLOBAL_CODES.includes(e.code)) {
-      // In a plugin view there is no handler: let the key go up instead.
-      const app = globalShortcutHandler.current;
-      if (app) {
+    if (e.type !== "keydown" || !s.term) return true;
+    for (const step of steps) {
+      const result = step(s, e);
+      if (!result) continue;
+      if (result === "used") {
+        e.preventDefault();
         e.stopPropagation();
-        app(e);
-      }
-      // Enter only zooms a split pane. With nothing to zoom, a program that
-      // asked for every key gets it.
-      const unused = e.code === "Enter" && !e.defaultPrevented;
-      if (!unused || !s.kitty?.flags()) return false;
-    }
-    // Only keep the key when core moved to another pane. Otherwise it goes
-    // to the shell, where Alt+Arrow jumps a word.
-    if (isPaneNavHotkey(e)) {
-      globalShortcutHandler.current?.(e);
-      if (e.defaultPrevented) {
-        e.stopPropagation();
-        return false;
-      }
-    }
-    if (isTabJumpHotkey(e)) {
-      if (globalShortcutHandler.current) {
-        e.stopPropagation();
-        globalShortcutHandler.current(e);
       }
       return false;
     }
-
-    const zoom = getTerminalFontZoomDirection(e);
-    if (zoom !== 0) {
-      s.changeFontSize(zoom);
-      return take(e);
-    }
-
-    if (
-      !handleTerminalClipboardKeyEvent(e, term, clipboard, {
-        plainPasteMode: "native",
-      })
-    ) {
-      return false;
-    }
-
-    // The browser keeps Ctrl+W, T, N and Q, so Ctrl+Alt stands in for them,
-    // also for a program that asked for kitty keys.
-    if (only(e, { ctrl: true, alt: true })) {
-      const key = e.key.toLowerCase();
-      if (["w", "t", "n", "q"].includes(key)) {
-        sendControlKey(s, key, e.code);
-        return take(e);
-      }
-    }
-
     const passed = s.autocomplete.handleKey(e);
     if (passed === false) return false;
     return s.kitty?.handleKeyDown(e) ? false : (passed ?? true);

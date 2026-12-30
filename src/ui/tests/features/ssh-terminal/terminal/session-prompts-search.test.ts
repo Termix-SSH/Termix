@@ -58,7 +58,13 @@ describe("sign in prompts", () => {
     submitMfa(session, "123");
     expect(socket.send).not.toHaveBeenCalled();
     session.set({
-      mfa: { prompt: "Code", mode: "totp", isPassword: false, waiting: false },
+      mfa: {
+        prompt: "Code",
+        mode: "totp",
+        isPassword: false,
+        waiting: false,
+        retry: false,
+      },
     });
     submitMfa(session, "");
     expect(socket.send).not.toHaveBeenCalled();
@@ -72,7 +78,13 @@ describe("sign in prompts", () => {
   it("keeps a push prompt waiting", () => {
     const { session, socket } = fixture();
     session.set({
-      mfa: { prompt: "Push", mode: "push", isPassword: true, waiting: false },
+      mfa: {
+        prompt: "Push",
+        mode: "push",
+        isPassword: true,
+        waiting: false,
+        retry: false,
+      },
     });
     submitMfa(session, "");
     expect(sent(socket)[0].type).toBe("password_response");

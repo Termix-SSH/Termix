@@ -22,13 +22,14 @@ vi.mock(
 );
 
 import { fixture } from "./session-fixture";
+import { submitMfa } from "../../../../features/ssh-terminal/terminal/session/prompt-actions";
 import {
-  BROWSER_CHECK_TIMEOUT_MS,
   clearBrowserCheck,
   clearBrowserSignIn,
   dismissMfaPrompt,
-  handleSocketMessage,
-} from "../../../../features/ssh-terminal/terminal/session/socket-messages";
+} from "../../../../features/ssh-terminal/terminal/session/login-prompts";
+import { BROWSER_CHECK_TIMEOUT_MS } from "../../../../features/ssh-terminal/terminal/session/login-messages";
+import { handleSocketMessage } from "../../../../features/ssh-terminal/terminal/session/socket-messages";
 
 function setup(host = {}) {
   const f = fixture(host);
@@ -267,8 +268,53 @@ describe("sign in prompts", () => {
     vi.advanceTimersByTime(180001);
     expect(s.state.mfa).toBeNull();
     expect(f.socket.close).toHaveBeenCalled();
-    f.message("totp_retry");
+  });
+
+  it("asks again after a wrong code, with a new time limit", () => {
+    vi.useFakeTimers();
+    const f = setup();
+    const s = f.session;
+    f.message("totp_required", { prompt: "Code:" });
+    expect(s.state.mfa?.retry).toBe(false);
+    vi.advanceTimersByTime(170000);
+    submitMfa(s, "000000");
     expect(s.state.mfa).toBeNull();
+    f.message("totp_retry", { prompt: "Code:" });
+    expect(s.state.mfa).toEqual({
+      prompt: "Code:",
+      mode: "totp",
+      isPassword: false,
+      waiting: false,
+      retry: true,
+    });
+    vi.advanceTimersByTime(170000);
+    expect(f.socket.close).not.toHaveBeenCalled();
+    submitMfa(s, "123456");
+    expect(f.socket.send).toHaveBeenLastCalledWith(
+      JSON.stringify({ type: "totp_response", data: { code: "123456" } }),
+    );
+  });
+
+  it("closes open questions when the login fails or goes through", () => {
+    for (const end of ["error", "connected"]) {
+      const f = setup();
+      f.message("opkssh_auth_required", { kind: "browser" });
+      f.message("host_key_changed", { data: {} });
+      f.message("password_required", { prompt: "Password:" });
+      f.message(end, { message: "failed" });
+      expect(f.session.state).toMatchObject({
+        browserSignIn: null,
+        hostKey: null,
+        mfa: null,
+      });
+      expect(f.session.browserSignInTimer).toBeNull();
+    }
+  });
+
+  it("ignores message types that are names on every object", () => {
+    const f = setup();
+    expect(() => f.message("constructor")).not.toThrow();
+    expect(() => f.message("toString")).not.toThrow();
   });
 
   it("dismisses the prompt", () => {

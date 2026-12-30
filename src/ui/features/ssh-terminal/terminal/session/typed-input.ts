@@ -1,4 +1,5 @@
 import type { SessionBase } from "./session-base";
+import { inputParts } from "./input-parts";
 
 /** Keys and pastes from xterm. */
 export function onTyped(
@@ -32,6 +33,8 @@ export function onTyped(
   if (predicted) term?.write(predicted);
   s.autocomplete.onTyped(typed);
   s.shell?.noteInput(typed);
-  ws.send(JSON.stringify({ type: "input", data }));
+  for (const part of inputParts(data)) {
+    ws.send(JSON.stringify({ type: "input", data: part }));
+  }
   s.mirrorInput(typed);
 }

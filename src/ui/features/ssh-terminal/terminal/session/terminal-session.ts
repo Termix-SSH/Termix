@@ -10,6 +10,7 @@ import { Autocomplete } from "./autocomplete";
 import { TerminalSearch } from "./search";
 import { ZmodemLink } from "./zmodem-link";
 import { openTerminal } from "./open-terminal";
+import { inputParts } from "./input-parts";
 import { CommandTracker } from "../command-history/command-tracker";
 import {
   getCommandHistory,
@@ -448,6 +449,10 @@ export class TerminalSession extends SessionBase {
     const typed = message as { type?: unknown; data?: unknown };
     if (typed.type === "input" && typeof typed.data === "string") {
       this.shell?.noteInput(typed.data);
+      for (const data of inputParts(typed.data)) {
+        this.ws.send(JSON.stringify({ ...typed, data }));
+      }
+      return true;
     }
     this.ws.send(JSON.stringify(message));
     return true;

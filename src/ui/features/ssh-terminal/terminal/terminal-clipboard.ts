@@ -55,6 +55,21 @@ interface TerminalClipboardKeyOptions {
   plainPasteMode?: "native" | "explicit";
 }
 
+type ClipboardKey = "copy" | "copyAndClear" | "paste" | "plainPaste";
+
+/** What a key press asks of the clipboard, whatever is selected. */
+function clipboardKeyAction(e: KeyboardEvent): ClipboardKey | null {
+  if (e.altKey || e.ctrlKey === e.metaKey) return null;
+  if (e.metaKey && e.shiftKey) return null;
+  if (isPhysicalShortcutKey(e, "KeyC", "c")) {
+    return e.ctrlKey ? "copyAndClear" : "copy";
+  }
+  if (isPhysicalShortcutKey(e, "KeyV", "v")) {
+    return e.shiftKey ? "paste" : "plainPaste";
+  }
+  return e.ctrlKey && !e.shiftKey && e.key === "Insert" ? "copy" : null;
+}
+
 /**
  * Shared copy/paste keyboard shortcuts for xterm-based terminals:
  * Ctrl/Cmd+C copies the current selection (Ctrl+C also clears it, matching
@@ -70,79 +85,28 @@ export function handleTerminalClipboardKeyEvent(
   { writeTextToClipboard, readTextFromClipboard }: TerminalClipboardActions,
   { plainPasteMode = "native" }: TerminalClipboardKeyOptions = {},
 ): boolean {
-  const isCopyKey = isPhysicalShortcutKey(e, "KeyC", "c");
-  const isPasteKey = isPhysicalShortcutKey(e, "KeyV", "v");
-
-  if (
-    e.ctrlKey &&
-    !e.shiftKey &&
-    !e.altKey &&
-    !e.metaKey &&
-    isCopyKey &&
-    terminal.hasSelection()
-  ) {
+  const action = clipboardKeyAction(e);
+  if (!action) return true;
+  if (action === "copy" || action === "copyAndClear") {
     const selection = terminal.getSelection();
-    if (selection) {
-      e.preventDefault();
-      e.stopPropagation();
-      writeTextToClipboard(selection);
-      terminal.clearSelection();
-      return false;
-    }
-  }
-
-  if (
-    (e.metaKey && !e.shiftKey && !e.ctrlKey && !e.altKey && isCopyKey) ||
-    (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.key === "Insert")
-  ) {
-    const selection = terminal.getSelection();
-    if (selection) {
-      e.preventDefault();
-      e.stopPropagation();
-      writeTextToClipboard(selection);
-      return false;
-    }
-  }
-
-  if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && isCopyKey) {
-    const selection = terminal.getSelection();
-    if (selection) {
-      e.preventDefault();
-      e.stopPropagation();
-      writeTextToClipboard(selection);
-      terminal.clearSelection();
-      return false;
-    }
-  }
-
-  if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && isPasteKey) {
+    if (!selection) return true;
     e.preventDefault();
     e.stopPropagation();
-    readTextFromClipboard().then((text) => {
-      if (text) terminal.paste(text);
-    });
+    void writeTextToClipboard(selection);
+    if (action === "copyAndClear") terminal.clearSelection();
     return false;
   }
-
-  const plainModPaste =
-    ((e.ctrlKey && !e.metaKey) || (e.metaKey && !e.ctrlKey)) &&
-    !e.shiftKey &&
-    !e.altKey &&
-    isPasteKey;
-  if (plainModPaste) {
+  if (action === "plainPaste") {
     if (e.ctrlKey && !getCtrlVPastes()) return true;
-    if (plainPasteMode === "explicit") {
-      e.preventDefault();
-      e.stopPropagation();
-      readTextFromClipboard().then((text) => {
-        if (text) terminal.paste(text);
-      });
-    }
-    // "native": leave the event alone so the browser's own paste event fires.
-    return false;
+    // Leave the event alone so the browser's own paste event fires.
+    if (plainPasteMode === "native") return false;
   }
-
-  return true;
+  e.preventDefault();
+  e.stopPropagation();
+  void readTextFromClipboard().then((text) => {
+    if (text) terminal.paste(text);
+  });
+  return false;
 }
 
 interface TerminalContextMenuOptions {

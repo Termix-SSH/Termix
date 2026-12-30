@@ -1127,6 +1127,7 @@
     "totpRequired": "Two-factor authentication required",
     "totpCodeLabel": "Verification code",
     "totpVerify": "Verify",
+    "totpWrong": "That code did not work. Try again.",
     "mfaPromptRequired": "Authentication required",
     "mfaPushRequired": "Push authentication required",
     "mfaMenuPlaceholder": "Enter your response",

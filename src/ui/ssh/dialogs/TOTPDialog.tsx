@@ -15,6 +15,8 @@ interface TOTPDialogProps {
   prompt: string;
   mode?: MFAPromptMode;
   waiting?: boolean;
+  /** The last code was wrong. */
+  retry?: boolean;
   onSubmit: (code: string) => void;
   onCancel: () => void;
   backgroundColor?: string;
@@ -27,6 +29,7 @@ export function TOTPDialog({
   prompt,
   mode,
   waiting = false,
+  retry = false,
   onSubmit,
   onCancel,
   backgroundColor,
@@ -102,6 +105,11 @@ export function TOTPDialog({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          {retry && (
+            <p role="alert" className="text-small text-error">
+              {t("sshAuth.totpWrong")}
+            </p>
+          )}
           {isPush ? null : isPassword ? (
             <Input
               id="totpCode"
