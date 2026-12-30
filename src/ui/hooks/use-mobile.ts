@@ -22,24 +22,23 @@ function useShellIsMobile() {
   return useFrameState((state) => state.isMobile);
 }
 
+const windowIsNarrow = () =>
+  !isElectron() && window.innerWidth < MOBILE_BREAKPOINT;
+
 function useWindowIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(
-    undefined,
-  );
+  // Right from the first render: state made from it must not start as desktop.
+  const [isMobile, setIsMobile] = React.useState(windowIsNarrow);
 
   React.useEffect(() => {
-    if (isElectron()) {
-      setIsMobile(false);
-      return;
-    }
+    if (isElectron()) return;
     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
     const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+      setIsMobile(windowIsNarrow());
     };
     mql.addEventListener("change", onChange);
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+    onChange();
     return () => mql.removeEventListener("change", onChange);
   }, []);
 
-  return !!isMobile;
+  return isMobile;
 }

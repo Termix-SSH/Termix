@@ -32,6 +32,13 @@ describe("useIsMobile", () => {
     expect(result.current).toBe(true);
   });
 
+  it("says so from the first render", () => {
+    setViewport(500);
+    const seen: boolean[] = [];
+    renderHook(() => seen.push(useIsMobile()));
+    expect(seen).not.toContain(false);
+  });
+
   it("is false at or above the breakpoint", () => {
     setViewport(1024);
     const { result } = renderHook(() => useIsMobile());
