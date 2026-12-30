@@ -257,6 +257,15 @@ describe("daylight saving", () => {
     expect(inWindow(twice, Date.parse("2027-11-07T08:00:00Z"))).toBe(false);
   });
 
+  it("ends an hour after a start the clocks skipped", () => {
+    // 02:00 to 03:00 does not exist that night, so it runs from 3 to 4.
+    const skipped = { days: [0], from: "02:00", to: "03:00", zone };
+    expect(spans("2027-03-14T00:00:00Z", skipped)).toEqual([
+      ["2027-03-14T08:00:00.000Z", "2027-03-14T09:00:00.000Z"],
+    ]);
+    expect(inWindow(skipped, Date.parse("2027-03-14T20:00:00Z"))).toBe(false);
+  });
+
   it("sends the daily summary at the same local time after the change", () => {
     const summary = { ...daily, zone };
     const since = Date.parse("2027-03-13T14:00:00Z");

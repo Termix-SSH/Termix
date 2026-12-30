@@ -125,10 +125,17 @@ export function createMaintenance(deps: MaintenanceDeps) {
       from: number,
       to: number,
     ): Promise<Map<number, { from: number; to: number }[]>> {
+      // One window usually covers many hosts, so work out its times once.
+      const known = new Map<MaintenanceRow, { from: number; to: number }[]>();
+      const times = (row: MaintenanceRow) => {
+        let found = known.get(row);
+        if (!found) known.set(row, (found = windowIntervals(row, from, to)));
+        return found;
+      };
       return new Map(
         [...(await windowsFor(hostIds))].map(([hostId, rows]) => [
           hostId,
-          rows.flatMap((row) => windowIntervals(row, from, to)),
+          rows.flatMap(times),
         ]),
       );
     },

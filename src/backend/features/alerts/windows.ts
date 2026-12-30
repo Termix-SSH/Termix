@@ -5,10 +5,18 @@ import type { WeeklyWindow } from "../../../types/alerts/types.js";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
+/** The most a clock change stretches a window. */
+const CLOCK_CHANGE = 60 * MINUTE;
 
 function clock(value: string): { hour: number; minute: number } {
   const [hour, minute] = value.split(":").map(Number);
   return { hour, minute };
+}
+
+/** How long the window is on a normal day. */
+function wallLength(window: WeeklyWindow): number {
+  const at = (value: string) => clock(value).hour * 60 + clock(value).minute;
+  return ((at(window.to) - at(window.from) + 1440) % 1440 || 1440) * MINUTE;
 }
 
 /**
@@ -27,11 +35,16 @@ export function windowOccurrences(
     zone: window.zone,
   });
   const ends = daily({ ...clock(window.to), zone: window.zone });
+  const length = wallLength(window);
   const found: { from: number; to: number }[] = [];
   // No window is longer than a day plus the hour a clock change adds.
   let start = nextRun(starts, new Date(from - DAY - 2 * 60 * MINUTE));
   while (start && start.getTime() < to) {
-    const end = nextRun(ends, start)?.getTime() ?? start.getTime() + DAY;
+    let end = nextRun(ends, start)?.getTime() ?? start.getTime() + DAY;
+    // A start the clocks skipped runs late, which can put it past its own end.
+    if (end - start.getTime() > length + CLOCK_CHANGE) {
+      end = start.getTime() + length;
+    }
     if (end > from) found.push({ from: start.getTime(), to: end });
     start = nextRun(starts, start);
   }
