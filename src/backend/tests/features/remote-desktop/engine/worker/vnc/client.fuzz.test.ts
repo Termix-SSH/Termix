@@ -45,7 +45,12 @@ async function session(stream: Buffer, settings: Record<string, string>) {
     clipboard: noop,
   } as unknown as RemoteHost;
   const client = new VncClient(host);
-  const socket = { write: () => true, setTimeout: noop, destroy: noop };
+  const socket = {
+    write: () => true,
+    setTimeout: noop,
+    setKeepAlive: noop,
+    destroy: noop,
+  };
   const internals = client as unknown as {
     socket: unknown;
     reader: ByteReader;

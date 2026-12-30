@@ -210,10 +210,10 @@ export function registerConnectRoutes(
    *                 type: object
    *                 additionalProperties:
    *                   type: string
-   *                 description: RDP only. SHA-256 fingerprints of the host certificates the person trusted, by host name. Saved on the host when the caller may edit it.
+   *                 description: RDP and VNC. SHA-256 fingerprints of the host certificates the person trusted, by host name. Saved on the host when the caller may edit it.
    *               canCheckCertificate:
    *                 type: boolean
-   *                 description: RDP only. The client asks about a host certificate no authority signed. Without it such a certificate is refused, unless it was trusted before.
+   *                 description: RDP and VNC. The client asks about a host certificate no authority signed. Without it RDP refuses such a certificate unless it was trusted before, and VNC only refuses one that changed.
    *               canWait:
    *                 type: boolean
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.

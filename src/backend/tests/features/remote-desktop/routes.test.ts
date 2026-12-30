@@ -1220,6 +1220,31 @@ describe("the engine", () => {
     });
   });
 
+  it("remembers the certificate of a VNC server apart from the RDP ones", async () => {
+    const FINGERPRINT = "e".repeat(64);
+    server = await start({ protocolTargets: { "7:vnc": target() } });
+    const { settings } = server.mock.ctx;
+    await settings.setHost(7, "enableVnc", true);
+    await settings.setHost(7, "rdpCertificates", { "10.0.0.7": FINGERPRINT });
+    const connect = async (body: object = {}) => {
+      const { body: answer } = await server!.request(
+        "POST",
+        "/connect-host/7",
+        { protocol: "vnc", ...body },
+      );
+      return openToken(answer.token)?.connection.settings;
+    };
+    expect(await connect({ canCheckCertificate: true })).toMatchObject({
+      [HOST_CAN_ASK]: "true",
+      [HOST_CERTIFICATES]: "{}",
+    });
+    await connect({ hostCertificates: { "10.0.0.7": FINGERPRINT } });
+    expect((await settings.getAll("host", 7)).vncCertificates).toEqual({
+      "10.0.0.7": FINGERPRINT,
+    });
+    expect((await connect())?.[HOST_CERTIFICATES]).toContain(FINGERPRINT);
+  });
+
   it("dials a VNC host itself", async () => {
     server = await start({
       protocolTargets: { "7:vnc": target({ username: "" }) },

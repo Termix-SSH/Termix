@@ -41,6 +41,7 @@ interface RemoteDesktopHostSettings {
   rdpIgnoreCert: boolean;
   rdpGatewayCertificate: unknown;
   rdpCertificates: unknown;
+  vncCertificates: unknown;
   guacamoleConfig: Record<string, unknown>;
   enableToolbar: boolean;
 }
@@ -133,6 +134,7 @@ export async function readHostSettings(
     rdpIgnoreCert: values.rdpIgnoreCert === true,
     rdpGatewayCertificate: values.rdpGatewayCertificate,
     rdpCertificates: values.rdpCertificates,
+    vncCertificates: values.vncCertificates,
     guacamoleConfig: parseObject(values.guacamoleConfig) ?? {},
     enableToolbar: values.enableToolbar !== false,
   };

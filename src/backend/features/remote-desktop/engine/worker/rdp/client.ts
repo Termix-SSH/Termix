@@ -11,6 +11,7 @@ import { screenTooLarge } from "../limits.js";
 import {
   dialHost,
   H264_SETTING,
+  KEEP_ALIVE_MS,
   MICROPHONE_SETTING,
   type RemoteClient,
   type RemoteHost,
@@ -49,8 +50,6 @@ const SWITCH_MS = 4000;
 const LAYOUT_MS = 8000;
 /** How long the server may say nothing before the desktop is there. */
 export const ANSWER_MS = 60_000;
-/** A server that is gone without a word is noticed by this. */
-const KEEP_ALIVE_MS = 30_000;
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }

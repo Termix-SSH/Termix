@@ -59,7 +59,7 @@ export interface InflateStream {
   reset(): void;
 }
 
-interface Rect {
+export interface Rect {
   x: number;
   y: number;
   w: number;
@@ -433,7 +433,6 @@ export interface TightState {
   streams: InflateStream[];
 }
 
-/** Returns true when the rect was JPEG, which the display may forward as is. */
 export async function decodeTight(
   reader: ByteReader,
   fb: Framebuffer,
@@ -458,17 +457,14 @@ export async function decodeTight(
   }
   if (kind > 9) throw new Error(`Unsupported Tight compression ${kind}`);
 
-  const streamId = kind & 3;
-  let filter = 0;
-  if (kind & 4) filter = await reader.u8();
+  const filter = kind & 4 ? await reader.u8() : 0;
+  if (filter > 2) throw new Error(`Unknown Tight filter ${filter}`);
   let palette: Buffer | null = null;
   let rowBytes = r.w * CPP;
   if (filter === 1) {
     const colors = (await reader.u8()) + 1;
     palette = Buffer.from(await reader.bytes(colors * CPP));
     rowBytes = colors === 2 ? Math.ceil(r.w / 8) : r.w;
-  } else if (filter > 2) {
-    throw new Error(`Unknown Tight filter ${filter}`);
   }
   const size = rowBytes * r.h;
   let data: Uint8Array;
@@ -476,43 +472,58 @@ export async function decodeTight(
     data = await reader.bytes(size);
   } else {
     const compressed = await reader.bytes(await compactLength(reader));
-    data = state.streams[streamId].inflate(compressed, size);
+    data = state.streams[kind & 3].inflate(compressed, size);
   }
   if (data.length < size) throw new Error("Tight data ended early");
 
   if (palette) {
-    const view = fb.view();
-    const two = palette.length === 2 * CPP;
-    for (let y = 0; y < r.h; y++) {
-      for (let x = 0; x < r.w; x++) {
-        const index = two
-          ? (data[y * rowBytes + (x >> 3)] >> (7 - (x & 7))) & 1
-          : data[y * rowBytes + x];
-        writePixel(view, fb, r.x + x, r.y + y, palette, index * CPP, fmt);
-      }
-    }
-    return;
-  }
-  if (filter === 2) {
+    putIndexed(fb, r, data, rowBytes, palette, fmt);
+  } else if (filter === 2) {
     if (CPP !== 3) throw new Error("Tight gradient needs 24 bit color");
-    // Gradient: each byte is the error against left + above - above-left.
-    const out = Buffer.alloc(size);
-    for (let y = 0; y < r.h; y++) {
-      for (let x = 0; x < r.w; x++) {
-        for (let ch = 0; ch < 3; ch++) {
-          const at = (y * r.w + x) * 3 + ch;
-          const left = x > 0 ? out[at - 3] : 0;
-          const above = y > 0 ? out[at - r.w * 3] : 0;
-          const corner = x > 0 && y > 0 ? out[at - r.w * 3 - 3] : 0;
-          const predicted = Math.min(255, Math.max(0, left + above - corner));
-          out[at] = (predicted + data[at]) & 0xff;
-        }
+    putPixels(fb, r, withoutGradient(data, r), CPP, 0, fmt);
+  } else {
+    putPixels(fb, r, data, CPP, 0, fmt);
+  }
+}
+
+/** One palette index for each pixel: a bit with two colors, else a byte. */
+function putIndexed(
+  fb: Framebuffer,
+  r: Rect,
+  data: Uint8Array,
+  rowBytes: number,
+  palette: Buffer,
+  fmt: PixelFormat,
+): void {
+  const view = fb.view();
+  const two = palette.length === 2 * fmt.compact;
+  for (let y = 0; y < r.h; y++) {
+    for (let x = 0; x < r.w; x++) {
+      const index = two
+        ? (data[y * rowBytes + (x >> 3)] >> (7 - (x & 7))) & 1
+        : data[y * rowBytes + x];
+      const at = index * fmt.compact;
+      writePixel(view, fb, r.x + x, r.y + y, palette, at, fmt);
+    }
+  }
+}
+
+/** Each byte is the error against left + above - above-left. */
+function withoutGradient(data: Uint8Array, r: Rect): Buffer {
+  const out = Buffer.alloc(r.w * r.h * 3);
+  for (let y = 0; y < r.h; y++) {
+    for (let x = 0; x < r.w; x++) {
+      for (let ch = 0; ch < 3; ch++) {
+        const at = (y * r.w + x) * 3 + ch;
+        const left = x > 0 ? out[at - 3] : 0;
+        const above = y > 0 ? out[at - r.w * 3] : 0;
+        const corner = x > 0 && y > 0 ? out[at - r.w * 3 - 3] : 0;
+        const predicted = Math.min(255, Math.max(0, left + above - corner));
+        out[at] = (predicted + data[at]) & 0xff;
       }
     }
-    putPixels(fb, r, out, CPP, 0, fmt);
-    return;
   }
-  putPixels(fb, r, data, CPP, 0, fmt);
+  return out;
 }
 
 /** A Cursor pseudo-rect: pixels, then a 1 bit mask. */

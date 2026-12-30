@@ -4,11 +4,18 @@ import zlib from "node:zlib";
 import { Status } from "../../protocol.js";
 import type { Surface } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
-import { dialHost, type RemoteClient, type RemoteHost } from "../remote.js";
+import {
+  dialHost,
+  KEEP_ALIVE_MS,
+  type RemoteClient,
+  type RemoteHost,
+} from "../remote.js";
 import { screenTooLarge } from "../limits.js";
 import { surfaceView } from "../wasm.js";
 import { ByteReader } from "./reader.js";
 import { vncAuthResponse } from "./des.js";
+import { HOST_NAME } from "../rdp/host-certificate.js";
+import { trustsServer } from "./certificate.js";
 import { ardResponse, msLogonResponse, plainCredentials } from "./auth.js";
 import {
   DEFAULT_ENCODINGS,
@@ -27,6 +34,7 @@ import {
   type Framebuffer,
   type PixelFormat,
   type InflateStream,
+  type Rect,
   type TightState,
 } from "./encodings.js";
 
@@ -58,6 +66,8 @@ class VncError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** Trying again would end the same way. */
+    readonly final = status === Status.CLIENT_UNAUTHORIZED,
   ) {
     super(message);
   }
@@ -365,10 +375,7 @@ export class VncClient implements RemoteClient, Framebuffer {
       return;
     }
     const retries = this.host.settings.int("autoretry", 0);
-    if (
-      !(err instanceof VncError && err.status === Status.CLIENT_UNAUTHORIZED) &&
-      this.attempts < retries
-    ) {
+    if (!(err instanceof VncError && err.final) && this.attempts < retries) {
       this.attempts++;
       this.socket?.destroy();
       setTimeout(() => !this.stopped && this.connect(), 1000);
@@ -424,6 +431,7 @@ export class VncClient implements RemoteClient, Framebuffer {
 
     this.connected = true;
     socket.setTimeout(0);
+    socket.setKeepAlive(true, KEEP_ALIVE_MS);
     this.setSize(width, height);
     this.host.display.setSource(this.pixels());
     this.sendPixelFormat();
@@ -452,6 +460,7 @@ export class VncClient implements RemoteClient, Framebuffer {
       type = await this.reader.u32();
       if (type === 0)
         throw new VncError(await this.reason(), Status.UPSTREAM_ERROR);
+      this.checkCertificate(null);
     } else {
       const count = await this.reader.u8();
       if (count === 0)
@@ -465,6 +474,7 @@ export class VncClient implements RemoteClient, Framebuffer {
         );
       }
       type = chosen;
+      if (type !== SEC_VENCRYPT) this.checkCertificate(null);
       this.write(Buffer.from([type]));
     }
     await this.authenticate(type, minor, username, password);
@@ -589,6 +599,8 @@ export class VncClient implements RemoteClient, Framebuffer {
     const chosen = chooseVencrypt(offered, username);
     if (chosen === null)
       throw new VncError("No VeNCrypt type in common", Status.UPSTREAM_ERROR);
+    const x509 = chosen >= VC_X509_NONE;
+    if (!x509) this.checkCertificate(null);
     this.write(u32(chosen));
     if ((await this.reader.u8()) !== 1) {
       throw new VncError(
@@ -596,7 +608,7 @@ export class VncClient implements RemoteClient, Framebuffer {
         Status.UPSTREAM_ERROR,
       );
     }
-    if (chosen !== VC_PLAIN) await this.startTls(chosen >= VC_X509_NONE);
+    if (chosen !== VC_PLAIN) await this.startTls(x509);
     switch (chosen) {
       case VC_PLAIN:
       case VC_TLS_PLAIN:
@@ -613,6 +625,15 @@ export class VncClient implements RemoteClient, Framebuffer {
     await this.result(minor);
   }
 
+  private checkCertificate(secure: tls.TLSSocket | null): void {
+    if (trustsServer(this.host, secure)) return;
+    throw new VncError(
+      "The server certificate is not the one that was trusted, or nobody vouches for it",
+      Status.UPSTREAM_ERROR,
+      true,
+    );
+  }
+
   private async startTls(x509: boolean): Promise<void> {
     const raw = this.socket as net.Socket;
     const rest = this.reader.takeAll();
@@ -620,9 +641,13 @@ export class VncClient implements RemoteClient, Framebuffer {
       throw new VncError("Unexpected data before TLS", Status.UPSTREAM_ERROR);
     raw.removeAllListeners("data");
     this.reader = new ByteReader();
-    const hostname = this.host.settings.get("hostname");
+    const s = this.host.settings;
+    // Behind a jump host "hostname" is only the tunnel.
+    const hostname = s.get(HOST_NAME) || s.get("hostname");
     const secure = tls.connect({
       socket: raw,
+      host: hostname,
+      // checkCertificate decides, once it is here.
       rejectUnauthorized: false,
       ...(net.isIP(hostname) ? {} : { servername: hostname }),
       // TLSNone/TLSVnc/TLSPlain are anonymous Diffie-Hellman.
@@ -641,13 +666,16 @@ export class VncClient implements RemoteClient, Framebuffer {
           new VncError(`TLS failed: ${error.message}`, Status.UPSTREAM_ERROR),
         ),
       );
+      secure.once("close", () => reject(new Error("closed")));
     });
+    if (x509) this.checkCertificate(secure);
   }
 
   private async result(minor: number): Promise<void> {
     const status = await this.reader.u32();
     if (status === 0) return;
-    const message = minor === 8 ? await this.reason() : "Authentication failed";
+    // Some servers hang up instead of giving the reason they should.
+    const message = minor === 8 ? await this.reason().catch(() => "") : "";
     throw new VncError(
       message || "Authentication failed",
       Status.CLIENT_UNAUTHORIZED,
@@ -767,7 +795,6 @@ export class VncClient implements RemoteClient, Framebuffer {
     const r = this.reader;
     await r.u8();
     const count = await r.u16();
-    const display = this.host.display;
     for (let i = 0; i < count; i++) {
       const rect = {
         x: await r.u16(),
@@ -776,88 +803,97 @@ export class VncClient implements RemoteClient, Framebuffer {
         h: await r.u16(),
       };
       const encoding = await r.s32();
-      if (
-        PIXEL_ENCODINGS.has(encoding) &&
-        (rect.x + rect.w > this.width || rect.y + rect.h > this.height)
-      )
-        throw tooLarge("rectangle");
-      if (
-        encoding === ENC.CURSOR &&
-        (rect.w > VNC_LIMITS.cursor || rect.h > VNC_LIMITS.cursor)
-      )
-        throw tooLarge("cursor");
-      switch (encoding) {
-        case ENC.RAW:
-          await decodeRaw(r, this, rect, this.format);
-          display.damage(rect);
-          break;
-        case ENC.COPYRECT: {
-          const { sx, sy } = await decodeCopyRect(r, this, rect);
-          display.copy({ x: sx, y: sy, w: rect.w, h: rect.h }, rect.x, rect.y);
-          break;
-        }
-        case ENC.RRE:
-          await decodeRre(r, this, rect, this.format);
-          display.damage(rect);
-          break;
-        case ENC.HEXTILE:
-          await decodeHextile(r, this, rect, this.format);
-          display.damage(rect);
-          break;
-        case ENC.ZRLE:
-          this.zrle ??= this.inflater();
-          await decodeZrle(r, this, rect, this.zrle, this.format);
-          display.damage(rect);
-          break;
-        case ENC.TIGHT:
-          await decodeTight(r, this, rect, this.streams(), this.format);
-          display.damage(rect);
-          break;
-        case ENC.CURSOR: {
-          if (rect.w === 0 || rect.h === 0) {
-            await decodeCursor(r, rect, this.format);
-            display.cursorDot();
-            break;
-          }
-          const rgba = await decodeCursor(r, rect, this.format);
-          display.setCursor({
-            width: rect.w,
-            height: rect.h,
-            hotspotX: rect.x,
-            hotspotY: rect.y,
-            rgba,
-          });
-          break;
-        }
-        case ENC.DESKTOP_SIZE:
-          this.setSize(rect.w, rect.h);
-          break;
-        case ENC.EXTENDED_DESKTOP_SIZE: {
-          const screens = await r.u8();
-          await r.bytes(3);
-          const data = await r.bytes(screens * 16);
-          this.extendedDesktop = true;
-          if (screens > 0) this.screenId = data.readUInt32BE(0);
-          // y carries the status; a refused resize keeps the old size.
-          if (rect.x !== 1 || rect.y === 0) this.setSize(rect.w, rect.h);
-          const pending = this.pendingResize;
-          if (
-            pending &&
-            rect.x === 0 &&
-            (pending.width !== this.width || pending.height !== this.height)
-          ) {
-            this.sendDesktopSize();
-          }
-          break;
-        }
-        case ENC.LAST_RECT:
-          return;
-        default:
-          throw new VncError(
-            `The VNC server sent encoding ${encoding}`,
-            Status.UPSTREAM_ERROR,
-          );
+      if (encoding === ENC.LAST_RECT) return;
+      if (PIXEL_ENCODINGS.has(encoding)) await this.drawRect(encoding, rect);
+      else await this.pseudoRect(encoding, rect);
+    }
+  }
+
+  /** A rectangle of the picture. */
+  private async drawRect(encoding: number, rect: Rect): Promise<void> {
+    const r = this.reader;
+    const { display } = this.host;
+    if (rect.x + rect.w > this.width || rect.y + rect.h > this.height)
+      throw tooLarge("rectangle");
+    switch (encoding) {
+      case ENC.COPYRECT: {
+        const { sx, sy } = await decodeCopyRect(r, this, rect);
+        display.copy({ x: sx, y: sy, w: rect.w, h: rect.h }, rect.x, rect.y);
+        return;
       }
+      case ENC.RAW:
+        await decodeRaw(r, this, rect, this.format);
+        break;
+      case ENC.RRE:
+        await decodeRre(r, this, rect, this.format);
+        break;
+      case ENC.HEXTILE:
+        await decodeHextile(r, this, rect, this.format);
+        break;
+      case ENC.ZRLE:
+        this.zrle ??= this.inflater();
+        await decodeZrle(r, this, rect, this.zrle, this.format);
+        break;
+      case ENC.TIGHT:
+        await decodeTight(r, this, rect, this.streams(), this.format);
+        break;
+    }
+    display.damage(rect);
+  }
+
+  /** Something else sent as a rectangle: the pointer or a new screen size. */
+  private async pseudoRect(encoding: number, rect: Rect): Promise<void> {
+    switch (encoding) {
+      case ENC.CURSOR:
+        await this.pointerShape(rect);
+        return;
+      case ENC.DESKTOP_SIZE:
+        this.setSize(rect.w, rect.h);
+        return;
+      case ENC.EXTENDED_DESKTOP_SIZE:
+        await this.screenLayout(rect);
+        return;
+      default:
+        throw new VncError(
+          `The VNC server sent encoding ${encoding}`,
+          Status.UPSTREAM_ERROR,
+        );
+    }
+  }
+
+  private async pointerShape(rect: Rect): Promise<void> {
+    if (rect.w > VNC_LIMITS.cursor || rect.h > VNC_LIMITS.cursor)
+      throw tooLarge("cursor");
+    const rgba = await decodeCursor(this.reader, rect, this.format);
+    if (rect.w === 0 || rect.h === 0) {
+      this.host.display.cursorDot();
+      return;
+    }
+    this.host.display.setCursor({
+      width: rect.w,
+      height: rect.h,
+      hotspotX: rect.x,
+      hotspotY: rect.y,
+      rgba,
+    });
+  }
+
+  private async screenLayout(rect: Rect): Promise<void> {
+    const r = this.reader;
+    const screens = await r.u8();
+    await r.bytes(3);
+    const data = await r.bytes(screens * 16);
+    this.extendedDesktop = true;
+    if (screens > 0) this.screenId = data.readUInt32BE(0);
+    // y carries the status; a refused resize keeps the old size.
+    if (rect.x !== 1 || rect.y === 0) this.setSize(rect.w, rect.h);
+    const pending = this.pendingResize;
+    if (
+      pending &&
+      rect.x === 0 &&
+      (pending.width !== this.width || pending.height !== this.height)
+    ) {
+      this.sendDesktopSize();
     }
   }
 

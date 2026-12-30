@@ -516,6 +516,15 @@ export const manifest: PluginManifest = {
             defaultable: false,
           },
           {
+            // Set when someone trusts the certificate of a VNC server.
+            key: "vncCertificates",
+            type: "json",
+            labelKey: "settings.host.vncCertificates.label",
+            default: {},
+            hidden: true,
+            defaultable: false,
+          },
+          {
             key: "enableToolbar",
             type: "boolean",
             labelKey: "settings.host.enableToolbar.label",

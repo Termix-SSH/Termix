@@ -7,8 +7,11 @@ import {
 } from "./engine/worker/rdp/host-certificate.js";
 import { digest, keepTrust, mayKeep } from "./rd-gateway.js";
 
-/** The host setting with the certificates someone trusted, by host name. */
-const TRUSTED_KEY = "rdpCertificates";
+/** The host settings with the certificates someone trusted, by host name. */
+const TRUSTED_KEYS = {
+  rdp: "rdpCertificates",
+  vnc: "vncCertificates",
+} as const;
 /** A load balanced farm has one for each server. */
 const MAX_NAMES = 50;
 
@@ -23,28 +26,27 @@ function fingerprints(value: unknown): Record<string, string> {
 }
 
 /**
- * How the engine checks an RDP host: against what was trusted before and what
+ * How the engine checks an RDP or VNC host: against what was trusted before and what
  * the person just trusted, which is kept when they may edit the host.
  */
 export async function hostTrust(
   ctx: FeatureContext,
-  hostId: number,
-  name: string,
-  settings: { rdpIgnoreCert?: unknown; rdpCertificates?: unknown },
+  host: { id: number; name: string; protocol: keyof typeof TRUSTED_KEYS },
+  stored: unknown,
   body: Record<string, unknown>,
 ): Promise<Record<string, string>> {
-  if (settings.rdpIgnoreCert) return {};
-  const saved = fingerprints(settings.rdpCertificates);
+  const { id, name, protocol } = host;
+  const saved = fingerprints(stored);
   const answers = fingerprints(body.hostCertificates);
   const added = Object.keys(answers).filter(
     (key) => saved[key] !== answers[key],
   );
   const trusted = fingerprints({ ...saved, ...answers });
-  if (added.length > 0 && (await mayKeep(ctx, hostId)))
-    await keepTrust(ctx, hostId, {
-      key: TRUSTED_KEY,
+  if (added.length > 0 && (await mayKeep(ctx, id)))
+    await keepTrust(ctx, id, {
+      key: TRUSTED_KEYS[protocol],
       value: trusted,
-      action: "rdp_certificate_trusted",
+      action: `${protocol}_certificate_trusted`,
       name: added.join(", "),
     });
   return {

@@ -1,7 +1,12 @@
 import net from "node:net";
 import { StringDecoder } from "node:string_decoder";
 import { Status } from "../../protocol.js";
-import { dialHost, type RemoteClient, type RemoteHost } from "../remote.js";
+import {
+  dialHost,
+  KEEP_ALIVE_MS,
+  type RemoteClient,
+  type RemoteHost,
+} from "../remote.js";
 import { TerminalView } from "./terminal.js";
 import { TelnetCodec } from "./protocol.js";
 import { isModifier, keyBytes } from "./keys.js";
@@ -79,6 +84,7 @@ export class TelnetClient implements RemoteClient {
     socket.once("connect", () => {
       this.connected = true;
       socket.setTimeout(0);
+      socket.setKeepAlive(true, KEEP_ALIVE_MS);
       // The view paints a frame, which the browser takes as connected, so
       // only make it once the socket is open.
       const view = new TerminalView(this.host, width, height);

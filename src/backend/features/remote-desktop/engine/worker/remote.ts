@@ -27,6 +27,9 @@ export const H264_SETTING = "termix-h264";
 /** "true" when the host allows a microphone and the owner's page can send one. */
 export const MICROPHONE_SETTING = "termix-microphone";
 
+/** Finds a server that went away without a word. */
+export const KEEP_ALIVE_MS = 30_000;
+
 /** Where to open the connection. TLS and logins still use the host name. */
 export function dialHost(s: Settings): string {
   return s.get(DIAL_ADDRESS_SETTING) || s.get("hostname");

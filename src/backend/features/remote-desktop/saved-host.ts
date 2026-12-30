@@ -206,6 +206,23 @@ async function throughJumpHosts(
 
 type Login = Exclude<ReturnType<typeof sessionLogin>, { ask: unknown }>;
 
+/** What the engine needs to check the host's own certificate. */
+async function certificateChecks(
+  ctx: FeatureContext,
+  { protocol, settings, hostId, target, body }: SavedHost,
+): Promise<Config> {
+  const host = { id: hostId, name: target.host.ip };
+  if (protocol === "rdp" && !settings.rdpIgnoreCert) {
+    const trusted = settings.rdpCertificates;
+    return hostTrust(ctx, { ...host, protocol: "rdp" }, trusted, body);
+  }
+  if (isVnc(protocol)) {
+    const trusted = settings.vncCertificates;
+    return hostTrust(ctx, { ...host, protocol: "vnc" }, trusted, body);
+  }
+  return {};
+}
+
 async function mintToken(
   { ctx, tokens }: RouteDeps,
   host: SavedHost,
@@ -240,16 +257,10 @@ async function mintToken(
             ...route.gatewayDial,
             ...rdpGraphics(body, config),
             ...rdpMicrophone(body, config),
-            ...(await hostTrust(
-              ctx,
-              host.hostId,
-              host.target.host.ip,
-              settings,
-              body,
-            )),
+            ...(await certificateChecks(ctx, host)),
           },
         })
-      : { port, ...config };
+      : { port, ...config, ...(await certificateChecks(ctx, host)) };
   return tokens.createLoginToken(
     protocol,
     { hostname, username: login.username, password: login.password },

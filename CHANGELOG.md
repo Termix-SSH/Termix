@@ -238,7 +238,7 @@
 - A saved login can hold just a user name. Termix asks for the password when you connect, and the list marks it Asks you
 - A command box under the terminal to write a command of one or more lines and send it, from the Tools menu, the right click menu or your own shortcut
 - Show times in the terminal look settings puts the local time beside the output. It is not copied or saved with the text
-- RDP shows the certificate of a host nobody vouches for and asks once, then remembers it. A certificate that changed later is asked about again
+- RDP, and VNC over TLS, show the certificate of a host nobody vouches for and ask once, then remember it. A certificate that changed later is asked about again
 - Type the clipboard as keys in RDP and VNC, from the Keys menu, for login screens and consoles that take no paste
 - Send a test email from Settings, Alerts and email
 - Open this folder in Files, in the menu of a terminal, opens a files tab where the shell is
