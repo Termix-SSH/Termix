@@ -1,3 +1,4 @@
+import { DataCrypto } from "../crypto/data-crypto.js";
 import type { AuthOverrideProtocol } from "../../types/auth-protocols.js";
 import { isAuthOverrideProtocol } from "../hosts/protocol-auth/registry.js";
 import {
@@ -181,10 +182,13 @@ export async function resolveRecipientSharedHostAuthentication(
         ? (stored.ownerSecrets.get(hostId) ?? null)
         : await secretsManager.getSecretForUser(hostId, userId, protocol);
 
-      if (!secret && (needsLogin || protocol !== "ssh")) {
-        // No snapshot yet -- most often the grant was created while this
-        // recipient's data key was unavailable (snapshotForUser silently
-        // skips in that case). Mirrors the self-heal in findUsableCredential.
+      if (
+        !secret &&
+        (needsLogin || protocol !== "ssh") &&
+        DataCrypto.getUserDataKey(host.userId)
+      ) {
+        // No copy yet, most often because the share was made while this
+        // person was signed out. Making one takes the owner's key.
         const hostAccessId = await findActiveHostAccessId(hostId, userId);
         if (hostAccessId !== null) {
           const ownerId =

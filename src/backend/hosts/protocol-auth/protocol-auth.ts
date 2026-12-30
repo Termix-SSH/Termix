@@ -20,7 +20,10 @@ import {
   type HostProtocolLogin,
 } from "../../database/repositories/host-protocol-auth-repository.js";
 import { DataCrypto } from "../../crypto/data-crypto.js";
-import { findUsableCredential } from "../usable-credential.js";
+import {
+  findUsableCredential,
+  findUsableCredentials,
+} from "../usable-credential.js";
 import {
   isSecretReference,
   resolveSecretReference,
@@ -440,6 +443,15 @@ function summarize(
   };
 }
 
+interface OwnerLogins {
+  key: Buffer | null;
+  credentials: Awaited<ReturnType<typeof findUsableCredentials>>;
+}
+
+function linkedCredential(row: HostProtocolAuthRecord): number | null {
+  return row.authType === "credential" ? row.credentialId : null;
+}
+
 /** Browser-safe logins for a list of hosts, keyed by host id then protocol. */
 export async function loadProtocolAuthSummaries(
   hosts: Array<Record<string, unknown>>,
@@ -451,24 +463,24 @@ export async function loadProtocolAuthSummaries(
   if (ids.length === 0) return result;
   const rows =
     await createCurrentHostProtocolAuthRepository().listRowsForHosts(ids);
-  const keys = new Map<string, Buffer | null>();
-  const usernames = new Map<string, string | null>();
+  const owners = new Map<string, OwnerLogins>();
+  for (const ownerId of new Set(rows.map((row) => row.userId))) {
+    const theirs = rows.filter((row) => row.userId === ownerId);
+    owners.set(ownerId, {
+      key: DataCrypto.getUserDataKey(ownerId),
+      credentials: await findUsableCredentials(
+        theirs.flatMap((row) => linkedCredential(row) ?? []),
+        ownerId,
+      ),
+    });
+  }
   for (const row of rows) {
-    if (!keys.has(row.userId)) {
-      keys.set(row.userId, DataCrypto.getUserDataKey(row.userId));
-    }
     const own = result.get(row.hostId) ?? {};
-    const summary = summarize(row, keys.get(row.userId) ?? null);
-    if (row.authType === "credential" && row.credentialId) {
-      const key = `${row.userId}:${row.credentialId}`;
-      if (!usernames.has(key)) {
-        const credential = await findUsableCredential(
-          row.credentialId,
-          row.userId,
-        );
-        usernames.set(key, credential?.username || null);
-      }
-      summary.username = usernames.get(key) ?? null;
+    const owner = owners.get(row.userId);
+    const summary = summarize(row, owner?.key ?? null);
+    const credentialId = linkedCredential(row);
+    if (credentialId) {
+      summary.username = owner?.credentials.get(credentialId)?.username || null;
     }
     own[row.protocol] = summary;
     result.set(row.hostId, own);
