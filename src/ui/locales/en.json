@@ -7849,6 +7849,7 @@
         "escalateNone": "Nobody else"
       },
       "actions": {
+        "retry": "Try again",
         "cancel": "Cancel",
         "save": "Save",
         "delete": "Delete"

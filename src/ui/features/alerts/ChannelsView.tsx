@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import type { ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { ChannelForm } from "./ChannelForm";
+import { LoadFailed } from "./LoadFailed";
 import { useChannelDraft } from "./use-channel-draft";
 import { getErrorMessage } from "@/lib/error-message";
 
@@ -92,26 +93,34 @@ export function ChannelsView({
   const [emailAvailable, setEmailAvailable] = useState(false);
   const [selected, setSelected] = useState<number | "new" | null>(null);
   const [testing, setTesting] = useState<number | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  // Resizing the window must not drop an unsaved channel.
+  const [startedNarrow] = useState(isMobile);
 
   const load = useCallback(async () => {
     try {
       const [list, meta] = await Promise.all([api.channels(), api.meta()]);
       setChannels(list);
       setEmailAvailable(meta.emailAvailable);
+      setLoadError(null);
       return list;
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      setLoadError(getErrorMessage(error));
       return [];
     } finally {
       setLoading(false);
     }
   }, [api]);
 
+  // Loads the list and shows the first one, also after "Try again".
+  const start = useCallback(async () => {
+    const list = await load();
+    if (!startedNarrow && list[0]) setSelected(list[0].id);
+  }, [startedNarrow, load]);
+
   useEffect(() => {
-    void load().then((list) => {
-      if (!isMobile && list[0]) setSelected(list[0].id);
-    });
-  }, [isMobile, load]);
+    void start();
+  }, [start]);
 
   const test = async (channel: ChannelSummary) => {
     setTesting(channel.id);
@@ -157,6 +166,12 @@ export function ChannelsView({
 
   const list = loading ? (
     <LoadingState />
+  ) : loadError ? (
+    <LoadFailed
+      icon={BroadcastIcon}
+      error={loadError}
+      onRetry={() => void start()}
+    />
   ) : channels.length === 0 ? (
     <EmptyState icon={BroadcastIcon} title={t("channels.empty")} />
   ) : (

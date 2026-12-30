@@ -1,11 +1,9 @@
-import { timeAgo } from "@/lib/format";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import {
   ArrowRightIcon,
   BellIcon,
-  BellSlashIcon,
   CheckIcon,
   MailIcon,
   EyeIcon,
@@ -15,31 +13,87 @@ import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
-import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
-import { SearchBox } from "@/components/search-box";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
-import { Table, type TableColumn } from "@/components/table";
-import { UnreadDot } from "@/components/status";
+import { Table } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Pane } from "@/components/pane";
-import {
-  SEVERITIES,
-  type AlertItem,
-  type Severity,
-} from "../../../types/alerts/types.js";
+import { type AlertItem, type Severity } from "../../../types/alerts/types.js";
 import { AlertDetail } from "./AlertDetail";
 import type { SectionRequests } from "./sections";
 import { useSourceLabel } from "./format";
 import { useAlertOpener } from "./open-alert";
-import { SeverityIcon } from "./severity";
+import { historyColumns } from "./history-columns";
+import { LoadFailed } from "./LoadFailed";
+import { HistoryFilters } from "./HistoryFilters";
 import type { AlertsStore } from "./store";
 import { useAlertItems } from "./use-alert-items";
 import { getErrorMessage } from "@/lib/error-message";
 
-const ALL = "all";
 const PAGE = 50;
 const ROW_BUTTONS = ["open", "show", "read", "delete"];
+
+/** Opens an alert asked for by id, such as from a tapped notification. */
+function useWantedAlert(
+  sections: SectionRequests | undefined,
+  items: AlertItem[],
+  open: (item: AlertItem) => void,
+) {
+  const [wanted, setWanted] = useState<number | null>(null);
+  useEffect(() => {
+    if (!sections) return;
+    const read = () => {
+      const id = sections.takeItem();
+      if (id) setWanted(id);
+    };
+    read();
+    return sections.subscribe(read);
+  }, [sections]);
+  useEffect(() => {
+    const item = wanted && items.find((entry) => entry.id === wanted);
+    if (!item) return;
+    setWanted(null);
+    open(item);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open only reads the item and sets state
+  }, [wanted, items]);
+}
+
+/** Deleting one alert or every read one, each asked about first. */
+function useAskedDeletes(data: ReturnType<typeof useAlertItems>) {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+
+  const remove = async (item: AlertItem) => {
+    const ok = await confirm({
+      title: t("inbox.deleteConfirm", { title: item.title }),
+      confirmLabel: t("inbox.delete"),
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await data.remove(item);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const clearRead = async () => {
+    const ok = await confirm({
+      title: t("inbox.clearReadConfirm"),
+      confirmLabel: t("inbox.delete"),
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      const count = await data.clearRead();
+      toast.success(t("inbox.cleared", { count }));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  return { remove, clearRead };
+}
 
 /** Every alert the user got, newest first, with filters and read state. */
 export function HistoryView({
@@ -58,7 +112,6 @@ export function HistoryView({
   const { t, language } = useTranslation();
   const sourceLabel = useSourceLabel();
   const opener = useAlertOpener();
-  const confirm = useConfirm();
   const isMobile = useIsMobile();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [severity, setSeverity] = useState<Severity | "">("");
@@ -90,53 +143,9 @@ export function HistoryView({
     else setShownItem(item);
   };
 
-  // An alert asked for by id, such as from a tapped notification.
-  const [wanted, setWanted] = useState<number | null>(null);
-  useEffect(() => {
-    if (!sections) return;
-    const read = () => {
-      const id = sections.takeItem();
-      if (id) setWanted(id);
-    };
-    read();
-    return sections.subscribe(read);
-  }, [sections]);
-  useEffect(() => {
-    const item = wanted && items.find((entry) => entry.id === wanted);
-    if (!item) return;
-    setWanted(null);
-    open(item);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open only reads the item and sets state
-  }, [wanted, items]);
+  useWantedAlert(sections, items, open);
 
-  const remove = async (item: AlertItem) => {
-    const ok = await confirm({
-      title: t("inbox.deleteConfirm", { title: item.title }),
-      confirmLabel: t("inbox.delete"),
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      await data.remove(item);
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    }
-  };
-
-  const clearRead = async () => {
-    const ok = await confirm({
-      title: t("inbox.clearReadConfirm"),
-      confirmLabel: t("inbox.delete"),
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      const count = await data.clearRead();
-      toast.success(t("inbox.cleared", { count }));
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    }
-  };
+  const { remove, clearRead } = useAskedDeletes(data);
 
   const q = query.trim().toLowerCase();
   const shown = q
@@ -181,76 +190,7 @@ export function HistoryView({
     },
   ];
 
-  const columns: TableColumn<AlertItem>[] = [
-    {
-      id: "title",
-      header: t("history.alert"),
-      width: isMobile ? 220 : 420,
-      sortValue: (item) => item.title,
-      title: (item) => item.title,
-      cell: (item) => {
-        const failed = (item.deliveries ?? []).filter((entry) => !entry.ok);
-        return (
-          <span className="flex min-w-0 items-center gap-2">
-            <UnreadDot unread={!item.readAt} />
-            <SeverityIcon severity={item.severity} />
-            <span
-              className={
-                item.readAt
-                  ? "min-w-0 truncate"
-                  : "min-w-0 truncate font-strong"
-              }
-            >
-              {item.title}
-            </span>
-            {failed.length > 0 && (
-              <span className="shrink-0 text-small text-error">
-                {t("inbox.deliveryFailed", { count: failed.length })}
-              </span>
-            )}
-            {item.muted && (
-              <span
-                role="img"
-                aria-label={t("inbox.muted")}
-                title={t("inbox.muted")}
-                className="flex shrink-0 text-fg-dim"
-              >
-                <BellSlashIcon className="size-3" />
-              </span>
-            )}
-          </span>
-        );
-      },
-    },
-    ...(isMobile
-      ? []
-      : [
-          {
-            id: "source",
-            header: t("history.source"),
-            width: 160,
-            dim: true,
-            sortValue: (item: AlertItem) => sourceLabel(item.source),
-            cell: (item: AlertItem) => sourceLabel(item.source),
-          },
-          {
-            id: "severity",
-            header: t("history.severity"),
-            width: 110,
-            dim: true,
-            sortValue: (item: AlertItem) => SEVERITIES.indexOf(item.severity),
-            cell: (item: AlertItem) => t(`severity.${item.severity}`),
-          },
-        ]),
-    {
-      id: "time",
-      header: t("history.time"),
-      width: isMobile ? 100 : 140,
-      dim: true,
-      sortValue: (item) => item.id,
-      cell: (item) => timeAgo(item.createdAt, language),
-    },
-  ];
+  const columns = historyColumns({ t, language, isMobile, sourceLabel });
 
   const anyUnread = items.some((item) => !item.readAt);
   const menu: RowAction[] = [
@@ -276,7 +216,11 @@ export function HistoryView({
   const state = data.loading ? (
     <LoadingState />
   ) : data.error ? (
-    <EmptyState icon={BellIcon} title={data.error} />
+    <LoadFailed
+      icon={BellIcon}
+      error={data.error}
+      onRetry={() => void data.reload()}
+    />
   ) : (
     <EmptyState
       icon={BellIcon}
@@ -304,50 +248,17 @@ export function HistoryView({
       }
       end={
         <>
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder={t("inbox.search")}
+          <HistoryFilters
+            query={query}
+            onQuery={setQuery}
+            unreadOnly={unreadOnly}
+            onUnreadOnly={setUnreadOnly}
+            severity={severity}
+            onSeverity={setSeverity}
+            source={source}
+            onSource={setSource}
+            sources={sources}
           />
-          <ToolbarSelect
-            label={t("inbox.filterUnread")}
-            value={unreadOnly ? "unread" : ALL}
-            onChange={(value) => setUnreadOnly(value === "unread")}
-            options={[
-              { value: ALL, label: t("inbox.filterAll") },
-              { value: "unread", label: t("inbox.filterUnread") },
-            ]}
-          />
-          {!isMobile && (
-            <>
-              <ToolbarSelect
-                label={t("inbox.anySeverity")}
-                value={severity || ALL}
-                onChange={(value) =>
-                  setSeverity(value === ALL ? "" : (value as Severity))
-                }
-                options={[
-                  { value: ALL, label: t("inbox.anySeverity") },
-                  ...SEVERITIES.map((value) => ({
-                    value,
-                    label: t(`severity.${value}`),
-                  })),
-                ]}
-              />
-              <ToolbarSelect
-                label={t("inbox.anySource")}
-                value={source || ALL}
-                onChange={(value) => setSource(value === ALL ? "" : value)}
-                options={[
-                  { value: ALL, label: t("inbox.anySource") },
-                  ...sources.map((value) => ({
-                    value,
-                    label: sourceLabel(value),
-                  })),
-                ]}
-              />
-            </>
-          )}
           <RowMenuButton actions={menu} label={t("history.more")} />
           {end}
         </>
@@ -365,7 +276,7 @@ export function HistoryView({
         rowUnread={(item) => !item.readAt}
         state={shown.length === 0 ? state : undefined}
       />
-      {data.hasMore && !q && (
+      {data.hasMore && (
         <Pane edge="top" className="flex shrink-0 justify-center p-2">
           <Button
             onClick={() =>

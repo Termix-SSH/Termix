@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import type { AlertRule, ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi, RuleInput } from "./api";
 import { RuleForm } from "./RuleForm";
+import { LoadFailed } from "./LoadFailed";
 import { getErrorMessage } from "@/lib/error-message";
 
 const EMPTY: RuleInput = {
@@ -62,6 +63,9 @@ export function RulesView({
   const [customMatch, setCustomMatch] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  // Resizing the window must not drop an unsaved rule.
+  const [startedNarrow] = useState(isMobile);
 
   const load = useCallback(async () => {
     try {
@@ -73,9 +77,10 @@ export function RulesView({
       setRules(ruleList);
       setChannels(channelList);
       setCategories([...new Set(categoryList.map((entry) => entry.category))]);
+      setLoadError(null);
       return ruleList;
     } catch (failure) {
-      toast.error(getErrorMessage(failure));
+      setLoadError(getErrorMessage(failure));
       return [];
     } finally {
       setLoading(false);
@@ -89,11 +94,15 @@ export function RulesView({
     setError(null);
   }, []);
 
+  // Loads the list and shows the first one, also after "Try again".
+  const start = useCallback(async () => {
+    const list = await load();
+    if (!startedNarrow && list[0]) pick(list[0]);
+  }, [startedNarrow, load, pick]);
+
   useEffect(() => {
-    void load().then((list) => {
-      if (!isMobile && list[0]) pick(list[0]);
-    });
-  }, [isMobile, load, pick]);
+    void start();
+  }, [start]);
 
   const current =
     typeof selected === "number"
@@ -161,6 +170,8 @@ export function RulesView({
 
   const list = loading ? (
     <LoadingState />
+  ) : loadError ? (
+    <LoadFailed icon={ZapIcon} error={loadError} onRetry={() => void start()} />
   ) : rules.length === 0 ? (
     <EmptyState
       icon={ZapIcon}

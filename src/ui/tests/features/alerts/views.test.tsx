@@ -261,19 +261,33 @@ describe("ChannelsView", () => {
     expect(screen.getAllByText("channels.needsSave").length).toBeGreaterThan(0);
   });
 
-  it("shows the empty list and reports a failed load", async () => {
-    render(
-      <ChannelsView
-        api={fakeApi({
-          channels: vi.fn(async () => {
-            throw new Error("offline");
-          }),
-        })}
-        tabs={tabs}
-      />,
-    );
-    expect(await screen.findByText("channels.empty")).toBeInTheDocument();
-    expect(ui.toastError).toHaveBeenCalledWith("offline");
+  it("says why channels did not load and tries again", async () => {
+    const api = fakeApi();
+    const working = api.channels;
+    let down = true;
+    api.channels = vi.fn(async () => {
+      if (down) throw new Error("offline");
+      return working();
+    });
+    render(<ChannelsView api={api} tabs={tabs} />);
+    expect(await screen.findByText("offline")).toBeInTheDocument();
+    expect(screen.queryByText("channels.empty")).not.toBeInTheDocument();
+    down = false;
+    fireEvent.click(screen.getByRole("button", { name: "actions.retry" }));
+    expect(await screen.findByDisplayValue("Ops hook")).toBeInTheDocument();
+  });
+
+  it("keeps unsaved edits when the window gets narrow", async () => {
+    const api = fakeApi();
+    const view = render(<ChannelsView api={api} tabs={tabs} />);
+    const name = await screen.findByDisplayValue("Ops hook");
+    fireEvent.change(name, { target: { value: "Half typed" } });
+    ui.mobile = true;
+    view.rerender(<ChannelsView api={api} tabs={tabs} />);
+    ui.mobile = false;
+    view.rerender(<ChannelsView api={api} tabs={tabs} />);
+    expect(screen.getByDisplayValue("Half typed")).toBeInTheDocument();
+    expect(api.channels).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a channel when the delete is not confirmed", async () => {
@@ -288,6 +302,21 @@ describe("ChannelsView", () => {
 });
 
 describe("RulesView", () => {
+  it("does not look empty when rules did not load", async () => {
+    render(
+      <RulesView
+        api={fakeApi({
+          rules: vi.fn(async () => {
+            throw new Error("offline");
+          }),
+        })}
+        tabs={tabs}
+      />,
+    );
+    expect(await screen.findByText("offline")).toBeInTheDocument();
+    expect(screen.queryByText("rules.empty")).not.toBeInTheDocument();
+  });
+
   it("shows the first rule as a sentence and saves a change", async () => {
     const api = fakeApi();
     render(<RulesView api={api} tabs={tabs} />);

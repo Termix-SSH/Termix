@@ -604,6 +604,7 @@
 - One alert channel that doesn't answer no longer holds up the others
 - Back online and other recovery alerts reach the channels the first alert went to, not only rules set to Info
 - Long alerts reach Telegram and ntfy instead of being refused or turned into a file
+- Alert channels and rules say why they did not load instead of looking empty
 - Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
 - A server that can't read its `.env` file now stops with a clear message instead of making new keys
 - Signing in no longer reads every saved host and credential each time

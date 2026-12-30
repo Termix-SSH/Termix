@@ -18,6 +18,7 @@ import {
 } from "./maintenance-store";
 import { formatWhen } from "./maintenance-targets";
 import { windowText } from "@/features/alerts/schedule-text";
+import { LoadFailed } from "./LoadFailed";
 
 const ROW_BUTTONS = ["end"];
 
@@ -39,12 +40,14 @@ export function MaintenanceView({
   const version = useMaintenanceVersion(store);
   const [rows, setRows] = useState<MaintenanceEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       setRows(await api.maintenance());
+      setLoadError(null);
     } catch (failure) {
-      toast.error(getErrorMessage(failure));
+      setLoadError(getErrorMessage(failure));
     } finally {
       setLoading(false);
     }
@@ -163,6 +166,12 @@ export function MaintenanceView({
         state={
           loading ? (
             <LoadingState />
+          ) : loadError && rows.length === 0 ? (
+            <LoadFailed
+              icon={BellSlashIcon}
+              error={loadError}
+              onRetry={() => void load()}
+            />
           ) : rows.length === 0 ? (
             <EmptyState icon={BellSlashIcon} title={t("maintenance.empty")} />
           ) : undefined
