@@ -395,4 +395,24 @@ describe("TabBar hidden buttons", () => {
     expect(view.queryByText("web-02")).toBeNull();
     expect(onReorderTabs).not.toHaveBeenCalled();
   });
+
+  it("hands focus to the front tab when the focused one closes", () => {
+    const scrolled: string[] = [];
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this.textContent ?? "");
+    };
+    const three = [
+      ...tabs,
+      { id: "terminal-2", type: "terminal", label: "web-02" },
+    ] as Tab[];
+    const view = render(
+      <TabBar {...props({ tabs: three, activeTabId: "terminal-2" })} />,
+    );
+    expect(scrolled.at(-1)).toContain("web-02");
+    act(() => view.getByRole("tab", { name: /web-02/ }).focus());
+    view.rerender(<TabBar {...props({ activeTabId: "terminal-1" })} />);
+    expect(document.activeElement).toBe(
+      view.getByRole("tab", { name: /web-01/ }),
+    );
+  });
 });

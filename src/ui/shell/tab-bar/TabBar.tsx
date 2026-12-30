@@ -125,6 +125,17 @@ export function TabBar({
 
   const dragTargetRef = useRef<number | null>(null);
   const didDrag = useRef(false);
+
+  // The tab in front is kept in view, however it was picked. A closed tab
+  // that had focus hands it to the one now in front, not to the page.
+  const focusInBar = useRef(false);
+  useEffect(() => {
+    const el = tabEls.current.get(activeTabId);
+    el?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    if (focusInBar.current && document.activeElement === document.body) {
+      el?.querySelector<HTMLElement>("[role=tab]")?.focus();
+    }
+  }, [activeTabId, tabs.length]);
   useEffect(() => {
     const el = tabBarRef.current;
     if (!el) return;
@@ -334,6 +345,14 @@ export function TabBar({
           ref={tabBarRef}
           role="tablist"
           onKeyDown={moveBetweenTabs}
+          onFocus={() => (focusInBar.current = true)}
+          onBlur={(event) => {
+            const to = event.relatedTarget;
+            // No target means the tab itself went away. A tab's menu is
+            // still part of the bar.
+            if (to && !event.currentTarget.contains(to))
+              focusInBar.current = !!to.closest("[role=menu]");
+          }}
           aria-label={t("nav.allTabs")}
           className={cn(
             "@container relative flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto px-1 scrollbar-none",
