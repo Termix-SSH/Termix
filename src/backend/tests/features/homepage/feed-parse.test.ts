@@ -66,3 +66,41 @@ describe("feed parsing", () => {
     ).toBeLessThan(1000);
   });
 });
+
+describe("feed text", () => {
+  it("shows escaped characters and HTML as plain text", () => {
+    const xml = `<rss><channel><item>
+      <title>Tom &amp; Jerry&#8217;s day</title>
+      <link>https://a.test/x?a=1&amp;b=2</link>
+      <description>&lt;p&gt;Hello &lt;b&gt;there&lt;/b&gt;&amp;nbsp;friend&lt;/p&gt;</description>
+    </item><item>
+      <title><![CDATA[Fish &#38; chips]]></title>
+      <description><![CDATA[<img src="x" onerror="y">Fried &amp; hot]]></description>
+    </item></channel></rss>`;
+    expect(parseFeed(xml)).toMatchObject([
+      {
+        title: "Tom & Jerry\u2019s day",
+        link: "https://a.test/x?a=1&b=2",
+        description: "Hello there friend",
+      },
+      { title: "Fish & chips", description: "Fried & hot" },
+    ]);
+  });
+
+  it("keeps only web links and reads relative ones against the feed", () => {
+    const xml = `<feed>
+      <entry><link rel="replies" href="https://a.test/comments"/><link rel="alternate" href="/post/1"/></entry>
+      <entry><link href="javascript:alert(1)"/></entry>
+    </feed>`;
+    expect(
+      parseFeed(xml, "https://a.test/feed.xml").map((item) => item.link),
+    ).toEqual(["https://a.test/post/1", ""]);
+  });
+
+  it("caps long descriptions and stays quick on broken markup", () => {
+    const long = `<item><description>${"a".repeat(5000)}</description></item>`;
+    expect(parseFeed(long)[0].description).toHaveLength(500);
+    const broken = `<item><description><![CDATA[${"<".repeat(200_000)}]]></description></item>`;
+    expect(ms(() => parseFeed(broken))).toBeLessThan(1000);
+  });
+});

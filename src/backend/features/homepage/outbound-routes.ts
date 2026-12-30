@@ -182,7 +182,7 @@ export function registerOutboundRoutes(
       });
       if (!response.ok) throw new Error(`RSS fetch failed: ${response.status}`);
       const xml = await readTextLimited(response, MAX_RESPONSE_BYTES);
-      const items = parseFeed(xml);
+      const items = parseFeed(xml, feedUrl);
 
       rssCache.set(feedUrl, items);
 

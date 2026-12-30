@@ -97,7 +97,7 @@ function RssFeedWidget({
           items.map((item, i) => (
             <div key={i} className={`last:border-0 ${kit.lineBottom}`}>
               <a
-                href={item.link}
+                href={item.link || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex flex-col px-3 py-2 gap-1 no-underline ${kit.hover} ${isReadOnly ? "pointer-events-none" : ""}`}
@@ -113,7 +113,7 @@ function RssFeedWidget({
                 </div>
                 {showDescription && item.description && (
                   <span className="text-small text-fg-dim line-clamp-2">
-                    {item.description.replace(/<[^>]+>/g, "")}
+                    {item.description}
                   </span>
                 )}
                 {item.pubDate && (

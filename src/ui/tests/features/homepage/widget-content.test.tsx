@@ -130,9 +130,9 @@ describe("homepage widget content", () => {
           title: "Post",
           link: "https://x/p",
           pubDate: "2020-05-01T00:00:00Z",
-          description: "<b>Bold</b> text",
+          description: "Bold text",
         },
-        { title: "Bad date", link: "#", pubDate: "soon", description: null },
+        { title: "Bad date", link: "", pubDate: "soon", description: null },
       ],
     });
     show("rss_feed", { feedUrl: "https://x/f", showDescription: true });

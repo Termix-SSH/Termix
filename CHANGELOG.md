@@ -742,6 +742,7 @@
 - The Docker update check asks a registry less often and stops at its rate limit, so large hosts no longer use up Docker Hub's pulls
 - A host that went down or came back while Termix was restarting now sends its alert
 - Reading or deleting an alert updates the lists in other tabs and devices
+- The news feed widget shows text like quotes and ampersands properly and opens only web links
 
 ### Removed
 
