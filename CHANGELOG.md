@@ -633,6 +633,7 @@
 - Copying or moving a file onto itself through two hosts that are the same machine is refused
 - Moving a big file to another disk in Files no longer stops after a minute
 - Files uses the saved sudo password to create, rename, move, upload and change permissions where the login may not, and saving a file owned by root no longer warns about its permissions
+- Files over 1.5 GB can be uploaded over FTP, WebDAV and SMB
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
 - Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test
 - The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time

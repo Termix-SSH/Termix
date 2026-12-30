@@ -170,12 +170,13 @@ describe("chunked SSH file uploads", () => {
     fileManagerApiMock.postForm.mockClear();
   });
 
-  it("removes the partial remote file when cancelled between chunks", async () => {
+  it("deletes nothing when cancelled between chunks", async () => {
     const controller = new AbortController();
     const file = {
       size: 1.5 * 1024 * 1024 * 1024 + 1,
       slice: vi.fn(() => new Blob(["chunk"])),
     } as unknown as File;
+    fileManagerApiMock.delete.mockClear();
 
     await expect(
       uploadSSHFile(
@@ -189,12 +190,45 @@ describe("chunked SSH file uploads", () => {
         controller.signal,
       ),
     ).rejects.toThrow();
-    expect(fileManagerApiMock.delete).toHaveBeenCalledWith("/deleteItem", {
-      data: expect.objectContaining({
-        path: "/uploads/archive.img",
-        permanent: true,
-      }),
-    });
+
+    expect(fileManagerApiMock.post).toHaveBeenCalledTimes(1);
+    expect(fileManagerApiMock.delete).not.toHaveBeenCalled();
+  });
+
+  it("sends a big file in one piece where there is no chunk route", async () => {
+    const file = new File(["x"], "big.img");
+    Object.defineProperty(file, "size", { value: 2 * 1024 ** 3 });
+
+    await uploadSSHFile("ftp-session", "/uploads", "big.img", file);
+
+    expect(fileManagerApiMock.postForm).toHaveBeenCalledTimes(1);
+    expect(fileManagerApiMock.post).not.toHaveBeenCalled();
+  });
+
+  it("counts the bytes of the file, not of the request around it", async () => {
+    const seen: number[] = [];
+    fileManagerApiMock.postForm.mockImplementationOnce(
+      async (_path, _form, config) => {
+        const { onUploadProgress } = config as {
+          onUploadProgress: (e: { loaded: number; total: number }) => void;
+        };
+        onUploadProgress({ loaded: 250, total: 500 });
+        onUploadProgress({ loaded: 500, total: 500 });
+        return { data: {} };
+      },
+    );
+
+    await uploadSSHFile(
+      "session-1",
+      "/uploads",
+      "a.txt",
+      new File(["data"], "a.txt"),
+      undefined,
+      undefined,
+      (p) => seen.push(p.bytesSent),
+    );
+
+    expect(seen).toEqual([2, 4]);
   });
 
   it("sends raw chunks with the byte offset expected by the server", async () => {

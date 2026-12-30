@@ -434,7 +434,8 @@ export async function uploadSSHFile(
       sessionId,
       `${path.replace(/\/+$/, "")}/${fileName}`,
     );
-    if (file.size > CHUNK_THRESHOLD_BYTES) {
+    // FTP, WebDAV and SMB have no chunk route and take the file in one piece.
+    if (file.size > CHUNK_THRESHOLD_BYTES && !isFtpSession(sessionId)) {
       const totalChunks = Math.ceil(file.size / CHUNK_SIZE_BYTES);
       fileLogger.info("Starting chunked upload", {
         operation: "file_upload_chunked_start",
@@ -444,65 +445,48 @@ export async function uploadSSHFile(
         chunkSize: CHUNK_SIZE_BYTES,
       });
 
-      const remotePath = path.endsWith("/")
-        ? `${path}${fileName}`
-        : `${path}/${fileName}`;
-      // A cancel between chunks leaves a partial file behind; remove it.
-      let started = false;
-      const removePartial = () =>
-        started &&
-        deleteSSHItem(sessionId, remotePath, false, hostId, userId, true).catch(
-          () => {},
-        );
-      signal?.addEventListener("abort", removePartial, { once: true });
+      // The server keeps any old file until the last chunk, so a cancel
+      // never deletes anything here.
+      for (let i = 0; i < totalChunks; i++) {
+        signal?.throwIfAborted();
+        const start = i * CHUNK_SIZE_BYTES;
+        const end = Math.min(start + CHUNK_SIZE_BYTES, file.size);
+        const chunkBlob = file.slice(start, end);
 
-      let bytesSent = 0;
-      try {
-        for (let i = 0; i < totalChunks; i++) {
-          signal?.throwIfAborted();
-          const start = i * CHUNK_SIZE_BYTES;
-          const end = Math.min(start + CHUNK_SIZE_BYTES, file.size);
-          const chunkBlob = file.slice(start, end);
+        const response = await getFileManagerApiForSession(sessionId).post<
+          Record<string, unknown>
+        >("/uploadFileChunk", chunkBlob, {
+          params: {
+            sessionId,
+            path,
+            fileName,
+            offset: start,
+            totalSize: file.size,
+            overwrite,
+            ...(uploadRoot ? { uploadRoot } : {}),
+            ...(transfer ? { transfer } : {}),
+          },
+          headers: { "Content-Type": "application/octet-stream" },
+          timeout: 0,
+          signal,
+        });
 
-          const response = await getFileManagerApiForSession(sessionId).post<
-            Record<string, unknown>
-          >("/uploadFileChunk", chunkBlob, {
-            params: {
-              sessionId,
-              path,
-              fileName,
-              offset: start,
-              totalSize: file.size,
-              overwrite,
-              ...(uploadRoot ? { uploadRoot } : {}),
-              ...(transfer ? { transfer } : {}),
-            },
-            headers: { "Content-Type": "application/octet-stream" },
-            timeout: 0,
-            signal,
-          });
+        onChunkProgress?.({
+          chunkIndex: i,
+          totalChunks,
+          bytesSent: end,
+          totalBytes: file.size,
+        });
 
-          started = true;
-          bytesSent = end;
-          onChunkProgress?.({
-            chunkIndex: i,
+        if (i === totalChunks - 1) {
+          fileLogger.success("Chunked upload completed", {
+            operation: "file_upload_chunked_complete",
+            fileName,
+            fileSize: file.size,
             totalChunks,
-            bytesSent,
-            totalBytes: file.size,
           });
-
-          if (i === totalChunks - 1) {
-            fileLogger.success("Chunked upload completed", {
-              operation: "file_upload_chunked_complete",
-              fileName,
-              fileSize: file.size,
-              totalChunks,
-            });
-            return response.data;
-          }
+          return response.data;
         }
-      } finally {
-        signal?.removeEventListener("abort", removePartial);
       }
       return { message: "File uploaded successfully", chunked: true };
     }
@@ -525,15 +509,13 @@ export async function uploadSSHFile(
           timeout: 0,
           signal,
           onUploadProgress: (event) => {
-            const totalBytes =
-              typeof event.total === "number" && event.total > 0
-                ? event.total
-                : file.size;
+            // The request is a bit bigger than the file it carries.
+            const sent = event.loaded / (event.total || file.size || 1);
             onChunkProgress?.({
               chunkIndex: 0,
               totalChunks: 1,
-              bytesSent: Math.min(event.loaded, totalBytes),
-              totalBytes,
+              bytesSent: Math.round(file.size * Math.min(sent, 1)),
+              totalBytes: file.size,
             });
           },
         },
@@ -668,7 +650,6 @@ export async function downloadSSHFolder(
 }
 
 import { hostLogin, type ConnectConfig } from "../connect-login";
-import { deleteSSHItem } from "./ssh-file-mutations";
 export * from "./ssh-file-mutations";
 
 export type HostConnectionState =
