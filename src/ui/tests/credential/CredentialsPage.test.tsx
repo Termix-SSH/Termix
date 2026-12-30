@@ -1,14 +1,17 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   mobile: false,
+  off: false,
   credentials: [] as unknown[],
   hosts: [] as unknown[],
   pages: [] as unknown[],
@@ -37,7 +40,10 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   }),
 }));
 vi.mock("@/api/credentials-api", () => ({
-  getCredentials: vi.fn(async () => m.credentials),
+  getCredentials: vi.fn(async () => {
+    if (m.off) throw new Error("off");
+    return m.credentials;
+  }),
   applyCredentialToHost: vi.fn(),
   deleteCredential: vi.fn(),
   duplicateCredential: vi.fn(),
@@ -76,6 +82,7 @@ vi.mock("@/credential/CredentialForm", () => ({
   CredentialForm: () => <div>credential form</div>,
 }));
 
+import { updateCredential } from "@/api/credentials-api";
 import { CredentialsPage } from "@/credential/CredentialsPage";
 import { requestManage, resetManageRequests } from "@/manage/manage-requests";
 import { deployKeyCommand } from "@/credential/credential-columns";
@@ -215,6 +222,52 @@ describe("CredentialsPage", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "credentials.addCredential" }),
     );
+    expect(await screen.findByText("credential form")).toBeTruthy();
+  });
+
+  it("offers to load again when the list did not come", async () => {
+    m.off = true;
+    render(<CredentialsPage />);
+    expect(await screen.findByText("credentials.loadFailed")).toBeTruthy();
+    expect(screen.queryByText("credentials.noCredentialsFound")).toBeNull();
+    m.off = false;
+    fireEvent.click(screen.getByRole("button", { name: "common.refresh" }));
+    expect(await screen.findByText("Main Key")).toBeTruthy();
+  });
+
+  it("moves once, and goes back to all when the open folder is empty", async () => {
+    const [first, second] = m.credentials as object[];
+    m.credentials = [{ ...first, folder: "Lab" }, second];
+    vi.mocked(updateCredential).mockClear();
+    vi.mocked(updateCredential).mockImplementation(async () => {
+      m.credentials = [first, second];
+      return {};
+    });
+    render(<CredentialsPage />);
+    const places = await screen.findByRole("group", {
+      name: "hostsPage.folder",
+    });
+    fireEvent.click(within(places).getByText("Lab"));
+    expect(screen.queryByText("Backup")).toBeNull();
+    fireEvent.contextMenu(screen.getByText("Main Key"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "hostsPage.move" }));
+    const box = screen.getByLabelText("credentials.moveCount:1");
+    fireEvent.change(box, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    expect(screen.queryByLabelText("credentials.moveCount:1")).toBeNull();
+    expect(await screen.findByText("Backup")).toBeTruthy();
+    expect(updateCredential).toHaveBeenCalledTimes(1);
+    expect(updateCredential).toHaveBeenCalledWith(1, { folder: "" });
+  });
+
+  it("opens an asked for credential over a change page", async () => {
+    render(<CredentialsPage />);
+    fireEvent.contextMenu(await screen.findByText("Backup"));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "credentials.changeOnHosts" }),
+    );
+    await screen.findByText("change page 2");
+    act(() => requestManage({ kind: "credential", credentialId: "1" }));
     expect(await screen.findByText("credential form")).toBeTruthy();
   });
 });

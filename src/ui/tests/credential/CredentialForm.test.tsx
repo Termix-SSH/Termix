@@ -131,6 +131,25 @@ describe("CredentialForm", () => {
     );
   });
 
+  it("says a saved passphrase stays only when there is one", () => {
+    const form = (hasKeyPassword: boolean) =>
+      render(
+        <CredentialForm
+          credential={{ ...saved, hasKey: true, hasKeyPassword } as Credential}
+          folders={[]}
+          hosts={[]}
+          onDone={vi.fn()}
+        />,
+      );
+    const row = () =>
+      rowOf(screen.getByLabelText("hosts.keyPassphraseOptional")).textContent;
+    form(false);
+    expect(row()).not.toContain("credentials.savedLeaveEmpty");
+    cleanup();
+    form(true);
+    expect(row()).toContain("credentials.savedLeaveEmpty");
+  });
+
   it("offers Save as new only when opened from a host", () => {
     const host = { id: "3" } as unknown as Host;
     const { unmount } = render(

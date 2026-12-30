@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { NoticePanel } from "@/components/notice-panel";
 import { SectionCard } from "@/components/section-card";
@@ -13,11 +14,18 @@ import { VaultUnlock } from "./VaultUnlock";
  */
 export function VaultUnlockTab() {
   const { t } = useTranslation();
-  const { sources, loading } = useSources();
+  const { sources, loading, failed, reload } = useSources();
   const [unlocked, setUnlocked] = useState(false);
   const vaults = sources.filter((source) => isPerUserKind(source.kind));
 
   if (loading) return <LoadingState />;
+  if (failed && vaults.length === 0) {
+    return (
+      <NoticePanel title={t("loadFailed")}>
+        <Button onClick={() => void reload()}>{t("common.refresh")}</Button>
+      </NoticePanel>
+    );
+  }
   if (vaults.length === 0) {
     return (
       <NoticePanel title={t("unlock.none")}>{t("unlock.noneHint")}</NoticePanel>

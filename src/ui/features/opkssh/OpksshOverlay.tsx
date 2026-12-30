@@ -12,6 +12,8 @@ import {
 
 interface DialogState {
   authUrl: string;
+  /** The provider's page once one was picked, to open it again. */
+  openedUrl?: string;
   requestId: string;
   stage: SignInStage;
   error?: string;
@@ -41,6 +43,8 @@ export function OpksshOverlay(props: SignInOverlayProps) {
       (message) => {
         const showError = (error: string) => {
           clearTimer();
+          // It never got as far as a certificate, so the next try may ask.
+          failedRef.current = false;
           setDialog((current) => ({
             authUrl: "",
             requestId: text(message.requestId),
@@ -81,11 +85,9 @@ export function OpksshOverlay(props: SignInOverlayProps) {
             send("opkssh_auth_completed", connectPayload());
             break;
           case "opkssh_error":
-            failedRef.current = true;
             showError(String(message.error ?? ""));
             break;
           case "opkssh_timeout":
-            failedRef.current = true;
             showError(t("errors.timeout"));
             break;
           case "opkssh_config_error":
@@ -113,12 +115,16 @@ export function OpksshOverlay(props: SignInOverlayProps) {
         close();
       }}
       onOpenUrl={() => {
-        if (dialog.authUrl) openWindow(dialog.authUrl);
+        const url = dialog.openedUrl ?? dialog.authUrl;
+        if (url) openWindow(url);
       }}
       onSelectProvider={(alias) => {
         if (!dialog.authUrl) return;
-        openWindow(`${dialog.authUrl}/select?op=${encodeURIComponent(alias)}`);
-        setDialog((current) => current && { ...current, stage: "waiting" });
+        const openedUrl = `${dialog.authUrl}/select?op=${encodeURIComponent(alias)}`;
+        openWindow(openedUrl);
+        setDialog(
+          (current) => current && { ...current, openedUrl, stage: "waiting" },
+        );
       }}
       backgroundColor={backgroundColor}
     />

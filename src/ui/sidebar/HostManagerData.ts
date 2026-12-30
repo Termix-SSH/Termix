@@ -19,6 +19,7 @@ type RawCredential = {
   username?: string | null;
   authType?: string;
   hasPassword?: boolean;
+  hasKeyPassword?: boolean;
   description?: string | null;
   folder?: string | null;
   tags?: string[];
@@ -158,6 +159,7 @@ export function mapCredentials(res: unknown): Credential[] {
     username: c.username ?? "",
     type: c.authType === "key" ? "key" : "password",
     hasPassword: c.hasPassword,
+    hasKeyPassword: c.hasKeyPassword,
     description: c.description ?? "",
     folder: c.folder ?? "",
     tags: c.tags ?? [],

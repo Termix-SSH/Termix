@@ -41,14 +41,17 @@ export function SecretManagerFields({
   canManage = true,
 }: SecretManagerFieldsProps) {
   const { t } = useTranslation();
-  const { sources, loading } = useSources();
+  const { sources, loading, failed } = useSources();
 
   return (
     <>
       <FormRow
         label={t("editor.useAs")}
+        error={failed ? t("loadFailed") : undefined}
         hint={
-          !loading && sources.length === 0 ? t("picker.noSources") : undefined
+          !loading && !failed && sources.length === 0
+            ? t("picker.noSources")
+            : undefined
         }
       >
         <div className="flex flex-wrap items-center gap-2">

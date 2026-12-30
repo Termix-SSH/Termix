@@ -31,7 +31,7 @@ export function VaultUnlock({
   const [method, setMethod] = useState<Method>("sso");
   const [values, setValues] = useState<Record<string, string>>({});
   const [twoFactor, setTwoFactor] = useState<number[] | null>(null);
-  const [ssoOpened, setSsoOpened] = useState(false);
+  const [ssoUrl, setSsoUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const url = `/${source.id}/session`;
 
@@ -43,18 +43,18 @@ export function VaultUnlock({
         if (live) setSession(data);
       })
       .catch((error) => {
-        if (live) setFailed(apiErrorMessage(error, ""));
+        if (live) setFailed(apiErrorMessage(error, t("loadFailed")));
       });
     return () => {
       live = false;
     };
-  }, [api, url]);
+  }, [api, url, t]);
 
   const done = (next: VaultSession) => {
     setSession(next);
     setValues({});
     setTwoFactor(null);
-    setSsoOpened(false);
+    setSsoUrl("");
   };
 
   const run = async (work: () => Promise<void>) => {
@@ -67,6 +67,8 @@ export function VaultUnlock({
         setTwoFactor(providers.map(Number));
         toast.message(t("unlock.codeNeeded"));
       } else {
+        // A sign in page works once, so the next click asks for a new one.
+        setSsoUrl("");
         toast.error(apiErrorMessage(error, t("unlock.failed")));
       }
     } finally {
@@ -74,12 +76,19 @@ export function VaultUnlock({
     }
   };
 
-  const openSso = () =>
-    run(async () => {
+  const openSso = () => {
+    // A browser may block a window that opens after a wait, so the second
+    // click opens the same page right away.
+    if (ssoUrl) {
+      window.open(ssoUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    void run(async () => {
       const { data } = await api.post<{ url: string }>(`${url}/sso`);
       window.open(data.url, "_blank", "noopener,noreferrer");
-      setSsoOpened(true);
+      setSsoUrl(data.url);
     });
+  };
 
   const password = values.password ?? "";
   const body = () => {
@@ -193,11 +202,11 @@ export function VaultUnlock({
       {method === "sso" && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <Button busy={busy && !ssoOpened} onClick={() => void openSso()}>
+            <Button busy={busy && !ssoUrl} onClick={openSso}>
               {t("unlock.ssoOpen")}
             </Button>
             <span className="text-small text-fg-dim">
-              {t(ssoOpened ? "unlock.ssoPaste" : "unlock.ssoHint")}
+              {t(ssoUrl ? "unlock.ssoPaste" : "unlock.ssoHint")}
             </span>
           </div>
           {field("redirect", t("unlock.ssoAddress"))}

@@ -127,6 +127,39 @@ describe("OpksshOverlay", () => {
     open.mockRestore();
   });
 
+  it("opens the provider again when the browser blocked the window", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const { props, emit } = overlayProps();
+    render(<OpksshOverlay {...props} />);
+    emit({
+      type: "opkssh_status",
+      stage: "chooser",
+      requestId: "r",
+      url: "https://termix.test/chooser/r",
+      providers: [{ alias: "google", issuer: "https://google.test" }],
+    });
+    fireEvent.click(screen.getByText("dialog.signInWith:Google"));
+    fireEvent.click(screen.getByText("dialog.openBrowser"));
+    expect(open.mock.calls.map(([url]) => url)).toEqual([
+      "https://termix.test/chooser/r/select?op=google",
+      "https://termix.test/chooser/r/select?op=google",
+    ]);
+    open.mockRestore();
+  });
+
+  it("asks again after a sign-in that failed", () => {
+    const { props, emit } = overlayProps();
+    render(<OpksshOverlay {...props} />);
+    for (const type of ["opkssh_error", "opkssh_timeout"]) {
+      emit({ type: "opkssh_auth_required", hostId: 7 });
+      emit({ type, requestId: "", error: "bad issuer" });
+      fireEvent.click(screen.getByText("common.close"));
+    }
+    emit({ type: "opkssh_auth_required", hostId: 7 });
+    expect(props.send).toHaveBeenCalledTimes(3);
+    expect(props.fail).not.toHaveBeenCalled();
+  });
+
   it("disconnects when the sign-in takes too long", () => {
     vi.useFakeTimers();
     const { props, emit } = overlayProps();

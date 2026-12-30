@@ -266,6 +266,17 @@ describe("picking hosts and the new login", () => {
     );
   });
 
+  it("keeps the kind on screen when the hosts for the other did not load", async () => {
+    setup();
+    await checkHosts();
+    m.api.getLoginChangePlan.mockRejectedValueOnce(refuse("NOPE", 500));
+    const key = screen.getByRole("radio", { name: "loginChange.key" });
+    fireEvent.click(key);
+    await waitFor(() => expect(key.getAttribute("aria-checked")).toBe("false"));
+    expect(screen.getByLabelText("loginChange.password")).toBeTruthy();
+    expect(m.api.getLoginChangePlan).toHaveBeenLastCalledWith(5, "key");
+  });
+
   it("keeps entries for one account together on a phone", async () => {
     m.mobile = true;
     setup(plan({ hosts: [host(1, { with: [2] }), host(2, { with: [1] })] }));

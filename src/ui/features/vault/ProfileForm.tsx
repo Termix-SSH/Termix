@@ -33,23 +33,37 @@ type TextKey = {
   [K in keyof Form]: Form[K] extends string ? K : never;
 }[keyof Form];
 
+const EMPTY: Form = {
+  name: "",
+  provider: "vault",
+  vaultAddr: "",
+  vaultNamespace: "",
+  oidcMount: "",
+  oidcRole: "",
+  sshMount: "",
+  sshRole: "",
+  validPrincipals: "",
+  keyType: "ssh-ed25519",
+  fingerprint: "",
+  provisioner: "",
+  requireUsernamePrincipal: true,
+  shared: false,
+};
+
+/** A new profile starts with the mounts Vault uses itself. */
+const NEW: Form = {
+  ...EMPTY,
+  oidcMount: "oidc",
+  sshMount: "ssh-client-signer",
+};
+
 function toForm(profile: CertificateProfile | null): Form {
-  return {
-    name: profile?.name ?? "",
-    provider: profile?.provider ?? "vault",
-    vaultAddr: profile?.vaultAddr ?? "",
-    vaultNamespace: profile?.vaultNamespace ?? "",
-    oidcMount: profile ? (profile.oidcMount ?? "") : "oidc",
-    oidcRole: profile?.oidcRole ?? "",
-    sshMount: profile ? (profile.sshMount ?? "") : "ssh-client-signer",
-    sshRole: profile?.sshRole ?? "",
-    validPrincipals: profile?.validPrincipals ?? "",
-    keyType: profile?.keyType ?? "ssh-ed25519",
-    fingerprint: profile?.fingerprint ?? "",
-    provisioner: profile?.provisioner ?? "",
-    requireUsernamePrincipal: profile?.requireUsernamePrincipal ?? true,
-    shared: profile?.shared ?? false,
-  };
+  if (!profile) return NEW;
+  const saved = Object.entries(EMPTY).map(([key, empty]) => [
+    key,
+    profile[key as keyof Form] ?? empty,
+  ]);
+  return Object.fromEntries(saved) as Form;
 }
 
 function missingFields(form: Form): (keyof Form)[] {

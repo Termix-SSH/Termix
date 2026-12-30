@@ -33,6 +33,25 @@ const canGo = (plan: LoginChangePlan) =>
     plan.hosts.filter((host) => !host.block).map((host) => String(host.id)),
   );
 
+interface LoginValues {
+  password: string;
+  /** The key is pasted, not made here. */
+  paste: boolean;
+  privateKey: string;
+  passphrase: string;
+}
+
+/** What to send, or null while something is missing. */
+function newLogin(kind: LoginKind, values: LoginValues): NewLogin | null {
+  const { password, paste, privateKey, passphrase } = values;
+  if (kind === "password") return password ? { kind, password } : null;
+  if (!paste) return { kind, generate: true };
+  if (!privateKey.trim()) return null;
+  return { kind, privateKey, keyPassword: passphrase || undefined };
+}
+
+type Note = { text: string; tone: string };
+
 /** The new login, the hosts, and a look at each before anything changes. */
 export function ChangeSetup({
   first,
@@ -48,18 +67,20 @@ export function ChangeSetup({
 }) {
   const { t } = useTranslation();
   const mobile = useIsMobile();
-  const ids = { password: useId(), key: useId(), passphrase: useId() };
   const check = useFreshCheck();
   const [plan, setPlan] = useState(first);
   const [kind, setKind] = useState<LoginKind>(first.kind);
-  const [password, setPassword] = useState("");
-  const [paste, setPaste] = useState(false);
-  const [privateKey, setPrivateKey] = useState("");
-  const [passphrase, setPassphrase] = useState("");
+  const [login, setLogin] = useState<LoginValues>({
+    password: "",
+    paste: false,
+    privateKey: "",
+    passphrase: "",
+  });
   const [picked, setPicked] = useState(() => canGo(first));
   const [leadId, setLeadId] = useState("");
   const [looks, setLooks] = useState(new Map<string, HostLook>());
   const [looking, setLooking] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
   const [starting, setStarting] = useState(false);
   const [fault, setFault] = useState<string | null>(null);
   // Answers for a kind that is not wanted any more are dropped.
@@ -73,20 +94,29 @@ export function ChangeSetup({
   const unseen = chosen.filter((host) => !looks.has(String(host.id)));
   const leads = chosen.filter((host) => host.turn === 0);
   const lead = leads.find((host) => String(host.id) === leadId) ?? leads[0];
-  const ready =
-    kind === "password" ? !!password : !paste || !!privateKey.trim();
-  const busy = starting || looking !== null;
+  const next = newLogin(kind, login);
+  const busy = starting || loading || looking !== null;
 
   const load = async (next: LoginKind) => {
-    round.current += 1;
+    const mine = ++round.current;
+    const before = kind;
+    setKind(next);
+    setFault(null);
     setLooks(new Map());
+    setLoading(true);
     try {
       const fresh = await getLoginChangePlan(plan.credentialId, next);
+      if (mine !== round.current) return;
       if (fresh.changeId) return onStarted(fresh.changeId);
       setPlan(fresh);
       setPicked(canGo(fresh));
     } catch (error) {
+      if (mine !== round.current) return;
+      // The hosts on screen are still the ones for the kind before.
+      setKind(before);
       setFault(errorText(t, error));
+    } finally {
+      if (mine === round.current) setLoading(false);
     }
   };
 
@@ -145,14 +175,9 @@ export function ChangeSetup({
   };
 
   const start = async () => {
+    if (!next) return;
     setFault(null);
     setStarting(true);
-    const next: NewLogin =
-      kind === "password"
-        ? { kind, password }
-        : paste
-          ? { kind, privateKey, keyPassword: passphrase || undefined }
-          : { kind, generate: true };
     try {
       const change = await check.send((proof) =>
         startLoginChange(plan.credentialId, {
@@ -171,7 +196,7 @@ export function ChangeSetup({
   };
 
   /** One line per thing to know about a host, the worst first. */
-  const notes = (host: PlanHost): { text: string; tone: string }[] => {
+  const notes = (host: PlanHost): Note[] => {
     if (host.block) {
       return [{ text: reasonText(t, host.block), tone: "text-fg-dim" }];
     }
@@ -279,8 +304,8 @@ export function ChangeSetup({
     <Button
       variant="primary"
       busy={starting}
-      disabled={busy || !ready || chosen.length === 0}
-      title={ready ? undefined : t("loginChange.needsLogin")}
+      disabled={busy || !next || chosen.length === 0}
+      title={next ? undefined : t("loginChange.needsLogin")}
       onClick={() => void start()}
     >
       {t("loginChange.change", { count: chosen.length })}
@@ -319,8 +344,6 @@ export function ChangeSetup({
               value={kind}
               onChange={(next: LoginKind) => {
                 if (busy || next === kind) return;
-                setKind(next);
-                setFault(null);
                 void load(next);
               }}
               items={[
@@ -329,62 +352,11 @@ export function ChangeSetup({
               ]}
             />
           </FormRow>
-          {kind === "password" ? (
-            <FormRow label={t("loginChange.password")} htmlFor={ids.password}>
-              <PasswordInput
-                id={ids.password}
-                value={password}
-                onGenerate={setPassword}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </FormRow>
-          ) : (
-            <>
-              <FormRow
-                label={t("loginChange.keyFrom")}
-                hint={paste ? undefined : t("loginChange.makeKeyHint")}
-              >
-                <ButtonGroup
-                  label={t("loginChange.keyFrom")}
-                  value={paste ? "paste" : "make"}
-                  onChange={(next: string) => setPaste(next === "paste")}
-                  items={[
-                    { value: "make", label: t("loginChange.makeKey") },
-                    { value: "paste", label: t("loginChange.pasteKey") },
-                  ]}
-                />
-              </FormRow>
-              {paste && (
-                <>
-                  <FormRow
-                    label={t("loginChange.privateKey")}
-                    htmlFor={ids.key}
-                  >
-                    <Textarea
-                      id={ids.key}
-                      className="font-mono"
-                      rows={5}
-                      spellCheck={false}
-                      autoComplete="off"
-                      placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
-                      value={privateKey}
-                      onChange={(event) => setPrivateKey(event.target.value)}
-                    />
-                  </FormRow>
-                  <FormRow
-                    label={t("loginChange.passphrase")}
-                    htmlFor={ids.passphrase}
-                  >
-                    <PasswordInput
-                      id={ids.passphrase}
-                      value={passphrase}
-                      onChange={(event) => setPassphrase(event.target.value)}
-                    />
-                  </FormRow>
-                </>
-              )}
-            </>
-          )}
+          <NewLoginFields
+            kind={kind}
+            values={login}
+            onChange={(part) => setLogin((before) => ({ ...before, ...part }))}
+          />
           {leads.length > 1 && lead && (
             <FormRow
               label={t("loginChange.goesFirst")}
@@ -413,38 +385,13 @@ export function ChangeSetup({
           {plan.hosts.length === 0 ? (
             <EmptyState icon={ServerIcon} title={t("loginChange.noHosts")} />
           ) : mobile ? (
-            plan.hosts.map((host) => {
-              const key = String(host.id);
-              return (
-                <label key={key} className="flex min-h-touch items-start gap-3">
-                  <Checkbox
-                    aria-label={host.name}
-                    checked={picked.has(key)}
-                    disabled={busy || !!host.block}
-                    onCheckedChange={(on) => {
-                      const next = new Set(picked);
-                      if (on === true) next.add(key);
-                      else next.delete(key);
-                      pick(next);
-                    }}
-                  />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="break-words">{host.name}</span>
-                    <span className="break-all font-mono text-small text-fg-dim">
-                      {`${host.username}@${host.address}`}
-                    </span>
-                    {notes(host).map((note) => (
-                      <span
-                        key={note.text}
-                        className={`text-small ${note.tone}`}
-                      >
-                        {note.text}
-                      </span>
-                    ))}
-                  </span>
-                </label>
-              );
-            })
+            <HostChoices
+              hosts={plan.hosts}
+              picked={picked}
+              onPick={pick}
+              notes={notes}
+              disabled={busy}
+            />
           ) : (
             <Table
               columns={columns}
@@ -463,5 +410,129 @@ export function ChangeSetup({
         </SectionCard>
       </div>
     </SubPage>
+  );
+}
+
+function NewLoginFields({
+  kind,
+  values,
+  onChange,
+}: {
+  kind: LoginKind;
+  values: LoginValues;
+  onChange: (part: Partial<LoginValues>) => void;
+}) {
+  const { t } = useTranslation();
+  const ids = { password: useId(), key: useId(), passphrase: useId() };
+  const { password, paste, privateKey, passphrase } = values;
+  return (
+    <>
+      {kind === "password" ? (
+        <FormRow label={t("loginChange.password")} htmlFor={ids.password}>
+          <PasswordInput
+            id={ids.password}
+            value={password}
+            onGenerate={(password) => onChange({ password })}
+            onChange={(event) => onChange({ password: event.target.value })}
+          />
+        </FormRow>
+      ) : (
+        <>
+          <FormRow
+            label={t("loginChange.keyFrom")}
+            hint={paste ? undefined : t("loginChange.makeKeyHint")}
+          >
+            <ButtonGroup
+              label={t("loginChange.keyFrom")}
+              value={paste ? "paste" : "make"}
+              onChange={(next: string) => onChange({ paste: next === "paste" })}
+              items={[
+                { value: "make", label: t("loginChange.makeKey") },
+                { value: "paste", label: t("loginChange.pasteKey") },
+              ]}
+            />
+          </FormRow>
+          {paste && (
+            <>
+              <FormRow label={t("loginChange.privateKey")} htmlFor={ids.key}>
+                <Textarea
+                  id={ids.key}
+                  className="font-mono"
+                  rows={5}
+                  spellCheck={false}
+                  autoComplete="off"
+                  placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+                  value={privateKey}
+                  onChange={(event) =>
+                    onChange({ privateKey: event.target.value })
+                  }
+                />
+              </FormRow>
+              <FormRow
+                label={t("loginChange.passphrase")}
+                htmlFor={ids.passphrase}
+              >
+                <PasswordInput
+                  id={ids.passphrase}
+                  value={passphrase}
+                  onChange={(event) =>
+                    onChange({ passphrase: event.target.value })
+                  }
+                />
+              </FormRow>
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+/** The hosts to pick on a phone, where a table is too wide. */
+function HostChoices({
+  hosts,
+  picked,
+  onPick,
+  notes,
+  disabled,
+}: {
+  hosts: PlanHost[];
+  picked: Set<string>;
+  onPick: (keys: Set<string>) => void;
+  notes: (host: PlanHost) => Note[];
+  disabled: boolean;
+}) {
+  return (
+    <>
+      {hosts.map((host) => {
+        const key = String(host.id);
+        return (
+          <label key={key} className="flex min-h-touch items-start gap-3">
+            <Checkbox
+              aria-label={host.name}
+              checked={picked.has(key)}
+              disabled={disabled || !!host.block}
+              onCheckedChange={(on) => {
+                const next = new Set(picked);
+                if (on === true) next.add(key);
+                else next.delete(key);
+                onPick(next);
+              }}
+            />
+            <span className="flex min-w-0 flex-col">
+              <span className="break-words">{host.name}</span>
+              <span className="break-all font-mono text-small text-fg-dim">
+                {`${host.username}@${host.address}`}
+              </span>
+              {notes(host).map((note) => (
+                <span key={note.text} className={`text-small ${note.tone}`}>
+                  {note.text}
+                </span>
+              ))}
+            </span>
+          </label>
+        );
+      })}
+    </>
   );
 }

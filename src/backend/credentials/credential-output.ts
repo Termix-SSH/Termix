@@ -20,6 +20,7 @@ export function formatCredentialOutput(
     authType: credential.authType,
     username: credential.username || null,
     hasPassword: !!credential.password,
+    hasKeyPassword: !!credential.keyPassword,
     publicKey: credential.publicKey,
     hasCertPublicKey: !!credential.certPublicKey,
     // Public, and the form saves whatever it was given here.

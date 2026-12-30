@@ -23,7 +23,7 @@ export function storedFor(credential: Credential | null): StoredSecrets {
     // An older server does not say, so go by the kind.
     hasPassword: credential.hasPassword ?? credential.type === "password",
     hasKey: credential.type === "key",
-    hasKeyPassword: false,
+    hasKeyPassword: credential.hasKeyPassword ?? credential.type === "key",
     keyReference: credential.secretRefs?.key,
   };
 }

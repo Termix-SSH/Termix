@@ -61,6 +61,10 @@ describe("SshCertOverlay", () => {
       "_blank",
       "noopener,noreferrer",
     );
+    // Again from the waiting dialog, for a browser that blocked the window.
+    expect(screen.getByText("dialog.waiting")).toBeTruthy();
+    fireEvent.click(screen.getByText("dialog.openBrowser"));
+    expect(open).toHaveBeenCalledTimes(2);
     emit({ type: "vault_completed" });
     expect(props.send).toHaveBeenLastCalledWith("vault_auth_completed", {
       hostId: 7,

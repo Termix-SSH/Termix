@@ -329,6 +329,55 @@ describe("VaultUnlockTab", () => {
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/s1/session"));
   });
 
+  it("opens the same sign in page again, and a new one after a failure", async () => {
+    const opened = vi.spyOn(window, "open").mockReturnValue(null);
+    opened.mockClear();
+    const api = apiStub(
+      {
+        "/": { sources: [vault] },
+        "/s1/session": { unlocked: false, email: null, expiresAt: null },
+      },
+      {
+        "/s1/session/sso": { url: "https://vault.test/sso" },
+        "/s1/session": refusal({ error: "Wrong master password" }),
+      },
+    );
+    await open(api);
+    const button = await screen.findByRole("button", {
+      name: locales.unlock.ssoOpen,
+    });
+    fireEvent.click(button);
+    await screen.findByText(locales.unlock.ssoPaste);
+    fireEvent.click(button);
+    expect(opened).toHaveBeenCalledTimes(2);
+    expect(api.post).toHaveBeenCalledTimes(1);
+    type(locales.unlock.ssoAddress, "http://localhost:8065/?code=1&state=2");
+    type(locales.unlock.masterPassword, "wrong");
+    fireEvent.click(
+      screen.getByRole("button", { name: locales.unlock.submit }),
+    );
+    expect(await screen.findByText(locales.unlock.ssoHint)).toBeTruthy();
+    await waitFor(() =>
+      expect(button.getAttribute("aria-busy")).not.toBe("true"),
+    );
+    fireEvent.click(button);
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(3));
+    expect(api.post).toHaveBeenLastCalledWith("/s1/session/sso");
+  });
+
+  it("says when the sources or the session can't be read", async () => {
+    const gets: Record<string, unknown> = { "/": new Error("") };
+    await open(apiStub(gets));
+    expect(await screen.findByText(locales.loadFailed)).toBeTruthy();
+    expect(screen.queryByText(locales.unlock.none)).toBeNull();
+    gets["/"] = { sources: [vault] };
+    gets["/s1/session"] = new Error("");
+    fireEvent.click(screen.getByRole("button"));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      locales.loadFailed,
+    );
+  });
+
   it("asks for a two step code and sends it", async () => {
     const api = apiStub({
       "/": { sources: [vault] },

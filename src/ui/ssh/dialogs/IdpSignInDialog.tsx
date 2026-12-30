@@ -125,7 +125,18 @@ export function IdpSignInDialog({
         )}
 
         {canCancel && (
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-end gap-2">
+            {/* The browser may have blocked the window, or it was closed. */}
+            {stage === "waiting" && authUrl && (
+              <button
+                type="button"
+                onClick={onOpenUrl}
+                className={PROMPT_BUTTON}
+              >
+                <LinkExternalIcon className="size-icon" />
+                {openLabel}
+              </button>
+            )}
             <button type="button" onClick={onCancel} className={PROMPT_BUTTON}>
               {showError ? t("common.close") : t("common.cancel")}
             </button>

@@ -215,7 +215,6 @@ router.get(
 
       const output = formatCredentialOutput(credential);
       output.hasKey = !!credential.key;
-      output.hasKeyPassword = !!credential.keyPassword;
       const fields = secretMayBeShown(credential)
         ? (["password", "keyPassword"] as const).filter(
             (field) => credential[field],

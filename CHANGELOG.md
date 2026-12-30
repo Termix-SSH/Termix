@@ -784,6 +784,11 @@
 - Saving a key with a wrong passphrase, or the file of a security key, says so right away instead of failing at the next connection
 - A copy of a credential that is kept only on this device is kept only there too
 - Editing a credential shared with you no longer shows it without its tags
+- A busy or restarting Bitwarden or Vaultwarden server no longer locks your vault
+- The OPKSSH, Vault and step-ca sign in can open its window again when the browser blocked it, and says why it failed when the login page or the helper reports an error
+- OPKSSH asks you to sign in again after a try that failed or took too long, instead of only reporting a failed login
+- A Vault, step-ca or secret manager server that never finishes its answer no longer keeps a connection waiting forever
+- An OPKSSH sign in is no longer used in the last minute before it runs out, when the host would refuse it
 
 ### Removed
 

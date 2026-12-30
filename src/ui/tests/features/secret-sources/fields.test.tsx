@@ -137,6 +137,30 @@ describe("Secret manager fields", () => {
     expect(latest.username).toBe("vault://secret/termix/hosts/web#username");
   });
 
+  it("says why an item did not open and tries again", async () => {
+    const answers: Record<string, unknown> = {
+      "/": { sources: [source({ kind: "infisical" })] },
+      "/s1/items": { items: [item({ name: "web" })], truncated: false },
+      "/s1/fields": refusal({ error: "Gone" }),
+    };
+    await open(apiStub(answers));
+    await browse();
+    fireEvent.click(await screen.findByText("web"));
+    expect((await screen.findByRole("alert")).textContent).toBe("Gone");
+    answers["/s1/fields"] = {
+      fields: [{ name: "token", reference: "infisical://web/token" }],
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    fireEvent.click(await screen.findByText("token"));
+    expect(latest.password).toBe("infisical://web/token");
+  });
+
+  it("says when the sources could not be loaded", async () => {
+    await open(apiStub({ "/": new Error("off") }));
+    expect(await screen.findByText(locales.loadFailed)).toBeTruthy();
+    expect(screen.queryByText(locales.picker.noSources)).toBeNull();
+  });
+
   it("takes a ready reference straight from a row", async () => {
     await open(
       apiStub({
