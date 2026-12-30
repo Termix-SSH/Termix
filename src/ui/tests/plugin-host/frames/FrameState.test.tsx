@@ -14,13 +14,13 @@ vi.mock("@/registry/plugin-store", () => ({
     ]),
   }),
 }));
-vi.mock("@/shell/controller/shell-context", () => ({
-  useOptionalShellController: () => ({
+vi.mock("@/shell/controller/shell-context", async () => ({
+  ...(await import("../../shell/mock-shell")).mockShellContext(() => ({
     tabs: {
       list: [{ id: "t1", instanceId: "i1" }],
       setActive: shell.setActive,
     },
-  }),
+  })),
 }));
 vi.mock("@/features/ssh-terminal/session-registry", () => ({
   setTerminalReveal: (next: ((id: string) => void) | null) => {

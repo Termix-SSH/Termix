@@ -10,7 +10,7 @@ import { SearchIcon, ServerIcon } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { useCredentialOptions } from "@/hosts/editor/use-credential-options";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type {
   HostSourceInfo,
   SourceField,
@@ -110,7 +110,7 @@ export function SourceForm({
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const credentials = useCredentialOptions();
   const { wrongField, setWrongField, errorText } = useSourceErrors();
   const preview = useSourcePreview((error) =>

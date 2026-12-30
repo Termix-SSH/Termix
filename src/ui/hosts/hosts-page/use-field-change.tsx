@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { bulkUpdateSSHHosts } from "@/api/ssh-host-management-api";
 import { ActionBandForm } from "@/components/action-band";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type { Host } from "@/types/ui-types";
 
 /** Moving the ticked hosts to a folder, or tagging them, in the band. */
 export function useFieldChange() {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const [change, setChange] = useState<{
     field: "folder" | "tag";
     ids: number[];

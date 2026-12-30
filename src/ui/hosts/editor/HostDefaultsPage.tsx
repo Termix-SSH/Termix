@@ -14,7 +14,7 @@ import {
   MANAGE_REQUEST_EVENT,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { defaultsRows, type DefaultsRow } from "./defaults-rows";
 import { Choice } from "./fields";
 import { HostEditView } from "./HostEditView";
@@ -46,7 +46,7 @@ function description(row: DefaultsRow, t: (key: string) => string) {
  */
 export function HostDefaultsPage({ tab }: TabProps) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const { has } = usePermissions();
   const rows = defaultsRows(hosts.list, has("admin.settings.manage"), t);
   const [rowKey, setRowKey] = useState(() => takeRowKey() ?? "user");

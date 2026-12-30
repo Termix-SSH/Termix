@@ -3,7 +3,7 @@ import { DashboardIcon } from "@/components/icons";
 import { ToolTab } from "@/components/frame-kit";
 import { hostActionsFor, useHostActions } from "@/registry/host-contributions";
 import type { Tab } from "@/types/ui-types";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { hostToolLayout } from "../frame/tool-tabs";
 
 /**
@@ -20,7 +20,11 @@ export function PaneTools({
   tab: Tab;
 }) {
   const { t } = useTranslation();
-  const { tabs, split, hosts } = useShellController();
+  const shell = useShell((shell) => ({
+    tabs: shell.tabs.list,
+    showTool: shell.split.showTool,
+    hosts: shell.hosts.list,
+  }));
   const all = useHostActions();
   const host = tab.host;
   if (!host) return null;
@@ -29,9 +33,9 @@ export function PaneTools({
   const hostTab =
     tab.type === "host-overview" ||
     actions.some((a) => a.tabType === tab.type) ||
-    hosts.list.some((h) => h.id === host.id);
+    shell.hosts.some((h) => h.id === host.id);
   if (!hostTab) return null;
-  const hostTabs = tabs.list.filter((open) => open.host?.id === host.id);
+  const hostTabs = shell.tabs.filter((open) => open.host?.id === host.id);
   const { tools } = hostToolLayout(actions, hostTabs);
   return (
     <div
@@ -46,7 +50,7 @@ export function PaneTools({
           active={tab.type === slot.type}
           icon={slot.action ? <slot.action.icon /> : <DashboardIcon />}
           onClick={() =>
-            split.showTool(paneId, host, { type: slot.type }, slot.action)
+            shell.showTool(paneId, host, { type: slot.type }, slot.action)
           }
         >
           {slot.action ? t(slot.action.titleKey) : t("frame.overview")}

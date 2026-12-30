@@ -162,7 +162,7 @@ export function RowBadges({
 }) {
   const badges = hostBadgesFor(useHostBadges(), host);
   const indicators = hostStatusIndicatorsFor(useHostStatusIndicators(), host);
-  const pluginBadges = useHostRowFrame()?.pluginBadges ?? true;
+  const pluginBadges = useHostRowFrame(host.id)?.pluginBadges ?? true;
   return (
     <>
       {indicators.length > 0 && (

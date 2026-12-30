@@ -21,7 +21,10 @@ vi.mock("@/hosts/use-host-policy", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({ hosts: { list: [] }, tabs: {} }),
+  ...(await import("../../shell/mock-shell")).mockShellContext(() => ({
+    hosts: { list: [] },
+    tabs: {},
+  })),
 }));
 
 import { AddHostPage } from "@/hosts/editor/AddHostPage";

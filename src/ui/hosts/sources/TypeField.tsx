@@ -8,7 +8,7 @@ import {
   TextField,
 } from "@/components/form-fields";
 import { HostParentPicker } from "@/hosts/HostParentPicker";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type { SourceField } from "@/types/host-sources";
 
 /** One field of the source type's own form. */
@@ -26,7 +26,7 @@ export function TypeField({
   onChange: (value: unknown) => void;
 }) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const shared = {
     label: t(field.labelKey),
     hint: field.hintKey ? t(field.hintKey) : undefined,

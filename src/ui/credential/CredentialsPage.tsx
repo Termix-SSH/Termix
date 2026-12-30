@@ -35,7 +35,7 @@ import {
 } from "@/manage/manage-requests";
 import { declareActionSlot, invokeAction } from "@/registry/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { CredentialShareModal } from "@/credential/CredentialShareModal";
 import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 import type { Credential, Host } from "@/types/ui-types";
@@ -129,7 +129,8 @@ function useManageRequests({
 export function CredentialsPage({ tab }: Partial<TabProps>) {
   const { t } = useTranslation();
   const mobile = useIsMobile();
-  const { hosts, tabs } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
+  const tabs = useShell((shell) => ({ open: shell.tabs.open }));
   const confirm = useConfirm();
   const guard = useUnsavedGuard(tab?.id ?? "credentials");
   const { list, loading, failed, health, reload } = useCredentialList();

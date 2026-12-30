@@ -19,7 +19,7 @@ import {
 import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ActionSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type { Host } from "@/types/ui-types";
 import { keyOf } from "../host-columns";
 import { requestBulkEdit } from "../page-requests";
@@ -37,7 +37,7 @@ export function SelectionMenu({
   onDelete: () => void;
 }) {
   const { t } = useTranslation();
-  const { tabs } = useShellController();
+  const connectHost = useShell((shell) => shell.tabs.connectHost);
   const { has } = usePermissions();
   // Moving, tagging and deleting all change the host itself.
   const owned = chosen.every(canDeleteHost);
@@ -48,7 +48,7 @@ export function SelectionMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem
-          onSelect={() => chosen.forEach((h) => tabs.connectHost(h))}
+          onSelect={() => chosen.forEach((h) => connectHost(h))}
         >
           <PlugIcon />
           {t("common.connect")}

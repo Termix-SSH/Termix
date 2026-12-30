@@ -1,4 +1,5 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import type { ShellStore } from "@/shell/controller/shell-store";
 
 /** What the frame tells each host row: is it open, and what to show. */
 export interface HostRowFrame {
@@ -21,8 +22,32 @@ export interface HostRowFrame {
   menuButton: boolean;
 }
 
-export const HostRowFrameContext = createContext<HostRowFrame | null>(null);
+export type HostRowFrameStore = ShellStore<HostRowFrame>;
 
-export function useHostRowFrame(): HostRowFrame | null {
-  return useContext(HostRowFrameContext);
+export const HostRowFrameContext = createContext<HostRowFrameStore | null>(
+  null,
+);
+
+const noSubscription = () => () => {};
+
+/** Everything of the frame that one row draws. */
+function rowLook(frame: HostRowFrame, hostId: string): string {
+  return [
+    frame.openCount(hostId),
+    frame.frontHostId === hostId,
+    frame.searchHostId === hostId,
+    frame.showClose,
+    frame.openInTree,
+    frame.osLogos,
+    frame.pluginBadges,
+    frame.menuButton,
+  ].join();
+}
+
+/** The frame for one host's row, which redraws only when that row changes. */
+export function useHostRowFrame(hostId: string): HostRowFrame | null {
+  const store = useContext(HostRowFrameContext);
+  const read = () => (store ? rowLook(store.get(), hostId) : "");
+  useSyncExternalStore(store?.subscribe ?? noSubscription, read, read);
+  return store?.get() ?? null;
 }

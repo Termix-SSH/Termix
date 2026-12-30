@@ -26,10 +26,10 @@ vi.mock("@/jobs/index", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     callbacks: { openTab: vi.fn(), openSingletonTab: m.openSingletonTab },
     hosts: { list: [] },
-  }),
+  })),
 }));
 
 import {

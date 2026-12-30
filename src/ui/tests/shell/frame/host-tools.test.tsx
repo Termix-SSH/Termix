@@ -55,7 +55,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     tabs: {
       list: m.tabs,
       activeId: "t1",
@@ -70,7 +70,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     split: m.split,
     hosts: { edit: vi.fn(), list: [m.host] },
     callbacks: { openRailView: vi.fn() },
-  }),
+  })),
 }));
 vi.mock("@/registry/host-contributions", () => ({
   useHostActions: () => [],

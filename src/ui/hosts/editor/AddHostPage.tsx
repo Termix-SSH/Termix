@@ -13,7 +13,7 @@ import {
   takeManageRequest,
 } from "@/manage/manage-requests";
 import { useHostPolicy } from "@/hosts/use-host-policy";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { useHostProtocols } from "@/registry/host-protocols";
 import { useHostEditorSections } from "@/registry/host-editor-sections";
@@ -41,7 +41,7 @@ export function FirstHostForm({
   onSaved: (saved: SSHHost, connect: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const state = useHostForm({ host: null });
   const credentials = useCredentialOptions();
   const pluginProtocols = useHostProtocols();
@@ -159,7 +159,7 @@ function AddHostForm({
   onDone: (saved: SSHHost, connect: boolean) => void;
   onCancel: () => void;
 }) {
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const { setDirty } = useUnsavedGuard(tabId);
   return (
     <HostEditView
@@ -183,7 +183,11 @@ function AddHostForm({
 export function AddHostPage({ tab }: TabProps) {
   const { t } = useTranslation();
   const policy = useHostPolicy();
-  const { tabs } = useShellController();
+  const tabs = useShell((shell) => ({
+    close: shell.tabs.close,
+    open: shell.tabs.open,
+    connectHost: shell.tabs.connectHost,
+  }));
   // Read without taking: React may throw a first render away and run it
   // again, which must find the draft still there. The effect takes it.
   const [draft, setDraft] = useState<{ value?: HostDraft; round: number }>(

@@ -5,7 +5,7 @@ import { GlobeIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { HostParentPicker } from "@/hosts/HostParentPicker";
 import { desktopBridge } from "@/lib/desktop-bridge";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type { ScanInfo } from "@/types/host-scan";
 
 function rangeHint(info: ScanInfo | null, via: string) {
@@ -34,7 +34,7 @@ export function ScanTarget({
   onVia: (hostId: string) => void;
 }) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   return (
     <SectionCard title={t("networkScanForm.what")} icon={<GlobeIcon />}>
       <TextField

@@ -5,7 +5,7 @@ import { SectionCard } from "@/components/section-card";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useFolderOptions } from "@/hosts/editor/use-folder-options";
 import { FolderPathPicker } from "@/hosts/FolderPathPicker";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type { SourcePlacement, SourceTypeInfo } from "@/types/host-sources";
 import type { ChangeSourceSettings, SourceSettings } from "./source-settings";
 
@@ -108,7 +108,7 @@ export function SourceNewHosts({
   asksUsername: boolean;
 }) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const { folderPaths, folderMeta } = useFolderOptions(hosts.list);
   const { folder } = settings;
   const parent = type.parentLabelKey ? t(type.parentLabelKey) : "";

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { invokeAction } from "@/registry/action-registry";
 import { TABS_MENU_SLOT } from "@/shell/tabs-menu-slot";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages, type PageDef } from "./pages";
 import { BrandMenuButton } from "@/components/brand-logo";
@@ -118,7 +118,8 @@ export function PageMenu({
   side?: "bottom" | "left" | "right";
 }) {
   const { t } = useTranslation();
-  const { callbacks, tabs } = useShellController();
+  const callbacks = useShell((shell) => shell.callbacks);
+  const activeType = useShell((shell) => shell.tabs.active?.type);
   const pages = usePages();
   const { pinned, locked } = usePagePins();
   const [open, setOpen] = useState(false);
@@ -145,7 +146,7 @@ export function PageMenu({
           pages={pages}
           pinned={pinned}
           locked={locked}
-          activeType={tabs.active?.type}
+          activeType={activeType}
           onOpen={(id) => {
             setOpen(false);
             callbacks.openRailView(id);

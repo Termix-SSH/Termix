@@ -37,7 +37,7 @@ import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeGroups } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
 import { JobsIndicator } from "@/shell/frame/JobsButton";
@@ -88,15 +88,16 @@ function ThemeChoice() {
 
 export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
-  const {
-    tabs,
-    callbacks,
-    username,
-    logout,
-    isMobile,
-    isElectron,
-    regions: { left },
-  } = useShellController();
+  const { openSingleton, callbacks, username, logout, isMobile, isElectron } =
+    useShell((shell) => ({
+      openSingleton: shell.tabs.openSingleton,
+      callbacks: shell.callbacks,
+      username: shell.username,
+      logout: shell.logout,
+      isMobile: shell.isMobile,
+      isElectron: shell.isElectron,
+    }));
+  const left = useShell((shell) => shell.regions.left);
   const railItems = useRailItems();
   const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
   // Desktop only, and gone when the Sync feature is off.
@@ -141,14 +142,14 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         <DropdownMenuContent>
           {/* A phone has no Settings button beside this menu. */}
           {isMobile && (
-            <DropdownMenuItem onSelect={() => tabs.openSingleton("settings")}>
+            <DropdownMenuItem onSelect={() => openSingleton("settings")}>
               <GearIcon />
               {t("nav.settings")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem
             onSelect={() =>
-              tabs.openSingleton("settings", undefined, undefined, {
+              openSingleton("settings", undefined, undefined, {
                 section: "account",
                 revealAt: Date.now(),
               })
@@ -193,7 +194,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         <>
           <IconButton
             label={t("nav.settings")}
-            onClick={() => tabs.openSingleton("settings")}
+            onClick={() => openSingleton("settings")}
           >
             <GearIcon />
           </IconButton>
@@ -218,7 +219,7 @@ export function PhoneHeader({
   back: () => void;
   navigate: () => void;
 }) {
-  const { palette } = useShellController();
+  const openPalette = useShell((shell) => shell.palette.open);
   const { t } = useTranslation();
   return (
     <Pane
@@ -235,7 +236,7 @@ export function PhoneHeader({
       <div className="flex-1" />
       {/* The host list has its own search box. */}
       {!tree && (
-        <IconButton label={t("frame.findAnything")} onClick={palette.open}>
+        <IconButton label={t("frame.findAnything")} onClick={openPalette}>
           <SearchIcon />
         </IconButton>
       )}

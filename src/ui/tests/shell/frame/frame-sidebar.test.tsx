@@ -17,7 +17,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     hosts: { tree: null, list: [], loading: false, edit: vi.fn() },
     tabs: { list: m.tabs, activeId: null, connectHost: vi.fn() },
     callbacks: { openHostEditor: m.openHostEditor },
@@ -33,7 +33,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     },
     isMobile: false,
     palette: { open: vi.fn() },
-  }),
+  })),
 }));
 vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: m.manualCreate }),

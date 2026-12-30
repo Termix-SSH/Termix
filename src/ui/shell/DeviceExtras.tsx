@@ -4,7 +4,7 @@ import { takeOpenLink, type OpenLink } from "@/lib/open-link";
 import { isElectron } from "@/lib/electron";
 import { useWakeLock } from "@/lib/wake-lock";
 import { invokeAction, listActions } from "@/registry/action-registry";
-import { useShellController } from "./controller/shell-context";
+import { useShell, useShellReader } from "./controller/shell-context";
 
 /**
  * What the device itself asks of the app: the screen kept on while a session
@@ -12,15 +12,23 @@ import { useShellController } from "./controller/shell-context";
  * Only loaded when one of those is in use (lib/device-extras).
  */
 export default function DeviceExtras() {
-  const shell = useShellController();
-  const { hosts, tabs } = shell;
-  const ready = hosts.loaded && tabs.ready && shell.pluginsSettled;
+  const readShell = useShellReader();
+  const ready = useShell(
+    (shell) => shell.hosts.loaded && shell.tabs.ready && shell.pluginsSettled,
+  );
 
   useWakeLock(
-    tabs.list.some((tab) => !!tab.host || tab.type === "local-terminal"),
+    useShell((shell) =>
+      shell.tabs.list.some(
+        (tab) => !!tab.host || tab.type === "local-terminal",
+      ),
+    ),
   );
 
   const act = (link: OpenLink) => {
+    const shell = readShell();
+    if (!shell) return;
+    const { hosts, tabs } = shell;
     if (link.open === "alerts") {
       const shows = listActions().some((action) => action.id === "alerts.show");
       if (link.alert && shows) void invokeAction("alerts.show", link.alert);

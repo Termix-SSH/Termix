@@ -32,7 +32,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     username: "ada",
     isElectron: m.isElectron,
     isMobile: m.isMobile,
@@ -40,7 +40,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     tabs: { openSingleton: m.openSingleton },
     callbacks: { openRailView: m.openRailView },
     regions: { left: { open: m.leftOpen, setOpen: m.setOpen } },
-  }),
+  })),
 }));
 vi.mock("@/sidebar/rail-items", () => ({
   useRailItems: () => [

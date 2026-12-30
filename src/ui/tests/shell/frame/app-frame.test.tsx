@@ -14,7 +14,7 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     isMobile: m.isMobile,
     hosts: { list: [] },
     split: {
@@ -24,7 +24,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     },
     fullscreen: { active: false },
     tabs: { list: m.list, topLevel: m.list, activeId: m.activeId },
-  }),
+  })),
 }));
 vi.mock("@/shell/InterfaceDefaultsSync", () => ({
   InterfaceDefaultsSync: () => null,

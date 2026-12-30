@@ -31,7 +31,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     isAdmin: m.isAdmin,
     hosts: { list: m.hosts, edit: vi.fn() },
     callbacks: {},
@@ -44,7 +44,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       connectHost: m.connectHost,
       openSingleton: m.openSingleton,
     },
-  }),
+  })),
 }));
 vi.mock("@/shell/frame/pages", () => ({
   usePages: () => [

@@ -34,10 +34,10 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../shell/mock-shell")).mockShellContext(() => ({
     hosts: { list: m.hosts, reload: vi.fn() },
     tabs: { open: vi.fn() },
-  }),
+  })),
 }));
 vi.mock("@/api/credentials-api", () => ({
   getCredentials: vi.fn(async () => {

@@ -190,7 +190,7 @@ export function RowEndButtons({
   onOpenMenu: (position: { x: number; y: number }) => void;
 }) {
   const { t } = useTranslation();
-  const frame = useHostRowFrame();
+  const frame = useHostRowFrame(host.id);
   const close = !!frame?.showClose && frame.openCount(host.id) > 0;
   const menu = !!frame?.menuButton && !selectionMode;
   if (!close && !menu && !canMove) return null;

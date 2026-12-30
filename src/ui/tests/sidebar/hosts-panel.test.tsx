@@ -31,8 +31,7 @@ const shell = vi.hoisted(() => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => shell,
-  useOptionalShellController: () => shell,
+  ...(await import("../shell/mock-shell")).mockShellContext(() => shell),
 }));
 const smart = vi.hoisted(() => ({
   folders: [] as unknown[],

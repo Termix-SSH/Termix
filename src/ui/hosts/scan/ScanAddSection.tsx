@@ -5,7 +5,7 @@ import { ServerIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { useFolderOptions } from "@/hosts/editor/use-folder-options";
 import { FolderPathPicker } from "@/hosts/FolderPathPicker";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import type { useScanAdd } from "./use-scan-add";
 
 /** Folder, sign in and tags for the machines being added. */
@@ -17,7 +17,7 @@ export function ScanAddSection({
   count: number;
 }) {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const { folderPaths, folderMeta } = useFolderOptions(hosts.list);
   const { credentials, credential } = form;
   return (

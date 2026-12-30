@@ -39,7 +39,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../shell/mock-shell")).mockShellContext(() => ({
     hosts: { list: m.list, reload: m.reload },
     tabs: {
       open: m.open,
@@ -48,7 +48,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       handleFor: () => m.handle,
     },
     callbacks: { editHost: m.editHost },
-  }),
+  })),
 }));
 vi.mock("@/api/plugin-transport", () => ({
   createPluginApi: (plugin: string) => ({

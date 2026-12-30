@@ -21,7 +21,7 @@ vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => shell,
+  ...(await import("../shell/mock-shell")).mockShellContext(() => shell),
 }));
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),

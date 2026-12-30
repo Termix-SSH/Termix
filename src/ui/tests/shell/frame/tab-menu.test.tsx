@@ -39,7 +39,7 @@ vi.mock("@/registry/tab-registry", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     isMobile: m.isMobile,
     tabs: {
       moveToWindow: m.moveToWindow,
@@ -54,7 +54,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     },
     hosts: { list: m.hosts, edit: m.edit },
     split: { handleAction: m.handleAction, summaries: m.summaries },
-  }),
+  })),
 }));
 
 import { TabMenuItems } from "@/shell/frame/TabMenu";

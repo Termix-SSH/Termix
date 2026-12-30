@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { RailBadge } from "@/shell/frame/RailBadge";
 import type { RailItemDef } from "@/sidebar/rail-items";
 import { usePanels } from "@/registry/panel-registry";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 
 /**
  * The bell at the sidebar foot. It opens the alerts panel as a small menu;
@@ -14,7 +14,7 @@ import { useShellController } from "@/shell/controller/shell-context";
  */
 export function BellButton({ item }: { item: RailItemDef }) {
   const { t } = useTranslation();
-  const { callbacks } = useShellController();
+  const callbacks = useShell((shell) => shell.callbacks);
   const [open, setOpen] = useState(false);
   const panel = usePanels().find((entry) => entry.id === item.id);
   const nameId = useId();

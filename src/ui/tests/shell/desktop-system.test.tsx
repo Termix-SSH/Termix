@@ -23,8 +23,8 @@ const shell = vi.hoisted(() => ({
 }));
 const toasts = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 
-vi.mock("@/shell/controller/shell-context", () => ({
-  useShellController: () => shell,
+vi.mock("@/shell/controller/shell-context", async () => ({
+  ...(await import("./mock-shell")).mockShellContext(() => shell),
 }));
 vi.mock("sonner", () => ({ toast: toasts }));
 vi.mock("@/api/dashboard-api", () => ({

@@ -92,7 +92,7 @@ export function useHostRowActions(
     hostTools?: string;
     clickAction?: string;
   }>();
-  const frame = useHostRowFrame();
+  const frame = useHostRowFrame(host.id);
 
   const focusExistingTab = hostClickBehavior !== "newTab";
   const availableActions: TabType[] = actions.flatMap((action) =>

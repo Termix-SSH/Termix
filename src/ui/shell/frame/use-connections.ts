@@ -5,7 +5,7 @@ import { getActiveSessions, type OpenTabRecord } from "@/api/open-tabs-api";
 import type { TabHandle } from "@/app-api";
 import { useTabHandlesVersion } from "../tab-handles";
 import { getTabType } from "@/registry/tab-registry";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShellReader } from "@/shell/controller/shell-context";
 
 export interface ConnectionState {
   connected: boolean;
@@ -203,8 +203,11 @@ export function useLiveBackground(
 
 /** Opens a session left running in the background, in a tab again. */
 export function useReopenBackground() {
-  const { tabs, hosts } = useShellController();
+  const readShell = useShellReader();
   return (record: OpenTabRecord, restoredSessionId?: string | null) => {
+    const shell = readShell();
+    if (!shell) return;
+    const { tabs, hosts } = shell;
     const host = record.hostId
       ? hosts.list.find((h) => h.id === String(record.hostId))
       : undefined;

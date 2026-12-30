@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
-import { useOptionalShellController } from "@/shell/controller/shell-context";
+import { lazy, Suspense, useEffect } from "react";
+import { useShellReader } from "@/shell/controller/shell-context";
 import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
 import { usePluginStore } from "@/registry/plugin-store";
 
@@ -16,17 +16,15 @@ export function FrameState() {
   const framed = [...store.records.values()].some(
     (record) => record.summary.frontendIsolation === "frame",
   );
-  const tabs = useOptionalShellController()?.tabs;
-  const tabsRef = useRef(tabs);
-  tabsRef.current = tabs;
+  const readShell = useShellReader();
   useEffect(() => {
     setTerminalReveal((id) => {
-      const current = tabsRef.current;
+      const current = readShell()?.tabs;
       if (current?.list.some((tab) => tab.id === id || tab.instanceId === id))
         current.setActive(id);
     });
     return () => setTerminalReveal(null);
-  }, []);
+  }, [readShell]);
   if (!framed) return null;
   return (
     <Suspense fallback={null}>

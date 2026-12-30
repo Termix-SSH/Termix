@@ -112,6 +112,7 @@ import {
   HostRowFrameContext,
   type HostRowFrame,
 } from "@/shell/frame/host-row-frame";
+import { createShellStore } from "@/shell/controller/shell-store";
 
 const baseHost: Host = {
   id: "1",
@@ -971,7 +972,7 @@ describe("HostItem open mark", () => {
       ...frame,
     };
     return render(
-      <HostRowFrameContext.Provider value={value}>
+      <HostRowFrameContext.Provider value={createShellStore(value)}>
         <HostItem
           host={baseHost}
           onOpenTab={noop}
@@ -1048,7 +1049,7 @@ describe("HostItem open mark", () => {
       menuButton: true,
     };
     render(
-      <HostRowFrameContext.Provider value={value}>
+      <HostRowFrameContext.Provider value={createShellStore(value)}>
         <HostItem
           host={baseHost}
           onOpenTab={noop}

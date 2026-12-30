@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pane } from "@/components/pane";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { InterfaceDefaultsSync } from "@/shell/InterfaceDefaultsSync";
 import { TabBar } from "@/shell/tab-bar/TabBar";
 import { ComponentSlot } from "../ActionSlot";
 import { ShellConfirmCapture } from "../controller/ShellControllerProvider";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { TabStage } from "../stage/TabStage";
 import { useLayout } from "../layout/use-layout";
 import { defaultLayout } from "@/types/layout-settings";
@@ -22,58 +22,97 @@ import { loadLaterEnglish } from "@/i18n/i18n";
 import { warmLazyParts } from "@/lib/lazy-part";
 import { useBarJobs } from "@/jobs/use-bar-jobs";
 
+/** The tab bar, which redraws on its own when tabs change. */
+function FrameTabBar({ bottom }: { bottom: boolean }) {
+  const shell = useShell((shell) => ({
+    tabs: shell.tabs.topLevel,
+    activeId: shell.tabs.activeId,
+    setActive: shell.tabs.setActive,
+    close: shell.tabs.close,
+    refresh: shell.tabs.refresh,
+    reorder: shell.tabs.reorder,
+    rename: shell.tabs.rename,
+    showNumbers: shell.tabs.showNumbers,
+    targetTerminal: shell.tabs.targetTerminal,
+    activeFull: shell.split.activeFull,
+    splitAction: shell.split.handleAction,
+    fullscreen: shell.fullscreen.active,
+    toggleFullscreen: shell.fullscreen.toggle,
+  }));
+  return (
+    <TabBar
+      bottom={bottom}
+      tabs={shell.tabs}
+      activeTabId={shell.activeId}
+      activeSplitFull={shell.activeFull}
+      onSetActiveTab={shell.setActive}
+      onCloseTab={shell.close}
+      onRefreshTab={shell.refresh}
+      onReorderTabs={shell.reorder}
+      onSplitAction={shell.splitAction}
+      onRenameTab={shell.rename}
+      isAppFullscreen={shell.fullscreen}
+      onToggleAppFullscreen={shell.toggleFullscreen}
+      showTabNumbers={shell.showNumbers}
+      targetTab={shell.targetTerminal}
+    />
+  );
+}
+
+/** On a phone, opening another tab leaves the host list for it. */
+function LeaveTreeOnSwitch({ leave }: { leave: () => void }) {
+  const activeId = useShell((shell) => shell.tabs.activeId);
+  const previous = useRef(activeId);
+  useEffect(() => {
+    if (previous.current !== activeId) leave();
+    previous.current = activeId;
+  }, [activeId, leave]);
+  return null;
+}
+
+/** Without a tab bar, a page closes once you leave it. */
+function PageCloser({ enabled }: { enabled: boolean }) {
+  const tabs = useShell((shell) => ({
+    list: shell.tabs.list,
+    activeId: shell.tabs.activeId,
+    ready: shell.tabs.ready,
+    close: shell.tabs.close,
+  }));
+  useClosePagesLeftBehind(enabled, tabs);
+  return null;
+}
+
 export function AppFrame() {
-  const shell = useShellController();
-  const { tabs, isMobile } = shell;
+  const isMobile = useShell((shell) => shell.isMobile);
+  const inSplit = useShell((shell) => !!shell.split.active);
+  const hasHost = useShell(
+    (shell) => !!frontTab(shell.tabs.list, shell.tabs.activeId)?.host,
+  );
   const saved = useLayout();
   const layout = isMobile ? defaultLayout() : saved;
   const [phoneTree, setPhoneTree] = useState(true);
-  const previous = useRef(tabs.activeId);
+  const showPage = useCallback(() => setPhoneTree(false), []);
+  const showTree = useCallback(() => setPhoneTree(true), []);
   // Once the frame shows, screens not open yet load in idle time.
   useEffect(() => {
     warmLazyParts([loadLaterEnglish]);
   }, []);
-  useEffect(() => {
-    if (previous.current !== tabs.activeId) setPhoneTree(false);
-    previous.current = tabs.activeId;
-  }, [tabs.activeId]);
-  useClosePagesLeftBehind(layout.tabBar === "off", tabs);
   const { busy } = useBarJobs(isMobile);
   const bottomBar =
     layout.bottomBar === "always" || (layout.bottomBar === "busy" && busy);
   const right = layout.sidebarSide === "right";
   const side = layout.toolRow === "left";
-  const inSplit = !!shell.split.active;
-  const hasTool = !inSplit && !!frontTab(tabs.list, tabs.activeId)?.host;
+  const hasTool = !inSplit && hasHost;
   const tree = isMobile && phoneTree;
-  const tabBar = (
-    <TabBar
-      bottom={layout.tabBar === "bottom"}
-      tabs={tabs.topLevel}
-      activeTabId={tabs.activeId}
-      activeSplitFull={shell.split.activeFull}
-      onSetActiveTab={tabs.setActive}
-      onCloseTab={tabs.close}
-      onRefreshTab={tabs.refresh}
-      onReorderTabs={tabs.reorder}
-      onSplitAction={shell.split.handleAction}
-      onRenameTab={tabs.rename}
-      isAppFullscreen={shell.fullscreen.active}
-      onToggleAppFullscreen={shell.fullscreen.toggle}
-      showTabNumbers={tabs.showNumbers}
-      targetTab={tabs.targetTerminal}
-    />
-  );
+  const tabBar = <FrameTabBar bottom={layout.tabBar === "bottom"} />;
   return (
     <Pane className="flex h-dvh w-screen flex-col overflow-hidden">
       {!tree && <SkipLinks sidebar={!isMobile} />}
       <InterfaceDefaultsSync />
+      <LeaveTreeOnSwitch leave={showPage} />
+      <PageCloser enabled={layout.tabBar === "off"} />
       {isMobile && (
-        <PhoneHeader
-          tree={tree}
-          back={() => setPhoneTree(true)}
-          navigate={() => setPhoneTree(false)}
-        />
+        <PhoneHeader tree={tree} back={showTree} navigate={showPage} />
       )}
       <div
         className={
@@ -81,10 +120,7 @@ export function AppFrame() {
         }
       >
         {(!isMobile || tree) && (
-          <FrameSidebar
-            layout={layout}
-            onNavigate={() => setPhoneTree(false)}
-          />
+          <FrameSidebar layout={layout} onNavigate={showPage} />
         )}
         <Pane
           as="main"

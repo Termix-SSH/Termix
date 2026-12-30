@@ -80,7 +80,7 @@ vi.mock("@/registry/tab-registry", () => {
 });
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     callbacks: { openRailView: m.openRailView },
     tabs: {
       active: m.active,
@@ -89,7 +89,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       setActive: m.setActive,
       close: m.close,
     },
-  }),
+  })),
 }));
 
 import { PageMenu } from "@/shell/frame/PageMenu";

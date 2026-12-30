@@ -38,7 +38,8 @@ import { useWorkspaceLayout } from "./use-workspace-layout";
 import { useShellKeybindings } from "./use-shell-keybindings";
 import { useMouseHistoryGuard } from "./use-mouse-history-guard";
 import { useShellLifecycle } from "./use-shell-lifecycle";
-import { publishShellController } from "./shell-store";
+import { createShellStore, publishShellController } from "./shell-store";
+import { topLevelTabs } from "./tabs-state";
 import type { ShellController, ShellPalette } from "./types";
 
 // Keep context identity stable during React Fast Refresh.
@@ -137,17 +138,25 @@ export function ShellControllerProvider({
   }, []);
   const { tabs, activeTabId } = tabsState;
 
-  const palette: ShellPalette = {
-    isOpen: paletteOpen,
-    open: () => setPaletteOpen(true),
-    close: () => setPaletteOpen(false),
-    setOpen: setPaletteOpen,
-  };
-
-  function editHostInManager(host: Host) {
-    tabsState.openTab(host, "host-edit");
-    if (isMobile) regions.left.setOpen(false);
-  }
+  const palette = useMemo<ShellPalette>(
+    () => ({
+      isOpen: paletteOpen,
+      open: () => setPaletteOpen(true),
+      close: () => setPaletteOpen(false),
+      setOpen: setPaletteOpen,
+    }),
+    [paletteOpen],
+  );
+  const topLevel = useMemo(() => topLevelTabs(tabs), [tabs]);
+  const setSidebarOpen = regions.left.setOpen;
+  const { openTab } = tabsState;
+  const editHostInManager = useCallback(
+    (host: Host) => {
+      openTab(host, "host-edit");
+      if (isMobile) setSidebarOpen(false);
+    },
+    [openTab, isMobile, setSidebarOpen],
+  );
 
   /**
    * What plugins may ask of the shell. Rebuilt every render so it always
@@ -233,7 +242,6 @@ export function ShellControllerProvider({
 
   // Panels close the sidebar on mobile after opening something, the same as
   // the hosts panel does.
-  const setSidebarOpen = regions.left.setOpen;
   const panelCallbacks = useMemo<TabShellCallbacks>(
     () => ({
       ...callbacks,
@@ -310,6 +318,47 @@ export function ShellControllerProvider({
     setShellCallbacks(callbacks);
   });
 
+  const { userPrefs, setUserPrefs, isAdmin } = lifecycle;
+  const { connectHost } = tabsState;
+  const settings = useMemo<ShellController["settings"]>(
+    () => ({
+      username,
+      isAdmin,
+      onLogout,
+      userPrefs,
+      onPrefsChange: (updates) =>
+        setUserPrefs((current) => ({ ...current, ...updates })),
+      onOpenHostTab: (host: Host) => connectHost(host),
+    }),
+    [username, isAdmin, onLogout, userPrefs, setUserPrefs, connectHost],
+  );
+
+  const {
+    list: hostList,
+    tree: hostTree,
+    loading: hostsLoading,
+    loaded: hostsLoaded,
+    reload: reloadHosts,
+  } = hosts;
+  const shellHosts = useMemo<ShellController["hosts"]>(
+    () => ({
+      list: hostList,
+      tree: hostTree,
+      loading: hostsLoading,
+      loaded: hostsLoaded,
+      reload: reloadHosts,
+      edit: editHostInManager,
+    }),
+    [
+      hostList,
+      hostTree,
+      hostsLoading,
+      hostsLoaded,
+      reloadHosts,
+      editHostInManager,
+    ],
+  );
+
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
   const controller: ShellController = {
     username,
@@ -320,7 +369,7 @@ export function ShellControllerProvider({
     logout: onLogout,
     tabs: {
       list: tabs,
-      topLevel: tabs.filter((tab) => !tab.parentSplitTabId),
+      topLevel,
       activeId: activeTabId,
       active: activeTab,
       ready: tabsState.tabsReady,
@@ -345,14 +394,7 @@ export function ShellControllerProvider({
       handleFor: tabsState.handleFor,
     },
     split,
-    hosts: {
-      list: hosts.list,
-      tree: hosts.tree,
-      loading: hosts.loading,
-      loaded: hosts.loaded,
-      reload: hosts.reload,
-      edit: editHostInManager,
-    },
+    hosts: shellHosts,
     regions,
     palette,
     fullscreen: {
@@ -361,27 +403,21 @@ export function ShellControllerProvider({
     },
     callbacks,
     panelCallbacks,
-    settings: {
-      username,
-      isAdmin: lifecycle.isAdmin,
-      onLogout,
-      userPrefs: lifecycle.userPrefs,
-      onPrefsChange: (updates) =>
-        lifecycle.setUserPrefs((current) => ({ ...current, ...updates })),
-      onOpenHostTab: (host: Host) => tabsState.connectHost(host),
-    },
+    settings,
     confirmRef,
     resizeAllTerminals,
   };
 
+  const [shellStore] = useState(() => createShellStore(controller));
   useLayoutEffect(() => {
+    shellStore.set(controller);
     publishShellController(controller);
   });
   useEffect(() => () => publishShellController(null), []);
 
   return (
     <TabStageContext.Provider value={stageStore}>
-      <ShellControllerContext.Provider value={controller}>
+      <ShellControllerContext.Provider value={shellStore}>
         {children}
         <NewGroupPrompt onName={tabsState.setTabGroup} />
       </ShellControllerContext.Provider>

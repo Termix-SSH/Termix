@@ -20,7 +20,7 @@ import { useConfirm } from "@/components/surface/surface-hooks";
 import { PhoneCardList } from "@/dashboard/PhoneCardList";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { useHostKeyChanged, useHostStatus } from "@/lib/server-status";
 import { useHostActions, hostActionsFor } from "@/registry/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
@@ -55,7 +55,14 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const isMobile = useIsMobile();
-  const { hosts, tabs, callbacks } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
+  const callbacks = useShell((shell) => shell.callbacks);
+  const tabs = useShell((shell) => ({
+    list: shell.tabs.list,
+    open: shell.tabs.open,
+    openSingleton: shell.tabs.openSingleton,
+    handleFor: shell.tabs.handleFor,
+  }));
   const id = Number(host.id);
   const sample = useOverviewSample(id, isVisible);
   const keyChanged = useHostKeyChanged(id);
@@ -320,7 +327,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
 }
 
 export function HostOverview({ host: tabHost, isVisible }: TabProps) {
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const host = hosts.list.find((h) => h.id === String(tabHost?.id));
   return host ? (
     <HostCards key={host.id} host={host} isVisible={isVisible ?? true} />

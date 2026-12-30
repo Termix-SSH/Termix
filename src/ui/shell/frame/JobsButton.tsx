@@ -10,7 +10,7 @@ import { jobsStore, type ClientJob } from "@/jobs";
 import { jobDetail, jobTitle } from "@/jobs/job-text";
 import { useBarJobs } from "@/jobs/use-bar-jobs";
 import { invokeAction } from "@/registry/action-registry";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 
 const JobSpeed = lazy(() => import("./JobSpeed"));
 
@@ -61,7 +61,8 @@ function JobsMenu({
   align: "start" | "end";
 }) {
   const { t } = useTranslation();
-  const { callbacks, hosts } = useShellController();
+  const callbacks = useShell((shell) => shell.callbacks);
+  const hosts = useShell((shell) => shell.hosts);
   const openLink = (j: ClientJob) => {
     const link = j.link!;
     const host = hosts.list.find((h) => Number(h.id) === link.hostId);

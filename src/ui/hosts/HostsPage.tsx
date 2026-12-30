@@ -10,7 +10,7 @@ import { DocsLink } from "@/components/docs-link";
 import { HostMenu } from "@/sidebar/tree/HostItem/HostMenu";
 import { duplicateHost } from "./duplicate-host";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { deleteHosts } from "@/trash/delete";
 import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { requestManage } from "@/manage/manage-requests";
@@ -64,7 +64,7 @@ const HostShareModal = lazyPart(() =>
 
 /** The pages that take the table's place, when one was asked for. */
 function useSubPage(trash: boolean, closeTrash: () => void) {
-  const { hosts } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
   const sources = useSourcesRequest();
   const bulkEdit = useBulkEditRequest();
   const scan = useScanRequest();
@@ -90,7 +90,12 @@ function useRowMenu(
   onDelete: (host: Host) => void,
 ) {
   const { t } = useTranslation();
-  const { hosts, tabs } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
+  const tabs = useShell((shell) => ({
+    open: shell.tabs.open,
+    connectHost: shell.tabs.connectHost,
+    openSingleton: shell.tabs.openSingleton,
+  }));
   const [menu, setMenu] = useState<{
     host: Host;
     position: { x: number; y: number };
@@ -163,7 +168,12 @@ function useVisibleRows() {
 
 export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
   const { t } = useTranslation();
-  const { hosts, tabs } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
+  const tabs = useShell((shell) => ({
+    open: shell.tabs.open,
+    connectHost: shell.tabs.connectHost,
+    openSingleton: shell.tabs.openSingleton,
+  }));
   const mobile = useIsMobile();
   const { has } = usePermissions();
   const policy = useHostPolicy();

@@ -12,7 +12,7 @@ import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
 import { IMPORT_FROM_APP } from "@/hosts/import-action";
 import { invokeAction } from "@/registry/action-registry";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/lib/stored-login";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";
@@ -48,7 +48,11 @@ function Heading({ title, text }: { title: string; text: string }) {
 export function FirstRun() {
   const { t } = useTranslation();
   const prefs = useUiPreferencesContext();
-  const { hosts, tabs } = useShellController();
+  const hosts = useShell((shell) => shell.hosts);
+  const tabs = useShell((shell) => ({
+    connectHost: shell.tabs.connectHost,
+    openSingleton: shell.tabs.openSingleton,
+  }));
   const { has } = usePermissions();
   const [justCreated] = useState(isFirstRunMarked);
   const [screen, setScreen] = useState<Screen>("host");

@@ -5,7 +5,7 @@ import { getRecentActivity } from "@/api/dashboard-api";
 import { onDesktopAction, startDeepLinks } from "@/lib/deep-links";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import type { DesktopAction } from "@/types/desktop-bridge";
-import { useShellController } from "./controller/shell-context";
+import { useShell, useShellReader } from "./controller/shell-context";
 import { hostShortcuts } from "./host-shortcuts";
 
 /** A connect is logged a moment after its tab opens. */
@@ -18,10 +18,15 @@ const RECENT_DELAY_MS = 3000;
  */
 export default function DesktopSystem() {
   const { t, i18n } = useTranslation();
-  const shell = useShellController();
-  const { hosts, tabs } = shell;
+  const readShell = useShellReader();
+  const hosts = useShell((shell) => shell.hosts.list);
+  const hostsLoaded = useShell((shell) => shell.hosts.loaded);
+  // Opening or closing a tab may have logged a connect.
+  const tabCount = useShell((shell) => shell.tabs.list.length);
   const sent = useRef("");
-  const ready = hosts.loaded && tabs.ready && shell.pluginsSettled;
+  const ready = useShell(
+    (shell) => shell.hosts.loaded && shell.tabs.ready && shell.pluginsSettled,
+  );
 
   useEffect(() => {
     desktopBridge()?.system?.setTexts({
@@ -33,12 +38,12 @@ export default function DesktopSystem() {
   }, [t, i18n.language]);
 
   useEffect(() => {
-    if (!hosts.loaded) return;
+    if (!hostsLoaded) return;
     let stale = false;
     const timer = setTimeout(async () => {
       const recent = await getRecentActivity(50).catch(() => []);
       if (stale) return;
-      const list = hostShortcuts(hosts.list, recent);
+      const list = hostShortcuts(hosts, recent);
       const text = JSON.stringify(list);
       if (text === sent.current) return;
       sent.current = text;
@@ -48,7 +53,7 @@ export default function DesktopSystem() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [hosts.list, hosts.loaded, tabs.list.length]);
+  }, [hosts, hostsLoaded, tabCount]);
 
   // Signing out takes this away, and the hosts go with it.
   useEffect(
@@ -59,6 +64,9 @@ export default function DesktopSystem() {
   );
 
   const act = (action: DesktopAction) => {
+    const shell = readShell();
+    if (!shell) return;
+    const { tabs } = shell;
     if (action.action === "alerts") {
       shell.callbacks.openRailView("alerts");
     } else if (action.action === "terminal") {
@@ -66,7 +74,7 @@ export default function DesktopSystem() {
       if (last) tabs.setActive(last.id);
       else tabs.openSingleton("local-terminal");
     } else {
-      const host = hosts.list.find((h) => Number(h.id) === action.hostId);
+      const host = shell.hosts.list.find((h) => Number(h.id) === action.hostId);
       const show = action.severity === "critical" ? toast.error : toast;
       show(action.title, {
         description: action.body || undefined,

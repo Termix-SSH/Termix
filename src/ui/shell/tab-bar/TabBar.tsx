@@ -1,14 +1,7 @@
 import { inlineSign } from "@/i18n/direction";
-import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useRef, useEffect, useState } from "react";
 import { IconButton } from "@/components/button";
-import { middleClickClose } from "@/components/close-row";
-import { BarTab, RowEndButton } from "@/components/frame-kit";
 import { moveBetweenTabs } from "@/components/tab-keys";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuTrigger,
-} from "@/components/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,16 +14,13 @@ import {
   KebabHorizontalIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
-  SyncIcon,
 } from "@/components/icons";
 import { tabIcon } from "@/shell/tabUtils";
-import { isSessionTabType } from "@/registry/tab-registry";
 import { isElectron } from "@/lib/electron";
 import { cn } from "@/lib/utils";
 import { kit } from "@/components/kit-looks";
-import { fieldClass } from "@/components/control-styles";
 import { type Tab } from "@/types/ui-types";
-import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
+import { ComponentSlot } from "@/shell/ActionSlot";
 import { useTabHandlesVersion } from "@/shell/tab-handles";
 import {
   canJoinSplit,
@@ -38,7 +28,6 @@ import {
   type TabSplitAction,
 } from "@/shell/split/split-tabs";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
-import { TabMenuItems } from "@/shell/frame/TabMenu";
 import {
   beginSplitDrag,
   endSplitDrag,
@@ -46,15 +35,12 @@ import {
   moveSplitDrag,
 } from "@/shell/split/split-drag";
 import { useTranslation } from "@/app-api";
-import { useActionSlot } from "@/hooks/use-action-slot";
 import { useLayout } from "../layout/use-layout";
-import { PluginIcon } from "../plugin-icon";
 import { TabBarActions } from "./TabBarActions";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 import { GroupChip } from "./GroupChip";
 import { AllTabsMenu } from "./AllTabsMenu";
-import { CarefulMark } from "@/components/careful-mark";
-import { TabColorMark } from "./TabColorMark";
+import { TabItem, type TabItemActions } from "./TabItem";
 import { tabNumber } from "./tab-number";
 import { setGroupFolded, useFoldedGroups } from "../tab-groups";
 
@@ -68,82 +54,6 @@ function outOfBar(y: number, bar: DOMRect, bottom: boolean): boolean {
   return bottom
     ? y < bar.top - DRAG_OUT_DISTANCE
     : y > bar.bottom + DRAG_OUT_DISTANCE;
-}
-
-/** A tab's right click menu: the same one the host tool row offers. */
-function WithMenu({
-  tab,
-  onRename,
-  children,
-}: {
-  tab: Tab;
-  onRename?: () => void;
-  children: ReactNode;
-}) {
-  if (tab.type === "dashboard") return <>{children}</>;
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent>
-        <TabMenuItems tab={tab} menu="context" onRename={onRename} />
-      </ContextMenuContent>
-    </ContextMenu>
-  );
-}
-
-/** The small buttons before a tab's close button, nothing when it has none. */
-function TabTools({
-  tab,
-  active,
-  onRefresh,
-}: {
-  tab: Tab;
-  active: boolean;
-  onRefresh?: () => void;
-}) {
-  const { t } = useTranslation();
-  const handle = tab.terminalRef?.current;
-  const inline = useActionSlot("tab.inline", { tab, handle });
-  if (!onRefresh && !inline.length) return null;
-  return (
-    // Every tab keeps the room, so tabs never change width on hover.
-    <span
-      className={cn(
-        "flex items-center empty:hidden",
-        !active &&
-          "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
-      )}
-    >
-      {onRefresh && (
-        <RowEndButton
-          always
-          tabIndex={-1}
-          label={t("nav.refreshTab")}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={onRefresh}
-        >
-          <SyncIcon />
-        </RowEndButton>
-      )}
-      {/* Plugins add small buttons here, invoked with the tab's surface handle. */}
-      <ActionSlot
-        slotId="tab.inline"
-        when={{ tab, handle }}
-        context={() => [handle, tab]}
-        renderItem={(contribution, invoke) => (
-          <RowEndButton
-            always
-            tabIndex={-1}
-            label={t(contribution.titleKey)}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={invoke}
-          >
-            {contribution.icon && <PluginIcon icon={contribution.icon} />}
-          </RowEndButton>
-        )}
-      />
-    </span>
-  );
 }
 
 /**
@@ -189,24 +99,19 @@ export function TabBar({
   const { t } = useTranslation();
   const layout = useLayout();
   // Re-renders when a tab's handle attaches, for buttons whose when reads it.
-  useTabHandlesVersion();
+  const handles = useTabHandlesVersion();
   const folded = useFoldedGroups();
   const [open, setOpen] = useState(true);
   const [dragTabId, setDragTabId] = useState<string | null>(null);
   const [dragTargetIndex, setDragTargetIndex] = useState<number | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const [draggingOut, setDraggingOut] = useState(false);
-  const [renamingTabId, setRenamingTabId] = useState<string | null>(null);
   const titleMaxPx = tabTitleMaxPx(useTabTitleWidth());
-  const titleStyle = titleMaxPx ? { maxWidth: titleMaxPx } : undefined;
-  const [renameValue, setRenameValue] = useState("");
-  const renameInputRef = useRef<HTMLInputElement>(null);
 
   const tabBarRef = useRef<HTMLDivElement>(null);
   const tabEls = useRef<Map<string, HTMLDivElement>>(new Map());
   const dragData = useRef<{
     id: string;
-    index: number;
     startX: number;
     startY: number;
     offsetX: number;
@@ -240,12 +145,15 @@ export function TabBar({
     function onPointerMove(e: PointerEvent) {
       if (!dragData.current || !tabBarRef.current) return;
       const d = dragData.current;
+      // By id: tabs can open or close while one is dragged.
+      const from = tabs.findIndex((t) => t.id === d.id);
+      if (from === -1) return endDrag(false);
       if (Math.abs(e.clientX - d.startX) > 5) didDrag.current = true;
 
       const barRect = tabBarRef.current.getBoundingClientRect();
 
       // Dragged out of the bar: the tab heads for the view to be split.
-      const dragged = tabs.find((t) => t.id === d.id);
+      const dragged = tabs[from];
       if (canJoinSplit(dragged) && outOfBar(e.clientY, barRect, bottom)) {
         didDrag.current = true;
         if (isSplitDragging()) moveSplitDrag(e.clientX, e.clientY);
@@ -260,8 +168,8 @@ export function TabBar({
             e.clientY,
           );
         setDraggingOut(true);
-        dragTargetRef.current = d.index;
-        setDragTargetIndex(d.index);
+        dragTargetRef.current = from;
+        setDragTargetIndex(from);
         return;
       }
       if (isSplitDragging()) {
@@ -277,7 +185,7 @@ export function TabBar({
       setDragPos({ x, y });
 
       const centerX = e.clientX - d.offsetX + d.width / 2;
-      let newTarget = d.index;
+      let newTarget = from;
       tabEls.current.forEach((el, id) => {
         if (id === d.id) return;
         const rect = el.getBoundingClientRect();
@@ -285,8 +193,8 @@ export function TabBar({
         const idx = tabs.findIndex((t) => t.id === id);
         // Past the middle, in the direction the tabs run.
         const past = (centerX - mid) * inlineSign();
-        if (idx < d.index && past < 0) newTarget = Math.min(newTarget, idx);
-        if (idx > d.index && past > 0) newTarget = Math.max(newTarget, idx);
+        if (idx < from && past < 0) newTarget = Math.min(newTarget, idx);
+        if (idx > from && past > 0) newTarget = Math.max(newTarget, idx);
       });
 
       if (tabs[0].type === "dashboard") newTarget = Math.max(1, newTarget);
@@ -296,14 +204,15 @@ export function TabBar({
 
     function endDrag(commit: boolean) {
       if (!dragData.current) return;
-      const { id, index } = dragData.current;
-      const to = dragTargetRef.current ?? index;
+      const { id } = dragData.current;
+      const from = tabs.findIndex((t) => t.id === id);
+      const to = dragTargetRef.current ?? from;
       const droppedOut = isSplitDragging();
       if (droppedOut) endSplitDrag(commit);
       setDraggingOut(false);
-      if (commit && !droppedOut && to !== index) {
+      if (commit && !droppedOut && from > 0 && to !== from) {
         const next = [...tabs];
-        if (next[0].id !== id) next.splice(to, 0, next.splice(index, 1)[0]);
+        next.splice(to, 0, ...next.splice(from, 1));
         onReorderTabs(next);
       }
       dragData.current = null;
@@ -342,49 +251,73 @@ export function TabBar({
     };
   }, [dragTabId, tabs, onReorderTabs, bottom]);
 
-  useEffect(() => {
-    if (renamingTabId) {
-      setTimeout(() => renameInputRef.current?.focus(), 0);
-    }
-  }, [renamingTabId]);
-
-  function commitRename() {
-    if (!renamingTabId) return;
-    const trimmed = renameValue.trim();
-    if (trimmed) onRenameTab?.(renamingTabId, trimmed);
-    setRenamingTabId(null);
-  }
+  // The tabs get one set of functions that read the latest props, so a
+  // change to one tab redraws only that tab.
+  const latest = useRef({
+    tabs,
+    onSetActiveTab,
+    onCloseTab,
+    onRefreshTab,
+    onRenameTab,
+    dragTabId,
+  });
+  latest.current = {
+    tabs,
+    onSetActiveTab,
+    onCloseTab,
+    onRefreshTab,
+    onRenameTab,
+    dragTabId,
+  };
+  const [actions] = useState<TabItemActions>(() => ({
+    activate: (id) => {
+      if (!latest.current.dragTabId && !didDrag.current)
+        latest.current.onSetActiveTab(id);
+    },
+    close: (id) => latest.current.onCloseTab(id),
+    refresh: (id) => latest.current.onRefreshTab(id),
+    rename: (id, label) => latest.current.onRenameTab?.(id, label),
+    setEl: (id, el) => {
+      if (el) tabEls.current.set(id, el);
+      else tabEls.current.delete(id);
+    },
+    dragStart: (e, id) => {
+      // Cancelling a touch press would stop the long press that opens the
+      // tab's menu.
+      if (e.pointerType === "mouse") e.preventDefault();
+      const el = tabEls.current.get(id);
+      if (!el || !tabBarRef.current) return;
+      const rect = el.getBoundingClientRect();
+      const barRect = tabBarRef.current.getBoundingClientRect();
+      dragData.current = {
+        id,
+        startX: e.clientX,
+        startY: e.clientY,
+        offsetX: e.clientX - rect.left,
+        width: rect.width,
+        barTop: barRect.top,
+        barHeight: barRect.height,
+        x: rect.left,
+        y: barRect.top,
+      };
+      setDragTabId(id);
+      setDragTargetIndex(latest.current.tabs.findIndex((t) => t.id === id));
+      setDragPos({ x: rect.left, y: barRect.top });
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+  }));
 
   const dragIdx = tabs.findIndex((t) => t.id === dragTabId);
   const target = dragTargetIndex ?? dragIdx;
-  const startRename = (tab: Tab) => {
-    setRenameValue(tab.customLabel || tab.label);
-    setRenamingTabId(tab.id);
+  /** How far a tab moves aside for the one being dragged. */
+  // Undefined while a tab stays put, so a click that has not dragged yet
+  // redraws none of them.
+  const shiftOf = (index: number) => {
+    if (!dragTabId || target === dragIdx || index === dragIdx) return;
+    const width = tabEls.current.get(dragTabId)?.offsetWidth ?? 0;
+    if (index > dragIdx && index <= target) return -width * inlineSign();
+    if (index < dragIdx && index >= target) return width * inlineSign();
   };
-
-  const iconOf = (tab: Tab, index: number) => (
-    <>
-      {showTabNumbers && tab.type !== "dashboard" && (
-        <span className="shrink-0 text-small tabular-nums text-fg-dim">
-          {tabNumber(tabs, index)}
-        </span>
-      )}
-      <TabColorMark hostId={tab.host?.id} />
-      {tabIcon(tab.type)}
-    </>
-  );
-
-  const toolsOf = (tab: Tab) => (
-    <TabTools
-      tab={tab}
-      active={tab.id === activeTabId}
-      onRefresh={
-        layout.tabRefreshButton && isSessionTabType(tab.type)
-          ? () => onRefreshTab(tab.id)
-          : undefined
-      }
-    />
-  );
 
   return (
     <div className="flex min-w-0 shrink-0 flex-col">
@@ -412,157 +345,43 @@ export function TabBar({
             const group = tab.group;
             const members = group ? tabs.filter((t) => t.group === group) : [];
             const folds = !!group && folded.has(group);
-            const chip = members[0] === tab && (
-              <GroupChip
-                name={group!}
-                count={members.length}
-                folded={folds}
-                onToggle={() => setGroupFolded(group!, !folds)}
-              />
-            );
-            const groupEnd = members.at(-1) === tab && (
-              <span
-                aria-hidden
-                className={cn("my-2 shrink-0 self-stretch", kit.lineEnd)}
-              />
-            );
-            // A folded group still shows the tab in front.
-            if (folds && !active)
-              return (
-                <Fragment key={tab.id}>
-                  {chip}
-                  {groupEnd}
-                </Fragment>
-              );
-            const isDragging = dragTabId === tab.id;
-            const dashboard = tab.type === "dashboard";
-            const renaming = !dashboard && renamingTabId === tab.id;
-            const onClose =
-              dashboard || renaming ? undefined : () => void onCloseTab(tab.id);
-            let translateX = 0;
-            if (
-              dragTabId &&
-              !isDragging &&
-              dragIdx !== -1 &&
-              target !== null &&
-              target !== dragIdx
-            ) {
-              const draggedWidth =
-                tabEls.current.get(dragTabId)?.offsetWidth ?? 0;
-              if (dragIdx < target && index > dragIdx && index <= target)
-                translateX = -draggedWidth * inlineSign();
-              else if (dragIdx > target && index < dragIdx && index >= target)
-                translateX = draggedWidth * inlineSign();
-            }
-
-            const item = (
-              <WithMenu
-                tab={tab}
-                onRename={onRenameTab ? () => startRename(tab) : undefined}
-              >
-                <BarTab
-                  ref={(el) => {
-                    if (el) tabEls.current.set(tab.id, el);
-                    else tabEls.current.delete(tab.id);
-                  }}
-                  icon={iconOf(tab, index)}
-                  label={
-                    dashboard || renaming ? undefined : (
-                      <>
-                        {tab.label}
-                        <CarefulMark
-                          host={tab.host}
-                          className="ms-1 align-middle"
-                        />
-                        {group && (
-                          <span className="sr-only">
-                            {t("nav.inGroup", { name: group })}
-                          </span>
-                        )}
-                      </>
-                    )
-                  }
-                  labelStyle={titleStyle}
-                  title={dashboard ? t("nav.dashboard") : tab.label}
-                  aria-label={dashboard ? t("nav.dashboard") : undefined}
-                  active={active}
-                  bottom={bottom}
-                  tools={dashboard || renaming ? undefined : toolsOf(tab)}
-                  onClose={onClose}
-                  closeButton={layout.tabCloseButton}
-                  closeLabel={t("nav.close")}
-                  onClick={() =>
-                    !dragTabId && !didDrag.current && onSetActiveTab(tab.id)
-                  }
-                  {...middleClickClose(onClose)}
-                  onPointerDown={(e) => {
-                    if (e.button !== 0 || dashboard || renaming) return;
-                    // Cancelling a touch press would stop the long press
-                    // that opens the tab's menu.
-                    if (e.pointerType === "mouse") e.preventDefault();
-                    const el = tabEls.current.get(tab.id);
-                    if (!el || !tabBarRef.current) return;
-                    const rect = el.getBoundingClientRect();
-                    const barRect = tabBarRef.current.getBoundingClientRect();
-                    dragData.current = {
-                      id: tab.id,
-                      index,
-                      startX: e.clientX,
-                      startY: e.clientY,
-                      offsetX: e.clientX - rect.left,
-                      width: rect.width,
-                      barTop: barRect.top,
-                      barHeight: barRect.height,
-                      x: rect.left,
-                      y: barRect.top,
-                    };
-                    setDragTabId(tab.id);
-                    setDragTargetIndex(index);
-                    setDragPos({ x: rect.left, y: barRect.top });
-                    (e.currentTarget as HTMLElement).setPointerCapture(
-                      e.pointerId,
-                    );
-                  }}
-                  style={{
-                    // A transform only while a drag shifts tabs: a lasting
-                    // translateX(0) opts each tab out of pixel snapping.
-                    transform:
-                      dragTabId && !isDragging
-                        ? `translateX(${translateX}px)`
-                        : undefined,
-                    opacity: isDragging ? 0 : 1,
-                    cursor: dashboard
-                      ? "pointer"
-                      : isDragging
-                        ? "grabbing"
-                        : "grab",
-                  }}
-                  className={dashboard ? "px-3" : "max-w-tab md:max-w-none"}
-                >
-                  {renaming && (
-                    <input
-                      ref={renameInputRef}
-                      value={renameValue}
-                      aria-label={t("nav.renameTab")}
-                      onChange={(e) => setRenameValue(e.target.value)}
-                      onBlur={commitRename}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") commitRename();
-                        else if (e.key === "Escape") setRenamingTabId(null);
-                      }}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={(e) => e.stopPropagation()}
-                      className={cn(fieldClass, "h-6 w-compact-list px-1")}
-                    />
-                  )}
-                </BarTab>
-              </WithMenu>
-            );
             return (
               <Fragment key={tab.id}>
-                {chip}
-                {item}
-                {groupEnd}
+                {members[0] === tab && (
+                  <GroupChip
+                    name={group!}
+                    count={members.length}
+                    folded={folds}
+                    onToggle={() => setGroupFolded(group!, !folds)}
+                  />
+                )}
+                {/* A folded group still shows the tab in front. */}
+                {(!folds || active) && (
+                  <TabItem
+                    tab={tab}
+                    number={
+                      showTabNumbers && tab.type !== "dashboard"
+                        ? tabNumber(tabs, index)
+                        : undefined
+                    }
+                    active={active}
+                    bottom={bottom}
+                    shift={shiftOf(index)}
+                    dragging={dragTabId === tab.id}
+                    canRename={!!onRenameTab}
+                    closeButton={layout.tabCloseButton}
+                    refreshButton={layout.tabRefreshButton}
+                    titleMaxPx={titleMaxPx}
+                    handles={handles}
+                    actions={actions}
+                  />
+                )}
+                {members.at(-1) === tab && (
+                  <span
+                    aria-hidden
+                    className={cn("my-2 shrink-0 self-stretch", kit.lineEnd)}
+                  />
+                )}
               </Fragment>
             );
           })}
@@ -571,7 +390,8 @@ export function TabBar({
             dragPos &&
             !draggingOut &&
             (() => {
-              const tab = tabs.find((t) => t.id === dragTabId)!;
+              const tab = tabs.find((t) => t.id === dragTabId);
+              if (!tab) return null;
               const el = tabEls.current.get(dragTabId);
               return (
                 <div
@@ -596,7 +416,10 @@ export function TabBar({
                 >
                   {tabIcon(tab.type)}
                   {tab.type !== "dashboard" && (
-                    <span className="min-w-0 truncate" style={titleStyle}>
+                    <span
+                      className="min-w-0 truncate"
+                      style={titleMaxPx ? { maxWidth: titleMaxPx } : undefined}
+                    >
                       {tab.label}
                     </span>
                   )}

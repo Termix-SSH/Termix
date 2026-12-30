@@ -164,7 +164,7 @@ function useMenuPosition(onMenuOpenChange?: (open: boolean) => void) {
 
 /** What the shell around the list says about this host's row. */
 function useRowFrameFacts(hostId: string) {
-  const frame = useHostRowFrame();
+  const frame = useHostRowFrame(hostId);
   const openCount = frame?.openCount(hostId) ?? 0;
   const searched = frame?.searchHostId === hostId;
   return {

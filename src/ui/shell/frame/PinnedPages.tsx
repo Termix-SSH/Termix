@@ -7,7 +7,7 @@ import {
 import { NavRow } from "@/components/frame-kit";
 import { AppsIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { setPinnedPages, togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
 import { movePin, stepPin } from "@/shell/frame/pinned-pages-math";
@@ -17,7 +17,8 @@ const DRAG_TYPE = "application/x-termix-page";
 /** The pinned pages at the top of the sidebar, in the user's order. */
 export function PinnedPages({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
-  const { callbacks, tabs } = useShellController();
+  const callbacks = useShell((shell) => shell.callbacks);
+  const activeType = useShell((shell) => shell.tabs.active?.type);
   const pages = usePages();
   const { pinned, locked } = usePagePins();
   return (
@@ -43,7 +44,7 @@ export function PinnedPages({ onNavigate }: { onNavigate?: () => void }) {
                 }
                 icon={<Icon />}
                 label={page.label}
-                selected={tabs.active?.type === page.tabType}
+                selected={activeType === page.tabType}
                 onClick={() => {
                   callbacks.openRailView(id);
                   onNavigate?.();

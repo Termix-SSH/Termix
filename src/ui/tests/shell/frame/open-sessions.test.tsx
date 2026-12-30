@@ -20,14 +20,14 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     tabs: {
       list: m.list,
       activeId: "t1",
       close: m.close,
       setActive: m.setActive,
     },
-  }),
+  })),
 }));
 vi.mock("@/shell/frame/TabMenu", () => ({ TabMenuItems: () => null }));
 

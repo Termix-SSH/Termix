@@ -32,7 +32,7 @@ vi.mock("react-i18next", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     isAdmin: m.isAdmin,
     isElectron: m.isElectron,
     hosts: { list: m.hosts },
@@ -49,7 +49,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       setBackground: vi.fn(),
       targetTerminal: null,
     },
-  }),
+  })),
 }));
 vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),

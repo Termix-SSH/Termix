@@ -29,7 +29,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../shell/mock-shell")).mockShellContext(() => ({
     hosts: {
       list: m.list,
       loading: m.loading,
@@ -41,7 +41,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       connectHost: m.connectHost,
       openSingleton: m.openSingleton,
     },
-  }),
+  })),
 }));
 const status = vi.hoisted(() => ({
   offline: new Set<number>(),

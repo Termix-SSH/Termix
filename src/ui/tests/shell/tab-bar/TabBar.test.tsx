@@ -54,7 +54,7 @@ vi.mock("@/app-api", async (importOriginal) => {
 
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({
+  ...(await import("../mock-shell")).mockShellContext(() => ({
     tabs: {
       refresh: vi.fn(),
       reconnectAll: vi.fn(),
@@ -66,7 +66,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     },
     hosts: { list: [], edit: vi.fn() },
     split: { handleAction: vi.fn(), summaries: [] },
-  }),
+  })),
 }));
 vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -370,5 +370,29 @@ describe("TabBar hidden buttons", () => {
     fireEvent.pointerDown(view.getByText("web-01"), { pointerType: "touch" });
     act(() => void vi.advanceTimersByTime(800));
     expect(view.getByRole("menuitem", { name: /nav.close/ })).toBeTruthy();
+  });
+
+  it("survives the dragged tab closing under the pointer", () => {
+    HTMLElement.prototype.setPointerCapture = () => {};
+    const onReorderTabs = vi.fn();
+    const three = [
+      ...tabs,
+      { id: "terminal-2", type: "terminal", label: "web-02" },
+    ] as Tab[];
+    const view = render(<TabBar {...props({ tabs: three, onReorderTabs })} />);
+    fireEvent(
+      view.getByText("web-02"),
+      new MouseEvent("pointerdown", { bubbles: true, button: 0 }),
+    );
+    act(() => {
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 40 }));
+    });
+    view.rerender(<TabBar {...props({ onReorderTabs })} />);
+    act(() => {
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 60 }));
+      window.dispatchEvent(new MouseEvent("pointerup", {}));
+    });
+    expect(view.queryByText("web-02")).toBeNull();
+    expect(onReorderTabs).not.toHaveBeenCalled();
   });
 });

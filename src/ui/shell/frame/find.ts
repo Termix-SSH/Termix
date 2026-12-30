@@ -27,7 +27,7 @@ import {
   usePaletteGroups,
   type PaletteItemDef,
 } from "@/registry/palette-registry";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell, useShellReader } from "@/shell/controller/shell-context";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { lockApp, useAppLock } from "@/lib/app-lock";
@@ -100,7 +100,6 @@ export function useFindSections(
   { hosts: withHosts }: { hosts: boolean },
 ): FindSection[] {
   const { t } = useTranslation();
-  const shell = useShellController();
   const pages = usePages();
   const hostActions = useHostActions();
   const paletteEntries = usePaletteEntries();
@@ -129,8 +128,20 @@ export function useFindSections(
     };
   }, [searching, paletteGroups]);
 
-  const { tabs, hosts, isAdmin, callbacks } = shell;
-  const target = tabs.targetTerminal;
+  const hosts = useShell((shell) => shell.hosts);
+  const isAdmin = useShell((shell) => shell.isAdmin);
+  const callbacks = useShell((shell) => shell.callbacks);
+  const tabs = useShell((shell) => ({
+    open: shell.tabs.open,
+    openSingleton: shell.tabs.openSingleton,
+    connectHost: shell.tabs.connectHost,
+    reopenClosed: shell.tabs.reopenClosed,
+  }));
+  // Only read what can change often when a list shows it.
+  const target = useShell((shell) =>
+    searching || withHosts ? shell.tabs.targetTerminal : undefined,
+  );
+  const readShell = useShellReader();
   const closed = useClosedTabs();
   const lockOn = useAppLock()?.on === true;
   const [recent, setRecent] = useState<RecentActivityItem[]>([]);
@@ -321,15 +332,18 @@ export function useFindSections(
       .map((page) => ({
         ...page,
         id: `page-${page.id}`,
-        run: () =>
+        run: () => {
+          const now = readShell()?.tabs;
+          if (!now) return;
           openPageWith(
             {
-              tabs: tabs.list,
-              activeId: tabs.activeId,
+              tabs: now.list,
+              activeId: now.activeId,
               openSingleton: (type) => tabs.openSingleton(type),
             },
             page.id,
-          ),
+          );
+        },
       }));
     if (pageItems.length && searching) {
       sections.push({
@@ -498,6 +512,7 @@ export function useFindSections(
     plugins,
     closed,
     more,
+    readShell,
   ]);
 }
 

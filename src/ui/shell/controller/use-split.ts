@@ -184,15 +184,11 @@ export function useSplit({
     });
   }, [tabs, activeTab]);
 
-  const split: ShellSplit = {
-    active: activeSplit,
-    paneIdByTabId,
-    focusedPaneId,
-    summaries: useMemo(() => summarizeSplits(tabs, MAX_PANES), [tabs]),
-    activeFull: activeSplit ? !canAddPane(activeSplit.split) : false,
-    handleAction: actions.handleAction,
-    viewActions: actions.viewActions,
-    emptyPane: {
+  // Each part keeps its identity until it changes, so a shell component
+  // that reads one does not redraw on an unrelated tab switch.
+  const summaries = useMemo(() => summarizeSplits(tabs, MAX_PANES), [tabs]);
+  const emptyPane = useMemo(
+    () => ({
       ...actions.emptyPane,
       freeTabs: tabs.filter(
         (tab) => !tab.parentSplitTabId && canJoinSplit(tab),
@@ -209,10 +205,24 @@ export function useSplit({
           label: def.titleKey ? t(def.titleKey) : def.id,
           icon: def.icon,
         })),
-    },
-    showTool: actions.showTool,
-    aimFocusedPane: actions.aimFocusedPane,
-  };
+    }),
+    [actions, tabs, tabTypes, t],
+  );
+  const split = useMemo<ShellSplit>(
+    () => ({
+      active: activeSplit,
+      paneIdByTabId,
+      focusedPaneId,
+      summaries,
+      activeFull: activeSplit ? !canAddPane(activeSplit.split) : false,
+      handleAction: actions.handleAction,
+      viewActions: actions.viewActions,
+      emptyPane,
+      showTool: actions.showTool,
+      aimFocusedPane: actions.aimFocusedPane,
+    }),
+    [activeSplit, paneIdByTabId, focusedPaneId, summaries, emptyPane, actions],
+  );
 
   return { split, splitShapeKey, splitActions: actions };
 }

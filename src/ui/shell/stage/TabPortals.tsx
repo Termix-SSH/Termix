@@ -7,10 +7,7 @@ import { tabLabel } from "@/shell/split/tab-label";
 import { getTabType } from "@/registry/tab-registry";
 import { renderTabContent } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";
-import {
-  useShellController,
-  useTabStageStore,
-} from "@/shell/controller/shell-context";
+import { useTabStageStore, useShell } from "@/shell/controller/shell-context";
 
 const ownBackground = (tab: Tab) => !!getTabType(tab.type)?.ownBackground;
 
@@ -20,12 +17,25 @@ const ownBackground = (tab: Tab) => !!getTabType(tab.type)?.ownBackground;
  * a TabStage only decides where the nodes sit.
  */
 export function TabPortals() {
-  const shell = useShellController();
+  const shell = useShell((shell) => ({
+    list: shell.tabs.list,
+    activeId: shell.tabs.activeId,
+    targetTerminal: shell.tabs.targetTerminal,
+    close: shell.tabs.close,
+    paneIdByTabId: shell.split.paneIdByTabId,
+    focusedPaneId: shell.split.focusedPaneId,
+    callbacks: shell.callbacks,
+  }));
   const store = useTabStageStore();
   // Pane elements and the stage's container come and go with the layout.
   useSyncExternalStore(store.subscribe, store.version, store.version);
-  const { list: tabs, activeId, targetTerminal } = shell.tabs;
-  const { paneIdByTabId, focusedPaneId } = shell.split;
+  const {
+    list: tabs,
+    activeId,
+    targetTerminal,
+    paneIdByTabId,
+    focusedPaneId,
+  } = shell;
 
   // useLayoutEffect (not useEffect) so visibility/display are corrected before
   // the browser paints, otherwise the previous tab's node can flash on screen
@@ -53,9 +63,7 @@ export function TabPortals() {
             kind="tab"
             className="h-full w-full"
             onClose={
-              tab.id === "dashboard"
-                ? undefined
-                : () => shell.tabs.close(tab.id)
+              tab.id === "dashboard" ? undefined : () => shell.close(tab.id)
             }
           >
             <StatusTabContext.Provider value={tab.id}>

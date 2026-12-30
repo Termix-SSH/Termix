@@ -18,7 +18,7 @@ import {
 } from "@/components/icons";
 import { useHostColor } from "@/sidebar/host-colors";
 import type { Tab } from "@/types/ui-types";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { groupNames, setGroupFolded, useFoldedGroups } from "../tab-groups";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
@@ -51,7 +51,12 @@ export function OpenSessions({
   onNavigate?: () => void;
 }) {
   const { t } = useTranslation();
-  const { tabs } = useShellController();
+  const tabs = useShell((shell) => ({
+    list: shell.tabs.list,
+    activeId: shell.tabs.activeId,
+    setActive: shell.tabs.setActive,
+    close: shell.tabs.close,
+  }));
   const folded = useFoldedGroups();
   const closeButton = useLayout().tabCloseButton;
   const front = frontTab(tabs.list, tabs.activeId);

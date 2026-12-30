@@ -16,7 +16,7 @@ import { useTabTypes } from "@/registry/tab-registry";
 import { useCompanionDefs } from "@/registry/companion-registry";
 import { useHostActions } from "@/registry/host-contributions";
 import { enabledHostProtocols } from "@/registry/host-protocols";
-import { useOptionalShellController } from "@/shell/controller/shell-context";
+import { useOptionalShell } from "@/shell/controller/shell-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo } from "@/api/auth-api";
@@ -70,7 +70,13 @@ export function FrameStateSync() {
   const tabTypes = useTabTypes();
   const companions = useCompanionDefs();
   const hostActions = useHostActions();
-  const controller = useOptionalShellController();
+  const shell = useOptionalShell((shell) => ({
+    tabs: shell.tabs.list,
+    ready: shell.tabs.ready,
+    activeId: shell.tabs.activeId,
+    setActive: shell.tabs.setActive,
+    splits: shell.split.summaries,
+  }));
 
   useEffect(() => watchFrameFocus(), []);
   const isMobile = useIsMobile();
@@ -231,15 +237,15 @@ export function FrameStateSync() {
     });
   }, [companions, hostActions]);
 
-  const tabs = controller?.tabs.list;
-  const tabsReady = controller?.tabs.ready ?? false;
-  const activeTabId = controller?.tabs.activeId ?? "";
-  const setActive = controller?.tabs.setActive;
+  const tabs = shell?.tabs;
+  const tabsReady = shell?.ready ?? false;
+  const activeTabId = shell?.activeId ?? "";
+  const setActive = shell?.setActive;
   useEffect(() => {
     setTabActivator(setActive ?? null);
     return () => setTabActivator(null);
   }, [setActive]);
-  const splits = controller?.split.summaries;
+  const splits = shell?.splits;
   useEffect(() => {
     setSharedState({
       activeTabId,

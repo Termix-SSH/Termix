@@ -10,7 +10,7 @@ const { shell } = vi.hoisted(() => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => shell,
+  ...(await import("../../shell/mock-shell")).mockShellContext(() => shell),
 }));
 vi.mock("@/sidebar/HostsPanel", () => ({
   HostsPanel: (props: {

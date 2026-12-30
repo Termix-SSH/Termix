@@ -21,7 +21,9 @@ vi.mock("@/hooks/use-permissions", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useShellController: () => ({ hosts: { list: [] } }),
+  ...(await import("../../shell/mock-shell")).mockShellContext(() => ({
+    hosts: { list: [] },
+  })),
 }));
 vi.mock("@/hosts/editor/use-credential-options", () => ({
   useCredentialOptions: () => [],

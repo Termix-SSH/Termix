@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { SearchIcon } from "@/components/icons";
 import { OverlayBox, BareInput, FrameRule } from "@/components/frame-kit";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
 import { useFindSections } from "./find";
 import { FindList } from "./FindList";
 import { useFindKeys } from "@/shell/frame/use-find-keys";
@@ -12,7 +12,7 @@ import { useFindKeys } from "@/shell/frame/use-find-keys";
  * as the sidebar box, with hosts in it too since the tree may be hidden.
  */
 export function FindOverlay() {
-  const { palette } = useShellController();
+  const palette = useShell((shell) => shell.palette);
   if (!palette.isOpen) return null;
   return <FindOverlayBox onClose={palette.close} />;
 }

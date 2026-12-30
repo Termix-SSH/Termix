@@ -6,10 +6,7 @@ import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
 import { lazyPart } from "@/lib/lazy-part";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
 import { PaneTools } from "@/shell/split/PaneTools";
-import {
-  useShellController,
-  useTabStageStore,
-} from "@/shell/controller/shell-context";
+import { useTabStageStore, useShell } from "@/shell/controller/shell-context";
 
 const EmptyPanePicker = lazyPart(() =>
   import("@/shell/split/EmptyPanePicker").then((m) => m.EmptyPanePicker),
@@ -22,12 +19,21 @@ const EmptyPanePicker = lazyPart(() =>
  * moving or remounting the stage keeps every session alive.
  */
 export function TabStage({ className }: { className?: string }) {
-  const shell = useShellController();
+  const shell = useShell((shell) => ({
+    split: shell.split.active,
+    emptyPane: shell.split.emptyPane,
+    activeFull: shell.split.activeFull,
+    viewActions: shell.split.viewActions,
+    handleAction: shell.split.handleAction,
+    tabs: shell.tabs.list,
+    hosts: shell.hosts.list,
+    isMobile: shell.isMobile,
+  }));
   const store = useTabStageStore();
   // The area below the tab bar, where tabs and panes are dropped to split.
   const mainAreaRef = useRef<HTMLDivElement>(null);
-  const activeSplit = shell.split.active;
-  const empty = shell.split.emptyPane;
+  const activeSplit = shell.split;
+  const empty = shell.emptyPane;
 
   return (
     <div
@@ -46,14 +52,14 @@ export function TabStage({ className }: { className?: string }) {
           <SplitView
             key={activeSplit.id}
             splitTab={activeSplit}
-            tabs={shell.tabs.list}
+            tabs={shell.tabs}
             isMobile={shell.isMobile}
-            actions={shell.split.viewActions(activeSplit.id)}
+            actions={shell.viewActions(activeSplit.id)}
             onPaneContentRef={store.setPaneEl}
             renderEmptyPane={(paneId) => (
               <EmptyPanePicker
                 freeTabs={empty.freeTabs}
-                hosts={shell.hosts.list}
+                hosts={shell.hosts}
                 newTabOptions={empty.newTabOptions}
                 onPickTab={(tabId) =>
                   empty.pickTab(activeSplit.id, paneId, tabId)
@@ -70,14 +76,12 @@ export function TabStage({ className }: { className?: string }) {
             renderPaneLayout={(paneId) => (
               <SplitLayoutMenu
                 activeIsSplit
-                canAddPane={!shell.split.activeFull}
+                canAddPane={!shell.activeFull}
                 onSplit={(edge) =>
-                  shell.split
-                    .viewActions(activeSplit.id)
-                    .splitPane(paneId, edge)
+                  shell.viewActions(activeSplit.id).splitPane(paneId, edge)
                 }
                 onPreset={(presetId) =>
-                  shell.split.handleAction({ kind: "preset", presetId })
+                  shell.handleAction({ kind: "preset", presetId })
                 }
               />
             )}

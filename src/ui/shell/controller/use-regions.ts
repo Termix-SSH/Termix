@@ -1,5 +1,5 @@
 import { inlineSign } from "@/i18n/direction";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { remScale } from "@/lib/rem";
 import { beginLayoutDrag, endLayoutDrag } from "@/lib/layout-drag";
 import { rightDockableIds } from "@/sidebar/rail-items";
@@ -129,14 +129,17 @@ export function useRegions(isMobile: boolean): ShellRegions {
 
   // Moving a panel to the right dock rather than copying it: two live copies of
   // the same panel would fight over the shared editing state.
-  function openInRightDock(view: string) {
-    setRightRailView(view);
-    if (railView === view) setSidebarOpen(false);
-  }
+  const openInRightDock = useCallback(
+    (view: string) => {
+      setRightRailView(view);
+      if (railView === view) setSidebarOpen(false);
+    },
+    [railView],
+  );
 
   // Tab bar toggle: reopens whatever was last in the dock, so it behaves like a
   // show/hide rather than losing the user's choice each time.
-  function toggleRightDock() {
+  const toggleRightDock = useCallback(() => {
     if (rightRailView) {
       lastRightRailViewRef.current = rightRailView;
       setRightRailView(null);
@@ -144,18 +147,21 @@ export function useRegions(isMobile: boolean): ShellRegions {
     }
     const fallback = lastRightRailViewRef.current ?? rightDockableIds()[0];
     if (fallback) setRightRailView(fallback);
-  }
+  }, [rightRailView]);
 
-  function railClick(view: string) {
-    if (railView === view && sidebarOpen) {
-      setSidebarOpen(false);
-    } else {
-      // A panel lives in one dock at a time, so the left dock reclaims it.
-      if (rightRailView === view) setRightRailView(null);
-      setRailView(view);
-      setSidebarOpen(true);
-    }
-  }
+  const railClick = useCallback(
+    (view: string) => {
+      if (railView === view && sidebarOpen) {
+        setSidebarOpen(false);
+      } else {
+        // A panel lives in one dock at a time, so the left dock reclaims it.
+        if (rightRailView === view) setRightRailView(null);
+        setRailView(view);
+        setSidebarOpen(true);
+      }
+    },
+    [railView, sidebarOpen, rightRailView],
+  );
 
   const dragCleanupRef = useRef<((commit?: boolean) => void) | null>(null);
 
@@ -205,8 +211,8 @@ export function useRegions(isMobile: boolean): ShellRegions {
     [rightSidebarWidth],
   );
 
-  return {
-    left: {
+  const left = useMemo(
+    () => ({
       view: railView,
       open: sidebarOpen,
       width: sidebarWidth,
@@ -216,8 +222,11 @@ export function useRegions(isMobile: boolean): ShellRegions {
       setWidth: setSidebarWidth,
       startResize: startLeftResize,
       resetWidth: () => setSidebarWidth(DOCK_DEFAULT_WIDTH),
-    },
-    right: {
+    }),
+    [railView, sidebarOpen, sidebarWidth, sidebarDragging, startLeftResize],
+  );
+  const right = useMemo(
+    () => ({
       view: rightRailView,
       open: rightRailView !== null,
       width: rightSidebarWidth,
@@ -226,9 +235,12 @@ export function useRegions(isMobile: boolean): ShellRegions {
       setWidth: setRightSidebarWidth,
       startResize: startRightResize,
       resetWidth: () => setRightSidebarWidth(DOCK_DEFAULT_WIDTH),
-    },
-    railClick,
-    openInRightDock,
-    toggleRightDock,
-  };
+    }),
+    [rightRailView, rightSidebarWidth, rightSidebarDragging, startRightResize],
+  );
+
+  return useMemo(
+    () => ({ left, right, railClick, openInRightDock, toggleRightDock }),
+    [left, right, railClick, openInRightDock, toggleRightDock],
+  );
 }
