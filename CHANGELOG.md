@@ -498,6 +498,7 @@
 - The desktop app opens the browser to add a security key or passkey for a linked server
 - Hosts behind a SOCKS or HTTP proxy, a proxy chain or a port knock show online without an open session
 - Status checks no longer connect to VNC ports. TigerVNC counted each check as a failed login and blocked the Termix server with "Too many security failures"
+- With many hosts offline, a host that goes down or comes back is no longer noticed minutes late
 - Ctrl+C, Ctrl+V and other shortcuts work in Windows remote desktops while a Cyrillic, Greek or other non-Latin keyboard layout is on
 - With an idle limit on, sessions no longer end up to a minute early
 - Layout and Overview changes made just before a reload are no longer lost

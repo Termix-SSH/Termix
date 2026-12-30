@@ -102,6 +102,9 @@ export class HostStatusService implements PluginHostStatusProvider {
   private readonly portResolvers = new Map<string, Set<PortResolver>>();
   // A check is one socket, and a thousand hosts must all fit in one interval.
   private readonly limiter = new ConcurrentLimiter(64);
+  // Hosts already down wait out the whole timeout, so they queue on their own
+  // and never hold up the check that notices a live one dropping.
+  private readonly downLimiter = new ConcurrentLimiter(64);
   // Made in activate. Checks run here, not in the request that started them:
   // a request's actor expires soon after the reply in a plugin process.
   private readonly background = new AsyncResource("host-status-checks");
@@ -356,8 +359,12 @@ export class HostStatusService implements PluginHostStatusProvider {
   private probe(target: StatusTarget): Promise<void> {
     const running = this.inFlight.get(target.id);
     if (running) return running;
+    const lane =
+      this.store.get(target.id)?.status === "offline"
+        ? this.downLimiter
+        : this.limiter;
     const job = this.background
-      .runInAsyncScope(() => this.limiter.run(() => this.probeNow(target)))
+      .runInAsyncScope(() => lane.run(() => this.probeNow(target)))
       .catch((error) => {
         this.deps.warn(`Status check failed for host ${target.id}`, error);
       })
@@ -407,7 +414,7 @@ export class HostStatusService implements PluginHostStatusProvider {
       this.store.delete(target.id);
       return;
     }
-    if (!reachable) {
+    if (!reachable && this.store.get(target.id)?.status !== "offline") {
       // One lost packet should not flip the dot.
       const delay = this.deps.retryDelayMs ?? 1000;
       if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));

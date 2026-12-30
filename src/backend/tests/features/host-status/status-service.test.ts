@@ -322,6 +322,42 @@ describe("HostStatusService", () => {
     expect(service.get(1)?.status).toBe("online");
   });
 
+  it("notices a live host dropping while many dead hosts time out", async () => {
+    const dead = Array.from({ length: 200 }, (_, i) => target(i + 1));
+    const live = target(201);
+    const { service, ping } = setup([...dead, live]);
+    active = service;
+    let liveUp = true;
+    let hang = false;
+    ping.mockImplementation((host) => {
+      if (host === live.ip) return Promise.resolve(liveUp);
+      return hang ? new Promise<boolean>(() => {}) : Promise.resolve(false);
+    });
+    await service.statusesFor("owner", null);
+    await vi.waitFor(() => expect(service.get(201)?.status).toBe("online"));
+    await vi.waitFor(() => expect(service.get(200)?.status).toBe("offline"));
+
+    hang = true;
+    liveUp = false;
+    await vi.advanceTimersByTimeAsync(80_000);
+    await flush();
+
+    expect(service.get(201)?.status).toBe("offline");
+  });
+
+  it("does not try a host that is already down a second time", async () => {
+    const { service, ping } = setup([target(1)], false);
+    active = service;
+    await service.statusesFor("owner", null);
+    await flush();
+    expect(ping).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(80_000);
+    await flush();
+
+    expect(ping).toHaveBeenCalledTimes(3);
+  });
+
   it("answers the first request with the first checks done", async () => {
     const { service } = setup([target(1), target(2)]);
     active = service;
