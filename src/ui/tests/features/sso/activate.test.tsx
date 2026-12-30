@@ -134,6 +134,22 @@ describe(`${manifest.id} activate`, () => {
       target: { value: "termix" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    // The secret and the addresses are still empty: it says so, and waits.
+    expect(await screen.findAllByText(locales.providers.needed)).toHaveLength(
+      4,
+    );
+    expect(post).not.toHaveBeenCalled();
+    for (const [placeholder, value] of [
+      ["your-client-secret", "s3cret"],
+      ["https://provider", OIDC_FIELDS.issuer_url],
+      ["https://provider/oauth2/auth", OIDC_FIELDS.authorization_url],
+      ["https://provider/oauth2/token", OIDC_FIELDS.token_url],
+    ]) {
+      fireEvent.change(screen.getByPlaceholderText(placeholder), {
+        target: { value },
+      });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(post).toHaveBeenCalled());
     const [path, body] = post.mock.calls[0] as unknown as [
       string,
@@ -141,8 +157,12 @@ describe(`${manifest.id} activate`, () => {
     ];
     expect(path).toBe("/providers");
     expect(body).toMatchObject({ name: "Corp", type: "oidc" });
-    expect(body.config.client_id).toBe("termix");
-    expect(body.config).not.toHaveProperty("client_secret");
+    expect(body.config).toMatchObject({
+      client_id: "termix",
+      client_secret: "s3cret",
+      saml_entry_point: "",
+    });
+    expect(body.config).not.toHaveProperty("saml_sp_private_key");
   });
 
   it("sends cleared fields so they are cleared on the server", async () => {
@@ -218,7 +238,12 @@ describe(`${manifest.id} activate`, () => {
           {
             ...providers.providers[0],
             type,
-            config: { ...OIDC_FIELDS, role_map: "ops-team:ops" },
+            config: {
+              ...OIDC_FIELDS,
+              saml_entry_point: "https://idp.example/sso",
+              saml_idp_cert: "cert",
+              role_map: "ops-team:ops",
+            },
           },
         ],
       },

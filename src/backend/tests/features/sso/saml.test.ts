@@ -154,9 +154,8 @@ async function post(
   const acs = await s.request("POST", "/saml/acs", {
     form: { SAMLResponse: response, RelayState: state },
   });
-  if (acs.status !== 303) return acs;
   const next = new URL(acs.location!);
-  expect(next.pathname).toBe("/plugin-api/sso/callback");
+  if (next.pathname !== "/plugin-api/sso/callback") return acs;
   return s.request("GET", `/callback${next.search}`, {
     headers: cookie ? { cookie } : {},
   });
@@ -300,7 +299,8 @@ describe("SAML login", () => {
     const response = samlResponse(requestId);
     expect((await post(s, state, response, cookie)).status).toBe(200);
     const again = await post(s, state, response, cookie);
-    expect(again.status).toBe(400);
+    expect(again.status).toBe(303);
+    expect(again.location).toMatch(/^https:\/\/termix\.test\/\?error=/);
   });
 
   it("refuses a login finished in another browser", async () => {
@@ -315,7 +315,8 @@ describe("SAML login", () => {
     const acs = await s.request("POST", "/saml/acs", {
       form: { SAMLResponse: "x", RelayState: "made-up" },
     });
-    expect(acs.status).toBe(400);
+    expect(acs.status).toBe(303);
+    expect(acs.location).toMatch(/^https:\/\/termix\.test\/\?error=/);
     expect(s.mock.kv.size).toBe(0);
   });
 });

@@ -69,7 +69,7 @@ describe("waiting logins", () => {
 
   it("takes a posted answer only for a SAML login", async () => {
     const state = await begin(await add("oidc"));
-    expect((await answer(state)).status).toBe(400);
+    expect((await answer(state)).location).toMatch(/\?error=/);
     expect(await keys("saml-resp:")).toHaveLength(0);
   });
 

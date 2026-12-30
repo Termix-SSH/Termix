@@ -91,7 +91,6 @@
   "src/ui/features/snippets/ScheduleForm.tsx > ScheduleForm: 44",
   "src/ui/features/snippets/SnippetEditor.tsx > SnippetEditor: 26",
   "src/ui/features/snippets/SnippetsScreen.tsx > SnippetsScreen: 44",
-  "src/ui/features/sso/SsoProviderForm.tsx > SsoProviderForm: 42",
   "src/ui/features/sync/sync/LinkServerDialog.tsx > LinkServerDialog: 30",
   "src/ui/features/sync/sync/SyncPanel.tsx > SyncPanel: 42",
   "src/ui/features/tunnels/TunnelEditor.tsx > TunnelEditor: 44",

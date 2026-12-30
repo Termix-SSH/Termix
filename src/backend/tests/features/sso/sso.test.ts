@@ -189,6 +189,20 @@ describe("provider admin routes", () => {
     });
   });
 
+  it("asks for the secret again when the token address moves to another server", async () => {
+    const s = await startLegacy();
+    const save = (config: Record<string, string>) =>
+      s.request("PUT", "/providers/3", { body: { config } });
+    const moved = { token_url: "https://elsewhere.example/token" };
+    expect((await save(moved)).status).toBe(400);
+    expect((await save({ ...moved, client_secret: "new" })).status).toBe(200);
+    // Another path on the same server is fine.
+    expect(
+      (await save({ token_url: "https://elsewhere.example/oauth/token" }))
+        .status,
+    ).toBe(200);
+  });
+
   it("validates a new provider", async () => {
     const s = await startLegacy();
     const missing = await s.request("POST", "/providers", {
@@ -356,7 +370,8 @@ describe("the SSO switch", () => {
 
 describe("webReturnTo", () => {
   it("only returns to this server", async () => {
-    const { webReturnTo } = await import("../../../features/sso/login.js");
+    const { webReturnTo } =
+      await import("../../../features/sso/browser-binding.js");
     const base = "https://termix.test/app";
     expect(webReturnTo("https://termix.test/app/login", base)).toBe(
       "https://termix.test/app/",
@@ -525,12 +540,27 @@ describe("the callback", () => {
     expect(
       (await finish(s, "GET", `/callback?code=a&state=${state}`)).status,
     ).toBe(200);
-    expect(
-      (await finish(s, "GET", `/callback?code=a&state=${state}`)).status,
-    ).toBe(400);
-    expect((await s.request("GET", "/callback?code=a&state=nope")).status).toBe(
-      400,
-    );
+    for (const given of [state, "nope"]) {
+      const again = await finish(s, "GET", `/callback?code=a&state=${given}`);
+      expect(again.status).toBe(302);
+      expect(again.location).toMatch(/^https:\/\/termix\.test\/\?error=/);
+    }
+    expect(s.mock.auth.completedLogins).toHaveLength(1);
+  });
+
+  it("goes back to the login page when the provider says no", async () => {
+    const s = await startLegacy();
+    await installIdp();
+    const state = (await beginLogin(s)).searchParams.get("state");
+    const path = `/callback?error=access_denied&state=${state}`;
+    const refused = await finish(s, "GET", path);
+    expect(refused.status).toBe(302);
+    expect(refused.location).toMatch(/^https:\/\/termix\.test\/\?error=/);
+    expect(s.mock.auth.completedLogins).toHaveLength(0);
+    // The login is over: its state can't be used for an answer any more.
+    const later = await finish(s, "GET", `/callback?code=a&state=${state}`);
+    expect(later.status).toBe(302);
+    expect(s.mock.auth.completedLogins).toHaveLength(0);
   });
 
   it("signs GitHub users in by their numeric id", async () => {

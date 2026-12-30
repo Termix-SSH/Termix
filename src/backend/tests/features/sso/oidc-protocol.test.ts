@@ -238,6 +238,71 @@ describe("verifyOIDCToken", () => {
   });
 });
 
+describe("the provider's signing keys", () => {
+  const issuer = "https://idp.example";
+  const clientId = "termix-client";
+
+  async function keyPair(extra: Record<string, unknown> = {}) {
+    const { exportJWK, generateKeyPair } = await import("jose");
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    return { jwk: { ...(await exportJWK(publicKey)), ...extra }, privateKey };
+  }
+
+  async function sign(
+    privateKey: Awaited<ReturnType<typeof keyPair>>["privateKey"],
+    { kid, expires = 300 }: { kid?: string; expires?: number } = {},
+  ) {
+    const { SignJWT } = await import("jose");
+    const now = Math.floor(Date.now() / 1000);
+    return new SignJWT({ sub: "user-1" })
+      .setProtectedHeader({ alg: "RS256", ...(kid ? { kid } : {}) })
+      .setIssuer(issuer)
+      .setAudience(clientId)
+      .setExpirationTime(now + expires)
+      .sign(privateKey);
+  }
+
+  function publish(...keys: Record<string, unknown>[]) {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
+      Response.json(
+        String(url).endsWith("openid-configuration")
+          ? { jwks_uri: `${issuer}/keys` }
+          : { keys },
+      ),
+    );
+  }
+
+  it("allow a clock that is a little off, but not an old token", async () => {
+    const key = await keyPair({ kid: "a" });
+    publish(key.jwk);
+    const late = await sign(key.privateKey, { kid: "a", expires: -30 });
+    expect((await verifyOIDCToken(late, issuer, clientId)).sub).toBe("user-1");
+    const old = await sign(key.privateKey, { kid: "a", expires: -300 });
+    await expect(verifyOIDCToken(old, issuer, clientId)).rejects.toThrow(/exp/);
+  });
+
+  it("are tried in turn when the token names none", async () => {
+    const other = await keyPair();
+    const key = await keyPair();
+    publish(other.jwk, key.jwk);
+    const token = await sign(key.privateKey);
+    expect((await verifyOIDCToken(token, issuer, clientId)).sub).toBe("user-1");
+    const stranger = await sign((await keyPair()).privateKey);
+    await expect(verifyOIDCToken(stranger, issuer, clientId)).rejects.toThrow(
+      /signature/,
+    );
+  });
+
+  it("are never the ones for encryption", async () => {
+    const key = await keyPair({ kid: "a", use: "enc" });
+    publish(key.jwk);
+    const token = await sign(key.privateKey, { kid: "a" });
+    await expect(verifyOIDCToken(token, issuer, clientId)).rejects.toThrow(
+      /No matching public key/,
+    );
+  });
+});
+
 describe("getOIDCConfigFromEnv", () => {
   const REQUIRED = [
     "OIDC_CLIENT_ID",

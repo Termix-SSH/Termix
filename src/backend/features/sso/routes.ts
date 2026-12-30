@@ -5,6 +5,8 @@ import { getRequestBaseUrlWithForceHTTPS } from "../../http/request-origin.js";
 import type { FeatureContext } from "../types.js";
 import { validateLogoutToken } from "./oidc-protocol.js";
 import { type ProviderStore } from "./providers.js";
+import { webReturnTo } from "./browser-binding.js";
+import { CALLBACK_PATH } from "./callback-paths.js";
 import { LINK_RESULT_PREFIX, METHOD_ID, type SsoLogin } from "./login.js";
 
 /** A one time link start, opened in a browser tab that has the login. */
@@ -130,9 +132,7 @@ export function registerSsoRoutes(
    *                 type: string
    *     responses:
    *       303:
-   *         description: On to the callback.
-   *       400:
-   *         description: No login is waiting for this answer.
+   *         description: On to the callback, or to the login page when no login is waiting for this answer.
    */
   router.post("/saml/acs", async (req: Request, res: Response) => {
     try {
@@ -141,13 +141,16 @@ export function registerSsoRoutes(
         relayState,
         req.body?.SAMLResponse,
       );
+      const baseUrl = getRequestBaseUrlWithForceHTTPS(req);
       if (!token) {
-        res.status(400).json({ error: "No login is waiting for this answer" });
+        // Opened from the provider's own page, or it took too long.
+        ctx.log.warn("A SAML answer came for no waiting login");
+        const page = new URL(webReturnTo("", baseUrl));
+        page.searchParams.set("error", "No login is waiting for this answer");
+        res.redirect(303, page.toString());
         return;
       }
-      const next = new URL(
-        `${getRequestBaseUrlWithForceHTTPS(req)}/plugin-api/sso/callback`,
-      );
+      const next = new URL(`${baseUrl}${CALLBACK_PATH}`);
       next.searchParams.set("state", String(relayState));
       next.searchParams.set("saml", token);
       res.redirect(303, next.toString());

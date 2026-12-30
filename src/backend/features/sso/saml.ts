@@ -4,12 +4,12 @@
  * Only logins Termix started are accepted (InResponseTo is required).
  */
 
+import { SAML_ACS_PATH } from "./callback-paths.js";
 import type { CacheProvider, Profile, SAML } from "@node-saml/node-saml";
 import type { FeatureContext } from "../types.js";
 import type { OidcConfig } from "./types.js";
 import { createPendingStore } from "./pending-store.js";
 
-export const SAML_ACS_PATH = "/plugin-api/sso/saml/acs";
 export const SAML_METADATA_PATH = "/plugin-api/sso/saml/metadata";
 
 const REQUEST_PREFIX = "saml-req:";
