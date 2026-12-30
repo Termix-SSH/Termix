@@ -11,7 +11,12 @@ import {
   maintenance as maintenanceDef,
 } from "./tables.js";
 
-export type HeldKind = "maintenance" | "quiet" | "summary";
+export type HeldKind =
+  | "maintenance"
+  | "quiet"
+  | "summary"
+  /** A send that failed, waiting for its first, second or third retry. */
+  | `retry${number}`;
 
 export interface HeldRow {
   id: number;
@@ -182,6 +187,28 @@ export function createTimedRepository(db: FeatureDatabase) {
           nextAt: new Date(followup.nextAt).toISOString(),
         })
         .where(eq(followups.id, id));
+    },
+
+    /** Puts an alert's next repeat one full wait after `now`. */
+    async delayFollowups(
+      userId: string,
+      itemId: number,
+      now: number,
+    ): Promise<void> {
+      const drizzle = db.client();
+      const rows = await drizzle
+        .select()
+        .from(followups)
+        .where(
+          and(eq(followups.userId, userId), eq(followups.itemId, itemId)),
+        );
+      for (const row of rows.map(toFollowup)) {
+        const nextAt = now + row.everyMinutes * 60_000;
+        await drizzle
+          .update(followups)
+          .set({ nextAt: new Date(nextAt).toISOString() })
+          .where(eq(followups.id, row.id));
+      }
     },
 
     async dropFollowup(id: number): Promise<void> {

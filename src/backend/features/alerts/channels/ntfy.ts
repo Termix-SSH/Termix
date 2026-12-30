@@ -1,6 +1,13 @@
 import type { Severity } from "../../../../types/alerts/types.js";
 import type { Channel } from "./types.js";
-import { isHttp, linkUrl, str, urlOf } from "./values.js";
+import {
+  byteLength,
+  fitText,
+  isHttp,
+  linkUrl,
+  str,
+  urlOf,
+} from "./values.js";
 
 const NTFY_PRIORITY: Record<Severity, number> = {
   info: 2,
@@ -51,7 +58,8 @@ export const ntfy: Channel = {
     await post(`${url.replace(/\/$/, "")}/${encodeURIComponent(topic)}`, {
       method: "POST",
       headers,
-      body: alert.body || alert.title,
+      // A longer one arrives as a file attachment.
+      body: fitText(alert.body || alert.title, 4000, byteLength),
     });
   },
 };

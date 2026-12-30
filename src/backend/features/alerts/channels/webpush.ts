@@ -6,7 +6,7 @@ import {
 import { encryptPayload, vapidAuthorization } from "../web-push.js";
 import { DeviceGoneError } from "./mobile.js";
 import type { Channel, ChannelConfig, OutgoingAlert } from "./types.js";
-import { str } from "./values.js";
+import { HttpError, str } from "./values.js";
 
 const MAX_ENDPOINT = 2048;
 
@@ -93,7 +93,10 @@ export const webpush: Channel = {
       );
     }
     if (!response.ok) {
-      throw new Error(`The push service answered HTTP ${response.status}`);
+      throw new HttpError(
+        response.status,
+        `The push service answered HTTP ${response.status}`,
+      );
     }
   },
 };

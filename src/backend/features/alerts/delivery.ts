@@ -34,6 +34,8 @@ import { inWindow } from "./windows.js";
 /** How far back an unresolved problem still counts as open. */
 const OPEN_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long after each failure the next try comes. After the last, none. */
+const RETRY_MINUTES = [1, 5, 30];
 
 export interface DeliveryDeps {
   repository: AlertsRepository;
@@ -156,7 +158,12 @@ export function createDelivery(deps: DeliveryDeps) {
     userId: string,
     item: AlertItem,
     channels: DeliverableChannel[],
-    options: { link?: string | null; title?: string } = {},
+    options: {
+      link?: string | null;
+      title?: string;
+      /** How many retries came before this send. */
+      tried?: number;
+    } = {},
   ): Promise<DeliveryResult[]> {
     if (!channels.length) return [];
     const results = await push(
@@ -165,6 +172,11 @@ export function createDelivery(deps: DeliveryDeps) {
       { ...outgoing(item), title: options.title ?? item.title },
       options.link ?? null,
     );
+    const tried = options.tried ?? 0;
+    if (tried < RETRY_MINUTES.length) {
+      const again = results.filter((r) => r.retry).map((r) => r.channelId);
+      await timed.hold(userId, item.id, `retry${tried + 1}`, again);
+    }
     const stored = await repository.getItem(userId, item.id);
     if (!stored) return results;
     // The latest result of each channel.
@@ -282,14 +294,43 @@ export function createDelivery(deps: DeliveryDeps) {
     return items;
   }
 
+  /** Summaries that failed, by channel. A restart tries them again at once. */
+  const failed = new Map<number, { tries: number; notBefore: number }>();
+
+  const waitingAfterFailure = (channelId: number) =>
+    (failed.get(channelId)?.notBefore ?? 0) > clock();
+
+  /** Whether a summary that just went out is worth putting back. */
+  function tryAgain(channelId: number, results: DeliveryResult[]): boolean {
+    const tries = failed.get(channelId)?.tries ?? 0;
+    if (!results.some((r) => r.retry) || tries >= RETRY_MINUTES.length) {
+      failed.delete(channelId);
+      return false;
+    }
+    const notBefore = clock() + RETRY_MINUTES[tries] * 60_000;
+    failed.set(channelId, { tries: tries + 1, notBefore });
+    return true;
+  }
+
+  async function holdAgain(
+    userId: string,
+    kind: "quiet" | "summary",
+    channelId: number,
+    rows: HeldRow[],
+  ): Promise<void> {
+    for (const row of rows) {
+      await timed.hold(userId, row.itemId, kind, [channelId]);
+    }
+  }
+
   async function sendSummary(
     userId: string,
     channel: DeliverableChannel,
     kind: SummaryKind,
     items: AlertItem[],
     open: AlertItem[],
-  ): Promise<void> {
-    await push(
+  ): Promise<DeliveryResult[]> {
+    return push(
       userId,
       [channel],
       {
@@ -308,6 +349,7 @@ export function createDelivery(deps: DeliveryDeps) {
     const channelId = Number(rows[0].channelId);
     const [channel] = await enabledChannels(userId, [channelId]);
     if (channel?.quiet && inWindow(channel.quiet, clock())) return;
+    if (waitingAfterFailure(channelId)) return;
     await timed.dropHeld(rows.map((row) => Number(row.id)));
     if (!channel) return;
     const items = (await heldItems(userId, rows)).filter((i) => !i.readAt);
@@ -321,8 +363,18 @@ export function createDelivery(deps: DeliveryDeps) {
         open.push(item);
       }
     }
-    if (items.length === 1) await send(userId, items[0], [channel]);
-    else await sendSummary(userId, channel, "quiet", items, open);
+    // Nobody has seen these, so their repeats start over from here.
+    for (const item of items) {
+      await timed.delayFollowups(userId, item.id, clock());
+    }
+    if (items.length === 1) {
+      await send(userId, items[0], [channel]);
+      return;
+    }
+    const results = await sendSummary(userId, channel, "quiet", items, open);
+    if (tryAgain(channelId, results)) {
+      await holdAgain(userId, "quiet", channelId, rows);
+    }
   }
 
   async function summaries(): Promise<void> {
@@ -334,6 +386,7 @@ export function createDelivery(deps: DeliveryDeps) {
       const since = Date.parse(channel.lastSummaryAt ?? channel.createdAt);
       if (!summaryDue(channel.summary, since, now)) continue;
       if (channel.quiet && inWindow(channel.quiet, now)) continue;
+      if (waitingAfterFailure(channelId)) continue;
       const mine = rows.filter((row) => Number(row.channelId) === channelId);
       await timed.setLastSummary(channelId, new Date(now).toISOString());
       await timed.dropHeld(mine.map((row) => Number(row.id)));
@@ -343,7 +396,17 @@ export function createDelivery(deps: DeliveryDeps) {
         new Date(now - OPEN_DAYS * DAY_MS).toISOString(),
       );
       if (!items.length && !open.length && !channel.summary.sendEmpty) continue;
-      await sendSummary(userId, channel, channel.summary.every, items, open);
+      const results = await sendSummary(
+        userId,
+        channel,
+        channel.summary.every,
+        items,
+        open,
+      );
+      if (tryAgain(channelId, results)) {
+        await timed.setLastSummary(channelId, new Date(since).toISOString());
+        await holdAgain(userId, "summary", channelId, mine);
+      }
     }
     // Held for a channel that no longer summarizes, or is gone.
     for (const group of groupBy(rows, (row) => row.channelId)) {
@@ -355,6 +418,32 @@ export function createDelivery(deps: DeliveryDeps) {
       for (const item of await heldItems(userId, group)) {
         if (channel && !item.readAt) await send(userId, item, [channel]);
       }
+    }
+  }
+
+  /** Another go at a send that failed, if it still matters. */
+  async function retry(row: HeldRow, tried: number): Promise<void> {
+    await timed.dropHeld([Number(row.id)]);
+    const { userId, itemId } = row;
+    const item = await repository.getItem(userId, itemId);
+    if (!item || item.readAt) return;
+    // The recovery has its own message, so the trouble is old news.
+    if (
+      typeof item.context?.problemKey === "string" &&
+      (await repository.isResolved(userId, itemId))
+    ) {
+      return;
+    }
+    const channels = await enabledChannels(userId, [Number(row.channelId)]);
+    await send(userId, item, channels, { tried });
+  }
+
+  async function retries(): Promise<void> {
+    for (const [index, minutes] of RETRY_MINUTES.entries()) {
+      const due = (await timed.listHeld(`retry${index + 1}`)).filter(
+        (row) => Date.parse(row.createdAt) + minutes * 60_000 <= clock(),
+      );
+      await each(due, (row) => retry(row, index + 1));
     }
   }
 
@@ -421,6 +510,7 @@ export function createDelivery(deps: DeliveryDeps) {
       releaseQuiet,
     );
     await summaries();
+    await retries();
     await each(await timed.dueFollowups(clock()), followUp);
   }
 

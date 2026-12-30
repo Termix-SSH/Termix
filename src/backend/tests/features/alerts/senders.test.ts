@@ -7,12 +7,15 @@ import type {
 } from "../../../features/alerts/channels/types.js";
 import {
   describeSendError,
+  isTransient,
   sendToChannel,
   validateChannelConfig,
 } from "../../../features/alerts/senders.js";
+import { pushMessage } from "../../../features/alerts/channels/mobile.js";
 import {
   matchesCategory,
   severityRank,
+  type ChannelType,
 } from "../../../../types/alerts/types.js";
 import { parseAllowlist } from "../../../features/alerts/activate.js";
 import { cleanLink } from "../../../features/alerts/hub.js";
@@ -378,5 +381,127 @@ describe("telegram and webhook templates", () => {
         bodyTemplate: "{{title}",
       }),
     ).toMatch(/not valid JSON/);
+  });
+});
+
+describe("errors from a channel", () => {
+  const failure = async (
+    type: ChannelType,
+    config: Record<string, unknown>,
+    answer: () => Promise<Response>,
+  ) => {
+    const value = deps().deps;
+    value.fetch = answer;
+    try {
+      await sendToChannel({ type, config }, ALERT, value);
+    } catch (error) {
+      return { text: describeSendError(error), retry: isTransient(error) };
+    }
+    throw new Error("expected the send to fail");
+  };
+
+  it("never quotes the channel's secrets back", async () => {
+    const hook = "https://hooks.slack.com/services/T000/B000/abcdefghijkl";
+    const slack = await failure("slack", { url: hook }, async () => {
+      return new Response(`no hook at /services/T000/B000/abcdefghijkl`, {
+        status: 404,
+      });
+    });
+    expect(slack.text).not.toContain("abcdefghijkl");
+    expect(slack.text).toContain("[hidden]");
+
+    const token = "123456:ABCDEF-secret";
+    const telegram = await failure(
+      "telegram",
+      { token, chatId: "1" },
+      async () => {
+        throw new TypeError("fetch failed", {
+          cause: new Error(`connect ETIMEDOUT /bot${token}/sendMessage`),
+        });
+      },
+    );
+    expect(telegram.text).not.toContain(token);
+    expect(telegram.retry).toBe(true);
+
+    const header = await failure(
+      "webhook",
+      {
+        url: "https://hooks.example/x",
+        headers: { Authorization: "Bearer s3cr3t-value" },
+      },
+      async () =>
+        new Response("bad header Bearer s3cr3t-value", { status: 401 }),
+    );
+    expect(header.text).not.toContain("s3cr3t-value");
+    expect(header.retry).toBe(false);
+  });
+
+  it("tries again only when another try could work", async () => {
+    const config = { url: "https://hooks.example/x" };
+    for (const [status, retry] of [
+      [429, true],
+      [500, true],
+      [400, false],
+      [403, false],
+    ] as const) {
+      const sent = await failure(
+        "webhook",
+        config,
+        async () => new Response("", { status }),
+      );
+      expect([status, sent.retry]).toEqual([status, retry]);
+    }
+    const blocked = await failure("webhook", config, async () => {
+      throw new TypeError("fetch failed", {
+        cause: new Error("Private destinations are not allowed"),
+      });
+    });
+    expect(blocked.retry).toBe(false);
+    expect(isTransient({ message: "x" })).toBe(false);
+    expect(isTransient(Object.assign(new Error(), { responseCode: 451 }))).toBe(
+      true,
+    );
+    expect(isTransient(Object.assign(new Error(), { code: "EAUTH" }))).toBe(
+      false,
+    );
+  });
+});
+
+describe("a long alert", () => {
+  const link = "https://termix.example/r/abc";
+  const long = {
+    ...ALERT,
+    body: `${"é日😀 ".repeat(1500)}\n\nMark as read: ${link}`,
+    link: null,
+  };
+
+  const sent = async (type: ChannelType, config: Record<string, unknown>) => {
+    const { deps: value, calls } = deps();
+    await sendToChannel({ type, config }, long, value);
+    return String(calls[0].init!.body);
+  };
+
+  it("is cut to what each service takes, keeping the read link", async () => {
+    const telegram = JSON.parse(
+      await sent("telegram", { token: "1:abcdefg", chatId: "1" }),
+    ).text as string;
+    expect(telegram.length).toBeLessThanOrEqual(4096);
+    expect(telegram.endsWith(link)).toBe(true);
+
+    const ntfy = await sent("ntfy", { url: "https://ntfy.sh", topic: "t" });
+    expect(Buffer.byteLength(ntfy)).toBeLessThanOrEqual(4096);
+    expect(ntfy.endsWith(link)).toBe(true);
+
+    const pushover = JSON.parse(
+      await sent("pushover", {
+        token: "a".repeat(30),
+        userKey: "b".repeat(30),
+      }),
+    ).message as string;
+    expect(pushover.length).toBeLessThanOrEqual(1024);
+    expect(pushover.endsWith(link)).toBe(true);
+
+    const phone = pushMessage({ token: "ExpoPushToken[x]" }, long);
+    expect(Buffer.byteLength(JSON.stringify(phone))).toBeLessThan(4096);
   });
 });

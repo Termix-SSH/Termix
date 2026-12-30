@@ -64,10 +64,14 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-async function start(db?: TestServer["db"]) {
+async function start(
+  db?: TestServer["db"],
+  respond?: (url: string) => Response,
+) {
   server = await startServer({
     hosts: HOSTS,
     db,
+    respond,
     settings: {
       announcements: false,
       publicUrl: "https://termix.example.com",
@@ -453,5 +457,115 @@ describe("a recovery", () => {
     });
     await deliver(s, BACK);
     expect(sentTo(s)).toEqual(["ops", "ops"]);
+  });
+});
+
+describe("a send that fails", () => {
+  /** Answers with each status in turn, then 200. */
+  const answering =
+    (...statuses: number[]) =>
+    () =>
+      new Response("no", { status: statuses.shift() ?? 200 });
+
+  const results = async (s: TestServer) =>
+    ((await inbox(s)).items[0] as unknown as {
+      deliveries: { ok: boolean }[];
+    }).deliveries;
+
+  it("is tried again after a minute, then five, then thirty", async () => {
+    const s = await start(undefined, answering(503, 429, 500, 502));
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    await deliver(s);
+    expect(sentTo(s)).toHaveLength(1);
+    await after(s, 1);
+    expect(sentTo(s)).toHaveLength(2);
+    await after(s, 4);
+    expect(sentTo(s)).toHaveLength(2);
+    await after(s, 1);
+    expect(sentTo(s)).toHaveLength(3);
+    await after(s, 30);
+    expect(sentTo(s)).toHaveLength(4);
+    await after(s, 120);
+    expect(sentTo(s)).toHaveLength(4);
+  });
+
+  it("stops once it gets through", async () => {
+    const s = await start(undefined, answering(503));
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    await deliver(s);
+    await after(s, 1);
+    await after(s, 60);
+    expect(sentTo(s)).toHaveLength(2);
+    expect(await results(s)).toEqual([expect.objectContaining({ ok: true })]);
+  });
+
+  it("is not tried again when the channel is set up wrong", async () => {
+    const s = await start(undefined, answering(404));
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    await deliver(s);
+    await after(s, 60);
+    expect(sentTo(s)).toHaveLength(1);
+  });
+
+  it("is dropped once the trouble is over", async () => {
+    const s = await start(undefined, answering(503));
+    await rule(s, { channelIds: [await hook(s, "ops")] });
+    await deliver(s);
+    await deliver(s, BACK);
+    await after(s, 60);
+    // The failed alert, then the recovery. The old one is not sent after it.
+    expect(sentTo(s)).toHaveLength(2);
+  });
+
+  it("keeps a summary for later", async () => {
+    const s = await start(undefined, answering(503));
+    await rule(s, {
+      channelIds: [
+        await hook(s, "ops", {
+          summary: { every: "daily", time: "13:00", zone: "UTC" },
+        }),
+      ],
+    });
+    await deliver(s);
+    await after(s, 60);
+    expect(sentTo(s)).toHaveLength(1);
+    await after(s, 1);
+    expect(sentTo(s)).toHaveLength(2);
+    expect(lastBody(s).message).toContain("web is down");
+    await after(s, 60);
+    expect(sentTo(s)).toHaveLength(2);
+  });
+});
+
+describe("quiet hours and repeats", () => {
+  it("starts repeating after the held alert went out", async () => {
+    const s = await start();
+    await rule(s, {
+      channelIds: [
+        await hook(s, "ops", {
+          quiet: {
+            days: [0, 1, 2, 3, 4, 5, 6],
+            from: "11:00",
+            to: "14:00",
+            zone: "UTC",
+          },
+        }),
+      ],
+      repeatMinutes: 30,
+      repeatCount: 2,
+    });
+    await deliver(s);
+    await after(s, 60);
+    expect(sentTo(s)).toEqual([]);
+    await after(s, 61);
+    expect(sentTo(s)).toHaveLength(1);
+    expect(lastBody(s).title).toBe("web is down");
+    await after(s, 29);
+    expect(sentTo(s)).toHaveLength(1);
+    await after(s, 2);
+    expect(lastBody(s).title).toBe("Unread: web is down");
+    await after(s, 31);
+    await after(s, 60);
+    expect(sentTo(s)).toHaveLength(3);
   });
 });

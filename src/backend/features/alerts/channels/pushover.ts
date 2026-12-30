@@ -1,6 +1,6 @@
 import type { Severity } from "../../../../types/alerts/types.js";
 import type { Channel } from "./types.js";
-import { JSON_HEADERS, linkUrl, str } from "./values.js";
+import { JSON_HEADERS, fitText, linkUrl, str } from "./values.js";
 
 const PUSHOVER_KEY = /^[A-Za-z0-9]{30}$/;
 
@@ -34,9 +34,10 @@ export const pushover: Channel = {
         token,
         user,
         title: (alert.title || "Termix").slice(0, 250),
-        message: (alert.body || alert.title || "Termix").slice(0, 1024),
+        message: fitText(alert.body || alert.title || "Termix", 1024),
         priority: PUSHOVER_PRIORITY[alert.severity],
-        ...(click ? { url: click.slice(0, 512) } : {}),
+        // Cut short it would lead somewhere else, so a long one is left out.
+        ...(click && click.length <= 512 ? { url: click } : {}),
       }),
     });
   },

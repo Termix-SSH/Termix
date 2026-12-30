@@ -183,6 +183,7 @@ describe("the alert hub", () => {
         name: "broken",
         ok: false,
         error: "HTTP 500 Server Error: nope",
+        retry: true,
       },
     ]);
   });

@@ -1,6 +1,6 @@
 import type { Severity } from "../../../../types/alerts/types.js";
 import type { Channel } from "./types.js";
-import { JSON_HEADERS, linkUrl, str, urlOf } from "./values.js";
+import { JSON_HEADERS, fitText, linkUrl, str, urlOf } from "./values.js";
 
 const DISCORD_COLORS: Record<Severity, number> = {
   info: 3447003,
@@ -24,7 +24,7 @@ export const discord: Channel = {
     const title = alert.title.trim() || "Termix";
     const embed: Record<string, unknown> = {
       title: title.slice(0, 256),
-      description: alert.body?.slice(0, 4096) || undefined,
+      description: fitText(alert.body ?? "", 4096) || undefined,
       color: DISCORD_COLORS[alert.severity],
       timestamp: new Date().toISOString(),
     };

@@ -1,7 +1,14 @@
 import { PUSH_PLATFORMS } from "../../../../types/alerts/types.js";
 import { readTextLimited } from "../../../utils/read-limited.js";
 import type { Channel, OutgoingAlert } from "./types.js";
-import { JSON_HEADERS, MAX_REPLY_BYTES, str } from "./values.js";
+import {
+  byteLength,
+  fitText,
+  HttpError,
+  JSON_HEADERS,
+  MAX_REPLY_BYTES,
+  str,
+} from "./values.js";
 
 const EXPO_TOKEN = /^Expo(?:nent)?PushToken\[[^\]\s]{1,200}\]$/;
 
@@ -24,7 +31,7 @@ export function pushMessage(
   return {
     to: str(config.token),
     title: (alert.title || "Termix").slice(0, 150),
-    body: (alert.body || alert.title || "").slice(0, 1500),
+    body: fitText(alert.body || alert.title || "", 2500, byteLength),
     sound: "default",
     priority: urgent ? "high" : "normal",
     channelId: alert.severity === "critical" ? "alerts-critical" : "alerts",
@@ -74,7 +81,8 @@ export const mobile: Channel = {
     }
     if (!response.ok) {
       const detail = reply.errors?.[0]?.message ?? text.slice(0, 200);
-      throw new Error(
+      throw new HttpError(
+        response.status,
         `HTTP ${response.status} ${response.statusText}${detail ? `: ${detail}` : ""}`,
       );
     }

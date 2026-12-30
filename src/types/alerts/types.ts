@@ -66,6 +66,8 @@ export interface DeliveryResult {
   name: string;
   ok: boolean;
   error?: string;
+  /** Failed in a way that will be tried again. */
+  retry?: boolean;
 }
 
 export interface AlertItem {

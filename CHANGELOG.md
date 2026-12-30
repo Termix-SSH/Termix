@@ -175,6 +175,7 @@
 - Mute alerts for a host or folder for 1 hour, 4 hours, until a time or every week, from its menu or the Alerts page. Muted alerts stay in history, the host shows who muted it and why, online history leaves that time out, and problems still there when it ends are sent then
 - Quiet hours for each alert channel, in your time zone. Only critical alerts get through, the rest come as one summary after
 - A rule can repeat an alert until someone reads it, then send it to another channel, with a link in the message that marks it read without signing in
+- An alert a service was too busy or too far out of reach to take is sent again after 1, 5 and 30 minutes
 - A daily or weekly summary for a channel in place of single messages, grouped by host with what is still open
 - A critical alert when a host's key changes, with the old and new fingerprint
 - An alert for many failed logins on a host, off by default, set in the host's metrics settings
@@ -601,6 +602,7 @@
 - Recent activity is saved on MySQL
 - One alert channel that doesn't answer no longer holds up the others
 - Back online and other recovery alerts reach the channels the first alert went to, not only rules set to Info
+- Long alerts reach Telegram and ntfy instead of being refused or turned into a file
 - Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
 - A server that can't read its `.env` file now stops with a clear message instead of making new keys
 - Signing in no longer reads every saved host and credential each time

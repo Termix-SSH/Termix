@@ -1,7 +1,9 @@
 import type { Channel } from "./types.js";
-import { JSON_HEADERS, linkUrl, str } from "./values.js";
+import { JSON_HEADERS, fitText, linkUrl, str } from "./values.js";
 
 const TELEGRAM_TOKEN = /^\d+:[A-Za-z0-9_-]+$/;
+
+const MAX_TEXT = 4096;
 
 const TELEGRAM_CHAT = /^(?:-?\d+|@[A-Za-z0-9_]{4,})$/;
 
@@ -18,7 +20,15 @@ export const telegram: Channel = {
     const token = str(config.token);
     const chatId = str(config.chatId);
     if (!token || !chatId) throw new Error("Telegram channel is not set up");
-    const text = [alert.title, alert.body, linkUrl(alert)]
+    // Telegram refuses a longer message, so the middle goes, not the links.
+    const url = linkUrl(alert);
+    const text = [
+      fitText(
+        [alert.title, alert.body].filter(Boolean).join("\n\n"),
+        MAX_TEXT - (url ? url.length + 2 : 0),
+      ),
+      url,
+    ]
       .filter(Boolean)
       .join("\n\n");
     await post(`https://api.telegram.org/bot${token}/sendMessage`, {

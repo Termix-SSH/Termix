@@ -144,7 +144,7 @@ describe("routeAlert", () => {
       rules,
     }).followups;
 
-  it("repeats only what was sent now", () => {
+  it("repeats what was sent now or waits out quiet hours", () => {
     const rule = {
       channelIds: [1, 2],
       repeatMinutes: 15,
@@ -153,13 +153,15 @@ describe("routeAlert", () => {
     };
     expect(followups([rule])).toEqual([
       {
-        channelIds: [1],
+        channelIds: [1, 2],
         escalateChannelId: 9,
         everyMinutes: 15,
         remaining: 2,
       },
     ]);
-    expect(followups([{ ...rule, channelIds: [2] }])).toEqual([]);
+    expect(followups([{ ...rule, channelIds: [2] }])).toMatchObject([
+      { channelIds: [2] },
+    ]);
     expect(followups([{ ...rule, repeatMinutes: 0 }])).toEqual([]);
     expect(
       followups([{ ...rule, repeatCount: 0, escalateChannelId: null }]),

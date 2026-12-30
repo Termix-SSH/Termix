@@ -2,7 +2,11 @@ import type { DeliveryResult } from "../../../types/alerts/types.js";
 import type { DeliverableChannel } from "./repository.js";
 import { DeviceGoneError } from "./channels/mobile.js";
 import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
-import { describeSendError, sendToChannel } from "./senders.js";
+import {
+  describeSendError,
+  isTransient,
+  sendToChannel,
+} from "./senders.js";
 import { countAlert } from "../../metrics/registry.js";
 import { mapLimit } from "../../utils/limiter.js";
 
@@ -42,7 +46,13 @@ export async function deliverToChannels(
       if (error instanceof DeviceGoneError && onGone) {
         await onGone(channel).catch(() => undefined);
       }
-      return { channelId, name, ok: false, error: describeSendError(error) };
+      return {
+        channelId,
+        name,
+        ok: false,
+        error: describeSendError(error),
+        ...(isTransient(error) ? { retry: true } : {}),
+      };
     }
   });
 }

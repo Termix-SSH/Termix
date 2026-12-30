@@ -86,8 +86,11 @@ export function routeAlert(input: RouteInput): Route {
   if (input.step !== "new") return route;
   for (const rule of input.rules ?? []) {
     if (rule.repeatMinutes <= 0) continue;
-    const sent = rule.channelIds.filter((id) => route.send.includes(id));
-    // Its channels all held it, so there is nothing to follow up yet.
+    // A channel in quiet hours repeats once they are over.
+    const sent = rule.channelIds.filter(
+      (id) => route.send.includes(id) || route.quiet.includes(id),
+    );
+    // Its channels all left it for a summary, so there is nothing to repeat.
     if (rule.channelIds.length && !sent.length) continue;
     const remaining = sent.length ? rule.repeatCount : 0;
     if (!remaining && rule.escalateChannelId === null) continue;
