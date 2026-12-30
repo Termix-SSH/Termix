@@ -75,9 +75,7 @@ function FirewallBody({ metrics }: { metrics: ServerMetrics | null }) {
             fw.status === "active" ? "text-link" : "text-fg-dim"
           }`}
         >
-          {fw.status === "inactive"
-            ? t("hostMetrics.firewall.inactive")
-            : fw.status}
+          {fw.status && t(`hostMetrics.firewall.${fw.status}`)}
         </span>
         {/* The rows already name the Windows and macOS firewalls. */}
         {fw.type !== "windows" && fw.type !== "alf" && (

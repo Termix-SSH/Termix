@@ -8013,7 +8013,9 @@
         },
         "firewall": {
           "title": "Firewall",
+          "active": "Active",
           "inactive": "Inactive",
+          "unknown": "Unknown",
           "rules": "rules",
           "noData": "No firewall data available",
           "chains": "chains"
