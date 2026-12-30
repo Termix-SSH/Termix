@@ -1,4 +1,5 @@
 import type { AdapterDetails } from "../../../../types/host-metrics/metrics.js";
+import { availableKb } from "../../../hosts/scripts/index.js";
 import {
   arr,
   difference,
@@ -113,9 +114,10 @@ function readMemory({ sections: s }: LinuxInput): PerformanceResult {
     if (p) vals[p[1]] = Number(p[2]) * 1024;
   }
   const arc = s.ARC ? (parseArcReclaimableBytes(s.ARC) ?? 0) : 0;
+  const available = availableKb((key) => vals[key]);
   m.availableBytes =
-    vals.MemAvailable != null
-      ? Math.min(vals.MemTotal ?? Infinity, vals.MemAvailable + arc)
+    available != null
+      ? Math.min(vals.MemTotal ?? Infinity, available + arc)
       : null;
   m.committedBytes = vals.Committed_AS ?? null;
   m.commitLimitBytes = vals.CommitLimit ?? null;

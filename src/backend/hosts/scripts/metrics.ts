@@ -192,6 +192,20 @@ function readLoad(section: string) {
   return { load, uptime: Number(up.split(/\s+/)[0]) || 0 };
 }
 
+/**
+ * What programs could still get, in KiB. Kernels before 3.14 do not say, so it
+ * is added up the way free did back then.
+ */
+export function availableKb(
+  value: (key: string) => number | null | undefined,
+): number | null {
+  const known = value("MemAvailable");
+  if (known != null) return known;
+  const free = value("MemFree");
+  if (free == null) return null;
+  return free + (value("Buffers") ?? 0) + (value("Cached") ?? 0);
+}
+
 function memoryFields(mem: Record<string, number>) {
   const memTotalKb = mem.MemTotal;
   const swapTotalKb = mem.SwapTotal ?? 0;
@@ -199,7 +213,7 @@ function memoryFields(mem: Record<string, number>) {
     memTotalKb,
     memCachedKb: (mem.Buffers ?? 0) + (mem.Cached ?? 0),
     memFreeKb: mem.MemFree ?? 0,
-    memUsedKb: memTotalKb - (mem.MemAvailable ?? 0),
+    memUsedKb: memTotalKb - (availableKb((key) => mem[key]) ?? 0),
     swapTotalKb,
     swapUsedKb: swapTotalKb - (mem.SwapFree ?? 0),
   };

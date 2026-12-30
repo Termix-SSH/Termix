@@ -12,10 +12,15 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   buildBsdScript,
   buildSampleScript,
+  parseLive,
   sampleSections,
 } from "../../hosts/scripts/index.js";
 import { readDisk } from "../../features/host-metrics/widgets/disk-collector.js";
-import { readLogins } from "../../features/host-metrics/widgets/login-stats-collector.js";
+import {
+  logTime,
+  readLogins,
+} from "../../features/host-metrics/widgets/login-stats-collector.js";
+import { readMemory } from "../../features/host-metrics/widgets/memory-collector.js";
 
 const ROWS =
   "Filesystem Type 1024-blocks Used Available Capacity Mounted on\n" +
@@ -166,5 +171,31 @@ describe("disk percent", () => {
 
     const some = readDisk({ DF: "/dev/sda1 ext4 630 82 520 14% /" }, {});
     expect(some.percent).toBe(14);
+  });
+});
+
+describe("a very old kernel", () => {
+  it("still has memory numbers without MemAvailable", () => {
+    const meminfo =
+      "MemTotal: 1000 kB\nMemFree: 100 kB\nBuffers: 50 kB\nCached: 250 kB\n";
+
+    expect(readMemory(meminfo).percent).toBe(60);
+    const live = parseLive(
+      ["cpu 1 0 1 8", meminfo, "0 0 0\n1 1", "", "4096", ""].join("\n@@\n"),
+      undefined,
+    );
+    expect(live.sample.memUsedKb).toBe(600);
+  });
+});
+
+describe("a host whose clock runs ahead", () => {
+  it("keeps its sign in tries in this year", () => {
+    const now = new Date("2026-06-10T09:00:00Z");
+    expect(logTime("Jun 10 11:00:00 h sshd: x", "+0000", now)).toBe(
+      "2026-06-10T11:00:00.000Z",
+    );
+    expect(logTime("Dec 31 11:00:00 h sshd: x", "+0000", now)).toBe(
+      "2025-12-31T11:00:00.000Z",
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { toFixedNum, kibToGiB } from "../util.js";
 import { parseArcReclaimableBytes } from "./zfs-arc.js";
+import { availableKb } from "../../../hosts/scripts/index.js";
 
 interface MemoryUsage {
   percent: number | null;
@@ -16,7 +17,7 @@ export function readMemory(meminfo = "", arcstats = ""): MemoryUsage {
     return match ? Number(match[1]) : null;
   };
   const totalKb = value("MemTotal");
-  const availKb = value("MemAvailable");
+  const availKb = availableKb(value);
   if (!totalKb || availKb === null || availKb > totalKb)
     return { percent: null, usedGiB: null, totalGiB: null };
   const arcBytes = parseArcReclaimableBytes(arcstats) ?? 0;

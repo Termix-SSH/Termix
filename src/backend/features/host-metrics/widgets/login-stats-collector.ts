@@ -49,10 +49,13 @@ export function logTime(line: string, zone: string, now: Date): string {
   const at = (year: number) =>
     new Date(`${month} ${day}, ${year} ${time} ${zone}`);
   const year = now.getUTCFullYear();
-  // A host ahead of UTC is already in the new year on December 31.
+  // A host ahead of UTC is already in the new year on December 31. A day of
+  // room, so a host whose clock runs ahead does not log into last year.
   const date = [year + 1, year, year - 1]
     .map(at)
-    .find((d) => !isNaN(d.getTime()) && d.getTime() <= now.getTime() + 60_000);
+    .find(
+      (d) => !isNaN(d.getTime()) && d.getTime() <= now.getTime() + 86_400_000,
+    );
   return date?.toISOString() ?? `${month} ${day} ${time}`;
 }
 
