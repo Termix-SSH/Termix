@@ -15,6 +15,7 @@ import {
   sampleSections,
 } from "../../hosts/scripts/index.js";
 import { readDisk } from "../../features/host-metrics/widgets/disk-collector.js";
+import { readLogins } from "../../features/host-metrics/widgets/login-stats-collector.js";
 
 const ROWS =
   "Filesystem Type 1024-blocks Used Available Capacity Mounted on\n" +
@@ -123,5 +124,29 @@ esac`,
 
     expect(ms).toBeLessThan(10_000);
     expect(text.DF).toContain("/dev/sda1");
+  });
+});
+
+describe("the disk of a container", () => {
+  it("is its overlay root, not a file mounted into it", () => {
+    const disk = readDisk(
+      {
+        DF: `Filesystem Type 1024-blocks Used Available Capacity Mounted on
+overlay overlay 1000 100 900 10% /
+/dev/sda ext4 1000 900 100 90% /etc/hosts
+overlay overlay 1000 100 900 10% /var/lib/docker/overlay2/a/merged`,
+      },
+      {},
+    );
+
+    expect(disk.mount).toBe("/");
+    expect(disk.filesystems.map((fs) => fs.mount)).toEqual(["/", "/etc/hosts"]);
+  });
+});
+
+describe("sign ins on a host without last", () => {
+  it("say so instead of an empty list", () => {
+    expect(readLogins({ NOLAST: "", LAST: "" }).noRecords).toBe(true);
+    expect(readLogins({ LAST: "" }).noRecords).toBeUndefined();
   });
 });

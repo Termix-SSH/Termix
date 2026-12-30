@@ -10,6 +10,8 @@ interface LoginStats {
   failedLogins: LoginRecord[];
   totalLogins: number;
   uniqueIPs: number;
+  /** The host has no tool that lists sign ins. */
+  noRecords?: boolean;
 }
 
 const DAY = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/;
@@ -86,5 +88,6 @@ export function readLogins(
     failedLogins: failedLogins.slice(0, 10),
     totalLogins: recentLogins.length,
     uniqueIPs: addresses.size,
+    ...("NOLAST" in text && { noRecords: true }),
   };
 }

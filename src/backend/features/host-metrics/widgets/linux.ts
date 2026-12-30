@@ -125,7 +125,16 @@ export function readSample(
   if (samples.observeUptime(hostId, uptime.seconds))
     state.facts.restarted(hostId);
 
+  const logins = (facts.values.login_stats ?? readLogins({})) as ReturnType<
+    typeof readLogins
+  >;
+
+  const unavailable: ServerMetrics["unavailable"] = logins.noRecords
+    ? { login_stats: "no_login_records" }
+    : undefined;
+
   const sample = {
+    ...(unavailable && { unavailable }),
     uptime,
     cpu: readCpu(
       { stat: text.STAT, load: text.LOAD, cores: facts.sections.CORES },
@@ -146,9 +155,7 @@ export function readSample(
     processes: wantsCard(needs, "processes")
       ? readProcesses(text)
       : { total: null, running: null, top: [] },
-    login_stats: (facts.values.login_stats ?? readLogins({})) as ReturnType<
-      typeof readLogins
-    >,
+    login_stats: logins,
     ports: (facts.values.ports ?? readPorts({})) as PortsMetrics,
     firewall: (facts.values.firewall ?? NO_FIREWALL) as FirewallMetrics,
     temperature: readTemperature(text),

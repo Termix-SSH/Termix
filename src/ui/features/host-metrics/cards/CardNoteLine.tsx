@@ -5,6 +5,7 @@ const KEYS: Record<CardNote, string> = {
   no_sensor: "hostStatsNotes.noTemperature",
   mac_temperature: "hostStatsNotes.macTemperature",
   needs_admin: "hostStatsNotes.needsAdmin",
+  no_login_records: "hostStatsNotes.noLoginRecords",
 };
 
 /** Why a card has nothing to show on this host. */

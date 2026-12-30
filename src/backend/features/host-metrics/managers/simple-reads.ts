@@ -60,7 +60,9 @@ export function parseDfMounts(output: string): MountUsage[] {
     if (!m) continue;
     const fs = m[1];
     // Skip pseudo/virtual filesystems that clutter the view.
-    if (/^(tmpfs|devtmpfs|overlay|udev|none|shm)$/.test(fs)) continue;
+    // In a container the root itself is an overlay.
+    const root = fs === "overlay" && m[6] === "/";
+    if (/^(tmpfs|devtmpfs|overlay|udev|none|shm)$/.test(fs) && !root) continue;
     mounts.push({
       filesystem: fs,
       sizeKb: Number(m[2]),

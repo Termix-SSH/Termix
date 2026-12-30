@@ -246,6 +246,7 @@
 
 ### Changed
 
+- The logins card says when a host has no tool that lists sign ins, like Debian 13 without wtmpdb
 - Docker cleanup names what it will remove before it removes it
 - A Docker stack's env file is only shown to people who can edit the host
 - The container console uses the same copy and paste keys as the SSH terminal
@@ -727,6 +728,7 @@
 - The firewall card in host stats shows Active and Unknown in your language
 - A network share that stopped answering no longer empties the disk card in host stats
 - A host with more than ten health checks no longer reports healthy ones as failed
+- Disk use of a container shows its root disk instead of a file mounted into it
 - A host whose password expired asks you for the new one, instead of getting the saved password again
 - Saving a Docker stack file keeps its permissions, and a new .env file is only readable by its owner
 - Docker stacks made outside Termix show Start instead of Deploy, Redeploy and Pull, which always failed

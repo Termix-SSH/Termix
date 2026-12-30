@@ -289,6 +289,10 @@ const DARWIN_DATA_MOUNT = "/System/Volumes/Data";
 const PSEUDO_FS_RE =
   /^(tmpfs|devtmpfs|overlay|udev|none|shm|squashfs|efivarfs)$/;
 
+// In a container the root itself is an overlay, and it is the disk that fills.
+const isShownFs = (type: string, mount: string) =>
+  !PSEUDO_FS_RE.test(type) || (type === "overlay" && mount === "/");
+
 interface DfRow {
   filesystem: string;
   type: string;
@@ -342,7 +346,7 @@ export function parseDfLines(output: string): DfRow[] {
         parts,
       };
     })
-    .filter((row) => row.parts.length >= 7 && !PSEUDO_FS_RE.test(row.type));
+    .filter((row) => row.parts.length >= 7 && isShownFs(row.type, row.mount));
 }
 
 /** A size like `df -h` prints it: always rounded up, "9.4G" or "120M". */

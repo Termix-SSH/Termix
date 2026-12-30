@@ -3,7 +3,8 @@ import type { SwapMetrics } from "./swap.js";
 import type { GpuMetrics, FirewallMetrics } from "./stats-widgets.js";
 
 /** Why a card has nothing to show on this system. */
-export type CardNote = "no_sensor" | "needs_admin" | "mac_temperature";
+export type CardNote =
+  "no_sensor" | "needs_admin" | "mac_temperature" | "no_login_records";
 
 /** What GET /metrics/:id answers. */
 interface CpuMetrics {

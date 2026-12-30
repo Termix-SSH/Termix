@@ -12559,6 +12559,7 @@
     "noTemperature": "No temperature sensor found",
     "macTemperature": "macOS only shows temperatures with extra tools",
     "needsAdmin": "Needs an administrator or root login on this host",
+    "noLoginRecords": "This host has no last command, so it keeps no list of sign ins",
     "windowsChecks": "On Windows only script checks work",
     "battery": "Battery",
     "charging": "{{percent}}% | charging",

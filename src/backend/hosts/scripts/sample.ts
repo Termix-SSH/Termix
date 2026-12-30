@@ -134,7 +134,9 @@ printf '%s\\n' "$O"`,
 
 // Times come out in UTC. Log lines carry the host's own time, so its offset
 // goes along.
-const LOGINS = `mark LAST; last -n 20 -F -w 2>/dev/null | grep -v reboot | grep -v wtmp | head -n 20
+// Debian 13 comes without last, which is not the same as nobody signing in.
+const LOGINS = `command -v last >/dev/null 2>&1 || mark NOLAST
+mark LAST; last -n 20 -F -w 2>/dev/null | grep -v reboot | grep -v wtmp | head -n 20
 mark ZONE; (unset TZ; date +%z)
 F=/var/log/auth.log; [ -r "$F" ] || F=/var/log/secure
 mark FAILED; grep 'Failed password' "$F" 2>/dev/null | tail -n 10`;
