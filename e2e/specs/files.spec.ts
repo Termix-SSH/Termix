@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { expect, test } from "playwright/test";
-import { HOSTS, normal } from "../lib/env.ts";
+import { Api } from "../lib/api.ts";
+import { FOLDER, HOSTS, normal, target } from "../lib/env.ts";
+import { hostKeys } from "../lib/seed.ts";
 import { stateFile } from "../lib/session.ts";
 import { shot } from "../lib/shot.ts";
 import { onHost, REMOTE } from "../lib/target.ts";
@@ -139,5 +141,96 @@ test("a PDF keeps its text and links on the page", async ({ page }) => {
   for (const layer of [text, link]) {
     const box = (await layer.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height);
+  }
+});
+
+test("copy to host refuses an unknown key, then copies once it is trusted", async ({
+  page,
+}) => {
+  const folder = `~/${REMOTE.folder}/copy`;
+  await onHost(
+    `rm -rf ${folder}; mkdir -p ${folder}/from/'dir é 😀' ${folder}/to && ` +
+      `cd ${folder}/from && echo one > a.txt && echo two > "it's here.txt" && ` +
+      `echo deep > 'dir é 😀/deep.txt'`,
+  );
+  const api = await Api.login(normal);
+  const other = await api.call<{ id: number }>("POST", "/host/db/host", {
+    name: "E2E other box",
+    folder: FOLDER,
+    ip: target.host,
+    port: target.port,
+    username: target.user,
+    authType: "password",
+    password: target.password,
+    enableFileManager: true,
+  });
+  try {
+    await openHost(page, HOSTS.ssh, "Files");
+    const item = (name: string) =>
+      page.locator(`[data-file-path$="/${name}"]`).first();
+    await item(REMOTE.folder).dblclick();
+    await item("copy").dblclick();
+    await item("from").dblclick();
+    const copyAll = async () => {
+      await item("a.txt").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await item("a.txt").click({ button: "right" });
+      await menuItem(page, /^Copy .*to host/).click();
+    };
+    await copyAll();
+    const picker = page.getByRole("group", { name: "Select destination host" });
+    await expect(
+      picker.getByRole("button", { name: /E2E other box/ }),
+    ).toBeVisible();
+    // The host the files are on is no destination for them.
+    await expect(
+      picker.getByRole("button", { name: /E2E server/ }),
+    ).toHaveCount(0);
+    await picker.getByRole("button", { name: /E2E other box/ }).click();
+
+    const why = page.getByText("SSH key is not trusted yet");
+    await expect(why).toBeInViewport();
+    // No section of the form may be squashed, which hid the reason.
+    await expect
+      .poll(() =>
+        why.evaluate((line) => {
+          for (let box = line.parentElement; box; box = box.parentElement)
+            if (
+              getComputedStyle(box).overflowY === "hidden" &&
+              box.scrollHeight > box.clientHeight + 1
+            )
+              return "clipped";
+          return "whole";
+        }),
+      )
+      .toBe("whole");
+
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await api.call("POST", "/host/known-hosts/import/apply", {
+      content: await hostKeys(),
+    });
+    const to = await onHost(`cd ${folder}/to && pwd`);
+    await copyAll();
+    await picker.getByRole("button", { name: /E2E other box/ }).click();
+    await page.getByLabel("Destination path").fill(to);
+    await page
+      .getByRole("button", { name: "Copy", exact: true })
+      .last()
+      .click();
+    await expect
+      .poll(() => onHost(`cd ${folder}/to && find . -type f | LC_ALL=C sort`), {
+        timeout: 30_000,
+      })
+      .toBe("./a.txt\n./dir é 😀/deep.txt\n./it's here.txt");
+    await expect
+      .poll(() => onHost(`cat ${folder}/to/'dir é 😀'/deep.txt`))
+      .toBe("deep");
+
+    // A recent destination names its host.
+    await copyAll();
+    await page.getByRole("button", { name: /^Recent destinations/ }).click();
+    await expect(page.getByText(/^E2E other box: /)).toBeVisible();
+  } finally {
+    await api.call("DELETE", `/host/db/host/${other.id}`);
   }
 });

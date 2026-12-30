@@ -402,6 +402,24 @@ describe("ensureSSHSessionForHost", () => {
     expect(result.state).toBe("error");
     expect(result.error).toContain("timed out");
   });
+
+  it("says when the host key was the reason", async () => {
+    api.get.mockResolvedValueOnce({ data: { connected: false } });
+    api.post.mockRejectedValueOnce(
+      axiosError(
+        {
+          connectionLogs: [],
+          status: "host_key_changed",
+          reason: "unverified",
+        },
+        409,
+      ),
+    );
+    await expect(ensureSSHSessionForHost(host)).resolves.toMatchObject({
+      state: "error",
+      hostKey: "unverified",
+    });
+  });
 });
 
 describe("browseSSHDirectory", () => {

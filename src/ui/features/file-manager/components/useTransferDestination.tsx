@@ -229,23 +229,28 @@ export function useTransferDestination({
     }
   }, [sourceHost.id]);
 
-  const ensureHostConnection = useCallback(async (host: SSHHost) => {
-    setConnectionStates((prev) => ({ ...prev, [host.id]: "connecting" }));
-    setConnectionErrors((prev) => {
-      const next = { ...prev };
-      delete next[host.id];
-      return next;
-    });
+  const ensureHostConnection = useCallback(
+    async (host: SSHHost) => {
+      setConnectionStates((prev) => ({ ...prev, [host.id]: "connecting" }));
+      setConnectionErrors((prev) => {
+        const next = { ...prev };
+        delete next[host.id];
+        return next;
+      });
 
-    const result = await ensureSSHSessionForHost(host);
-    setConnectionStates((prev) => ({ ...prev, [host.id]: result.state }));
-    if (result.error) {
-      setConnectionErrors((prev) => ({
-        ...prev,
-        [host.id]: result.error!,
-      }));
-    }
-  }, []);
+      const result = await ensureSSHSessionForHost(host);
+      setConnectionStates((prev) => ({ ...prev, [host.id]: result.state }));
+      const error = result.hostKey
+        ? t(
+            result.hostKey === "unverified"
+              ? "fileManager.hostKeyUnverified"
+              : "fileManager.hostKeyChanged",
+          )
+        : result.error;
+      if (error) setConnectionErrors((prev) => ({ ...prev, [host.id]: error }));
+    },
+    [t],
+  );
 
   const loadRecents = useCallback(async () => {
     if (!sourceHost.id) return;

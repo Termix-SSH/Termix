@@ -14,6 +14,7 @@ import {
   setSessionProtocol,
 } from "@/features/file-manager/api/client";
 import * as data from "@/features/file-manager/api/file-manager-data-api";
+import { getSSHHosts } from "@/features/file-manager/api/hosts";
 import * as transfer from "@/features/file-manager/api/transfer-api";
 import * as mutations from "@/features/file-manager/api/ssh-file-mutations";
 import * as local from "@/features/file-manager/api/local-transfer-api";
@@ -482,5 +483,14 @@ describe("local disk transfers", () => {
     expect(local.createLocalTransferId("x")).toMatch(/^x-\d+-[a-z0-9]+$/);
     fail();
     await expect(local.cancelLocalTransfer("t")).resolves.toBeUndefined();
+  });
+});
+
+describe("the host list", () => {
+  it("gives number ids, so a host can be told apart from the source", async () => {
+    setFileManagerApp({
+      listHosts: async () => [{ id: "7", name: "box" }],
+    } as unknown as TermixApp);
+    await expect(getSSHHosts()).resolves.toEqual([{ id: 7, name: "box" }]);
   });
 });

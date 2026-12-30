@@ -96,7 +96,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
       }
     >
       <p className="text-small text-fg-dim">{sourceLabel}</p>
-      <div className="flex flex-col gap-4 py-2 max-h-form-pane overflow-y-auto overflow-x-hidden">
+      <div className="flex flex-col gap-4 py-2">
         {loadingHosts ? (
           <LoadingState compact label={t("fileManager.connecting")} />
         ) : availableHosts.length === 0 ? (

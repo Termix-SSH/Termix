@@ -177,9 +177,6 @@
 @utility max-w-picker {
   max-width: min(var(--tmx-form-width), calc(100vw - 2 * var(--tmx-space-4)));
 }
-@utility max-h-form-pane {
-  max-height: min(60vh, var(--tmx-form-width));
-}
 
 /* Font size scale applied to html element */
 html.fs-xs {

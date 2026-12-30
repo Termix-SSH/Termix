@@ -659,6 +659,8 @@ interface EnsureSSHSessionResult {
   state: HostConnectionState;
   sessionId?: string;
   error?: string;
+  /** Why the host's key was refused. */
+  hostKey?: string;
 }
 
 export async function ensureSSHSessionForHost(
@@ -696,7 +698,11 @@ export async function ensureSSHSessionForHost(
     if ((err as { asksForFactor?: boolean }).asksForFactor)
       return { state: "auth_required", sessionId };
     const message = getErrorMessage(err, "Connection failed");
-    return { state: "error", error: message };
+    return {
+      state: "error",
+      error: message,
+      hostKey: (err as { hostKey?: string }).hostKey,
+    };
   }
 }
 
