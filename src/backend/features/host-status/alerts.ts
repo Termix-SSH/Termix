@@ -333,8 +333,7 @@ export class StatusAlerter {
     this.note(hostId, online);
     const name = await this.hostName(hostId);
     // A planned outage says nothing about how steady the host is.
-    const flaps =
-      !online && !muted && this.countOutage(hostId) >= FLAP_OUTAGES;
+    const flaps = !online && !muted && this.countOutage(hostId) >= FLAP_OUTAGES;
     if (flaps) {
       this.flapping.set(hostId, { owner, online, changedAt: Date.now() });
     }
