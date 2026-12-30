@@ -3,6 +3,7 @@ import {
   render,
   screen,
   waitFor,
+  act,
   cleanup,
   fireEvent,
 } from "@testing-library/react";
@@ -184,6 +185,33 @@ describe("ConnectionsPanel - rows", () => {
     expect(screen.queryByRole("button", { name: "connections.rename" })).toBe(
       null,
     );
+  });
+
+  it("drops the drag when a touch turns into a scroll", () => {
+    const onReorderTabs = vi.fn();
+    renderRows({
+      tabs: [tab, { ...tab, id: "t2", instanceId: "i2", label: "two" }],
+      backgroundTabRecords: [],
+      onReorderTabs,
+    });
+    const rowOf = (name: string) =>
+      screen.getByText(name).closest("[aria-keyshortcuts]") as HTMLElement;
+    const place = (name: string, top: number) =>
+      vi
+        .spyOn(rowOf(name), "getBoundingClientRect")
+        .mockReturnValue({ top, bottom: top + 40 } as DOMRect);
+    place("web", 0);
+    place("two", 40);
+    const pointer = (type: string, clientY: number) =>
+      act(() => {
+        fireEvent(window, new MouseEvent(type, { bubbles: true, clientY }));
+      });
+    fireEvent.pointerDown(rowOf("web"), { button: 0, clientY: 10 });
+    pointer("pointermove", 30);
+    pointer("pointercancel", 30);
+    // A later tap elsewhere must not finish that drag.
+    pointer("pointerup", 60);
+    expect(onReorderTabs).not.toHaveBeenCalled();
   });
 
   it("closes an open row with Delete or a middle click", () => {

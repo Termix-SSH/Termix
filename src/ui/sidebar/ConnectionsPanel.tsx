@@ -407,6 +407,10 @@ export function ConnectionsPanel({
         }
       }
 
+      endDrag();
+    }
+
+    function endDrag() {
       setDragTabId(null);
       setDragOverTabId(null);
       setTimeout(() => {
@@ -416,9 +420,12 @@ export function ConnectionsPanel({
 
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    // A touch that turns into a scroll ends here, with no drop.
+    window.addEventListener("pointercancel", endDrag);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", endDrag);
     };
   }, [dragTabId, moveTab, onReorderTabs]);
 
