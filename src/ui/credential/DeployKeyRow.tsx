@@ -17,6 +17,8 @@ const REASONS: Record<string, string> = {
   "jump-host": "hostEditor.test.jumpHost",
   "no-secret": "hostEditor.test.noSecret",
   command: "credentials.deployCommandFailed",
+  "keys-write": "loginChange.reason.keys-write",
+  "keys-off": "loginChange.reason.keys-off",
   other: "hostEditor.test.other",
 };
 

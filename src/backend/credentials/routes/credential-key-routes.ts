@@ -1,11 +1,14 @@
 import type { Request, RequestHandler, Response, Router } from "express";
+import ssh2 from "ssh2";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   generateSshKeyPair,
   publicKeyFromPrivate,
+  type GeneratedSshKeyPair,
   type SshKeyKind,
 } from "../../plugins/sdk/ssh-keys.js";
 import { authLogger } from "../../logging/logger.js";
+import { RemoteError } from "../change/types.js";
 import { findUsableCredential } from "../../hosts/usable-credential.js";
 import {
   unsupportedKeyMessage,
@@ -22,9 +25,31 @@ const KEY_KINDS: SshKeyKind[] = [
 const PUBLIC_KEY_LINE =
   /^(?:ssh-[a-z0-9-]+|ecdsa-sha2-[a-z0-9]+|sk-[a-z0-9@.-]+) [A-Za-z0-9+/]+={0,3}(?: [^\r\n]*)?$/;
 
-/** Reads the key from stdin and adds it once. Prints added or present. */
-const DEPLOY_KEY_SCRIPT =
-  'umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && IFS= read -r key && if grep -qxF -- "$key" ~/.ssh/authorized_keys; then echo present; else printf "%s\\n" "$key" >> ~/.ssh/authorized_keys && echo added; fi';
+/** ssh2 makes an RSA key off the main thread, where 8192 bits take seconds. */
+function makeRsaPair(
+  bits: number,
+  passphrase: string | undefined,
+  comment: string | undefined,
+): Promise<GeneratedSshKeyPair> {
+  return new Promise((resolve, reject) => {
+    ssh2.utils.generateKeyPair(
+      "rsa",
+      {
+        bits,
+        comment: comment ?? "",
+        ...(passphrase ? { passphrase, cipher: "aes256-ctr" } : {}),
+      },
+      (error, pair) => {
+        if (error) return reject(error);
+        resolve({
+          privateKey: pair.private,
+          publicKey: pair.public.trim(),
+          keyType: "ssh-rsa",
+        });
+      },
+    );
+  });
+}
 
 export function isPublicKeyLine(value: unknown): value is string {
   return (
@@ -121,7 +146,7 @@ export function registerCredentialKeyRoutes(
     ["/keys/generate", "/generate-key-pair"],
     authenticateJWT,
     requireCreatePermission,
-    (req: Request, res: Response) => {
+    async (req: Request, res: Response) => {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const type = (body.type ?? body.keyType) as SshKeyKind;
       if (!KEY_KINDS.includes(type)) {
@@ -139,12 +164,13 @@ export function registerCredentialKeyRoutes(
           .json({ error: "RSA keys need 2048 to 8192 bits" });
       }
       try {
-        const pair = generateSshKeyPair(type, {
-          bits: type === "ssh-rsa" ? bits : undefined,
-          passphrase: text(body.passphrase),
-          comment: text(body.comment, 256),
-        });
-        res.json(pair);
+        const passphrase = text(body.passphrase);
+        const comment = text(body.comment, 256);
+        res.json(
+          type === "ssh-rsa"
+            ? await makeRsaPair(bits ?? 4096, passphrase, comment)
+            : generateSshKeyPair(type, { passphrase, comment }),
+        );
       } catch (error) {
         authLogger.error("Failed to generate an SSH key", error);
         res.status(500).json({ error: "Could not make the key" });
@@ -228,7 +254,7 @@ export function registerCredentialKeyRoutes(
    * /credentials/{id}/deploy:
    *   post:
    *     summary: Put a credential's public key on a host
-   *     description: Connects to the host as the caller and adds the public key to ~/.ssh/authorized_keys once.
+   *     description: Connects to the host as the caller and adds the public key once to the key file its SSH server reads.
    *     tags:
    *       - Credentials
    *     parameters:
@@ -284,7 +310,7 @@ export function registerCredentialKeyRoutes(
           await import("../../hosts/connect/connect-host.js");
         const { classifyTestError } =
           await import("../../hosts/connect/test-connection.js");
-        const { execCommand } = await import("../../hosts/commands.js");
+        const { RemoteLogin } = await import("../change/remote.js");
         let connection;
         try {
           const host = await resolveConnectHost(hostId, userId);
@@ -303,17 +329,13 @@ export function registerCredentialKeyRoutes(
             .json({ ok: false, reason: classifyTestError(error) });
         }
         try {
-          const result = await execCommand(
-            connection.client,
-            `sh -c '${DEPLOY_KEY_SCRIPT.replace(/'/g, "'\\''")}'`,
-            20000,
-            `${publicKey}\n`,
-          );
-          const out = result.stdout.trim();
-          if (result.code !== 0 || (out !== "added" && out !== "present")) {
-            return res.status(502).json({ ok: false, reason: "command" });
-          }
-          res.json({ ok: true, added: out === "added" });
+          const remote = await RemoteLogin.open(connection.client, null);
+          const added = await remote.addKey({ publicKey }, null);
+          res.json({ ok: true, added });
+        } catch (error) {
+          const reason =
+            error instanceof RemoteError ? error.reason : "command";
+          res.status(502).json({ ok: false, reason });
         } finally {
           connection.dispose();
         }

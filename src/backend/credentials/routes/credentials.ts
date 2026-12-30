@@ -25,6 +25,7 @@ import {
 import {
   formatCredentialOutput,
   formatSSHHostOutput,
+  secretMayBeShown,
 } from "../credential-output.js";
 import {
   findSharedCredentialForUser,
@@ -194,51 +195,39 @@ router.get(
   requireDataAccess,
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const id = String(req.params.id);
-
-    if (!isNonEmptyString(userId) || !id) {
-      authLogger.warn("Invalid request for credential fetch");
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
       return res.status(400).json({ error: "Invalid request" });
     }
 
     try {
-      const credentialRepository = createCurrentCredentialRepository();
-      const ownCredential = await credentialRepository.findDecryptedByIdForUser(
-        userId,
-        parseInt(id),
-      );
       const credential =
-        ownCredential ??
-        (await findSharedCredentialForUser(parseInt(id), userId));
-
+        await createCurrentCredentialRepository().findDecryptedByIdForUser(
+          userId,
+          id,
+        );
       if (!credential) {
-        return res.status(404).json({ error: "Credential not found" });
+        const shared = await findSharedCredentialForUser(id, userId);
+        return shared
+          ? res.json(shared)
+          : res.status(404).json({ error: "Credential not found" });
       }
 
       const output = formatCredentialOutput(credential);
-
-      if (credential.password) {
-        output.password = credential.password;
-      }
       output.hasKey = !!credential.key;
       output.hasKeyPassword = !!credential.keyPassword;
-      if (credential.publicKey) {
-        output.publicKey = credential.publicKey;
-      }
-      if (credential.certPublicKey) {
-        output.certPublicKey = credential.certPublicKey;
-      }
-      if (credential.keyPassword) {
-        output.keyPassword = credential.keyPassword;
-      }
+      const fields = secretMayBeShown(credential)
+        ? (["password", "keyPassword"] as const).filter(
+            (field) => credential[field],
+          )
+        : [];
+      for (const field of fields) output[field] = credential[field];
 
       await auditSecretReveal(req, {
         resourceType: "credential",
         resourceId: id,
-        resourceName: credential.name as string | null,
-        fields: (["password", "keyPassword"] as const).filter(
-          (field) => credential[field],
-        ),
+        resourceName: credential.name,
+        fields,
       });
       res.json(output);
     } catch (err) {
@@ -363,10 +352,8 @@ router.get(
   permissionManager.requirePermission("credentials.view"),
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const credentialId = String(req.params.id);
-
-    if (!isNonEmptyString(userId) || !credentialId) {
-      authLogger.warn("Invalid request for credential hosts fetch");
+    const credentialId = Number(req.params.id);
+    if (!Number.isInteger(credentialId)) {
       return res.status(400).json({ error: "Invalid request" });
     }
 
@@ -374,7 +361,7 @@ router.get(
       const hostsUsingCredential =
         await createCurrentHostResolutionRepository().listHostsUsingCredentialForUser(
           userId,
-          parseInt(credentialId),
+          credentialId,
         );
 
       res.json(hostsUsingCredential.map((host) => formatSSHHostOutput(host)));
@@ -420,7 +407,7 @@ router.put(
   permissionManager.requirePermission("credentials.edit"),
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const { oldName, newName } = req.body;
+    const { oldName, newName } = req.body ?? {};
 
     if (!isNonEmptyString(oldName) || !isNonEmptyString(newName)) {
       return res

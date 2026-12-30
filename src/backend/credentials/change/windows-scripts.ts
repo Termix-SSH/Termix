@@ -103,7 +103,7 @@ Say 'end' 1
 export const WINDOWS_ADD_KEY = `${HEAD}
 $prefix = ''
 foreach ($l in $keys) {
-  if (Test-Key $l $v.newType $v.newBody) { Say 'end' 1; exit 0 }
+  if (Test-Key $l $v.newType $v.newBody) { Say 'had' 1; Say 'end' 1; exit 0 }
   if (-not $prefix -and (Test-Key $l $v.oldType $v.oldBody)) {
     $prefix = $l.Substring(0, $l.IndexOf($v.oldBody)).TrimEnd()
     $prefix = $prefix.Substring(0, $prefix.Length - $v.oldType.Length)

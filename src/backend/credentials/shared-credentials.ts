@@ -59,6 +59,8 @@ async function sharedCredentialOutput({
       certPublicKey: usable?.certPublicKey ?? null,
     }),
     isShared: true,
+    hasKey: !!row.key,
+    hasKeyPassword: !!row.keyPassword,
     ownerUsername,
     permissionLevel: grant.permissionLevel,
     sharedExpiresAt: grant.expiresAt,

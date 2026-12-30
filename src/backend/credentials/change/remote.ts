@@ -131,9 +131,20 @@ export class RemoteLogin {
     };
   }
 
-  async addKey(fresh: Login, old: Login): Promise<void> {
-    const [next, last] = [keyParts(fresh.publicKey), keyParts(old.publicKey)];
-    await run(
+  /**
+   * Answers false when the key was there already. The options in front of the
+   * old key are kept. A key keeps its own comment unless Termix changes it.
+   */
+  async addKey(
+    fresh: Pick<Login, "publicKey">,
+    old: Pick<Login, "publicKey"> | null,
+  ): Promise<boolean> {
+    const next = keyParts(fresh.publicKey);
+    const last = keyParts(old?.publicKey);
+    const line = old
+      ? `${next.type} ${next.body} ${KEY_COMMENT}`
+      : (fresh.publicKey ?? "").trim();
+    const out = await run(
       this.client,
       this.windows
         ? windowsScript(WINDOWS_ADD_KEY, {
@@ -141,10 +152,11 @@ export class RemoteLogin {
             newBody: next.body,
             oldType: last.type,
             oldBody: last.body,
-            line: `${next.type} ${next.body} ${KEY_COMMENT}`,
+            line,
           })
-        : posixScript(addKeyScript(next, last, KEY_COMMENT), this.sudoPassword),
+        : posixScript(addKeyScript(next, last, line), this.sudoPassword),
     );
+    return out.get("had") !== "1";
   }
 
   /** Answers whether the key was there to take out. */

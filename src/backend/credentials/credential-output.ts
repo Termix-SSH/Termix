@@ -38,6 +38,15 @@ export function formatCredentialOutput(
   };
 }
 
+/**
+ * On a linked desktop a shared copy sits among the user's own credentials.
+ * Only a "manage" share lets a person see the secret in it.
+ */
+export function secretMayBeShown(credential: Record<string, unknown>): boolean {
+  const shared = parseSharedSource(credential.sharedSource);
+  return !shared || shared.permissionLevel === "manage";
+}
+
 /** A read-only copy of a credential shared with a linked desktop's account. */
 function sharedCopyFields(value: unknown): Record<string, unknown> {
   const shared = parseSharedSource(value);

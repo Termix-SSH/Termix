@@ -199,6 +199,7 @@ describe("removing the key of a credential", () => {
       id: 1,
       userId: "u1",
       name: "k",
+      username: "root",
       authType: "key",
       key: REAL_KEY,
       privateKey: REAL_KEY,

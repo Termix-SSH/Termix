@@ -8,8 +8,8 @@ const m = vi.hoisted(() => ({
   credential: null as Record<string, unknown> | null,
   resolveError: null as Error | null,
   connectError: null as Error | null,
-  exec: { stdout: "added\n", code: 0 } as { stdout: string; code: number },
-  execCalls: [] as Array<{ command: string; stdin: string | undefined }>,
+  add: async (): Promise<boolean> => true,
+  added: [] as unknown[][],
   disposed: 0,
 }));
 
@@ -35,20 +35,20 @@ vi.mock("../../../hosts/connect/connect-host.js", () => {
     },
   };
 });
-vi.mock("../../../hosts/commands.js", () => ({
-  execCommand: async (
-    _client: unknown,
-    command: string,
-    _timeout: number,
-    stdin?: string,
-  ) => {
-    m.execCalls.push({ command, stdin });
-    return { stdout: m.exec.stdout, stderr: "", code: m.exec.code };
+vi.mock("../../../credentials/change/remote.js", () => ({
+  RemoteLogin: {
+    open: async () => ({
+      addKey: (...args: unknown[]) => {
+        m.added.push(args);
+        return m.add();
+      },
+    }),
   },
 }));
 
 const { registerCredentialKeyRoutes, isPublicKeyLine, credentialPublicKey } =
   await import("../../../credentials/routes/credential-key-routes.js");
+const { RemoteError } = await import("../../../credentials/change/types.js");
 const { SshHostNotFoundError } =
   await import("../../../hosts/connect/connect-host.js");
 
@@ -60,8 +60,8 @@ beforeEach(async () => {
   m.credential = null;
   m.resolveError = null;
   m.connectError = null;
-  m.exec = { stdout: "added\n", code: 0 };
-  m.execCalls = [];
+  m.add = async () => true;
+  m.added = [];
   m.disposed = 0;
   const router = express.Router();
   const auth: RequestHandler = (req, _res, next) => {
@@ -127,6 +127,18 @@ describe("POST /keys/generate", () => {
     }
   });
 
+  it("answers other requests while it makes a big RSA key", async () => {
+    const order: string[] = [];
+    await Promise.all([
+      post("/keys/generate", { type: "ssh-rsa", bits: 4096 }).then((res) => {
+        order.push("key");
+        expect(res.body.keyType).toBe("ssh-rsa");
+      }),
+      post("/keys/public", {}).then(() => order.push("other")),
+    ]);
+    expect(order).toEqual(["other", "key"]);
+  });
+
   it("refuses unknown kinds and odd RSA sizes", async () => {
     expect((await post("/keys/generate", { type: "ssh-dss" })).status).toBe(
       400,
@@ -181,18 +193,19 @@ describe("the addresses phone app 1.6 calls", () => {
 });
 
 describe("POST /:id/deploy", () => {
-  it("adds the key through stdin and hangs up", async () => {
+  it("adds the key with its own comment and hangs up", async () => {
     m.credential = { publicKey: "ssh-ed25519 AAAA me'; rm -rf ~" };
     const res = await post("/3/deploy", { hostId: 9 });
     expect(res).toEqual({ status: 200, body: { ok: true, added: true } });
-    expect(m.execCalls[0].stdin).toBe("ssh-ed25519 AAAA me'; rm -rf ~\n");
-    expect(m.execCalls[0].command).not.toContain("AAAA");
+    expect(m.added).toEqual([
+      [{ publicKey: "ssh-ed25519 AAAA me'; rm -rf ~" }, null],
+    ]);
     expect(m.disposed).toBe(1);
   });
 
   it("says when the key was already there", async () => {
     m.credential = { publicKey: "ssh-ed25519 AAAA" };
-    m.exec = { stdout: "present\n", code: 0 };
+    m.add = async () => false;
     expect((await post("/3/deploy", { hostId: 9 })).body).toEqual({
       ok: true,
       added: false,
@@ -223,12 +236,17 @@ describe("POST /:id/deploy", () => {
     });
   });
 
-  it("reports a failed command", async () => {
+  it.each([
+    ["keys-write", new RemoteError("keys-write")],
+    ["command", new Error("No response from server")],
+  ])("answers %s when the host fails", async (reason, error) => {
     m.credential = { publicKey: "ssh-ed25519 AAAA" };
-    m.exec = { stdout: "", code: 1 };
+    m.add = async () => {
+      throw error;
+    };
     expect(await post("/3/deploy", { hostId: 9 })).toEqual({
       status: 502,
-      body: { ok: false, reason: "command" },
+      body: { ok: false, reason },
     });
     expect(m.disposed).toBe(1);
   });

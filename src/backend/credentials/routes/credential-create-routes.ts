@@ -9,37 +9,103 @@ import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, Response, Router } from "express";
 import { authLogger } from "../../logging/logger.js";
 import {
-  parseKeyForStorage,
-  unreadableKeyMessage,
-} from "../../hosts/stored-ssh-key.js";
-import {
   logAudit,
   getAuditUsername,
   getRequestMeta,
 } from "../../audit/audit-logger.js";
 import { createCurrentCredentialRepository } from "../../database/repositories/factory.js";
 import { getCredentialTypes } from "../credential-types.js";
-import { formatCredentialOutput } from "../credential-output.js";
+import {
+  formatCredentialOutput,
+  secretMayBeShown,
+} from "../credential-output.js";
 import {
   authenticateJWT,
   permissionManager,
   requireDataAccess,
 } from "./guards.js";
-import { isNonEmptyString } from "../../utils/values.js";
-import { isReminder } from "../../../types/credential-health.js";
+import type { CredentialRecord } from "../../database/repositories/credential-repository.js";
+import {
+  checkLogin,
+  CredentialInputError,
+  keyColumns,
+  NO_KEY_COLUMNS,
+  sentName,
+  sentReminder,
+  sentTags,
+  sentText,
+} from "../credential-input.js";
 
-/** Without a password, Termix asks for one when connecting. */
-function missingSecretError(
-  authType: string,
-  login: { username?: unknown; password?: unknown; key?: unknown },
-): string | null {
-  if (authType === "key" && !login.key) {
-    return "SSH key is required for key authentication";
+type Columns = Record<string, unknown>;
+
+/** The columns of a new credential, from the request body. */
+function newColumns(body: Columns): Columns {
+  const { authType } = body;
+  if (!getCredentialTypes().includes(authType as string)) {
+    throw new CredentialInputError(
+      `Auth type must be one of: ${getCredentialTypes().join(", ")}`,
+    );
   }
-  const empty = !login.password && !isNonEmptyString(login.username);
-  return authType === "password" && empty
-    ? "A user name or a password is required"
-    : null;
+  const isKey = authType === "key";
+  const key = isKey ? sentText(body, "key", true) : null;
+  const keyPassword = isKey ? sentText(body, "keyPassword", true) : null;
+  const password =
+    authType === "password" ? sentText(body, "password", true) : null;
+  const username = sentText(body, "username") ?? null;
+  checkLogin({ authType, username, password, key });
+  return {
+    name: sentName(body),
+    description: sentText(body, "description") ?? null,
+    folder: sentText(body, "folder") ?? null,
+    tags: sentTags(body),
+    authType,
+    username,
+    password: password ?? null,
+    ...(key
+      ? keyColumns(key, keyPassword, sentText(body, "publicKey"))
+      : NO_KEY_COLUMNS),
+    keyPassword: keyPassword ?? null,
+    keyType: sentText(body, "keyType") ?? null,
+    certPublicKey: isKey ? (sentText(body, "certPublicKey") ?? null) : null,
+    secretReminder: sentReminder(body),
+    localOnly: deviceLoginsAvailable() && body.localOnly === true,
+  };
+}
+
+/** The columns of a copy, with what the request changes on it. */
+function copyColumns(source: CredentialRecord, body: Columns): Columns {
+  const pick = (
+    field: "username" | "password" | "key" | "keyPassword" | "certPublicKey",
+    keepSpaces = false,
+  ) => {
+    const sent = sentText(body, field, keepSpaces);
+    return sent === undefined ? source[field] : sent;
+  };
+  const { authType } = source;
+  const isKey = authType === "key";
+  const password = authType === "password" ? pick("password", true) : null;
+  const key = isKey ? pick("key", true) : null;
+  const keyPassword = isKey ? pick("keyPassword", true) : null;
+  const username = pick("username");
+  checkLogin({ authType, username, password, key });
+  const sameSecret = isKey ? key === source.key : password === source.password;
+  return {
+    name: sentName(body),
+    description: source.description,
+    folder: source.folder,
+    tags: source.tags,
+    authType,
+    username,
+    password,
+    ...(key ? keyColumns(key, keyPassword, source.publicKey) : NO_KEY_COLUMNS),
+    keyPassword,
+    keyType: source.keyType,
+    certPublicKey: isKey ? pick("certPublicKey") : null,
+    secretReminder: source.secretReminder,
+    // The same secret keeps its age; a new one starts now.
+    secretChangedAt: sameSecret ? source.secretChangedAt : undefined,
+    localOnly: source.localOnly,
+  };
 }
 
 export function registerCredentialCreateRoutes(router: Router) {
@@ -96,122 +162,21 @@ export function registerCredentialCreateRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const {
-        name,
-        description,
-        folder,
-        tags,
-        authType,
-        username,
-        password,
-        key,
-        keyPassword,
-        keyType,
-        certPublicKey,
-        secretReminder,
-      } = req.body;
-
-      if (secretReminder && !isReminder(secretReminder)) {
-        return res.status(400).json({ error: "Invalid reminder" });
-      }
+      const body = (req.body ?? {}) as Columns;
 
       if (
         !credentialStorageAllowed() &&
-        storedSecretFields("ssh_credentials", req.body ?? {}).length > 0
+        storedSecretFields("ssh_credentials", body).length > 0
       ) {
         return sendCredentialStorageOff(res);
       }
 
-      if (!isNonEmptyString(userId) || !isNonEmptyString(name)) {
-        authLogger.warn("Invalid credential creation data validation failed", {
-          operation: "credential_create",
-          userId,
-          hasName: !!name,
-        });
-        return res.status(400).json({ error: "Name is required" });
-      }
-
-      const credentialTypes = getCredentialTypes();
-      if (!credentialTypes.includes(authType)) {
-        authLogger.warn("Invalid auth type provided", {
-          operation: "credential_create",
-          userId,
-          name,
-          authType,
-        });
-        return res.status(400).json({
-          error: `Auth type must be one of: ${credentialTypes.join(", ")}`,
-        });
-      }
-
       try {
-        const refused = missingSecretError(authType, {
-          username,
-          password,
-          key,
-        });
-        if (refused) {
-          authLogger.warn(refused, {
-            operation: "credential_create",
-            userId,
-            name,
-            authType,
-          });
-          return res.status(400).json({ error: refused });
-        }
-        const plainPassword =
-          authType === "password" && password ? password : null;
-        const plainKey = authType === "key" && key ? key : null;
-        const plainKeyPassword =
-          authType === "key" && keyPassword ? keyPassword : null;
-
-        let keyInfo = null;
-        if (authType === "key" && plainKey) {
-          keyInfo = parseKeyForStorage(plainKey, plainKeyPassword);
-          if (!keyInfo.success) {
-            authLogger.warn("SSH key parsing failed", {
-              operation: "credential_create",
-              userId,
-              name,
-              error: keyInfo.error,
-            });
-            return res.status(400).json({
-              error: unreadableKeyMessage(keyInfo.error),
-            });
-          }
-        }
-
-        const credentialData = {
-          userId,
-          name: name.trim(),
-          description: description?.trim() || null,
-          folder: folder?.trim() || null,
-          tags: Array.isArray(tags) ? tags.join(",") : tags || "",
-          authType,
-          username: username?.trim() || null,
-          password: plainPassword,
-          key: plainKey,
-          privateKey: keyInfo?.privateKey || plainKey,
-          publicKey:
-            keyInfo?.publicKey ||
-            (keyInfo?.reference && typeof req.body?.publicKey === "string"
-              ? req.body.publicKey.trim() || null
-              : null),
-          keyPassword: plainKeyPassword,
-          keyType: keyType || null,
-          detectedKeyType: keyInfo?.keyType || null,
-          certPublicKey:
-            authType === "key" && certPublicKey ? certPublicKey.trim() : null,
-          secretReminder: secretReminder || null,
-          usageCount: 0,
-          lastUsed: null,
-          localOnly: deviceLoginsAvailable() && req.body?.localOnly === true,
-        };
-
+        const columns = newColumns(body);
         const created =
           await createCurrentCredentialRepository().createEncryptedForUser(
             userId,
-            credentialData,
+            { ...columns, userId, usageCount: 0, lastUsed: null },
           );
 
         const { ipAddress: ccIp, userAgent: ccUa } = getRequestMeta(req);
@@ -221,35 +186,32 @@ export function registerCredentialCreateRoutes(router: Router) {
           action: "create_credential",
           resourceType: "credential",
           resourceId: String(created.id),
-          resourceName: name,
+          resourceName: created.name,
           ipAddress: ccIp,
           userAgent: ccUa,
           success: true,
         });
 
         authLogger.success(
-          `SSH credential created: ${name} (${authType}) by user ${userId}`,
+          `SSH credential created: ${created.name} (${created.authType}) by user ${userId}`,
           {
             operation: "credential_create_success",
             userId,
             credentialId: created.id,
-            name,
-            authType,
-            username,
           },
         );
 
         res.status(201).json(formatCredentialOutput(created));
       } catch (err) {
+        if (err instanceof CredentialInputError) {
+          return res.status(400).json({ error: err.message });
+        }
         if (err instanceof CredentialStorageError) {
           return sendCredentialStorageOff(res);
         }
         authLogger.error("Failed to create credential in database", err, {
           operation: "credential_create",
           userId,
-          name,
-          authType,
-          username,
         });
         res.status(500).json({
           error: "Failed to create credential",
@@ -306,19 +268,10 @@ export function registerCredentialCreateRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = String(req.params.id);
-      const { name, username, password, key, keyPassword, certPublicKey } =
-        req.body ?? {};
-
-      if (!isNonEmptyString(userId) || !id) {
-        authLogger.warn("Invalid request for credential duplicate");
+      const credentialId = Number(req.params.id);
+      if (!Number.isInteger(credentialId)) {
         return res.status(400).json({ error: "Invalid request" });
       }
-      if (!isNonEmptyString(name)) {
-        return res.status(400).json({ error: "Name is required" });
-      }
-
-      const credentialId = parseInt(id);
 
       try {
         const credentialRepository = createCurrentCredentialRepository();
@@ -327,70 +280,18 @@ export function registerCredentialCreateRoutes(router: Router) {
           credentialId,
         );
 
-        if (!source) {
+        if (!source || !secretMayBeShown(source)) {
           return res.status(404).json({ error: "Credential not found" });
         }
 
-        const authType = source.authType;
-        const plainPassword =
-          password !== undefined ? password || null : source.password;
-        const plainKey = key !== undefined ? key || null : source.key;
-        const plainKeyPassword =
-          keyPassword !== undefined ? keyPassword || null : source.keyPassword;
-
-        let keyInfo = null;
-        if (authType === "key" && plainKey) {
-          keyInfo = parseKeyForStorage(plainKey, plainKeyPassword);
-          if (!keyInfo.success) {
-            return res.status(400).json({
-              error: unreadableKeyMessage(keyInfo.error),
-            });
-          }
-        }
-
-        const credentialData = {
-          userId,
-          name: name.trim(),
-          description: source.description,
-          folder: source.folder,
-          tags: source.tags,
-          authType,
-          username:
-            username !== undefined ? username?.trim() || null : source.username,
-          password: authType === "password" ? plainPassword : null,
-          key: authType === "key" ? plainKey : null,
-          privateKey:
-            authType === "key" ? keyInfo?.privateKey || plainKey : null,
-          publicKey:
-            authType === "key"
-              ? keyInfo?.publicKey ||
-                (keyInfo?.reference ? source.publicKey || null : null)
-              : null,
-          keyPassword: authType === "key" ? plainKeyPassword : null,
-          keyType: source.keyType,
-          detectedKeyType: authType === "key" ? keyInfo?.keyType || null : null,
-          certPublicKey:
-            authType === "key"
-              ? certPublicKey !== undefined
-                ? certPublicKey?.trim() || null
-                : source.certPublicKey
-              : null,
-          secretReminder: source.secretReminder,
-          // The same secret keeps its age; a new one starts now.
-          secretChangedAt: (
-            authType === "password"
-              ? plainPassword === source.password
-              : plainKey === source.key
-          )
-            ? source.secretChangedAt
-            : undefined,
-          usageCount: 0,
-          lastUsed: null,
-        };
-
         const created = await credentialRepository.createEncryptedForUser(
           userId,
-          credentialData,
+          {
+            ...copyColumns(source, (req.body ?? {}) as Columns),
+            userId,
+            usageCount: 0,
+            lastUsed: null,
+          },
         );
 
         const { ipAddress: dupIp, userAgent: dupUa } = getRequestMeta(req);
@@ -400,14 +301,14 @@ export function registerCredentialCreateRoutes(router: Router) {
           action: "duplicate_credential",
           resourceType: "credential",
           resourceId: String(created.id),
-          resourceName: name,
+          resourceName: created.name,
           ipAddress: dupIp,
           userAgent: dupUa,
           success: true,
         });
 
         authLogger.success(
-          `SSH credential duplicated: ${name} (from ${credentialId}) by user ${userId}`,
+          `SSH credential duplicated: ${created.name} (from ${credentialId}) by user ${userId}`,
           {
             operation: "credential_duplicate_success",
             userId,
@@ -418,6 +319,9 @@ export function registerCredentialCreateRoutes(router: Router) {
 
         res.status(201).json(formatCredentialOutput(created));
       } catch (err) {
+        if (err instanceof CredentialInputError) {
+          return res.status(400).json({ error: err.message });
+        }
         if (err instanceof CredentialStorageError) {
           return sendCredentialStorageOff(res);
         }

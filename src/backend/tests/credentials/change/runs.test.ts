@@ -509,3 +509,26 @@ it("forgets both logins at the end and lets the next change start", async () => 
     code: "NOT_FOUND",
   });
 });
+
+it("can go on after a run that broke off", async () => {
+  const credential = await w.credential(old);
+  const web = await w.host("web", credential, old, { off: true });
+  const first = await w.change(credential, next, [web]);
+  expect(first.byHost.web).toBe("kept: old-other");
+
+  w.server.accounts.get("web")!.off = false;
+  const repository = w.factory.createCurrentCredentialRepository();
+  vi.spyOn(
+    Object.getPrototypeOf(repository) as typeof repository,
+    "listDecryptedByUserId",
+  ).mockRejectedValueOnce(new Error("database is locked"));
+  await w.runs.continueChange(TEST_USER, first.id);
+  await w.runs.runOver(first.id);
+  expect((await w.read(first.id)).status).toBe("interrupted");
+  expect(await w.opens(web)).toBe(true);
+
+  await w.runs.continueChange(TEST_USER, first.id);
+  await w.runs.runOver(first.id);
+  expect((await w.read(first.id)).byHost.web).toBe("done");
+  expect(await w.opens(web)).toBe(true);
+});

@@ -96,7 +96,7 @@ function getUnsupportedPrivateKeyError(privateKeyData: string): string {
   return "Unsupported private key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.";
 }
 
-const SECURITY_KEY_ERROR =
+export const SECURITY_KEY_ERROR =
   "This is a security key (FIDO2) key file. It only holds a handle, so the key itself must sign on your device. Load it with ssh-add and use SSH agent authentication in the desktop app.";
 
 /** An OpenSSH private key file for a FIDO2 security key (sk-ssh-ed25519, sk-ecdsa). */
@@ -201,6 +201,12 @@ export function preparePrivateKeyForSSH2(
 
 export function isPrivateKeyPassphraseError(error: unknown): boolean {
   return /passphrase/i.test(getErrorMessage(error, ""));
+}
+
+/** Whether a key needs a passphrase, by asking the parser without one. */
+export function keyIsLocked(privateKey: string): boolean {
+  const parsed = ssh2Utils.parseKey(privateKey);
+  return parsed instanceof Error && isPrivateKeyPassphraseError(parsed);
 }
 
 /** The "type base64" line of a parsed key, or "" when it can't be had. */

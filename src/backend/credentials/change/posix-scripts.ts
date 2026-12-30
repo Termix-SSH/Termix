@@ -9,6 +9,8 @@ import { NO_KEY, type KeyParts } from "./types.js";
 /** Sets U, R (how to get root) and helpers. $TERMIX_PW is the sudo password. */
 const HEAD = `
 umask 077
+# What chage and passwd say is read below, so it has to be in English.
+LC_ALL=C; export LC_ALL
 say() { printf '%s=%s\\n' "$1" "$2"; }
 fail() { say fail "$1"; exit 1; }
 case "$(command -v printf)" in */*) fail password-tool ;; esac
@@ -211,9 +213,8 @@ say end 1
 export function addKeyScript(
   fresh: KeyParts,
   old: KeyParts,
-  comment: string,
+  line: string,
 ): string {
-  const line = `${fresh.type} ${fresh.body}${comment ? ` ${comment}` : ""}`;
   return `${keyHead(fresh, old, line)}
 [ -z "$KEYS_OFF" ] || fail keys-off
 TARGET=
@@ -221,7 +222,7 @@ FOUND=
 for f in $FILES; do
   [ -n "$TARGET" ] || TARGET=$f
   case "$(one check "$f" "$NT" "$NB" "" "$OT" "$OB" 2>/dev/null)" in
-    *new=1*) say end 1; exit 0 ;;
+    *new=1*) say had 1; say end 1; exit 0 ;;
     *old=1*) if [ -z "$FOUND" ]; then TARGET=$f; FOUND=1; fi ;;
   esac
 done

@@ -10,9 +10,19 @@ import {
   OWNER_REFERENCE_ERROR,
 } from "../../hosts/shared-edit.js";
 import {
-  parseKeyForStorage,
-  unreadableKeyMessage,
-} from "../../hosts/stored-ssh-key.js";
+  checkLogin,
+  CredentialInputError,
+  keyColumns,
+  NO_KEY_COLUMNS,
+  sentName,
+  sentReminder,
+  sentTags,
+  sentText,
+} from "../credential-input.js";
+import type {
+  CredentialRecord,
+  NewCredentialRecord,
+} from "../../database/repositories/credential-repository.js";
 import {
   changedFields,
   credentialEditVersion,
@@ -38,14 +48,81 @@ import {
   permissionManager,
   requireDataAccess,
 } from "./guards.js";
-import { isNonEmptyString } from "../../utils/values.js";
 import { changesLogin, refusedWhileChanging } from "../change/busy.js";
-import { isReminder } from "../../../types/credential-health.js";
 
-// Signing in reads the copies first, so they go when the key goes.
-function keyColumns(key: unknown) {
-  if (key) return { key };
-  return { key, privateKey: null, publicKey: null, detectedKeyType: null };
+type Body = Record<string, unknown>;
+type EditedColumns = Partial<Omit<NewCredentialRecord, "id" | "userId">>;
+
+const FREE_TEXT = [
+  "description",
+  "folder",
+  "username",
+  "keyType",
+  "certPublicKey",
+] as const;
+
+/** The columns an edit writes, from the request body. */
+function editedColumns(body: Body, saved: CredentialRecord): EditedColumns {
+  const columns: EditedColumns = {};
+  if (body.name !== undefined) columns.name = sentName(body);
+  if (body.tags !== undefined) columns.tags = sentTags(body);
+  if (body.secretReminder !== undefined) {
+    columns.secretReminder = sentReminder(body);
+  }
+  for (const field of FREE_TEXT) {
+    const value = sentText(body, field);
+    if (value !== undefined) columns[field] = value;
+  }
+  for (const field of ["password", "keyPassword"] as const) {
+    const value = sentText(body, field, true);
+    if (value !== undefined) columns[field] = value;
+  }
+  if (body.authType !== undefined) {
+    if (!getCredentialTypes().includes(body.authType as string)) {
+      throw new CredentialInputError(
+        `Auth type must be one of: ${getCredentialTypes().join(", ")}`,
+      );
+    }
+    columns.authType = body.authType as string;
+  }
+  // Signing in reads the copies first, so they go when the key goes.
+  const key = sentText(body, "key", true);
+  if (key === null) Object.assign(columns, NO_KEY_COLUMNS);
+  if (key) {
+    Object.assign(
+      columns,
+      (columns.authType ?? saved.authType) === "key"
+        ? keyColumns(
+            key,
+            columns.keyPassword === undefined
+              ? saved.keyPassword
+              : columns.keyPassword,
+            sentText(body, "publicKey"),
+          )
+        : { ...NO_KEY_COLUMNS, key },
+    );
+  }
+  if (changesLogin(saved, columns)) checkLogin({ ...saved, ...columns });
+  return columns;
+}
+
+/** Everyone who got a copy of this login gets the new one. */
+async function refreshCopies(
+  credentialId: number,
+  ownerId: string,
+): Promise<void> {
+  const { SharedHostSecretsManager } =
+    await import("../../rbac/shared-host-secrets-manager.js");
+  await SharedHostSecretsManager.getInstance().resyncHostsForCredential(
+    credentialId,
+    ownerId,
+  );
+  const { SharedCredentialSecretsManager } =
+    await import("../../rbac/shared-credential-secrets-manager.js");
+  await SharedCredentialSecretsManager.getInstance().resyncCredential(
+    credentialId,
+    ownerId,
+  );
 }
 
 export function registerCredentialChangeRoutes(router: Router) {
@@ -97,115 +174,41 @@ export function registerCredentialChangeRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = String(req.params.id);
-      const updateData = req.body;
-
-      if (!isNonEmptyString(userId) || !id) {
-        authLogger.warn("Invalid request for credential update");
+      const credentialId = Number(req.params.id);
+      if (!Number.isInteger(credentialId)) {
         return res.status(400).json({ error: "Invalid request" });
       }
-      const credentialId = parseInt(id);
+      const body = (req.body ?? {}) as Body;
       authLogger.info("Updating SSH credential", {
         operation: "credential_update",
         userId,
         credentialId,
-        changes: Object.keys(updateData),
+        changes: Object.keys(body),
       });
 
       try {
         // A recipient holding "manage" edits the owner's row on the owner's
         // behalf; the row stays encrypted under the owner's key and every
         // recipient's snapshot is rebuilt below.
-        const editableOwnerId = await resolveEditableCredentialOwner(
+        const ownerId = await resolveEditableCredentialOwner(
           credentialId,
           userId,
         );
-        const existingCredential = editableOwnerId
-          ? await createCurrentCredentialRepository().findDecryptedByIdForUser(
-              editableOwnerId,
+        const credentialRepository = createCurrentCredentialRepository();
+        const existingCredential = ownerId
+          ? await credentialRepository.findDecryptedByIdForUser(
+              ownerId,
               credentialId,
             )
           : null;
-
-        if (!existingCredential || !editableOwnerId) {
+        if (!existingCredential || !ownerId) {
           return res.status(404).json({ error: "Credential not found" });
         }
 
-        const updateFields: Record<string, string | null | undefined> = {};
-
-        if (updateData.name !== undefined)
-          updateFields.name = updateData.name.trim();
-        if (updateData.description !== undefined)
-          updateFields.description = updateData.description?.trim() || null;
-        if (updateData.folder !== undefined)
-          updateFields.folder = updateData.folder?.trim() || null;
-        if (updateData.tags !== undefined) {
-          updateFields.tags = Array.isArray(updateData.tags)
-            ? updateData.tags.join(",")
-            : updateData.tags || "";
-        }
-        if (updateData.username !== undefined)
-          updateFields.username = updateData.username?.trim() || null;
-        if (updateData.authType !== undefined) {
-          if (!getCredentialTypes().includes(updateData.authType)) {
-            return res.status(400).json({
-              error: `Auth type must be one of: ${getCredentialTypes().join(", ")}`,
-            });
-          }
-          updateFields.authType = updateData.authType;
-        }
-        if (updateData.keyType !== undefined)
-          updateFields.keyType = updateData.keyType;
-        if (updateData.secretReminder !== undefined) {
-          const reminder = updateData.secretReminder || null;
-          if (reminder !== null && !isReminder(reminder)) {
-            return res.status(400).json({ error: "Invalid reminder" });
-          }
-          updateFields.secretReminder = reminder;
-        }
-
-        if (updateData.password !== undefined) {
-          updateFields.password = updateData.password || null;
-        }
-        if (updateData.key !== undefined) {
-          Object.assign(updateFields, keyColumns(updateData.key || null));
-
-          if (
-            updateData.key &&
-            (updateData.authType ?? existingCredential.authType) === "key"
-          ) {
-            const keyInfo = parseKeyForStorage(
-              updateData.key,
-              updateData.keyPassword,
-            );
-            if (!keyInfo.success) {
-              authLogger.warn("SSH key parsing failed during update", {
-                operation: "credential_update",
-                userId,
-                credentialId,
-                error: keyInfo.error,
-              });
-              return res.status(400).json({
-                error: unreadableKeyMessage(keyInfo.error),
-              });
-            }
-            updateFields.privateKey = keyInfo.privateKey;
-            updateFields.publicKey = keyInfo.reference
-              ? updateData.publicKey?.trim() || null
-              : keyInfo.publicKey;
-            updateFields.detectedKeyType = keyInfo.keyType || null;
-          }
-        }
-        if (updateData.keyPassword !== undefined) {
-          updateFields.keyPassword = updateData.keyPassword || null;
-        }
-        if (updateData.certPublicKey !== undefined) {
-          updateFields.certPublicKey = updateData.certPublicKey?.trim() || null;
-        }
-
+        const columns = editedColumns(body, existingCredential);
         if (
-          editableOwnerId !== userId &&
-          addsSecretReference(updateFields, existingCredential, [
+          ownerId !== userId &&
+          addsSecretReference(columns, existingCredential, [
             "username",
             "password",
             "key",
@@ -215,76 +218,51 @@ export function registerCredentialChangeRoutes(router: Router) {
         ) {
           return res.status(403).json({ error: OWNER_REFERENCE_ERROR });
         }
-
-        if (Object.keys(updateFields).length === 0) {
-          return res.json(formatCredentialOutput(existingCredential));
-        }
-
+        const answer = async () => {
+          const own = ownerId === userId;
+          const now = own
+            ? await credentialRepository.findDecryptedByIdForUser(
+                userId,
+                credentialId,
+              )
+            : await findSharedCredentialForUser(credentialId, userId);
+          if (!now) return null;
+          return {
+            ...(own ? formatCredentialOutput(now) : now),
+            editVersion: await credentialEditVersion(credentialId),
+          };
+        };
+        if (Object.keys(columns).length === 0) return res.json(await answer());
         if (
-          changesLogin(existingCredential, updateFields) &&
+          changesLogin(existingCredential, columns) &&
           (await refusedWhileChanging(credentialId, res))
         ) {
           return;
         }
 
-        const credentialRepository = createCurrentCredentialRepository();
-        const saved = await withEditLock(
+        const { changed, updated } = await withEditLock(
           `credential:${credentialId}`,
           async () => {
-            const changed =
-              updateData.editVersion === undefined
-                ? null
-                : changedFields(
-                    updateData.editVersion,
-                    await credentialEditVersion(credentialId),
-                  );
+            const changed = changedFields(
+              body.editVersion,
+              await credentialEditVersion(credentialId),
+            );
             if (changed) return { changed };
-            return {
-              updated: await credentialRepository.updateEncryptedForUser(
-                editableOwnerId,
-                credentialId,
-                updateFields,
-              ),
-            };
+            const updated = await credentialRepository.updateEncryptedForUser(
+              ownerId,
+              credentialId,
+              columns,
+            );
+            return { updated };
           },
         );
-        if (saved.changed) {
-          const editVersion = await credentialEditVersion(credentialId);
-          const current =
-            editableOwnerId === userId
-              ? await credentialRepository.findDecryptedByIdForUser(
-                  userId,
-                  credentialId,
-                )
-              : await findSharedCredentialForUser(credentialId, userId);
-          if (!current)
-            return res.status(404).json({ error: "Credential not found" });
-          return res.status(409).json(
-            editConflict(saved.changed, {
-              ...formatCredentialOutput(current),
-              editVersion,
-            }),
-          );
+        if (updated) await refreshCopies(credentialId, ownerId);
+        const current = await answer();
+        if (!current || (!changed && !updated)) {
+          return res.status(404).json({ error: "Credential not found" });
         }
-        const updatedCredential =
-          saved.updated ??
-          (await credentialRepository.findDecryptedByIdForUser(
-            editableOwnerId,
-            credentialId,
-          ));
-
-        const { SharedHostSecretsManager } =
-          await import("../../rbac/shared-host-secrets-manager.js");
-        await SharedHostSecretsManager.getInstance().resyncHostsForCredential(
-          credentialId,
-          editableOwnerId,
-        );
-        const { SharedCredentialSecretsManager } =
-          await import("../../rbac/shared-credential-secrets-manager.js");
-        await SharedCredentialSecretsManager.getInstance().resyncCredential(
-          credentialId,
-          editableOwnerId,
-        );
+        if (changed)
+          return res.status(409).json(editConflict(changed, current));
 
         authLogger.success("SSH credential updated", {
           operation: "credential_update_success",
@@ -298,18 +276,18 @@ export function registerCredentialChangeRoutes(router: Router) {
           username: await getAuditUsername(userId),
           action: "update_credential",
           resourceType: "credential",
-          resourceId: id,
-          resourceName: String(existingCredential.name ?? id),
+          resourceId: String(credentialId),
+          resourceName: existingCredential.name,
           ipAddress: cuIp,
           userAgent: cuUa,
           success: true,
         });
 
-        res.json({
-          ...formatCredentialOutput(updatedCredential ?? existingCredential),
-          editVersion: await credentialEditVersion(credentialId),
-        });
+        res.json(current);
       } catch (err) {
+        if (err instanceof CredentialInputError) {
+          return res.status(400).json({ error: err.message });
+        }
         if (err instanceof CredentialStorageError) {
           return sendCredentialStorageOff(res);
         }
@@ -359,20 +337,17 @@ export function registerCredentialChangeRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = String(req.params.id);
-
-      if (!isNonEmptyString(userId) || !id) {
-        authLogger.warn("Invalid request for credential deletion");
+      const credentialId = Number(req.params.id);
+      if (!Number.isInteger(credentialId)) {
         return res.status(400).json({ error: "Invalid request" });
       }
       authLogger.info("Deleting SSH credential", {
         operation: "credential_delete",
         userId,
-        credentialId: parseInt(id),
+        credentialId,
       });
 
       try {
-        const credentialId = parseInt(id);
         if (await refusedWhileChanging(credentialId, res)) return;
         const deleted = await deleteOwnedCredential(userId, credentialId, {
           mode: readDeleteMode(req),
@@ -393,8 +368,8 @@ export function registerCredentialChangeRoutes(router: Router) {
           username: await getAuditUsername(userId),
           action: "delete_credential",
           resourceType: "credential",
-          resourceId: id,
-          resourceName: String(deleted.name ?? id),
+          resourceId: String(credentialId),
+          resourceName: String(deleted.name ?? credentialId),
           details: JSON.stringify({ forGood: !deleted.trashId }),
           ipAddress: cdIp,
           userAgent: cdUa,

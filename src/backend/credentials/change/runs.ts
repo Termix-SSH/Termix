@@ -362,12 +362,21 @@ function begin(change: ChangeRecord, rows: ChangeHostRecord[]): void {
     stop: () => askToStop(run),
   });
   run.over = work(change, rows, run, job)
-    .catch((error) => {
+    .catch(async (error) => {
       authLogger.error("Changing a login on hosts stopped", error, {
         operation: "credential_change_run",
       });
       job.fail({ key: "jobs.detail.credentialChange.stopped" });
+      // As after a restart: the owner can go on, and open hosts are settled.
+      await createCurrentCredentialChangeRepository().update(change.id, {
+        status: "interrupted",
+      });
     })
+    .catch((error) =>
+      authLogger.error("Could not save that a login change stopped", error, {
+        operation: "credential_change_run",
+      }),
+    )
     .finally(() => active.delete(change.id));
 }
 

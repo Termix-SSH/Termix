@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   rows: [] as Array<Record<string, unknown>>,
-  send: vi.fn(async (_alert: Record<string, unknown>) => {}),
+  send: vi.fn(async (_alert: Record<string, unknown>) => 1),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -52,6 +52,14 @@ describe("sendDueSecretReminders", () => {
       category: "termix.credential_due",
     });
     await sendDueSecretReminders(day(122));
+    expect(m.send).toHaveBeenCalledTimes(2);
+  });
+
+  it("tries again when nobody got the alert", async () => {
+    m.send.mockResolvedValueOnce(0);
+    await sendDueSecretReminders(day(91));
+    await sendDueSecretReminders(day(91));
+    await sendDueSecretReminders(day(92));
     expect(m.send).toHaveBeenCalledTimes(2);
   });
 

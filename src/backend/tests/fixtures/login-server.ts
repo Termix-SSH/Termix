@@ -97,6 +97,7 @@ export async function startLoginServer(): Promise<LoginServer> {
     if (script.includes("LINE='")) {
       if (value(script, "LINE")) {
         step(user, "add");
+        if (account.keys.has(newKey)) return "had=1\nend=1";
         if (!account.ignoresNewKeys) account.keys.add(newKey);
         step(user, "added");
         return "end=1";

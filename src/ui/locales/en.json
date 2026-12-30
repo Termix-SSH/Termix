@@ -319,7 +319,7 @@
     "deleteSelected_other": "Delete {{count}} credentials?",
     "deployTitle": "Put the public key on a host",
     "deployHost": "Host",
-    "deployHint": "Adds the public key to ~/.ssh/authorized_keys on the host.",
+    "deployHint": "Adds the public key to the login's authorized_keys file on the host.",
     "deployButton": "Add key",
     "deployAdded": "Key added",
     "deployPresent": "The host already had this key",

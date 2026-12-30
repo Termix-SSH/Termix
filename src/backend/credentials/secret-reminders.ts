@@ -23,7 +23,7 @@ export async function sendDueSecretReminders(now = new Date()): Promise<void> {
     if (sent && now.getTime() - sent.getTime() < REPEAT_MS) continue;
 
     const changed = parseStamp(credential.secretChangedAt);
-    await sendCoreAlert({
+    const reached = await sendCoreAlert({
       title: `Time to change the secret for ${credential.name}`,
       body: (time) =>
         `${
@@ -38,7 +38,10 @@ export async function sendDueSecretReminders(now = new Date()): Promise<void> {
       // A new key each time, so an unread one does not hold back the next.
       dedupeKey: `credential-due-${credential.id}-${now.toISOString().slice(0, 10)}`,
     });
-    await repository.markReminderSent(credential.id, now.toISOString());
+    // Alerts can be off or still starting. Then the next round tries again.
+    if (reached > 0) {
+      await repository.markReminderSent(credential.id, now.toISOString());
+    }
   }
 }
 

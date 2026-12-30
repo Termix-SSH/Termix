@@ -177,4 +177,34 @@ chown -R ${user}: ${dir}; chmod 700 ${dir}; chmod 640 ${file}`);
     ).toBe("700 boss\n600 boss");
     session.close();
   }, 60_000);
+
+  it("adds a key next to others and says when it was there", async () => {
+    const [mine, next] = [newKey(), newKey()];
+    const file = "/home/plain/.ssh/authorized_keys";
+    await box.sh(
+      `mkdir -p /home/plain/.ssh && printf '%s' '${mine.publicKey} mine' > ${file} && chown -R plain: /home/plain/.ssh && chmod 700 /home/plain/.ssh && chmod 600 ${file}`,
+    );
+    const session = await open("plain", mine);
+    const remote = await RemoteLogin.open(session.client, null);
+    const line = { publicKey: `${next.publicKey} it's; me@laptop` };
+    expect(await remote.addKey(line, null)).toBe(true);
+    expect(await remote.addKey(line, null)).toBe(false);
+    expect(await works("plain", mine)).toBe("yes");
+    expect(await works("plain", next)).toBe("yes");
+    expect(await box.sh(`cat ${file}`)).toBe(
+      `${mine.publicKey} mine\n${line.publicKey}\n`,
+    );
+    session.close();
+  }, 60_000);
+
+  it("reads how long a password has to stay", async () => {
+    await box.sh("chage -m 3 plain 2>/dev/null || true");
+    const session = await open("plain", password(FIRST_PASSWORD));
+    const remote = await RemoteLogin.open(session.client, null);
+    const facts = await remote.inspect(newKey(), password(FIRST_PASSWORD));
+    const hasChage = (await box.sh("command -v chage || true")).trim() !== "";
+    expect(facts.minDays).toBe(hasChage ? 3 : 0);
+    await box.sh("chage -m 0 plain 2>/dev/null || true");
+    session.close();
+  }, 60_000);
 });
