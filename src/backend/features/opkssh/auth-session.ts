@@ -79,6 +79,13 @@ const GENERIC_REDIRECT_ERRORS = [
   "mismatching redirection",
 ];
 
+/** The error line OPKSSH printed, or what is known without one. */
+function failureText(session: AuthSession, otherwise: string): string {
+  return session.lastError
+    ? `OPKSSH could not sign in: ${session.lastError}`
+    : otherwise;
+}
+
 /**
  * OPKSSH sign-ins in flight: one `opkssh login` process per session, whose
  * chooser and callback listeners the routes proxy. Created per start.
@@ -309,6 +316,11 @@ export function createAuthSessions(
         stderr.includes("error logging in") ||
         stderr.includes("failed to start"))
     ) {
+      send(session.socket, {
+        type: "opkssh_error",
+        requestId: session.requestId,
+        error: failureText(session, stderr.trim().slice(0, 500)),
+      });
       void end(session.requestId);
     }
   }
@@ -391,7 +403,11 @@ export function createAuthSessions(
       sessions.set(requestId, session);
 
       try {
+        // Before the first wait: the first sign-in downloads OPKSSH, and the
+        // terminal can be gone by the time that is done.
+        socket.on?.("close", () => void end(requestId));
         const binary = await deps.binaryPath();
+        if (session.closed) return "";
         const child = await core.run(binary, [
           "login",
           "--print-key",
@@ -400,27 +416,29 @@ export function createAuthSessions(
           `--remote-redirect-uri=${remoteRedirectUri}`,
         ]);
         session.process = child;
+        if (session.closed) {
+          child.kill("SIGKILL");
+          return "";
+        }
         session.timeout = setTimeout(() => {
           send(socket, { type: "opkssh_timeout", requestId });
           void end(requestId);
         }, AUTH_TIMEOUT_MS);
-        socket.on?.("close", () => void end(requestId));
 
         child.onStdout((chunk) => handleOutput(session, chunk));
         child.onStderr((chunk) => handleStderr(session, chunk));
         child.exited.then(
           ({ code }) => {
-            if (
-              code !== 0 &&
-              session.status !== "completed" &&
-              !session.closed
-            ) {
+            if (session.status !== "completed" && !session.closed) {
               send(socket, {
                 type: "opkssh_error",
                 requestId,
-                error: session.lastError
-                  ? `OPKSSH could not sign in: ${session.lastError}`
-                  : `OPKSSH process exited with code ${code}`,
+                error: failureText(
+                  session,
+                  code === 0
+                    ? "OPKSSH ended without a certificate"
+                    : `OPKSSH process exited with code ${code}`,
+                ),
               });
             }
             void end(requestId);

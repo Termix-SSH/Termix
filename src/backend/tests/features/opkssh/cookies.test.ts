@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   COOKIE_PREFIX,
   upstreamCookies,
-} from "../../../features/opkssh/routes.js";
+} from "../../../features/opkssh/proxy.js";
 
 describe("cookies passed to the OPKSSH listener", () => {
   it("uses the prefix Termix lets a plugin own", () => {

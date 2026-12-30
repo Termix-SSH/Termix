@@ -13,7 +13,7 @@ import {
   normalizeSelectOpParam,
   rewriteOpksshHtml,
 } from "../../../features/opkssh/html.js";
-import { isLocalHostname } from "../../../features/opkssh/routes.js";
+import { isLocalHostname } from "../../../features/opkssh/proxy.js";
 
 describe("config", () => {
   it("reads providers and strips the issuer scheme", () => {

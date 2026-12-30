@@ -1,18 +1,18 @@
 import type { Request, Response, Router } from "express";
-import {
-  normalizeSelectOpParam,
-  renderErrorPage,
-  rewriteOpksshHtml,
-} from "./html.js";
 import { sendResultPage } from "./result-page.js";
 import {
-  AUTH_TIMEOUT_MS,
   PLUGIN_PATH,
   type AuthSession,
   type AuthSessions,
 } from "./auth-session.js";
 import type { OpksshDeps } from "./deps.js";
-import { fetchLocal } from "./local-listener.js";
+import {
+  forward,
+  reply,
+  REQUEST_COOKIE,
+  select,
+  type ProxyPaths,
+} from "./proxy.js";
 import type { TokenStore } from "./token-store.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -31,89 +31,22 @@ export const PUBLIC_PATHS = [
   "/callback/:requestId/*",
 ];
 
-/** The text of an HTML page, for an error OPKSSH served. */
-function stripTags(html: string): string {
-  return html
-    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 500);
-}
-
-/** Termix only passes a feature cookies whose names start with this. */
-export const COOKIE_PREFIX = "tmxp_opkssh_";
-const REQUEST_COOKIE = `${COOKIE_PREFIX}request_id`;
-
-/** OPKSSH's own cookies from the browser, with their real names back. */
-export function upstreamCookies(header: unknown): string | undefined {
-  if (typeof header !== "string") return undefined;
-  const kept = header
-    .split(";")
-    .map((part) => part.trim())
-    .filter((part) => part.startsWith(COOKIE_PREFIX) && part !== "")
-    .map((part) => part.slice(COOKIE_PREFIX.length))
-    .filter((part) => !part.startsWith("request_id="));
-  return kept.length ? kept.join("; ") : undefined;
-}
-const MAX_HOPS = 4;
-
-/** Whether a URL's hostname is this server's loopback. */
-export function isLocalHostname(hostname: string): boolean {
-  return (
-    hostname === "127.0.0.1" ||
-    hostname === "localhost" ||
-    hostname === "[::1]" ||
-    hostname === "::1"
-  );
-}
-
-/** An absolute redirect back to this machine, or null. */
-function localRedirect(location: string): URL | null {
-  if (!/^https?:\/\//i.test(location)) return null;
-  const parsed = new URL(location);
-  return isLocalHostname(parsed.hostname) ? parsed : null;
-}
-
 function readCookie(req: Request, name: string): string | undefined {
   const header = req.headers.cookie;
   if (!header) return undefined;
   for (const part of header.split(";")) {
     const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+    if (key === name) return rest.join("=");
   }
   return undefined;
-}
-
-/** What the local listener sees: the request without Termix's own cookies. */
-function upstreamHeaders(
-  req: Request,
-  port: number,
-): Record<string, string | string[]> {
-  const headers: Record<string, string | string[]> = {
-    ...(req.headers as Record<string, string | string[]>),
-    host: `127.0.0.1:${port}`,
-  };
-  // In process the router sees core's session cookie and headers; none of
-  // them may reach OPKSSH's listener.
-  delete headers.cookie;
-  delete headers.authorization;
-  delete headers["x-api-key"];
-  const cookie = upstreamCookies(req.headers.cookie);
-  if (cookie) headers.cookie = cookie;
-  return headers;
-}
-
-/** The body of a request the parsers left alone, to pass on as it came. */
-function unreadBody(req: Request): Request | undefined {
-  return req.method === "GET" || req.method === "HEAD" || req.readableEnded
-    ? undefined
-    : req;
 }
 
 function param(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
+
+const NOT_READY = "OPKSSH is not ready yet. Wait a moment, then try again.";
+const PROXY_FAILED = "Failed to load authentication page. Please try again.";
 
 export function registerRoutes(
   router: Router,
@@ -127,6 +60,15 @@ export function registerRoutes(
     return `${base}${PLUGIN_PATH}`;
   };
 
+  const pathsFor = (req: Request, requestId: string): ProxyPaths => {
+    const base = prefix(req);
+    return {
+      base,
+      chooser: `${base}/chooser/${requestId}`,
+      callback: `${base}/callback/${requestId}`,
+    };
+  };
+
   /** What follows the sign in's id: nothing, or something from "/" or "?" on. */
   const pathAfter = (req: Request): string => {
     const [bare] = (req.originalUrl || req.url).split("?");
@@ -136,16 +78,25 @@ export function registerRoutes(
       : req.url;
   };
 
-  const sessionNotFound = (res: Response, requestId: string) => {
-    res.status(404).send(
-      renderErrorPage({
-        title: "Session Not Found",
-        heading: "Session Not Found",
-        message:
-          "This authentication session has expired or is invalid. Please close this window and try again.",
-        requestId,
-      }),
+  const failed = (
+    res: Response,
+    status: number,
+    detail: string,
+    requestId?: string,
+  ) => sendResultPage(res, status, { ok: false, detail, requestId });
+
+  /** The sign-in a page belongs to, or null after telling the browser. */
+  const sessionFor = (req: Request, res: Response): AuthSession | null => {
+    const requestId = param(req.params.requestId);
+    const session = sessions.get(requestId);
+    if (session) return session;
+    failed(
+      res,
+      404,
+      "This authentication session has expired or is invalid. Please close this window and try again.",
+      requestId,
     );
+    return null;
   };
 
   async function actingUserWithAccess(
@@ -230,137 +181,76 @@ export function registerRoutes(
    * then the provider's authorize URL.
    */
   async function proxySelect(
+    res: Response,
+    session: AuthSession,
+    paths: ProxyPaths,
+    targetPath: string,
+  ): Promise<void> {
+    const { requestId } = session;
+    try {
+      const { target, local, response } = await select(session, targetPath);
+      if (target && local) {
+        if (!session.callbackPort && target.port)
+          session.callbackPort = Number(target.port);
+        // Send the browser through the proxy so it gets the state cookie
+        // OPKSSH sets on /login; following it here would swallow it.
+        res.redirect(302, `${paths.chooser}${target.pathname}${target.search}`);
+        return;
+      }
+      if (target) {
+        const state = target.searchParams.get("state");
+        if (state) sessions.registerOAuthState(state, requestId);
+        res.redirect(302, target.toString());
+        return;
+      }
+      // 5xx pages carry no upstream text; the details go to the log.
+      deps.log.error(
+        `OPKSSH /select did not produce an OAuth redirect (status ${response.status}, content type ${response.headers["content-type"] ?? "none"}): ${response.body.toString("utf8").slice(0, 512)}`,
+      );
+      failed(
+        res,
+        502,
+        "OPKSSH did not return an external OAuth provider URL. " +
+          "This typically indicates a configuration mismatch between the provider's redirect_uris " +
+          "and the Termix callback path. Check the server log for the OPKSSH response.",
+        requestId,
+      );
+    } catch (error) {
+      deps.log.error(
+        `Error proxying OPKSSH /select: ${getErrorMessage(error)}`,
+      );
+      failed(
+        res,
+        502,
+        "Termix could not connect to the local OPKSSH authentication service. " +
+          "The OPKSSH process may have exited or is not listening yet.",
+        requestId,
+      );
+    }
+  }
+
+  async function proxyPage(
     req: Request,
     res: Response,
     session: AuthSession,
-    targetPath: string,
+    page: { port: number; own: string; targetPath: string; paths: ProxyPaths },
   ): Promise<void> {
-    const requestId = session.requestId;
-    const rawQs = targetPath.includes("?")
-      ? targetPath.slice(targetPath.indexOf("?"))
-      : "";
-    let qs = rawQs;
-    if (rawQs) {
-      try {
-        const params = new URLSearchParams(rawQs.replace(/^\?/, ""));
-        const rawOp = params.get("op");
-        if (rawOp) {
-          const mapped = normalizeSelectOpParam(rawOp, session.providers);
-          if (mapped !== rawOp) {
-            params.set("op", mapped);
-            qs = `?${params.toString()}`;
-          }
-        }
-      } catch {
-        // keep the raw query
-      }
-    }
-
-    const chooserHost = `127.0.0.1:${session.localPort}`;
-    const startUrl = `http://${chooserHost}/select/${qs}`;
-
-    const fetchUpstream = async (url: string) => {
-      let hostHeader = chooserHost;
-      try {
-        hostHeader = new URL(url).host;
-      } catch {
-        // keep the chooser host
-      }
-      const response = await fetchLocal(url, { headers: { host: hostHeader } });
-      const { location } = response.headers;
-      const contentType = response.headers["content-type"];
-      return {
-        status: response.status,
-        location: typeof location === "string" ? location : undefined,
-        contentType: typeof contentType === "string" ? contentType : "",
-        body: response.body.toString("utf8"),
-        targetUrl: url,
-      };
-    };
-
+    const { requestId } = session;
     try {
-      let response = await fetchUpstream(startUrl);
-      for (let hop = 0; hop < MAX_HOPS; hop++) {
-        if (response.status < 300 || response.status >= 400) break;
-        const location = response.location;
-        if (!location) break;
-
-        if (location.startsWith("/")) {
-          let currentHost = chooserHost;
-          try {
-            currentHost = new URL(response.targetUrl).host;
-          } catch {
-            // keep the chooser host
-          }
-          response = await fetchUpstream(`http://${currentHost}${location}`);
-          continue;
-        }
-
-        const local = localRedirect(location);
-        if (local) {
-          if (!session.callbackPort && local.port)
-            session.callbackPort = Number(local.port);
-          // Send the browser through the proxy so it gets the state cookie
-          // OPKSSH sets on /login; following it here would swallow it.
-          res.redirect(
-            302,
-            `${prefix(req)}/chooser/${requestId}${local.pathname}${local.search}`,
-          );
-          return;
-        }
-        break;
-      }
-
-      let external: URL | null = null;
-      if (
-        response.status >= 300 &&
-        response.status < 400 &&
-        response.location &&
-        /^https?:\/\//i.test(response.location)
-      ) {
-        try {
-          const parsed = new URL(response.location);
-          if (!isLocalHostname(parsed.hostname)) external = parsed;
-        } catch {
-          external = null;
-        }
-      }
-
-      if (external) {
-        const state = external.searchParams.get("state");
-        if (state) sessions.registerOAuthState(state, requestId);
-        res.redirect(302, external.toString());
-        return;
-      }
-
-      // 5xx pages carry no upstream text; the details go to the log.
-      deps.log.error(
-        `OPKSSH /select did not produce an OAuth redirect (status ${response.status}, content type ${response.contentType || "none"}${response.location ? `, location ${response.location}` : ""}): ${response.body.slice(0, 512)}`,
-      );
-      res.status(502).send(
-        renderErrorPage({
-          title: "OPKSSH error",
-          heading: "Failed to get OAuth redirect",
-          message:
-            "OPKSSH did not return an external OAuth provider URL. " +
-            "This typically indicates a configuration mismatch between the provider's redirect_uris " +
-            "and the Termix callback path. Check the server log for the OPKSSH response.",
-          requestId,
-        }),
-      );
+      const response = await forward(req, page.port, page.targetPath);
+      reply(res, response, {
+        session,
+        paths: page.paths,
+        own: page.own,
+        targetPath: page.targetPath,
+        onState: (state) => sessions.registerOAuthState(state, requestId),
+        warn: (message) => deps.log.warn(message),
+      });
     } catch (error) {
-      const message = getErrorMessage(error);
-      deps.log.error(`Error proxying OPKSSH /select: ${message}`);
-      res.status(502).send(
-        renderErrorPage({
-          title: "OPKSSH error",
-          heading: "Failed to reach OPKSSH service",
-          message:
-            "Termix could not connect to the local OPKSSH authentication service. " +
-            "The OPKSSH process may have exited or is not listening yet.",
-          requestId,
-        }),
+      deps.log.error(
+        `Error proxying an OPKSSH page: ${getErrorMessage(error)}`,
       );
+      failed(res, 500, PROXY_FAILED, requestId);
     }
   }
 
@@ -386,159 +276,33 @@ export function registerRoutes(
    *         description: Sign-in not found.
    *       502:
    *         description: OPKSSH did not answer as expected.
+   *       503:
+   *         description: OPKSSH is not ready yet.
    */
   router.use("/chooser/:requestId", async (req: Request, res: Response) => {
-    const requestId = param(req.params.requestId);
-    const session = sessions.get(requestId);
-    if (!session) {
-      sessionNotFound(res, requestId);
-      return;
-    }
+    const session = sessionFor(req, res);
+    if (!session) return;
     if (!session.localPort) {
-      res.status(500).send(
-        renderErrorPage({
-          title: "Error",
-          heading: "Authentication Error",
-          message:
-            "Failed to load authentication page. OPKSSH process may not be ready yet. Please try again.",
-          requestId,
-        }),
-      );
+      failed(res, 503, NOT_READY, session.requestId);
       return;
     }
-
-    const base = prefix(req);
-    const chooserBase = `${base}/chooser/${requestId}`;
-    const callbackBase = `${base}/callback/${requestId}`;
+    const paths = pathsFor(req, session.requestId);
     const targetPath = pathAfter(req) || "/chooser";
-
     if (targetPath.startsWith("/select")) {
-      await proxySelect(req, res, session, targetPath);
+      await proxySelect(res, session, paths, targetPath);
       return;
     }
-
     // The browser is sent here for OPKSSH's login listener so it receives
     // the listener's cookies.
-    const onCallbackListener =
-      /^\/login(?:\?|$)/.test(targetPath) ||
-      /^\/login-callback(?:\?|$)/.test(targetPath);
-    const upstreamPort =
-      onCallbackListener && session.callbackPort
-        ? session.callbackPort
-        : session.localPort;
-
-    try {
-      const response = await fetchLocal(
-        `http://127.0.0.1:${upstreamPort}${targetPath}`,
-        {
-          method: req.method,
-          headers: upstreamHeaders(req, upstreamPort),
-          body: unreadBody(req),
-        },
-      );
-
-      for (const [key, value] of Object.entries(response.headers)) {
-        const lower = key.toLowerCase();
-        if (lower === "transfer-encoding") continue;
-        if (lower === "location") {
-          const location = String(value);
-          if (location.startsWith("/")) {
-            res.setHeader(key, `${chooserBase}${location}`);
-            continue;
-          }
-          const local = location.match(
-            /^http:\/\/(?:localhost|127\.0\.0\.1):(\d+)(\/.*)?$/,
-          );
-          if (local) {
-            const port = parseInt(local[1], 10);
-            const path = local[2] || "/";
-            const toCallback =
-              (session.callbackPort && port === session.callbackPort) ||
-              (port !== session.localPort &&
-                (path.includes("login") || path.includes("callback")));
-            res.setHeader(
-              key,
-              `${toCallback ? callbackBase : chooserBase}${path}`,
-            );
-            continue;
-          }
-          try {
-            const state = new URL(location).searchParams.get("state");
-            if (state) sessions.registerOAuthState(state, requestId);
-          } catch {
-            // not a URL
-          }
-          res.setHeader(key, location);
-        } else if (lower === "set-cookie") {
-          // Scope OPKSSH's cookies to the proxied callback, where the state
-          // cookie set by /login has to arrive.
-          const cookies = Array.isArray(value) ? value : [String(value)];
-          res.setHeader(
-            key,
-            cookies.map((raw) => {
-              const cookie = `${COOKIE_PREFIX}${raw.trim()}`;
-              return /;\s*path=/i.test(cookie)
-                ? cookie
-                    .replace(/;\s*domain=[^;]*/gi, "")
-                    .replace(/;\s*path=[^;]*/gi, `; Path=${base}/callback/`)
-                : `${cookie.replace(/;\s*domain=[^;]*/gi, "")}; Path=${base}/callback/`;
-            }),
-          );
-        } else if (value !== undefined) {
-          res.setHeader(key, value as string | string[]);
-        }
-      }
-
-      // Survives the identity provider round trip, for when OPKSSH
-      // redirects with script and no state was captured.
-      res.cookie(REQUEST_COOKIE, requestId, {
-        path: `${base}/`,
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: AUTH_TIMEOUT_MS,
-      });
-
-      const contentType = String(response.headers["content-type"] || "");
-      const data = response.body;
-      // OPKSSH ends the sign-in with its own page; show the Termix one.
-      if (
-        targetPath.startsWith("/login-callback") &&
-        contentType.includes("text/html")
-      ) {
-        res.removeHeader("content-length");
-        res.removeHeader("content-security-policy");
-        const ok = response.status >= 200 && response.status < 300;
-        const detail = ok ? undefined : stripTags(data.toString("utf-8"));
-        if (detail && response.status >= 500) {
-          deps.log.warn(`OPKSSH sign-in failed: ${detail}`);
-        }
-        sendResultPage(res, response.status, {
-          ok,
-          detail: response.status >= 500 ? undefined : detail,
-          requestId: ok ? undefined : requestId,
-        });
-        return;
-      }
-      if (contentType.includes("text/html")) {
-        res
-          .status(response.status)
-          .send(rewriteOpksshHtml(data.toString("utf-8"), chooserBase));
-      } else {
-        res.status(response.status).send(data);
-      }
-    } catch (error) {
-      deps.log.error(
-        `Error proxying OPKSSH chooser: ${getErrorMessage(error)}`,
-      );
-      res.status(500).send(
-        renderErrorPage({
-          title: "Error",
-          heading: "Error",
-          message: "Failed to load authentication page. Please try again.",
-          requestId,
-        }),
-      );
-    }
+    const onCallbackListener = /^\/login(-callback)?(\?|$)/.test(targetPath);
+    const port =
+      (onCallbackListener && session.callbackPort) || session.localPort;
+    await proxyPage(req, res, session, {
+      port,
+      own: paths.chooser,
+      targetPath,
+      paths,
+    });
   });
 
   /**
@@ -562,20 +326,20 @@ export function registerRoutes(
     let session = state ? sessions.takeByOAuthState(state) : undefined;
     if (!session) {
       const cookieId = readCookie(req, REQUEST_COOKIE);
-      if (cookieId) {
-        session = sessions.get(cookieId);
-        if (session) res.clearCookie(REQUEST_COOKIE, { path: `${base}/` });
-      }
+      session = cookieId ? sessions.get(cookieId) : undefined;
+      if (session) res.clearCookie(REQUEST_COOKIE, { path: `${base}/` });
     }
     if (!session) {
       deps.log.warn("OPKSSH callback matched no sign-in");
-      res
-        .status(401)
-        .send("Authentication callback failed: unable to identify session");
+      failed(
+        res,
+        401,
+        "This sign-in is no longer active. Please close this window and try again.",
+      );
       return;
     }
     if (!session.callbackPort) {
-      res.status(503).send("OPKSSH callback listener not ready yet");
+      failed(res, 503, NOT_READY, session.requestId);
       return;
     }
     const query = req.url.includes("?")
@@ -602,76 +366,26 @@ export function registerRoutes(
    *         description: The listener's page.
    *       404:
    *         description: Sign-in not found.
-   *       500:
+   *       503:
    *         description: The listener is not ready.
    */
   router.use("/callback/:requestId", async (req: Request, res: Response) => {
-    const requestId = param(req.params.requestId);
-    const session = sessions.get(requestId);
-    if (!session) {
-      sessionNotFound(res, requestId);
-      return;
-    }
+    const session = sessionFor(req, res);
+    if (!session) return;
     if (!session.callbackPort) {
-      res.status(500).send(
-        renderErrorPage({
-          title: "Error",
-          heading: "Callback Error",
-          message:
-            "OPKSSH callback listener not ready. Please try authenticating again.",
-          requestId,
-        }),
-      );
+      failed(res, 503, NOT_READY, session.requestId);
       return;
     }
-
-    const callbackBase = `${prefix(req)}/callback/${requestId}`;
+    const paths = pathsFor(req, session.requestId);
     const after = pathAfter(req);
     // The listener serves /login-callback whatever the public path was.
     const targetPath =
       after === "" || after.startsWith("?") ? `/login-callback${after}` : after;
-
-    try {
-      const response = await fetchLocal(
-        `http://127.0.0.1:${session.callbackPort}${targetPath}`,
-        {
-          method: req.method,
-          headers: upstreamHeaders(req, session.callbackPort),
-          body: unreadBody(req),
-        },
-      );
-
-      for (const [key, value] of Object.entries(response.headers)) {
-        const lower = key.toLowerCase();
-        if (lower === "transfer-encoding" || value === undefined) continue;
-        if (lower === "location" && String(value).startsWith("/")) {
-          res.setHeader(key, `${callbackBase}${String(value)}`);
-        } else {
-          res.setHeader(key, value as string | string[]);
-        }
-      }
-
-      const contentType = String(response.headers["content-type"] || "");
-      const data = response.body;
-      if (contentType.includes("text/html")) {
-        res
-          .status(response.status)
-          .send(rewriteOpksshHtml(data.toString("utf-8"), callbackBase));
-      } else {
-        res.status(response.status).send(data);
-      }
-    } catch (error) {
-      deps.log.error(
-        `Error handling OPKSSH callback: ${getErrorMessage(error)}`,
-      );
-      res.status(500).send(
-        renderErrorPage({
-          title: "Error",
-          heading: "Error",
-          message: "An unexpected error occurred. Please try again.",
-          requestId,
-        }),
-      );
-    }
+    await proxyPage(req, res, session, {
+      port: session.callbackPort,
+      own: paths.callback,
+      targetPath,
+      paths,
+    });
   });
 }

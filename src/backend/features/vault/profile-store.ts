@@ -35,6 +35,19 @@ export type ProfileInput = Partial<
   Omit<ProfileRow, "id" | "userId" | "syncId" | "createdAt" | "updatedAt">
 >;
 
+/** What a cached certificate depends on. */
+const SIGNED_BY = [
+  "provider",
+  "vaultAddr",
+  "vaultNamespace",
+  "oidcMount",
+  "oidcRole",
+  "sshMount",
+  "sshRole",
+  "validPrincipals",
+  "keyType",
+] as const;
+
 export function toConfig(row: ProfileRow): VaultProfileConfig {
   return {
     id: row.id,
@@ -121,16 +134,29 @@ export function createProfileStore(
       return created;
     },
 
+    /** Saves the fields. Another signer or role drops the old certificates. */
     async update(id: number, input: ProfileInput): Promise<ProfileRow | null> {
+      const before = await findById(id);
       await ctx.db
         .client()
         .update(table)
         .set({ ...input, updatedAt: new Date().toISOString() })
         .where(eq(table.id, id));
-      return findById(id);
+      const after = await findById(id);
+      if (
+        before &&
+        after &&
+        SIGNED_BY.some((key) => before[key] !== after[key])
+      ) {
+        await ctx.db
+          .client()
+          .delete(tokensTable)
+          .where(eq(tokensTable.profileId, id));
+      }
+      return after;
     },
 
-    /** Deletes the profile, its cached certificates and records a tombstone. */
+    /** Deletes the profile and its cached certificates. */
     async remove(row: ProfileRow): Promise<void> {
       const db = ctx.db.client();
       await db.delete(tokensTable).where(eq(tokensTable.profileId, row.id));

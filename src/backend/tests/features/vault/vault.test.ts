@@ -152,6 +152,50 @@ describe("profiles", () => {
     }
   });
 
+  it("refuses a blank name, a login in the address and a broken id", async () => {
+    server = await startServer();
+    const { body } = await server.request("POST", "/profiles", {
+      body: PROFILE,
+    });
+    for (const [path, change] of [
+      [`/profiles/${body.id}`, { name: "  " }],
+      [`/profiles/${body.id}`, { vaultAddr: "" }],
+      [`/profiles/${body.id}`, { sshRole: "" }],
+      [`/profiles/${body.id}`, { vaultAddr: "https://me:pw@vault.internal" }],
+      [`/profiles/${body.id}x`, { name: "ok" }],
+    ] as const) {
+      const answer = await server.request("PUT", path, { body: change });
+      expect(answer.status).toBe(400);
+      expect(answer.text).not.toContain("me:pw");
+    }
+    expect((await server.request("GET", "/profiles")).body[0]).toMatchObject({
+      name: "Prod",
+      vaultAddr: VAULT_ADDR,
+      sshRole: "ops",
+    });
+  });
+
+  it("drops cached certificates when the signer changes, not on a rename", async () => {
+    server = await startServer();
+    const { id } = await profileOnHost();
+    server.db.sqlite
+      .prepare(
+        "INSERT INTO p_vault_tokens (user_id, profile_id, ssh_cert, private_key, expires_at) VALUES (?, ?, ?, ?, ?)",
+      )
+      .run("user-1", id, "c", "k", "2999-01-01T00:00:00.000Z");
+    const count = () =>
+      server!.db.sqlite
+        .prepare("SELECT COUNT(*) AS n FROM p_vault_tokens")
+        .get();
+
+    await server.request("PUT", `/profiles/${id}`, { body: { name: "New" } });
+    expect(count()).toEqual({ n: 1 });
+    await server.request("PUT", `/profiles/${id}`, {
+      body: { sshRole: "other" },
+    });
+    expect(count()).toEqual({ n: 0 });
+  });
+
   it("requires name, address and signer role", async () => {
     server = await startServer();
     const response = await server.request("POST", "/profiles", {
@@ -634,5 +678,96 @@ describe("mayReachPrivateVault", () => {
         personal,
       ),
     ).toBe(true);
+  });
+});
+
+describe("a sign-in that ends early", () => {
+  const signIn = async () => {
+    const vault = createFakeVault();
+    server = await startServer({ fetch: vault.fetch });
+    await profileOnHost();
+    return vault;
+  };
+
+  it("tells the terminal when the provider refused", async () => {
+    const vault = await signIn();
+    const socket = await startSignIn();
+    const page = await server!.request(
+      "GET",
+      `/oidc/callback?state=${vault.state}&error=access_denied`,
+    );
+    expect(page.status).toBe(400);
+    expect(socket.sent.at(-1)).toMatchObject({
+      type: "vault_error",
+      requestId: vault.state,
+      error: "Sign-in returned: access_denied",
+    });
+  });
+
+  it("tells the terminal when nobody signed in for five minutes", async () => {
+    const vault = await signIn();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const socket = await startSignIn();
+      vi.advanceTimersByTime(5 * 60 * 1000);
+      expect(socket.sent.at(-1)).toEqual({
+        type: "vault_timeout",
+        requestId: vault.state,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps no sign-in for a terminal that closed while Vault answered", async () => {
+    const vault = await signIn();
+    const socket = fakeSocket();
+    await server!.provider("vault").startInteraction!({
+      userId: "user-1",
+      hostId: 7,
+      host: { name: "box", ip: HOST.ip, username: HOST.username },
+      socket: {
+        ...socket.socket,
+        on: (_event: "close", listener: () => void) => listener(),
+      } as never,
+      requestOrigin: "https://termix.test",
+      payload: {},
+    });
+    expect(socket.sent).toEqual([]);
+    const page = await server!.request(
+      "GET",
+      `/oidc/callback?state=${vault.state}&code=c`,
+    );
+    expect(page.text).toContain("no longer active");
+  });
+});
+
+describe("what the routes answer", () => {
+  it("never holds a token, a key or a certificate", async () => {
+    const vault = createFakeVault();
+    server = await startServer({ fetch: vault.fetch });
+    const { id } = await profileOnHost({ shared: true });
+    const socket = await startSignIn();
+    const answers = [
+      await server.request(
+        "GET",
+        `/oidc/callback?state=${vault.state}&code=the-code`,
+      ),
+      await server.request("GET", "/profiles"),
+      await server.request("GET", "/profiles", { user: "user-2" }),
+      await server.request("PUT", `/profiles/${id}`, { body: { name: "n" } }),
+      await server.request("DELETE", `/profiles/${id}`),
+    ];
+    expect(socket.sent.at(-1)).toMatchObject({ type: "vault_completed" });
+    const said = answers.map((answer) => answer.text).join("\n");
+    for (const secret of [
+      "hvs.token",
+      SIGNED_CERT,
+      "PRIVATE KEY",
+      "the-code",
+    ]) {
+      expect(said).not.toContain(secret);
+      expect(JSON.stringify(socket.sent)).not.toContain(secret);
+    }
   });
 });

@@ -218,6 +218,12 @@ export function createStepCaSessions(
       }
 
       const state = randomBytes(24).toString("base64url");
+      let gone = false;
+      request.socket.on?.("close", () => {
+        gone = true;
+        const current = sessions.get(state);
+        if (current && !current.completed) end(current);
+      });
       try {
         const target: StepCaTarget = {
           fetch: ctx.fetch,
@@ -236,6 +242,8 @@ export function createStepCaSessions(
           provisioner.configurationEndpoint,
           target.allowedPrivateHosts,
         );
+        // Nobody is left to sign in for.
+        if (gone) return;
         const pkce = createPkce();
         const nonce = randomBytes(16).toString("base64url");
         const redirectUri = `${request.requestOrigin}${CALLBACK_PATH}`;
@@ -269,9 +277,12 @@ export function createStepCaSessions(
         sessions.set(state, session);
         await deps.runtime.register(state);
         // Another instance may receive the callback and queue it for us.
+        let polling = false;
         session.commandPoll = setInterval(() => {
-          if (session.processing || session.completed) return;
+          if (polling || session.processing || session.completed) return;
+          polling = true;
           void deps.runtime.takeCommand(state).then(async (query) => {
+            polling = false;
             if (!query || session.processing || session.completed) return;
             session.processing = true;
             const result = await finish(session, query, false);
@@ -279,11 +290,6 @@ export function createStepCaSessions(
           });
         }, REMOTE_POLL_MS);
         session.commandPoll.unref?.();
-        request.socket.on?.("close", () => {
-          const current = sessions.get(state);
-          if (current && !current.completed) end(current);
-        });
-
         send(request.socket, {
           type: "stepca_status",
           requestId: state,

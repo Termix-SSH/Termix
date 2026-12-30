@@ -1,6 +1,3 @@
-import { randomBytes } from "node:crypto";
-import { renderResultPage } from "./result-page.js";
-
 // Replicates openpubkey's client/choosers/web_chooser.go IssuerToName().
 // OPKSSH's /select handler keys its providerMap by this derived name, NOT by the
 // `alias` field in config.yml. We need the same mapping so we can normalize any
@@ -46,24 +43,6 @@ export function normalizeSelectOpParam(
   }
 
   return rawOp;
-}
-
-type OpksshErrorPageOptions = {
-  title: string;
-  heading: string;
-  message: string;
-  details?: string;
-  requestId?: string;
-  statusCode?: number;
-};
-
-/** A failed sign-in, in the same look as the success page. */
-export function renderErrorPage(opts: OpksshErrorPageOptions): string {
-  const detail = [opts.message, opts.details].filter(Boolean).join("\n\n");
-  return renderResultPage(
-    { ok: false, detail, requestId: opts.requestId },
-    randomBytes(16).toString("base64"),
-  );
 }
 
 /**

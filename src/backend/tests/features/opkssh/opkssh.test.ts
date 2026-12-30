@@ -380,6 +380,47 @@ describe("the browser sign-in", () => {
     );
   });
 
+  it("says why when OPKSSH stops before a certificate", async () => {
+    server = await startServer();
+    await writeConfig();
+    const refused = await startSignIn();
+    server.processes[0].emitStderr("error logging in: access denied\n");
+    await vi.waitFor(() =>
+      expect(refused.sent.at(-1)).toMatchObject({
+        type: "opkssh_error",
+        error: "error logging in: access denied",
+      }),
+    );
+
+    const quiet = await startSignIn();
+    server.processes[1].exit(0);
+    await vi.waitFor(() =>
+      expect(quiet.sent.at(-1)).toMatchObject({
+        type: "opkssh_error",
+        error: "OPKSSH ended without a certificate",
+      }),
+    );
+  });
+
+  it("starts nothing for a terminal that closed during the download", async () => {
+    server = await startServer();
+    await writeConfig();
+    const socket = fakeSocket();
+    const starting = server.provider().startInteraction!({
+      userId: "user-1",
+      hostId: 7,
+      host: { name: "box", ip: "10.0.0.7", username: "root" },
+      socket: {
+        ...socket.socket,
+        on: (_event: "close", listener: () => void) => listener(),
+      } as never,
+      requestOrigin: "https://termix.test",
+      payload: {},
+    });
+    await starting;
+    expect(server.processes).toHaveLength(0);
+  });
+
   it("kills the process when the terminal goes away", async () => {
     server = await startServer();
     await writeConfig();
@@ -405,6 +446,22 @@ describe("routes", () => {
     );
     expect((await server.request("DELETE", "/token/7")).status).toBe(200);
     expect((await server.request("GET", "/token/7")).body.exists).toBe(false);
+  });
+
+  it("never answers with the key or the certificate", async () => {
+    server = await startServer();
+    await writeConfig();
+    await startSignIn();
+    server.processes[0].emitStdout(`${KEY}\n${CERT}\n`);
+    await vi.waitFor(async () =>
+      expect((await server!.request("GET", "/token/7")).body.exists).toBe(true),
+    );
+    const status = await server.request("GET", "/token/7");
+    expect(Object.keys(status.body).sort()).toEqual([
+      "email",
+      "exists",
+      "expiresAt",
+    ]);
   });
 
   it("refuses a host the user cannot reach, and anonymous callers", async () => {
@@ -553,6 +610,104 @@ describe("the chooser proxy", () => {
       const cookies = response.headers.getSetCookie().join("\n");
       expect(cookies).toContain("tmxp_opkssh_a=1");
       expect(cookies).toContain("tmxp_opkssh_b=2");
+    } finally {
+      await upstream.close();
+    }
+  });
+
+  it("follows a picked provider to its own address", async () => {
+    const upstream = await listen((req, res) => {
+      const next = req.url?.startsWith("/select/?op=google")
+        ? "/start"
+        : "https://accounts.google.com/auth?state=st4te";
+      res.writeHead(302, { location: next }).end();
+    });
+    try {
+      server = await startServer();
+      const requestId = await chooserFor(upstream.port);
+      server.processes[0].emitStderr("listening on http://127.0.0.1:5555/\n");
+      const picked = await server.request(
+        "GET",
+        `/chooser/${requestId}/select?op=https%3A%2F%2Faccounts.google.com`,
+        { user: "" },
+      );
+      expect(picked.status).toBe(302);
+      expect(picked.location).toBe(
+        "https://accounts.google.com/auth?state=st4te",
+      );
+      // The state alone finds the sign-in, in a browser without the cookie.
+      const back = await server.request("GET", "/callback?state=st4te&code=c", {
+        user: "",
+      });
+      expect(back.location).toContain(`/callback/${requestId}?`);
+    } finally {
+      await upstream.close();
+    }
+  });
+
+  it("sends a provider's local login through the proxy", async () => {
+    const upstream = await listen((_req, res) => {
+      res.writeHead(302, { location: "http://localhost:4999/login?a=1" }).end();
+    });
+    try {
+      server = await startServer();
+      const requestId = await chooserFor(upstream.port);
+      const picked = await server.request(
+        "GET",
+        `/chooser/${requestId}/select?op=google`,
+        { user: "" },
+      );
+      expect(picked.location).toBe(
+        `/plugin-api/opkssh/chooser/${requestId}/login?a=1`,
+      );
+    } finally {
+      await upstream.close();
+    }
+  });
+
+  it("explains a provider that gives no address, without OPKSSH's text", async () => {
+    const upstream = await listen((_req, res) => res.end("inner detail"));
+    try {
+      server = await startServer();
+      const requestId = await chooserFor(upstream.port);
+      const picked = await server.request(
+        "GET",
+        `/chooser/${requestId}/select?op=google`,
+        { user: "" },
+      );
+      expect(picked.status).toBe(502);
+      expect(String(picked.body)).toContain("redirect_uris");
+      expect(String(picked.body)).not.toContain("inner detail");
+    } finally {
+      await upstream.close();
+    }
+  });
+
+  it("ends both ways back from the provider on the Termix page", async () => {
+    let status = 200;
+    const upstream = await listen((_req, res) => {
+      res.statusCode = status;
+      res.end("You may now close this window");
+    });
+    try {
+      server = await startServer();
+      const requestId = await chooserFor(upstream.port);
+      server.processes[0].emitStderr(
+        `listening on http://127.0.0.1:${upstream.port}/\n`,
+      );
+      for (const path of [
+        `/callback/${requestId}?code=x`,
+        `/chooser/${requestId}/login-callback?code=x`,
+      ]) {
+        status = 200;
+        const good = await server.request("GET", path, { user: "" });
+        expect(good.status).toBe(200);
+        expect(String(good.body)).toContain("Signed in");
+        status = 401;
+        const bad = await server.request("GET", path, { user: "" });
+        expect(bad.status).toBe(401);
+        expect(String(bad.body)).toContain("Sign in failed");
+      }
     } finally {
       await upstream.close();
     }

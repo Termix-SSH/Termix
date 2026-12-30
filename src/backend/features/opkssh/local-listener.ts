@@ -19,7 +19,7 @@ const DROPPED_HEADERS = [
   "upgrade",
 ];
 
-interface LocalResponse {
+export interface LocalResponse {
   status: number;
   headers: IncomingHttpHeaders;
   body: Buffer;

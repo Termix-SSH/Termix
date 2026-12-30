@@ -19,6 +19,9 @@ export interface TokenRow {
   lastUsed: string | null;
 }
 
+/** Sign in again once a certificate is this close to expiring. */
+const EXPIRY_SKEW_MS = 60 * 1000;
+
 /** How long a certificate is cached after sign-in. */
 const TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
@@ -67,7 +70,9 @@ export function createTokenStore(deps: OpksshDeps, table: Table) {
 
   function expired(row: { expiresAt: string }): boolean {
     const expiresAt = new Date(row.expiresAt).getTime();
-    return !Number.isFinite(expiresAt) || expiresAt <= Date.now();
+    return (
+      !Number.isFinite(expiresAt) || expiresAt - EXPIRY_SKEW_MS <= Date.now()
+    );
   }
 
   return {

@@ -7,6 +7,9 @@ import { stepCaCerts } from "./tables.js";
 /** The step-ca plugin's id: its table and sealed values keep it. */
 const STEP_CA_ID = "step-ca";
 
+// Sign in again once a certificate is this close to expiring.
+const EXPIRY_SKEW_MS = 60 * 1000;
+
 interface CertRow {
   id: number;
   userId: string;
@@ -90,7 +93,10 @@ export function createCertStore(ctx: Pick<FeatureContext, "db">) {
       const row = await find(userId, hostId);
       if (!row) return null;
       const expiresAt = new Date(row.expiresAt).getTime();
-      if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+      if (
+        !Number.isFinite(expiresAt) ||
+        expiresAt - EXPIRY_SKEW_MS <= Date.now()
+      ) {
         await remove(userId, hostId);
         return null;
       }

@@ -37,6 +37,8 @@ export interface OidcEndpoints {
 }
 
 const FETCH_TIMEOUT_MS = 15_000;
+/** For the whole answer, so a server that stalls halfway gives an error. */
+const ANSWER_TIMEOUT_MS = 30_000;
 
 /** Display-only claims; the CA is the component that verifies the token. */
 export function decodeJwtClaims(token: string): Record<string, unknown> {
@@ -78,7 +80,13 @@ export function certificateFingerprint(pem: string): string {
 }
 
 async function parseBody<T>(response: Response): Promise<T> {
-  return JSON.parse(await readTextLimited(response, MAX_ANSWER_BYTES)) as T;
+  const text = await readTextLimited(response, MAX_ANSWER_BYTES);
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    // The parser's own message quotes the answer, which can hold a token.
+    throw new Error("The server did not answer with JSON");
+  }
 }
 
 async function readJson<T>(response: Response, what: string): Promise<T> {
@@ -101,6 +109,7 @@ export async function fetchRootCertificate(
     `${normalizeCaUrl(target.caUrl)}/root/${fingerprint}`,
     {
       timeoutMs: FETCH_TIMEOUT_MS,
+      signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
       allowPrivateHosts: target.allowedPrivateHosts,
       tls: { rejectUnauthorized: false },
     },
@@ -127,6 +136,7 @@ export async function findOidcProvisioner(
       `${base}/provisioners?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
       {
         timeoutMs: FETCH_TIMEOUT_MS,
+        signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
         allowPrivateHosts: target.allowedPrivateHosts,
         tls: { ca: rootPem },
       },
@@ -168,6 +178,7 @@ export async function discoverOidcEndpoints(
 ): Promise<OidcEndpoints> {
   const response = await fetch(configurationEndpoint, {
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: allowedPrivateHosts,
   });
   const doc = await readJson<{
@@ -235,6 +246,7 @@ export async function exchangeCodeForIdToken(input: {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: form.toString(),
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: input.allowedPrivateHosts,
   });
   const body = await readJson<{ id_token?: string }>(
@@ -291,6 +303,7 @@ export async function signSshCertificate(
         keyID: input.keyId,
       }),
       timeoutMs: FETCH_TIMEOUT_MS,
+      signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
       allowPrivateHosts: target.allowedPrivateHosts,
       tls: { ca: rootPem },
     },

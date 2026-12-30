@@ -52,12 +52,18 @@ export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
 
   function end(session: Session): void {
     clearTimeout(session.timeout);
-    sessions.delete(session.state);
+    if (sessions.get(session.state) === session) sessions.delete(session.state);
   }
 
   return {
     /** Asks the signer for an auth URL and sends it to the terminal. */
     async start(request: StartRequest): Promise<void> {
+      let gone = false;
+      let started: Session | null = null;
+      request.socket.on?.("close", () => {
+        gone = true;
+        if (started) end(started);
+      });
       try {
         const keyPair = generateEphemeralKeyPair(request.profile.keyType);
         const redirectUri = `${request.requestOrigin}${CALLBACK_PATH}`;
@@ -67,6 +73,8 @@ export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
           redirectUri,
         );
 
+        // Nobody is left to sign in for.
+        if (gone) return;
         const existing = sessions.get(state);
         if (existing) end(existing);
 
@@ -80,15 +88,12 @@ export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
           publicKey: keyPair.publicKey,
           socket: request.socket,
           timeout: setTimeout(() => {
-            const current = sessions.get(state);
-            if (current) end(current);
+            send(request.socket, { type: "vault_timeout", requestId: state });
+            end(session);
           }, AUTH_TIMEOUT_MS),
         };
         sessions.set(state, session);
-        request.socket.on?.("close", () => {
-          const current = sessions.get(state);
-          if (current) end(current);
-        });
+        started = session;
 
         send(request.socket, {
           type: "vault_auth_url",
@@ -168,6 +173,19 @@ export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
         });
         return { ok: false, message };
       }
+    },
+
+    /** The identity provider refused: tells the terminal why. */
+    refuse(state: string, reason: string): void {
+      const session = sessions.get(state);
+      if (!session) return;
+      end(session);
+      send(session.socket, {
+        type: "vault_error",
+        hostId: session.hostId,
+        requestId: state,
+        error: reason,
+      });
     },
 
     /** Cancels by request id, or every sign-in the user has for a host. */

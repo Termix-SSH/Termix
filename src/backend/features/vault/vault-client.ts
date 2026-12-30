@@ -8,6 +8,8 @@ import { readTextLimited } from "../../utils/read-limited.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 const MAX_ANSWER_BYTES = 5 * 1024 * 1024;
+/** For the whole answer, so a server that stalls halfway gives an error. */
+const ANSWER_TIMEOUT_MS = 30_000;
 
 /**
  * The Vault HTTP API for SSH signing, which OpenBao speaks too: an OIDC login
@@ -117,6 +119,7 @@ async function vaultRequest(
       },
       body: body ? JSON.stringify(body) : undefined,
       allowPrivateHosts: allowedHosts(profile),
+      signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     });
   } catch (e) {
     throw new Error(
@@ -138,7 +141,7 @@ async function vaultRequest(
     const errs =
       json && Array.isArray(json.errors) && json.errors.length
         ? json.errors.join("; ")
-        : text || `HTTP ${response.status}`;
+        : `HTTP ${response.status}`;
     throw new Error(
       `${label} request failed (${response.status}): ${errs.slice(0, MAX_ERROR_LENGTH)}`,
     );

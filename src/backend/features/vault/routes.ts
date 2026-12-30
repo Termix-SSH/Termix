@@ -9,7 +9,12 @@ import type {
 import { sendResultPage } from "../opkssh/result-page.js";
 import { normalizeCaUrl, normalizeFingerprint } from "./step-ca-client.js";
 import { isProvider, isStepCa, PROVIDERS } from "./vault-client.js";
-import { isHttpUrl, isNonEmptyString } from "../../utils/values.js";
+import {
+  asObject,
+  asString,
+  isHttpUrl,
+  isNonEmptyString,
+} from "../../utils/values.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
@@ -20,8 +25,48 @@ export const PUBLIC_PATHS = ["/oidc/callback"];
 
 const providerError = `provider must be one of ${PROVIDERS.join(", ")}`;
 
-function optional(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
+const NULLABLE_FIELDS = [
+  "description",
+  "folder",
+  "vaultNamespace",
+  "oidcMount",
+  "oidcRole",
+  "sshMount",
+  "validPrincipals",
+  "keyType",
+  "fingerprint",
+  "provisioner",
+] as const;
+
+function readTags(value: unknown): string {
+  return Array.isArray(value)
+    ? value.filter(isNonEmptyString).join(",")
+    : asString(value);
+}
+
+/** The fields a request sets. The ones it left out are not in the answer. */
+function readFields(body: Record<string, unknown>): ProfileInput {
+  const fields: ProfileInput = {};
+  for (const key of ["name", "vaultAddr", "sshRole"] as const) {
+    if (body[key] !== undefined) fields[key] = asString(body[key]).trim();
+  }
+  for (const key of NULLABLE_FIELDS) {
+    if (body[key] !== undefined)
+      fields[key] = asString(body[key]).trim() || null;
+  }
+  if (body.tags !== undefined) fields.tags = readTags(body.tags);
+  if (isProvider(body.provider)) fields.provider = body.provider;
+  if (body.requireUsernamePrincipal !== undefined)
+    fields.requireUsernamePrincipal = body.requireUsernamePrincipal !== false;
+  if (body.shared !== undefined) fields.shared = !!body.shared;
+  return fields;
+}
+
+/** An address with a login in it would be shown to everyone who sees it. */
+function hasLogin(address: string): boolean {
+  if (!URL.canParse(address)) return false;
+  const { username, password } = new URL(address);
+  return !!(username || password);
 }
 
 /**
@@ -33,6 +78,12 @@ function checkProfile(
   profile: ProfileInput,
 ): { error: string } | { fields: ProfileInput } {
   const vaultAddr = profile.vaultAddr?.trim() ?? "";
+  if (!isNonEmptyString(profile.name) || !vaultAddr) {
+    return { error: "name, vaultAddr and sshRole are required" };
+  }
+  if (hasLogin(vaultAddr)) {
+    return { error: "vaultAddr must not hold a user name or password" };
+  }
   if (!isStepCa(profile.provider)) {
     if (!isNonEmptyString(profile.sshRole)) {
       return { error: "name, vaultAddr and sshRole are required" };
@@ -85,8 +136,8 @@ function formatProfile(row: ProfileRow, userId: string) {
 }
 
 function parseId(req: Request): number | null {
-  const id = Number.parseInt(String(req.params.id), 10);
-  return Number.isFinite(id) ? id : null;
+  const id = Number(req.params.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 export function registerRoutes(
@@ -96,6 +147,22 @@ export function registerRoutes(
   sessions: AuthSessions,
 ): void {
   const userId = () => ctx.currentActor() as string;
+
+  /** What is wrong with the fields a request sent, before anything is read. */
+  const refuse = async (
+    body: Record<string, unknown>,
+  ): Promise<{ status: number; error: string } | null> => {
+    if (body.provider !== undefined && !isProvider(body.provider)) {
+      return { status: 400, error: providerError };
+    }
+    if (body.shared && !(await ctx.rbac.has("share"))) {
+      return {
+        status: 403,
+        error: "You are not allowed to share certificate profiles",
+      };
+    }
+    return null;
+  };
 
   /**
    * @openapi
@@ -131,7 +198,11 @@ export function registerRoutes(
     const reply = (ok: boolean, message: string) =>
       sendResultPage(res, ok ? 200 : 400, { ok, detail: message });
 
-    if (error) return reply(false, `Sign-in returned: ${error}`);
+    if (error) {
+      const message = `Sign-in returned: ${error}`;
+      sessions.refuse(state, message);
+      return reply(false, message);
+    }
     if (!state || !code) return reply(false, "Missing state or code.");
     const result = await sessions.complete(state, code);
     return reply(result.ok, result.message);
@@ -215,43 +286,21 @@ export function registerRoutes(
    *         description: Missing vault.use, or vault.share for a shared profile.
    */
   router.post("/profiles", async (req: Request, res: Response) => {
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    if (!isNonEmptyString(body.name) || !isNonEmptyString(body.vaultAddr)) {
-      return res
-        .status(400)
-        .json({ error: "name, vaultAddr and sshRole are required" });
+    const body = asObject(req.body);
+    const refused = await refuse(body);
+    if (refused) {
+      return res.status(refused.status).json({ error: refused.error });
     }
-    if (body.provider !== undefined && !isProvider(body.provider)) {
-      return res.status(400).json({ error: providerError });
-    }
-    const shared = !!body.shared;
-    if (shared && !(await ctx.rbac.has("share"))) {
-      return res
-        .status(403)
-        .json({ error: "You are not allowed to share certificate profiles" });
-    }
+    const fields = readFields(body);
     const input = {
-      name: body.name.trim(),
-      provider: isProvider(body.provider) ? body.provider : "vault",
-      description: optional(body.description),
-      folder: optional(body.folder),
-      tags: Array.isArray(body.tags)
-        ? body.tags.join(",")
-        : typeof body.tags === "string"
-          ? body.tags
-          : "",
-      vaultAddr: body.vaultAddr.trim(),
-      vaultNamespace: optional(body.vaultNamespace),
-      oidcMount: optional(body.oidcMount),
-      oidcRole: optional(body.oidcRole),
-      sshMount: optional(body.sshMount),
-      sshRole: typeof body.sshRole === "string" ? body.sshRole.trim() : "",
-      validPrincipals: optional(body.validPrincipals),
-      keyType: optional(body.keyType),
-      fingerprint: optional(body.fingerprint),
-      provisioner: optional(body.provisioner),
-      requireUsernamePrincipal: body.requireUsernamePrincipal !== false,
-      shared,
+      provider: "vault",
+      tags: "",
+      requireUsernamePrincipal: true,
+      shared: false,
+      ...fields,
+      name: fields.name ?? "",
+      vaultAddr: fields.vaultAddr ?? "",
+      sshRole: fields.sshRole ?? "",
     };
     const checked = checkProfile(input);
     if ("error" in checked) {
@@ -304,53 +353,12 @@ export function registerRoutes(
         .json({ error: "Only the owner can edit this profile" });
     }
 
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const fields: ProfileInput = {};
-    if (isNonEmptyString(body.name)) fields.name = body.name.trim();
-    if (body.description !== undefined)
-      fields.description = optional(body.description);
-    if (body.folder !== undefined) fields.folder = optional(body.folder);
-    if (body.tags !== undefined) {
-      fields.tags = Array.isArray(body.tags)
-        ? body.tags.join(",")
-        : typeof body.tags === "string"
-          ? body.tags
-          : "";
+    const body = asObject(req.body);
+    const refused = await refuse(body);
+    if (refused) {
+      return res.status(refused.status).json({ error: refused.error });
     }
-    if (body.provider !== undefined) {
-      if (!isProvider(body.provider)) {
-        return res.status(400).json({ error: providerError });
-      }
-      fields.provider = body.provider;
-    }
-    if (isNonEmptyString(body.vaultAddr)) {
-      fields.vaultAddr = body.vaultAddr.trim();
-    }
-    if (body.vaultNamespace !== undefined)
-      fields.vaultNamespace = optional(body.vaultNamespace);
-    if (body.oidcMount !== undefined)
-      fields.oidcMount = optional(body.oidcMount);
-    if (body.oidcRole !== undefined) fields.oidcRole = optional(body.oidcRole);
-    if (body.sshMount !== undefined) fields.sshMount = optional(body.sshMount);
-    if (isNonEmptyString(body.sshRole)) fields.sshRole = body.sshRole.trim();
-    if (body.validPrincipals !== undefined)
-      fields.validPrincipals = optional(body.validPrincipals);
-    if (body.keyType !== undefined) fields.keyType = optional(body.keyType);
-    if (body.fingerprint !== undefined)
-      fields.fingerprint = optional(body.fingerprint);
-    if (body.provisioner !== undefined)
-      fields.provisioner = optional(body.provisioner);
-    if (body.requireUsernamePrincipal !== undefined)
-      fields.requireUsernamePrincipal = body.requireUsernamePrincipal !== false;
-    if (body.shared !== undefined) {
-      if (body.shared && !(await ctx.rbac.has("share"))) {
-        return res
-          .status(403)
-          .json({ error: "You are not allowed to share certificate profiles" });
-      }
-      fields.shared = !!body.shared;
-    }
-
+    const fields = readFields(body);
     const checked = checkProfile({ ...existing, ...fields });
     if ("error" in checked) {
       return res.status(400).json({ error: checked.error });
