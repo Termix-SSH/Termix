@@ -309,6 +309,31 @@ describe("the list", () => {
     await waitFor(() => expect(m.list).toHaveBeenCalledTimes(2));
   });
 
+  it("keeps the newest answer when an older one is slower", async () => {
+    let answer: (value: unknown) => void = () => {};
+    m.list.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const view = show();
+    m.jobs = [{ id: "1", kind: "host-source", state: "done" }];
+    view.rerender(<SourcesView request={{ view: "list" }} onClose={onClose} />);
+    await screen.findByText("Lab");
+    await act(async () =>
+      answer({ linked: false, sources: [source({ name: "Old" })] }),
+    );
+    expect(screen.queryByText("Old")).toBeNull();
+    expect(screen.getByText("Lab")).toBeTruthy();
+  });
+
+  it("says when a shown list could not be read again", async () => {
+    show();
+    await screen.findByText("Lab");
+    m.list.mockRejectedValueOnce(new Error("down"));
+    menu("Lab");
+    fireEvent.click(await screen.findByText("hostSources.syncNow"));
+    await waitFor(() =>
+      expect(m.toast).toHaveBeenCalledWith("hostSources.loadFailed"),
+    );
+  });
+
   it("offers to add the first one", async () => {
     m.list.mockResolvedValue({ linked: false, sources: [] });
     show();
