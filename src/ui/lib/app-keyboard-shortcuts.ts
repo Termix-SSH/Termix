@@ -6,11 +6,17 @@ export function isShiftKey(event: Pick<KeyboardEvent, "key" | "code">) {
   );
 }
 
+// What the digit keys 1 to 9 type without Shift on French and Czech keyboards.
+const DIGIT_ROWS = ["123456789", "&é\"'(-è_ç", "+ěščřžýáí"];
+
+/** The digit of Alt+1..9, not another character some layout types there. */
 export function getAltDigitShortcut(
   event: Pick<KeyboardEvent, "key" | "code">,
 ) {
   const match = /^Digit([1-9])$/.exec(event.code);
-  return match && event.key === match[1] ? Number(match[1]) : null;
+  if (!match) return null;
+  const digit = Number(match[1]);
+  return DIGIT_ROWS.some((row) => row[digit - 1] === event.key) ? digit : null;
 }
 
 /** Ctrl+W alone, which closes the tab in the desktop app on Windows and Linux. */

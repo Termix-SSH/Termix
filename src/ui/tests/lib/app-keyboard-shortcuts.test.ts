@@ -22,6 +22,14 @@ describe("app keyboard shortcuts", () => {
     expect(getAltDigitShortcut({ key: "7", code: "Digit7" })).toBe(7);
   });
 
+  it.each([
+    ["&", "Digit1", 1],
+    ["ç", "Digit9", 9],
+    ["ě", "Digit2", 2],
+  ])("reads %s on %s as the tab number", (key, code, digit) => {
+    expect(getAltDigitShortcut({ key, code })).toBe(digit);
+  });
+
   it("does not swallow layout characters produced by Alt+digit", () => {
     expect(getAltDigitShortcut({ key: "|", code: "Digit7" })).toBeNull();
   });
