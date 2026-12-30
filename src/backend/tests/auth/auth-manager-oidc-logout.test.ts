@@ -183,6 +183,28 @@ describe("AuthManager.revokeSessionsByExternalSession", () => {
     expect(sessionIds()).toEqual(["other-subject"]);
   });
 
+  it("ends only its own sessions for the provider set in the environment", async () => {
+    for (const [id, providerId] of [
+      ["env", null],
+      ["other-provider", 7],
+    ] as const) {
+      insertSession({
+        id,
+        userId: id,
+        sub: "subject-1",
+        sid: null,
+        providerId,
+      });
+    }
+    await expect(
+      authManager.revokeSessionsByExternalSession({
+        providerId: null,
+        sub: "subject-1",
+      }),
+    ).resolves.toBe(1);
+    expect(sessionIds()).toEqual(["other-provider"]);
+  });
+
   it("leaves sessions with no or a broken reference alone", async () => {
     mocks
       .sqlite!.prepare(

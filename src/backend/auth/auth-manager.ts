@@ -9,25 +9,37 @@ import {
 } from "../database/repositories/factory.js";
 import { clearAuthCookie } from "./session-cookie.js";
 import {
-  consumeDownloadTicket,
-  DOWNLOAD_TICKET_QUERY_PARAM,
-} from "../plugins/download-tickets.js";
-import {
   type JWTPayload,
   type AuthenticatedRequest,
   type RequestWithHeaders,
   ADMIN_TARGET_USER_HEADER,
-  FRAME_TOKEN_QUERY_PARAM,
-  readQueryParam,
-  stripQueryParam,
   requestToken,
 } from "./auth-request.js";
+import { hideQueryToken, readQueryToken } from "./query-token.js";
 import { applyAdminImpersonation } from "./admin-impersonation.js";
 import { refuseAdminAddress } from "../http/allowed-addresses.js";
 import { isSecureRequest } from "../http/security-headers.js";
 import { handleApiKeyAuth } from "./api-key-auth.js";
 import { coreTimers } from "../schedule/timers.js";
 import { SessionTokens } from "./session-tokens.js";
+
+/** Keeps an idle sign out away while the session is used. */
+function noteActivity({ sessionId, idleTimeout }: JWTPayload): void {
+  if (!sessionId) return;
+  createCurrentSessionRepository()
+    .touch(
+      sessionId,
+      undefined,
+      activityIntervalMs({ idleTimeout: idleTimeout ?? null }),
+    )
+    .catch((error) => {
+      databaseLogger.warn("Failed to update session lastActiveAt", {
+        operation: "session_update_last_active",
+        sessionId,
+        error: getErrorMessage(error),
+      });
+    });
+}
 
 /**
  * Signs people in and guards the routes. Each layer below adds one part:
@@ -88,44 +100,21 @@ class AuthManager extends SessionTokens {
         return res.status(403).json({ error: "Not allowed from this origin" });
       }
 
-      let token = headerOrCookieToken;
-      let fromQueryFrameToken = false;
-      let downloadTicket = false;
-      if (
-        !token &&
-        options.framePluginId &&
-        (req.method === "GET" || req.method === "HEAD")
-      ) {
-        const queryToken = readQueryParam(req, FRAME_TOKEN_QUERY_PARAM);
-        const ticket = queryToken
-          ? undefined
-          : readQueryParam(req, DOWNLOAD_TICKET_QUERY_PARAM);
-        if (queryToken) {
-          token = queryToken;
-          fromQueryFrameToken = true;
-        } else if (ticket) {
-          // The shell's one use download link: it holds a frame token for
-          // this plugin and this exact path.
-          const held = consumeDownloadTicket(
-            ticket,
-            options.framePluginId,
-            req.url,
-          );
-          if (!held) {
-            return res.status(401).json({ error: "Invalid token" });
-          }
-          token = held;
-          fromQueryFrameToken = true;
-          downloadTicket = true;
-        }
+      const fromQuery =
+        !headerOrCookieToken && options.framePluginId
+          ? readQueryToken(req, options.framePluginId)
+          : null;
+      if (fromQuery === "refused") {
+        return res.status(401).json({ error: "Invalid token" });
       }
 
+      const token = fromQuery?.token ?? headerOrCookieToken;
       if (!token) {
         return res.status(401).json({ error: "Missing authentication token" });
       }
 
       if (token.startsWith("tmx_")) {
-        if (fromQueryFrameToken) {
+        if (fromQuery) {
           return res.status(401).json({ error: "Invalid token" });
         }
         return handleApiKeyAuth(authReq, res, next, token);
@@ -134,65 +123,22 @@ class AuthManager extends SessionTokens {
       const payload = await this.readSession(res, token, options);
       if (payload === undefined) return;
 
-      if (
-        !payload ||
-        (fromQueryFrameToken && payload.purpose !== "plugin-frame")
-      ) {
-        if (fromQueryFrameToken) {
+      if (fromQuery) {
+        if (payload?.purpose !== "plugin-frame") {
           return res.status(401).json({ error: "Invalid token" });
         }
+        hideQueryToken(req, res, fromQuery);
+      }
+      if (!payload) {
         return clearAuthCookie(req, res, "jwt", this.getClearCookieOptions(req))
           .status(401)
           .json({ error: "Invalid token" });
       }
 
-      if (fromQueryFrameToken) {
-        const param = downloadTicket
-          ? DOWNLOAD_TICKET_QUERY_PARAM
-          : FRAME_TOKEN_QUERY_PARAM;
-        if (typeof req.url === "string") {
-          req.url = stripQueryParam(req.url, param);
-        }
-        if (typeof req.originalUrl === "string") {
-          req.originalUrl = stripQueryParam(req.originalUrl, param);
-        }
-        // Express 4 / mock requests keep req.query as a plain object; Express 5
-        // computes it from req.url via a getter.
-        const queryDesc = Object.getOwnPropertyDescriptor(req, "query");
-        if (queryDesc && "value" in queryDesc && req.query) {
-          delete (req.query as Record<string, unknown>)[param];
-        }
-        res.setHeader("Referrer-Policy", "no-referrer");
-        if (downloadTicket) {
-          // Opened by the shell, not a frame: always a file, never a page.
-          res.setHeader("Cache-Control", "no-store");
-          res.setHeader("Content-Disposition", "attachment");
-          res.setHeader("X-Content-Type-Options", "nosniff");
-          res.setHeader(
-            "Content-Security-Policy",
-            "default-src 'none'; sandbox",
-          );
-        }
-      }
-
       if (this.refuseSession(req, res, payload)) return;
       if (await refuseAdminAddress(req, res, payload.userId)) return;
 
-      if (payload.sessionId) {
-        createCurrentSessionRepository()
-          .touch(
-            payload.sessionId,
-            undefined,
-            activityIntervalMs({ idleTimeout: payload.idleTimeout ?? null }),
-          )
-          .catch((error) => {
-            databaseLogger.warn("Failed to update session lastActiveAt", {
-              operation: "session_update_last_active",
-              sessionId: payload.sessionId,
-              error: getErrorMessage(error),
-            });
-          });
-      }
+      noteActivity(payload);
 
       authReq.userId = payload.userId;
       authReq.sessionId = payload.sessionId;

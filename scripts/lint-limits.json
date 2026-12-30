@@ -23,7 +23,6 @@
   "scripts/lib/borders-core.mjs > analyzeBoxes: 89",
   "scripts/lib/borders-core.mjs > extractBoxes: 62",
   "scripts/plugin-check/run.mjs > main: 56",
-  "src/backend/auth/auth-manager.ts > AuthManager > createAuthMiddleware > anonymous function: 34",
   "src/backend/database/database-file-encryption.ts > DatabaseFileEncryption > decryptDatabaseToBuffer: 27",
   "src/backend/database/db/sqlite-file.ts > openSqliteFile: 28",
   "src/backend/diagnostics/plugins-info.ts > describePlugins > plugins > ?.sort.map callback: 35",
