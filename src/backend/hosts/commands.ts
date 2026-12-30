@@ -38,7 +38,9 @@ const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 /**
  * Runs one non-interactive command over an existing ssh2 client. `stdin` is
  * written to the command and then closed. With `partial`, a command that runs
- * out of time gives what it printed so far and no exit code.
+ * out of time gives what it printed so far and no exit code. With
+ * `killOnTimeout` it is also ended on the host, for a command that runs again
+ * and again and would pile up there.
  */
 export function execCommand(
   client: Client,
@@ -46,6 +48,7 @@ export function execCommand(
   timeoutMs = 30000,
   stdin?: string,
   partial = false,
+  killOnTimeout = false,
 ): Promise<ExecResult> {
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -63,6 +66,7 @@ export function execCommand(
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
+        if (killOnTimeout) stream?.signal("KILL");
         cleanup();
         if (partial && stdout.length) resolve(result(null));
         else reject(new Error(`Command timeout after ${timeoutMs}ms`));

@@ -31,6 +31,7 @@ type Reply = {
 /** An ssh2 client whose exec answers from a function of the command. */
 function fakeClient(answer: (command: string, stdin?: string) => Reply) {
   const commands: Array<{ command: string; stdin?: string }> = [];
+  const signals: string[] = [];
   const client = {
     exec: (
       command: string,
@@ -42,6 +43,7 @@ function fakeClient(answer: (command: string, stdin?: string) => Reply) {
       const stream = Object.assign(new EventEmitter(), {
         stderr: new EventEmitter(),
         destroy: vi.fn(),
+        signal: (name: string) => signals.push(name),
         end: (input?: string) => {
           entry.stdin = input;
         },
@@ -65,7 +67,7 @@ function fakeClient(answer: (command: string, stdin?: string) => Reply) {
       }, 0);
     },
   };
-  return { client: client as never, commands };
+  return { client: client as never, commands, signals };
 }
 
 describe("execCommand", () => {
@@ -107,6 +109,17 @@ describe("execCommand", () => {
     await expect(
       execCommand(fakeClient(() => ({ hang: true })).client, "x", 20),
     ).rejects.toThrow("Command timeout after 20ms");
+  });
+
+  it("ends a timed out command on the host only when asked", async () => {
+    const left = fakeClient(() => ({ hang: true }));
+    await expect(execCommand(left.client, "x", 20)).rejects.toThrow();
+    expect(left.signals).toEqual([]);
+    const ended = fakeClient(() => ({ hang: true }));
+    await expect(
+      execCommand(ended.client, "x", 20, undefined, false, true),
+    ).rejects.toThrow();
+    expect(ended.signals).toEqual(["KILL"]);
   });
 
   it("writes stdin and then closes it", async () => {

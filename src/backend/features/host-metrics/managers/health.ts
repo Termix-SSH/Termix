@@ -243,7 +243,14 @@ export async function runChecks(
         try {
           return parseScriptResult(
             check,
-            await execCommand(client, check.command ?? "", SCRIPT_TIMEOUT_MS),
+            await execCommand(
+              client,
+              check.command ?? "",
+              SCRIPT_TIMEOUT_MS,
+              undefined,
+              false,
+              true,
+            ),
           );
         } catch (error) {
           return {

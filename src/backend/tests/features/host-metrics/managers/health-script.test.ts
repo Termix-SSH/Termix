@@ -79,6 +79,16 @@ describe("script checks", () => {
 });
 
 describe("running many checks", () => {
+  it("ends a script that runs out of time on the host", async () => {
+    vi.mocked(execCommand).mockResolvedValue({
+      stdout: "",
+      stderr: "",
+      code: 0,
+    });
+    await runChecks({} as never, [script({ kind: "status" })]);
+    expect(vi.mocked(execCommand).mock.lastCall?.[5]).toBe(true);
+  });
+
   it("stays under the channels sshd allows on one connection", async () => {
     let open = 0;
     vi.mocked(execCommand).mockImplementation(async () => {
