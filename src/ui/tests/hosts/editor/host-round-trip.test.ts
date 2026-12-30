@@ -4,6 +4,10 @@ import {
   createHostEditorForm,
 } from "@/hosts/editor/host-form-data";
 import type { Host } from "@/types/ui-types";
+import type { SSHHostWithStatus } from "@/api/types";
+import { sshHostToHost } from "@/sidebar/HostManagerData";
+import { registerHostProtocol } from "@/plugin-host/testing-host";
+import saved from "./saved-host.json";
 
 const host = {
   id: 4,
@@ -125,5 +129,71 @@ describe("host form round trip", () => {
     });
     expect(payload).not.toHaveProperty("sshOptions");
     expect(payload).not.toHaveProperty("sudoPassword");
+  });
+});
+
+/**
+ * The same hosts the server test saves and reads back
+ * (host-form-round-trip.test.ts), loaded into the form and sent again.
+ */
+describe("every field of the host form", () => {
+  const cases = Object.keys(saved.cases) as (keyof typeof saved.cases)[];
+  const form = (name: keyof typeof saved.cases) =>
+    createHostEditorForm(
+      sshHostToHost(saved.read[name] as unknown as SSHHostWithStatus),
+    );
+  /** Without what only the server holds: an empty, absent or saved secret. */
+  const withoutSecrets = (payload: object) => {
+    const copy = JSON.parse(JSON.stringify(payload));
+    for (const secret of saved.secrets) delete copy[secret];
+    for (const login of Object.values(copy.protocolAuth ?? {}))
+      delete (login as { password?: string } | null)?.password;
+    return copy;
+  };
+
+  it.each(cases)("sends back what it loaded (%s)", (name) => {
+    const dispose = registerHostProtocol({
+      id: "rdp",
+      pluginId: "remote-desktop",
+      settingKey: "enableRdp",
+      label: "RDP",
+    } as never);
+    try {
+      const sent = saved.cases[name];
+      const payload = buildHostEditorPayload(form(name), {
+        enableSsh: true,
+        enableRdp: !!sent.protocolAuth.rdp,
+      });
+      const expected = withoutSecrets(sent) as Record<string, unknown>;
+      // The server takes an empty folder and no folder as the same.
+      if (!expected.folder) expected.folder = "";
+      expect(withoutSecrets(payload)).toEqual(expected);
+      // Saved secrets are left out, so the server keeps them.
+      expect(payload.password ?? null).toBeNull();
+      expect(payload.key ?? null).toBeNull();
+      expect(payload.sudoPassword ?? null).toBeNull();
+    } finally {
+      dispose();
+    }
+  });
+
+  it("loads every field, so a new one has to be added to these hosts", () => {
+    const fresh = createHostEditorForm(null);
+    // Kept by the form alone, saved by a plugin's own route, or (the proxy
+    // password) kept by the server and never sent.
+    const notLoaded = [
+      "tagInput",
+      "keySubTab",
+      "pluginSettings",
+      "socks5Password",
+    ];
+    const untouched = Object.keys(fresh).filter((field) => {
+      const key = field as keyof typeof fresh;
+      return cases.every(
+        (name) =>
+          JSON.stringify(form(name)[key]) === JSON.stringify(fresh[key]),
+      );
+    });
+    expect(untouched.filter((field) => !notLoaded.includes(field))).toEqual([]);
   });
 });

@@ -95,16 +95,16 @@ async function refuseSharedEdit(
   return null;
 }
 
-/**
- * A host is read without its proxy password, so an edit that leaves it out
- * for the same proxy keeps the stored one.
- */
-function keepProxyPassword(
+/** Leaves the passwords an edit does not send, where they still belong. */
+function keepUnsentSecrets(
   columns: Record<string, unknown>,
+  hostData: Record<string, unknown>,
   stored: HostRow | undefined,
 ): void {
+  if (!stored) return;
+  // A host is read without its proxy password, so an edit that leaves it out
+  // for the same proxy keeps the stored one.
   if (
-    stored &&
     columns.useSocks5 &&
     !columns.socks5Password &&
     (columns.socks5Host ?? null) === (stored.socks5Host ?? null) &&
@@ -112,6 +112,10 @@ function keepProxyPassword(
     (columns.socks5Username ?? null) === (stored.socks5Username ?? null)
   ) {
     delete columns.socks5Password;
+  }
+  // The same for the saved password, while the sign in method stays.
+  if (hostData.password === undefined && columns.authType === stored.authType) {
+    delete columns.password;
   }
 }
 
@@ -210,7 +214,7 @@ export async function saveHostEdit({
   const [stored] = await createCurrentHostDefaultsRepository().listHosts({
     hostIds: [hostId],
   });
-  keepProxyPassword(columns, stored);
+  keepUnsentSecrets(columns, hostData, stored);
   columns.defaultOverrides = JSON.stringify(
     await applyHostDefaultsToWrite({
       ownerId,

@@ -1,0 +1,701 @@
+{
+  "about": "What the host editor sends for hosts that between them set every field. The server test (host-form-round-trip) saves each one, reads it back, saves what the editor would send next and reads it again. The editor test (host-round-trip) loads the server's answer into the form and checks it sends the same values.",
+  "secrets": [
+    "password",
+    "key",
+    "keyPassword",
+    "sudoPassword",
+    "socks5Password"
+  ],
+  "cases": {
+    "key": {
+      "connectionType": "ssh",
+      "name": "web",
+      "ip": "10.0.0.4",
+      "port": 2222,
+      "sshPort": 2222,
+      "username": "deploy",
+      "folder": "prod / eu",
+      "parentHostId": null,
+      "tags": ["a", "b"],
+      "pin": true,
+      "careful": true,
+      "authType": "key",
+      "shareSshAuth": true,
+      "password": "host password",
+      "key": "-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key\n-----END OPENSSH PRIVATE KEY-----",
+      "keyPassword": "key password",
+      "keyType": "ssh-ed25519",
+      "credentialId": null,
+      "overrideCredentialUsername": true,
+      "sudoPassword": "sudo password",
+      "notes": "rack 4",
+      "customFields": [
+        {
+          "name": "asset",
+          "value": "42"
+        }
+      ],
+      "icon": "database",
+      "color": "#22c55e",
+      "useSocks5": true,
+      "socks5Host": "proxy",
+      "socks5Port": 1081,
+      "socks5Username": "pu",
+      "socks5Password": "pp",
+      "socks5ProxyChain": null,
+      "connectionOrigin": "local",
+      "localOnly": true,
+      "jumpHosts": [
+        {
+          "hostId": 1
+        }
+      ],
+      "portKnockSequence": [
+        {
+          "port": 7000,
+          "protocol": "udp",
+          "delay": 50
+        }
+      ],
+      "statusCheckEnabled": false,
+      "statusCheckInterval": 120,
+      "enableSsh": true,
+      "forceKeyboardInteractive": true,
+      "sshOptions": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentForwarding": true,
+        "agentAsk": false,
+        "ipFamily": "ipv6",
+        "agentSocketPath": null,
+        "agentIdentity": null,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ]
+      },
+      "protocolAuth": {
+        "rdp": {
+          "authType": "direct",
+          "credentialId": null,
+          "username": "admin",
+          "password": "rdp password",
+          "fields": {
+            "domain": "corp"
+          }
+        }
+      },
+      "defaultOverrides": {
+        "core": [
+          "agentForwarding",
+          "allowLegacyAlgorithms",
+          "auth",
+          "careful",
+          "environmentVariables",
+          "forceKeyboardInteractive",
+          "jumpHosts",
+          "keepaliveCountMax",
+          "keepaliveInterval",
+          "portKnockSequence",
+          "socks5",
+          "sshPort",
+          "statusCheckEnabled",
+          "statusCheckInterval",
+          "username"
+        ]
+      }
+    },
+    "agent": {
+      "connectionType": "ssh",
+      "name": "web",
+      "ip": "10.0.0.4",
+      "port": 2222,
+      "sshPort": 2222,
+      "username": "deploy",
+      "folder": "",
+      "parentHostId": 1,
+      "tags": ["a", "b"],
+      "pin": true,
+      "careful": true,
+      "authType": "agent",
+      "shareSshAuth": true,
+      "password": null,
+      "key": null,
+      "keyPassword": null,
+      "keyType": null,
+      "credentialId": null,
+      "overrideCredentialUsername": true,
+      "sudoPassword": "sudo password",
+      "notes": "rack 4",
+      "customFields": [
+        {
+          "name": "asset",
+          "value": "42"
+        }
+      ],
+      "icon": "database",
+      "color": "#22c55e",
+      "useSocks5": true,
+      "socks5Host": null,
+      "socks5Port": null,
+      "socks5Username": null,
+      "socks5Password": null,
+      "socks5ProxyChain": [
+        {
+          "host": "a",
+          "port": 1080,
+          "type": 5,
+          "username": "u"
+        },
+        {
+          "host": "b",
+          "port": 1081,
+          "type": 4
+        }
+      ],
+      "connectionOrigin": "local",
+      "localOnly": true,
+      "jumpHosts": [
+        {
+          "hostId": 1
+        }
+      ],
+      "portKnockSequence": [
+        {
+          "port": 7000,
+          "protocol": "udp",
+          "delay": 50
+        }
+      ],
+      "statusCheckEnabled": false,
+      "statusCheckInterval": 120,
+      "enableSsh": true,
+      "forceKeyboardInteractive": true,
+      "sshOptions": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentForwarding": false,
+        "ipFamily": "prefer-ipv4",
+        "agentSocketPath": "/run/agent.sock",
+        "agentIdentity": "ops@key",
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ]
+      },
+      "protocolAuth": {
+        "rdp": {
+          "authType": "credential",
+          "credentialId": 1,
+          "username": null,
+          "fields": {}
+        }
+      },
+      "defaultOverrides": {
+        "core": [
+          "agentForwarding",
+          "allowLegacyAlgorithms",
+          "auth",
+          "careful",
+          "environmentVariables",
+          "forceKeyboardInteractive",
+          "jumpHosts",
+          "keepaliveCountMax",
+          "keepaliveInterval",
+          "portKnockSequence",
+          "socks5",
+          "sshPort",
+          "statusCheckEnabled",
+          "statusCheckInterval",
+          "username"
+        ]
+      }
+    },
+    "credential": {
+      "connectionType": "ssh",
+      "name": "web",
+      "ip": "10.0.0.4",
+      "port": 2222,
+      "sshPort": 2222,
+      "username": "deploy",
+      "folder": "ops",
+      "parentHostId": null,
+      "tags": ["a", "b"],
+      "pin": true,
+      "careful": true,
+      "authType": "credential",
+      "shareSshAuth": true,
+      "password": "host password",
+      "key": null,
+      "keyPassword": null,
+      "keyType": null,
+      "credentialId": 1,
+      "overrideCredentialUsername": true,
+      "sudoPassword": "sudo password",
+      "notes": "rack 4",
+      "customFields": [
+        {
+          "name": "asset",
+          "value": "42"
+        }
+      ],
+      "icon": "database",
+      "color": "#22c55e",
+      "useSocks5": true,
+      "socks5Host": "proxy",
+      "socks5Port": 1081,
+      "socks5Username": "pu",
+      "socks5Password": "pp",
+      "socks5ProxyChain": null,
+      "connectionOrigin": "local",
+      "localOnly": true,
+      "jumpHosts": [
+        {
+          "hostId": 1
+        }
+      ],
+      "portKnockSequence": [
+        {
+          "port": 7000,
+          "protocol": "udp",
+          "delay": 50
+        }
+      ],
+      "statusCheckEnabled": false,
+      "statusCheckInterval": 120,
+      "enableSsh": true,
+      "forceKeyboardInteractive": true,
+      "sshOptions": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentForwarding": true,
+        "agentAsk": false,
+        "ipFamily": "ipv6",
+        "agentSocketPath": null,
+        "agentIdentity": null,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ]
+      },
+      "protocolAuth": {
+        "rdp": null
+      },
+      "defaultOverrides": {
+        "core": [
+          "agentForwarding",
+          "allowLegacyAlgorithms",
+          "auth",
+          "careful",
+          "environmentVariables",
+          "forceKeyboardInteractive",
+          "jumpHosts",
+          "keepaliveCountMax",
+          "keepaliveInterval",
+          "portKnockSequence",
+          "socks5",
+          "sshPort",
+          "statusCheckEnabled",
+          "statusCheckInterval",
+          "username"
+        ]
+      }
+    }
+  },
+  "read": {
+    "key": {
+      "id": 2,
+      "userId": "user-1",
+      "connectionType": "ssh",
+      "name": "web",
+      "ip": "10.0.0.4",
+      "port": 2222,
+      "username": "deploy",
+      "folder": "prod / eu",
+      "parentHostId": null,
+      "tags": ["a", "b"],
+      "pin": true,
+      "sortOrder": null,
+      "authType": "key",
+      "shareSshAuth": true,
+      "forceKeyboardInteractive": true,
+      "keyType": "ssh-ed25519",
+      "credentialId": null,
+      "overrideCredentialUsername": true,
+      "jumpHosts": [
+        {
+          "hostId": 1
+        }
+      ],
+      "statusCheckEnabled": false,
+      "statusCheckInterval": 120,
+      "sshOptions": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentSocketPath": null,
+        "agentIdentity": null,
+        "agentForwarding": true,
+        "agentAsk": false,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ],
+        "ipFamily": "ipv6"
+      },
+      "notes": "rack 4",
+      "customFields": [
+        {
+          "name": "asset",
+          "value": "42"
+        }
+      ],
+      "careful": true,
+      "color": "#22c55e",
+      "icon": "database",
+      "enableSsh": true,
+      "sshPort": 2222,
+      "useSocks5": true,
+      "socks5Host": "proxy",
+      "socks5Port": 1081,
+      "socks5Username": "pu",
+      "socks5ProxyChain": [],
+      "connectionOrigin": "local",
+      "portKnockSequence": [
+        {
+          "port": 7000,
+          "protocol": "udp",
+          "delay": 50
+        }
+      ],
+      "hostKeyFingerprint": null,
+      "hostKeyType": null,
+      "hostKeyAlgorithm": "sha256",
+      "hostKeyFirstSeen": null,
+      "hostKeyLastVerified": null,
+      "hostKeyChangedCount": 0,
+      "hostKeyChangedAt": null,
+      "hostKeyTrustedBy": null,
+      "localOnly": true,
+      "defaultOverrides": {
+        "core": [
+          "agentForwarding",
+          "allowLegacyAlgorithms",
+          "auth",
+          "careful",
+          "environmentVariables",
+          "forceKeyboardInteractive",
+          "jumpHosts",
+          "keepaliveCountMax",
+          "keepaliveInterval",
+          "portKnockSequence",
+          "socks5",
+          "sshPort",
+          "statusCheckEnabled",
+          "statusCheckInterval",
+          "username"
+        ]
+      },
+      "sharedCopy": false,
+      "terminalConfig": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentSocketPath": null,
+        "agentIdentity": null,
+        "agentForwarding": true,
+        "agentAsk": false,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ],
+        "ipFamily": "ipv6"
+      },
+      "hasKey": true,
+      "hasKeyPassword": true,
+      "hasPassword": true,
+      "hasSudoPassword": true,
+      "protocolAuth": {
+        "rdp": {
+          "authType": "direct",
+          "credentialId": null,
+          "username": "admin",
+          "fields": {
+            "domain": "corp"
+          },
+          "hasPassword": true,
+          "secretFieldKeys": []
+        }
+      }
+    },
+    "agent": {
+      "id": 2,
+      "userId": "user-1",
+      "connectionType": "ssh",
+      "name": "web",
+      "ip": "10.0.0.4",
+      "port": 2222,
+      "username": "deploy",
+      "folder": null,
+      "parentHostId": 1,
+      "tags": ["a", "b"],
+      "pin": true,
+      "sortOrder": null,
+      "authType": "agent",
+      "shareSshAuth": true,
+      "forceKeyboardInteractive": true,
+      "keyType": null,
+      "credentialId": null,
+      "overrideCredentialUsername": true,
+      "jumpHosts": [
+        {
+          "hostId": 1
+        }
+      ],
+      "statusCheckEnabled": false,
+      "statusCheckInterval": 120,
+      "sshOptions": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentSocketPath": "/run/agent.sock",
+        "agentIdentity": "ops@key",
+        "agentForwarding": false,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ],
+        "ipFamily": "prefer-ipv4"
+      },
+      "notes": "rack 4",
+      "customFields": [
+        {
+          "name": "asset",
+          "value": "42"
+        }
+      ],
+      "careful": true,
+      "color": "#22c55e",
+      "icon": "database",
+      "enableSsh": true,
+      "sshPort": 2222,
+      "useSocks5": true,
+      "socks5Host": null,
+      "socks5Port": null,
+      "socks5Username": null,
+      "socks5ProxyChain": [
+        {
+          "host": "a",
+          "port": 1080,
+          "type": 5,
+          "username": "u"
+        },
+        {
+          "host": "b",
+          "port": 1081,
+          "type": 4
+        }
+      ],
+      "connectionOrigin": "local",
+      "portKnockSequence": [
+        {
+          "port": 7000,
+          "protocol": "udp",
+          "delay": 50
+        }
+      ],
+      "hostKeyFingerprint": null,
+      "hostKeyType": null,
+      "hostKeyAlgorithm": "sha256",
+      "hostKeyFirstSeen": null,
+      "hostKeyLastVerified": null,
+      "hostKeyChangedCount": 0,
+      "hostKeyChangedAt": null,
+      "hostKeyTrustedBy": null,
+      "localOnly": true,
+      "defaultOverrides": {
+        "core": [
+          "agentForwarding",
+          "allowLegacyAlgorithms",
+          "auth",
+          "careful",
+          "environmentVariables",
+          "forceKeyboardInteractive",
+          "jumpHosts",
+          "keepaliveCountMax",
+          "keepaliveInterval",
+          "portKnockSequence",
+          "socks5",
+          "sshPort",
+          "statusCheckEnabled",
+          "statusCheckInterval",
+          "username"
+        ]
+      },
+      "sharedCopy": false,
+      "terminalConfig": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentSocketPath": "/run/agent.sock",
+        "agentIdentity": "ops@key",
+        "agentForwarding": false,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ],
+        "ipFamily": "prefer-ipv4"
+      },
+      "hasKey": false,
+      "hasKeyPassword": false,
+      "hasPassword": false,
+      "hasSudoPassword": true,
+      "protocolAuth": {
+        "rdp": {
+          "authType": "credential",
+          "credentialId": 1,
+          "username": null,
+          "fields": {},
+          "hasPassword": false,
+          "secretFieldKeys": []
+        }
+      }
+    },
+    "credential": {
+      "id": 2,
+      "userId": "user-1",
+      "connectionType": "ssh",
+      "name": "web",
+      "ip": "10.0.0.4",
+      "port": 2222,
+      "username": "deploy",
+      "folder": "ops",
+      "parentHostId": null,
+      "tags": ["a", "b"],
+      "pin": true,
+      "sortOrder": null,
+      "authType": "credential",
+      "shareSshAuth": true,
+      "forceKeyboardInteractive": true,
+      "keyType": null,
+      "credentialId": 1,
+      "overrideCredentialUsername": true,
+      "jumpHosts": [
+        {
+          "hostId": 1
+        }
+      ],
+      "statusCheckEnabled": false,
+      "statusCheckInterval": 120,
+      "sshOptions": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentSocketPath": null,
+        "agentIdentity": null,
+        "agentForwarding": true,
+        "agentAsk": false,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ],
+        "ipFamily": "ipv6"
+      },
+      "notes": "rack 4",
+      "customFields": [
+        {
+          "name": "asset",
+          "value": "42"
+        }
+      ],
+      "careful": true,
+      "color": "#22c55e",
+      "icon": "database",
+      "enableSsh": true,
+      "sshPort": 2222,
+      "useSocks5": true,
+      "socks5Host": "proxy",
+      "socks5Port": 1081,
+      "socks5Username": "pu",
+      "socks5ProxyChain": [],
+      "connectionOrigin": "local",
+      "portKnockSequence": [
+        {
+          "port": 7000,
+          "protocol": "udp",
+          "delay": 50
+        }
+      ],
+      "hostKeyFingerprint": null,
+      "hostKeyType": null,
+      "hostKeyAlgorithm": "sha256",
+      "hostKeyFirstSeen": null,
+      "hostKeyLastVerified": null,
+      "hostKeyChangedCount": 0,
+      "hostKeyChangedAt": null,
+      "hostKeyTrustedBy": null,
+      "localOnly": true,
+      "defaultOverrides": {
+        "core": [
+          "agentForwarding",
+          "allowLegacyAlgorithms",
+          "auth",
+          "careful",
+          "environmentVariables",
+          "forceKeyboardInteractive",
+          "jumpHosts",
+          "keepaliveCountMax",
+          "keepaliveInterval",
+          "portKnockSequence",
+          "socks5",
+          "sshPort",
+          "statusCheckEnabled",
+          "statusCheckInterval",
+          "username"
+        ]
+      },
+      "sharedCopy": false,
+      "terminalConfig": {
+        "keepaliveInterval": 15,
+        "keepaliveCountMax": 9,
+        "allowLegacyAlgorithms": false,
+        "agentSocketPath": null,
+        "agentIdentity": null,
+        "agentForwarding": true,
+        "agentAsk": false,
+        "environmentVariables": [
+          {
+            "key": "LANG",
+            "value": "C"
+          }
+        ],
+        "ipFamily": "ipv6"
+      },
+      "hasKey": false,
+      "hasKeyPassword": false,
+      "hasPassword": true,
+      "hasSudoPassword": true,
+      "protocolAuth": {}
+    }
+  }
+}

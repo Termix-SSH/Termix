@@ -116,8 +116,6 @@
   "src/ui/hosts/HostsPage.tsx > HostsPage: 53",
   "src/ui/hosts/duplicate-host.ts > duplicateHost: 26",
   "src/ui/hosts/editor/HostEditView.tsx > HostEditBody: 36",
-  "src/ui/hosts/editor/host-form-data.ts > buildHostEditorPayload: 42",
-  "src/ui/hosts/editor/host-form-data.ts > createHostEditorForm: 109",
   "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection > quickCreate: 26",
   "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection: 76",
   "src/ui/hosts/scan/ScanView.tsx > ScanView: 38",

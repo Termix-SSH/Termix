@@ -439,6 +439,7 @@
 
 ### Fixed
 
+- Saving a change to a host that signs in with a key or a credential no longer removes the password saved on it
 - Checking for Docker updates no longer says all images are up to date when some could not be checked, and names the tool the host is missing
 - Ctrl+V and the Paste button work in Telnet
 - A terminal through a jump host asks to accept the key of a new jump host, instead of failing until you opened that host on its own
