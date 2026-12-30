@@ -409,7 +409,7 @@ describe("SidebarTree states", () => {
     prefs.showResourceBars = false;
   });
 
-  it("blurs the clicked row before opening a tab", () => {
+  it("blurs the clicked row before opening a tab", async () => {
     const { onOpenTab, onEditHost, onShareHost } = renderTree();
     const button = screen.getByText("h1");
     button.focus();
@@ -428,7 +428,7 @@ describe("SidebarTree states", () => {
     act(() => row("host:1").onShareHost());
     expect(onShareHost).toHaveBeenCalled();
     act(() => row("host:1").onDuplicate());
-    expect(duplicateHost).toHaveBeenCalled();
+    await vi.waitFor(() => expect(duplicateHost).toHaveBeenCalled());
   });
 
   it("finds and opens hosts with the speed search", () => {

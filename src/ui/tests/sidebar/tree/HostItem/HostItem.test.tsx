@@ -194,15 +194,15 @@ describe("HostItem density parity", () => {
 
   it.each(["comfortable", "compact"] as const)(
     "hides an empty Copy Link submenu in %s density",
-    (density) => {
+    async (density) => {
       renderHostItem(density, { menuOpen: true });
-      expect(screen.getByText("hosts.copyAddress")).toBeTruthy();
+      expect(await screen.findByText("hosts.copyAddress")).toBeTruthy();
       // No plugin offers a link to copy here, so the submenu is left out.
       expect(screen.queryByText("hosts.copyLink")).toBeNull();
     },
   );
 
-  it("opens the complete host menu on right click", () => {
+  it("opens the complete host menu on right click", async () => {
     function Harness() {
       const [menuOpen, setMenuOpen] = useState(false);
       return (
@@ -224,7 +224,7 @@ describe("HostItem density parity", () => {
     expect(hostRow).toBeTruthy();
     fireEvent.contextMenu(hostRow!, { clientX: 120, clientY: 80 });
 
-    expect(screen.getByText("hostTools.more")).toBeTruthy();
+    expect(await screen.findByText("hostTools.more")).toBeTruthy();
     expect(screen.getAllByText("hosts.editHostAction").length).toBeGreaterThan(
       0,
     );
@@ -241,7 +241,7 @@ describe("HostItem density parity", () => {
     },
   );
 
-  it("keeps actions without a tab in the host page only menu", () => {
+  it("keeps actions without a tab in the host page only menu", async () => {
     uiPrefsMock.mockReturnValue({ hostTools: "only" });
     const icon = (() => null) as never;
     const removePage = registerHostAction({
@@ -263,7 +263,7 @@ describe("HostItem density parity", () => {
     try {
       renderHostItem("comfortable", { menuOpen: true });
       expect(
-        within(screen.getByRole("menu")).getByText("fixture.wake"),
+        await within(screen.getByRole("menu")).findByText("fixture.wake"),
       ).toBeTruthy();
       expect(
         within(screen.getByRole("menu")).queryByText("fixture.page"),
@@ -274,7 +274,7 @@ describe("HostItem density parity", () => {
     }
   });
 
-  it("puts three ways to open the host on top and the rest under More tools", () => {
+  it("puts three ways to open the host on top and the rest under More tools", async () => {
     const Icon = (() => null) as never;
     const disposers = ["one", "two", "three", "four", "five"].map((id, i) =>
       registerHostAction({
@@ -290,6 +290,7 @@ describe("HostItem density parity", () => {
     try {
       renderHostItem("comfortable", { menuOpen: true });
       const menu = screen.getByRole("menu");
+      await within(menu).findByText("hosts.copyAddress");
       const top = within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent);

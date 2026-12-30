@@ -1,10 +1,9 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect, useState } from "react";
 import { attachAccountJobs } from "@/jobs";
 import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
 import { ServerStatusProvider } from "@/contexts/ServerStatusContext";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { FirstRun } from "@/first-run/FirstRun";
 import { DesktopUpdateToasts } from "@/shell/DesktopUpdateToasts";
 import { BetaFeedbackAsk } from "@/shell/BetaFeedbackAsk";
 import { DesktopTrayNotice } from "@/shell/DesktopTrayNotice";
@@ -17,13 +16,32 @@ import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { useDeviceExtras } from "@/lib/device-extras";
 import { useSettingsRequest } from "@/plugin-host/settings-request";
+import { isInElectronWebView } from "@/lib/embedded-frame";
+import { isFirstRunMarked } from "@/lib/stored-login";
 
+const FirstRun = lazy(() =>
+  import("@/first-run/FirstRun").then((m) => ({ default: m.FirstRun })),
+);
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
 const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
 const DeviceExtras = lazy(() => import("@/shell/DeviceExtras"));
 const SettingsRequestPrompt = lazy(
   () => import("@/plugin-host/SettingsRequestPrompt"),
 );
+
+/** Only a new account or the desktop app can get a first run. */
+function FirstRunGate() {
+  // Read once, since the run clears the mark while it is still open.
+  const [possible] = useState(
+    () => isFirstRunMarked() || (isElectron() && !isInElectronWebView()),
+  );
+  if (!possible) return null;
+  return (
+    <Suspense fallback={null}>
+      <FirstRun />
+    </Suspense>
+  );
+}
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -47,7 +65,7 @@ export function ShellRoot({
         <ShellLayout />
         <TabPortals />
         <ComponentSlot slotId="shell.overlay" />
-        <FirstRun />
+        <FirstRunGate />
         <SafeModeNotice />
         <StepUpPromptHost />
         <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
