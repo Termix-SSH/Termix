@@ -23,6 +23,7 @@ interface CachedPermissions {
  */
 let cache: CachedPermissions | null = null;
 let inFlight: Promise<CachedPermissions> | null = null;
+let lookupFailed = false;
 
 function load(): Promise<CachedPermissions> {
   if (cache) return Promise.resolve(cache);
@@ -35,13 +36,19 @@ function load(): Promise<CachedPermissions> {
         permissions: result.permissions ?? [],
         isAdmin: !!result.isAdmin,
       };
+      if (lookupFailed) {
+        lookupFailed = false;
+        // Those told "no" by the failed lookup read the real answer now.
+        window.dispatchEvent(new Event(PERMISSIONS_CHANGED_EVENT));
+      }
       return cache;
     })
     .catch(() => {
       // Deny by default. A failed lookup hides gated UI rather than showing
-      // something the server would refuse anyway.
-      cache = { permissions: [], isAdmin: false };
-      return cache;
+      // something the server would refuse anyway. It is not kept, so the next
+      // caller asks again.
+      lookupFailed = true;
+      return { permissions: [], isAdmin: false };
     })
     .finally(() => {
       inFlight = null;
@@ -124,6 +131,7 @@ export function usePermissions(): PermissionsState {
 export function resetPermissionsCache(): void {
   cache = null;
   inFlight = null;
+  lookupFailed = false;
 }
 
 /** Test seam: answers every hook with these grants, no request made. */

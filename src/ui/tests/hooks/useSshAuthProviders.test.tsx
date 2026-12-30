@@ -87,3 +87,16 @@ describe("useSshAuthProviders", () => {
     ]);
   });
 });
+
+describe("a failed provider list", () => {
+  it("is asked for again by the next editor", async () => {
+    api.getSshAuthProviders.mockResolvedValueOnce([]);
+    const first = renderHook(() => useSshAuthProviders());
+    await waitFor(() => expect(first.result.current.loaded).toBe(true));
+    first.unmount();
+
+    api.getSshAuthProviders.mockResolvedValue([summary("corp")]);
+    const { result } = renderHook(() => useSshAuthProviders());
+    await waitFor(() => expect(result.current.find("corp")).toBeDefined());
+  });
+});

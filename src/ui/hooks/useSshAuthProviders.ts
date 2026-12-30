@@ -53,6 +53,8 @@ export function useSshAuthProviders(): {
     let cancelled = false;
     cache ??= getSshAuthProviders();
     cache.then((list) => {
+      // Empty means the request failed, so the next editor asks again.
+      if (list.length === 0) cache = null;
       if (!cancelled) setSummaries(list);
     });
     return () => {
