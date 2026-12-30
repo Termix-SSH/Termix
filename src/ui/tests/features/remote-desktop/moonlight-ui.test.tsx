@@ -325,6 +325,41 @@ describe("Moonlight tab", () => {
     expect(launches).toHaveLength(2);
   });
 
+  it("lets go of the locked keys when the stream is over", async () => {
+    const keyboard = {
+      lock: vi.fn(async () => {}),
+      unlock: vi.fn(),
+    };
+    Object.defineProperty(navigator, "keyboard", {
+      configurable: true,
+      value: keyboard,
+    });
+    try {
+      await activate(LAUNCH);
+      tab();
+      const found = await frame();
+      act(() => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            source: found.contentWindow,
+            origin: "null",
+            data: { type: "REQUEST_KEYBOARD_LOCK", keys: ["Escape"] },
+          }),
+        );
+      });
+      expect(keyboard.lock).toHaveBeenCalledTimes(1);
+      expect(keyboard.unlock).not.toHaveBeenCalled();
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: locales.remoteDesktop.toolbar.disconnect,
+        }),
+      );
+      expect(keyboard.unlock).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (navigator as { keyboard?: unknown }).keyboard;
+    }
+  });
+
   it("says the stream ended when its page leaves", async () => {
     await activate(LAUNCH);
     tab();

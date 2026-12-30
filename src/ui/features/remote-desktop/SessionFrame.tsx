@@ -9,6 +9,8 @@ interface SessionFrameProps {
   toolbar: React.ReactNode;
   position: ToolbarPosition;
   screen: ReturnType<typeof useSessionFullscreen>;
+  /** For a picture that takes every pointer move, such as a framed page. */
+  hideOnLeave?: boolean;
   /** The picture and whatever sits beside it. */
   children: React.ReactNode;
   /** Drawn outside the row, such as the extra monitor windows. */
@@ -24,6 +26,7 @@ export function SessionFrame({
   toolbar,
   position,
   screen,
+  hideOnLeave = false,
   children,
   after,
 }: SessionFrameProps) {
@@ -39,7 +42,14 @@ export function SessionFrame({
             onClick={() => screen.setRevealed(true)}
           />
           {screen.revealed && (
-            <div className="absolute inset-x-0 top-0 z-50 p-2">{toolbar}</div>
+            <div
+              className="absolute inset-x-0 top-0 z-50 p-2"
+              onPointerLeave={
+                hideOnLeave ? () => screen.setRevealed(false) : undefined
+              }
+            >
+              {toolbar}
+            </div>
           )}
         </>
       ) : (

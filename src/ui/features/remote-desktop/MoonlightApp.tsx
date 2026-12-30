@@ -6,11 +6,7 @@ import React, {
   useState,
 } from "react";
 import { logActivity, useHost, useTabs, useTranslation } from "@/app-api";
-import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
-import { asksForFactor } from "@/auth/step-up";
-import { Button } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
-import { ShieldIcon } from "@/components/icons";
 import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
@@ -35,6 +31,8 @@ import {
   STREAM_ALLOW,
   STREAM_SANDBOX,
 } from "./moonlight-embed";
+import { SessionFrame } from "./SessionFrame.tsx";
+import { SessionStartScreen } from "./SessionScreens.tsx";
 import { readToolbarValues } from "./toolbar-settings";
 import { useSessionFullscreen } from "./use-session-fullscreen";
 
@@ -66,7 +64,10 @@ type Session =
   /** byUser when it was Disconnect, not the stream page quitting. */
   | { status: "ended"; byUser: boolean };
 
-type Keyboard = { lock?: (keys?: string[]) => Promise<void> };
+type Keyboard = {
+  lock?: (keys?: string[]) => Promise<void>;
+  unlock?: () => void;
+};
 
 const LABEL = protocolLabel("moonlight");
 
@@ -102,6 +103,32 @@ const MoonlightApp = React.forwardRef<MoonlightAppHandle, MoonlightAppProps>(
     );
   },
 );
+
+/**
+ * Locks the keys the stream page asks for, and lets go of them with the stream,
+ * so they do not stay captured in the next full screen view.
+ */
+function useStreamKeyboard(
+  frame: React.RefObject<HTMLIFrameElement | null>,
+  open: boolean,
+) {
+  useEffect(() => {
+    if (!open) return;
+    const { keyboard } = navigator as Navigator & { keyboard?: Keyboard };
+    let locked = false;
+    const onMessage = (event: MessageEvent) => {
+      const keys = keyboardLockRequest(event, frame.current?.contentWindow);
+      if (keys === null) return;
+      locked = true;
+      void keyboard?.lock?.(keys)?.catch(() => undefined);
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      if (locked) keyboard?.unlock?.();
+    };
+  }, [frame, open]);
+}
 
 const MoonlightSession = React.forwardRef<
   MoonlightAppHandle,
@@ -184,16 +211,7 @@ const MoonlightSession = React.forwardRef<
     };
   }, []);
 
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const keys = keyboardLockRequest(event, frame.current?.contentWindow);
-      if (keys === null) return;
-      const { keyboard } = navigator as Navigator & { keyboard?: Keyboard };
-      void keyboard?.lock?.(keys)?.catch(() => undefined);
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
+  useStreamKeyboard(frame, session.status === "open");
 
   const ready = session.status === "open" && session.ready;
   useEffect(() => {
@@ -252,49 +270,25 @@ const MoonlightSession = React.forwardRef<
 
   if (session.status !== "open") {
     const failed = session.status === "failed" ? session : null;
-    const requestTab = failed?.requestTab;
     return (
-      <Pane className="relative h-full w-full">
-        {asksForFactor({
-          requestTab: requestTab ?? null,
-          requestKind: failed?.verify ? "verify" : undefined,
-        }) && (
-          <ConnectVerifyPrompt
-            onVerified={retry}
-            onCancel={() =>
-              setSession((now) =>
-                now.status === "failed" ? { ...now, requestTab: "" } : now,
-              )
-            }
-          />
-        )}
-        <ConnectionScreen
-          status={failed ? "error" : "connecting"}
-          host={hostName}
-          message={t("remoteDesktop.connecting", { type: LABEL })}
-          detail={detail}
-          errorDetail={failed?.message}
-          onManualRetry={retry}
-          onEditHost={requestTab ? undefined : onEditHost}
-          onClose={closeTab}
-          extraActions={
-            requestTab ? (
-              <Button
-                onClick={() =>
-                  tabs.openSingletonTab(requestTab, { data: { hostId } })
-                }
-              >
-                <ShieldIcon />
-                {t(
-                  failed?.verify
-                    ? "remoteDesktop.verifyAccess"
-                    : "remoteDesktop.requestAccess",
-                )}
-              </Button>
-            ) : undefined
-          }
-        />
-      </Pane>
+      <SessionStartScreen
+        hostId={hostId}
+        hostName={hostName}
+        message={t("remoteDesktop.connecting", { type: LABEL })}
+        detail={detail}
+        error={failed?.message ?? null}
+        accessTab={failed?.requestTab ?? null}
+        accessVerify={!!failed?.verify}
+        hostActions={false}
+        onAccessTab={(tab) =>
+          setSession((now) =>
+            now.status === "failed" ? { ...now, requestTab: tab } : now,
+          )
+        }
+        onReconnect={retry}
+        onEditHost={onEditHost}
+        onClose={closeTab}
+      />
     );
   }
 
@@ -302,47 +296,27 @@ const MoonlightSession = React.forwardRef<
     (host.pluginSettings?.[PLUGIN_ID] ?? {}) as Record<string, unknown>,
   );
   const showToolbar = hostRemoteOptions(host).enableToolbar;
-  const floating = screen.fullscreen && showToolbar;
-  const top = settings.position === "top";
-  const toolbar = showToolbar && (
+  const toolbar = showToolbar ? (
     <GuacamoleToolbar
       displayRef={{ current: null }}
       protocol="moonlight"
       settings={settings}
-      floating={floating}
+      floating={screen.fullscreen}
       fullscreen={screen.fullscreen}
       onToggleFullscreen={screen.toggle}
       onDisconnect={() => end(true)}
     />
-  );
+  ) : null;
 
   return (
-    <Pane ref={root} className="relative flex h-full w-full flex-col">
-      {floating ? (
-        <>
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 z-40 h-2"
-            onPointerEnter={() => screen.setRevealed(true)}
-            onClick={() => screen.setRevealed(true)}
-          />
-          {screen.revealed && (
-            // The stream takes every pointer move, so leaving the bar hides it.
-            <div
-              className="absolute inset-x-0 top-0 z-50 p-2"
-              onPointerLeave={() => screen.setRevealed(false)}
-            >
-              {toolbar}
-            </div>
-          )}
-        </>
-      ) : (
-        top && toolbar
-      )}
-      <Pane
-        edge={showToolbar && !floating && top ? "top" : "none"}
-        className="flex min-h-0 w-full flex-1 flex-col"
-      >
+    <SessionFrame
+      ref={root}
+      toolbar={toolbar}
+      position={settings.position}
+      screen={screen}
+      hideOnLeave
+    >
+      <div className="flex min-h-0 w-full flex-1 flex-col">
         {noH264 && !screen.fullscreen && (
           <p className="px-3 py-2 text-small text-fg-dim">
             {t("hosts.moonlight.noH264")}
@@ -371,9 +345,8 @@ const MoonlightSession = React.forwardRef<
             onLoad={onLoad}
           />
         </div>
-      </Pane>
-      {!floating && !top && toolbar}
-    </Pane>
+      </div>
+    </SessionFrame>
   );
 });
 

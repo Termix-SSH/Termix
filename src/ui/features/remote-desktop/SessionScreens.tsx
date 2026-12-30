@@ -32,11 +32,13 @@ interface SessionStartScreenProps {
   /** The request tab a connect policy named, "" for none, null if allowed. */
   accessTab: string | null;
   accessVerify: boolean;
-  retry: {
+  retry?: {
     attempt: number;
     maxAttempts: number;
     nextRetryInMs: number | null;
   };
+  /** Wake and reachability buttons, for a host Termix connects to itself. */
+  hostActions?: boolean;
   onAccessTab: (tab: string | null) => void;
   onReconnect: () => void;
   onEditHost?: () => void;
@@ -53,6 +55,7 @@ export function SessionStartScreen({
   accessTab,
   accessVerify,
   retry,
+  hostActions = true,
   onAccessTab,
   onReconnect,
   onEditHost,
@@ -82,18 +85,22 @@ export function SessionStartScreen({
         message={message}
         detail={detail}
         errorDetail={error}
-        attempt={retry.attempt}
-        maxAttempts={retry.maxAttempts}
-        nextRetryInMs={retry.nextRetryInMs}
+        attempt={retry?.attempt}
+        maxAttempts={retry?.maxAttempts}
+        nextRetryInMs={retry?.nextRetryInMs}
         onManualRetry={() => {
           onAccessTab(null);
           onReconnect();
         }}
         onEditHost={accessTab ? undefined : onEditHost}
         noAnswerAction={
-          !accessTab && !!hostId && <WakeButton hostId={hostId} />
+          hostActions &&
+          !accessTab &&
+          !!hostId && <WakeButton hostId={hostId} />
         }
-        checkAction={<CheckButton hostId={hostId} hidden={!!accessTab} />}
+        checkAction={
+          hostActions && <CheckButton hostId={hostId} hidden={!!accessTab} />
+        }
         onClose={onClose}
         extraActions={
           accessTab ? (

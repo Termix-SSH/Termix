@@ -144,8 +144,6 @@
   "src/ui/features/import-export/AppImportView.tsx > AppImportView: 32",
   "src/ui/features/import-export/BackupView.tsx > BackupView: 31",
   "src/ui/features/import-export/BackupView.tsx > formOf: 30",
-  "src/ui/features/remote-desktop/HostEditorMoonlightTab.tsx > HostEditorMoonlightTab: 28",
-  "src/ui/features/remote-desktop/MoonlightApp.tsx > MoonlightSession > MoonlightSession: 37",
   "src/ui/features/secret-sources/SecretBrowser.tsx > SecretBrowser: 28",
   "src/ui/features/serial/SerialForm.tsx > SerialForm: 27",
   "src/ui/features/session-recording/RecordingsList.tsx > RecordingsList: 32",

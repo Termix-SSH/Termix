@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePermission, useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
-import { ErrorLine, FormRow } from "@/components/form-row";
+import { FormRow } from "@/components/form-row";
 import { SyncIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
@@ -18,25 +18,15 @@ import {
 } from "./host-remote";
 import {
   addMoonlightPc,
-  getMoonlightPairing,
   getMoonlightStatus,
   listMoonlightApps,
   listMoonlightPcs,
   moonlightErrorText,
   moonlightOrigin,
-  startMoonlightPairing,
   type MoonlightPc,
   type MoonlightPcApp,
 } from "./moonlight-api";
-
-const PAIR_POLL_MS = 2000;
-
-type Pairing =
-  | { status: "idle" }
-  | { status: "waiting"; pin: string }
-  | { status: "failed"; message: string };
-
-const IDLE: Pairing = { status: "idle" };
+import { MoonlightPairRow } from "./MoonlightPairRow.tsx";
 
 /** Pick the PC, pair it once, then pick the app. */
 export function HostEditorMoonlightTab({
@@ -61,20 +51,20 @@ export function HostEditorMoonlightTab({
   const [apps, setApps] = useState<MoonlightPcApp[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pairing, setPairing] = useState<Pairing>(IDLE);
   const mounted = useRef(true);
-  // Bumped when another PC is picked, so an older pairing stops asking.
-  const pairRun = useRef(0);
+  // A newer load wins, so a slow answer for the old server never shows.
+  const loadRun = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      pairRun.current += 1;
     };
   }, []);
 
   const refresh = useCallback(async () => {
+    const run = ++loadRun.current;
+    const current = () => mounted.current && run === loadRun.current;
     setBusy(true);
     setNotice(null);
     try {
@@ -82,13 +72,13 @@ export function HostEditorMoonlightTab({
       const status = await getMoonlightStatus(origin);
       if (!status.reachable) throw status;
       const list = await listMoonlightPcs(origin);
-      if (mounted.current) setPcs(list);
+      if (current()) setPcs(list);
     } catch (error) {
-      if (!mounted.current) return;
+      if (!current()) return;
       setPcs(null);
       setNotice(moonlightErrorText(t, error));
     } finally {
-      if (mounted.current) setBusy(false);
+      if (current()) setBusy(false);
     }
   }, [connectionOrigin, t]);
 
@@ -117,8 +107,6 @@ export function HostEditorMoonlightTab({
   if (!basic) return null;
 
   const pick = (id: number) => {
-    pairRun.current += 1;
-    setPairing(IDLE);
     setField("moonlightHostId", id);
     // App ids belong to one PC.
     setField("moonlightAppId", 0);
@@ -137,41 +125,6 @@ export function HostEditorMoonlightTab({
       if (!mounted.current) return;
       setNotice(moonlightErrorText(t, error));
       setBusy(false);
-    }
-  };
-
-  const pair = async (id: number) => {
-    const run = ++pairRun.current;
-    const stale = () => run !== pairRun.current;
-    setPairing(IDLE);
-    try {
-      const origin = await moonlightOrigin(connectionOrigin);
-      const job = await startMoonlightPairing(origin, id);
-      if (stale()) return;
-      setPairing({ status: "waiting", pin: job.pin });
-      let state: Awaited<ReturnType<typeof getMoonlightPairing>>;
-      do {
-        await new Promise((done) => setTimeout(done, PAIR_POLL_MS));
-        if (stale()) return;
-        state = await getMoonlightPairing(origin, job.id);
-        if (stale()) return;
-      } while (state === "waiting");
-      if (state === "paired") {
-        setPairing(IDLE);
-        await refresh();
-        return;
-      }
-      setPairing({
-        status: "failed",
-        message: t(
-          state === "expired"
-            ? "hosts.moonlight.pairExpired"
-            : "hosts.moonlight.pairFailed",
-        ),
-      });
-    } catch (error) {
-      if (stale()) return;
-      setPairing({ status: "failed", message: moonlightErrorText(t, error) });
     }
   };
 
@@ -248,35 +201,13 @@ export function HostEditorMoonlightTab({
       )}
 
       {selected && !selected.paired && (
-        <FormRow
-          label={t("hosts.moonlight.pairLabel")}
-          hint={
-            !canSetUp
-              ? undefined
-              : pairing.status === "waiting"
-                ? t("hosts.moonlight.pinDesc")
-                : t("hosts.moonlight.pairDesc")
-          }
-        >
-          {!canSetUp ? (
-            <p className="text-normal text-fg-dim">
-              {t("hosts.moonlight.noSetUpAccess")}
-            </p>
-          ) : pairing.status === "waiting" ? (
-            <p role="status" className="text-normal text-fg">
-              {t("hosts.moonlight.pinTitle", { pin: pairing.pin })}
-            </p>
-          ) : (
-            <div className="flex flex-col items-start gap-1">
-              <Button onClick={() => void pair(selected.id)}>
-                {t("hosts.moonlight.pair")}
-              </Button>
-              {pairing.status === "failed" && (
-                <ErrorLine>{pairing.message}</ErrorLine>
-              )}
-            </div>
-          )}
-        </FormRow>
+        <MoonlightPairRow
+          key={selected.id}
+          pcId={selected.id}
+          canSetUp={canSetUp}
+          connectionOrigin={connectionOrigin}
+          onPaired={refresh}
+        />
       )}
 
       {pairedId && (
