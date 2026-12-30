@@ -23,7 +23,7 @@ use ironrdp_svc::SvcProcessor as _;
 
 use crate::graphics::BrowserGraphics;
 
-const TARGETS: u64 = 9;
+const TARGETS: u64 = 13;
 const RUNS: u64 = 300;
 const MAX_BYTES: usize = 256 * 1024;
 const SLOW: Duration = Duration::from_secs(5);
@@ -406,8 +406,19 @@ fn rail_messages() {
 }
 
 /// Messages one after the other, each behind its length.
-fn microphone_session(messages: &[&[u8]]) -> Vec<u8> {
+fn session_of(messages: &[&[u8]]) -> Vec<u8> {
     messages.iter().flat_map(|m| [&(m.len() as u16).to_le_bytes()[..], m].concat()).collect()
+}
+
+fn messages_in(mut rest: &[u8]) -> impl Iterator<Item = &[u8]> {
+    std::iter::from_fn(move || {
+        let [low, high, tail @ ..] = rest else {
+            return None;
+        };
+        let (message, after) = tail.split_at(usize::from(u16::from_le_bytes([*low, *high])).min(tail.len()));
+        rest = after;
+        Some(message)
+    })
 }
 
 #[test]
@@ -416,19 +427,16 @@ fn microphone_messages() {
     let formats = [&[2, 1, 0, 0, 0, 0, 0, 0, 0][..], stereo].concat();
     let open = [&[3, 0, 8, 0, 0, 0, 0, 0, 0][..], stereo].concat();
     let samples = [
-        microphone_session(&[&[1, 1, 0, 0, 0], &formats, &open]),
-        microphone_session(&[&[1, 2, 0, 0, 0], &formats, &open, &[7, 0, 0, 0, 0], &formats, &open]),
+        session_of(&[&[1, 1, 0, 0, 0], &formats, &open]),
+        session_of(&[&[1, 2, 0, 0, 0], &formats, &open, &[7, 0, 0, 0, 0], &formats, &open]),
     ];
     fuzz("microphone", &samples, None, |input| {
         let microphone = crate::microphone::Microphone::default();
         let mut channel = microphone.channel();
         channel.start(1).unwrap();
-        let mut rest = input;
-        while let [low, high, tail @ ..] = rest {
-            let (message, after) = tail.split_at(usize::from(u16::from_le_bytes([*low, *high])).min(tail.len()));
+        for message in messages_in(input) {
             channel.process(1, message).unwrap();
             microphone.push(&[0; 5000]);
-            rest = after;
         }
         channel.close(1);
         assert!(microphone.push(&[0; 5000]).is_empty());
@@ -527,5 +535,168 @@ fn jpeg_pictures() {
     fuzz("jpeg", &samples, None, |input| {
         let mut surface = crate::surface::Surface::new(64, 64);
         crate::codec::decode_jpeg_into(&mut surface, 1, 1, input);
+    });
+}
+
+#[test]
+fn unpacked_data() {
+    use std::io::Write;
+    let pack = |data: &[u8]| {
+        let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(data).unwrap();
+        encoder.flush().unwrap();
+        encoder.get_ref().clone()
+    };
+    let samples = [pack(&[7; 5000]), pack(b"one rectangle"), pack(&[0; 4 * 1024 * 1024])];
+    fuzz("inflate", &samples, None, |input| {
+        let mut inflater = crate::codec::Inflater::new();
+        let (first, second) = input.split_at(input.len() / 2);
+        for part in [first, second, input] {
+            if let Ok(out) = inflater.unpack(part, 4096) {
+                assert!(out.len() < 3 * 1024 * 1024);
+            }
+        }
+    });
+}
+
+/// A drive or printer request from the server.
+fn device_request(device: u8, major: u8, minor: u8, body: &[u8]) -> Vec<u8> {
+    let mut out = vec![0x72, 0x44, 0x52, 0x49, device, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, major, 0, 0, 0, minor, 0, 0, 0];
+    out.extend_from_slice(body);
+    out
+}
+
+#[test]
+fn drive_and_printer_requests() {
+    let path: Vec<u8> = "\\a.txt\0".encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let count = path.len() as u8;
+    let announce: &[u8] = &[0x72, 0x44, 0x6e, 0x49, 1, 0, 0x0c, 0, 1, 0, 0, 0];
+    let mut capabilities = vec![0x72, 0x44, 0x50, 0x53, 3, 0, 0, 0, 1, 0, 44, 0, 2, 0, 0, 0];
+    capabilities.extend([2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0x0c, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0]);
+    capabilities.extend([0; 12]);
+    capabilities.extend([2, 0, 8, 0, 1, 0, 0, 0, 4, 0, 8, 0, 2, 0, 0, 0]);
+    let confirm: &[u8] = &[0x72, 0x44, 0x43, 0x43, 1, 0, 0x0c, 0, 1, 0, 0, 0];
+    let logged_on: &[u8] = &[0x72, 0x44, 0x4c, 0x55];
+    let accepted = |device: u8| vec![0x72, 0x44, 0x72, 0x64, device, 0, 0, 0, 0, 0, 0, 0];
+    let mut create = vec![0; 24];
+    create.extend([1, 0, 0, 0, 0, 0, 0, 0]);
+    create[20] = 1;
+    create.truncate(28);
+    create.extend([count, 0, 0, 0]);
+    create.extend(&path);
+    let mut list = vec![3, 0, 0, 0, 1, count, 0, 0, 0];
+    list.extend([0; 23]);
+    list.extend(&path);
+    let transfer = |data: &[u8]| [&[data.len() as u8, 0, 0, 0][..], &[0; 28], data].concat();
+    let rename = {
+        let body = [&[1, 0, count, 0, 0, 0][..], &path].concat();
+        [&[10, 0, 0, 0, body.len() as u8, 0, 0, 0][..], &[0; 24], &body].concat()
+    };
+    let start = [announce, &capabilities, confirm, logged_on, &accepted(1), &accepted(2)];
+    let with = |requests: &[Vec<u8>]| {
+        let all: Vec<&[u8]> = start.iter().copied().chain(requests.iter().map(Vec::as_slice)).collect();
+        session_of(&all)
+    };
+    let samples = [
+        with(&[device_request(1, 0, 0, &create), device_request(1, 0x0c, 1, &list), device_request(1, 2, 0, &[0; 32])]),
+        with(&[device_request(1, 3, 0, &transfer(&[])), device_request(1, 4, 0, &transfer(b"hello"))]),
+        with(&[device_request(1, 5, 0, &[4, 0, 0, 0]), device_request(1, 6, 0, &rename)]),
+        with(&[device_request(2, 0, 0, &create), device_request(2, 4, 0, &transfer(b"%!PS")), device_request(2, 2, 0, &[0; 32])]),
+        with(&[device_request(1, 0x0a, 0, &[7, 0, 0, 0]), device_request(1, 0x0e, 0, &[0; 32])]),
+    ];
+    fuzz("drive", &samples, None, |input| {
+        let mut channel = ironrdp::rdpdr::Rdpdr::new(Box::new(ironrdp::rdpdr::NoopRdpdrBackend), "desk".into())
+            .with_drives(Some(vec![(1, "files".into())]))
+            .with_printer_driver(2, "printer".into(), "driver".into());
+        for message in messages_in(input) {
+            let _ = channel.process(message);
+        }
+    });
+}
+
+#[test]
+fn clipboard_messages() {
+    use ironrdp::cliprdr::pdu::*;
+    use ironrdp::cliprdr::CliprdrClient;
+    let list = ClipboardFormatId::new(0xc111);
+    let formats = [
+        ClipboardFormat::new(ClipboardFormatId::CF_UNICODETEXT),
+        ClipboardFormat::new(list).with_name(ClipboardFormatName::FILE_LIST),
+    ];
+    let capabilities = Capabilities::new(
+        ClipboardProtocolVersion::V2,
+        ClipboardGeneralCapabilityFlags::all(),
+    );
+    let files = PackedFileList { files: vec![FileDescriptor::new("a.txt").with_file_size(5)] };
+    let sent = |pdu: ClipboardPdu<'_>| encode_vec(&pdu).unwrap();
+    let start = [
+        sent(ClipboardPdu::Capabilities(capabilities)),
+        sent(ClipboardPdu::MonitorReady),
+        sent(ClipboardPdu::FormatListResponse(FormatListResponse::Ok)),
+        sent(ClipboardPdu::FormatList(FormatList::new_unicode(&formats, true).unwrap())),
+    ];
+    let with = |more: &[Vec<u8>]| {
+        let all: Vec<&[u8]> = start.iter().chain(more).map(Vec::as_slice).collect();
+        session_of(&all)
+    };
+    let samples = [
+        with(&[sent(ClipboardPdu::FormatDataResponse(OwnedFormatDataResponse::new_unicode_string("hello")))]),
+        with(&[
+            sent(ClipboardPdu::FormatDataResponse(OwnedFormatDataResponse::new_file_list(&files).unwrap())),
+            sent(ClipboardPdu::FileContentsResponse(FileContentsResponse::new_data_response(1, vec![1; 5]))),
+        ]),
+        with(&[
+            sent(ClipboardPdu::LockData(LockDataId(3))),
+            sent(ClipboardPdu::FormatDataRequest(FormatDataRequest { format: list })),
+            sent(ClipboardPdu::UnlockData(LockDataId(3))),
+        ]),
+    ];
+    fuzz("clipboard", &samples, None, |input| {
+        let state = crate::clipboard::SharedClip::default();
+        let mut channel = CliprdrClient::new(Box::new(crate::clipboard::ClipboardBackend::new(Arc::clone(&state))));
+        for (at, message) in messages_in(input).enumerate() {
+            let _ = channel.process(message);
+            if at == 3 {
+                state.lock().unwrap().asked.extend([crate::clipboard::Asked::Text, crate::clipboard::Asked::Files]);
+                let _ = channel.initiate_paste(ClipboardFormatId::CF_UNICODETEXT);
+                let _ = channel.initiate_paste(ClipboardFormatId::new(0xc111));
+            }
+        }
+    });
+}
+
+#[test]
+fn sound_messages() {
+    use ironrdp::rdpsnd::client::{NoopRdpsndBackend, Rdpsnd};
+    use ironrdp::rdpsnd::pdu::*;
+    let sent = |pdu: ServerAudioOutputPdu<'_>| encode_vec(&pdu).unwrap();
+    let formats = sent(ServerAudioOutputPdu::AudioFormat(ServerAudioFormatPdu {
+        version: Version::V8,
+        formats: vec![crate::sound::pcm(44100, 2)],
+    }));
+    let training = sent(ServerAudioOutputPdu::Training(TrainingPdu { timestamp: 1, data: vec![0; 32] }));
+    let wave = sent(ServerAudioOutputPdu::Wave(WavePdu {
+        timestamp: 2,
+        format_no: 0,
+        block_no: 1,
+        data_prefix: [1; 4],
+        audio_length: 12,
+    }));
+    let wave2 = sent(ServerAudioOutputPdu::Wave2(Wave2Pdu {
+        timestamp: 3,
+        format_no: 0,
+        block_no: 2,
+        audio_timestamp: 9,
+        data: vec![5; 64].into(),
+    }));
+    let samples = [
+        session_of(&[&formats, &training, &wave, &[0; 12], &wave2]),
+        session_of(&[&formats, &training, &wave2, &sent(ServerAudioOutputPdu::Close), &formats]),
+    ];
+    fuzz("sound", &samples, None, |input| {
+        let mut channel = Rdpsnd::new(Box::new(NoopRdpsndBackend));
+        for message in messages_in(input) {
+            let _ = channel.process(message);
+        }
     });
 }

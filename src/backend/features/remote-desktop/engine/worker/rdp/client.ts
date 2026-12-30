@@ -20,6 +20,7 @@ import { Keyboard, type Locks } from "./keyboard.js";
 import { DEFAULT_LAYOUT } from "./layouts.js";
 import { DriveCallbacks } from "./drive.js";
 import { kerberosRequest } from "./kdc.js";
+import { PrintSpool } from "./print.js";
 import { normalizeKdcUrl } from "./kdc-url.js";
 import { gatewayOptions } from "./gateway/options.js";
 import { connectGateway } from "./gateway/tunnel.js";
@@ -380,21 +381,6 @@ export function timezoneBias(zone: string, now = new Date()): number {
   }
 }
 
-/** First 4 bytes of a print job say what it is. */
-export function printFile(bytes: Uint8Array): {
-  name: string;
-  mimetype: string;
-} {
-  const head = Buffer.from(bytes.subarray(0, 4)).toString("latin1");
-  const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
-  if (head === "%PDF")
-    return { name: `print-${stamp}.pdf`, mimetype: "application/pdf" };
-  if (head.startsWith("%!")) {
-    return { name: `print-${stamp}.ps`, mimetype: "application/postscript" };
-  }
-  return { name: `print-${stamp}.xps`, mimetype: "application/oxps" };
-}
-
 const KIND_STATUS: Record<string, [string, number]> = {
   auth: ["Authentication failed", Status.CLIENT_UNAUTHORIZED],
   negotiation: [
@@ -419,6 +405,10 @@ export class RdpClient implements RemoteClient, PixelSource {
   private gateway: AbortController | null = null;
   private keyboard: Keyboard;
   private drive: DriveCallbacks | null = null;
+  private readonly prints = new PrintSpool(
+    (name, mimetype, source) => this.host.sendFile(name, mimetype, source),
+    (reason) => this.host.log("warn", "A print job was dropped", { reason }),
+  );
   private timer: NodeJS.Timeout | null = null;
   private resizeTimer: NodeJS.Timeout | null = null;
   /** Keys that wait for the server to take a new clipboard. */
@@ -480,8 +470,8 @@ export class RdpClient implements RemoteClient, PixelSource {
         this.host.drive,
         s.bool("disable-download")
           ? null
-          : (name, bytes) =>
-              this.host.sendFile(name, "application/octet-stream", bytes),
+          : (name, source) =>
+              this.host.sendFile(name, "application/octet-stream", source),
       );
     }
     this.h264Allowed = rdpConfig(s, 0, false).h264;
@@ -517,10 +507,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.graphicsUp = false;
     const callbacks = {
       network: kerberosRequest,
-      print: (bytes: Uint8Array) => {
-        const file = printFile(bytes);
-        this.host.sendFile(file.name, file.mimetype, bytes);
-      },
+      ...this.prints.host(),
       ...(this.drive?.host() ?? {}),
     };
     this.rdp = new this.host.wasm.RdpClient(JSON.stringify(config), callbacks);
@@ -1148,6 +1135,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.raw = null;
     this.socket = null;
     this.drive?.reset();
+    this.prints.reset();
     this.connect();
   }
 
@@ -1195,6 +1183,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.socket?.end();
     setTimeout(() => this.socket?.destroy(), 500).unref?.();
     this.drive?.reset();
+    this.prints.reset();
     this.rdp?.free();
     this.rdp = null;
   }

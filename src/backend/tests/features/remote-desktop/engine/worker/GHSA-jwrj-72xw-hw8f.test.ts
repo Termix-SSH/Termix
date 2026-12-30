@@ -6,6 +6,7 @@ import {
   loadWasm,
   type Wasm,
 } from "../../../../../features/remote-desktop/engine/worker/wasm.js";
+import { bytesSource } from "../../../../../features/remote-desktop/engine/worker/outgoing.js";
 import type { RemoteHost } from "../../../../../features/remote-desktop/engine/worker/remote.js";
 import type { FromWorker } from "../../../../../features/remote-desktop/engine/messages.js";
 
@@ -46,7 +47,7 @@ it("GHSA-jwrj-72xw-hw8f: a viewer can't stop someone else's download", () => {
       args: ["1", "x", status],
     });
 
-  host.sendFile("a.bin", "x", new Uint8Array(20_000));
+  host.sendFile("a.bin", "x", bytesSource(Buffer.alloc(400_000)));
   const before = sent();
   // Any status but 0 stops the download.
   ack("viewer", "519");

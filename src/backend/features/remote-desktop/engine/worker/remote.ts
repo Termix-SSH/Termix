@@ -1,4 +1,5 @@
 import type { Display } from "./display.js";
+import type { FileSource } from "./outgoing.js";
 import type { Output } from "./output.js";
 import type { DriveFolder } from "./filesystem.js";
 import type { LogLevel } from "../messages.js";
@@ -52,7 +53,7 @@ export interface RemoteHost {
   /** Pictures and files, for a client that has a `clipboardPeer`. */
   readonly transfers: ClipboardTransfers | null;
   /** A file for the owner to download (RDP Download folder, printing). */
-  sendFile(name: string, mimetype: string, bytes: Uint8Array): void;
+  sendFile(name: string, mimetype: string, source: FileSource): void;
   /** PCM from the remote, 16-bit little endian. */
   audio(rate: number, channels: number, pcm: Uint8Array): void;
   /** The remote side listens to a microphone in this format, or stopped. */

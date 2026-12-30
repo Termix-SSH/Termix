@@ -111,6 +111,20 @@ describe("Display", () => {
     expect(calls.at(-1)).toBe("png 70,70,1,1");
   });
 
+  it("sends a client that stopped answering one frame per wait", () => {
+    vi.useFakeTimers();
+    const { display, calls, tick } = setup();
+    display.addUser("a");
+    display.resize(100, 100);
+    for (let i = 0; i < 500; i++) {
+      display.damage({ x: i % 90, y: 0, w: 1, h: 1 });
+      vi.advanceTimersByTime(20);
+      tick(20);
+    }
+    // Ten seconds: the first three, then one every four seconds.
+    expect(calls.length).toBeLessThanOrEqual(6);
+  });
+
   it("sends large busy regions as JPEG unless lossless", () => {
     vi.useFakeTimers();
     const { display, calls } = setup();

@@ -73,9 +73,14 @@ export class Output {
     this.liveStreams.delete(index);
   }
 
-  /** Sends bytes on an open stream, as blobs of base64. */
-  blobs(index: number, bytes: Uint8Array): void {
-    this.raw(blobInstructions(index, bytes));
+  /** Sound on an open stream. A browser that can't keep up may miss some. */
+  sound(index: number, bytes: Uint8Array): void {
+    this.flush();
+    this.port.post({
+      t: "out",
+      data: blobInstructions(index, bytes),
+      skippable: true,
+    });
   }
 
   private schedule(): void {

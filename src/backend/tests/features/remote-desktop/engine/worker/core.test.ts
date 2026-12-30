@@ -16,6 +16,7 @@ import type {
   RemoteHost,
 } from "../../../../../features/remote-desktop/engine/worker/remote.js";
 import type { FromWorker } from "../../../../../features/remote-desktop/engine/messages.js";
+import { bytesSource } from "../../../../../features/remote-desktop/engine/worker/outgoing.js";
 import {
   DriveFolder,
   STREAM_INDEX_MIMETYPE,
@@ -220,10 +221,31 @@ describe("EngineCore", () => {
     expect(to("viewer")).not.toContain("clipboard");
   });
 
+  it("doesn't send text the page could never hold", () => {
+    const { host, posted, to } = setup();
+    host().clipboard("a".repeat(17 * 1024 * 1024));
+    expect(to("owner")).not.toContain("clipboard");
+    expect(JSON.stringify(posted)).toContain("too large to send");
+  });
+
+  it("keeps a whole upload and removes half of one", () => {
+    const dir = tmp();
+    const { core } = setup({}, dir);
+    const half = Buffer.from("half").toString("base64");
+    for (const [stream, name] of ["whole", "half"].entries()) {
+      input(core, "owner", "file", String(stream), "text/plain", name);
+      input(core, "owner", "blob", String(stream), half);
+    }
+    input(core, "owner", "end", "0");
+    core.handle({ t: "stop" });
+    expect(fs.readFileSync(path.join(dir, "whole"), "utf8")).toBe("half");
+    expect(fs.existsSync(path.join(dir, "half"))).toBe(false);
+  });
+
   it("sends more of a download only when its owner asks", () => {
     const { core, host, to } = setup();
     core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
-    host().sendFile("a.bin", "x", new Uint8Array(20_000));
+    host().sendFile("a.bin", "x", bytesSource(Buffer.alloc(400_000)));
     const before = to("owner");
     input(core, "viewer", "ack", "1", "OK", "0");
     expect(to("owner")).toBe(before);

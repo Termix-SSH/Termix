@@ -3,6 +3,7 @@ import { wasmBytes } from "../wasm-bytes.js";
 import type { FromWorker } from "../../../../../features/remote-desktop/engine/messages.js";
 import { Parser } from "../../../../../features/remote-desktop/engine/protocol.js";
 import type { ClipboardPeer } from "../../../../../features/remote-desktop/engine/worker/clipboard-transfers.js";
+import { FIRST_WINDOW } from "../../../../../features/remote-desktop/engine/worker/outgoing.js";
 import { EngineCore } from "../../../../../features/remote-desktop/engine/worker/core.js";
 import type { RemoteHost } from "../../../../../features/remote-desktop/engine/worker/remote.js";
 import {
@@ -185,7 +186,7 @@ describe("copied in the session", () => {
     ]);
     // No more than a window goes out before the page takes some of it.
     await settle();
-    expect(got("owner", "blob")).toHaveLength(128);
+    expect(got("owner", "blob")).toHaveLength(FIRST_WINDOW);
     const data = await receive("owner", body.args[1]);
     expect(data.equals(remote.subarray(0, 1_000_000))).toBe(true);
     expect(peer.read.mock.calls[0]).toEqual([1, 0, 262144, 7]);
@@ -206,7 +207,7 @@ describe("copied in the session", () => {
     const index = got("owner", "body")[0].args[1];
     for (let i = 0; i < 128; i++) input("guest", "ack", index, "OK", "0");
     await settle();
-    expect(got("owner", "blob")).toHaveLength(128);
+    expect(got("owner", "blob")).toHaveLength(FIRST_WINDOW);
   });
 
   it("a wrong name, a folder and an old copy are empty", async () => {
@@ -265,7 +266,7 @@ describe("copied in the session", () => {
     input("owner", "ack", index, "Closed", "515");
     input("owner", "ack", index, "OK", "0");
     await settle();
-    expect(got("owner", "blob")).toHaveLength(128);
+    expect(got("owner", "blob")).toHaveLength(FIRST_WINDOW);
     core.handle({ t: "stop" });
     host.transfers?.remotePicture(PNG);
     expect(got("owner", "clipboard")).toEqual([]);

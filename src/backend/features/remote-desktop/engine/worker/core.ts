@@ -3,6 +3,12 @@ import path from "node:path";
 import { encode, Status } from "../protocol.js";
 import type { EngineConfig, LogLevel, Port, ToWorker } from "../messages.js";
 import { Output } from "./output.js";
+import {
+  bytesSource,
+  openFileSource,
+  OutgoingFiles,
+  type FileSource,
+} from "./outgoing.js";
 import { GATEWAY_QUESTION } from "./rdp/gateway/settings.js";
 import { Display } from "./display.js";
 import { DriveFolder, STREAM_INDEX_MIMETYPE } from "./filesystem.js";
@@ -42,42 +48,16 @@ interface InboundStream {
   file?: string;
 }
 
-interface OutboundFile {
-  user: string;
-  size: number;
-  offset: number;
-  read(offset: number, length: number): Buffer;
-  close?(): void;
-}
-
-function bufferFile(user: string, bytes: Buffer): OutboundFile {
-  return {
-    user,
-    size: bytes.length,
-    offset: 0,
-    read: (offset, length) => bytes.subarray(offset, offset + length),
-  };
-}
-
-/** Reads a drive file a blob at a time, so a large one never sits in memory. */
-function diskFile(user: string, full: string): OutboundFile {
+function fileSource(full: string): FileSource {
   const fd = fs.openSync(full, "r");
-  return {
-    user,
-    size: fs.fstatSync(fd).size,
-    offset: 0,
-    read: (offset, length) => {
-      const buffer = Buffer.alloc(length);
-      const n = fs.readSync(fd, buffer, 0, length, offset);
-      return buffer.subarray(0, n);
-    },
-    close: () => fs.closeSync(fd),
-  };
+  return openFileSource(fd, fs.fstatSync(fd).size);
 }
 
 const FILESYSTEM_OBJECT = 1;
 const BLOB_SIZE = 6048;
 const CLIPBOARD_LIMIT = 256 * 1024;
+/** Text the remote side copies goes to the page in one piece. */
+const REMOTE_TEXT_LIMIT = 16 * 1024 * 1024;
 const PICTURE = "image/png";
 /** How long a picture may take to come here from the owner's browser. */
 const SCREEN_WAIT_MS = 5000;
@@ -98,7 +78,7 @@ export class EngineCore implements RemoteHost {
   private owner: string | null = null;
   private readonly users = new Map<string, { readOnly: boolean }>();
   private readonly inbound = new Map<string, InboundStream>();
-  private readonly downloads = new Map<number, OutboundFile>();
+  private readonly sending: OutgoingFiles;
   private readonly mic = new MicrophoneInput(
     (data) => this.toOwner(data),
     (pcm) => this.client?.microphone?.(pcm),
@@ -121,6 +101,7 @@ export class EngineCore implements RemoteHost {
     private readonly factories: Record<string, ClientFactory>,
   ) {
     this.out = new Output(port);
+    this.sending = new OutgoingFiles(this.out);
     this.display = new Display(this.out, {
       rgbaPng: (rgba, w, h) => wasm.encode_rgba_png(rgba, w, h),
     });
@@ -244,6 +225,7 @@ export class EngineCore implements RemoteHost {
     if (this.client.clipboardPeer) {
       this.transfers = new ClipboardTransfers(
         this.out,
+        this.sending,
         this.settings,
         this.client.clipboardPeer,
         (level, message, meta) => this.log(level, message, meta),
@@ -278,9 +260,7 @@ export class EngineCore implements RemoteHost {
     for (const [key, stream] of this.inbound) {
       if (stream.user === user) this.closeInbound(key);
     }
-    for (const [index, file] of this.downloads) {
-      if (file.user === user) this.finishDownload(index, file);
-    }
+    this.sending.leave(user);
   }
 
   /** Only the owner has a microphone in the session. */
@@ -322,6 +302,14 @@ export class EngineCore implements RemoteHost {
           );
         }
         break;
+      default:
+        this.streamInput(user, opcode, args);
+    }
+  }
+
+  /** Opens, fills and ends the streams of a page. */
+  private streamInput(user: string, opcode: string, args: string[]): void {
+    switch (opcode) {
       case "clipboard":
         this.openInbound(user, args[0], "clipboard", undefined, args[1]);
         break;
@@ -350,16 +338,21 @@ export class EngineCore implements RemoteHost {
         this.endInbound(user, args[0]);
         break;
       case "ack":
-        if (this.transfers?.ack(user, Number(args[0]), Number(args[2]))) break;
-        if (this.downloads.has(Number(args[0]))) {
-          this.ack(user, Number(args[0]), Number(args[2]));
-        } else if (user === this.owner) {
-          client?.acked?.(Number(args[0]), args[1] ?? "", Number(args[2]));
-        }
+        this.acked(user, Number(args[0]), args[1] ?? "", Number(args[2]));
         break;
       default:
         break;
     }
+  }
+
+  private acked(
+    user: string,
+    stream: number,
+    message: string,
+    status: number,
+  ): void {
+    if (this.sending.ack(user, stream, status)) return;
+    if (user === this.owner) this.client?.acked?.(stream, message, status);
   }
 
   private stop(): void {
@@ -375,9 +368,7 @@ export class EngineCore implements RemoteHost {
     this.transfers?.close();
     this.display.stop();
     for (const key of [...this.inbound.keys()]) this.closeInbound(key);
-    for (const [index, file] of [...this.downloads]) {
-      this.finishDownload(index, file);
-    }
+    this.sending.close();
   }
 
   // RemoteHost
@@ -460,6 +451,12 @@ export class EngineCore implements RemoteHost {
     // To the owner alone, so it stays out of recordings and away from viewers:
     // it can hold passwords.
     const bytes = Buffer.from(text, "utf8");
+    if (bytes.length > REMOTE_TEXT_LIMIT) {
+      this.log("info", "The copied text is too large to send", {
+        bytes: bytes.length,
+      });
+      return;
+    }
     const stream = this.out.openStream();
     let data = encode("clipboard", stream, "text/plain");
     for (let at = 0; at < bytes.length; at += BLOB_SIZE) {
@@ -471,13 +468,14 @@ export class EngineCore implements RemoteHost {
     this.out.closeStream(stream);
   }
 
-  sendFile(name: string, mimetype: string, bytes: Uint8Array): void {
-    if (!this.owner) return;
+  sendFile(name: string, mimetype: string, source: FileSource): void {
+    if (!this.owner) {
+      source.close?.();
+      return;
+    }
     const stream = this.out.openStream();
-    this.downloads.set(stream, bufferFile(this.owner, Buffer.from(bytes)));
     this.out.to(this.owner, encode("file", stream, mimetype, name));
-    // BlobReader acks each blob but not the stream itself.
-    this.ack(this.owner, stream, Status.SUCCESS);
+    this.sending.begin(this.owner, stream, source);
   }
 
   private audioInstruction(): string {
@@ -495,7 +493,7 @@ export class EngineCore implements RemoteHost {
       this.audioStream = { index: this.out.openStream(), mimetype };
       this.out.send("audio", this.audioStream.index, mimetype);
     }
-    this.out.blobs(this.audioStream.index, pcm);
+    this.out.sound(this.audioStream.index, pcm);
     this.audioBytes += pcm.length;
     const now = Date.now();
     if (now - this.audioLoggedAt >= 10_000) {
@@ -630,7 +628,7 @@ export class EngineCore implements RemoteHost {
         ),
       );
     }
-    this.closeInbound(key);
+    this.closeInbound(key, true);
   }
 
   private argument({ user, name = "", chunks }: InboundStream): void {
@@ -646,15 +644,16 @@ export class EngineCore implements RemoteHost {
     }
   }
 
-  private closeInbound(key: string): void {
+  private closeInbound(key: string, whole = false): void {
     const stream = this.inbound.get(key);
     this.inbound.delete(key);
-    if (stream?.fd !== undefined) {
-      try {
-        fs.closeSync(stream.fd);
-      } catch {
-        // Already closed.
-      }
+    if (stream?.fd === undefined || !stream.file) return;
+    try {
+      fs.closeSync(stream.fd);
+      // Half an upload would look like the whole file.
+      if (!whole) fs.rmSync(stream.file, { force: true });
+    } catch {
+      // Already closed.
     }
   }
 
@@ -670,73 +669,25 @@ export class EngineCore implements RemoteHost {
   private get(user: string, name: string): void {
     const drive = this.drive;
     if (!drive || user !== this.owner) return;
-    const stream = this.out.openStream();
-    if (drive.isDirectory(name)) {
-      const listing = drive.listing(name) ?? "{}";
-      this.downloads.set(
-        stream,
-        bufferFile(user, Buffer.from(listing, "utf8")),
-      );
-      this.out.to(
-        user,
-        encode("body", FILESYSTEM_OBJECT, stream, STREAM_INDEX_MIMETYPE, name),
-      );
-      return;
-    }
-    if (this.settings.bool("disable-download")) {
-      this.out.closeStream(stream);
-      return;
-    }
-    const full = drive.resolve(name);
-    let file: OutboundFile;
+    let source: FileSource;
+    let mimetype = STREAM_INDEX_MIMETYPE;
     try {
-      file = full ? diskFile(user, full) : bufferFile(user, Buffer.alloc(0));
+      if (drive.isDirectory(name)) {
+        source = bytesSource(Buffer.from(drive.listing(name) ?? "{}", "utf8"));
+      } else {
+        if (this.settings.bool("disable-download")) return;
+        const full = drive.resolve(name);
+        source = full ? fileSource(full) : bytesSource(Buffer.alloc(0));
+        mimetype = "application/octet-stream";
+      }
     } catch {
-      this.out.closeStream(stream);
       return;
     }
-    this.downloads.set(stream, file);
+    const stream = this.out.openStream();
     this.out.to(
       user,
-      encode(
-        "body",
-        FILESYSTEM_OBJECT,
-        stream,
-        "application/octet-stream",
-        name,
-      ),
+      encode("body", FILESYSTEM_OBJECT, stream, mimetype, name),
     );
-  }
-
-  /** The client took the last blob of a download (or opened it): send more. */
-  private ack(user: string, index: number, status: number): void {
-    const file = this.downloads.get(index);
-    if (file?.user !== user) return;
-    let chunk: Buffer;
-    try {
-      chunk =
-        status === Status.SUCCESS && file.offset < file.size
-          ? file.read(file.offset, BLOB_SIZE)
-          : Buffer.alloc(0);
-    } catch {
-      chunk = Buffer.alloc(0);
-    }
-    if (chunk.length === 0) {
-      this.out.to(file.user, encode("end", index));
-      this.finishDownload(index, file);
-      return;
-    }
-    file.offset += chunk.length;
-    this.out.to(file.user, encode("blob", index, chunk.toString("base64")));
-  }
-
-  private finishDownload(index: number, file: OutboundFile): void {
-    this.downloads.delete(index);
-    this.out.closeStream(index);
-    try {
-      file.close?.();
-    } catch {
-      // Already closed.
-    }
+    this.sending.begin(user, stream, source, { wait: true });
   }
 }

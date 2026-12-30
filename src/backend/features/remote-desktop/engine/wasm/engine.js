@@ -386,7 +386,8 @@ export class Inflater {
         wasm.inflater_reset(this.__wbg_ptr);
     }
     /**
-     * Inflates `input` with a sync flush. `expected` sizes the first buffer.
+     * Inflates `input` with a sync flush. Refuses data that unpacks to far
+     * more than `expected`.
      * @param {Uint8Array} input
      * @param {number} expected
      * @returns {Uint8Array}

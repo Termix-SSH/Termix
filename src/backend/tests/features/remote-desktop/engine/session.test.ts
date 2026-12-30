@@ -253,6 +253,29 @@ describe("EngineSession", () => {
     expect(viewer.sent).toContain("c");
   });
 
+  it("leaves out sound a slow browser has no room for, never the picture", () => {
+    const { worker, session } = make();
+    sessions.push(session);
+    const owner = Object.assign(new FakeSocket(), { bufferedAmount: 0 });
+    session.attach(owner, { owner: true, readOnly: false });
+    owner.bufferedAmount = 1024 * 1024;
+    worker.reply({ t: "out", data: "sound", skippable: true });
+    worker.reply({ t: "out", data: "picture" });
+    owner.bufferedAmount = 0;
+    worker.reply({ t: "out", data: "more sound", skippable: true });
+    expect(owner.sent.slice(-2)).toEqual(["picture", "more sound"]);
+  });
+
+  it("ends before an owner who takes nothing fills the memory", () => {
+    const { worker, session, onEnd } = make();
+    const owner = Object.assign(new FakeSocket(), { bufferedAmount: 0 });
+    session.attach(owner, { owner: true, readOnly: false });
+    owner.bufferedAmount = 200 * 1024 * 1024;
+    worker.reply({ t: "out", data: "a" });
+    expect(owner.sent.at(-1)).toContain("too slow");
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
   it("tells a viewer only that it ended, never why", () => {
     const { worker, session } = make();
     const owner = new FakeSocket();

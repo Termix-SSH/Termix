@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DriveFolder } from "../filesystem.js";
+import { openFileSource, type FileSource } from "../outgoing.js";
 
 // NTSTATUS values the RDPDR replies carry.
 export const NT = {
@@ -54,6 +55,12 @@ interface Handle {
   deleteOnClose: boolean;
 }
 
+interface CreateResult {
+  status: number;
+  handle?: number;
+  information?: number;
+}
+
 interface DriveFile {
   name: string;
   size: number;
@@ -104,6 +111,41 @@ function fileInfo(name: string, stat: fs.Stats): DriveFile {
   };
 }
 
+/** How to open a file for a CreateDisposition, or why not. */
+function fileFlags(
+  disposition: number,
+  exists: boolean,
+  writable: boolean,
+): { flags: string; information: number } | { status: number } {
+  const open = {
+    flags: writable ? "r+" : "r",
+    information: FILE_OPENED,
+  };
+  switch (disposition) {
+    case OPEN:
+      return exists ? open : { status: NT.NO_SUCH_FILE };
+    case CREATE:
+      return exists
+        ? { status: NT.OBJECT_NAME_COLLISION }
+        : { flags: "wx+", information: FILE_SUPERSEDED };
+    case OPEN_IF:
+      return exists ? open : { flags: "w+", information: FILE_SUPERSEDED };
+    case OVERWRITE:
+      return exists
+        ? { flags: "w+", information: FILE_OVERWRITTEN }
+        : { status: NT.NO_SUCH_FILE };
+    case OVERWRITE_IF:
+      return {
+        flags: "w+",
+        information: exists ? FILE_OVERWRITTEN : FILE_SUPERSEDED,
+      };
+    case SUPERSEDE:
+      return { flags: "w+", information: FILE_SUPERSEDED };
+    default:
+      return { status: NT.NOT_SUPPORTED };
+  }
+}
+
 /**
  * What the WASM RDPDR backend calls for every drive request. Paths come from
  * the RDP server and are resolved inside the user's drive folder only.
@@ -115,7 +157,8 @@ export class DriveCallbacks {
   constructor(
     private readonly drive: DriveFolder,
     /** Null when downloads are off: files then stay on the drive. */
-    private readonly onDownload: ((name: string, bytes: Buffer) => void) | null,
+    private readonly onDownload:
+      ((name: string, source: FileSource) => void) | null,
   ) {
     try {
       fs.mkdirSync(path.join(drive.root, DOWNLOAD_FOLDER), { recursive: true });
@@ -152,7 +195,7 @@ export class DriveCallbacks {
     disposition: number,
     options: number,
     access: number,
-  ): { status: number; handle?: number; information?: number } {
+  ): CreateResult {
     if (this.handles.size >= MAX_HANDLES) return { status: NT.UNSUCCESSFUL };
     const client = toClient(rdpPath);
     const full = this.drive.resolve(client);
@@ -163,80 +206,57 @@ export class DriveCallbacks {
     } catch {
       stat = null;
     }
-    const wantsDir = (options & DIRECTORY_FILE) !== 0;
-    const wantsFile = (options & NON_DIRECTORY_FILE) !== 0;
-    const deleteOnClose = (options & DELETE_ON_CLOSE) !== 0;
-    const open = (dir: boolean, fd: number | null, information: number) => {
-      const id = this.nextId++;
-      this.handles.set(id, {
-        client,
-        full,
-        dir,
-        fd,
-        written: false,
-        deleteOnClose,
-      });
-      return { status: NT.SUCCESS, handle: id, information };
+    const place = {
+      client,
+      full,
+      deleteOnClose: (options & DELETE_ON_CLOSE) !== 0,
     };
-
-    if (stat?.isDirectory()) {
-      if (disposition === CREATE) return { status: NT.OBJECT_NAME_COLLISION };
-      if (wantsFile) return { status: NT.FILE_IS_A_DIRECTORY };
-      return open(true, null, FILE_OPENED);
+    if (stat?.isDirectory() || (options & DIRECTORY_FILE) !== 0) {
+      return this.openFolder(place, stat, disposition, options);
     }
-    if (stat && wantsDir) return { status: NT.NOT_A_DIRECTORY };
-    if (!stat && wantsDir) {
-      if (disposition !== CREATE && disposition !== OPEN_IF) {
-        return { status: NT.NO_SUCH_FILE };
-      }
-      try {
-        fs.mkdirSync(full);
-      } catch (error) {
-        return { status: statusOf(error) };
-      }
-      return open(true, null, FILE_SUPERSEDED);
-    }
-
-    const writable = (access & WRITE_ACCESS) !== 0;
-    let flags: string;
-    let information = FILE_OPENED;
-    switch (disposition) {
-      case OPEN:
-        if (!stat) return { status: NT.NO_SUCH_FILE };
-        flags = writable ? "r+" : "r";
-        break;
-      case CREATE:
-        if (stat) return { status: NT.OBJECT_NAME_COLLISION };
-        flags = "wx+";
-        information = FILE_SUPERSEDED;
-        break;
-      case OPEN_IF:
-        flags = stat ? (writable ? "r+" : "r") : "w+";
-        information = stat ? FILE_OPENED : FILE_SUPERSEDED;
-        break;
-      case OVERWRITE:
-        if (!stat) return { status: NT.NO_SUCH_FILE };
-        flags = "w+";
-        information = FILE_OVERWRITTEN;
-        break;
-      case OVERWRITE_IF:
-        flags = "w+";
-        information = stat ? FILE_OVERWRITTEN : FILE_SUPERSEDED;
-        break;
-      case SUPERSEDE:
-        flags = "w+";
-        information = FILE_SUPERSEDED;
-        break;
-      default:
-        return { status: NT.NOT_SUPPORTED };
-    }
+    const how = fileFlags(disposition, !!stat, (access & WRITE_ACCESS) !== 0);
+    if ("status" in how) return how;
     try {
-      const fd = fs.openSync(full, flags);
-      return open(false, fd, information);
+      const fd = fs.openSync(full, how.flags);
+      return this.opened({ ...place, dir: false, fd }, how.information);
     } catch (error) {
       if (code(error) === "ENOENT") return { status: NT.OBJECT_PATH_NOT_FOUND };
       return { status: statusOf(error) };
     }
+  }
+
+  private openFolder(
+    place: Pick<Handle, "client" | "full" | "deleteOnClose">,
+    stat: fs.Stats | null,
+    disposition: number,
+    options: number,
+  ): CreateResult {
+    let information = FILE_OPENED;
+    if (stat) {
+      if (!stat.isDirectory()) return { status: NT.NOT_A_DIRECTORY };
+      if (disposition === CREATE) return { status: NT.OBJECT_NAME_COLLISION };
+      if ((options & NON_DIRECTORY_FILE) !== 0)
+        return { status: NT.FILE_IS_A_DIRECTORY };
+    } else {
+      if (disposition !== CREATE && disposition !== OPEN_IF)
+        return { status: NT.NO_SUCH_FILE };
+      try {
+        fs.mkdirSync(place.full);
+      } catch (error) {
+        return { status: statusOf(error) };
+      }
+      information = FILE_SUPERSEDED;
+    }
+    return this.opened({ ...place, dir: true, fd: null }, information);
+  }
+
+  private opened(
+    handle: Omit<Handle, "written">,
+    information: number,
+  ): CreateResult {
+    const id = this.nextId++;
+    this.handles.set(id, { ...handle, written: false });
+    return { status: NT.SUCCESS, handle: id, information };
   }
 
   read(id: number, offset: number, length: number): Uint8Array | number {
@@ -295,13 +315,19 @@ export class DriveCallbacks {
 
   /** Guacamole's Download folder: send the file, then take it off the drive. */
   private download(handle: Handle): void {
+    let fd: number | null = null;
     try {
-      if (fs.statSync(handle.full).size > MAX_AUTO_DOWNLOAD) return;
-      const bytes = fs.readFileSync(handle.full);
-      this.onDownload?.(path.basename(handle.full), bytes);
+      fd = fs.openSync(handle.full, "r");
+      const { size } = fs.fstatSync(fd);
+      if (size > MAX_AUTO_DOWNLOAD) {
+        fs.closeSync(fd);
+        return;
+      }
       fs.rmSync(handle.full, { force: true });
+      this.onDownload?.(path.basename(handle.full), openFileSource(fd, size));
     } catch {
       // Leave it on the drive if it can't be read.
+      if (fd !== null) fs.closeSync(fd);
     }
   }
 
@@ -361,7 +387,8 @@ export class DriveCallbacks {
       switch (kind) {
         case "rename": {
           const target = this.drive.resolve(toClient(String(value)));
-          if (!target) return NT.ACCESS_DENIED;
+          if (!target || this.isRoot(target) || this.isRoot(handle.full))
+            return NT.ACCESS_DENIED;
           if (!extra && fs.existsSync(target)) return NT.OBJECT_NAME_COLLISION;
           fs.renameSync(handle.full, target);
           handle.full = target;
@@ -403,11 +430,18 @@ export class DriveCallbacks {
   }
 
   private remove(handle: Handle): void {
+    if (this.isRoot(handle.full)) return;
     try {
-      fs.rmSync(handle.full, { recursive: handle.dir, force: true });
+      // As in Windows, only an empty folder goes.
+      if (handle.dir) fs.rmdirSync(handle.full);
+      else fs.rmSync(handle.full, { force: true });
     } catch {
-      // Already gone.
+      // Already gone, or not empty.
     }
+  }
+
+  private isRoot(full: string): boolean {
+    return path.relative(this.drive.root, full) === "";
   }
 }
 

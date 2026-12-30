@@ -1,10 +1,11 @@
-import { encode, Status } from "../protocol.js";
+import { encode } from "../protocol.js";
 import type { LogLevel } from "../messages.js";
 import {
   checkFiles,
   CLIPBOARD_FILE_LIMITS,
   type ClipboardFile,
 } from "./clipboard-files.js";
+import { bytesSource, type OutgoingFiles } from "./outgoing.js";
 import type { Output } from "./output.js";
 import type { Settings } from "./settings.js";
 
@@ -26,13 +27,9 @@ export const DATA_ARGUMENT = "termix-clipboard-data:";
 export const CLIPBOARD_OBJECT = 2;
 
 /** A picture from the page, as PNG. */
-export const PICTURE_LIMIT = 32 * 1024 * 1024;
+export const PICTURE_LIMIT = 64 * 1024 * 1024;
 /** The most one answer to the server holds. Windows asks for far less. */
 export const READ_LIMIT = 16 * 1024 * 1024;
-const READ_AHEAD = 256 * 1024;
-const BLOB_SIZE = 6048;
-/** Blobs on their way to the page before one has to be taken. */
-const WINDOW = 128;
 const PAGE_WAIT_MS = 30_000;
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -76,17 +73,6 @@ export interface LocalOffer {
   files: (ClipboardFile & { index: number })[];
 }
 
-interface Outgoing {
-  stream: number;
-  size: number;
-  offset: number;
-  unacked: number;
-  buffered: Buffer;
-  busy: boolean;
-  closed: boolean;
-  read(offset: number, length: number): Promise<Buffer | null>;
-}
-
 interface Copied {
   id: string;
   files: (ClipboardFile & { index: number })[];
@@ -103,7 +89,8 @@ export class ClipboardTransfers {
   private owner: string | null = null;
   private copied: Copied | null = null;
   private copies = 0;
-  private readonly outgoing = new Map<number, Outgoing>();
+  /** The stream of the picture copied last. */
+  private picture: number | null = null;
   private reads = 0;
   private readonly waiting = new Map<
     string,
@@ -112,6 +99,7 @@ export class ClipboardTransfers {
 
   constructor(
     private readonly out: Output,
+    private readonly sending: OutgoingFiles,
     settings: Settings,
     private readonly peer: ClipboardPeer,
     private readonly log: (
@@ -142,7 +130,6 @@ export class ClipboardTransfers {
   }
 
   close(): void {
-    for (const file of [...this.outgoing.values()]) this.finish(file);
     for (const { done } of [...this.waiting.values()]) done(null);
     this.owner = null;
     this.copied = null;
@@ -159,11 +146,16 @@ export class ClipboardTransfers {
       return;
     }
     // A newer picture takes the place of one still on its way.
+    if (this.picture !== null) this.sending.drop(this.picture);
     const stream = this.out.openStream();
+    this.picture = stream;
     this.out.to(this.owner, encode("clipboard", stream, "image/png"));
-    this.begin(stream, png.length, async (offset, length) =>
-      png.subarray(offset, offset + length),
-    );
+    this.sending.begin(this.owner, stream, {
+      ...bytesSource(png),
+      close: () => {
+        if (this.picture === stream) this.picture = null;
+      },
+    });
   }
 
   remoteFiles(list: unknown, lock: number | undefined): void {
@@ -224,9 +216,10 @@ export class ClipboardTransfers {
     void this.sizeOf(file, lock).then((size) => {
       if (this.owner !== user) return;
       this.body(user, stream, name, size);
-      this.begin(stream, size, (offset, length) =>
-        this.peer.read(index, offset, length, lock),
-      );
+      this.sending.begin(user, stream, {
+        size,
+        read: (offset, length) => this.peer.read(index, offset, length, lock),
+      });
     });
   }
 
@@ -252,72 +245,6 @@ export class ClipboardTransfers {
         name,
       ),
     );
-  }
-
-  private begin(stream: number, size: number, read: Outgoing["read"]): void {
-    const file: Outgoing = {
-      stream,
-      size,
-      offset: 0,
-      unacked: 0,
-      buffered: Buffer.alloc(0),
-      busy: false,
-      closed: false,
-      read,
-    };
-    this.outgoing.set(stream, file);
-    void this.send(file);
-  }
-
-  /** Whether the acknowledgement was for a stream of ours. */
-  ack(user: string, index: number, status: number): boolean {
-    const file = this.outgoing.get(index);
-    if (!file) return false;
-    if (user !== this.owner) return true;
-    if (status !== Status.SUCCESS) {
-      this.finish(file);
-      return true;
-    }
-    file.unacked = Math.max(0, file.unacked - 1);
-    void this.send(file);
-    return true;
-  }
-
-  /** Reads ahead and sends as much as the page may still get. */
-  private async send(file: Outgoing): Promise<void> {
-    if (file.busy) return;
-    file.busy = true;
-    while (!file.closed && this.owner && file.unacked < WINDOW) {
-      if (file.buffered.length === 0) {
-        const length = Math.min(READ_AHEAD, file.size - file.offset);
-        const next = length > 0 ? await file.read(file.offset, length) : null;
-        if (file.closed || !this.owner) break;
-        // A short file ends early, and the page sees the missing bytes.
-        if (!next?.length) {
-          this.out.to(this.owner, encode("end", file.stream));
-          this.finish(file);
-          break;
-        }
-        file.buffered = next.subarray(0, length);
-        file.offset += file.buffered.length;
-      }
-      let data = "";
-      while (file.buffered.length > 0 && file.unacked < WINDOW) {
-        const blob = file.buffered.subarray(0, BLOB_SIZE);
-        file.buffered = file.buffered.subarray(blob.length);
-        file.unacked += 1;
-        data += encode("blob", file.stream, blob.toString("base64"));
-      }
-      this.out.to(this.owner, data);
-    }
-    file.busy = false;
-  }
-
-  private finish(file: Outgoing): void {
-    if (file.closed) return;
-    file.closed = true;
-    this.outgoing.delete(file.stream);
-    this.out.closeStream(file.stream);
   }
 
   // From the page to the session

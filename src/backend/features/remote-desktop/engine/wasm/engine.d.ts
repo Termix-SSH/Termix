@@ -29,7 +29,8 @@ export class Inflater {
   constructor();
   reset(): void;
   /**
-   * Inflates `input` with a sync flush. `expected` sizes the first buffer.
+   * Inflates `input` with a sync flush. Refuses data that unpacks to far
+   * more than `expected`.
    */
   inflate(input: Uint8Array, expected: number): Uint8Array;
 }

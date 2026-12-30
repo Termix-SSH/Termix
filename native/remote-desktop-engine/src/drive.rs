@@ -1,10 +1,10 @@
 //! RDPDR backend for drive and printer redirection. The protocol side is a
 //! port of IronRDP's rdpdr-native nix backend; every filesystem operation is
 //! a synchronous call into JS (`fs_*` on the host object), which keeps all
-//! paths inside the user's drive folder. Print jobs are collected here and
-//! handed to JS whole.
+//! paths inside the user's drive folder. Print jobs go to JS part by
+//! part, since one can be larger than the memory here.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use ironrdp::pdu::PduResult;
 use ironrdp::rdpdr::backend::RdpdrBackend;
@@ -16,8 +16,8 @@ use ironrdp_svc::SvcMessage;
 use js_sys::{Array, Function, Object, Reflect, Uint8Array};
 use wasm_bindgen::{JsCast, JsValue};
 
-/// Print jobs above this are dropped instead of growing memory without end.
-const MAX_PRINT_JOB: usize = 256 * 1024 * 1024;
+/// Print jobs open at once. Windows sends one after the other.
+const MAX_PRINT_JOBS: usize = 16;
 
 #[derive(Debug)]
 pub struct DriveHost {
@@ -114,17 +114,11 @@ fn attributes(info: &Info) -> FileAttributes {
     attrs
 }
 
-#[derive(Debug, Default)]
-struct PrintJob {
-    data: Vec<u8>,
-    dropped: bool,
-}
-
 #[derive(Debug)]
 pub struct DriveBackend {
     host: DriveHost,
     listings: HashMap<u32, VecDeque<Info>>,
-    jobs: HashMap<u32, PrintJob>,
+    jobs: HashSet<u32>,
     next_job: u32,
 }
 
@@ -133,7 +127,7 @@ impl DriveBackend {
         Self {
             host,
             listings: HashMap::new(),
-            jobs: HashMap::new(),
+            jobs: HashSet::new(),
             next_job: 1,
         }
     }
@@ -148,7 +142,9 @@ fn msg(pdu: RdpdrPdu) -> PduResult<Vec<SvcMessage>> {
 impl RdpdrBackend for DriveBackend {
     fn reset(&mut self) -> PduResult<()> {
         self.listings.clear();
-        self.jobs.clear();
+        for id in std::mem::take(&mut self.jobs) {
+            self.host.call("print_close", &[id.into(), false.into()]);
+        }
         self.host.call("fs_reset", &[]);
         Ok(())
     }
@@ -169,59 +165,55 @@ impl RdpdrBackend for DriveBackend {
         match req {
             PrinterIoRequest::Create(create) => {
                 let id = self.next_job;
-                self.next_job = self.next_job.wrapping_add(1).max(1);
-                self.jobs.insert(id, PrintJob::default());
+                let room = self.jobs.len() < MAX_PRINT_JOBS;
+                if room {
+                    self.next_job = self.next_job.wrapping_add(1).max(1);
+                    self.jobs.insert(id);
+                }
                 msg(RdpdrPdu::DeviceCreateResponse(DeviceCreateResponse {
-                    device_io_reply: DeviceIoResponse::new(create.device_io_request, NtStatus::SUCCESS),
-                    file_id: id,
+                    device_io_reply: DeviceIoResponse::new(
+                        create.device_io_request,
+                        if room { NtStatus::SUCCESS } else { NtStatus::UNSUCCESSFUL },
+                    ),
+                    file_id: if room { id } else { 0 },
                     information: Information::FILE_OPENED,
                 }))
             }
             PrinterIoRequest::Write(write) => {
-                let len = write.write_data.len();
-                let status = match self.jobs.get_mut(&write.device_io_request.file_id) {
-                    Some(job) => {
-                        if job.data.len() + len > MAX_PRINT_JOB {
-                            job.dropped = true;
-                            job.data = Vec::new();
-                        } else if !job.dropped {
-                            job.data.extend_from_slice(&write.write_data);
-                        }
+                let id = write.device_io_request.file_id;
+                let status = if !self.jobs.contains(&id) {
+                    NtStatus::INVALID_HANDLE
+                } else {
+                    let data = Uint8Array::from(write.write_data.as_slice());
+                    let kept = self.host.call("print_write", &[id.into(), data.into()]);
+                    if kept.as_bool() == Some(true) {
                         NtStatus::SUCCESS
+                    } else {
+                        self.jobs.remove(&id);
+                        NtStatus::UNSUCCESSFUL
                     }
-                    None => NtStatus::INVALID_HANDLE,
                 };
                 msg(RdpdrPdu::DeviceWriteResponse(DeviceWriteResponse {
                     device_io_reply: DeviceIoResponse::new(write.device_io_request, status),
                     length: if status == NtStatus::SUCCESS {
-                        u32::try_from(len).unwrap_or(0)
+                        u32::try_from(write.write_data.len()).unwrap_or(0)
                     } else {
                         0
                     },
                 }))
             }
             PrinterIoRequest::Close(close) => {
-                let status = match self.jobs.remove(&close.device_io_request.file_id) {
-                    Some(job) => {
-                        if !job.dropped && !job.data.is_empty() {
-                            self.host.call("print", &[Uint8Array::from(job.data.as_slice()).into()]);
-                        }
-                        NtStatus::SUCCESS
-                    }
-                    None => NtStatus::INVALID_HANDLE,
-                };
+                self.end_job(close.device_io_request.file_id, true);
+                // Also for a job that was dropped, so the server is done with it.
                 msg(RdpdrPdu::DeviceCloseResponse(DeviceCloseResponse {
-                    device_io_response: DeviceIoResponse::new(close.device_io_request, status),
+                    device_io_response: DeviceIoResponse::new(close.device_io_request, NtStatus::SUCCESS),
                 }))
             }
         }
     }
 
     fn reject_printer_write(&mut self, req: DeviceIoRequest) -> PduResult<Vec<SvcMessage>> {
-        if let Some(job) = self.jobs.get_mut(&req.file_id) {
-            job.dropped = true;
-            job.data = Vec::new();
-        }
+        self.end_job(req.file_id, false);
         msg(RdpdrPdu::DeviceWriteResponse(DeviceWriteResponse {
             device_io_reply: DeviceIoResponse::new(req, NtStatus::NOT_SUPPORTED),
             length: 0,
@@ -275,6 +267,13 @@ impl RdpdrBackend for DriveBackend {
 }
 
 impl DriveBackend {
+    /// Hands a finished job over, or drops one that can't be whole.
+    fn end_job(&mut self, id: u32, whole: bool) {
+        if self.jobs.remove(&id) {
+            self.host.call("print_close", &[id.into(), whole.into()]);
+        }
+    }
+
     fn create(&mut self, r: DeviceCreateRequest) -> PduResult<Vec<SvcMessage>> {
         let result = self.host.call(
             "fs_create",

@@ -54,6 +54,9 @@ mod monitors;
 use clipboard::LocalClip;
 use monitors::MonitorSpec;
 
+/// The largest screen the workers take, also in `worker/limits.ts`.
+const MAX_SCREEN_PIXELS: usize = 8192 * 8192;
+
 /// Asks JS for one KDC round trip, which blocks in the worker.
 pub(crate) fn network_request(f: &Function, protocol: u8, url: &str, data: &[u8]) -> Result<Vec<u8>, String> {
     let out = f
@@ -1024,7 +1027,19 @@ impl RdpClient {
         true
     }
 
+    /// Refuses a screen too large to hold, before there is memory for it.
+    fn too_large(&mut self, size: DesktopSize) -> bool {
+        let too_large = usize::from(size.width) * usize::from(size.height) > MAX_SCREEN_PIXELS;
+        if too_large {
+            self.fail("protocol", "the server's screen is too large");
+        }
+        too_large
+    }
+
     fn connected(&mut self, result: ConnectionResult) {
+        if self.too_large(result.desktop_size) {
+            return;
+        }
         let image = DecodedImage::new(PixelFormat::RgbA32, result.desktop_size.width, result.desktop_size.height);
         let stage = ActiveStageBuilder {
             static_channels: result.static_channels,
@@ -1190,6 +1205,9 @@ impl RdpClient {
             let io = activation.io_channel_id();
             let user = activation.user_channel_id();
             session.reactivation = None;
+            if self.too_large(desktop_size) {
+                return false;
+            }
             session.image = DecodedImage::new(PixelFormat::RgbA32, desktop_size.width, desktop_size.height);
             if !session.stage.reactivate(
                 io,

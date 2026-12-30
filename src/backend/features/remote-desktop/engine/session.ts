@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { encode, Parser, Status } from "./protocol.js";
+import { encode, Parser, Status, type Instruction } from "./protocol.js";
 import { recordingInstruction, type DesktopRecorder } from "./recording.js";
 import { REFRESH_ARGUMENT } from "./worker/remote.js";
 import { MEMORY_MESSAGE } from "./worker/memory.js";
@@ -81,7 +81,20 @@ const CONTROL_OPCODES = new Set(["mouse", "key", "touch"]);
 /** A viewer this far behind skips ahead, so it never piles up in memory. */
 const VIEWER_BEHIND_BYTES = 4 * 1024 * 1024;
 const VIEWER_CAUGHT_UP_BYTES = 256 * 1024;
+/** About two seconds of sound, which a slow connection leaves out. */
+const SKIP_BYTES = 512 * 1024;
+/** The picture and files wait for the owner, so only a bad server gets here. */
+const OWNER_LOST_BYTES = 128 * 1024 * 1024;
+const OWNER_LOST = "Your connection is too slow for what this session sends";
 const VIEWER_ENDED = "The shared session has ended";
+
+function messageText(raw: unknown): string {
+  if (typeof raw === "string") return raw;
+  if (Buffer.isBuffer(raw)) return raw.toString("utf8");
+  if (Array.isArray(raw))
+    return Buffer.concat(raw as Buffer[]).toString("utf8");
+  return Buffer.from(raw as ArrayBuffer).toString("utf8");
+}
 
 /**
  * One built-in engine connection: the worker that speaks RDP, VNC or Telnet,
@@ -338,14 +351,18 @@ export class EngineSession {
   }
 
   /** Session output. A viewer who can't keep up misses some of it. */
-  private stream(user: User, data: string): void {
-    if (
-      !user.owner &&
-      (user.socket.bufferedAmount ?? 0) > VIEWER_BEHIND_BYTES
-    ) {
+  private stream(user: User, data: string, skippable = false): void {
+    const waiting = user.socket.bufferedAmount ?? 0;
+    if (user.owner) {
+      if (waiting > OWNER_LOST_BYTES) {
+        this.fail(OWNER_LOST, Status.SERVER_ERROR);
+        return;
+      }
+    } else if (waiting > VIEWER_BEHIND_BYTES) {
       user.behind = true;
     }
-    if (!user.behind) this.sendTo(user, data);
+    if (user.behind || (skippable && waiting > SKIP_BYTES)) return;
+    this.sendTo(user, data);
   }
 
   /** Joining again sends the whole screen as it is now. */
@@ -369,17 +386,9 @@ export class EngineSession {
     // A browser that was cut off can still send until its socket closes.
     if (this.ended || !this.users.has(user.id)) return;
     user.lastSeen = Date.now();
-    const text =
-      typeof raw === "string"
-        ? raw
-        : Buffer.isBuffer(raw)
-          ? raw.toString("utf8")
-          : Array.isArray(raw)
-            ? Buffer.concat(raw as Buffer[]).toString("utf8")
-            : Buffer.from(raw as ArrayBuffer).toString("utf8");
-    let instructions;
+    let instructions: Instruction[];
     try {
-      instructions = user.parser.receive(text);
+      instructions = user.parser.receive(messageText(raw));
     } catch {
       this.sendTo(
         user,
@@ -389,38 +398,11 @@ export class EngineSession {
       return;
     }
     for (const { opcode, args } of instructions) {
-      if (opcode === "") {
-        // The tunnel's own ping, answered by the server like Guacamole's proxy does.
-        if (args[0] === "ping")
-          this.sendTo(user, encode("", "ping", args[1] ?? ""));
-        continue;
-      }
-      if (opcode === "nop") continue;
       if (opcode === "disconnect") {
         this.detach(user.id, "disconnect");
         return;
       }
-      if (opcode === VIEW_ONLY_OPCODE) {
-        if (user.owner) this.setViewOnly(args[0] === "1");
-        continue;
-      }
-      if (!user.owner) {
-        // Video can't start without a whole picture, so anyone may ask.
-        if (opcode === "argv" && args[2] === REFRESH_ARGUMENT) {
-          this.options.worker.postMessage({ t: "refresh" });
-          continue;
-        }
-        const allowed =
-          READ_ONLY_OPCODES.has(opcode) ||
-          (!user.readOnly && CONTROL_OPCODES.has(opcode));
-        if (!allowed) continue;
-      }
-      if (
-        user.owner &&
-        this.ownerViewOnly &&
-        !READ_ONLY_OPCODES.has(opcode) &&
-        opcode !== "size"
-      ) {
+      if (this.answered(user, opcode, args) || !this.allows(user, opcode)) {
         continue;
       }
       if (!user.readOnly) this.options.recorder?.input(opcode, args);
@@ -433,6 +415,35 @@ export class EngineSession {
     }
   }
 
+  /** What the session settles itself, without the worker. */
+  private answered(user: User, opcode: string, args: string[]): boolean {
+    switch (opcode) {
+      case "":
+        // The tunnel's own ping, answered by the server like Guacamole's proxy does.
+        if (args[0] === "ping")
+          this.sendTo(user, encode("", "ping", args[1] ?? ""));
+        return true;
+      case "nop":
+        return true;
+      case VIEW_ONLY_OPCODE:
+        if (user.owner) this.setViewOnly(args[0] === "1");
+        return true;
+      case "argv":
+        // Video can't start without a whole picture, so anyone may ask.
+        if (user.owner || args[2] !== REFRESH_ARGUMENT) return false;
+        this.options.worker.postMessage({ t: "refresh" });
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  private allows(user: User, opcode: string): boolean {
+    if (READ_ONLY_OPCODES.has(opcode)) return true;
+    if (user.owner) return !this.ownerViewOnly || opcode === "size";
+    return !user.readOnly && CONTROL_OPCODES.has(opcode);
+  }
+
   private fromWorker(message: FromWorker): void {
     switch (message.t) {
       case "out": {
@@ -443,7 +454,8 @@ export class EngineSession {
         }
         if (!message.except) this.options.recorder?.output(message.data);
         for (const user of this.users.values()) {
-          if (user.id !== message.except) this.stream(user, message.data);
+          if (user.id === message.except) continue;
+          this.stream(user, message.data, message.skippable);
         }
         return;
       }

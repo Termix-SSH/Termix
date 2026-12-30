@@ -27,7 +27,14 @@ export type LogLevel = "debug" | "info" | "warn" | "error";
 
 export type FromWorker =
   /** Instructions for every user, or `to` one user, or everyone `except` one. */
-  | { t: "out"; data: string; to?: string; except?: string }
+  | {
+      t: "out";
+      data: string;
+      to?: string;
+      except?: string;
+      /** A browser that lags behind does without it. */
+      skippable?: boolean;
+    }
   /** The remote side is connected and drawing. */
   | { t: "ready" }
   | { t: "error"; message: string; status: number }

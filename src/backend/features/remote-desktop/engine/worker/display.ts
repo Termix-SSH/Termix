@@ -27,7 +27,7 @@ const LOSSY_MIN_AREA = 128 * 128;
 const LOSSY_RATE = 4;
 
 interface UserSync {
-  lastAck: number;
+  waitingSince: number;
   outstanding: number[];
 }
 
@@ -113,7 +113,7 @@ export class Display {
   }
 
   addUser(user: string): void {
-    this.users.set(user, { lastAck: this.now(), outstanding: [] });
+    this.users.set(user, { waitingSince: this.now(), outstanding: [] });
   }
 
   removeUser(user: string): void {
@@ -125,7 +125,7 @@ export class Display {
   ack(user: string, timestamp: number): void {
     const sync = this.users.get(user);
     if (!sync) return;
-    sync.lastAck = this.now();
+    sync.waitingSince = this.now();
     sync.outstanding = sync.outstanding.filter((ts) => ts > timestamp);
     if (!this.dirty.empty) this.schedule();
   }
@@ -160,7 +160,7 @@ export class Display {
     }
     const ts = this.now();
     data += encode("sync", ts); // plugin-id-ok: Guacamole sync opcode, not the Sync plugin
-    for (const sync of this.users.values()) sync.outstanding.push(ts);
+    this.sentFrame(ts);
     this.out.raw(data);
     this.out.flush();
   }
@@ -174,8 +174,16 @@ export class Display {
   /** Ends a frame drawn outside the display (video), paced like any other. */
   frame(): void {
     const ts = this.now();
-    for (const sync of this.users.values()) sync.outstanding.push(ts);
+    this.sentFrame(ts);
     this.out.send("sync", ts); // plugin-id-ok: Guacamole sync opcode, not the Sync plugin
+  }
+
+  private sentFrame(ts: number): void {
+    for (const sync of this.users.values()) {
+      // One that stopped answering gets a single frame per wait, not all.
+      if (sync.outstanding.length >= MAX_OUTSTANDING) sync.waitingSince = ts;
+      else sync.outstanding.push(ts);
+    }
   }
 
   /** True while a client still has frames to acknowledge. */
@@ -201,12 +209,12 @@ export class Display {
     return max;
   }
 
-  /** True while an active client is still behind. A stalled one is ignored. */
+  /** True while a client is still behind, and a stalled one until its next frame. */
   private lagging(): boolean {
     const now = this.now();
     for (const sync of this.users.values()) {
       if (sync.outstanding.length < MAX_OUTSTANDING) continue;
-      if (now - sync.lastAck < STALLED_MS) return true;
+      if (now - sync.waitingSince < STALLED_MS) return true;
     }
     return false;
   }

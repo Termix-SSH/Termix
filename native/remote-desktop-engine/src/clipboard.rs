@@ -195,6 +195,7 @@ impl CliprdrBackend for ClipboardBackend {
     }
 
     // The default reads std::time::Instant, which panics in WASM.
+    #[cfg(target_arch = "wasm32")]
     fn now_ms(&self) -> u64 {
         js_sys::Date::now() as u64
     }

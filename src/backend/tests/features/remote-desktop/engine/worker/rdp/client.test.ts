@@ -12,7 +12,6 @@ import {
   retryWithLegacyTls,
   retryWithRsaKeyExchange,
   nextSize,
-  printFile,
   rdpConfig,
   redirectTarget,
   scaleFromDpi,
@@ -188,12 +187,6 @@ describe("helpers", () => {
     expect(timezoneBias("Europe/Berlin", winter)).toBe(-60);
     expect(timezoneBias("", winter)).toBe(0);
     expect(timezoneBias("Not/AZone", winter)).toBe(0);
-  });
-
-  it("names a print job by its content", () => {
-    expect(printFile(Buffer.from("%PDF-1.7")).mimetype).toBe("application/pdf");
-    expect(printFile(Buffer.from("%!PS")).name).toMatch(/\.ps$/);
-    expect(printFile(Buffer.from("PK\x03\x04")).name).toMatch(/\.xps$/);
   });
 });
 

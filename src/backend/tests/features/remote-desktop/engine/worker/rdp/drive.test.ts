@@ -16,6 +16,7 @@ const OPEN_IF = 3;
 const OVERWRITE_IF = 5;
 const DIRECTORY = 0x1;
 const NON_DIRECTORY = 0x40;
+const DELETE_ON_CLOSE = 0x1000;
 const READ = 0x1;
 const WRITE = 0x2;
 
@@ -140,13 +141,38 @@ describe("DriveCallbacks", () => {
     );
   });
 
+  it("removes a folder only when it is empty, and never the drive itself", () => {
+    const { dir, drive } = setup();
+    const root = drive.create("\\", OPEN, DIRECTORY | DELETE_ON_CLOSE, READ);
+    expect(drive.set(root.handle!, "rename", "\\other", true)).toBe(
+      NT.ACCESS_DENIED,
+    );
+    drive.close(root.handle!);
+    expect(fs.existsSync(dir)).toBe(true);
+
+    fs.mkdirSync(path.join(dir, "full", "more"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "empty"));
+    for (const name of ["full", "empty"]) {
+      const options = DIRECTORY | DELETE_ON_CLOSE;
+      drive.close(drive.create(`\\${name}`, OPEN, options, READ).handle!);
+    }
+    expect(fs.existsSync(path.join(dir, "full", "more"))).toBe(true);
+    expect(fs.existsSync(path.join(dir, "empty"))).toBe(false);
+  });
+
   it("sends files written to Download and removes them", () => {
     const { dir, drive, onDownload } = setup();
     const handle = drive.create("\\Download\\r.pdf", CREATE, 0, WRITE).handle!;
     drive.write(handle, 0, Buffer.from("%PDF"));
     drive.close(handle);
-    expect(onDownload).toHaveBeenCalledWith("r.pdf", Buffer.from("%PDF"));
+    const [name, source] = onDownload.mock.calls[0];
+    expect(name).toBe("r.pdf");
+    expect(source.size).toBe(4);
     expect(fs.existsSync(path.join(dir, "Download", "r.pdf"))).toBe(false);
+    // The bytes are still there, read as the page takes them.
+    expect(source.read(1, 3).toString()).toBe("PDF");
+    source.close();
+    expect(() => source.read(0, 1)).toThrow();
 
     // Reading a file there doesn't send it.
     fs.writeFileSync(path.join(dir, "Download", "keep"), "x");
