@@ -124,6 +124,15 @@ export async function* csvPages(
   }
 }
 
+/** The usual time between samples, 0 when there are too few to tell. */
+function usualStep(samples: Array<{ at: number }>): number {
+  const steps = samples
+    .slice(1)
+    .map((sample, i) => sample.at - samples[i].at)
+    .sort((a, b) => a - b);
+  return steps.length < 2 ? 0 : steps[Math.floor(steps.length / 2)];
+}
+
 export async function compareHosts(
   repository: Pick<HostMetricsRepository, "listValues">,
   hostIds: number[],
@@ -135,8 +144,10 @@ export async function compareHosts(
   // Buckets start on round times, the same for every request.
   const end = Math.ceil(now / bucketMs) * bucketMs;
   const from = end - spanMs;
-  const count = Math.round(spanMs / bucketMs);
-  const series: CompareResult["series"] = [];
+  const lines: Array<{
+    hostId: number;
+    samples: Array<{ at: number; value: number | null }>;
+  }> = [];
   for (const hostId of hostIds) {
     const rows = await repository.listValues(
       hostId,
@@ -157,16 +168,21 @@ export async function compareHosts(
       previous = { at, value: row.value };
       return { at, value };
     });
-    series.push({
-      hostId,
-      values: bucketize(samples, from, bucketMs, count),
-    });
+    lines.push({ hostId, samples });
   }
+  // A bucket narrower than a host's poll time would break its line into dots.
+  const step = Math.max(0, ...lines.map((line) => usualStep(line.samples)));
+  const width = Math.max(1, Math.ceil(step / bucketMs)) * bucketMs;
+  const count = Math.ceil(spanMs / width);
+  const start = end - count * width;
   return {
     ts: Array.from({ length: count }, (_, i) =>
-      new Date(from + i * bucketMs).toISOString(),
+      new Date(start + i * width).toISOString(),
     ),
-    series,
+    series: lines.map(({ hostId, samples }) => ({
+      hostId,
+      values: bucketize(samples, start, width, count),
+    })),
   };
 }
 

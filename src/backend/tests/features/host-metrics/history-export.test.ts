@@ -178,6 +178,18 @@ describe("compare", () => {
     ]);
   });
 
+  it("widens the buckets for a host that is polled slowly", async () => {
+    server = await startServer({ hosts: [7] });
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    for (let i = 1; i <= 12; i++) insert(7, now - i * 300_000, i);
+    const repository = createHostMetricsRepository(
+      await featureDbOf("host-metrics", server.mock.ctx.db),
+    );
+    const result = await compareHosts(repository, [7], "cpu", "1h", now);
+    expect(result.ts).toHaveLength(12);
+    expect(result.series[0].values).not.toContain(null);
+  });
+
   it("answers only for hosts the caller can see, eight at most", async () => {
     server = await startServer({ hosts: [7, 8] });
     onlyOwner();
