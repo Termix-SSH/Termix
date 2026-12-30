@@ -451,6 +451,7 @@ export function DashboardPage({
         return (
           <RecentActivityList
             activity={data.activity}
+            failed={data.activityFailed}
             hosts={data.hosts}
             onOpenTab={onOpenTab}
           />

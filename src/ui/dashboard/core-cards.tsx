@@ -359,10 +359,13 @@ function ago(ts: string, justNow: string) {
 
 export function RecentActivityList({
   activity,
+  failed,
   hosts,
   onOpenTab,
 }: {
   activity: RecentActivityItem[];
+  /** The list could not be read. */
+  failed?: boolean;
   hosts: Host[];
   onOpenTab: (host: Host, type: TabType) => void;
 }) {
@@ -370,7 +373,11 @@ export function RecentActivityList({
   if (activity.length === 0) {
     return (
       <p className="p-3 text-normal text-fg-dim">
-        {t("dashboard.noRecentActivity")}
+        {t(
+          failed
+            ? "dashboard.activityLoadFailed"
+            : "dashboard.noRecentActivity",
+        )}
       </p>
     );
   }

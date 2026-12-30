@@ -6,7 +6,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 
-import { QuickActions } from "@/dashboard/core-cards";
+import { QuickActions, RecentActivityList } from "@/dashboard/core-cards";
 
 describe("QuickActions", () => {
   it("opens each destination from its action tile", () => {
@@ -35,4 +35,11 @@ describe("QuickActions", () => {
     expect(screen.getAllByRole("button")).toHaveLength(3);
     expect(screen.queryByText("dashboard.adminSettings")).toBeNull();
   });
+});
+
+it("says when recent activity could not be read", () => {
+  render(
+    <RecentActivityList activity={[]} failed hosts={[]} onOpenTab={() => {}} />,
+  );
+  expect(screen.getByText("dashboard.activityLoadFailed")).toBeTruthy();
 });

@@ -246,3 +246,21 @@ describe("merged cards in saved layouts", () => {
     ]);
   });
 });
+
+describe("a card too long for one saved line", () => {
+  const card = { key: "a_1", id: "a", x: 0, y: 0, w: 4, h: 200 };
+  const read = (extra: object) =>
+    decodeGrid(encodeGrid([{ ...card, ...extra }]));
+
+  it("keeps the card and its settings without the long name", () => {
+    expect(read({ title: "名".repeat(30), config: { id: 1 } })).toEqual([
+      { ...card, config: { id: 1 } },
+    ]);
+  });
+
+  it("keeps the card when the settings are too long", () => {
+    expect(read({ title: "Name", config: { q: "x".repeat(300) } })).toEqual([
+      { ...card, title: "Name" },
+    ]);
+  });
+});

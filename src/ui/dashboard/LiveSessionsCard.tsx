@@ -1,5 +1,6 @@
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useHosts, usePermission, usePluginApi, useTabs } from "@/app-api";
 import { List } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
@@ -34,13 +35,17 @@ export function LiveSessionsCard<Row extends { hostId: number }>({
   const tabs = useTabs();
   const { hosts } = useHosts();
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const { t } = useTranslation();
 
   const load = useCallback(async () => {
     try {
       const { data } = await api.get<Row[]>(path);
       setRows(data);
+      setFailed(false);
     } catch {
-      setRows([]);
+      // A missed poll keeps the last list.
+      setFailed(true);
     }
   }, [api, path]);
 
@@ -51,6 +56,13 @@ export function LiveSessionsCard<Row extends { hostId: number }>({
   }, [isVisible, allowed, load]);
 
   if (!allowed) return null;
+  if (!rows && failed) {
+    return (
+      <p role="alert" className="p-3 text-small text-fg-dim">
+        {t("dashboard.listLoadFailed")}
+      </p>
+    );
+  }
   if (!rows) {
     return <LoadingState compact label={loadingLabel} />;
   }

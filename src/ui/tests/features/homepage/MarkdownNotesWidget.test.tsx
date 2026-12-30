@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentType } from "react";
 
 const registered = vi.hoisted(
@@ -49,4 +49,37 @@ it("shows HTML in a note as text", () => {
   expect(box.querySelector("b")).toBeNull();
   expect(box.querySelector("p")?.textContent).toContain("<img src=x");
   expect(box.querySelector("strong")?.textContent).toBe("<b>x</b>");
+});
+
+it("edits from the keyboard, starting from the current note", () => {
+  const Widget = registered[0].component as unknown as ComponentType<
+    Record<string, unknown>
+  >;
+  const save = vi.fn();
+  const widget = { id: 1, typeId: "markdown", title: "Notes", config: {} };
+  const view = render(
+    <Widget
+      widget={widget}
+      config={{ content: "old" }}
+      onConfigUpdate={save}
+    />,
+  );
+  // Changed somewhere else after the widget was drawn.
+  view.rerender(
+    <Widget
+      widget={widget}
+      config={{ content: "new" }}
+      onConfigUpdate={save}
+    />,
+  );
+  fireEvent.keyDown(view.getByRole("group"), { key: "Enter" });
+  const box = view.getByRole("textbox") as HTMLTextAreaElement;
+  expect(box.value).toBe("new");
+  fireEvent.blur(box);
+  expect(save).not.toHaveBeenCalled();
+
+  fireEvent.doubleClick(view.getByRole("group"));
+  fireEvent.change(view.getByRole("textbox"), { target: { value: "typed" } });
+  fireEvent.blur(view.getByRole("textbox"));
+  expect(save).toHaveBeenCalledWith({ content: "typed" });
 });

@@ -1,10 +1,9 @@
 import { useTranslation } from "@/app-api";
-import { useState, useCallback, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FileIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { MarkdownNotesConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
-import { updateHomepageItem } from "../api.js";
 import { WidgetTitle } from "@/components/widget-title";
 
 /** Bold, italic and code. The text itself is never read as HTML. */
@@ -69,24 +68,21 @@ function MarkdownNotesWidget({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(content);
 
-  const commitEdit = useCallback(async () => {
+  // The note may have changed in the settings dialog since it was last typed.
+  const startEdit = () => {
+    if (isReadOnly) return;
+    setDraft(content);
+    setEditing(true);
+  };
+
+  const commitEdit = () => {
     setEditing(false);
     if (draft === content) return;
-    try {
-      await updateHomepageItem(widget.id, {
-        config: { ...config, content: draft } as unknown as Record<
-          string,
-          unknown
-        >,
-      });
-      onConfigUpdate?.({ ...config, content: draft } as unknown as Record<
-        string,
-        unknown
-      >);
-    } catch {
-      /* ignore */
-    }
-  }, [draft, content, widget.id, config, onConfigUpdate]);
+    onConfigUpdate?.({ ...config, content: draft } as unknown as Record<
+      string,
+      unknown
+    >);
+  };
 
   return (
     <div
@@ -106,27 +102,36 @@ function MarkdownNotesWidget({
             className="w-full h-full bg-transparent text-small text-fg resize-none outline-none border-none"
             style={{ minHeight: "100%" }}
           />
-        ) : doRender ? (
-          <div
-            className="text-small cursor-text"
-            onDoubleClick={() => {
-              if (!isReadOnly) setEditing(true);
-            }}
-          >
-            {(content || "").split("\n").map((line, index) => (
-              <MarkdownLine key={index} line={line} />
-            ))}
-          </div>
         ) : (
-          <pre
-            translate="no"
-            className="text-small text-fg whitespace-pre-wrap break-words font-ui cursor-text"
-            onDoubleClick={() => {
-              if (!isReadOnly) setEditing(true);
+          <div
+            role={isReadOnly ? undefined : "group"}
+            tabIndex={isReadOnly ? undefined : 0}
+            aria-label={isReadOnly ? undefined : t("homepage.editNote")}
+            className="h-full text-small cursor-text"
+            onDoubleClick={startEdit}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              startEdit();
             }}
           >
-            {content}
-          </pre>
+            {!content ? (
+              <span className="text-fg-dim italic">
+                {t("homepage.emptyNote")}
+              </span>
+            ) : doRender ? (
+              content
+                .split("\n")
+                .map((line, index) => <MarkdownLine key={index} line={line} />)
+            ) : (
+              <pre
+                translate="no"
+                className="text-small text-fg whitespace-pre-wrap break-words font-ui"
+              >
+                {content}
+              </pre>
+            )}
+          </div>
         )}
       </div>
     </div>

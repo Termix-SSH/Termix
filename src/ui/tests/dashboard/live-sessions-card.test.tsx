@@ -37,10 +37,11 @@ describe("a live sessions card", () => {
     expect(openTab).toHaveBeenCalledWith(expect.anything(), "ard");
   });
 
-  it("shows the empty text when the list can't be read", async () => {
+  it("says when the list can't be read", async () => {
     get.mockRejectedValue(new Error("down"));
     card();
-    expect(await screen.findByText("card.empty")).toBeTruthy();
+    expect(await screen.findByText("dashboard.listLoadFailed")).toBeTruthy();
+    expect(screen.queryByText("card.empty")).toBeNull();
   });
 
   it("asks nothing and shows nothing without the permission", () => {

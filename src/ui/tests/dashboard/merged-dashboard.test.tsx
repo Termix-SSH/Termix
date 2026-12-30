@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 // What 26.12.1 saved: the Dashboard's grid in the user's UI preferences and
 // the Homepage's items and grid in its own tables.
@@ -196,5 +202,19 @@ describe("the one dashboard", () => {
     await waitFor(() =>
       expect(dashboard.getAttribute("data-status-colors")).toBe("status"),
     );
+  });
+
+  it("says widgets did not load and tries again", async () => {
+    saved.prefs = {
+      dashboardGrid: ["hp_11|homepage_item|0|0|6|120||"],
+    };
+    homepageApi.getHomepageItems.mockRejectedValueOnce(new Error("no"));
+    render(<DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />);
+    fireEvent.click(await screen.findByText("homepage.retry"));
+    await waitFor(() =>
+      expect(screen.queryByText("homepage.widgetsLoadFailed")).toBeNull(),
+    );
+    await waitFor(() => expect(lastGrid()?.join()).toContain("hp_12"));
+    expect(lastGrid()[0]).toBe("hp_11|homepage_item|0|0|6|120||");
   });
 });

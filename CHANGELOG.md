@@ -743,6 +743,9 @@
 - A host that went down or came back while Termix was restarting now sends its alert
 - Reading or deleting an alert updates the lists in other tabs and devices
 - The news feed widget shows text like quotes and ampersands properly and opens only web links
+- Dashboard cards and widgets say when something could not be loaded, saved or deleted, instead of looking empty
+- A note edited on the dashboard no longer brings back older text, and can be edited from the keyboard
+- A dashboard card with a very long name is no longer lost after a reload
 
 ### Removed
 

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { Button } from "@/components/button";
+import { LoadingState } from "@/components/loading-state";
 import { SlidersIcon } from "@/components/icons";
 import { Card } from "@/components/card";
 import { columnsFor, type CardPickerEntry } from "@/components/card-grid";
@@ -127,11 +130,14 @@ export function useHomepageWidgets(editMode: boolean) {
   });
   const [editing, setEditing] = useState<CanvasWidget | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedLayout = useRef("");
 
   useEffect(() => {
     let cancelled = false;
+    setFailed(false);
     Promise.all([getHomepageItems(), getHomepageLayout()])
       .then(async ([items, row]) => {
         // A widget whose code did not load shows its placeholder.
@@ -149,12 +155,14 @@ export function useHomepageWidgets(editMode: boolean) {
           layout: row?.layout ?? null,
         });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, []);
+  }, [attempt]);
 
   // The list of cards to add names every widget.
   useEffect(() => {
@@ -181,27 +189,34 @@ export function useHomepageWidgets(editMode: boolean) {
     [state.ready],
   );
 
-  const add = useCallback(async (typeId: string) => {
-    const type = getWidgetType(typeId as WidgetTypeId);
-    if (!type) return null;
-    const config = type.defaultConfig as Record<string, unknown>;
-    const item = await createHomepageItem({
-      typeId: typeId as WidgetTypeId,
-      config,
-    });
-    const widget: CanvasWidget = {
-      id: item.id,
-      typeId: typeId as WidgetTypeId,
-      title: item.title,
-      config,
-    };
-    setState((prev) => ({ ...prev, items: [...prev.items, widget] }));
-    return {
-      itemId: item.id,
-      w: columnsFor(type.defaultSize.w),
-      h: type.defaultSize.h,
-    };
-  }, []);
+  const add = useCallback(
+    async (typeId: string) => {
+      const type = getWidgetType(typeId as WidgetTypeId);
+      if (!type) return null;
+      const config = type.defaultConfig as Record<string, unknown>;
+      const item = await createHomepageItem({
+        typeId: typeId as WidgetTypeId,
+        config,
+      }).catch(() => null);
+      if (!item) {
+        toast.error(t("homepage.widgetAddFailed"));
+        return null;
+      }
+      const widget: CanvasWidget = {
+        id: item.id,
+        typeId: typeId as WidgetTypeId,
+        title: item.title,
+        config,
+      };
+      setState((prev) => ({ ...prev, items: [...prev.items, widget] }));
+      return {
+        itemId: item.id,
+        w: columnsFor(type.defaultSize.w),
+        h: type.defaultSize.h,
+      };
+    },
+    [t],
+  );
 
   const update = useCallback(
     async (
@@ -218,20 +233,27 @@ export function useHomepageWidgets(editMode: boolean) {
           ),
         }));
       } catch {
-        // A failed write is dropped; the page keeps what it shows.
+        toast.error(t("homepage.widgetSaveFailed"));
       }
     },
-    [],
+    [t],
   );
 
-  const remove = useCallback(async (ids: number[]) => {
-    await Promise.all(ids.map((id) => deleteHomepageItem(id).catch(() => {})));
-    const gone = new Set(ids);
-    setState((prev) => ({
-      ...prev,
-      items: prev.items.filter((item) => !gone.has(item.id)),
-    }));
-  }, []);
+  // A widget that could not be deleted stays, and comes back on the grid.
+  const remove = useCallback(
+    async (ids: number[]) => {
+      const results = await Promise.allSettled(ids.map(deleteHomepageItem));
+      const gone = new Set(
+        ids.filter((_, index) => results[index].status === "fulfilled"),
+      );
+      if (gone.size < ids.length) toast.error(t("homepage.widgetDeleteFailed"));
+      setState((prev) => ({
+        ...prev,
+        items: prev.items.filter((item) => !gone.has(item.id)),
+      }));
+    },
+    [t],
+  );
 
   const typeLabel = useCallback(
     (typeId: string, fallback: string) =>
@@ -269,7 +291,28 @@ export function useHomepageWidgets(editMode: boolean) {
         })),
     );
 
+  const waiting = () => (
+    <Card className="h-full">
+      {failed ? (
+        <div
+          role="alert"
+          className="flex h-full flex-col items-center justify-center gap-2 text-center"
+        >
+          <span className="text-small text-fg-dim">
+            {t("homepage.widgetsLoadFailed")}
+          </span>
+          <Button onClick={() => setAttempt((n) => n + 1)}>
+            {t("homepage.retry")}
+          </Button>
+        </div>
+      ) : (
+        <LoadingState compact label={t("homepage.loadingWidget")} />
+      )}
+    </Card>
+  );
+
   const render = (itemId: number, editMode: boolean) => {
+    if (!state.ready) return waiting();
     const widget = byId.get(itemId);
     if (!widget) return null;
     return (

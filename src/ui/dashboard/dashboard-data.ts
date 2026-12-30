@@ -86,6 +86,7 @@ export function useDashboardData(isVisible: boolean) {
   });
   const [credentialCount, setCredentialCount] = useState(0);
   const [activity, setActivity] = useState<RecentActivityItem[]>([]);
+  const [activityFailed, setActivityFailed] = useState(false);
   // Cards show a loading state until their first answer, ok or not.
   const [loaded, setLoaded] = useState({
     activity: false,
@@ -137,9 +138,13 @@ export function useDashboardData(isVisible: boolean) {
       .catch(() => patch({ database: "error" }));
     getRecentActivity(50)
       .then((items) => {
-        if (mounted) setActivity(items);
+        if (!mounted) return;
+        setActivity(items);
+        setActivityFailed(false);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (mounted) setActivityFailed(true);
+      })
       .finally(() => {
         if (mounted) markLoaded("activity");
       });
@@ -173,6 +178,7 @@ export function useDashboardData(isVisible: boolean) {
     server,
     credentialCount,
     activity,
+    activityFailed,
     setActivity,
     loaded: { ...loaded, hosts: hostsLoaded },
   };

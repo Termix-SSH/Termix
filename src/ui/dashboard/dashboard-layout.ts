@@ -87,6 +87,32 @@ const MAIN_WIDTH = 8;
 /** Height given to old cards that filled the rest of their column. */
 const FILL_HEIGHT = 360;
 
+/** The longest string the saved preferences take. */
+const MAX_LINE = 200;
+
+/** A card's line, leaving out what does not fit: the name, then the settings. */
+function gridLine(card: GridCard): string {
+  const place = [
+    card.key,
+    card.id,
+    card.x,
+    Math.round(card.y),
+    card.w,
+    card.h ?? "",
+  ].join("|");
+  const title = card.title ? encodeURIComponent(card.title) : "";
+  const config =
+    card.config && Object.keys(card.config).length > 0
+      ? encodeURIComponent(JSON.stringify(card.config))
+      : "";
+  const fits = [
+    `${place}|${title}|${config}`,
+    `${place}||${config}`,
+    `${place}|${title}|`,
+  ].find((line) => line.length <= MAX_LINE);
+  return fits ?? `${place}||`;
+}
+
 /**
  * One line per card, as preferences keep short strings:
  * "key|id|x|y|w|h|title|config" with title and config URI encoded.
@@ -94,21 +120,8 @@ const FILL_HEIGHT = 360;
 export function encodeGrid(cards: GridCard[]): string[] {
   return cards
     .slice(0, 100)
-    .map((card) =>
-      [
-        card.key,
-        card.id,
-        card.x,
-        Math.round(card.y),
-        card.w,
-        card.h ?? "",
-        card.title ? encodeURIComponent(card.title) : "",
-        card.config && Object.keys(card.config).length > 0
-          ? encodeURIComponent(JSON.stringify(card.config))
-          : "",
-      ].join("|"),
-    )
-    .filter((line) => line.length <= 200);
+    .map(gridLine)
+    .filter((line) => line.length <= MAX_LINE);
 }
 
 export function decodeGrid(lines: unknown): GridCard[] | null {
