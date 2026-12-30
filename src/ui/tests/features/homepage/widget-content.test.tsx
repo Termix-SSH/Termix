@@ -264,8 +264,15 @@ describe("homepage widgets when something goes wrong", () => {
     );
     const view = render(draw("data:image/png;base64,AA=="));
     fireEvent.error(screen.getByAltText("pic"));
-    expect(screen.getByText("homepage.noImage")).toBeTruthy();
+    expect(screen.getByText("homepage.imageFailed")).toBeTruthy();
     view.rerender(draw("data:image/png;base64,BB=="));
     expect(screen.getByAltText("pic")).toBeTruthy();
+    view.rerender(draw(""));
+    expect(screen.getByText("homepage.noImage")).toBeTruthy();
+  });
+
+  it("a service link without an address says what to set", () => {
+    show("service_link", { url: "" });
+    expect(screen.getByText("homepage.configureUrl")).toBeTruthy();
   });
 });

@@ -5,6 +5,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { ServiceLinkConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { useRemoteImage } from "@/lib/remote-image";
+import { useTranslation } from "@/app-api";
 
 import { accentMark } from "./accent-mark";
 import { tokenColor } from "@/theme/token-color";
@@ -17,6 +18,7 @@ function ServiceLinkWidget({
   config,
   isReadOnly,
 }: WidgetComponentProps<ServiceLinkConfig>) {
+  const { t } = useTranslation();
   const { url, description, accentColor, imageUrl, showImage = true } = config;
   const resolvedImageUrl = showImage
     ? imageUrl || (url ? getFaviconUrl(url) : null)
@@ -63,6 +65,11 @@ function ServiceLinkWidget({
       <span className="text-small font-strong text-fg text-center w-full truncate px-1">
         {displayLabel}
       </span>
+      {!url && (
+        <span className="text-small text-fg-dim text-center px-1">
+          {t("homepage.configureUrl")}
+        </span>
+      )}
       {description && (
         <span className="text-small text-fg-dim text-center w-full truncate px-1">
           {description}

@@ -45,7 +45,12 @@ function ImageWidget({
           ) : (
             <div className="flex flex-col items-center gap-1 text-fg-dim">
               <ImageIcon size={24} />
-              <span className="text-small">{t("homepage.noImage")}</span>
+              {/* Nothing is said while the picture is still loading */}
+              {(!imageUrl || failed || src === null) && (
+                <span className="text-small text-center px-1">
+                  {t(imageUrl ? "homepage.imageFailed" : "homepage.noImage")}
+                </span>
+              )}
             </div>
           )}
         </div>

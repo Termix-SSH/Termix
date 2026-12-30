@@ -10034,6 +10034,7 @@
         "imageFit": "Image fit",
         "imageLinkUrl": "Link URL",
         "noImage": "No image URL set",
+        "imageFailed": "The image could not be loaded",
         "altText": "Alt text",
         "altTextPlaceholder": "Describe the image",
         "renderMarkdown": "Render Markdown",
