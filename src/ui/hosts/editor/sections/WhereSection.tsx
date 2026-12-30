@@ -1,5 +1,5 @@
 import { ServerIcon } from "@/components/icons";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonGroup } from "@/components/button";
 import {
@@ -164,6 +164,55 @@ function applyPasted(state: HostFormState, value: string): boolean {
 }
 
 /**
+ * The address box. A pasted "user@host:port" is split at once, a typed one
+ * only on leaving the box, so the port can be typed to its end.
+ */
+function AddressField({
+  state,
+  error,
+  autoFocus,
+  onChange,
+}: {
+  state: HostFormState;
+  error: string | undefined;
+  autoFocus: boolean;
+  onChange?: () => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  const pasted = useRef(false);
+  const typed = useRef(false);
+  return (
+    <FormRow label={t("hostEditor.address")} htmlFor={id} error={error}>
+      <Input
+        id={id}
+        autoFocus={autoFocus}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={t("placeholders.hostAddress")}
+        value={state.form.ip}
+        aria-invalid={!!error}
+        onPaste={() => {
+          pasted.current = true;
+        }}
+        onChange={(event) => {
+          const { value } = event.target;
+          const whole = pasted.current;
+          pasted.current = false;
+          typed.current = true;
+          onChange?.();
+          if (!whole || !applyPasted(state, value)) state.setField("ip", value);
+        }}
+        onBlur={() => {
+          if (typed.current) applyPasted(state, state.form.ip);
+          typed.current = false;
+        }}
+      />
+    </FormRow>
+  );
+}
+
+/**
  * Where it is: an ssh command to paste, the address, the name, where the
  * host sits, how to connect and the SSH port.
  */
@@ -217,26 +266,12 @@ export function WhereSection({
             />
           </FormRow>
         )}
-        <FormRow
-          label={t("hostEditor.address")}
-          htmlFor={`${ids}-ip`}
+        <AddressField
+          state={state}
           error={ipError}
-        >
-          <Input
-            id={`${ids}-ip`}
-            autoFocus={autoFocus}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={t("placeholders.hostAddress")}
-            value={form.ip}
-            aria-invalid={!!ipError}
-            onChange={(event) => {
-              onChange?.();
-              if (!applyPasted(state, event.target.value))
-                setField("ip", event.target.value);
-            }}
-          />
-        </FormRow>
+          autoFocus={autoFocus}
+          onChange={onChange}
+        />
         <FormRow label={t("hostEditor.name")} htmlFor={`${ids}-name`}>
           <Input
             id={`${ids}-name`}

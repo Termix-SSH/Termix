@@ -203,6 +203,27 @@ describe("WhereSection", () => {
     expect(latest.name).toBe("web");
   });
 
+  it("lets host:port be typed, and splits it on leaving the box", () => {
+    render(<Where />);
+    const address = screen.getByLabelText("hostEditor.address");
+    for (const value of ["box", "box:2", "box:22", "box:222"])
+      fireEvent.change(address, { target: { value } });
+    expect(latest.ip).toBe("box:222");
+    fireEvent.blur(address);
+    expect(latest.ip).toBe("box");
+    expect(String(latest.sshPort)).toBe("222");
+  });
+
+  it("splits an address pasted with a port and user at once", () => {
+    render(<Where />);
+    const address = screen.getByLabelText("hostEditor.address");
+    fireEvent.paste(address);
+    fireEvent.change(address, { target: { value: "pi@box:2022" } });
+    expect(latest.ip).toBe("box");
+    expect(String(latest.sshPort)).toBe("2022");
+    expect(latest.username).toBe("pi");
+  });
+
   it("hides the paste row when editing a saved host", () => {
     render(<Where host={hosts[1]} />);
     expect(screen.queryByLabelText("hostEditor.sshCommand")).toBeNull();
