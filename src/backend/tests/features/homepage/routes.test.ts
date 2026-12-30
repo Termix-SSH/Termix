@@ -146,6 +146,13 @@ describe("service link routes", () => {
     });
     expect(res.status).toBe(400);
   });
+
+  it("rejects a url that is not text on update", async () => {
+    const res = await server.request("PUT", "/service-links/1", {
+      body: { url: 5 },
+    });
+    expect(res.status).toBe(400);
+  });
 });
 
 describe("permission denial", () => {

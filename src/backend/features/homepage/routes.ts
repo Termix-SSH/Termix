@@ -13,17 +13,12 @@ function parseId(raw: unknown): number | null {
   return Number.isInteger(id) ? id : null;
 }
 
-/**
- * Mounts the homepage routes on the plugin's router, served at
- * /plugin-api/homepage with core auth in front.
- */
-export function registerHomepageRoutes(
+/** The widgets on a person's dashboard. */
+function registerItemRoutes(
   router: Router,
   repo: HomepageRepository,
   ctx: FeatureContext,
 ): void {
-  router.use(ctx.rbac.require("use") as never);
-
   /**
    * @openapi
    * /plugin-api/homepage/items:
@@ -217,20 +212,6 @@ export function registerHomepageRoutes(
 
   /**
    * @openapi
-   * /plugin-api/homepage/layout:
-   *   get:
-   *     summary: Get homepage layout
-   *     description: Returns the homepage grid layout (widget positions) for the authenticated user.
-   *     tags:
-   *       - Homepage
-   *     responses:
-   *       200:
-   *         description: Layout data or null.
-   *       500:
-   *         description: Failed to fetch homepage layout.
-   */
-  /**
-   * @openapi
    * /plugin-api/homepage/items/{id}/view:
    *   post:
    *     summary: Open an embedded page widget
@@ -279,7 +260,28 @@ export function registerHomepageRoutes(
       res.status(502).json({ error: "Failed to open the page" });
     }
   });
+}
 
+/** Where the widgets sit, which the phone app reads. */
+function registerLayoutRoutes(
+  router: Router,
+  repo: HomepageRepository,
+  ctx: FeatureContext,
+): void {
+  /**
+   * @openapi
+   * /plugin-api/homepage/layout:
+   *   get:
+   *     summary: Get homepage layout
+   *     description: Returns the homepage grid layout (widget positions) for the authenticated user.
+   *     tags:
+   *       - Homepage
+   *     responses:
+   *       200:
+   *         description: Layout data or null.
+   *       500:
+   *         description: Failed to fetch homepage layout.
+   */
   router.get("/layout", async (_req: Request, res: Response) => {
     const userId = actor(ctx);
     try {
@@ -343,7 +345,14 @@ export function registerHomepageRoutes(
       res.status(500).json({ error: "Failed to save homepage layout" });
     }
   });
+}
 
+/** The links on the dashboard's links card. */
+function registerServiceLinkRoutes(
+  router: Router,
+  repo: HomepageRepository,
+  ctx: FeatureContext,
+): void {
   /**
    * @openapi
    * /plugin-api/homepage/service-links:
@@ -478,7 +487,7 @@ export function registerHomepageRoutes(
     const { label, url } = req.body ?? {};
     if (
       url !== undefined &&
-      !isValidServiceLinkUrl(normalizeServiceLinkUrl(url))
+      (typeof url !== "string" || !isValidServiceLinkUrl(url))
     ) {
       return res
         .status(400)
@@ -551,4 +560,19 @@ export function registerHomepageRoutes(
       res.status(500).json({ error: "Failed to delete service link" });
     }
   });
+}
+
+/**
+ * Mounts the homepage routes on the plugin's router, served at
+ * /plugin-api/homepage with core auth in front.
+ */
+export function registerHomepageRoutes(
+  router: Router,
+  repo: HomepageRepository,
+  ctx: FeatureContext,
+): void {
+  router.use(ctx.rbac.require("use") as never);
+  registerItemRoutes(router, repo, ctx);
+  registerLayoutRoutes(router, repo, ctx);
+  registerServiceLinkRoutes(router, repo, ctx);
 }
