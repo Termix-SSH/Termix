@@ -20,6 +20,14 @@ type CoreAlert = Omit<PluginNotification, "body"> & {
   body?: string | ((time: PersonTime) => string);
 };
 
+function warnFailed(alert: CoreAlert, error: unknown): void {
+  systemLogger.warn("Could not send an alert", {
+    operation: "core_alert",
+    category: alert.category,
+    error: getErrorMessage(error),
+  });
+}
+
 /** Returns how many people it reached. */
 export async function sendCoreAlert(alert: CoreAlert): Promise<number> {
   try {
@@ -36,20 +44,22 @@ export async function sendCoreAlert(alert: CoreAlert): Promise<number> {
       });
       return recipients.length;
     }
+    let reached = 0;
     for (const userId of recipients) {
-      await hub.deliver({
-        source: CORE_ALERT_SOURCE,
-        recipients: [userId],
-        notification: { ...rest, body: body(await personTime(userId)) },
-      });
+      try {
+        await hub.deliver({
+          source: CORE_ALERT_SOURCE,
+          recipients: [userId],
+          notification: { ...rest, body: body(await personTime(userId)) },
+        });
+        reached++;
+      } catch (error) {
+        warnFailed(alert, error);
+      }
     }
-    return recipients.length;
+    return reached;
   } catch (error) {
-    systemLogger.warn("Could not send an alert", {
-      operation: "core_alert",
-      category: alert.category,
-      error: getErrorMessage(error),
-    });
+    warnFailed(alert, error);
     return 0;
   }
 }

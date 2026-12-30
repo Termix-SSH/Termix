@@ -10,7 +10,7 @@ import {
   type AlertLink,
 } from "../../../types/alerts/types.js";
 import { hostIdOf, type Delivery } from "./delivery.js";
-import { mapLimit } from "../../utils/limiter.js";
+import { mapLimit, oneAtATime } from "../../utils/limiter.js";
 import { outagePlanned } from "../../hosts/maintenance.js";
 import type { Maintenance } from "./maintenance.js";
 import type { AlertsRepository } from "./repository.js";
@@ -90,6 +90,20 @@ export function firedEvent(userId: string, item: AlertItem): AlertFiredEvent {
 export function createHub(deps: HubDeps): PluginNotifyHub {
   const { repository, stream, delivery, maintenance, onFired } = deps;
 
+  /** Nothing is stored while the same alert still waits to be read. */
+  async function insertOnce(
+    item: Parameters<AlertsRepository["insertItem"]>[0],
+  ): Promise<AlertItem | null> {
+    const { userId, dedupeKey, muted } = item;
+    if (!dedupeKey) return repository.insertItem(item);
+    // Two sends at once would both see nothing unread.
+    return oneAtATime(`alert:${userId}:${dedupeKey}`, async () =>
+      (await repository.hasUnreadWithKey(userId, dedupeKey, muted))
+        ? null
+        : repository.insertItem(item),
+    );
+  }
+
   async function deliverOne(
     userId: string,
     source: string,
@@ -118,16 +132,9 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
       hostId !== null &&
       (outagePlanned(hostId) ||
         !!(await maintenance.mutedBy(hostId, Date.now())));
-    if (
-      dedupeKey &&
-      (await repository.hasUnreadWithKey(userId, dedupeKey, muted))
-    ) {
-      return;
-    }
-
     const title = clip(notification.title, MAX_TITLE) || category;
     const body = clip(notification.body, MAX_BODY);
-    const item = await repository.insertItem({
+    const item = await insertOnce({
       userId,
       source,
       category,
@@ -141,6 +148,7 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
       problemKey,
       resolved: !!resolves,
     });
+    if (!item) return;
     result.recipients++;
     stream.publish(userId, "item", item);
     if (!muted) {
@@ -175,9 +183,20 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
         delivered: 0,
         failures: [],
       };
-      await mapLimit([...new Set(recipients)], PEOPLE_AT_ONCE, (userId) =>
-        deliverOne(userId, source, notification, result),
+      const errors: unknown[] = [];
+      await mapLimit(
+        [...new Set(recipients)],
+        PEOPLE_AT_ONCE,
+        async (userId) => {
+          // One person's failure must not keep it from everyone after them.
+          try {
+            await deliverOne(userId, source, notification, result);
+          } catch (error) {
+            errors.push(error);
+          }
+        },
       );
+      if (errors.length > 0) throw errors[0];
       return result;
     },
 

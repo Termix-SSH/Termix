@@ -11,23 +11,9 @@ import type { AlertsRepository } from "./repository.js";
 import { validateChannelConfig } from "./senders.js";
 import { positiveInt } from "./route-values.js";
 import { actor } from "../shared/requests.js";
+import { oneAtATime } from "../../utils/limiter.js";
 
 const INSTALL_ID = /^[A-Za-z0-9_-]{8,64}$/;
-
-const running = new Map<string, Promise<unknown>>();
-
-/** Runs jobs with the same key one after another. */
-export function oneAtATime<T>(key: string, job: () => Promise<T>): Promise<T> {
-  const before = running.get(key) ?? Promise.resolve();
-  const next = before.catch(() => undefined).then(job);
-  running.set(key, next);
-  void next
-    .catch(() => undefined)
-    .finally(() => {
-      if (running.get(key) === next) running.delete(key);
-    });
-  return next;
-}
 
 const ACCOUNT_KEY = /^[A-Za-z0-9._:-]{1,64}$/;
 

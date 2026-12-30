@@ -8,7 +8,7 @@ import { getActorSessionId } from "../../plugins/actor.js";
 import { actor } from "../shared/requests.js";
 import type { FeatureContext } from "../types.js";
 import { removeBrowser } from "./browsers.js";
-import { oneAtATime } from "./device-routes.js";
+import { oneAtATime } from "../../utils/limiter.js";
 import type { AlertsRepository, DeliverableChannel } from "./repository.js";
 import { positiveInt } from "./route-values.js";
 import { validateChannelConfig } from "./senders.js";

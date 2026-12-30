@@ -123,6 +123,33 @@ describe("the alert hub", () => {
     expect((await inbox(server)).items).toHaveLength(2);
   });
 
+  it("stores one alert when the same one arrives twice at once", async () => {
+    server = await startServer();
+    const send = () =>
+      server!.hub.deliver({
+        source: "uptime",
+        recipients: ["alice"],
+        notification: { title: "Site down", dedupeKey: "uptime:web:down" },
+      });
+    await Promise.all([send(), send(), send()]);
+    expect((await inbox(server)).items).toHaveLength(1);
+  });
+
+  it("reaches everyone else when some people's alerts fail", async () => {
+    server = await startServer();
+    // Nobody by these names, so storing fails. More of them than are handled
+    // at once, as after accounts deleted during a send.
+    const gone = Array.from({ length: 8 }, (_, i) => `gone${i}`);
+    await expect(
+      server.hub.deliver({
+        source: "uptime",
+        recipients: [...gone, "bob"],
+        notification: { title: "Site down" },
+      }),
+    ).rejects.toThrow("FOREIGN KEY");
+    expect((await inbox(server, "bob")).items).toHaveLength(1);
+  });
+
   it("sends to the channels a matching rule names, and records how it went", async () => {
     server = await startServer({
       respond: (url) =>

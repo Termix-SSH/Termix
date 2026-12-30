@@ -93,3 +93,18 @@ export async function mapLimit<T, R>(
   );
   return out;
 }
+
+const running = new Map<string, Promise<unknown>>();
+
+/** Runs jobs with the same key one after another. */
+export function oneAtATime<T>(key: string, job: () => Promise<T>): Promise<T> {
+  const before = running.get(key) ?? Promise.resolve();
+  const next = before.catch(() => undefined).then(job);
+  running.set(key, next);
+  void next
+    .catch(() => undefined)
+    .finally(() => {
+      if (running.get(key) === next) running.delete(key);
+    });
+  return next;
+}

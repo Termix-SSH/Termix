@@ -50,6 +50,18 @@ describe("core alerts", () => {
     ).resolves.toBe(0);
   });
 
+  it("still tells the others when one person's alert fails", async () => {
+    hub.value = {
+      deliver: vi.fn(async ({ recipients }: { recipients: string[] }) => {
+        if (recipients[0] === "u1") throw new Error("x");
+      }),
+    };
+    await expect(
+      sendCoreAlert({ title: "t", audience: "admins", body: () => "b" }),
+    ).resolves.toBe(1);
+    expect(hub.value.deliver).toHaveBeenCalledTimes(2);
+  });
+
   it("writes a dated body in each person's own format and zone", async () => {
     const at = new Date("2026-03-04T15:06:00Z");
     await sendCoreAlert({
