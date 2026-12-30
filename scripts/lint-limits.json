@@ -129,7 +129,6 @@
   "src/ui/features/docker/DockerScreen.tsx > DockerScreenInner: 47",
   "src/ui/features/docker/components/ConsoleTerminal.tsx > ConsoleTerminalInner > terminal.attachCustomKeyEventHandler callback: 30",
   "src/ui/features/docker/resources/ResourcesView.tsx > ResourcesView: 27",
-  "src/ui/features/docker/stacks/GitView.tsx > GitView: 28",
   "src/ui/features/homepage/dialogs/WidgetEditDialog.tsx > WidgetEditDialog > renderForm: 30",
   "src/ui/features/host-metrics/HostMetricsTab.tsx > HostMetricsInner: 67",
   "src/ui/features/host-metrics/SummaryViews.tsx > createDashboardRowValue > useDashboardRowValue: 30",
