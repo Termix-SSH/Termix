@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SettingsFieldRow } from "@/settings/SettingsFields";
 import {
   getPluginHostSettings,
@@ -32,29 +32,32 @@ export function SshAuthProviderFields({
   // field does not drop the first one.
   const pending = useRef<Record<string, unknown>>({});
 
-  const flush = (targetPlugin: string, targetHost: number) => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = null;
-    const changes = pending.current;
-    pending.current = {};
-    const keys = Object.keys(changes);
-    if (keys.length === 0) return;
-    updatePluginHostSettings(targetPlugin, targetHost, changes)
-      .then(() =>
-        setErrors((prev) => {
-          const next = { ...prev };
-          for (const key of keys) next[key] = "";
-          return next;
-        }),
-      )
-      .catch((error) => {
-        if (error instanceof PluginSettingsValidationError) {
-          setErrors((prev) => ({ ...prev, ...error.errors }));
-        } else {
-          toast.error(t("settings.pluginSettingsSaveFailed"));
-        }
-      });
-  };
+  const flush = useCallback(
+    (targetPlugin: string, targetHost: number) => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      const changes = pending.current;
+      pending.current = {};
+      const keys = Object.keys(changes);
+      if (keys.length === 0) return;
+      updatePluginHostSettings(targetPlugin, targetHost, changes)
+        .then(() =>
+          setErrors((prev) => {
+            const next = { ...prev };
+            for (const key of keys) next[key] = "";
+            return next;
+          }),
+        )
+        .catch((error) => {
+          if (error instanceof PluginSettingsValidationError) {
+            setErrors((prev) => ({ ...prev, ...error.errors }));
+          } else {
+            toast.error(t("settings.pluginSettingsSaveFailed"));
+          }
+        });
+    },
+    [t],
+  );
 
   useEffect(() => {
     if (!hostId) return;
@@ -71,7 +74,7 @@ export function SshAuthProviderFields({
       // Saves what was typed before the editor closed or switched host.
       flush(pluginId, hostId);
     };
-  }, [pluginId, hostId]);
+  }, [pluginId, hostId, flush, t]);
 
   if (!hostId) {
     return (

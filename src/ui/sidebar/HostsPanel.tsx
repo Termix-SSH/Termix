@@ -17,10 +17,7 @@ import { ComponentSlot } from "@/shell/ActionSlot";
 import type { SmartFolder, SmartRule } from "@/types/smart-folders";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
 import type { SortKey } from "./host-sort";
-import {
-  DEFAULT_FILTERS,
-  type HostSwitches,
-} from "./panel/host-filters";
+import { DEFAULT_FILTERS, type HostSwitches } from "./panel/host-filters";
 import { HostFilterMenu, type ToggleFilter } from "./panel/HostFilterMenu";
 import { HostPanelMenu } from "./panel/HostPanelMenu";
 import { HostSortMenu } from "./panel/HostSortMenu";

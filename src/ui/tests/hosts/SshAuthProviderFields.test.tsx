@@ -6,9 +6,12 @@ import { getPluginHostSettings } from "@/api/plugins-api";
 const update = vi.fn(async () => {});
 let setValue: ((key: string, value: unknown) => void) | null = null;
 
+// The same function every time, like the real one.
+const t = vi.hoisted(() => (key: string) => key);
+
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t }),
 }));
 vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),

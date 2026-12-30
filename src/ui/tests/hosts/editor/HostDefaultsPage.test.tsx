@@ -38,13 +38,18 @@ vi.mock("@/hosts/editor/HostEditView", () => ({
 }));
 
 import { HostDefaultsPage } from "@/hosts/editor/HostDefaultsPage";
+import type { TabProps } from "@/app-api";
 
 afterEach(cleanup);
 
 describe("HostDefaultsPage", () => {
   it("says when a folder's defaults could not open and tries again", async () => {
     folderId.mockRejectedValueOnce(new Error("offline")).mockResolvedValue(4);
-    render(<HostDefaultsPage tab={{ id: "t" } as never} isVisible />);
+    render(
+      <HostDefaultsPage
+        {...({ tab: { id: "t" }, isVisible: true } as TabProps)}
+      />,
+    );
     expect(await screen.findByText("hostDefaults.loadFailed")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "hosts.retry" }));
     expect(await screen.findByText("editor")).toBeTruthy();
