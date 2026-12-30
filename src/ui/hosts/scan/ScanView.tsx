@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import {
-  addScannedHosts,
   getScanInfo,
   scanErrorCode,
   startScan,
@@ -10,55 +8,31 @@ import {
 } from "@/api/host-scan-api";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { Field, SelectField, TextField } from "@/components/form-fields";
 import { FormPage } from "@/components/form-page";
 import { ErrorLine } from "@/components/form-row";
-import { GlobeIcon, SearchIcon, ServerIcon } from "@/components/icons";
+import { SearchIcon, ServerIcon } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
-import { StatusDot } from "@/components/status";
-import { Table, type TableColumn } from "@/components/table";
-import { FolderPathPicker } from "@/hosts/FolderPathPicker";
-import { HostParentPicker } from "@/hosts/HostParentPicker";
-import { useCredentialOptions } from "@/hosts/editor/use-credential-options";
-import { useFolderOptions } from "@/hosts/editor/use-folder-options";
+import { Table } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePermissions } from "@/hooks/use-permissions";
-import { asLocalJob } from "@/jobs";
-import { hostsChanged } from "@/lib/change-events";
-import { desktopBridge } from "@/lib/desktop-bridge";
 import { getErrorMessage } from "@/lib/error-message";
 import { runVisibleInterval } from "@/lib/visible-interval";
-import { useShellController } from "@/shell/controller/shell-context";
-import type { ScanInfo, ScanRow, ScanRun } from "@/types/host-scan";
-import { canAdd, parsePorts } from "@/hosts/scan/scan-input";
+import type { ScanInfo, ScanRun } from "@/types/host-scan";
+import { scanColumns, scanStatus } from "./scan-columns";
+import { canAdd, parsePorts } from "./scan-input";
+import { ScanAddSection } from "./ScanAddSection";
+import { ScanTarget } from "./ScanTarget";
+import { useScanAdd } from "./use-scan-add";
 
 const POLL_MS = 1000;
 const DEFAULT_PORTS = "22, 3389, 5900";
-
-const protocols = (row: ScanRow) =>
-  row.ports
-    .map((port) =>
-      port.protocol
-        ? `${port.protocol.toUpperCase()} ${port.port}`
-        : String(port.port),
-    )
-    .join(", ");
-
-const banners = (row: ScanRow) =>
-  row.ports
-    .map((port) => port.banner)
-    .filter(Boolean)
-    .join(", ");
 
 /** Scans a network for SSH, RDP and VNC and adds what it finds. */
 export function ScanView({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const mobile = useIsMobile();
   const { has } = usePermissions();
-  const { hosts } = useShellController();
-  const credentials = useCredentialOptions();
-  const { folderPaths, folderMeta } = useFolderOptions(hosts.list);
   const [info, setInfo] = useState<ScanInfo | null>(null);
   const [run, setRun] = useState<ScanRun | null>(null);
   const [range, setRange] = useState("");
@@ -67,11 +41,6 @@ export function ScanView({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [folder, setFolder] = useState("");
-  const [credentialId, setCredentialId] = useState("none");
-  const [username, setUsername] = useState("");
-  const [tags, setTags] = useState("");
-  const [adding, setAdding] = useState(false);
   const filled = useRef(false);
 
   const load = useCallback(async () => {
@@ -133,103 +102,13 @@ export function ScanView({ onClose }: { onClose: () => void }) {
   const rows = run?.rows ?? [];
   const addable = rows.filter(canAdd);
   const chosen = addable.filter((row) => picked.has(row.address));
-  const credential = credentials.find(({ id }) => id === credentialId);
+  const adding = useScanAdd(chosen, async () => {
+    setPicked(new Set());
+    await load();
+  });
+  const columns = scanColumns(t);
 
-  const add = async () => {
-    setAdding(true);
-    try {
-      const result = await asLocalJob("jobs.title.hostImport", () =>
-        addScannedHosts({
-          addresses: chosen.map((row) => row.address),
-          folder,
-          tags: tags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter(Boolean),
-          credentialId: credential ? Number(credential.id) : null,
-          username: username.trim(),
-        }),
-      );
-      const summary = t("networkScanForm.added", { count: result.added });
-      if (result.failed)
-        toast.error(
-          `${summary} ${t("networkScanForm.addFailed", { count: result.failed })}`,
-        );
-      else toast.success(summary);
-      setPicked(new Set());
-      hostsChanged.notify();
-      await load();
-    } catch (failure) {
-      toast.error(getErrorMessage(failure, t("networkScanForm.addError")));
-    } finally {
-      setAdding(false);
-    }
-  };
-
-  const columns: TableColumn<ScanRow>[] = [
-    {
-      id: "address",
-      header: t("networkScanForm.address"),
-      width: 140,
-      sortValue: (row) => row.address,
-      cell: (row) => <span className="font-mono">{row.address}</span>,
-    },
-    {
-      id: "name",
-      header: t("networkScanForm.name"),
-      width: 180,
-      sortValue: (row) => row.name,
-      title: (row) => row.name ?? "",
-      cell: (row) => row.name ?? "-",
-    },
-    {
-      id: "protocols",
-      header: t("networkScanForm.protocols"),
-      width: 220,
-      sortValue: protocols,
-      title: protocols,
-      cell: protocols,
-    },
-    {
-      id: "banner",
-      header: t("networkScanForm.banner"),
-      minWidth: 140,
-      sortValue: banners,
-      title: banners,
-      cell: (row) => banners(row) || "-",
-    },
-    {
-      id: "saved",
-      header: t("networkScanForm.saved"),
-      width: 160,
-      sortValue: (row) => row.saved?.name,
-      title: (row) => row.saved?.name ?? "",
-      cell: (row) =>
-        row.saved ? (
-          <span className="flex min-w-0 items-center gap-2">
-            <StatusDot tone="ok" />
-            <span className="min-w-0 truncate">{row.saved.name}</span>
-          </span>
-        ) : (
-          t("networkScanForm.new")
-        ),
-    },
-  ];
-
-  const sshHosts = hosts.list.filter((host) => host.enableSsh);
-  const percent = run?.total ? Math.floor((run.done / run.total) * 100) : 0;
-  const status = !run
-    ? ""
-    : running
-      ? t("networkScanForm.scanning", { percent, count: rows.length })
-      : run.state === "failed"
-        ? ""
-        : t(
-            run.state === "stopped"
-              ? "networkScanForm.stopped"
-              : "networkScanForm.finished",
-            { count: rows.length },
-          );
+  const status = scanStatus(run, t);
 
   const problem =
     error ||
@@ -267,52 +146,15 @@ export function ScanView({ onClose }: { onClose: () => void }) {
     >
       {!info && !error && <LoadingState />}
       {problem && <ErrorLine>{problem}</ErrorLine>}
-      <SectionCard title={t("networkScanForm.what")} icon={<GlobeIcon />}>
-        <TextField
-          label={t("networkScanForm.range")}
-          hint={t(
-            info?.inContainer && !via
-              ? "networkScanForm.containerHint"
-              : info?.allowPublic
-                ? "networkScanForm.rangeHintPublic"
-                : "networkScanForm.rangeHint",
-          )}
-          placeholder="192.168.1.0/24"
-          value={range}
-          onChange={setRange}
-          mono
-        />
-        {!via && !!info?.suggestions.length && (
-          <div className="flex flex-wrap gap-2">
-            {info.suggestions.map((subnet) => (
-              <Button key={subnet} onClick={() => setRange(subnet)}>
-                {subnet}
-              </Button>
-            ))}
-          </div>
-        )}
-        <TextField
-          label={t("networkScanForm.ports")}
-          value={ports}
-          onChange={setPorts}
-          mono
-        />
-        <Field
-          label={t("networkScanForm.from")}
-          hint={via ? t("networkScanForm.viaHint") : undefined}
-        >
-          <HostParentPicker
-            value={via}
-            onChange={setVia}
-            hosts={sshHosts}
-            emptyLabel={t(
-              desktopBridge()
-                ? "networkScanForm.thisComputer"
-                : "networkScanForm.thisServer",
-            )}
-          />
-        </Field>
-      </SectionCard>
+      <ScanTarget
+        info={info}
+        range={range}
+        onRange={setRange}
+        ports={ports}
+        onPorts={setPorts}
+        via={via}
+        onVia={setVia}
+      />
 
       {run && (
         <SectionCard title={t("networkScanForm.found")} icon={<SearchIcon />}>
@@ -345,54 +187,7 @@ export function ScanView({ onClose }: { onClose: () => void }) {
       )}
 
       {addable.length > 0 && has("hosts.create") && (
-        <SectionCard
-          title={t("networkScanForm.addTitle")}
-          icon={<ServerIcon />}
-        >
-          <Field label={t("networkScanForm.folder")}>
-            <FolderPathPicker
-              value={folder}
-              onChange={setFolder}
-              folderPaths={folderPaths}
-              folderMeta={folderMeta}
-            />
-          </Field>
-          <SelectField
-            label={t("networkScanForm.credential")}
-            hint={t("networkScanForm.credentialHint")}
-            value={credentialId}
-            onChange={setCredentialId}
-            options={[
-              { value: "none", label: t("networkScanForm.noCredential") },
-              ...credentials.map(({ id, name }) => ({
-                value: id,
-                label: name,
-              })),
-            ]}
-          />
-          <TextField
-            label={t("networkScanForm.username")}
-            placeholder={credential ? credential.username || undefined : "root"}
-            value={username}
-            onChange={setUsername}
-          />
-          <TextField
-            label={t("networkScanForm.tags")}
-            hint={t("networkScanForm.tagsHint")}
-            value={tags}
-            onChange={setTags}
-          />
-          <div>
-            <Button
-              variant="primary"
-              busy={adding}
-              disabled={!chosen.length}
-              onClick={() => void add()}
-            >
-              {t("networkScanForm.add", { count: chosen.length })}
-            </Button>
-          </div>
-        </SectionCard>
+        <ScanAddSection form={adding} count={chosen.length} />
       )}
     </FormPage>
   );

@@ -117,7 +117,6 @@
   "src/ui/hosts/editor/HostEditView.tsx > HostEditBody: 36",
   "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection > quickCreate: 26",
   "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection: 76",
-  "src/ui/hosts/scan/ScanView.tsx > ScanView: 38",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
   "src/ui/plugin-host/frames/foreign-views.ts > mountForeignView: 30",
