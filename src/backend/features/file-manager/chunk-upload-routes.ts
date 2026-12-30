@@ -3,7 +3,6 @@ import { Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
 import type { SFTPWrapper } from "ssh2";
 import { shellQuote } from "../../../types/shell-quote.js";
-import { ExpiringMap } from "../../utils/expiring-map.js";
 import { cleanUp } from "./leftovers.js";
 import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 import { getLiveSessionSftp, type SSHSession } from "./session.js";
@@ -26,7 +25,14 @@ interface ChunkUpload extends PartTarget {
   /** Written by root, since the login may not. */
   sudo: boolean;
   next: number;
+  session: SSHSession;
+  /** Removes the part when no more chunks come. */
+  timer?: NodeJS.Timeout;
 }
+
+/** How long an upload may wait for its next chunk. */
+const OPEN_MS = 6 * 60 * 60_000;
+const MAX_OPEN = 2000;
 
 interface Chunk {
   session: SSHSession;
@@ -79,13 +85,44 @@ const startAsRoot = (part: string, target: string) =>
 const finishAsRoot = (part: string, target: string, c: Chunk) =>
   `[ "$(wc -c < ${part})" -eq ${c.total} ] && { t=${target}; [ ! -L "$t" ] || t=$(readlink -f "$t"); ${c.overwrite ? "" : `[ ! -e "$t" ] && `}mv -f ${part} "$t"; }`;
 
+const removePart = ({ session, part, sudo }: ChunkUpload): Promise<void> =>
+  sudo
+    ? cleanUp(session, (open) =>
+        sudoReceive(open, `rm -f -- ${shellQuote(part)}`, Buffer.alloc(0)),
+      )
+    : dropPart(session, part);
+
 /** Uploads sent as raw chunks, in order. */
 export function registerFileChunkUploadRoutes(
   app: Express,
   deps: SessionDeps,
 ): void {
   const { ctx } = deps;
-  const open = new ExpiringMap<ChunkUpload>(6 * 60 * 60_000, 2000);
+  const open = new Map<string, ChunkUpload>();
+  ctx.disposables.add(() => {
+    for (const { timer } of open.values()) clearTimeout(timer);
+    open.clear();
+  });
+
+  function forget(key: string): void {
+    clearTimeout(open.get(key)?.timer);
+    open.delete(key);
+  }
+
+  /** Ends an upload that will not finish, with its part. */
+  async function discard(key: string): Promise<void> {
+    const upload = open.get(key);
+    forget(key);
+    if (upload) await removePart(upload);
+  }
+
+  function keepOpen(key: string, upload: ChunkUpload): void {
+    forget(key);
+    const [oldest] = open.keys();
+    if (oldest !== undefined && open.size >= MAX_OPEN) void discard(oldest);
+    const timer = setTimeout(() => void discard(key), OPEN_MS).unref();
+    open.set(key, { ...upload, timer });
+  }
 
   async function writeAsRoot(chunk: Chunk, upload: ChunkUpload): Promise<void> {
     const { session, target, offset, bytes, total, uploadRoot } = chunk;
@@ -108,7 +145,7 @@ export function registerFileChunkUploadRoutes(
   ): Promise<ChunkUpload> {
     try {
       const place = await createPart(sftp, target, { overwrite, uploadRoot });
-      return { ...place, sudo: false, next: 0 };
+      return { ...place, session, sudo: false, next: 0 };
     } catch (error) {
       // createPart has no reason for a file only root may write.
       const denied = await new Promise((resolve) =>
@@ -122,7 +159,7 @@ export function registerFileChunkUploadRoutes(
         !canRetryWithSudo(session, denied)
       )
         throw error;
-      return { part: partOf(target), target, sudo: true, next: 0 };
+      return { part: partOf(target), target, session, sudo: true, next: 0 };
     }
   }
 
@@ -131,11 +168,12 @@ export function registerFileChunkUploadRoutes(
       chunk;
     const sftp = await getLiveSessionSftp(session);
     if (signal.aborted) throw new UploadStoppedError();
-    const known = open.get(key);
-    if (offset === 0 && known && !known.sudo)
-      await dropPart(session, known.part);
-    const upload = offset === 0 ? await start(sftp, chunk) : known;
-    if (upload?.next !== offset) throw new OutOfOrderError();
+    if (offset === 0) await discard(key);
+    const known = offset === 0 ? await start(sftp, chunk) : open.get(key);
+    if (known?.next !== offset) throw new OutOfOrderError();
+    clearTimeout(known.timer);
+    // The person may have connected again since the last chunk.
+    const upload = { ...known, session };
     const last = offset + bytes.length >= total;
     try {
       if (upload.sudo) await writeAsRoot(chunk, upload);
@@ -156,20 +194,12 @@ export function registerFileChunkUploadRoutes(
         }
       }
     } catch (error) {
-      open.delete(key);
-      if (upload.sudo)
-        void cleanUp(session, (open) =>
-          sudoReceive(
-            open,
-            `rm -f -- ${shellQuote(upload.part)}`,
-            Buffer.alloc(0),
-          ),
-        );
-      else await dropPart(session, upload.part);
+      forget(key);
+      await removePart(upload);
       throw error;
     }
-    if (last) open.delete(key);
-    else open.set(key, { ...upload, next: offset + bytes.length });
+    if (last) forget(key);
+    else keepOpen(key, { ...upload, next: offset + bytes.length });
   }
 
   /**
@@ -227,7 +257,7 @@ export function registerFileChunkUploadRoutes(
           uploadRoot: queryText(req.query.uploadRoot),
           signal,
         },
-        `${sessionId}\0${target}`,
+        `${userId}\0${sessionId}\0${target}`,
       );
       const nextOffset = offset + bytes.length;
       ctx.log.info(

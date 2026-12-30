@@ -356,6 +356,32 @@ describe.skipIf(process.platform === "win32")("uploading a file", () => {
       expect(names()).toEqual([NAME, "up it's.bin"].sort());
     });
 
+    it("drops the part when no more chunks come", async () => {
+      fs.writeFileSync(target(), OLD);
+      const real = globalThis.setTimeout;
+      const giveUps: (() => void)[] = [];
+      const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+        run: () => void,
+        ms?: number,
+      ) => {
+        if (ms === 6 * 60 * 60_000) giveUps.push(run);
+        return real(run, ms);
+      }) as typeof setTimeout);
+      try {
+        await send(0, "first ", 12);
+      } finally {
+        spy.mockRestore();
+      }
+      expect(names()).toHaveLength(3);
+      expect(giveUps).toHaveLength(1);
+      giveUps[0]();
+      await vi.waitFor(() =>
+        expect(names()).toEqual([NAME, "up it's.bin"].sort()),
+      );
+      expect((await send(6, "second", 12)).status).toBe(409);
+      expect(read(target())).toBe(OLD);
+    });
+
     it("keeps the old file on a full disk", async () => {
       fs.writeFileSync(target(), OLD);
       await send(0, "first ", 12);
