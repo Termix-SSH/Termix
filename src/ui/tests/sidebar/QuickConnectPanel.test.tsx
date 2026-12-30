@@ -432,3 +432,25 @@ describe("QuickConnectPanel", () => {
     }
   });
 });
+
+describe("QuickConnectPanel missing details", () => {
+  it("disables connecting with an address and no user name", async () => {
+    registerDefaults();
+    const onConnect = await renderPanel();
+    fireEvent.change(
+      screen.getByPlaceholderText("newUi.sidebar.quickConnect.hostPlaceholder"),
+      { target: { value: "10.0.0.1" } },
+    );
+    const button = () =>
+      screen.getByText(buttonName("nav.terminal")).closest("button")!;
+    expect(button().disabled).toBe(false);
+    const user = screen.getByPlaceholderText(
+      "newUi.sidebar.quickConnect.usernamePlaceholder",
+    );
+    fireEvent.focus(user);
+    fireEvent.change(user, { target: { value: "" } });
+    expect(button().disabled).toBe(true);
+    fireEvent.keyDown(user, { key: "Enter" });
+    expect(onConnect).not.toHaveBeenCalled();
+  });
+});

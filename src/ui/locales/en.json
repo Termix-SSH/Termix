@@ -9451,6 +9451,7 @@
             "connectToAction": "Connect to {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Nothing installed can connect to this host type",
+            "loadFailed": "Could not load your credentials",
             "loadingTargets": "Loading ways to connect..."
           },
           "userProfile": {
