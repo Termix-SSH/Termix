@@ -100,7 +100,7 @@ vi.mock("@/api/ui-preferences-api", () => ({
 
 import { useTypedAddress } from "@/lib/typed-address";
 import { FindOverlay } from "@/shell/frame/FindOverlay";
-import { exactFirst, hostMatches } from "@/shell/frame/find";
+import { exactFirst, hostMatches } from "@/shell/frame/find-sections";
 
 function host(id: string, name: string, extra: Partial<Host> = {}): Host {
   return { id, name, ip: `192.0.2.${id}`, username: "u", ...extra } as Host;

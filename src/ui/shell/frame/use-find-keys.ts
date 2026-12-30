@@ -1,5 +1,5 @@
 import { useState, useEffect, type KeyboardEvent } from "react";
-import { flattenSections } from "@/shell/frame/find";
+import { flattenSections } from "@/shell/frame/find-sections";
 import type { FindItem, FindSection } from "@/shell/frame/find-types";
 
 export const LIST_ID = "find-results";

@@ -109,8 +109,5 @@
   "src/ui/settings/FeatureFields.tsx > FeatureFields: 26",
   "src/ui/settings/server/AutoCertificate.tsx > AutoCertificate: 38",
   "src/ui/settings/server/Tls.tsx > Tls: 36",
-  "src/ui/shell/controller/use-shell-lifecycle.ts > applyCloudPreferences: 33",
-  "src/ui/shell/frame/BottomBar.tsx > BottomBar: 47",
-  "src/ui/shell/frame/FrameSidebar.tsx > FrameSidebar: 36",
-  "src/ui/shell/frame/find.ts > useFindSections > useMemo callback: 33"
+  "src/ui/shell/frame/FrameSidebar.tsx > FrameSidebar: 36"
 ]

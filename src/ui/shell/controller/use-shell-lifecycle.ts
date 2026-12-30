@@ -39,21 +39,17 @@ const SNAPSHOT_KEYS = [
   "hiddenRailTabs",
 ];
 
-/** Applies a cloud-synced profile to this browser. */
-export function applyCloudPreferences(
-  prefs: UserPreferences,
-  setTheme: (theme: ThemeId) => void,
-  currentLanguage: string,
-  loginLanguage: string | null,
-) {
-  // Persist the current browser values before overwriting, so any tab can restore them
-  if (!localStorage.getItem("termix-local-snapshot")) {
-    const snap: Record<string, string | null> = {
-      __theme: localStorage.getItem("termix-theme"),
-    };
-    for (const key of SNAPSHOT_KEYS) snap[key] = localStorage.getItem(key);
-    localStorage.setItem("termix-local-snapshot", JSON.stringify(snap));
-  }
+/** The current browser values, kept once so they can be restored. */
+function snapshotLocalValues() {
+  if (localStorage.getItem("termix-local-snapshot")) return;
+  const snap: Record<string, string | null> = {
+    __theme: localStorage.getItem("termix-theme"),
+  };
+  for (const key of SNAPSHOT_KEYS) snap[key] = localStorage.getItem(key);
+  localStorage.setItem("termix-local-snapshot", JSON.stringify(snap));
+}
+
+function applyLook(prefs: UserPreferences, setTheme: (theme: ThemeId) => void) {
   // The account's own pick wins over the older profile field.
   const cloudTheme = prefs.themeId ?? prefs.theme;
   if (cloudTheme) setTheme(cloudTheme as ThemeId);
@@ -71,6 +67,13 @@ export function applyCloudPreferences(
     setUiFont(prefs.uiFont || null, true);
   }
   if (prefs.dateFormat) setDateFormatPrefs(parseDateFormat(prefs.dateFormat));
+}
+
+function applyLanguage(
+  prefs: UserPreferences,
+  currentLanguage: string,
+  loginLanguage: string | null,
+) {
   const preferredLanguage = loginLanguage ?? prefs.language;
   if (preferredLanguage && preferredLanguage !== currentLanguage) {
     void changeAppLanguage(preferredLanguage);
@@ -78,47 +81,40 @@ export function applyCloudPreferences(
   if (loginLanguage && loginLanguage !== prefs.language) {
     void saveUserPreferences({ language: loginLanguage });
   }
-  if (
-    prefs.commandPaletteEnabled !== null &&
-    prefs.commandPaletteEnabled !== undefined
-  )
-    localStorage.setItem(
-      "commandPaletteShortcutEnabled",
-      String(prefs.commandPaletteEnabled),
-    );
-  if (prefs.showHostTags !== null && prefs.showHostTags !== undefined) {
-    localStorage.setItem("showHostTags", String(prefs.showHostTags));
-    window.dispatchEvent(new CustomEvent("showHostTagsChanged"));
-  }
-  if (prefs.hostTrayOnClick !== null && prefs.hostTrayOnClick !== undefined)
-    localStorage.setItem("hostTrayOnClick", String(prefs.hostTrayOnClick));
-  if (prefs.pinAppRail !== null && prefs.pinAppRail !== undefined) {
-    localStorage.setItem("pinAppRail", String(prefs.pinAppRail));
-    window.dispatchEvent(new Event("pinAppRailChanged"));
-  }
-  if (
-    prefs.expandAppRailOnHover !== null &&
-    prefs.expandAppRailOnHover !== undefined
-  ) {
-    localStorage.setItem(
-      "expandAppRailOnHover",
-      String(prefs.expandAppRailOnHover),
-    );
-    window.dispatchEvent(new Event("expandAppRailOnHoverChanged"));
-  }
-  if (
-    prefs.disableUpdateCheck !== null &&
-    prefs.disableUpdateCheck !== undefined
-  )
-    localStorage.setItem(
-      "disableUpdateCheck",
-      String(prefs.disableUpdateCheck),
-    );
-  if (prefs.confirmTabClose !== null && prefs.confirmTabClose !== undefined)
-    localStorage.setItem("confirmTabClose", String(prefs.confirmTabClose));
-  if (prefs.hiddenRailTabs !== null && prefs.hiddenRailTabs !== undefined) {
-    localStorage.setItem("hiddenRailTabs", prefs.hiddenRailTabs);
-    window.dispatchEvent(new CustomEvent("hiddenRailTabsChanged"));
+}
+
+/** Profile fields kept in localStorage, with the event that says so. */
+const SYNCED_VALUES: [keyof UserPreferences, string, string?][] = [
+  ["commandPaletteEnabled", "commandPaletteShortcutEnabled"],
+  ["showHostTags", "showHostTags", "showHostTagsChanged"],
+  ["hostTrayOnClick", "hostTrayOnClick"],
+  ["pinAppRail", "pinAppRail", "pinAppRailChanged"],
+  [
+    "expandAppRailOnHover",
+    "expandAppRailOnHover",
+    "expandAppRailOnHoverChanged",
+  ],
+  ["disableUpdateCheck", "disableUpdateCheck"],
+  ["confirmTabClose", "confirmTabClose"],
+  ["hiddenRailTabs", "hiddenRailTabs", "hiddenRailTabsChanged"],
+];
+
+/** Applies a cloud-synced profile to this browser. */
+export function applyCloudPreferences(
+  prefs: UserPreferences,
+  setTheme: (theme: ThemeId) => void,
+  currentLanguage: string,
+  loginLanguage: string | null,
+) {
+  // Persist the current browser values before overwriting, so any tab can restore them
+  snapshotLocalValues();
+  applyLook(prefs, setTheme);
+  applyLanguage(prefs, currentLanguage, loginLanguage);
+  for (const [field, key, event] of SYNCED_VALUES) {
+    const value = prefs[field];
+    if (value === null || value === undefined) continue;
+    localStorage.setItem(key, String(value));
+    if (event) window.dispatchEvent(new CustomEvent(event));
   }
 }
 

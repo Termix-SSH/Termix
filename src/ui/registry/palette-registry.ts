@@ -4,7 +4,7 @@ import { byOrderThenId, createRegistry } from "@/lib/registry";
 import type { TabShellCallbacks } from "./tab-registry";
 
 /** A command palette entry a plugin contributes. */
-interface PaletteEntryDef {
+export interface PaletteEntryDef {
   id: string;
   pluginId?: string;
   titleKey: string;
@@ -51,7 +51,7 @@ export interface PaletteItemDef {
 }
 
 /** A searchable group of items a plugin fills, e.g. its saved commands. */
-interface PaletteGroupDef {
+export interface PaletteGroupDef {
   id: string;
   pluginId?: string;
   titleKey: string;

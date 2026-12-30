@@ -94,3 +94,29 @@ describe("applyCloudPreferences: interface font", () => {
     setUiFont(null, true);
   });
 });
+
+describe("applyCloudPreferences: synced values", () => {
+  it("writes the set ones, keeps the rest and says what changed", () => {
+    localStorage.setItem("pinAppRail", "false");
+    const changed = vi.fn();
+    window.addEventListener("showHostTagsChanged", changed);
+    applyCloudPreferences(
+      {
+        ...cloud,
+        showHostTags: false,
+        confirmTabClose: true,
+        hiddenRailTabs: "a,b",
+        pinAppRail: null,
+      },
+      vi.fn(),
+      "en",
+      null,
+    );
+    window.removeEventListener("showHostTagsChanged", changed);
+    expect(localStorage.getItem("showHostTags")).toBe("false");
+    expect(localStorage.getItem("confirmTabClose")).toBe("true");
+    expect(localStorage.getItem("hiddenRailTabs")).toBe("a,b");
+    expect(localStorage.getItem("pinAppRail")).toBe("false");
+    expect(changed).toHaveBeenCalledOnce();
+  });
+});

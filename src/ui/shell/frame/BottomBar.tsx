@@ -20,13 +20,16 @@ import {
   XIcon,
 } from "@/components/icons";
 import { tabIcon } from "../tabUtils";
-import { useShellController } from "@/shell/controller/shell-context";
+import { useShell } from "@/shell/controller/shell-context";
+import type { Host } from "@/types/ui-types";
+import type { TabHandle } from "@/app-api";
 import {
   SLOW_DELAY_MS,
   useConnections,
   useDelay,
   useLiveBackground,
   useReopenBackground,
+  type ConnectionState,
 } from "./use-connections";
 import { useServerStatus } from "@/lib/server-status";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -59,7 +62,8 @@ const Tunnels = withPluginContext(
 
 function RunningTunnels() {
   const { t } = useTranslation();
-  const { hosts, tabs } = useShellController();
+  const hosts = useShell((shell) => shell.hosts.list);
+  const openSingleton = useShell((shell) => shell.tabs.openSingleton);
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   useEffect(
@@ -78,7 +82,7 @@ function RunningTunnels() {
       <BarMenu label={t("frame.tunnels", { count })} align="end" wide>
         <Suspense>
           <Tunnels
-            hosts={hosts.list as unknown as PluginHostRecord[]}
+            hosts={hosts as unknown as PluginHostRecord[]}
             isVisible={open}
             showHost
             menu
@@ -91,7 +95,7 @@ function RunningTunnels() {
           label={t("frame.openTunnels")}
           onClick={() => {
             setOpen(false);
-            tabs.openSingleton("tunnel");
+            openSingleton("tunnel");
           }}
         />
       </BarMenu>
@@ -101,13 +105,13 @@ function RunningTunnels() {
 
 function SyncNotice() {
   const { t } = useTranslation();
-  const { callbacks } = useShellController();
+  const openRailView = useShell((shell) => shell.callbacks.openRailView);
   const tone = useSyncTone();
   if (tone !== "warning" && tone !== "error") return null;
   return (
     <BarButton
       tone={tone === "error" ? "error" : "warn"}
-      onClick={() => callbacks.openRailView("sync")}
+      onClick={() => openRailView("sync")}
     >
       {t(tone === "error" ? "frame.syncOffline" : "frame.syncBehind")}
     </BarButton>
@@ -117,7 +121,8 @@ function SyncNotice() {
 /** A newer Termix is out. Admins only, as they are the ones who update. */
 function UpdateReady() {
   const { t } = useTranslation();
-  const { isAdmin, isElectron } = useShellController();
+  const isAdmin = useShell((shell) => shell.isAdmin);
+  const isElectron = useShell((shell) => shell.isElectron);
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!isAdmin || isElectron) return;
@@ -145,11 +150,185 @@ function UpdateReady() {
   );
 }
 
+/** The front tab's host: its connection, and what can be done to it. */
+function HostStatus({
+  host,
+  terminal,
+  handle,
+  connected,
+  connecting,
+  since,
+}: {
+  host: Host;
+  terminal: boolean;
+  handle: TabHandle | null | undefined;
+  connected: boolean | undefined;
+  connecting: boolean;
+  since: number | undefined;
+}) {
+  const { t } = useTranslation();
+  const delay = useDelay(handle, connected);
+  const slow = delay !== undefined && delay > SLOW_DELAY_MS;
+  const dot = connecting
+    ? "idle"
+    : connected === false
+      ? "bad"
+      : slow
+        ? "warn"
+        : connected
+          ? "ok"
+          : "idle";
+  const state = connected
+    ? "frame.connected"
+    : connecting
+      ? "frame.connecting"
+      : "frame.disconnected";
+  const facts = [{ label: t("frame.address"), value: host.ip }];
+  if (since) {
+    facts.push({
+      label: t("frame.since"),
+      value: formatTime(since, { seconds: true }),
+    });
+  }
+  if (connected && delay !== undefined) {
+    facts.push({
+      label: t("frame.delayLabel"),
+      value: t("frame.delayMs", { ms: delay }),
+    });
+  }
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <BarButton tone={dot === "bad" ? "error" : slow ? "warn" : undefined}>
+          <StatusDot tone={dot} />
+          {host.name} {connected === undefined ? "" : t(state)}
+          {connected && delay !== undefined
+            ? `, ${t("frame.delayMs", { ms: delay })}`
+            : ""}
+          <CarefulMark host={host} />
+        </BarButton>
+      </PopoverTrigger>
+      <BarMenu label={host.name}>
+        <BarMenuFacts facts={facts} />
+        {connected && handle && terminal && (
+          <Suspense>
+            <BarConnectionDetails handle={handle} />
+          </Suspense>
+        )}
+        <BarMenuLine />
+        <BarMenuItem
+          icon={<CopyIcon />}
+          label={t("frame.copyAddress")}
+          onClick={() => void copyToClipboard(host.ip)}
+        />
+        {handle?.reconnect && (
+          <BarMenuItem
+            icon={<SyncIcon />}
+            label={t("frame.reconnect")}
+            onClick={handle.reconnect}
+          />
+        )}
+        {handle?.disconnect && connected && (
+          <BarMenuItem
+            icon={<StopIcon />}
+            label={t("frame.disconnect")}
+            danger
+            onClick={handle.disconnect}
+          />
+        )}
+      </BarMenu>
+    </Popover>
+  );
+}
+
+function HostCount() {
+  const { t } = useTranslation();
+  const hosts = useShell((shell) => shell.hosts.list);
+  const { getStatus } = useServerStatus();
+  const offline = hosts.filter(
+    (h) => getStatus(Number(h.id)) === "offline",
+  ).length;
+  return (
+    <span>
+      {t("frame.hosts", { count: hosts.length })}
+      {offline > 0 && t("frame.offline", { count: offline })}
+    </span>
+  );
+}
+
+/** Every live connection, including sessions left running. */
+function Connections({ states }: { states: Record<string, ConnectionState> }) {
+  const { t } = useTranslation();
+  const tabs = useShell((shell) => shell.tabs);
+  const background = useLiveBackground(tabs.background, tabs.list);
+  const reopen = useReopenBackground();
+  const connectedTabs = tabs.list.filter((tab) => states[tab.id]?.connected);
+  if (connectedTabs.length + background.length === 0) return null;
+  const hostCount = new Set([
+    ...connectedTabs.map((tab) => String(tab.host?.id ?? tab.id)),
+    ...background.map(({ record }) => String(record.hostId)),
+  ]).size;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <BarButton>{t("frame.connections", { count: hostCount })}</BarButton>
+      </PopoverTrigger>
+      <BarMenu label={t("frame.connectionsTitle")} align="end">
+        {connectedTabs.map((tab) => (
+          <BarMenuItem
+            key={tab.id}
+            icon={tabIcon(tab.type)}
+            label={tab.customLabel ?? tab.label}
+            onClick={() => tabs.setActive(tab.id)}
+            onClose={() => void tabs.close(tab.id)}
+            end={
+              <IconButton
+                label={t("common.close")}
+                onClick={() => void tabs.close(tab.id)}
+              >
+                <XIcon />
+              </IconButton>
+            }
+          />
+        ))}
+        {background.map(({ record, sessionId, startedAt }) => (
+          <BarMenuItem
+            key={record.id}
+            icon={<HistoryIcon />}
+            label={t("frame.leftRunning", { name: record.label })}
+            onClick={() => reopen(record, sessionId)}
+            end={
+              startedAt ? (
+                <span className="shrink-0 px-2 text-small text-fg-dim">
+                  {formatTime(startedAt)}
+                </span>
+              ) : undefined
+            }
+          />
+        ))}
+        {connectedTabs.length > 0 && (
+          <>
+            <BarMenuLine />
+            <BarMenuItem
+              icon={<StopIcon />}
+              label={t("frame.disconnectAll")}
+              onClick={() =>
+                connectedTabs.forEach((tab) =>
+                  tabs.handleFor(tab.id)?.disconnect?.(),
+                )
+              }
+            />
+          </>
+        )}
+      </BarMenu>
+    </Popover>
+  );
+}
+
 export function BottomBar({ phone }: { phone: boolean }) {
   const { tabBar } = useLayout();
-  const { tabs, hosts, isElectron } = useShellController();
-  const { t } = useTranslation();
-  const { getStatus } = useServerStatus();
+  const tabs = useShell((shell) => shell.tabs);
+  const isElectron = useShell((shell) => shell.isElectron);
   const states = useConnections(tabs.list, tabs.handleFor, !phone);
   const active = frontTab(tabs.list, tabs.activeId);
   const outlet = useCallback(
@@ -159,193 +338,31 @@ export function BottomBar({ phone }: { phone: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new ref only for another tab
     [active?.id],
   );
-  const handle = active ? tabs.handleFor(active.id) : undefined;
-  const connected = active ? states[active.id]?.connected : undefined;
-  const connecting = !connected && !!(active && states[active.id]?.connecting);
-  const delay = useDelay(phone ? undefined : handle, connected);
-  const background = useLiveBackground(phone ? [] : tabs.background, tabs.list);
-  const reopen = useReopenBackground();
   if (phone)
     return (
       <StatusBar className="empty:hidden">
         <JobsButton phone />
       </StatusBar>
     );
-  const host = active?.host;
-  const connectedTabs = tabs.list.filter((tab) => states[tab.id]?.connected);
-  const offline = hosts.list.filter(
-    (h) => getStatus(Number(h.id)) === "offline",
-  ).length;
-  const since = active && states[active.id]?.since;
-  const slow = delay !== undefined && delay > SLOW_DELAY_MS;
+  const state = active ? states[active.id] : undefined;
   return (
     <StatusBar>
-      {host && (
-        <Popover>
-          <PopoverTrigger asChild>
-            <BarButton
-              tone={
-                connected === false && !connecting
-                  ? "error"
-                  : slow
-                    ? "warn"
-                    : undefined
-              }
-            >
-              <StatusDot
-                tone={
-                  connecting
-                    ? "idle"
-                    : connected === false
-                      ? "bad"
-                      : slow
-                        ? "warn"
-                        : connected
-                          ? "ok"
-                          : "idle"
-                }
-              />
-              {host.name}{" "}
-              {connected === undefined
-                ? ""
-                : t(
-                    connected
-                      ? "frame.connected"
-                      : connecting
-                        ? "frame.connecting"
-                        : "frame.disconnected",
-                  )}
-              {connected && delay !== undefined
-                ? `, ${t("frame.delayMs", { ms: delay })}`
-                : ""}
-              <CarefulMark host={host} />
-            </BarButton>
-          </PopoverTrigger>
-          <BarMenu label={host.name}>
-            <BarMenuFacts
-              facts={[
-                { label: t("frame.address"), value: host.ip },
-                ...(since
-                  ? [
-                      {
-                        label: t("frame.since"),
-                        value: formatTime(since, { seconds: true }),
-                      },
-                    ]
-                  : []),
-                ...(connected && delay !== undefined
-                  ? [
-                      {
-                        label: t("frame.delayLabel"),
-                        value: t("frame.delayMs", { ms: delay }),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-            {connected && handle && active?.type === "terminal" && (
-              <Suspense>
-                <BarConnectionDetails handle={handle} />
-              </Suspense>
-            )}
-            <BarMenuLine />
-            <BarMenuItem
-              icon={<CopyIcon />}
-              label={t("frame.copyAddress")}
-              onClick={() => void copyToClipboard(host.ip)}
-            />
-            {handle?.reconnect && (
-              <BarMenuItem
-                icon={<SyncIcon />}
-                label={t("frame.reconnect")}
-                onClick={handle.reconnect}
-              />
-            )}
-            {handle?.disconnect && connected && (
-              <BarMenuItem
-                icon={<StopIcon />}
-                label={t("frame.disconnect")}
-                danger
-                onClick={handle.disconnect}
-              />
-            )}
-          </BarMenu>
-        </Popover>
+      {active?.host && (
+        <HostStatus
+          host={active.host}
+          terminal={active.type === "terminal"}
+          handle={tabs.handleFor(active.id)}
+          connected={state?.connected}
+          connecting={!state?.connected && !!state?.connecting}
+          since={state?.since}
+        />
       )}
-      {active?.type === "hosts" && (
-        <span>
-          {t("frame.hosts", { count: hosts.list.length })}
-          {offline > 0 && t("frame.offline", { count: offline })}
-        </span>
-      )}
+      {active?.type === "hosts" && <HostCount />}
       <span ref={outlet} className="flex min-w-0 items-center gap-2 truncate" />
       <div className="ms-auto flex h-full items-center gap-1">
         <JobsButton />
         <RunningTunnels />
-        {connectedTabs.length + background.length > 0 && (
-          <Popover>
-            <PopoverTrigger asChild>
-              <BarButton>
-                {t("frame.connections", {
-                  count: new Set([
-                    ...connectedTabs.map((tab) =>
-                      String(tab.host?.id ?? tab.id),
-                    ),
-                    ...background.map(({ record }) => String(record.hostId)),
-                  ]).size,
-                })}
-              </BarButton>
-            </PopoverTrigger>
-            <BarMenu label={t("frame.connectionsTitle")} align="end">
-              {connectedTabs.map((tab) => (
-                <BarMenuItem
-                  key={tab.id}
-                  icon={tabIcon(tab.type)}
-                  label={tab.customLabel ?? tab.label}
-                  onClick={() => tabs.setActive(tab.id)}
-                  onClose={() => void tabs.close(tab.id)}
-                  end={
-                    <IconButton
-                      label={t("common.close")}
-                      onClick={() => void tabs.close(tab.id)}
-                    >
-                      <XIcon />
-                    </IconButton>
-                  }
-                />
-              ))}
-              {background.map(({ record, sessionId, startedAt }) => (
-                <BarMenuItem
-                  key={record.id}
-                  icon={<HistoryIcon />}
-                  label={t("frame.leftRunning", { name: record.label })}
-                  onClick={() => reopen(record, sessionId)}
-                  end={
-                    startedAt ? (
-                      <span className="shrink-0 px-2 text-small text-fg-dim">
-                        {formatTime(startedAt)}
-                      </span>
-                    ) : undefined
-                  }
-                />
-              ))}
-              {connectedTabs.length > 0 && (
-                <>
-                  <BarMenuLine />
-                  <BarMenuItem
-                    icon={<StopIcon />}
-                    label={t("frame.disconnectAll")}
-                    onClick={() =>
-                      connectedTabs.forEach((tab) =>
-                        tabs.handleFor(tab.id)?.disconnect?.(),
-                      )
-                    }
-                  />
-                </>
-              )}
-            </BarMenu>
-          </Popover>
-        )}
+        <Connections states={states} />
         {isElectron && <SyncNotice />}
         <UpdateReady />
         {tabBar === "off" && (
