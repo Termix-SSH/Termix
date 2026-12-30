@@ -1,6 +1,8 @@
 import type { Client as SSHClientType } from "ssh2";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { isRetriableDnsError } from "../../hosts/ssh-dns.js";
+import { closeClient } from "../../hosts/close-client.js";
+import { plainError } from "./connect-events.js";
 import {
   createCloudflareTunnelStream,
   normalizeCloudflareEndpoint,
@@ -77,6 +79,11 @@ function jumpHostPrompts(
   };
 }
 
+/** Every address of the host refused or stayed silent. */
+function isDialError(error: unknown): boolean {
+  return (error as { syscall?: unknown } | null)?.syscall === "connect";
+}
+
 /** Opens what the SSH connection runs over. False when the attempt is over. */
 export async function openTransport(
   c: TerminalConnection,
@@ -93,7 +100,7 @@ export async function openTransport(
       | undefined;
     sock?.on?.("error", () => {});
     sock?.destroy?.();
-    a.jumpClient?.end();
+    closeClient(a.jumpClient);
   };
 
   let via: string;
@@ -102,11 +109,13 @@ export async function openTransport(
     const transport = await c.ctx.ssh.openTransport(a.target, a.connectConfig, {
       // Resolved above, or deliberately left to the jump host.
       resolveDns: false,
+      addresses: a.addresses,
       log: (level, message) => a.sendLog("handshake", level, message),
       prompt: jumpHostPrompts(c, a),
     });
     a.jumpClient = transport.jumpClient as SSHClientType | null;
     via = transport.via;
+    a.dialed = via === "direct" && !a.tunnel.enabled;
   } catch (error) {
     a.dropTransport();
     if (!isCurrent(c, a)) return false;
@@ -122,7 +131,9 @@ export async function openTransport(
       message:
         error instanceof Error && error.name === "JumpHostChainError"
           ? `Failed to connect through jump hosts: ${error.message}`
-          : getErrorMessage(error),
+          : isDialError(error)
+            ? plainError(getErrorMessage(error), a.ip)
+            : getErrorMessage(error),
     });
     return false;
   }

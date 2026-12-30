@@ -32,7 +32,8 @@ import type {
   SshConnectPurpose,
   SshPromptChannel,
 } from "./types.js";
-import { endQuietly } from "../../utils/end-quietly.js";
+import { closeClient } from "../close-client.js";
+import type { Duplex } from "node:stream";
 import { explainHostKeyError } from "../unsupported-key.js";
 
 export class SshConnectError extends Error {
@@ -175,8 +176,15 @@ export async function connectHost(
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    endQuietly(client);
-    jumpClient?.end();
+    closeClient(client);
+    closeClient(jumpClient);
+  };
+  // ssh2 may refuse the config before it takes the stream over.
+  const dropTransport = () => {
+    const sock = config.sock as Duplex | undefined;
+    sock?.on?.("error", () => undefined);
+    sock?.destroy?.();
+    closeClient(jumpClient);
   };
 
   await new Promise<void>((resolve, reject) => {
@@ -211,7 +219,7 @@ export async function connectHost(
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
-      jumpClient?.end();
+      dispose();
       const authFailed = /All configured authentication methods failed/i.test(
         error.message,
       );
@@ -238,7 +246,7 @@ export async function connectHost(
     });
 
     client.on("close", () => {
-      jumpClient?.end();
+      closeClient(jumpClient);
       // A server that hangs up during the login gives no error of its own.
       if (settled) return;
       settled = true;
@@ -278,7 +286,7 @@ export async function connectHost(
       if (!settled) {
         settled = true;
         clearTimeout(timeout);
-        jumpClient?.end();
+        dropTransport();
         reject(error);
       }
     }

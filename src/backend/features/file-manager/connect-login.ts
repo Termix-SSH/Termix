@@ -289,7 +289,12 @@ export async function runConnectLogin(login: ConnectLogin): Promise<void> {
     // Already answered with a jump host prompt: fail the pending verify.
     if (answered) return void client.emit("error", error as Error);
     const jumpFailed = isJumpHostChainError(error);
-    const stage = jumpFailed || jumpHostCount > 0 ? "jump" : "proxy";
+    const stage =
+      jumpFailed || jumpHostCount > 0
+        ? "jump"
+        : hasSocks5Config(host)
+          ? "proxy"
+          : "tcp";
     log("error", stage, getErrorMessage(error));
     const text = jumpFailed
       ? "Failed to connect through jump hosts"

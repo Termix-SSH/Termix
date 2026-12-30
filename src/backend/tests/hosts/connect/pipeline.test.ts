@@ -63,7 +63,8 @@ vi.mock("../../../network/socks5-helper.js", () => ({
   createSocks5Connection: mocks.createSocks5Connection,
 }));
 vi.mock("../../../hosts/ssh-dns.js", () => ({
-  resolveSshConnectConfigHost: async (config: unknown) => config,
+  stripIpv6Brackets: (ip: string) => ip.replace(/^\[|\]$/g, ""),
+  resolveHostForSshConnect: async (ip: string) => ({ addresses: [ip] }),
 }));
 vi.mock("../../../hosts/host-resolver.js", () => ({
   resolveHostById: mocks.resolveHostById,

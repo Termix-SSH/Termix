@@ -7,6 +7,7 @@ import {
 import type { WebSocket } from "ws";
 import { buildSSHAlgorithms } from "../ssh-algorithms.js";
 import { SSHHostKeyVerifier } from "../host-key-verifier.js";
+import { stripIpv6Brackets } from "../ssh-dns.js";
 import { resolveSshKeepalive } from "../ssh-keepalive.js";
 import {
   SshAuthProviderMissingError,
@@ -129,10 +130,6 @@ interface BuiltConnectConfig {
 }
 
 const noopLog: SshAuthLog = () => {};
-
-function stripIpv6Brackets(ip: string): string {
-  return ip?.replace(/^\[|\]$/g, "") || ip;
-}
 
 /**
  * Builds the ssh2 config for one host: base settings for the purpose, the

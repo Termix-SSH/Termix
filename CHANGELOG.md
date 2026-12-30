@@ -650,6 +650,11 @@
 - Deleting a host while its stats are read no longer fills the log with errors
 - Sizes and speeds just under the next unit read 1.0 MB instead of 1024 KB, and sizes just under ten read 10 KB instead of 10.0 KB
 - Old servers such as OpenSSH 5.3 connect right away instead of taking up to 30 seconds or failing
+- A host name with several addresses connects through the next one when the first is dead
+- Jump hosts and proxies reach hosts saved with an IPv6 address in brackets
+- The first jump host uses its own port knocking and its choice of IPv4 or IPv6, and a failed proxy in front of it says why
+- Port knocking works over IPv6, and a knock on a silent port is no longer sent twice
+- A jump host that never answers no longer keeps a connection waiting forever
 - Output of a pasted command is highlighted like output of a typed one
 - The key bar under a terminal on a phone scrolls when you swipe over its keys
 - Copy on select works when you let go of the mouse outside the terminal

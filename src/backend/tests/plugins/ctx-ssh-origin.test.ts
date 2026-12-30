@@ -26,8 +26,10 @@ vi.mock("../../hosts/host-resolver.js", () => ({
   resolveHostOrigin: async (hostId: number) => h.origins.get(hostId) ?? null,
 }));
 vi.mock("../../hosts/ssh-dns.js", () => ({
-  resolveSshConnectConfigHost: async () => {
+  stripIpv6Brackets: (ip: string) => ip,
+  resolveHostForSshConnect: async (ip: string) => {
     h.dns += 1;
+    return { addresses: [ip] };
   },
 }));
 

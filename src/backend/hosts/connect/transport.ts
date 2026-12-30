@@ -6,7 +6,6 @@
 
 import type { Client } from "ssh2";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { systemLogger } from "../../logging/logger.js";
 import {
   createSocks5Connection,
   type SOCKS5Config,
@@ -14,8 +13,9 @@ import {
 import type { ProxyNode } from "../../../types/index.js";
 import { createJumpHostChain } from "../jump-host-chain.js";
 import { openProvidedTransport } from "./transport-providers.js";
-import { resolveSshConnectConfigHost } from "../ssh-dns.js";
-import { performPortKnocking } from "../terminal-auth-helpers.js";
+import { closeClient } from "../close-client.js";
+import { forwardThrough, knock, routeDirect } from "../ssh-dial.js";
+import { stripIpv6Brackets } from "../ssh-dns.js";
 import { noteTransport, proxyTransport } from "./connection-details.js";
 import type {
   MutableConnectConfig,
@@ -56,6 +56,8 @@ export interface OpenTransportOptions {
   portKnock?: boolean;
   /** Resolve DNS up front for a direct connection. Default true. */
   resolveDns?: boolean;
+  /** Looked up already, for a direct connection, in the order to try. */
+  addresses?: string[];
   log?: SshAuthLog;
 }
 
@@ -64,32 +66,58 @@ interface OpenedTransport {
   via: "direct" | "proxy" | "jump" | "provided";
 }
 
-function forwardThrough(
-  jumpClient: Client,
+async function openThroughJumpHosts(
   host: SshConnectHost,
-): Promise<NonNullable<MutableConnectConfig["sock"]>> {
-  return new Promise((resolve, reject) => {
-    jumpClient.forwardOut(
-      "127.0.0.1",
-      0,
-      host.ip,
-      host.port || 22,
-      (err, stream) => {
-        if (err) {
-          reject(
-            new SshTransportError(
-              "Failed to forward through jump host: " + err.message,
-              "jump-forward",
-              { cause: err },
-            ),
-          );
-          return;
-        }
-        noteTransport(stream, { kind: "jump", through: jumpClient });
-        resolve(stream);
-      },
+  config: MutableConnectConfig,
+  userId: string,
+  prompt?: SshPromptChannel,
+): Promise<OpenedTransport> {
+  const jumpClient = await createJumpHostChain(
+    host.jumpHosts ?? [],
+    userId,
+    prompt,
+  );
+  if (!jumpClient) {
+    throw new SshTransportError(
+      "Failed to connect through jump hosts",
+      "jump-host",
     );
-  });
+  }
+  try {
+    config.sock = await forwardThrough(jumpClient, host.ip, host.port || 22);
+  } catch (error) {
+    closeClient(jumpClient);
+    throw new SshTransportError(
+      "Failed to forward through jump host: " + getErrorMessage(error),
+      "jump-forward",
+      { cause: error },
+    );
+  }
+  return { jumpClient, via: "jump" };
+}
+
+async function openThroughProxy(
+  host: SshConnectHost,
+  config: MutableConnectConfig,
+  proxyConfig: SOCKS5Config,
+): Promise<boolean> {
+  try {
+    const socket = await createSocks5Connection(
+      stripIpv6Brackets(host.ip),
+      host.port || 22,
+      proxyConfig,
+    );
+    if (!socket) return false;
+    noteTransport(socket, proxyTransport(proxyConfig));
+    config.sock = socket;
+    return true;
+  } catch (error) {
+    throw new SshTransportError(
+      "Proxy connection failed: " + getErrorMessage(error),
+      "proxy",
+      { cause: error },
+    );
+  }
 }
 
 export async function openSshTransport(
@@ -112,70 +140,31 @@ export async function openSshTransport(
     return { jumpClient: null, via: "provided" };
   }
 
-  if (
-    options.portKnock !== false &&
-    Array.isArray(host.portKnockSequence) &&
-    host.portKnockSequence.length > 0
-  ) {
-    try {
-      await performPortKnocking(host.ip, host.portKnockSequence);
-    } catch {
-      systemLogger.warn("Port knocking failed, attempting connection anyway", {
-        operation: "port_knock",
-        hostId: host.id,
-      });
-    }
-  }
-
-  let via: OpenedTransport["via"] = "direct";
-
+  const target = {
+    id: host.id,
+    ip: host.ip,
+    port: host.port || 22,
+    knocks: options.portKnock === false ? null : host.portKnockSequence,
+  };
   const jumpUserId = host.userId || "";
   if (host.jumpHosts && host.jumpHosts.length > 0 && jumpUserId) {
-    const jumpClient = await createJumpHostChain(
-      host.jumpHosts,
-      jumpUserId,
-      options.prompt,
-    );
-    if (!jumpClient) {
-      throw new SshTransportError(
-        "Failed to connect through jump hosts",
-        "jump-host",
-      );
-    }
-    try {
-      config.sock = await forwardThrough(jumpClient, host);
-    } catch (error) {
-      jumpClient.end();
-      throw error;
-    }
-    return { jumpClient, via: "jump" };
+    await knock(target);
+    return openThroughJumpHosts(host, config, jumpUserId, options.prompt);
   }
 
   const proxyConfig = getHostSocks5Config(host);
-  if (proxyConfig && via === "direct") {
-    try {
-      const proxySocket = await createSocks5Connection(
-        host.ip,
-        host.port || 22,
-        proxyConfig,
-      );
-      if (proxySocket) {
-        noteTransport(proxySocket, proxyTransport(proxyConfig));
-        config.sock = proxySocket;
-        via = "proxy";
-      }
-    } catch (error) {
-      throw new SshTransportError(
-        "Proxy connection failed: " + getErrorMessage(error),
-        "proxy",
-        { cause: error },
-      );
+  if (proxyConfig) {
+    await knock(target);
+    if (await openThroughProxy(host, config, proxyConfig)) {
+      return { jumpClient: null, via: "proxy" };
     }
   }
 
-  if (via === "direct" && options.resolveDns !== false) {
-    await resolveSshConnectConfigHost(config, host.sshOptions?.ipFamily);
-  }
-
-  return { jumpClient: null, via };
+  await routeDirect(config, {
+    ...target,
+    family: host.sshOptions?.ipFamily,
+    addresses: options.addresses,
+    resolveDns: options.resolveDns,
+  });
+  return { jumpClient: null, via: "direct" };
 }

@@ -6,7 +6,7 @@
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
-import type { AddressInfo } from "node:net";
+import net, { type AddressInfo } from "node:net";
 import path from "node:path";
 import type { Duplex } from "node:stream";
 import { Client, Server, utils, type Connection, type SFTPWrapper } from "ssh2";
@@ -56,6 +56,8 @@ interface SshFaults {
   noSftp?: boolean;
   /** Exec answers like a login that may only use SFTP. */
   noShell?: boolean;
+  /** Connections through this host fail, or get no answer. */
+  forward?: "refuse" | "silent";
   /** Shell put in front of every command. */
   prefix?: string;
 }
@@ -288,11 +290,12 @@ function serveSftp(
 /**
  * Starts the server. home is where relative SFTP paths and exec start. Two
  * servers on one machine share /tmp, so each can get its own folder for it.
- * With a password, only that password signs in.
+ * With a password, only that password signs in. With a code, the server
+ * asks for it after that and takes nothing else.
  */
 export async function startLocalSshServer(
   home: string,
-  options: { privateTmp?: string; password?: string } = {},
+  options: { privateTmp?: string; password?: string; code?: string } = {},
 ): Promise<LocalSshServer> {
   const tmp = options.privateTmp;
   hostKey ??= utils.generateKeyPairSync("ed25519").private;
@@ -307,7 +310,16 @@ export async function startLocalSshServer(
     client.on("close", () => clients.delete(client));
     client.on("error", () => {});
     client.on("authentication", (auth) => {
-      const wanted = options.password;
+      const { password: wanted, code } = options;
+      if (code !== undefined) {
+        if (auth.method !== "keyboard-interactive") {
+          return auth.reject(["keyboard-interactive"]);
+        }
+        auth.prompt([{ prompt: "Verification code: ", echo: false }], (got) =>
+          got?.[0] === code ? auth.accept() : auth.reject(),
+        );
+        return;
+      }
       if (wanted === undefined) return auth.accept();
       if (auth.method === "password" && auth.password === wanted) {
         return auth.accept();
@@ -317,6 +329,19 @@ export async function startLocalSshServer(
     client.on("ready", () => {
       // Without it every SFTP reply waits on a delayed ACK, 40 ms or more.
       (client as unknown as { setNoDelay(on: boolean): void }).setNoDelay(true);
+      client.on("tcpip", (accept, reject, info) => {
+        if (faults.forward === "silent") return;
+        if (faults.forward === "refuse") return void reject?.();
+        const socket = net.connect(info.destPort, info.destIP);
+        socket.once("error", () => reject?.());
+        socket.once("connect", () => {
+          const channel = accept();
+          channel.on("error", () => {});
+          channel.on("close", () => socket.destroy());
+          socket.on("close", () => channel.end());
+          channel.pipe(socket).pipe(channel);
+        });
+      });
       client.on("session", (acceptSession) => {
         const session = acceptSession();
         session.on("env", (accept) => accept?.());

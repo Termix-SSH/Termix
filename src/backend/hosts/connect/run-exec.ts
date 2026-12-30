@@ -40,6 +40,22 @@ interface ExecResult {
   timedOut: boolean;
 }
 
+/** Output up to a limit. Decoded at the end, a chunk may split a letter. */
+function keptOutput(limit: number) {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  return {
+    truncated: false,
+    add(chunk: Buffer) {
+      const kept = chunk.subarray(0, limit - size);
+      if (kept.length < chunk.length) this.truncated = true;
+      if (kept.length > 0) chunks.push(kept);
+      size += kept.length;
+    },
+    text: () => Buffer.concat(chunks).toString("utf8"),
+  };
+}
+
 export function runExec(
   client: ExecClient,
   command: string,
@@ -63,66 +79,58 @@ export function runExec(
   return new Promise<ExecResult>((resolve, reject) => {
     let settled = false;
     let timedOut = false;
-    let truncated = false;
-    let stdout = "";
-    let stderr = "";
-    let timer: NodeJS.Timeout | null = null;
+    let open: ExecStream | null = null;
+    const stdout = keptOutput(maxOutput);
+    const stderr = keptOutput(maxOutput);
 
     const finish = (code: number | null) => {
       if (settled) return;
       settled = true;
-      if (timer) clearTimeout(timer);
-      resolve({ stdout, stderr, code, truncated, timedOut });
-    };
-
-    const append = (current: string, chunk: Buffer): string => {
-      const room = maxOutput - Buffer.byteLength(current);
-      if (room <= 0) {
-        truncated = true;
-        return current;
-      }
-      if (chunk.length > room) {
-        truncated = true;
-        return current + chunk.subarray(0, room).toString("utf8");
-      }
-      return current + chunk.toString("utf8");
-    };
-
-    client.exec(command, (error, stream) => {
-      if (error) {
-        if (!settled) {
-          settled = true;
-          reject(error);
-        }
-        return;
-      }
-      timer = setTimeout(() => {
-        timedOut = true;
-        try {
-          stream.close();
-        } catch {
-          // already closed
-        }
-        finish(null);
-      }, timeoutMs);
-
-      stream.on("data", ((chunk: Buffer) => {
-        stdout = append(stdout, chunk);
-      }) as never);
-      stream.stderr.on("data", (chunk: Buffer) => {
-        stderr = append(stderr, chunk);
+      clearTimeout(timer);
+      resolve({
+        stdout: stdout.text(),
+        stderr: stderr.text(),
+        code,
+        truncated: stdout.truncated || stderr.truncated,
+        timedOut,
       });
+    };
+    const fail = (error: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(error);
+    };
+    const closeStream = (stream: ExecStream | null) => {
+      try {
+        stream?.close();
+      } catch {
+        // already closed
+      }
+    };
+    // It also covers a server that never answers the request to run it.
+    const timer = setTimeout(() => {
+      timedOut = true;
+      closeStream(open);
+      finish(null);
+    }, timeoutMs);
+
+    const started = (error: Error | undefined, stream: ExecStream) => {
+      if (error) return fail(error);
+      if (settled) return closeStream(stream);
+      open = stream;
+      stream.on("data", ((chunk: Buffer) => stdout.add(chunk)) as never);
+      stream.stderr.on("data", (chunk: Buffer) => stderr.add(chunk));
       stream.on("close", ((code: number | null | undefined) => {
         finish(typeof code === "number" ? code : null);
       }) as never);
-      stream.on("error", ((streamError: Error) => {
-        if (!settled) {
-          settled = true;
-          if (timer) clearTimeout(timer);
-          reject(streamError);
-        }
-      }) as never);
+      stream.on("error", fail as never);
       if (options.stdin !== undefined) stream.end(options.stdin);
-    });
+    };
+    try {
+      client.exec(command, started);
+    } catch (error) {
+      fail(error as Error);
+    }
   });
 }

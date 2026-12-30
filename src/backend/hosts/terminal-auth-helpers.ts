@@ -17,7 +17,8 @@ import type { HostSshOptions } from "./ssh-options.js";
 type KnownPublicKey = KnownPublicKeys[number];
 
 const { BaseAgent } = ssh2Pkg;
-const DEFAULT_PORT_KNOCK_TIMEOUT_MS = 1000;
+// A dropped SYN is sent again after a second, which would knock twice.
+const DEFAULT_PORT_KNOCK_TIMEOUT_MS = 750;
 const MAX_PORT_KNOCKS = 32;
 const MAX_PORT_KNOCK_DELAY_MS = 10_000;
 
@@ -211,7 +212,8 @@ export async function performPortKnocking(
 ): Promise<void> {
   const createTcpSocket = options.createTcpSocket ?? (() => new net.Socket());
   const createUdpSocket =
-    options.createUdpSocket ?? (() => dgram.createSocket("udp4"));
+    options.createUdpSocket ??
+    (() => dgram.createSocket(net.isIPv6(host) ? "udp6" : "udp4"));
   const wait = options.wait ?? sleep;
   const tcpTimeoutMs = options.tcpTimeoutMs ?? DEFAULT_PORT_KNOCK_TIMEOUT_MS;
   const udpTimeoutMs = options.udpTimeoutMs ?? DEFAULT_PORT_KNOCK_TIMEOUT_MS;

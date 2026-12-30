@@ -119,7 +119,7 @@ const PLAIN_ERRORS: Array<[string[], string]> = [
 ];
 
 /** ssh2's error in words that say what to look at. */
-function plainError(message: string, ip: string): string {
+export function plainError(message: string, ip: string): string {
   if (message.includes("ENETUNREACH") && ip.includes(":")) {
     return "SSH error: Network unreachable. IPv6 may not be available in this environment. If running in Docker, enable IPv6 in the Docker daemon and network configuration.";
   }
@@ -170,7 +170,7 @@ export async function onConnectionError(
   const followUp = await authFollowUp(a.prepared?.onAuthFailed, {
     error: err,
     retries: a.authRetries,
-    canRetry: !a.connectConfig.sock && !a.bannerHoldPending,
+    canRetry: (a.dialed || !a.connectConfig.sock) && !a.bannerHoldPending,
     methodNotAvailable: false,
   });
   // The tab closed while the provider decided: nobody to connect for.
@@ -206,6 +206,7 @@ export async function onConnectionError(
     });
     restartConnectTimer(a);
     Object.assign(a.connectConfig, followUp.patch);
+    if (a.dialed) a.connectConfig.sock = undefined;
     // ssh2's connect() ends an open socket and reconnects on close, keeping
     // every listener attached, so the same client can be reused here.
     a.isAuthRetrying = true;

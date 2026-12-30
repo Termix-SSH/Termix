@@ -1,7 +1,11 @@
+import type { Duplex } from "node:stream";
 import { Client as SSHClient } from "ssh2";
 import { fileLogger } from "../logging/logger.js";
 import { createSocks5Connection } from "../network/socks5-helper.js";
 import { getErrorMessage } from "../utils/error-message.js";
+import { closeClient } from "./close-client.js";
+import { forwardThrough, knock, routeDirect } from "./ssh-dial.js";
+import { stripIpv6Brackets } from "./ssh-dns.js";
 import { getJumpHostSocks5Config } from "./jump-host-proxy.js";
 import { buildConnectConfig } from "./connect/build-connect-config.js";
 import { noteTransport, proxyTransport } from "./connect/connection-details.js";
@@ -9,7 +13,11 @@ import {
   createAutoKeyboardInteractiveHandler,
   createPromptKeyboardInteractiveHandler,
 } from "./connect/keyboard-interactive.js";
-import type { SshConnectHost, SshPromptChannel } from "./connect/types.js";
+import type {
+  MutableConnectConfig,
+  SshConnectHost,
+  SshPromptChannel,
+} from "./connect/types.js";
 import { resolveHostById } from "./host-resolver.js";
 
 type JumpHostConfig = {
@@ -64,245 +72,226 @@ class JumpHostChainError extends Error {
   }
 }
 
+interface Hop {
+  host: JumpHostConfig;
+  index: number;
+  total: number;
+  client: SSHClient;
+  prompt?: SshPromptChannel;
+}
+
+/** The first hop is reached from here: through its proxy, or directly. */
+async function routeFirstHop(
+  host: JumpHostConfig,
+  config: MutableConnectConfig,
+): Promise<void> {
+  const target = {
+    id: host.id,
+    ip: host.ip,
+    port: host.port || 22,
+    knocks: host.portKnockSequence,
+  };
+  const proxy = getJumpHostSocks5Config(host);
+  if (!proxy) {
+    const { sshOptions } = host as unknown as SshConnectHost;
+    return routeDirect(config, { ...target, family: sshOptions?.ipFamily });
+  }
+  await knock(target);
+  let socket: Awaited<ReturnType<typeof createSocks5Connection>>;
+  try {
+    socket = await createSocks5Connection(
+      stripIpv6Brackets(host.ip),
+      target.port,
+      proxy,
+    );
+  } catch (error) {
+    throw new Error("Proxy connection failed: " + getErrorMessage(error), {
+      cause: error,
+    });
+  }
+  if (socket) {
+    noteTransport(socket, proxyTransport(proxy));
+    config.sock = socket;
+  }
+}
+
+/** Says which jump host is asking. */
+function hopPrompt(
+  prompt: SshPromptChannel,
+  { host, index, total }: Hop,
+): SshPromptChannel {
+  const label = `Jump host ${index + 1}/${total} (${host.ip}): `;
+  return {
+    ...prompt,
+    ask: (request) =>
+      prompt.ask(
+        request.kind === "browser"
+          ? { ...request, instructions: label + request.instructions }
+          : { ...request, prompt: label + request.prompt },
+      ),
+  };
+}
+
+function signInToHop(
+  hop: Hop,
+  config: MutableConnectConfig,
+  readyTimeoutMs: number,
+): Promise<void> {
+  const { client, host, index, total } = hop;
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(
+      () =>
+        reject(
+          new Error(
+            `Timed out waiting for jump host ${index + 1}/${total} to authenticate`,
+          ),
+        ),
+      readyTimeoutMs + 5000,
+    );
+    client.on("ready", () => {
+      clearTimeout(timeout);
+      resolve();
+    });
+    client.on("error", (error) => {
+      clearTimeout(timeout);
+      fileLogger.error(
+        `Jump host ${index + 1}/${total} connection failed`,
+        error,
+        {
+          operation: "jump_host_connect",
+          hostId: host.id,
+          ip: host.ip,
+          hopIndex: index,
+          totalHops: total,
+        },
+      );
+      reject(error);
+    });
+    client.once("close", () => {
+      clearTimeout(timeout);
+      reject(new Error("Jump host connection closed"));
+    });
+    const target = host as unknown as SshConnectHost;
+    client.on(
+      "keyboard-interactive",
+      hop.prompt
+        ? createPromptKeyboardInteractiveHandler(
+            target,
+            hopPrompt(hop.prompt, hop),
+          )
+        : createAutoKeyboardInteractiveHandler(target),
+    );
+    try {
+      client.connect(config);
+    } catch (error) {
+      clearTimeout(timeout);
+      (config.sock as Duplex | undefined)?.destroy();
+      reject(error);
+    }
+  });
+}
+
+async function connectHop(
+  hop: Hop,
+  userId: string,
+  previous: SSHClient | null,
+): Promise<void> {
+  const { host, client, prompt } = hop;
+  // Each hop goes through the same pipeline as the target, so hops get
+  // every auth type, not just password, key and agent.
+  const { config, outcome } = await buildConnectConfig(
+    host as unknown as SshConnectHost,
+    {
+      userId,
+      purpose: "jump-host",
+      profile: "jump",
+      client,
+      interactive: !!prompt,
+      hostKeySocket: prompt?.hostKeySocket ?? null,
+    },
+  );
+  if (outcome.status !== "ready") {
+    throw new JumpHostChainError(
+      `Jump host ${hop.index + 1}/${hop.total}: ${outcome.message}`,
+      hop.index,
+      hop.total,
+      outcome.status === "error" ? outcome.code : undefined,
+    );
+  }
+  // A person may be reading the host key question.
+  config.readyTimeout = prompt?.hostKeySocket ? 120000 : 60000;
+  if (previous) {
+    config.sock = await forwardThrough(previous, host.ip, host.port || 22);
+  } else {
+    await routeFirstHop(host, config);
+  }
+  await signInToHop(hop, config, config.readyTimeout);
+}
+
+/**
+ * Signs in to each jump host through the one before it and resolves to the
+ * last one. Closing any of them closes the whole chain.
+ */
 export async function createJumpHostChain(
   jumpHosts: Array<{ hostId: number }>,
   userId: string,
   prompt?: SshPromptChannel,
 ): Promise<SSHClient | null> {
-  if (!jumpHosts || jumpHosts.length === 0) {
-    return null;
+  if (!jumpHosts || jumpHosts.length === 0) return null;
+  const total = jumpHosts.length;
+
+  const hosts: JumpHostConfig[] = [];
+  for (const [index, { hostId }] of jumpHosts.entries()) {
+    const host = await resolveJumpHost(hostId, userId);
+    if (!host) {
+      fileLogger.error(`Jump host ${index + 1} not found`, undefined, {
+        operation: "jump_host_chain",
+        hostId,
+        hopIndex: index,
+        totalHops: total,
+      });
+      throw new JumpHostChainError(
+        `Jump host ${index + 1} of ${total} was not found`,
+        index,
+        total,
+      );
+    }
+    hosts.push(host);
   }
 
-  let currentClient: SSHClient | null = null;
-  let proxySocket: import("net").Socket | null = null;
   const clients: SSHClient[] = [];
   let closed = false;
   const closeChain = () => {
     if (closed) return;
     closed = true;
-    for (const client of clients) client.end();
-    if (proxySocket && !proxySocket.destroyed) {
-      proxySocket.destroy();
-    }
+    for (const client of clients) closeClient(client);
   };
 
-  try {
-    const jumpHostConfigs: Array<Awaited<ReturnType<typeof resolveJumpHost>>> =
-      [];
-    for (let i = 0; i < jumpHosts.length; i++) {
-      const config = await resolveJumpHost(jumpHosts[i].hostId, userId);
-      jumpHostConfigs.push(config);
-    }
-
-    const totalHops = jumpHostConfigs.length;
-
-    for (let i = 0; i < jumpHostConfigs.length; i++) {
-      if (!jumpHostConfigs[i]) {
-        fileLogger.error(`Jump host ${i + 1} not found`, undefined, {
-          operation: "jump_host_chain",
-          hostId: jumpHosts[i].hostId,
-          hopIndex: i,
-          totalHops,
-        });
-        closeChain();
-        throw new JumpHostChainError(
-          `Jump host ${i + 1} of ${totalHops} was not found`,
-          i,
-          totalHops,
-        );
-      }
-    }
-
-    const firstHopSocks5Config = getJumpHostSocks5Config(jumpHostConfigs[0]);
-    if (firstHopSocks5Config?.useSocks5) {
-      const firstHop = jumpHostConfigs[0]!;
-      proxySocket = await createSocks5Connection(
-        firstHop.ip,
-        firstHop.port || 22,
-        firstHopSocks5Config,
+  for (const [index, host] of hosts.entries()) {
+    const client = new SSHClient();
+    const previous = clients.at(-1) ?? null;
+    clients.push(client);
+    client.once("close", closeChain);
+    try {
+      await connectHop(
+        { host, index, total, client, prompt },
+        userId,
+        previous,
+      );
+      if (closed) throw new Error("Jump host connection closed");
+    } catch (error) {
+      closeChain();
+      closeClient(client);
+      if (error instanceof JumpHostChainError) throw error;
+      throw new JumpHostChainError(
+        getErrorMessage(
+          error,
+          `Jump host ${index + 1} of ${total} failed to connect`,
+        ),
+        index,
+        total,
       );
     }
-
-    for (let i = 0; i < jumpHostConfigs.length; i++) {
-      if (closed) throw new Error("Jump host chain closed");
-      const jumpHostConfig = jumpHostConfigs[i]!;
-
-      const jumpClient = new SSHClient();
-      clients.push(jumpClient);
-      jumpClient.once("close", closeChain);
-
-      // A person may be reading the host key question.
-      const readyTimeoutMs = prompt?.hostKeySocket ? 120000 : 60000;
-
-      // Each hop goes through the same pipeline as the target, so hops get
-      // every auth type, not just password, key and agent.
-      const built = await buildConnectConfig(
-        jumpHostConfig as unknown as SshConnectHost,
-        {
-          userId,
-          purpose: "jump-host",
-          profile: "jump",
-          client: jumpClient,
-          interactive: !!prompt,
-          hostKeySocket: prompt?.hostKeySocket ?? null,
-        },
-      );
-      if (closed) {
-        closeChain();
-        throw new JumpHostChainError("Jump host chain closed", i, totalHops);
-      }
-      if (built.outcome.status !== "ready") {
-        closeChain();
-        throw new JumpHostChainError(
-          `Jump host ${i + 1}/${totalHops}: ${built.outcome.message}`,
-          i,
-          totalHops,
-          built.outcome.status === "error" ? built.outcome.code : undefined,
-        );
-      }
-      const connectConfig = built.config;
-      connectConfig.readyTimeout = readyTimeoutMs;
-
-      let lastError: Error | null = null;
-
-      const connected = await new Promise<boolean>((resolve) => {
-        let settled = false;
-        const finish = (ok: boolean) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeout);
-          resolve(ok);
-        };
-
-        const timeout = setTimeout(() => {
-          lastError = new Error(
-            `Timed out waiting for jump host ${i + 1}/${totalHops} to authenticate`,
-          );
-          finish(false);
-          // ssh2 has no explicit cancel; ending the client stops it from
-          // firing "ready"/"error" after we've already resolved.
-          jumpClient.end();
-        }, readyTimeoutMs + 5000);
-
-        jumpClient.once("close", () => {
-          if (!lastError) lastError = new Error("Jump host connection closed");
-          finish(false);
-        });
-        jumpClient.on("ready", () => {
-          finish(true);
-        });
-
-        jumpClient.on("error", (err) => {
-          lastError = err;
-          fileLogger.error(
-            `Jump host ${i + 1}/${totalHops} connection failed`,
-            err,
-            {
-              operation: "jump_host_connect",
-              hostId: jumpHostConfig.id,
-              ip: jumpHostConfig.ip,
-              hopIndex: i,
-              totalHops,
-              previousHop:
-                i > 0
-                  ? jumpHostConfigs[i - 1]?.ip
-                  : proxySocket
-                    ? "proxy"
-                    : "direct",
-              usedProxySocket: i === 0 && !!proxySocket,
-            },
-          );
-          finish(false);
-        });
-
-        jumpClient.on(
-          "keyboard-interactive",
-          prompt
-            ? createPromptKeyboardInteractiveHandler(
-                jumpHostConfig as unknown as SshConnectHost,
-                {
-                  ...prompt,
-                  ask: (request) =>
-                    prompt.ask(
-                      request.kind === "browser"
-                        ? {
-                            ...request,
-                            instructions: `Jump host ${i + 1}/${totalHops} (${jumpHostConfig.ip}): ${request.instructions}`,
-                          }
-                        : {
-                            ...request,
-                            prompt: `Jump host ${i + 1}/${totalHops} (${jumpHostConfig.ip}): ${request.prompt}`,
-                          },
-                    ),
-                },
-              )
-            : createAutoKeyboardInteractiveHandler(
-                jumpHostConfig as unknown as SshConnectHost,
-              ),
-        );
-
-        const startConnect = () => {
-          try {
-            jumpClient.connect(connectConfig);
-          } catch (err) {
-            lastError = err instanceof Error ? err : new Error(String(err));
-            finish(false);
-          }
-        };
-
-        const hopBefore = currentClient;
-        if (hopBefore) {
-          hopBefore.forwardOut(
-            "127.0.0.1",
-            0,
-            jumpHostConfig.ip,
-            jumpHostConfig.port || 22,
-            (err, stream) => {
-              if (settled || closed) {
-                stream?.destroy();
-                return;
-              }
-              if (err) {
-                lastError = err;
-                finish(false);
-                return;
-              }
-              noteTransport(stream, { kind: "jump", through: hopBefore });
-              connectConfig.sock = stream;
-              startConnect();
-            },
-          );
-        } else if (proxySocket) {
-          noteTransport(proxySocket, proxyTransport(firstHopSocks5Config!));
-          connectConfig.sock = proxySocket;
-          startConnect();
-        } else {
-          startConnect();
-        }
-      });
-
-      if (!connected) {
-        closeChain();
-        throw new JumpHostChainError(
-          getErrorMessage(
-            lastError,
-            `Jump host ${i + 1} of ${totalHops} failed to connect`,
-          ),
-          i,
-          totalHops,
-        );
-      }
-
-      currentClient = jumpClient;
-    }
-
-    return currentClient;
-  } catch (error) {
-    if (error instanceof JumpHostChainError) throw error;
-    fileLogger.error("Failed to create jump host chain", error, {
-      operation: "jump_host_chain",
-    });
-    closeChain();
-    return null;
   }
+  return clients[total - 1];
 }

@@ -246,6 +246,10 @@ export interface ConnectAttempt {
     certPublicKey: string | undefined;
   };
   connectHost: string;
+  /** Every address of the host, in the order to try them. */
+  addresses?: string[];
+  /** The socket was dialed here, so a retry can dial the address again. */
+  dialed?: boolean;
   dnsFailure: unknown;
   connectConfig: Record<string, unknown>;
   /** Closes what the SSH connection runs over and does not close itself. */

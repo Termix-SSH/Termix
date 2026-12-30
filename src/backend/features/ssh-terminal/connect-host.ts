@@ -118,6 +118,7 @@ export async function resolveAttemptCredentials(
 
 async function resolveAddress(a: ConnectAttempt): Promise<void> {
   a.connectHost = a.ip;
+  a.addresses = undefined;
   a.dnsFailure = null;
   if (a.hostConfig.jumpHosts?.length && a.hostConfig.userId) {
     // The target is only reachable through the jump host's network (e.g. a
@@ -134,12 +135,13 @@ async function resolveAddress(a: ConnectAttempt): Promise<void> {
         a.ip,
         a.hostConfig.sshOptions?.ipFamily,
       );
-      a.connectHost = resolution.host;
-      if (resolution.resolvedAddress && resolution.resolvedAddress !== a.ip) {
+      a.addresses = resolution.addresses;
+      a.connectHost = resolution.addresses[0];
+      if (resolution.attempts > 0) {
         a.sendLog(
           "dns",
           "success",
-          `Resolved ${a.ip} to ${resolution.resolvedAddress}`,
+          `Resolved ${a.ip} to ${resolution.addresses.join(", ")}`,
           { attempts: resolution.attempts },
         );
       }

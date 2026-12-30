@@ -88,6 +88,32 @@ describe("runExec", () => {
     expect(seen?.closed).toBe(true);
   });
 
+  it("keeps letters whole that arrive in two chunks", async () => {
+    const bytes = Buffer.from("café");
+    const client = fakeClient((stream) => {
+      stream.emit("data", bytes.subarray(0, 4));
+      stream.emit("data", bytes.subarray(4));
+      stream.emit("close", 0);
+    });
+    expect((await runExec(client, "cat f")).stdout).toBe("café");
+  });
+
+  it("does not wait for a server that never starts the command", async () => {
+    vi.useFakeTimers();
+    let start: ((stream: FakeStream) => void) | undefined;
+    const client: ExecClient = {
+      exec: (_command, callback) => {
+        start = (stream) => callback(undefined, stream as never);
+      },
+    };
+    const pending = runExec(client, "ls", { timeoutMs: 2000 });
+    await vi.advanceTimersByTimeAsync(2100);
+    await expect(pending).resolves.toMatchObject({ timedOut: true });
+    const late = new FakeStream();
+    start?.(late);
+    expect(late.closed).toBe(true);
+  });
+
   it("rejects when the exec itself fails", async () => {
     const client = fakeClient(() => {}, new Error("channel open failure"));
     await expect(runExec(client, "ls")).rejects.toThrow(/channel open/);

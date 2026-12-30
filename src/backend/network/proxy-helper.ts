@@ -29,6 +29,8 @@ async function resolveChecked(host: string): Promise<string> {
   return answers[0].address;
 }
 
+const PROXY_TIMEOUT_MS = 15_000;
+
 /** The socks client takes 4 or 5; the host editor stores "socks4" or "socks5". */
 function socksVersion(type: ProxyNode["type"] | undefined): 4 | 5 {
   return type === 4 || type === "socks4" ? 4 : 5;
@@ -103,6 +105,7 @@ async function createSingleProxyConnection(
       host: targetHost,
       port: targetPort,
     },
+    timeout: PROXY_TIMEOUT_MS,
   };
 
   try {
@@ -122,7 +125,6 @@ async function createSingleProxyConnection(
   }
 }
 
-const HTTP_CONNECT_TIMEOUT_MS = 15_000;
 /** More than any proxy answers before the empty line. */
 const MAX_CONNECT_ANSWER = 64 * 1024;
 
@@ -163,7 +165,7 @@ function createHttpConnectConnection(
         fail(
           `HTTP CONNECT proxy timeout connecting to ${proxyHost}:${proxyPort}`,
         ),
-      HTTP_CONNECT_TIMEOUT_MS,
+      PROXY_TIMEOUT_MS,
     );
 
     function sendConnect() {

@@ -11,6 +11,7 @@ import type {
   PluginSshTransportHost,
   PluginSshTransportProvider,
 } from "../../plugins/sdk/backend.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
 interface Entry {
   pluginId: string;
@@ -59,14 +60,36 @@ async function claimedBy(
   }
 }
 
+const OPEN_TIMEOUT_MS = 30_000;
+
 /** Opens a stream to the host if a provider claims it, else null. */
 export async function openProvidedTransport(
   host: PluginSshTransportHost,
 ): Promise<Duplex | null> {
   for (const { provider } of providers.values()) {
-    if (await claimedBy(provider, host)) return provider.open(host);
+    if (await claimedBy(provider, host)) return openInTime(provider, host);
   }
   return null;
+}
+
+async function openInTime(
+  provider: PluginSshTransportProvider,
+  host: PluginSshTransportHost,
+): Promise<Duplex> {
+  let late = false;
+  const opening = Promise.resolve(provider.open(host));
+  opening.then(
+    (stream) => {
+      if (!late) return;
+      stream.on("error", () => undefined);
+      stream.destroy();
+    },
+    () => undefined,
+  );
+  return withTimeout(opening, OPEN_TIMEOUT_MS, () => {
+    late = true;
+    return new Error("The relay did not open a connection in time");
+  });
 }
 
 /** Whether any plugin provides a way to reach hosts. */

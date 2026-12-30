@@ -23,7 +23,7 @@ import { withTimeout } from "../../utils/with-timeout.js";
 import { jumpChainPool } from "../jump-chain-pool.js";
 import { dialDirect, dialThrough } from "../scan/dial.js";
 import { hear, hearWeb, isWebBanner } from "../scan/probe.js";
-import { pickSshAddress } from "../ssh-dns.js";
+import { orderSshAddresses } from "../ssh-dns.js";
 import { ping } from "./ping.js";
 import type { CheckPlan, CheckPort, CheckStop } from "./plan.js";
 import { verdictOf } from "./verdict.js";
@@ -91,7 +91,7 @@ async function lookUp(
   }
   const addresses = [...new Set(found.map((entry) => entry.address))];
   try {
-    return say("found", addresses, pickSshAddress(found, stop.family));
+    return say("found", addresses, orderSshAddresses(found, stop.family)[0]);
   } catch {
     return say(addresses.length ? "wrongFamily" : "unknown", addresses);
   }

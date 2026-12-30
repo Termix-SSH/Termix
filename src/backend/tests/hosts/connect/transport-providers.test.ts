@@ -21,7 +21,8 @@ vi.mock("../../../network/socks5-helper.js", () => ({
   createSocks5Connection: mocks.createSocks5Connection,
 }));
 vi.mock("../../../hosts/ssh-dns.js", () => ({
-  resolveSshConnectConfigHost: async (config: unknown) => config,
+  stripIpv6Brackets: (ip: string) => ip,
+  resolveHostForSshConnect: async (ip: string) => ({ addresses: [ip] }),
 }));
 
 const { clearSshTransports, openProvidedTransport, provideSshTransport } =
