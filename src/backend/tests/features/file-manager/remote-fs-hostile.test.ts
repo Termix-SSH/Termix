@@ -189,7 +189,8 @@ describe("a hostile FTP server", () => {
     });
     const fs = await connect("ftp", settings);
     await expect(fs.size("/a")).rejects.toThrow();
-    await vi.waitFor(() => expect(fs.closed).toBe(true), { timeout: 3000 });
+    // That connection is gone, and the next call makes a new one.
+    expect(await fs.home()).toBe("/");
   });
 
   it("is stopped when it only drips", async () => {

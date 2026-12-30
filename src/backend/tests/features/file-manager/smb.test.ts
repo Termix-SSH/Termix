@@ -177,7 +177,7 @@ describe("smb client", () => {
     ]);
     await fs.rename("/a/empty", "/a/ä 名 file");
     await expect(fs.rename("/a/big.bin", "/a/b")).rejects.toThrow(
-      "Could not rename a/big.bin: something with that name is already there",
+      "Something with that name is already there",
     );
     const part = await fs.readRange("/a/big.bin", 2_400_000, 200_000);
     expect(Buffer.from(part).equals(data.subarray(2_400_000))).toBe(true);

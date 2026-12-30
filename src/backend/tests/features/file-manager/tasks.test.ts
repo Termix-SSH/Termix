@@ -52,3 +52,15 @@ describe("HostTasks room", () => {
     expect(await settled(handle.room())).toBe(true);
   });
 });
+
+describe("HostTasks per user", () => {
+  it("runs eight at once and stops the oldest for a ninth", async () => {
+    const tasks = new HostTasks();
+    const ids = Array.from({ length: 8 }, () => start(tasks).id);
+    const running = () => ids.map((id) => tasks.sessionOf("u", id) === "s");
+    expect(running()).toEqual(ids.map(() => true));
+    start(tasks);
+    expect(running()).toEqual(ids.map((_id, i) => i > 0));
+    tasks.stopAll();
+  });
+});

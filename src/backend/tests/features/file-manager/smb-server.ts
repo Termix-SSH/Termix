@@ -49,6 +49,8 @@ export interface SmbServerOptions {
   splitShares?: boolean;
   /** Says first that every read will take longer. */
   interim?: boolean;
+  /** The status a command on an open file, or making a new one, is refused with. */
+  refuse?: (command: number, path: string) => number | undefined;
 }
 
 /** null is a folder. Paths use backslashes, the share root is "". */
@@ -105,15 +107,22 @@ export function shareAnswer(shares: Array<[string, number]>): Buffer {
 }
 
 export function directoryRows(
-  rows: Array<{ name: string; size?: number; attributes?: number }>,
+  rows: Array<{
+    name: string;
+    size?: number;
+    attributes?: number;
+    id?: number;
+  }>,
+  withIds = false,
 ): Buffer {
+  const start = withIds ? 104 : 94;
   return Buffer.concat(
-    rows.map(({ name, size = 0, attributes = 0x80 }, i) => {
+    rows.map(({ name, size = 0, attributes = 0x80, id = 0 }, i) => {
       const raw = utf16(name);
-      const pad = (8 - ((94 + raw.length) % 8)) % 8;
+      const pad = (8 - ((start + raw.length) % 8)) % 8;
       const last = i === rows.length - 1;
       return pack(
-        ["u32", last ? 0 : 94 + raw.length + pad],
+        ["u32", last ? 0 : start + raw.length + pad],
         ["u32", 0],
         ["u64", TIME],
         ["u64", TIME],
@@ -124,7 +133,8 @@ export function directoryRows(
         ["u32", attributes],
         ["u32", raw.length],
         ["u32", attributes & 0x400 ? 0xa000000c : 0],
-        ["zero", 26],
+        ["zero", withIds ? 28 : 26],
+        ["raw", withIds ? pack(["u64", id]) : Buffer.alloc(0)],
         ["raw", raw],
         ["zero", last ? 0 : pad],
       );
@@ -139,6 +149,13 @@ export class SmbServer {
   /** Commands in the order they came, and which were encrypted. */
   readonly seen: Array<{ command: number; sealed: boolean }> = [];
   readonly logins: string[] = [];
+  /** Paths on any share that are links. */
+  readonly links = new Set<string>();
+  /** Links to folders that show as plain ones, like on older Samba servers. */
+  readonly hidden = new Map<string, string>();
+  private readonly ids = new Map<string, number>();
+  /** Access rights by path, kept as they were sent. */
+  readonly rights = new Map<string, string>();
   options: SmbServerOptions;
   port = 0;
   private readonly sockets = new Set<Socket>();
@@ -146,6 +163,22 @@ export class SmbServer {
 
   constructor(options: SmbServerOptions = {}) {
     this.options = options;
+  }
+
+  /** Where a path leads once hidden links are followed. */
+  real(path: string): string {
+    for (const [link, to] of this.hidden) {
+      if (path === link || path.startsWith(`${link}\\`)) {
+        return to + path.slice(link.length);
+      }
+    }
+    return path;
+  }
+
+  idOf(path: string): number {
+    const real = this.real(path);
+    if (!this.ids.has(real)) this.ids.set(real, this.ids.size + 1);
+    return this.ids.get(real)!;
   }
 
   get media(): SmbTree {
@@ -195,6 +228,8 @@ export class SmbServer {
 interface OpenFile {
   tree: SmbTree;
   path: string;
+  /** The hidden link it was opened as. */
+  link?: string;
   listed: number;
   doomed: boolean;
   pipe: Buffer | null;
@@ -398,14 +433,19 @@ class Session {
     if (command === Command.ioctl && body.readUInt32LE(4) === 0x00140204) {
       return [0, this.ioctl(body, this.validation())];
     }
-    const idAt = { 6: 8, 8: 16, 9: 16, 11: 8, 14: 8, 17: 16 }[command] ?? 8;
+    const idAt =
+      { 6: 8, 8: 16, 9: 16, 11: 8, 14: 8, 16: 24, 17: 16 }[command] ?? 8;
     const key = body.subarray(idAt, idAt + 16).toString("hex");
     const file = this.files.get(key);
     if (!file) return [0xc0000128, empty];
+    const refused = this.options.refuse?.(command, file.path);
+    if (refused) return [refused, empty];
     switch (command) {
       case Command.close:
         this.files.delete(key);
-        if (file.doomed) file.tree.delete(file.path);
+        if (file.doomed && !this.server.hidden.delete(file.link ?? "")) {
+          file.tree.delete(file.path);
+        }
         return [0, pack(["u16", 60], ["zero", 58])];
       case Command.read: {
         const length = body.readUInt32LE(4);
@@ -441,7 +481,11 @@ class Session {
       case Command.ioctl:
         return this.pipe(body, file);
       case Command.queryDirectory:
-        return this.list(file);
+        return this.list(file, body[2] === 37);
+      case Command.queryInfo: {
+        const rights = Buffer.from(this.server.rights.get(file.path) ?? "own");
+        return [0, directoryAnswer(rights)];
+      }
       case Command.setInfo:
         return this.setInfo(body, file);
     }
@@ -582,9 +626,10 @@ class Session {
   private create(request: Buffer): [number, Buffer] {
     const body = request.subarray(HEADER);
     const at = body.readUInt16LE(44);
-    const path = request
+    const asked = request
       .subarray(at, at + body.readUInt16LE(46))
       .toString("utf16le");
+    const path = this.server.real(asked);
     const disposition = body.readUInt32LE(36);
     const options = body.readUInt32LE(40);
     const share = this.trees[request.readUInt32LE(36) - 1];
@@ -592,6 +637,8 @@ class Session {
     const tree = this.server.shares.get(share) ?? new Map();
     const pipe = share === "ipc$" ? Buffer.alloc(0) : null;
     if (!pipe) {
+      const refused = this.options.refuse?.(Command.create, path);
+      if (refused && !tree.has(path)) return [refused, empty];
       if (tree.has(path)) {
         if (disposition === 2) return [0xc0000035, empty];
         if (options & 1 && tree.get(path) !== null) return [0xc0000103, empty];
@@ -607,6 +654,7 @@ class Session {
     this.files.set(id.toString("hex"), {
       tree,
       path,
+      link: path === asked ? undefined : asked,
       listed: 0,
       doomed: false,
       pipe,
@@ -620,7 +668,11 @@ class Session {
         ["u32", 1],
         ["zero", 40],
         ["u64", data?.length ?? 0],
-        ["u32", data === null ? 0x10 : 0x80],
+        [
+          "u32",
+          (data === null ? 0x10 : 0x80) |
+            (options & 0x200000 && this.server.links.has(path) ? 0x400 : 0),
+        ],
         ["u32", 0],
         ["raw", id],
         ["zero", 8],
@@ -628,12 +680,17 @@ class Session {
     ];
   }
 
-  private list(file: OpenFile): [number, Buffer] {
+  private list(file: OpenFile, withIds: boolean): [number, Buffer] {
     const prefix = file.path ? `${file.path}\\` : "";
+    const above = file.path.slice(0, Math.max(file.path.lastIndexOf("\\"), 0));
+    const links = [...this.server.hidden.keys()].map((path): [string, null] => [
+      path,
+      null,
+    ]);
     const rows = [
-      { name: ".", attributes: 0x10 },
-      { name: "..", attributes: 0x10 },
-      ...[...file.tree]
+      { name: ".", attributes: 0x10, id: this.server.idOf(file.path) },
+      { name: "..", attributes: 0x10, id: this.server.idOf(above) },
+      ...[...file.tree, ...links]
         .filter(
           ([path]) =>
             path &&
@@ -644,6 +701,7 @@ class Session {
           name: path.slice(prefix.length),
           size: data?.length ?? 0,
           attributes: data === null ? 0x10 : 0x80,
+          id: this.server.idOf(path),
         })),
     ];
     const page = rows.slice(
@@ -652,12 +710,16 @@ class Session {
     );
     file.listed += page.length;
     if (page.length === 0) return [0x80000006, pack(["u16", 9], ["zero", 6])];
-    return [0, directoryAnswer(directoryRows(page))];
+    return [0, directoryAnswer(directoryRows(page, withIds))];
   }
 
   private setInfo(body: Buffer, file: OpenFile): [number, Buffer] {
     const info = body.subarray(32);
     const done = pack(["u16", 2]);
+    if (body[2] === 3) {
+      this.server.rights.set(file.path, info.toString());
+      return [0, done];
+    }
     if (body[3] === 13) {
       const inside = [...file.tree.keys()].some((path) =>
         path.startsWith(`${file.path}\\`),
@@ -669,7 +731,12 @@ class Session {
     const to = info
       .subarray(20, 20 + info.readUInt32LE(16))
       .toString("utf16le");
-    if (file.tree.has(to)) return [0xc0000035, done];
+    if (file.tree.has(to)) {
+      if (!info[0]) return [0xc0000035, done];
+      file.tree.delete(to);
+    }
+    const rights = this.server.rights.get(file.path);
+    if (rights) this.server.rights.set(to, rights);
     for (const [path, data] of [...file.tree]) {
       if (path !== file.path && !path.startsWith(`${file.path}\\`)) continue;
       file.tree.delete(path);

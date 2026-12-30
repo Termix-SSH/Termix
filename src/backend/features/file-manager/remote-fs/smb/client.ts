@@ -7,12 +7,18 @@ import {
   SmbConnection,
   type SmbConnectOptions,
 } from "./connection.js";
+import {
+  FILE_BOTH_DIRECTORY,
+  FILE_ID_BOTH_DIRECTORY,
+  readPage,
+  type Listing,
+  type SmbEntry,
+} from "./listing.js";
 import { bindRequest, readShares, shareEnumRequest } from "./shares.js";
 import {
   Attribute,
   badAnswer,
   Command,
-  fileTime,
   HEADER,
   MAX_IO,
   pack,
@@ -29,6 +35,8 @@ const Access = {
   readAttributes: 0x80,
   writeAttributes: 0x100,
   delete: 0x10000,
+  readControl: 0x20000,
+  writeDac: 0x40000,
   synchronize: 0x100000,
 } as const;
 const Disposition = { open: 1, create: 2, overwriteIf: 5 } as const;
@@ -39,28 +47,24 @@ const Option = {
 } as const;
 const SHARE_ALL = 0x7;
 
-const FILE_BOTH_DIRECTORY = 3;
 const FILE_RENAME = 10;
 const FILE_DISPOSITION = 13;
+const DACL = 4;
+const INFO_FILE = 1;
+const INFO_SECURITY = 3;
 const PIPE_TRANSCEIVE = 0x0011c017;
 
 const LIST_BYTES = 65536;
+/** How servers refuse a kind of listing they do not know. */
+const NO_SUCH_LISTING = new Set<number>([
+  Status.invalidInfoClass,
+  Status.invalidParameter,
+  Status.notSupported,
+]);
 /** File bytes on the way at once, in either direction. */
 const WINDOW_BYTES = 8 * MAX_IO;
 const MAX_REQUESTS = 32;
 const MAX_SHARE_ANSWER = 1024 * 1024;
-
-const REPARSE_LINKS = new Set([0xa000000c, 0xa0000003]);
-
-export interface SmbEntry {
-  name: string;
-  size: number;
-  modified: Date | null;
-  isDirectory: boolean;
-  readOnly: boolean;
-  /** A symlink or junction, which must not be followed when deleting. */
-  isLink: boolean;
-}
 
 interface Tree {
   id: number;
@@ -72,6 +76,12 @@ interface Handle {
   size: number;
   attributes: number;
   tree: Tree;
+}
+
+interface UploadOptions {
+  /** Only makes a new file, never writes over one. */
+  exclusive?: boolean;
+  onOpen?: () => void;
 }
 
 interface OpenOptions {
@@ -263,7 +273,58 @@ export class SmbClient {
     );
   }
 
-  list(share: string, path: string): Promise<SmbEntry[]> {
+  /** What is at a path, looking at a link itself. Null when nothing is. */
+  async look(
+    share: string,
+    path: string,
+  ): Promise<{ isDirectory: boolean; isLink: boolean } | null> {
+    try {
+      return await this.withFile(
+        share,
+        path,
+        `read ${shown(path)}`,
+        {
+          access: Access.readAttributes,
+          options: Option.openReparsePoint,
+        },
+        async ({ attributes }) => ({
+          isDirectory: (attributes & Attribute.directory) !== 0,
+          isLink: (attributes & Attribute.reparse) !== 0,
+        }),
+      );
+    } catch (error) {
+      const { status } = error as SmbStatusError;
+      if (status === Status.notFound || status === Status.noSuchFile) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  async list(share: string, path: string): Promise<SmbEntry[]> {
+    return (await this.listRows(share, path, FILE_BOTH_DIRECTORY)).entries;
+  }
+
+  /** A listing with the ids of the folder and what is in it, for deleting. */
+  async listIds(share: string, path: string): Promise<Listing> {
+    try {
+      return await this.listRows(share, path, FILE_ID_BOTH_DIRECTORY);
+    } catch (error) {
+      if (
+        !(error instanceof SmbStatusError) ||
+        !NO_SUCH_LISTING.has(error.status)
+      ) {
+        throw error;
+      }
+      return this.listRows(share, path, FILE_BOTH_DIRECTORY);
+    }
+  }
+
+  private listRows(
+    share: string,
+    path: string,
+    kind: number,
+  ): Promise<Listing> {
     const what = `list ${shown(path) || share}`;
     return this.withFile(
       share,
@@ -274,7 +335,7 @@ export class SmbClient {
         options: Option.directory,
       },
       async (folder) => {
-        const entries: SmbEntry[] = [];
+        const listing: Listing = { entries: [] };
         let bytes = 0;
         const pattern = utf16("*");
         for (;;) {
@@ -282,7 +343,7 @@ export class SmbClient {
             Command.queryDirectory,
             pack(
               ["u16", 33],
-              ["u8", FILE_BOTH_DIRECTORY],
+              ["u8", kind],
               ["u8", 0],
               ["u32", 0],
               ["raw", folder.id],
@@ -299,13 +360,13 @@ export class SmbClient {
               allow: [Status.noMoreFiles, Status.noSuchFile],
             },
           );
-          if (reply.status !== Status.success) return entries;
+          if (reply.status !== Status.success) return listing;
           const read = new Reader(reply.data, HEADER + 2);
           const page = sliceAt(reply.data, read.u16(), read.u32());
           bytes += page.length;
           if (bytes > LIMITS.listingBytes) throw tooManyEntries();
-          readPage(page, entries);
-          checkEntries(entries.length);
+          readPage(page, kind, listing);
+          checkEntries(listing.entries.length);
         }
       },
     );
@@ -440,20 +501,29 @@ export class SmbClient {
     return Buffer.concat(chunks);
   }
 
-  /** Replaces a file with source, several writes at a time. */
-  async upload(share: string, path: string, source: Readable): Promise<void> {
+  /**
+   * Writes source into a file, several writes at a time. Returns how many
+   * bytes that were.
+   */
+  async upload(
+    share: string,
+    path: string,
+    source: Readable,
+    { exclusive = false, onOpen }: UploadOptions = {},
+  ): Promise<number> {
     const what = `write ${shown(path)}`;
-    await this.withFile(
+    return this.withFile(
       share,
       path,
       what,
       {
         access:
           Access.writeData | Access.readAttributes | Access.writeAttributes,
-        disposition: Disposition.overwriteIf,
+        disposition: exclusive ? Disposition.create : Disposition.overwriteIf,
         options: Option.nonDirectory,
       },
       async (file) => {
+        onOpen?.();
         const writes = new Set<Promise<void>>();
         let waiting = 0;
         const failures: unknown[] = [];
@@ -487,6 +557,7 @@ export class SmbClient {
         }
         await Promise.all(writes);
         if (failures.length) throw failures[0];
+        return offset;
       },
     );
   }
@@ -545,22 +616,70 @@ export class SmbClient {
     }
   }
 
-  private setInfo(file: Handle, kind: number, info: Buffer, what: string) {
+  private setInfo(
+    file: Handle,
+    kind: number,
+    info: Buffer,
+    what: string,
+    type = INFO_FILE,
+  ) {
     return this.connection.request(
       Command.setInfo,
       pack(
         ["u16", 33],
-        ["u8", 1],
+        ["u8", type],
         ["u8", kind],
         ["u32", info.length],
         ["u16", HEADER + 32],
         ["u16", 0],
-        ["u32", 0],
+        ["u32", type === INFO_SECURITY ? DACL : 0],
         ["raw", file.id],
         ["raw", info],
       ),
       what,
       { treeId: file.tree.id, seal: file.tree.seal },
+    );
+  }
+
+  /** Gives a file the access rights of another one. */
+  async copyAccess(share: string, from: string, to: string): Promise<void> {
+    const what = `read the rights of ${shown(from)}`;
+    const rights = await this.withFile(
+      share,
+      from,
+      what,
+      { access: Access.readControl },
+      async (file) => {
+        const reply = await this.connection.request(
+          Command.queryInfo,
+          pack(
+            ["u16", 41],
+            ["u8", INFO_SECURITY],
+            ["u8", 0],
+            ["u32", 65536],
+            ["u16", 0],
+            ["u16", 0],
+            ["u32", 0],
+            ["u32", DACL],
+            ["u32", 0],
+            ["raw", file.id],
+            ["u8", 0],
+          ),
+          what,
+          { treeId: file.tree.id, seal: file.tree.seal, payload: 65536 },
+        );
+        const read = new Reader(reply.data, HEADER + 2);
+        return Buffer.from(sliceAt(reply.data, read.u16(), read.u32()));
+      },
+    );
+    await this.withFile(
+      share,
+      to,
+      `change the rights of ${shown(to)}`,
+      { access: Access.writeDac },
+      async (file) => {
+        await this.setInfo(file, 0, rights, what, INFO_SECURITY);
+      },
     );
   }
 
@@ -581,7 +700,13 @@ export class SmbClient {
     );
   }
 
-  async rename(share: string, from: string, to: string): Promise<void> {
+  /** Only takes the place of another file with replace. */
+  async rename(
+    share: string,
+    from: string,
+    to: string,
+    replace = false,
+  ): Promise<void> {
     const what = `rename ${shown(from)}`;
     const name = utf16(to);
     await this.withFile(
@@ -596,7 +721,12 @@ export class SmbClient {
         await this.setInfo(
           file,
           FILE_RENAME,
-          pack(["zero", 16], ["u32", name.length], ["raw", name]),
+          pack(
+            ["u8", replace ? 1 : 0],
+            ["zero", 15],
+            ["u32", name.length],
+            ["raw", name],
+          ),
           what,
         );
       },
@@ -617,40 +747,5 @@ async function drained(sink: Writable): Promise<void> {
     ]);
   } finally {
     stop.abort();
-  }
-}
-
-/** Bytes in a row before the name. */
-const ROW = 94;
-
-/** Reads the rows of one QUERY_DIRECTORY answer. */
-function readPage(page: Buffer, into: SmbEntry[]): void {
-  for (let at = 0; ;) {
-    const read = new Reader(page, at);
-    const next = read.u32();
-    const modified = read.skip(4 + 16).u64();
-    const size = read.skip(8).size();
-    const attributes = read.skip(8).u32();
-    const nameLength = read.u32();
-    const tag = read.u32();
-    const name = read
-      .skip(1 + 1 + 24)
-      .bytes(nameLength)
-      .toString("utf16le");
-    if (name !== "." && name !== "..") {
-      into.push({
-        name,
-        size,
-        modified: fileTime(modified),
-        isDirectory: (attributes & Attribute.directory) !== 0,
-        readOnly: (attributes & Attribute.readOnly) !== 0,
-        isLink:
-          (attributes & Attribute.reparse) !== 0 && REPARSE_LINKS.has(tag),
-      });
-    }
-    if (next === 0) return;
-    // Rows may not overlap, or one small page could make a huge list.
-    if (next < ROW + nameLength) throw badAnswer();
-    at += next;
   }
 }

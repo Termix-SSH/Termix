@@ -1,5 +1,9 @@
-import { checkEntries, LIMITS, RemoteStopError } from "./limits.js";
-import { SmbClient, type SmbEntry } from "./smb/client.js";
+import { removeSmbFolder } from "./smb-remove.js";
+import { uploadSmb } from "./smb-upload.js";
+import { checkEntries, RemoteStopError, RemoteTakenError } from "./limits.js";
+import { SmbClient } from "./smb/client.js";
+import type { SmbEntry } from "./smb/listing.js";
+import { SmbStatusError, Status } from "./smb/wire.js";
 import {
   joinPath,
   type RemoteFs,
@@ -61,24 +65,6 @@ function smbFs(client: SmbClient, fixedShare: string): RemoteFs {
     return at;
   };
 
-  const removeTree = async (
-    share: string,
-    path: string,
-    depth: number,
-  ): Promise<void> => {
-    if (depth > LIMITS.depth) {
-      throw new RemoteStopError("The folders are nested too deep to delete");
-    }
-    for (const entry of await client.list(share, path)) {
-      const child = `${path}\\${entry.name}`;
-      // A link is deleted itself, never what it points at.
-      if (entry.isDirectory && !entry.isLink) {
-        await removeTree(share, child, depth + 1);
-      } else await client.remove(share, child);
-    }
-    await client.remove(share, path);
-  };
-
   return {
     get closed() {
       return client.closed;
@@ -124,10 +110,8 @@ function smbFs(client: SmbClient, fixedShare: string): RemoteFs {
       const at = inside(path);
       return (await client.stat(at.share, at.path)).size;
     },
-    uploadFrom: async (source, path) => {
-      const at = inside(path);
-      await client.upload(at.share, at.path, source);
-    },
+    uploadFrom: async (source, path, overwrite = true) =>
+      uploadSmb(client, inside(path), source, overwrite),
     mkdir: async (path) => {
       const at = inside(path);
       let current = "";
@@ -138,7 +122,7 @@ function smbFs(client: SmbClient, fixedShare: string): RemoteFs {
     },
     remove: async (path, isDirectory) => {
       const at = inside(path);
-      if (isDirectory) await removeTree(at.share, at.path, 0);
+      if (isDirectory) await removeSmbFolder(client, at.share, at.path);
       else await client.remove(at.share, at.path);
     },
     rename: async (from, to) => {
@@ -149,7 +133,17 @@ function smbFs(client: SmbClient, fixedShare: string): RemoteFs {
           "Files can't be moved between shares, copy them instead",
         );
       }
-      await client.rename(source.share, source.path, target.path);
+      try {
+        await client.rename(source.share, source.path, target.path);
+      } catch (error) {
+        if (
+          error instanceof SmbStatusError &&
+          error.status === Status.nameCollision
+        ) {
+          throw new RemoteTakenError();
+        }
+        throw error;
+      }
     },
   };
 }

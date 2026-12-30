@@ -29,11 +29,20 @@ export interface RemoteFs {
   readRange(path: string, start: number, length: number): Promise<Uint8Array>;
   /** Size in bytes, or 0 when the server won't say. */
   size(path: string): Promise<number>;
-  uploadFrom(source: Readable, path: string): Promise<void>;
+  /**
+   * A file that is there stays as it was until the new one is complete. With
+   * overwrite off it fails with a RemoteTakenError instead.
+   */
+  uploadFrom(
+    source: Readable,
+    path: string,
+    overwrite?: boolean,
+  ): Promise<void>;
   /** Creates the folder and any missing parents. */
   mkdir(path: string): Promise<void>;
   /** Folders are removed with everything in them. */
   remove(path: string, isDirectory: boolean): Promise<void>;
+  /** Never replaces what is at the new name. */
   rename(from: string, to: string): Promise<void>;
   /** A cheap call that fails when the connection is gone. */
   ping(): Promise<void>;

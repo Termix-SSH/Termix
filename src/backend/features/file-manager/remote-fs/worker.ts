@@ -1,7 +1,7 @@
 import { Readable, Writable } from "node:stream";
 import { finished } from "node:stream/promises";
 import { parentPort, type MessagePort } from "node:worker_threads";
-import { RemoteStopError } from "./limits.js";
+import { RemoteStopError, RemoteTakenError } from "./limits.js";
 import { WINDOW_BYTES, type FromWorker, type ToWorker } from "./messages.js";
 import type { RemoteFs, RemoteProtocol } from "./types.js";
 import { getErrorMessage } from "../../../utils/error-message.js";
@@ -131,7 +131,7 @@ function serve(port: MessagePort): void {
     } else if (message.t === "upload") {
       const source = uploadSource(message.id);
       source.on("error", () => {});
-      await fs.uploadFrom(source, message.path);
+      await fs.uploadFrom(source, message.path, message.overwrite);
     }
   };
 
@@ -166,6 +166,7 @@ function serve(port: MessagePort): void {
             id,
             message: getErrorMessage(error),
             stop: error instanceof RemoteStopError,
+            taken: error instanceof RemoteTakenError,
           }),
       )
       .finally(() => transfers.delete(id));

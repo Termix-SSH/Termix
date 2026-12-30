@@ -1,7 +1,18 @@
 /** A real FTP server over a temp folder, with what the file manager sends. */
 
 import { createReadStream, createWriteStream, type Stats } from "node:fs";
-import { mkdir, readdir, rename, rmdir, stat, unlink } from "node:fs/promises";
+import {
+  chmod,
+  lstat,
+  mkdir,
+  readdir,
+  readlink,
+  rename,
+  rmdir,
+  stat,
+  truncate,
+  unlink,
+} from "node:fs/promises";
 import net, { type AddressInfo } from "node:net";
 import { join, posix } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -14,19 +25,47 @@ interface FtpServerOptions {
   login?: { username: string; password: string };
   /** Offers AUTH TLS. */
   tls?: { key: string; cert: string };
+  faults?: FtpFaults;
+}
+
+interface FtpFaults {
+  /** Connections let in at once. */
+  connections?: number;
+  /** Bytes one upload may write before the disk is full. */
+  room?: number;
+  /** Bytes of an upload the server loses without saying so. */
+  loses?: number;
+  /** Bytes a file seems longer than it is. */
+  lies?: number;
+  /** Refuses to rename over a file, like Windows servers. */
+  neverReplaces?: boolean;
+  noSize?: boolean;
+  /** New files are refused, old ones may be written. */
+  noNewFiles?: boolean;
+  /** Runs when an upload starts. */
+  onStore?: (path: string) => void;
 }
 
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
+function modeText(stats: Stats): string {
+  const bits = [..."rwxrwxrwx"].map((letter, i) =>
+    stats.mode & (0o400 >> i) ? letter : "-",
+  );
+  const kind = stats.isDirectory() ? "d" : stats.isSymbolicLink() ? "l" : "-";
+  return kind + bits.join("");
+}
+
 function listLine(name: string, stats: Stats): string {
   const at = stats.mtime;
-  const kind = stats.isDirectory() ? "drwxr-xr-x" : "-rw-r--r--";
+  const kind = modeText(stats);
   const date = `${MONTHS[at.getMonth()]} ${at.getDate()} ${at.getFullYear()}`;
   return `${kind} 1 box box ${stats.size} ${date} ${name}\r\n`;
 }
 
 function session(plain: net.Socket, options: FtpServerOptions) {
   const open = new Set<net.Socket | net.Server>([plain]);
+  const faults = options.faults ?? {};
   let control: net.Socket = plain;
   let cwd = "/";
   let user = "";
@@ -106,7 +145,17 @@ function session(plain: net.Socket, options: FtpServerOptions) {
     },
     CDUP: () => commands.CWD(".."),
     EPSV: async () => reply(`229 passive (|||${await listen()}|)`),
-    SIZE: async (path) => reply(`213 ${(await stat(real(path))).size}`),
+    SIZE: async (path) => {
+      if (faults.noSize) return reply("502 not implemented");
+      const { size } = await stat(real(path));
+      reply(`213 ${size + (faults.lies ?? 0)}`);
+    },
+    SITE: async (arg) => {
+      const [, mode, path] = /^CHMOD (\d+) (.+)$/.exec(arg) ?? [];
+      if (!mode) return reply("501 what");
+      await chmod(real(path), parseInt(mode, 8));
+      reply("200 ok");
+    },
     MKD: async (path) => {
       await mkdir(real(path));
       reply(`257 "${virtual(path)}" made`);
@@ -124,6 +173,8 @@ function session(plain: net.Socket, options: FtpServerOptions) {
       reply("350 name it");
     },
     RNTO: async (path) => {
+      const taken = await lstat(real(path)).catch(() => null);
+      if (taken && faults.neverReplaces) return reply("550 file exists");
       await rename(renameFrom, real(path));
       reply("250 renamed");
     },
@@ -134,9 +185,13 @@ function session(plain: net.Socket, options: FtpServerOptions) {
     LIST: async (arg) => {
       const dir = real(arg.replace(/^-a ?/, ""));
       const lines = await Promise.all(
-        (await readdir(dir)).map(async (name) =>
-          listLine(name, await stat(join(dir, name))),
-        ),
+        (await readdir(dir)).map(async (name) => {
+          const stats = await lstat(join(dir, name));
+          const target = stats.isSymbolicLink()
+            ? ` -> ${await readlink(join(dir, name))}`
+            : "";
+          return listLine(name + target, stats);
+        }),
       );
       await transfer(async (socket) => void socket.end(lines.join("")));
     },
@@ -146,12 +201,30 @@ function session(plain: net.Socket, options: FtpServerOptions) {
       await transfer((socket) => pipeline(source, socket));
     },
     STOR: async (path) => {
+      if (faults.noNewFiles) await stat(real(path));
       const target = createWriteStream(real(path), {
         start: offset,
         flags: offset ? "r+" : "w",
       });
       offset = 0;
-      await transfer((socket) => pipeline(socket, target));
+      faults.onStore?.(virtual(path));
+      let full = false;
+      await transfer(async (socket) => {
+        let bytes = 0;
+        const limited = async function* (source: AsyncIterable<Buffer>) {
+          for await (const chunk of source) {
+            bytes += chunk.length;
+            if (!full && bytes <= (faults.room ?? Infinity)) yield chunk;
+            else full = true;
+          }
+        };
+        await pipeline(socket, limited, target);
+        if (full) throw Object.assign(new Error("full"), { code: 552 });
+      });
+      if (faults.loses) {
+        const { size } = await stat(real(path));
+        await truncate(real(path), size - faults.loses);
+      }
     },
   };
 
@@ -168,8 +241,9 @@ function session(plain: net.Socket, options: FtpServerOptions) {
     if (!loggedIn && !early.includes(name)) return reply("530 log in first");
     try {
       await command(arg);
-    } catch {
-      reply("550 failed");
+    } catch (error) {
+      const code = (error as { code?: unknown }).code;
+      reply(code === 552 ? "552 disk full" : "550 failed");
     }
   }
 
@@ -193,13 +267,22 @@ function session(plain: net.Socket, options: FtpServerOptions) {
 }
 
 export async function startFtpServer(options: FtpServerOptions) {
-  const sessions: (() => void)[] = [];
+  const sessions = new Set<() => void>();
   const server = net.createServer((socket) => {
-    sessions.push(session(socket, options));
+    if (sessions.size >= (options.faults?.connections ?? Infinity)) {
+      return socket.resume().end("421 too many connections\r\n");
+    }
+    const end = session(socket, options);
+    sessions.add(end);
+    socket.on("close", () => sessions.delete(end));
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   return {
     port: (server.address() as AddressInfo).port,
+    /** Cuts every connection, as a lost network would. */
+    drop: () => {
+      for (const end of sessions) end();
+    },
     close: async () => {
       for (const end of sessions) end();
       await new Promise<void>((done) => server.close(() => done()));

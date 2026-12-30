@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import type { SFTPWrapper, Stats } from "ssh2";
 import {
   promisifySftpChmod,
@@ -12,6 +11,7 @@ import {
   SFTP_OPEN_EXCLUSIVE,
 } from "./sftp-promisify.js";
 import { cleanUp } from "./leftovers.js";
+import { partPathFor } from "./part-name.js";
 import { getSessionSftp, type SSHSession } from "./session.js";
 import { assertNoLinksBelow, UploadGuardError } from "./upload-guard.js";
 
@@ -20,26 +20,12 @@ import { assertNoLinksBelow, UploadGuardError } from "./upload-guard.js";
  * into a part file next to it, which takes the name once every byte is there.
  */
 
-const PART_SUFFIX = ".termix-part";
 const OPEN_READ_WRITE = 0x00000001 | 0x00000002;
 
 /** The target got a file of that name that may not be replaced. */
 export class NameTakenError extends Error {}
 /** A part file can't stand in for the target here; write it in one go. */
 export class NoPartError extends Error {}
-
-export function isPartName(name: string): boolean {
-  return name.startsWith(".") && name.endsWith(PART_SUFFIX);
-}
-
-/** Most file systems allow 255 bytes per name, so long names are cut. */
-function partPathFor(target: string, id?: string): string {
-  const cut = target.lastIndexOf("/") + 1;
-  if (id) return `${target.slice(0, cut)}.${id}${PART_SUFFIX}`;
-  let name = target.slice(cut);
-  while (Buffer.byteLength(name) > 200) name = [...name].slice(0, -1).join("");
-  return `${target.slice(0, cut)}.${name}.${randomBytes(6).toString("hex")}${PART_SUFFIX}`;
-}
 
 /** Looks at a link itself. Null when nothing is there. */
 export const lstatOrNull = (sftp: SFTPWrapper, path: string) =>

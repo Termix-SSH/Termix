@@ -22,6 +22,7 @@ export const Command = {
   ioctl: 11,
   echo: 13,
   queryDirectory: 14,
+  queryInfo: 16,
   setInfo: 17,
 } as const;
 
@@ -32,6 +33,7 @@ export const Status = {
   pending: 0x00000103,
   bufferOverflow: 0x80000005,
   noMoreFiles: 0x80000006,
+  invalidInfoClass: 0xc0000003,
   invalidParameter: 0xc000000d,
   accessDenied: 0xc0000022,
   endOfFile: 0xc0000011,
@@ -40,6 +42,9 @@ export const Status = {
   nameCollision: 0xc0000035,
   logonFailure: 0xc000006d,
   noSuchFile: 0xc000000f,
+  diskFull: 0xc000007f,
+  notSupported: 0xc00000bb,
+  notEmpty: 0xc0000101,
 } as const;
 
 export const Attribute = {

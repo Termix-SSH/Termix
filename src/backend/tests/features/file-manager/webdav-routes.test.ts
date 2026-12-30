@@ -5,15 +5,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
+import { encodePath } from "../../../features/file-manager/remote-fs/webdav-client.js";
 import {
-  cleanBase,
-  encodePath,
   MultistatusReader,
   parseMultistatus,
+} from "../../../features/file-manager/remote-fs/webdav-listing.js";
+import {
+  cleanBase,
   webdavProtocol,
 } from "../../../features/file-manager/remote-fs/webdav.js";
 import { RemoteStopError } from "../../../features/file-manager/remote-fs/limits.js";
 import { manifest } from "./helpers.js";
+import { fakeDav } from "./webdav-server.js";
 
 vi.mock(
   "../../../features/file-manager/remote-fs/start-worker.js",
@@ -22,125 +25,6 @@ vi.mock(
     startRemoteWorker: (await import("./remote-worker.js")).startBundledWorker,
   }),
 );
-
-/** A small WebDAV server over a Map, enough for the routes. */
-function fakeDav(base: string) {
-  const files = new Map<string, Buffer>();
-  const dirs = new Set<string>(["/"]);
-  const auth = `Basic ${Buffer.from("box:secret").toString("base64")}`;
-  const local = (url: string) => {
-    let path = decodeURIComponent(new URL(url, "http://x").pathname);
-    if (!path.startsWith(base)) return null;
-    path = path.slice(base.length) || "/";
-    return path.length > 1 ? path.replace(/\/+$/, "") : path;
-  };
-  const href = (path: string, dir: boolean) =>
-    `${base}${encodePath(path)}${dir && path !== "/" ? "/" : ""}`;
-  const entry = (path: string) => {
-    const dir = dirs.has(path);
-    const size = files.get(path)?.length ?? 0;
-    return (
-      `<D:response><D:href>${href(path, dir)}</D:href><D:propstat><D:prop>` +
-      `<D:resourcetype>${dir ? "<D:collection/>" : ""}</D:resourcetype>` +
-      (dir ? "" : `<D:getcontentlength>${size}</D:getcontentlength>`) +
-      "<D:getlastmodified>Fri, 20 Nov 2026 10:00:00 GMT</D:getlastmodified>" +
-      "</D:prop></D:propstat></D:response>"
-    );
-  };
-  const parent = (path: string) => path.slice(0, path.lastIndexOf("/")) || "/";
-  const server = http.createServer((req, res) => {
-    if (req.headers.authorization !== auth) {
-      res.writeHead(401).end();
-      return;
-    }
-    const path = local(req.url ?? "/");
-    if (path === null) {
-      res.writeHead(404).end();
-      return;
-    }
-    const chunks: Buffer[] = [];
-    req.on("data", (c: Buffer) => chunks.push(c));
-    req.on("end", () => {
-      const body = Buffer.concat(chunks);
-      switch (req.method) {
-        case "PROPFIND": {
-          if (!dirs.has(path) && !files.has(path)) {
-            res.writeHead(404).end();
-            return;
-          }
-          const list = [path];
-          if (req.headers.depth === "1" && dirs.has(path)) {
-            for (const p of [...dirs, ...files.keys()]) {
-              if (p !== path && parent(p) === path) list.push(p);
-            }
-          }
-          res.writeHead(207, { "Content-Type": "application/xml" });
-          res.end(
-            `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:">${list.map(entry).join("")}</D:multistatus>`,
-          );
-          return;
-        }
-        case "GET": {
-          const data = files.get(path);
-          if (!data) {
-            res.writeHead(404).end();
-            return;
-          }
-          const range = /bytes=(\d+)-(\d*)/.exec(
-            String(req.headers.range ?? ""),
-          );
-          if (range && !path.endsWith(".norange")) {
-            const end = range[2] ? Number(range[2]) + 1 : data.length;
-            res.writeHead(206).end(data.subarray(Number(range[1]), end));
-          } else res.writeHead(200).end(data);
-          return;
-        }
-        case "PUT":
-          if (!dirs.has(parent(path))) {
-            res.writeHead(409).end();
-            return;
-          }
-          files.set(path, body);
-          res.writeHead(201).end();
-          return;
-        case "MKCOL":
-          if (dirs.has(path)) {
-            res.writeHead(405).end();
-            return;
-          }
-          dirs.add(path);
-          res.writeHead(201).end();
-          return;
-        case "DELETE":
-          for (const p of [...dirs, ...files.keys()]) {
-            if (p === path || p.startsWith(`${path}/`)) {
-              dirs.delete(p);
-              files.delete(p);
-            }
-          }
-          res.writeHead(204).end();
-          return;
-        case "MOVE": {
-          const to = local(String(req.headers.destination));
-          if (!to || dirs.has(to) || files.has(to)) {
-            res.writeHead(412).end();
-            return;
-          }
-          const data = files.get(path);
-          if (data) {
-            files.delete(path);
-            files.set(to, data);
-          }
-          res.writeHead(201).end();
-          return;
-        }
-        default:
-          res.writeHead(405).end();
-      }
-    });
-  });
-  return { server, files, dirs };
-}
 
 function target(password: string, port: number): PluginProtocolTarget {
   return {

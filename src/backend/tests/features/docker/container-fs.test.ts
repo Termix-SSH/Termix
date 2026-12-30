@@ -225,6 +225,39 @@ describe("container files", () => {
     });
   });
 
+  it.each([true, false])(
+    "puts the new file in place of the old one at once (works: %s)",
+    async (works) => {
+      const { fs, commands } = files([
+        [/ inspect /, say("true\n")],
+        [
+          / cp - /,
+          (channel) => channel.on("finish", () => channel.reply()).resume(),
+        ],
+        [/mv -f/, say("", works ? 0 : 1, works ? "" : "busy")],
+        [/ cp /, say(tarOf([{ path: "app.sh", body: "old" }]))],
+      ]);
+      const upload = fs.uploadFrom(Readable.from(["new"]), "/app.sh");
+      if (works) await upload;
+      else await expect(upload).rejects.toThrow();
+      const moved = commands.find((command) => command.includes("mv -f"))!;
+      expect(moved).toMatch(/termix-part.*\/app\.sh/);
+      // A part that can't take the place of the file does not stay.
+      const removed = commands.filter((command) => command.includes("rm -f"));
+      expect(removed).toHaveLength(works ? 0 : 1);
+    },
+  );
+
+  it("refuses a taken name with overwrite off", async () => {
+    const { fs, commands } = files([
+      [/ cp /, say(tarOf([{ path: "app.sh", body: "old" }]))],
+    ]);
+    await expect(
+      fs.uploadFrom(Readable.from(["new"]), "/app.sh", false),
+    ).rejects.toThrow("already there");
+    expect(commands.some((command) => command.includes(" cp - "))).toBe(false);
+  });
+
   it("writes the sudo password before the archive", async () => {
     let sent = "";
     const fake = host([

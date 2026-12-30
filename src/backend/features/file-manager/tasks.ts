@@ -64,7 +64,10 @@ export class HostTasks {
     run: (task: TaskHandle) => Promise<void>,
   ): string {
     const mine = [...this.tasks].filter(([, task]) => task.userId === userId);
-    for (const [id] of mine.slice(0, mine.length - MAX_PER_USER + 1)) {
+    for (const [id] of mine.slice(
+      0,
+      Math.max(0, mine.length - MAX_PER_USER + 1),
+    )) {
       this.drop(id);
     }
 
@@ -139,11 +142,13 @@ export class HostTasks {
     if (!task.done && task.events.length === 0 && waitMs > 0) {
       task.waiting++;
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, waitMs);
-        task.wake.add(() => {
+        const wake = () => {
           clearTimeout(timer);
+          task.wake.delete(wake);
           resolve();
-        });
+        };
+        const timer = setTimeout(wake, waitMs);
+        task.wake.add(wake);
       });
       task.waiting--;
     }

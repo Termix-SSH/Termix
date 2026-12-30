@@ -6,7 +6,7 @@ import assert from "node:assert";
 import {
   MultistatusReader,
   parseMultistatus,
-} from "../../../features/file-manager/remote-fs/webdav.js";
+} from "../../../features/file-manager/remote-fs/webdav-listing.js";
 import { fuzz, hostile } from "../../fuzz/harness.js";
 
 const answer =

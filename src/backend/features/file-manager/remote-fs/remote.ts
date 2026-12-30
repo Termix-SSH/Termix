@@ -1,7 +1,7 @@
 import type { Readable, Writable } from "node:stream";
 import { finished } from "node:stream/promises";
 import type { Worker } from "node:worker_threads";
-import { RemoteStopError } from "./limits.js";
+import { RemoteStopError, RemoteTakenError } from "./limits.js";
 import {
   WINDOW_BYTES,
   type Call,
@@ -28,6 +28,8 @@ export const DEADLINES = {
   list: 2 * MINUTE,
   remove: 30 * MINUTE,
   stall: MINUTE,
+  /** Before an upload starts, a server may first copy the old file. */
+  begin: 10 * MINUTE,
 };
 
 /** Uploads are sent on in pieces this big. */
@@ -118,12 +120,23 @@ class WorkerFs implements RemoteFs {
       this.pending.delete(id);
       if (message.t === "failed") {
         entry.reject(
-          message.stop
-            ? new RemoteStopError(message.message)
-            : new Error(message.message),
+          message.taken
+            ? new RemoteTakenError()
+            : message.stop
+              ? new RemoteStopError(message.message)
+              : new Error(message.message),
         );
       } else entry.resolve(message.t === "done" ? message.value : undefined);
     }
+  }
+
+  /**
+   * Whether something asked for earlier still runs. A server may do one thing
+   * at a time, so waiting for that does not count as being slow.
+   */
+  private waitsInLine(id: number): boolean {
+    for (const other of this.pending.keys()) if (other < id) return true;
+    return false;
   }
 
   private expire(): void {
@@ -140,7 +153,11 @@ class WorkerFs implements RemoteFs {
     deadline: number,
   ): Promise<unknown> {
     if (this.failure) throw this.failure;
-    const timer = setTimeout(() => this.expire(), deadline);
+    const late = () => {
+      if (this.waitsInLine(id)) timer = setTimeout(late, deadline);
+      else this.expire();
+    };
+    let timer = setTimeout(late, deadline);
     try {
       return await new Promise((resolve, reject) => {
         this.pending.set(id, { resolve, reject });
@@ -172,12 +189,16 @@ class WorkerFs implements RemoteFs {
   ping = () => this.call<void>("ping");
 
   /** Ends a transfer when the server side stands still. */
-  private stallTimer(waitsForServer: () => boolean) {
+  private stallTimer(
+    id: number,
+    waitsForServer: () => boolean,
+    limit = () => DEADLINES.stall,
+  ) {
     let quiet = 0;
     const step = DEADLINES.stall / 10;
     const timer = setInterval(() => {
-      quiet = waitsForServer() ? quiet + step : 0;
-      if (quiet >= DEADLINES.stall) this.expire();
+      quiet = waitsForServer() && !this.waitsInLine(id) ? quiet + step : 0;
+      if (quiet >= limit()) this.expire();
     }, step);
     return {
       moved: () => {
@@ -193,7 +214,7 @@ class WorkerFs implements RemoteFs {
     let unused = 0;
     let started = false;
     let stopped: Error | null = null;
-    const stall = this.stallTimer(() => unused === 0 || stopped !== null);
+    const stall = this.stallTimer(id, () => unused === 0 || stopped !== null);
     const sent = finished(sink, { readable: false });
     sent.catch(() => {});
     try {
@@ -235,13 +256,22 @@ class WorkerFs implements RemoteFs {
     }
   }
 
-  async uploadFrom(source: Readable, path: string): Promise<void> {
+  async uploadFrom(
+    source: Readable,
+    path: string,
+    overwrite = true,
+  ): Promise<void> {
     if (this.failure) throw this.failure;
     const id = this.nextId++;
     let unused = 0;
     let complete = false;
     let wake: (() => void) | null = null;
-    const stall = this.stallTimer(() => complete || unused > 0);
+    let taken = false;
+    const stall = this.stallTimer(
+      id,
+      () => complete || unused > 0,
+      () => (taken ? DEADLINES.stall : DEADLINES.begin),
+    );
     const send = (pieces: Buffer[], bytes: number) => {
       const data = new Uint8Array(bytes);
       let at = 0;
@@ -259,6 +289,7 @@ class WorkerFs implements RemoteFs {
         reject,
         onUsed: (bytes) => {
           stall.moved();
+          taken = true;
           unused -= bytes;
           wake?.();
         },
@@ -270,7 +301,7 @@ class WorkerFs implements RemoteFs {
       wake?.();
     };
     result.then(ended, ended);
-    this.post({ t: "upload", id, path });
+    this.post({ t: "upload", id, path, overwrite });
     try {
       let pieces: Buffer[] = [];
       let bytes = 0;

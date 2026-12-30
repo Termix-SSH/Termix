@@ -14,7 +14,11 @@ import {
   type RemoteFs,
   type RemoteItem,
 } from "../../file-manager/remote-fs/types.js";
-import { RemoteStopError } from "../../file-manager/remote-fs/limits.js";
+import { partPathFor } from "../../file-manager/part-name.js";
+import {
+  RemoteStopError,
+  RemoteTakenError,
+} from "../../file-manager/remote-fs/limits.js";
 import { containerCommand } from "../docker-cli.js";
 import type { DockerSession } from "../sessions.js";
 import { captureHost, openHostStream, type HostStream } from "./exec.js";
@@ -507,7 +511,7 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
     }
     const result = await captureHost(session, command);
     if (result.code === EXISTS_CODE) {
-      throw new RemoteStopError("Something with that name is already there");
+      throw new RemoteTakenError();
     }
     if (result.code !== 0) {
       if (
@@ -518,6 +522,17 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
         );
       }
       throw hostError(result.stderr);
+    }
+  };
+
+  /** Whether rm and mv work in a folder right now. */
+  const hasShell = async (folder: string) => {
+    if (target.kind === "volume" && !helperImage) return false;
+    try {
+      await shellWrite('test -w "$1"', [folder]);
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -576,7 +591,7 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
       return (await head(cleanPath(file), true))?.size ?? 0;
     },
 
-    uploadFrom: async (source: Readable, file) => {
+    uploadFrom: async (source: Readable, file, overwrite = true) => {
       let dir: string | null = null;
       try {
         open();
@@ -589,22 +604,32 @@ export function createContainerFs(options: ContainerFsOptions): RemoteFs {
         const { size } = await stat(spool);
         const { at, node: existing } = await followLinks(clean);
         const parent = path.posix.dirname(at);
+        if (existing && !overwrite) throw new RemoteTakenError();
         if (existing?.type === "directory") {
           throw new RemoteStopError("A folder with that name is already there");
         }
         const like = existing ?? (parent === "/" ? null : await lookup(parent));
-        await putEntry(
-          parent,
-          tarHeader({
-            path: path.posix.basename(at),
-            type: "File",
-            size,
-            mode: existing ? existing.mode : 0o644,
-            uid: like?.uid ?? 0,
-            gid: like?.gid ?? 0,
-          }),
-          { file: spool, size },
-        );
+        // docker cp removes the old file before it writes the new one.
+        const part =
+          existing && (await hasShell(parent)) ? partPathFor(at) : null;
+        try {
+          await putEntry(
+            parent,
+            tarHeader({
+              path: path.posix.basename(part ?? at),
+              type: "File",
+              size,
+              mode: existing ? existing.mode : 0o644,
+              uid: like?.uid ?? 0,
+              gid: like?.gid ?? 0,
+            }),
+            { file: spool, size },
+          );
+          if (part) await shellWrite('mv -f -- "$1" "$2"', [part, at]);
+        } catch (error) {
+          if (part) await shellWrite('rm -f -- "$1"', [part]).catch(() => {});
+          throw error;
+        }
         trees.clear();
       } catch (error) {
         // The request body has to be read or the upload hangs.

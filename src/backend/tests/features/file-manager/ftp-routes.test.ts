@@ -239,7 +239,7 @@ describe("ftp routes", () => {
     await call("POST", "/connect", { sessionId: "s2", hostId: 7 });
     actor = "user-2";
     const res = await call("GET", "/listFiles?sessionId=s2&path=/");
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(400);
     actor = "user-1";
     await call("POST", "/disconnect", { sessionId: "s2" });
   });
@@ -308,6 +308,8 @@ describe("FTP over TLS", () => {
             const tls = secure(sockets.at(-1)!);
             tls.on("end", () => socket.write("226 done\r\n")).resume();
           }, 50);
+        } else if (command === "SIZE" || command === "LIST") {
+          socket.write("550 not here\r\n");
         } else socket.write(command === "PASS" ? "230 in\r\n" : "200 ok\r\n");
       };
       plain.on("data", answer(plain));

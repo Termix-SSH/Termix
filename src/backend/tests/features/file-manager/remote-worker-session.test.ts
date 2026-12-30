@@ -220,6 +220,7 @@ describe("a worker that goes wrong", () => {
 
   it("is ended when a copy stands still", async () => {
     DEADLINES.stall = 300;
+    DEADLINES.begin = 300;
     for (const copy of [
       (fs: RemoteFs) => fs.downloadTo(new PassThrough().resume(), "/a", 0),
       (fs: RemoteFs) => fs.uploadFrom(Readable.from([Buffer.from("x")]), "/a"),

@@ -148,15 +148,18 @@ describe("quick connect files over WebDAV", () => {
     actor = "user-2";
     try {
       const list = await call("GET", "/listFiles?sessionId=quick-5&path=/");
-      expect(list.status).toBe(403);
-      const taken = await call("POST", "/connect", {
+      expect(list.status).toBe(400);
+      const other = await call("POST", "/connect", {
         sessionId: "quick-5",
         quick: quick(),
       });
-      expect(taken.status).toBe(403);
+      expect(other.status).toBe(200);
     } finally {
       actor = "user-1";
     }
+    // The other person's session with the same id took nothing away.
+    const mine = await call("GET", "/listFiles?sessionId=quick-5&path=/");
+    expect(mine.status).toBe(200);
   });
 });
 

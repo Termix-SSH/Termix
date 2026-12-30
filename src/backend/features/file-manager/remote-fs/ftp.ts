@@ -1,12 +1,18 @@
-import { once } from "node:events";
-import { Readable } from "node:stream";
-import type { TLSSocket } from "node:tls";
 import type { Client as FtpClient, FileInfo } from "basic-ftp";
 import { parseLsDateToTimestamp } from "../utils.js";
 import { collectFirst } from "./collect.js";
-import { checkEntries, LIMITS, tooManyEntries } from "./limits.js";
+import { FtpConnections } from "./ftp-connections.js";
+import { removeFtpFolder } from "./ftp-remove.js";
+import { uploadFtp } from "./ftp-upload.js";
+import {
+  checkEntries,
+  LIMITS,
+  RemoteTakenError,
+  tooManyEntries,
+} from "./limits.js";
 import {
   joinPath,
+  parentOf,
   type RemoteFs,
   type RemoteLogin,
   type RemoteItem,
@@ -85,84 +91,82 @@ export function withoutBadDates(listing: string): string {
     .join("\n");
 }
 
-/**
- * basic-ftp starts sending while the TLS handshake still runs, and an empty
- * file would then close the connection in the middle of it.
- */
-async function* afterHandshake(client: FtpClient, source: Readable) {
-  const socket = client.ftp.dataSocket as
-    (TLSSocket & { secureConnecting?: boolean }) | undefined;
-  if (socket?.secureConnecting) await once(socket, "secureConnect");
-  yield* source;
+async function listFolder(client: FtpClient, dir: string): Promise<FileInfo[]> {
+  try {
+    return await client.list(dir);
+  } catch (error) {
+    // basic-ftp's own words for a listing over maxListingBytes.
+    if (/Maximum bytes exceeded/.test(String(error))) throw tooManyEntries();
+    throw error;
+  }
+}
+
+/** Most servers rename right over a file, so the new name is looked up. */
+async function renameFtp(
+  client: FtpClient,
+  from: string,
+  to: string,
+): Promise<void> {
+  if (from === to) return;
+  const name = to.slice(to.lastIndexOf("/") + 1);
+  const rows = await listFolder(client, parentOf(to));
+  if (rows.some((row) => row.name === name)) throw new RemoteTakenError();
+  await client.rename(from, to);
 }
 
 function ftpFs(client: FtpClient, connect: () => Promise<FtpClient>): RemoteFs {
+  const connections = new FtpConnections(client, connect);
   return {
     get closed() {
-      return client.closed;
+      return connections.closed;
     },
-    close: () => client.close(),
-    home: () => client.pwd(),
+    close: () => connections.close(),
+    home: () => connections.call((main) => main.pwd()),
     ping: async () => {
-      await client.pwd();
+      await connections.call((main) => main.pwd());
     },
     list: async (dir) => {
-      let rows: FileInfo[];
-      try {
-        rows = await client.list(dir);
-      } catch (error) {
-        // basic-ftp's own words for a listing over maxListingBytes.
-        if (/Maximum bytes exceeded/.test(String(error))) {
-          throw tooManyEntries();
-        }
-        throw error;
-      }
+      const rows = await connections.call((main) => listFolder(main, dir));
       checkEntries(rows.length);
       return rows
         .filter((i) => i.name !== "." && i.name !== "..")
         .map((i) => toItem(i, dir));
     },
     downloadTo: async (sink, path, start) => {
-      await client.downloadTo(sink, path, start);
+      await connections.transfer(async (extra) => {
+        if (sink.destroyed) throw new Error("The download was stopped");
+        await extra.downloadTo(sink, path, start);
+      });
     },
-    // Stopping a transfer closes its FTP connection, so a part of a file is
-    // read over a connection of its own.
     readRange: async (path, start, length) => {
-      const extra = await connect();
       const part = collectFirst(length);
       try {
-        await extra.downloadTo(part.sink, path, start);
+        await connections.transfer((extra) =>
+          extra.downloadTo(part.sink, path, start),
+        );
       } catch (error) {
         if (!part.full()) throw error;
-      } finally {
-        extra.close();
       }
       return part.bytes();
     },
-    size: (path) => client.size(path),
-    uploadFrom: async (source, path) => {
-      await client.uploadFrom(
-        client.ftp.hasTLS
-          ? Readable.from(afterHandshake(client, source), { objectMode: false })
-          : source,
-        path,
-      );
-    },
-    mkdir: async (path) => {
-      const here = await client.pwd();
-      try {
-        await client.ensureDir(path);
-      } finally {
-        await client.cd(here);
-      }
-    },
-    remove: async (path, isDirectory) => {
-      if (isDirectory) await client.removeDir(path);
-      else await client.remove(path);
-    },
-    rename: async (from, to) => {
-      await client.rename(from, to);
-    },
+    size: (path) => connections.call((main) => main.size(path)),
+    uploadFrom: (source, path, overwrite = true) =>
+      uploadFtp(connections, connect, source, path, overwrite),
+    mkdir: (path) =>
+      connections.call(async (main) => {
+        const here = await main.pwd();
+        try {
+          await main.ensureDir(path);
+        } finally {
+          await main.cd(here);
+        }
+      }),
+    remove: (path, isDirectory) =>
+      connections.call(async (main) => {
+        if (isDirectory) await removeFtpFolder(main, path);
+        else await main.remove(path);
+      }),
+    rename: (from, to) => connections.call((main) => renameFtp(main, from, to)),
   };
 }
 

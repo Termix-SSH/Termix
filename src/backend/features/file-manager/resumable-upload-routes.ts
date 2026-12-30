@@ -18,12 +18,12 @@ import type { UploadRow } from "./tables.js";
 import { UploadGuardError } from "./upload-guard.js";
 import {
   createPart,
-  isPartName,
   NameTakenError,
   NoPartError,
   partSize,
   placePart,
 } from "./upload-parts.js";
+import { isPartName } from "./part-name.js";
 import { confirmedBytes, confirmedOffset } from "./upload-ranges.js";
 import { hostKeyOf, UploadStore, type OpenUpload } from "./upload-store.js";
 

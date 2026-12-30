@@ -16,6 +16,13 @@ export class RemoteStopError extends Error {
   override name = "RemoteStopError";
 }
 
+/** Something with that name is there and may not be replaced. */
+export class RemoteTakenError extends RemoteStopError {
+  constructor() {
+    super("Something with that name is already there");
+  }
+}
+
 export function tooManyEntries(): RemoteStopError {
   return new RemoteStopError(
     "This folder has more in it than Termix can show, so it was not opened",
