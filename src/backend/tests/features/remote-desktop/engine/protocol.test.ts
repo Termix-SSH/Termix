@@ -39,6 +39,34 @@ describe("Guacamole protocol", () => {
     expect(() => new Parser().receive("x.sync;")).toThrow();
     expect(() => new Parser().receive("4.syncX")).toThrow();
     expect(() => new Parser(8).receive("100.aaaaaaaaaaaaa")).toThrow();
+    expect(() => new Parser(8).receive("1.a,1.b,1.c;")).toThrow("too large");
+    for (const length of ["", "-1", "1e1", "0x2", " 2", "1".repeat(40)]) {
+      expect(() => new Parser().receive(`${length}.ab;`)).toThrow();
+    }
+    expect(() => new Parser().receive("1".repeat(40))).toThrow();
+  });
+
+  it("gives the same answer wherever the text is cut", () => {
+    const text = encode("clipboard", "a😀b", "") + encode("", "ping", "😀");
+    const whole = new Parser().receive(text);
+    for (let cut = 0; cut <= text.length; cut++) {
+      const parser = new Parser();
+      expect([
+        ...parser.receive(text.slice(0, cut)),
+        ...parser.receive(text.slice(cut)),
+      ]).toEqual(whole);
+    }
+  });
+
+  it("reads a large value sent one character at a time only once", () => {
+    const size = 200_000;
+    const parser = new Parser();
+    parser.receive(`4.blob,${size}.`);
+    const started = performance.now();
+    for (let i = 0; i < size; i++) parser.receive("a");
+    // Rereading what was held took minutes.
+    expect(performance.now() - started).toBeLessThan(5000);
+    expect(parser.receive(";")[0].args[0]).toHaveLength(size);
   });
 });
 

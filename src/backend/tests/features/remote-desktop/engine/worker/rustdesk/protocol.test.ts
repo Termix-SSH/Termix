@@ -147,6 +147,14 @@ describe("encryption", () => {
 });
 
 describe("protobuf", () => {
+  it("refuses a message of nothing but tiny fields", () => {
+    const tiny = Buffer.alloc(400_000, Buffer.from([0x08, 0x00]));
+    expect(() => PbMessage.decode(tiny)).toThrow("Too many");
+    expect(PbMessage.decode(tiny.subarray(0, 2000)).fields.get(1)).toHaveLength(
+      1000,
+    );
+  });
+
   it("round trips the field kinds RustDesk uses", () => {
     const data = new PbWriter()
       .uint(1, 300)

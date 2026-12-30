@@ -105,6 +105,16 @@ describe("TelnetCodec", () => {
     expect(all).toContain("USER\x01bob");
   });
 
+  it("keeps a fixed amount of an endless option", () => {
+    const { c } = codec();
+    c.receive(Buffer.from([IAC, SB, OPT.TTYPE]));
+    c.receive(Buffer.alloc(100_000, 7));
+    c.receive(Buffer.alloc(100_000, IAC));
+    expect((c as unknown as { sub: number[] }).sub).toHaveLength(1024);
+    // The stream still works behind it.
+    expect([...c.receive(Buffer.from([IAC, SE, 0x68]))]).toEqual([0x68]);
+  });
+
   it("doubles IAC in input", () => {
     const { c } = codec();
     expect([...c.encode(Buffer.from([1, IAC, 2]))]).toEqual([1, IAC, IAC, 2]);

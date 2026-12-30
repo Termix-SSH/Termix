@@ -68,8 +68,16 @@ try {
       // The address was checked, another one the server names was not.
       redirect: "error",
     })
-      .then((r) => r.arrayBuffer())
-      .then((b) => done(Buffer.from(b)))
+      .then(async (r) => {
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of r.body ?? []) {
+          size += chunk.length;
+          if (size > bytes.length) return fail("KDC reply is too large");
+          chunks.push(chunk);
+        }
+        done(Buffer.concat(chunks));
+      })
       .catch(fail);
   }
 } catch (e) {

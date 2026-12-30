@@ -1,7 +1,12 @@
 import http, { type IncomingMessage } from "node:http";
 import https from "node:https";
+import { StringDecoder } from "node:string_decoder";
 
 const REQUEST_TIMEOUT_MS = 15_000;
+/** Real answers are a few KB. */
+const MAX_ANSWER_BYTES = 4 * 1024 * 1024;
+/** Each PC in the list costs one more request. */
+const MAX_HOSTS = 500;
 
 export interface MoonlightConfig {
   url: string;
@@ -124,24 +129,58 @@ function open(
   });
 }
 
+/** The text of an answer as it arrives, cut off when it never ends. */
+async function* readChunks(response: IncomingMessage): AsyncGenerator<string> {
+  const decoder = new StringDecoder("utf8");
+  let size = 0;
+  for await (const chunk of response) {
+    const bytes = Buffer.from(chunk);
+    size += bytes.length;
+    if (size > MAX_ANSWER_BYTES) {
+      throw new MoonlightError("refused", "Moonlight Web sent too much data");
+    }
+    yield decoder.write(bytes);
+  }
+  yield decoder.end();
+}
+
 async function readText(response: IncomingMessage): Promise<string> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of response) chunks.push(Buffer.from(chunk));
-  return Buffer.concat(chunks).toString("utf8");
+  let text = "";
+  for await (const chunk of readChunks(response)) text += chunk;
+  return text;
 }
 
 /** Yields each line of a streamed JSON response as it arrives. */
 async function* readLines(response: IncomingMessage): AsyncGenerator<string> {
   let pending = "";
-  for await (const chunk of response) {
-    pending += Buffer.from(chunk).toString("utf8");
-    const lines = pending.split("\n");
+  for await (const chunk of readChunks(response)) {
+    const lines = (pending + chunk).split("\n");
     pending = lines.pop() ?? "";
     for (const line of lines) {
       if (line.trim()) yield line;
     }
   }
   if (pending.trim()) yield pending;
+}
+
+type Json = Record<string, unknown>;
+
+const isObject = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** One JSON object from Moonlight Web, or an error a person can read. */
+function readObject(text: string): Json {
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    // Reported below with everything else that is not an object.
+  }
+  if (isObject(parsed)) return parsed;
+  throw new MoonlightError(
+    "refused",
+    "Moonlight Web sent an answer Termix can't read",
+  );
 }
 
 function sessionFrom(response: IncomingMessage): string | null {
@@ -171,7 +210,8 @@ async function ensureOk(
   );
 }
 
-function toHost(raw: Record<string, unknown>): MoonlightHost {
+function toHost(value: unknown): MoonlightHost {
+  const raw = isObject(value) ? value : {};
   return {
     id: Number(raw.host_id),
     name: String(raw.name ?? ""),
@@ -253,10 +293,8 @@ export function createMoonlightClient(
       const response = await call("GET", "/host", "read a PC", {
         query: { host_id: host.id },
       });
-      const parsed = JSON.parse(await readText(response)) as {
-        host: Record<string, unknown>;
-      };
-      return { ...toHost(parsed.host), online: host.online };
+      const parsed = readObject(await readText(response));
+      return { ...toHost(parsed.host), id: host.id, online: host.online };
     } catch {
       return host;
     }
@@ -267,13 +305,16 @@ export function createMoonlightClient(
     const hosts = new Map<number, MoonlightHost>();
     // The first line lists every host, each later line updates one.
     for await (const line of readLines(response)) {
-      const parsed = JSON.parse(line) as Record<string, unknown>;
-      const rows = Array.isArray(parsed.hosts)
-        ? (parsed.hosts as Record<string, unknown>[])
+      const parsed = readObject(line);
+      const rows: unknown[] = Array.isArray(parsed.hosts)
+        ? parsed.hosts
         : [parsed];
       for (const row of rows) {
         const host = toHost(row);
-        hosts.set(host.id, host);
+        if (!Number.isInteger(host.id)) continue;
+        if (hosts.has(host.id) || hosts.size < MAX_HOSTS) {
+          hosts.set(host.id, host);
+        }
       }
     }
     return Promise.all([...hosts.values()].map(hostDetails));
@@ -311,10 +352,14 @@ export function createMoonlightClient(
       const response = await call("POST", "/host", "add the PC", {
         json: { address, http_port: port },
       });
-      const parsed = JSON.parse(await readText(response)) as {
-        host: Record<string, unknown>;
-      };
+      const parsed = readObject(await readText(response));
       const added = toHost(parsed.host);
+      if (!Number.isInteger(added.id)) {
+        throw new MoonlightError(
+          "refused",
+          "Moonlight Web did not say which PC it added",
+        );
+      }
       // A private host and its pairing only work for the login that added it.
       await share(added.id);
       return { ...added, shared: true };
@@ -324,12 +369,11 @@ export function createMoonlightClient(
       const response = await call("GET", "/apps", "list apps", {
         query: { host_id: hostId },
       });
-      const parsed = JSON.parse(await readText(response)) as {
-        apps?: { app_id: number; title: string }[];
-      };
-      return (parsed.apps ?? []).map((app) => ({
-        id: app.app_id,
-        title: app.title,
+      const { apps } = readObject(await readText(response));
+      if (!Array.isArray(apps)) return [];
+      return apps.filter(isObject).map((app) => ({
+        id: Number(app.app_id),
+        title: String(app.title ?? ""),
       }));
     },
 
@@ -341,9 +385,7 @@ export function createMoonlightClient(
       });
       const lines = readLines(response);
       const first = await lines.next();
-      const pin = first.done
-        ? ""
-        : String((JSON.parse(first.value) as { Pin?: unknown }).Pin ?? "");
+      const pin = first.done ? "" : String(readObject(first.value).Pin ?? "");
       if (!pin) {
         response.destroy();
         throw new MoonlightError(

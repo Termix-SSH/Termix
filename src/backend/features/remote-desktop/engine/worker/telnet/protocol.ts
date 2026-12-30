@@ -86,7 +86,7 @@ export class TelnetCodec {
             this.subnegotiation(this.sub);
             this.state = State.Data;
           } else {
-            if (byte === IAC) this.sub.push(IAC);
+            if (byte === IAC && this.sub.length < SUB_LIMIT) this.sub.push(IAC);
             this.state = State.Sub;
           }
           break;

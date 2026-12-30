@@ -8,6 +8,9 @@ const FIXED64 = 1;
 const BYTES = 2;
 const FIXED32 = 5;
 
+/** Real messages have a few dozen. Two bytes on the wire cost far more here. */
+const MAX_FIELDS = 100_000;
+
 export class PbWriter {
   private readonly parts: number[] = [];
   private readonly chunks: Uint8Array[] = [];
@@ -102,6 +105,7 @@ export class PbMessage {
   static decode(data: Uint8Array): PbMessage {
     const fields = new Map<number, PbValue[]>();
     let pos = 0;
+    let count = 0;
     const readVarint = (): bigint => {
       let result = 0n;
       let shift = 0n;
@@ -115,6 +119,7 @@ export class PbMessage {
       }
     };
     while (pos < data.length) {
+      if (++count > MAX_FIELDS) throw new Error("Too many protobuf fields");
       const key = Number(readVarint());
       const field = key >>> 3;
       const wire = key & 7;

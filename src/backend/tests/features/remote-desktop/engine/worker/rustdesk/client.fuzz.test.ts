@@ -1,6 +1,8 @@
 /** A hostile RustDesk ID server or device. */
 import assert from "node:assert";
 import crypto from "node:crypto";
+import type net from "node:net";
+import { Duplex } from "node:stream";
 import zlib from "node:zlib";
 import nacl from "tweetnacl";
 import * as fc from "fast-check";
@@ -16,6 +18,7 @@ import {
   type Connection,
 } from "../../../../../../features/remote-desktop/engine/worker/rustdesk/transport.js";
 import {
+  relayRoute,
   secure,
   RustDeskError,
 } from "../../../../../../features/remote-desktop/engine/worker/rustdesk/handshake.js";
@@ -297,6 +300,86 @@ fuzz({
           throw error;
         }
       });
+    }
+  },
+});
+
+const uuid = "6f1c1c0e-1111-4222-8333-444455556666";
+const { RV } = messages;
+const relayAnswer = (server: string, id: string) =>
+  msg(RV.relayResponse, w().string(2, id).string(3, server));
+const punchAnswer = (server: string) =>
+  msg(
+    RV.punchHoleResponse,
+    w()
+      .bytes(1, Buffer.from([1, 2, 3, 4]))
+      .bytes(2, signed)
+      .string(4, server),
+  );
+
+/** A server that sends its bytes to every connection and hangs up. */
+class FakeServer extends Duplex {
+  constructor(private readonly answer: Buffer) {
+    super({ allowHalfOpen: false });
+    setImmediate(() => this.emit("connect"));
+  }
+  setNoDelay() {}
+  setKeepAlive() {}
+  _write(_chunk: Buffer, _encoding: string, done: () => void) {
+    done();
+  }
+  _read() {
+    this.push(this.answer);
+    this.push(null);
+  }
+}
+
+fuzz({
+  name: "rustdesk-route",
+  input: hostile(
+    [
+      framed(relayAnswer("relay.example:21117", uuid)),
+      framed(punchAnswer("relay.example")),
+      framed(msg(RV.keyExchange, w()), relayAnswer("[::1]:1", uuid)),
+      framed(msg(RV.punchHoleResponse, w().uint(3, 2))),
+    ],
+    {
+      make: fc
+        .array(
+          fc
+            .tuple(fc.constantFrom(...Object.values(RV)), tree)
+            .map(([field, body]) => w().bytes(field, body).finish()),
+          { maxLength: 6 },
+        )
+        .map((parts) => framed(...parts)),
+    },
+  ),
+  errors: ["RustDeskError"],
+  async run(input) {
+    const dialed: string[] = [];
+    const sockets: FakeServer[] = [];
+    const dial = (host: string) => {
+      dialed.push(host);
+      const socket = new FakeServer(input);
+      sockets.push(socket);
+      return socket as unknown as net.Socket;
+    };
+    try {
+      const route = await relayRoute({
+        peerId: "123456789",
+        idServer: "id.example",
+        relayServer: "",
+        key: "key",
+        dial,
+        timeoutMs: 1000,
+      });
+      assert(dialed.length >= 2);
+      route.conn.close();
+    } finally {
+      // One look up, at most one request for a relay, then the relay.
+      assert(dialed.length <= 3);
+      await new Promise((resolve) => setImmediate(resolve));
+      assert(sockets.every((socket) => socket.destroyed));
     }
   },
 });

@@ -9,6 +9,7 @@ const KDC = `
 const { parentPort } = require("node:worker_threads");
 const net = require("node:net");
 const dgram = require("node:dgram");
+const http = require("node:http");
 const tcp = net.createServer((socket) => {
   socket.once("data", (data) => {
     const body = Buffer.concat([Buffer.from("tcp:"), data]);
@@ -19,15 +20,29 @@ const tcp = net.createServer((socket) => {
 });
 const udp = dgram.createSocket("udp4");
 udp.on("message", (msg, from) => udp.send(Buffer.from(msg).reverse(), from.port, from.address));
+// A KDC proxy, whose /endless answer never stops.
+const web = http.createServer((req, res) => {
+  if (req.url !== "/endless") return void req.pipe(res);
+  const more = () => {
+    while (!res.destroyed) if (!res.write(Buffer.alloc(65536))) return void res.once("drain", more);
+  };
+  more();
+});
 tcp.listen(0, "127.0.0.1", () => {
   udp.bind(0, "127.0.0.1", () => {
-    parentPort.postMessage({ tcp: tcp.address().port, udp: udp.address().port });
+    web.listen(0, "127.0.0.1", () => {
+      parentPort.postMessage({
+        tcp: tcp.address().port,
+        udp: udp.address().port,
+        web: web.address().port,
+      });
+    });
   });
 });
 `;
 
 let kdc: Worker;
-let ports = { tcp: 0, udp: 0 };
+let ports = { tcp: 0, udp: 0, web: 0 };
 
 beforeAll(async () => {
   kdc = new Worker(KDC, { eval: true });
@@ -54,6 +69,15 @@ describe("kerberosRequest", () => {
       new Uint8Array([1, 2, 3]),
     );
     expect([...reply]).toEqual([3, 2, 1]);
+  });
+
+  it("asks a KDC proxy and stops an answer that never ends", () => {
+    const base = `http://127.0.0.1:${ports.web}`;
+    const reply = kerberosRequest(2, base, new Uint8Array([1, 2, 3]));
+    expect([...reply]).toEqual([1, 2, 3]);
+    expect(() =>
+      kerberosRequest(2, `${base}/endless`, new Uint8Array([1])),
+    ).toThrow("too large");
   });
 
   it("times out instead of hanging", () => {

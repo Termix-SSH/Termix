@@ -158,6 +158,58 @@ describe("Moonlight client", () => {
     ]);
   });
 
+  it("reads a name that arrives cut in half", async () => {
+    const line = Buffer.from(
+      JSON.stringify({ hosts: [{ ...HOST_ROW, name: "caf\u00e9" }] }),
+    );
+    const cut = line.indexOf(0xc3) + 1;
+    const config = await fakeServer((req, res) => {
+      if (req.url === "/api/login") return signIn(res);
+      if (req.url !== "/api/hosts") return res.writeHead(500).end();
+      res.write(line.subarray(0, cut));
+      setTimeout(() => res.end(line.subarray(cut)), 50);
+    });
+    const client = createMoonlightClient(() => Promise.resolve(config));
+    await expect(client.listHosts()).resolves.toMatchObject([
+      { id: 5, name: "caf\u00e9" },
+    ]);
+  });
+
+  it("stops reading an answer that never ends", async () => {
+    let sent = 0;
+    const config = await fakeServer((req, res) => {
+      if (req.url === "/api/login") return signIn(res);
+      const more = () => {
+        while (!res.destroyed && sent < 64 * 1024 * 1024) {
+          sent += 65536;
+          if (!res.write("x".repeat(65536)))
+            return void res.once("drain", more);
+        }
+      };
+      more();
+    });
+    const client = createMoonlightClient(() => Promise.resolve(config));
+    await expect(client.listApps(5)).rejects.toMatchObject({ code: "refused" });
+    await expect(client.listHosts()).rejects.toMatchObject({ code: "refused" });
+    expect(sent).toBeLessThan(64 * 1024 * 1024);
+  });
+
+  it.each(["not json", "null", "[1]"])(
+    "explains the answer %s",
+    async (body) => {
+      const config = await fakeServer((req, res) =>
+        req.url === "/api/login" ? signIn(res) : void res.end(body),
+      );
+      const client = createMoonlightClient(() => Promise.resolve(config));
+      await expect(client.listApps(5)).rejects.toMatchObject({
+        code: "refused",
+      });
+      await expect(client.listHosts()).rejects.toMatchObject({
+        code: "refused",
+      });
+    },
+  );
+
   it("makes a new PC global so other users share its pairing", async () => {
     const calls: string[] = [];
     const config = await fakeServer((req, res, body) => {
