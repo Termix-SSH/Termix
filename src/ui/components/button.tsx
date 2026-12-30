@@ -36,6 +36,8 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      // With its own click it never sends the form around it by accident.
+      type={onClick && !asChild ? "button" : undefined}
       aria-busy={busy || undefined}
       className={cn(buttonVariants({ variant, size, className }))}
       onClick={busy ? (event) => event.preventDefault() : onClick}

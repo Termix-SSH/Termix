@@ -130,6 +130,26 @@ describe("ButtonGroup", () => {
     );
   });
 
+  it("sends the form around it only without a click of its own", () => {
+    const send = vi.fn((event: { preventDefault: () => void }) =>
+      event.preventDefault(),
+    );
+    const click = vi.fn();
+    render(
+      <form onSubmit={send}>
+        <Button onClick={click}>Browse</Button>
+        <Button type="submit" onClick={click}>
+          Save
+        </Button>
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Browse" }));
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(2);
+  });
+
   it("joins plain buttons into one group", () => {
     render(
       <ButtonGroup label="Connect">
