@@ -13,6 +13,8 @@ import { useMetricsSummary } from "./summary-store";
 import { hostHasMetrics } from "./host-filter";
 import type { HealthLevel } from "./host-metrics-api";
 import { useDashboardHealth, type HealthSummaryStore } from "./health-summary";
+import type { DashboardHealth } from "./host-metrics-api";
+import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 
 const HEALTH_TONE: Record<HealthLevel, DataTone> = {
   ok: "default",
@@ -41,6 +43,39 @@ function hostIdOf(context: Record<string, unknown>): number | null {
   return Number(context.hostId) || null;
 }
 
+type Translate = (key: string) => string;
+
+/** The first few dashboard health checks of a host, and how many are left. */
+function checkValues(checks: DashboardHealth["checks"]): DataValue[] {
+  const shown = checks.slice(0, MAX_ROW_CHECKS);
+  if (shown.length === 0) return [];
+  const values: DataValue[] = [
+    {
+      shape: "stat",
+      items: shown.map((check) => ({
+        label: check.name,
+        value: check.detail || "-",
+        tone: HEALTH_TONE[check.level],
+        tooltip: `${check.name}: ${check.detail ?? ""}`,
+      })),
+    },
+  ];
+  if (checks.length > shown.length)
+    values.push({ shape: "text", text: `+${checks.length - shown.length}` });
+  return values;
+}
+
+/** CPU, RAM and disk bars. Unknown values keep their place, so rows line up while they load. */
+function usageBars(t: Translate, metrics: ServerMetrics | null): DataValue {
+  const all = [
+    { label: t("dashboard.cpu"), value: share(metrics?.cpu?.percent) },
+    { label: t("dashboard.ram"), value: share(metrics?.memory?.percent) },
+    { label: t("dashboardTab.disk"), value: share(metrics?.disk?.percent) },
+  ];
+  const known = all.filter((item) => item.value !== null);
+  return { shape: "bars", items: known.length > 0 ? known : all };
+}
+
 /**
  * CPU, RAM and disk bars plus dashboard health checks for a host row
  * ("dashboard.hostRow", a data slot). Runs once per row on screen.
@@ -56,60 +91,19 @@ export function createDashboardRowValue(
     const allowed = usePermission("use");
     const hostId = hostIdOf(context);
     const online = context.online === true;
-    const wanted = hostHasMetrics(context.host);
+    const wanted = hostHasMetrics(context.host) && !context.statColumns;
     const metrics = useMetricsSummary(
       store,
-      allowed && online && wanted && !context.statColumns ? hostId : null,
+      allowed && online && wanted ? hostId : null,
     );
     const checks =
       useDashboardHealth(health, allowed && online ? hostId : null)?.checks ??
       [];
     if (!allowed) return null;
 
-    const values: DataValue[] = [];
-    const shown = checks.slice(0, MAX_ROW_CHECKS);
-    if (shown.length > 0) {
-      values.push({
-        shape: "stat",
-        items: shown.map((check) => ({
-          label: check.name,
-          value: check.detail || "-",
-          tone: HEALTH_TONE[check.level],
-          tooltip: `${check.name}: ${check.detail ?? ""}`,
-        })),
-      });
-      if (checks.length > shown.length) {
-        values.push({
-          shape: "text",
-          text: `+${checks.length - shown.length}`,
-        });
-      }
-    }
-    if (!wanted || context.statColumns)
-      return values.length > 0 ? values : null;
-
-    const cpu = online ? share(metrics?.cpu?.percent) : null;
-    const ram = online ? share(metrics?.memory?.percent) : null;
-    const disk = online ? share(metrics?.disk?.percent) : null;
-    // Unknown values keep their place, so rows line up while they load.
-    if (cpu === null && ram === null && disk === null) {
-      values.push({
-        shape: "bars",
-        items: [
-          { label: t("dashboard.cpu"), value: null },
-          { label: t("dashboard.ram"), value: null },
-          { label: t("dashboardTab.disk"), value: null },
-        ],
-      });
-      return values;
-    }
-    const items = [
-      cpu !== null && { label: t("dashboard.cpu"), value: cpu },
-      ram !== null && { label: t("dashboard.ram"), value: ram },
-      disk !== null && { label: t("dashboardTab.disk"), value: disk },
-    ].filter((item) => item !== false);
-    values.push({ shape: "bars", items });
-    return values;
+    const values = checkValues(checks);
+    if (wanted) values.push(usageBars(t, online ? metrics : null));
+    return values.length > 0 ? values : null;
   };
 }
 
@@ -154,6 +148,128 @@ function stats(items: Array<DataStat | false>): DataValue | null {
   return kept.length > 0 ? { shape: "stat", items: kept } : null;
 }
 
+/** The bars the widget asked for. */
+function homeBars(
+  t: Translate,
+  shown: MetricKey[],
+  metrics: ServerMetrics,
+): DataValue | null {
+  const { cpu, memory, disk } = metrics;
+  const bars: Partial<Record<MetricKey, DataBar>> = {
+    cpu: {
+      label: t("homeWidgets.metricCpu"),
+      value: share(cpu?.percent),
+      detail: cpu?.cores ? `${cpu.cores}c` : undefined,
+    },
+    memory: {
+      label: t("homeWidgets.metricMemory"),
+      value: share(memory?.percent),
+      detail:
+        memory?.usedGiB != null && memory?.totalGiB != null
+          ? `${memory.usedGiB.toFixed(1)}/${memory.totalGiB.toFixed(1)} GiB`
+          : undefined,
+    },
+    disk: {
+      label: t("homeWidgets.metricDisk"),
+      value: share(disk?.percent),
+      detail:
+        disk?.usedHuman && disk?.totalHuman
+          ? `${disk.usedHuman}/${disk.totalHuman}`
+          : undefined,
+    },
+  };
+  const items = Object.entries(bars)
+    .filter(([key]) => shown.includes(key as MetricKey))
+    .map(([, bar]) => bar);
+  return items.length > 0 ? { shape: "bars", items } : null;
+}
+
+function homeInfo(
+  t: Translate,
+  shown: MetricKey[],
+  metrics: ServerMetrics,
+): DataValue | null {
+  const system = shown.includes("system");
+  return stats([
+    shown.includes("uptime") && {
+      label: t("homeWidgets.metricUptime"),
+      value: metrics.uptime?.formatted ?? null,
+    },
+    system && {
+      label: t("homeWidgets.metricOs"),
+      value: metrics.system?.os ?? null,
+    },
+    system && {
+      label: t("homeWidgets.metricKernel"),
+      value: metrics.system?.kernel ?? null,
+    },
+    system && {
+      label: t("homeWidgets.metricHostname"),
+      value: metrics.system?.hostname ?? null,
+    },
+  ]);
+}
+
+function homeNetwork(t: Translate, metrics: ServerMetrics): DataValue[] {
+  const interfaces = metrics.network?.interfaces ?? [];
+  const sum = (pick: (iface: (typeof interfaces)[number]) => unknown) =>
+    interfaces.reduce((total, iface) => {
+      const raw = pick(iface);
+      return raw ? total + parseFloat(String(raw)) : total;
+    }, 0);
+  const totalRx = sum((iface) => iface.rxBytes);
+  const totalTx = sum((iface) => iface.txBytes);
+  const network = stats([
+    ...interfaces.slice(0, 3).map((iface) => ({
+      label: iface.name,
+      value: iface.ip || iface.state || null,
+    })),
+    (totalRx > 0 || totalTx > 0) && {
+      label: "RX/TX",
+      value: `${formatBytes(totalRx, { digits: 1 })} / ${formatBytes(totalTx, { digits: 1 })}`,
+    },
+  ]);
+  return network
+    ? [{ shape: "text", text: t("homeWidgets.metricNetwork") }, network]
+    : [];
+}
+
+function homeProcesses(
+  t: Translate,
+  processes: NonNullable<ServerMetrics["processes"]>,
+): DataValue | null {
+  const running =
+    processes.running != null
+      ? `, ${processes.running} ${t("homeWidgets.metricProcessesRunning")}`
+      : "";
+  return stats([
+    {
+      label: t("homeWidgets.metricProcesses"),
+      value: `${processes.total ?? "?"} ${t("homeWidgets.metricProcessesTotal")}${running}`,
+    },
+    ...(processes.top ?? []).slice(0, 3).map((proc) => ({
+      label: String(proc.command),
+      value: `${proc.cpu}%`,
+    })),
+  ]);
+}
+
+/** Everything the widget asked for, from one sample. */
+function homeValues(
+  t: Translate,
+  shown: MetricKey[],
+  metrics: ServerMetrics,
+): DataValue[] {
+  return [
+    homeBars(t, shown, metrics),
+    homeInfo(t, shown, metrics),
+    ...(shown.includes("network") ? homeNetwork(t, metrics) : []),
+    shown.includes("processes") && metrics.processes
+      ? homeProcesses(t, metrics.processes)
+      : null,
+  ].filter((value) => value !== null);
+}
+
 /**
  * The numbers under the homepage's host status widget
  * (its hostMetrics slot). The widget says which metrics it shows.
@@ -181,97 +297,7 @@ export function createHomepageValue(store: MetricsSummaryStore) {
         ? { shape: "text", text: t("homeWidgets.metricsNotAvailable") }
         : null;
     }
-
-    const values: DataValue[] = [];
-    const bars = (
-      [
-        shown.includes("cpu") && {
-          label: t("homeWidgets.metricCpu"),
-          value: share(metrics.cpu?.percent),
-          detail: metrics.cpu?.cores ? `${metrics.cpu.cores}c` : undefined,
-        },
-        shown.includes("memory") && {
-          label: t("homeWidgets.metricMemory"),
-          value: share(metrics.memory?.percent),
-          detail:
-            metrics.memory?.usedGiB != null && metrics.memory?.totalGiB != null
-              ? `${metrics.memory.usedGiB.toFixed(1)}/${metrics.memory.totalGiB.toFixed(1)} GiB`
-              : undefined,
-        },
-        shown.includes("disk") && {
-          label: t("homeWidgets.metricDisk"),
-          value: share(metrics.disk?.percent),
-          detail:
-            metrics.disk?.usedHuman && metrics.disk?.totalHuman
-              ? `${metrics.disk.usedHuman}/${metrics.disk.totalHuman}`
-              : undefined,
-        },
-      ] as Array<DataBar | false>
-    ).filter((item): item is DataBar => !!item);
-    if (bars.length > 0) values.push({ shape: "bars", items: bars });
-
-    const info = stats([
-      shown.includes("uptime") && {
-        label: t("homeWidgets.metricUptime"),
-        value: metrics.uptime?.formatted ?? null,
-      },
-      shown.includes("system") && {
-        label: t("homeWidgets.metricOs"),
-        value: metrics.system?.os ?? null,
-      },
-      shown.includes("system") && {
-        label: t("homeWidgets.metricKernel"),
-        value: metrics.system?.kernel ?? null,
-      },
-      shown.includes("system") && {
-        label: t("homeWidgets.metricHostname"),
-        value: metrics.system?.hostname ?? null,
-      },
-    ]);
-    if (info) values.push(info);
-
-    if (shown.includes("network")) {
-      const interfaces = metrics.network?.interfaces ?? [];
-      const sum = (pick: (iface: (typeof interfaces)[number]) => unknown) =>
-        interfaces.reduce((total, iface) => {
-          const raw = pick(iface);
-          return raw ? total + parseFloat(String(raw)) : total;
-        }, 0);
-      const totalRx = sum((iface) => iface.rxBytes);
-      const totalTx = sum((iface) => iface.txBytes);
-      const network = stats([
-        ...interfaces.slice(0, 3).map((iface) => ({
-          label: iface.name,
-          value: iface.ip || iface.state || null,
-        })),
-        (totalRx > 0 || totalTx > 0) && {
-          label: "RX/TX",
-          value: `${formatBytes(totalRx, { digits: 1 })} / ${formatBytes(totalTx, { digits: 1 })}`,
-        },
-      ]);
-      if (network) {
-        values.push({ shape: "text", text: t("homeWidgets.metricNetwork") });
-        values.push(network);
-      }
-    }
-
-    if (shown.includes("processes") && metrics.processes) {
-      const processes = metrics.processes;
-      const summary = `${processes.total ?? "?"} ${t("homeWidgets.metricProcessesTotal")}${
-        processes.running != null
-          ? `, ${processes.running} ${t("homeWidgets.metricProcessesRunning")}`
-          : ""
-      }`;
-      const list = stats([
-        { label: t("homeWidgets.metricProcesses"), value: summary },
-        ...(processes.top ?? []).slice(0, 3).map((proc) => ({
-          label: String(proc.command),
-          value: `${proc.cpu}%`,
-        })),
-      ]);
-      if (list) values.push(list);
-    }
-
+    const values = homeValues(t, shown, metrics);
     return values.length > 0 ? values : null;
   };
 }

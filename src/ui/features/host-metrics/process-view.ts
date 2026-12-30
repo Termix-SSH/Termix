@@ -97,6 +97,15 @@ export function viewProcesses(
     : out;
 }
 
+/** The figures under a usage number, leaving out the ones with no value. */
+export function presentStats(
+  stats: Array<{ caption: string; value: string | null | undefined }>,
+): Array<{ caption: string; value: string }> {
+  return stats.filter(
+    (stat): stat is { caption: string; value: string } => !!stat.value,
+  );
+}
+
 /** Bar colour by load, like htop's meters. */
 export const loadColor = (pct: number | null) =>
   pct == null || pct < 50

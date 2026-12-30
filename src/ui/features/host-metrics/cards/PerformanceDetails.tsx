@@ -216,6 +216,57 @@ export function CpuPerformance({
     </div>
   );
 }
+/** Used, compressed and available as one bar. */
+function MemoryComposition({
+  total,
+  available,
+  compressedBytes,
+}: {
+  total: number | null;
+  available: number | null | undefined;
+  compressedBytes: number | null | undefined;
+}) {
+  const { t } = useTranslation();
+  if (total == null || total <= 0 || available == null || available > total)
+    return null;
+  const used = total - available;
+  const compressed =
+    compressedBytes != null ? Math.min(used, compressedBytes) : null;
+  const size = (bytes: number) =>
+    formatPerformanceValue("availableBytes", bytes, "");
+  return (
+    <div className="flex flex-col gap-1">
+      <div
+        role="img"
+        aria-label={t("hostMetrics.performance.compositionLabel", {
+          used: size(used),
+          available: size(available),
+        })}
+        className={`flex h-3 w-full overflow-hidden ${kit.hoverFill}`}
+      >
+        <div
+          className={kit.accentFill}
+          style={{ width: `${((used - (compressed ?? 0)) / total) * 100}%` }}
+        />
+        {compressed != null && (
+          <div
+            className={kit.warnFill}
+            style={{ width: `${(compressed / total) * 100}%` }}
+          />
+        )}
+      </div>
+      <p className="text-small text-fg-dim">
+        {t("hostMetrics.performance.compositionHint")}
+      </p>
+    </div>
+  );
+}
+/** What only one family of systems reports. */
+const MEMORY_EXTRAS: Record<string, string[]> = {
+  linux: ["reclaimableSlabBytes", "unreclaimableSlabBytes"],
+  darwin: ["wiredBytes"],
+  freebsd: ["wiredBytes"],
+};
 export function MemoryPerformance({
   metrics,
 }: {
@@ -228,72 +279,30 @@ export function MemoryPerformance({
     metrics?.memory.totalGiB != null
       ? metrics.memory.totalGiB * 1073741824
       : null;
-  const available = details?.availableBytes;
-  const used =
-    total != null && available != null && available <= total
-      ? total - available
-      : null;
-  const compressed =
-    used != null && details?.compressedBytes != null
-      ? Math.min(used, details.compressedBytes)
-      : null;
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {settings.showComposition !== false &&
-        used != null &&
-        total != null &&
-        total > 0 && (
-          <div className="flex flex-col gap-1">
-            <div
-              role="img"
-              aria-label={t("hostMetrics.performance.compositionLabel", {
-                used: formatPerformanceValue("availableBytes", used, ""),
-                available: formatPerformanceValue(
-                  "availableBytes",
-                  available,
-                  "",
-                ),
-              })}
-              className={`flex h-3 w-full overflow-hidden ${kit.hoverFill}`}
-            >
-              <div
-                className={kit.accentFill}
-                style={{
-                  width: `${((used - (compressed ?? 0)) / total) * 100}%`,
-                }}
-              />
-              {compressed != null && (
-                <div
-                  className={kit.warnFill}
-                  style={{ width: `${(compressed / total) * 100}%` }}
-                />
-              )}
-            </div>
-            <p className="text-small text-fg-dim">
-              {t("hostMetrics.performance.compositionHint")}
-            </p>
-          </div>
-        )}
       {settings.showComposition !== false && (
-        <DetailGrid
-          data={details}
-          semantics={details?.semantics}
-          fields={[
-            "availableBytes",
-            "compressedBytes",
-            "committedBytes",
-            "commitLimitBytes",
-            "cachedBytes",
-            "pagedPoolBytes",
-            "nonpagedPoolBytes",
-            ...(details?.semantics === "linux"
-              ? ["reclaimableSlabBytes", "unreclaimableSlabBytes"]
-              : details?.semantics === "darwin" ||
-                  details?.semantics === "freebsd"
-                ? ["wiredBytes"]
-                : []),
-          ]}
-        />
+        <>
+          <MemoryComposition
+            total={total}
+            available={details?.availableBytes}
+            compressedBytes={details?.compressedBytes}
+          />
+          <DetailGrid
+            data={details}
+            semantics={details?.semantics}
+            fields={[
+              "availableBytes",
+              "compressedBytes",
+              "committedBytes",
+              "commitLimitBytes",
+              "cachedBytes",
+              "pagedPoolBytes",
+              "nonpagedPoolBytes",
+              ...(MEMORY_EXTRAS[details?.semantics ?? ""] ?? []),
+            ]}
+          />
+        </>
       )}
       {settings.showHardware !== false && (
         <DetailGrid

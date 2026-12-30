@@ -9,8 +9,58 @@ import { useState, useMemo } from "react";
 import { DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
+import { presentStats } from "../process-view";
 import { useHistoryRange } from "@/features/host-metrics/cards/use-history-range.js";
 import { ChartMenu } from "../compare/ChartMenu";
+
+/**
+ * The filesystem the card shows: the picked one, or the main one. It goes
+ * back to the main one when the picked one is gone.
+ */
+function useShownFilesystem(metrics: ServerMetrics | null) {
+  const filesystems = useMemo(
+    () => metrics?.disk?.filesystems ?? [],
+    [metrics?.disk?.filesystems],
+  );
+  const [picked, setPicked] = useState<string | null>(null);
+  const selectedMount =
+    filesystems.length === 0 || filesystems.some((fs) => fs.mount === picked)
+      ? picked
+      : null;
+  const mount = selectedMount ?? metrics?.disk?.mount ?? null;
+  const chosen =
+    selectedMount === null
+      ? null
+      : (filesystems.find((fs) => fs.mount === mount) ?? null);
+  return {
+    filesystems,
+    mount,
+    pick: setPicked,
+    isMain: chosen === null,
+    // A filesystem and the whole disk card carry the same figures.
+    figures: chosen ?? metrics?.disk,
+  };
+}
+
+/** Used, available and inodes under the percentage. */
+function diskStats(
+  t: (key: string) => string,
+  figures: ReturnType<typeof useShownFilesystem>["figures"],
+) {
+  const { usedHuman, totalHuman, availableHuman, inodesPercent } =
+    figures ?? {};
+  return presentStats([
+    {
+      caption: t("hostMetrics.disk"),
+      value: usedHuman && totalHuman ? `${usedHuman}/${totalHuman}` : null,
+    },
+    { caption: t("hostMetrics.available"), value: availableHuman },
+    {
+      caption: t("hostMetrics.inodes"),
+      value: inodesPercent == null ? null : `${Math.round(inodesPercent)}%`,
+    },
+  ]);
+}
 
 export function DiskCard({
   metrics,
@@ -27,37 +77,8 @@ export function DiskCard({
   const { t } = useTranslation();
   const settings = useCardSettings();
   const { range: activeTab } = useHistoryRange();
-
-  const filesystems = useMemo(
-    () => metrics?.disk?.filesystems ?? [],
-    [metrics?.disk?.filesystems],
-  );
-  const defaultMount = metrics?.disk?.mount ?? null;
-  const [picked, setPicked] = useState<string | null>(null);
-  // Back to the main filesystem when the picked one is gone.
-  const selectedMount =
-    filesystems.length === 0 || filesystems.some((fs) => fs.mount === picked)
-      ? picked
-      : null;
-  const activeMount = selectedMount ?? defaultMount;
-  const activeFs = filesystems.find((fs) => fs.mount === activeMount) ?? null;
-  const isCustomMount = selectedMount !== null && activeFs !== null;
-
-  const percent = isCustomMount
-    ? activeFs.percent
-    : (metrics?.disk?.percent ?? null);
-  const usedHuman = isCustomMount
-    ? activeFs.usedHuman
-    : (metrics?.disk?.usedHuman ?? null);
-  const totalHuman = isCustomMount
-    ? activeFs.totalHuman
-    : (metrics?.disk?.totalHuman ?? null);
-  const availableHuman = isCustomMount
-    ? activeFs.availableHuman
-    : (metrics?.disk?.availableHuman ?? null);
-  const inodesPercent = isCustomMount
-    ? activeFs.inodesPercent
-    : metrics?.disk?.inodesPercent;
+  const { filesystems, mount, pick, isMain, figures } =
+    useShownFilesystem(metrics);
 
   return (
     <Card
@@ -69,8 +90,8 @@ export function DiskCard({
           {activeTab === "live" && (
             <FilesystemPicker
               filesystems={filesystems}
-              value={activeMount}
-              onChange={setPicked}
+              value={mount}
+              onChange={pick}
             />
           )}
           <ChartMenu hostId={hostId} metric="disk" />
@@ -80,42 +101,13 @@ export function DiskCard({
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (
           <LiveUsage
-            percent={percent}
-            caption={activeMount ?? undefined}
-            stats={
-              settings.showDetails !== false
-                ? [
-                    ...(usedHuman && totalHuman
-                      ? [
-                          {
-                            caption: t("hostMetrics.disk"),
-                            value: `${usedHuman}/${totalHuman}`,
-                          },
-                        ]
-                      : []),
-                    ...(availableHuman
-                      ? [
-                          {
-                            caption: t("hostMetrics.available"),
-                            value: availableHuman,
-                          },
-                        ]
-                      : []),
-                    ...(inodesPercent != null
-                      ? [
-                          {
-                            caption: t("hostMetrics.inodes"),
-                            value: `${Math.round(inodesPercent)}%`,
-                          },
-                        ]
-                      : []),
-                  ]
-                : []
-            }
+            percent={figures?.percent ?? null}
+            caption={mount ?? undefined}
+            stats={settings.showDetails !== false ? diskStats(t, figures) : []}
             label={t("hostMetrics.diskUsage")}
             color="var(--tmx-error)"
-            points={isCustomMount ? [] : history}
-            timestamps={isCustomMount ? [] : liveTimes}
+            points={isMain ? history : []}
+            timestamps={isMain ? liveTimes : []}
             chartHeight={chartHeight(settings, 80)}
           />
         )}
