@@ -449,6 +449,8 @@ const GuacamoleAppInner = React.forwardRef<
       setError(null);
       setToken(null);
       setIsDisplayReady(false);
+      // The old session's drive. The new one sends its own.
+      setFilesystem(null);
       if (asksLogin && !keepLogin) {
         setPromptedCredentials(null);
         setPromptOpen(true);

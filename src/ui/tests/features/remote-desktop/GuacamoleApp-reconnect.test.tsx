@@ -100,6 +100,7 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", async () => {
         onConnect,
         onRecording,
         onViewOnlyChange,
+        onFilesystem,
         connectionConfig,
       }: {
         connectionConfig: { connectionOrigin: string };
@@ -107,6 +108,7 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", async () => {
         onConnect: () => void;
         onRecording: (state: { active: boolean; required: boolean }) => void;
         onViewOnlyChange: (on: boolean) => void;
+        onFilesystem: (filesystem: object) => void;
       },
       ref,
     ) {
@@ -129,6 +131,7 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", async () => {
             Connected
           </button>
           <button onClick={onLost}>Lose session</button>
+          <button onClick={() => onFilesystem({})}>Mount drive</button>
           <button
             onClick={() => onRecording({ active: true, required: false })}
           >
@@ -143,18 +146,21 @@ vi.mock("@/features/remote-desktop/GuacamoleToolbar.tsx", () => ({
   GuacamoleToolbar: ({
     onDisconnect,
     onToggleViewOnly,
+    onToggleFileBrowser,
   }: {
     onDisconnect?: () => void;
     onToggleViewOnly?: () => void;
+    onToggleFileBrowser?: () => void;
   }) => (
     <>
       <button onClick={onDisconnect}>End session</button>
       <button onClick={onToggleViewOnly}>View only</button>
+      <button onClick={onToggleFileBrowser}>Files</button>
     </>
   ),
 }));
 vi.mock("@/features/remote-desktop/GuacamoleFileBrowser.tsx", () => ({
-  GuacamoleFileBrowser: () => null,
+  GuacamoleFileBrowser: () => <div>Drive panel</div>,
 }));
 
 beforeEach(() => {
@@ -319,5 +325,19 @@ describe("View only", () => {
     fireEvent.click(screen.getByText("Lose session"));
     fireEvent.click(await screen.findByText("Connected"));
     expect(state.setViewOnly).toHaveBeenCalledExactlyOnceWith(true);
+  });
+});
+
+describe("Drive panel", () => {
+  it("drops the old session's drive on reconnect", async () => {
+    await connect();
+    fireEvent.click(screen.getByText("Mount drive"));
+    fireEvent.click(screen.getByText("Files"));
+    expect(screen.getByText("Drive panel")).toBeTruthy();
+    fireEvent.click(screen.getByText("Lose session"));
+    await screen.findByText("Connected");
+    expect(screen.queryByText("Drive panel")).toBeNull();
+    fireEvent.click(screen.getByText("Mount drive"));
+    expect(screen.getByText("Drive panel")).toBeTruthy();
   });
 });
