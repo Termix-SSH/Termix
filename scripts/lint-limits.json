@@ -115,8 +115,6 @@
   "src/ui/features/web-endpoint/WebPageTab.tsx > OpenPage: 59",
   "src/ui/hosts/HostsPage.tsx > HostsPage: 53",
   "src/ui/hosts/editor/HostEditView.tsx > HostEditBody: 36",
-  "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection > quickCreate: 26",
-  "src/ui/hosts/editor/sections/LoginSection.tsx > LoginSection: 76",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
   "src/ui/plugin-host/frames/foreign-views.ts > mountForeignView: 30",

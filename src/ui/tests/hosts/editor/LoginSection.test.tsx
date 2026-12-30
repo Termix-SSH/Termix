@@ -578,6 +578,24 @@ describe("LoginSection", () => {
       expect(choice.textContent).toContain("web (root)");
     });
 
+    it("saves one credential when Enter is pressed twice", async () => {
+      api.createCredential.mockClear();
+      api.createCredential.mockReturnValue(new Promise(() => {}));
+      render(
+        <Harness
+          initial={{ authType: "password", password: "pw", name: "web" }}
+        />,
+      );
+      await act(async () => {});
+      fireEvent.click(screen.getByText("hosts.createCredentialFromHostBtn"));
+      const name = screen.getByPlaceholderText("placeholders.credentialName");
+      await act(async () => {
+        fireEvent.keyDown(name, { key: "Enter" });
+        fireEvent.keyDown(name, { key: "Enter" });
+      });
+      expect(api.createCredential).toHaveBeenCalledTimes(1);
+    });
+
     it("asks for a name first", async () => {
       render(
         <Harness
