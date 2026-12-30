@@ -635,6 +635,18 @@ describe("SidebarTree folders and parents", () => {
     expect(toast.error).toHaveBeenCalledWith("hosts.failedToSaveFolder");
   });
 
+  it("shows a rename that was saved when the folder's looks were not", async () => {
+    renderTree();
+    api.updateFolderMetadata.mockRejectedValueOnce(new Error("no"));
+    (window as unknown as { folderName: string }).folderName = "Renamed";
+    act(() => row("folder:Prod").onManageFolder(row("folder:Prod").folder));
+    await screen.findByTestId("folder-dialog");
+    await act(async () => fireEvent.click(screen.getByText("save-folder")));
+    expect(api.renameFolder).toHaveBeenCalledWith("Prod", "Renamed");
+    expect(toast.error).toHaveBeenCalledWith("hosts.failedToSaveFolder");
+    expect(changed).toHaveBeenCalled();
+  });
+
   it("deletes a folder after asking", async () => {
     renderTree();
     const prod = row("folder:Prod").folder;
@@ -718,6 +730,18 @@ describe("SidebarTree moves", () => {
     api.bulkUpdateSSHHosts.mockRejectedValueOnce(new Error("no"));
     await act(async () => row("folder:Lab").onMoveHostsToFolder(["5"], "Prod"));
     expect(toast.error).toHaveBeenCalledWith("hosts.failedToMoveHosts");
+  });
+
+  it("says a move failed when the server refused some of the hosts", async () => {
+    renderTree();
+    api.bulkUpdateSSHHosts.mockResolvedValueOnce({ updated: 1, failed: 1 });
+    await act(async () =>
+      row("folder:Lab").onMoveHostsToFolder(["1", "2"], "Lab"),
+    );
+    expect(toast.error).toHaveBeenCalledWith("hosts.failedToMoveHosts");
+    expect(toast.success).not.toHaveBeenCalled();
+    // The hosts that did move have to show.
+    expect(changed).toHaveBeenCalled();
   });
 
   it("nests hosts under a parent host", async () => {

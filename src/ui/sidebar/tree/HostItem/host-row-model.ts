@@ -148,7 +148,7 @@ export function trayModeOf({
 }
 
 /** Whether the tray under a comfortable row is open. */
-export function trayShown(
+function trayShown(
   mode: TrayMode,
   { open, hoverOpen }: { open: boolean; hoverOpen: boolean },
 ): boolean {

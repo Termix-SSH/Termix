@@ -22,7 +22,7 @@ import {
 } from "../host-bar-actions";
 import { buildRowEntries, resolveRowClick } from "./host-row-model";
 
-export interface HostOpenOptions {
+interface HostOpenOptions {
   data?: Record<string, unknown>;
   label?: string;
   forceNewTab?: boolean;

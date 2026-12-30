@@ -18,7 +18,7 @@ import {
 } from "../host-defaults/quick-connect-defaults";
 
 /** Core types Quick Connect draws its own fields for. */
-export const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
+const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
 /** A host that is never saved still follows the user's host defaults. */
 function useDefaultPluginSettings() {
