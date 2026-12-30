@@ -28,6 +28,7 @@ export function FilesystemPicker({
   if (filesystems.length <= 1) return null;
 
   const selected = filesystems.find((fs) => fs.mount === value);
+  const shown = selected?.label || selected?.mount || value || "-";
 
   return (
     <DropdownMenu>
@@ -37,10 +38,9 @@ export function FilesystemPicker({
           className,
         )}
         title={t("hostMetrics.selectFilesystem")}
+        aria-label={`${t("hostMetrics.selectFilesystem")}: ${shown}`}
       >
-        <span className="truncate">
-          {selected?.label || selected?.mount || value || "-"}
-        </span>
+        <span className="truncate">{shown}</span>
         <ChevronDownIcon className="size-3 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -51,6 +51,7 @@ export function FilesystemPicker({
           <DropdownMenuItem
             key={fs.mount}
             onSelect={() => onChange(fs.mount)}
+            title={fs.mount}
             className="gap-3"
           >
             <CheckIcon

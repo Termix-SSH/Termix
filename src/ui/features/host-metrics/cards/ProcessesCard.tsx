@@ -104,7 +104,8 @@ export function ProcessesCard({
       header: t("hostMetrics.processesPid"),
       cell: (row) => row.proc.pid,
       sortValue: (row) => Number(row.proc.pid),
-      width: 72,
+      // Room for seven digit ids.
+      width: 88,
       align: "end",
       mono: true,
       dim: true,
