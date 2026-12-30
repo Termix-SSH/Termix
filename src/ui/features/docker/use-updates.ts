@@ -18,11 +18,14 @@ function reportCheck(images: ImageUpdate[], t: TranslateFn) {
     return;
   }
   const count = images.filter((image) => image.status === "update").length;
+  const limited = images.some((image) => image.reason === "limit");
   const unchecked = images.filter(
     (image) => image.status === "unknown" && image.reason !== "local",
   ).length;
   if (count > 0) toast.success(t("docker.updates.found", { count }));
-  if (unchecked > 0) {
+  if (limited) {
+    toast.warning(t("docker.updates.limited"));
+  } else if (unchecked > 0) {
     toast.warning(t("docker.updates.unchecked", { count: unchecked }));
   }
   if (!count && !unchecked) toast.success(t("docker.updates.none"));

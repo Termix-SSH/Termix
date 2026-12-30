@@ -725,6 +725,7 @@
 - A host whose password expired asks you for the new one, instead of getting the saved password again
 - Saving a Docker stack file keeps its permissions, and a new .env file is only readable by its owner
 - Docker stacks made outside Termix show Start instead of Deploy, Redeploy and Pull, which always failed
+- The Docker update check asks a registry less often and stops at its rate limit, so large hosts no longer use up Docker Hub's pulls
 
 ### Removed
 

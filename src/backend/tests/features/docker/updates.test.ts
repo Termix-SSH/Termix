@@ -146,6 +146,62 @@ describe("update routes", () => {
     expect(server!.client.commands.join("\n")).not.toContain("imagetools");
   });
 
+  it("asks a registry once until the local image changes", async () => {
+    await ready((client) => {
+      client.reply(/ps -a --format '\{\{\.Image\}\}'/, { stdout: "nginx\n" });
+      client.reply(/image inspect/, { stdout: '["nginx@sha256:a"]' });
+      client.reply(/imagetools/, { stdout: "warning: x\nsha256:b\n" });
+    });
+    const asked = () =>
+      server!.client.commands.filter((command) =>
+        command.includes("imagetools"),
+      ).length;
+    const first = await server!.request("GET", "/updates/s1");
+    expect(first.body.images.nginx.status).toBe("update");
+    await server!.request("GET", "/updates/s1");
+    expect(asked()).toBe(1);
+    server!.client.reply(/image inspect/, { stdout: '["nginx@sha256:b"]' });
+    const pulled = await server!.request("GET", "/updates/s1");
+    expect(pulled.body.images.nginx.status).toBe("current");
+    expect(asked()).toBe(2);
+  });
+
+  it("stops asking a registry that limits requests", async () => {
+    const names = Array.from({ length: 20 }, (_, i) => `app${i}:1`);
+    await ready((client) => {
+      client.reply(/ps -a --format '\{\{\.Image\}\}'/, {
+        stdout: `${names.join("\n")}\nghcr.io/a/b:1\n`,
+      });
+      client.reply(/image inspect/, { stdout: '["x@sha256:a"]' });
+      client.reply(/imagetools inspect 'app/, {
+        stdout: "ERROR: 429 Too Many Requests - toomanyrequests",
+        code: 1,
+      });
+      client.reply(/imagetools inspect 'ghcr/, { stdout: "sha256:a\n" });
+    });
+    const res = await server!.request("GET", "/updates/s1?refresh=true");
+    expect(res.body.images["app19:1"]).toEqual({
+      status: "unknown",
+      reason: "limit",
+    });
+    expect(res.body.images["ghcr.io/a/b:1"].status).toBe("current");
+    const hub = server!.client.commands.filter((command) =>
+      command.includes("imagetools inspect 'app"),
+    );
+    expect(hub.length).toBeLessThanOrEqual(4);
+  });
+
+  it("does not ask a registry about a bare image id", async () => {
+    await ready((client) => {
+      client.reply(/ps -a --format '\{\{\.Image\}\}'/, {
+        stdout: "0123456789ab\n",
+      });
+    });
+    const res = await server!.request("GET", "/updates/s1");
+    expect(res.body.images["0123456789ab"]).toEqual({ status: "pinned" });
+    expect(server!.client.commands.join("\n")).not.toContain("imagetools");
+  });
+
   it("updates a compose container by pulling and recreating the service", async () => {
     await ready((client) => {
       client.reply(/ inspect abc123/, {

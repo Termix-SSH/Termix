@@ -29,8 +29,13 @@ import { asDockerJob } from "./jobs.js";
 import { SELF_REFUSAL, runsTermix } from "./self.js";
 
 const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}$/;
-const CACHE_MS = 30 * 60 * 1000;
+// Docker Hub counts its limit on lookups over six hours.
+const CACHE_MS = 6 * 60 * 60 * 1000;
+const RETRY_MS = 30 * 60 * 1000;
 const PARALLEL = 4;
+const RATE_LIMIT_RE = /toomanyrequests|too many requests|\b429\b/i;
+/** What ps shows for a container whose image lost its tag. */
+const IMAGE_ID_RE = /^(sha256:.*|[0-9a-f]{12}|[0-9a-f]{64})$/;
 
 type UpdateStatus = "update" | "current" | "unknown" | "pinned";
 
@@ -99,25 +104,12 @@ export function registerUpdates(
     return podman ? "skopeo" : "buildx";
   };
 
-  const checkImage = async (
+  /** Asks the registry which digest a tag has now. */
+  const askRegistry = async (
     session: DockerSession,
     image: string,
-    missing: string | undefined,
+    local: string[],
   ): Promise<ImageUpdate> => {
-    if (!IMAGE_RE.test(image) || /^sha256:/.test(image)) {
-      return { status: "pinned" };
-    }
-    if (image.includes("@")) return { status: "pinned" };
-    const local = await runCommand(
-      session,
-      `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{json .RepoDigests}}'`)} 2>/dev/null`,
-    );
-    // An image built on the host has no registry copy to compare with.
-    const digests = local.code === 0 ? parseRepoDigests(local.output) : [];
-    if (digests.length === 0 || image.startsWith("localhost/")) {
-      return { status: "unknown", reason: "local" };
-    }
-    if (missing) return { status: "unknown", reason: missing };
     const remoteCommand = (env: string) =>
       session.runtime === "podman"
         ? `${env ? `${env} ` : ""}skopeo inspect --format '{{.Digest}}' docker://${shellQuote(image)}`
@@ -133,11 +125,54 @@ export function registerUpdates(
     const remote =
       logins.length > 0
         ? await runWithLogins(session, logins, remoteCommand)
-        : await runCommand(session, `${remoteCommand("")} 2>/dev/null`);
-    if (remote.code !== 0) return { status: "unknown", reason: "registry" };
-    // With a login the sign-in message comes first, so the digest is last.
-    const digest = remote.output.trim().split("\n").pop() ?? "";
-    return compareDigests(digests, digest);
+        : await runCommand(session, `${remoteCommand("")} 2>&1`);
+    if (remote.code !== 0) {
+      const limit = RATE_LIMIT_RE.test(remote.output);
+      return { status: "unknown", reason: limit ? "limit" : "registry" };
+    }
+    // Sign-in messages and warnings come on the same output as the digest.
+    const digest = remote.output
+      .split("\n")
+      .map((line) => line.trim())
+      .findLast((line) => line.startsWith("sha256:"));
+    return compareDigests(local, digest ?? "");
+  };
+
+  const checkImage = async (
+    session: DockerSession,
+    image: string,
+    missing: string | undefined,
+    { refresh, limited }: { refresh: boolean; limited: Set<string> },
+  ): Promise<ImageUpdate> => {
+    if (!IMAGE_RE.test(image) || IMAGE_ID_RE.test(image)) {
+      return { status: "pinned" };
+    }
+    if (image.includes("@")) return { status: "pinned" };
+    const local = await runCommand(
+      session,
+      `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{json .RepoDigests}}'`)} 2>/dev/null`,
+    );
+    // An image built on the host has no registry copy to compare with.
+    const digests = local.code === 0 ? parseRepoDigests(local.output) : [];
+    if (digests.length === 0 || image.startsWith("localhost/")) {
+      return { status: "unknown", reason: "local" };
+    }
+    if (missing) return { status: "unknown", reason: missing };
+    // With the local digests in the key, a pull or a rollback asks again.
+    const key = `${session.hostId}|${image}|${digests.join()}`;
+    const hit = cache.get(key);
+    if (hit && !refresh) return hit;
+    const registry = registryOf(image);
+    const busy: ImageUpdate = { status: "unknown", reason: "limit" };
+    // Once a registry says no more, asking again only makes it wait longer.
+    if (limited.has(registry)) return hit ?? busy;
+    const checked = await askRegistry(session, image, digests);
+    if (checked.reason === "limit") limited.add(registry);
+    const answer = checked.reason === "limit" && hit ? hit : checked;
+    cache.set(key, answer, {
+      ttlMs: checked.status === "unknown" ? RETRY_MS : CACHE_MS,
+    });
+    return answer;
   };
 
   const failed = (output: string) =>
@@ -289,20 +324,15 @@ export function registerUpdates(
         const result: Record<string, ImageUpdate> = {};
         const missing = names.length ? await missingTool(session) : undefined;
         const queue = [...names];
+        const limited = new Set<string>();
         const worker = async () => {
           for (let image = queue.shift(); image; image = queue.shift()) {
-            const key = `${session.hostId}|${image}`;
-            const hit = cache.get(key);
-            if (hit && !refresh) {
-              result[image] = hit;
-              continue;
-            }
-            const checked = await checkImage(session, image, missing).catch(
+            result[image] = await checkImage(session, image, missing, {
+              refresh,
+              limited,
+            }).catch(
               (): ImageUpdate => ({ status: "unknown", reason: "registry" }),
             );
-            // Not kept while the tool is missing, so installing it works at once.
-            if (!missing) cache.set(key, checked);
-            result[image] = checked;
           }
         };
         await Promise.all(
@@ -417,7 +447,6 @@ export function registerUpdates(
                 recreated = await recreate(session, details);
               }
             }
-            cache.delete(`${session.hostId}|${image}`);
             return { missing: false as const, recreated, output };
           },
         ),
