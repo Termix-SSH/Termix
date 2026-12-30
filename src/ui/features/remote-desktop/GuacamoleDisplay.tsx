@@ -1,4 +1,3 @@
-import { parseGatewayQuestion } from "./gateway-question";
 import {
   useEffect,
   useRef,
@@ -17,12 +16,6 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { createRemoteClipboard } from "./remote-clipboard";
 
-/** Matches the engine's own switch, see VIEW_ONLY_OPCODE in session.ts. */
-const VIEW_ONLY_OPCODE = "termix-view-only";
-/** Matches RECORDING_OPCODE in the engine's recording.ts. */
-const RECORDING_OPCODE = "termix-recording";
-/** Matches GATEWAY_QUESTION in the engine's rdp/gateway/settings.ts. */
-const GATEWAY_QUESTION_OPCODE = "termix-gateway-question";
 import { watchTunnel, type TunnelWatch } from "./tunnel-watch";
 
 import { anyErrorMessage } from "@/lib/error-message";
@@ -34,25 +27,19 @@ import {
   sendRemoteText,
 } from "./guacamole-clipboard.ts";
 import { NOTHING, type LocalPaste } from "./local-paste.ts";
-import { bindMonitorInput, holdPointer } from "./monitor-input.ts";
+import { bindMonitorInput } from "./monitor-input.ts";
 import { MONITORS_ARGUMENT } from "./monitor-windows.ts";
 import {
   PAGE_ARGUMENT,
   readSessionOptions,
-  SESSION_OPCODE,
   SessionClipboard,
 } from "./session-clipboard.ts";
-import { MICROPHONE_OPCODE } from "./session-microphone.ts";
 import { keepPicture, offerFiles, pasteInto } from "./session-paste.ts";
 import {
   getGuacamoleDisplaySize,
   measureWhenShown,
 } from "./guacamole-display-size.ts";
-import {
-  bindPointerInput,
-  createTouchGestureGate,
-  type TouchGestureGate,
-} from "./guacamole-pointer.ts";
+import type { TouchGestureGate } from "./guacamole-pointer.ts";
 import { hasDraggedFiles } from "./guacamole-file-drop.ts";
 import { useFileDrop } from "./guacamole-drop-hook.ts";
 import { usePinchZoom } from "./guacamole-pinch-zoom.ts";
@@ -65,17 +52,21 @@ import {
 import { clampGuacamoleZoom, stepGuacamoleZoom } from "./guacamole-zoom.ts";
 import { createPressedKeyTracker } from "./guacamole-soft-keyboard.ts";
 import { createRdpReadyGate } from "./guacamole-ready.ts";
-import { systemKeyLock, watchRightAlt } from "./guacamole-meta-key.ts";
+import { systemKeyLock } from "./guacamole-meta-key.ts";
 import { useKeyboardCapture } from "./guacamole-keyboard-capture.ts";
 import { useFollowContainer } from "./guacamole-follow-container.ts";
 
-import { rdpGraphicsPlayer, type GraphicsHealth } from "./rdp-graphics";
 import {
   RUSTDESK_DISPLAYS_ARGUMENT,
-  RUSTDESK_REFRESH_ARGUMENT,
   readRustdeskDisplays,
-  rustdeskVideoPlayer,
 } from "./rustdesk-video";
+import { sendArgument } from "./guacamole-argument.ts";
+import {
+  readServerInstructions,
+  VIEW_ONLY_OPCODE,
+} from "./guacamole-display-instructions.ts";
+import { bindDisplayInput, pointerSender } from "./guacamole-display-input.ts";
+import { playVideoStreams } from "./guacamole-display-video.ts";
 
 import type {
   GuacamoleDisplayHandle,
@@ -86,15 +77,6 @@ export type {
   GuacamoleDisplayHandle,
   GuacamoleTouchMode,
 } from "./guacamole-display-types.ts";
-
-/** Sets a named value on the session, like the monitor to show. */
-function sendArgument(client: Guacamole.Client, name: string, value: string) {
-  const writer = new Guacamole.StringWriter(
-    client.createArgumentValueStream("text/plain", name),
-  );
-  writer.sendText(value);
-  writer.sendEnd();
-}
 
 /**
  * Shows only this window's monitor. The rest of the picture stays in place,
@@ -547,40 +529,23 @@ export const GuacamoleDisplay = forwardRef<
     const tunnel = new Guacamole.WebSocketTunnel(wsConnection.url);
     const client = new Guacamole.Client(tunnel);
     tunnelRef.current = tunnel;
-    // The server has instructions of its own, which the Guacamole client does
-    // not know.
-    const toClient = tunnel.oninstruction;
-    tunnel.oninstruction = (opcode: string, args: string[]) => {
-      if (opcode === VIEW_ONLY_OPCODE) {
-        onViewOnlyChangeRef.current?.(args[0] === "1");
-        microphone?.setViewOnly(args[0] === "1");
-        return;
-      }
-      if (opcode === RECORDING_OPCODE) {
-        const [active, required, cutShort] = args;
-        onRecordingRef.current?.({
-          active: active === "1",
-          required: required === "1",
-          ...(cutShort ? { cutShort } : {}),
-        });
-        return;
-      }
-      if (opcode === GATEWAY_QUESTION_OPCODE) {
-        const question = parseGatewayQuestion(args[0]);
-        if (question) onGatewayQuestionRef.current?.(question);
-        return;
-      }
-      if (opcode === MICROPHONE_OPCODE) {
+    readServerInstructions(tunnel, {
+      onViewOnly: (on) => {
+        onViewOnlyChangeRef.current?.(on);
+        microphone?.setViewOnly(on);
+      },
+      onRecording: (recording) => onRecordingRef.current?.(recording),
+      onGatewayQuestion: (question) => onGatewayQuestionRef.current?.(question),
+      onMicrophone: (args) => {
         if (clientRef.current === client) microphone?.wanted(args);
-        return;
-      }
-      if (opcode === SESSION_OPCODE) {
-        if (!viewer) startOptions(args[0]);
-        return;
-      }
-      if (sessionClipboardRef.current?.instruction(opcode, args)) return;
-      toClient?.call(tunnel, opcode, args);
-    };
+      },
+      onSession: (text) => {
+        if (!viewer) startOptions(text);
+      },
+      takenByClipboard: (opcode, args) =>
+        sessionClipboardRef.current?.instruction(opcode, args) === true,
+    });
+    const pointer = pointerSender(client, monitors);
     // The built-in engine says what it can do once the session is up.
     const startOptions = (text: string) => {
       const options = readSessionOptions(text);
@@ -617,44 +582,12 @@ export const GuacamoleDisplay = forwardRef<
             client,
             protocol: "rdp",
             touchMode,
-            onPointer: (state) => sendMonitorPointer(element, id, state),
+            onPointer: (state) => pointer.sendFromMonitor(element, id, state),
             onPaste: (paste, pressed, useInsert) =>
               pasteLocal(paste, useInsert, pressed),
             noteEdge: monitors.noteEdge,
           }),
       });
-    };
-    /** From a spot on a monitor's window to one on the whole picture. */
-    const sendMonitorPointer = (
-      element: HTMLElement,
-      id: number,
-      state: Guacamole.Mouse.State,
-    ) => {
-      const region = monitors?.region(id);
-      if (!region || element.clientWidth === 0) return;
-      const scale = element.clientWidth / region.width;
-      sendPointer(id, state, {
-        x: region.x + state.x / scale,
-        y: region.y + state.y / scale,
-      });
-    };
-    const sendPointer = (
-      from: number | "main",
-      state: Guacamole.Mouse.State,
-      point: { x: number; y: number },
-    ) => {
-      const { x, y } = monitors?.locate(from, point) ?? point;
-      client.sendMouseState(
-        new Guacamole.Mouse.State(
-          Math.round(x),
-          Math.round(y),
-          state.left,
-          state.middle,
-          state.right,
-          state.up,
-          state.down,
-        ),
-      );
     };
     // Keys held on a previous client must be released there, not here.
     softKeys.releaseAll();
@@ -721,66 +654,27 @@ export const GuacamoleDisplay = forwardRef<
         displayElement.focus({ preventScroll: true });
       }
       const scale = scaleRef.current;
-      sendPointer("main", state, { x: state.x / scale, y: state.y / scale });
+      pointer.send("main", state, { x: state.x / scale, y: state.y / scale });
     };
 
     // A view only guest has nothing to send.
     if (viewer !== "watch") {
       unbindPointerRef.current?.();
-      const touchGate = createTouchGestureGate();
-      touchGateRef.current = touchGate;
-      const unbindPointer = bindPointerInput(
-        displayElement,
-        touchMode,
-        sendMouseState,
-        touchGate,
-      );
-      const unhold =
-        monitors &&
-        holdPointer(
-          displayElement,
-          () => monitors.region("main") !== null,
-          monitors.noteEdge,
-        );
-      unbindPointerRef.current = () => {
-        unbindPointer();
-        unhold?.();
-      };
-
       unwatchAltRef.current?.();
-      unwatchAltRef.current = watchRightAlt(displayElement, (keysym) => {
-        keyboardRef.current?.onkeydown?.(keysym);
+      const input = bindDisplayInput({
+        element: displayElement,
+        touchMode,
+        monitors,
+        sendMouseState,
+        onFocusChange: (focused) => {
+          hasKeyboardFocusRef.current = focused;
+          refreshKeyboardHandlers();
+        },
       });
-      const keyboard = new Guacamole.Keyboard(displayElement);
-      keyboardRef.current = keyboard;
-
-      const handleDisplayFocus = () => {
-        hasKeyboardFocusRef.current = true;
-        refreshKeyboardHandlers();
-      };
-
-      const handleDisplayBlur = () => {
-        hasKeyboardFocusRef.current = false;
-        refreshKeyboardHandlers();
-      };
-
-      // A real press on the display always takes focus, even from the soft
-      // keyboard (closing it); sendMouseState only refocuses when the soft
-      // keyboard is not focused. The emulators preventDefault touchstart, which
-      // also blocks the native focus, so focus explicitly. Capture phase, so
-      // this runs before the emulators.
-      const focusDisplayFromPress = () => {
-        displayElement.focus({ preventScroll: true });
-        handleDisplayFocus();
-      };
-
-      displayElement.addEventListener("focus", handleDisplayFocus);
-      displayElement.addEventListener("blur", handleDisplayBlur);
-      displayElement.addEventListener("mousedown", focusDisplayFromPress, true);
-      displayElement.addEventListener("touchstart", focusDisplayFromPress, {
-        capture: true,
-        passive: true,
-      });
+      touchGateRef.current = input.touchGate;
+      unbindPointerRef.current = input.unbindPointer;
+      unwatchAltRef.current = input.unwatchAlt;
+      keyboardRef.current = input.keyboard;
       refreshKeyboardHandlers();
     }
 
@@ -868,34 +762,17 @@ export const GuacamoleDisplay = forwardRef<
       return Guacamole.AudioPlayer.getInstance(stream, mimetype);
     };
 
-    const graphicsHealth: GraphicsHealth = { failures: [] };
-    client.onvideo = (stream, layer, mimetype) => {
-      if (clientRef.current !== client) return null;
-      videoRef.current?.close();
-      const graphics = rdpGraphicsPlayer(
-        stream,
-        layer,
-        mimetype,
-        graphicsHealth,
-        () => {
-          readyGateRef.current?.sync();
-          monitors?.changed();
-        },
-      );
-      if (graphics) return (videoRef.current = graphics);
-      const player = rustdeskVideoPlayer(stream, layer, mimetype, {
-        onUnsupported: () => {
-          if (clientRef.current !== client) return;
-          onError?.(t("remoteDesktop.rustdesk.videoUnsupported"));
-        },
-        onRefresh: () => {
-          if (clientRef.current !== client) return;
-          sendArgument(client, RUSTDESK_REFRESH_ARGUMENT, "1");
-        },
-      });
-      videoRef.current = player;
-      return player;
-    };
+    playVideoStreams({
+      client,
+      isCurrent: () => clientRef.current === client,
+      player: videoRef,
+      onFrame: () => {
+        readyGateRef.current?.sync();
+        monitors?.changed();
+      },
+      onUnsupported: () =>
+        onError?.(t("remoteDesktop.rustdesk.videoUnsupported")),
+    });
 
     client.onargv = (stream, _mimetype, name) => {
       if (name !== RUSTDESK_DISPLAYS_ARGUMENT) return;
