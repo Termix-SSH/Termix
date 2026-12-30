@@ -148,6 +148,28 @@ describe("stack routes", () => {
     expect(byName.web).toMatchObject({ managed: false, state: "running" });
   });
 
+  it.each([
+    [
+      "no compose plugin",
+      { stdout: "docker: 'compose' is not a docker command.", code: 1 },
+    ],
+    [
+      "podman-compose as provider",
+      { stdout: "podman-compose version 1.3.0\n", code: 0 },
+    ],
+    [
+      "compose v1 as provider",
+      { stdout: "docker-compose version 1.29.2\n", code: 0 },
+    ],
+  ])("says stacks need Compose v2 with %s", async (_name, answer) => {
+    await ready(new Map());
+    server!.client.reply(/compose version/, answer);
+    const res = await server!.request("GET", "/stacks/s1");
+    expect(res.status).toBe(422);
+    expect(res.body.code).toBe("STACKS_NO_COMPOSE");
+    expect(res.body.error).toContain("Docker Compose v2");
+  });
+
   it("creates a stack and rejects bad names", async () => {
     const files = new Map<string, string>();
     await ready(files);

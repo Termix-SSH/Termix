@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { shellQuote } from "../../hosts/scripts/index.js";
 import { containerCommand } from "./docker-cli.js";
-import { getSftp } from "./stack-io.js";
+import { getSftp, runCommand } from "./stack-io.js";
 import { createFileHistory } from "./history.js";
 import { findStackCompose, stackLayout, type StackLayout } from "./layout.js";
 import { createGitService } from "./git/service.js";
@@ -43,6 +43,28 @@ export function createStackScope({
   ): Promise<StackLayout> =>
     stackLayout(root, name, await git.store.get(session.hostId, name));
 
+  const compose = (session: DockerSession, args: string, env = "") =>
+    containerCommand(session.cli, `compose ${args}`, false, env);
+
+  /** Why this host can't run stacks. Older Compose lacks what they use. */
+  const composeProblem = async (session: DockerSession) => {
+    if (session.composeReady) return null;
+    const result = await runCommand(
+      session,
+      `${compose(session, "version")} 2>&1`,
+    ).catch(() => null);
+    // A lost connection is reported by the route's own command.
+    if (!result) return null;
+    const old = /podman-compose version|docker-compose version 1\./;
+    if (result.code === 0 && !old.test(result.output)) {
+      session.composeReady = true;
+      return null;
+    }
+    return session.cli.runtime === "podman"
+      ? "Stacks on Podman need Docker Compose v2 as the compose provider. Install it on this host."
+      : "Stacks need Docker Compose v2 (the docker compose command), which this host does not have.";
+  };
+
   const adminEnabled = async () =>
     (await ctx.settings.get<boolean>("stacksEnabled")) === true;
 
@@ -77,11 +99,13 @@ export function createStackScope({
       });
       return null;
     }
+    const problem = await composeProblem(session);
+    if (problem) {
+      res.status(422).json({ error: problem, code: "STACKS_NO_COMPOSE" });
+      return null;
+    }
     return { session, root: host.root };
   };
-
-  const compose = (session: DockerSession, args: string, env = "") =>
-    containerCommand(session.cli, `compose ${args}`, false, env);
 
   const fail = (
     res: Response,

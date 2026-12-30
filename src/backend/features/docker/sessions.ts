@@ -24,6 +24,8 @@ export interface DockerSession {
   /** The host's CLI path and sudo mode, with the sudo password if it uses it. */
   cli: DockerCli;
   isWindows: boolean;
+  /** Set once the host showed it has the Compose that stacks need. */
+  composeReady?: boolean;
   lastActive: number;
   activeOperations: number;
   cancelIdle?: () => void;
