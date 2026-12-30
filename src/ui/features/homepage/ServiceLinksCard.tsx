@@ -101,18 +101,13 @@ function useLinkChecks(links: ServiceLinkRecord[], isVisible: boolean) {
   return checks;
 }
 
-export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
-  const { t } = useTranslation();
-  const confirm = useConfirm();
+/** The person's links, and why they could not be read. */
+function useServiceLinks(isVisible: boolean) {
   const api = usePluginApi();
   const [links, setLinks] = useState<ServiceLinkRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [label, setLabel] = useState("");
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const checks = useLinkChecks(links, isVisible);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -120,16 +115,36 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
     api
       .get<ServiceLinkRecord[]>("/service-links")
       .then((res) => {
-        if (current) setLinks(res.data);
+        if (!current) return;
+        setLinks(res.data);
+        setFailed(false);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (current) setFailed(true);
+      })
       .finally(() => {
         if (current) setLoaded(true);
       });
     return () => {
       current = false;
     };
-  }, [api, isVisible]);
+  }, [api, isVisible, attempt]);
+
+  const retry = () => setAttempt((n) => n + 1);
+  return { links, setLinks, loaded, failed, retry };
+}
+
+export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+  const api = usePluginApi();
+  const { links, setLinks, loaded, failed, retry } = useServiceLinks(isVisible);
+  const [adding, setAdding] = useState(false);
+  const [label, setLabel] = useState("");
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const checks = useLinkChecks(links, isVisible);
 
   const handleAdd = async () => {
     const normalized = normalizeServiceLinkUrl(url);
@@ -231,10 +246,20 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
         ) : undefined
       }
     >
-      {links.length === 0 && !adding && (
-        <p className="px-3 py-2 text-small text-fg-dim">
-          {t("dashboardTab.serviceLinksEmpty")}
-        </p>
+      {failed && links.length === 0 ? (
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+          <p role="alert" className="text-small text-error">
+            {t("dashboardTab.serviceLinksLoadFailed")}
+          </p>
+          <Button onClick={retry}>{t("homepage.retry")}</Button>
+        </div>
+      ) : (
+        links.length === 0 &&
+        !adding && (
+          <p className="px-3 py-2 text-small text-fg-dim">
+            {t("dashboardTab.serviceLinksEmpty")}
+          </p>
+        )
       )}
       {links.map((link) => {
         const check = checks[link.id] ?? "unknown";

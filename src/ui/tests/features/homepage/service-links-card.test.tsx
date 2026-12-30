@@ -137,3 +137,21 @@ describe("ServiceLinksCard", () => {
     expect(screen.getByText("Wiki")).toBeTruthy();
   });
 });
+
+describe("when the links cannot be read", () => {
+  it("says so instead of looking empty, and tries again", async () => {
+    api.get.mockImplementation(async () => {
+      throw new Error("offline");
+    });
+    render(<Card isVisible />);
+    expect(
+      await screen.findByText("dashboardTab.serviceLinksLoadFailed"),
+    ).toBeTruthy();
+    expect(screen.queryByText("dashboardTab.serviceLinksEmpty")).toBeNull();
+    api.get.mockImplementation(async (path: string) =>
+      path === "/service-links" ? { data: [link] } : { data: { ok: true } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "homepage.retry" }));
+    expect(await screen.findByText("Wiki")).toBeTruthy();
+  });
+});
