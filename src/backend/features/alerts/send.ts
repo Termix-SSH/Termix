@@ -2,11 +2,7 @@ import type { DeliveryResult } from "../../../types/alerts/types.js";
 import type { DeliverableChannel } from "./repository.js";
 import { DeviceGoneError } from "./channels/mobile.js";
 import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
-import {
-  describeSendError,
-  isTransient,
-  sendToChannel,
-} from "./senders.js";
+import { describeSendError, isTransient, sendToChannel } from "./senders.js";
 import { countAlert } from "../../metrics/registry.js";
 import { mapLimit } from "../../utils/limiter.js";
 

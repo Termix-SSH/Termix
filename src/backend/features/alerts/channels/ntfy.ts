@@ -1,13 +1,6 @@
 import type { Severity } from "../../../../types/alerts/types.js";
 import type { Channel } from "./types.js";
-import {
-  byteLength,
-  fitText,
-  isHttp,
-  linkUrl,
-  str,
-  urlOf,
-} from "./values.js";
+import { byteLength, fitText, isHttp, linkUrl, str, urlOf } from "./values.js";
 
 const NTFY_PRIORITY: Record<Severity, number> = {
   info: 2,

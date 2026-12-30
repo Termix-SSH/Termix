@@ -199,9 +199,7 @@ export function createTimedRepository(db: FeatureDatabase) {
       const rows = await drizzle
         .select()
         .from(followups)
-        .where(
-          and(eq(followups.userId, userId), eq(followups.itemId, itemId)),
-        );
+        .where(and(eq(followups.userId, userId), eq(followups.itemId, itemId)));
       for (const row of rows.map(toFollowup)) {
         const nextAt = now + row.everyMinutes * 60_000;
         await drizzle
