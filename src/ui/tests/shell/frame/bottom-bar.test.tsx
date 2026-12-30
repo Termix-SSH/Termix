@@ -208,6 +208,9 @@ describe("BottomBar", () => {
     fireEvent.click(button);
     fireEvent.click(await screen.findByText("t2"));
     expect(m.setActive).toHaveBeenCalledWith("t2");
+    // Jumping to one closes the menu, closing one keeps it open.
+    expect(screen.queryByText("frame.disconnectAll")).toBeNull();
+    fireEvent.click(button);
     fireEvent.click(screen.getAllByRole("button", { name: "common.close" })[0]);
     expect(m.close).toHaveBeenCalledWith("t1");
     fireEvent(
@@ -248,7 +251,7 @@ describe("BottomBar", () => {
       }),
     );
     fireEvent.click(row);
-    expect(screen.queryByText(/nas 2/)).toBeNull();
+    expect(screen.queryByText(/frame\.leftRunning/)).toBeNull();
     expect(m.open).toHaveBeenCalledWith(
       saved,
       "terminal",

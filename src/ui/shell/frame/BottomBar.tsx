@@ -169,6 +169,12 @@ function HostStatus({
   const { t } = useTranslation();
   const delay = useDelay(handle, connected);
   const slow = delay !== undefined && delay > SLOW_DELAY_MS;
+  const [open, setOpen] = useState(false);
+  // Picking a row closes the menu, like any other.
+  const pick = (run: () => void) => () => {
+    setOpen(false);
+    run();
+  };
   const dot = connecting
     ? "idle"
     : connected === false
@@ -197,7 +203,7 @@ function HostStatus({
     });
   }
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <BarButton tone={dot === "bad" ? "error" : slow ? "warn" : undefined}>
           <StatusDot tone={dot} />
@@ -219,13 +225,13 @@ function HostStatus({
         <BarMenuItem
           icon={<CopyIcon />}
           label={t("frame.copyAddress")}
-          onClick={() => void copyToClipboard(host.ip)}
+          onClick={pick(() => void copyToClipboard(host.ip))}
         />
         {handle?.reconnect && (
           <BarMenuItem
             icon={<SyncIcon />}
             label={t("frame.reconnect")}
-            onClick={handle.reconnect}
+            onClick={pick(() => handle.reconnect?.())}
           />
         )}
         {handle?.disconnect && connected && (
@@ -233,7 +239,7 @@ function HostStatus({
             icon={<StopIcon />}
             label={t("frame.disconnect")}
             danger
-            onClick={handle.disconnect}
+            onClick={pick(() => handle.disconnect?.())}
           />
         )}
       </BarMenu>
@@ -262,6 +268,11 @@ function Connections({ states }: { states: Record<string, ConnectionState> }) {
   const tabs = useShell((shell) => shell.tabs);
   const background = useLiveBackground(tabs.background, tabs.list);
   const reopen = useReopenBackground();
+  const [open, setOpen] = useState(false);
+  const pick = (run: () => void) => () => {
+    setOpen(false);
+    run();
+  };
   const connectedTabs = tabs.list.filter((tab) => states[tab.id]?.connected);
   if (connectedTabs.length + background.length === 0) return null;
   const hostCount = new Set([
@@ -269,7 +280,7 @@ function Connections({ states }: { states: Record<string, ConnectionState> }) {
     ...background.map(({ record }) => String(record.hostId)),
   ]).size;
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <BarButton>{t("frame.connections", { count: hostCount })}</BarButton>
       </PopoverTrigger>
@@ -279,7 +290,7 @@ function Connections({ states }: { states: Record<string, ConnectionState> }) {
             key={tab.id}
             icon={tabIcon(tab.type)}
             label={tab.customLabel ?? tab.label}
-            onClick={() => tabs.setActive(tab.id)}
+            onClick={pick(() => tabs.setActive(tab.id))}
             onClose={() => void tabs.close(tab.id)}
             end={
               <IconButton
@@ -296,7 +307,7 @@ function Connections({ states }: { states: Record<string, ConnectionState> }) {
             key={record.id}
             icon={<HistoryIcon />}
             label={t("frame.leftRunning", { name: record.label })}
-            onClick={() => reopen(record, sessionId)}
+            onClick={pick(() => reopen(record, sessionId))}
             end={
               startedAt ? (
                 <span className="shrink-0 px-2 text-small text-fg-dim">
@@ -312,11 +323,11 @@ function Connections({ states }: { states: Record<string, ConnectionState> }) {
             <BarMenuItem
               icon={<StopIcon />}
               label={t("frame.disconnectAll")}
-              onClick={() =>
+              onClick={pick(() =>
                 connectedTabs.forEach((tab) =>
                   tabs.handleFor(tab.id)?.disconnect?.(),
-                )
-              }
+                ),
+              )}
             />
           </>
         )}
