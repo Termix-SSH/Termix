@@ -1,4 +1,4 @@
-import { expect, test } from "playwright/test";
+import { expect, test, type BrowserContext, type Page } from "playwright/test";
 import { Api } from "../lib/api.ts";
 import { fresh, target } from "../lib/env.ts";
 import { renew } from "../lib/seed.ts";
@@ -168,82 +168,91 @@ test("a host saved as a template starts a new host with the same setup", async (
   expect([was.hasPassword, now.hasPassword]).toEqual([true, false]);
 });
 
-test("a deep folder keeps its own name in the sidebar", async ({ page }) => {
-  if (test.info().retry) await renew(fresh);
-  const api = await Api.login(fresh);
+test.describe("the sidebar", () => {
   const parents = ["E2E first floor", "E2E second floor", "E2E third floor"];
-  await api.call("POST", "/host/db/host", {
-    name: "E2E deep",
-    ip: target.host,
-    port: 22,
-    username: "e2e",
-    authType: "password",
-    password: "e2e",
-    folder: [...parents, "Rack 9"].join(" / "),
-  });
-  await signIn(page, fresh);
-  const tree = page.locator("aside");
-  for (const name of parents)
-    await tree.getByText(name, { exact: true }).click();
+  // The server limits sign ins per address, so these share one.
+  let saved: Awaited<ReturnType<BrowserContext["storageState"]>> | undefined;
 
-  const leaf = tree.getByText("Rack 9", { exact: true });
-  await expect(leaf).toBeVisible();
-  // The path before it is what gets cut off.
-  const clipped = await leaf.evaluate(
-    (name) =>
-      name.getBoundingClientRect().right >
-      (name.parentElement as HTMLElement).getBoundingClientRect().right + 1,
-  );
-  expect(clipped).toBe(false);
-});
-
-test.describe("on a phone", () => {
-  test.use({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
-
-  test("a host row keeps its buttons together at the end", async ({ page }) => {
+  test.beforeAll(async () => {
     if (test.info().retry) await renew(fresh);
     const api = await Api.login(fresh);
-    await api.call("POST", "/host/db/host", {
-      name: "ph",
-      ip: target.host,
-      port: 22,
-      username: "e2e",
-      authType: "password",
-      password: "e2e",
-    });
-    await signIn(page, fresh);
-    const row = page.getByRole("treeitem", { name: /^ph(,|$)/ });
-    const arrow = await row
-      .getByRole("button", { name: "Expand actions" })
-      .boundingBox();
-    const menu = await row.getByTestId("host-menu-button").boundingBox();
-    expect(menu!.x - (arrow!.x + arrow!.width)).toBeLessThan(8);
+    for (const host of [
+      { name: "E2E deep", folder: [...parents, "Rack 9"].join(" / ") },
+      { name: "kb" },
+    ])
+      await api.call("POST", "/host/db/host", {
+        ip: target.host,
+        port: 22,
+        username: "e2e",
+        authType: "password",
+        password: "e2e",
+        ...host,
+      });
   });
-});
 
-test("closing a host's menu puts the keyboard back on its row", async ({
-  page,
-}) => {
-  if (test.info().retry) await renew(fresh);
-  const api = await Api.login(fresh);
-  await api.call("POST", "/host/db/host", {
-    name: "kb",
-    ip: target.host,
-    port: 22,
-    username: "e2e",
-    authType: "password",
-    password: "e2e",
+  async function open(page: Page) {
+    if (!saved) {
+      await signIn(page, fresh);
+      saved = await page.context().storageState();
+      return;
+    }
+    await page.context().addCookies(saved.cookies);
+    await page.addInitScript((items) => {
+      for (const { name, value } of items) localStorage.setItem(name, value);
+    }, saved.origins[0].localStorage);
+    await page.goto("/");
+    await expect(page.locator("aside").first()).toBeVisible({
+      timeout: 60_000,
+    });
+  }
+
+  test("a deep folder keeps its own name", async ({ page }) => {
+    await open(page);
+    const tree = page.locator("aside");
+    for (const name of parents)
+      await tree.getByText(name, { exact: true }).click();
+
+    const leaf = tree.getByText("Rack 9", { exact: true });
+    await expect(leaf).toBeVisible();
+    // The path before it is what gets cut off.
+    const clipped = await leaf.evaluate(
+      (name) =>
+        name.getBoundingClientRect().right >
+        (name.parentElement as HTMLElement).getBoundingClientRect().right + 1,
+    );
+    expect(clipped).toBe(false);
   });
-  await signIn(page, fresh);
-  const row = page.getByRole("treeitem", { name: /^kb(,|$)/ });
-  await row.focus();
-  await page.keyboard.press("Shift+F10");
-  await expect(page.locator("[role=menu]")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("[role=menu]")).toHaveCount(0);
-  await expect(row).toBeFocused();
+
+  test("closing a host's menu puts the keyboard back on its row", async ({
+    page,
+  }) => {
+    await open(page);
+    const row = page.getByRole("treeitem", { name: /^kb(,|$)/ });
+    await row.focus();
+    await page.keyboard.press("Shift+F10");
+    await expect(page.locator("[role=menu]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[role=menu]")).toHaveCount(0);
+    await expect(row).toBeFocused();
+  });
+
+  test.describe("on a phone", () => {
+    test.use({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+
+    test("a host row keeps its buttons together at the end", async ({
+      page,
+    }) => {
+      await open(page);
+      const row = page.getByRole("treeitem", { name: /^kb(,|$)/ });
+      const arrow = await row
+        .getByRole("button", { name: "Expand actions" })
+        .boundingBox();
+      const menu = await row.getByTestId("host-menu-button").boundingBox();
+      expect(menu!.x - (arrow!.x + arrow!.width)).toBeLessThan(8);
+    });
+  });
 });

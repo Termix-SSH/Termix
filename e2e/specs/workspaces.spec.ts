@@ -49,7 +49,11 @@ test("a split with a group comes back, with the terminal in its folder", async (
 
   await barTab(page, HOSTS.ssh).last().click({ button: "right" });
   await menuItem(page, "Split right").click();
-  await page.getByText("Host metrics", { exact: true }).last().click();
+  await page
+    .getByText("Host metrics", { exact: true })
+    .filter({ visible: true })
+    .last()
+    .click();
   await expect(barTab(page, HOSTS.ssh)).toHaveCount(0);
   const split = barTab(page, /^Split 1/);
   await split.click({ button: "right" });
