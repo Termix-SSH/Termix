@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
 import { expect, it, vi } from "vitest";
 import type { DockerContainer } from "@/features/docker/types";
 
@@ -19,7 +20,9 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
 vi.mock("@/features/docker/docker-api", () => ({ useDockerApi: () => m }));
 
 import { useUpdateChecker } from "@/features/docker/use-updates";
@@ -69,3 +72,31 @@ it("changes nothing when the update is not confirmed", async () => {
   });
   expect(m.updateContainer).not.toHaveBeenCalled();
 });
+
+it.each([
+  [{ a: { status: "current" } }, "success", "docker.updates.none"],
+  [
+    { a: { status: "unknown", reason: "registry" } },
+    "warning",
+    "docker.updates.unchecked",
+  ],
+  [
+    { a: { status: "unknown", reason: "skopeo" } },
+    "error",
+    "docker.updates.needsSkopeo",
+  ],
+] as const)(
+  "never calls images current that were not checked",
+  async (...row) => {
+    const [images, kind, message] = row;
+    vi.mocked(toast[kind]).mockClear();
+    m.checkUpdates.mockResolvedValueOnce({ images });
+    const { result } = renderHook(() =>
+      useUpdateChecker("session", false, m.updated),
+    );
+    await act(async () => result.current.value.check(true));
+    expect(vi.mocked(toast[kind]).mock.calls.map((call) => call[0])).toEqual([
+      message,
+    ]);
+  },
+);

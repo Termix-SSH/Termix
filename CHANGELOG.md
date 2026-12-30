@@ -433,6 +433,7 @@
 
 ### Fixed
 
+- Checking for Docker updates no longer says all images are up to date when some could not be checked, and names the tool the host is missing
 - Ctrl+V and the Paste button work in Telnet
 - A terminal through a jump host asks to accept the key of a new jump host, instead of failing until you opened that host on its own
 - A terminal keeps its screen while the connection is gone, keeps trying for 5 minutes instead of 1, and starts a new shell under the old output when the server was restarted

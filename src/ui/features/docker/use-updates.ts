@@ -1,11 +1,32 @@
 import { toast } from "sonner";
-import { useTranslation } from "@/app-api";
+import { useTranslation, type TranslateFn } from "@/app-api";
 import { useCarefulConfirm } from "@/components/surface/careful-confirm";
 import type { HostId } from "@/lib/careful-hosts";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "@/features/docker/docker-api";
 import React from "react";
 import type { DockerContainer, ImageUpdate } from "@/features/docker/types";
+
+/** Says what a check found, and what it could not look at. */
+function reportCheck(images: ImageUpdate[], t: TranslateFn) {
+  if (images.some((image) => image.reason === "buildx")) {
+    toast.error(t("docker.updates.needsBuildx"));
+    return;
+  }
+  if (images.some((image) => image.reason === "skopeo")) {
+    toast.error(t("docker.updates.needsSkopeo"));
+    return;
+  }
+  const count = images.filter((image) => image.status === "update").length;
+  const unchecked = images.filter(
+    (image) => image.status === "unknown" && image.reason !== "local",
+  ).length;
+  if (count > 0) toast.success(t("docker.updates.found", { count }));
+  if (unchecked > 0) {
+    toast.warning(t("docker.updates.unchecked", { count: unchecked }));
+  }
+  if (!count && !unchecked) toast.success(t("docker.updates.none"));
+}
 
 /**
  * Update checks for a session: on open, every 30 minutes and on demand.
@@ -31,16 +52,7 @@ export function useUpdateChecker(
       try {
         const result = await docker.checkUpdates(sessionId, refresh);
         setImages(result.images);
-        if (refresh) {
-          const count = Object.values(result.images).filter(
-            (item) => item.status === "update",
-          ).length;
-          toast.success(
-            count > 0
-              ? t("docker.updates.found", { count })
-              : t("docker.updates.none"),
-          );
-        }
+        if (refresh) reportCheck(Object.values(result.images), t);
       } catch (error) {
         if (refresh) {
           toast.error(getErrorMessage(error, t("docker.updates.checkFailed")));

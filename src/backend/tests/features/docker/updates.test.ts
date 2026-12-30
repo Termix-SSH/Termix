@@ -105,6 +105,41 @@ describe("update routes", () => {
     });
   });
 
+  it("names the tool the host needs for the check, and does not keep that", async () => {
+    await ready((client) => {
+      client.reply(/ps -a --format '\{\{\.Image\}\}'/, {
+        stdout: "nginx\nsha256:abc\n",
+      });
+      client.reply(/image inspect/, { stdout: '["nginx@sha256:a"]' });
+      client.reply(/buildx version/, { stdout: "", code: 1 });
+    });
+    const res = await server!.request("GET", "/updates/s1");
+    expect(res.body.images.nginx).toEqual({
+      status: "unknown",
+      reason: "buildx",
+    });
+    expect(res.body.images["sha256:abc"].status).toBe("pinned");
+    expect(server!.client.commands.join("\n")).not.toContain("imagetools");
+    await server!.request("GET", "/updates/s1");
+    const probes = server!.client.commands.filter((command) =>
+      command.includes("buildx version"),
+    );
+    expect(probes).toHaveLength(2);
+  });
+
+  it("does not ask a registry about an image built on the host", async () => {
+    await ready((client) => {
+      client.reply(/ps -a --format '\{\{\.Image\}\}'/, { stdout: "mine\n" });
+      client.reply(/image inspect/, { stdout: "[]" });
+    });
+    const res = await server!.request("GET", "/updates/s1");
+    expect(res.body.images.mine).toEqual({
+      status: "unknown",
+      reason: "local",
+    });
+    expect(server!.client.commands.join("\n")).not.toContain("imagetools");
+  });
+
   it("updates a compose container by pulling and recreating the service", async () => {
     await ready((client) => {
       client.reply(/ inspect abc123/, {

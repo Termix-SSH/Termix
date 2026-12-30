@@ -86,9 +86,21 @@ export function registerUpdates(
 ) {
   const cache = new ExpiringMap<ImageUpdate>(CACHE_MS, 5_000);
 
+  /** The tool the registry lookup needs, when the host does not have it. */
+  const missingTool = async (session: DockerSession) => {
+    const podman = session.runtime === "podman";
+    const probe = podman
+      ? "command -v skopeo"
+      : containerCommand(session.cli, "buildx version");
+    const found = await runCommand(session, `${probe} >/dev/null 2>&1`);
+    if (found.code === 0) return undefined;
+    return podman ? "skopeo" : "buildx";
+  };
+
   const checkImage = async (
     session: DockerSession,
     image: string,
+    missing: string | undefined,
   ): Promise<ImageUpdate> => {
     if (!IMAGE_RE.test(image) || /^sha256:/.test(image)) {
       return { status: "pinned" };
@@ -98,7 +110,12 @@ export function registerUpdates(
       session,
       `${containerCommand(session.cli, `image inspect ${shellQuote(image)} --format '{{json .RepoDigests}}'`)} 2>/dev/null`,
     );
-    if (local.code !== 0) return { status: "unknown", reason: "local" };
+    // An image built on the host has no registry copy to compare with.
+    const digests = local.code === 0 ? parseRepoDigests(local.output) : [];
+    if (digests.length === 0 || image.startsWith("localhost/")) {
+      return { status: "unknown", reason: "local" };
+    }
+    if (missing) return { status: "unknown", reason: missing };
     const remoteCommand = (env: string) =>
       session.runtime === "podman"
         ? `${env ? `${env} ` : ""}skopeo inspect --format '{{.Digest}}' docker://${shellQuote(image)}`
@@ -118,7 +135,7 @@ export function registerUpdates(
     if (remote.code !== 0) return { status: "unknown", reason: "registry" };
     // With a login the sign-in message comes first, so the digest is last.
     const digest = remote.output.trim().split("\n").pop() ?? "";
-    return compareDigests(parseRepoDigests(local.output), digest);
+    return compareDigests(digests, digest);
   };
 
   const failed = (output: string) =>
@@ -247,7 +264,9 @@ export function registerUpdates(
     const session = sessionOf(req, res);
     if (!session) return;
     if (session.isWindows) {
-      return res.json({ checkedAt: Date.now(), images: {} });
+      return res
+        .status(400)
+        .json({ error: "Updates need a Linux or macOS host" });
     }
     const refresh = req.query.refresh === "true";
     try {
@@ -266,6 +285,7 @@ export function registerUpdates(
           ),
         ];
         const result: Record<string, ImageUpdate> = {};
+        const missing = names.length ? await missingTool(session) : undefined;
         const queue = [...names];
         const worker = async () => {
           for (let image = queue.shift(); image; image = queue.shift()) {
@@ -275,10 +295,11 @@ export function registerUpdates(
               result[image] = hit;
               continue;
             }
-            const checked = await checkImage(session, image).catch(
+            const checked = await checkImage(session, image, missing).catch(
               (): ImageUpdate => ({ status: "unknown", reason: "registry" }),
             );
-            cache.set(key, checked);
+            // Not kept while the tool is missing, so installing it works at once.
+            if (!missing) cache.set(key, checked);
             result[image] = checked;
           }
         };
