@@ -122,3 +122,16 @@ describe("SystemOverviewWidget update indicator", () => {
     expect(screen.queryByText("homepage.overviewUpdateAvailable")).toBeNull();
   });
 });
+
+it("one answer that fails leaves the others showing", async () => {
+  getVersionInfo.mockRejectedValue(new Error("no"));
+  render(
+    <SystemOverviewWidget
+      widget={widget}
+      config={{ showVersion: true, showDbHealth: true, showUptime: true }}
+    />,
+  );
+  expect(await screen.findByText("1d 2h")).toBeTruthy();
+  expect(screen.getByText("OK")).toBeTruthy();
+  expect(screen.queryByText("common.loading")).toBeNull();
+});

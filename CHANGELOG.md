@@ -746,6 +746,8 @@
 - Dashboard cards and widgets say when something could not be loaded, saved or deleted, instead of looking empty
 - A note edited on the dashboard no longer brings back older text, and can be edited from the keyboard
 - A dashboard card with a very long name is no longer lost after a reload
+- A broken widget only takes down its own tile, not the dashboard
+- The weather, image, system overview and ping widgets recover properly after a failed request
 
 ### Removed
 

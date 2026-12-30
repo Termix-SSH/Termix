@@ -1,3 +1,4 @@
+import { useTranslation } from "@/app-api";
 import { accentMark } from "./accent-mark";
 import { FileDirectoryIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
@@ -6,6 +7,7 @@ import { GRID_SIZE } from "../types.js";
 import { tokenColor } from "@/theme/token-color";
 
 function FolderWidget({ widget, config }: WidgetComponentProps<FolderConfig>) {
+  const { t } = useTranslation();
   const accentColor = config.color || tokenColor("accent");
 
   return (
@@ -16,7 +18,7 @@ function FolderWidget({ widget, config }: WidgetComponentProps<FolderConfig>) {
       <div className="flex items-center gap-1 px-2 py-1 select-none">
         <FileDirectoryIcon size={16} fill={accentColor} className="shrink-0" />
         <span className="text-small font-strong text-fg truncate">
-          {widget.title || "Folder"}
+          {widget.title || t("homepage.widgets.folder.name")}
         </span>
       </div>
     </div>

@@ -236,3 +236,36 @@ describe("homepage widget content", () => {
     expect(screen.getByText("terminal.view")).toBeTruthy();
   });
 });
+
+describe("homepage widgets when something goes wrong", () => {
+  it("the weather says so for an answer that is not a forecast", async () => {
+    get.mockResolvedValueOnce({ data: { message: "slow down" } });
+    show("weather", { location: "Paris" });
+    expect(await screen.findByText("homepage.weatherLoadFailed")).toBeTruthy();
+  });
+
+  it("dashboard links say they could not be read", async () => {
+    get.mockRejectedValueOnce(new Error("no"));
+    show("dashboard_links", {});
+    expect(await screen.findByText("dashboard.listLoadFailed")).toBeTruthy();
+    expect(screen.queryByText("homepage.noDashboardLinks")).toBeNull();
+  });
+
+  it("an image gets another try when its address changes", () => {
+    const def = defs.find((entry) => entry.id === "image_widget")!;
+    const Widget = def.component as unknown as React.ComponentType<
+      Record<string, unknown>
+    >;
+    const draw = (imageUrl: string) => (
+      <Widget
+        widget={{ id: 1, typeId: "image_widget", title: "", config: {} }}
+        config={{ imageUrl, fit: "contain", alt: "pic" }}
+      />
+    );
+    const view = render(draw("data:image/png;base64,AA=="));
+    fireEvent.error(screen.getByAltText("pic"));
+    expect(screen.getByText("homepage.noImage")).toBeTruthy();
+    view.rerender(draw("data:image/png;base64,BB=="));
+    expect(screen.getByAltText("pic")).toBeTruthy();
+  });
+});

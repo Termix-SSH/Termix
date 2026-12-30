@@ -32,6 +32,7 @@ function RecentActivityWidget({
   const { maxItems, filterTypes, showTimestamp } = config;
   const [items, setItems] = useState<RecentActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const typesKey = filterTypes.join(",");
 
@@ -45,8 +46,10 @@ function RecentActivityWidget({
             ? data.filter((i) => types.includes(i.type as ActivityType))
             : data;
         setItems(filtered.slice(0, maxItems));
+        setFailed(false);
       } catch {
-        /* ignore */
+        // A missed refresh keeps the last list.
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -64,7 +67,7 @@ function RecentActivityWidget({
   if (items.length === 0) {
     return (
       <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
-        {t("homepage.noActivity")}
+        {t(failed ? "dashboard.activityLoadFailed" : "homepage.noActivity")}
       </div>
     );
   }

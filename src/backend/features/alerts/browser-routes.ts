@@ -17,6 +17,148 @@ import type { VapidKeys } from "./web-push.js";
 const INSTALL_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_BROWSERS = 20;
 
+type Subscription = { endpoint: string; p256dh: string; auth: string };
+
+interface Claim {
+  userId: string;
+  sessionId: string;
+  installId: string;
+  subscription: Subscription;
+  body: Record<string, unknown>;
+}
+
+async function browsersOf(repository: AlertsRepository, userId: string) {
+  return (await repository.deliverableChannels(userId)).filter(
+    (channel) => channel.type === "webpush",
+  );
+}
+
+async function ruleOf(
+  repository: AlertsRepository,
+  userId: string,
+  config: Record<string, unknown>,
+) {
+  const id = positiveInt(config.ruleId) ?? 0;
+  return (await repository.listRules(userId)).find((rule) => rule.id === id);
+}
+
+/** The channel as the request leaves it. Fields left out keep their value. */
+function nextChannel(claim: Claim, existing: DeliverableChannel | undefined) {
+  const { body, installId, sessionId, subscription } = claim;
+  const name =
+    (typeof body.name === "string" ? body.name.trim().slice(0, 100) : "") ||
+    existing?.name ||
+    "Browser";
+  const enabled =
+    typeof body.enabled === "boolean"
+      ? body.enabled
+      : (existing?.enabled ?? true);
+  const config: Record<string, unknown> = {
+    ...subscription,
+    installId,
+    sessionId,
+    hideContent:
+      typeof body.hideContent === "boolean"
+        ? body.hideContent
+        : existing?.config?.hideContent === true,
+    ruleId: existing?.config?.ruleId,
+  };
+  return { name, type: "webpush" as const, config, enabled };
+}
+
+/** Creates or updates the browser's own rule and gives back its severity. */
+async function saveRule(
+  repository: AlertsRepository,
+  claim: Claim,
+  channelId: number,
+  channel: ReturnType<typeof nextChannel>,
+): Promise<Severity> {
+  const { userId, body } = claim;
+  const rule = await ruleOf(repository, userId, channel.config);
+  const minSeverity: Severity = isSeverity(body.minSeverity)
+    ? body.minSeverity
+    : (rule?.minSeverity ?? "warning");
+  const ruleInput = {
+    name: `Browser: ${channel.name}`.slice(0, 100),
+    match: rule?.match ?? "*",
+    minSeverity,
+    channelIds: rule?.channelIds.includes(channelId)
+      ? rule.channelIds
+      : [channelId],
+    enabled: rule?.enabled ?? true,
+    repeatMinutes: rule?.repeatMinutes ?? 0,
+    repeatCount: rule?.repeatCount ?? 0,
+    escalateChannelId: rule?.escalateChannelId ?? null,
+  };
+  if (rule) {
+    await repository.updateRule(userId, rule.id, ruleInput);
+  } else {
+    channel.config.ruleId = await repository.createRule(userId, ruleInput);
+    await repository.updateChannel(userId, channelId, {
+      config: channel.config,
+    });
+  }
+  return minSeverity;
+}
+
+/** Saves a browser's subscription. Null when the address is someone else's. */
+async function saveBrowser(
+  repository: AlertsRepository,
+  claim: Claim,
+): Promise<BrowserPush | null> {
+  const { userId, installId, subscription } = claim;
+  // A push address is one browser profile. Whoever holds its keys has that
+  // browser, so their claim replaces the last one.
+  const claimed = (await repository.channelsOfType("webpush")).filter(
+    (channel) => channel.config?.endpoint === subscription.endpoint,
+  );
+  const taken = claimed.some(
+    (channel) =>
+      channel.userId !== userId &&
+      (channel.config?.p256dh !== subscription.p256dh ||
+        channel.config?.auth !== subscription.auth),
+  );
+  if (taken) return null;
+
+  const mine = await browsersOf(repository, userId);
+  const existing = mine.find(
+    (channel) => channel.config?.installId === installId,
+  );
+  for (const channel of claimed) {
+    if (channel.id !== existing?.id) {
+      await removeBrowser(repository, channel.userId, channel);
+    }
+  }
+
+  const channel = nextChannel(claim, existing);
+  let channelId: number;
+  if (existing) {
+    channelId = existing.id;
+    const { name, config, enabled } = channel;
+    await repository.updateChannel(userId, channelId, {
+      name,
+      config,
+      enabled,
+    });
+  } else {
+    // Old ones nobody came back to make room.
+    const spare = Math.max(0, mine.length - MAX_BROWSERS + 1);
+    for (const old of mine.slice(0, spare)) {
+      await removeBrowser(repository, userId, old);
+    }
+    channelId = await repository.createChannel(userId, channel);
+  }
+
+  return {
+    installId,
+    channelId,
+    name: channel.name,
+    enabled: channel.enabled,
+    minSeverity: await saveRule(repository, claim, channelId, channel),
+    hideContent: channel.config.hideContent === true,
+  };
+}
+
 /** Browsers that get alerts, each a channel with a rule of its own. */
 export function registerBrowserRoutes(
   router: Router,
@@ -30,22 +172,12 @@ export function registerBrowserRoutes(
     vapidKeys: () => Promise<VapidKeys>;
   },
 ): void {
-  const browsersOf = async (userId: string) =>
-    (await repository.deliverableChannels(userId)).filter(
-      (channel) => channel.type === "webpush",
-    );
-
-  const rulesById = async (userId: string) =>
-    new Map(
-      (await repository.listRules(userId)).map((rule) => [rule.id, rule]),
-    );
-
   const describe = async (
     userId: string,
     channel: DeliverableChannel,
   ): Promise<BrowserPush> => {
     const config = channel.config ?? {};
-    const rule = (await rulesById(userId)).get(positiveInt(config.ruleId) ?? 0);
+    const rule = await ruleOf(repository, userId, config);
     return {
       installId: String(config.installId ?? ""),
       channelId: channel.id,
@@ -86,7 +218,7 @@ export function registerBrowserRoutes(
    */
   router.get("/browsers", async (_req: Request, res: Response) => {
     const userId = actor(ctx);
-    const browsers = await browsersOf(userId);
+    const browsers = await browsersOf(repository, userId);
     res.json(
       await Promise.all(browsers.map((channel) => describe(userId, channel))),
     );
@@ -160,110 +292,15 @@ export function registerBrowserRoutes(
     if (problem) return res.status(400).json({ error: problem });
 
     // One queue for all: two users can claim the same push address.
-    const browser = await oneAtATime("browsers", async () => {
-      // A push address is one browser profile. Whoever holds its keys has
-      // that browser, so their claim replaces the last one.
-      const claimed = (await repository.channelsOfType("webpush")).filter(
-        (channel) => channel.config?.endpoint === subscription.endpoint,
-      );
-      if (
-        claimed.some(
-          (channel) =>
-            channel.userId !== userId &&
-            (channel.config?.p256dh !== subscription.p256dh ||
-              channel.config?.auth !== subscription.auth),
-        )
-      ) {
-        return null;
-      }
-
-      const mine = await browsersOf(userId);
-      const existing = mine.find(
-        (channel) => channel.config?.installId === installId,
-      );
-      for (const channel of claimed) {
-        if (channel.id !== existing?.id) {
-          await removeBrowser(repository, channel.userId, channel);
-        }
-      }
-
-      const name =
-        (typeof body.name === "string" ? body.name.trim().slice(0, 100) : "") ||
-        existing?.name ||
-        "Browser";
-      const enabled =
-        typeof body.enabled === "boolean"
-          ? body.enabled
-          : (existing?.enabled ?? true);
-      const config: Record<string, unknown> = {
-        ...subscription,
-        installId,
+    const browser = await oneAtATime("browsers", () =>
+      saveBrowser(repository, {
+        userId,
         sessionId,
-        hideContent:
-          typeof body.hideContent === "boolean"
-            ? body.hideContent
-            : existing?.config?.hideContent === true,
-        ruleId: existing?.config?.ruleId,
-      };
-
-      let channelId: number;
-      if (existing) {
-        channelId = existing.id;
-        await repository.updateChannel(userId, channelId, {
-          name,
-          config,
-          enabled,
-        });
-      } else {
-        // Old ones nobody came back to make room.
-        for (const old of mine.slice(
-          0,
-          Math.max(0, mine.length - MAX_BROWSERS + 1),
-        )) {
-          await removeBrowser(repository, userId, old);
-        }
-        channelId = await repository.createChannel(userId, {
-          name,
-          type: "webpush",
-          config,
-          enabled,
-        });
-      }
-
-      const rule = (await rulesById(userId)).get(
-        positiveInt(config.ruleId) ?? 0,
-      );
-      const minSeverity: Severity = isSeverity(body.minSeverity)
-        ? body.minSeverity
-        : (rule?.minSeverity ?? "warning");
-      const ruleInput = {
-        name: `Browser: ${name}`.slice(0, 100),
-        match: rule?.match ?? "*",
-        minSeverity,
-        channelIds: rule?.channelIds.includes(channelId)
-          ? rule.channelIds
-          : [channelId],
-        enabled: rule?.enabled ?? true,
-        repeatMinutes: rule?.repeatMinutes ?? 0,
-        repeatCount: rule?.repeatCount ?? 0,
-        escalateChannelId: rule?.escalateChannelId ?? null,
-      };
-      if (rule) {
-        await repository.updateRule(userId, rule.id, ruleInput);
-      } else {
-        config.ruleId = await repository.createRule(userId, ruleInput);
-        await repository.updateChannel(userId, channelId, { config });
-      }
-      const result: BrowserPush = {
         installId,
-        channelId,
-        name,
-        enabled,
-        minSeverity,
-        hideContent: config.hideContent === true,
-      };
-      return result;
-    });
+        subscription,
+        body,
+      }),
+    );
     if (!browser) {
       return res
         .status(409)
@@ -299,7 +336,7 @@ export function registerBrowserRoutes(
       return res.status(400).json({ error: "installId is not valid" });
     }
     await oneAtATime("browsers", async () => {
-      for (const channel of await browsersOf(userId)) {
+      for (const channel of await browsersOf(repository, userId)) {
         if (channel.config?.installId === installId) {
           await removeBrowser(repository, userId, channel);
         }

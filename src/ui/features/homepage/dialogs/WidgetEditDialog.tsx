@@ -1,40 +1,11 @@
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { getWidgetType } from "../widgets/WidgetRegistry";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { InlineView } from "@/components/surface/surface-scope";
 import { FormFooter } from "@/components/form-row";
 
-import type {
-  CanvasWidget,
-  ServiceLinkConfig,
-  FolderConfig,
-  NotesConfig,
-  BookmarkListConfig,
-  ClockConfig,
-  HostStatusConfig,
-  WeatherConfig,
-  IframeConfig,
-  RssFeedConfig,
-  HostGridConfig,
-  PingStatusConfig,
-  RecentActivityConfig,
-  TermixUptimeConfig,
-  SystemOverviewConfig,
-  SshTerminalConfig,
-  QuickConnectConfig,
-  CalendarConfig,
-  CountdownConfig,
-  SearchBarConfig,
-  TextBannerConfig,
-  ImageWidgetConfig,
-  MarkdownNotesConfig,
-  CustomApiConfig,
-  ServiceGridConfig,
-  DashboardLinksConfig,
-  SearchLinksConfig,
-  LinkTreeConfig,
-} from "../types.js";
+import type { CanvasWidget } from "../types.js";
 import { ServiceLinkEditForm } from "./ServiceLinkEditForm";
 import { FolderEditForm } from "./FolderEditForm";
 import { NotesEditForm } from "./NotesEditForm";
@@ -63,6 +34,48 @@ import { DashboardLinksEditForm } from "./DashboardLinksEditForm";
 import { SearchLinksEditForm } from "./SearchLinksEditForm";
 import { LinkTreeEditForm } from "./LinkTreeEditForm";
 import { validateClockTimezone } from "../clock-timezone";
+
+type ConfigForm = ComponentType<{
+  config: Record<string, unknown>;
+  onChange: (config: Record<string, unknown>) => void;
+}>;
+
+/** Each form reads its own widget's settings out of the stored object. */
+function form<C>(
+  component: ComponentType<{ config: C; onChange: (config: C) => void }>,
+): ConfigForm {
+  return component as unknown as ConfigForm;
+}
+
+const FORMS: Record<string, ConfigForm> = {
+  service_link: form(ServiceLinkEditForm),
+  folder: form(FolderEditForm),
+  notes: form(NotesEditForm),
+  bookmark_list: form(BookmarkListEditForm),
+  clock: form(ClockEditForm),
+  host_status: form(HostStatusEditForm),
+  weather: form(WeatherEditForm),
+  iframe_embed: form(IframeEditForm),
+  rss_feed: form(RssFeedEditForm),
+  host_grid: form(HostGridEditForm),
+  ping_status: form(PingStatusEditForm),
+  recent_activity: form(RecentActivityEditForm),
+  termix_uptime: form(TermixUptimeEditForm),
+  system_overview: form(SystemOverviewEditForm),
+  ssh_terminal: form(SshTerminalEditForm),
+  quick_connect: form(QuickConnectEditForm),
+  calendar: form(CalendarEditForm),
+  countdown: form(CountdownEditForm),
+  search_bar: form(SearchBarEditForm),
+  text_banner: form(TextBannerEditForm),
+  image_widget: form(ImageWidgetEditForm),
+  markdown_notes: form(MarkdownNotesEditForm),
+  custom_api: form(CustomApiEditForm),
+  service_grid: form(ServiceGridEditForm),
+  dashboard_links: form(DashboardLinksEditForm),
+  search_links: form(SearchLinksEditForm),
+  link_tree: form(LinkTreeEditForm),
+};
 
 interface WidgetEditDialogProps {
   widget: CanvasWidget | null;
@@ -104,206 +117,11 @@ export function WidgetEditDialog({
     onClose();
   };
 
-  const renderForm = () => {
-    switch (widget.typeId) {
-      case "service_link":
-        return (
-          <ServiceLinkEditForm
-            config={config as unknown as ServiceLinkConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "folder":
-        return (
-          <FolderEditForm
-            config={config as unknown as FolderConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "notes":
-        return (
-          <NotesEditForm
-            config={config as unknown as NotesConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "bookmark_list":
-        return (
-          <BookmarkListEditForm
-            config={config as unknown as BookmarkListConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "clock":
-        return (
-          <ClockEditForm
-            config={config as unknown as ClockConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "host_status":
-        return (
-          <HostStatusEditForm
-            config={config as unknown as HostStatusConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "weather":
-        return (
-          <WeatherEditForm
-            config={config as unknown as WeatherConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "iframe_embed":
-        return (
-          <IframeEditForm
-            config={config as unknown as IframeConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "rss_feed":
-        return (
-          <RssFeedEditForm
-            config={config as unknown as RssFeedConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "host_grid":
-        return (
-          <HostGridEditForm
-            config={config as unknown as HostGridConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "ping_status":
-        return (
-          <PingStatusEditForm
-            config={config as unknown as PingStatusConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "recent_activity":
-        return (
-          <RecentActivityEditForm
-            config={config as unknown as RecentActivityConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "termix_uptime":
-        return (
-          <TermixUptimeEditForm
-            config={config as unknown as TermixUptimeConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "system_overview":
-        return (
-          <SystemOverviewEditForm
-            config={config as unknown as SystemOverviewConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "ssh_terminal":
-        return (
-          <SshTerminalEditForm
-            config={config as unknown as SshTerminalConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "quick_connect":
-        return (
-          <QuickConnectEditForm
-            config={config as unknown as QuickConnectConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "calendar":
-        return (
-          <CalendarEditForm
-            config={config as unknown as CalendarConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "countdown":
-        return (
-          <CountdownEditForm
-            config={config as unknown as CountdownConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "search_bar":
-        return (
-          <SearchBarEditForm
-            config={config as unknown as SearchBarConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "text_banner":
-        return (
-          <TextBannerEditForm
-            config={config as unknown as TextBannerConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "image_widget":
-        return (
-          <ImageWidgetEditForm
-            config={config as unknown as ImageWidgetConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "markdown_notes":
-        return (
-          <MarkdownNotesEditForm
-            config={config as unknown as MarkdownNotesConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "custom_api":
-        return (
-          <CustomApiEditForm
-            config={config as unknown as CustomApiConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "service_grid":
-        return (
-          <ServiceGridEditForm
-            config={config as unknown as ServiceGridConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "dashboard_links":
-        return (
-          <DashboardLinksEditForm
-            config={config as unknown as DashboardLinksConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "search_links":
-        return (
-          <SearchLinksEditForm
-            config={config as unknown as SearchLinksConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      case "link_tree":
-        return (
-          <LinkTreeEditForm
-            config={config as unknown as LinkTreeConfig}
-            onChange={(c) => setConfig(c as unknown as Record<string, unknown>)}
-          />
-        );
-      default: {
-        // Plugin widgets bring their own form.
-        const EditForm = getWidgetType(widget.typeId)?.editFormComponent;
-        return EditForm ? (
-          <EditForm config={config} onChange={setConfig} />
-        ) : null;
-      }
-    }
-  };
+  // Plugin widgets bring their own form.
+  const EditForm = Object.hasOwn(FORMS, widget.typeId)
+    ? FORMS[widget.typeId]
+    : (getWidgetType(widget.typeId)?.editFormComponent as
+        ConfigForm | undefined);
 
   return (
     <InlineView
@@ -335,7 +153,7 @@ export function WidgetEditDialog({
             className="h-control text-normal"
           />
         </div>
-        {renderForm()}
+        {EditForm && <EditForm config={config} onChange={setConfig} />}
       </div>
     </InlineView>
   );

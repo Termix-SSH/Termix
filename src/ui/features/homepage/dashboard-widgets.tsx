@@ -8,6 +8,7 @@ import { Card } from "@/components/card";
 import { columnsFor, type CardPickerEntry } from "@/components/card-grid";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { withPluginContext } from "@/plugin-host/scope";
+import { PluginScope } from "@/plugin-host/scope-boundaries";
 import { lazyPart } from "@/lib/lazy-part";
 import {
   createHomepageItem,
@@ -89,12 +90,15 @@ const WidgetTile = withPluginContext(
           </button>
         )}
         {Widget ? (
-          <Widget
-            widget={widget}
-            config={widget.config as Record<string, unknown>}
-            isReadOnly={editing}
-            onConfigUpdate={onConfigUpdate}
-          />
+          // A widget that throws takes down its own tile only.
+          <PluginScope pluginId={FEATURE_ID}>
+            <Widget
+              widget={widget}
+              config={widget.config as Record<string, unknown>}
+              isReadOnly={editing}
+              onConfigUpdate={onConfigUpdate}
+            />
+          </PluginScope>
         ) : (
           <PluginViewPlaceholder kind="card" viewId={widget.typeId} compact />
         )}

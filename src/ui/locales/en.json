@@ -9951,6 +9951,8 @@
         "widgetAddFailed": "Could not add the widget",
         "widgetSaveFailed": "Could not save the widget",
         "widgetDeleteFailed": "Could not delete the widget",
+        "forecastToday": "Today",
+        "forecastTomorrow": "Tmrw",
         "rssLoadError": "Could not load feed",
         "rssNoItems": "No items",
         "noHostSelected": "No host selected",

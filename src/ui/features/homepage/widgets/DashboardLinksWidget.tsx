@@ -62,6 +62,7 @@ function DashboardLinksWidget({
   const { showIcons, columns, maxItems } = config;
   const [links, setLinks] = useState<ServiceLinkRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     api
@@ -69,8 +70,9 @@ function DashboardLinksWidget({
       .then((res) => {
         const data = res.data as ServiceLinkRecord[];
         setLinks(maxItems ? data.slice(0, maxItems) : data);
+        setFailed(false);
       })
-      .catch(() => {})
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, [api, maxItems]);
 
@@ -78,7 +80,7 @@ function DashboardLinksWidget({
   if (links.length === 0)
     return (
       <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
-        {t("homepage.noDashboardLinks")}
+        {t(failed ? "dashboard.listLoadFailed" : "homepage.noDashboardLinks")}
       </div>
     );
 

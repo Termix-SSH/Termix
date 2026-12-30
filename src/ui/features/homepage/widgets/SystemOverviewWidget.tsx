@@ -42,29 +42,28 @@ function SystemOverviewWidget({
   const [uptimeFormatted, setUptimeFormatted] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        if (showVersion) {
-          const info = await getVersionInfo();
-          setVersion((info?.localVersion as string) ?? null);
-          setUpdateAvailable(info?.status === "requires_update");
-        }
-        if (showDbHealth) {
-          const health = await getDatabaseHealth();
-          setDbStatus((health?.status as string) ?? "unknown");
-        }
-        if (showUptime) {
-          const up = await getUptime();
-          setUptimeFormatted(up.formatted);
-        }
-      } catch {
-        /* ignore */
-      }
+    // Each on its own, so one that fails does not leave the others loading.
+    const fetchData = () => {
+      if (showVersion)
+        void getVersionInfo()
+          .then((info) => {
+            setVersion((info?.localVersion as string) ?? "-");
+            setUpdateAvailable(info?.status === "requires_update");
+          })
+          .catch(() => setVersion((old) => old ?? "-"));
+      if (showDbHealth)
+        void getDatabaseHealth()
+          .then((health) =>
+            setDbStatus((health?.status as string) ?? "unknown"),
+          )
+          .catch(() => setDbStatus("error"));
+      if (showUptime)
+        void getUptime()
+          .then((up) => setUptimeFormatted(up.formatted))
+          .catch(() => setUptimeFormatted((old) => old ?? "-"));
     };
     fetchData();
-    return runVisibleInterval(() => {
-      void fetchData();
-    }, 300_000);
+    return runVisibleInterval(fetchData, 300_000);
   }, [showVersion, showDbHealth, showUptime]);
 
   return (

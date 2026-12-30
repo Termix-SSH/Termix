@@ -1,5 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 const error = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { error } }));
@@ -19,7 +25,13 @@ vi.mock("@/features/homepage/widgets/load-widgets", () => ({
 }));
 vi.mock("@/features/homepage/widgets/WidgetRegistry", () => ({
   useWidgetTypes: () => [],
-  getWidgetType: () => ({ defaultConfig: {}, defaultSize: { w: 6, h: 100 } }),
+  getWidgetType: () => ({
+    defaultConfig: {},
+    defaultSize: { w: 6, h: 100 },
+    component: () => {
+      throw new Error("broken widget");
+    },
+  }),
 }));
 
 import { useHomepageWidgets } from "@/features/homepage/dashboard-widgets";
@@ -54,4 +66,12 @@ it("says when a widget could not be added or deleted", async () => {
   expect(error).toHaveBeenLastCalledWith("homepage.widgetDeleteFailed");
   // The one the server kept is still on the dashboard.
   expect(result.current.items.map((item) => item.id)).toEqual([2]);
+});
+
+it("keeps a widget that throws inside its own tile", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const { result } = renderHook(() => useHomepageWidgets(false));
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  render(<div>{result.current.render(1, false)}</div>);
+  expect(await screen.findByTestId("plugin-crash")).toBeTruthy();
 });

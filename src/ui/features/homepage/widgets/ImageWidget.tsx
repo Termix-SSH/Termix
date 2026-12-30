@@ -1,5 +1,5 @@
 import { WidgetLink } from "./widget-link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ImageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
@@ -23,6 +23,8 @@ function ImageWidget({
   const { imageUrl, fit, alt, linkUrl } = config;
   const [failed, setFailed] = useState(false);
   const src = useRemoteImage(imageUrl, "/plugins/homepage/image");
+  // A new address gets its own try.
+  useEffect(() => setFailed(false), [imageUrl]);
 
   const titleBar = widget.title ? (
     <WidgetTitle title={widget.title} icon={<ImageIcon size={12} />} />

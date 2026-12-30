@@ -70,6 +70,8 @@ export function WeatherWidget({
             ttl: 600,
           },
         });
+        // A busy weather service can answer with something else.
+        if (!res.data?.current_condition?.[0]) throw new Error("No weather");
         if (!cancelled) setData(res.data);
       } catch {
         if (!cancelled) setError(true);
@@ -151,7 +153,12 @@ export function WeatherWidget({
               const maxC = Number(day.maxtempC);
               const lo = unit === "F" ? `${celsiusToF(minC)}°` : `${minC}°`;
               const hi = unit === "F" ? `${celsiusToF(maxC)}°` : `${maxC}°`;
-              const dayLabel = i === 0 ? "Today" : i === 1 ? "Tmrw" : "+2";
+              const dayLabel =
+                i === 0
+                  ? t("homepage.forecastToday")
+                  : i === 1
+                    ? t("homepage.forecastTomorrow")
+                    : "+2";
               return (
                 <div
                   key={i}

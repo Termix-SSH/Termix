@@ -15,8 +15,9 @@ interface PingResult {
   latencyMs: number;
 }
 
-function PingDot({ ok, pending }: { ok: boolean | null; pending: boolean }) {
-  return <StatusDot tone={pending ? "idle" : ok ? "ok" : "bad"} />;
+// Grey only until the first answer, so a later check does not blink.
+function PingDot({ ok }: { ok: boolean | undefined }) {
+  return <StatusDot tone={ok === undefined ? "idle" : ok ? "ok" : "bad"} />;
 }
 
 function PingStatusWidget({
@@ -27,7 +28,6 @@ function PingStatusWidget({
   const api = usePluginApi();
   const { urls, refreshInterval, showLatency } = config;
   const [results, setResults] = useState<Record<string, PingResult | null>>({});
-  const [pending, setPending] = useState<Record<string, boolean>>({});
 
   const interval = Math.max(10, refreshInterval || 30);
 
@@ -37,12 +37,6 @@ function PingStatusWidget({
     const list = JSON.parse(urlsKey) as typeof urls;
     const fetchAll = async () => {
       if (list.length === 0) return;
-      const newPending: Record<string, boolean> = {};
-      list.forEach((u) => {
-        newPending[u.url] = true;
-      });
-      setPending(newPending);
-
       await Promise.all(
         list.map(async (u) => {
           try {
@@ -54,8 +48,6 @@ function PingStatusWidget({
               ...prev,
               [u.url]: { ok: false, statusCode: null, latencyMs: 0 },
             }));
-          } finally {
-            setPending((prev) => ({ ...prev, [u.url]: false }));
           }
         }),
       );
@@ -83,13 +75,12 @@ function PingStatusWidget({
       <div className="flex-1 overflow-auto">
         {urls.map((u) => {
           const r = results[u.url];
-          const isPending = pending[u.url] ?? false;
           return (
             <div
               key={u.url}
               className={`flex items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
             >
-              <PingDot ok={r?.ok ?? null} pending={isPending} />
+              <PingDot ok={r?.ok} />
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-small font-strong text-fg truncate">
                   {u.label || u.url}
