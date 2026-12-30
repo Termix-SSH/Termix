@@ -5,6 +5,7 @@ import {
   type AlertItem,
   type Severity,
 } from "../../../types/alerts/types.js";
+import { fitText } from "./channels/values.js";
 
 const MAX_BODY = 4000;
 const MAX_LINES_PER_HOST = 10;
@@ -84,7 +85,7 @@ export function formatSummary(
   );
   return {
     title: `${HEADINGS[kind]}: ${head}`,
-    body: body.length > MAX_BODY ? `${body.slice(0, MAX_BODY - 3)}...` : body,
+    body: fitText(body, MAX_BODY),
     severity,
   };
 }

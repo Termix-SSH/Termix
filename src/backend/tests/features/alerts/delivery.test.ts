@@ -468,9 +468,11 @@ describe("a send that fails", () => {
       new Response("no", { status: statuses.shift() ?? 200 });
 
   const results = async (s: TestServer) =>
-    ((await inbox(s)).items[0] as unknown as {
-      deliveries: { ok: boolean }[];
-    }).deliveries;
+    (
+      (await inbox(s)).items[0] as unknown as {
+        deliveries: { ok: boolean }[];
+      }
+    ).deliveries;
 
   it("is tried again after a minute, then five, then thirty", async () => {
     const s = await start(undefined, answering(503, 429, 500, 502));

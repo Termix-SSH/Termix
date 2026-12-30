@@ -3,6 +3,7 @@ import type {
   PluginNotifyHub,
   PluginNotifyResult,
 } from "../../plugins/sdk/backend.js";
+import { fitText } from "./channels/values.js";
 import {
   isSeverity,
   type AlertItem,
@@ -46,7 +47,7 @@ interface HubDeps {
 }
 
 function clip(value: unknown, max: number): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+  return typeof value === "string" ? fitText(value.trim(), max) : "";
 }
 
 export function cleanLink(link: unknown): AlertLink | null {

@@ -93,6 +93,18 @@ describe("the alert hub", () => {
     }
   });
 
+  it("cuts a long body between characters", async () => {
+    server = await startServer();
+    await server.hub.deliver({
+      source: "docker",
+      recipients: ["alice"],
+      notification: { title: "Long log", body: "🔥".repeat(3000) },
+    });
+    const { body } = (await inbox(server, "alice")).items[0];
+    expect(body.length).toBeLessThanOrEqual(4000);
+    expect(body).toBe(`${"🔥".repeat((body.length - 1) / 2)}…`);
+  });
+
   it("drops a repeat while the first is still unread", async () => {
     server = await startServer();
     const send = () =>
