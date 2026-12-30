@@ -1,5 +1,5 @@
 import { soundSettings, type RdpSound } from "@/types/rdp-sound";
-import type { GuacamoleQuickHost } from "./GuacamoleApp";
+import type { GuacamoleQuickHost } from "./host-config.ts";
 import {
   PORT_KEY,
   hostRemoteOptions,

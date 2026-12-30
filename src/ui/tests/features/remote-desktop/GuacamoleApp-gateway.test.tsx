@@ -215,6 +215,20 @@ describe("RD Gateway questions", () => {
     });
   });
 
+  it.each(["vnc", "ard"])(
+    "tells the server a %s session can be asked about a certificate",
+    async (protocol) => {
+      state.settings = { enableVnc: true, enableArd: true };
+      render(<GuacamoleApp hostId="1" protocol={protocol as "vnc" | "ard"} />);
+      await screen.findByTestId("display");
+      expect(gateway(0)).toEqual({});
+      act(() => state.ask!({ ...certificate, ofHost: true, gateway: "desk" }));
+      fireEvent.click(screen.getByText("remoteDesktop.gateway.trust"));
+      await screen.findByTestId("display");
+      expect(gateway(1).hosts).toEqual({ desk: certificate.fingerprint });
+    },
+  );
+
   it("ends the session when the person says no", async () => {
     await open();
     act(() => state.ask!(certificate));

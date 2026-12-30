@@ -1,3 +1,4 @@
+import type { ShareTarget } from "@/features/session-sharing/sharing-store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePluginApi } from "@/app-api";
 import { wait } from "@/lib/wait";
@@ -145,4 +146,14 @@ export function useSessionRecording(
     busy,
     toggle,
   };
+}
+
+/** Null until the server named the session. */
+export function sessionShareTarget({
+  sessionId,
+  ...target
+}: Omit<ShareTarget, "sessionId"> & {
+  sessionId: string | null;
+}): ShareTarget | null {
+  return sessionId ? { ...target, sessionId } : null;
 }
