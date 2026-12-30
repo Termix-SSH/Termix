@@ -16,10 +16,12 @@ import {
 } from "vitest";
 import type { Host, HostFolder } from "@/types/ui-types";
 import { SidebarTree } from "@/sidebar/tree/SidebarTree";
+import { withLiveStatus } from "@/sidebar/live-host-status";
 
 type Props = Record<string, any>;
 
 const rows = vi.hoisted(() => new Map<string, Record<string, any>>());
+const drawn = vi.hoisted(() => [] as string[]);
 const api = vi.hoisted(() => ({
   bulkUpdateSSHHosts: vi.fn(),
   deleteSSHHost: vi.fn(),
@@ -194,6 +196,7 @@ vi.mock(
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: (props: Props) => {
     rows.set(`host:${props.host.id}`, props);
+    drawn.push(props.host.id);
     return (
       <button
         role="treeitem"
@@ -407,6 +410,29 @@ describe("SidebarTree states", () => {
     renderTree({ children: tagged, density: "compact", striped: false });
     expect(row("host:2").stripeIndex).toBe(0);
     prefs.showResourceBars = false;
+  });
+
+  it("redraws one row when one host changes status", async () => {
+    const source = { name: "", children: tree() };
+    const statusWith = (down: number) =>
+      withLiveStatus(source, (id) => (id === down ? "offline" : "online"))
+        .children;
+    const view = renderTree({ children: statusWith(0) });
+    await flush();
+    drawn.length = 0;
+    view.rerender(
+      <SidebarTree
+        onOpenTab={vi.fn()}
+        onEditHost={vi.fn()}
+        onShareHost={vi.fn()}
+        selectionMode={false}
+        onToggleSelectionMode={vi.fn()}
+      >
+        {statusWith(2)}
+      </SidebarTree>,
+    );
+    await flush();
+    expect(drawn).toEqual(["2"]);
   });
 
   it("blurs the clicked row before opening a tab", async () => {
