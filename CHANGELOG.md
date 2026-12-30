@@ -461,6 +461,7 @@
 - Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
+- Network details in Host metrics show IP addresses on Alpine and other hosts with BusyBox
 - The file list of a remote desktop, the Docker logs and the alert list no longer show an older answer that came in late
 - Session length and password length stay empty when they could not be loaded, instead of showing a default as if it was saved
 - Cancel on the Windows login prompt of a remote desktop ends the session, instead of saying it is connecting forever

@@ -203,6 +203,20 @@ function addressAdapters(text: string): Record<string, AdapterDetails> {
   return adapters;
 }
 
+/** BusyBox `ip` has no `-j`: "name address/prefix" lines instead. */
+function addPlainAddresses(
+  adapters: Record<string, AdapterDetails>,
+  text: string,
+): void {
+  for (const line of text.split("\n")) {
+    const [name, address] = line.trim().split(/\s+/);
+    if (!address) continue;
+    const d = (adapters[name] ??= emptyAdapter());
+    const family = address.includes(":") ? "ipv6" : "ipv4";
+    (d[family] ??= []).push(address.split("/")[0]);
+  }
+}
+
 /** /sys/class/net: speed, duplex, type, MAC and driver. */
 function addLinks(
   adapters: Record<string, AdapterDetails>,
@@ -236,6 +250,7 @@ function addDns(adapters: Record<string, AdapterDetails>, text: string): void {
 
 function readAdapters({ sections: s }: LinuxInput): PerformanceResult {
   const adapters = addressAdapters(s.ADDR);
+  if (!Object.keys(adapters).length) addPlainAddresses(adapters, s.ADDRS ?? "");
   addLinks(adapters, s.LINKS ?? "");
   addDns(adapters, s.DNS ?? "");
   return { adapters };

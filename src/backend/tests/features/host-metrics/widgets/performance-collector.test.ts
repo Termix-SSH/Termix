@@ -219,6 +219,24 @@ describe("remote performance fixtures", () => {
     expect(result.adapters?.lo.linkMbps).toBeNull();
     expect(result.adapters?.lo.model).toBeNull();
   });
+  it("reads addresses from plain ip output when ip has no JSON", () => {
+    const { result } = parsePerformance(
+      {
+        ADDR: "",
+        ADDRS: "eth0 192.0.2.1/24\neth0 2001:db8::1/64",
+        LINKS: "eth0|1000|full|1|aa:bb|virtio_net",
+      },
+      "linux",
+      undefined,
+      1000,
+    );
+    expect(result.adapters?.eth0).toMatchObject({
+      ipv4: ["192.0.2.1"],
+      ipv6: ["2001:db8::1"],
+      mac: "aa:bb",
+    });
+  });
+
   it("Linux physical counters exclude partitions and guest CPU double-counting", () => {
     const first = parsePerformance(linux(), "linux", undefined, 1000);
     const { result } = parsePerformance(
