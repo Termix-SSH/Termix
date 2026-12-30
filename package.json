@@ -105,7 +105,7 @@
     "@electron/notarize": "^3.1.2",
     "@electron/rebuild": "^4.2.1",
     "@eslint/js": "^10.0.1",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@fontsource/fira-code": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/source-code-pro": "^5.3.1",
