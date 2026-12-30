@@ -386,75 +386,77 @@ export function activeHighlightRules(
   return host?.replace ? own : [...own, ...(user ?? [])];
 }
 
+const isString = (value: unknown): value is string => typeof value === "string";
+
+const nonEmpty = (value: unknown) =>
+  isString(value) && value ? value : undefined;
+
+const tunnelText = (value: unknown) =>
+  isString(value) && value !== "[object Object]" ? value : undefined;
+
+const clearableText = (value: unknown) => {
+  if (value === null) return "";
+  return isString(value) ? value : undefined;
+};
+
+function readTheme(value: unknown): unknown {
+  // 2.8 spelled the app-following theme several ways.
+  const old = ["Termix Dark", "Termix Light", "termixDark", "termixLight"];
+  return isString(value) && old.includes(value) ? "termix" : nonEmpty(value);
+}
+
+function readHostHighlights(value: unknown): HostHighlights | undefined {
+  const stored = asObject(value);
+  if (!stored) return undefined;
+  return {
+    rules: readHighlightRules(stored.rules),
+    replace: stored.replace === true,
+  };
+}
+
+/** How each key that is not a switch or a fixed choice is read. */
+const READERS: Partial<
+  Record<keyof HostTerminalSettings, (value: unknown) => unknown>
+> = {
+  theme: readTheme,
+  fontFamily: nonEmpty,
+  cloudflareTunnelHostname: tunnelText,
+  cloudflareTunnelClientId: tunnelText,
+  cloudflareTunnelClientSecret: tunnelText,
+  backgroundImage: clearableText,
+  moshCommand: clearableText,
+  customThemeColors: (value) =>
+    value === null || isObject(value) ? value : undefined,
+  hostHighlights: readHostHighlights,
+  syntaxHighlightingOptions: (value) =>
+    isObject(value) ? { ...DEFAULT_SYNTAX_HIGHLIGHTING, ...value } : undefined,
+  cloudflareTunnelPort: finite,
+  fontSize: finite,
+  scrollback: finite,
+  letterSpacing: finite,
+  padding: finite,
+  lineHeight: finite,
+  minimumContrastRatio: finite,
+  backgroundImageOpacity: finite,
+  fastScrollSensitivity: finite,
+};
+
 /** One key's value, typed, or undefined when it does not fit the key. */
-function pick(key: string, value: unknown): unknown {
+function pick(key: keyof HostTerminalSettings, value: unknown): unknown {
   if (value === undefined) return undefined;
-  if (ENUMS[key]) {
-    return typeof value === "string" && ENUMS[key].includes(value)
-      ? value
-      : undefined;
+  const choices = ENUMS[key];
+  if (choices) {
+    return isString(value) && choices.includes(value) ? value : undefined;
   }
-  switch (key) {
-    case "theme":
-      if (typeof value !== "string" || !value) return undefined;
-      // 2.8 spelled the app-following theme several ways.
-      return [
-        "Termix Dark",
-        "Termix Light",
-        "termixDark",
-        "termixLight",
-      ].includes(value)
-        ? "termix"
-        : value;
-    case "fontFamily":
-      return typeof value === "string" && value ? value : undefined;
-    case "cloudflareTunnelHostname":
-    case "cloudflareTunnelClientId":
-    case "cloudflareTunnelClientSecret":
-      return typeof value === "string" && value !== "[object Object]"
-        ? value
-        : undefined;
-    case "backgroundImage":
-    case "moshCommand":
-      return value === null
-        ? ""
-        : typeof value === "string"
-          ? value
-          : undefined;
-    case "customThemeColors":
-      return value === null ? null : isObject(value) ? value : undefined;
-    case "hostHighlights": {
-      const stored = asObject(value);
-      return stored
-        ? {
-            rules: readHighlightRules(stored.rules),
-            replace: stored.replace === true,
-          }
-        : undefined;
-    }
-    case "syntaxHighlightingOptions":
-      return isObject(value)
-        ? { ...DEFAULT_SYNTAX_HIGHLIGHTING, ...value }
-        : undefined;
-    case "cloudflareTunnelPort":
-    case "fontSize":
-    case "scrollback":
-    case "letterSpacing":
-    case "padding":
-    case "lineHeight":
-    case "minimumContrastRatio":
-    case "backgroundImageOpacity":
-    case "fastScrollSensitivity":
-      return finite(value);
-    default:
-      return typeof value === "boolean" ? value : undefined;
-  }
+  const read = READERS[key];
+  if (read) return read(value);
+  return typeof value === "boolean" ? value : undefined;
 }
 
 /** The keys of an object that fit, typed, with everything else dropped. */
 function pickTerminalValues(
   source: Record<string, unknown> | null | undefined,
-  keys: readonly string[],
+  keys: readonly (keyof HostTerminalSettings)[],
 ): Record<string, unknown> {
   const values: Record<string, unknown> = {};
   if (!source) return values;

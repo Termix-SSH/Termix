@@ -16,11 +16,158 @@ import {
   type ImageSftpClient,
 } from "./images/image-storage.js";
 
+interface Refusal {
+  status: number;
+  error: string;
+  code: string;
+}
+
+const SESSION_MISSING: Refusal = {
+  status: 400,
+  error: "Missing terminal session",
+  code: "IMAGE_SESSION_MISSING",
+};
+
+/** Why the image can't be stored the chosen way, or null. */
+function storageRefusal(
+  mode: ReturnType<typeof selectImageStorageMode>,
+  localMappingConfigured: boolean,
+  instanceId: unknown,
+  connected: boolean,
+): Refusal | null {
+  if (mode === "unavailable") {
+    return {
+      status: 503,
+      error: "Image storage is unavailable",
+      code: "IMAGE_STORAGE_UNAVAILABLE",
+    };
+  }
+  if (mode === "local") {
+    return localMappingConfigured
+      ? null
+      : {
+          status: 503,
+          error: "Local image storage is not configured",
+          code: "IMAGE_LOCAL_STORAGE_NOT_CONFIGURED",
+        };
+  }
+  if (!isNonEmptyString(instanceId)) return SESSION_MISSING;
+  return connected
+    ? null
+    : {
+        status: 409,
+        error: "Terminal is not connected",
+        code: "IMAGE_TERMINAL_NOT_CONNECTED",
+      };
+}
+
+/** The upload as an image programs can read, or why it is not one. */
+async function readImage(
+  file: Express.Multer.File,
+  { log }: TerminalRouteDeps,
+  kit: UploadKit,
+): Promise<NormalizedImage | Refusal> {
+  const { normalizeImage, ImageNormalizeError } =
+    await import("./images/image-normalize.js");
+  let release: () => void;
+  try {
+    release = await kit.imageProcessingLimiter.acquire();
+  } catch {
+    return {
+      status: 503,
+      error: "Image upload capacity is temporarily exhausted",
+      code: "IMAGE_UPLOAD_CAPACITY_EXCEEDED",
+    };
+  }
+  try {
+    const image = normalizeImage(file.buffer);
+    if (!exceedsNormalizedImageSize(image.data.length)) return image;
+    return {
+      status: 413,
+      error: "Image is larger than 10 MB",
+      code: "IMAGE_NORMALIZED_SIZE_LIMIT",
+    };
+  } catch (error) {
+    if (
+      error instanceof ImageNormalizeError &&
+      error.code === "IMAGE_FORMAT_UNSUPPORTED"
+    ) {
+      return {
+        status: 400,
+        error: "Unsupported image format",
+        code: "IMAGE_FORMAT_UNSUPPORTED",
+      };
+    }
+    log.warn("Image upload failed image decoding", {
+      operation: "terminal_image_upload_decode",
+      mimeType: file.mimetype,
+      bytes: file.size,
+      reason: getErrorMessage(error, "unknown"),
+    });
+    return {
+      status: 400,
+      error: "Invalid image data",
+      code: "IMAGE_DECODE_FAILED",
+    };
+  } finally {
+    release();
+  }
+}
+
+const STORAGE_ERROR_STATUS: Partial<
+  Record<TerminalImageStorageError["code"], number>
+> = {
+  IMAGE_STORAGE_LIMIT_REACHED: 507,
+  IMAGE_REMOTE_WRITE_FAILED: 502,
+  IMAGE_REMOTE_QUOTA_UNAVAILABLE: 503,
+  IMAGE_LOCAL_INSPECTION_FAILED: 503,
+};
+
+/** What to answer, and to log, when storing the image failed. */
+function storeFailure(error: unknown): Refusal & { log: [string, string] } {
+  if (error instanceof TerminalImageStorageError) {
+    const remote = error.code === "IMAGE_REMOTE_WRITE_FAILED";
+    return {
+      status: STORAGE_ERROR_STATUS[error.code] ?? 500,
+      error: "Failed to store image",
+      code: error.code,
+      log: [
+        "Image upload storage write failed",
+        remote
+          ? "terminal_image_upload_sftp_failed"
+          : "terminal_image_upload_local_failed",
+      ],
+    };
+  }
+  return {
+    status: 502,
+    error: "Failed to write image to the remote host",
+    code: "IMAGE_REMOTE_WRITE_FAILED",
+    log: [
+      "Image upload failed to acquire remote channel",
+      "terminal_image_upload_sftp_failed",
+    ],
+  };
+}
+
+/** What the browser says about the upload, for the log. */
+function clientFacts(body: Record<string, unknown> | undefined) {
+  const { source, clientUploadTimestamp: at } = body ?? {};
+  return {
+    source: source === "file" || source === "clipboard" ? source : undefined,
+    clientUploadTimestamp:
+      typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : undefined,
+  };
+}
+
 export function registerImageUploadRoute(
   router: Router,
-  { ctx, log }: TerminalRouteDeps,
+  deps: TerminalRouteDeps,
   kit: UploadKit,
 ): void {
+  const { ctx, log } = deps;
+  const refuse = (res: Response, { status, error, code }: Refusal) =>
+    res.status(status).json({ error, code });
   /**
    * @openapi
    * /plugin-api/ssh-terminal/image-upload:
@@ -69,189 +216,81 @@ export function registerImageUploadRoute(
       const userId = ctx.currentActor();
       const instanceId = req.body?.instanceId;
       if (!req.file) {
-        return res.status(400).json({
+        return refuse(res, {
+          status: 400,
           error: "Image required",
           code: "IMAGE_FILE_MISSING",
         });
       }
-      if (!isNonEmptyString(userId)) {
-        return res.status(400).json({
-          error: "Missing terminal session",
-          code: "IMAGE_SESSION_MISSING",
-        });
-      }
+      if (!isNonEmptyString(userId)) return refuse(res, SESSION_MISSING);
 
-      const requestId = randomUUID();
-      const sequence = ++kit.imageUploadSequence;
-      const source =
-        req.body?.source === "file" || req.body?.source === "clipboard"
-          ? req.body.source
-          : undefined;
-      const clientUploadTimestamp =
-        typeof req.body?.clientUploadTimestamp === "string" &&
-        !Number.isNaN(Date.parse(req.body.clientUploadTimestamp))
-          ? req.body.clientUploadTimestamp
-          : undefined;
-      const serverReceivedAt = new Date().toISOString();
       log.info("Terminal image upload received", {
         operation: "terminal_image_upload_received",
-        requestId,
-        sequence,
-        source,
-        clientUploadTimestamp,
-        serverReceivedAt,
+        requestId: randomUUID(),
+        sequence: ++kit.imageUploadSequence,
+        ...clientFacts(req.body),
+        serverReceivedAt: new Date().toISOString(),
         bytes: req.file.size,
       });
 
-      const storageSettings = await readImageStorageSettings(ctx);
-      const session = isNonEmptyString(instanceId)
-        ? kit.findTerminalSession(userId, instanceId)
+      const settings = await readImageStorageSettings(ctx);
+      const sshConn = isNonEmptyString(instanceId)
+        ? kit.findTerminalSession(userId, instanceId)?.sshConn
         : undefined;
-      let localHostVisible = false;
-      if (storageSettings.localMappingConfigured && session?.sshConn) {
-        localHostVisible = await probeLocalImageVisibility(
-          session.sshConn,
-          storageSettings,
-        ).catch(() => false);
-      }
-      const storageMode = selectImageStorageMode(storageSettings, {
-        remoteSftpAvailable: !!session?.sshConn,
+      const localHostVisible =
+        settings.localMappingConfigured && !!sshConn
+          ? await probeLocalImageVisibility(sshConn, settings).catch(
+              () => false,
+            )
+          : false;
+      const mode = selectImageStorageMode(settings, {
+        remoteSftpAvailable: !!sshConn,
         localHostVisible,
       });
+      const refusal = storageRefusal(
+        mode,
+        settings.localMappingConfigured,
+        instanceId,
+        !!sshConn,
+      );
+      if (refusal) return refuse(res, refusal);
 
-      if (storageMode === "unavailable") {
-        return res.status(503).json({
-          error: "Image storage is unavailable",
-          code: "IMAGE_STORAGE_UNAVAILABLE",
-        });
-      }
+      const image = await readImage(req.file, deps, kit);
+      if ("status" in image) return refuse(res, image);
 
-      if (storageMode === "local" && !storageSettings.localMappingConfigured) {
-        return res.status(503).json({
-          error: "Local image storage is not configured",
-          code: "IMAGE_LOCAL_STORAGE_NOT_CONFIGURED",
-        });
-      }
-
-      if (storageMode === "remote-sftp") {
-        if (!isNonEmptyString(instanceId)) {
-          return res.status(400).json({
-            error: "Missing terminal session",
-            code: "IMAGE_SESSION_MISSING",
-          });
-        }
-        if (!session || !session.sshConn) {
-          return res.status(409).json({
-            error: "Terminal is not connected",
-            code: "IMAGE_TERMINAL_NOT_CONNECTED",
-          });
-        }
-      }
-
-      const { normalizeImage, ImageNormalizeError } =
-        await import("./images/image-normalize.js");
-      let normalizedImage: NormalizedImage;
-      let releaseImageProcessingSlot: (() => void) | undefined;
+      let sftp: ImageSftpClient | undefined;
       try {
-        releaseImageProcessingSlot = await kit.imageProcessingLimiter.acquire();
-      } catch {
-        return res.status(503).json({
-          error: "Image upload capacity is temporarily exhausted",
-          code: "IMAGE_UPLOAD_CAPACITY_EXCEEDED",
-        });
-      }
-      try {
-        normalizedImage = normalizeImage(req.file.buffer);
-        if (exceedsNormalizedImageSize(normalizedImage.data.length)) {
-          return res.status(413).json({
-            error: "Image is larger than 10 MB",
-            code: "IMAGE_NORMALIZED_SIZE_LIMIT",
-          });
+        if (mode === "remote-sftp" && sshConn) {
+          sftp = await kit.openSessionSftp(sshConn);
+          const { ttlMs, maxCount, maxBytes } = settings;
+          res.json(
+            await storeImageViaSftp(sftp, image.data, {
+              ttlMs,
+              maxCount,
+              maxBytes,
+              extension: image.extension,
+            }),
+          );
+          return;
         }
+        res.json(
+          await storeImageLocally(image.data, settings, image.extension),
+        );
       } catch (error) {
-        if (
-          error instanceof ImageNormalizeError &&
-          error.code === "IMAGE_FORMAT_UNSUPPORTED"
-        ) {
-          return res.status(400).json({
-            error: "Unsupported image format",
-            code: "IMAGE_FORMAT_UNSUPPORTED",
-          });
-        }
-        log.warn("Image upload failed image decoding", {
-          operation: "terminal_image_upload_decode",
-          mimeType: req.file.mimetype,
-          bytes: req.file.size,
-          reason: getErrorMessage(error, "unknown"),
-        });
-        return res.status(400).json({
-          error: "Invalid image data",
-          code: "IMAGE_DECODE_FAILED",
-        });
-      } finally {
-        releaseImageProcessingSlot?.();
-      }
-
-      let remoteSftp: ImageSftpClient | undefined;
-      try {
-        const stored =
-          storageMode === "remote-sftp"
-            ? await (async () => {
-                remoteSftp = await kit.openSessionSftp(session!.sshConn!);
-                return storeImageViaSftp(remoteSftp, normalizedImage.data, {
-                  ttlMs: storageSettings.ttlMs,
-                  maxCount: storageSettings.maxCount,
-                  maxBytes: storageSettings.maxBytes,
-                  extension: normalizedImage.extension,
-                });
-              })()
-            : await storeImageLocally(
-                normalizedImage.data,
-                storageSettings,
-                normalizedImage.extension,
-              );
-
-        res.json(stored);
-      } catch (error) {
-        if (error instanceof TerminalImageStorageError) {
-          const status =
-            error.code === "IMAGE_STORAGE_LIMIT_REACHED"
-              ? 507
-              : error.code === "IMAGE_REMOTE_WRITE_FAILED"
-                ? 502
-                : error.code === "IMAGE_REMOTE_QUOTA_UNAVAILABLE"
-                  ? 503
-                  : error.code === "IMAGE_LOCAL_INSPECTION_FAILED"
-                    ? 503
-                    : 500;
-          log.warn("Image upload storage write failed", {
-            operation:
-              error.code === "IMAGE_REMOTE_WRITE_FAILED"
-                ? "terminal_image_upload_sftp_failed"
-                : "terminal_image_upload_local_failed",
-            code: error.code,
-            userId,
-            instanceId,
-            reason: getErrorMessage(error.cause ?? error, "unknown"),
-          });
-          return res.status(status).json({
-            error: status >= 500 ? "Failed to store image" : error.message,
-            code: error.code,
-          });
-        }
-        log.warn("Image upload failed to acquire remote channel", {
-          operation: "terminal_image_upload_sftp_failed",
-          code: "IMAGE_REMOTE_WRITE_FAILED",
+        const failure = storeFailure(error);
+        const [message, operation] = failure.log;
+        const cause =
+          error instanceof TerminalImageStorageError ? error.cause : null;
+        log.warn(message, {
+          operation,
+          code: failure.code,
           userId,
           instanceId,
-          reason: getErrorMessage(error, "unknown"),
+          reason: getErrorMessage(cause ?? error, "unknown"),
         });
-        return res.status(502).json({
-          error: "Failed to write image to the remote host",
-          code: "IMAGE_REMOTE_WRITE_FAILED",
-        });
+        refuse(res, failure);
       } finally {
-        remoteSftp?.end?.();
+        sftp?.end?.();
       }
     },
   );
