@@ -11,103 +11,62 @@ import {
 
 const ssh2Utils = ssh2Pkg.utils;
 
-function detectKeyTypeFromContent(keyContent: string): string {
-  const content = keyContent.trim();
+const KEY_TYPES = [
+  "ssh-rsa",
+  "ssh-ed25519",
+  "ecdsa-sha2-nistp256",
+  "ecdsa-sha2-nistp384",
+  "ecdsa-sha2-nistp521",
+];
 
-  if (content.includes("-----BEGIN OPENSSH PRIVATE KEY-----")) {
-    if (
-      content.includes("ssh-ed25519") ||
-      content.includes("AAAAC3NzaC1lZDI1NTE5")
-    ) {
-      return "ssh-ed25519";
-    }
-    if (content.includes("ssh-rsa") || content.includes("AAAAB3NzaC1yc2E")) {
+const CURVES: Record<string, string> = {
+  prime256v1: "ecdsa-sha2-nistp256",
+  secp384r1: "ecdsa-sha2-nistp384",
+  secp521r1: "ecdsa-sha2-nistp521",
+};
+
+/** The body of an OpenSSH key names its type, also when it is encrypted. */
+function openSshKeyType(content: string): string {
+  const body = content.replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
+  const decoded = Buffer.from(body, "base64").toString("latin1");
+  return KEY_TYPES.find((type) => decoded.includes(type)) ?? "ssh-rsa";
+}
+
+/** The SSH name of a PEM key's type, or null when it can't be opened. */
+function pemKeyType(content: string, passphrase?: string): string | null {
+  try {
+    const { asymmetricKeyType, asymmetricKeyDetails } = createPrivateKey({
+      key: content,
+      format: "pem",
+      passphrase,
+    });
+    if (asymmetricKeyType === "rsa") return "ssh-rsa";
+    if (asymmetricKeyType === "dsa") return "ssh-dss";
+    if (asymmetricKeyType === "ed25519") return "ssh-ed25519";
+    return CURVES[asymmetricKeyDetails?.namedCurve ?? ""] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The type of a key ssh2 can't read as it is. */
+function detectKeyType(content: string, passphrase?: string): string {
+  const label = /-----BEGIN ([A-Z ]*)PRIVATE KEY-----/.exec(content)?.[1];
+  switch (label?.trim()) {
+    case "OPENSSH":
+      return openSshKeyType(content);
+    case "RSA":
       return "ssh-rsa";
-    }
-    if (content.includes("ecdsa-sha2-nistp256")) {
-      return "ecdsa-sha2-nistp256";
-    }
-    if (content.includes("ecdsa-sha2-nistp384")) {
-      return "ecdsa-sha2-nistp384";
-    }
-    if (content.includes("ecdsa-sha2-nistp521")) {
-      return "ecdsa-sha2-nistp521";
-    }
-
-    try {
-      const base64Content = content
-        .replace("-----BEGIN OPENSSH PRIVATE KEY-----", "")
-        .replace("-----END OPENSSH PRIVATE KEY-----", "")
-        .replace(/\s/g, "");
-
-      const decoded = Buffer.from(base64Content, "base64").toString("binary");
-
-      if (decoded.includes("ssh-rsa")) {
-        return "ssh-rsa";
-      }
-      if (decoded.includes("ssh-ed25519")) {
-        return "ssh-ed25519";
-      }
-      if (decoded.includes("ecdsa-sha2-nistp256")) {
-        return "ecdsa-sha2-nistp256";
-      }
-      if (decoded.includes("ecdsa-sha2-nistp384")) {
-        return "ecdsa-sha2-nistp384";
-      }
-      if (decoded.includes("ecdsa-sha2-nistp521")) {
-        return "ecdsa-sha2-nistp521";
-      }
-
-      return "ssh-rsa";
-    } catch {
-      return "ssh-rsa";
-    }
+    case "DSA":
+      return "ssh-dss";
+    case "EC":
+      return pemKeyType(content, passphrase) ?? "ecdsa-sha2-nistp256";
+    case "":
+    case "ENCRYPTED":
+      return pemKeyType(content, passphrase) ?? "unknown";
+    default:
+      return "unknown";
   }
-
-  if (content.includes("-----BEGIN RSA PRIVATE KEY-----")) {
-    return "ssh-rsa";
-  }
-  if (content.includes("-----BEGIN DSA PRIVATE KEY-----")) {
-    return "ssh-dss";
-  }
-  if (content.includes("-----BEGIN EC PRIVATE KEY-----")) {
-    return "ecdsa-sha2-nistp256";
-  }
-
-  if (content.includes("-----BEGIN PRIVATE KEY-----")) {
-    try {
-      const base64Content = content
-        .replace("-----BEGIN PRIVATE KEY-----", "")
-        .replace("-----END PRIVATE KEY-----", "")
-        .replace(/\s/g, "");
-
-      const decoded = Buffer.from(base64Content, "base64");
-      const decodedString = decoded.toString("binary");
-
-      if (decodedString.includes("1.2.840.113549.1.1.1")) {
-        return "ssh-rsa";
-      } else if (decodedString.includes("1.2.840.10045.2.1")) {
-        if (decodedString.includes("1.2.840.10045.3.1.7")) {
-          return "ecdsa-sha2-nistp256";
-        }
-        return "ecdsa-sha2-nistp256";
-      } else if (decodedString.includes("1.3.101.112")) {
-        return "ssh-ed25519";
-      }
-    } catch {
-      // expected - base64 decode may fail for some key formats
-    }
-
-    if (content.length < 800) {
-      return "ssh-ed25519";
-    } else if (content.length > 1600) {
-      return "ssh-rsa";
-    } else {
-      return "ecdsa-sha2-nistp256";
-    }
-  }
-
-  return "unknown";
 }
 
 export interface KeyInfo {
@@ -118,6 +77,8 @@ export interface KeyInfo {
   error?: string;
 }
 
+const LOCKED_PKCS8_ERROR =
+  "Could not decrypt PKCS#8 private key; check the passphrase";
 const PUTTY_PRIVATE_KEY_RE = /^PuTTY-User-Key-File-(\d+):\s*(.+)$/m;
 
 function normalizePrivateKeyText(privateKeyData: string): string {
@@ -131,6 +92,7 @@ function getUnsupportedPrivateKeyError(privateKeyData: string): string {
     return `Unsupported PuTTY PPK v${version} private key format (${type}). Convert the key to OpenSSH format with PuTTYgen, or use a PuTTY PPK v2 RSA/DSA key.`;
   }
 
+  if (/BEGIN ENCRYPTED/.test(privateKeyData)) return LOCKED_PKCS8_ERROR;
   return "Unsupported private key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.";
 }
 
@@ -221,7 +183,7 @@ export function preparePrivateKeyForSSH2(
     } catch {
       throw new Error(
         cleanKey.startsWith("-----BEGIN ENCRYPTED PRIVATE KEY-----")
-          ? "Could not decrypt PKCS#8 private key; check the passphrase"
+          ? LOCKED_PKCS8_ERROR
           : "Invalid or unsupported PKCS#8 private key",
       );
     }
@@ -303,7 +265,7 @@ export function parseSSHKey(
     }
 
     if (!useSSH2) {
-      keyType = detectKeyTypeFromContent(cleanKey);
+      keyType = detectKeyType(cleanKey, passphrase);
 
       publicKey = "";
     }
@@ -321,7 +283,7 @@ export function parseSSHKey(
   } catch (error) {
     try {
       const cleanKey = normalizePrivateKeyText(privateKeyData);
-      const fallbackKeyType = detectKeyTypeFromContent(cleanKey);
+      const fallbackKeyType = detectKeyType(cleanKey, passphrase);
       if (fallbackKeyType !== "unknown") {
         return {
           privateKey: cleanKey,
