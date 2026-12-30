@@ -5,6 +5,7 @@ import {
   updatePluginHostSettings,
   PluginSettingsValidationError,
 } from "@/api/plugins-api";
+import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import type { PluginSettingsField } from "@/../backend/plugins/sdk/manifest";
 
@@ -49,6 +50,8 @@ export function SshAuthProviderFields({
       .catch((error) => {
         if (error instanceof PluginSettingsValidationError) {
           setErrors((prev) => ({ ...prev, ...error.errors }));
+        } else {
+          toast.error(t("settings.pluginSettingsSaveFailed"));
         }
       });
   };
@@ -60,7 +63,9 @@ export function SshAuthProviderFields({
       .then((loaded) => {
         if (!cancelled) setValues(loaded);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) toast.error(t("settings.pluginSettingsLoadFailed"));
+      });
     return () => {
       cancelled = true;
       // Saves what was typed before the editor closed or switched host.

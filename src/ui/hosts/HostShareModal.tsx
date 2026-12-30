@@ -112,12 +112,10 @@ export function HostShareModal({
     setSharingLoaded(true);
     Promise.all([
       host && !bulk
-        ? getHostAccess(Number(host.id), host.syncId).catch(() => ({
-            accessList: [],
-          }))
+        ? getHostAccess(Number(host.id), host.syncId)
         : Promise.resolve({ accessList: [] }),
-      getUserList().catch(() => ({ users: [] })),
-      getRoles().catch(() => ({ roles: [] })),
+      getUserList(),
+      getRoles(),
       getUserInfo().catch(() => null),
     ])
       .then(([accessRes, usersRes, rolesRes, me]) => {
@@ -144,6 +142,7 @@ export function HostShareModal({
       .catch(() => setSharingLoadError(true));
   }, [open, host, folder, sharingLoaded, bulk]);
 
+  // Closing forgets the dialog, so opening it again loads again.
   useEffect(() => {
     setSharingLoaded(false);
     setSharingLoadError(false);
@@ -155,7 +154,7 @@ export function HostShareModal({
     setExpiryPreset("never");
     setCustomHours("");
     setFolderShareSummary(null);
-  }, [host?.id, folder]);
+  }, [open, host?.id, folder]);
 
   const selectedCount = selectedUserIds.size + selectedRoleIds.size;
 
@@ -183,6 +182,7 @@ export function HostShareModal({
       setFolderRules((await getFolderAccess(folder)).rules);
     } catch {
       setFolderRules([]);
+      setSharingLoadError(true);
     }
   }, [isFolderShare, folder]);
   useEffect(() => {

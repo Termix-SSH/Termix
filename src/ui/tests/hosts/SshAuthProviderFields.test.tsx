@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
+import { getPluginHostSettings } from "@/api/plugins-api";
 
 const update = vi.fn(async () => {});
 let setValue: ((key: string, value: unknown) => void) | null = null;
@@ -22,6 +24,8 @@ vi.mock("@/settings/SettingsFields", async (importOriginal) => ({
     return null;
   },
 }));
+
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { SshAuthProviderFields } from "@/hosts/SshAuthProviderFields";
 
@@ -59,4 +63,24 @@ describe("SshAuthProviderFields", () => {
     view.unmount();
     expect(update).toHaveBeenCalledWith("p", 7, { a: "x" });
   });
+});
+
+it("says when the settings could not load or save", async () => {
+  vi.mocked(getPluginHostSettings).mockRejectedValueOnce(new Error("offline"));
+  update.mockRejectedValueOnce(new Error("offline"));
+  const view = render(
+    <SshAuthProviderFields pluginId="p" hostId={7} fields={fields} />,
+  );
+  await waitFor(() =>
+    expect(toast.error).toHaveBeenCalledWith(
+      "settings.pluginSettingsLoadFailed",
+    ),
+  );
+  act(() => setValue!("a", "x"));
+  view.unmount();
+  await waitFor(() =>
+    expect(toast.error).toHaveBeenCalledWith(
+      "settings.pluginSettingsSaveFailed",
+    ),
+  );
 });

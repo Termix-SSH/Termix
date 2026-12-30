@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { TabProps } from "@/app-api";
 import { FormRow } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/button";
 import {
   getFolderDefaultsId,
   type HostDefaultsTarget,
@@ -50,6 +52,8 @@ export function HostDefaultsPage({ tab }: TabProps) {
   const [rowKey, setRowKey] = useState(() => takeRowKey() ?? "user");
   const [target, setTarget] = useState<HostDefaultsTarget | null>(null);
   const [round, setRound] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { setDirty, ask } = useUnsavedGuard(tab.id);
   const row = rows.find((item) => item.key === rowKey) ?? rows[0];
 
@@ -65,6 +69,7 @@ export function HostDefaultsPage({ tab }: TabProps) {
   useEffect(() => {
     let cancelled = false;
     setTarget(null);
+    setFailed(false);
     if (!row) return;
     if (row.level !== "folder") {
       setTarget({ level: row.level });
@@ -74,14 +79,53 @@ export function HostDefaultsPage({ tab }: TabProps) {
       .then((folderId) => {
         if (!cancelled) setTarget({ level: "folder", folderId });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another row loads again
-  }, [row?.key]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another row or a retry loads again
+  }, [row?.key, attempt]);
 
-  if (!row || !target) return <LoadingState />;
+  if (!row || (!target && !failed)) return <LoadingState />;
+  const picker = (
+    <div className="flex flex-col gap-2">
+      <FormRow label={t("hostEditor.defaultsFor")}>
+        <Choice
+          label={t("hostEditor.defaultsFor")}
+          value={row.key}
+          onChange={(key) =>
+            void ask().then((ok) => {
+              if (!ok) return;
+              setDirty(false);
+              setRowKey(key);
+            })
+          }
+          options={rows.map((item) => ({
+            value: item.key,
+            label: item.label,
+          }))}
+        />
+      </FormRow>
+      <p className="text-normal text-fg-dim">{description(row, t)}</p>
+    </div>
+  );
+  if (!target) {
+    return (
+      <div className="p-4">
+        {picker}
+        <EmptyState
+          title={t("hostDefaults.loadFailed")}
+          action={
+            <Button onClick={() => setAttempt((n) => n + 1)}>
+              {t("hosts.retry")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
   return (
     <HostEditView
       key={`${row.key}:${round}`}
@@ -94,28 +138,7 @@ export function HostDefaultsPage({ tab }: TabProps) {
         setDirty(false);
         setRound((n) => n + 1);
       }}
-      banner={
-        <div className="flex flex-col gap-2">
-          <FormRow label={t("hostEditor.defaultsFor")}>
-            <Choice
-              label={t("hostEditor.defaultsFor")}
-              value={row.key}
-              onChange={(key) =>
-                void ask().then((ok) => {
-                  if (!ok) return;
-                  setDirty(false);
-                  setRowKey(key);
-                })
-              }
-              options={rows.map((item) => ({
-                value: item.key,
-                label: item.label,
-              }))}
-            />
-          </FormRow>
-          <p className="text-normal text-fg-dim">{description(row, t)}</p>
-        </div>
-      }
+      banner={picker}
     />
   );
 }

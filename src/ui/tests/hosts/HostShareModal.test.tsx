@@ -152,3 +152,20 @@ it("shows existing folder rules in their own section and rounded rows", async ()
   expect(title.closest("[data-slot=section-card]")?.contains(rule)).toBe(true);
   expect(rule.closest("[data-slot=list-card]")).toBeTruthy();
 });
+
+it("says when the people to share with could not load, and tries again", async () => {
+  const { getUserList } = await import("@/api/user-management-api");
+  vi.mocked(getUserList).mockRejectedValueOnce(new Error("offline"));
+  const host = { id: 1, name: "web" } as unknown as Host;
+  const modal = (open: boolean) => (
+    <SurfaceScope>
+      <HostShareModal open={open} onClose={() => {}} host={host} />
+    </SurfaceScope>
+  );
+  const { rerender } = render(modal(true));
+  expect(await screen.findByText("hosts.sharing.loadError")).toBeTruthy();
+  rerender(modal(false));
+  rerender(modal(true));
+  expect(await screen.findByText("bob")).toBeTruthy();
+  expect(screen.queryByText("hosts.sharing.loadError")).toBeNull();
+});
