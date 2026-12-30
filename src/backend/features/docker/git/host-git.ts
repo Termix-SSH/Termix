@@ -94,6 +94,8 @@ export function gitPrelude(repo: RepoUrl, auth: GitAuth | null): string {
     "ssh",
     "-o StrictHostKeyChecking=accept-new",
     "-o ConnectTimeout=20",
+    // Keeps the note about a new host key out of the error a person reads.
+    "-o LogLevel=ERROR",
   ];
 
   if (auth?.kind === "token") {

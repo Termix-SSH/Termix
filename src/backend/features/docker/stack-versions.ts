@@ -1,4 +1,4 @@
-import { getSftp, sftpRead, sftpWrite } from "./stack-io.js";
+import { ENV_MODE, getSftp, sftpRead, sftpSave } from "./stack-io.js";
 import type { VersionKind, VersionOrigin } from "./history.js";
 import { findStackCompose } from "./layout.js";
 import type { DockerSession } from "./sessions.js";
@@ -40,7 +40,8 @@ export function createStackVersions({
       if (before !== null) {
         await history.record({ ...entry, content: before }, "host");
       }
-      await sftpWrite(sftp, target, content);
+      const newMode = kind === "env" ? ENV_MODE : undefined;
+      await sftpSave(sftp, target, content, newMode);
       await bestEffort(session, name, () =>
         history.record({ ...entry, content }, origin, session.userId),
       );

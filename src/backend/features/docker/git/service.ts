@@ -195,10 +195,8 @@ async function writeFiles(
   for (const path of paths) {
     const file = snapshot.files.get(path)!;
     const target = `${dir}/${path}`;
-    await sftpWrite(sftp, target, await snapshot.read(file.oid));
-    if (file.executable) {
-      await sftpOp((done) => sftp.chmod(target, 0o755, done));
-    }
+    const mode = file.executable ? 0o755 : undefined;
+    await sftpWrite(sftp, target, await snapshot.read(file.oid), mode);
   }
 }
 

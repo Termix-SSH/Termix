@@ -115,9 +115,18 @@ export async function sftpWrite(
   sftp: SFTPWrapper,
   path: string,
   content: string | Buffer,
+  mode?: number,
 ): Promise<void> {
   const tmp = `${path}.termix-tmp`;
-  await sftpOp((done) => sftp.writeFile(tmp, content, done));
+  if (mode === undefined) {
+    await sftpOp((done) => sftp.writeFile(tmp, content, done));
+  } else {
+    // A leftover temp file would keep its old mode.
+    await sftpOp((done) => sftp.unlink(tmp, () => done()));
+    await sftpOp((done) => sftp.writeFile(tmp, content, { mode }, done));
+    // The host's umask may have taken bits away.
+    await sftpOp((done) => sftp.chmod(tmp, mode, done));
+  }
   try {
     await sftpOp((done) => sftp.rename(tmp, path, done));
   } catch {
@@ -125,6 +134,33 @@ export async function sftpWrite(
     await sftpOp((done) => sftp.rename(tmp, path, done));
   }
 }
+
+function sftpMode(
+  sftp: SFTPWrapper,
+  path: string,
+): Promise<number | undefined> {
+  return new Promise((resolve) => {
+    sftp.stat(path, (err, stats) =>
+      resolve(err ? undefined : stats.mode & 0o7777),
+    );
+  });
+}
+
+/**
+ * Replaces a file a person may have locked down, so its permissions stay.
+ * `newMode` is for a file that was not there.
+ */
+export async function sftpSave(
+  sftp: SFTPWrapper,
+  path: string,
+  content: string,
+  newMode?: number,
+): Promise<void> {
+  await sftpWrite(sftp, path, content, (await sftpMode(sftp, path)) ?? newMode);
+}
+
+/** Env files hold passwords and tokens. */
+export const ENV_MODE = 0o600;
 
 export function sftpDirs(sftp: SFTPWrapper, path: string): Promise<string[]> {
   return new Promise((resolve) => {

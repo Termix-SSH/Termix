@@ -30,9 +30,11 @@ export function ownContainerId(): string | null {
 }
 
 /** True for a short or full id of the container Termix runs in. */
-export function runsTermix(id: string | undefined): boolean {
+export function runsTermix(id: unknown): boolean {
   const mine = ownContainerId();
-  return !!mine && !!id && id.length >= 12 && mine.startsWith(id);
+  return (
+    !!mine && typeof id === "string" && id.length >= 12 && mine.startsWith(id)
+  );
 }
 
 export const SELF_REFUSAL =

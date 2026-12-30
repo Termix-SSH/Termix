@@ -723,6 +723,7 @@
 - Gboard on Android no longer sends a word twice in the terminal
 - Ctrl+C stops fast output in a terminal right away, instead of after up to a few seconds
 - A host whose password expired asks you for the new one, instead of getting the saved password again
+- Saving a Docker stack file keeps its permissions, and a new .env file is only readable by its owner
 
 ### Removed
 

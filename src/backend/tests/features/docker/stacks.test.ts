@@ -35,11 +35,14 @@ vi.mock("../../../features/docker/self.js", async (original) => ({
   ...self,
 }));
 
-function stackClient(files: Map<string, string>): FakeClient {
+function stackClient(
+  files: Map<string, string>,
+  modes?: Map<string, number>,
+): FakeClient {
   const client = dockerClient();
   (client as unknown as { sftp: unknown }).sftp = (
     cb: (err: Error | undefined, sftp: unknown) => void,
-  ) => cb(undefined, fakeSftp(files));
+  ) => cb(undefined, fakeSftp(files, modes));
   client.reply(/compose ls -a/, {
     stdout:
       '[{"Name":"web","Status":"running(2)","ConfigFiles":"/x/compose.yaml"}]',
@@ -59,12 +62,16 @@ function stackClient(files: Map<string, string>): FakeClient {
 
 async function ready(
   files: Map<string, string>,
-  options: { admin?: boolean; host?: boolean } = {},
+  options: {
+    admin?: boolean;
+    host?: boolean;
+    modes?: Map<string, number>;
+  } = {},
 ) {
   db = await createTestDb(featureDir("docker", migrations));
   db.sqlite.prepare("INSERT INTO ssh_data (id) VALUES (7)").run();
   server = await startServer({
-    client: stackClient(files),
+    client: stackClient(files, options.modes),
     mock: {
       settings: { stacksEnabled: options.admin ?? true },
       db: db.database,
@@ -274,6 +281,25 @@ describe("stack routes", () => {
       body: { content: "x" },
     });
     expect(missing.status).toBe(404);
+  });
+
+  it("keeps a file's permissions and locks down a new env file", async () => {
+    const files = new Map([["/opt/stacks/blog/compose.yaml", "old"]]);
+    const modes = new Map([["/opt/stacks/blog/compose.yaml", 0o640]]);
+    await ready(files, { modes });
+    const save = (kind: string, content: string) =>
+      server!.request("PUT", `/stacks/s1/blog/${kind}`, { body: { content } });
+    await save("compose", "new: 1");
+    expect(modes.get("/opt/stacks/blog/compose.yaml")).toBe(0o640);
+    await save("env", "B=2\n");
+    expect(modes.get("/opt/stacks/blog/.env")).toBe(0o600);
+    modes.set("/opt/stacks/blog/.env", 0o660);
+    await save("env", "B=3\n");
+    expect(modes.get("/opt/stacks/blog/.env")).toBe(0o660);
+    await server!.request("POST", "/stacks/s1", {
+      body: { name: "shop", compose: "services: {}", env: "A=1" },
+    });
+    expect(modes.get("/opt/stacks/shop/.env")).toBe(0o600);
   });
 
   it("runs actions in the stack folder and rejects unknown ones", async () => {

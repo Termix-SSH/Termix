@@ -143,8 +143,10 @@ function diskSftp() {
         cb(error as Error);
       }
     },
-    writeFile: (path: string, data: Buffer, cb: (e?: Error | null) => void) =>
-      done(() => writeFileSync(path, data))(cb),
+    writeFile: (path: string, data: Buffer, ...rest: unknown[]) =>
+      done(() => writeFileSync(path, data))(
+        rest.at(-1) as (e?: Error | null) => void,
+      ),
     rename: (from: string, to: string, cb: (e?: Error | null) => void) =>
       done(() => renameSync(from, to))(cb),
     unlink: (path: string, cb: (e?: Error | null) => void) =>

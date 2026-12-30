@@ -9,7 +9,13 @@ import {
   shellQuote,
   type StackAction,
 } from "../../hosts/scripts/index.js";
-import { MAX_FILE_BYTES, getSftp, runCommand, sftpWrite } from "./stack-io.js";
+import {
+  ENV_MODE,
+  MAX_FILE_BYTES,
+  getSftp,
+  runCommand,
+  sftpWrite,
+} from "./stack-io.js";
 import { removeGitDir } from "./git/routes.js";
 import { allSavedLogins, runWithLogins } from "./logins.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -185,7 +191,9 @@ export function registerStackDeployRoutes(
         const sftp = await getSftp(session.client);
         try {
           await sftpWrite(sftp, `${dir}/compose.yaml`, composeText);
-          if (envText) await sftpWrite(sftp, `${dir}/.env`, envText);
+          if (envText) {
+            await sftpWrite(sftp, `${dir}/.env`, envText, ENV_MODE);
+          }
         } finally {
           sftp.end();
         }
