@@ -267,6 +267,24 @@ describe("PictureDecoder", () => {
     await failed;
   });
 
+  it("closes the pictures nobody drew", async () => {
+    const { PictureDecoder } = await load();
+    const given: { close: ReturnType<typeof vi.fn> }[] = [];
+    auto = false;
+    const decoder = new PictureDecoder();
+    decoder.decode(new Uint8Array(KEY));
+    const drawn = decoder.decode(new Uint8Array(DELTA));
+    for (const { timestamp } of decoders[0].chunks) {
+      const frame = { timestamp, close: vi.fn() };
+      given.push(frame);
+      decoders[0].init.output(frame);
+    }
+    await drawn();
+    decoder.close();
+    expect(given[0].close).toHaveBeenCalledOnce();
+    expect(given[1].close).not.toHaveBeenCalled();
+  });
+
   it("opens a new one when the settings change and passes errors on", async () => {
     const { PictureDecoder } = await load();
     const decoder = new PictureDecoder();

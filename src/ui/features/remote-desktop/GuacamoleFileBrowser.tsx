@@ -1,4 +1,3 @@
-import { anyErrorMessage } from "@/lib/error-message";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guacamole from "guacamole-common-js";
 import { useTranslation } from "@/app-api";
@@ -20,11 +19,11 @@ import {
   downloadFile,
   listDirectory,
   parentPath,
-  saveBlobAs,
   uploadFile,
   describeUploadError,
   type RemoteFileEntry,
 } from "./guacamole-filesystem.ts";
+import { saveFile } from "@/lib/save-file";
 
 interface GuacamoleFileBrowserProps {
   filesystem: Guacamole.Object;
@@ -49,10 +48,14 @@ export function GuacamoleFileBrowser({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busyName, setBusyName] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
   // The last finished upload, shown in the panel instead of a toast.
   const [done, setDone] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const asked = useRef(0);
+  // An upload can end after the person went to another folder.
+  const shown = useRef(path);
+  shown.current = path;
 
   const refresh = useCallback(
     async (target: string) => {
@@ -66,7 +69,8 @@ export function GuacamoleFileBrowser({
       } catch (err) {
         if (ask !== asked.current) return;
         setEntries([]);
-        setError(anyErrorMessage(err, t("remoteDesktop.files.listFailed")));
+        console.warn("Failed to list the remote folder", err);
+        setError(t("remoteDesktop.files.listFailed"));
       }
       setLoading(false);
     },
@@ -94,7 +98,7 @@ export function GuacamoleFileBrowser({
           setBusyName(null);
         }
       }
-      void refresh(path);
+      void refresh(shown.current);
     },
     [filesystem, path, refresh, t],
   );
@@ -113,18 +117,17 @@ export function GuacamoleFileBrowser({
 
   const download = useCallback(
     async (entry: RemoteFileEntry) => {
-      setBusyName(entry.name);
+      setDownloading(entry.name);
       try {
         const { blob, filename } = await downloadFile(filesystem, entry.path);
-        saveBlobAs(blob, filename);
+        saveFile(filename, blob);
       } catch (err) {
+        console.warn("Failed to download the remote file", err);
         toast.error(
-          err instanceof Error
-            ? err.message
-            : t("remoteDesktop.files.downloadFailed", { name: entry.name }),
+          t("remoteDesktop.files.downloadFailed", { name: entry.name }),
         );
       } finally {
-        setBusyName(null);
+        setDownloading(null);
       }
     },
     [filesystem, t],
@@ -199,7 +202,7 @@ export function GuacamoleFileBrowser({
                 allowDownload && (
                   <IconButton
                     label={t("remoteDesktop.files.download")}
-                    disabled={busyName === entry.name}
+                    disabled={downloading !== null}
                     onClick={() => void download(entry)}
                   >
                     <DownloadIcon />
@@ -209,6 +212,11 @@ export function GuacamoleFileBrowser({
             />
           ))}
       </Pane>
+      {downloading !== null && (
+        <p role="status" className="truncate px-3 py-1 text-small text-fg-dim">
+          {t("remoteDesktop.files.downloading", { name: downloading })}
+        </p>
+      )}
       {allowUpload && (
         <ActionRow
           edge="top"

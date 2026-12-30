@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => {
       onclipboard?: unknown;
     },
     resizeCallback: null as null | (() => void),
+    keyboardReset: vi.fn(),
     tunnel: null as null | {
       oninstruction: null | ((opcode: string, args: string[]) => void);
       onstatechange?: ((state: number) => void) | null;
@@ -63,7 +64,9 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
     pressed: Record<number, boolean> = {};
     onkeydown: unknown = null;
     onkeyup: unknown = null;
-    reset() {}
+    reset() {
+      mocks.keyboardReset();
+    }
   }
   const Status = { Code: { SUCCESS: 0 } };
   return {
@@ -513,6 +516,15 @@ describe("GuacamoleDisplay after a lost session", () => {
     const { client, onError } = await start();
     act(() => client.onerror?.({ message: "refused" }));
     expect(onError).toHaveBeenCalledExactlyOnceWith("refused");
+  });
+});
+
+describe("closing the display", () => {
+  it("lets go of held keys, which stops their repeat timers", async () => {
+    await renderConnectedDisplay();
+    mocks.keyboardReset.mockClear();
+    cleanup();
+    expect(mocks.keyboardReset).toHaveBeenCalled();
   });
 });
 

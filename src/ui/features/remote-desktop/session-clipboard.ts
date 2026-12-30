@@ -85,6 +85,7 @@ export class SessionClipboard {
   private object: Guacamole.Object | null = null;
   private readonly offers = new Map<string, LocalFile[]>();
   private readonly answers = new Map<string, (result: OfferResult) => void>();
+  private readonly reads = new Set<AbortController>();
   private nextOffer = 0;
   private closed = false;
 
@@ -219,24 +220,40 @@ export class SessionClipboard {
     onBytes: (count: number) => void,
     signal: AbortSignal,
   ): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-      const { object } = this;
-      if (!object || this.closed) {
-        reject(new Error("The session is closed"));
-        return;
-      }
-      const timer = setTimeout(
-        () => reject(new Error("No answer")),
-        READ_WAIT_MS,
-      );
+    const { object } = this;
+    if (!object || this.closed) {
+      return Promise.reject(new Error("The session is closed"));
+    }
+    // Stopped by the caller, or by the session closing.
+    const stop = new AbortController();
+    const cancel = () => stop.abort();
+    signal.addEventListener("abort", cancel);
+    if (signal.aborted) cancel();
+    this.reads.add(stop);
+    return new Promise<Blob>((resolve, reject) => {
+      const fail = (message: string) => {
+        clearTimeout(timer);
+        reject(new Error(message));
+      };
+      const stopped = () => fail("Stopped");
+      const timer = setTimeout(() => {
+        fail("No answer");
+        stop.abort();
+      }, READ_WAIT_MS);
+      stop.signal.addEventListener("abort", stopped);
       object.requestInputStream(
         `${copied.id}/${position}`,
         (stream, mimetype) => {
           clearTimeout(timer);
+          stop.signal.removeEventListener("abort", stopped);
           const size = Number(/;size=(\d+)$/.exec(mimetype)?.[1] ?? 0);
-          collect(stream, size, onBytes, signal).then(resolve, reject);
+          collect(stream, size, onBytes, stop.signal).then(resolve, reject);
         },
       );
+      if (stop.signal.aborted) stopped();
+    }).finally(() => {
+      signal.removeEventListener("abort", cancel);
+      this.reads.delete(stop);
     });
   }
 
@@ -244,6 +261,7 @@ export class SessionClipboard {
     this.closed = true;
     this.object = null;
     this.offers.clear();
+    for (const read of this.reads) read.abort();
     for (const done of [...this.answers.values()]) done("timeout");
     this.events.onFiles(null);
   }

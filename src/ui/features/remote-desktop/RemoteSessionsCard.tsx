@@ -30,10 +30,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
           title={host?.name || row.hostName}
           badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
           meta={formatDateTime(row.openedAt)}
-          onClick={() =>
-            host &&
-            tabs.openTab(host, row.protocol === "ard" ? "vnc" : row.protocol)
-          }
+          onClick={() => host && tabs.openTab(host, row.protocol)}
         />
       )}
     </LiveSessionsCard>

@@ -74,6 +74,8 @@ class Graphics {
   /** As of the newest command read, which may be ahead of the drawing. */
   private readonly surfaces = new Map<number, Surface>();
   private readonly shown = new Set<Surface>();
+  /** Every surface not freed yet, also one whose steps never ran. */
+  private readonly open = new Set<Surface>();
   private readonly cache = new Map<number, Promise<ImageBitmap>>();
   private painter: ColorPainter | null = null;
   private copy = new Uint8Array(0);
@@ -95,6 +97,7 @@ class Graphics {
         return () => this.layer.resize(command.width, command.height);
       case "create": {
         const surface = this.create(command.width, command.height);
+        this.open.add(surface);
         const old = this.surfaces.get(command.surface);
         this.surfaces.set(command.surface, surface);
         return () => {
@@ -295,6 +298,7 @@ class Graphics {
   }
 
   private free(surface: Surface): void {
+    this.open.delete(surface);
     this.shown.delete(surface);
     surface.decoder.close();
     if (surface.colors) this.painter?.free(surface.colors);
@@ -341,9 +345,7 @@ class Graphics {
   }
 
   close(): void {
-    for (const surface of new Set([...this.shown, ...this.surfaces.values()])) {
-      this.free(surface);
-    }
+    for (const surface of this.open) this.free(surface);
     this.surfaces.clear();
     for (const slot of [...this.cache.keys()]) this.evict(slot);
     this.painter?.close();

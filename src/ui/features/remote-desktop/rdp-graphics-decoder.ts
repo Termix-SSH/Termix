@@ -62,6 +62,8 @@ export class PictureDecoder {
   private codec = "";
   private time = 0;
   private readonly waiting = new Map<number, Waiting>();
+  /** Decoded and not drawn yet. Each holds memory until it is closed. */
+  private readonly untaken = new Map<number, VideoFrame>();
 
   /** Starts at once, so decoding runs while earlier frames are drawn. */
   decode(data: Uint8Array): () => Promise<VideoFrame> {
@@ -86,12 +88,19 @@ export class PictureDecoder {
         () => this.fail(new Error("The decoder holds pictures back")),
         STALL_MS,
       );
-      return picture.finally(() => clearTimeout(timer));
+      return picture
+        .then((frame) => {
+          this.untaken.delete(timestamp);
+          return frame;
+        })
+        .finally(() => clearTimeout(timer));
     };
   }
 
   close(): void {
     this.fail(new Error("Closed"));
+    for (const frame of this.untaken.values()) frame.close();
+    this.untaken.clear();
     if (this.decoder && this.decoder.state !== "closed") this.decoder.close();
     this.decoder = null;
   }
@@ -110,8 +119,12 @@ export class PictureDecoder {
       output: (frame) => {
         const entry = this.waiting.get(frame.timestamp);
         this.waiting.delete(frame.timestamp);
-        if (entry) entry.resolve(frame);
-        else frame.close();
+        if (!entry) {
+          frame.close();
+          return;
+        }
+        this.untaken.set(frame.timestamp, frame);
+        entry.resolve(frame);
       },
       error: (error) => this.fail(error),
     });

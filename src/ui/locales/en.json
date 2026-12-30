@@ -5471,6 +5471,7 @@
           "listFailed": "Failed to read this folder",
           "download": "Download",
           "downloadFailed": "Failed to download {{name}}",
+          "downloading": "Downloading {{name}}...",
           "upload": "Upload files",
           "uploading": "Uploading {{name}}...",
           "uploaded": "Uploaded {{name}}",

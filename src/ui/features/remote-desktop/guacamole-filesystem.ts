@@ -1,4 +1,5 @@
 import Guacamole from "guacamole-common-js";
+import { saveFile } from "@/lib/save-file";
 
 // The bundled Guacamole runtime exposes Client.createFileStream(), but the
 // package's older TypeScript declaration omits it.
@@ -202,15 +203,6 @@ function writeUpload(
   });
 }
 
-export function saveBlobAs(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 /**
  * Turns an upload failure into something a user can act on. The server answers a
  * refused stream with an ack like "FAIL (CANNOT OPEN)" - accurate, but it
@@ -237,13 +229,6 @@ export function saveIncomingFile(
   filename: string,
 ): void {
   const reader = new Guacamole.BlobReader(stream, mimetype);
-  reader.onend = () => {
-    const url = URL.createObjectURL(reader.getBlob());
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  reader.onend = () => saveFile(filename, reader.getBlob());
   stream.sendAck("OK", Guacamole.Status.Code.SUCCESS);
 }

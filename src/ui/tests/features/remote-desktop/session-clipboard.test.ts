@@ -148,6 +148,33 @@ describe("files copied in the session", () => {
     expect(stopped.stream.sendAck).toHaveBeenCalledWith("Stopped", 0x0206);
   });
 
+  it("stop while the session has not answered yet", async () => {
+    clipboard.filesystem(
+      { requestInputStream: vi.fn() } as never,
+      "termix:clipboard",
+    );
+    const stop = new AbortController();
+    const stopped = clipboard.read(copied, 0, vi.fn(), stop.signal);
+    stop.abort();
+    await expect(stopped).rejects.toThrow("Stopped");
+
+    const open = clipboard.read(
+      copied,
+      0,
+      vi.fn(),
+      new AbortController().signal,
+    );
+    clipboard.close();
+    await expect(open).rejects.toThrow("Stopped");
+  });
+
+  it("stop when the session closes part way", async () => {
+    const { stream, result } = read();
+    stream.onblob!(base64("he"));
+    clipboard.close();
+    await expect(result).rejects.toThrow("Stopped");
+  });
+
   it("can't be read from another object or a closed session", async () => {
     expect(clipboard.filesystem({} as never, "Shared Drive")).toBe(false);
     read().result.catch(() => {});

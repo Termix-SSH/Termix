@@ -268,6 +268,9 @@ export const GuacamoleDisplay = forwardRef<
   const disconnectClient = useCallback(() => {
     // Release while clientRef still points at the client that got the presses.
     softKeys.releaseAll();
+    // A held key repeats on a timer until the keyboard is reset.
+    keyboardRef.current?.reset();
+    keyboardRef.current = null;
     unbindPointerRef.current?.();
     unbindPointerRef.current = null;
     touchGateRef.current = null;
