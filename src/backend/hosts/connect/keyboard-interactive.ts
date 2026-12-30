@@ -17,6 +17,11 @@ import type {
 
 const PASSWORD_PATTERN = /password/i;
 
+// An expired password: the server asks for the next one, and says so in the
+// same login. The saved password is no answer to that.
+const NEXT_PASSWORD_PATTERN =
+  /\bnew\s+(\w+\s+)?password|\bre-?(type|enter)\b|\bagain\b/i;
+
 // FortiToken asks for a code OR the word "push", so it needs a text field and
 // must not be treated as a confirm-only push. Checked before the push pattern
 // because its text also says "push notification".
@@ -38,19 +43,25 @@ function promptText(prompt: KeyboardInteractivePrompt): string {
   return prompt.prompt.slice(0, 500);
 }
 
+/** Whether the saved password answers this prompt. */
+function takesSavedPassword(prompt: KeyboardInteractivePrompt): boolean {
+  const text = promptText(prompt);
+  return PASSWORD_PATTERN.test(text) && !NEXT_PASSWORD_PATTERN.test(text);
+}
+
 interface KeyboardInteractiveRound {
   name: string;
   instructions: string;
   prompts: KeyboardInteractivePrompt[];
 }
 
-/** Stored password for every password prompt, empty for the rest. */
+/** Stored password for every prompt it answers, empty for the rest. */
 function autoResponses(
   prompts: KeyboardInteractivePrompt[],
   password: string | null | undefined,
 ): string[] {
   return prompts.map((p) =>
-    PASSWORD_PATTERN.test(p.prompt) && password ? password : "",
+    password && takesSavedPassword(p) ? password : "",
   );
 }
 
@@ -65,8 +76,7 @@ export function questionsToAsk(
 ): number[] {
   return [...prompts.keys()].filter(
     (index) =>
-      index === recognized ||
-      !(password && PASSWORD_PATTERN.test(prompts[index].prompt)),
+      index === recognized || !(password && takesSavedPassword(prompts[index])),
   );
 }
 
@@ -162,7 +172,7 @@ function passwordDecision(
   );
   // DUO/PAM challenges often don't say "password" at all.
   const firstUnanswered = prompts.findIndex(
-    (p) => !(PASSWORD_PATTERN.test(p.prompt) && hasStoredPassword),
+    (p) => !(hasStoredPassword && takesSavedPassword(p)),
   );
 
   if (firstUnanswered === -1) {

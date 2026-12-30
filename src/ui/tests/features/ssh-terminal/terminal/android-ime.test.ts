@@ -73,4 +73,58 @@ describe("Android IME composition", () => {
 
     expect(input.join("")).toBe("termix");
   });
+
+  // Gboard deletes the word before the cursor and composes it again.
+  it.each([
+    ["runbook-", "", "runbook-test"],
+    ["cd /etc/", "cd /", "cd /etc/ssh"],
+    ["runbook-", "runbook-", "runbook-test"],
+  ])("sends %s once when it is composed again", async (typed, left, whole) => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    terminal = new Terminal();
+    terminal.open(container);
+    let shell = "";
+    terminal.onData((data) => {
+      for (const char of data)
+        shell = char === "\x7f" ? shell.slice(0, -1) : shell + char;
+    });
+
+    const textarea = terminal.textarea!;
+    const set = (value: string) => {
+      textarea.value = value;
+      textarea.selectionStart = value.length;
+      textarea.selectionEnd = value.length;
+    };
+    const key = () =>
+      textarea.dispatchEvent(
+        new KeyboardEvent("keydown", { keyCode: 229 } as KeyboardEventInit),
+      );
+    key();
+    set(typed);
+    await tick();
+    expect(shell).toBe(typed);
+
+    key();
+    set(left);
+    textarea.dispatchEvent(new CompositionEvent("compositionstart"));
+    for (let end = left.length + 1; end <= whole.length; end++) {
+      set(whole.slice(0, end));
+      textarea.dispatchEvent(
+        new CompositionEvent("compositionupdate", {
+          data: whole.slice(left.length, end),
+        }),
+      );
+      await tick();
+      key();
+    }
+    textarea.dispatchEvent(new CompositionEvent("compositionend"));
+    await tick();
+    expect(shell).toBe(whole);
+
+    key();
+    set(`${whole}s`);
+    await tick();
+    expect(shell).toBe(`${whole}s`);
+  });
 });

@@ -160,4 +160,28 @@ describe("prompt handler", () => {
     );
     expect(responses).toEqual(["42", "pw", " Berlin"]);
   });
+
+  it("asks for the new password when the saved one expired", async () => {
+    const ask = vi.fn(async () => "n3xt");
+    const listener = createPromptKeyboardInteractiveHandler(host, {
+      ask,
+    } as never);
+    const answer = (prompt: string) =>
+      new Promise<string[]>((resolve) =>
+        listener("", "", "", [{ prompt, echo: false }], resolve),
+      );
+    expect(await answer("Password: ")).toEqual(["pw"]);
+    expect(await answer("Current password: ")).toEqual(["pw"]);
+    expect(await answer("(current) UNIX password: ")).toEqual(["pw"]);
+    expect(await answer("ann@new-york's password: ")).toEqual(["pw"]);
+    expect(ask).not.toHaveBeenCalled();
+    for (const prompt of [
+      "New password: ",
+      "Enter new UNIX password: ",
+      "Retype new password: ",
+      "Re-enter password: ",
+    ])
+      expect(await answer(prompt)).toEqual(["n3xt"]);
+    expect(ask).toHaveBeenCalledTimes(4);
+  });
 });

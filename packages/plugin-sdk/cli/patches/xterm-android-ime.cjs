@@ -21,6 +21,18 @@ const xtermDir = path.join(packageDir("@xterm/xterm"), "lib");
 // composition on the previous word and replace it with a shorter value (for
 // example, Vietnamese "Hoar" -> "Hỏa"). xterm 6.0 otherwise emits nothing.
 //
+// Gboard on Android can also take the word before the cursor back into a new
+// composition by deleting it and composing it again (after a hyphen,
+// "runbook-" becomes the composition "runbook-t"). The delete arrives with
+// keyCode 229, so xterm only sends it from _handleAnyTextareaChanges's
+// setTimeout(0), and that callback does nothing once the new composition has
+// started. The composition then started at the shortened textarea, so its end
+// sent the whole word again ("runbook-runbook-test"). So the value from
+// before the composition is the one the shell already has (the pending
+// textarea value when a change is not sent yet), and composition end always
+// sends the common-prefix diff from it: DEL for each character the shell has
+// that the textarea lost, then the new text.
+//
 // Also fixes _handleAnyTextareaChanges, which iOS Safari/WKWebView drives
 // for ordinary typing (it reports keyCode 229 for all software-keyboard
 // input, not just IME composition). That handler diffs the textarea value
@@ -43,16 +55,22 @@ const patches = [
         'this._compositionPosition={start:0,end:0},this._preCompositionValue="",this._pendingTextareaValue=null,this._dataAlreadySent=""',
       ],
       [
-        'this._compositionPosition.start=this._textarea.value.length,this._compositionView.textContent=""',
-        'this._compositionPosition.start=this._textarea.value.length,this._preCompositionValue=this._textarea.value,this._compositionView.textContent=""',
+        [
+          'this._compositionPosition.start=this._textarea.value.length,this._compositionView.textContent=""',
+          'this._compositionPosition.start=this._textarea.value.length,this._preCompositionValue=this._textarea.value,this._compositionView.textContent=""',
+        ],
+        'this._compositionPosition.start=this._textarea.value.length,this._preCompositionValue=this._pendingTextareaValue!==null?this._pendingTextareaValue:this._textarea.value,this._compositionView.textContent=""',
       ],
       [
         "let e={start:this._compositionPosition.start,end:this._compositionPosition.end};this._isSendingComposition=!0",
         "let e={start:this._compositionPosition.start,end:this._compositionPosition.end};const s=this._preCompositionValue;this._isSendingComposition=!0",
       ],
       [
-        "e.start+=this._dataAlreadySent.length,this._isComposing?i=this._textarea.value.substring(e.start,this._compositionPosition.start):i=this._textarea.value.substring(e.start),i.length>0&&",
-        "e.start+=this._dataAlreadySent.length;if(this._isComposing)i=this._textarea.value.substring(e.start,this._compositionPosition.start);else{const t=this._textarea.value;if(t.length<s.length){let e=0;const r=Math.min(t.length,s.length);for(;e<r&&t.charCodeAt(e)===s.charCodeAt(e);)e++;i=b.DEL.repeat(s.length-e)+t.substring(e)}else i=t.substring(e.start)}i.length>0&&",
+        [
+          "e.start+=this._dataAlreadySent.length,this._isComposing?i=this._textarea.value.substring(e.start,this._compositionPosition.start):i=this._textarea.value.substring(e.start),i.length>0&&",
+          "e.start+=this._dataAlreadySent.length;if(this._isComposing)i=this._textarea.value.substring(e.start,this._compositionPosition.start);else{const t=this._textarea.value;if(t.length<s.length){let e=0;const r=Math.min(t.length,s.length);for(;e<r&&t.charCodeAt(e)===s.charCodeAt(e);)e++;i=b.DEL.repeat(s.length-e)+t.substring(e)}else i=t.substring(e.start)}i.length>0&&",
+        ],
+        "e.start+=this._dataAlreadySent.length;if(this._isComposing)i=this._textarea.value.substring(e.start,this._compositionPosition.start);else{const t=this._textarea.value,n=s+this._dataAlreadySent;let e=0;const r=Math.min(t.length,n.length);for(;e<r&&t.charCodeAt(e)===n.charCodeAt(e);)e++;i=b.DEL.repeat(n.length-e)+t.substring(e)}i.length>0&&",
       ],
       [
         [
@@ -74,16 +92,22 @@ const patches = [
         'this._compositionPosition={start:0,end:0},this._preCompositionValue="",this._pendingTextareaValue=null,this._dataAlreadySent=""',
       ],
       [
-        'this._compositionPosition.start=this._textarea.value.length,this._compositionView.textContent=""',
-        'this._compositionPosition.start=this._textarea.value.length,this._preCompositionValue=this._textarea.value,this._compositionView.textContent=""',
+        [
+          'this._compositionPosition.start=this._textarea.value.length,this._compositionView.textContent=""',
+          'this._compositionPosition.start=this._textarea.value.length,this._preCompositionValue=this._textarea.value,this._compositionView.textContent=""',
+        ],
+        'this._compositionPosition.start=this._textarea.value.length,this._preCompositionValue=this._pendingTextareaValue!==null?this._pendingTextareaValue:this._textarea.value,this._compositionView.textContent=""',
       ],
       [
         "const e={start:this._compositionPosition.start,end:this._compositionPosition.end};this._isSendingComposition=!0",
         "const e={start:this._compositionPosition.start,end:this._compositionPosition.end},i=this._preCompositionValue;this._isSendingComposition=!0",
       ],
       [
-        "e.start+=this._dataAlreadySent.length,t=this._isComposing?this._textarea.value.substring(e.start,this._compositionPosition.start):this._textarea.value.substring(e.start),t.length>0&&",
-        "e.start+=this._dataAlreadySent.length;this._isComposing?t=this._textarea.value.substring(e.start,this._compositionPosition.start):(()=>{const s=this._textarea.value;if(s.length<i.length){let e=0;const r=Math.min(s.length,i.length);for(;e<r&&s.charCodeAt(e)===i.charCodeAt(e);)e++;t=a.C0.DEL.repeat(i.length-e)+s.substring(e)}else t=s.substring(e.start)})(),t.length>0&&",
+        [
+          "e.start+=this._dataAlreadySent.length,t=this._isComposing?this._textarea.value.substring(e.start,this._compositionPosition.start):this._textarea.value.substring(e.start),t.length>0&&",
+          "e.start+=this._dataAlreadySent.length;this._isComposing?t=this._textarea.value.substring(e.start,this._compositionPosition.start):(()=>{const s=this._textarea.value;if(s.length<i.length){let e=0;const r=Math.min(s.length,i.length);for(;e<r&&s.charCodeAt(e)===i.charCodeAt(e);)e++;t=a.C0.DEL.repeat(i.length-e)+s.substring(e)}else t=s.substring(e.start)})(),t.length>0&&",
+        ],
+        "e.start+=this._dataAlreadySent.length;this._isComposing?t=this._textarea.value.substring(e.start,this._compositionPosition.start):(()=>{const s=this._textarea.value,n=i+this._dataAlreadySent;let e=0;const r=Math.min(s.length,n.length);for(;e<r&&s.charCodeAt(e)===n.charCodeAt(e);)e++;t=a.C0.DEL.repeat(n.length-e)+s.substring(e)})(),t.length>0&&",
       ],
       [
         [
