@@ -363,7 +363,7 @@ export function PaneHeader({
       <ShowHereMenu pane={pane} tab={tab} focused={focused} ctx={ctx} />
       <CarefulMark host={tab?.host} />
       {/* Only whole tools show; the rest wrap out of sight. */}
-      <div className="flex h-full min-w-0 flex-1 flex-wrap items-center gap-1 overflow-hidden py-1 pointer-coarse:py-0">
+      <div className="flex h-full min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-3 overflow-hidden py-1 pointer-coarse:py-0">
         {tools}
       </div>
       {focused && ctx.renderPaneLayout?.(pane.id)}

@@ -47,9 +47,10 @@ function Button({
         children
       ) : (
         <>
+          {/* min-w-0 so a label inside a narrow button can truncate. */}
           <span
             className={cn(
-              "inline-flex items-center justify-center gap-1",
+              "inline-flex min-w-0 max-w-full items-center justify-center gap-1",
               spinning && "invisible",
             )}
           >

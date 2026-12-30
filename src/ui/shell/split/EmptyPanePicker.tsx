@@ -173,7 +173,7 @@ export function EmptyPanePicker({
 
   return (
     <div
-      className={`flex size-full justify-center overflow-y-auto p-3 ${kit.content}`}
+      className={`@container flex size-full justify-center overflow-y-auto p-3 ${kit.content}`}
       data-split-empty-pane
     >
       <div className="flex w-full max-w-dialog flex-col gap-3 self-start">
@@ -271,12 +271,14 @@ export function EmptyPanePicker({
                     primary ? () => pick({ action: primary }) : undefined
                   }
                   actions={all.slice(0, INLINE_ACTIONS).map((action) => (
-                    <HostActionButton
-                      key={action.id}
-                      host={host}
-                      action={action}
-                      onPick={pick}
-                    />
+                    // A narrow pane keeps the room for the name.
+                    <span key={action.id} className="flex @max-xs:hidden">
+                      <HostActionButton
+                        host={host}
+                        action={action}
+                        onPick={pick}
+                      />
+                    </span>
                   ))}
                   menu={hostMenu(host, all, actionTitle(host), pick)}
                 />
