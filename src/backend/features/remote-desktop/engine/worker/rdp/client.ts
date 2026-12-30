@@ -46,6 +46,10 @@ const MICROPHONE_BACKLOG = 64 * 1024;
 const SWITCH_MS = 4000;
 /** How long the server may take to show the monitors. xrdp can need six. */
 const LAYOUT_MS = 8000;
+/** How long the server may say nothing before the desktop is there. */
+export const ANSWER_MS = 60_000;
+/** A server that is gone without a word is noticed by this. */
+const KEEP_ALIVE_MS = 30_000;
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }
@@ -422,7 +426,7 @@ export class RdpClient implements RemoteClient, PixelSource {
   private holdTimer: NodeJS.Timeout | null = null;
   private connected = false;
   private stopped = false;
-  private reconnecting = false;
+  private answerTimer: NodeJS.Timeout | null = null;
   private redirect: RedirectTarget | null = null;
   private hops = 0;
   /** Set after a certificate without the Digital Signature use was refused. */
@@ -545,13 +549,13 @@ export class RdpClient implements RemoteClient, PixelSource {
     raw.once("connect", () => {
       reached = true;
       raw.setTimeout(0);
-      this.rdp?.start();
-      this.pump();
+      raw.setKeepAlive(true, KEEP_ALIVE_MS);
+      this.begin();
     });
     raw.on("data", this.onPlainData);
-    raw.on("error", (error: NodeJS.ErrnoException) =>
-      this.socketError(error, reached),
-    );
+    raw.on("error", (error: NodeJS.ErrnoException) => {
+      if (raw === this.raw) this.socketError(error, reached);
+    });
     raw.on("close", () => this.socketClosed(raw));
   }
 
@@ -580,8 +584,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         else this.socketError(error, true);
       });
       raw.on("close", () => this.socketClosed(raw));
-      this.rdp?.start();
-      this.pump();
+      this.begin();
     } catch (error) {
       if (this.stopped || attempt.signal.aborted) return;
       if (error instanceof GatewayQuestionError) this.host.ask(error.question);
@@ -596,6 +599,20 @@ export class RdpClient implements RemoteClient, PixelSource {
     }
   }
 
+  /** The way to the server is open, so the protocol can start. */
+  private begin(): void {
+    this.answerTimer = setTimeout(() => {
+      this.host.fail("The RDP server did not answer", Status.UPSTREAM_TIMEOUT);
+    }, ANSWER_MS);
+    this.rdp?.start();
+    this.pump();
+  }
+
+  private answered(): void {
+    if (this.answerTimer) clearTimeout(this.answerTimer);
+    this.answerTimer = null;
+  }
+
   private readonly onPlainData = (chunk: Buffer) => {
     if (this.socket !== this.raw) return;
     this.feed(chunk);
@@ -603,12 +620,13 @@ export class RdpClient implements RemoteClient, PixelSource {
 
   private feed(chunk: Buffer): void {
     if (!this.rdp) return;
+    this.answerTimer?.refresh();
     this.rdp.feed(chunk);
     this.pump();
   }
 
   private socketError(error: NodeJS.ErrnoException, reached: boolean): void {
-    if (this.stopped || this.reconnecting) return;
+    if (this.stopped) return;
     if (!reached) {
       const timeout = error.code === "ETIMEDOUT";
       this.host.fail(
@@ -623,7 +641,7 @@ export class RdpClient implements RemoteClient, PixelSource {
   }
 
   private socketClosed(raw: Duplex): void {
-    if (this.stopped || this.reconnecting || raw !== this.raw) return;
+    if (this.stopped || raw !== this.raw) return;
     if (this.connected) this.host.closed();
     else
       this.host.fail(
@@ -656,35 +674,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.socket = secure;
     secure.on("data", (chunk: Buffer) => this.feed(chunk));
     secure.on("error", (error: Error) => {
-      if (this.stopped || this.reconnecting) return;
-      if (!this.connected) {
-        if (retryWithRsaKeyExchange(error, strict, this.rsaKeyExchange)) {
-          this.rsaKeyExchange = true;
-          this.host.log(
-            "warn",
-            "RDP certificate lacks the Digital Signature use, retrying with RSA key exchange",
-          );
-          this.reconnect();
-          return;
-        }
-        if (retryWithLegacyTls(error, this.legacyTls)) {
-          this.legacyTls = true;
-          this.host.log(
-            "warn",
-            `TLS handshake failed (${error.message}), retrying with older TLS versions`,
-          );
-          this.reconnect();
-          return;
-        }
-        this.host.fail(
-          strict && /KEY_USAGE_BIT_INCORRECT/.test(error.message)
-            ? "The server certificate is not made for signing. Turn on Ignore certificate errors for this host, or make a new RDP certificate on the server"
-            : strict
-              ? `The server certificate was refused: ${error.message}`
-              : `TLS failed: ${error.message}`,
-          Status.UPSTREAM_ERROR,
-        );
-      }
+      if (!this.stopped && raw === this.raw) this.tlsError(error, strict);
     });
     secure.once("secureConnect", () => {
       let key: Buffer;
@@ -707,6 +697,37 @@ export class RdpClient implements RemoteClient, PixelSource {
       this.rdp?.tls_done(key);
       this.pump();
     });
+  }
+
+  private tlsError(error: Error, strict: boolean): void {
+    if (this.connected) {
+      this.host.log("warn", "RDP socket error", { error: error.message });
+      return;
+    }
+    if (retryWithRsaKeyExchange(error, strict, this.rsaKeyExchange)) {
+      this.rsaKeyExchange = true;
+      this.host.log(
+        "warn",
+        "RDP certificate lacks the Digital Signature use, retrying with RSA key exchange",
+      );
+      this.reconnect();
+      return;
+    }
+    if (retryWithLegacyTls(error, this.legacyTls)) {
+      this.legacyTls = true;
+      this.host.log(
+        "warn",
+        `TLS handshake failed (${error.message}), retrying with older TLS versions`,
+      );
+      this.reconnect();
+      return;
+    }
+    let message = `TLS failed: ${error.message}`;
+    if (strict)
+      message = /KEY_USAGE_BIT_INCORRECT/.test(error.message)
+        ? "The server certificate is not made for signing. Turn on Ignore certificate errors for this host, or make a new RDP certificate on the server"
+        : `The server certificate was refused: ${error.message}`;
+    this.host.fail(message, Status.UPSTREAM_ERROR);
   }
 
   /** Nothing was sent to the host yet, so no login has left. */
@@ -754,16 +775,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         this.follow(event);
         break;
       case "connected":
-        if (this.refuseScreen(event.w, event.h)) break;
-        this.connected = true;
-        this.reconnecting = false;
-        this.width = event.w;
-        this.height = event.h;
-        display.setSource(this);
-        display.resize(event.w, event.h);
-        this.syncLocks(this.keyboard.locks);
-        this.clipboardPeer.connected();
-        this.host.ready();
+        this.desktopReady(event.w, event.h);
         break;
       case "resize":
         if (this.refuseScreen(event.w, event.h)) break;
@@ -802,17 +814,11 @@ export class RdpClient implements RemoteClient, PixelSource {
       case "pointerHidden":
         display.cursorHidden();
         break;
+      // Moving the user's own mouse is not possible in a browser.
+      case "pointerPosition":
+        break;
       case "clipboard":
         this.host.clipboard(event.text);
-        break;
-      case "clipGone":
-      case "clipPicture":
-      case "clipFiles":
-      case "clipData":
-      case "clipRequest":
-      case "clipLock":
-      case "clipUnlock":
-        this.clipboardPeer.handle(event);
         break;
       case "audio":
         this.host.audio(event.rate, event.channels, event.data);
@@ -820,6 +826,39 @@ export class RdpClient implements RemoteClient, PixelSource {
       case "microphone":
         this.wantsMicrophone(event.rate, event.channels);
         break;
+      case "logon":
+      case "log":
+      case "debug":
+      case "terminated":
+      case "error":
+        this.report(event);
+        break;
+      default:
+        this.clipboardPeer.handle(event);
+    }
+  }
+
+  private desktopReady(width: number, height: number): void {
+    if (this.refuseScreen(width, height)) return;
+    this.answered();
+    this.connected = true;
+    this.width = width;
+    this.height = height;
+    this.host.display.setSource(this);
+    this.host.display.resize(width, height);
+    this.syncLocks(this.keyboard.locks);
+    this.clipboardPeer.connected();
+    this.host.ready();
+  }
+
+  /** What the engine has to say, and the two ways a session ends. */
+  private report(
+    event: Extract<
+      RdpEvent,
+      { k: "logon" | "log" | "debug" | "terminated" | "error" }
+    >,
+  ): void {
+    switch (event.k) {
       case "logon":
         this.host.log("info", "RDP logon complete");
         break;
@@ -841,10 +880,7 @@ export class RdpClient implements RemoteClient, PixelSource {
           error: event.message,
         });
         if (!this.stopped) this.host.fail(message, status);
-        break;
       }
-      default:
-        break;
     }
   }
 
@@ -1092,8 +1128,8 @@ export class RdpClient implements RemoteClient, PixelSource {
 
   /** Guacamole's "reconnect" resize: a fresh connection at the new size. */
   private reconnect(): void {
-    this.reconnecting = true;
     this.connected = false;
+    this.answered();
     this.clearSwitch();
     this.closeVideo();
     this.host.microphone(null);
@@ -1143,6 +1179,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     if (this.stopped) return;
     this.stopped = true;
     this.gateway?.abort();
+    this.answered();
     if (this.timer) clearInterval(this.timer);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     if (this.holdTimer) clearTimeout(this.holdTimer);

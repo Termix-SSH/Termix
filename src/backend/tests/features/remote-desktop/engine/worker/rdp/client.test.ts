@@ -4,6 +4,7 @@ import net from "node:net";
 import tls from "node:tls";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ANSWER_MS,
   CLIPBOARD_KEY_HOLD_MS,
   LEGACY_TLS,
   RSA_KEY_EXCHANGE,
@@ -641,5 +642,91 @@ describe("the microphone", () => {
     socket.writableLength = 0;
     c.microphone(pcm);
     expect(rdp.microphone).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a server that stops halfway", () => {
+  let server: net.Server | null = null;
+  let client: RdpClient | null = null;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    client?.stop();
+    client = null;
+    server?.close();
+    server = null;
+  });
+
+  /** A client whose engine emits what the test queues. */
+  async function connect(onConnection: (socket: net.Socket) => void) {
+    server = net.createServer((socket) => {
+      socket.on("error", () => {});
+      onConnection(socket);
+    });
+    await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as net.AddressInfo;
+    const events: unknown[] = [];
+    class Engine {
+      start() {}
+      feed() {}
+      shutdown() {}
+      free() {}
+      tick() {}
+      take_events() {
+        return events.splice(0);
+      }
+    }
+    const failed = new Promise<string>((done) => {
+      const host = {
+        settings: new Settings({ hostname: "127.0.0.1", port: String(port) }),
+        wasm: { RdpClient: Engine },
+        drive: null,
+        log: () => {},
+        microphone: () => {},
+        fail: (message: string) => done(message),
+        closed: () => done("closed"),
+      };
+      client = new RdpClient(host as never);
+    });
+    client!.start();
+    return { failed, events };
+  }
+
+  it("ends the session when the reconnect fails too", async () => {
+    let connections = 0;
+    const { failed } = await connect((socket) => {
+      connections += 1;
+      if (connections === 1) {
+        setTimeout(
+          () => (client as unknown as { reconnect(): void }).reconnect(),
+          20,
+        );
+        return;
+      }
+      socket.destroy();
+    });
+    expect(await failed).toBe("The RDP server closed the connection");
+    expect(connections).toBe(2);
+  });
+
+  it("gives up on a server that takes the connection and says nothing", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let accepted = () => {};
+    const up = new Promise<void>((done) => {
+      accepted = done;
+    });
+    const { failed } = await connect((socket) => {
+      socket.write("x");
+      accepted();
+    });
+    await up;
+    await new Promise((done) => setImmediate(done));
+    await vi.waitFor(() => {
+      expect(
+        (client as unknown as { answerTimer: unknown }).answerTimer,
+      ).not.toBeNull();
+    });
+    vi.advanceTimersByTime(ANSWER_MS + 1000);
+    expect(await failed).toBe("The RDP server did not answer");
   });
 });
