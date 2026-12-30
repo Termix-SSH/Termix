@@ -40,6 +40,7 @@ class Socket {
   send = vi.fn();
   close = vi.fn();
   onmessage?: (event: { data: string }) => void;
+  onclose?: () => void;
   constructor() {
     Socket.last = this;
   }
@@ -110,4 +111,14 @@ it("says why it may not open and does not try again", async () => {
   expect(m.failed).not.toHaveBeenCalled();
   socket.says({ type: "error", message: "gone" });
   expect(m.failed).toHaveBeenCalled();
+});
+
+it("stays connected when the socket it replaced closes late", async () => {
+  const first = await open();
+  first.says({ type: "error", message: "gone" });
+  fireEvent.click(screen.getByText("docker.connect"));
+  await waitFor(() => expect(Socket.last).not.toBe(first));
+  Socket.last!.says({ type: "connected" });
+  act(() => first.onclose?.());
+  expect(screen.getByText("docker.disconnect")).toBeTruthy();
 });

@@ -16,6 +16,7 @@ import {
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
 import type { SessionRecording } from "@/types/session-recording/live";
 import { pluginWsUrl } from "@/api/plugin-transport";
+import { handleTerminalClipboardKeyEvent } from "@/features/ssh-terminal/terminal/terminal-clipboard";
 import { resolveConnectionOrigin } from "@/api/connection-origin";
 import { useTheme } from "@/look/use-theme";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -92,7 +93,6 @@ function ConsoleTerminalInner({
   const [selectedShell, setSelectedShell] = React.useState<string>("bash");
   const wsRef = React.useRef<WebSocket | null>(null);
   const fitAddonRef = React.useRef<FitAddon | null>(null);
-  const pingIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
   const inputListenerRef = React.useRef<{ dispose: () => void } | null>(null);
   const tRef = React.useRef(t);
   tRef.current = t;
@@ -113,119 +113,40 @@ function ConsoleTerminalInner({
 
     applyConsoleLook(terminal, lookRef.current);
 
-    const readTextFromClipboard = async (): Promise<string> => {
-      return readFromClipboard();
+    const clipboard = {
+      readTextFromClipboard: () =>
+        readFromClipboard().catch(() => {
+          toast.error(tRef.current("terminal.clipboardReadFailed"));
+          return "";
+        }),
+      writeTextToClipboard: (text: string) =>
+        copyToClipboard(text).catch(() => {
+          toast.error(tRef.current("terminal.clipboardWriteFailed"));
+        }),
     };
-
-    const writeTextToClipboard = async (text: string): Promise<void> => {
-      await copyToClipboard(text);
-    };
-
-    terminal.attachCustomKeyEventHandler((e: KeyboardEvent): boolean => {
-      if (e.type !== "keydown") return true;
-
-      if (
-        ((e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey) ||
-          (e.metaKey && !e.shiftKey && !e.ctrlKey && !e.altKey)) &&
-        e.key.toLowerCase() === "v"
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        readTextFromClipboard()
-          .then((text) => {
-            if (text) terminal.paste(text);
-          })
-          .catch(() => {
-            toast.error(tRef.current("terminal.clipboardReadFailed"));
-          });
-        return false;
-      }
-
-      if (
-        e.ctrlKey &&
-        !e.shiftKey &&
-        !e.altKey &&
-        !e.metaKey &&
-        e.key.toLowerCase() === "c" &&
-        terminal.hasSelection()
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        const selection = terminal.getSelection();
-        if (selection) {
-          writeTextToClipboard(selection).catch(() => {
-            toast.error(tRef.current("terminal.clipboardWriteFailed"));
-          });
-          terminal.clearSelection();
-        }
-        return false;
-      }
-
-      if (
-        e.ctrlKey &&
-        !e.shiftKey &&
-        !e.altKey &&
-        !e.metaKey &&
-        e.key === "Insert" &&
-        terminal.hasSelection()
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        const selection = terminal.getSelection();
-        if (selection) {
-          writeTextToClipboard(selection).catch(() => {
-            toast.error(tRef.current("terminal.clipboardWriteFailed"));
-          });
-        }
-        return false;
-      }
-
-      if (
-        e.shiftKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !e.metaKey &&
-        e.key === "Insert"
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        readTextFromClipboard()
-          .then((text) => {
-            if (text) terminal.paste(text);
-          })
-          .catch(() => {
-            toast.error(tRef.current("terminal.clipboardReadFailed"));
-          });
-        return false;
-      }
-
-      return true;
+    terminal.attachCustomKeyEventHandler((event) => {
+      if (event.type !== "keydown") return true;
+      return handleTerminalClipboardKeyEvent(event, terminal, clipboard, {
+        plainPasteMode: "explicit",
+      });
     });
 
-    setTimeout(() => {
-      fitAddon.fit();
-    }, 100);
-
-    const resizeHandler = () => {
-      if (fitAddonRef.current) {
-        fitAddonRef.current.fit();
-
-        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-          const { rows, cols } = terminal;
-          wsRef.current.send(
-            JSON.stringify({
-              type: "resize",
-              data: { rows, cols },
-            }),
-          );
-        }
+    const sizes = terminal.onResize(({ rows, cols }) => {
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        wsRef.current.send(
+          JSON.stringify({ type: "resize", data: { rows, cols } }),
+        );
       }
-    };
-
-    window.addEventListener("resize", resizeHandler);
+    });
+    // The pane can change size without the window doing so.
+    const observer = new ResizeObserver(() => fitAddon.fit());
+    if (xtermRef.current) observer.observe(xtermRef.current);
+    const firstFit = setTimeout(() => fitAddon.fit(), 100);
 
     return () => {
-      window.removeEventListener("resize", resizeHandler);
+      clearTimeout(firstFit);
+      observer.disconnect();
+      sizes.dispose();
       clipboardProvider.dispose();
 
       if (wsRef.current) {
@@ -240,7 +161,7 @@ function ConsoleTerminalInner({
 
       terminal.dispose();
     };
-  }, [terminal]);
+  }, [terminal, xtermRef]);
 
   React.useEffect(() => {
     if (!terminal) return;
@@ -423,25 +344,19 @@ function ConsoleTerminalInner({
         retryRef.current.markFailed();
       };
 
-      if (pingIntervalRef.current) {
-        clearInterval(pingIntervalRef.current);
-      }
-      pingIntervalRef.current = setInterval(() => {
+      const ping = setInterval(() => {
         if (ws.readyState === WebSocket.OPEN) {
           ws.send(JSON.stringify({ type: "ping" }));
         }
       }, 30000);
 
       ws.onclose = () => {
-        if (pingIntervalRef.current) {
-          clearInterval(pingIntervalRef.current);
-          pingIntervalRef.current = null;
-        }
+        clearInterval(ping);
+        // A socket that was replaced says nothing about the new one.
+        if (wsRef.current && wsRef.current !== ws) return;
+        wsRef.current = null;
         setIsConnected(false);
         setIsConnecting(false);
-        if (wsRef.current === ws) {
-          wsRef.current = null;
-        }
       };
 
       wsRef.current = ws;
@@ -488,10 +403,6 @@ function ConsoleTerminalInner({
     return () => {
       inputListenerRef.current?.dispose();
       inputListenerRef.current = null;
-      if (pingIntervalRef.current) {
-        clearInterval(pingIntervalRef.current);
-        pingIntervalRef.current = null;
-      }
       if (wsRef.current) {
         try {
           wsRef.current.send(JSON.stringify({ type: "disconnect" }));

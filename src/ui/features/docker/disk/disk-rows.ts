@@ -23,7 +23,7 @@ const sum = <T>(items: T[], size: (item: T) => number) =>
 const unusedImages = (usage: DiskUsage): DiskImage[] =>
   usage.images.filter((image) => image.containers === 0 && !image.kept);
 
-export const unusedVolumes = (usage: DiskUsage, named: boolean): DiskVolume[] =>
+const unusedVolumes = (usage: DiskUsage, named: boolean): DiskVolume[] =>
   usage.volumes.filter(
     (volume) => volume.links === 0 && volume.named === named,
   );

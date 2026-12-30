@@ -212,36 +212,44 @@ export function splitCommand(command: string): string[] | null {
 }
 
 /** The first thing wrong with a spec, or null. */
-export function specProblem(spec: ContainerSpec): SpecProblem | null {
-  const bad = (field: SpecField, value: string) => ({ field, value });
-  if (spec.name && !CONTAINER_NAME_RE.test(spec.name)) {
-    return bad("name", spec.name);
-  }
-  if (!IMAGE_REF_RE.test(spec.image)) return bad("image", spec.image);
-  for (const port of spec.ports) {
+type Refuse = (field: SpecField, value: string) => SpecProblem;
+
+function portProblem(ports: PortMapping[], bad: Refuse): SpecProblem | null {
+  for (const port of ports) {
     const shown = `${port.host}:${port.container}`;
     if (!isPort(port.container)) return bad("port", shown);
     if (port.host && !isPort(port.host)) return bad("port", shown);
     if (port.ip && !IP_RE.test(port.ip)) return bad("port", port.ip);
   }
-  for (const mount of spec.mounts) {
-    if (!PATH_RE.test(mount.target)) return bad("mountTarget", mount.target);
-    const source = mount.source;
-    if (
-      source &&
-      !(source.startsWith("/") ? PATH_RE : VOLUME_RE).test(source)
-    ) {
-      return bad("mountSource", source);
-    }
+  return null;
+}
+
+function mountProblem(mounts: MountEntry[], bad: Refuse): SpecProblem | null {
+  for (const { source, target } of mounts) {
+    if (!PATH_RE.test(target)) return bad("mountTarget", target);
+    const rule = source.startsWith("/") ? PATH_RE : VOLUME_RE;
+    if (source && !rule.test(source)) return bad("mountSource", source);
   }
-  for (const { key, value } of spec.env) {
+  return null;
+}
+
+function pairProblem(
+  { env, labels }: ContainerSpec,
+  bad: Refuse,
+): SpecProblem | null {
+  for (const { key, value } of env) {
     if (!ENV_KEY_RE.test(key)) return bad("envKey", key);
     if (!ONE_LINE_RE.test(value)) return bad("envValue", key);
   }
-  for (const { key, value } of spec.labels) {
+  for (const { key, value } of labels) {
     if (!LABEL_KEY_RE.test(key)) return bad("labelKey", key);
     if (!ONE_LINE_RE.test(value)) return bad("labelValue", key);
   }
+  return null;
+}
+
+/** The single value settings, checked after the lists. */
+function settingProblem(spec: ContainerSpec, bad: Refuse): SpecProblem | null {
   if (spec.network && !CONTAINER_NAME_RE.test(spec.network)) {
     return bad("network", spec.network);
   }
@@ -256,6 +264,20 @@ export function specProblem(spec: ContainerSpec): SpecProblem | null {
     return bad("cpus", spec.cpus);
   }
   return null;
+}
+
+export function specProblem(spec: ContainerSpec): SpecProblem | null {
+  const bad: Refuse = (field, value) => ({ field, value });
+  if (spec.name && !CONTAINER_NAME_RE.test(spec.name)) {
+    return bad("name", spec.name);
+  }
+  if (!IMAGE_REF_RE.test(spec.image)) return bad("image", spec.image);
+  return (
+    portProblem(spec.ports, bad) ??
+    mountProblem(spec.mounts, bad) ??
+    pairProblem(spec, bad) ??
+    settingProblem(spec, bad)
+  );
 }
 
 export type SpecWarning = "privileged" | "hostNetwork" | "socket" | "hostRoot";

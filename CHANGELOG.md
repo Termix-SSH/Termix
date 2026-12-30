@@ -248,6 +248,7 @@
 
 - Docker cleanup names what it will remove before it removes it
 - A Docker stack's env file is only shown to people who can edit the host
+- The container console uses the same copy and paste keys as the SSH terminal
 - Import a Termix file is one entry on the Hosts page, with a switch to replace hosts you already have
 - Import from another app also takes SSH config, and its summary says how many hosts were already here
 - Opening an alert about a host opens the tool on that host, and alerts name their source like the rest of the app
@@ -478,6 +479,7 @@
 - Docker logs set to All logs show all of them, not only the last 100 lines
 - The container console opens on Windows Docker hosts and finds bash in images that have no `which`
 - A container console that cannot start no longer keeps its SSH connection open
+- The container console fits its pane when the pane changes size, and stays connected after a retry
 - Docker connects again on its own after a server restart or a long time in the background
 - Docker says why the containers could not be listed instead of showing none
 - A Docker stack that cannot be read says why and offers to try again instead of loading for ever

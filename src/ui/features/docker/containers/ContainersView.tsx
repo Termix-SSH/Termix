@@ -21,7 +21,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ErrorLine } from "@/components/form-row";
 import { useDockerApi } from "../docker-api";
-import type { DockerContainer, DockerStats } from "../types";
+import type { ContainerPageTab, DockerContainer, DockerStats } from "../types";
 import { UpdateBadge } from "../updates";
 import { useUpdates } from "@/features/docker/use-updates";
 import type { Rollbacks } from "@/features/docker/use-rollbacks";
@@ -31,9 +31,6 @@ import { portList } from "@/features/docker/containers/port-list";
 import { useDockerPolling } from "../use-docker-polling";
 import { useCanChange } from "../can-change";
 import { containerRowActions } from "./container-row-actions";
-
-export type ContainerPageTab =
-  "logs" | "stats" | "console" | "files" | "details";
 
 const STATES = ["running", "paused", "exited", "restarting"] as const;
 

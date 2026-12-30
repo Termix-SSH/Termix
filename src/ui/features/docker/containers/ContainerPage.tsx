@@ -29,8 +29,12 @@ import {
 } from "../files/ContainerFilesView";
 import { ContainerStats } from "../components/ContainerStats";
 import { LogViewer } from "../components/LogViewer";
-import type { ContainerPageTab } from "./ContainersView";
-import { containerName, useContainerActions } from "./use-container-actions";
+import type { ContainerPageTab } from "../types";
+import {
+  containerName,
+  useContainerActions,
+  type ContainerAction,
+} from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
 
 const ContainerDetailsView = React.lazy(() =>
@@ -94,6 +98,83 @@ function RestartSelect({
   );
 }
 
+/** Start, stop and the rest, above an open container. */
+function ContainerPageActions({
+  container,
+  busy,
+  run,
+  onBack,
+  onDuplicate,
+}: {
+  container: DockerContainer;
+  busy: ContainerAction | undefined;
+  run: ReturnType<typeof useContainerActions>["run"];
+  onBack: () => void;
+  onDuplicate?: (container: DockerContainer) => void;
+}) {
+  const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const running = container.state === "running";
+  const paused = container.state === "paused";
+  const restart = {
+    id: "restart",
+    label: t("docker.restart"),
+    icon: <SyncIcon />,
+    disabled: !!busy || !running,
+    onSelect: () => void run(container, "restart"),
+  };
+  const duplicate = onDuplicate && {
+    id: "duplicate",
+    label: t("docker.duplicate"),
+    icon: <ContainerIcon />,
+    onSelect: () => onDuplicate(container),
+  };
+
+  return (
+    <>
+      <Button
+        disabled={!!busy || paused}
+        busy={busy === "start" || busy === "stop"}
+        onClick={() => void run(container, running ? "stop" : "start")}
+      >
+        {running ? t("docker.stop") : t("docker.start")}
+      </Button>
+      {!isMobile && (
+        <Button
+          disabled={restart.disabled}
+          busy={busy === "restart"}
+          onClick={restart.onSelect}
+        >
+          {t("docker.restart")}
+        </Button>
+      )}
+      <RowMenuButton
+        actions={[
+          ...(isMobile ? [restart] : []),
+          {
+            id: paused ? "unpause" : "pause",
+            label: paused ? t("docker.resume") : t("docker.pause"),
+            icon: paused ? <PlayIcon /> : <PauseIcon />,
+            disabled: !!busy || (!running && !paused),
+            onSelect: () => void run(container, paused ? "unpause" : "pause"),
+          },
+          ...(duplicate ? [duplicate] : []),
+          {
+            id: "remove",
+            label: t("docker.remove"),
+            icon: <TrashIcon />,
+            danger: true,
+            separator: true,
+            disabled: !!busy,
+            onSelect: () =>
+              void run(container, "remove").then((ok) => ok && onBack()),
+          },
+        ]}
+      />
+    </>
+  );
+}
+
 /** One container: its logs, stats and shell, with the actions on top. */
 export function ContainerPage({
   sessionId,
@@ -140,9 +221,6 @@ export function ContainerPage({
   }
 
   const name = containerName(container);
-  const running = container.state === "running";
-  const paused = container.state === "paused";
-  const working = busy[container.id];
   const pages: { id: ContainerPageTab; label: string }[] = [
     { id: "logs", label: t("docker.logs") },
     { id: "stats", label: t("docker.stats") },
@@ -161,67 +239,13 @@ export function ContainerPage({
       status={<ContainerStateBadge state={container.state} />}
       actions={
         canChange && (
-          <>
-            <Button
-              disabled={!!working || paused}
-              busy={working === "start" || working === "stop"}
-              onClick={() => void run(container, running ? "stop" : "start")}
-            >
-              {running ? t("docker.stop") : t("docker.start")}
-            </Button>
-            {!isMobile && (
-              <Button
-                disabled={!!working || !running}
-                busy={working === "restart"}
-                onClick={() => void run(container, "restart")}
-              >
-                {t("docker.restart")}
-              </Button>
-            )}
-            <RowMenuButton
-              actions={[
-                ...(isMobile
-                  ? [
-                      {
-                        id: "restart",
-                        label: t("docker.restart"),
-                        icon: <SyncIcon />,
-                        disabled: !!working || !running,
-                        onSelect: () => void run(container, "restart"),
-                      },
-                    ]
-                  : []),
-                {
-                  id: paused ? "unpause" : "pause",
-                  label: paused ? t("docker.resume") : t("docker.pause"),
-                  icon: paused ? <PlayIcon /> : <PauseIcon />,
-                  disabled: !!working || (!running && !paused),
-                  onSelect: () =>
-                    void run(container, paused ? "unpause" : "pause"),
-                },
-                ...(onDuplicate
-                  ? [
-                      {
-                        id: "duplicate",
-                        label: t("docker.duplicate"),
-                        icon: <ContainerIcon />,
-                        onSelect: () => onDuplicate(container),
-                      },
-                    ]
-                  : []),
-                {
-                  id: "remove",
-                  label: t("docker.remove"),
-                  icon: <TrashIcon />,
-                  danger: true,
-                  separator: true,
-                  disabled: !!working,
-                  onSelect: () =>
-                    void run(container, "remove").then((ok) => ok && onBack()),
-                },
-              ]}
-            />
-          </>
+          <ContainerPageActions
+            container={container}
+            busy={busy[container.id]}
+            run={run}
+            onBack={onBack}
+            onDuplicate={onDuplicate}
+          />
         )
       }
       toolbar={

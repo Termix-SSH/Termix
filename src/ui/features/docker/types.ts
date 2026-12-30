@@ -322,3 +322,7 @@ export type ResourceAction =
   | "create-network"
   | "remove-network"
   | "prune-networks";
+
+/** The views of an open container. */
+export type ContainerPageTab =
+  "logs" | "stats" | "console" | "files" | "details";

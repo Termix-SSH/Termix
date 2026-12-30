@@ -19,7 +19,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import type { useUpdates } from "@/features/docker/use-updates";
 import type { Rollbacks } from "@/features/docker/use-rollbacks";
 import type { DockerContainer } from "../types";
-import type { ContainerPageTab } from "./ContainersView";
+import type { ContainerPageTab } from "../types";
 import { containerName, type ContainerAction } from "./use-container-actions";
 
 interface RowContext {

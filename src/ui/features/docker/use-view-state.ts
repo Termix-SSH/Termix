@@ -1,6 +1,6 @@
 import React from "react";
 import type { DockerView } from "./DockerViews";
-import type { ContainerPageTab } from "./containers/ContainersView";
+import type { ContainerPageTab } from "./types";
 import type { DockerContainer } from "./types";
 
 export interface OpenContainer {

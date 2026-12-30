@@ -4,7 +4,7 @@ import type { ContainerRuntime } from "./container-runtime.js";
 import { MAX_OUTPUT_BYTES, prepareExec, type DockerCli } from "./docker-cli.js";
 
 /** Logs have no end, so only the newest part of them is read. */
-export const MAX_LOG_BYTES = 8 * 1024 * 1024;
+const MAX_LOG_BYTES = 8 * 1024 * 1024;
 import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
 import { countSessions } from "../../metrics/registry.js";
@@ -98,7 +98,7 @@ export async function execOnClient(
   return result.stdout.toString();
 }
 
-export async function logsOnClient(
+async function logsOnClient(
   client: Client,
   command: string,
   cli?: DockerCli,
