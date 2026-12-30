@@ -6,6 +6,7 @@ import { managerHandler, ManagerInputError } from "./route-helpers.js";
 import type { HealthCheckEvent, ManagerRoutesDeps } from "./types.js";
 import type { HealthHistoryRow, HostMetricsRepository } from "../repository.js";
 import { shellQuote } from "../../../../types/shell-quote.js";
+import { mapLimit } from "../../../utils/limiter.js";
 import type {
   HealthCheck,
   HealthLevel,
@@ -20,6 +21,7 @@ const MAX_CHECKS = 100;
 const MAX_COMMAND_LENGTH = 2000;
 const MAX_OUTPUT = 4096;
 const SCRIPT_TIMEOUT_MS = 15000;
+const CHECKS_AT_ONCE = 5;
 
 function isOptionalNumber(value: unknown): boolean {
   return value === undefined || value === null || Number.isFinite(value);
@@ -88,13 +90,22 @@ const TCP_CHECK = [
   'if [ "$r" = 0 ]; then echo "ok $d"; else echo "fail $d"; fi',
 ].join("; ");
 
+// With a time limit where there is one, so a dead network share does not leave
+// a df behind on every run.
+const DISK_CHECK = [
+  "T=",
+  'timeout 5 true >/dev/null 2>&1 && T="timeout 6"',
+  'LC_ALL=C exec $T df "$1" -- "$2"',
+].join("; ");
+
 /** Build a command that runs the check from the host and prints "ok latency". */
 export function buildHealthCheckCommand(check: HealthCheck): string {
   if (check.type === "tcp") {
     return `sh -c ${shellQuote(TCP_CHECK)} sh ${shellQuote(check.target)} ${Number(check.port)}`;
   }
   if (check.type === "disk") {
-    return `env LC_ALL=C df -P${check.kind === "inodes" ? "i" : ""} -- ${shellQuote(check.target)}`;
+    const flags = check.kind === "inodes" ? "-Pi" : "-P";
+    return `sh -c ${shellQuote(DISK_CHECK)} sh ${flags} ${shellQuote(check.target)}`;
   }
   // http
   const scheme = check.target.includes("://") ? "" : "http://";
@@ -222,8 +233,12 @@ export async function runChecks(
   client: Client,
   checks: HealthCheck[],
 ): Promise<HealthResult[]> {
-  return Promise.all(
-    checks.map(async (check) => {
+  // Every check is a channel of one connection and sshd allows ten of them,
+  // so more at once would report healthy checks as failed.
+  return mapLimit(
+    checks,
+    CHECKS_AT_ONCE,
+    async (check): Promise<HealthResult> => {
       if (check.type === "script") {
         try {
           return parseScriptResult(
@@ -257,7 +272,7 @@ export async function runChecks(
           detail: "error",
         };
       }
-    }),
+    },
   );
 }
 

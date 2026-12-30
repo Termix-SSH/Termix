@@ -1,5 +1,7 @@
 import { capLines } from "../../../utils/cap-lines.js";
 import { execCommand } from "../../../hosts/commands.js";
+import { SAFE_DF } from "../../../hosts/scripts/df.js";
+import { posixScript } from "../../../hosts/scripts/shell.js";
 import type { Router } from "express";
 import { managerHandler } from "./route-helpers.js";
 import type { ManagerRoutesDeps } from "./types.js";
@@ -47,7 +49,7 @@ interface MountUsage {
   mount: string;
 }
 
-const DF_CMD = "df -Pk 2>/dev/null | tail -n +2";
+const DF_SCRIPT = `${SAFE_DF}\nsdf -Pk`;
 
 export function parseDfMounts(output: string): MountUsage[] {
   const mounts: MountUsage[] = [];
@@ -123,7 +125,8 @@ export function registerSimpleReadRoutes(
     "/host-metrics/managers/disk-breakdown/:id",
     validateHostId,
     managerHandler(deps, "connect", "disk_breakdown", async (client) => {
-      const { stdout } = await execCommand(client, DF_CMD, 15000);
+      const { command, stdin } = posixScript(DF_SCRIPT);
+      const { stdout } = await execCommand(client, command, 15000, stdin);
       return { mounts: parseDfMounts(stdout) };
     }),
   );

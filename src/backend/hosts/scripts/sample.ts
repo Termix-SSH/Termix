@@ -4,6 +4,7 @@
  * dash and BusyBox, and with any awk.
  */
 import { capLines } from "../../utils/cap-lines.js";
+import { SAFE_DF } from "./df.js";
 import { shellQuote } from "./text.js";
 
 /** Read on every poll when wanted. The basics always run. */
@@ -192,8 +193,6 @@ fi`;
 /** Builds the script. Send it with `posixScript()`. */
 export function buildSampleScript(options: SampleOptions): string {
   const { parts, facts } = options;
-  const df = (args: string, path?: string) =>
-    `$T df ${args}${path === undefined ? "" : ` -- ${shellQuote(path)}`} 2>/dev/null`;
   const mounts = options.mounts ?? [];
   const lines = [
     `mark(){ printf '\\n@@%s\\n' "$1"; }`,
@@ -201,8 +200,8 @@ export function buildSampleScript(options: SampleOptions): string {
     `mark OS; printf '%s\\n' "$U"`,
     // macOS and FreeBSD have their own script.
     `case "$U" in Darwin|FreeBSD) exit 0 ;; esac`,
-    // An old BusyBox timeout has other arguments, so try it once.
-    `T=; timeout 5 true >/dev/null 2>&1 && T="timeout 10"`,
+    // Also sets T, the time limit; an old BusyBox timeout takes other arguments.
+    SAFE_DF,
     procScript(parts),
     `[ "$U" = Linux ] || { mark HOSTNAME; hostname; mark KERNEL; uname -r; }`,
     NETWORK,
@@ -224,11 +223,12 @@ export function buildSampleScript(options: SampleOptions): string {
   // These can hang on a dead share or a stuck driver, so they come last and
   // everything before them is kept.
   if (parts.has("gpu") && options.gpuScript) lines.push(options.gpuScript);
-  lines.push(`mark DF; ${df("-TkP")}`);
-  if (parts.has("inodes")) lines.push(`mark DFI; ${df("-iP")}`);
+  lines.push("mark DF; sdf -TkP");
+  if (parts.has("inodes")) lines.push("mark DFI; sdf -iP");
   mounts.forEach((path, i) => {
-    lines.push(`mark DF:${i}; ${df("-TkP", path)}`);
-    if (parts.has("inodes")) lines.push(`mark DFI:${i}; ${df("-iP", path)}`);
+    lines.push(`mark DF:${i}; pdf -TkP ${shellQuote(path)}`);
+    if (parts.has("inodes"))
+      lines.push(`mark DFI:${i}; pdf -iP ${shellQuote(path)}`);
   });
   if (facts.has("updates")) lines.push(UPDATES);
   lines.push("mark END");

@@ -34,11 +34,11 @@ describe("disk checks", () => {
   });
 
   it("quotes the path", () => {
-    expect(buildHealthCheckCommand({ ...check, target: "/a'; id" })).toBe(
-      "env LC_ALL=C df -Pi -- '/a'\\''; id'",
-    );
+    const command = buildHealthCheckCommand({ ...check, target: "/a'; id" });
+    expect(command).toContain('exec $T df "$1" -- "$2"');
+    expect(command.endsWith("sh -Pi '/a'\\''; id'")).toBe(true);
     expect(buildHealthCheckCommand({ ...check, kind: "space" })).toContain(
-      "df -P --",
+      "sh -P '/'",
     );
   });
 

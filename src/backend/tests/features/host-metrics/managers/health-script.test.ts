@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { execCommand } from "../../../../hosts/commands.js";
 import {
   numberLevel,
   parseChecks,
   parseScriptResult,
+  runChecks,
 } from "../../../../features/host-metrics/managers/health.js";
 import { type HealthCheck } from "../../../../features/host-metrics/managers/health-types.js";
+
+vi.mock("../../../../hosts/commands.js", () => ({ execCommand: vi.fn() }));
 
 const script = (extra: Partial<HealthCheck>): HealthCheck => ({
   id: "s1",
@@ -71,5 +75,27 @@ describe("script checks", () => {
         code: 0,
       }),
     ).toMatchObject({ ok: true, detail: "hello there" });
+  });
+});
+
+describe("running many checks", () => {
+  it("stays under the channels sshd allows on one connection", async () => {
+    let open = 0;
+    vi.mocked(execCommand).mockImplementation(async () => {
+      if (++open > 10) throw new Error("Channel open failure");
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      open--;
+      return { stdout: "active", stderr: "", code: 0 };
+    });
+    const checks = Array.from({ length: 30 }, (_, i) =>
+      script({ id: `s${i}`, kind: "status" }),
+    );
+
+    const results = await runChecks({} as never, checks);
+
+    expect(results.map((result) => result.checkId)).toEqual(
+      checks.map((check) => check.id),
+    );
+    expect(results.filter((result) => !result.ok)).toEqual([]);
   });
 });

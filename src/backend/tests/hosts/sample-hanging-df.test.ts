@@ -1,0 +1,127 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  buildBsdScript,
+  buildSampleScript,
+  sampleSections,
+} from "../../hosts/scripts/index.js";
+import { readDisk } from "../../features/host-metrics/widgets/disk-collector.js";
+
+const ROWS =
+  "Filesystem Type 1024-blocks Used Available Capacity Mounted on\n" +
+  "/dev/sda1 ext4 1000 500 500 50% /\n";
+
+// The scripts run for real, with a df that hangs like on a dead NFS share
+// whenever it is not told which disks to read.
+describe.runIf(process.platform === "linux")("a hanging mount", () => {
+  let dir: string;
+
+  const tool = (name: string, body: string) => {
+    writeFileSync(join(dir, name), `#!/bin/sh\n${body}\n`);
+    chmodSync(join(dir, name), 0o755);
+  };
+  const run = (script: string) => {
+    const started = Date.now();
+    const result = spawnSync("sh", ["-c", script], {
+      encoding: "utf8",
+      env: { PATH: `${dir}:${process.env.PATH}` },
+      timeout: 20_000,
+    });
+    const calls = readFileSync(join(dir, "calls"), "utf8").trim().split("\n");
+    return {
+      text: sampleSections(result.stdout),
+      calls,
+      ms: Date.now() - started,
+    };
+  };
+  const running = (pid: string) => {
+    try {
+      process.kill(Number(pid), 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "termix-df-"));
+    const timeout = execFileSync("sh", ["-c", "command -v timeout"], {
+      encoding: "utf8",
+    }).trim();
+    writeFileSync(join(dir, "calls"), "");
+    writeFileSync(join(dir, "pids"), "");
+    // The same time limit, only shorter.
+    tool("timeout", `shift\nexec ${timeout} 0.3 "$@"`);
+    tool(
+      "df",
+      `echo "$*" >>${dir}/calls
+case "$*" in
+*--*|-ikn) cat <<'ROWS'
+${ROWS}ROWS
+;;
+*) echo $$ >>${dir}/pids; exec sleep 30 ;;
+esac`,
+    );
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  const linux = () =>
+    buildSampleScript({
+      parts: new Set(["inodes"]),
+      facts: new Set(),
+      mounts: ["/mnt/dead"],
+    });
+
+  it("does not hold up the sample, and the local disks still show", () => {
+    const { text, calls, ms } = run(linux());
+
+    expect(ms).toBeLessThan(10_000);
+    expect("END" in text).toBe(true);
+    expect(readDisk(text, {}).percent).toBe(50);
+    // One run waits for the share, nothing after it does.
+    expect(calls.filter((call) => !call.includes("--"))).toEqual(["-TkP"]);
+    expect(calls.some((call) => call.includes("/mnt/dead"))).toBe(false);
+  });
+
+  it("leaves no df running on the host", () => {
+    run(linux());
+
+    const pids = readFileSync(join(dir, "pids"), "utf8").trim().split("\n");
+    expect(pids.filter(running)).toEqual([]);
+  });
+
+  it("is not started again while an earlier df is still stuck", () => {
+    const stat = join(dir, "stat");
+    writeFileSync(stat, "4242 (df) D 1 4242 4242 0 -1\n");
+    const script = linux().replace("' /proc/[0-9]*/stat &&", `' ${stat} &&`);
+    expect(script).toContain(stat);
+
+    const { text, calls } = run(script);
+
+    expect(calls.every((call) => call.includes("--"))).toBe(true);
+    expect(readDisk(text, {}).percent).toBe(50);
+  });
+
+  it("answers from what FreeBSD already knows", () => {
+    tool("ps", "true");
+    const script = buildBsdScript({
+      platform: "freebsd",
+      parts: new Set(),
+      facts: new Set(),
+    });
+
+    const { text, ms } = run(script);
+
+    expect(ms).toBeLessThan(10_000);
+    expect(text.DF).toContain("/dev/sda1");
+  });
+});

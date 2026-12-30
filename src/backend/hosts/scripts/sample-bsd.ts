@@ -118,6 +118,15 @@ const DISPLAYS = {
   freebsd: `mark PCI; pciconf -lv 2>/dev/null`,
 };
 
+// A dead network share hangs df. Its -n answers from what the kernel already
+// knows, for a run that timed out or one still stuck from before. macOS has no
+// timeout, so there the next sample notices the stuck one.
+const BSD_DF = `DH=; ps -axo state=,comm= 2>/dev/null | grep -q '^[DU].*[ /]df$' && DH=1
+mark DF
+[ -n "$DH" ] || { O=$($T df -ik 2>/dev/null); case $? in 124|137) DH=1 ;; *) printf '%s\\n' "$O" ;; esac; }
+[ -z "$DH" ] || df -ikn 2>/dev/null
+pdf(){ [ -n "$DH" ] || $T df -ik -- "$1" 2>/dev/null; }`;
+
 /** Builds the script. Send it with `posixScript()`. */
 export function buildBsdScript(options: BsdSampleOptions): string {
   const { platform, parts, facts } = options;
@@ -139,9 +148,9 @@ export function buildBsdScript(options: BsdSampleOptions): string {
   if (facts.has("gpu_hardware")) lines.push(DISPLAYS[platform]);
   if (parts.has("gpu") && platform === "freebsd")
     lines.push(nvidiaScript(options.nvidia));
-  lines.push("mark DF; $T df -ik 2>/dev/null");
+  lines.push(BSD_DF);
   mounts.forEach((path, i) => {
-    lines.push(`mark DF:${i}; $T df -ik -- ${shellQuote(path)} 2>/dev/null`);
+    lines.push(`mark DF:${i}; pdf ${shellQuote(path)}`);
   });
   if (options.disks && platform === "freebsd")
     lines.push("mark GEOM; $T geom disk list 2>/dev/null");
