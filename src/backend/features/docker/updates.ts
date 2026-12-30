@@ -330,9 +330,10 @@ export function registerUpdates(
             result[image] = await checkImage(session, image, missing, {
               refresh,
               limited,
-            }).catch(
-              (): ImageUpdate => ({ status: "unknown", reason: "registry" }),
-            );
+            }).catch((): ImageUpdate => ({
+              status: "unknown",
+              reason: "registry",
+            }));
           }
         };
         await Promise.all(

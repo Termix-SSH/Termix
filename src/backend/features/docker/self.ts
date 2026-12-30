@@ -18,7 +18,7 @@ export function containerIdIn(mountinfo: string): string | null {
 
 let own: string | null | undefined;
 
-export function ownContainerId(): string | null {
+function ownContainerId(): string | null {
   if (own === undefined) {
     try {
       own = containerIdIn(readFileSync("/proc/self/mountinfo", "utf8"));

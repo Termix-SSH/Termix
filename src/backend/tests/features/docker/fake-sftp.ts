@@ -8,7 +8,10 @@ export function fakeSftp(
     stat(path: string, cb: (err: Error | null, stats?: unknown) => void) {
       const data = files.get(path);
       if (data === undefined) return cb(new Error("No such file"));
-      cb(null, { size: data.length, mode: 0o100000 | (modes.get(path) ?? 0o664) });
+      cb(null, {
+        size: data.length,
+        mode: 0o100000 | (modes.get(path) ?? 0o664),
+      });
     },
     readFile(path: string, cb: (err: Error | null, data?: Buffer) => void) {
       cb(null, Buffer.from(files.get(path) ?? ""));
