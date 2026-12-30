@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../utils/error-message.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import type { WebSocket } from "ws";
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
@@ -149,7 +150,19 @@ export class SSHHostKeyVerifier {
     preloadedHost?: SavedHostKey | null,
     verifierOptions: HostVerifierOptions = {},
   ): Promise<(hostkey: Buffer, verify: (valid: boolean) => void) => void> {
-    return (hostkey: Buffer, verify: (valid: boolean) => void): void => {
+    return (hostkey: Buffer, tellSsh: (valid: boolean) => void): void => {
+      const verify = (valid: boolean) => {
+        try {
+          tellSsh(valid);
+        } catch (error) {
+          // The connection ended while the question was open.
+          sshLogger.debug("Host key answer came too late", {
+            operation: "host_key_answer_late",
+            hostId: hostId ?? undefined,
+            error: getErrorMessage(error),
+          });
+        }
+      };
       const offered: OfferedKey = {
         ip,
         port,

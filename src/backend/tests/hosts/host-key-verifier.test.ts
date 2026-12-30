@@ -18,7 +18,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => repo,
 }));
 vi.mock("../../logging/logger.js", () => ({
-  sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
 function socketAnswering(action: "accept" | "reject") {
@@ -66,6 +66,26 @@ describe("quick connect host keys", () => {
     const yes = socketAnswering("accept");
     expect(await verifyUnsaved(yes.socket)).toBe(true);
     expect(yes.sent[0]).toContain("host_key_verification_required");
+  });
+
+  it("ignores an answer for a connection that is gone", async () => {
+    const lost = vi.fn();
+    process.on("unhandledRejection", lost);
+    const verifier = await SSHHostKeyVerifier.createHostVerifier(
+      null,
+      "10.0.0.5",
+      22,
+      socketAnswering("reject").socket,
+      "user",
+    );
+    const verify = vi.fn(() => {
+      throw new TypeError("protocol._destruct is not a function");
+    });
+    verifier(Buffer.from("quick-key"), verify);
+    await vi.waitFor(() => expect(verify).toHaveBeenCalledOnce());
+    await new Promise((done) => setImmediate(done));
+    process.off("unhandledRejection", lost);
+    expect(lost).not.toHaveBeenCalled();
   });
 
   it("does not ask again for a key the user accepted", async () => {

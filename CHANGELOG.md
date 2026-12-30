@@ -339,6 +339,7 @@
 - Remote desktop opens directly in the app: RDP, VNC and Telnet with clipboard, audio, drives and resize. Saved connections, recording settings and guest links are kept
 - The remote desktop picture fills its pane under one thin bar. Keys like Esc, Tab, function keys and sticky Ctrl, Alt and Shift sit in a Keys menu, and full screen hides the bar until the pointer reaches the top edge
 - When a jump host does not connect, a remote desktop says why, for example that its key is not trusted yet
+- When a jump host fails, the message says which one it was, and the host test tells a jump host or proxy problem from one with the server
 - A remote session's picture quality and sound can be changed from the bar, which reconnects the session
 - A remote desktop host that asks for a login shows the form inside the pane
 - Docker opens directly in the app: containers, images, volumes, networks, stacks, logs, stats and a container shell. Host settings and dashboard cards are kept
