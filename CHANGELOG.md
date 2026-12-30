@@ -637,6 +637,8 @@
 - Over FTP, WebDAV and SMB, uploading or saving over a file keeps the old one until the new one is complete, and making or renaming a file never replaces another one
 - A cancelled upload or a long download over FTP, WebDAV or SMB no longer closes the connection, and folders open while a file is on its way
 - Deleting a folder over FTP or SMB never deletes what a link inside it points at
+- In the desktop app, every save in an external editor reaches the host, also from editors that replace the file on each save
+- In the desktop app, a download to a full disk ends with an error instead of hanging
 - OIDC sign in works when the provider redirects its discovery address, like Nextcloud does
 - Client remote tunnels release their port on the host when the desktop app goes away, and can start right after a test
 - The Windows MSI no longer waits for Windows to make a restore point, which could take up to a minute with nothing moving, and it installs far fewer files. Updating from an older version waits for it one last time

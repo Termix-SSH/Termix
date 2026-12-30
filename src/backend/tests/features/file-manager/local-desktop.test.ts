@@ -7,10 +7,8 @@ import { PassThrough, Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import express from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  registerLocalDesktop,
-  sanitizeFileName,
-} from "../../../features/file-manager/local-desktop";
+import { registerLocalDesktop } from "../../../features/file-manager/local-desktop";
+import { sanitizeFileName } from "../../../features/file-manager/local-editor";
 
 interface Harness {
   call: (
@@ -331,6 +329,39 @@ describe("transfers", () => {
     expect(abort).toHaveBeenCalled();
   });
 
+  it("ends when the disk fills up between two chunks", async () => {
+    harness = await setup();
+    const sink = new PassThrough();
+    sink.on("error", () => {});
+    const abort = vi.fn(async () => {});
+    harness.local.fs.openDownload.mockResolvedValue({
+      path: "/tmp/x",
+      stream: sink,
+      publish: vi.fn(),
+      abort,
+    });
+    async function* body() {
+      yield Buffer.from("a");
+      sink.destroy(new Error("No space left"));
+      await new Promise((resolve) => setImmediate(resolve));
+      yield Buffer.from("b");
+    }
+    harness.local.pluginFetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      body: Readable.from(body()),
+    });
+    const res = await harness.call("/local/download", {
+      transferId: "t1",
+      origin: "local",
+      rootPath: "/tmp",
+      destPath: "/tmp/x",
+    });
+    expect(res.body).toMatchObject({ success: false, error: "No space left" });
+    expect(abort).toHaveBeenCalled();
+  });
+
   it("cancel reports false for an unknown transfer", async () => {
     harness = await setup();
     const res = await harness.call("/local/cancel", { transferId: "nope" });
@@ -417,6 +448,32 @@ describe("external editor", () => {
     expect(fs.readFileSync(opened, "utf8")).toBe("hi");
     expect(harness.local.fs.open).not.toHaveBeenCalled();
     await harness.call("/local/editor/close", { editId: res.body.editId });
+  });
+
+  it("sends every save of an editor that puts a new file in place", async () => {
+    harness = await setup();
+    const sent: string[] = [];
+    await harness.wsRoutes.get("/local-events")!({
+      userId: "user-1",
+      socket: {
+        readyState: 1,
+        send: (data: string) => sent.push(JSON.parse(data).content),
+        close: () => {},
+        on: () => {},
+      },
+    });
+    const res = await harness.call("/local/editor/open", {
+      fileName: "notes.txt",
+      content: "hi",
+    });
+    const file = String(res.body.path);
+    // File times move in steps of a few milliseconds.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    for (const text of ["one", "two"]) {
+      fs.writeFileSync(`${file}~`, text);
+      fs.renameSync(`${file}~`, file);
+      await vi.waitFor(() => expect(sent.at(-1)).toBe(text), 5000);
+    }
   });
 
   it("never passes an editor from the caller to the app", async () => {
