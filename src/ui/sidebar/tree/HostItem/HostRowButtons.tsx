@@ -25,7 +25,7 @@ import {
   canCopyHostPassword,
   canCopyHostSudoPassword,
 } from "./host-row-format";
-import { RowEntryItems } from "./HostRowMenu";
+import { RowEntryItems } from "./RowEntryItems";
 
 function ToolButton({
   entry,

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { toast } from "sonner";
 import { useTabs, useTranslation } from "@/app-api";
 import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -6,7 +7,6 @@ import { ServerIcon } from "@/components/icons";
 import { kit } from "@/components/kit-looks";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { useAreaPreferences } from "@/contexts/ui-preferences";
-import { duplicateHost } from "@/hosts/duplicate-host";
 import { requestBulkEdit } from "@/hosts/page-requests";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import { lazyPart } from "@/lib/lazy-part";
@@ -240,7 +240,11 @@ export function SidebarTree({
     editHost: onEditHost,
     shareHost: onShareHost,
     deleteHost: (host) => void deleteHosts(confirm, [host]),
-    duplicateHost: (host) => void duplicateHost(host, t),
+    // Cloning needs the whole host form, which stays out of the first load.
+    duplicateHost: (host) =>
+      void import("@/hosts/duplicate-host")
+        .then((m) => m.duplicateHost(host, t))
+        .catch(() => toast.error(t("hosts.failedToDuplicateHost"))),
     startHostDrag: (hostId) =>
       setDraggedHostIds(
         draggedWith(hostId, selectionMode ? selectedHostIds : undefined),

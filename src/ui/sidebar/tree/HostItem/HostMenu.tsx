@@ -1,5 +1,6 @@
 import type { Host } from "@/types/ui-types";
-import { HostRowMenu, type HostMenuCallbacks } from "./HostRowMenu";
+import { HostRowMenu } from "./HostRowMenu";
+import type { HostMenuCallbacks } from "./HostRowMenuItems";
 import { useHostDialogs } from "./use-host-dialogs";
 import { useHostRowActions, type OpenHostTab } from "./use-host-row-actions";
 

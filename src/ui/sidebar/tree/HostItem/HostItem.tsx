@@ -44,7 +44,8 @@ import {
   CompactDetails,
   CompactSpoken,
 } from "./HostRowDetails";
-import { HostRowMenu, type HostMenuCallbacks } from "./HostRowMenu";
+import { HostRowMenu } from "./HostRowMenu";
+import type { HostMenuCallbacks } from "./HostRowMenuItems";
 import { DragHandle, RowBadges, RowLogo, TrayToggle } from "./HostRowParts";
 import { HostRowNameLine } from "./HostRowNameLine";
 import { useHostDialogs } from "./use-host-dialogs";
