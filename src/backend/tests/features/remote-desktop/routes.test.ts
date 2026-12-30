@@ -1045,6 +1045,22 @@ describe("the engine", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("says why a jump host did not connect", async () => {
+    const jumped = target();
+    jumped.host.jumpHosts = [{ hostId: 3 }] as never;
+    server = await start({ protocolTargets: { "7:rdp": jumped } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    const reason = "This host's key is not trusted yet.";
+    vi.spyOn(server.mock.ctx.ssh, "jumpChain").mockRejectedValue(
+      new Error(reason),
+    );
+    const { status, body } = await server.request("POST", "/connect-host/7", {
+      protocol: "rdp",
+    });
+    expect(status).toBe(500);
+    expect(body.error).toBe(`A jump host did not connect. ${reason}`);
+  });
+
   it("sends H.264 to a browser that can play it, unless the host says no", async () => {
     server = await start({ protocolTargets: { "7:rdp": target() } });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);

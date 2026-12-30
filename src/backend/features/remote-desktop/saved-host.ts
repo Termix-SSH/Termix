@@ -192,15 +192,13 @@ async function throughJumpHosts(
         }
       : { ...direct, hostname: LOOPBACK, port: tunnel.port };
   } catch (error) {
+    const reason = getErrorMessage(error);
     log.error("Failed to reach the host through its jump hosts", {
       operation: "guac_ssh_tunnel_error",
       hostId,
-      error: getErrorMessage(error),
+      error: reason,
     });
-    throw new ConnectProblem(
-      500,
-      "Failed to establish SSH tunnel to remote host",
-    );
+    throw new ConnectProblem(500, `A jump host did not connect. ${reason}`);
   }
 }
 
