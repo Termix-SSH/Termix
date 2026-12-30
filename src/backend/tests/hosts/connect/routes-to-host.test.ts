@@ -228,6 +228,20 @@ describe("a chain of jump hosts", () => {
     await vi.waitFor(() => expect(open.size).toBe(0));
   });
 
+  it("ends on the signal while the last hop does not forward", async () => {
+    const a = await sshServer();
+    a.faults.forward = "silent";
+    const giveUp = new AbortController();
+    const connecting = connectHost(
+      host(9, 22, { jumpHosts: [hop(1, a.port)] }),
+      { ...options, signal: giveUp.signal },
+    );
+    await vi.waitFor(() => expect(a.connections()).toBe(1));
+    giveUp.abort(new Error("too slow"));
+    await expect(connecting).rejects.toThrow("too slow");
+    await allClosed();
+  });
+
   it("opens nothing once the signal has fired", async () => {
     const a = await sshServer();
     await expect(

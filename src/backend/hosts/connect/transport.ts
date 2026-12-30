@@ -86,15 +86,21 @@ async function openThroughJumpHosts(
       "jump-host",
     );
   }
+  // Ends the wait for the forward too.
+  const drop = () => closeClient(jumpClient);
+  if (signal?.aborted) drop();
+  signal?.addEventListener("abort", drop, { once: true });
   try {
     config.sock = await forwardThrough(jumpClient, host.ip, host.port || 22);
   } catch (error) {
-    closeClient(jumpClient);
+    drop();
     throw new SshTransportError(
       "Failed to forward through jump host: " + getErrorMessage(error),
       "jump-forward",
       { cause: error },
     );
+  } finally {
+    signal?.removeEventListener("abort", drop);
   }
   return { jumpClient, via: "jump" };
 }
