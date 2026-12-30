@@ -1048,6 +1048,22 @@ describe("FileManager list errors (#57)", () => {
     expect(mocks.connect).toHaveBeenCalledTimes(1);
     expect(grid().listError).toBe("Could not read this folder: Welcome");
   });
+
+  it("drops the selection when the folder opened can't be listed", async () => {
+    render(<FileManager initialHost={host} compact />);
+    await tick();
+    act(() => grid().onSelectionChange([child]));
+    expect(grid().selectedFiles).toEqual([child]);
+    mocks.get.mockRejectedValue({
+      response: { status: 422, data: { error: "no", listFailed: true } },
+    });
+    await act(async () => {
+      await grid().onFileOpen(child);
+    });
+    await tick();
+    expect(grid().listError).toBe("no");
+    expect(grid().selectedFiles).toEqual([]);
+  });
 });
 
 describe("FileManager start folder (#33)", () => {

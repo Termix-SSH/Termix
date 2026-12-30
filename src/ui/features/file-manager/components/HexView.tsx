@@ -370,7 +370,8 @@ export default function HexView({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ActionRow>
+      {/* Wraps, so the message stays on screen on a phone. */}
+      <ActionRow className="h-auto min-h-action-row flex-wrap py-1">
         <form className="flex shrink-0 items-center gap-2" onSubmit={jump}>
           <Input
             aria-label={t("fileManager.hex.offset")}

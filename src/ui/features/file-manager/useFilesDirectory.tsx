@@ -135,6 +135,8 @@ export function useFilesDirectory(
       // Shown in place of the list, so a folder that failed never looks
       // empty, on the first load too.
       setFiles([]);
+      // What was picked before is off screen and must not be acted on.
+      keepSelection([]);
       setListError(failure.message);
       if (!initialLoadDoneRef.current) return;
       toast.error(

@@ -234,3 +234,21 @@ test("copy to host refuses an unknown key, then copies once it is trusted", asyn
     await api.call("DELETE", `/host/db/host/${other.id}`);
   }
 });
+
+test("hex view says what is wrong on a phone", async ({ page }) => {
+  const folder = `~/${REMOTE.folder}/hex`;
+  await onHost(`rm -rf ${folder}; mkdir -p ${folder}; echo abc > ${folder}/a`);
+  await openHost(page, HOSTS.ssh, "Files");
+  const item = (name: string) =>
+    page.locator(`[data-file-path$="/${name}"]`).first();
+  await item(REMOTE.folder).dblclick();
+  await item("hex").dblclick();
+  await item("a").click({ button: "right" });
+  await menuItem(page, "Open as hex").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("textbox", { name: "Offset" }).fill("zzz");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page.getByText("Not an offset in this file")).toBeInViewport({
+    ratio: 1,
+  });
+});
