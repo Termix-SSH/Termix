@@ -25,7 +25,7 @@ export interface SharedSecretData {
   keyPassword?: string;
   keyType?: string;
   domain?: string;
-  /** A plugin protocol's declared credential fields. */
+  /** A plugin protocol's declared credential fields, or SSH's certificate. */
   fields?: Record<string, string>;
 }
 
@@ -418,6 +418,9 @@ class SharedHostSecretsManager {
               key: credential.privateKey || credential.key || undefined,
               keyPassword: credential.keyPassword || undefined,
               keyType: credential.keyType || undefined,
+              fields: credential.certPublicKey
+                ? { certPublicKey: credential.certPublicKey }
+                : undefined,
             },
           });
         }

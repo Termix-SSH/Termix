@@ -57,6 +57,7 @@ beforeAll(async () => {
       authType: "password",
       username: name,
       password: `${name}-pw`,
+      certPublicKey: `${name}-cert`,
     });
   const [mine, onFolder] = [
     await login(ALICE, "alice-host"),
@@ -180,6 +181,11 @@ describe("a list of things shared with someone", () => {
       logins.add(host?.username);
     }
     expect(logins.size).toBeGreaterThan(3);
+    // The owner lent this one, and its certificate comes along.
+    expect(await resolve(hostIds[3])).toMatchObject({
+      loginLent: true,
+      certPublicKey: "owner-3-cert",
+    });
 
     const used = () =>
       world.sqlite

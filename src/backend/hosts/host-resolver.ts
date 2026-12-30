@@ -401,6 +401,7 @@ async function resolveRecipientSshAuth(
         host.key = sharedAuth.key || null;
         host.keyPassword = sharedAuth.keyPassword || null;
         host.keyType = sharedAuth.keyType || null;
+        host.certPublicKey = sharedAuth.fields?.certPublicKey || null;
         host.username = pickResolvedUsername(
           host.username,
           sharedAuth.username,

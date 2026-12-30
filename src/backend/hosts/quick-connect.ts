@@ -29,6 +29,7 @@ export async function quickConnectHost(
   let resolvedKeyType = keyType;
   let resolvedAuthType = authType;
   let resolvedUsername = username;
+  let certPublicKey: string | null = null;
 
   if (authType === "credential" && credentialId) {
     const cred = await findUsableCredential(Number(credentialId), userId);
@@ -69,6 +70,7 @@ export async function quickConnectHost(
     resolvedKeyPassword = cred.keyPassword as string | undefined;
     resolvedKeyType = cred.keyType as string | undefined;
     resolvedAuthType = cred.authType as string | undefined;
+    certPublicKey = cred.certPublicKey ?? null;
 
     if (!overrideCredentialUsername) {
       resolvedUsername = cred.username as string;
@@ -90,6 +92,7 @@ export async function quickConnectHost(
     key: resolvedKey,
     keyPassword: resolvedKeyPassword,
     keyType: resolvedKeyType,
+    certPublicKey,
     jumpHosts: [],
     statusCheckEnabled: true,
     statusCheckInterval: null,
