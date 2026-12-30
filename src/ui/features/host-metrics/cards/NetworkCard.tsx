@@ -74,12 +74,7 @@ export function NetworkCard({
 }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const {
-    range: activeTab,
-    rows,
-    loading,
-    failed,
-  } = useHistoryRange();
+  const { range: activeTab, rows, loading, failed } = useHistoryRange();
 
   const interfaces = (metrics?.network?.interfaces ?? []).filter(
     (i) =>
