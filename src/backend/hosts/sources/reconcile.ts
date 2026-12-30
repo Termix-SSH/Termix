@@ -394,9 +394,228 @@ function newHost(
   } as PluginHostCreateInput;
 }
 
-export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
-  const { source, type, listing, store, picks } = input;
+/** What the machines of one sync share. */
+interface SyncRun extends ReconcileInput {
+  matcher: Awaited<ReturnType<typeof createMatcher>>;
+  result: SyncResult;
+}
+
+function settingsFor(
+  { type, config, listing }: SyncRun,
+  machine: SourceMachine,
+  current: Record<string, unknown>,
+  linked: boolean,
+) {
+  if (!type.hostSettings) return {};
   const scope = listing.scope ?? null;
+  return type.hostSettings(machine, { current, config, scope, linked });
+}
+
+async function saveLink(
+  { matcher, store, source }: SyncRun,
+  machineId: string,
+  values: HostSourceLinkValues,
+): Promise<void> {
+  const link = matcher.links.get(machineId);
+  const same =
+    link &&
+    Object.entries(values).every(
+      ([key, value]) => link[key as keyof HostSourceLinkRecord] === value,
+    );
+  if (!same) await store.saveLink(source.id, machineId, values);
+}
+
+/** The name, address and place that changed at the source, and the baseline. */
+function followFields(
+  { source, listing, matcher }: SyncRun,
+  machine: SourceMachine,
+  { host, written }: Matched,
+): { patch: PluginHostUpdateInput; next: Written } {
+  const name = follow(host.name ?? "", written.name, machine.name || undefined);
+  const ip = follow(host.ip, written.ip, machine.addresses[0]);
+  const place = follow(
+    placeOf(host),
+    written.place,
+    wantedPlace(source, listing, machine, matcher.hosts, host.id),
+  );
+  return {
+    patch: {
+      ...(name.write === undefined ? {} : { name: name.write }),
+      ...(ip.write === undefined ? {} : { ip: ip.write }),
+      ...(place.write === undefined ? {} : placeFields(place.write)),
+    },
+    next: {
+      tags: cleanTags(machine.tags),
+      ...(written.linked ? { linked: true } : {}),
+      name: name.last,
+      ip: ip.last,
+      place: place.last,
+    },
+  };
+}
+
+/** The host's tags with the ones the source changed. */
+function followTags(
+  goneTag: string,
+  { host, written, by }: Matched,
+  wanted: string[],
+): string[] {
+  const drop = new Set(written.tags.filter((tag) => !wanted.includes(tag)));
+  if (written.goneTagged || by === "claim") drop.add(goneTag);
+  return [
+    ...new Set([
+      ...hostTags(host).filter((tag) => !drop.has(tag)),
+      // One the user took off stays off.
+      ...wanted.filter((tag) => !written.tags.includes(tag)),
+    ]),
+  ];
+}
+
+/** Writes what changed at the source to the host the machine already is. */
+async function updateMatched(
+  run: SyncRun,
+  machine: SourceMachine,
+  match: Matched,
+): Promise<void> {
+  const { type, store, matcher, result } = run;
+  const { host, written } = match;
+  const { patch, next } = followFields(run, machine, match);
+
+  const tags = followTags(type.goneTag, match, next.tags);
+  if (!isDeepStrictEqual(tags, hostTags(host))) patch.tags = tags;
+
+  const own = await settingsFor(
+    run,
+    machine,
+    host.pluginSettings,
+    written.linked === true,
+  );
+  const changed = Object.entries(own).filter(
+    ([key, value]) => !isDeepStrictEqual(host.pluginSettings[key], value),
+  );
+  if (changed.length > 0) {
+    patch.pluginSettings = { [type.featureId]: Object.fromEntries(changed) };
+  }
+
+  const changes = Object.keys(patch).length > 0;
+  if (changes) {
+    const updated = await type.hosts.update(host.id, patch);
+    if (updated) matcher.hosts.set(host.id, updated);
+  }
+  if (match.from) await store.deleteLink(match.from.id);
+  matcher.take(host.id);
+  const wasLinked = matcher.links.get(machine.id)?.hostId === host.id;
+  await saveLink(run, machine.id, {
+    hostId: host.id,
+    waiting: false,
+    written: JSON.stringify(next),
+    goneAt: null,
+  });
+  if (!wasLinked) result.linked++;
+  else if (changes) result.updated++;
+  else result.unchanged++;
+}
+
+async function addMachine(run: SyncRun, machine: SourceMachine): Promise<void> {
+  const { source, type, listing, matcher } = run;
+  const tags = cleanTags(machine.tags);
+  const place = wantedPlace(source, listing, machine, matcher.hosts, null);
+  const own = await settingsFor(run, machine, {}, false);
+  // Something to show until the source knows the name.
+  const name = machine.name || machine.id;
+  const values = newHost(
+    source,
+    type,
+    { ...machine, name },
+    { place, tags },
+    run.credentialUsername,
+  );
+  const host = await type.hosts.create({
+    ...values,
+    pluginSettings: {
+      ...values.pluginSettings,
+      ...(Object.keys(own).length > 0 ? { [type.featureId]: own } : {}),
+    },
+  });
+  matcher.hosts.set(host.id, host);
+  matcher.take(host.id);
+  const written: Written = { name, ip: host.ip, place, tags };
+  await saveLink(run, machine.id, {
+    hostId: host.id,
+    waiting: false,
+    written: JSON.stringify(written),
+    goneAt: null,
+  });
+  run.result.created++;
+}
+
+async function syncMachine(
+  run: SyncRun,
+  machine: SourceMachine,
+): Promise<void> {
+  const { source, picks, matcher, result } = run;
+  const link = matcher.links.get(machine.id);
+  const linked = !!link?.hostId && matcher.hosts.has(link.hostId);
+  const picked = picks?.has(machine.id) ?? false;
+  if (!linked && picks && !picked) {
+    return saveLink(run, machine.id, { hostId: null, waiting: false });
+  }
+  // Left out before, or its host was deleted.
+  if (!linked && link && !link.waiting && !picked) return;
+
+  const match = matcher.find(machine);
+  if (match === "elsewhere") {
+    result.unchanged++;
+    return;
+  }
+  const wanted =
+    picked || link?.waiting || (source.keepInSync && !machine.optional);
+  if (match && (match.by !== "address" || wanted)) {
+    return updateMatched(run, machine, match);
+  }
+  if (!wanted) {
+    if (!machine.optional) result.notAdded++;
+    return;
+  }
+  if (machine.addresses[0]) return addMachine(run, machine);
+  await saveLink(run, machine.id, { hostId: null, waiting: true });
+  result.waiting++;
+}
+
+/** Tags or deletes the host of a machine the source no longer lists. */
+async function syncGone(
+  run: SyncRun,
+  link: HostSourceLinkRecord,
+  host: PluginHostRecord,
+): Promise<void> {
+  const { source, type, store, listing, result } = run;
+  const written = parseWritten(link.written);
+  if (
+    source.onGone === "delete" &&
+    listing.machines.length > 0 &&
+    !written.linked
+  ) {
+    await type.hosts.delete(host.id);
+    await store.deleteLink(link.id);
+    result.deleted++;
+    return;
+  }
+  if (source.onGone !== "keep" && !written.goneTagged) {
+    const tags = hostTags(host);
+    if (!tags.includes(type.goneTag)) {
+      await type.hosts.update(host.id, { tags: [...tags, type.goneTag] });
+    }
+    written.goneTagged = true;
+  }
+  await saveLink(run, link.machineId, {
+    written: JSON.stringify(written),
+    goneAt: link.goneAt ?? new Date().toISOString(),
+  });
+  result.gone++;
+}
+
+export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
+  const { listing, store, onError } = input;
   const result: SyncResult = {
     created: 0,
     linked: 0,
@@ -409,136 +628,7 @@ export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
     failed: 0,
   };
   const matcher = await createMatcher(input);
-  const { hosts, links } = matcher;
-
-  const settingsFor = async (
-    machine: SourceMachine,
-    current: Record<string, unknown>,
-    linked: boolean,
-  ) =>
-    type.hostSettings
-      ? await type.hostSettings(machine, {
-          current,
-          config: input.config,
-          scope,
-          linked,
-        })
-      : {};
-
-  const save = async (machineId: string, values: HostSourceLinkValues) => {
-    const link = links.get(machineId);
-    if (
-      link &&
-      Object.entries(values).every(
-        ([key, value]) => link[key as keyof HostSourceLinkRecord] === value,
-      )
-    ) {
-      return;
-    }
-    await store.saveLink(source.id, machineId, values);
-  };
-
-  const follows = async (machine: SourceMachine, match: Matched) => {
-    const { host, written } = match;
-    const link = links.get(machine.id);
-    const patch: PluginHostUpdateInput = {};
-    const next: Written = { tags: cleanTags(machine.tags) };
-    if (written.linked) next.linked = true;
-
-    const name = follow(
-      host.name ?? "",
-      written.name,
-      machine.name || undefined,
-    );
-    if (name.write !== undefined) patch.name = name.write;
-    next.name = name.last;
-
-    const ip = follow(host.ip, written.ip, machine.addresses[0]);
-    if (ip.write !== undefined) patch.ip = ip.write;
-    next.ip = ip.last;
-
-    const place = follow(
-      placeOf(host),
-      written.place,
-      wantedPlace(source, listing, machine, hosts, host.id),
-    );
-    if (place.write !== undefined) {
-      Object.assign(patch, placeFields(place.write));
-    }
-    next.place = place.last;
-
-    const current = hostTags(host);
-    const drop = new Set(written.tags.filter((t) => !next.tags.includes(t)));
-    if (written.goneTagged || match.by === "claim") drop.add(type.goneTag);
-    const tags = [
-      ...new Set([
-        ...current.filter((tag) => !drop.has(tag)),
-        // One the user took off stays off.
-        ...next.tags.filter((tag) => !written.tags.includes(tag)),
-      ]),
-    ];
-    if (!isDeepStrictEqual(tags, current)) patch.tags = tags;
-
-    const own = await settingsFor(
-      machine,
-      host.pluginSettings,
-      written.linked === true,
-    );
-    const changed = Object.entries(own).filter(
-      ([key, value]) => !isDeepStrictEqual(host.pluginSettings[key], value),
-    );
-    if (changed.length > 0) {
-      patch.pluginSettings = { [type.featureId]: Object.fromEntries(changed) };
-    }
-
-    if (Object.keys(patch).length > 0) {
-      const updated = await type.hosts.update(host.id, patch);
-      if (updated) hosts.set(host.id, updated);
-    }
-    if (match.from) await store.deleteLink(match.from.id);
-    matcher.take(host.id);
-    await save(machine.id, {
-      hostId: host.id,
-      waiting: false,
-      written: JSON.stringify(next),
-      goneAt: null,
-    });
-    if (link?.hostId !== host.id) result.linked++;
-    else if (Object.keys(patch).length > 0) result.updated++;
-    else result.unchanged++;
-  };
-
-  const add = async (machine: SourceMachine) => {
-    const tags = cleanTags(machine.tags);
-    const place = wantedPlace(source, listing, machine, hosts, null);
-    const own = await settingsFor(machine, {}, false);
-    // Something to show until the source knows the name.
-    const name = machine.name || machine.id;
-    const values = newHost(
-      source,
-      type,
-      { ...machine, name },
-      { place, tags },
-      input.credentialUsername,
-    );
-    const host = await type.hosts.create({
-      ...values,
-      pluginSettings: {
-        ...values.pluginSettings,
-        ...(Object.keys(own).length > 0 ? { [type.featureId]: own } : {}),
-      },
-    });
-    hosts.set(host.id, host);
-    matcher.take(host.id);
-    const written: Written = { name, ip: host.ip, place, tags };
-    await save(machine.id, {
-      hostId: host.id,
-      waiting: false,
-      written: JSON.stringify(written),
-      goneAt: null,
-    });
-    result.created++;
-  };
+  const run: SyncRun = { ...input, matcher, result };
 
   const seen = new Set<string>();
   for (const machine of listing.machines) {
@@ -546,79 +636,26 @@ export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
     if (seen.has(machine.id)) continue;
     seen.add(machine.id);
     try {
-      const link = links.get(machine.id);
-      const linked = !!link?.hostId && hosts.has(link.hostId);
-      const picked = picks?.has(machine.id) ?? false;
-      if (!linked && picks && !picked) {
-        await save(machine.id, { hostId: null, waiting: false });
-        continue;
-      }
-      // Left out before, or its host was deleted.
-      if (!linked && link && !link.waiting && !picked) continue;
-
-      const match = matcher.find(machine);
-      if (match === "elsewhere") {
-        result.unchanged++;
-        continue;
-      }
-      const wanted =
-        picked || link?.waiting || (source.keepInSync && !machine.optional);
-      if (match && (match.by !== "address" || wanted)) {
-        await follows(machine, match);
-        continue;
-      }
-      if (!wanted) {
-        if (!machine.optional) result.notAdded++;
-        continue;
-      }
-      if (!machine.addresses[0]) {
-        await save(machine.id, { hostId: null, waiting: true });
-        result.waiting++;
-        continue;
-      }
-      await add(machine);
+      await syncMachine(run, machine);
     } catch (error) {
       result.failed++;
-      input.onError?.(machine.name || machine.id, error);
+      onError?.(machine.name || machine.id, error);
     }
   }
 
-  const now = new Date().toISOString();
-  for (const link of links.values()) {
+  for (const link of matcher.links.values()) {
     if (seen.has(link.machineId)) continue;
-    const host = link.hostId ? hosts.get(link.hostId) : undefined;
+    const host = link.hostId ? matcher.hosts.get(link.hostId) : undefined;
     // An empty list is more likely a problem over there than no machines.
     if (!host) {
       if (listing.machines.length > 0) await store.deleteLink(link.id);
       continue;
     }
     try {
-      const written = parseWritten(link.written);
-      if (
-        source.onGone === "delete" &&
-        listing.machines.length > 0 &&
-        !written.linked
-      ) {
-        await type.hosts.delete(host.id);
-        await store.deleteLink(link.id);
-        result.deleted++;
-        continue;
-      }
-      if (source.onGone !== "keep" && !written.goneTagged) {
-        const tags = hostTags(host);
-        if (!tags.includes(type.goneTag)) {
-          await type.hosts.update(host.id, { tags: [...tags, type.goneTag] });
-        }
-        written.goneTagged = true;
-      }
-      await save(link.machineId, {
-        written: JSON.stringify(written),
-        goneAt: link.goneAt ?? now,
-      });
-      result.gone++;
+      await syncGone(run, link, host);
     } catch (error) {
       result.failed++;
-      input.onError?.(host.name ?? host.ip, error);
+      onError?.(host.name ?? host.ip, error);
     }
   }
   return result;
