@@ -76,6 +76,8 @@ export function AlertToaster({
     () =>
       store.onItem((item, isNew) => {
         if (!isNew || level.current === "off") return;
+        // Muted ones are filed quietly, and a read one was seen elsewhere.
+        if (item.muted || item.readAt) return;
         if (itemDisplay(item) === "popup") {
           const markRead = () => {
             void api.setRead([item.id], true).catch(() => {});

@@ -44,16 +44,19 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
     const maxItems = Math.max(1, config.maxItems || 10);
     const showRead = showsRead(config);
     const [items, setItems] = useState<AlertItem[] | null>(null);
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
       let cancelled = false;
       api
         .items({ unread: showRead ? undefined : true, limit: maxItems })
         .then((result) => {
-          if (!cancelled) setItems(result.items.slice(0, maxItems));
+          if (cancelled) return;
+          setItems(result.items.slice(0, maxItems));
+          setFailed(false);
         })
         .catch(() => {
-          if (!cancelled) setItems([]);
+          if (!cancelled) setFailed(true);
         });
       return () => {
         cancelled = true;
@@ -79,6 +82,16 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
       [showRead],
     );
 
+    useEffect(
+      () =>
+        store.onRemoved((ids) =>
+          setItems(
+            (prev) => prev && prev.filter((item) => !ids.includes(item.id)),
+          ),
+        ),
+      [],
+    );
+
     const markRead = async (id: number) => {
       try {
         const { count } = await api.setRead([id]);
@@ -88,6 +101,15 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
         // the next reload shows the real state
       }
     };
+
+    // Never "All clear" for a list that could not be read.
+    if (failed && !items?.length) {
+      return (
+        <div className="flex h-full w-full items-center justify-center p-3 text-center text-small text-error">
+          {t("widget.loadError")}
+        </div>
+      );
+    }
 
     if (items === null) {
       return <LoadingState compact label={t("widget.loading")} />;

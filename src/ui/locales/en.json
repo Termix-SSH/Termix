@@ -7857,7 +7857,8 @@
         "maxItems": "Max items",
         "showRead": "Show read alerts",
         "allClear": "All clear",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "loadError": "Could not load your alerts"
       },
       "plugin": {
         "name": "Alerts",

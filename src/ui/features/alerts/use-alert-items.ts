@@ -88,6 +88,15 @@ export function useAlertItems(
     [store, unreadOnly],
   );
 
+  useEffect(
+    () =>
+      store.onRemoved((ids) => {
+        const gone = new Set(ids);
+        setItems((current) => current.filter((item) => !gone.has(item.id)));
+      }),
+    [store],
+  );
+
   const setRead = async (ids: ReadIds, read: boolean) => {
     const { count } = await api.setRead(ids, read);
     store.setUnread(count);

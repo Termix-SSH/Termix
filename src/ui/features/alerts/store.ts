@@ -26,6 +26,7 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
   const listeners = createListeners();
   const itemListeners = createListeners<[item: AlertItem, isNew: boolean]>();
   const readListeners = createListeners<[ids: ReadIds, read: boolean]>();
+  const removedListeners = createListeners<[ids: number[]]>();
   let controller: AbortController | null = null;
   let offs: Array<() => void> = [];
 
@@ -41,10 +42,19 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
 
   const onItem = (item: AlertItem) => {
     const isNew = !seen.has(item.id);
-    seen.add(item.id);
+    // A muted one was never shown, so it is still new when its window ends.
+    if (!item.muted) seen.add(item.id);
     version++;
     emit();
     itemListeners.emit(item, isNew);
+  };
+
+  const markedRead = (ids: ReadIds, read: boolean) => {
+    readListeners.emit(ids, read);
+    // An unread only list has to load the ones that are unread again.
+    if (read) return;
+    version++;
+    emit();
   };
 
   const poll = async () => {
@@ -66,6 +76,14 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
           setUnread(Number((data as { count?: unknown }).count)),
         ),
         events.on("item", (data) => onItem(data as AlertItem)),
+        // Read or deleted in another tab, on another device or from a link.
+        events.on("read", (data) => {
+          const { ids, read } = data as { ids: ReadIds; read: boolean };
+          readListeners.emit(ids, read);
+        }),
+        events.on("removed", (data) =>
+          removedListeners.emit((data as { ids: number[] }).ids),
+        ),
         events.onStatus((up) => {
           if (!up) void poll();
         }),
@@ -94,8 +112,9 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
     onItem: itemListeners.subscribe,
 
     /** Tells every open list, so the bell and the page agree at once. */
-    markedRead: (ids: ReadIds, read: boolean) => readListeners.emit(ids, read),
+    markedRead,
     onRead: readListeners.subscribe,
+    onRemoved: removedListeners.subscribe,
 
     unread: () => unread,
     /** Bumps whenever an alert arrives, so open lists know to reload. */

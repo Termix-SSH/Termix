@@ -538,6 +538,14 @@ describe("the event stream", () => {
     await readUntil("Live one");
     await readUntil('"count":1');
     expect(text).toContain("event: item");
+
+    // What one tab reads or deletes, the others hear about.
+    const [first] = (await server.request("GET", "/items")).body.items;
+    await server.request("POST", "/items/read", { body: { ids: [first.id] } });
+    await readUntil(`event: read\ndata: {"ids":[${first.id}],"read":true}`);
+    await server.request("DELETE", `/items/${first.id}`);
+    await readUntil(`event: removed\ndata: {"ids":[${first.id}]}`);
+    expect(text).toContain("event: removed");
     controller.abort();
   });
 });

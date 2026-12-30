@@ -131,6 +131,7 @@ export function registerReadRoutes(
     if (!found) return gone(res);
     const { userId, item } = found;
     await repository.setRead(userId, [item.id], true);
+    stream.publish(userId, "read", { ids: [item.id], read: true });
     stream.publish(userId, "unread", {
       count: await repository.unreadCount(userId),
     });

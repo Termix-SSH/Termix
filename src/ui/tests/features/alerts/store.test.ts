@@ -91,6 +91,64 @@ describe("createAlertsStore", () => {
   });
 });
 
+describe("changes made somewhere else", () => {
+  const storeFed = (events: string[]) =>
+    createAlertsStore({
+      events: createUserEventsClient({
+        connect: async () => streaming(events),
+      }),
+      loadUnread: async () => 0,
+    });
+
+  it("hands read and deleted ids to the open lists", async () => {
+    const store = storeFed([
+      'event: read\ndata: {"ids":[4],"read":true}\n\n',
+      'event: read\ndata: {"ids":"all","read":false}\n\n',
+      'event: removed\ndata: {"ids":[2,3]}\n\n',
+    ]);
+    const read: unknown[] = [];
+    const removed: number[][] = [];
+    store.onRead((ids, value) => read.push([ids, value]));
+    store.onRemoved((ids) => removed.push(ids));
+
+    store.start();
+    await vi.waitFor(() => expect(removed).toEqual([[2, 3]]));
+    store.stop();
+
+    expect(read).toEqual([
+      [[4], true],
+      ["all", false],
+    ]);
+  });
+
+  it("treats an alert as new once its maintenance window lets it out", async () => {
+    const held = { ...item(9, "critical"), muted: true };
+    const store = storeFed([
+      `event: item\ndata: ${JSON.stringify(held)}\n\n`,
+      `event: item\ndata: ${JSON.stringify({ ...held, muted: false })}\n\n`,
+    ]);
+    const seen: Array<[boolean, boolean]> = [];
+    store.onItem((alert, isNew) => seen.push([!!alert.muted, isNew]));
+
+    store.start();
+    await vi.waitFor(() => expect(seen).toHaveLength(2));
+    store.stop();
+
+    expect(seen).toEqual([
+      [true, true],
+      [false, true],
+    ]);
+  });
+
+  it("loads again when alerts are unread once more", () => {
+    const store = storeFed([]);
+    store.markedRead([1], true);
+    expect(store.version()).toBe(0);
+    store.markedRead([1], false);
+    expect(store.version()).toBe(1);
+  });
+});
+
 describe("popups", () => {
   it("follows the user's level", () => {
     expect(shouldPopUp(item(1, "info"), "all")).toBe(true);

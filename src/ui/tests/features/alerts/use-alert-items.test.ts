@@ -20,6 +20,7 @@ it("keeps the alerts of the picked filter when an older answer comes late", asyn
   const store = {
     setUnread: vi.fn(),
     onRead: () => () => {},
+    onRemoved: () => () => {},
   } as unknown as AlertsStore;
   const filters: AlertFilters = { unreadOnly: false, severity: "", source: "" };
   const { result, rerender } = renderHook(

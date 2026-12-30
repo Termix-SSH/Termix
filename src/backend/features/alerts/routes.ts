@@ -173,11 +173,10 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     const userId = actor(ctx);
     const body = (req.body ?? {}) as Record<string, unknown>;
     const read = body.read !== false;
-    await repository.setRead(
-      userId,
-      body.all === true ? "all" : idList(body.ids),
-      read,
-    );
+    const ids = body.all === true ? "all" : idList(body.ids);
+    await repository.setRead(userId, ids, read);
+    // Their other tabs and devices mark the same rows.
+    stream.publish(userId, "read", { ids, read });
     await publishUnread(userId);
     res.json({ count: await repository.unreadCount(userId) });
   });
@@ -208,6 +207,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     const item = id ? await repository.deleteItem(userId, id) : null;
     if (!item) return res.status(404).json({ error: "Alert not found" });
     await announcements.forget(userId, item);
+    stream.publish(userId, "removed", { ids: [item.id] });
     await publishUnread(userId);
     res.json({ success: true });
   });
@@ -236,6 +236,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       req.query.read === "true",
     );
     for (const item of removed) await announcements.forget(userId, item);
+    stream.publish(userId, "removed", { ids: removed.map((item) => item.id) });
     await publishUnread(userId);
     res.json({ removed: removed.length });
   });

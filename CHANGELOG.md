@@ -741,6 +741,7 @@
 - Docker stacks made outside Termix show Start instead of Deploy, Redeploy and Pull, which always failed
 - The Docker update check asks a registry less often and stops at its rate limit, so large hosts no longer use up Docker Hub's pulls
 - A host that went down or came back while Termix was restarting now sends its alert
+- Reading or deleting an alert updates the lists in other tabs and devices
 
 ### Removed
 
