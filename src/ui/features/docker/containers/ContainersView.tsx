@@ -4,30 +4,22 @@ import { Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   ContainerIcon,
-  CopyIcon,
-  FileDirectoryIcon,
-  HistoryIcon,
-  InfoIcon,
   ListUnorderedIcon,
-  PauseIcon,
   PlayIcon,
-  PulseIcon,
   SquareIcon,
   SyncIcon,
   TerminalIcon,
-  TrashIcon,
   UploadIcon,
 } from "@/components/icons";
 import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import { ToolbarSelect } from "@/components/panel-layout";
-import type { RowAction } from "@/components/row-actions";
 import { ListRow } from "@/components/list";
 import { DockerPhoneList } from "../components/DockerPhoneList";
 import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { copyToClipboard } from "@/lib/clipboard";
+import { ErrorLine } from "@/components/form-row";
 import { useDockerApi } from "../docker-api";
 import type { DockerContainer, DockerStats } from "../types";
 import { UpdateBadge } from "../updates";
@@ -37,6 +29,8 @@ import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
 import { portList } from "@/features/docker/containers/port-list";
 import { useDockerPolling } from "../use-docker-polling";
+import { useCanChange } from "../can-change";
+import { containerRowActions } from "./container-row-actions";
 
 export type ContainerPageTab =
   "logs" | "stats" | "console" | "files" | "details";
@@ -64,7 +58,10 @@ export function ContainersView({
   onCreate,
   onDuplicate,
   rollbacks,
+  error,
 }: {
+  /** Why the list could not be read. */
+  error?: string | null;
   /** Missing where the host can't make containers. */
   onCreate?: () => void;
   onDuplicate?: (container: DockerContainer) => void;
@@ -86,6 +83,7 @@ export function ContainersView({
     (container) => updates.statusOf(container.image)?.status === "update",
   );
   const { run, busy } = useContainerActions(sessionId, onRefresh);
+  const canChange = useCanChange();
   const [search, setSearch] = React.useState("");
   const [state, setState] = React.useState<string>("all");
   const [stats, setStats] = React.useState<Record<string, DockerStats>>({});
@@ -117,116 +115,17 @@ export function ContainersView({
         )),
   );
 
-  const actionsFor = (container: DockerContainer): RowAction[] => {
-    const running = container.state === "running";
-    const paused = container.state === "paused";
-    const update = updates.statusOf(container.image)?.status === "update";
-    return [
-      {
-        id: "logs",
-        label: t("docker.logs"),
-        icon: <ListUnorderedIcon />,
-        onSelect: () => onOpen(container, "logs"),
-      },
-      {
-        id: "stats",
-        label: t("docker.stats"),
-        icon: <PulseIcon />,
-        onSelect: () => onOpen(container, "stats"),
-      },
-      {
-        id: "console",
-        label: t("docker.consoleTab"),
-        icon: <TerminalIcon />,
-        disabled: !running,
-        onSelect: () => onOpen(container, "console"),
-      },
-      ...(canBrowse
-        ? [
-            {
-              id: "files",
-              label: t("docker.files.tab"),
-              icon: <FileDirectoryIcon />,
-              onSelect: () => onOpen(container, "files"),
-            },
-          ]
-        : []),
-      {
-        id: "details",
-        label: t("docker.resources.inspect"),
-        icon: <InfoIcon />,
-        onSelect: () => onOpen(container, "details"),
-      },
-      {
-        id: running ? "stop" : "start",
-        label: running ? t("docker.stop") : t("docker.start"),
-        icon: running ? <SquareIcon /> : <PlayIcon />,
-        separator: true,
-        disabled: paused,
-        onSelect: () => void run(container, running ? "stop" : "start"),
-      },
-      {
-        id: "restart",
-        label: t("docker.restart"),
-        icon: <SyncIcon />,
-        disabled: !running,
-        onSelect: () => void run(container, "restart"),
-      },
-      {
-        id: paused ? "unpause" : "pause",
-        label: paused ? t("docker.resume") : t("docker.pause"),
-        icon: paused ? <PlayIcon /> : <PauseIcon />,
-        disabled: !running && !paused,
-        onSelect: () => void run(container, paused ? "unpause" : "pause"),
-      },
-      ...(rollbacks.of(containerName(container))
-        ? [
-            {
-              id: "go-back",
-              label: t("docker.rollback.goBack"),
-              icon: <HistoryIcon />,
-              disabled: rollbacks.busy !== null,
-              onSelect: () => void rollbacks.restore(containerName(container)),
-            },
-          ]
-        : []),
-      ...(update
-        ? [
-            {
-              id: "update",
-              label: t("docker.updates.update"),
-              icon: <UploadIcon />,
-              disabled: updates.updating.size > 0,
-              onSelect: () => updates.update(container),
-            },
-          ]
-        : []),
-      ...(onDuplicate
-        ? [
-            {
-              id: "duplicate",
-              label: t("docker.duplicate"),
-              icon: <ContainerIcon />,
-              onSelect: () => onDuplicate(container),
-            },
-          ]
-        : []),
-      {
-        id: "copy-id",
-        label: t("docker.copyId"),
-        icon: <CopyIcon />,
-        separator: true,
-        onSelect: () => void copyToClipboard(container.id),
-      },
-      {
-        id: "remove",
-        label: t("docker.remove"),
-        icon: <TrashIcon />,
-        danger: true,
-        onSelect: () => void run(container, "remove"),
-      },
-    ];
-  };
+  const actionsFor = (container: DockerContainer) =>
+    containerRowActions(container, {
+      t,
+      canChange,
+      canBrowse,
+      onOpen,
+      run,
+      onDuplicate,
+      rollbacks,
+      updates,
+    });
 
   const columns: TableColumn<DockerContainer>[] = [
     {
@@ -309,28 +208,32 @@ export function ContainersView({
         const working = !!busy[item.id];
         return (
           <span className="flex items-center justify-end">
-            <IconButton
-              label={running ? t("docker.stop") : t("docker.start")}
-              disabled={working || item.state === "paused"}
-              busy={busy[item.id] === "start" || busy[item.id] === "stop"}
-              onClick={(event) => {
-                event.stopPropagation();
-                void run(item, running ? "stop" : "start");
-              }}
-            >
-              {running ? <SquareIcon /> : <PlayIcon />}
-            </IconButton>
-            <IconButton
-              label={t("docker.restart")}
-              disabled={working || !running}
-              busy={busy[item.id] === "restart"}
-              onClick={(event) => {
-                event.stopPropagation();
-                void run(item, "restart");
-              }}
-            >
-              <SyncIcon />
-            </IconButton>
+            {canChange && (
+              <>
+                <IconButton
+                  label={running ? t("docker.stop") : t("docker.start")}
+                  disabled={working || item.state === "paused"}
+                  busy={busy[item.id] === "start" || busy[item.id] === "stop"}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void run(item, running ? "stop" : "start");
+                  }}
+                >
+                  {running ? <SquareIcon /> : <PlayIcon />}
+                </IconButton>
+                <IconButton
+                  label={t("docker.restart")}
+                  disabled={working || !running}
+                  busy={busy[item.id] === "restart"}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void run(item, "restart");
+                  }}
+                >
+                  <SyncIcon />
+                </IconButton>
+              </>
+            )}
             <IconButton
               label={t("docker.logs")}
               onClick={(event) => {
@@ -358,6 +261,10 @@ export function ContainersView({
 
   const empty = !loaded ? (
     <LoadingState label={t("docker.loadingContainers")} />
+  ) : error && containers.length === 0 ? (
+    <div className="p-3">
+      <ErrorLine>{error}</ErrorLine>
+    </div>
   ) : (
     <EmptyState
       icon={ContainerIcon}
@@ -378,12 +285,14 @@ export function ContainersView({
       <span className="text-small text-fg-dim whitespace-nowrap">
         {t("docker.updates.available", { count: outdated.length })}
       </span>
-      <Button
-        disabled={updates.updating.size > 0}
-        onClick={() => updates.updateAll(outdated)}
-      >
-        {t("docker.updates.updateAll")}
-      </Button>
+      {canChange && (
+        <Button
+          disabled={updates.updating.size > 0}
+          onClick={() => updates.updateAll(outdated)}
+        >
+          {t("docker.updates.updateAll")}
+        </Button>
+      )}
     </>
   );
   return (

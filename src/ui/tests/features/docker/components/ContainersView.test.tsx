@@ -10,6 +10,7 @@ vi.mock("@/features/docker/docker-api", () => ({
 }));
 
 import { ContainersView } from "@/features/docker/containers/ContainersView";
+import { CanChangeContext } from "@/features/docker/can-change";
 import { DockerVisibleContext } from "@/features/docker/use-docker-polling";
 import type { DockerContainer } from "@/features/docker/types";
 import type { Rollbacks } from "@/features/docker/use-rollbacks";
@@ -131,5 +132,39 @@ describe("the New container button", () => {
       screen.getByRole("button", { name: "docker.create.title" }),
     );
     expect(onCreate).toHaveBeenCalledWith();
+  });
+});
+
+describe("someone who may only look", () => {
+  const readOnly = (error: string | null = null, rows = containers) =>
+    render(
+      <CanChangeContext.Provider value={false}>
+        <ContainersView
+          nav={null}
+          sessionId="s1"
+          containers={rows}
+          loaded
+          error={error}
+          onRefresh={vi.fn()}
+          onOpen={vi.fn()}
+          rollbacks={rollbacks}
+        />
+      </CanChangeContext.Provider>,
+    );
+
+  it("gets no start, stop or restart, and keeps logs and shell", () => {
+    readOnly();
+    expect(screen.queryByLabelText("docker.stop")).toBeNull();
+    expect(screen.queryByLabelText("docker.start")).toBeNull();
+    expect(screen.queryByLabelText("docker.restart")).toBeNull();
+    expect(screen.getAllByLabelText("docker.logs").length).toBe(2);
+  });
+
+  it("is told why the list is empty when it could not be read", () => {
+    readOnly("permission denied", []);
+    expect(screen.getByRole("alert").textContent).toContain(
+      "permission denied",
+    );
+    expect(screen.queryByText("docker.noContainersFound")).toBeNull();
   });
 });

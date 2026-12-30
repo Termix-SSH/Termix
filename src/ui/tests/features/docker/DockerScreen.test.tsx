@@ -232,3 +232,42 @@ describe("DockerScreen", () => {
     expect(screen.getByText("Check again")).toBeTruthy();
   });
 });
+
+describe("a dropped session", () => {
+  it("connects again instead of failing forever", async () => {
+    const api = stubApi({ success: true, status: "success" });
+    const answer = api.get.getMockImplementation();
+    let dropped = true;
+    api.get.mockImplementation(async (url: string) => {
+      if (dropped && /^\/containers\/[^/]+$/.test(url)) {
+        dropped = false;
+        throw {
+          response: {
+            status: 400,
+            data: { error: "gone", code: "SESSION_GONE" },
+          },
+        };
+      }
+      return answer!(url);
+    });
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      hosts: [host(true)],
+      api,
+    });
+    rendered.renderTab("docker", {
+      host: host(true),
+      label: "box",
+      isVisible: true,
+    });
+    await waitFor(
+      () =>
+        expect(
+          api.post.mock.calls.filter(([url]) => url === "/ssh/connect"),
+        ).toHaveLength(2),
+      { timeout: 5000 },
+    );
+    expect(await screen.findByText("web")).toBeTruthy();
+  });
+});

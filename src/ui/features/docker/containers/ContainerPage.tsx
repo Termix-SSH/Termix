@@ -20,6 +20,7 @@ import { RESTART_POLICIES, type RestartPolicy } from "@/types/docker-create";
 import type { DockerContainer, DockerHost } from "../types";
 import { useDockerApi } from "../docker-api";
 import { RollbackBand } from "../rollback";
+import { useCanChange } from "../can-change";
 import { type Rollbacks } from "@/features/docker/use-rollbacks";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
 import {
@@ -128,6 +129,7 @@ export function ContainerPage({
   const isMobile = useIsMobile();
   const { run, busy } = useContainerActions(sessionId, onRefresh);
   const files = usePluginComponent(CONTAINER_FILES);
+  const canChange = useCanChange();
 
   if (!container) {
     return (
@@ -158,67 +160,69 @@ export function ContainerPage({
       scroll={false}
       status={<ContainerStateBadge state={container.state} />}
       actions={
-        <>
-          <Button
-            disabled={!!working || paused}
-            busy={working === "start" || working === "stop"}
-            onClick={() => void run(container, running ? "stop" : "start")}
-          >
-            {running ? t("docker.stop") : t("docker.start")}
-          </Button>
-          {!isMobile && (
+        canChange && (
+          <>
             <Button
-              disabled={!!working || !running}
-              busy={working === "restart"}
-              onClick={() => void run(container, "restart")}
+              disabled={!!working || paused}
+              busy={working === "start" || working === "stop"}
+              onClick={() => void run(container, running ? "stop" : "start")}
             >
-              {t("docker.restart")}
+              {running ? t("docker.stop") : t("docker.start")}
             </Button>
-          )}
-          <RowMenuButton
-            actions={[
-              ...(isMobile
-                ? [
-                    {
-                      id: "restart",
-                      label: t("docker.restart"),
-                      icon: <SyncIcon />,
-                      disabled: !!working || !running,
-                      onSelect: () => void run(container, "restart"),
-                    },
-                  ]
-                : []),
-              {
-                id: paused ? "unpause" : "pause",
-                label: paused ? t("docker.resume") : t("docker.pause"),
-                icon: paused ? <PlayIcon /> : <PauseIcon />,
-                disabled: !!working || (!running && !paused),
-                onSelect: () =>
-                  void run(container, paused ? "unpause" : "pause"),
-              },
-              ...(onDuplicate
-                ? [
-                    {
-                      id: "duplicate",
-                      label: t("docker.duplicate"),
-                      icon: <ContainerIcon />,
-                      onSelect: () => onDuplicate(container),
-                    },
-                  ]
-                : []),
-              {
-                id: "remove",
-                label: t("docker.remove"),
-                icon: <TrashIcon />,
-                danger: true,
-                separator: true,
-                disabled: !!working,
-                onSelect: () =>
-                  void run(container, "remove").then((ok) => ok && onBack()),
-              },
-            ]}
-          />
-        </>
+            {!isMobile && (
+              <Button
+                disabled={!!working || !running}
+                busy={working === "restart"}
+                onClick={() => void run(container, "restart")}
+              >
+                {t("docker.restart")}
+              </Button>
+            )}
+            <RowMenuButton
+              actions={[
+                ...(isMobile
+                  ? [
+                      {
+                        id: "restart",
+                        label: t("docker.restart"),
+                        icon: <SyncIcon />,
+                        disabled: !!working || !running,
+                        onSelect: () => void run(container, "restart"),
+                      },
+                    ]
+                  : []),
+                {
+                  id: paused ? "unpause" : "pause",
+                  label: paused ? t("docker.resume") : t("docker.pause"),
+                  icon: paused ? <PlayIcon /> : <PauseIcon />,
+                  disabled: !!working || (!running && !paused),
+                  onSelect: () =>
+                    void run(container, paused ? "unpause" : "pause"),
+                },
+                ...(onDuplicate
+                  ? [
+                      {
+                        id: "duplicate",
+                        label: t("docker.duplicate"),
+                        icon: <ContainerIcon />,
+                        onSelect: () => onDuplicate(container),
+                      },
+                    ]
+                  : []),
+                {
+                  id: "remove",
+                  label: t("docker.remove"),
+                  icon: <TrashIcon />,
+                  danger: true,
+                  separator: true,
+                  disabled: !!working,
+                  onSelect: () =>
+                    void run(container, "remove").then((ok) => ok && onBack()),
+                },
+              ]}
+            />
+          </>
+        )
       }
       toolbar={
         <>
@@ -235,7 +239,7 @@ export function ContainerPage({
           ) : (
             <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
           )}
-          {canRestartPolicy && (
+          {canRestartPolicy && canChange && (
             <span className="ms-auto">
               <RestartSelect sessionId={sessionId} containerId={container.id} />
             </span>

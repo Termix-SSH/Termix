@@ -1,3 +1,4 @@
+import type { SharePermissionLevel } from "@/types/ui-types";
 export interface DockerContainer {
   id: string;
   name: string;
@@ -129,6 +130,8 @@ export interface DockerHost {
   syncId?: string | null;
   connectionOrigin?: "local" | "remote" | null;
   pluginSettings?: Record<string, Record<string, unknown> | undefined>;
+  isShared?: boolean;
+  permissionLevel?: SharePermissionLevel;
 }
 
 /** The fields toDockerHost reads from a shell or API host. */
@@ -145,6 +148,8 @@ export function toDockerHost(record: DockerHostSource): DockerHost {
     ip: record.ip,
     port: record.port,
     username: record.username,
+    isShared: record.isShared,
+    permissionLevel: record.permissionLevel,
     syncId: record.syncId ?? null,
     connectionOrigin: record.connectionOrigin ?? null,
     pluginSettings: record.pluginSettings,

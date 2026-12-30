@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { HistoryIcon } from "@/components/icons";
 import { Pane } from "@/components/pane";
 import type { Rollbacks } from "@/features/docker/use-rollbacks";
+import { useCanChange } from "./can-change";
 
 /** On a container that was updated: what is kept, and the way back. */
 export function RollbackBand({
@@ -14,6 +15,7 @@ export function RollbackBand({
   rollbacks: Rollbacks;
 }) {
   const { t } = useTranslation();
+  const canChange = useCanChange();
   const item = rollbacks.of(name);
   if (!item) return null;
   const day = (time: number) => formatDate(time);
@@ -34,19 +36,23 @@ export function RollbackBand({
           {t("docker.rollback.volumeWarning")}
         </p>
       </div>
-      <Button
-        busy={rollbacks.busy === name}
-        onClick={() => void rollbacks.restore(name)}
-      >
-        {t("docker.rollback.goBack")}
-      </Button>
-      <Button
-        variant="ghost"
-        disabled={rollbacks.busy === name}
-        onClick={() => void rollbacks.forget(name)}
-      >
-        {t("docker.rollback.fine")}
-      </Button>
+      {canChange && (
+        <>
+          <Button
+            busy={rollbacks.busy === name}
+            onClick={() => void rollbacks.restore(name)}
+          >
+            {t("docker.rollback.goBack")}
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={rollbacks.busy === name}
+            onClick={() => void rollbacks.forget(name)}
+          >
+            {t("docker.rollback.fine")}
+          </Button>
+        </>
+      )}
     </Pane>
   );
 }

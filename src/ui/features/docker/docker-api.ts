@@ -64,6 +64,7 @@ export class DockerApiError extends Error {
     readonly connectionLogs?: ApiConnectionLog[],
     /** Set when a container was made but did not start. */
     readonly containerId?: string,
+    readonly code?: string,
   ) {
     super(message);
     this.name = "DockerApiError";
@@ -77,6 +78,7 @@ function apiError(error: unknown, action: string): DockerApiError {
         status?: number;
         data?: {
           containerId?: string;
+          code?: string;
           error?: string;
           message?: string;
           connectionLogs?: ApiConnectionLog[];
@@ -94,6 +96,7 @@ function apiError(error: unknown, action: string): DockerApiError {
     response?.status,
     data?.connectionLogs,
     data?.containerId,
+    data?.code,
   );
 }
 

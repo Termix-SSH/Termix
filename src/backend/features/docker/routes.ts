@@ -129,7 +129,10 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
     }
     const session = sessions.get(sessionId, userId);
     if (!session) {
-      res.status(400).json({ error: "SSH session not found or not connected" });
+      res.status(400).json({
+        error: "SSH session not found or not connected",
+        code: "SESSION_GONE",
+      });
       return null;
     }
     return session;
