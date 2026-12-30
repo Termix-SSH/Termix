@@ -12,7 +12,7 @@ import {
 } from "./passkeys.js";
 import type { CredentialRepository } from "./repository.js";
 import { passkeysOnSsoPage, passwordlessEnabled } from "./login-options.js";
-import { findUser as lookupUser } from "./users.js";
+import { findUser } from "./users.js";
 import { removeKey } from "./keys.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -38,6 +38,22 @@ export function registerPasskeyRoutes(
     if (!(await factor.isOn(userId))) return true;
     return proveKey(req, res, userId);
   }
+  /** A passkey signs in on its own, so adding one also asks for other factors. */
+  async function mayAddKey(
+    req: Request,
+    res: Response,
+    userId: string,
+  ): Promise<boolean> {
+    if (await factor.isOn(userId)) return proveKey(req, res, userId);
+    try {
+      await ctx.auth.assertSecondFactorProved(userId);
+      return true;
+    } catch (error) {
+      if (!(error instanceof LoginMethodError)) throw error;
+      res.status(error.status).json({ error: error.message, code: error.code });
+      return false;
+    }
+  }
 
   async function proveKey(
     req: Request,
@@ -57,9 +73,6 @@ export function registerPasskeyRoutes(
     }
     return true;
   }
-
-  const findUser = (column: "id" | "username", value: string) =>
-    lookupUser(ctx, column, value);
 
   /**
    * @openapi
@@ -108,9 +121,9 @@ export function registerPasskeyRoutes(
    *         description: User not found.
    */
   router.post("/register/options", async (req: Request, res: Response) => {
-    const user = await findUser("id", getActor()!);
+    const user = await findUser(ctx, getActor()!);
     if (!user) return res.status(404).json({ error: "User not found" });
-    if (!(await proveFactor(req, res, user.id))) return;
+    if (!(await mayAddKey(req, res, user.id))) return;
     res.json(
       await passkeys.registrationOptions({
         userId: user.id,
@@ -184,33 +197,21 @@ export function registerPasskeyRoutes(
    * /plugin-api/webauthn/authenticate/options:
    *   post:
    *     summary: Start passkey login
-   *     description: Public. Authentication options, optionally scoped to a username. The assertion is then sent to /users/auth/passkey/verify.
+   *     description: Public. Authentication options, the same for everyone. The assertion is then sent to /users/auth/passkey/verify.
    *     tags:
    *       - Passkeys
    *     responses:
    *       200:
    *         description: Authentication options and challenge id.
-   *       404:
-   *         description: No passkeys found for the user.
    */
   router.post("/authenticate/options", async (req: Request, res: Response) => {
     if (!(await passwordlessEnabled(ctx))) {
       return res.status(403).json({ error: "Passkey sign in is turned off" });
     }
-    const username =
-      typeof req.body?.username === "string" ? req.body.username.trim() : "";
-    let userId: string | undefined;
-    if (username) {
-      const user = await findUser("username", username);
-      if (!user) return res.status(404).json({ error: "No passkeys found" });
-      userId = user.id;
-    }
     const result = await passkeys.authenticationOptions({
-      userId,
       origin: requestOrigin(req.headers),
       userVerification: normalizeUserVerification(req.body?.userVerification),
     });
-    if (!result) return res.status(404).json({ error: "No passkeys found" });
     res.json(result);
   });
 

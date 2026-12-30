@@ -14,7 +14,6 @@ import { PUBLIC_PATHS, registerPasskeyRoutes } from "./routes.js";
 import { SECURITY_KEY_FACTOR, createFactorState } from "./factor.js";
 import { passkeysOnSsoPage, passwordlessEnabled } from "./login-options.js";
 import { registerCeremonies } from "./ceremonies.js";
-import { findUser } from "./users.js";
 
 export function start(ctx: FeatureContext): void {
   const { auth } = ctx;
@@ -46,24 +45,12 @@ export function start(ctx: FeatureContext): void {
       if (!(await passwordlessEnabled(ctx))) {
         throw new LoginMethodError("Passkey sign in is turned off", 403);
       }
-      const username =
-        typeof request.body?.username === "string"
-          ? request.body.username.trim()
-          : "";
-      let userId: string | undefined;
-      if (username) {
-        const user = await findUser(ctx, "username", username);
-        if (!user) throw new LoginMethodError("No passkeys found", 404);
-        userId = user.id;
-      }
       const result = await passkeys.authenticationOptions({
-        userId,
         origin: requestOrigin(request.headers),
         userVerification: normalizeUserVerification(
           request.body?.userVerification,
         ),
       });
-      if (!result) throw new LoginMethodError("No passkeys found", 404);
       return {
         publicKey: result.options as unknown as Record<string, unknown>,
         context: { challengeId: result.challengeId },

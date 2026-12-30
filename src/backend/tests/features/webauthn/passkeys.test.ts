@@ -30,6 +30,9 @@ vi.mock("../../../auth/login-rate-limiter.js", () =>
     (m) => m.mockLoginRateLimiter,
   ),
 );
+vi.mock("../../../auth/fresh-check.js", () =>
+  import("../../fixtures/feature-harness.js").then((m) => m.mockFreshCheck),
+);
 vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
@@ -268,47 +271,21 @@ describe("login", () => {
     expect(await loginWith(server)).toMatchObject({ mfaSatisfied: false });
   });
 
-  it("scopes the options to a username and 404s without passkeys", async () => {
+  it("asks for the PIN or biometric a passkey was added with", async () => {
     server = await startServer();
     await registerPasskey(server);
-    const options = await server.request("POST", "/authenticate/options", {
-      user: "",
-      body: { username: "user-1" },
-    });
-    expect(options.body.options.allowCredentials).toEqual([
-      { id: "cred-1", transports: ["internal"] },
-    ]);
-    expect(
-      (
-        await server.request("POST", "/authenticate/options", {
-          user: "",
-          body: { username: "user-2" },
-        })
-      ).status,
-    ).toBe(404);
-  });
+    await loginWith(server, { userVerification: "discouraged" });
+    expect(webauthn.verifyAuthentication).toHaveBeenLastCalledWith(
+      expect.objectContaining({ requireUserVerification: true }),
+    );
 
-  it("refuses a passkey that belongs to another user than asked for", async () => {
-    server = await startServer();
-    await registerPasskey(server);
-    const options = await server.request("POST", "/authenticate/options", {
-      user: "",
-      body: { username: "user-1" },
-    });
-    server.sqlite.exec("UPDATE p_webauthn_credentials SET user_id = 'user-2'");
-    await expect(
-      passkeyMethod(server).verify!(
-        {
-          body: {
-            challengeId: options.body.challengeId,
-            response: { id: "cred-1" },
-          },
-          query: {},
-          headers: {},
-        },
-        null,
-      ),
-    ).rejects.toMatchObject({ status: 401 });
+    server.sqlite.exec(
+      "UPDATE p_webauthn_credentials SET user_verification = 'preferred'",
+    );
+    await loginWith(server);
+    expect(webauthn.verifyAuthentication).toHaveBeenLastCalledWith(
+      expect.objectContaining({ requireUserVerification: false }),
+    );
   });
 
   it("refuses an unknown passkey and a failed assertion", async () => {
@@ -668,10 +645,7 @@ describe("steps Termix draws", () => {
     server = await startServer();
     await registerPasskey(server);
     const method = passkeyMethod(server);
-    const start = await method.options!(
-      request({ username: " user-1 " }),
-      null,
-    );
+    const start = await method.options!(request(), null);
     expect(start.publicKey).toMatchObject({ challenge: "auth-challenge" });
     expect(start.context).toEqual({ challengeId: expect.any(String) });
     const identity = await method.verify!(
@@ -679,15 +653,24 @@ describe("steps Termix draws", () => {
       null,
     );
     expect(identity).toMatchObject({ kind: "user", userId: "user-1" });
-    await expect(
-      method.options!(request({ username: "nobody" }), null),
-    ).rejects.toThrow(/No passkeys/);
   });
 
   it("asks for a key tap in the security key step", async () => {
     server = await startServer();
     const found = getSecondFactor("webauthn", "security-key");
     expect(found?.prompt).toEqual({ kind: "webauthn" });
+  });
+
+  it("asks for another second factor before a passkey is added", async () => {
+    server = await startServer();
+    featureCoreMocks.factorProved = false;
+    const route = await server.request("POST", "/register/options");
+    expect(route.status).toBe(403);
+    expect(route.body.code).toBe("STEP_UP_REQUIRED");
+    await expect(
+      run(server, "register", { name: "Laptop" }, { id: "cred-1" }),
+    ).rejects.toMatchObject({ status: 403, code: "STEP_UP_REQUIRED" });
+    expect(webauthn.registrationOptions).not.toHaveBeenCalled();
   });
 
   it("adds a passkey through the shell's key step", async () => {

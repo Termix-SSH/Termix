@@ -198,33 +198,23 @@ export function createPasskeyService(
       return true;
     },
 
+    /**
+     * The same for everyone, whatever name was typed: the browser offers the
+     * passkeys it has for this address.
+     */
     async authenticationOptions(input: {
-      userId?: string;
       origin: string;
       userVerification: UserVerification;
     }) {
       const rpID = new URL(input.origin).hostname;
-      let allowCredentials:
-        | { id: Base64URLString; transports?: AuthenticatorTransport[] }[]
-        | undefined;
-      if (input.userId) {
-        const credentials = await repository.listByUserId(input.userId);
-        if (credentials.length === 0) return null;
-        allowCredentials = credentials.map((credential) => ({
-          id: credential.credentialId as Base64URLString,
-          transports: parseTransports(credential.transports),
-        }));
-      }
       const { generateAuthenticationOptions } =
         await import("@simplewebauthn/server");
       const options = await generateAuthenticationOptions({
         rpID,
-        allowCredentials,
         userVerification: input.userVerification,
       });
       const challengeId = put(authentications, {
         challenge: options.challenge,
-        userId: input.userId,
         rpID,
         origin: input.origin,
         userVerification: input.userVerification,
@@ -330,13 +320,14 @@ export function createPasskeyService(
         throw new LoginMethodError("Invalid passkey response", 400);
       }
       const credential = await repository.findByCredentialId(response.id);
-      if (
-        !credential ||
-        (challenge.userId && challenge.userId !== credential.userId)
-      ) {
+      if (!credential) {
         throw new LoginMethodError("Passkey not recognized", 401);
       }
 
+      // The person chose this when they added the key; the browser can't lower it.
+      const mustVerify =
+        credential.userVerification === "required" ||
+        challenge.userVerification === "required";
       const { verifyAuthenticationResponse } =
         await import("@simplewebauthn/server");
       let verification: Awaited<
@@ -349,8 +340,12 @@ export function createPasskeyService(
           expectedOrigin: challenge.origin,
           expectedRPID: challenge.rpID,
           credential: toCredential(credential),
-          requireUserVerification: challenge.userVerification === "required",
-          advancedFIDOConfig: { userVerification: challenge.userVerification },
+          requireUserVerification: mustVerify,
+          advancedFIDOConfig: {
+            userVerification: mustVerify
+              ? "required"
+              : challenge.userVerification,
+          },
         });
       } catch (error) {
         ctx.log.warn(

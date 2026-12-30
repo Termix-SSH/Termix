@@ -16,6 +16,9 @@ vi.mock("../../../auth/login-rate-limiter.js", () =>
     (m) => m.mockLoginRateLimiter,
   ),
 );
+vi.mock("../../../auth/fresh-check.js", () =>
+  import("../../fixtures/feature-harness.js").then((m) => m.mockFreshCheck),
+);
 vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
@@ -129,6 +132,21 @@ describe("enrolment", () => {
     expect(row.secret).not.toContain(secret);
     expect(row.secret).toMatch(/^psenc:v1:totp:/);
     expect(row.pending_secret).toBeNull();
+  });
+
+  it("asks for the factor already in use before it turns on", async () => {
+    server = await startServer();
+    const setup = await server.request("POST", "/setup", { body: {} });
+    const body = { totp_code: codeFor(setup.body.secret) };
+    featureCoreMocks.factorProved = false;
+    const refused = await server.request("POST", "/enable", { body });
+    expect(refused.status).toBe(403);
+    expect(refused.body.code).toBe("STEP_UP_REQUIRED");
+
+    featureCoreMocks.factorProved = true;
+    expect((await server.request("POST", "/enable", { body })).status).toBe(
+      200,
+    );
   });
 
   it("leaves nothing enrolled when the secret can't be saved", async () => {

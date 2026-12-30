@@ -10,6 +10,7 @@ import type {
   PluginSecondFactor,
   PluginWebAuthnCeremony,
 } from "../plugins/sdk/backend.js";
+import { getActorSessionId } from "../plugins/actor.js";
 import {
   registerLoginMethod,
   registerSecondFactor,
@@ -191,6 +192,16 @@ export function createFeatureAuth(ctx: FeatureOwner) {
     registerWebAuthnCeremony(ceremony: PluginWebAuthnCeremony): void {
       const dispose = registerWebAuthnCeremony({ ...ceremony, pluginId: id });
       ctx.disposables.add(dispose, `WebAuthn ceremony "${ceremony.id}"`);
+    },
+
+    /**
+     * Throws STEP_UP_REQUIRED when the caller has a second factor and this
+     * session did not prove it lately.
+     */
+    async assertSecondFactorProved(userId: string): Promise<void> {
+      const { assertSecondFactorProved } =
+        await import("../auth/fresh-check.js");
+      await assertSecondFactorProved(userId, getActorSessionId());
     },
 
     async recordEnrollment(userId: string, factorId: string): Promise<void> {

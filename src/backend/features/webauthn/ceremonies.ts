@@ -20,7 +20,10 @@ import { getErrorMessage } from "../../utils/error-message.js";
  */
 export function registerCeremonies(
   ctx: Pick<FeatureContext, "db" | "log">,
-  auth: Pick<FeatureAuth, "registerWebAuthnCeremony">,
+  auth: Pick<
+    FeatureAuth,
+    "registerWebAuthnCeremony" | "assertSecondFactorProved"
+  >,
   repository: CredentialRepository,
   passkeys: PasskeyService,
   factor: FactorState,
@@ -32,9 +35,11 @@ export function registerCeremonies(
     id: "register",
     type: "create",
     options: async ({ userId, origin, extra }) => {
-      const user = await findUser(ctx, "id", userId);
+      const user = await findUser(ctx, userId);
       if (!user) throw new Error("User not found");
-      if ((await factor.isOn(userId)) && !passkeys.mayAddAnotherKey(userId)) {
+      if (!(await factor.isOn(userId))) {
+        await auth.assertSecondFactorProved(userId);
+      } else if (!passkeys.mayAddAnotherKey(userId)) {
         throw new LoginMethodError("Tap a key you already have first", 403);
       }
       const { options, challengeId } = await passkeys.registrationOptions({

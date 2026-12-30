@@ -2,6 +2,7 @@
 
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
+import { LoginMethodError } from "../../auth/types.js";
 import { runAsActor } from "../actor.js";
 import { databaseLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../runtime.js";
@@ -97,6 +98,9 @@ async function runCeremonyStep(
     if (typeof status === "number" && status >= 400 && status < 500) {
       res.status(status).json({
         error: error instanceof Error ? error.message.slice(0, 300) : "Refused",
+        ...(error instanceof LoginMethodError && error.code
+          ? { code: error.code }
+          : {}),
       });
       return;
     }

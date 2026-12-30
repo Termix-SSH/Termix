@@ -171,6 +171,7 @@ export function registerTotpRoutes(
       if (await totp.isEnrolled(userId)) {
         return res.status(400).json({ error: "TOTP is already enabled" });
       }
+      await auth.assertSecondFactorProved(userId);
       const pending = await totp.pendingSecretFor(userId, code);
       if (pending.status === "not-started") {
         return res.status(400).json({ error: "TOTP setup not initiated" });
@@ -194,7 +195,9 @@ export function registerTotpRoutes(
       });
     } catch (error) {
       if (error instanceof LoginMethodError) {
-        return res.status(error.status).json({ error: error.message });
+        return res
+          .status(error.status)
+          .json({ error: error.message, code: error.code });
       }
       logAndFail(ctx, res, "Failed to enable TOTP", error);
     }

@@ -36,6 +36,8 @@ import type { FeatureMigrations } from "../../features/migrations.js";
 export const featureCoreMocks = {
   enrollments: new Set<string>(),
   refuseEnrollment: null as string | null,
+  /** This session proved its second factor, or there is none to prove. */
+  factorProved: true,
   loginAttemptLimit: 5,
   coreSettings: { app_name: "Termix Test" } as Record<string, string>,
   disabledUsers: new Set<string>(),
@@ -46,6 +48,7 @@ export const featureCoreMocks = {
   reset(): void {
     this.enrollments.clear();
     this.refuseEnrollment = null;
+    this.factorProved = true;
     this.loginAttemptLimit = 5;
     this.coreSettings = { app_name: "Termix Test" };
     this.disabledUsers.clear();
@@ -112,6 +115,14 @@ export const mockCoreAuth = {
   },
   isSecondFactorAfterExternalLoginEnabled: () =>
     featureCoreMocks.coreSettings.second_factor_after_external_login === "true",
+};
+
+export const mockFreshCheck = {
+  assertSecondFactorProved: async () => {
+    if (!featureCoreMocks.factorProved) {
+      throw new LoginMethodError("Confirm first", 403, "STEP_UP_REQUIRED");
+    }
+  },
 };
 
 export const mockLoginRateLimiter = {

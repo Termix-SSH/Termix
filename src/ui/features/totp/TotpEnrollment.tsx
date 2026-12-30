@@ -7,6 +7,7 @@ import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { apiErrorMessage } from "@/lib/error-message";
+import { withStepUp } from "@/auth/with-step-up";
 
 import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";
@@ -91,9 +92,9 @@ export function TotpEnrollment() {
     }
     setLoading(true);
     try {
-      const { data } = await api.post<{ backup_codes?: string[] }>("enable", {
-        totp_code: code,
-      });
+      const { data } = await withStepUp(() =>
+        api.post<{ backup_codes?: string[] }>("enable", { totp_code: code }),
+      );
       setBackupCodes(data.backup_codes ?? []);
       setEnabled(true);
       setStep("backup");

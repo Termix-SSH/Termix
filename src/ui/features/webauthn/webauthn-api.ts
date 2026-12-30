@@ -1,4 +1,5 @@
 import type { PluginApiClient } from "@/app-api";
+import { withStepUp } from "@/auth/with-step-up";
 import { keyErrorText, keyProblem, keyProblemText } from "@/auth/key-problems";
 import { serverMessage } from "@/lib/error-message";
 import { createListeners } from "@/lib/listeners";
@@ -92,14 +93,16 @@ export function createWebAuthnApi(api: PluginApiClient) {
     ): Promise<void> {
       // While the step is on, another key needs a tap of one that is there.
       if ((await this.factorStatus()).enabled) await runStep("another-key");
-      await runStep(
-        "register",
-        {
-          name,
-          userVerification,
-          ...(askAfterPassword ? { askAfterPassword } : {}),
-        },
-        "",
+      await withStepUp(() =>
+        runStep(
+          "register",
+          {
+            name,
+            userVerification,
+            ...(askAfterPassword ? { askAfterPassword } : {}),
+          },
+          "",
+        ),
       );
       keyChanges.emit();
     },

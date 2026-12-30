@@ -12,7 +12,7 @@ import {
   startServerBackup,
   type ServerBackupState,
 } from "@/api/server-backup-api";
-import { requestStepUp } from "@/auth/step-up";
+import { withStepUp } from "@/auth/with-step-up";
 import { Button } from "@/components/button";
 import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
@@ -155,20 +155,9 @@ export function BackupSettings({
   /** Sends, and asks for the second factor once when the server wants it. */
   const guarded = async (send: () => Promise<void>): Promise<boolean> => {
     try {
-      await send();
+      await withStepUp(send);
       return true;
     } catch (error) {
-      const stepUp =
-        error instanceof BackupError && error.code === "STEP_UP_REQUIRED";
-      if (stepUp && (await requestStepUp())) {
-        try {
-          await send();
-          return true;
-        } catch (again) {
-          report(again);
-          return false;
-        }
-      }
       report(error);
       return false;
     }

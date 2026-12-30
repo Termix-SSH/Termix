@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ApiError } from "@/api/client";
 import type { Proof } from "@/api/login-change-api";
-import { requestStepUp } from "@/auth/step-up";
+import { withStepUp } from "@/auth/with-step-up";
 
 const codeOf = (error: unknown) =>
   error instanceof ApiError ? error.code : undefined;
@@ -32,14 +32,7 @@ export function useFreshCheck() {
         return null;
       }
     };
-    try {
-      return await attempt();
-    } catch (error) {
-      if (codeOf(error) !== "STEP_UP_REQUIRED" || !(await requestStepUp())) {
-        throw error;
-      }
-      return attempt();
-    }
+    return withStepUp(attempt);
   }
 
   return { password, setPassword, asked, send };

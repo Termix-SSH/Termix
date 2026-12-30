@@ -4,14 +4,13 @@ import type { FeatureContext } from "../types.js";
 
 export async function findUser(
   ctx: Pick<FeatureContext, "db">,
-  column: "id" | "username",
-  value: string,
+  id: string,
 ): Promise<{ id: string; username: string } | null> {
   const rows = await ctx.db
     .client()
     .select({ id: users.id, username: users.username })
     .from(users)
-    .where(eq(users[column], value))
+    .where(eq(users.id, id))
     .limit(1);
   return rows[0] ?? null;
 }
