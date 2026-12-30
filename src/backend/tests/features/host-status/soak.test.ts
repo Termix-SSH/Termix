@@ -97,7 +97,11 @@ function createWorld() {
         kv.set(key, JSON.parse(JSON.stringify(value)));
       },
     },
-    events: { emit: () => {} },
+    // The real listener, which marks the problem over.
+    events: {
+      emit: (topic: string, payload: unknown) =>
+        server!.mock.ctx.events.emit(topic, payload),
+    },
     log: {
       warn: (message: string) => {
         throw new Error(message);

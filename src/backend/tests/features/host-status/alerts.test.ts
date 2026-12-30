@@ -185,6 +185,17 @@ describe("host status alerts", () => {
     expect(f.sent).toEqual([]);
   });
 
+  it("closes the alert when host status alerts were turned off since", async () => {
+    const kv = new Map<string, unknown>([
+      ["alert-state", { hosts: { 1: false }, groups: [] }],
+    ]);
+    const f = fake({ setting: false, kv });
+    await f.alerter.load();
+    await report(f, 1, "online");
+    expect(f.sent).toEqual([]);
+    expect(f.resolved).toEqual(["host-status:1"]);
+  });
+
   it("makes one alert of many hosts dropping, and one of them returning", async () => {
     const f = fake();
     await down(f, 1, 2, 3, 4, 5);

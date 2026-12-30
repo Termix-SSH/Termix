@@ -292,8 +292,10 @@ export class StatusAlerter {
     this.changed = true;
     const left = group.down;
     const back = group.total - left.length;
-    this.resolved(group.key);
-    if (back > 0) {
+    // The message that says so closes the alert. Closing it first would leave
+    // no way to know which channels heard about it.
+    if (back <= 0) this.resolved(group.key);
+    else {
       this.send({
         title: `${back} ${back === 1 ? "host is" : "hosts are"} back online`,
         body: left.length
@@ -390,6 +392,8 @@ export class StatusAlerter {
   private async deliver(notification: PluginNotification): Promise<void> {
     try {
       if ((await this.ctx.settings.get<boolean>("alertOnOffline")) === false) {
+        const ended = notification.context?.resolvesKey;
+        if (typeof ended === "string") this.resolved(ended);
         return;
       }
       await this.ctx.notify.send(notification);
