@@ -1015,6 +1015,36 @@ describe("the engine", () => {
     });
   });
 
+  it("closes the jump tunnel when the token can't be made, and logs the real address", async () => {
+    const close = vi.fn(async () => {});
+    const forward = async () => ({
+      bindHost: "127.0.0.1",
+      bindPort: 4444,
+      close,
+    });
+    const jumped = target();
+    jumped.host.jumpHosts = [{ hostId: 3 }] as never;
+    setRunningTunnelsAccess({ forward } as never);
+    onTestFinished(() => setRunningTunnelsAccess(null));
+    server = await start({ protocolTargets: { "7:rdp": jumped } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    const record = vi.spyOn(server.mock.ctx.audit, "record");
+    const connect = () =>
+      server!.request("POST", "/connect-host/7", { protocol: "rdp" });
+
+    expect((await connect()).status).toBe(200);
+    expect(record.mock.lastCall?.[0]).toMatchObject({
+      resourceName: "10.0.0.7:3389",
+    });
+    expect(close).not.toHaveBeenCalled();
+
+    minted.mockImplementationOnce(() => {
+      throw new Error("no token");
+    });
+    expect((await connect()).status).toBe(500);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
   it("sends H.264 to a browser that can play it, unless the host says no", async () => {
     server = await start({ protocolTargets: { "7:rdp": target() } });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);

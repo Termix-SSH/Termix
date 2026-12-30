@@ -1,91 +1,10 @@
-import crypto from "crypto";
-import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
-import { normalizeKdcUrl } from "./engine/worker/rdp/kdc-url.js";
-import {
-  typedAddress,
-  typedAddressAllowed,
-} from "../../hosts/typed-address.js";
 import type { Request, Response, Router } from "express";
-import { isServerOwnedSetting, VIEW_ONLY_SETTING } from "./token-service.js";
-import {
-  buildRdpSettings,
-  rdpGraphics,
-  rdpMicrophone,
-} from "./rdp-settings.js";
-import { sessionLogin } from "./login-choice.js";
-import { hostTrust } from "./host-trust.js";
-import { LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
-import {
-  DEFAULT_PORT,
-  ENABLE_KEY,
-  PORT_KEY,
-  isRemoteProtocol,
-  readHostSettings,
-  overDefaults,
-  readDisplayDefaults,
-  REMOTE_PROTOCOLS,
-} from "./host-settings.js";
-import {
-  type RemoteProtocol,
-  currentSecurity,
-  withoutRetired,
-} from "./retired-options.js";
-import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
-import { withSessionChoices } from "./session-choices.js";
-import {
-  answerSettings,
-  gatewayAnswers,
-  gatewayIn,
-  rememberCertificate,
-  trustedCertificate,
-  withGateway,
-} from "./rd-gateway.js";
-import {
-  GATEWAY_DIAL_HOST,
-  GATEWAY_DIAL_PORT,
-} from "./engine/worker/rdp/gateway/settings.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
-import { builtinSessionId } from "./engine/index.js";
-
-import { resolveTarget, type RouteDeps } from "./route-helpers.js";
 import { actorOr401 } from "../shared/requests.js";
-
-const isVnc = (protocol: RemoteProtocol) =>
-  protocol === "vnc" || protocol === "ard";
-
-/** The host's display settings. The editor stores "auto" for a default. */
-function cleanGuacConfig(
-  raw: Record<string, unknown>,
-  protocol: RemoteProtocol,
-): Record<string, unknown> {
-  const config: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(withoutRetired(raw, protocol))) {
-    if (value !== "auto") config[key] = value;
-  }
-  for (const key of Object.keys(config)) {
-    // Waking the host is the Wake-on-LAN feature's job now.
-    if (isServerOwnedSetting(key) || key.startsWith("wol-")) delete config[key];
-  }
-  if (config.dpi != null) {
-    const dpi = parseInt(String(config.dpi), 10);
-    config.dpi = Number.isFinite(dpi) && dpi > 0 ? dpi : undefined;
-  }
-  if (isVnc(protocol)) {
-    // The browser always sends its own size, so a size picked for the host
-    // has to say that it is one.
-    const width = parseInt(String(config.width), 10);
-    const height = parseInt(String(config.height), 10);
-    if (width > 0 && height > 0) config["fixed-size"] = `${width}x${height}`;
-  }
-  return config;
-}
-
-/** Other addresses a session dials, which get the same check as the host. */
-function otherHosts(options: Record<string, unknown>): string[] {
-  const kdc = normalizeKdcUrl(String(options["kdc-url"] ?? ""));
-  return kdc ? [new URL(kdc).hostname] : [];
-}
+import { ConnectProblem } from "./connect-problem.js";
+import { quickConnect } from "./quick-connect.js";
+import { resolveTarget, type RouteDeps } from "./route-helpers.js";
+import { connectSavedHost, readProtocol } from "./saved-host.js";
 
 /** What the page may do with the session's content. The engine checks too. */
 function sessionLimits(config: Record<string, unknown>) {
@@ -98,26 +17,7 @@ function sessionLimits(config: Record<string, unknown>) {
   };
 }
 
-/** How long a client that can't ask again is kept waiting. */
-const HOLD_MS = 45_000;
-
-/**
- * Wakes the host when it asks for it. Still waking means the client should
- * ask again in a moment; one that can't is held here for a while instead.
- */
-async function wakeFirst(
-  hostId: number,
-  options: { port: number; checkable: boolean; canWait: boolean },
-): Promise<WakeStep> {
-  const until = Date.now() + HOLD_MS;
-  for (;;) {
-    const step = await wakeOnLan()?.beforeConnect(hostId, options);
-    if (!step?.waking) return step ?? { waking: false };
-    if (options.canWait) return step;
-    if (Date.now() >= until) return { waking: false };
-    await new Promise((resolve) => setTimeout(resolve, 3_000));
-  }
-}
+type Body = Record<string, unknown>;
 
 /** Opening a session: the two ways a client asks for a connection. */
 export function registerConnectRoutes(
@@ -125,7 +25,19 @@ export function registerConnectRoutes(
   deps: RouteDeps,
   refuseWhenOff: (res: Response) => Promise<boolean>,
 ): void {
-  const { ctx, log, tokens, sessions } = deps;
+  const { ctx, log } = deps;
+
+  const fail = (res: Response, error: unknown, operation: string) => {
+    if (error instanceof ConnectProblem) {
+      res.status(error.status).json({ error: error.message });
+      return;
+    }
+    log.error("Failed to generate a connection token", {
+      operation,
+      error: getErrorMessage(error),
+    });
+    res.status(500).json({ error: "Failed to generate connection token" });
+  };
 
   /**
    * @openapi
@@ -211,196 +123,21 @@ export function registerConnectRoutes(
     async (req: Request, res: Response) => {
       try {
         if (await refuseWhenOff(res)) return;
-        const {
-          type,
-          hostname,
-          port,
-          username,
-          password,
-          domain,
-          credentialId,
-          viewOnly,
-          gatewayCertificate,
-          gatewayConsent,
-          canAnswerGateway,
-          ...raw
-        } = (req.body ?? {}) as Record<string, unknown>;
-        if (!type || !hostname) {
-          return res
-            .status(400)
-            .json({ error: "Missing required fields: type and hostname" });
-        }
-        if (!isRemoteProtocol(type)) {
-          return res.status(400).json({
-            error:
-              "Invalid connection type. Must be rdp, vnc, ard, telnet or rustdesk",
-          });
-        }
-        let options: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(withoutRetired(raw, type))) {
-          // A quick connect names a host, never paths on this server.
-          if (isServerOwnedSetting(key)) continue;
-          if (value !== "auto") options[key] = value;
-        }
-        if (typeof options.security === "string") {
-          options.security = currentSecurity(options.security);
-        }
-        const host = String(hostname);
-        const rustdesk =
-          type === "rustdesk"
-            ? await typedRustdesk(
-                host.trim(),
-                Number(port) || DEFAULT_PORT.rustdesk,
-                raw,
-              )
-            : null;
-        const gateway = type === "rdp" ? gatewayIn(options) : null;
-        options = withGateway(options, gateway);
-        // Behind a gateway only the gateway is dialed, and it looks the host
-        // up itself. The name may not even exist here.
-        const address = rustdesk
-          ? host
-          : await typedAddress(gateway ? gateway.host : host);
-        let otherHostsAllowed = true;
-        for (const other of otherHosts(options)) {
-          otherHostsAllowed &&= await typedAddressAllowed(other);
-        }
-        if (
-          !address ||
-          !otherHostsAllowed ||
-          (type === "rustdesk" && !rustdesk)
-        ) {
-          return res
-            .status(400)
-            .json({ error: "Quick Connect cannot reach this address" });
-        }
-        if (gateway) {
-          Object.assign(
-            options,
-            answerSettings(
-              gatewayAnswers({
-                gatewayCertificate,
-                gatewayConsent,
-                canAnswerGateway,
-              }),
-            ),
-            { [GATEWAY_DIAL_HOST]: address },
-          );
-        } else {
-          options[DIAL_ADDRESS_SETTING] = address;
-        }
-        let user = username ? String(username) : "";
-        let pass = password ? String(password) : "";
-        // A saved credential is opened here, so its secret never passes
-        // through the browser. Only the caller's own or shared ones.
-        if (credentialId !== undefined && credentialId !== null) {
-          const id = Number(credentialId);
-          const login = Number.isSafeInteger(id)
-            ? await ctx.credentials.resolveLogin(id)
-            : null;
-          if (!login) {
-            return res.status(404).json({ error: "Credential not found" });
-          }
-          user = login.username || user;
-          pass = login.password;
-        }
-        const targetPort = Number(port) || DEFAULT_PORT[type];
         const userId = actorOr401(ctx, res);
         if (!userId) return;
-        if (type === "rdp") {
-          options = overDefaults(
-            await readDisplayDefaults(ctx, userId),
-            options,
-          );
-        }
-
-        // View only is only ever added: a link or a plugin can ask for it,
-        // the user's own default can set it, nothing here turns it off.
-        delete options[VIEW_ONLY_SETTING];
-        if (
-          viewOnly === true ||
-          (await ctx.settings.getUser<boolean>(
-            userId,
-            "quickConnectViewOnly",
-          )) === true
-        ) {
-          options[VIEW_ONLY_SETTING] = "true";
-        }
-
-        let token: string;
-        const owner = { userId };
-        if (rustdesk) {
-          const viewOnly = options[VIEW_ONLY_SETTING];
-          token = tokens.createRustdeskToken(
-            {
-              ...(await rustdeskSettings(
-                ctx,
-                rustdesk.target,
-                pass,
-                raw,
-                options,
-              )),
-              ...rustdesk.guard,
-              ...(viewOnly ? { [VIEW_ONLY_SETTING]: viewOnly } : {}),
-            },
-            undefined,
-            owner,
-          );
-        } else if (type === "rdp") {
-          token = tokens.createRdpToken(
-            host,
-            user,
-            pass,
-            {
-              port: targetPort,
-              domain: domain ? String(domain) : undefined,
-              ...options,
-              ...rdpGraphics(raw, options),
-              ...rdpMicrophone(raw, options),
-            },
-            undefined,
-            owner,
-          );
-        } else if (type === "vnc") {
-          token = tokens.createVncToken(
-            host,
-            user || undefined,
-            pass,
-            { port: targetPort, ...options },
-            undefined,
-            owner,
-          );
-        } else if (type === "ard") {
-          token = tokens.createArdToken(
-            host,
-            user || undefined,
-            pass,
-            { port: targetPort, ...options },
-            undefined,
-            owner,
-          );
-        } else {
-          token = tokens.createTelnetToken(
-            host,
-            user,
-            pass,
-            { port: targetPort, ...options },
-            undefined,
-            owner,
-          );
-        }
+        const { token, config } = await quickConnect(
+          deps,
+          userId,
+          (req.body ?? {}) as Body,
+        );
         res.json({
           token,
           // The session itself says so. Older apps read this field.
           recorded: false,
-          limits: sessionLimits(options),
+          limits: sessionLimits(config),
         });
       } catch (error) {
-        log.error("Failed to generate a connection token", {
-          operation: "guac_token_error",
-          error: getErrorMessage(error),
-        });
-        res.status(500).json({ error: "Failed to generate connection token" });
+        fail(res, error, "guac_token_error");
       }
     },
   );
@@ -506,203 +243,39 @@ export function registerConnectRoutes(
         const hostId = Number.parseInt(String(req.params.hostId), 10);
         if (!hostId) return res.status(400).json({ error: "Invalid host ID" });
 
-        const body = (req.body ?? {}) as Record<string, unknown>;
-        const settings = await readHostSettings(ctx, hostId);
-        const requested = body.protocol;
-        const protocol: RemoteProtocol | undefined = isRemoteProtocol(requested)
-          ? requested
-          : REMOTE_PROTOCOLS.find(
-              (candidate) => settings[ENABLE_KEY[candidate]],
-            );
-        if (!protocol) {
-          return res
-            .status(400)
-            .json({ error: "Remote Desktop is not enabled for this host." });
-        }
-
+        const body = (req.body ?? {}) as Body;
+        const { settings, protocol, on } = await readProtocol(
+          ctx,
+          hostId,
+          body.protocol,
+        );
         const target = await resolveTarget(ctx, res, hostId, protocol);
         if (!target) return;
-        if (!settings[ENABLE_KEY[protocol]]) {
-          return res.status(400).json({
-            error: `${protocol.toUpperCase()} is not enabled for this host.`,
-          });
-        }
-
-        // The display settings sit under whatever the host's own say.
-        let guacConfig = cleanGuacConfig(
-          protocol === "rdp"
-            ? overDefaults(
-                await readDisplayDefaults(ctx, userId, hostId),
-                settings.guacamoleConfig,
-              )
-            : settings.guacamoleConfig,
-          protocol,
-        );
-        guacConfig = withSessionChoices(guacConfig, protocol, body);
-        const gateway = protocol === "rdp" ? gatewayIn(guacConfig) : null;
-        guacConfig = withGateway(guacConfig, gateway);
-        if (gateway) {
-          const answers = gatewayAnswers(body);
-          Object.assign(
-            guacConfig,
-            answerSettings(
-              answers,
-              trustedCertificate(settings.rdpGatewayCertificate, gateway),
-            ),
+        if (!on) {
+          throw new ConnectProblem(
+            400,
+            `${protocol.toUpperCase()} is not enabled for this host.`,
           );
-          await rememberCertificate(ctx, hostId, gateway, answers.certificate);
         }
 
-        const isRustdesk = protocol === "rustdesk";
-        const login = sessionLogin(protocol, target.auth, body);
-        if ("ask" in login) return res.json({ needsLogin: login.ask });
-        const { username, password, domain } = login;
-
-        let hostname = target.host.ip;
-        let port =
-          (settings[PORT_KEY[protocol]] as number) || DEFAULT_PORT[protocol];
-        const termixConnectId = crypto.randomUUID();
-        const cleanups: Array<() => void> = [];
-        // By ID the relay is dialed, never the device itself.
-        const jumpHosts =
-          isRustdesk && !settings.rustdeskDirect ? [] : target.host.jumpHosts;
-
-        const wake = await wakeFirst(hostId, {
-          port,
-          // A relay or a gateway answers in place of the host.
-          checkable: !(isRustdesk && !settings.rustdeskDirect) && !gateway,
-          canWait: body.canWait === true,
-        });
-        if (wake.waking) return res.status(202).json({ waking: true });
-
-        if (jumpHosts.length > 0) {
-          try {
-            const tunnel = await openJumpTunnel(ctx, log, {
-              jumpHosts,
-              // The jump hosts lead to the gateway, which knows the host.
-              targetHost: gateway?.host ?? hostname,
-              targetPort: gateway?.port ?? port,
-              connectId: termixConnectId,
-            });
-            cleanups.push(tunnel.close);
-            if (gateway) {
-              guacConfig[GATEWAY_DIAL_HOST] = LOOPBACK;
-              guacConfig[GATEWAY_DIAL_PORT] = tunnel.port;
-            } else {
-              hostname = LOOPBACK;
-              port = tunnel.port;
-            }
-          } catch (error) {
-            log.error("Failed to reach the host through its jump hosts", {
-              operation: "guac_ssh_tunnel_error",
-              hostId,
-              error: getErrorMessage(error),
-            });
-            return res
-              .status(500)
-              .json({ error: "Failed to establish SSH tunnel to remote host" });
-          }
-        }
-        sessions.park(termixConnectId, cleanups);
-
-        const termixMeta = {
-          termixConnectId,
+        const answer = await connectSavedHost(deps, {
+          userId,
           hostId,
-          hostName: target.host.name || target.host.ip,
-          ownerUserId: userId,
           protocol,
-          tabInstanceId:
-            typeof body.tabInstanceId === "string" ? body.tabInstanceId : null,
-        };
-
-        let token: string;
-        if (protocol === "rdp") {
-          token = tokens.createRdpToken(
-            hostname,
-            username,
-            password,
-            buildRdpSettings({
-              port,
-              domain,
-              security: currentSecurity(settings.rdpSecurity) || undefined,
-              ignoreCert: settings.rdpIgnoreCert,
-              guacConfig: {
-                ...guacConfig,
-                ...rdpGraphics(body, guacConfig),
-                ...rdpMicrophone(body, guacConfig),
-                ...(await hostTrust(
-                  ctx,
-                  hostId,
-                  target.host.ip,
-                  settings,
-                  body,
-                )),
-              },
-            }),
-            termixMeta,
-          );
-        } else if (protocol === "vnc") {
-          token = tokens.createVncToken(
-            hostname,
-            username || undefined,
-            password,
-            { port, ...guacConfig },
-            termixMeta,
-          );
-        } else if (protocol === "ard") {
-          token = tokens.createArdToken(
-            hostname,
-            username || undefined,
-            password,
-            { port, ...guacConfig },
-            termixMeta,
-          );
-        } else if (isRustdesk) {
-          token = tokens.createRustdeskToken(
-            await rustdeskSettings(
-              ctx,
-              { ...settings, hostname, port },
-              password,
-              body,
-              guacConfig,
-            ),
-            termixMeta,
-          );
-        } else {
-          token = tokens.createTelnetToken(
-            hostname,
-            username,
-            password,
-            { port, ...guacConfig },
-            termixMeta,
-          );
-        }
-
-        await ctx.audit.record({
-          action: `${protocol}_connect`,
-          resourceType: "host",
-          resourceId: String(hostId),
-          resourceName:
-            isRustdesk && !settings.rustdeskDirect
-              ? settings.rustdeskId
-              : `${hostname}:${port}`,
-          success: true,
+          settings,
+          target,
+          body,
         });
-
+        if ("needsLogin" in answer) return res.json(answer);
+        if ("waking" in answer) return res.status(202).json(answer);
+        const { config, ...connection } = answer;
         res.json({
-          token,
-          termixConnectId,
-          guacamoleConnectionId: builtinSessionId(termixConnectId),
+          ...connection,
           recorded: false,
-          limits: sessionLimits(guacConfig),
-          ...(wake.problem ? { wakeProblem: wake.problem } : {}),
+          limits: sessionLimits(config),
         });
       } catch (error) {
-        log.error("Failed to generate a connection token for a host", {
-          operation: "guac_host_token_error",
-          error: getErrorMessage(error),
-        });
-        res.status(500).json({ error: "Failed to generate connection token" });
+        fail(res, error, "guac_host_token_error");
       }
     },
   );

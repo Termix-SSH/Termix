@@ -8,6 +8,7 @@ import {
 import { GATEWAY_SETTING_PREFIX } from "./engine/worker/rdp/gateway/settings.js";
 import { HOST_CHECK_PREFIX } from "./engine/worker/rdp/host-certificate.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
+import type { RemoteProtocol } from "./retired-options.js";
 
 interface TokenLogger {
   warn: (message: string, meta?: Record<string, unknown>) => void;
@@ -285,6 +286,32 @@ export class GuacamoleTokenService {
       { ...options, cursor: options.cursor === "remote" ? "remote" : "local" },
       termixMeta,
       owner && { ...owner, protocol: "ard" },
+    );
+  }
+
+  /** A token for any protocol that dials an address with a login. */
+  createLoginToken(
+    protocol: Exclude<RemoteProtocol, "rustdesk">,
+    login: { hostname: string; username: string; password: string },
+    options: Partial<GuacamoleConnectionSettings["settings"]>,
+    termixMeta?: TermixGuacMeta,
+    owner?: TokenOwner,
+  ): string {
+    const { hostname, username, password } = login;
+    const make = {
+      rdp: this.createRdpToken,
+      vnc: this.createVncToken,
+      ard: this.createArdToken,
+      telnet: this.createTelnetToken,
+    }[protocol];
+    return make.call(
+      this,
+      hostname,
+      username,
+      password,
+      options,
+      termixMeta,
+      owner,
     );
   }
 

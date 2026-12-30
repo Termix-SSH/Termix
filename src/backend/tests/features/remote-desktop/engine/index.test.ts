@@ -179,6 +179,47 @@ describe("BuiltinEngine", () => {
     expect(stranger.readyState).toBe(3);
   });
 
+  describe("a session that never starts", () => {
+    const token: GuacamoleToken = {
+      connection: { type: "rdp", settings: { hostname: "h" } },
+      termixMeta: meta,
+    };
+    const start = async (
+      module: () => Promise<WebAssembly.Module>,
+      socket: FakeSocket,
+    ) => {
+      const sessions = new RemoteSessions();
+      const tunnel = vi.fn();
+      sessions.park("c-1", [tunnel]);
+      const spawn = vi.fn(() => new FakeWorker());
+      const instance = new BuiltinEngine({ log, sessions, module, spawn });
+      open.push(instance);
+      const session = await instance
+        .open(token, new URLSearchParams(), socket)
+        .catch(() => "failed");
+      return { session, spawn, tunnel };
+    };
+
+    it("starts nothing for a page that left while it got ready", async () => {
+      const socket = new FakeSocket();
+      const { session, spawn, tunnel } = await start(async () => {
+        socket.close();
+        return {} as WebAssembly.Module;
+      }, socket);
+      expect(session).toBeNull();
+      expect(spawn).not.toHaveBeenCalled();
+      expect(tunnel).toHaveBeenCalledOnce();
+    });
+
+    it("lets go of its tunnel when the engine can't load", async () => {
+      const { session, tunnel } = await start(async () => {
+        throw new Error("no engine");
+      }, new FakeSocket());
+      expect(session).toBe("failed");
+      expect(tunnel).toHaveBeenCalledOnce();
+    });
+  });
+
   it("refuses an unknown protocol", async () => {
     const { instance } = engine();
     open.push(instance);

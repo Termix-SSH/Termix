@@ -20,9 +20,10 @@ const PENDING_TIMEOUT_MS = 5 * 60 * 1000;
 /**
  * Live remote desktop sessions and what each one holds open.
  *
- * A connect request builds its jump tunnel before the display opens, so those resources are parked under the request's connect id and move
- * onto the session when it opens. They are released when the session
- * closes, when the display never opens, or when the feature stops.
+ * A connect request builds its jump tunnel before the display opens, so
+ * those resources are parked under the request's connect id and move onto
+ * the session when it opens. They are released when the session closes, when
+ * the display never opens, or when the feature stops.
  */
 export class RemoteSessions {
   private readonly pending = new Map<
@@ -40,12 +41,21 @@ export class RemoteSessions {
   /** Resources for a connection that is not open yet. */
   park(termixConnectId: string, cleanups: Cleanup[]): void {
     if (cleanups.length === 0) return;
-    const timer = setTimeout(() => {
-      this.pending.delete(termixConnectId);
-      run(cleanups);
-    }, this.pendingTimeoutMs);
+    const timer = setTimeout(
+      () => this.abandon(termixConnectId),
+      this.pendingTimeoutMs,
+    );
     timer.unref?.();
     this.pending.set(termixConnectId, { cleanups, timer });
+  }
+
+  /** The display is not coming, so what was parked for it goes. */
+  abandon(termixConnectId: string): void {
+    const parked = this.pending.get(termixConnectId);
+    if (!parked) return;
+    clearTimeout(parked.timer);
+    this.pending.delete(termixConnectId);
+    run(parked.cleanups);
   }
 
   opened(

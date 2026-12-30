@@ -12,10 +12,16 @@ import { DesktopRecorder } from "./recording.js";
 import { REQUIRED_MESSAGE } from "../../session-recording/policy.js";
 import {
   EngineSession,
+  SOCKET_OPEN,
+  type EngineSessionOptions,
   type EngineWorker,
   type UserSocket,
 } from "./session.js";
-import { VIEW_ONLY_SETTING, type GuacamoleToken } from "../token-service.js";
+import {
+  VIEW_ONLY_SETTING,
+  type GuacamoleToken,
+  type TermixGuacMeta,
+} from "../token-service.js";
 import type { ShareVisit } from "../../session-sharing/visits.js";
 import type { RemoteSessions } from "../sessions.js";
 import { getErrorMessage } from "../../../utils/error-message.js";
@@ -54,7 +60,12 @@ let compiled: Promise<WebAssembly.Module> | null = null;
 function engineModule(): Promise<WebAssembly.Module> {
   compiled ??= fs.promises
     .readFile(fileURLToPath(new URL("./wasm/engine_bg.wasm", import.meta.url)))
-    .then((bytes) => WebAssembly.compile(bytes));
+    .then((bytes) => WebAssembly.compile(bytes))
+    .catch((error) => {
+      // The next session tries again.
+      compiled = null;
+      throw error;
+    });
   return compiled;
 }
 
@@ -134,28 +145,47 @@ export class BuiltinEngine {
     });
   }
 
+  /** Joins a live session, or starts the one a token describes. */
   async open(
     token: GuacamoleToken,
     query: URLSearchParams,
     socket: UserSocket,
     visit: ShareVisit | null = null,
   ): Promise<EngineSession | null> {
-    const join = token.connection.join;
-    if (join) {
-      const session = this.live.get(join)?.session;
-      if (!session) {
-        visit?.left();
-        refuse(socket, "The session has ended", Status.RESOURCE_NOT_FOUND);
-        return null;
-      }
-      session.attach(socket, {
-        owner: false,
-        readOnly: visit?.readOnly ?? token.connection.readOnly !== false,
-        visit,
-      });
-      return session;
+    if (token.connection.join) return this.join(token, socket, visit);
+    try {
+      return await this.start(token, query, socket);
+    } finally {
+      // What was opened for a session that never started, like its tunnel.
+      const id = token.termixMeta?.termixConnectId;
+      if (id) this.deps.sessions.abandon(id);
     }
+  }
 
+  private join(
+    token: GuacamoleToken,
+    socket: UserSocket,
+    visit: ShareVisit | null,
+  ): EngineSession | null {
+    const session = this.live.get(token.connection.join ?? "")?.session;
+    if (!session) {
+      visit?.left();
+      refuse(socket, "The session has ended", Status.RESOURCE_NOT_FOUND);
+      return null;
+    }
+    session.attach(socket, {
+      owner: false,
+      readOnly: visit?.readOnly ?? token.connection.readOnly !== false,
+      visit,
+    });
+    return session;
+  }
+
+  private async start(
+    token: GuacamoleToken,
+    query: URLSearchParams,
+    socket: UserSocket,
+  ): Promise<EngineSession | null> {
     const protocol = token.connection.type;
     if (!isEngineProtocol(protocol)) {
       refuse(socket, "Unsupported protocol", Status.UNSUPPORTED);
@@ -186,35 +216,47 @@ export class BuiltinEngine {
     let worker: EngineWorker;
     try {
       const wasm = await (this.deps.module ?? engineModule)();
+      if (socket.readyState !== SOCKET_OPEN || this.closing) {
+        // The person left while this was getting ready.
+        await recorder.end();
+        return null;
+      }
       worker = (this.deps.spawn ?? spawnWorker)(wasm);
     } catch (error) {
       await recorder.end();
       throw error;
     }
-    let release: (() => void) | undefined;
+    const viewOnly = token.connection.settings[VIEW_ONLY_SETTING] === "true";
+    const session = this.run(
+      { config, worker, recorder, viewOnly },
+      userId,
+      meta,
+    );
+    session.attach(socket, { owner: true, readOnly: false });
+    return session;
+  }
+
+  /** Makes the session and lists it, until it ends. */
+  private run(
+    parts: Pick<EngineSessionOptions, "config" | "worker" | "viewOnly"> & {
+      recorder: DesktopRecorder;
+    },
+    userId: string,
+    meta: TermixGuacMeta | undefined,
+  ): EngineSession {
+    const { log, sessions, onOpen } = this.deps;
+    const { recorder } = parts;
+    const { protocol } = parts.config;
     const session = new EngineSession({
+      ...parts,
       id: meta ? builtinSessionId(meta.termixConnectId) : undefined,
-      config,
-      worker,
-      recorder,
-      viewOnly: token.connection.settings[VIEW_ONLY_SETTING] === "true",
-      log: (level, message, logMeta) => {
-        const write =
-          level === "error"
-            ? this.deps.log.error
-            : level === "warn"
-              ? this.deps.log.warn
-              : level === "debug"
-                ? this.deps.log.debug
-                : this.deps.log.info;
-        write?.(message, { protocol, ...logMeta });
-      },
+      log: (level, message, logMeta) =>
+        (log[level] ?? log.info)(message, { protocol, ...logMeta }),
       onEnd: (ended) => {
         this.live.delete(ended.id);
-        if (meta) this.deps.sessions.closed(meta.termixConnectId);
-        else release?.();
+        if (meta) sessions.closed(meta.termixConnectId);
         recorder.end(this.closing ? "stopped" : undefined).catch((error) =>
-          this.deps.log.error("Failed to save a recording", {
+          log.error("Failed to save a recording", {
             operation: "engine_recording_end_error",
             error: getErrorMessage(error),
           }),
@@ -225,10 +267,9 @@ export class BuiltinEngine {
     recorder.onRefused = (message) => session.refuse(message);
     this.live.set(session.id, { session, userId, recorder });
     if (meta) {
-      release = this.deps.onOpen?.(meta.hostId);
-      this.deps.sessions.opened(meta, session.id, release ? [release] : []);
+      const release = onOpen?.(meta.hostId);
+      sessions.opened(meta, session.id, release ? [release] : []);
     }
-    session.attach(socket, { owner: true, readOnly: false });
     return session;
   }
 

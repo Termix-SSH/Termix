@@ -35,7 +35,7 @@ export interface EngineWorker {
   terminate(): Promise<number> | void;
 }
 
-interface SessionOptions {
+export interface EngineSessionOptions {
   /** Guacamole connection id; random when not given. */
   id?: string;
   config: EngineConfig;
@@ -67,7 +67,7 @@ interface User {
   behind: boolean;
 }
 
-const OPEN = 1;
+export const SOCKET_OPEN = 1;
 const KEY_FRAME_MS = 30_000;
 /** The owner's own switch for view only, sent over the tunnel as "1" or "0". */
 const VIEW_ONLY_OPCODE = "termix-view-only";
@@ -113,7 +113,7 @@ export class EngineSession {
   /** The owner only watches: their input is dropped here, like a viewer's. */
   private ownerViewOnly = false;
 
-  constructor(private readonly options: SessionOptions) {
+  constructor(private readonly options: EngineSessionOptions) {
     this.id = options.id ?? `$${crypto.randomUUID()}`;
     const { worker } = options;
     worker.on("message", (message) => this.fromWorker(message));
@@ -335,14 +335,15 @@ export class EngineSession {
 
   private closeSocket(user: User, code: number, reason: string): void {
     try {
-      if (user.socket.readyState === OPEN) user.socket.close(code, reason);
+      if (user.socket.readyState === SOCKET_OPEN)
+        user.socket.close(code, reason);
     } catch {
       // Already closing.
     }
   }
 
   private sendTo(user: User, data: string): void {
-    if (user.socket.readyState !== OPEN) return;
+    if (user.socket.readyState !== SOCKET_OPEN) return;
     try {
       user.socket.send(data);
     } catch {

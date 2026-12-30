@@ -138,6 +138,45 @@ export async function readHostSettings(
   };
 }
 
+/** Each with the name it had before, if that was another one. */
+const IMPORTED_SWITCHES: Array<[string, string?]> = [
+  ["rdpAutoReconnect"],
+  ["rdpAutoResize"],
+  ["rdpIgnoreCert", "ignoreCert"],
+  ["rustdeskDirect"],
+  ["rustdeskAllowPlain"],
+  ["enableMoonlight"],
+  ["enableToolbar", "enableTerminalToolbar"],
+];
+const IMPORTED_TEXTS = [
+  "rustdeskId",
+  "rustdeskIdServer",
+  "rustdeskRelayServer",
+  "rustdeskKey",
+  "moonlightTransport",
+];
+const IMPORTED_COUNTS = [
+  "moonlightHostId",
+  "moonlightAppId",
+  "moonlightBitrate",
+  "moonlightFps",
+];
+
+/** A host from before the switches has one protocol, named by its type. */
+function addConnectionType(
+  raw: Record<string, unknown>,
+  out: Record<string, unknown>,
+): void {
+  const type = raw.connectionType;
+  if (REMOTE_PROTOCOLS.some((protocol) => out[ENABLE_KEY[protocol]] === true)) {
+    return;
+  }
+  if (!isRemoteProtocol(type)) return;
+  out[ENABLE_KEY[type]] = true;
+  out[PORT_KEY[type]] ??= asPort(raw.port);
+  if (out[PORT_KEY[type]] === undefined) delete out[PORT_KEY[type]];
+}
+
 /**
  * Turns an imported host row into this plugin's host settings.
  *
@@ -170,59 +209,28 @@ export function normalizeImportedHost(
     if (port !== undefined) out[PORT_KEY[protocol]] = port;
   }
 
-  const anyFlag = REMOTE_PROTOCOLS.some(
-    (protocol) => out[ENABLE_KEY[protocol]] === true,
-  );
-  if (!anyFlag && isRemoteProtocol(raw.connectionType)) {
-    out[ENABLE_KEY[raw.connectionType]] = true;
-    const port = asPort(raw.port);
-    if (port !== undefined && out[PORT_KEY[raw.connectionType]] === undefined) {
-      out[PORT_KEY[raw.connectionType]] = port;
-    }
-  }
+  addConnectionType(raw, out);
 
   const security = pick("rdpSecurity", "security");
   if (typeof security === "string" && security) {
     out.rdpSecurity = currentSecurity(security);
   }
-  const reconnect = asBool(pick("rdpAutoReconnect"));
-  if (reconnect !== undefined) out.rdpAutoReconnect = reconnect;
-  const autoResize = asBool(pick("rdpAutoResize"));
-  if (autoResize !== undefined) out.rdpAutoResize = autoResize;
-  const ignoreCert = asBool(pick("rdpIgnoreCert", "ignoreCert"));
-  if (ignoreCert !== undefined) out.rdpIgnoreCert = ignoreCert;
   const config = withoutRetired(parseObject(pick("guacamoleConfig")) ?? {});
   if (Object.keys(config).length > 0) out.guacamoleConfig = config;
-  for (const key of [
-    "rustdeskId",
-    "rustdeskIdServer",
-    "rustdeskRelayServer",
-    "rustdeskKey",
-  ]) {
+  const moonlightPort = asPort(pick("moonlightPort"));
+  if (moonlightPort !== undefined) out.moonlightPort = moonlightPort;
+  for (const [key, legacy] of IMPORTED_SWITCHES) {
+    const value = asBool(pick(key, legacy));
+    if (value !== undefined) out[key] = value;
+  }
+  for (const key of IMPORTED_TEXTS) {
     const value = asText(pick(key));
     if (value) out[key] = value;
   }
-  const direct = asBool(pick("rustdeskDirect"));
-  if (direct !== undefined) out.rustdeskDirect = direct;
-  const allowPlain = asBool(pick("rustdeskAllowPlain"));
-  if (allowPlain !== undefined) out.rustdeskAllowPlain = allowPlain;
-  const moonlight = asBool(pick("enableMoonlight"));
-  if (moonlight !== undefined) out.enableMoonlight = moonlight;
-  const moonlightPort = asPort(pick("moonlightPort"));
-  if (moonlightPort !== undefined) out.moonlightPort = moonlightPort;
-  for (const key of [
-    "moonlightHostId",
-    "moonlightAppId",
-    "moonlightBitrate",
-    "moonlightFps",
-  ]) {
+  for (const key of IMPORTED_COUNTS) {
     const value = asCount(pick(key));
     if (value) out[key] = value;
   }
-  const transport = asText(pick("moonlightTransport"));
-  if (transport) out.moonlightTransport = transport;
-  const toolbar = asBool(pick("enableToolbar", "enableTerminalToolbar"));
-  if (toolbar !== undefined) out.enableToolbar = toolbar;
 
   return Object.keys(out).length > 0 ? out : null;
 }
