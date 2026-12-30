@@ -27,6 +27,14 @@ const FAILED: Record<ContainerAction, string> = {
   remove: "docker.failedToRemoveContainer",
 };
 
+/** What takes a running container away, with the button that says so. */
+const STOPS = new Map<ContainerAction, string>([
+  ["stop", "docker.stop"],
+  ["restart", "docker.restart"],
+  ["pause", "docker.pause"],
+  ["remove", "common.remove"],
+]);
+
 export function containerName(container: Pick<DockerContainer, "name">) {
   return container.name.replace(/^\//, "");
 }
@@ -47,7 +55,15 @@ export function useContainerActions(sessionId: string, onChanged: () => void) {
       action: ContainerAction,
     ): Promise<boolean> => {
       const name = containerName(container);
-      if (action === "remove") {
+      if (container.self && STOPS.has(action)) {
+        const ok = await confirm({
+          title: t("docker.self.title", { name }),
+          description: t("docker.self.container"),
+          confirmLabel: t(STOPS.get(action) ?? "common.confirm"),
+          cancelLabel: t("common.cancel"),
+        });
+        if (!ok) return false;
+      } else if (action === "remove") {
         const ok = await confirm({
           title:
             t("docker.confirmRemoveContainer", { name }) +

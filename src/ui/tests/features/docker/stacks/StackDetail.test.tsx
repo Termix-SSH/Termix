@@ -341,6 +341,23 @@ describe("StackDetail", () => {
     );
   });
 
+  it("asks before stopping the stack Termix runs in", async () => {
+    mocks.docker.getStack.mockResolvedValue(stack({ self: true }));
+    mocks.confirm.mockResolvedValue(false);
+    mount();
+    await screen.findByText("services:web,db");
+    for (const id of ["stop", "restart", "pause"]) {
+      fireEvent.click(screen.getByText(`menu:${id}`));
+      await waitFor(() =>
+        expect(mocks.confirm).toHaveBeenLastCalledWith(
+          expect.objectContaining({ description: "docker.self.stack" }),
+        ),
+      );
+    }
+    expect(mocks.docker.stackAction).not.toHaveBeenCalled();
+    mocks.confirm.mockResolvedValue(true);
+  });
+
   it("brings a stack down or deletes it after confirming", async () => {
     mount();
     await screen.findByText("services:web,db");

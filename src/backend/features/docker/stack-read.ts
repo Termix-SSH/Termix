@@ -14,8 +14,11 @@ import { checkDue, gitSummary, updateAvailable } from "./git/routes.js";
 import type { DockerSession } from "./sessions.js";
 import { str, type StackScope } from "./stack-scope.js";
 import type { StackVersions } from "./stack-versions.js";
+import { ownService } from "./self.js";
 
 type ListedStack = StackSummary & {
+  /** Termix runs in this stack. */
+  self?: boolean;
   git?: { updateAvailable: boolean; checkDue: boolean };
 };
 
@@ -95,6 +98,9 @@ async function listStacks(
         composeFile: str(project.ConfigFiles).split(",")[0] || null,
       });
   }
+  const mine = await ownService(session);
+  const own = mine && byName.get(mine.project);
+  if (own) own.self = true;
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -238,6 +244,7 @@ export function registerStackReadRoutes(
       }
       await noteHostFiles(session, name, data.files?.content ?? null, data.env);
       const editor = await canEdit(session);
+      const mine = await sessions.run(session, () => ownService(session));
       const declaredServices =
         data.declared.code === 0
           ? data.declared.output
@@ -255,6 +262,7 @@ export function registerStackReadRoutes(
         declaredServices,
         services: data.services,
         ...stackStateFromServices(data.services),
+        ...(mine?.project === name ? { self: true } : {}),
       });
     } catch (error) {
       fail(res, "Failed to load the stack", error, { name });

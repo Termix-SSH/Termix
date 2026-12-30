@@ -16,6 +16,15 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import type { DockerSession } from "./sessions.js";
 import { str, type StackScope } from "./stack-scope.js";
 import type { StackVersions } from "./stack-versions.js";
+import { SELF_REFUSAL, ownService } from "./self.js";
+
+/** What takes containers away for longer than a restart. */
+const REPLACES = new Set<StackAction>([
+  "deploy",
+  "redeploy",
+  "down",
+  "destroy",
+]);
 
 interface ActionRequest {
   session: DockerSession;
@@ -47,6 +56,12 @@ async function removeFolder(
 async function runAction(scope: StackScope, request: ActionRequest) {
   const { ctx, log, layoutOf, isManaged, stackCommand } = scope;
   const { session, root, name, action, service } = request;
+  if (REPLACES.has(action)) {
+    const mine = await ownService(session);
+    if (mine?.project === name && (!service || service === mine.service)) {
+      throw new Error(SELF_REFUSAL);
+    }
+  }
   const layout = await layoutOf(session, root, name);
   const managed = await isManaged(session, layout);
   log.info("Docker stack operation", {

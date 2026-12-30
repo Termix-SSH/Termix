@@ -8,6 +8,11 @@ const api = vi.hoisted(() => ({
 vi.mock("@/features/docker/docker-api", () => ({
   useDockerApi: () => api,
 }));
+const confirm = vi.hoisted(() => vi.fn(async (_options: unknown) => false));
+vi.mock("@/components/surface/surface-hooks", async (original) => ({
+  ...(await original<object>()),
+  useConfirm: () => confirm,
+}));
 
 import { ContainersView } from "@/features/docker/containers/ContainersView";
 import { CanChangeContext } from "@/features/docker/can-change";
@@ -83,6 +88,28 @@ describe("ContainersView", () => {
     });
     expect(screen.queryByText("web")).toBeNull();
     expect(screen.getByText("db")).toBeTruthy();
+  });
+
+  it("warns before stopping the container Termix runs in", async () => {
+    api.containerAction.mockClear();
+    render(
+      <ContainersView
+        nav={null}
+        sessionId="s1"
+        containers={[{ ...make("termix", "running"), self: true }]}
+        loaded
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        rollbacks={rollbacks}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "docker.stop" }));
+    await waitFor(() =>
+      expect(confirm).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "docker.self.container" }),
+      ),
+    );
+    expect(api.containerAction).not.toHaveBeenCalled();
   });
 
   it("stops a running container from its row", async () => {

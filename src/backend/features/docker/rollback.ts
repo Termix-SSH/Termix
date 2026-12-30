@@ -24,6 +24,7 @@ import { rollbackTag } from "./rollback-tags.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import { runCommand } from "./stack-io.js";
 import type { Rollback } from "../../../types/docker-disk.js";
+import { SELF_REFUSAL, runsTermix } from "./self.js";
 
 export type { Rollback };
 
@@ -221,6 +222,10 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
     const opened = await ctx.secrets.unseal(found.data);
     if (!opened) throw new Error("The saved settings can't be read");
     const kept = JSON.parse(opened) as Kept;
+    const current = await run(session, `inspect --format '{{.Id}}' ${name}`);
+    if (current.code === 0 && runsTermix(current.output.trim())) {
+      throw new Error(SELF_REFUSAL);
+    }
 
     if (!(await hasImage(session, found.imageId))) {
       const digest = kept.digests[0];

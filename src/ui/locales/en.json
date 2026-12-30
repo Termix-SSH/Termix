@@ -6144,6 +6144,11 @@
     },
     "docker": {
       "docker": {
+        "self": {
+          "title": "Termix runs in {{name}}",
+          "container": "This takes Termix offline. After a stop, pause or remove you have to start it again on the host.",
+          "stack": "This takes Termix offline. After a stop you have to start it again on the host."
+        },
         "notEnabled": "Docker is not enabled for this host",
         "validating": "Validating Docker...",
         "connecting": "Connecting...",

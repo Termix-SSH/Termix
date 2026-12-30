@@ -39,7 +39,7 @@ export function stackMenu(
       label: paused ? t("docker.resume") : t("docker.pause"),
       icon: paused ? <PlayIcon /> : <PauseIcon />,
       disabled: busy,
-      onSelect: () => void run(paused ? "unpause" : "pause"),
+      onSelect: () => void runAsked(paused ? "unpause" : "pause"),
     },
     {
       id: "redeploy",

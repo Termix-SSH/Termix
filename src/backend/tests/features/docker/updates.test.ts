@@ -1,10 +1,16 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   compareDigests,
   composeTargetOf,
   parseRepoDigests,
 } from "../../../features/docker/updates.js";
 import { dockerClient, startServer, type TestServer } from "./server.js";
+
+const self = vi.hoisted(() => ({ runsTermix: vi.fn(() => false) }));
+vi.mock("../../../features/docker/self.js", async (original) => ({
+  ...(await original<object>()),
+  ...self,
+}));
 
 let server: TestServer | null = null;
 
@@ -182,6 +188,36 @@ describe("update routes", () => {
     const res = await server!.request("POST", "/updates/s1/abc123");
     expect(res.status).toBe(422);
     expect(res.body.error).toContain("denied");
+  });
+
+  it("never updates the container Termix runs in", async () => {
+    self.runsTermix.mockReturnValueOnce(true);
+    await ready((client) => {
+      client.reply(/ inspect abc123/, {
+        stdout: JSON.stringify([
+          { Id: "abc123", Config: { Image: "termix", Labels: COMPOSE_LABELS } },
+        ]),
+      });
+    });
+    const res = await server!.request("POST", "/updates/s1/abc123");
+    expect(res.status).toBe(422);
+    expect(res.body.error).toContain("Termix runs here");
+    expect(server!.client.commands.join("\n")).not.toMatch(/ pull | up /);
+  });
+
+  it("marks that container in the list", async () => {
+    self.runsTermix.mockImplementationOnce(() => true);
+    await ready((client) => {
+      client.reply(/ ps -a /, {
+        stdout: [
+          '{"ID":"abc123","Names":"termix","State":"running"}',
+          '{"ID":"def456","Names":"web","State":"running"}',
+        ].join("\n"),
+      });
+    });
+    const res = await server!.request("GET", "/containers/s1");
+    expect(res.body[0]).toMatchObject({ self: true });
+    expect(res.body[1].self).toBeUndefined();
   });
 
   it("refuses an invalid container id", async () => {

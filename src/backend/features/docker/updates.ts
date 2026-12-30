@@ -26,6 +26,7 @@ import type { Rollbacks, Snapshot } from "./rollback.js";
 import type { FeatureContext } from "../types.js";
 import { shellQuote } from "../../hosts/scripts/index.js";
 import { asDockerJob } from "./jobs.js";
+import { SELF_REFUSAL, runsTermix } from "./self.js";
 
 const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}$/;
 const CACHE_MS = 30 * 60 * 1000;
@@ -65,6 +66,7 @@ export function compareDigests(local: string[], remote: string): ImageUpdate {
 export { composeTargetOf };
 
 interface Details {
+  Id?: string;
   Name?: string;
   Image?: string;
   State?: { Running?: boolean };
@@ -390,6 +392,11 @@ export function registerUpdates(
             );
             if (inspected.code !== 0) return { missing: true as const };
             const [details = {}] = JSON.parse(inspected.output) as Details[];
+            const replaces =
+              !!composeTargetOf(details.Config?.Labels) ||
+              body.recreate === true;
+            if (replaces && runsTermix(details.Id))
+              throw new Error(SELF_REFUSAL);
             const image = details.Config?.Image ?? "";
             const target = composeTargetOf(details.Config?.Labels);
             log.info("Docker container update", {

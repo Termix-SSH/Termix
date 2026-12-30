@@ -249,6 +249,7 @@
 - Docker cleanup names what it will remove before it removes it
 - A Docker stack's env file is only shown to people who can edit the host
 - The container console uses the same copy and paste keys as the SSH terminal
+- Docker asks before stopping the container or stack Termix runs in, and does not update or redeploy it from inside
 - Import a Termix file is one entry on the Hosts page, with a switch to replace hosts you already have
 - Import from another app also takes SSH config, and its summary says how many hosts were already here
 - Opening an alert about a host opens the tool on that host, and alerts name their source like the rest of the app

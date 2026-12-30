@@ -10,6 +10,7 @@ import {
   type ContainerAction,
 } from "../../hosts/scripts/index.js";
 import { containerCommand } from "./docker-cli.js";
+import { runsTermix } from "./self.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import { DOCKER_TIMESTAMP_RE } from "./helpers.js";
 import { sendFailure } from "../shared/responses.js";
@@ -85,7 +86,11 @@ export function registerContainerRoutes(
           ),
         ),
       );
-      res.json(parseContainerList(output));
+      res.json(
+        parseContainerList(output).map((container) =>
+          runsTermix(container.id) ? { ...container, self: true } : container,
+        ),
+      );
     } catch (error) {
       log.error("Failed to list Docker containers", error, {
         hostId: session.hostId,

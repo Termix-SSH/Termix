@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   composeArgsFor,
   parseJsonLines,
@@ -18,11 +18,22 @@ let server: TestServer | null = null;
 let db: TestDb | null = null;
 
 afterEach(async () => {
+  self.ownService.mockResolvedValue(null);
   await server?.close();
   server = null;
   db?.close();
   db = null;
 });
+
+const self = vi.hoisted(() => ({
+  ownService: vi.fn(
+    async (): Promise<{ project: string; service: string } | null> => null,
+  ),
+}));
+vi.mock("../../../features/docker/self.js", async (original) => ({
+  ...(await original<object>()),
+  ...self,
+}));
 
 function stackClient(files: Map<string, string>): FakeClient {
   const client = dockerClient();
@@ -168,6 +179,26 @@ describe("stack routes", () => {
     expect(res.status).toBe(422);
     expect(res.body.code).toBe("STACKS_NO_COMPOSE");
     expect(res.body.error).toContain("Docker Compose v2");
+  });
+
+  it("will not redeploy or take down the stack Termix runs in", async () => {
+    await ready(
+      new Map([["/opt/stacks/blog/compose.yaml", "services:\n  app: {}"]]),
+    );
+    self.ownService.mockResolvedValue({ project: "blog", service: "app" });
+    for (const action of ["deploy", "redeploy", "down", "destroy"]) {
+      const res = await server!.request("POST", "/stacks/s1/blog/action", {
+        body: { action },
+      });
+      expect(res.status).toBe(422);
+      expect(res.body.error).toContain("Termix runs here");
+    }
+    const other = await server!.request("POST", "/stacks/s1/blog/action", {
+      body: { action: "deploy", service: "db" },
+    });
+    expect(other.status).toBe(200);
+    const detail = await server!.request("GET", "/stacks/s1/blog");
+    expect(detail.body.self).toBe(true);
   });
 
   it("creates a stack and rejects bad names", async () => {

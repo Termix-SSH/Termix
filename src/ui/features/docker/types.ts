@@ -18,6 +18,8 @@ export interface DockerContainer {
   labels?: Record<string, string>;
   networks?: string[];
   mounts?: string[];
+  /** Termix runs in this container. */
+  self?: boolean;
 }
 
 export interface DockerStats {
@@ -215,6 +217,8 @@ export interface StackDetailData {
   running: number;
   total: number;
   git?: StackGit | null;
+  /** Termix runs in this stack. */
+  self?: boolean;
 }
 
 export interface StackGit {

@@ -11,6 +11,9 @@ import type { Stack } from "./use-stack";
 /** What stops or replaces containers. The removing ones always ask. */
 const ASKED = new Set<StackAction>(["stop", "restart", "deploy", "redeploy"]);
 
+/** Termix refuses to redeploy its own stack, so only these need a warning. */
+const SELF_ASKED = new Set<StackAction>(["stop", "restart", "pause"]);
+
 interface Options {
   sessionId: string;
   name: string;
@@ -73,8 +76,21 @@ function useStackRun({
     }
   };
 
-  /** Runs what stops or replaces containers, after asking on a marked host. */
+  /**
+   * Runs what stops or replaces containers, after asking on a marked host and
+   * always on the stack Termix runs in.
+   */
   const runAsked = async (action: StackAction, service?: string) => {
+    if (stack.data?.self && SELF_ASKED.has(action)) {
+      const ok = await confirm({
+        title: t("docker.self.title", { name }),
+        description: t("docker.self.stack"),
+        confirmLabel: t(`docker.${action}`),
+        cancelLabel: t("common.cancel"),
+      });
+      if (ok) await run(action, service);
+      return;
+    }
     if (!ASKED.has(action)) return run(action, service);
     const label = t(`careful.${action}`);
     const title = t(`careful.${action}Title`, { name: service ?? name });
