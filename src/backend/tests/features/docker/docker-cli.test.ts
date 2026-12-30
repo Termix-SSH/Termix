@@ -54,6 +54,19 @@ describe("docker CLI path", () => {
   });
 });
 
+describe("podman compose", () => {
+  it("asks for no banner, so the answer can be read", () => {
+    const podman = cliFromSettings({ containerRuntime: "podman" });
+    expect(containerCommand(podman, "compose ls")).toContain(
+      "PODMAN_COMPOSE_WARNING_LOGS=false",
+    );
+    expect(containerCommand(podman, "ps")).not.toContain("PODMAN_COMPOSE");
+    expect(containerCommand(cliFromSettings({}), "compose ls")).not.toContain(
+      "PODMAN_COMPOSE",
+    );
+  });
+});
+
 describe("docker through sudo", () => {
   const password: DockerCli = {
     runtime: "docker",

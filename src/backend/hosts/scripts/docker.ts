@@ -358,18 +358,14 @@ interface StackService {
 
 /** `compose ls` and `compose ps --format json` print one object per line or one array. */
 export function parseJsonLines(output: string): Record<string, unknown>[] {
-  const text = output.trim();
-  if (!text) return [];
-  if (text.startsWith("[")) {
+  // Warnings come on the same stream, before the JSON.
+  return output.split("\n").flatMap((line) => {
     try {
-      return JSON.parse(text) as Record<string, unknown>[];
-    } catch {
-      return [];
-    }
-  }
-  return text.split("\n").flatMap((line) => {
-    try {
-      return [JSON.parse(line) as Record<string, unknown>];
+      const value = JSON.parse(line) as unknown;
+      return (Array.isArray(value) ? value : [value]).filter(
+        (row): row is Record<string, unknown> =>
+          typeof row === "object" && row !== null,
+      );
     } catch {
       return [];
     }

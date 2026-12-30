@@ -89,7 +89,12 @@ export function containerCommand(
   if (isWindows) return sdkContainerCommand(spec.runtime, args, true);
   const bin = spec.path ? shellQuote(spec.path) : spec.runtime;
   const path = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
-  const env = extraEnv ? `${path} ${extraEnv}` : path;
+  // Podman prints a banner before every compose answer unless told not to.
+  const quiet =
+    spec.runtime === "podman" && args.startsWith("compose ")
+      ? "PODMAN_COMPOSE_WARNING_LOGS=false"
+      : "";
+  const env = [path, quiet, extraEnv].filter(Boolean).join(" ");
   if (spec.sudo === "none") return `${env} ${bin} ${args}`;
   return `${SUDO_RUN}${env} ${bin} ${args}`;
 }

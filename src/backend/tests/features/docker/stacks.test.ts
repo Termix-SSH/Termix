@@ -76,6 +76,10 @@ describe("stack helpers", () => {
   it("reads json lines and arrays", () => {
     expect(parseJsonLines('{"a":1}\n{"a":2}\nnope')).toHaveLength(2);
     expect(parseJsonLines('[{"a":1},{"a":2}]')).toHaveLength(2);
+    // Warnings share the stream and must not hide the answer.
+    expect(
+      parseJsonLines('>>>> external provider <<<<\nlevel=warning\n[{"a":1}]'),
+    ).toEqual([{ a: 1 }]);
     expect(parseJsonLines("")).toEqual([]);
   });
 
