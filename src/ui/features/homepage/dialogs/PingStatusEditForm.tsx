@@ -9,6 +9,7 @@ import type {
   PingUrl,
   WidgetEditFormProps,
 } from "../types.js";
+import { BoundedNumberInput } from "./BoundedNumberInput";
 
 export function PingStatusEditForm({
   config,
@@ -63,17 +64,13 @@ export function PingStatusEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.refreshInterval")} ({t("homepage.seconds")})
         </label>
-        <Input
+        <BoundedNumberInput
           aria-label={t("homepage.refreshInterval")}
-          type="number"
           min={10}
           max={3600}
           value={refreshInterval}
-          onChange={(e) =>
-            onChange({
-              ...config,
-              refreshInterval: Math.max(10, Number(e.target.value)),
-            })
+          onChange={(next) =>
+            onChange({ ...config, refreshInterval: next ?? 30 })
           }
           className="h-control text-small"
         />

@@ -1,12 +1,12 @@
 import { Button } from "@/components/button";
 import { useActivityTypes, useTranslation } from "@/app-api";
-import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 import type {
   RecentActivityConfig,
   ActivityType,
   WidgetEditFormProps,
 } from "../types.js";
+import { BoundedNumberInput } from "./BoundedNumberInput";
 
 export function RecentActivityEditForm({
   config,
@@ -28,18 +28,12 @@ export function RecentActivityEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.maxItems")}
         </label>
-        <Input
+        <BoundedNumberInput
           aria-label={t("homepage.maxItems")}
-          type="number"
           min={1}
           max={50}
           value={config.maxItems}
-          onChange={(e) =>
-            onChange({
-              ...config,
-              maxItems: Math.max(1, Number(e.target.value)),
-            })
-          }
+          onChange={(next) => onChange({ ...config, maxItems: next ?? 10 })}
           className="h-control text-small"
         />
       </div>

@@ -1,8 +1,8 @@
 import { ButtonGroup } from "@/components/button";
 import { useTranslation } from "@/app-api";
-import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 import type { DashboardLinksConfig, WidgetEditFormProps } from "../types.js";
+import { BoundedNumberInput } from "./BoundedNumberInput";
 
 export function DashboardLinksEditForm({
   config,
@@ -33,18 +33,12 @@ export function DashboardLinksEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.maxItems")}
         </label>
-        <Input
+        <BoundedNumberInput
           aria-label={t("homepage.maxItems")}
-          type="number"
           min={1}
           max={100}
-          value={config.maxItems ?? ""}
-          onChange={(e) =>
-            onChange({
-              ...config,
-              maxItems: e.target.value ? Number(e.target.value) : undefined,
-            })
-          }
+          value={config.maxItems}
+          onChange={(next) => onChange({ ...config, maxItems: next })}
           placeholder={t("homepage.noLimit")}
           className="h-control text-small"
         />

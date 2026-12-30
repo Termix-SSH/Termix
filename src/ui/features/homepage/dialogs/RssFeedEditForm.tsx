@@ -3,6 +3,7 @@ import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
 
 import type { RssFeedConfig, WidgetEditFormProps } from "../types.js";
+import { BoundedNumberInput } from "./BoundedNumberInput";
 
 export function RssFeedEditForm({
   config,
@@ -27,18 +28,12 @@ export function RssFeedEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.maxItems")}
         </label>
-        <Input
+        <BoundedNumberInput
           aria-label={t("homepage.maxItems")}
-          type="number"
           min={1}
           max={50}
           value={config.maxItems}
-          onChange={(e) =>
-            onChange({
-              ...config,
-              maxItems: Math.max(1, Math.min(50, Number(e.target.value))),
-            })
-          }
+          onChange={(next) => onChange({ ...config, maxItems: next ?? 10 })}
           className="h-control text-normal"
         />
       </div>
