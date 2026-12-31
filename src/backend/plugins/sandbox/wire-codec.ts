@@ -31,8 +31,13 @@ const TYPED: Record<string, new (buffer: ArrayBuffer) => ArrayBufferView> = {
   BigUint64Array,
 };
 
+function encodeNumber(value: number): unknown {
+  const odd = !Number.isFinite(value) || Object.is(value, -0);
+  if (!odd) return value;
+  return tag("n", value === 0 ? "-0" : String(value));
+}
+
 function encodeValue(value: unknown, blobs: Uint8Array[]): unknown {
-  if (value === null) return null;
   switch (typeof value) {
     case "undefined":
       return tag("u");
@@ -40,11 +45,7 @@ function encodeValue(value: unknown, blobs: Uint8Array[]): unknown {
     case "boolean":
       return value;
     case "number":
-      if (Number.isNaN(value)) return tag("n", "NaN");
-      if (value === Infinity) return tag("n", "Infinity");
-      if (value === -Infinity) return tag("n", "-Infinity");
-      if (Object.is(value, -0)) return tag("n", "-0");
-      return value;
+      return encodeNumber(value);
     case "bigint":
       return tag("i", value.toString());
     case "function":
@@ -53,7 +54,17 @@ function encodeValue(value: unknown, blobs: Uint8Array[]): unknown {
       // before a message gets here.
       throw new TypeError(`Cannot send a ${typeof value}`);
   }
+  if (value === null) return null;
   const object = value as object;
+  if (Array.isArray(object)) return object.map((v) => encodeValue(v, blobs));
+  return (
+    encodeBinary(object, blobs) ??
+    encodeBuiltIn(object, blobs) ??
+    encodeFields(object, blobs)
+  );
+}
+
+function encodeBinary(object: object, blobs: Uint8Array[]): Tagged | null {
   if (object instanceof Uint8Array) {
     blobs.push(object);
     return tag(Buffer.isBuffer(object) ? "b" : "u8", blobs.length - 1);
@@ -69,22 +80,19 @@ function encodeValue(value: unknown, blobs: Uint8Array[]): unknown {
     blobs.push(new Uint8Array(object));
     return tag("ab", blobs.length - 1);
   }
+  return null;
+}
+
+function encodeBuiltIn(object: object, blobs: Uint8Array[]): Tagged | null {
   if (object instanceof Date) return tag("d", object.getTime());
   if (object instanceof RegExp) return tag("r", [object.source, object.flags]);
   if (object instanceof Error) {
-    const fields: Record<string, unknown> = {};
-    for (const key of Object.keys(object)) {
-      fields[key] = encodeValue((object as never)[key], blobs);
-    }
-    return {
-      [TAG]: "e",
-      v: {
-        name: object.name,
-        message: object.message,
-        stack: object.stack,
-        fields,
-      },
-    };
+    return tag("e", {
+      name: object.name,
+      message: object.message,
+      stack: object.stack,
+      fields: encodeEach(object, blobs),
+    });
   }
   if (object instanceof Map) {
     return tag(
@@ -101,16 +109,32 @@ function encodeValue(value: unknown, blobs: Uint8Array[]): unknown {
       [...object].map((v) => encodeValue(v, blobs)),
     );
   }
-  if (Array.isArray(object)) {
-    return object.map((v) => encodeValue(v, blobs));
-  }
-  const out: Record<string, unknown> = {};
+  return null;
+}
+
+function encodeEach(object: object, blobs: Uint8Array[]): Tagged {
+  const out: Tagged = {};
   for (const key of Object.keys(object)) {
-    out[key] = encodeValue((object as Record<string, unknown>)[key], blobs);
+    out[key] = encodeValue((object as Tagged)[key], blobs);
   }
+  return out;
+}
+
+function encodeFields(object: object, blobs: Uint8Array[]): Tagged {
+  const out = encodeEach(object, blobs);
   // An object that already uses the tag key is sent as entries.
-  if (Object.prototype.hasOwnProperty.call(out, TAG)) {
-    return tag("o", Object.entries(out));
+  return Object.hasOwn(out, TAG) ? tag("o", Object.entries(out)) : out;
+}
+
+/** Copies fields over, never a prototype. */
+function decodeInto<T extends object>(
+  out: T,
+  fields: Iterable<[string, unknown]>,
+  blobs: Buffer[],
+): T {
+  for (const [key, field] of fields) {
+    if (key === "__proto__") continue;
+    (out as Tagged)[key] = decodeValue(field, blobs);
   }
   return out;
 }
@@ -121,17 +145,8 @@ function decodeValue(value: unknown, blobs: Buffer[]): unknown {
   const object = value as Tagged;
   const kind = object[TAG];
   if (typeof kind !== "string") {
-    const out: Record<string, unknown> = {};
-    for (const key of Object.keys(object)) {
-      out[key] = decodeValue(object[key], blobs);
-    }
-    return out;
+    return decodeInto({}, Object.entries(object), blobs);
   }
-  const blob = (index: unknown) => {
-    const data = blobs[Number(index)];
-    if (!data) throw new Error("Bad message");
-    return data;
-  };
   switch (kind) {
     case "u":
       return undefined;
@@ -140,44 +155,18 @@ function decodeValue(value: unknown, blobs: Buffer[]): unknown {
     case "i":
       return BigInt(String(object.v));
     case "b":
-      return Buffer.from(blob(object.v));
     case "u8":
-      return new Uint8Array(blob(object.v));
-    case "ab": {
-      return new Uint8Array(blob(object.v)).buffer;
-    }
-    case "t": {
-      const data = blob(object.v);
-      // A fresh copy, so the typed array is aligned and owns its memory.
-      const copy = new Uint8Array(data).buffer;
-      if (object.k === "DataView") return new DataView(copy);
-      const Typed = TYPED[String(object.k)];
-      return Typed ? new Typed(copy) : new Uint8Array(copy);
-    }
+    case "ab":
+    case "t":
+      return decodeBinary(kind, object, blobs);
     case "d":
       return new Date(Number(object.v));
     case "r": {
       const [source, flags] = object.v as [string, string];
       return new RegExp(source, flags);
     }
-    case "e": {
-      const data = object.v as {
-        name: string;
-        message: string;
-        stack?: string;
-        fields: Record<string, unknown>;
-      };
-      const error = new Error(String(data.message));
-      error.name = String(data.name);
-      if (data.stack !== undefined) error.stack = String(data.stack);
-      for (const [key, field] of Object.entries(data.fields ?? {})) {
-        (error as unknown as Record<string, unknown>)[key] = decodeValue(
-          field,
-          blobs,
-        );
-      }
-      return error;
-    }
+    case "e":
+      return decodeError(object.v as WireErrorValue, blobs);
     case "m":
       return new Map(
         (object.v as [unknown, unknown][]).map(([k, v]) => [
@@ -187,16 +176,38 @@ function decodeValue(value: unknown, blobs: Buffer[]): unknown {
       );
     case "s":
       return new Set((object.v as unknown[]).map((v) => decodeValue(v, blobs)));
-    case "o": {
-      const out: Record<string, unknown> = {};
-      for (const [key, field] of object.v as [string, unknown][]) {
-        out[key] = decodeValue(field, blobs);
-      }
-      return out;
-    }
+    case "o":
+      return decodeInto({}, object.v as [string, unknown][], blobs);
     default:
       throw new Error("Bad message");
   }
+}
+
+/** A fresh copy, so what comes out is aligned and owns its memory. */
+function decodeBinary(kind: string, object: Tagged, blobs: Buffer[]): unknown {
+  const data = blobs[Number(object.v)];
+  if (!data) throw new Error("Bad message");
+  if (kind === "b") return Buffer.from(data);
+  const copy = new Uint8Array(data);
+  if (kind === "u8") return copy;
+  if (kind === "ab") return copy.buffer;
+  if (object.k === "DataView") return new DataView(copy.buffer);
+  const name = String(object.k);
+  return Object.hasOwn(TYPED, name) ? new TYPED[name](copy.buffer) : copy;
+}
+
+interface WireErrorValue {
+  name: string;
+  message: string;
+  stack?: string;
+  fields: Record<string, unknown>;
+}
+
+function decodeError(data: WireErrorValue, blobs: Buffer[]): Error {
+  const error = new Error(String(data.message));
+  error.name = String(data.name);
+  if (data.stack !== undefined) error.stack = String(data.stack);
+  return decodeInto(error, Object.entries(data.fields ?? {}), blobs);
 }
 
 export function encodePayload(message: unknown): Buffer {

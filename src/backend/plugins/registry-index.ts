@@ -250,45 +250,22 @@ function parseVersion(
   if (!raw || typeof raw !== "object") return null;
   const entry = raw as Record<string, unknown>;
   const version = asString(entry.version);
-  const url = asString(entry.url);
+  const url = httpsUrl(entry.url);
   const sha256 = asString(entry.sha256);
   const signature = asString(entry.signature) ?? "";
   const chain = parseChain(entry.signatures, certs);
-  if (
-    !version ||
-    !semver.valid(version) ||
-    !url ||
-    !sha256 ||
-    (!signature && chain.length === 0)
-  ) {
-    return null;
-  }
-  if (!/^[a-f0-9]{64}$/i.test(sha256)) return null;
-  const engine = entry.engine as Record<string, unknown> | undefined;
-  const engineApi = asString(engine?.api);
-  const engineTermix = asString(engine?.termix);
-  try {
-    if (new URL(url).protocol !== "https:") return null;
-  } catch {
-    return null;
-  }
-  const provenanceUrl = asString(
+  if (!version || !semver.valid(version) || !url) return null;
+  if (!sha256 || !/^[a-f0-9]{64}$/i.test(sha256)) return null;
+  if (!signature && chain.length === 0) return null;
+  const engine = parseEngine(entry.engine);
+  // An unreadable link counts as none.
+  const provenanceUrl = httpsUrl(
     (entry.provenance as Record<string, unknown> | undefined)?.url,
   );
-  let provenance: { url: string } | undefined;
-  try {
-    if (provenanceUrl && new URL(provenanceUrl).protocol === "https:") {
-      provenance = { url: provenanceUrl };
-    }
-  } catch {
-    // An unreadable link counts as none.
-  }
   return {
     version,
     api: asString(entry.api) ?? "",
-    ...(engineApi && engineTermix
-      ? { engine: { api: engineApi, termix: engineTermix } }
-      : {}),
+    ...(engine ? { engine } : {}),
     url,
     sha256: sha256.toLowerCase(),
     signature,
@@ -300,8 +277,25 @@ function parseVersion(
     releaseNotesUrl: asString(entry.releaseNotesUrl),
     notes: asString(entry.notes)?.slice(0, MAX_NOTES_LENGTH),
     publishedAt: asString(entry.publishedAt),
-    ...(provenance ? { provenance } : {}),
+    ...(provenanceUrl ? { provenance: { url: provenanceUrl } } : {}),
   };
+}
+
+function parseEngine(raw: unknown): RegistryVersion["engine"] {
+  const engine = raw as Record<string, unknown> | undefined;
+  const api = asString(engine?.api);
+  const termix = asString(engine?.termix);
+  return api && termix ? { api, termix } : undefined;
+}
+
+function httpsUrl(raw: unknown): string | undefined {
+  const url = asString(raw);
+  try {
+    if (url && new URL(url).protocol === "https:") return url;
+  } catch {
+    // Not a URL.
+  }
+  return undefined;
 }
 
 function lifecycleFields(

@@ -189,6 +189,41 @@ function reject(socket: Duplex, status: number, message: string): void {
   socket.destroy();
 }
 
+/** A plugin whose process is stopped starts on its first socket. */
+async function findRoute(
+  pluginId: string,
+  routePath: string,
+): Promise<Route | undefined> {
+  const route = routes.get(key(pluginId, routePath));
+  if (route || !(await wakePlugin(pluginId))) return route;
+  return routes.get(key(pluginId, routePath));
+}
+
+/** Closes a raw socket with its route and with the login it came with. */
+function trackRawSocket(
+  route: Route,
+  request: IncomingMessage,
+  socket: Duplex,
+  caller: SocketCaller | null,
+): void {
+  const tracked = route.rawSockets;
+  if (tracked) {
+    tracked.add(socket);
+    socket.once("close", () => tracked.delete(socket));
+  }
+  if (caller) {
+    const bound = bindSocket({
+      ...caller,
+      address: getClientIp(request),
+      close: () => socket.destroy(),
+      bytesRead: () =>
+        (socket as Duplex & { bytesRead?: number }).bytesRead ?? 0,
+    });
+    socket.once("close", () => bound.unbind());
+  }
+  socket.once("close", socketOpened(route.pluginId));
+}
+
 /**
  * Serves a plugin upgrade, or returns false so the caller can pass it on.
  *
@@ -203,11 +238,7 @@ async function handlePluginUpgrade(
   const parsed = parsePluginWsUrl(request.url);
   if (!parsed) return false;
 
-  let route = routes.get(key(parsed.pluginId, parsed.path));
-  // A plugin whose process is stopped starts on its first socket.
-  if (!route && (await wakePlugin(parsed.pluginId))) {
-    route = routes.get(key(parsed.pluginId, parsed.path));
-  }
+  const route = await findRoute(parsed.pluginId, parsed.path);
   if (!route) {
     // Claimed by the prefix but nothing is listening: answering here is more
     // honest than leaving the socket hanging. A disabled plugin has no routes
@@ -268,22 +299,7 @@ async function handlePluginUpgrade(
 
   if (route.rawHandler) {
     const rawHandler = route.rawHandler;
-    const tracked = route.rawSockets;
-    if (tracked) {
-      tracked.add(socket);
-      socket.once("close", () => tracked.delete(socket));
-    }
-    if (caller) {
-      const bound = bindSocket({
-        ...caller,
-        address: getClientIp(request),
-        close: () => socket.destroy(),
-        bytesRead: () =>
-          (socket as Duplex & { bytesRead?: number }).bytesRead ?? 0,
-      });
-      socket.once("close", () => bound.unbind());
-    }
-    socket.once("close", socketOpened(route.pluginId));
+    trackRawSocket(route, request, socket, caller);
     asCaller(() => rawHandler(request, socket, head, userId));
     return true;
   }

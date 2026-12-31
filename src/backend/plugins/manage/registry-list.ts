@@ -40,6 +40,8 @@ import {
   isLinkedDesktop,
   repos,
 } from "./common.js";
+import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginRecord } from "../../database/repositories/plugin-repository.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 interface RegistryListingSource {
@@ -142,6 +144,38 @@ export function reservedIds(official: RegistryIndex | null): Set<string> {
   return ids;
 }
 
+/** What is installed here of a listed plugin, and what it could update to. */
+function describeInstalled(
+  plugin: RegistryPlugin,
+  record: PluginRecord | undefined,
+  manifest: Pick<PluginManifest, "version" | "capabilities"> | undefined,
+) {
+  const channel = channelOf(record);
+  const latest = latestOnChannel(plugin, channel);
+  const latestBeta = plugin.prereleases.find((entry) => canRunRelease(entry));
+  const installed = manifest?.version ?? record?.version ?? null;
+  const update =
+    installed &&
+    latest &&
+    semver.valid(installed) &&
+    semver.gt(latest.version, installed)
+      ? latest
+      : null;
+  return {
+    latestVersion: latest?.version ?? null,
+    latestBeta: latestBeta?.version ?? null,
+    channel,
+    installed: Boolean(record),
+    installedVersion: record ? installed : null,
+    updateAvailable: Boolean(record && update),
+    addedCapabilities: update
+      ? addedCapabilities(manifest?.capabilities ?? [], update.capabilities)
+      : [],
+    pinnedVersion: record?.pinnedVersion ?? null,
+    autoUpdate: Boolean(record?.autoUpdate),
+  };
+}
+
 export async function listRegistry(
   options: { force?: boolean } = {},
 ): Promise<RegistryListing> {
@@ -235,20 +269,6 @@ export async function listRegistry(
     registries,
     managedByServer: await isLinkedDesktop(),
     plugins: chosen.map(({ source, plugin }) => {
-      const record = records.get(plugin.id);
-      const live = loader.get(plugin.id);
-      const channel = channelOf(record);
-      const latest = latestOnChannel(plugin, channel);
-      const latestBeta =
-        plugin.prereleases.find((entry) => canRunRelease(entry)) ?? null;
-      const installedVersion =
-        live?.manifest.version ?? record?.version ?? null;
-      const updateAvailable = Boolean(
-        installedVersion &&
-        latest &&
-        semver.valid(installedVersion) &&
-        semver.gt(latest.version, installedVersion),
-      );
       return {
         id: plugin.id,
         registryId: source.id,
@@ -275,21 +295,11 @@ export async function listRegistry(
           notes: readReleaseNotes(entry.notes),
           size: entry.size,
         })),
-        latestVersion: latest?.version ?? null,
-        latestBeta: latestBeta?.version ?? null,
-        channel,
-        installed: Boolean(record),
-        installedVersion: record ? installedVersion : null,
-        updateAvailable: Boolean(record) && updateAvailable,
-        addedCapabilities:
-          updateAvailable && latest
-            ? addedCapabilities(
-                live?.manifest.capabilities ?? [],
-                latest.capabilities,
-              )
-            : [],
-        pinnedVersion: record?.pinnedVersion ?? null,
-        autoUpdate: Boolean(record?.autoUpdate),
+        ...describeInstalled(
+          plugin,
+          records.get(plugin.id),
+          loader.get(plugin.id)?.manifest,
+        ),
         bundled: shipped.has(plugin.id),
         downloads: counts.get(source.id)?.get(plugin.id) ?? null,
         // Another registry lists an official id only for whoever took it over.

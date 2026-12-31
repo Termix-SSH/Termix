@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isPluginId, UID_FIRST, UID_LAST } from "./policy.js";
+import { isPluginId, isPluginUid } from "./policy.js";
 
 export type AdoptFs = Pick<
   typeof fs,
@@ -116,64 +116,61 @@ export function repairPluginDataOwnership(
   io: OwnershipRepairFs = fs,
   onError: (pluginId: string, error: unknown) => void = () => {},
 ): number {
-  let table: unknown;
-  try {
-    table = JSON.parse(io.readFileSync(uidFile, "utf8"));
-  } catch {
-    return 0;
-  }
-  if (!table || typeof table !== "object" || Array.isArray(table)) return 0;
   // Core's user owns the data folder, so the folder holding every plugin's
   // data must be a real one before root walks into it.
   const pluginData = path.join(dataRoot, "plugin-data");
   try {
-    const stat = io.lstatSync(pluginData);
-    if (!stat.isDirectory() || stat.isSymbolicLink()) return 0;
+    if (!isRealDirectory(io.lstatSync(pluginData))) return 0;
   } catch {
     return 0;
   }
-  const entries = Object.entries(table);
-  const seen = new Map<unknown, number>();
-  for (const [, uid] of entries) seen.set(uid, (seen.get(uid) ?? 0) + 1);
 
   let changed = 0;
-  for (const [pluginId, uid] of entries) {
-    if (
-      !isPluginId(pluginId) ||
-      !Number.isInteger(uid) ||
-      uid < UID_FIRST ||
-      uid > UID_LAST ||
-      seen.get(uid) !== 1
-    ) {
-      continue;
-    }
+  for (const [pluginId, uid] of allocatedUids(uidFile, io)) {
     const owner = core.builtIn.has(pluginId) ? core.uid : uid;
     const dataDir = path.join(pluginData, pluginId);
-    let stat: fs.Stats;
     try {
-      stat = io.lstatSync(dataDir);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-        onError(pluginId, error);
-      }
-      continue;
-    }
-    if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
-
-    try {
+      const stat = io.lstatSync(dataDir);
+      if (!isRealDirectory(stat)) continue;
       if (stat.uid !== owner || stat.gid !== core.gid) {
         io.lchownSync(dataDir, owner, core.gid);
         changed++;
       }
       changed += repairOwnershipTree(dataDir, owner, core.gid, io);
     } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT") continue;
       onError(pluginId, error);
       // Storage that refuses owners refuses them for every plugin.
-      const code = (error as NodeJS.ErrnoException).code;
       if (code === "EPERM" || code === "EINVAL") break;
     }
   }
   return changed;
+}
+
+function isRealDirectory(stat: fs.Stats): boolean {
+  return stat.isDirectory() && !stat.isSymbolicLink();
+}
+
+/** Plugin ids with the user each got. One two plugins share is left out. */
+function allocatedUids(
+  uidFile: string,
+  io: OwnershipRepairFs,
+): Array<[pluginId: string, uid: number]> {
+  let table: unknown;
+  try {
+    table = JSON.parse(io.readFileSync(uidFile, "utf8"));
+  } catch {
+    return [];
+  }
+  if (!table || typeof table !== "object" || Array.isArray(table)) return [];
+  const entries = Object.entries(table as Record<string, unknown>);
+  const uses = new Map<unknown, number>();
+  for (const [, uid] of entries) uses.set(uid, (uses.get(uid) ?? 0) + 1);
+  return entries.filter(
+    (entry): entry is [string, number] =>
+      isPluginId(entry[0]) && isPluginUid(entry[1]) && uses.get(entry[1]) === 1,
+  );
 }
 
 /** Plugin ids whose data folder was handed over, with the uid it went to. */

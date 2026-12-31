@@ -131,3 +131,29 @@ describe.runIf(!runtime.error)("wire codec across V8 versions", () => {
     expect(JSON.parse(read.stdout)).toEqual(["from", 5, "x"]);
   });
 });
+
+describe("a payload somebody wrote by hand", () => {
+  function payload(tree: string): Buffer {
+    const json = Buffer.from(tree);
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(json.length);
+    return Buffer.concat([head, json]);
+  }
+
+  it("can't give a value another prototype", () => {
+    const value = decodePayload(
+      payload('{"a":1,"__proto__":{"admin":true}}'),
+    ) as { a: number; admin?: boolean };
+    expect(value.a).toBe(1);
+    expect(value.admin).toBeUndefined();
+    expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
+  });
+
+  it("can't name a typed array core doesn't know", () => {
+    const tree = JSON.stringify({ "\u0001": "t", k: "constructor", v: 0 });
+    const blob = Buffer.from([0, 0, 0, 1, 7]);
+    expect(decodePayload(Buffer.concat([payload(tree), blob]))).toEqual(
+      new Uint8Array([7]),
+    );
+  });
+});

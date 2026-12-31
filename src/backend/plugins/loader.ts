@@ -109,6 +109,27 @@ interface PluginLoaderOptions {
 }
 
 /** What can still be said about a plugin folder that failed to load. */
+/**
+ * A folder carries no signature, so with signing required only a signed
+ * .tmxplug can install a plugin. Bundled ones are trusted by shipping in the
+ * image, and no folder can take their id.
+ */
+function assertFolderAllowed(
+  name: string,
+  bundledIds: ReadonlySet<string>,
+): void {
+  if (bundledIds.has(name)) {
+    throw new Error(
+      `a bundled plugin already uses the id "${name}"; only a signed .tmxplug with a higher version can replace it`,
+    );
+  }
+  if (requireSignedPlugins()) {
+    throw new Error(
+      "TERMIX_REQUIRE_SIGNED_PLUGINS is on and a plugin folder carries no signature; install it as a signed .tmxplug",
+    );
+  }
+}
+
 function describeSkipped(
   dir: string,
   name: string,
@@ -342,91 +363,82 @@ export class PluginLoader {
 
     for (const { root, source } of roots) {
       if (!fs.existsSync(root)) continue;
-
       const entries = await fs.promises.readdir(root, { withFileTypes: true });
       if (source === "bundled") {
         for (const entry of entries) {
           if (
-            !entry.isDirectory() ||
-            this.uninstalled.has(entry.name) ||
-            isBuiltInFeatureId(entry.name)
+            entry.isDirectory() &&
+            !this.uninstalled.has(entry.name) &&
+            !isBuiltInFeatureId(entry.name)
           ) {
-            continue;
+            bundledIds.add(entry.name);
           }
-          bundledIds.add(entry.name);
         }
       }
-
       for (const entry of entries) {
-        const isArtifact =
-          source === "user" &&
-          entry.isFile() &&
-          entry.name.endsWith(".tmxplug");
-        if (!entry.isDirectory() && !isArtifact) continue;
-        if (entry.isDirectory() && entry.name.startsWith(".")) continue;
-
-        const dir = path.join(root, entry.name);
-        if (source === "bundled" && this.uninstalled.has(entry.name)) continue;
-        if (entry.isDirectory() && isBuiltInFeatureId(entry.name)) {
-          ignoreBuiltInCopy(entry.name, root);
-          continue;
-        }
-        try {
-          if (isArtifact) {
-            const plugin = await this.loadArtifact(dir, bundledIds);
-            const index = loaded.findIndex((other) => other.id === plugin.id);
-            if (index >= 0) loaded[index] = plugin;
-            else loaded.push(plugin);
-            continue;
-          }
-
-          if (source === "user" && bundledIds.has(entry.name)) {
-            throw new Error(
-              `a bundled plugin already uses the id "${entry.name}"; only a signed .tmxplug with a higher version can replace it`,
-            );
-          }
-
-          // A folder carries no signature, so with signing required only a
-          // signed .tmxplug can install a plugin. Bundled plugins are trusted
-          // by shipping in the image.
-          if (source === "user" && requireSignedPlugins()) {
-            throw new Error(
-              "TERMIX_REQUIRE_SIGNED_PLUGINS is on and a plugin folder carries no signature; install it as a signed .tmxplug",
-            );
-          }
-
-          const plugin = await this.load(dir, source);
-          if (source === "bundled") {
-            this.bundledVersions.set(plugin.id, plugin.manifest.version);
-          }
-          loaded.push(plugin);
-        } catch (error) {
-          // A newer image ships a newer copy, so the old update can go.
-          if (error instanceof BuiltInFeatureIdError) {
-            ignoreBuiltInCopy(error.pluginId, root);
-            continue;
-          }
-          if (isArtifact && error instanceof SupersededUpdateError) {
-            await fs.promises.rm(dir, { force: true }).catch(() => {});
-            await fs.promises.rm(`${dir}.sig`, { force: true }).catch(() => {});
-            pluginLogger.info(`Removed ${entry.name}: ${error.message}`, {
-              operation: "plugin_load",
-            });
-            continue;
-          }
-          this.skippedPlugins.push(
-            describeSkipped(dir, entry.name, isArtifact, error),
-          );
-          pluginLogger.error(
-            `Skipping plugin directory ${entry.name} in ${root}`,
-            error,
-            { operation: "plugin_load" },
-          );
-        }
+        await this.loadEntry(entry, root, source, bundledIds, loaded);
       }
     }
 
     return loaded;
+  }
+
+  /** Loads one folder or .tmxplug into `loaded`. A bad one is skipped. */
+  private async loadEntry(
+    entry: fs.Dirent,
+    root: string,
+    source: PluginSource,
+    bundledIds: ReadonlySet<string>,
+    loaded: LoadedPlugin[],
+  ): Promise<void> {
+    const isFolder = entry.isDirectory();
+    const isArtifact =
+      source === "user" && entry.isFile() && entry.name.endsWith(".tmxplug");
+    if (!isArtifact && (!isFolder || entry.name.startsWith("."))) return;
+    if (source === "bundled" && this.uninstalled.has(entry.name)) return;
+    if (isFolder && isBuiltInFeatureId(entry.name)) {
+      ignoreBuiltInCopy(entry.name, root);
+      return;
+    }
+
+    const file = path.join(root, entry.name);
+    try {
+      if (isArtifact) {
+        const plugin = await this.loadArtifact(file, bundledIds);
+        const index = loaded.findIndex((other) => other.id === plugin.id);
+        if (index >= 0) loaded[index] = plugin;
+        else loaded.push(plugin);
+        return;
+      }
+      if (source === "user") assertFolderAllowed(entry.name, bundledIds);
+      const plugin = await this.load(file, source);
+      if (source === "bundled") {
+        this.bundledVersions.set(plugin.id, plugin.manifest.version);
+      }
+      loaded.push(plugin);
+    } catch (error) {
+      // A newer image ships a newer copy, so the old update can go.
+      if (error instanceof BuiltInFeatureIdError) {
+        ignoreBuiltInCopy(error.pluginId, root);
+        return;
+      }
+      if (isArtifact && error instanceof SupersededUpdateError) {
+        await fs.promises.rm(file, { force: true }).catch(() => {});
+        await fs.promises.rm(`${file}.sig`, { force: true }).catch(() => {});
+        pluginLogger.info(`Removed ${entry.name}: ${error.message}`, {
+          operation: "plugin_load",
+        });
+        return;
+      }
+      this.skippedPlugins.push(
+        describeSkipped(file, entry.name, isArtifact, error),
+      );
+      pluginLogger.error(
+        `Skipping plugin directory ${entry.name} in ${root}`,
+        error,
+        { operation: "plugin_load" },
+      );
+    }
   }
 
   /** The features built into core, listed like plugins. Starts nothing. */

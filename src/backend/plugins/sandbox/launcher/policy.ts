@@ -11,6 +11,15 @@ import { NO_NETWORK_ENV } from "../child/guards.js";
 export const UID_FIRST = 61000;
 export const UID_LAST = 61999;
 
+export function isPluginUid(uid: unknown): uid is number {
+  return (
+    typeof uid === "number" &&
+    Number.isInteger(uid) &&
+    uid >= UID_FIRST &&
+    uid <= UID_LAST
+  );
+}
+
 const PLUGIN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export function isPluginId(id: string): boolean {
@@ -86,62 +95,10 @@ export function validateSpawn(
   const ownData = path.resolve(expected.dataRoot, "plugin-data", pluginId);
   if (dataDir !== ownData) return { ok: false, reason: "wrong data folder" };
 
-  const env = request.env as Record<string, unknown> | undefined;
-  if (!env || typeof env !== "object") return { ok: false, reason: "no env" };
-  if (env.TERMIX_SANDBOX_PLUGIN !== pluginId) {
-    return {
-      ok: false,
-      reason: "env TERMIX_SANDBOX_PLUGIN must name the plugin",
-    };
-  }
-  for (const [key, value] of Object.entries(env)) {
-    if (typeof value !== "string" || value.length > 4096) {
-      return { ok: false, reason: `env ${key} is not a short string` };
-    }
-    if (key === "NODE_ENV" || key === "TERMIX_SANDBOX_PLUGIN") continue;
-    // Set by core, never a manifest. It only takes the network away.
-    if (key === NO_NETWORK_ENV && value === "1") continue;
-    if (!isPassableEnv(key)) {
-      return { ok: false, reason: `env ${key} is not allowed` };
-    }
-  }
-
-  const argv = request.execArgv;
-  if (!Array.isArray(argv) || argv[0] !== "--permission") {
-    return { ok: false, reason: "the permission model must be on" };
-  }
-  let sawHarden = false;
-  let sawHeap = false;
-  for (const raw of argv) {
-    const arg = String(raw);
-    if (FIXED_FLAGS.has(arg)) continue;
-    if (arg.startsWith("--allow-fs-read=")) {
-      const target = arg.slice("--allow-fs-read=".length);
-      if (!path.isAbsolute(target) || target.includes("*")) {
-        return { ok: false, reason: "read grants must be absolute paths" };
-      }
-      continue;
-    }
-    if (arg.startsWith("--allow-fs-write=")) {
-      if (path.resolve(arg.slice("--allow-fs-write=".length)) !== ownData) {
-        return { ok: false, reason: "a plugin may only write its own data" };
-      }
-      continue;
-    }
-    if (/^--max-semi-space-size=\d{1,3}$/.test(arg)) continue;
-    const heap = /^--max-old-space-size=(\d{2,5})$/.exec(arg);
-    if (heap && Number(heap[1]) >= 64 && Number(heap[1]) <= 4096) {
-      sawHeap = true;
-      continue;
-    }
-    if (arg === `--import=${expected.hardenUrl}`) {
-      sawHarden = true;
-      continue;
-    }
-    return { ok: false, reason: `flag ${arg.split("=")[0]} is not allowed` };
-  }
-  if (!sawHarden) return { ok: false, reason: "the harden preload is missing" };
-  if (!sawHeap) return { ok: false, reason: "the heap limit is missing" };
+  const reason =
+    envRefusal(request.env, pluginId) ??
+    flagRefusal(request.execArgv, ownData, expected.hardenUrl);
+  if (reason) return { ok: false, reason };
   if (
     request.firewall !== undefined &&
     request.firewall !== "deny" &&
@@ -150,6 +107,73 @@ export function validateSpawn(
     return { ok: false, reason: "bad firewall rule" };
   }
   return { ok: true };
+}
+
+/** Why this environment is refused, or null. */
+function envRefusal(raw: unknown, pluginId: string): string | null {
+  if (!raw || typeof raw !== "object") return "no env";
+  const env = raw as Record<string, unknown>;
+  if (env.TERMIX_SANDBOX_PLUGIN !== pluginId) {
+    return "env TERMIX_SANDBOX_PLUGIN must name the plugin";
+  }
+  for (const [key, value] of Object.entries(env)) {
+    if (typeof value !== "string" || value.length > 4096) {
+      return `env ${key} is not a short string`;
+    }
+    if (key === "NODE_ENV" || key === "TERMIX_SANDBOX_PLUGIN") continue;
+    // Set by core, never a manifest. It only takes the network away.
+    if (key === NO_NETWORK_ENV && value === "1") continue;
+    if (!isPassableEnv(key)) return `env ${key} is not allowed`;
+  }
+  return null;
+}
+
+/** Why these Node flags are refused, or null. */
+function flagRefusal(
+  argv: unknown,
+  ownData: string,
+  hardenUrl: string,
+): string | null {
+  if (!Array.isArray(argv) || argv[0] !== "--permission") {
+    return "the permission model must be on";
+  }
+  const flags = argv.map(String);
+  for (const flag of flags) {
+    const reason = oneFlagRefusal(flag, ownData, hardenUrl);
+    if (reason) return reason;
+  }
+  if (!flags.includes(`--import=${hardenUrl}`)) {
+    return "the harden preload is missing";
+  }
+  return flags.some(isHeapFlag) ? null : "the heap limit is missing";
+}
+
+function oneFlagRefusal(
+  flag: string,
+  ownData: string,
+  hardenUrl: string,
+): string | null {
+  if (FIXED_FLAGS.has(flag) || flag === `--import=${hardenUrl}`) return null;
+  if (isHeapFlag(flag) || /^--max-semi-space-size=\d{1,3}$/.test(flag)) {
+    return null;
+  }
+  if (flag.startsWith("--allow-fs-read=")) {
+    const target = flag.slice("--allow-fs-read=".length);
+    return path.isAbsolute(target) && !target.includes("*")
+      ? null
+      : "read grants must be absolute paths";
+  }
+  if (flag.startsWith("--allow-fs-write=")) {
+    return path.resolve(flag.slice("--allow-fs-write=".length)) === ownData
+      ? null
+      : "a plugin may only write its own data";
+  }
+  return `flag ${flag.split("=")[0]} is not allowed`;
+}
+
+function isHeapFlag(flag: string): boolean {
+  const heap = /^--max-old-space-size=(\d{2,5})$/.exec(flag);
+  return !!heap && Number(heap[1]) >= 64 && Number(heap[1]) <= 4096;
 }
 
 /** What the desktop's OS sandbox helper (termix-plugin-jail) enforces. */
@@ -215,13 +239,7 @@ export function allocateUid(file: string, pluginId: string): number {
     table = {};
   }
   const existing = table[pluginId];
-  if (
-    Number.isInteger(existing) &&
-    existing >= UID_FIRST &&
-    existing <= UID_LAST
-  ) {
-    return existing;
-  }
+  if (isPluginUid(existing)) return existing;
   const used = new Set(Object.values(table));
   for (let uid = UID_FIRST; uid <= UID_LAST; uid++) {
     if (used.has(uid)) continue;

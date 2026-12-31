@@ -26,6 +26,31 @@ interface OwnDeps {
   check?: (action: string) => Promise<void>;
 }
 
+/** The plugin's own route a path names. It can't lead anywhere else. */
+function ownRoute(id: string, subPath: unknown): string {
+  const prefix = `/plugin-api/${id}/`;
+  try {
+    const url = new URL(`/plugin-api/${id}${subPath}`, "http://localhost");
+    const decoded = decodeURIComponent(url.pathname);
+    const plain = typeof subPath === "string" && /^\/(?!\/)/.test(subPath);
+    if (
+      plain &&
+      // A URL drops tabs and line breaks, so "." and "." could meet.
+      !/[\\#\p{Cc}]/u.test(subPath) &&
+      !/[\\#\p{Cc}]/u.test(decoded) &&
+      !/(^|\/)\.\.?(\/|\?|$)/.test(subPath) &&
+      !/(^|\/)\.\.?(\/|$)/.test(decoded) &&
+      url.pathname.startsWith(prefix) &&
+      !decoded.startsWith(`${prefix}/`)
+    ) {
+      return `/plugin-api/${id}${subPath}`;
+    }
+  } catch {
+    // Not a path at all.
+  }
+  throw new Error("Invalid plugin route path");
+}
+
 function isEmbedded(): boolean {
   return process.env.ELECTRON_EMBEDDED === "true";
 }
@@ -85,32 +110,7 @@ export function createDesktopLocal(deps: OwnDeps): PluginDesktopLocal {
 
     pluginFetch: async (origin, subPath, init) => {
       await guard("desktop_local_fetch", "called its own routes");
-      if (
-        typeof subPath !== "string" ||
-        !subPath.startsWith("/") ||
-        subPath.startsWith("//") ||
-        subPath.includes("\\") ||
-        subPath.includes("#") ||
-        /(^|\/)\.\.?(\/|\?|$)/.test(subPath)
-      ) {
-        throw new Error("Invalid plugin route path");
-      }
-      let decodedPath: string;
-      try {
-        decodedPath = decodeURIComponent(subPath.split("?")[0]);
-      } catch {
-        throw new Error("Invalid plugin route path");
-      }
-      if (
-        !decodedPath.startsWith("/") ||
-        decodedPath.startsWith("//") ||
-        decodedPath.includes("\\") ||
-        decodedPath.includes("#") ||
-        /(^|\/)\.\.?(\/|$)/.test(decodedPath)
-      ) {
-        throw new Error("Invalid plugin route path");
-      }
-      const route = `/plugin-api/${id}${subPath}`;
+      const route = ownRoute(id, subPath);
       const headers: Record<string, string> = { ...init?.headers };
       for (const name of Object.keys(headers)) {
         if (/^(authorization|cookie|host)$/i.test(name)) delete headers[name];

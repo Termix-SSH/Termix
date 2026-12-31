@@ -252,6 +252,12 @@ describe("ctx.desktop.local", () => {
       "/../other",
       "/a/../../b",
       String.raw`/a\b`,
+      "/%2e%2e/other",
+      "/.\t./.\t./users",
+      "/.%09./other",
+      "/a#b",
+      "/%",
+      undefined as unknown as string,
     ]) {
       await expect(ctx.desktop.local.pluginFetch("local", bad)).rejects.toThrow(
         /Invalid plugin route path/,

@@ -345,6 +345,48 @@ export function switchPluginRegistry(
   return serialized(() => updateUnlocked(pluginId, options, true));
 }
 
+/** Going back takes the admin naming the older version. */
+function assertMoves(
+  pluginId: string,
+  installed: string,
+  next: string,
+  options: InstallOptions,
+): void {
+  if (next === installed) {
+    throw new PluginManageError(
+      `${pluginId} ${next} is already installed`,
+      409,
+      "SAME_VERSION",
+    );
+  }
+  if (
+    !options.version &&
+    semver.valid(next) &&
+    semver.valid(installed) &&
+    semver.lt(next, installed)
+  ) {
+    throw new PluginManageError(
+      `${pluginId} ${next} is older than the installed ${installed}`,
+      409,
+      "NOT_NEWER",
+    );
+  }
+}
+
+/** New capabilities need the admin's yes, naming exactly those. */
+function assertAddedConsent(added: string[], options: InstallOptions): void {
+  if (added.length === 0) return;
+  if (!options.acceptCapabilities) {
+    throw new PluginManageError(
+      "This version asks for new capabilities",
+      409,
+      "CAPABILITIES_ADDED",
+      { capabilities: added },
+    );
+  }
+  assertConsent(options.capabilities, added);
+}
+
 async function updateUnlocked(
   pluginId: string,
   options: InstallOptions,
@@ -370,43 +412,13 @@ async function updateUnlocked(
     to,
   );
   if (switching) assertNotRevoked(pluginId, release, source);
-  if (!switching && release.version === live.manifest.version) {
-    throw new PluginManageError(
-      `${pluginId} ${release.version} is already installed`,
-      409,
-      "SAME_VERSION",
-    );
+  if (!switching) {
+    assertMoves(pluginId, live.manifest.version, release.version, options);
   }
-  // Going back takes the admin naming the older version.
-  if (
-    !switching &&
-    !options.version &&
-    semver.valid(release.version) &&
-    semver.valid(live.manifest.version) &&
-    semver.lt(release.version, live.manifest.version)
-  ) {
-    throw new PluginManageError(
-      `${pluginId} ${release.version} is older than the installed ${live.manifest.version}`,
-      409,
-      "NOT_NEWER",
-    );
-  }
-
-  const added = addedCapabilities(
-    live.manifest.capabilities,
-    release.capabilities,
+  assertAddedConsent(
+    addedCapabilities(live.manifest.capabilities, release.capabilities),
+    options,
   );
-  if (added.length > 0) {
-    if (!options.acceptCapabilities) {
-      throw new PluginManageError(
-        "This version asks for new capabilities",
-        409,
-        "CAPABILITIES_ADDED",
-        { capabilities: added },
-      );
-    }
-    assertConsent(options.capabilities, added);
-  }
 
   const wasEnabled = record.state !== "disabled";
   const pin = pinFor(release, latest, options.version);

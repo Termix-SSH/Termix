@@ -26,6 +26,52 @@ import {
 } from "./shared.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
+/**
+ * A linked desktop runs what its server runs, but may turn a plugin off for
+ * itself only. Sync then leaves it off here.
+ */
+async function changeOnDevice(
+  req: Request,
+  res: Response,
+  pluginId: string,
+  enabled: boolean,
+  isDryRun: boolean,
+): Promise<void> {
+  const { planStateChange, setPluginState } = await import("../manage.js");
+  const device = await import("../../sync/client/device-plugins.js");
+  const loaded = getPluginRuntime().loader.get(pluginId);
+  const allowed = enabled
+    ? await device.isDeviceOffPlugin(pluginId)
+    : !!loaded && device.mayTurnOffOnDevice(loaded.manifest);
+  if (!allowed) {
+    res.status(409).json({
+      error: "Managed by the linked server",
+      code: "MANAGED_BY_SERVER",
+    });
+    return;
+  }
+  if (isDryRun) {
+    res.json({
+      id: pluginId,
+      enabled,
+      ...(await planStateChange(pluginId, enabled)),
+    });
+    return;
+  }
+  const result = await setPluginState(pluginId, enabled);
+  await device.setDeviceOffPlugins(
+    enabled ? [pluginId] : [pluginId, ...result.disable],
+    !enabled,
+  );
+  await auditPluginAction(
+    req,
+    enabled ? "enable_plugin" : "disable_plugin",
+    pluginId,
+    { enable: result.enable, disable: result.disable, device: true },
+  );
+  res.json(result);
+}
+
 export function registerStateRoutes(router: Router): void {
   /**
    * @openapi
@@ -96,43 +142,8 @@ export function registerStateRoutes(router: Router): void {
           req.query.dryRun === "1" || req.query.dryRun === "true";
         const { planStateChange, setPluginState } =
           await import("../manage.js");
-
-        // A linked desktop runs what its server runs, but may turn a plugin
-        // off for itself only. Sync then leaves it off here.
         if (await isManagedByLinkedServer(pluginId)) {
-          const device = await import("../../sync/client/device-plugins.js");
-          const loaded = getPluginRuntime().loader.get(pluginId);
-          const offHere = await device.isDeviceOffPlugin(pluginId);
-          const allowed = enabled
-            ? offHere
-            : !!loaded && device.mayTurnOffOnDevice(loaded.manifest);
-          if (!allowed) {
-            res.status(409).json({
-              error: "Managed by the linked server",
-              code: "MANAGED_BY_SERVER",
-            });
-            return;
-          }
-          if (isDryRun) {
-            res.json({
-              id: pluginId,
-              enabled,
-              ...(await planStateChange(pluginId, enabled)),
-            });
-            return;
-          }
-          const result = await setPluginState(pluginId, enabled);
-          await device.setDeviceOffPlugins(
-            enabled ? [pluginId] : [pluginId, ...result.disable],
-            !enabled,
-          );
-          await auditPluginAction(
-            req,
-            enabled ? "enable_plugin" : "disable_plugin",
-            pluginId,
-            { enable: result.enable, disable: result.disable, device: true },
-          );
-          res.json(result);
+          await changeOnDevice(req, res, pluginId, enabled, isDryRun);
           return;
         }
 

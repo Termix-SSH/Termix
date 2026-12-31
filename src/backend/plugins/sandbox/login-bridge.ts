@@ -173,20 +173,33 @@ function stringList(value: unknown, max = 200): string[] | undefined {
     .map((item) => item.slice(0, 255));
 }
 
+/** The fields that have the type they should, the rest left out. */
+function pick<T extends Record<string, unknown>>(fields: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+}
+
+function flag(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined;
+}
+
+function rowId(value: unknown): number | null {
+  return typeof value === "number" ? value : null;
+}
+
+function nullableText(value: unknown, max: number): string | null | undefined {
+  return value === null ? null : text(value, max);
+}
+
 /** An identity from a plugin process, rebuilt field by field. */
 export function readIdentity(raw: unknown): PluginVerifiedIdentity {
   if (!isPlain(raw)) throw new LoginBridgeError("A login gave no identity");
-  const shared = {
-    ...(typeof raw.mfaSatisfied === "boolean"
-      ? { mfaSatisfied: raw.mfaSatisfied }
-      : {}),
-    ...(typeof raw.returnTo === "string"
-      ? { returnTo: raw.returnTo.slice(0, 2048) }
-      : {}),
-    ...(typeof raw.rememberMe === "boolean"
-      ? { rememberMe: raw.rememberMe }
-      : {}),
-  };
+  const shared = pick({
+    mfaSatisfied: flag(raw.mfaSatisfied),
+    returnTo: text(raw.returnTo, 2048),
+    rememberMe: flag(raw.rememberMe),
+  });
   if (raw.kind === "user") {
     if (typeof raw.userId !== "string" || !raw.userId) {
       throw new LoginBridgeError("A login gave no user");
@@ -194,7 +207,7 @@ export function readIdentity(raw: unknown): PluginVerifiedIdentity {
     return {
       kind: "user",
       userId: raw.userId,
-      ...(typeof raw.password === "string" ? { password: raw.password } : {}),
+      ...pick({ password: text(raw.password, Infinity) }),
       ...shared,
     };
   }
@@ -206,53 +219,47 @@ export function readIdentity(raw: unknown): PluginVerifiedIdentity {
       "An external identity needs provider and subject",
     );
   }
-  const roles = isPlain(raw.roles)
-    ? {
-        desired: stringList(raw.roles.desired) ?? [],
-        managed: stringList(raw.roles.managed) ?? [],
-      }
-    : undefined;
-  const claims = isPlain(raw.logoutClaims) ? raw.logoutClaims : null;
-  const legacy = isPlain(raw.legacy) ? raw.legacy : null;
-  const nullableText = (value: unknown, max: number) =>
-    value === null ? null : text(value, max);
   return {
     kind: "external",
     provider: raw.provider.slice(0, 255),
     subject: raw.subject.slice(0, 255),
-    ...(raw.email !== undefined ? { email: nullableText(raw.email, 320) } : {}),
-    ...(raw.name !== undefined ? { name: nullableText(raw.name, 255) } : {}),
-    ...(stringList(raw.groups) ? { groups: stringList(raw.groups) } : {}),
-    ...(typeof raw.isAdmin === "boolean" ? { isAdmin: raw.isAdmin } : {}),
-    ...(raw.allowedUsers !== undefined
-      ? { allowedUsers: nullableText(raw.allowedUsers, 65536) }
-      : {}),
-    ...(roles ? { roles } : {}),
-    ...(claims
-      ? {
-          logoutClaims: {
-            providerId:
-              typeof claims.providerId === "number" ? claims.providerId : null,
-            sub: nullableText(claims.sub, 255) ?? null,
-            sid: nullableText(claims.sid, 255) ?? null,
-          },
-        }
-      : {}),
-    ...(legacy && typeof legacy.identifier === "string"
-      ? {
-          legacy: {
-            identifier: legacy.identifier.slice(0, 255),
-            providerRowId:
-              typeof legacy.providerRowId === "number"
-                ? legacy.providerRowId
-                : null,
-          },
-        }
-      : {}),
-    ...(typeof raw.rateLimitKey === "string"
-      ? { rateLimitKey: raw.rateLimitKey.slice(0, 255) }
-      : {}),
+    ...pick({
+      email: nullableText(raw.email, 320),
+      name: nullableText(raw.name, 255),
+      groups: stringList(raw.groups),
+      isAdmin: flag(raw.isAdmin),
+      allowedUsers: nullableText(raw.allowedUsers, 65536),
+      roles: readRoles(raw.roles),
+      logoutClaims: readLogoutClaims(raw.logoutClaims),
+      legacy: readLegacy(raw.legacy),
+      rateLimitKey: text(raw.rateLimitKey, 255),
+    }),
     ...shared,
+  };
+}
+
+function readRoles(raw: unknown) {
+  if (!isPlain(raw)) return undefined;
+  return {
+    desired: stringList(raw.desired) ?? [],
+    managed: stringList(raw.managed) ?? [],
+  };
+}
+
+function readLogoutClaims(raw: unknown) {
+  if (!isPlain(raw)) return undefined;
+  return {
+    providerId: rowId(raw.providerId),
+    sub: nullableText(raw.sub, 255) ?? null,
+    sid: nullableText(raw.sid, 255) ?? null,
+  };
+}
+
+function readLegacy(raw: unknown) {
+  if (!isPlain(raw) || typeof raw.identifier !== "string") return undefined;
+  return {
+    identifier: raw.identifier.slice(0, 255),
+    providerRowId: rowId(raw.providerRowId),
   };
 }
 

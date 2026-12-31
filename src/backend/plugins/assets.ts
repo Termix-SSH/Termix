@@ -303,6 +303,32 @@ export function resolveFrameAsset(
   return null;
 }
 
+/** A file of the plugin's own, or of the frame runtime under _frame/. */
+function findAsset(
+  plugin: AssetPlugin,
+  requestPath: string,
+  options: PluginAssetsOptions,
+): string | null {
+  if (!requestPath.startsWith(FRAME_ASSET_PREFIX)) {
+    return resolvePluginAsset(plugin, requestPath);
+  }
+  const frameDir =
+    plugin.source === "builtin" ? null : (options.frameDir?.() ?? null);
+  return frameDir ? resolveFrameAsset(frameDir, requestPath) : null;
+}
+
+function sendFound(res: Response, file: string): void {
+  if (path.extname(file) !== ".map") {
+    sendAsset(res, file);
+    return;
+  }
+  try {
+    res.send(readSourceMap(file));
+  } catch {
+    notFound(res);
+  }
+}
+
 interface PluginAssetsOptions {
   /** Where the built frame runtime (dist/frame) is, when there is one. */
   frameDir?: () => string | null;
@@ -428,18 +454,7 @@ export function createPluginAssetsRouter(
       // loaded around the shell's own enabled check.
       const running = !!plugin && (!plugin.state || plugin.state === "active");
       const framePath = params[1].startsWith(FRAME_ASSET_PREFIX);
-      const frameDir =
-        framePath && plugin && running && plugin.source !== "builtin"
-          ? (options.frameDir?.() ?? null)
-          : null;
-      const file =
-        !plugin || !running
-          ? null
-          : framePath
-            ? frameDir
-              ? resolveFrameAsset(frameDir, params[1])
-              : null
-            : resolvePluginAsset(plugin, params[1]);
+      const file = running ? findAsset(plugin, params[1], options) : null;
 
       // Loaded as a module from Electron's file:// page and the Vite dev
       // server, so any origin may read it. No credentials are involved.
@@ -474,15 +489,7 @@ export function createPluginAssetsRouter(
         res.send(served.html);
         return;
       }
-      if (path.extname(file) === ".map") {
-        try {
-          res.send(readSourceMap(file));
-        } catch {
-          notFound(res);
-        }
-        return;
-      }
-      sendAsset(res, file);
+      sendFound(res, file);
     },
   );
 

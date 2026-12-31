@@ -25,15 +25,19 @@ import {
 import { wsRoutes, upgradeRoutes } from "./ws-routes.js";
 import { dbClient, dbBatch, dbRefs } from "./database.js";
 
-/** An Express app around the sync provider, so it gets res.json and friends. */
 const SYNC_PROVIDE = "sync.provide"; // plugin-id-ok: ctx.sync is a core namespace
 
 /** Methods that hand back a function to stop or remove what they set up. */
 const RETURNS_DISPOSER =
   /^(events\.on|settings\.onChange|settings\.onValidate|schedule\.(every|after)|.*\.provide|.*\.subscribe|.*\.serve|operations\.register.*|hosts\.import\.registerImportNormalizer|hosts\.trackSession)$/;
 
-export function buildCtx(): Record<string, unknown> {
-  const ctx: Record<string, unknown> = {};
+type Ctx = Record<string, unknown>;
+
+/** Whether core offers this method to the plugin. */
+type Has = (dotted: string) => boolean;
+
+export function buildCtx(): Ctx {
+  const ctx: Ctx = {};
   for (const [dotted, value] of Object.entries(config.values)) {
     setPath(ctx, dotted, value);
   }
@@ -47,7 +51,6 @@ export function buildCtx(): Record<string, unknown> {
       return call;
     });
   }
-  const has = (dotted: string) => config.functions.includes(dotted);
   for (const [dotted, reason] of config.refused ?? []) {
     setPath(ctx, dotted, () => {
       throw Object.assign(
@@ -59,6 +62,23 @@ export function buildCtx(): Record<string, unknown> {
     });
   }
 
+  const offered = new Set(config.functions);
+  const has: Has = (dotted) => offered.has(dotted);
+  addDeclared(ctx, has);
+  addProcessAndLogin(ctx, has);
+  addLocal(ctx);
+  addServing(ctx, has);
+  addDatabase(ctx, has);
+  addSsh(ctx, has);
+  addCoreCalls(ctx, has);
+  addProviders(ctx, has);
+  addTransports(ctx, has);
+  addDesktopLocal(ctx, has);
+  return ctx;
+}
+
+/** What the manifest must list: schedules, event topics, registry keys. */
+function addDeclared(ctx: Ctx, has: Has): void {
   // Same checks core makes, but thrown here at once, the way an in-process
   // ctx throws, so a mistake stops activate instead of only logging.
   const sandbox = config.manifest.sandbox ?? {};
@@ -108,7 +128,9 @@ export function buildCtx(): Record<string, unknown> {
       return call(key, value);
     });
   }
+}
 
+function addProcessAndLogin(ctx: Ctx, has: Has): void {
   if (has("process.run")) {
     setPath(ctx, "process.run", async (...args: unknown[]) => {
       const handle = (await endpoint.call("ctx.process.run", args)) as {
@@ -150,7 +172,9 @@ export function buildCtx(): Record<string, unknown> {
       },
     );
   }
+}
 
+function addLocal(ctx: Ctx): void {
   // Answered here: core would only be asked who it is already acting as.
   setPath(ctx, "currentActor", () => als.getStore()?.userId || undefined);
   setPath(ctx, "disposables.add", (dispose: AnyFn) => {
@@ -169,7 +193,9 @@ export function buildCtx(): Record<string, unknown> {
     const detail = error instanceof Error ? `: ${error.message}` : "";
     endpoint.notify("log", ["error", `${String(message)}${detail}`]);
   });
+}
 
+function addServing(ctx: Ctx, has: Has): void {
   if (has("http.router")) setPath(ctx, "http.router", makeRouter);
   setPath(
     ctx,
@@ -197,7 +223,9 @@ export function buildCtx(): Record<string, unknown> {
     );
   }
   if (has("rbac.require")) setPath(ctx, "rbac.require", rbacMiddleware);
+}
 
+function addDatabase(ctx: Ctx, has: Has): void {
   if (has("db.define")) {
     setPath(ctx, "db.define", async (definition: { name: string }) => {
       await endpoint.call("db.define", [definition]);
@@ -209,7 +237,9 @@ export function buildCtx(): Record<string, unknown> {
   if (has("db.client")) setPath(ctx, "db.client", dbClient);
   if (has("db.refs")) setPath(ctx, "db.refs", dbRefs);
   setPath(ctx, "db.batch", dbBatch);
+}
 
+function addSsh(ctx: Ctx, has: Has): void {
   if (has("ssh.connect")) {
     setPath(ctx, "ssh.connect", async (host: unknown, options?: unknown) => {
       const result = (await endpoint.call("ssh.connect", [
@@ -249,6 +279,9 @@ export function buildCtx(): Record<string, unknown> {
         /password/i.test(p.prompt) && password ? password : "",
       ),
   );
+}
+
+function addCoreCalls(ctx: Ctx, has: Has): void {
   if (has("fetch")) {
     setPath(ctx, "fetch", async (url: string, init?: unknown) => {
       // An AbortSignal can't cross, so it stops the wait here instead.
@@ -342,6 +375,9 @@ export function buildCtx(): Record<string, unknown> {
       return result;
     });
   }
+}
+
+function addProviders(ctx: Ctx, has: Has): void {
   if (has("hosts.locks.provide")) {
     setPath(ctx, "hosts.locks.provide", provideHostLocks);
   }
@@ -385,6 +421,9 @@ export function buildCtx(): Record<string, unknown> {
         ),
     );
   }
+}
+
+function addTransports(ctx: Ctx, has: Has): void {
   if (has("ssh.prepare")) setPath(ctx, "ssh.prepare", sshPrepare);
   if (has("ssh.openTransport")) {
     setPath(ctx, "ssh.openTransport", sshOpenTransport);
@@ -408,6 +447,9 @@ export function buildCtx(): Record<string, unknown> {
       },
     );
   }
+}
+
+function addDesktopLocal(ctx: Ctx, has: Has): void {
   if (has("desktop.local.pluginFetch")) {
     setPath(ctx, "desktop.local.pluginFetch", localPluginFetch);
   }
@@ -440,7 +482,6 @@ export function buildCtx(): Record<string, unknown> {
   if (has("desktop.local.pty.spawn")) {
     setPath(ctx, "desktop.local.pty.spawn", localPty);
   }
-  return ctx;
 }
 
 /** What core reads from a request for an audit line: the address and agent. */
