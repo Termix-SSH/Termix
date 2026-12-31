@@ -130,10 +130,8 @@ export function isBlockedAddress(address: string): boolean {
   );
 }
 
-// Extracted so the blocklist decision can be tested directly against a
-// fake DNS resolver, instead of only through a real fetch()/Agent call,
-// the actual bug here lived entirely in this callback, several layers
-// below where undici's own "fetch failed" wrapping would otherwise hide it.
+// Exported so tests can check the blocklist against a fake DNS resolver.
+// Through a real fetch, undici hides a mistake here behind "fetch failed".
 export function createDnsLookupHook(
   dnsLookup: DnsLookupFn = lookup,
   allowPrivate = false,

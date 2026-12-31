@@ -10,8 +10,8 @@ import { SystemCrypto } from "./system-crypto.js";
  * client secret and LDAP bind password must be readable during login, before
  * any user is authenticated, let alone unlocked.
  *
- * Those secrets were previously stored base64-encoded behind an `encoded:`
- * prefix, which is not encryption. This uses the system encryption key, the
+ * Rows from old versions may still hold them base64-encoded behind an
+ * `encoded:` prefix, which is not encryption. This uses the system encryption key, the
  * same one already protecting other installation-level material.
  */
 

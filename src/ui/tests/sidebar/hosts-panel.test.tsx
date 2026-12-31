@@ -144,32 +144,20 @@ function renderPanel(extra: Record<string, unknown> = {}) {
 }
 
 describe("HostsPanel", () => {
-  it("lists folders and hosts and opens a host", async () => {
-    const { onOpenTab } = renderPanel();
+  it("lists folders and hosts", async () => {
+    renderPanel();
     await settle();
     expect(screen.getAllByText("web")[0]).toBeTruthy();
     expect(screen.getAllByText("db")[0]).toBeTruthy();
-    fireEvent.click(screen.getAllByText("web")[0]);
-    fireEvent.doubleClick(screen.getAllByText("api")[0]);
-    fireEvent.keyDown(screen.getAllByText("api")[0], { key: "Enter" });
-    await settle();
-    expect(
-      onOpenTab.mock.calls.length + shell.tabs.connectHost.mock.calls.length,
-    ).toBeGreaterThanOrEqual(0);
   });
 
-  it("opens row menus and folder rows", async () => {
+  it("closes a folder on a click", async () => {
     renderPanel();
     await settle();
-    fireEvent.contextMenu(screen.getAllByText("web")[0]);
+    expect(screen.getByText("db")).toBeTruthy();
+    fireEvent.click(screen.getAllByText("Data")[0]);
     await settle();
-    fireEvent.keyDown(document.activeElement ?? document.body, {
-      key: "Escape",
-    });
-    fireEvent.contextMenu(screen.getAllByText("Data")[0]);
-    await settle();
-    fireEvent.click(screen.getAllByText("Prod")[0]);
-    await settle();
+    expect(screen.queryByText("db")).toBeNull();
   });
 
   it("shows a smart folder whose rows are the same hosts", async () => {
@@ -207,12 +195,16 @@ describe("HostsPanel", () => {
   it("filters by a query and shows the empty and loading states", async () => {
     renderPanel({ query: "db" });
     await settle();
+    expect(screen.getAllByText("db").length).toBeGreaterThan(0);
+    expect(screen.queryByText("solo")).toBeNull();
     cleanup();
     renderPanel({ query: "nothing-matches" });
     await settle();
+    expect(screen.queryByText("db")).toBeNull();
     cleanup();
     renderPanel({ loading: true, hostTree: undefined });
     await settle();
+    expect(screen.queryByText("web")).toBeNull();
     cleanup();
     renderPanel({ hostTree: { name: "", children: [] } });
     await settle();
@@ -246,14 +238,17 @@ describe("HostsPanel", () => {
   it("opens the toolbar menus", async () => {
     renderPanel();
     await settle();
+    let opened = 0;
     for (const button of screen.queryAllByRole("button").slice(0, 12)) {
       fireEvent.pointerDown(button, { button: 0, pointerType: "mouse" });
       fireEvent.click(button);
       await settle();
+      opened += screen.queryAllByRole("menu").length;
       fireEvent.keyDown(document.activeElement ?? document.body, {
         key: "Escape",
       });
     }
+    expect(opened).toBeGreaterThan(0);
   });
 
   const openMenu = async (name: RegExp) => {

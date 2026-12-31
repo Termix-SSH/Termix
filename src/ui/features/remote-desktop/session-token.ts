@@ -160,21 +160,19 @@ export async function requestSessionToken(request: SessionTokenRequest) {
           },
           origin,
         )
-      : await getGuacamoleTokenFromHost(
-          hostId,
-          origin,
-          request.requested,
-          loginToSend(request.prompted, password),
-          hostConfig.syncId,
-          request.tabId,
-          request.choices,
+      : await getGuacamoleTokenFromHost(hostId, origin, {
+          protocol: request.requested,
+          login: loginToSend(request.prompted, password),
+          syncId: hostConfig.syncId,
+          tabInstanceId: request.tabId,
+          choices: request.choices,
           rustdesk,
           wake,
           gateway,
           h264,
-          true,
-          canUseMicrophone(),
-        );
+          canAsk: true,
+          microphone: canUseMicrophone(),
+        });
   if (stale()) return null;
   return { origin, result };
 }

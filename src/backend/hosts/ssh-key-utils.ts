@@ -121,7 +121,7 @@ export function isSecurityKeyFile(privateKeyData: string): boolean {
 }
 
 // Unlocking an OpenSSH key runs bcrypt on the main thread (about a second per
-// try), and every connect used to do it 3 or more times. Keep the unlocked copy
+// try), and one connect needs it 3 or more times. Keep the unlocked copy
 // in memory for a short while so a burst of connects pays for it once.
 const UNLOCKED_KEY_TTL_MS = 15 * 60 * 1000;
 const UNLOCKED_KEY_MAX = 64;

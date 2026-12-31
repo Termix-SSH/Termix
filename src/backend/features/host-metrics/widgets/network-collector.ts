@@ -55,7 +55,7 @@ export function counterRate(
 
 /**
  * Rate is derived from the previous poll's counters rather than a same-poll
- * double-sample, so a poll no longer has to block for a fixed settle window.
+ * double-sample, so a poll does not block for a fixed settle window.
  * Keyed by host, since counters from one host are meaningless against another.
  */
 interface NetworkSamples {

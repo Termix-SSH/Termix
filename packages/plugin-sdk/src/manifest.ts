@@ -6,8 +6,8 @@
  * expressible here.
  *
  * Unknown fields are rejected at every level. A typo'd "contribute" or
- * "permissionGroups" used to validate clean and be silently dropped, which
- * made a manifest look like it declared something it did not.
+ * "permissionGroups" would otherwise be dropped without a word, and the
+ * manifest would look like it declared something it did not.
  */
 
 import semver from "semver";

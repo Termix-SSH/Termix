@@ -204,23 +204,4 @@ describe("RoleRepository", () => {
     expect(await repo.removeAllRolesFromUser("user-1")).toBe(2);
     expect(await repo.listUserRoleIds("user-1")).toEqual([]);
   });
-
-  it("runs the write hook after writes", async () => {
-    const repo = await createRepository();
-
-    const roleId = await repo.createRole({
-      name: "ops",
-      displayName: "Operations",
-      isSystem: false,
-      permissions: null,
-    });
-    await repo.assignRoleToUser({
-      userId: "user-1",
-      roleId,
-      grantedBy: "admin",
-    });
-    await repo.updateRole(roleId, { displayName: "Ops" });
-    await repo.removeRoleFromUser("user-1", roleId);
-    await repo.deleteRole(roleId);
-  });
 });

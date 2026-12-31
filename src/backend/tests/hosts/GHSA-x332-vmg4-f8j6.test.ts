@@ -58,16 +58,16 @@ async function verify(
   isJump = false,
   onRefused?: (code: string, message: string) => void,
 ) {
-  const verifier = await SSHHostKeyVerifier.createHostVerifier(
+  const verifier = await SSHHostKeyVerifier.createHostVerifier({
     hostId,
-    "10.0.0.9",
-    22,
-    socket,
-    "user-1",
-    isJump,
-    hostId ? unpinned : null,
-    { onRefused },
-  );
+    ip: "10.0.0.9",
+    port: 22,
+    ws: socket,
+    userId: "user-1",
+    isJumpHost: isJump,
+    preloadedHost: hostId ? unpinned : null,
+    onRefused,
+  });
   return new Promise<boolean>((resolve) =>
     verifier(Buffer.from("first-key"), resolve),
   );

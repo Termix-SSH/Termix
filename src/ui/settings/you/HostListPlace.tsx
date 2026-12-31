@@ -45,7 +45,7 @@ export default function HostListPlace() {
   }>();
   const mode = hostToolsMode(layoutPrefs.values.hostTools);
   const pageOnly = !!hostPage && mode === "only";
-  // The old Host page click choice now lives in Tool to open.
+  // Preferences from 26.12 can hold hostPage. Tool to open covers it now.
   const clickBehavior =
     display.hostClickBehavior === "hostPage"
       ? "focusExisting"

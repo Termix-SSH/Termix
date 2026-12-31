@@ -48,21 +48,21 @@ async function verifyChangedKey(action: "accept" | "reject") {
       ),
     );
   };
-  const verifier = await SSHHostKeyVerifier.createHostVerifier(
+  const verifier = await SSHHostKeyVerifier.createHostVerifier({
     hostId,
-    "127.0.0.1",
-    22,
-    socket as unknown as WebSocket,
-    "user",
-    false,
-    {
+    ip: "127.0.0.1",
+    port: 22,
+    ws: socket as unknown as WebSocket,
+    userId: "user",
+    isJumpHost: false,
+    preloadedHost: {
       hostKeyFingerprint: "old",
       hostKeyType: "ssh-ed25519",
       hostKeyAlgorithm: "sha256",
       hostKeyChangedCount: 0,
       name: "test",
     },
-  );
+  });
   return new Promise<boolean>((resolve) =>
     verifier(Buffer.from("new-key"), resolve),
   );
@@ -90,21 +90,21 @@ describe("host key recovery", () => {
 
 describe("a first host key", () => {
   async function verifyFirstKey(ws: WebSocket | null) {
-    const verifier = await SSHHostKeyVerifier.createHostVerifier(
+    const verifier = await SSHHostKeyVerifier.createHostVerifier({
       hostId,
-      "127.0.0.1",
-      22,
+      ip: "127.0.0.1",
+      port: 22,
       ws,
-      "user",
-      false,
-      {
+      userId: "user",
+      isJumpHost: false,
+      preloadedHost: {
         hostKeyFingerprint: null,
         hostKeyType: null,
         hostKeyAlgorithm: null,
         hostKeyChangedCount: 0,
         name: "test",
       },
-    );
+    });
     return new Promise<boolean>((resolve) =>
       verifier(Buffer.from("first-key"), resolve),
     );
@@ -164,15 +164,15 @@ describe("a host missing from the database", () => {
   }
 
   async function verifyMissingHost(ws: WebSocket | null) {
-    const verifier = await SSHHostKeyVerifier.createHostVerifier(
+    const verifier = await SSHHostKeyVerifier.createHostVerifier({
       hostId,
-      "127.0.0.1",
-      22,
+      ip: "127.0.0.1",
+      port: 22,
       ws,
-      "user",
-      false,
-      null,
-    );
+      userId: "user",
+      isJumpHost: false,
+      preloadedHost: null,
+    });
     return new Promise<boolean>((resolve) =>
       verifier(Buffer.from("any-key"), resolve),
     );

@@ -3,8 +3,8 @@ import { toFixedNum } from "../util.js";
 
 /**
  * CPU percent is derived from the delta against the previous poll's
- * /proc/stat sample rather than a same-poll double-read, so a poll no longer
- * has to block for a fixed settle window. Keyed by host, and owned by the
+ * /proc/stat sample rather than a same-poll double-read, so a poll does
+ * not block for a fixed settle window. Keyed by host, and owned by the
  * poller so it goes away with the plugin.
  */
 export type CpuSamples = Map<

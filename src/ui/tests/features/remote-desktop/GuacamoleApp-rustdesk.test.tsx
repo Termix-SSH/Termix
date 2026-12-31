@@ -134,8 +134,8 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const login = (call: number) => state.token.mock.calls[call][3];
-const rustdesk = (call: number) => state.token.mock.calls[call][7];
+const login = (call: number) => state.token.mock.calls[call][2].login;
+const rustdesk = (call: number) => state.token.mock.calls[call][2].rustdesk;
 
 async function open() {
   render(<GuacamoleApp hostId="1" protocol="rustdesk" />);

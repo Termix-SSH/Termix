@@ -8,7 +8,7 @@ import {
 } from "./login-prompts";
 import { safeSignInUrl } from "../terminal-helpers";
 
-/** What the sign in prompts send back. Same messages as before. */
+/** What the sign in prompts send back. */
 
 export function submitMfa(s: SessionBase, code: string): void {
   const mfa = s.state.mfa;

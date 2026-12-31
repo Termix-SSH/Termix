@@ -111,9 +111,7 @@ export class UserRepository {
   /**
    * One page of users, optionally filtered by username.
    *
-   * The admin panel used to render every account at once, which is fine at
-   * home and not fine on a directory-backed install with thousands of them.
-   * Sorted by username so paging is stable between requests.
+   * An install backed by a directory can have thousands of accounts. Sorted by username so paging is stable between requests.
    */
   async listPage(input: {
     search?: string;

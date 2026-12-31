@@ -37,8 +37,8 @@ interface PageOpenDeps {
 }
 
 /**
- * What used to open in the sidebar now opens as a page. Snippets on a
- * terminal opens beside it instead, so it can type into it.
+ * Opens a page. Snippets on a terminal opens beside it instead, so it can type
+ * into it.
  */
 export function openPageWith(deps: PageOpenDeps, id: string): void {
   if (openBesideTerminal(frontTab(deps.tabs, deps.activeId), id)) return;

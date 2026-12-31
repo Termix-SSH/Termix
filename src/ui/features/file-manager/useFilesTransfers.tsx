@@ -296,19 +296,14 @@ export function useFilesTransfers(
                 }));
               if (!resumed) {
                 if (file.size >= RESUMABLE_MIN_BYTES) tellWhole();
-                await uploadSSHFile(
-                  sshSessionId,
-                  uploadPath,
-                  name,
-                  file,
-                  currentHost?.id,
-                  undefined,
-                  (p) => sent.set(relativePath, p.bytesSent),
-                  controller.signal,
+                await uploadSSHFile(sshSessionId, uploadPath, name, file, {
+                  hostId: currentHost?.id,
+                  onProgress: (bytes) => sent.set(relativePath, bytes),
+                  signal: controller.signal,
                   overwrite,
-                  targetDir,
-                  speed.id,
-                );
+                  uploadRoot: targetDir,
+                  transfer: speed.id,
+                });
               }
               sent.set(relativePath, file.size);
             } catch (error) {

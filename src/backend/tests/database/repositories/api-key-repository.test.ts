@@ -67,21 +67,6 @@ describe("ApiKeyRepository", () => {
     expect(await repo.apiKeys.findById("key-1")).toBeNull();
   });
 
-  it("runs the write hook after key writes", async () => {
-    const repo = await createRepository();
-
-    await repo.apiKeys.create({
-      id: "key-1",
-      userId: "user-1",
-      name: "ops",
-      tokenHash: "hash",
-      tokenPrefix: "tmx_87654321",
-      isActive: true,
-    });
-    await repo.apiKeys.updateLastUsedAt("key-1", "2026-06-26T01:00:00.000Z");
-    await repo.apiKeys.delete("key-1");
-  });
-
   it("deletes all API keys for a user", async () => {
     const repo = await createRepository();
 

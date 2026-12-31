@@ -221,20 +221,18 @@ export async function buildConnectConfig(
     tcpKeepAliveInitialDelay: 30000,
     hostVerifier: recordHostKey(
       options.client,
-      await SSHHostKeyVerifier.createHostVerifier(
-        serverHostId,
-        host.ip,
-        host.port || 22,
-        options.hostKeySocket ?? null,
-        options.userId,
+      await SSHHostKeyVerifier.createHostVerifier({
+        hostId: serverHostId,
+        ip: host.ip,
+        port: host.port || 22,
+        ws: options.hostKeySocket ?? null,
+        userId: options.userId,
         isJumpHost,
-        preloaded,
-        {
-          onRefused: (code) => {
-            if (options.client) explainHostKeyRefusal(options.client, code);
-          },
+        preloadedHost: preloaded,
+        onRefused: (code) => {
+          if (options.client) explainHostKeyRefusal(options.client, code);
         },
-      ),
+      }),
     ),
     algorithms: buildSSHAlgorithms(
       host.sshOptions?.allowLegacyAlgorithms !== false,

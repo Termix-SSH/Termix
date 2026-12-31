@@ -152,7 +152,7 @@ const dockKey: KeyStep = (s, e) => {
 };
 
 const jumpKey: KeyStep = (s, e) => {
-  // With no commands marked the key goes to the shell as before.
+  // With no commands marked the key goes to the shell.
   const jump = commandJumpDirection(e);
   return jump && s.shell?.marks.jump(jump) ? "used" : null;
 };

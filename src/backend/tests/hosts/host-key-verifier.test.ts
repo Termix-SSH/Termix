@@ -46,13 +46,13 @@ async function verifyUnsaved(
   key = "quick-key",
   userId = "user",
 ) {
-  const verifier = await SSHHostKeyVerifier.createHostVerifier(
-    null,
-    "10.0.0.5",
-    22,
-    socket,
+  const verifier = await SSHHostKeyVerifier.createHostVerifier({
+    hostId: null,
+    ip: "10.0.0.5",
+    port: 22,
+    ws: socket,
     userId,
-  );
+  });
   return new Promise<boolean>((resolve) => verifier(Buffer.from(key), resolve));
 }
 
@@ -71,13 +71,13 @@ describe("quick connect host keys", () => {
   it("ignores an answer for a connection that is gone", async () => {
     const lost = vi.fn();
     process.on("unhandledRejection", lost);
-    const verifier = await SSHHostKeyVerifier.createHostVerifier(
-      null,
-      "10.0.0.5",
-      22,
-      socketAnswering("reject").socket,
-      "user",
-    );
+    const verifier = await SSHHostKeyVerifier.createHostVerifier({
+      hostId: null,
+      ip: "10.0.0.5",
+      port: 22,
+      ws: socketAnswering("reject").socket,
+      userId: "user",
+    });
     const verify = vi.fn(() => {
       throw new TypeError("protocol._destruct is not a function");
     });
@@ -138,15 +138,15 @@ const pinned = {
 };
 
 async function verifyJumpHop(socket: WebSocket | null, key: string) {
-  const verifier = await SSHHostKeyVerifier.createHostVerifier(
-    7,
-    "10.0.0.1",
-    22,
-    socket,
-    "user",
-    true,
-    pinned,
-  );
+  const verifier = await SSHHostKeyVerifier.createHostVerifier({
+    hostId: 7,
+    ip: "10.0.0.1",
+    port: 22,
+    ws: socket,
+    userId: "user",
+    isJumpHost: true,
+    preloadedHost: pinned,
+  });
   return new Promise<boolean>((resolve) => verifier(Buffer.from(key), resolve));
 }
 

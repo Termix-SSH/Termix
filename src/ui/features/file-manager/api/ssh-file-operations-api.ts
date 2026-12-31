@@ -386,23 +386,30 @@ export async function writeSSHFile(
   }
 }
 
+interface UploadOptions {
+  hostId?: number;
+  userId?: string;
+  onProgress?: (bytesSent: number) => void;
+  signal?: AbortSignal;
+  overwrite?: boolean;
+  uploadRoot?: string;
+  transfer?: string;
+}
+
 export async function uploadSSHFile(
   sessionId: string,
   path: string,
   fileName: string,
   file: File,
-  hostId?: number,
-  userId?: string,
-  onChunkProgress?: (progress: {
-    chunkIndex: number;
-    totalChunks: number;
-    bytesSent: number;
-    totalBytes: number;
-  }) => void,
-  signal?: AbortSignal,
-  overwrite = true,
-  uploadRoot?: string,
-  transfer?: string,
+  {
+    hostId,
+    userId,
+    onProgress,
+    signal,
+    overwrite = true,
+    uploadRoot,
+    transfer,
+  }: UploadOptions = {},
 ): Promise<Record<string, unknown>> {
   // Browser-side safety: any single multipart body approaching 2^31 bytes (~2.14GB)
   // crashes the XHR/ArrayBuffer pipeline in both Chromium (Electron) and Firefox,
@@ -455,12 +462,7 @@ export async function uploadSSHFile(
           signal,
         });
 
-        onChunkProgress?.({
-          chunkIndex: i,
-          totalChunks,
-          bytesSent: end,
-          totalBytes: file.size,
-        });
+        onProgress?.(end);
 
         if (i === totalChunks - 1) {
           fileLogger.success("Chunked upload completed", {
@@ -495,12 +497,7 @@ export async function uploadSSHFile(
           onUploadProgress: (event) => {
             // The request is a bit bigger than the file it carries.
             const sent = event.loaded / (event.total || file.size || 1);
-            onChunkProgress?.({
-              chunkIndex: 0,
-              totalChunks: 1,
-              bytesSent: Math.round(file.size * Math.min(sent, 1)),
-              totalBytes: file.size,
-            });
+            onProgress?.(Math.round(file.size * Math.min(sent, 1)));
           },
         },
       ),

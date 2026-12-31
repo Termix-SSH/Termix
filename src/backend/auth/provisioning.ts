@@ -1,7 +1,6 @@
 /**
  * Finds or creates the user behind an external sign-in (OIDC, LDAP, a
- * plugin's provider). The rules used to be copied into every SSO route; they
- * live here once so every login method gets the same ones:
+ * plugin's provider). Every login method gets the same rules:
  *
  *   - the allowed-users list is checked on every sign-in, new user or not
  *   - the first user ever becomes admin and skips the list

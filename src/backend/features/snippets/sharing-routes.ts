@@ -11,8 +11,6 @@ export function registerSharingRoutes(
   repo: SnippetRepository,
   ctx: FeatureContext,
 ): void {
-  // Sharing (moved from core's /rbac/snippet* routes)
-
   /**
    * @openapi
    * /plugin-api/snippets/share-targets/users:

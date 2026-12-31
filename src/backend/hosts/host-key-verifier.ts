@@ -28,7 +28,16 @@ interface VerificationResponse {
   fingerprint?: string;
 }
 
-interface HostVerifierOptions {
+interface HostToVerify {
+  /** Null for a quick connect that is not saved. */
+  hostId: number | null;
+  ip: string;
+  port: number;
+  /** Where the question about a new or changed key goes. */
+  ws?: WebSocket | null;
+  userId: string;
+  isJumpHost?: boolean;
+  preloadedHost?: SavedHostKey | null;
   /** Told why a key was refused, before ssh2 reports its own error. */
   onRefused?: (code: HostKeyRefusalCode, message: string) => void;
 }
@@ -140,16 +149,18 @@ export class SSHHostKeyVerifier {
     }
   }
 
-  static async createHostVerifier(
-    hostId: number | null,
-    ip: string,
-    port: number,
-    ws: WebSocket | null,
-    userId: string,
-    isJumpHost: boolean = false,
-    preloadedHost?: SavedHostKey | null,
-    verifierOptions: HostVerifierOptions = {},
-  ): Promise<(hostkey: Buffer, verify: (valid: boolean) => void) => void> {
+  static async createHostVerifier({
+    hostId,
+    ip,
+    port,
+    ws = null,
+    userId,
+    isJumpHost = false,
+    preloadedHost,
+    onRefused,
+  }: HostToVerify): Promise<
+    (hostkey: Buffer, verify: (valid: boolean) => void) => void
+  > {
     return (hostkey: Buffer, tellSsh: (valid: boolean) => void): void => {
       const verify = (valid: boolean) => {
         try {
@@ -178,7 +189,7 @@ export class SSHHostKeyVerifier {
         (result) => {
           if (typeof result === "string") {
             try {
-              verifierOptions.onRefused?.(result, HOST_KEY_MESSAGES[result]);
+              onRefused?.(result, HOST_KEY_MESSAGES[result]);
             } catch {
               // the refusal stands either way
             }

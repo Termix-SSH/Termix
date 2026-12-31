@@ -179,16 +179,10 @@ describe("chunked SSH file uploads", () => {
     fileManagerApiMock.delete.mockClear();
 
     await expect(
-      uploadSSHFile(
-        "session-1",
-        "/uploads",
-        "archive.img",
-        file,
-        undefined,
-        undefined,
-        () => controller.abort(),
-        controller.signal,
-      ),
+      uploadSSHFile("session-1", "/uploads", "archive.img", file, {
+        onProgress: () => controller.abort(),
+        signal: controller.signal,
+      }),
     ).rejects.toThrow();
 
     expect(fileManagerApiMock.post).toHaveBeenCalledTimes(1);
@@ -223,9 +217,7 @@ describe("chunked SSH file uploads", () => {
       "/uploads",
       "a.txt",
       new File(["data"], "a.txt"),
-      undefined,
-      undefined,
-      (p) => seen.push(p.bytesSent),
+      { onProgress: (bytes) => seen.push(bytes) },
     );
 
     expect(seen).toEqual([2, 4]);
@@ -276,11 +268,7 @@ describe("upload cancellation", () => {
       "/",
       "renamed.txt",
       new File(["data"], "original.txt"),
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      false,
+      { overwrite: false },
     );
     const form = fileManagerApiMock.postForm.mock.calls.at(-1)![1] as FormData;
     expect(form.get("overwrite")).toBe("false");
@@ -299,17 +287,10 @@ describe("upload cancellation", () => {
       slice: () => new Blob(["chunk"]),
     } as unknown as File;
     await expect(
-      uploadSSHFile(
-        "s",
-        "/",
-        "exists",
-        file,
-        undefined,
-        undefined,
-        undefined,
-        controller.signal,
-        false,
-      ),
+      uploadSSHFile("s", "/", "exists", file, {
+        signal: controller.signal,
+        overwrite: false,
+      }),
     ).rejects.toThrow("File exists");
     controller.abort();
     expect(fileManagerApiMock.delete).not.toHaveBeenCalled();
@@ -324,16 +305,9 @@ describe("upload cancellation", () => {
 
   it("passes the signal to multipart uploads", async () => {
     const controller = new AbortController();
-    await uploadSSHFile(
-      "s",
-      "/",
-      "a.txt",
-      new File(["data"], "a.txt"),
-      undefined,
-      undefined,
-      undefined,
-      controller.signal,
-    );
+    await uploadSSHFile("s", "/", "a.txt", new File(["data"], "a.txt"), {
+      signal: controller.signal,
+    });
     expect(fileManagerApiMock.postForm).toHaveBeenLastCalledWith(
       "/uploadFileStream",
       expect.any(FormData),
@@ -346,16 +320,9 @@ describe("upload cancellation", () => {
     controller.abort();
     fileManagerApiMock.postForm.mockClear();
     await expect(
-      uploadSSHFile(
-        "s",
-        "/",
-        "a.txt",
-        new File(["data"], "a.txt"),
-        undefined,
-        undefined,
-        undefined,
-        controller.signal,
-      ),
+      uploadSSHFile("s", "/", "a.txt", new File(["data"], "a.txt"), {
+        signal: controller.signal,
+      }),
     ).rejects.toMatchObject({ name: "AbortError" });
     expect(fileManagerApiMock.postForm).not.toHaveBeenCalled();
   });
@@ -368,16 +335,10 @@ describe("upload cancellation", () => {
       slice: vi.fn(() => new Blob(["chunk"])),
     } as unknown as File;
     await expect(
-      uploadSSHFile(
-        "s",
-        "/",
-        "large.bin",
-        file,
-        undefined,
-        undefined,
-        () => controller.abort(),
-        controller.signal,
-      ),
+      uploadSSHFile("s", "/", "large.bin", file, {
+        onProgress: () => controller.abort(),
+        signal: controller.signal,
+      }),
     ).rejects.toMatchObject({ name: "AbortError" });
     expect(fileManagerApiMock.post).toHaveBeenCalledOnce();
     expect(fileManagerApiMock.post).toHaveBeenCalledWith(

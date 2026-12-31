@@ -188,7 +188,6 @@ export function ShellControllerProvider({
     closeTab: (tabId) => tabsState.closeTab(tabId),
     renameTab: (tabId, label) => tabsState.renameTab(tabId, label),
 
-    // Panels that used to open in the sidebar now open as pages.
     openRailView: (id) =>
       openPageWith(
         {

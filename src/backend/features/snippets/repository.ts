@@ -629,7 +629,7 @@ export function createSnippetRepository(
       await drizzle.delete(folders).where(eq(folders.userId, userId));
     },
 
-    // Sharing (moved from core's RbacAccessRepository)
+    // Sharing
 
     async listSnippetAccess(snippetId: number): Promise<RbacAccessListItem[]> {
       const drizzle = db.client();

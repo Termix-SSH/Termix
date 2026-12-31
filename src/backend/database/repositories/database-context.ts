@@ -30,8 +30,7 @@ export type PortableDatabase = BetterSQLite3Database<typeof schema>;
  * What a repository is allowed to touch.
  *
  * Deliberately drizzle-only: with no raw driver handle here, no repository can
- * reach for engine-specific SQL. Retention queries that previously needed
- * `datetime('now', ?)` compute their cutoff in JS instead, see
+ * reach for engine-specific SQL. Retention queries compute their cutoff in JS, see
  * ./sql-timestamp.ts.
  */
 export interface DatabaseContext {

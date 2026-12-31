@@ -97,21 +97,26 @@ export async function openTransferFileHandles(
   };
 }
 
+interface SegmentRange {
+  offset: number;
+  length: number;
+}
+
+interface HopClocks {
+  read: ReturnType<typeof createHopWallClock>;
+  write: ReturnType<typeof createHopWallClock>;
+}
+
 /**
  * Parallel SFTP copy using the same scheduling model as ssh2's fastXfer.
- * Scoped to [fileBaseOffset, fileBaseOffset + byteLength) so callers can reset
+ * Scoped to the given range of the file so callers can reset
  * scheduler state between segments on large files.
  */
 export async function runFastSftpCopy(
-  sourceSftp: SFTPWrapper,
-  srcHandle: Buffer,
-  destSftp: SFTPWrapper,
-  dstHandle: Buffer,
-  byteLength: number,
-  fileBaseOffset: number,
+  { sourceSftp, srcHandle, destSftp, dstHandle }: TransferFileHandles,
+  { offset: fileBaseOffset, length: byteLength }: SegmentRange,
   options: PipelinedXferOptions,
-  sourceReadClock: ReturnType<typeof createHopWallClock>,
-  destWriteClock: ReturnType<typeof createHopWallClock>,
+  { read: sourceReadClock, write: destWriteClock }: HopClocks,
 ): Promise<void> {
   let concurrency = options.pipelineConcurrency ?? SFTP_XFER_CONCURRENCY;
   let chunkSize = SFTP_XFER_CHUNK_SIZE;

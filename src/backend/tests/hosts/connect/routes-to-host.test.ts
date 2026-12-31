@@ -28,8 +28,9 @@ vi.mock("../../../hosts/host-key-verifier.js", () => ({
   SSHHostKeyVerifier: {
     preloadHostData: async () => null,
     createHostVerifier:
-      async (id: number) => (_key: Buffer, verify: (ok: boolean) => void) =>
-        verify(!state.changedKey.has(id)),
+      async ({ hostId }: { hostId: number }) =>
+      (_key: Buffer, verify: (ok: boolean) => void) =>
+        verify(!state.changedKey.has(hostId)),
   },
 }));
 vi.mock("../../../sync/withheld-login.js", () => ({

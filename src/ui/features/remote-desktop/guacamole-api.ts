@@ -58,7 +58,7 @@ export function apiError(error: unknown, action: string): RemoteApiError {
 }
 
 /** What a RustDesk session sends besides its login. */
-export interface RustdeskRequest {
+interface RustdeskRequest {
   /** Codecs this browser plays, best first. */
   codecs: string;
   /** The 2FA code the user just typed. */
@@ -77,7 +77,7 @@ function rustdeskParams(request?: RustdeskRequest): Record<string, string> {
 }
 
 /** What an RDP session sends for its RD Gateway. */
-export interface GatewayRequest extends GatewayAnswers {
+interface GatewayRequest extends GatewayAnswers {
   /** Quick Connect's own gateway and options, under their setting names. */
   fields?: Record<string, string | boolean | undefined>;
 }
@@ -196,25 +196,38 @@ export interface SessionChoices {
   sound: boolean;
 }
 
+interface HostTokenOptions {
+  protocol?: Protocol;
+  /** Typed in the login prompt. */
+  login?: { username?: string; password?: string; domain?: string };
+  syncId?: string | null;
+  tabInstanceId?: string;
+  choices?: SessionChoices;
+  rustdesk?: RustdeskRequest;
+  wake?: { onWaking: () => void; stale: () => boolean };
+  gateway?: GatewayRequest;
+  h264?: boolean;
+  /** The caller shows a login prompt when the reply is needsLogin. */
+  canAsk?: boolean;
+  microphone?: boolean;
+}
+
 export async function getGuacamoleTokenFromHost(
   hostId: number,
   origin: ConnectionOrigin,
-  protocol?: Protocol,
-  promptedCredentials?: {
-    username?: string;
-    password?: string;
-    domain?: string;
-  },
-  syncId?: string | null,
-  tabInstanceId?: string,
-  choices?: SessionChoices,
-  rustdesk?: RustdeskRequest,
-  wake?: { onWaking: () => void; stale: () => boolean },
-  gateway?: GatewayRequest,
-  h264?: boolean,
-  /** The caller shows a login prompt when the reply is needsLogin. */
-  canAsk?: boolean,
-  microphone?: boolean,
+  {
+    protocol,
+    login,
+    syncId,
+    tabInstanceId,
+    choices,
+    rustdesk,
+    wake,
+    gateway,
+    h264,
+    canAsk,
+    microphone,
+  }: HostTokenOptions = {},
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -235,15 +248,9 @@ export async function getGuacamoleTokenFromHost(
           ...(canAsk ? { canAsk: true } : {}),
           ...(protocol ? { protocol } : {}),
           ...(tabInstanceId ? { tabInstanceId } : {}),
-          ...(promptedCredentials?.username
-            ? { promptedUsername: promptedCredentials.username }
-            : {}),
-          ...(promptedCredentials?.password
-            ? { promptedPassword: promptedCredentials.password }
-            : {}),
-          ...(promptedCredentials
-            ? { promptedDomain: promptedCredentials.domain ?? "" }
-            : {}),
+          ...(login?.username ? { promptedUsername: login.username } : {}),
+          ...(login?.password ? { promptedPassword: login.password } : {}),
+          ...(login ? { promptedDomain: login.domain ?? "" } : {}),
           ...(choices?.quality && choices.quality !== "auto"
             ? { quality: choices.quality }
             : {}),

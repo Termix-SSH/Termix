@@ -50,7 +50,7 @@ describe("guacamole API origin", () => {
     isElectronMock.mockReturnValue(false);
 
     await getRemoteDesktopStatus("remote");
-    await getGuacamoleTokenFromHost(9, "remote", "vnc");
+    await getGuacamoleTokenFromHost(9, "remote", { protocol: "vnc" });
 
     expect(authApiMock.get).toHaveBeenCalledWith("/status");
     expect(authApiMock.post).toHaveBeenCalledOnce();
@@ -64,13 +64,10 @@ describe("guacamole API origin", () => {
     // Remote Desktop can be off in the embedded backend and on in the server.
     const status = await getRemoteDesktopStatus("remote");
     resolveRemoteHostIdMock.mockResolvedValue(41);
-    const token = await getGuacamoleTokenFromHost(
-      9,
-      "remote",
-      "vnc",
-      undefined,
-      "sync-9",
-    );
+    const token = await getGuacamoleTokenFromHost(9, "remote", {
+      protocol: "vnc",
+      syncId: "sync-9",
+    });
 
     expect(status.enabled).toBe(true);
     expect(token.token).toBe("remote-token");
@@ -84,17 +81,15 @@ describe("guacamole API origin", () => {
     isElectronMock.mockReturnValue(true);
     resolveRemoteHostIdMock.mockResolvedValue(41);
 
-    await getGuacamoleTokenFromHost(
-      9,
-      "remote",
-      "rdp",
-      {
+    await getGuacamoleTokenFromHost(9, "remote", {
+      protocol: "rdp",
+      login: {
         username: "admin",
         password: "secret",
         domain: "EXAMPLE",
       },
-      "host-sync-id",
-    );
+      syncId: "host-sync-id",
+    });
 
     expect(remoteApiMock.post).toHaveBeenCalledWith("/connect-host/41", {
       canWait: true,
@@ -143,20 +138,13 @@ describe("guacamole API origin", () => {
 
   it("says when this browser plays H.264", async () => {
     isElectronMock.mockReturnValue(false);
-    const none = undefined;
     const sent = async (h264: boolean) => {
       authApiMock.post.mockClear();
       await getGuacamoleToken(
         { protocol: "rdp", hostname: "desk", h264 },
         "local",
       );
-      await getGuacamoleTokenFromHost(
-        9,
-        "local",
-        "rdp",
-        ...([none, none, none, none, none, none, none] as const),
-        h264,
-      );
+      await getGuacamoleTokenFromHost(9, "local", { protocol: "rdp", h264 });
       return (authApiMock.post.mock.calls as unknown[][]).map(
         ([, body]) => (body as { h264?: boolean }).h264,
       );
@@ -168,10 +156,13 @@ describe("guacamole API origin", () => {
   it("sends an empty prompted domain for local RDP accounts", async () => {
     isElectronMock.mockReturnValue(false);
 
-    await getGuacamoleTokenFromHost(9, "local", "rdp", {
-      username: "local-admin",
-      password: "secret",
-      domain: "",
+    await getGuacamoleTokenFromHost(9, "local", {
+      protocol: "rdp",
+      login: {
+        username: "local-admin",
+        password: "secret",
+        domain: "",
+      },
     });
 
     expect(authApiMock.post).toHaveBeenCalledWith("/connect-host/9", {
@@ -186,9 +177,14 @@ describe("guacamole API origin", () => {
   it("sends picture and sound choices only when they differ from the host", async () => {
     isElectronMock.mockReturnValue(false);
 
-    await getGuacamoleTokenFromHost(9, "local", "rdp", undefined, null, "t1", {
-      quality: "auto",
-      sound: true,
+    await getGuacamoleTokenFromHost(9, "local", {
+      protocol: "rdp",
+      syncId: null,
+      tabInstanceId: "t1",
+      choices: {
+        quality: "auto",
+        sound: true,
+      },
     });
     expect(authApiMock.post).toHaveBeenLastCalledWith("/connect-host/9", {
       canWait: true,
@@ -196,9 +192,14 @@ describe("guacamole API origin", () => {
       tabInstanceId: "t1",
     });
 
-    await getGuacamoleTokenFromHost(9, "local", "rdp", undefined, null, "t1", {
-      quality: "low",
-      sound: false,
+    await getGuacamoleTokenFromHost(9, "local", {
+      protocol: "rdp",
+      syncId: null,
+      tabInstanceId: "t1",
+      choices: {
+        quality: "low",
+        sound: false,
+      },
     });
     expect(authApiMock.post).toHaveBeenLastCalledWith("/connect-host/9", {
       canWait: true,
@@ -215,7 +216,9 @@ describe("guacamole API origin", () => {
   it("asks the embedded backend when the host originates locally", async () => {
     isElectronMock.mockReturnValue(true);
 
-    const token = await getGuacamoleTokenFromHost(9, "local", "rdp");
+    const token = await getGuacamoleTokenFromHost(9, "local", {
+      protocol: "rdp",
+    });
 
     expect(token.token).toBe("local-token");
     expect(authApiMock.post).toHaveBeenCalledWith("/connect-host/9", {
@@ -240,7 +243,10 @@ describe("guacamole API origin", () => {
     isElectronMock.mockReturnValue(true);
 
     resolveRemoteHostIdMock.mockResolvedValue(41);
-    await getGuacamoleTokenFromHost(9, "remote", "rdp", undefined, "sync-9");
+    await getGuacamoleTokenFromHost(9, "remote", {
+      protocol: "rdp",
+      syncId: "sync-9",
+    });
 
     expect(remoteApiMock.post).toHaveBeenCalledOnce();
     expect(authApiMock.post).not.toHaveBeenCalled();
@@ -251,13 +257,10 @@ describe("guacamole API origin", () => {
     resolveRemoteHostIdMock.mockResolvedValue(null);
 
     await expect(
-      getGuacamoleTokenFromHost(
-        9,
-        "remote",
-        "rdp",
-        undefined,
-        "missing-sync-id",
-      ),
+      getGuacamoleTokenFromHost(9, "remote", {
+        protocol: "rdp",
+        syncId: "missing-sync-id",
+      }),
     ).rejects.toThrow("The synced host does not exist on the remote server");
     expect(remoteApiMock.post).not.toHaveBeenCalled();
   });
@@ -323,7 +326,7 @@ describe("missing remote host identity", () => {
       isElectronMock.mockReturnValue(true);
       resolveRemoteHostIdMock.mockResolvedValue(null);
       await expect(
-        getGuacamoleTokenFromHost(9, "remote", "rdp", undefined, syncId),
+        getGuacamoleTokenFromHost(9, "remote", { protocol: "rdp", syncId }),
       ).rejects.toThrow("does not exist");
       await expect(
         getRemoteDesktopStatus("remote", { hostId: 9, syncId }),
@@ -366,17 +369,11 @@ describe("a host that is being woken", () => {
     authApiMock.post.mockResolvedValueOnce(waking);
     authApiMock.post.mockResolvedValueOnce(waking);
     const onWaking = vi.fn();
-    const token = getGuacamoleTokenFromHost(
-      9,
-      "local",
-      "rdp",
-      undefined,
-      null,
-      undefined,
-      undefined,
-      undefined,
-      { onWaking, stale: () => false },
-    );
+    const token = getGuacamoleTokenFromHost(9, "local", {
+      protocol: "rdp",
+      syncId: null,
+      wake: { onWaking, stale: () => false },
+    });
     await vi.advanceTimersByTimeAsync(6_000);
     expect((await token).token).toBe("local-token");
     expect(onWaking).toHaveBeenCalledTimes(2);
@@ -390,17 +387,11 @@ describe("a host that is being woken", () => {
   it("is left alone once the tab closed", async () => {
     authApiMock.post.mockResolvedValueOnce(waking);
     let stale = false;
-    const token = getGuacamoleTokenFromHost(
-      9,
-      "local",
-      "rdp",
-      undefined,
-      null,
-      undefined,
-      undefined,
-      undefined,
-      { onWaking: () => (stale = true), stale: () => stale },
-    );
+    const token = getGuacamoleTokenFromHost(9, "local", {
+      protocol: "rdp",
+      syncId: null,
+      wake: { onWaking: () => (stale = true), stale: () => stale },
+    });
     await vi.advanceTimersByTimeAsync(3_000);
     await token;
     expect(authApiMock.post).toHaveBeenCalledTimes(1);

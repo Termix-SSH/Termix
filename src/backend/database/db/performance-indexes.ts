@@ -4,12 +4,10 @@ import { getErrorMessage } from "../../utils/error-message.js";
 /**
  * Indexes for the columns the app filters, joins and sorts on.
  *
- * Most tables here are scoped per user or per host and were previously reached
- * with a full table scan on every read: the foreign keys existed, but SQLite
- * does not index the child side of a foreign key on its own. That is fine for a
- * home install with a handful of hosts and invisible in testing; on an install
- * with thousands of hosts and a large audit trail it is the dominant cost of a
- * request.
+ * Most tables here are scoped per user or per host, and SQLite does not index
+ * the child side of a foreign key on its own. Without these every read scans
+ * the whole table, which is slow with thousands of hosts or a large audit
+ * trail.
  *
  * Ordering within a composite matters: the equality column comes first and the
  * range/sort column second, so the same index serves both the filter and the

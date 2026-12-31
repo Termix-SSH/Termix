@@ -809,7 +809,7 @@ describe("FileManager conflict integration", () => {
     await batch.finish();
     expect(mocks.uploadFile).toHaveBeenCalledTimes(1);
     expect(mocks.uploadFile.mock.calls[0]?.[2]).toBe("a (1).txt");
-    expect(mocks.uploadFile.mock.calls[0]?.[8]).toBe(false);
+    expect(mocks.uploadFile.mock.calls[0]?.[4]?.overwrite).toBe(false);
   });
 
   it("does not let an old undo action remove an overwritten item", async () => {
@@ -873,10 +873,9 @@ describe("FileManager conflict integration", () => {
     expect(mocks.uploadFile).toHaveBeenCalledTimes(1);
     act(() => finishFirst());
     await batch.finish();
-    expect(mocks.uploadFile.mock.calls.map((args) => args[8])).toEqual([
-      false,
-      true,
-    ]);
+    expect(
+      mocks.uploadFile.mock.calls.map((args) => args[4]?.overwrite),
+    ).toEqual([false, true]);
   });
 
   it("sends big files so they can go on, and says when a host can't", async () => {
@@ -1014,11 +1013,13 @@ describe("FileManager folder upload conflicts", () => {
           `/home/alice/${root}/`,
         );
         expect(mocks.uploadFile.mock.calls[0]?.[2]).toBe("a.txt");
-        expect(mocks.uploadFile.mock.calls[0]?.[8]).toBe(
+        expect(mocks.uploadFile.mock.calls[0]?.[4]?.overwrite).toBe(
           action === "overwrite",
         );
         // The dropped-into folder is the root nothing below may link out of.
-        expect(mocks.uploadFile.mock.calls[0]?.[9]).toBe("/home/alice");
+        expect(mocks.uploadFile.mock.calls[0]?.[4]?.uploadRoot).toBe(
+          "/home/alice",
+        );
         expect(mocks.createFolder.mock.calls[0]?.[5]).toBe("/home/alice");
       }
     },

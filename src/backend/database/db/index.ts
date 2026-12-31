@@ -164,8 +164,7 @@ export { initializeDatabase };
 
 /**
  * Closes SQLite and clears temp files. Run by the backend's shutdown, never on
- * a signal of its own: a second handler used to exit while plugins were still
- * stopping.
+ * a signal of its own: a second handler could exit while plugins still stop.
  */
 export function closeDatabase(): void {
 

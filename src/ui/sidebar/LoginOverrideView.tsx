@@ -87,8 +87,7 @@ export function LoginOverrideView({
     return () => {
       cancelled = true;
     };
-    // `load` is a new function on every render, loadKey says when it differs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadKey stands in for load
   }, [open, loadKey, onLinkedServer]);
 
   const handleSave = async () => {

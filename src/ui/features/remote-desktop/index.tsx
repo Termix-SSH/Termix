@@ -511,7 +511,7 @@ export function activate(app: TermixApp): void {
       const response = await getGuacamoleTokenFromHost(
         hostId,
         origin as Parameters<typeof getGuacamoleTokenFromHost>[1],
-        protocol,
+        { protocol },
       );
       // A linked server from before 27.1 names the session only once it
       // connects, so the presenter waits for it then.

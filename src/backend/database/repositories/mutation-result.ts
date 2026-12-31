@@ -12,9 +12,8 @@ import type { DatabaseDialect } from "../db/dialect.js";
  * The split that matters is what the caller actually needs:
  *
  * - **How many rows changed**: the majority, and none of them need the rows.
- *   They used to ask for them anyway, via `.returning().length`. Dropping the
- *   `.returning()` and reading the driver's own count is both portable and one
- *   less thing for the database to send back.
+ *   Read the driver's own count instead of `.returning().length`: it is
+ *   portable and one less thing for the database to send back.
  * - **The rows themselves**: cannot be emulated on MySQL without reading
  *   first, which needs a transaction to stay correct under concurrency. Those
  *   call sites are handled individually rather than behind a helper that hides

@@ -118,22 +118,4 @@ describe("TrustedDeviceRepository", () => {
       await repo.trustedDevices.findByUserAndFingerprint("user-2", "device-2"),
     ).toBeNull();
   });
-
-  it("runs the write hook after trusted device writes", async () => {
-    const repo = await createRepository();
-
-    await repo.trustedDevices.upsert({
-      id: "device-1",
-      userId: "user-1",
-      deviceFingerprint: "fingerprint",
-      deviceType: "desktop",
-      deviceInfo: "Firefox",
-      expiresAt: "2026-07-26T00:00:00.000Z",
-    });
-    await repo.trustedDevices.touch("user-1", "fingerprint");
-    await repo.trustedDevices.deleteByUserAndFingerprint(
-      "user-1",
-      "fingerprint",
-    );
-  });
 });

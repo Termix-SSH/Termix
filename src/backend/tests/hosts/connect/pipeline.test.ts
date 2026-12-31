@@ -424,16 +424,16 @@ describe("buildConnectConfig per auth type", () => {
       "jump",
     );
     expect(config.tryKeyboard).toBe(false);
-    expect(mocks.createHostVerifier).toHaveBeenCalledWith(
-      7,
-      "10.0.0.7",
-      22,
-      null,
-      "user-1",
-      true,
-      null,
-      expect.objectContaining({ onRefused: expect.any(Function) }),
-    );
+    expect(mocks.createHostVerifier).toHaveBeenCalledWith({
+      hostId: 7,
+      ip: "10.0.0.7",
+      port: 22,
+      ws: null,
+      userId: "user-1",
+      isJumpHost: true,
+      preloadedHost: null,
+      onRefused: expect.any(Function),
+    });
   });
 });
 

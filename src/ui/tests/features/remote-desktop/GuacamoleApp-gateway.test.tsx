@@ -149,7 +149,7 @@ const consent = {
   text: "Authorized use only",
   digest: "cd".repeat(32),
 };
-const gateway = (call: number) => state.token.mock.calls[call][9];
+const gateway = (call: number) => state.token.mock.calls[call][2].gateway;
 
 async function open() {
   render(<GuacamoleApp hostId="1" protocol="rdp" />);

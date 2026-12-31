@@ -6,8 +6,8 @@ const ERROR_TOAST = "login-error";
 const ENDED_TOAST = "session-ended";
 
 /**
- * What used to sit as text above the form shows as toasts: the session that
- * ended, a notice like a reset password, and the last error.
+ * Shown as toasts: the session that ended, a notice like a reset password, and
+ * the last error.
  */
 export function LoginToasts({
   sessionEnded,

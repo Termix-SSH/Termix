@@ -308,7 +308,7 @@ describe("a saved login with no password", () => {
     fireEvent.click(screen.getByText("remoteDesktop.connect"));
 
     expect(await screen.findByTestId("display")).toBeTruthy();
-    expect(state.token.mock.calls[1]).toContainEqual({
+    expect(state.token.mock.calls[1][2].login).toEqual({
       username: "deploy",
       password: "typed",
       domain: "corp",

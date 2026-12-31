@@ -351,12 +351,10 @@ export class AuditLogRepository {
    * Keeps the two prune passes off the per-write hot path without letting the
    * row cap go unenforced.
    *
-   * Both passes used to run inline on every insert: a retention DELETE plus a
-   * COUNT over the whole table, thousands of times an hour on a busy install,
-   * almost always to find nothing to do, and audit writes sit in the request
-   * path of the actions they record.
+   * Audit writes sit in the request path of the actions they record, and a
+   * DELETE plus a COUNT over the whole table almost always finds nothing to do.
    *
-   * They are split by what they cost and what they guarantee. Retention is
+   * The passes are split by cost and by what they guarantee. Retention is
    * time-based, so nothing is lost by checking it on an interval. The row cap
    * is a disk-space guard that has to react to inserts, so it is still checked
    * on the write that crosses it, but against a cached count, so the common

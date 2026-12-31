@@ -1,9 +1,7 @@
 /**
  * Host sidebar preferences model. Shared by the frontend sidebar and the
  * backend preferences endpoint (no framework imports, mirrors
- * ./host-metrics.ts's dependency-free convention). Replaces the ~10
- * independent localStorage keys/custom events the sidebar used to manage
- * individually.
+ * ./host-metrics.ts's dependency-free convention).
  *
  * SortKey and StatusColorScheme are duplicated here (rather than imported
  * from src/ui/sidebar/host-sort.ts / src/ui/hooks/use-status-color-scheme.ts)

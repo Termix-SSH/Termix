@@ -90,15 +90,10 @@ async function runFastSftpCopySegmentedSequential(
 
       try {
         await runFastSftpCopy(
-          currentHandles.sourceSftp,
-          currentHandles.srcHandle,
-          currentHandles.destSftp,
-          currentHandles.dstHandle,
-          segLen,
-          offset,
+          currentHandles,
+          { length: segLen, offset },
           { ...options, segmentIndex },
-          sourceReadClock,
-          destWriteClock,
+          { read: sourceReadClock, write: destWriteClock },
         );
 
         pluginCtx().log.info(
@@ -227,12 +222,8 @@ async function runFastSftpCopySegmentedParallel(
           true,
         );
         await runFastSftpCopy(
-          laneHandles.sourceSftp,
-          laneHandles.srcHandle,
-          laneHandles.destSftp,
-          laneHandles.dstHandle,
-          job.length,
-          job.offset,
+          laneHandles,
+          { length: job.length, offset: job.offset },
           {
             ...options,
             shouldAbort,
@@ -242,8 +233,7 @@ async function runFastSftpCopySegmentedParallel(
               reportProgress();
             },
           },
-          sourceReadClock,
-          destWriteClock,
+          { read: sourceReadClock, write: destWriteClock },
         );
 
         pluginCtx().log.info(
@@ -367,15 +357,10 @@ async function pipelinedSftpFile(
     const at = { ...options, initialOffset: resumeOffset };
     if (fileSize <= SFTP_XFER_SEGMENT_THRESHOLD) {
       await runFastSftpCopy(
-        handles.sourceSftp,
-        handles.srcHandle,
-        handles.destSftp,
-        handles.dstHandle,
-        fileSize - resumeOffset,
-        resumeOffset,
+        handles,
+        { length: fileSize - resumeOffset, offset: resumeOffset },
         options,
-        sourceReadClock,
-        destWriteClock,
+        { read: sourceReadClock, write: destWriteClock },
       );
     } else if (reconnect && lanes > 1) {
       await runFastSftpCopySegmentedParallel(
