@@ -228,7 +228,7 @@ describe("Find anything", () => {
     expect(await screen.findByText("frame.find.into web")).toBeTruthy();
   });
 
-  it("puts focus back where it was when closed without a pick", () => {
+  it("puts focus back where it was when closed without a pick", async () => {
     const outside = document.createElement("button");
     document.body.appendChild(outside);
     outside.focus();
@@ -237,6 +237,7 @@ describe("Find anything", () => {
     fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
     expect(m.closePalette).toHaveBeenCalled();
     unmount();
+    await Promise.resolve();
     expect(document.activeElement).toBe(outside);
     outside.remove();
   });

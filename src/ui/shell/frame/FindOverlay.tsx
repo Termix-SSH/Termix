@@ -25,6 +25,7 @@ function FindOverlayBox({ onClose }: { onClose: () => void }) {
   // A picked item moves focus itself. Closing without a pick puts focus
   // back where it was (usually a terminal), so typing carries on.
   const ran = useRef(false);
+  const [before] = useState(() => document.activeElement);
   const keys = useFindKeys(
     sections,
     () => {
@@ -35,13 +36,15 @@ function FindOverlayBox({ onClose }: { onClose: () => void }) {
   );
 
   useEffect(() => {
-    const before = document.activeElement;
     inputRef.current?.focus();
     return () => {
-      if (!ran.current && before instanceof HTMLElement && before.isConnected)
-        before.focus();
+      if (ran.current || !(before instanceof HTMLElement)) return;
+      // The page behind stays inert until the whole box is gone.
+      queueMicrotask(() => {
+        if (before.isConnected) before.focus();
+      });
     };
-  }, []);
+  }, [before]);
 
   return (
     <OverlayBox

@@ -58,6 +58,20 @@ test("the list of all tabs closes several without leaving the one in front", asy
   await expect(tab(page, "Snippets")).toHaveCount(0);
 });
 
+test("closing Find anything puts the focus back where it was", async ({
+  page,
+}) => {
+  await openTabs(page, ["Hosts"]);
+  const allTabs = page.getByRole("button", { name: "All tabs" });
+  const find = page.getByRole("dialog", { name: "Find anything" });
+  await allTabs.focus();
+  await page.keyboard.press("Control+k");
+  await expect(find.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(find).toHaveCount(0);
+  await expect(allTabs).toBeFocused();
+});
+
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
