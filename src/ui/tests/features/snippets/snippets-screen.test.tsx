@@ -516,4 +516,48 @@ describe("snippet actions", () => {
     ) as HTMLElement;
     expect(row.querySelector("[aria-label='More actions']")).toBeTruthy();
   });
+
+  const items = async () =>
+    (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+
+  it("offers what can be done with a snippet and with a folder", async () => {
+    const api = fakeApi([snippet({ folder: "Web" })]);
+    await renderPanel(api);
+    await screen.findByText("Web");
+    // The folder's button stands before its snippets'.
+    fireEvent.keyDown(
+      screen.getAllByRole("button", { name: "More actions" })[1],
+      {
+        key: "Enter",
+      },
+    );
+    expect(await items()).toEqual([
+      locales.addSnippetHere,
+      locales.editFolderTitle,
+      locales.shareFolder,
+      locales.deleteFolder,
+    ]);
+    fireEvent.click(screen.getByText(locales.editFolderTitle));
+    expect(await screen.findByDisplayValue("Web")).toBeTruthy();
+  });
+
+  it("opens the editor and sharing from a row", async () => {
+    await renderPanel(fakeApi([snippet({})]));
+    fireEvent.contextMenu(await screen.findByText("List files"));
+    expect(await items()).toEqual([
+      locales.run,
+      locales.runInAll,
+      locales.editSnippetTitle,
+      locales.shareSnippet,
+      locales.deleteSnippet,
+    ]);
+    fireEvent.click(screen.getByText(locales.editSnippetTitle));
+    expect(await screen.findByDisplayValue("ls -la")).toBeTruthy();
+  });
+
+  it("only runs a snippet someone else shared", async () => {
+    await renderPanel(fakeApi([snippet({ isShared: true })]));
+    fireEvent.contextMenu(await screen.findByText("List files"));
+    expect(await items()).toEqual([locales.run, locales.runInAll]);
+  });
 });

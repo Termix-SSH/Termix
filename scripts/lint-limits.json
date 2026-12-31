@@ -75,7 +75,6 @@
   "src/ui/features/import-export/AppImportView.tsx > AppImportView: 32",
   "src/ui/features/import-export/BackupView.tsx > BackupView: 31",
   "src/ui/features/import-export/BackupView.tsx > formOf: 30",
-  "src/ui/features/snippets/SnippetsScreen.tsx > SnippetsScreen: 44",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
   "src/ui/plugin-host/frames/foreign-views.ts > mountForeignView: 30",
