@@ -12,8 +12,8 @@ vi.mock("../../logging/logger.js", () => {
   return { pluginLogger: logger, databaseLogger: logger };
 });
 
-const { executeNamingFailure, mysqlErrno } =
-  await import("../../plugins/data.js");
+const { executeNamingFailure } = await import("../../plugins/data.js");
+const { mysqlErrno } = await import("../../database/db/mysql-resume.js");
 
 function mysqlError(errno: number) {
   return Object.assign(new Error("Failed query"), {

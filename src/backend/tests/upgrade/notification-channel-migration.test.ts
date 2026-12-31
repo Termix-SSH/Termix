@@ -214,6 +214,20 @@ describe("runNotificationChannelMigration", () => {
     expect(FieldCrypto.isEncrypted(raw)).toBe(true);
   });
 
+  it("empties the old config after a start that was cut off right after a copy", async () => {
+    addChannel(3, "alice", { url: "https://ntfy.sh", token: "tk" });
+    sqlite.exec(
+      "INSERT INTO p_alerts_channels (id, user_id, name, type, config) SELECT id, user_id, name, type, config FROM notification_channels",
+    );
+    await runNotificationChannelMigration();
+    expect(targetRows()).toMatchObject([
+      { id: 3, config: sealed({ url: "https://ntfy.sh", token: "tk" }) },
+    ]);
+    expect(
+      sqlite.prepare("SELECT config FROM notification_channels").all(),
+    ).toEqual([{ config: "" }]);
+  });
+
   it("changes nothing the second time", async () => {
     addChannel(1, "alice", { url: "https://ntfy.sh", topic: "a" });
     await runNotificationChannelMigration();

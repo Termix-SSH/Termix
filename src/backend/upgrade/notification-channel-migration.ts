@@ -99,15 +99,19 @@ async function copyChannels(
   for (const row of rows) {
     // Emptied once copied.
     if (!row.config) continue;
-    const taken = await selectRows(
-      sql`SELECT id FROM ${sql.identifier(TARGET)} WHERE id = ${row.id}`,
+    const [taken] = await selectRows<LegacyChannel>(
+      sql`SELECT user_id, name FROM ${sql.identifier(TARGET)} WHERE id = ${row.id}`,
     );
-    if (taken.length > 0) continue;
+    // The same one is a copy from a start that was cut off right after it.
+    if (taken && (taken.user_id !== row.user_id || taken.name !== row.name)) {
+      continue;
+    }
     const enabled = isOn(row.enabled);
     const createdAt = row.created_at ?? new Date().toISOString();
-    await runStatement(
-      sql`INSERT INTO ${sql.identifier(TARGET)} (id, user_id, name, type, config, enabled, created_at, updated_at) VALUES (${row.id}, ${row.user_id}, ${row.name}, ${row.type}, ${row.config}, ${sqlite ? (enabled ? 1 : 0) : enabled}, ${createdAt}, ${createdAt})`,
-    );
+    if (!taken)
+      await runStatement(
+        sql`INSERT INTO ${sql.identifier(TARGET)} (id, user_id, name, type, config, enabled, created_at, updated_at) VALUES (${row.id}, ${row.user_id}, ${row.name}, ${row.type}, ${row.config}, ${sqlite ? (enabled ? 1 : 0) : enabled}, ${createdAt}, ${createdAt})`,
+      );
     await runStatement(
       sql`UPDATE ${sql.identifier(SOURCE)} SET config = '' WHERE id = ${row.id}`,
     );

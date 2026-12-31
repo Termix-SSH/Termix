@@ -7,10 +7,22 @@ import { createPerformanceIndexes } from "./performance-indexes.js";
 import { isEmbeddedBackend } from "../../http/embedded-host.js";
 import { NEW_COLUMNS } from "./new-columns.js";
 import { syncIdIndexStatements } from "./sync-id-index.js";
-import { addColumnIfNotExists as addColumn, dropRetiredColumns, enforceUniqueUsernames } from "./sqlite-alter.js";
+import { addColumnIfNotExists as addColumn, dropRetiredColumns, enforceUniqueUsernames, stopIfUnwritable } from "./sqlite-alter.js";
 
 /** Brings a SQLite file from 26.10.0 or newer to today's schema. */
 export const migrateSchema = (sqlite: Database.Database) => {
+  // All or nothing, so a start that is cut off leaves no half filled column.
+  sqlite.transaction(() => changeSchema(sqlite))();
+
+  // Runs last so every table and column added above already exists.
+  createPerformanceIndexes(sqlite);
+
+  databaseLogger.success("Schema migration completed", {
+    operation: "schema_migration",
+  });
+};
+
+const changeSchema = (sqlite: Database.Database) => {
   repairSessionRecordingColumns(sqlite);
   repairSyncIdColumns(sqlite);
 
@@ -30,6 +42,7 @@ export const migrateSchema = (sqlite: Database.Database) => {
       "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (email)",
     );
   } catch (error) {
+    stopIfUnwritable(error);
     databaseLogger.warn("Failed to index users.email", {
       operation: "schema_migration",
       error: getErrorMessage(error),
@@ -59,6 +72,7 @@ export const migrateSchema = (sqlite: Database.Database) => {
         sqlite.exec(statement);
       }
     } catch (e) {
+      stopIfUnwritable(e);
       const message = getErrorMessage(e);
       databaseLogger.warn(
         `Failed to backfill sync_id for ${table}: ${message}`,
@@ -71,13 +85,6 @@ export const migrateSchema = (sqlite: Database.Database) => {
   }
 
   dropRetiredColumns(sqlite);
-
-  // Runs last so every table and column added above already exists.
-  createPerformanceIndexes(sqlite);
-
-  databaseLogger.success("Schema migration completed", {
-    operation: "schema_migration",
-  });
 };
 
 // Reclaim large amounts of space left by retention pruning.

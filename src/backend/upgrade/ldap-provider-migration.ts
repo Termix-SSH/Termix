@@ -95,14 +95,15 @@ export async function runLdapProviderMigration(): Promise<LdapProviderMigrationR
       // never land on one that is still waiting to be copied.
       const clashing: LegacyRow[] = [];
       for (const row of rows) {
-        const taken = await selectRows(
-          sql`SELECT id FROM ${sql.identifier(TARGET)} WHERE id = ${row.id}`,
+        const [taken] = await selectRows<LegacyRow>(
+          sql`SELECT name, config FROM ${sql.identifier(TARGET)} WHERE id = ${row.id}`,
         );
-        if (taken.length > 0) {
+        // The same one is a copy from a start that was cut off right after it.
+        if (taken && (taken.name !== row.name || taken.config !== row.config)) {
           clashing.push(row);
           continue;
         }
-        await insertRow(row, row.id);
+        if (!taken) await insertRow(row, row.id);
         await renameIdentities(String(row.id), `ldap:${row.id}`);
         await runStatement(
           sql`DELETE FROM ${sql.identifier(source)} WHERE id = ${row.id}`,

@@ -19,12 +19,14 @@ let dir: string;
 function probe(
   tables: string[],
   options: { columns?: string[]; saved?: string | null } = {},
+  added: Record<string, string> = {},
 ): import("../../upgrade/before-upgrade.js").VersionProbe {
   return {
     hasTable: (name) => tables.includes(name),
     hasColumn: (table, column) =>
       (options.columns ?? []).includes(`${table}.${column}`),
     setting: () => options.saved ?? null,
+    addSetting: (key, value) => void (added[key] = value),
   };
 }
 
@@ -311,6 +313,17 @@ describe("removeOldCopies", () => {
 });
 
 describe("noteRemoteUpgrade", () => {
+  it("notes the old version, so a start that is cut off keeps it", async () => {
+    const added: Record<string, string> = {};
+    const old = probe(["users", "operation_runs"], {}, added);
+    await upgrade.noteRemoteUpgrade("postgres", old, "27.1.0");
+    expect(added).toEqual({ termix_last_version: "26.11" });
+
+    const saved = probe(["users"], { saved: "26.12.2" }, added);
+    await upgrade.noteRemoteUpgrade("postgres", saved, "27.1.0");
+    expect(added).toEqual({ termix_last_version: "26.11" });
+  });
+
   it("asks for a dump once with the right tool", async () => {
     const pg = await upgrade.noteRemoteUpgrade("postgres", v2612(), "27.1.0");
     expect(pg).toContain("pg_dump");

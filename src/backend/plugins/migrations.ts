@@ -187,7 +187,7 @@ export interface MigrationRunner {
 }
 
 export interface AtomicMigrationRunner {
-  dialect: "sqlite";
+  dialect: "sqlite" | "postgres";
   apply: (
     pluginId: string,
     prepare: (

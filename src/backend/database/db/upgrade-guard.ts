@@ -48,5 +48,10 @@ export function sqliteVersionProbe(database: Database.Database): VersionProbe {
         return null;
       }
     },
+    addSetting: (key, value) => {
+      database
+        .prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
+        .run(key, value);
+    },
   };
 }

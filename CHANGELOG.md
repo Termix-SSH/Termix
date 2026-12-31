@@ -869,6 +869,7 @@
 - The Plugins page says when the plugins could not be loaded and offers another try, instead of showing none installed
 - A plugin page no longer waits forever when the connection drops in the middle of an answer
 - Removing a plugin and its data works when its tables point at each other and it did not run since the restart
+- An update that is cut off by a power loss or a full disk is finished by the next start. On MySQL that start could fail because a table or column was already there
 
 ### Removed
 

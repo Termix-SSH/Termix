@@ -31,6 +31,8 @@ export interface OldPluginsRecord {
   /** Ids of features built into Termix now that were plugins before. */
   builtIn: string[];
   plugins: Record<string, OldPluginEntry>;
+  /** Unused plugins still to be switched off, gone once that is done. */
+  switchOff?: string[];
   noticeSent?: boolean;
   builtInFilesRemoved?: boolean;
   /** A linked desktop leaves its plugins to the server. */

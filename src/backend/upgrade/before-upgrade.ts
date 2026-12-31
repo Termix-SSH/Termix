@@ -10,6 +10,7 @@ import path from "node:path";
 import { databaseLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
 import { getErrorMessage } from "../utils/error-message.js";
+import { publishFile } from "../utils/sync-to-disk.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";
@@ -30,6 +31,21 @@ export interface VersionProbe {
   hasTable(name: string): boolean | Promise<boolean>;
   hasColumn(table: string, column: string): boolean | Promise<boolean>;
   setting(key: string): string | null | Promise<string | null>;
+  /** Saves a setting that has no value yet. */
+  addSetting(key: string, value: string): void | Promise<void>;
+}
+
+/**
+ * Notes the old version before anything changes. The tables this version adds
+ * would make a start that was cut off look like a newer one to the next.
+ */
+async function rememberOldVersion(
+  probe: VersionProbe,
+  version: string,
+): Promise<void> {
+  seenOldVersion = version;
+  if (!(await probe.setting(LAST_VERSION_KEY)))
+    await probe.addSetting(LAST_VERSION_KEY, version);
 }
 
 /**
@@ -124,25 +140,34 @@ interface CopyResult {
   file?: string;
 }
 
-/**
- * Copies the SQLite database file (and its .meta) next to itself once, before
- * this version changes anything, when an older Termix used it last. Never
- * stops the start: a failed copy is logged.
- */
-export async function copyBeforeUpgrade(options: {
+interface CopyOptions {
   dataDir: string;
   file: string;
   probe: VersionProbe;
   copyLiveFile?: (target: string) => void;
   version?: string;
-}): Promise<CopyResult> {
+}
+
+/**
+ * Copies the SQLite database file (and its .meta) next to itself once, before
+ * this version changes anything, when an older Termix used it last. Never
+ * stops the start: a failed copy is logged.
+ */
+export async function copyBeforeUpgrade(
+  options: CopyOptions,
+): Promise<CopyResult> {
   removeOldCopies(options.dataDir);
   const current = options.version ?? process.env.VERSION ?? "unknown";
   const oldVersion = await lastRunVersion(options.probe);
   if (!oldVersion || !isOlderVersion(oldVersion, current)) {
     return { status: "not-older", oldVersion };
   }
-  seenOldVersion = oldVersion;
+  const result = copyOnce(options, oldVersion);
+  await rememberOldVersion(options.probe, oldVersion);
+  return result;
+}
+
+function copyOnce(options: CopyOptions, oldVersion: string): CopyResult {
   if (!fs.existsSync(options.file)) return { status: "not-older", oldVersion };
   const meta = `${options.file}.meta`;
   // Publish the database last. Its name marks the copy as complete.
@@ -174,7 +199,7 @@ export async function copyBeforeUpgrade(options: {
       } else {
         fs.copyFileSync(file, temp);
       }
-      fs.renameSync(temp, out);
+      publishFile(temp, out);
     }
     const base = path.basename(options.file);
     const restoreMeta = files.includes(meta)
@@ -215,7 +240,7 @@ export async function noteRemoteUpgrade(
 ): Promise<string | null> {
   const oldVersion = await lastRunVersion(probe);
   if (!oldVersion || !isOlderVersion(oldVersion, version)) return null;
-  seenOldVersion = oldVersion;
+  await rememberOldVersion(probe, oldVersion);
   const tool = dialect === "postgres" ? "pg_dump" : "mysqldump";
   const line = `This ${dialect === "postgres" ? "Postgres" : "MySQL"} database was last used by Termix ${oldVersion}. Termix cannot copy it for you, so make a dump with ${tool} now if you may want to go back to ${oldVersion}.`;
   databaseLogger.warn(line, { operation: "db_upgrade_dump_reminder" });

@@ -35,6 +35,11 @@ export function remoteVersionProbe(remote: {
         return null;
       }
     },
+    addSetting: async (key, value) => {
+      await remote.execute(
+        sql`INSERT INTO settings (${sql.identifier("key")}, value) VALUES (${key}, ${value})`,
+      );
+    },
   };
 }
 

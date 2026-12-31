@@ -229,6 +229,17 @@ describe("runSshCertMigration", () => {
     }).toEqual(before);
   });
 
+  it("makes no second profile after a start that was cut off", async () => {
+    await seedStepCa();
+    const { profileId } = await runSshCertMigration();
+    await database!.exec(`
+      DELETE FROM plugin_storage WHERE plugin_id = 'vault';
+      UPDATE ssh_data SET auth_type = 'stepca' WHERE id = 1;
+    `);
+    expect(await runSshCertMigration()).toEqual({ hosts: 1, profileId });
+    expect(await profiles()).toHaveLength(1);
+  });
+
   it("moves a stepca host an old client writes later and gives it the profile", async () => {
     await seedStepCa();
     const { profileId } = await runSshCertMigration();

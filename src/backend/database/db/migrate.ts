@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "path";
 import { sql } from "drizzle-orm";
+import { databaseLogger } from "../../logging/logger.js";
 import type { DatabaseDialect } from "./dialect.js";
+import { isAlreadyDone } from "./mysql-resume.js";
 import type { PortableDatabase } from "../repositories/database-context.js";
 
 export const MIGRATIONS_DIR_ENV = "DRIZZLE_MIGRATIONS_DIR";
@@ -130,6 +132,34 @@ async function runWithPostgresLock(
   await migrate(db, { migrationsFolder: folder });
 }
 
+/**
+ * Lets the migration that was running when an earlier start was cut off run
+ * again. Only the first one can be half done, so later ones stay strict.
+ */
+function resuming(conn: MysqlConnectionLike): MysqlConnectionLike {
+  let first = true;
+  const query: MysqlConnectionLike["query"] = async (text, values) => {
+    const { sql: statement } = text as unknown as { sql?: string };
+    if (/^\s*insert into `__drizzle_migrations`/i.test(statement ?? "")) {
+      first = false;
+    }
+    try {
+      return await conn.query(text, values);
+    } catch (error) {
+      if (!first || !isAlreadyDone(error)) throw error;
+      databaseLogger.warn(
+        "Skipped a migration statement that ran before an earlier start was cut off",
+        { operation: "schema_migration" },
+      );
+      return [[], []];
+    }
+  };
+  return new Proxy(conn, {
+    get: (target, key) =>
+      key === "query" ? query : Reflect.get(target, key, target),
+  });
+}
+
 async function runWithMysqlLock(
   db: PortableDatabase,
   folder: string,
@@ -148,7 +178,7 @@ async function runWithMysqlLock(
       assertMysqlLockAcquired(result);
       locked = true;
       const { drizzle } = await import("drizzle-orm/mysql2");
-      await migrate(drizzle({ client: conn as never }), {
+      await migrate(drizzle({ client: resuming(conn) as never }), {
         migrationsFolder: folder,
       });
     } finally {

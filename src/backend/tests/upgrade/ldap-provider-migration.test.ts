@@ -97,6 +97,22 @@ describe("runLdapProviderMigration", () => {
     expect(all("SELECT id FROM sso_providers")).toHaveLength(3);
   });
 
+  it("goes on after a start that was cut off right after a copy", async () => {
+    setup({ adopted: true, target: true });
+    sqlite.exec(
+      "INSERT INTO p_ldap_providers (id, name, enabled, config) SELECT id, name, enabled, config FROM p_sso_providers WHERE id = 4",
+    );
+    expect(await runLdapProviderMigration()).toEqual({
+      moved: 2,
+      renumbered: 0,
+    });
+    expect(all("SELECT id, name FROM p_ldap_providers ORDER BY id")).toEqual([
+      { id: 4, name: "Corp LDAP" },
+      { id: 5, name: "Old LDAP" },
+    ]);
+    expect(all("SELECT id FROM p_sso_providers")).toEqual([{ id: 3 }]);
+  });
+
   it.each([
     ["the legacy table", false],
     ["the adopted table", true],

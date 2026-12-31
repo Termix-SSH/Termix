@@ -13,6 +13,7 @@ import {
   resolveDatabaseDialect,
   type DatabaseDialect,
 } from "../database/db/dialect.js";
+import { isAlreadyDone, mysqlErrno } from "../database/db/mysql-resume.js";
 import {
   type PluginTableDefinition,
   prefixedTableName,
@@ -91,44 +92,6 @@ export function resetPluginData(): void {
   built.clear();
 }
 
-/**
- * Postgres runs DDL inside a transaction, so one migration file applies
- * whole or not at all. Through drizzle's transaction because a pool would
- * spread a raw BEGIN and the statements over different connections.
- */
-async function executeInTransaction(statements: string[]): Promise<void> {
-  const { getDb } = await import("../database/db/connection.js");
-  const db = getDb() as unknown as {
-    transaction: (
-      fn: (tx: {
-        execute: (query: unknown) => Promise<unknown>;
-      }) => Promise<void>,
-    ) => Promise<void>;
-  };
-  await db.transaction(async (tx) => {
-    for (const statement of statements) {
-      await tx.execute(sql.raw(statement));
-    }
-  });
-}
-
-/**
- * MySQL error numbers that mean a statement's change is already there: a
- * table, column or index that exists, or an index already gone. MySQL cannot
- * roll back DDL, so a migration that failed partway is retried from the top
- * and these let it skip the part that already ran.
- */
-const ALREADY_DONE_ERRNOS = new Set([1050, 1060, 1061, 1091]);
-
-export function mysqlErrno(error: unknown): number | undefined {
-  for (let e = error; e && typeof e === "object";) {
-    const errno = (e as { errno?: unknown }).errno;
-    if (typeof errno === "number") return errno;
-    e = (e as { cause?: unknown }).cause;
-  }
-  return undefined;
-}
-
 export async function executeNamingFailure(
   statements: string[],
 ): Promise<void> {
@@ -137,10 +100,9 @@ export async function executeNamingFailure(
     try {
       await runStatement(sql.raw(statement));
     } catch (error) {
-      const errno = mysqlErrno(error);
-      if (errno !== undefined && ALREADY_DONE_ERRNOS.has(errno)) {
+      if (isAlreadyDone(error)) {
         pluginLogger.warn(
-          `Skipped a migration statement that already ran (MySQL error ${errno})`,
+          `Skipped a migration statement that already ran (MySQL error ${mysqlErrno(error)})`,
           { operation: "plugin_migrate" },
         );
         continue;
@@ -156,9 +118,10 @@ export async function executeNamingFailure(
 /**
  * Builds the runner that applies migrations against the live database.
  *
- * SQLite and Postgres apply each migration file atomically. MySQL commits
- * implicitly on DDL, so there a failed file can leave earlier statements
- * applied; the error names the statement so it can be fixed by hand.
+ * SQLite and Postgres apply each migration file atomically, together with the
+ * note that it ran. MySQL commits implicitly on DDL, so there a failed file can
+ * leave earlier statements applied; the error names the statement so it can be
+ * fixed by hand.
  */
 async function createMigrationRunner(
   dialect: DatabaseDialect = resolveDatabaseDialect(),
@@ -173,6 +136,12 @@ async function createMigrationRunner(
       apply: (id, prepare) => repository.applySqliteMigrations(id, prepare),
     };
   }
+  if (dialect === "postgres") {
+    return {
+      dialect,
+      apply: (id, prepare) => repository.applyPostgresMigrations(id, prepare),
+    };
+  }
 
   return {
     dialect,
@@ -183,8 +152,7 @@ async function createMigrationRunner(
         checksum: row.checksum,
       }));
     },
-    execute:
-      dialect === "postgres" ? executeInTransaction : executeNamingFailure,
+    execute: executeNamingFailure,
     record: async (pluginId, migration) => {
       await repository.record(pluginId, migration.id, migration.checksum);
     },

@@ -2,6 +2,16 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import Database from "better-sqlite3";
 import { databaseLogger } from "../../logging/logger.js";
 
+/**
+ * Most failed steps are only worth a warning. With a full or read only disk
+ * the rest would fail too and leave half an upgrade, so the start stops and
+ * the next one does all of it.
+ */
+export function stopIfUnwritable(error: unknown): void {
+  const { code } = error as { code?: unknown };
+  if (/^SQLITE_(FULL|IOERR|READONLY|NOMEM)/.test(String(code))) throw error;
+}
+
 /** The steps sqlite-upgrade.ts is made of. */
 export const addColumnIfNotExists = (
   sqlite: Database.Database,
@@ -23,6 +33,7 @@ export const addColumnIfNotExists = (
                 ADD COLUMN "${column}" ${definition};`);
       return true;
     } catch (alterError) {
+      stopIfUnwritable(alterError);
       const message =
         getErrorMessage(alterError);
       databaseLogger.warn(
@@ -77,6 +88,7 @@ export const dropRetiredColumns = (sqlite: Database.Database) => {
     try {
       sqlite.exec(`ALTER TABLE ${table} DROP COLUMN "${column}"`);
     } catch (error) {
+      stopIfUnwritable(error);
       databaseLogger.warn(`Failed to drop ${table}.${column}`, {
         operation: "schema_migration",
         error: getErrorMessage(error),
@@ -110,6 +122,7 @@ export const enforceUniqueUsernames = (sqlite: Database.Database) => {
       CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users (username);
     `);
   } catch (error) {
+    stopIfUnwritable(error);
     databaseLogger.warn("Failed to enforce unique usernames", {
       operation: "schema_migration",
       error: getErrorMessage(error),

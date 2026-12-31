@@ -17,7 +17,10 @@ vi.mock("../../crypto/migration/raw-rows.js", () => ({
     const text = JSON.stringify(query);
     if (text.includes("COUNT(*)")) return [{ count: 1 }];
     if (text.includes("FROM users")) return [{ id: "admin" }];
-    if (text.includes("sync_id")) return [{ id: 3 }];
+    if (text.includes("p_vault_profiles")) {
+      const made = sent.some((one) => JSON.stringify(one).includes("INSERT"));
+      return made ? [{ id: 3 }] : [];
+    }
     return [{ id: 1 }];
   },
   runStatement: async (query: unknown) => {
@@ -81,9 +84,9 @@ describe("ssh-cert migration SQL", () => {
       .map((statement) => mysql.sqlToQuery(statement).sql)
       .filter((text) => text.startsWith("UPDATE"));
     expect(updates).toEqual([
-      "UPDATE `ssh_data` SET auth_type = ? WHERE auth_type IN (?, ?)",
-      "UPDATE `ssh_credentials` SET auth_type = ? WHERE auth_type IN (?, ?)",
       "UPDATE `host_protocol_auth` SET auth_type = ? WHERE auth_type IN (?, ?)",
+      "UPDATE `ssh_credentials` SET auth_type = ? WHERE auth_type IN (?, ?)",
+      "UPDATE `ssh_data` SET auth_type = ? WHERE auth_type IN (?, ?)",
     ]);
   });
 });

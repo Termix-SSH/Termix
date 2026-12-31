@@ -74,7 +74,7 @@ async function initializeSqliteDatabase(): Promise<void> {
     file.exec("DROP TABLE frame_registrations");
   }
 
-  file.exec(CREATE_TABLES);
+  file.transaction(() => file.exec(CREATE_TABLES))();
 
   // Expired open tabs are dropped when the tab list is read, against the
   // terminal plugin's own session timeout.

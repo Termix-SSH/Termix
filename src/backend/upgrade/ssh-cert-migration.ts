@@ -67,18 +67,22 @@ async function stepCaProfileId(): Promise<number | null> {
 
   const requireUser =
     (await stepCaSetting("requireUsernamePrincipal")) !== false;
-  const syncId = randomUUID();
+  const made = () =>
+    selectRows<{ id: number }>(
+      sql`SELECT id FROM ${sql.identifier(PROFILES)} WHERE provider = ${"step-ca"} AND user_id = ${admin.id} AND vault_addr = ${caUrl} AND fingerprint = ${fingerprint} AND provisioner = ${provisioner} ORDER BY id`,
+    );
   const now = new Date().toISOString();
-  await runStatement(
-    sql`INSERT INTO ${sql.identifier(PROFILES)} (user_id, name, provider, vault_addr, ssh_role, fingerprint, provisioner, require_username_principal, shared, sync_id, created_at, updated_at) VALUES (${admin.id}, ${"Step CA"}, ${"step-ca"}, ${caUrl}, ${""}, ${fingerprint}, ${provisioner}, ${sql.raw(requireUser ? "TRUE" : "FALSE")}, TRUE, ${syncId}, ${now}, ${now})`,
-  );
-  const [created] = await selectRows<{ id: number }>(
-    sql`SELECT id FROM ${sql.identifier(PROFILES)} WHERE sync_id = ${syncId}`,
-  );
+  // It is there already when an earlier start was cut off right after this.
+  if ((await made()).length === 0)
+    await runStatement(
+      sql`INSERT INTO ${sql.identifier(PROFILES)} (user_id, name, provider, vault_addr, ssh_role, fingerprint, provisioner, require_username_principal, shared, sync_id, created_at, updated_at) VALUES (${admin.id}, ${"Step CA"}, ${"step-ca"}, ${caUrl}, ${""}, ${fingerprint}, ${provisioner}, ${sql.raw(requireUser ? "TRUE" : "FALSE")}, TRUE, ${randomUUID()}, ${now}, ${now})`,
+    );
+  const [created] = await made();
   if (!created) return null;
   const id = Number(created.id);
-  await kv.set(VAULT_ID, PROFILE_KEY, JSON.stringify(id));
   await addPrivateEndpoints(await stepCaSetting("privateEndpoints"));
+  // Last, since it stops all of this from running again.
+  await kv.set(VAULT_ID, PROFILE_KEY, JSON.stringify(id));
   return id;
 }
 
@@ -154,7 +158,8 @@ export async function runSshCertMigration(): Promise<{
     await changeHostOverrides(stepCaHosts, { own: [[VAULT_ID, "profileId"]] });
   }
 
-  for (const table of ["ssh_data", "ssh_credentials", "host_protocol_auth"]) {
+  // The hosts go last: a start that is cut off before them does this again.
+  for (const table of ["host_protocol_auth", "ssh_credentials", "ssh_data"]) {
     await runStatement(
       sql`UPDATE ${sql.identifier(table)} SET auth_type = ${AUTH_TYPE} WHERE auth_type IN (${"vault"}, ${"stepca"})`,
     );

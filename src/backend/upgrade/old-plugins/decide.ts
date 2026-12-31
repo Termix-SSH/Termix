@@ -218,6 +218,24 @@ async function recheckBroughtBack(loaded: LoadedPlugin[]): Promise<string[]> {
 }
 
 /**
+ * After the record is saved, so a start that is cut off in between knows
+ * these were on before.
+ */
+async function switchOffUnused(record: OldPluginsRecord): Promise<void> {
+  if (!record.switchOff) return;
+  const { createCurrentPluginRepository } =
+    await import("../../database/repositories/factory.js");
+  for (const id of record.switchOff) {
+    await createCurrentPluginRepository().update(id, {
+      state: "disabled",
+      lastError: null,
+    });
+  }
+  delete record.switchOff;
+  await writeRecord(record);
+}
+
+/**
  * Decides once per database. Returns the record, or null when this start
  * has nothing to decide (a record exists already).
  */
@@ -225,7 +243,9 @@ export async function decideOldPlugins(
   loaded: LoadedPlugin[],
   options: { freshInstall?: boolean } = {},
 ): Promise<OldPluginsRecord | null> {
-  if (await readRecord()) {
+  const earlier = await readRecord();
+  if (earlier) {
+    await switchOffUnused(earlier);
     await recheckBroughtBack(loaded);
     return null;
   }
@@ -329,7 +349,7 @@ export async function decideOldPlugins(
         { operation: "old_plugins_decide", pluginId: row.id },
       );
     } else {
-      await repository.update(row.id, { state: "disabled", lastError: null });
+      (record.switchOff ??= []).push(row.id);
       pluginLogger.info(
         `${row.id} was on but not used (${describeReasons(list)}), so it stays off`,
         { operation: "old_plugins_decide", pluginId: row.id },
@@ -339,6 +359,7 @@ export async function decideOldPlugins(
   }
 
   await writeRecord(record);
+  await switchOffUnused(record);
   const waiting = Object.values(record.plugins).filter((p) => p.used).length;
   pluginLogger.info(
     `Old plugins after the update: ${waiting} come back, ${candidates.length - waiting} stay off`,

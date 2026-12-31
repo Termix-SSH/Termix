@@ -157,6 +157,53 @@ describe("runRemoteMigrations", () => {
     ]);
   });
 
+  describe("after a MySQL start that was cut off in a migration", () => {
+    const failing = (errno: number, message = "") =>
+      Object.assign(new Error(message), { errno });
+    const noted = "insert into `__drizzle_migrations` (`hash`) values ('a')";
+
+    /** Runs the statements as drizzle does. Errors are by statement. */
+    async function run(statements: string[], errors: Record<string, Error>) {
+      const conn = {
+        query: vi.fn(async (text: string | { sql: string }) => {
+          const sql = typeof text === "string" ? text : text.sql;
+          if (errors[sql]) throw errors[sql];
+          return [[{ locked: 1 }]];
+        }),
+        release: vi.fn(),
+      };
+      migratorMocks.mysqlMigrate.mockImplementationOnce(async (db) => {
+        for (const sql of statements) await db.__mysqlConn.query({ sql });
+      });
+      await runRemoteMigrations(
+        "mysql",
+        {
+          $client: { promise: () => ({ getConnection: async () => conn }) },
+        } as never,
+        {},
+      );
+    }
+
+    it("skips what the first migration already did", () =>
+      expect(
+        run(["table", "column", "key", "index", noted], {
+          table: failing(1050),
+          column: failing(1060),
+          key: failing(1005, "Can't create table (errno: 121 duplicate key)"),
+        }),
+      ).resolves.toBeUndefined());
+
+    it("still stops at another error", () =>
+      expect(run(["a"], { a: failing(1005, "errno: 150") })).rejects.toThrow(
+        "errno: 150",
+      ));
+
+    it("still stops in a later migration, which can't be half done", () =>
+      expect(
+        run([noted, "table"], { table: failing(1050, "exists") }),
+      ).rejects.toThrow("exists"));
+  });
+
   it("fails without running migrate or RELEASE_LOCK if MySQL GET_LOCK times out", async () => {
     const conn = {
       query: vi.fn(async () => [[{ locked: 0 }]]),
