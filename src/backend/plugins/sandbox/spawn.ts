@@ -19,7 +19,7 @@ import { randomUUID } from "node:crypto";
 import { decodeWire } from "./frames.js";
 import { encodePayload } from "./wire-codec.js";
 import { preferOomKill } from "./oom-score.js";
-import type { Readable } from "node:stream";
+import { readLines } from "./output-lines.js";
 import type { Transport, Wire } from "./rpc.js";
 import { processTransport } from "./rpc.js";
 import {
@@ -58,30 +58,6 @@ interface Spawner {
   spawn(request: SpawnRequest): Promise<SpawnedChild>;
 }
 
-function splitLines(
-  stream: Readable | null | undefined,
-  kind: "out" | "err",
-  emit: (stream: "out" | "err", line: string) => void,
-): void {
-  if (!stream) return;
-  let buffer = "";
-  stream.setEncoding?.("utf8");
-  stream.on("data", (chunk: string) => {
-    buffer += chunk;
-    if (buffer.length > 64 * 1024) {
-      emit(kind, buffer.slice(0, 64 * 1024));
-      buffer = "";
-    }
-    let index = buffer.indexOf("\n");
-    while (index >= 0) {
-      const line = buffer.slice(0, index).replace(/\r$/, "");
-      buffer = buffer.slice(index + 1);
-      if (line) emit(kind, line);
-      index = buffer.indexOf("\n");
-    }
-  });
-}
-
 /** core forks the child. */
 const forkSpawner: Spawner = {
   mode: "fork",
@@ -95,8 +71,8 @@ const forkSpawner: Spawner = {
       windowsHide: true,
     });
     const output = new EventEmitter();
-    splitLines(child.stdout, "out", (s, l) => output.emit("line", s, l));
-    splitLines(child.stderr, "err", (s, l) => output.emit("line", s, l));
+    readLines(child.stdout, (line) => output.emit("line", "out", line));
+    readLines(child.stderr, (line) => output.emit("line", "err", line));
     await new Promise<void>((resolve, reject) => {
       child.once("spawn", () => resolve());
       child.once("error", reject);

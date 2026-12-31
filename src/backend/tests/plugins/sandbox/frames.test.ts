@@ -54,6 +54,23 @@ describe("frames", () => {
     expect(onFrame).not.toHaveBeenCalled();
   });
 
+  it("joins a big frame once, not again for every piece of it", () => {
+    const concat = vi.spyOn(Buffer, "concat");
+    const got: number[] = [];
+    const reader = new FrameReader(
+      (p) => got.push(p.length),
+      () => {},
+    );
+    const frame = encodeFrame(Buffer.alloc(1024 * 1024));
+    concat.mockClear();
+    for (let at = 0; at < frame.length; at += 4096) {
+      reader.push(frame.subarray(at, at + 4096));
+    }
+    expect(got).toEqual([1024 * 1024]);
+    expect(concat.mock.calls.length).toBeLessThan(5);
+    concat.mockRestore();
+  });
+
   it("refuses to write a frame over the limit", () => {
     expect(() =>
       encodeFrame({ length: MAX_FRAME + 1 } as unknown as Uint8Array),

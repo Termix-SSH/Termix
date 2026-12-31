@@ -33,6 +33,8 @@ export function encodeFrame(payload: Uint8Array): Buffer {
 export class FrameReader {
   private chunks: Buffer[] = [];
   private size = 0;
+  /** Bytes needed before the next frame is worth joining. */
+  private wanted = 4;
   private broken = false;
 
   constructor(
@@ -45,10 +47,11 @@ export class FrameReader {
     if (this.broken || chunk.length === 0) return;
     this.chunks.push(Buffer.from(chunk.buffer, chunk.byteOffset, chunk.length));
     this.size += chunk.length;
-    while (this.size >= 4) {
-      const all =
-        this.chunks.length === 1 ? this.chunks[0] : Buffer.concat(this.chunks);
-      this.chunks = [all];
+    if (this.size < this.wanted) return;
+    let all =
+      this.chunks.length === 1 ? this.chunks[0] : Buffer.concat(this.chunks);
+    this.wanted = 4;
+    while (all.length >= 4) {
       const length = all.readUInt32BE(0);
       if (length > this.max) {
         this.broken = true;
@@ -57,13 +60,16 @@ export class FrameReader {
         this.onError(new Error("Message too large"));
         return;
       }
-      if (all.length < 4 + length) return;
+      if (all.length < 4 + length) {
+        this.wanted = 4 + length;
+        break;
+      }
       const payload = Buffer.from(all.subarray(4, 4 + length));
-      const rest = all.subarray(4 + length);
-      this.chunks = rest.length > 0 ? [rest] : [];
-      this.size = rest.length;
+      all = all.subarray(4 + length);
       this.onFrame(payload);
     }
+    this.chunks = all.length > 0 ? [all] : [];
+    this.size = all.length;
   }
 }
 
