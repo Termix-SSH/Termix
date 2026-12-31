@@ -128,7 +128,7 @@ export function registerRunsRoutes(
    * /plugin-api/snippets/runs:
    *   get:
    *     summary: List the caller's recent many-host runs
-   *     description: The last 20 runs started by hand and the last 20 scheduled ones (those have scheduleId), newest first, with each host's result. Kept in memory only.
+   *     description: The last 20 runs started by hand and the last 20 scheduled ones (those have scheduleId), newest first, with each host's state. Output is left out, read one run for it. Kept in memory only.
    *     tags:
    *       - Snippets
    *     responses:
@@ -136,7 +136,12 @@ export function registerRunsRoutes(
    *         description: Body has runs.
    */
   router.get("/runs", (_req: Request, res: Response) => {
-    res.json({ runs: store.list(actor(ctx)) });
+    // Every run's output would be many megabytes, read every few seconds.
+    const runs = store.list(actor(ctx)).map((run) => ({
+      ...run,
+      hosts: run.hosts.map((host) => ({ ...host, output: "", error: null })),
+    }));
+    res.json({ runs });
   });
 
   /**

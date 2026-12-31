@@ -61,19 +61,25 @@ export function RunsView({
     keyPrefix: "features.snippets.schedule",
   });
   const [runs, setRuns] = useState<SnippetRun[] | null>(null);
+  // The open run, which unlike the list has each host's output.
+  const [detail, setDetail] = useState<SnippetRun | null>(null);
   const [error, setError] = useState("");
   const [openHost, setOpenHost] = useState<number | null>(null);
   const [filter, setFilter] = useState<"all" | "scheduled">("all");
 
   const load = useCallback(async () => {
     try {
-      const result = await client.listRuns();
+      const [result, opened] = await Promise.all([
+        client.listRuns(),
+        openRunId ? client.getRun(openRunId).catch(() => null) : null,
+      ]);
       setRuns(result.runs ?? []);
+      setDetail(opened);
       setError("");
     } catch (err) {
       setError(apiErrorMessage(err, t("loadFailed")));
     }
-  }, [client, t]);
+  }, [client, openRunId, t]);
 
   const running = runs?.some((run) => run.state === "running") ?? false;
   useEffect(() => {
@@ -93,7 +99,10 @@ export function RunsView({
       : t("runs.state.done");
   };
 
-  const open = runs?.find((run) => run.id === openRunId) ?? null;
+  const open =
+    (detail?.id === openRunId
+      ? detail
+      : runs?.find((run) => run.id === openRunId)) ?? null;
 
   if (open) {
     const hostColumns: TableColumn<HostRun>[] = [
