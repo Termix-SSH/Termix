@@ -147,6 +147,27 @@ describe("a VM's screen", () => {
     expect(t.dispose).toHaveBeenCalledTimes(1);
   });
 
+  it("logs why the node could not give the screen", async () => {
+    let display!: StreamDisplay;
+    setRunningConsoleService({
+      openStream: async (given) => {
+        display = given;
+        return { token: "tok" };
+      },
+    });
+    t.cluster.broken.set("qm vncproxy", {
+      stderr: "Permission denied (publickey).\n",
+      code: 255,
+    });
+    await openScreen(t.ctx, t.node.id, 200);
+    await display.dial();
+    await vi.waitFor(() =>
+      expect(t.ctx.log.warn).toHaveBeenCalledWith(
+        "Screen of guest 200: Permission denied (publickey).",
+      ),
+    );
+  });
+
   it("closes its login when the display could not start", async () => {
     setRunningConsoleService({
       openStream: async () => {

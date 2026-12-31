@@ -227,7 +227,11 @@ export async function openScreen(
       password: ticket,
       dial: async () => {
         const channel = await exec({ cols: 80, rows: 24 });
-        channel.stderr.resume();
+        // The viewer only sees a closed stream, so the reason goes in the log.
+        channel.stderr.on("data", (chunk: Buffer) => {
+          const reason = chunk.toString().trim().slice(0, 500);
+          if (reason) ctx.log.warn(`Screen of guest ${vmid}: ${reason}`);
+        });
         return channel;
       },
       dispose: close,
