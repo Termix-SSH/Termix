@@ -36,6 +36,13 @@ export function parseShareTargets(
   return targets;
 }
 
+/** The targets the way a stored share names them. */
+export function sharedWithAll(targets: ShareTarget[]) {
+  return targets.map(({ type, id }) =>
+    type === "user" ? { userId: String(id) } : { roleId: Number(id) },
+  );
+}
+
 /** The first target that names no user or role, or null when all exist. */
 export async function findMissingTarget(
   targets: ShareTarget[],

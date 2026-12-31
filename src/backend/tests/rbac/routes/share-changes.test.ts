@@ -3,6 +3,7 @@ import type Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addUsers, openRealDatabase } from "../../fixtures/real-database.js";
 import { serveRoutes } from "../../fixtures/real-routes.js";
+import { userEvents } from "../../../http/user-events.js";
 
 vi.mock("../../../auth/auth-manager.js", async () =>
   (await import("../../fixtures/real-routes.js")).signedInAs(),
@@ -122,6 +123,31 @@ describe("host shares", () => {
     expect(access("bob")!.permission_level).toBe("view");
     // Taking a share away only makes access smaller.
     expect((await server.call("alice", "DELETE", path)).status).toBe(200);
+  });
+
+  it("tell the windows of who they are for", async () => {
+    sqlite.exec(
+      "INSERT INTO user_roles (user_id, role_id) VALUES ('bob', 71), ('carol', 71)",
+    );
+    const told = vi.spyOn(userEvents, "publishAll");
+    const names = () => {
+      const heard = told.mock.calls.map(([user, event]) => `${user} ${event}`);
+      told.mockClear();
+      return heard.sort();
+    };
+    await share("owner", "alice", "view");
+    expect(names()).toEqual(["alice hosts-changed"]);
+    const path = `/rbac/host/1/access/${access("alice")!.id}`;
+    await server.call("owner", "PATCH", path, { permissionLevel: "edit" });
+    expect(names()).toEqual(["alice hosts-changed"]);
+    await server.call("owner", "DELETE", path);
+    expect(names()).toEqual(["alice hosts-changed"]);
+    await server.call("owner", "POST", "/rbac/host/1/share", {
+      targets: [{ type: "role", id: 71 }],
+      permissionLevel: "view",
+    });
+    expect(names()).toEqual(["bob hosts-changed", "carol hosts-changed"]);
+    told.mockRestore();
   });
 
   it("refuse someone below manage", async () => {

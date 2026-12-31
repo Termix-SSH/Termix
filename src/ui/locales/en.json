@@ -93,6 +93,7 @@
     "editHost": "Edit host",
     "openTerminal": "Open terminal",
     "lost": "Connection lost",
+    "hostGone": "This host was deleted or is no longer shared with you.",
     "logTitle": "Connection log",
     "logWaiting": "Waiting for the first log line",
     "logCopied": "Connection log copied",
@@ -1415,6 +1416,7 @@
     "credentialsCount_one": "{{count}} credential",
     "credentialsCount_other": "{{count}} credentials",
     "rolePermissions": {
+      "all": "All permissions",
       "count_one": "{{count}} permission",
       "groups": {
         "hosts": "Hosts",
@@ -1525,8 +1527,8 @@
     "ownRoles": "Someone else has to give you a role.",
     "addRole": "Give a role",
     "deleteUserAdminBlocked": "Remove admin status before deleting this user.",
-    "deleteUserConfirm": "Permanently delete {{username}} and all of their data?",
-    "deleteUserDangerDesc": "Permanently delete {{username}} and all of their data (hosts, credentials, snippets, history). This cannot be undone.",
+    "deleteUserConfirm": "Permanently delete {{username}}?",
+    "deleteUserDangerDesc": "Permanently delete {{username}}. Hosts and credentials go to who you pick here, everything else they have is deleted.",
     "deleteUserFailed": "Failed to delete user",
     "deleteUserSuccess": "User \"{{username}}\" deleted",
     "disableUser": "Turn off account",

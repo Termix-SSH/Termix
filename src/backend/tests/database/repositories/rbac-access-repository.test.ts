@@ -241,7 +241,7 @@ describe("RbacAccessRepository", () => {
 
     expect(
       await repo.deleteExpiredHostAccess("2026-06-26T12:00:00.000Z"),
-    ).toEqual([44]);
+    ).toMatchObject([{ hostId: 44 }]);
     expect(await repo.listHostAccess(44)).toEqual([]);
   });
 

@@ -35,8 +35,8 @@ export const HOST_ADDRESS_MISMATCH_MESSAGE =
   'Set the connection origin to "This device" for this host, or re-run a full sync, then try again.';
 
 export const HOST_NOT_ON_THIS_SERVER_MESSAGE =
-  "This host does not exist on the sync server, so the connection was refused. " +
-  'Run a sync so the server knows about it, or set the connection origin to "This device" for this host.';
+  "The server does not know this host, or it is no longer shared with you. " +
+  'On a linked desktop, run a sync or set the connection origin to "This device" for this host.';
 
 /** A shared host the user can reach but has no login for. */
 export const HOST_LOGIN_REQUIRED_MESSAGE =

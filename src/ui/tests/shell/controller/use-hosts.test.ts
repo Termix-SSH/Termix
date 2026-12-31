@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 
@@ -78,7 +79,12 @@ describe("useHostList", () => {
     const { result, unmount } = renderHook(() => useHostList());
     await waitFor(() => expect(result.current.list).toHaveLength(1));
     api.getSSHHosts.mockResolvedValueOnce([host(1, "one"), host(2, "two")]);
+    // Other lists load again too, and nobody gets the answer kept from before.
+    const others = vi.fn();
+    const off = hostsChanged.subscribe(others);
     act(() => events.handlers.get("hosts-changed")!({}));
+    off();
+    expect(others).toHaveBeenCalled();
     await waitFor(() => expect(result.current.list).toHaveLength(2));
     unmount();
     expect(events.handlers.size).toBe(0);

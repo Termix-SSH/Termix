@@ -10,8 +10,13 @@ import { pruneCredentialGrants, pruneHostGrants } from "./share-access.js";
 
 export async function dropExpiredAccess(): Promise<void> {
   // Shares passed on by someone whose own share ran out go with it.
-  for (const hostId of await createCurrentRbacAccessRepository().deleteExpiredHostAccess()) {
-    await pruneHostGrants(hostId);
+  const ended =
+    await createCurrentRbacAccessRepository().deleteExpiredHostAccess();
+  for (const hostId of new Set(ended.map((share) => share.hostId))) {
+    await pruneHostGrants(
+      hostId,
+      ended.filter((share) => share.hostId === hostId),
+    );
   }
   for (const id of await createCurrentCredentialAccessRepository().deleteExpired()) {
     await pruneCredentialGrants(id);

@@ -21,7 +21,11 @@ import {
   isSharePermissionLevel,
   pruneHostGrants,
 } from "../share-access.js";
-import { findMissingTarget, parseShareTargets } from "../share-targets.js";
+import {
+  findMissingTarget,
+  parseShareTargets,
+  sharedWithAll,
+} from "../share-targets.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
 import { isNonEmptyString } from "../../utils/values.js";
 
@@ -166,7 +170,7 @@ export function registerFolderShareRoutes(router: Router): void {
             expiresAt,
             snapshotFailedOperation: "rbac_folder_share_snapshot_failed",
           });
-          await pruneHostGrants(host.id);
+          await pruneHostGrants(host.id, sharedWithAll(targets));
 
           hostResults.push({ hostId: host.id, shared: true });
         }
@@ -310,7 +314,7 @@ export function registerFolderShareRoutes(router: Router): void {
               removedFromHosts++;
               changed = true;
             }
-            if (changed) await pruneHostGrants(host.id);
+            if (changed) await pruneHostGrants(host.id, [rule]);
           }
         }
         await auditChange(

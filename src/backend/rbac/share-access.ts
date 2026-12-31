@@ -7,6 +7,7 @@ import {
   createCurrentRbacAccessRepository,
   createCurrentRoleRepository,
 } from "../database/repositories/factory.js";
+import { userEvents } from "../http/user-events.js";
 import { accessChanged } from "./access-changed.js";
 import {
   PermissionManager,
@@ -143,8 +144,34 @@ async function strayGrants<Grant extends PassedOn>(
   }
 }
 
-/** Drops shares handed out by someone who can no longer share the host. */
-export async function pruneHostGrants(hostId: number): Promise<number> {
+export interface SharedWith {
+  userId?: string | null;
+  roleId?: number | null;
+}
+
+/** Open windows of these people load their host list again. */
+async function tellHostsChanged(people: SharedWith[]): Promise<void> {
+  const userIds = new Set<string>();
+  for (const { userId, roleId } of people) {
+    if (userId) userIds.add(userId);
+    if (roleId == null) continue;
+    for (const id of await createCurrentRoleRepository().listRoleUserIds(
+      roleId,
+    )) {
+      userIds.add(id);
+    }
+  }
+  for (const id of userIds) userEvents.publishAll(id, "hosts-changed", {});
+}
+
+/**
+ * Drops shares handed out by someone who can no longer share the host. Runs
+ * after every change of a share; `changed` is who that share is for.
+ */
+export async function pruneHostGrants(
+  hostId: number,
+  changed: SharedWith[] = [],
+): Promise<number> {
   const repository = createCurrentRbacAccessRepository();
   const ownerId =
     await createCurrentHostResolutionRepository().findHostOwnerId(hostId);
@@ -156,6 +183,7 @@ export async function pruneHostGrants(hostId: number): Promise<number> {
   for (const grant of stray)
     await repository.revokeHostAccess(grant.id, hostId);
   accessChanged();
+  await tellHostsChanged([...changed, ...stray]);
   return stray.length;
 }
 

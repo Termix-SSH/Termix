@@ -17,7 +17,11 @@ import {
   isSharePermissionLevel,
   pruneHostGrants,
 } from "../share-access.js";
-import { findMissingTarget, parseShareTargets } from "../share-targets.js";
+import {
+  findMissingTarget,
+  parseShareTargets,
+  sharedWithAll,
+} from "../share-targets.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
 
 /** The host and rule a share rule route names, or null. */
@@ -173,7 +177,7 @@ export function registerHostShareRoutes(router: Router): void {
           snapshotFailedOperation: "rbac_host_share_snapshot_failed",
         });
 
-        await pruneHostGrants(hostId);
+        await pruneHostGrants(hostId, sharedWithAll(targets));
         await auditChange(
           req,
           "host_share",
@@ -308,7 +312,7 @@ export function registerHostShareRoutes(router: Router): void {
           hostId,
           update,
         );
-        await pruneHostGrants(hostId);
+        await pruneHostGrants(hostId, [grant]);
 
         await auditChange(
           req,
@@ -386,7 +390,7 @@ export function registerHostShareRoutes(router: Router): void {
         const repository = createCurrentRbacAccessRepository();
         const grant = await repository.findHostAccessById(accessId, hostId);
         await repository.revokeHostAccess(accessId, hostId);
-        await pruneHostGrants(hostId);
+        await pruneHostGrants(hostId, grant ? [grant] : []);
         if (grant) {
           await auditChange(
             req,

@@ -5,6 +5,7 @@ import {
   createCurrentUserRepository,
   createCurrentHostResolutionRepository,
 } from "../database/repositories/factory.js";
+import { userEvents } from "../http/user-events.js";
 import { accessChanged } from "./access-changed.js";
 import { strongerGrant } from "../database/repositories/rbac-access-repository.js";
 import { databaseLogger } from "../logging/logger.js";
@@ -135,6 +136,8 @@ class PermissionManager {
     this.cacheEpoch++;
     this.permissionCache.delete(userId);
     accessChanged();
+    // A role brings hosts and takes them along.
+    userEvents.publishAll(userId, "hosts-changed", {});
   }
 
   async getUserPermissions(userId: string): Promise<string[]> {

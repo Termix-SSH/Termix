@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Host, HostFolder } from "@/types/ui-types";
 import { getSSHFolders } from "@/api/credentials-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
+import { invalidateHostsAndStatusCaches } from "@/api/hosts-request-cache";
 import { userEventsClient } from "@/api/user-events";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { buildHostTree } from "@/sidebar/build-host-tree";
@@ -73,13 +74,18 @@ export function useHostList() {
       void reload();
     };
     const leave = hostsChanged.subscribe(onHostsChanged);
-    // The server changed hosts by itself, like a source that synced.
+    // The server changed hosts by itself, like a source that synced or
+    // somebody who shared one.
+    const onServerChange = () => {
+      invalidateHostsAndStatusCaches();
+      hostsChanged.notify();
+    };
     const events = userEventsClient();
-    const off = events.on("hosts-changed", onHostsChanged);
+    const off = events.on("hosts-changed", onServerChange);
     // A change made while the stream was down was not heard.
     let missed = false;
     const offStatus = events.onStatus((up) => {
-      if (up && missed) onHostsChanged();
+      if (up && missed) onServerChange();
       missed = !up;
     });
     return () => {

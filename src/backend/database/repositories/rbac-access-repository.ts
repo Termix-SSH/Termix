@@ -250,20 +250,26 @@ export class RbacAccessRepository {
       .orderBy(desc(hostAccess.createdAt));
   }
 
-  /** Resolves to the hosts that lost a share. */
+  /** Resolves to the shares that ran out. */
   async deleteExpiredHostAccess(
     now = new Date().toISOString(),
-  ): Promise<number[]> {
+  ): Promise<
+    { hostId: number; userId: string | null; roleId: number | null }[]
+  > {
     // A share without an end date never matches.
     const expired = lt(hostAccess.expiresAt, now);
     const rows = await this.context.drizzle
-      .selectDistinct({ hostId: hostAccess.hostId })
+      .select({
+        hostId: hostAccess.hostId,
+        userId: hostAccess.userId,
+        roleId: hostAccess.roleId,
+      })
       .from(hostAccess)
       .where(expired);
     if (rows.length > 0) {
       await this.context.drizzle.delete(hostAccess).where(expired);
     }
-    return rows.map((row) => row.hostId);
+    return rows;
   }
 
   async findActiveHostAccess(

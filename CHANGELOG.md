@@ -440,6 +440,7 @@
 - Bundled libraries are updated, with security fixes for the HTTP and MySQL ones
 - Hosts that go offline at the same time send one alert, and a host that keeps going up and down sends one and then waits until it settles
 - When a share or role ends or a host is deleted, everything the person still had open there closes: terminals, files, tunnels, remote desktops and shared sessions
+- Hosts show up in a list as soon as they are shared with you and leave it when the share ends, without a reload. A terminal says so when its host is no longer shared
 - Someone whose role lets them manage users or roles can only change accounts and roles with no more rights than their own, and can't give themselves a role
 - The audit log also names every share of a host, folder or credential that was changed or taken away, and accounts that were merged
 - Bundled libraries are updated, with security fixes for the file matching, YAML and archive ones

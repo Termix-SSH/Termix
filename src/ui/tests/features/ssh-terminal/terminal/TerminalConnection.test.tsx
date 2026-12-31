@@ -19,6 +19,7 @@ vi.mock("react-i18next", () => ({
 
 import { TerminalConnection } from "../../../../features/ssh-terminal/terminal/view/TerminalConnection";
 import { fixture } from "./session-fixture";
+import { setShellHosts } from "@/registry/shell-bridge";
 
 afterEach(() => {
   cleanup();
@@ -82,6 +83,16 @@ describe("TerminalConnection", () => {
     expect(edit).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText("connection.close"));
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("says so when the host is gone or no longer shared", () => {
+    const { session } = mount();
+    act(() => session.set({ showDisconnected: true }));
+    act(() => setShellHosts([]));
+    expect(screen.getByText("connection.hostGone")).toBeTruthy();
+    expect(screen.queryByText("connection.lost")).toBeNull();
+    act(() => setShellHosts([], false));
+    expect(screen.getByText("connection.lost")).toBeTruthy();
   });
 
   it("says the connection was lost and offers Reconnect", () => {

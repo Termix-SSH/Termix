@@ -4,6 +4,7 @@ import { connectionTarget } from "@/components/connection/connection-status";
 import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { CheckButton } from "@/hosts/check/CheckButton";
 import { ShieldIcon } from "@/components/icons";
+import { useShellHosts } from "@/registry/shell-bridge";
 import { useTranslation, useTabs } from "@/app-api";
 import { useSessionState } from "./use-session-state";
 import type { TerminalSession } from "../session/terminal-session";
@@ -24,6 +25,7 @@ export function TerminalConnection({
 }) {
   const { t } = useTranslation();
   const tabsApi = useTabs();
+  const { hosts, loaded } = useShellHosts();
   const st = useSessionState(session, (s) => ({
     isConnected: s.isConnected,
     isConnecting: s.isConnecting,
@@ -46,6 +48,7 @@ export function TerminalConnection({
   const hc = session.props.hostConfig;
   const id = typeof hc.id === "number" ? hc.id : undefined;
   const accessTab = st.accessTab;
+  const gone = !!id && loaded && !hosts.some((host) => host.id === String(id));
 
   return (
     <ConnectionScreen
@@ -54,7 +57,7 @@ export function TerminalConnection({
       host={hc.name || hc.ip}
       detail={session.props.link?.detail ?? connectionTarget(hc)}
       errorDetail={st.error}
-      disconnectedMessage={t("connection.lost")}
+      disconnectedMessage={t(gone ? "connection.hostGone" : "connection.lost")}
       attempt={status === "connecting" ? st.attempt : 0}
       maxAttempts={MAX_RECONNECT_ATTEMPTS}
       onManualRetry={() => session.reconnect()}
