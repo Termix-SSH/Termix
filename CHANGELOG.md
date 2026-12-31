@@ -245,6 +245,7 @@
 - Send a test email from Settings, Alerts and email
 - Open this folder in Files, in the menu of a terminal, opens a files tab where the shell is
 - The form for an OpenID Connect provider fills in its addresses from the issuer URL
+- The log names environment variables that have a value Termix doesn't understand, and values set for the container that the .env file in the data folder overrides
 
 ### Changed
 
@@ -447,6 +448,8 @@
 - Bundled libraries are updated, with security fixes for the file matching, YAML and archive ones
 - A dropped tunnel waits longer before each new try, up to a minute
 - A plugin whose id would share tables with another installed plugin is refused at install, also when that one is off
+- Web pages on other addresses can't read the Termix API unless their address is in CORS_ALLOWED_ORIGINS. The apps, scripts with an API key and plugins work as before
+- Usage reports ask PostHog not to look up a location or make a person profile
 
 ### Fixed
 
@@ -874,6 +877,11 @@
 - A MySQL or MariaDB database loaded from a dump with another text order can be upgraded
 - A power loss while your open tabs are saved no longer loses them
 - Files left behind by an import or export that was cut off are removed at the next start
+- Making a new encryption key for the server goes on when one saved secret can't be read, and also covers secrets saved while it runs
+- A server without internet no longer fills its log with failed update checks and usage reports, and Settings says that it could not check for updates
+- Cleaning up old audit entries no longer breaks the check of the log when something is logged at the same moment
+- The Docker image keeps its keys and certificate in the folder set with DATA_DIR
+- Uploading a certificate says when the certificates in the file are in the wrong order or did not sign yours
 
 ### Removed
 
