@@ -61,9 +61,9 @@ beforeAll(async () => {
     (req as unknown as { userId: string }).userId = ALICE;
     next();
   };
-  const { registerImportRoute, uploadsDir } =
+  const { registerImportRoute, emptyUploadsDir } =
     await import("../../database/import-routes.js");
-  fs.mkdirSync(uploadsDir(), { recursive: true });
+  emptyUploadsDir();
   app = express();
   registerImportRoute(app, signedIn);
 }, 60_000);
