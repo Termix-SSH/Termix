@@ -28,7 +28,7 @@ export function runSnippetBinding(
     if (!snippet) return;
     void runInSession(
       app,
-      { ...snippet, isNote: false },
+      snippet,
       { sessionId: context.sessionId, send: context.send },
       context.host ?? null,
       { pressEnter: action.appendEnter !== false },

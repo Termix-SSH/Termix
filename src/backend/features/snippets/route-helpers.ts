@@ -102,6 +102,17 @@ export function snippetFieldError(
   return null;
 }
 
+/**
+ * When a share ends, as ISO text so it compares. Null for never, undefined
+ * for something that is no date.
+ */
+export function shareExpiry(value: unknown): string | null | undefined {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string") return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 /** A linked desktop keeps copies of what others share under your own id. */
 export function isOwnSnippet(snippet: object, userId: string): boolean {
   const row = snippet as { userId?: string; sharedSource?: string | null };

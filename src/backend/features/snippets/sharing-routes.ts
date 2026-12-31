@@ -1,7 +1,7 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import { paramId } from "./route-helpers.js";
+import { paramId, shareExpiry } from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { syncedRowsChanged } from "../../sync/changed.js";
@@ -135,6 +135,10 @@ export function registerSharingRoutes(
       if (targetType === "role" && typeof targetRoleId !== "number") {
         return res.status(400).json({ error: "targetRoleId is required" });
       }
+      const expiry = shareExpiry(expiresAt);
+      if (expiry === undefined) {
+        return res.status(400).json({ error: "expiresAt must be a date" });
+      }
 
       try {
         const snippet = await repo.findOwnedById(userId, snippetId);
@@ -144,7 +148,7 @@ export function registerSharingRoutes(
         await repo.upsertSnippetAccess({
           snippetId,
           grantedBy: userId,
-          expiresAt: expiresAt ?? null,
+          expiresAt: expiry,
           ...(targetType === "user"
             ? { targetType: "user" as const, targetUserId }
             : { targetType: "role" as const, targetRoleId }),
@@ -216,6 +220,10 @@ export function registerSharingRoutes(
       if (targetType === "role" && typeof targetRoleId !== "number") {
         return res.status(400).json({ error: "targetRoleId is required" });
       }
+      const expiry = shareExpiry(expiresAt);
+      if (expiry === undefined) {
+        return res.status(400).json({ error: "expiresAt must be a date" });
+      }
 
       try {
         const snippetsInFolder = await repo.listOwnedSnippetsInFolder(
@@ -226,7 +234,7 @@ export function registerSharingRoutes(
           await repo.upsertSnippetAccess({
             snippetId: snippet.id,
             grantedBy: userId,
-            expiresAt: expiresAt ?? null,
+            expiresAt: expiry,
             ...(targetType === "user"
               ? { targetType: "user" as const, targetUserId }
               : { targetType: "role" as const, targetRoleId }),

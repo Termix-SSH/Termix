@@ -144,7 +144,7 @@ export function registerFoldersRoutes(
       try {
         const updated = await repo.updateFolderMetadata(
           userId,
-          decodeURIComponent(name),
+          name,
           color,
           icon,
         );
@@ -257,8 +257,8 @@ export function registerFoldersRoutes(
       if (!name) return res.status(400).json({ error: "Invalid request" });
 
       try {
-        const folderName = decodeURIComponent(name);
-        await repo.deleteFolder(userId, folderName);
+        // Express has decoded it, and a name may hold a % of its own.
+        await repo.deleteFolder(userId, name);
         res.json({ success: true });
       } catch (err) {
         logError(

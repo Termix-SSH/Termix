@@ -369,7 +369,7 @@ export function createSnippetRepository(
       folder: string,
     ): Promise<SnippetRecord[]> {
       const drizzle = db.client();
-      return drizzle
+      const rows = await drizzle
         .select()
         .from(snippets)
         .where(
@@ -381,6 +381,11 @@ export function createSnippetRepository(
             ),
           ),
         );
+      // LIKE reads % and _ in a name as wildcards.
+      return rows.filter(
+        (row) =>
+          row.folder === folder || row.folder?.startsWith(`${folder} / `),
+      );
     },
 
     async listOwnedSnippets(userId: string): Promise<SnippetRecord[]> {

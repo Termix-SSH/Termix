@@ -218,6 +218,46 @@ describe("snippet routes", () => {
     expect(made.status).toBe(400);
   });
 
+  it("deletes and colors a folder with a % in its name", async () => {
+    for (const name of ["100%", "a%20b"]) {
+      await server.request("POST", "/folders", { body: { name } });
+      const path = `/folders/${encodeURIComponent(name)}`;
+
+      const colored = await server.request("PUT", `${path}/metadata`, {
+        body: { color: "red" },
+      });
+      expect(colored.body).toMatchObject({ name, color: "red" });
+      expect((await server.request("DELETE", path)).status).toBe(200);
+    }
+    expect((await server.request("GET", "/folders")).body).toEqual([]);
+  });
+
+  it("shares only the folder asked for when its name has wildcards", async () => {
+    await create({ name: "In", folder: "a_c" });
+    await create({ name: "Under", folder: "a_c / x" });
+    await create({ name: "Other", folder: "abc / x" });
+
+    const shared = await server.request("PUT", "/folder/share", {
+      body: { folder: "a_c", targetType: "user", targetUserId: "user-2" },
+    });
+
+    expect(shared.body.snippetsShared).toBe(2);
+  });
+
+  it("stores when a share ends as a date it can compare", async () => {
+    const snippet = await create();
+    const share = (expiresAt: unknown) =>
+      server.request("POST", `/${snippet.id}/share`, {
+        body: { targetType: "user", targetUserId: "user-2", expiresAt },
+      });
+
+    expect((await share("next week")).status).toBe(400);
+    expect((await share(5)).status).toBe(400);
+    expect((await share("2099-01-02T03:04:05+02:00")).status).toBe(200);
+    const access = await server.request("GET", `/${snippet.id}/access`);
+    expect(access.body[0].expiresAt).toBe("2099-01-02T01:04:05.000Z");
+  });
+
   it("shares a snippet with another user, who can then read it as shared", async () => {
     const snippet = await create();
 
