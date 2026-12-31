@@ -17,6 +17,8 @@ const SECRET_PATTERNS: [RegExp, string][] = [
     "$1[MASKED]",
   ],
   [/(\bjwt=)[^;\s]+/gi, "$1[MASKED]"],
+  // One time links carry their code in the path.
+  [/(\/(?:invites\/redeem|links\/go)\/)[^/?#\s"']+/g, "$1[MASKED]"],
 ];
 
 const SENSITIVE_KEY =
@@ -64,6 +66,7 @@ export function redactUrl(raw: string, base?: string): string {
       url.username = "";
       url.password = "";
     }
+    url.pathname = redactText(url.pathname);
     const keys = [...new Set([...url.searchParams.keys()])];
     url.search = keys.length
       ? `?${keys.map((key) => `${encodeURIComponent(key)}=...`).join("&")}`

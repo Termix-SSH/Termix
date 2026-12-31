@@ -206,6 +206,16 @@ describe("AuditLog", () => {
     expect(screen.queryByLabelText("common.next")).toBeNull();
   });
 
+  it("does not call the log empty when it can't be read", async () => {
+    m.logs.mockRejectedValueOnce(new Error("x"));
+    render(<AuditLog />);
+    expect(await screen.findByText("settings.loadFailed")).toBeTruthy();
+    expect(screen.queryByText("admin.auditLogEmpty")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "settings.tryAgain" }));
+    await screen.findByRole("button", { name: "host update" });
+    expect(screen.queryByText("settings.loadFailed")).toBeNull();
+  });
+
   it("keeps the list when a load fails", async () => {
     render(<AuditLog />);
     await screen.findByRole("button", { name: "host update" });

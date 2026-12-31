@@ -40,7 +40,7 @@ import {
 import { getUserList } from "@/api/user-management-api";
 import { saveFile } from "@/lib/save-file";
 import { usePermissions } from "@/hooks/use-permissions";
-import { Muted, SettingRow } from "../parts";
+import { LoadFailed, Muted, SettingRow } from "../parts";
 import { AuditCheckLine } from "./AuditCheckLine";
 
 const RESOURCE_TYPES = [
@@ -121,6 +121,7 @@ export function AuditLog() {
   const [page, setPage] = React.useState(1);
   const [pages, setPages] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   const [open, setOpen] = React.useState<number | null>(null);
   const [actions, setActions] = React.useState<string[]>([]);
   const [users, setUsers] = React.useState<{ id: string; name: string }[]>([]);
@@ -167,8 +168,10 @@ export function AuditLog() {
       setTotal(answer.total);
       setPages(answer.totalPages);
       setPage(at);
+      setFailed(false);
     } catch {
       // The list stays as it was.
+      if (mine === request.current) setFailed(true);
     } finally {
       if (mine === request.current) setLoading(false);
     }
@@ -203,7 +206,7 @@ export function AuditLog() {
   };
 
   const compare = async (file: File) => {
-    const head = readHash(await file.text());
+    const head = readHash(await file.text().catch(() => ""));
     if (!head) {
       toast.error(t("features.audit-tools.check.notHash"));
       return;
@@ -352,7 +355,8 @@ export function AuditLog() {
         )}
       </div>
       {check && <AuditCheckLine result={check} />}
-      {logs.length === 0 && !loading && (
+      {failed && <LoadFailed onRetry={() => void load(filters, page)} />}
+      {logs.length === 0 && !loading && !failed && (
         <Muted>{t("admin.auditLogEmpty")}</Muted>
       )}
       <div className="flex flex-col gap-2">

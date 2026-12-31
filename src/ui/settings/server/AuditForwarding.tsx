@@ -22,7 +22,7 @@ import {
   PluginSettingsValidationError,
   updatePluginAdminSettings,
 } from "@/api/plugins-api";
-import { Advanced, SettingRow } from "../parts";
+import { Advanced, LoadFailed, SettingRow } from "../parts";
 
 const ID = "audit-tools";
 const REFRESH_MS = 10_000;
@@ -73,6 +73,7 @@ export function AuditForwarding() {
     {},
   );
   const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   const [tested, setTested] = React.useState<DeliveryFailure | "ok" | null>(
     null,
   );
@@ -97,15 +98,30 @@ export function AuditForwarding() {
     [],
   );
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setFailed(false);
     getPluginAdminSettings(ID)
       .then(show)
-      .catch(() => {});
+      .catch(() => setFailed(true));
+  }, [show]);
+
+  React.useEffect(() => {
+    load();
     void refresh();
     return runVisibleInterval(() => void refresh(), REFRESH_MS);
-  }, [refresh, show]);
+  }, [load, refresh]);
 
-  if (!form || !saved) return null;
+  if (!form || !saved)
+    return failed ? (
+      <SettingRow
+        id="security.auditForwarding"
+        label={say(t, "title")}
+        hint={say(t, "hint")}
+        wide
+      >
+        <LoadFailed onRetry={load} />
+      </SettingRow>
+    ) : null;
 
   const change = (values: Partial<Form>) => {
     setForm({ ...form, ...values });

@@ -77,6 +77,15 @@ describe("redact", () => {
     });
   });
 
+  it("masks the code of a one time link", () => {
+    expect(
+      redactUrl("/users/invites/redeem/abc123/accept", "http://h.test/"),
+    ).toBe("http://h.test/users/invites/redeem/[MASKED]/accept");
+    expect(redactText("GET /plugin-api/sso/links/go/abc123 500")).toBe(
+      "GET /plugin-api/sso/links/go/[MASKED] 500",
+    );
+  });
+
   it("keeps a URL's path but not its query values or login", () => {
     expect(
       redactUrl(

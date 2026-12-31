@@ -184,10 +184,12 @@ describe("AuditForwarding", () => {
     expect(screen.queryByText("nothingYet")).toBeNull();
   });
 
-  it("stays away when the settings can't be read", async () => {
-    m.load.mockRejectedValue(new Error("x"));
-    const { container } = render(<AuditForwarding />);
-    await waitFor(() => expect(m.load).toHaveBeenCalled());
-    expect(container.textContent).toBe("");
+  it("says when the settings can't be read, and tries again", async () => {
+    m.load.mockRejectedValueOnce(new Error("x"));
+    render(<AuditForwarding />);
+    expect(await screen.findByText("settings.loadFailed")).toBeTruthy();
+    fireEvent.click(button("settings.tryAgain"));
+    expect(await address()).toBeTruthy();
+    expect(screen.queryByText("settings.loadFailed")).toBeNull();
   });
 });

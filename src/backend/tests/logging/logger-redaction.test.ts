@@ -84,6 +84,12 @@ describe("log redaction", () => {
 });
 
 describe("repeated lines", () => {
+  it("masks the code of a one time link", () => {
+    expect(redactText("GET /users/invites/redeem/abc123/accept 500")).toBe(
+      "GET /users/invites/redeem/[MASKED]/accept 500",
+    );
+  });
+
   it("writes the same line ten times a minute at most", () => {
     vi.useFakeTimers();
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);

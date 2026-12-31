@@ -101,6 +101,8 @@ const SECRET_PATTERNS: [RegExp, string][] = [
     /([?&;\s](?:token|ticket|jwt|temp_token|access_token|refresh_token|id_token|password|secret|api_key|apikey|code)=)[^&\s;]+/gi,
     "$1[MASKED]",
   ],
+  // One time links carry their code in the path.
+  [/(\/(?:invites\/redeem|links\/go)\/)[^/?#\s"']+/g, "$1[MASKED]"],
 ];
 
 /** Masks secrets found in a piece of text. */
