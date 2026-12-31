@@ -309,6 +309,70 @@ describe("a server restored from a backup", () => {
   });
 });
 
+describe("a server back from a backup and a device's trash", () => {
+  const editLogin = async (syncId: string, change: Raw) => {
+    advance(60_000);
+    await laptop.run(() =>
+      sides.modules.factory
+        .createCurrentCredentialRepository()
+        .updateEncryptedForUser(
+          TEST_USER,
+          idOf(laptop, syncId, "ssh_credentials"),
+          change as never,
+        ),
+    );
+  };
+
+  it("keeps a newer login that only the trash still had", async () => {
+    const syncId = await addCredential(server);
+    await laptop.sync();
+    const backup = server.sqlite.serialize();
+    await editLogin(syncId, { name: "newer", password: "newer" });
+    await laptop.sync();
+    advance(60_000);
+    await laptop.run(() =>
+      sides.modules.deleteCredential.deleteOwnedCredential(
+        TEST_USER,
+        idOf(laptop, syncId, "ssh_credentials"),
+        { mode: "trash" },
+      ),
+    );
+    await laptop.sync();
+    advance(3_600_000);
+
+    sides.restoreServer(backup);
+    await laptop.sync();
+    await laptop.sync();
+
+    expect(await conflictsOf(laptop)).toMatchObject([
+      { name: "newer", password: "newer" },
+    ]);
+  });
+
+  it("keeps a newer host that only the trash still had", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    const backup = server.sqlite.serialize();
+    await edit(laptop, syncId, { name: "newer" });
+    await laptop.sync();
+    await laptop.run(() =>
+      sides.modules.deleteHost.deleteOwnedHost(
+        TEST_USER,
+        idOf(laptop, syncId),
+        { mode: "trash" },
+      ),
+    );
+    await laptop.sync();
+    advance(3_600_000);
+
+    sides.restoreServer(backup);
+    await laptop.sync();
+    await laptop.sync();
+
+    expect(await conflictsOf(laptop)).toMatchObject([{ name: "newer" }]);
+  });
+});
+
 describe("links to records", () => {
   it("a credential that stays off this device stays on the server's host", async () => {
     const credential = await addCredential(server);

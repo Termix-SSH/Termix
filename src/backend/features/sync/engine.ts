@@ -630,13 +630,7 @@ export class SyncEngine {
       return;
     }
     if (op.op === "delete" && result.revision < op.baseRevision) {
-      // The server went back to before what was deleted here, so its row does
-      // not have all of it.
-      await replica.records.put(userId, op.entityType, op.syncId, {
-        revision: op.baseRevision,
-        hash: null,
-        deleted: false,
-      });
+      await this.wentBack(userId, op, op.baseRevision);
     }
     await replica.writeRow(
       op.entityType,
@@ -946,15 +940,15 @@ export class SyncEngine {
       }
 
       try {
+        const lostThere =
+          !!record &&
+          !this.justSent.has(key) &&
+          record.revision > Math.min(change.revision, restoredTo ?? Infinity);
         if (!entity.readOnly) {
           await this.keepOurs(userId, change, change, {
             resolvers,
             synced: record,
-            lostThere:
-              !!record &&
-              !this.justSent.has(key) &&
-              record.revision >
-                Math.min(change.revision, restoredTo ?? Infinity),
+            lostThere,
             // A record at revision 0 only holds an error.
             meeting: record?.revision ? "synced" : adopt ? "first" : "unseen",
           });
@@ -968,6 +962,9 @@ export class SyncEngine {
           });
           continue;
         }
+        if (lostThere && record.deleted) {
+          await this.wentBack(userId, change, record.revision);
+        }
         await replica.writeRow(
           change.entityType,
           userId,
@@ -979,6 +976,22 @@ export class SyncEngine {
         await this.rowFailed(userId, change, error);
       }
     }
+  }
+
+  /**
+   * The server went back to before what was deleted here, so its row does not
+   * have all of it. Without a hash the copy in the trash counts as an edit.
+   */
+  private async wentBack(
+    userId: string,
+    { entityType, syncId }: { entityType: string; syncId: string },
+    revision: number,
+  ): Promise<void> {
+    await this.host.replica.records.put(userId, entityType, syncId, {
+      revision,
+      hash: null,
+      deleted: false,
+    });
   }
 
   private async recordApplied(
