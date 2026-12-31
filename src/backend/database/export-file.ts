@@ -48,3 +48,19 @@ export function exportDownloadName(username: string, at = new Date()): string {
   const timestamp = at.toISOString().replace(/[:.]/g, "-");
   return `termix-export-${safe}-${timestamp}.sqlite`;
 }
+
+/**
+ * Exports hold passwords in plain text, so one a killed server left goes at the
+ * next start. The folder is shared, so a fresh one may be another server's.
+ */
+export function clearOldExports(root: string = exportRoot()): void {
+  try {
+    for (const name of fs.readdirSync(root)) {
+      const dir = path.join(root, name);
+      if (Date.now() - fs.statSync(dir).mtimeMs < 10 * 60_000) continue;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  } catch {
+    // Nothing was exported yet, or another user made the folder.
+  }
+}

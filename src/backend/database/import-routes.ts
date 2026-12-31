@@ -12,8 +12,14 @@ import { importDatabase } from "./import-database.js";
 import type { AuthenticatedRequest } from "../../types/index.js";
 
 /** Where an import file waits while it is read. */
-export function uploadsDir(): string {
+function uploadsDir(): string {
   return path.join(process.env.DATA_DIR || "./db/data", "uploads");
+}
+
+/** An import that was cut off leaves its file, with passwords in plain text. */
+export function emptyUploadsDir(): void {
+  fs.rmSync(uploadsDir(), { recursive: true, force: true });
+  fs.mkdirSync(uploadsDir(), { recursive: true });
 }
 
 export function registerImportRoute(

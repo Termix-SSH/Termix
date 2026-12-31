@@ -29,14 +29,18 @@ beforeAll(async () => {
   };
   const { registerExportRoute } =
     await import("../../database/export-routes.js");
-  const { registerImportRoute, uploadsDir } =
+  const { registerImportRoute, emptyUploadsDir } =
     await import("../../database/import-routes.js");
   const { pluginEvents, TOPICS } = await import("../../plugins/events.js");
   pluginEvents.on(TOPICS.hostCreated, (payload) =>
     emitted.push((payload as { hostId: number }).hostId),
   );
-  uploads = uploadsDir();
+  uploads = path.join(process.env.DATA_DIR!, "uploads");
   fs.mkdirSync(uploads, { recursive: true });
+  // From an import that was cut off, with passwords in it.
+  fs.writeFileSync(path.join(uploads, "left.sqlite"), "old");
+  emptyUploadsDir();
+  expect(fs.readdirSync(uploads)).toEqual([]);
   app = express();
   app.use(express.json());
   registerExportRoute(app, signedIn);

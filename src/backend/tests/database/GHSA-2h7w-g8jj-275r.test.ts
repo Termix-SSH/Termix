@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  clearOldExports,
   createExportFile,
   exportDownloadName,
 } from "../../database/export-file.js";
@@ -18,6 +19,16 @@ afterEach(() => {
 describe("GHSA-2h7w-g8jj-275r database export file", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "termix-export-test-"));
   made.push(root);
+
+  it("clears what a killed server left, not an export that runs now", () => {
+    const [old, fresh] = [createExportFile(root), createExportFile(root)];
+    made.push(old.dir, fresh.dir);
+    const hourAgo = Date.now() / 1000 - 3600;
+    fs.utimesSync(old.dir, hourAgo, hourAgo);
+    clearOldExports(root);
+    expect(fs.readdirSync(root)).toEqual([path.basename(fresh.dir)]);
+    expect(() => clearOldExports(path.join(root, "none"))).not.toThrow();
+  });
 
   it.each([
     "../../etc/profile.d/pwn",

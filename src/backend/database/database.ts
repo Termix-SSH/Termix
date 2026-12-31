@@ -35,7 +35,6 @@ import { getPluginRuntime } from "../plugins/runtime.js";
 import { createCorsMiddleware } from "../http/cors-config.js";
 import { embeddedHostGuard, isEmbeddedBackend } from "../http/embedded-host.js";
 import { createCompressionMiddleware } from "../http/compression-config.js";
-import fs from "fs";
 import "dotenv/config";
 import { databaseLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
@@ -63,7 +62,8 @@ import {
   registerExportPreviewRoute,
   registerExportRoute,
 } from "./export-routes.js";
-import { registerImportRoute, uploadsDir } from "./import-routes.js";
+import { clearOldExports } from "./export-file.js";
+import { emptyUploadsDir, registerImportRoute } from "./import-routes.js";
 import { registerDiskSpaceRoute } from "./maintenance-routes.js";
 import {
   registerHealthRoutes,
@@ -219,7 +219,8 @@ httpServer.on("error", (err: NodeJS.ErrnoException) => {
 
 export const serverReady = new Promise<void>((resolve) => {
   httpServer.listen(HTTP_PORT, "127.0.0.1", () => {
-    fs.mkdirSync(uploadsDir(), { recursive: true });
+    emptyUploadsDir();
+    clearOldExports();
     resolve();
   });
 });
