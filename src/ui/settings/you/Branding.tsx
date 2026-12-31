@@ -40,7 +40,8 @@ export function Branding() {
       setValue((current) => {
         const next = { ...saved };
         for (const key of ["appName", "tagline", "logo"] as const)
-          if (current && !(key in patch)) Object.assign(next, { [key]: current[key] });
+          if (current && !(key in patch))
+            Object.assign(next, { [key]: current[key] });
         return next;
       });
       applyBranding(saved);
