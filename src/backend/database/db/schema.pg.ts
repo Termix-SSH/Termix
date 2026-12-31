@@ -1211,6 +1211,8 @@ export const syncRecords = pgTable(
     // the hash that was refused, so the same content is not re-sent forever.
     error: text("error"),
     errorHash: text("error_hash"),
+    // Desktop only, sealed: what this device could not store as it was sent.
+    kept: text("kept"),
     updatedAt: text("updated_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

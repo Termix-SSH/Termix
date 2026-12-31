@@ -225,6 +225,13 @@
       "when": 1798550618022,
       "tag": "0101_thin_madrox",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "5",
+      "when": 1798702021232,
+      "tag": "0102_misty_eddie_brock",
+      "breakpoints": true
     }
   ]
 }

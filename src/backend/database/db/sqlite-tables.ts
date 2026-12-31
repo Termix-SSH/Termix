@@ -877,6 +877,7 @@ export const CREATE_TABLES = `
         deleted INTEGER NOT NULL DEFAULT 0,
         error TEXT,
         error_hash TEXT,
+        kept TEXT,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_records_user_entity_sync ON sync_records(user_id, entity_type, sync_id);
