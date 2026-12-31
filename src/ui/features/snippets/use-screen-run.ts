@@ -1,4 +1,5 @@
-import { useHosts, type PanelProps } from "@/app-api";
+import { useHosts, useTranslation, type PanelProps } from "@/app-api";
+import { toast } from "sonner";
 import { toRunTargets, useOpenTerminals } from "./open-terminals.js";
 import type { Overlay } from "./screen-overlay";
 import type { Snippet } from "./types";
@@ -17,6 +18,7 @@ export function useScreenRun({
   /** A run on hosts was started and has an id. */
   onRunStarted: (runId: string) => void;
 }) {
+  const { t } = useTranslation();
   const runner = useSnippetRunner(confirmExecution);
   const terminals = useOpenTerminals();
   const { hosts } = useHosts();
@@ -28,12 +30,11 @@ export function useScreenRun({
       runner.runSnippet(snippet, targets);
       return;
     }
-    if (
-      !targetTab &&
-      terminals.length === 0 &&
-      targetHostsOf(snippet, hosts).length
-    ) {
-      onOverlay({ kind: "hosts", snippet });
+    if (!targetTab && terminals.length === 0) {
+      // Said now, not after the person filled in the snippet's inputs.
+      if (targetHostsOf(snippet, hosts).length) {
+        onOverlay({ kind: "hosts", snippet });
+      } else toast.error(t("noTerminalTabsOpen"));
       return;
     }
     const host = targetTab?.host;

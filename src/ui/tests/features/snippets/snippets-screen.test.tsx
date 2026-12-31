@@ -560,4 +560,14 @@ describe("snippet actions", () => {
     fireEvent.contextMenu(await screen.findByText("List files"));
     expect(await items()).toEqual([locales.run, locales.runInAll]);
   });
+
+  it("asks for no inputs when there is no terminal to run in", async () => {
+    await renderPanel(fakeApi([snippet({ content: "echo $INPUT_1" })]));
+    const error = vi.spyOn(toast, "error");
+    await pick("List files");
+    fireEvent.click(screen.getByRole("button", { name: locales.run }));
+    expect(error).toHaveBeenCalledWith(locales.noTerminalTabsOpen);
+    expect(screen.queryByRole("textbox", { name: /Input 1/ })).toBeNull();
+    error.mockRestore();
+  });
 });
