@@ -77,6 +77,21 @@ describe("jobs", () => {
     expect(last[0].percent).toBe(99);
   });
 
+  it("says the percent of steps done when a job gives none", async () => {
+    const { jobs } = setup();
+    const handle = jobs.start({ ...base, ownerId: "alice" });
+    const percent = async () => (await jobs.list("alice"))[0].percent;
+    const steps = (done: number, total: number) => ({
+      progress: { done, total, unit: "items" as const },
+    });
+    handle.update(steps(578, 3066));
+    expect(await percent()).toBe(19);
+    handle.update({ ...steps(1, 4), percent: 80 });
+    expect(await percent()).toBe(80);
+    handle.update(steps(0, 0));
+    expect(await percent()).toBe(80);
+  });
+
   it("writes history only at start and end", async () => {
     const { jobs, history } = setup();
     const handle = jobs.start({ ...base, ownerId: "alice", persist: true });

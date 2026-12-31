@@ -208,11 +208,17 @@ export function createJobs(
           if (patch.canLimitSpeed) job.speedLimit = entry.speedLimit ?? null;
           else delete job.speedLimit;
         }
-        if (patch.percent !== undefined) {
+        // Steps done out of a known total say the percent, like local jobs.
+        const { progress } = patch;
+        const percent =
+          patch.percent !== undefined || !progress || progress.total <= 0
+            ? patch.percent
+            : (progress.done / progress.total) * 100;
+        if (percent !== undefined) {
           job.percent =
-            patch.percent === null
+            percent === null
               ? null
-              : Math.max(0, Math.min(100, Math.round(patch.percent)));
+              : Math.max(0, Math.min(100, Math.round(percent)));
         }
         if (patch.progress !== undefined) job.progress = patch.progress;
         if (patch.etaSeconds !== undefined) job.etaSeconds = patch.etaSeconds;
