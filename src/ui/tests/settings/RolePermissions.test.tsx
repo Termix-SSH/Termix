@@ -11,6 +11,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { toast } from "sonner";
+import { rolePermissions } from "@/settings/server/users/role-permissions";
 import { Roles } from "@/settings/server/users/Roles";
 vi.mock("@/hooks/use-installed-plugins", () => ({
   useInstalledPlugins: () => [],
@@ -25,6 +27,7 @@ const api = vi.hoisted(() => ({
     async (_roleId: number, _update: { permissions?: string[] }) => ({}),
   ),
   deleteRole: vi.fn(async () => ({})),
+  createRole: vi.fn(async (_role: object) => ({})),
   getRoleMembers: vi.fn(async () => ({ members: [] as unknown[] })),
   getSessions: vi.fn(async () => ({ sessions: [] as unknown[] })),
   revokeSession: vi.fn(async () => ({})),
@@ -35,6 +38,7 @@ vi.mock("@/api/rbac-api", async (importOriginal) => ({
   getPermissionsCatalog: api.getPermissionsCatalog,
   updateRole: api.updateRole,
   deleteRole: api.deleteRole,
+  createRole: api.createRole,
 }));
 vi.mock("@/api/user-management-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/user-management-api")>()),
@@ -259,6 +263,55 @@ describe("built-in roles", () => {
     expect(
       screen.getByRole("menuitem", { name: "common.delete" }),
     ).toBeTruthy();
+  });
+});
+
+describe("making and deleting a role", () => {
+  it("needs both names, then creates it and loads the list again", async () => {
+    const reload = vi.fn();
+    render(<Roles roles={[]} setRoles={() => {}} reload={reload} />);
+    const create = () =>
+      userEvent.click(screen.getByRole("button", { name: "admin.createRole" }));
+    await create();
+    await userEvent.type(screen.getByLabelText("admin.roleName"), " ops ");
+    await create();
+    expect(api.createRole).not.toHaveBeenCalled();
+    await userEvent.type(
+      screen.getByLabelText("admin.roleDisplayName"),
+      "Operators",
+    );
+    await create();
+    expect(api.createRole).toHaveBeenCalledWith({
+      name: "ops",
+      displayName: "Operators",
+      description: null,
+    });
+    await waitFor(() => expect(reload).toHaveBeenCalled());
+    expect(screen.queryByLabelText("admin.roleName")).toBeNull();
+  });
+
+  it("keeps the form open when the server refuses", async () => {
+    api.createRole.mockRejectedValueOnce(new Error("exists"));
+    const reload = vi.fn();
+    render(<Roles roles={[]} setRoles={() => {}} reload={reload} />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "admin.createRole" }),
+    );
+    await userEvent.type(screen.getByLabelText("admin.roleName"), "ops");
+    await userEvent.type(screen.getByLabelText("admin.roleDisplayName"), "Ops");
+    await userEvent.click(
+      screen.getByRole("button", { name: "admin.createRole" }),
+    );
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(reload).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("admin.roleName")).toBeTruthy();
+  });
+
+  it("reads rights stored as text, and none from broken text", () => {
+    const stored = (permissions: string) =>
+      rolePermissions({ ...makeRole([]), permissions } as unknown as Role);
+    expect(stored('["hosts.view"]')).toEqual(["hosts.view"]);
+    expect(stored("{broken")).toEqual([]);
   });
 });
 
