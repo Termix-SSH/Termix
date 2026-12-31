@@ -175,4 +175,15 @@ describe("OpenTabRepository", () => {
     expect(await repo.deleteByUserId("user-1")).toBe(1);
     expect(await repo.deleteByUserId("user-1")).toBe(0);
   });
+
+  it("keeps the saved tabs when a new list is refused", async () => {
+    const repo = await createRepository();
+    const tab = { id: "a", tabType: "terminal", label: "A", tabOrder: 0 };
+    await repo.upsertForUser("user-1", tab);
+    await expect(
+      repo.replaceForUser("user-1", [{ ...tab, id: "b", hostId: 99 }]),
+    ).rejects.toThrow();
+    const left = await repo.listRecentForUser("user-1", "2020-01-01");
+    expect(left.map(({ id }) => id)).toEqual(["a"]);
+  });
 });

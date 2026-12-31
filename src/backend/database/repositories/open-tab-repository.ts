@@ -101,25 +101,30 @@ export class OpenTabRepository {
     tabs: OpenTabUpsertInput[],
     updatedAt = new Date().toISOString(),
   ): Promise<void> {
-    await this.context.drizzle
-      .delete(userOpenTabs)
-      .where(eq(userOpenTabs.userId, userId));
-
-    if (tabs.length > 0) {
-      await this.context.drizzle.insert(userOpenTabs).values(
-        tabs.map((tab) => ({
-          id: storedId(userId, tab.id),
-          userId,
-          tabType: tab.tabType,
-          hostId: tab.hostId ?? null,
-          label: tab.label,
-          tabOrder: tab.tabOrder,
-          backendSessionId: tab.backendSessionId ?? null,
-          tabGroup: tab.tabGroup ?? null,
-          updatedAt,
-        })),
-      );
+    const own = eq(userOpenTabs.userId, userId);
+    const rows = tabs.map((tab) => ({
+      id: storedId(userId, tab.id),
+      userId,
+      tabType: tab.tabType,
+      hostId: tab.hostId ?? null,
+      label: tab.label,
+      tabOrder: tab.tabOrder,
+      backendSessionId: tab.backendSessionId ?? null,
+      tabGroup: tab.tabGroup ?? null,
+      updatedAt,
+    }));
+    // Together, so a tab that is refused does not cost the ones saved before.
+    if (this.context.dialect === "sqlite") {
+      this.context.drizzle.transaction((tx) => {
+        tx.delete(userOpenTabs).where(own).run();
+        if (rows.length > 0) tx.insert(userOpenTabs).values(rows).run();
+      });
+      return;
     }
+    await this.context.drizzle.transaction(async (tx) => {
+      await tx.delete(userOpenTabs).where(own);
+      if (rows.length > 0) await tx.insert(userOpenTabs).values(rows);
+    });
   }
 
   async updateForUser(
